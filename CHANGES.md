@@ -590,6 +590,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- Pivotal CSV import assigns each label once per story, including when a label repeats the story type. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b9a9cf54616c7c70ab5a7d5a2fef3a5418a6ca22).
+
 - Pivotal CSV import orders lists by workflow state even when stories arrive in a different order. The shared regression verified Unscheduled before Unstarted in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/1c17f4e5edbdf1c8d1569017114e6a573cba88c3).
 
 - Pivotal CSV import reports unsupported columns. The shared regression verified that an extra column appears in the report without creating a custom field. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/2f270adb861b8b30312c4809825ed7596bbdce18).

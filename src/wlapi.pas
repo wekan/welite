@@ -11930,7 +11930,10 @@ begin
         for Name in Cell('Labels').Split([',']) do
         begin
           Key:=Trim(Name);
-          if (Key='') or (Key=StoryType) then Continue;
+          if Key='' then Continue;
+          K:=0;
+          while (K<Tags.Count) and (Tags.Strings[K]<>Key) do Inc(K);
+          if K<Tags.Count then Continue;
           AddNamed(Labels,Key,'name',Key); Tags.Add(Key);
         end;
         Dependencies:=TJSONArray.Create; Card.Add('cardDependencies',Dependencies);
