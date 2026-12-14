@@ -9608,14 +9608,14 @@ function SaveCardVotingSettings(Db:TWLDb; const UserId:string; Args:TJSONArray; 
 var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp,Expression:string;
   Clear,RemoveSettings,RemoveDeadline,SetDeadline:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate,DateArg:TJSONData; EndDate:TDateTime; Millis:Int64;
   function Snapshot(const Value:string):TJSONObject;
-  var Data:TJSONData; StampDate:TDateTime;
+  var Data:TJSONData; SnapshotMillis:Int64;
   begin
     Data:=GetJSON(Value);
     if Key<>'end' then Exit(TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,Data])]));
     try
-      if (Data is TJSONString) and TryISO8601ToDate(Data.AsString,StampDate,True) then
+      if VotingDeadlineMillis(Data,SnapshotMillis) then
         Result:=TJSONObject.Create(['field',Field+'.end','value',
-          DateTimeToUnix(StampDate,True)*1000+MilliSecondOf(StampDate),'isDate',True])
+          SnapshotMillis,'isDate',True])
       else
         Result:=TJSONObject.Create(['field',Field+'.end','value',TJSONNull.Create]);
     finally Data.Free;end;

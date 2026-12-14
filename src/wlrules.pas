@@ -3007,27 +3007,6 @@ var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression,Deadlin
     if Value is TJSONObject then Result:=TJSONObject(Value).Find(PropertyName);
   end;
 
-  function DeadlineMillis(Value:TJSONData; out Millis:Int64):Boolean;
-  var Stamp:TDateTime;
-  begin
-    if Value is TJSONObject then
-    begin
-      Value:=TJSONObject(Value).Find('$date');
-      if Value is TJSONObject then
-      begin
-        Value:=TJSONObject(Value).Find('$numberLong');
-        Exit((Value is TJSONString) and TryStrToInt64(Value.AsString,Millis));
-      end;
-    end;
-    if Value is TJSONString then
-    begin
-      if not TryISO8601ToDate(Value.AsString,Stamp,True) then Exit(False);
-      Millis:=DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp);
-      Exit(True);
-    end;
-    Result:=HistoryDateMillis(Value,Millis);
-  end;
-
   function Literal(Value:TJSONData; out Sql:string):Boolean;
   var Millis:Int64;
   begin
@@ -3038,7 +3017,7 @@ var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression,Deadlin
       if Value is TJSONNull then Sql:='NULL'
       else
       begin
-        if not DeadlineMillis(Value,Millis) or
+        if not VotingDeadlineMillis(Value,Millis) or
           (Millis < -62135596800000) or (Millis > 253402300799999) then Exit;
         Sql:=Q(DateToISO8601(UnixToDateTime(Millis div 1000,True)+(Millis mod 1000)/MSecsPerDay,True));
       end;
@@ -3113,7 +3092,7 @@ begin
             'WHEN ''real'' THEN json_extract('+DeadlineValue+',''$."$date"'') '+
             'ELSE ROUND((julianday(json_extract('+DeadlineValue+',''$."$date"''))-2440587.5)*86400000) END) '+
         'ELSE ROUND((julianday('+DeadlineValue+')-2440587.5)*86400000) END';
-      if DeadlineMillis(Before,DisplacedMillis) then Expected:=Expected+'='+IntToStr(DisplacedMillis)
+      if VotingDeadlineMillis(Before,DisplacedMillis) then Expected:=Expected+'='+IntToStr(DisplacedMillis)
       else Exit(0);
     end;
     if Before is TJSONBoolean then
@@ -3132,7 +3111,7 @@ begin
       if Deadline then
       begin
         Saved:=TJSONObject.Create(['field',Field,'value',Before.Clone]);
-        if DeadlineMillis(Before,DisplacedMillis) then
+        if VotingDeadlineMillis(Before,DisplacedMillis) then
         begin
           Saved.Delete('value');
           Saved.Add('value',DisplacedMillis);

@@ -34,6 +34,7 @@ const HistorySpentTimeSql = 'CASE WHEN spentTime IS NOT NULL THEN printf(''%!.26
 
 function CardHistoryDateField(const Field: string): Boolean;
 function CardHistoryDateValue(const Field, Value: string): TJSONObject;
+function VotingDeadlineMillis(Value:TJSONData; out Millis:Int64):Boolean;
 function HistoryDateMillis(Value: TJSONData; out Millis: Int64): Boolean;
 
 function ListWipHistorySnapshot(Db:TWLDb;const BoardId,ListId:string):TJSONObject;
@@ -62,6 +63,27 @@ begin
   if IsNan(Number) or IsInfinite(Number) or (Abs(Number) > TimeClip) then Exit;
   Millis := Trunc(Number);
   Result := Number = Millis;
+end;
+
+function VotingDeadlineMillis(Value:TJSONData; out Millis:Int64):Boolean;
+var Stamp:TDateTime;
+begin
+  if Value is TJSONObject then
+  begin
+    Value:=TJSONObject(Value).Find('$date');
+    if Value is TJSONObject then
+    begin
+      Value:=TJSONObject(Value).Find('$numberLong');
+      Exit((Value is TJSONString) and TryStrToInt64(Value.AsString,Millis));
+    end;
+  end;
+  if Value is TJSONString then
+  begin
+    if not TryISO8601ToDate(Value.AsString,Stamp,True) then Exit(False);
+    Millis:=DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp);
+    Exit(True);
+  end;
+  Result:=HistoryDateMillis(Value,Millis);
 end;
 
 function CardHistoryDateField(const Field: string): Boolean;
