@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Keep list-age and parent filters when switching calendar views. The focused macOS WebKit test passed in both apps and verifies the list-age filter still excludes older cards from Calendar events.
+
 - Reject invalid list ages when saving filter presets. An invalid age leaves the saved preset intact. The focused macOS WebKit test passed in both apps with zero, fractional and above-limit ages.
 
 - Refresh list-entry time when undo or redo changes a card’s list. The focused History browser regression passed in both apps on macOS WebKit, verifying a fresh entry timestamp after both undo and redo.
