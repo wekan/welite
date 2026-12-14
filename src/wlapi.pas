@@ -27113,14 +27113,18 @@ begin
 end;
 
 function SetViewCardMinicardList(const T:TWLTenant;const UserId,BoardId,CardId:string;Enabled:Boolean;out Error:string):Integer;
-var Scope:string;
+var Scope:string; Rows:TWLRows;
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
+  Rows:=T.Db.Query('SELECT COALESCE(showListOnMinicard,0) FROM cards WHERE '+Scope+';');
+  if Length(Rows)<>1 then begin Error:='Card not found';Exit(404);end;
+  if (Rows[0][0]='1')=Enabled then Exit;
   if not T.Db.Exec('UPDATE cards SET showListOnMinicard='+IntToStr(Ord(Enabled))+
     ',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+';') then
   begin Error:='Could not update the card preference';Exit(500);end;
+  RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'showListOnMinicard',not Enabled,Enabled);
 end;
 
 function SetViewCardDescription(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out Error:string):Integer;

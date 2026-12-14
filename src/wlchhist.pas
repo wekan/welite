@@ -94,7 +94,7 @@ end;
 function CardHistoryDateValue(const Field, Value: string): TJSONObject;
 var At: TDateTime; Ms: Int64; Number: Double; NumberFormat: TFormatSettings;
 begin
-  if (Field = 'dueComplete') or (Field = 'isOvertime') then Exit(TJSONObject.Create(['field', Field, 'value', Value = '1']));
+  if (Field = 'dueComplete') or (Field = 'isOvertime') or (Field = 'showListOnMinicard') then Exit(TJSONObject.Create(['field', Field, 'value', Value = '1']));
   Result := TJSONObject.Create(['field', Field]);
   if Field = 'spentTime' then
   begin
@@ -779,6 +779,8 @@ begin
   begin
     if Old<>Done then RecordArchiveHistory(Db,UserId,BoardId,'card',CardId,Done);
   end
+  else if Field='showListOnMinicard' then
+    RecordBooleanHistory(Db,UserId,BoardId,'card',CardId,'title',Field,Old,Done)
   else RecordBooleanHistory(Db,UserId,BoardId,'card',CardId,'dates',Field,Old,Done);
 end;
 

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card History records changes to Show List on Minicard, displays the previous and current values, and restores a selected value. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/be83302028902619be9fa04fcb430b1efa3c7e26).
+
 ## Asana import
 
 - The shared Asana regression verifies that Subtasks exports parent links and Checklists exports embedded checklist items. Both field selections passed independently in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/afd38a020b6867180cba51779e9f56128d148653).

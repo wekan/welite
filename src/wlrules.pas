@@ -2773,7 +2773,7 @@ begin
   if not (Content is TJSONObject) or (Str(TJSONObject(Content), 'field') <> Field) then Exit;
   V := TJSONObject(Content).Find('value');
   if V = nil then Exit;
-  if (Field = 'dueComplete') or (Field = 'isOvertime') then
+  if (Field = 'dueComplete') or (Field = 'isOvertime') or (Field = 'showListOnMinicard') then
   begin
     if not (V is TJSONBoolean) then Exit;
     Literal := IntToStr(Ord(V.AsBoolean));
@@ -3247,9 +3247,9 @@ begin
     begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
     Exit;
   end;
-  if CardHistoryDateField(Field) then
+  if CardHistoryDateField(Field) or (Field='showListOnMinicard') then
   begin
-    if (Str(Row, 'group') <> 'dates') or not HistoryDateLiteral(Put, Field, PutSql,
+    if (Str(Row, 'group') <> IfThen(Field='showListOnMinicard','title','dates')) or not HistoryDateLiteral(Put, Field, PutSql,
       ((Direction = 'undo') and (Str(Row, 'changeType') = 'added')) or
       ((Direction = 'redo') and (Str(Row, 'changeType') = 'removed'))) or
       not HistoryDateLiteral(Expect, Field, ExpectSql,
@@ -3257,7 +3257,7 @@ begin
       ((Direction = 'redo') and (Str(Row, 'changeType') = 'added'))) then Exit;
     Scope := 'id=' + Q(Str(Row, 'entityId')) + ' AND boardId=' + Q(Str(Row, 'boardId')) + ' AND deletedAt IS NULL';
     CurrentField := Field;
-    if (Field = 'dueComplete') or (Field = 'isOvertime') then CurrentField := 'COALESCE(' + Field + ',0)';
+    if (Field = 'dueComplete') or (Field = 'isOvertime') or (Field = 'showListOnMinicard') then CurrentField := 'COALESCE(' + Field + ',0)';
     if Length(Db.Query('SELECT 1 FROM cards WHERE ' + Scope + ' AND ' + CurrentField + ' IS ' + ExpectSql + ';')) <> 1 then
     begin Error := 'history-conflict'; Exit; end;
     Result := Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' +
@@ -5224,9 +5224,9 @@ begin
     ReadField:=ArchiveHistoryAssignment(Literal,Q(NowIso));
   end
   else
-  if CardHistoryDateField(Field) then
+  if CardHistoryDateField(Field) or (Field='showListOnMinicard') then
   begin
-    if (Group <> 'dates') or not HistoryDateLiteral(Content, Field, Literal) then Exit(0);
+    if (Group <> IfThen(Field='showListOnMinicard','title','dates')) or not HistoryDateLiteral(Content, Field, Literal) then Exit(0);
     if Field = 'spentTime' then ReadField := HistorySpentTimeSql
     else ReadField := 'COALESCE(' + Field + ','''')';
     R := Db.Query('SELECT boardId,' + ReadField + ' FROM cards WHERE ' + Scope + ';');

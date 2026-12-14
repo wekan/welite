@@ -20206,7 +20206,7 @@ begin
     end;
     if Value.JSONType = jtBoolean then
       case Values.Get('field', '') of
-        'dueComplete', 'isOvertime', 'isFinished', 'hideCheckedChecklistItems', 'hideAllChecklistItems', 'showChecklistAtMinicard', 'archived':
+        'dueComplete', 'isOvertime', 'showListOnMinicard', 'isFinished', 'hideCheckedChecklistItems', 'hideAllChecklistItems', 'showChecklistAtMinicard', 'archived':
           begin
             if Value.AsBoolean then Result := Words.Text('yes', 'Yes')
             else Result := Words.Text('no', 'No');
@@ -20633,6 +20633,9 @@ begin
             'spentTime':
               if Row.Get('entityType', '') = 'card' then
                 GroupLabel := Words.Text('spent-time-hours', 'Spent time (hours)');
+            'showListOnMinicard':
+              if Row.Get('entityType', '') = 'card' then
+                GroupLabel := Words.Text('show-list-on-minicard', 'Show List on Minicard');
             'isOvertime':
               if Row.Get('entityType', '') = 'card' then
                 GroupLabel := Words.Text('overtime', 'Overtime');
@@ -20706,7 +20709,7 @@ begin
             (CanRestoreCard and (Row.Get('entityType', '') = 'card') and
               ((RowField = 'title') or (RowField = 'description') or ((RowGroup='attachments') and (RowField='coverId')) or
                 ((RowGroup = 'position') and CanRestoreList) or
-                ((RowGroup = 'title') and (RowField = 'color')) or
+                ((RowGroup = 'title') and MatchStr(RowField, ['color', 'showListOnMinicard'])) or
                 ((RowGroup = 'lifecycle') and (RowField = 'archived')) or
                 ((RowGroup = 'labels') and (RowField = 'labelIds')) or
                 ((RowGroup = 'dates') and CardHistoryDateField(RowField)))) then
