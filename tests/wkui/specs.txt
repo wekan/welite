@@ -237,6 +237,7 @@ weddy-specs/minicard-checklist-fold.e2e.js
 weddy-specs/minicard-flow.e2e.js
 card-flow-fields.e2e.js: off until the board turns them on (negative)
 46-card-creator-default.e2e.js
+75-linked-card-same-tab.e2e.js
 minicard-checklist-reorder.e2e.js
 minicard-requested-by-6872.e2e.js
 minicard-spacing-6943.e2e.js

@@ -85,7 +85,9 @@ end;
 function Link(const Url, InnerHtml: string): string;
 begin
   if NoLinks then Exit(InnerHtml);
-  Result := '<a href="' + Esc(Url) + '" rel="nofollow noopener" target="_blank">' + InnerHtml + '</a>';
+  Result := '<a href="' + Esc(Url) + '" rel="nofollow noopener"';
+  if Copy(Url, 1, 3) <> '/b/' then Result := Result + ' target="_blank"';
+  Result := Result + '>' + InnerHtml + '</a>';
 end;
 
 function Inline(const S: string): string; forward;

@@ -5573,8 +5573,8 @@ begin
       Result := Result + '<a class="js-open-inlined-form" href="#" data-opens="edit-description" title="' +
         HtmlAttr(Words.Text('edit', 'Edit')) + '" aria-label="' + HtmlAttr(Words.Text('edit', 'Edit')) +
         '"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a>' +
-        '<a class="js-open-inlined-form card-description-view" href="#" data-opens="edit-description" title="' +
-        HtmlAttr(Words.Text('edit', 'Edit')) + '">' + Viewer + '</a>' +
+        '<div class="js-open-inlined-form card-description-view" data-opens="edit-description" title="' +
+        HtmlAttr(Words.Text('edit', 'Edit')) + '">' + Viewer + '</div>' +
         '<form class="card-description js-card-description js-inlined-form is-hidden" method="post" action="/b/' +
         HtmlAttr(HTTPEncode(BoardId)) + '/cards/' + HtmlAttr(HTTPEncode(CardId)) + '/description" up-submit up-target=".board-wrapper">' +
         '<template class="js-inlined-form-body"><div class="new-description js-new-description is-open">' +
