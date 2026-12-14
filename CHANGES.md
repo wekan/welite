@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List Sync and card copies
 
+- Accept empty REST copy bodies and reject invalid JSON options. All seven shared List Sync copy tests passed in both apps on macOS WebKit. The new case verifies that malformed JSON and invalid option types return HTTP 400 without creating a list.
+
 - Place subtasks from outside the copied swimlane in their copied parent’s list. The focused test passed in both apps on macOS WebKit. It verifies the destination list and parent ID when the source subtask belongs to a list in a different swimlane.
 
 - Verify unrelated cards stay outside REST swimlane copies. The focused test passed in both apps on macOS WebKit. A cross-swimlane subtask follows the copied parent, while an unrelated card in the same list stays on the source board.

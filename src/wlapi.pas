@@ -21855,13 +21855,27 @@ end;
 procedure ApiCopyContainer(aRequest:TRequest;aResponse:TResponse;const Kind:string);
 var T:TWLTenant; Actor,BoardId,ListId,DestBoard,DestLane,NewList,Position,Title:string;
   Rows:TWLRows; Body:TJSONObject; Value:TJSONData;
+  function OptionalText(const Name:string;out Text:string):Boolean;
+  var Field:TJSONData;
+  begin
+    Text:='';
+    Field:=Body.Find(Name);
+    if (Field=nil) or (Field.JSONType=jtNull) then Exit(True);
+    Result:=Field is TJSONString;
+    if Result then Text:=Field.AsString;
+  end;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,Actor) then Exit;
   if not ApiBoardGuard(T,aRequest,aResponse,Actor) then Exit;
   BoardId:=aRequest.RouteParams['boardId'];
   ListId:=aRequest.RouteParams[Kind+'Id'];
-  Body:=ExactObject(aRequest.Content);
+  try
+    if Trim(aRequest.Content)='' then Body:=TJSONObject.Create
+    else Body:=ExactObject(aRequest.Content);
+  except
+    SendError(aResponse,400,'Expected a JSON object'); Exit;
+  end;
   try
     Value:=Body.Find('position');
     if (Value<>nil) and (Value.JSONType<>jtNull) then
@@ -21870,10 +21884,12 @@ begin
       begin SendError(aResponse,400,'Position must be a number'); Exit; end;
       Position:=IntToStr(Trunc(EnsureRange(Value.AsFloat,0.0,2147483647.0)));
     end;
+    if not OptionalText('toBoardId',DestBoard) or
+      not OptionalText('toSwimlaneId',DestLane) or not OptionalText('title',Title) then
+    begin SendError(aResponse,400,'Invalid copy options'); Exit; end;
   finally Body.Free; end;
-  DestBoard:=BodyField(aRequest,'toBoardId');
-  if Kind='swimlane' then Title:=Trim(BodyField(aRequest,'title'))
-  else DestLane:=BodyField(aRequest,'toSwimlaneId');
+  if Kind='swimlane' then begin Title:=Trim(Title); DestLane:=''; end
+  else Title:='';
   if DestBoard='' then DestBoard:=BoardId;
   if Pos(#0,ListId+DestBoard+DestLane+Title)>0 then
   begin SendError(aResponse,400,'Invalid list copy destination'); Exit; end;
