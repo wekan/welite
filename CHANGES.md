@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Cross-board checklist moves record departure and arrival in the respective boards, with each entry referring to its own card. Both focused macOS WebKit tests passed in both apps.
+
 - Whole-checklist move entries show the source and destination card names. Both shared macOS WebKit move tests passed in both apps.
 
 - Restore a whole checklist move between cards on the same board from the History page. The shared macOS WebKit test passed in both apps and confirmed that checklist items follow and a restore entry records both cards.

@@ -22819,7 +22819,7 @@ begin
 end;
 
 function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string;RecordMove:Boolean):Integer;
-var Source,Target,Checklist,Items,Sql,Stamp,CopyId:string; Before,After:TJSONObject;
+var Source,Target,Checklist,Items,Sql,Stamp,CopyId:string; Before,After,Snapshot:TJSONObject; Titles:TWLRows;
 begin
   if (ChecklistId='') or (DestinationBoard='') or (DestinationCard='') then
   begin Error:='Checklist or destination missing';Exit(400);end;
@@ -22853,6 +22853,8 @@ begin
       ' WHERE '+Items+'; UPDATE checklists SET cardId='+Target+',boardId='+QuotedStr(DestinationBoard)+',modifiedAt='+Stamp+
       ' WHERE '+Checklist+'; UPDATE activities SET cardId='+Target+' WHERE cardId='+Source+
       ' AND json_extract(data_json,''$.checklistId'')='+QuotedStr(ChecklistId)+'; ';
+  if RecordMove and not CopyList and (BoardId<>DestinationBoard) then
+    Titles:=T.Db.Query('SELECT title FROM checklists WHERE '+Checklist+';');
   if not T.Db.Exec(Sql+'UPDATE cards SET modifiedAt='+Stamp+' WHERE id IN ('+Source+','+Target+'); COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not transfer checklist';Exit(409);end;
   if RecordMove and not CopyList and (BoardId=DestinationBoard) then
@@ -22866,6 +22868,18 @@ begin
         // History never fails the transfer it records.
       end;
     finally Before.Free;After.Free;end;
+  end;
+  if RecordMove and not CopyList and (BoardId<>DestinationBoard) and (Length(Titles)=1) then
+  begin
+    Snapshot:=TJSONObject.Create(['document',TJSONObject.Create(['title',Titles[0][0]])]);
+    try
+      try
+        RecordHistoryRow(T.Db,UserId,BoardId,'checklist',ChecklistId,'checklists','moved',Snapshot,nil,'','',CardId);
+        RecordHistoryRow(T.Db,UserId,DestinationBoard,'checklist',ChecklistId,'checklists','moved',nil,Snapshot,'','',DestinationCard);
+      except
+        // History never fails the transfer it records.
+      end;
+    finally Snapshot.Free;end;
   end;
 end;
 
