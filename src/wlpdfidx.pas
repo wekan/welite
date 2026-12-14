@@ -96,7 +96,7 @@ var Source: TPrivateTempStream;
       if Separator = 0 then Separator := Length(Paths) + 1;
       Directory := Copy(Paths, 1, Separator - 1);
       Delete(Paths, 1, Separator);
-      if Directory = '' then Continue;
+      if (Directory = '') or (Directory[1] <> '/') then Continue;
       Candidate := ExpandFileName(IncludeTrailingPathDelimiter(Directory) + Name);
       if FileExists(Candidate) and (fpAccess(PChar(Candidate), X_OK) = 0) then Exit(Candidate);
     end;
