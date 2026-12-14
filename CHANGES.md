@@ -2,6 +2,8 @@
 
 ## PDF search indexing
 
+- Verified PDF upload, text search, original downloads and deletion on macOS with linked and CLI SQLite. The test also checks PDF detection for generic MIME uploads and confirms that malformed PDFs stay out of search results.
+
 - The macOS PDF indexing test verifies that when both command-line extractors time out and PDFKit finds no text, the search index receives no partial output and the temporary input is removed.
 
 - The macOS PDF indexing test verifies that PDFKit still extracts the original text after both Poppler and MuPDF time out and their partial output is discarded.
