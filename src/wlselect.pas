@@ -1140,7 +1140,9 @@ begin
             if TableName='checklists' then Scope:=EqualField(Row,'cardId');
             if TableName='checklist_items' then Scope:=EqualField(Row,'checklistId');
             Expr:='';
-            if (Scope<>'') and (Row.Find('sort')<>nil) then
+            // REST swimlane copies keep the original column order and spacing.
+            if (Scope<>'') and (Row.Find('sort')<>nil) and
+              not ((TableName='lists') and (SelectedLane<>'') and (Params.Values['activeCardsOnly']='1')) then
               Expr:='(SELECT COALESCE(MAX(sort),-1)+1 FROM '+TableName+' WHERE '+Scope+')';
             if RestCopy and TryStrToInt64(Position,PositionIndex) and (PositionIndex>=0) and (Params.Values['neighbor']='') and
               (((TableName='cards') and (Id=SelectedCard)) or
