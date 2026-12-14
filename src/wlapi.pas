@@ -6946,13 +6946,25 @@ var Issues, Lists, Cards, Labels, Comments, Tags, Assignees: TJSONArray; Board, 
   Data, Value: TJSONData; I,J,K: Integer; Id, Name, Author, Due, Description, Url: string;
   GitLab, Closed: Boolean;
   EstimateFields:TJSONArray;
-  EstimateSeconds:Double;
+  EstimateHours,SpentHours:Double;
   Decimal:TFormatSettings;
   ParsedDue:TDateTime;
   Planning:TJSONObject;
   Sprints,Releases,PlanningCards:TJSONArray;
   SprintIndex,ReleaseIndex:TJSONObject;
   SprintId,ReleaseId,PlanningLosses:string;
+
+  function TimeHours(Raw:TJSONData):Double;
+  var Seconds:Double;
+  begin
+    Result:=0;
+    Seconds:=0;
+    if Raw is TJSONNumber then Seconds:=Raw.AsFloat
+    else if (Raw is TJSONString) and not TryStrToFloat(Trim(Raw.AsString),Seconds,Decimal) then
+      Seconds:=0;
+    if (Seconds>0) and (Seconds<=9007199254740991.0) then
+      Result:=Trunc(Seconds/36+0.5)/100;
+  end;
 
   function PlanningRecord(const Key:string; Records:TJSONArray; Index:TJSONObject):string;
   var Raw:TJSONData; Item,RecordData:TJSONObject; Name,State,StartText,EndText,TextKey:string;
@@ -7148,18 +7160,19 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'title',Issue.Get('title',''),'description',Description,
         'listId',IfThen(Closed,'closed','open'),'dueComplete',Closed,'sort',I]);
       Cards.Add(Card);
+      EstimateHours:=0;
       if GitLab then
       begin
         Value:=Issue.Find('time_stats');
-        if Value is TJSONObject then Value:=TJSONObject(Value).Find('time_estimate')
-        else Value:=nil;
+        if Value is TJSONObject then
+        begin
+          EstimateHours:=TimeHours(TJSONObject(Value).Find('time_estimate'));
+          SpentHours:=TimeHours(TJSONObject(Value).Find('total_time_spent'));
+          if SpentHours>0 then Card.Add('spentTime',SpentHours);
+        end;
       end
-      else Value:=Issue.Find('time_estimate');
-      EstimateSeconds:=0;
-      if Value is TJSONNumber then EstimateSeconds:=Value.AsFloat
-      else if (Value is TJSONString) and not TryStrToFloat(Trim(Value.AsString),EstimateSeconds,Decimal) then
-        EstimateSeconds:=0;
-      if (EstimateSeconds>0) and (EstimateSeconds<=9007199254740991.0) then
+      else EstimateHours:=TimeHours(Issue.Find('time_estimate'));
+      if EstimateHours>0 then
       begin
         if EstimateFields=nil then
         begin
@@ -7168,7 +7181,7 @@ begin
           EstimateFields.Add(TJSONObject.Create(['_id','issue-time-estimate','name','Time estimate (hours)','type','number']));
         end;
         Card.Add('customFields',TJSONArray.Create([
-          TJSONObject.Create(['_id','issue-time-estimate','value',Trunc(EstimateSeconds/36+0.5)/100])
+          TJSONObject.Create(['_id','issue-time-estimate','value',EstimateHours])
         ]));
       end;
       if GitLab and IncludeScrum then

@@ -2,6 +2,8 @@
 
 ## Git issue import
 
+- WeLite imports GitLab recorded spent time in hours alongside the estimate and exports both back in seconds when selected. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/7329c516267640e428b4365934f3cba0504d77ba).
+
 - WeLite imports GitLab, GitHub, Gitea and Forgejo issue estimates as numeric hours and exports them back in seconds. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/ddbc648bdef58986b5d9934fb2f1df5054d218a0).
 
 ## GitHub-compatible exports
