@@ -2289,7 +2289,8 @@ var
           Term:=LiteralRuns[Branch[RunIndex]];
           if Term.Branches<>nil then
           begin
-            RepeatLimit:=Min(Term.Maximum,(LastPosition-1) div Term.BodyWidth);
+            RepeatLimit:=Term.Maximum;
+            if Term.BodyWidth>0 then RepeatLimit:=Min(RepeatLimit,(LastPosition-1) div Term.BodyWidth);
             if RepeatLimit<Term.Minimum then
             begin
               RunEnds:=nil;
@@ -2332,12 +2333,15 @@ var
               end;
             RunLength:=0;
             FillChar(RunEnds[0],Length(RunEnds)*SizeOf(SizeInt),0);
-            for Index:=LastPosition-1 downto 1 do
+            for Index:=LastPosition downto 1 do
             begin
-              Finish:=Scalars[Index];
-              if CaselessMode then Finish:=FoldScalar(Finish);
-              if Finish=Term.Scalar then Inc(RunLength)
-              else RunLength:=0;
+              if Index<LastPosition then
+              begin
+                Finish:=Scalars[Index];
+                if CaselessMode then Finish:=FoldScalar(Finish);
+                if Finish=Term.Scalar then Inc(RunLength)
+                else RunLength:=0;
+              end;
               if RunLength<Term.Minimum then Continue;
               LowFinish:=Index+Term.Minimum;
               HighFinish:=Index+Min(RunLength,Term.Maximum);
@@ -2682,11 +2686,12 @@ var
             Atom.Lazy:=False;
             Atom.Quantified:=False;
             Atom.Assertion:=False;
-            if not ReadQuantifier or (Term.BodyWidth=0) then Exit(False);
+            if not ReadQuantifier or
+               ((Term.BodyWidth=0) and (Atom.Minimum<>Atom.Maximum)) then Exit(False);
           end
           else
           begin
-            if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or (Atom.Kind<>'L') or (Atom.Minimum<1) then Exit(False);
+            if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or (Atom.Kind<>'L') then Exit(False);
             Term.Scalar:=Atom.Literal;
             Term.BodyWidth:=1;
           end;
