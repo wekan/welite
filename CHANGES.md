@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Edit WSJF components in opened cards. Shared macOS WebKit coverage verifies score recalculation on the card and minicard, clearing an individual component, and rejection of off-scale values.
+
 - Edit MoSCoW priority in opened cards. Shared macOS WebKit coverage verifies all four priorities, clearing the priority, minicard updates, and rejection of an invalid value.
 
 - Edit the Blocked field in opened cards. Shared macOS WebKit coverage verifies blocking a card, saving its reason, updating the minicard, and clearing the block.

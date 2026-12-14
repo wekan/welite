@@ -6106,12 +6106,100 @@ begin
   Result:=Result+'</div>';
 end;
 
+const
+  WSJFParts:array[0..3] of string=('businessValue','timeCriticality','riskReduction','jobSize');
+  WSJFLabels:array[0..3] of string=('wsjf-business-value','wsjf-time-criticality','wsjf-risk-reduction','wsjf-job-size');
+  WSJFFallbacks:array[0..3] of string=('Business value','Time criticality','Risk reduction','Job size');
+  WSJFScale:array[0..6] of Integer=(1,2,3,5,8,13,20);
+
+function WSJFPoints(Fields:TJSONData;const Part:string):Integer;
+var Field:TJSONData; Number:Double; Fmt:TFormatSettings; Points:Integer;
+begin
+  Result:=0;
+  if not (Fields is TJSONObject) then Exit;
+  Field:=TJSONObject(Fields).Find(Part);
+  if Field=nil then Exit;
+  Fmt:=DefaultFormatSettings;
+  Fmt.DecimalSeparator:='.';
+  if Field is TJSONBoolean then Number:=Ord(Field.AsBoolean)
+  else if not ((Field is TJSONNumber) or (Field is TJSONString)) or
+    not TryStrToFloat(Field.AsString,Number,Fmt) then Exit;
+  for Points in WSJFScale do
+    if Number=Points then Exit(Points);
+end;
+
+function WSJFScore(Fields:TJSONData):string;
+var Points:array[0..3] of Integer; I,Size,Tenths:Integer; Fmt:TFormatSettings;
+begin
+  Result:='';
+  for I:=0 to High(WSJFParts) do
+  begin
+    Points[I]:=WSJFPoints(Fields,WSJFParts[I]);
+    if Points[I]=0 then Exit;
+  end;
+  Size:=Points[3];
+  Tenths:=(20*(Points[0]+Points[1]+Points[2])+Size) div (2*Size);
+  Fmt:=DefaultFormatSettings;
+  Fmt.DecimalSeparator:='.';
+  Result:=FloatToStr(Tenths/10,Fmt);
+end;
+
+function CardWSJFMarkup(Db:TWLDb; Words:TWLTranslator; const UserId,BoardId,CardId:string; Writable:Boolean):string;
+var SourceBoard,SourceCard,Title,Url,Raw,Score,LabelText:string; Rows:TWLRows;
+  Site,Setting,Fields:TJSONData; I,Points,Choice:Integer; CanEdit:Boolean;
+begin
+  Result:='';
+  if not BoardSettingFlag(Db,BoardId,'allowsWsjfOnCard',False) then Exit;
+  Raw:=SharedFirstDocument(Db,'settings');
+  if Raw<>'' then
+  begin
+    Site:=GetJSON(Raw);
+    try
+      Setting:=Site.FindPath('cardFieldStates.wsjf');
+      if (Setting is TJSONBoolean) and not Setting.AsBoolean then Exit;
+    finally Site.Free;end;
+  end;
+  if not ViewCardSource(Db,BoardId,CardId,SourceBoard,SourceCard) then Exit;
+  if not (BoardCanRead(Db,UserId,SourceBoard) or
+    (AssignedOnlyMember(Db,UserId,SourceBoard) and CardAssignedTo(Db,UserId,SourceBoard,SourceCard))) then Exit;
+  Rows:=Db.Query('SELECT json_extract(extra_json,''$.flow.wsjf'') FROM cards WHERE id='+QuotedStr(SourceCard)+
+    ' AND boardId='+QuotedStr(SourceBoard)+' AND json_type(extra_json,''$.flow.wsjf'')=''object'';');
+  Fields:=nil;
+  try
+    if Length(Rows)=1 then Fields:=GetJSON(Rows[0][0]);
+    Score:=WSJFScore(Fields);
+    Title:=Words.Text('wsjf-score','WSJF score');
+    Url:='/b/'+HtmlAttr(HTTPEncode(BoardId))+'/cards/'+HtmlAttr(HTTPEncode(CardId))+'/flow/wsjf';
+    CanEdit:=Writable and BoardCanWrite(Db,UserId,SourceBoard);
+    Result:='<div class="card-details-item card-details-item-flow-wsjf"><h3 class="card-details-item-title">'+E(Title);
+    if Score<>'' then Result:=Result+' <span class="card-flow-wsjf-score">'+E(Score)+'</span>';
+    Result:=Result+'</h3><div class="card-flow-wsjf-parts">';
+    for I:=0 to High(WSJFParts) do
+    begin
+      Points:=WSJFPoints(Fields,WSJFParts[I]);
+      LabelText:=E(Words.Text(WSJFLabels[I],WSJFFallbacks[I]));
+      if CanEdit then
+      begin
+        Result:=Result+'<form method="post" action="'+Url+'" up-submit up-target=".board-wrapper">'+
+          '<input type="hidden" name="component" value="'+WSJFParts[I]+'"><label class="card-flow-wsjf-part">'+
+          '<span>'+LabelText+'</span><select class="js-card-flow-wsjf js-submit-flow-field" name="wsjf" data-part="'+
+          WSJFParts[I]+'"><option value="">-</option>';
+        for Choice in WSJFScale do
+          Result:=Result+'<option value="'+IntToStr(Choice)+'"'+IfThen(Choice=Points,' selected','')+'>'+
+            IntToStr(Choice)+'</option>';
+        Result:=Result+'</select></label></form>';
+      end
+      else Result:=Result+'<div class="card-flow-wsjf-part"><span>'+LabelText+
+        '</span><span class="card-flow-value">'+IfThen(Points=0,'-',IntToStr(Points))+'</span></div>';
+    end;
+    Result:=Result+'</div></div>';
+  finally Fields.Free;end;
+end;
+
 function MinicardFlow(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string;
   const Shows: TMinicardShows): TSectionBodies;
-const WSJFParts: array[0..3] of string = ('businessValue', 'timeCriticality', 'riskReduction', 'jobSize');
 var SourceBoard, SourceCard, Caption, Title, Value, Score: string; Rows: TWLRows;
   Data, Field, WSJF: TJSONData; Flow: TJSONObject;
-  Points: array[0..3] of Integer; Number: Double; Fmt: TFormatSettings; i, Size, Tenths: Integer;
 
   function Badge(const Classes, Icon, Hint, Text: string): string;
   begin
@@ -6160,22 +6248,8 @@ begin
     end;
     WSJF := Flow.Find('wsjf');
     if not Shows.WSJF or not (WSJF is TJSONObject) then Exit;
-    Fmt := DefaultFormatSettings;
-    Fmt.DecimalSeparator := '.';
-    for i := 0 to High(WSJFParts) do
-    begin
-      Field := TJSONObject(WSJF).Find(WSJFParts[i]);
-      if Field = nil then Exit;
-      if Field is TJSONBoolean then Number := Ord(Field.AsBoolean)
-      else if not ((Field is TJSONNumber) or (Field is TJSONString)) or
-        not TryStrToFloat(Field.AsString, Number, Fmt) then Exit;
-      if (Number <> 1) and (Number <> 2) and (Number <> 3) and (Number <> 5) and
-         (Number <> 8) and (Number <> 13) and (Number <> 20) then Exit;
-      Points[i] := Trunc(Number);
-    end;
-    Size := Points[3];
-    Tenths := (20 * (Points[0] + Points[1] + Points[2]) + Size) div (2 * Size);
-    Score := FloatToStr(Tenths / 10, Fmt);
+    Score := WSJFScore(WSJF);
+    if Score = '' then Exit;
     PutSection(Result, 'wsjf', Badge('minicard-flow-wsjf', 'fa-balance-scale',
       Words.Text('wsjf-score', 'WSJF score'), Score));
   finally
@@ -10033,7 +10107,8 @@ begin
     Sections := nil;
     PutSection(Sections, 'card', ListPickerSection(Db, Words, BoardId, CardId, Card[0][8], Card[0][9], Writable) +
       CardBlockedMarkup(Db, Words, S.UserId, BoardId, CardId, Writable) +
-      CardMoscowMarkup(Db, Words, S.UserId, BoardId, CardId, Writable));
+      CardMoscowMarkup(Db, Words, S.UserId, BoardId, CardId, Writable) +
+      CardWSJFMarkup(Db, Words, S.UserId, BoardId, CardId, Writable));
     // Swimlane, Show on Card: the swimlane the card is in.
     if BoardSettingFlag(Db, BoardId, 'allowsSwimlaneNameOnCard', False) then
     begin
@@ -18865,7 +18940,11 @@ begin
   end
   else if Action = 'set-card-flow' then
   begin
-    Code := SetViewCardFlow(T, S.UserId, BoardId, CardId, P[5], Request.ContentFields.Values[P[5]], Error);
+    if P[5]='wsjf' then
+      Code := SetViewCardFlow(T, S.UserId, BoardId, CardId, 'wsjf-'+Request.ContentFields.Values['component'],
+        Request.ContentFields.Values['wsjf'], Error)
+    else
+      Code := SetViewCardFlow(T, S.UserId, BoardId, CardId, P[5], Request.ContentFields.Values[P[5]], Error);
     if Code = 200 then AnnounceToAll;
   end
   else if Action = 'set-card-kind' then

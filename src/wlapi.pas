@@ -25276,6 +25276,7 @@ begin
   if Result<>200 then Exit;
   Field:='blocked'; Flag:='allowsBlockedOnCard';
   if Part='moscow' then begin Field:='moscow'; Flag:='allowsMoscowOnCard';end;
+  if Copy(Part,1,5)='wsjf-' then begin Field:='wsjf'; Flag:='allowsWsjfOnCard';end;
   if Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
     ' AND json_extract(settings_json,'+QuotedStr('$.'+Flag)+')=1;'))<>1 then
   begin Error:='Flow field is disabled';Exit(403);end;
@@ -25314,6 +25315,20 @@ begin
     Extra:='json_remove(extra_json,''$.flow.moscow'')'
   else if (Part='moscow') and ((Value='must') or (Value='should') or (Value='could') or (Value='wont')) then
     Extra:='json_set('+Extra+',''$.flow.moscow'','+QuotedStr(Value)+')'
+  else if (Part='wsjf-businessValue') or (Part='wsjf-timeCriticality') or
+    (Part='wsjf-riskReduction') or (Part='wsjf-jobSize') then
+  begin
+    Field:=QuotedStr('$.flow.wsjf.'+Copy(Part,6,MaxInt));
+    if Value='' then Extra:='json_remove(extra_json,'+Field+')'
+    else if (Value='1') or (Value='2') or (Value='3') or (Value='5') or
+      (Value='8') or (Value='13') or (Value='20') then
+    begin
+      Extra:='CASE WHEN json_type(extra_json,''$.flow.wsjf'')=''object'' THEN extra_json ELSE json_set('+
+        Extra+',''$.flow.wsjf'',json(''{}'')) END';
+      Extra:='json_set('+Extra+','+Field+','+Value+')';
+    end
+    else begin Error:='Invalid WSJF value';Exit(400);end;
+  end
   else begin Error:='Invalid Flow field value';Exit(400);end;
   if Length(T.Db.Query('SELECT 1 WHERE '+Permission+';'))<>1 then
   begin Error:='Card access forbidden';Exit(403);end;
