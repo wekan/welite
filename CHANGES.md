@@ -1728,6 +1728,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Nullable String Template repeat coverage
 
+- Shared macOS WebKit tests verify that minicards and card details render named captures for lazy repeats of nested optional groups, including mixed CRLF and LF, and preserve the input when a required suffix is absent. [Shared tests](https://github.com/wekan/weddy/commit/d174255611fa9a3ee9b95bbb198842375a14edbf).
+
 - Verify that lazy repeats of optional named groups preserve both captures across mixed CRLF and LF line endings with and without PCRE2.
 
 - The built-in matcher measures consuming widths through nested optional groups when bounding lazy repeats. Tests cover a named capture, optional runs of different widths, case-insensitive matching, and an unchanged subject when the suffix fails.
