@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A lazy String Template range with 1,200 required nullable iterations renders an empty nested capture when the final required iteration leaves it unmatched. The shared regression passed on minicards and card details in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/76ac837bc32e79c5835cc7852ac14626181d45cc).
+
 - String Template fields render the final named capture on minicards and card details when a nullable group repeats nested variable-width alternatives. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c97ea694c373dfaf9ad5b22de9493416404a7ff0).
 
 - Card History search finds a previous title despite different casing and surrounding spaces, and treats a plus sign literally. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/7070f6808c16c9df5eb552ca3750d41b350abf97). Applying the lifecycle filter also retains the search term and returns only rows matching both controls. [Combined filter test](https://github.com/wekan/weddy/commit/b39ce09ee3d1bcfa8e09b869f39fe9c0c7ee101c).
