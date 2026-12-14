@@ -11726,6 +11726,12 @@ var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, Iteratio
     if Year<100 then Inc(Year,1900);
     if TryEncodeDate(Year,Month,Day,DateValue) then Row.Add(Key,FormatDateTime('yyyy-mm-dd',DateValue));
   end;
+  procedure ReportBlockerLoss(const Reason:string);
+  begin
+    if Length(PlanningLosses)<12000 then
+      PlanningLosses:=PlanningLosses+'/row/'+IntToStr(I+1)+'/Blocker/'+IntToStr(BlockerIndex)+
+        ': '+Reason+LineEnding;
+  end;
   procedure AddNamed(Rows: TJSONArray; const Id, Field, Value: string);
   var C: Integer;
   begin
@@ -11887,12 +11893,23 @@ begin
           else if SameText(Key,'Blocker') then
           begin
             Inc(BlockerIndex);
+            if Note='' then Continue;
             if (BlockerIndex<=Length(BlockerStatuses)) and
-              SameText(StoryCell(BlockerStatuses[BlockerIndex-1]),'resolved') then Continue;
-            if not BlockerRef.Exec(Note) then Continue;
-            Name:=Copy(BlockerRef.Match[0],2,MaxInt);
-            if not BlockerRef.ExecNext then
-              Dependencies.Add(TJSONObject.Create(['cardId',Name,'type','is-blocked-by']));
+              SameText(StoryCell(BlockerStatuses[BlockerIndex-1]),'resolved') then
+            begin
+              ReportBlockerLoss('a resolved Pivotal Tracker blocker is not imported');
+              Continue;
+            end;
+            if BlockerRef.Exec(Note) then
+            begin
+              Name:=Copy(BlockerRef.Match[0],2,MaxInt);
+              if not BlockerRef.ExecNext then
+              begin
+                Dependencies.Add(TJSONObject.Create(['cardId',Name,'type','is-blocked-by']));
+                Continue;
+              end;
+            end;
+            ReportBlockerLoss('a Pivotal Tracker blocker that names no single story (#id) is not imported');
           end
           else if (Note<>'') and SameText(Key,'Comment') then
           begin

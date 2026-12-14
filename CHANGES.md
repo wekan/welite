@@ -590,7 +590,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
-- Pivotal CSV import preserves unresolved blockers that reference one imported story as card dependencies. The shared regression verified the new local card link and that a resolved blocker creates no dependency. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/96be9ded3049aa71c841fd1dba4ce2bda854ef27).
+- Pivotal CSV import preserves unresolved blockers that reference one imported story as card dependencies. The shared regression verified the new local card link and that a resolved blocker creates no dependency. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/96be9ded3049aa71c841fd1dba4ce2bda854ef27). [The shared import report regression](https://github.com/wekan/weddy/commit/fe40b44302dda96f91197eb5c0d0587bb98f5eff) also verifies warnings for resolved blockers and blockers that reference multiple stories. It passed in macOS WebKit on both apps.
 
 - Pivotal CSV import preserves checklist completion when Task and Task Status columns are grouped separately. The shared regression verified both completed and incomplete tasks in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/016435735c825a91b53707dad8c20e4720dda4c8).
 
