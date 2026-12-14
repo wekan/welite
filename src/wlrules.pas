@@ -2990,7 +2990,7 @@ begin
 end;
 
 function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
-var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string; Deadline:Boolean; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows;
+var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string; Deadline:Boolean; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows; DisplacedMillis:Int64;
 
   function ReadValue(const Side,PropertyName:string):TJSONData;
   var Snapshot,Value:TJSONData;
@@ -3007,6 +3007,27 @@ var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string;
     if Value is TJSONObject then Result:=TJSONObject(Value).Find(PropertyName);
   end;
 
+  function DeadlineMillis(Value:TJSONData; out Millis:Int64):Boolean;
+  var Stamp:TDateTime;
+  begin
+    if Value is TJSONObject then
+    begin
+      Value:=TJSONObject(Value).Find('$date');
+      if Value is TJSONObject then
+      begin
+        Value:=TJSONObject(Value).Find('$numberLong');
+        Exit((Value is TJSONString) and TryStrToInt64(Value.AsString,Millis));
+      end;
+    end;
+    if Value is TJSONString then
+    begin
+      if not TryISO8601ToDate(Value.AsString,Stamp,True) then Exit(False);
+      Millis:=DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp);
+      Exit(True);
+    end;
+    Result:=HistoryDateMillis(Value,Millis);
+  end;
+
   function Literal(Value:TJSONData; out Sql:string):Boolean;
   var Millis:Int64;
   begin
@@ -3015,10 +3036,9 @@ var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string;
     if Deadline then
     begin
       if Value is TJSONNull then Sql:='NULL'
-      else if Value is TJSONString then Sql:=Q(Value.AsString)
       else
       begin
-        if not (Value is TJSONNumber) or not HistoryDateMillis(Value,Millis) or
+        if not DeadlineMillis(Value,Millis) or
           (Millis < -62135596800000) or (Millis > 253402300799999) then Exit;
         Sql:=Q(DateToISO8601(UnixToDateTime(Millis div 1000,True)+(Millis mod 1000)/MSecsPerDay,True));
       end;
@@ -3086,6 +3106,8 @@ begin
     if Before is TJSONBoolean then
       Expected:='json_type(extra_json,'+Path+')='+Q(Before.AsJSON);
     if Before is TJSONNull then Expected:='json_extract(extra_json,'+Path+') IS NULL';
+    if Deadline and (Direction='restore') then
+      Expected:='COALESCE(extra_json -> '+Path+',''null'')='+Q(Rows[0][0]);
     if After is TJSONNull then Expression:='json_remove(extra_json,'+Path+')'
     else Expression:='json_set(extra_json,'+Path+','+AfterSql+')';
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
@@ -3097,11 +3119,10 @@ begin
       if Deadline then
       begin
         Saved:=TJSONObject.Create(['field',Field,'value',Before.Clone]);
-        if Before is TJSONString then
+        if DeadlineMillis(Before,DisplacedMillis) then
         begin
           Saved.Delete('value');
-          Saved.Add('value',DateTimeToUnix(ISO8601ToDate(Before.AsString,True),True)*1000+
-            MilliSecondOf(ISO8601ToDate(Before.AsString,True)));
+          Saved.Add('value',DisplacedMillis);
           Saved.Add('isDate',True);
         end;
         Next:=TJSONObject.Create(['field',Field,'value',After.Clone]);

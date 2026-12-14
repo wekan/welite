@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Restore voting deadlines over stored EJSON or numeric date values. The focused macOS WebKit test passed in both apps.
+
 - Verify voting deadline History conflicts and explicit Restore. The focused macOS WebKit test passed in both apps.
 
 - Undo, redo and restore card voting deadlines. Replay updates the deadline and preserves ballots. All nine shared macOS WebKit voting tests passed in both apps.
