@@ -5302,7 +5302,7 @@ var R: TWLRows; i: Integer; Selected: Boolean; Name: string;
 begin
   R := Db.Query('SELECT l.id,COALESCE(l.name,''''),l.color,EXISTS(SELECT 1 FROM card_labels c WHERE c.cardId=' +
     QuotedStr(LabelCard) + ' AND c.labelId=l.id) FROM board_labels l WHERE l.boardId=' + QuotedStr(LabelBoard) + ';');
-  Result := '<template class="js-pop-over-template" data-pop="card-labels" data-title="' +
+  Result := '<template class="js-pop-over-template" data-pop="card-labels" data-popup="cardLabelsPopup" data-title="' +
     HtmlAttr(Words.Text('cardLabelsPopup-title', 'Labels')) + '"><ul class="edit-labels-pop-over">';
   for i := 0 to High(R) do
   begin
