@@ -2990,7 +2990,7 @@ begin
 end;
 
 function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
-var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql:string; Before,After:TJSONData; Saved,Next:TJSONObject; Current:TJSONData; Rows:TWLRows;
+var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected:string; Before,After:TJSONData; Saved,Next:TJSONObject; Current:TJSONData; Rows:TWLRows;
 
   function ReadValue(const Side,PropertyName:string):TJSONData;
   var Snapshot,Value:TJSONData;
@@ -3008,8 +3008,12 @@ var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql:string; Before,After:TJSOND
     if Value=nil then Exit;
     if Key='question' then
     begin
-      if not (Value is TJSONString) or (Trim(Value.AsString)='') or (Pos(#0,Value.AsString)>0) then Exit;
-      Sql:=Q(Value.AsString);
+      if (Field='poker') and (Value is TJSONBoolean) then Sql:='json('+Q(Value.AsJSON)+')'
+      else
+      begin
+        if not (Value is TJSONString) or (Trim(Value.AsString)='') or (Pos(#0,Value.AsString)>0) then Exit;
+        Sql:=Q(Value.AsString);
+      end;
     end
     else
     begin
@@ -3029,8 +3033,8 @@ begin
   begin
     Key:='estimation';
     if (ReadValue('previousContent','estimation')=nil) and (ReadValue('newContent','estimation')=nil) and
-      (ReadValue('previousContent','question') is TJSONString) and
-      (ReadValue('newContent','question') is TJSONString) then Key:='question';
+      (ReadValue('previousContent','question')<>nil) and
+      (ReadValue('newContent','question')<>nil) then Key:='question';
   end
   else Exit(0);
   Path:=Q('$.'+Field+'.'+Key);
@@ -3041,14 +3045,17 @@ begin
   try
     if Direction='restore' then
     begin
-      Rows:=Db.Query('SELECT json_quote(json_extract(extra_json,'+Path+')) FROM cards WHERE '+Scope+';');
-      if Length(Rows)<>1 then Exit(0);
+      Rows:=Db.Query('SELECT extra_json -> '+Path+' FROM cards WHERE '+Scope+';');
+      if (Length(Rows)<>1) or (Rows[0][0]='') then Exit(0);
       Current:=GetJSON(Rows[0][0]);
       Before:=Current;
     end;
     if not Literal(Before,BeforeSql) or not Literal(After,AfterSql) or (BeforeSql=AfterSql) then Exit(0);
+    Expected:='json_extract(extra_json,'+Path+')='+BeforeSql;
+    if Before is TJSONBoolean then
+      Expected:='json_type(extra_json,'+Path+')='+Q(Before.AsJSON);
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-      ' AND json_extract(extra_json,'+Path+')='+BeforeSql+') THEN 1 ELSE json(''Voting field changed'') END; '+
+      ' AND '+Expected+') THEN 1 ELSE json(''Voting field changed'') END; '+
       'UPDATE cards SET extra_json=json_set(extra_json,'+Path+','+AfterSql+') WHERE '+Scope+'; COMMIT;') then
     begin Db.Exec('ROLLBACK;');Exit(-2);end;
     if Direction='restore' then
