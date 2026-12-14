@@ -1054,7 +1054,9 @@ import-people-modes.e2e.js: Vikunja ZIP upload maps existing assignees and prese
 import-people-modes.e2e.js: Notion CSV upload maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Notion ZIP upload maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Plane XLSX upload maps existing assignees and preserves unmapped people
-weddy-specs/list-sync-card-copy.e2e.js
+weddy-specs/list-sync-card-copy.e2e.js: A REST card copy leaves source synchronization state on the original
+weddy-specs/list-sync-card-copy.e2e.js: Standalone list copy gives the new list its own credential identity
+weddy-specs/list-sync-card-copy.e2e.js: Cross-board swimlane copy isolates List Sync credentials and card bindings
 list-sync-estimate.e2e.js: dotted checkbox writes emit false once and removing a valued field emits an unset
 scrum-meetings.e2e.js
 weddy-specs/scrum-meeting-settings.e2e.js
