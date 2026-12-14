@@ -389,7 +389,7 @@ end;
 
 function TaigaBoard(Board:TJSONObject):string;
 var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
-  Entry,Parent,Limit,Planning,FieldDefinitions,MilestoneSlugs,MilestoneNames:TJSONObject;
+  Entry,Parent,Limit,Planning,FieldDefinitions,MilestoneSlugs,MilestoneNames,MilestoneIds:TJSONObject;
   Cards,Milestones,Statuses,Stories,Epics,Issues,Tasks,Rows,Tags,Ids,History,Comments,
   ChecklistItems,Related,PointRows:TJSONArray;
   Closed:TRegExpr;
@@ -583,7 +583,7 @@ begin
   Refs:=TJSONObject.Create; StoriesById:=TJSONObject.Create; EpicsById:=TJSONObject.Create;
   Lanes:=TJSONObject.Create; Lists:=TJSONObject.Create; Labels:=TJSONObject.Create;
   Users:=TJSONObject.Create; Sprints:=TJSONObject.Create;
-  MilestoneSlugs:=TJSONObject.Create; MilestoneNames:=TJSONObject.Create;
+  MilestoneSlugs:=TJSONObject.Create; MilestoneNames:=TJSONObject.Create; MilestoneIds:=TJSONObject.Create;
   FieldDefinitions:=TJSONObject.Create;
   Closed:=TRegExpr.Create(TerminalList);
   try
@@ -646,14 +646,25 @@ begin
       Start:=DateText(Row.Get('plannedStart',''),ISODate);
       Finish:=DateText(Row.Get('plannedEnd',''),ISODate);
       if (Start='') or (Finish='') or (Finish<Start) or (Row.Get('state','')='cancelled') then Continue;
+      Key:=Row.Get('taigaSlug','');
+      if (Key='') or (Slug(Key)<>Key) or (MilestoneSlugs.Find(Key)<>nil) then Continue;
+      MilestoneSlugs.Add(Key,True);
+      MilestoneIds.Add(Row.Get('_id',''),Key);
+    end;
+    if Rows<>nil then for I:=0 to Rows.Count-1 do
+    begin
+      Row:=Rows.Objects[I];
+      Start:=DateText(Row.Get('plannedStart',''),ISODate);
+      Finish:=DateText(Row.Get('plannedEnd',''),ISODate);
+      if (Start='') or (Finish='') or (Finish<Start) or (Row.Get('state','')='cancelled') then Continue;
       Name:=Row.Get('name','');
       if Name='' then Name:='Untitled';
       Title:=Name; Suffix:=2;
       while MilestoneNames.Find(Name)<>nil do
       begin Name:=Title+' ('+IntToStr(Suffix)+')'; Inc(Suffix); end;
       MilestoneNames.Add(Name,True);
-      Key:=Row.Get('taigaSlug','');
-      if (Key='') or (Slug(Key)<>Key) or (MilestoneSlugs.Find(Key)<>nil) then
+      Key:=MilestoneIds.Get(Row.Get('_id',''),'');
+      if Key='' then
       begin
         Title:=Slug(Name); Key:=Title; Suffix:=2;
         while MilestoneSlugs.Find(Key)<>nil do
@@ -663,8 +674,8 @@ begin
           Key:=Key+'-'+IntToStr(Suffix);
           Inc(Suffix);
         end;
+        MilestoneSlugs.Add(Key,True);
       end;
-      MilestoneSlugs.Add(Key,True);
       Sprints.Add(Row.Get('_id',''),Name);
       Milestones.Add(TJSONObject.Create(['name',Name,'slug',Key,'estimated_start',Start,
         'estimated_finish',Finish,'owner',TJSONNull.Create,'closed',Row.Get('state','')='closed',
@@ -831,7 +842,7 @@ begin
     Dump.Add('is_epics_activated',Epics.Count>0); Dump.Add('is_issues_activated',Issues.Count>0);
     Result:=Dump.FormatJSON([],2);
   finally
-    MilestoneNames.Free; MilestoneSlugs.Free; FieldDefinitions.Free; Closed.Free; Sprints.Free; Users.Free; Labels.Free; Lists.Free; Lanes.Free;
+    MilestoneIds.Free; MilestoneNames.Free; MilestoneSlugs.Free; FieldDefinitions.Free; Closed.Free; Sprints.Free; Users.Free; Labels.Free; Lists.Free; Lanes.Free;
     EpicsById.Free; StoriesById.Free; Refs.Free; Dump.Free;
   end;
 end;
