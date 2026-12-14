@@ -18991,6 +18991,10 @@ begin
                   'dueAt': GroupLabel := Words.Text('card-due', 'Due');
                   'endAt': GroupLabel := Words.Text('card-end', 'End');
                 end;
+            'deletedAt':
+              if (Row.Get('group', '') = 'lifecycle') and
+                MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane']) then
+                GroupLabel := Words.Text('history-change-removed', 'Removed');
             'archived':
               if Row.Get('group', '') = 'lifecycle' then
                 GroupLabel := Words.Text('archived', 'Archived');
