@@ -223,7 +223,7 @@ so a WeKan link opens the same page in WeLite.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).
-  Add undo, redo and restore for cross-board card position rows.
+  Add History table restore for cross-board card position rows.
   Extend History with additional restore types, row summaries and native
   undo/redo for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:

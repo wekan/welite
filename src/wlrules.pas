@@ -2878,8 +2878,8 @@ begin
   finally Policy.Free; Ids.Free; end;
 end;
 
-function ReplayCardPosition(Db:TWLDb; Row:TJSONObject; Put, Expect:TJSONData; out Error:string):Boolean;
-var BoardId, CardId, ListId, LaneId, PutSort, ExpectedSort, Reason, Scope, Destination, Stamp:string;
+function ReplayCardPosition(Db:TWLDb; const UserId:string; Row:TJSONObject; Put, Expect:TJSONData; out Error:string):Boolean;
+var BoardId, TargetBoard, RowBoard, CardId, ListId, LaneId, PutSort, ExpectedSort, Reason, Scope, Destination, Stamp:string; Code:Integer;
   function SortLiteral(Content:TJSONObject):string;
   var V:TJSONData;
   begin
@@ -2893,8 +2893,11 @@ var BoardId, CardId, ListId, LaneId, PutSort, ExpectedSort, Reason, Scope, Desti
 begin
   Result:=False; Error:='';
   if not (Put is TJSONObject) or not (Expect is TJSONObject) then Exit;
-  BoardId:=Str(Row,'boardId'); CardId:=Str(Row,'entityId');
-  if (Str(TJSONObject(Put),'boardId')<>BoardId) or (Str(TJSONObject(Expect),'boardId')<>BoardId) then Exit;
+  RowBoard:=Str(Row,'boardId'); CardId:=Str(Row,'entityId');
+  BoardId:=Str(TJSONObject(Expect),'boardId');
+  TargetBoard:=Str(TJSONObject(Put),'boardId');
+  if (BoardId='') or (TargetBoard='') or (Pos(#0,BoardId+TargetBoard+CardId)>0) or
+    ((BoardId<>RowBoard) and (TargetBoard<>RowBoard)) then Exit;
   ListId:=Str(TJSONObject(Put),'listId'); LaneId:=Str(TJSONObject(Put),'swimlaneId');
   Reason:=Str(TJSONObject(Put),'lastMoveReason');
   if (ListId='') or (LaneId='') or (Pos(#0,ListId+LaneId+Reason)>0) then Exit;
@@ -2905,6 +2908,18 @@ begin
     ' AND listId='+Q(Str(TJSONObject(Expect),'listId'))+' AND swimlaneId='+Q(Str(TJSONObject(Expect),'swimlaneId'))+
     ' AND sort IS '+ExpectedSort+' AND COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''')='+
     Q(Str(TJSONObject(Expect),'lastMoveReason'));
+  if BoardId<>TargetBoard then
+  begin
+    if not BoardCanWrite(Db,UserId,BoardId) or not BoardCanWrite(Db,UserId,TargetBoard) then
+    begin Error:='not-authorized'; Exit; end;
+    Code:=MoveCardToAnotherBoard(Db,UserId,BoardId,CardId,TargetBoard,LaneId,ListId,Reason,Error,
+      'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+      ') THEN 1 ELSE json(''Card position changed'') END; ',PutSort);
+    Result:=Code=200;
+    if Result then Error:=''
+    else if Code=403 then Error:='not-authorized' else Error:='history-conflict';
+    Exit;
+  end;
   Destination:='EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId='+Q(BoardId)+
     ' AND archived=0 AND deletedAt IS NULL AND COALESCE(swimlaneId,'''') IN ('''','+Q(LaneId)+
     ')) AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Q(LaneId)+' AND boardId='+Q(BoardId)+' AND archived=0)';
@@ -3153,7 +3168,7 @@ begin
   Result := False; Error := '';
   Prev := Row.Find('previousContent'); Next := Row.Find('newContent');
   if Direction = 'undo' then begin Put := Prev; Expect := Next; end else begin Put := Next; Expect := Prev; end;
-  if Str(Row, 'group') = 'position' then Exit(ReplayCardPosition(Db, Row, Put, Expect, Error));
+  if Str(Row, 'group') = 'position' then Exit(ReplayCardPosition(Db, UserId, Row, Put, Expect, Error));
   if Put is TJSONObject then Field := Str(TJSONObject(Put), 'field')
   else if Expect is TJSONObject then Field := Str(TJSONObject(Expect), 'field')
   else Field := '';
