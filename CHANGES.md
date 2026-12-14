@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Bulk export
 
+- A shared macOS WebKit test verified distinct Excel worksheet names for bulk-exported boards whose titles differ only by letter case.
+
 - A shared macOS WebKit test verified that repeated board IDs in a bulk request produce one Excel sheet and one Markdown ZIP entry for the selected board.
 
 - A shared macOS WebKit test verified that Excel and Markdown bulk requests targeting only an inaccessible board return HTTP 404 with an empty skipped list and do not disclose the board title.
