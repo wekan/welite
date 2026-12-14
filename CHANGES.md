@@ -2,6 +2,8 @@
 
 ## PDF search indexing
 
+- The macOS PDF indexing test verifies that a timed-out extractor discards partial text and removes its temporary input.
+
 - On Unix, PDF indexing resolves optional extractors from absolute PATH entries. The macOS regression checks that explicit current-directory entries are skipped and that extraction still uses the configured tool.
 
 - Verify that PDF text extraction falls back to MuPDF when Poppler exceeds the output byte limit. The macOS test uses controlled command-line extractors and also exercises the native PDFKit fallback.
