@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Offer to save unsaved card descriptions on Escape. Members can enable the prompt in Change Settings. The focused macOS WebKit test passed in both apps and verifies both discarding a draft and saving it across a reload.
+
 - Show list card counts on compact mobile lists before opening them. The member threshold applies to compact and expanded lists. Verified in both apps on macOS WebKit.
 
 - Show list card counts above each member’s chosen threshold. Members can set the minimum in Change Settings. A list with exactly the threshold number of cards keeps its count hidden. Verified in both apps on macOS WebKit.

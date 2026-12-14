@@ -1095,10 +1095,11 @@ const
   // Member Settings / Change Settings (userHeader.jade changeSettingsPopup):
   // each toggle's method, its profile field, and whether it is shown unless
   // turned off (hideFocusOutline stores the hiding).
-  SETTING_TOGGLES: array[0..7] of array[0..1] of string = (
+  SETTING_TOGGLES: array[0..8] of array[0..1] of string = (
     ('toggleKeepTitleTags', 'keepTitleTags'), ('toggleHideFocusOutline', 'hideFocusOutline'),
     ('toggleKeepAddCardFormOpen', 'keepAddCardFormOpen'), ('toggleTitleBracketLabel', 'titleBracketLabel'),
     ('toggleSubmitOnEnter', 'submitOnEnter'), ('toggleOpenManyCardsAtOnce', 'openManyCardsAtOnce'),
+    ('toggleRescueCardDescription', 'rescueCardDescription'),
     ('toggleChecklistDingSound', 'checklistDingSound'), ('toggleShowWeekOfYear', 'showWeekOfYear'));
 
 function KnownCalendar(const Id: string): Boolean;
@@ -1411,7 +1412,10 @@ begin
       IfThen(On_, '', ' hidden') + '></i></a></li>';
   end;
   Value := ProfileField(Db, UserId, 'showCardsCountAt');
-  Result := Result + '</ul><label for="show-cards-count-at">' +
+  Result := Result + '</ul><button class="js-rescue-card-description" type="button" role="switch" aria-checked="' +
+    IfThen(ProfileField(Db, UserId, 'rescueCardDescription') = '1', 'true', 'false') + '">' +
+    E(Words.Text('rescue-card-description', 'Show rescue dialogue before closing for unsaved card descriptions')) +
+    '</button><label for="show-cards-count-at">' +
     E(Words.Text('show-cards-minimum-count', 'Show cards count if list contains more than')) + '</label>' +
     '<input id="show-cards-count-at" type="number" min="-1" step="1" value="' +
     HtmlAttr(IfThen(Value = '', '-1', Value)) + '"><p class="js-list-count-error" role="alert" hidden></p>' +
@@ -2040,6 +2044,10 @@ begin
     // Weddy's body: weddy.js reads it for every editor of the page.
     '<body'+BodyStyle+' data-popup-close-label="' + HtmlAttr(Words.Text('close', 'Close')) + '" data-desktop-drag-handles="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
       ProfileFlag(T.Db, S.UserId, 'showDesktopDragHandles'), 'true', 'false') + '"' +
+    ' data-rescue-description-prompt="' + HtmlAttr(Words.Text('rescue-card-description-dialogue',
+      'Overwrite current card description with your changes?')) + '"' +
+    IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
+      ProfileFlag(T.Db, S.UserId, 'rescueCardDescription'), ' data-rescue-card-description="true"', '') +
     ' data-submit-on-enter="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
       ProfileFlag(T.Db, S.UserId, 'submitOnEnter'), 'true', '') + '"' +
     IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
