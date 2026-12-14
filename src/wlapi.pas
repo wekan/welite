@@ -24230,7 +24230,7 @@ end;
 
 function SortViewChecklistItems(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId: string;
   Fields: TStrings; out Error: string): Integer;
-var Order: TJSONArray; I: Integer; Id, Scope, Entries, Valid, Positions, FromId, MovedId, SourceCardId, WriteScope, Destination, SourceScope, ExtraGuard: string;
+var Order: TJSONArray; I, NewSort: Integer; Previous: TWLRows; Before, After: TJSONObject; OldSort: Double; Decimal: TFormatSettings; Id, Scope, Entries, Valid, Positions, FromId, MovedId, SourceCardId, WriteScope, Destination, SourceScope, ExtraGuard, SnapshotQuery: string;
 begin
   if ChecklistId = '' then begin Error := 'Checklist not found'; Exit(404); end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, '', Error);
@@ -24292,6 +24292,16 @@ begin
   if Length(T.Db.Query('SELECT 1 WHERE ' + Valid + ';')) <> 1 then
   begin Error := 'Invalid checklist item order'; Exit(400); end;
   Positions := '(SELECT key FROM ' + Entries + ' WHERE value=checklist_items.id)';
+  if MovedId='' then
+  begin
+    SnapshotQuery:='SELECT json_group_array(json_array(id,sort,nextSort)) FROM '+
+      '(SELECT id,sort,'+Positions+' AS nextSort FROM checklist_items WHERE '+Scope+
+      ' AND sort IS NOT '+Positions+' ORDER BY '+Positions+')';
+    Previous:=T.Db.Query(SnapshotQuery);
+    if Length(Previous)<>1 then begin Error:='Could not read checklist order';Exit(500);end;
+    Valid:=Valid+' AND ('+SnapshotQuery+')='+QuotedStr(Previous[0][0]);
+    Previous:=T.Db.Query('SELECT value->>0,value->>1,value->>2 FROM json_each('+QuotedStr(Previous[0][0])+');');
+  end;
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ' + Valid +
     ' THEN 1 ELSE json(''Checklist scope changed'') END; UPDATE checklist_items SET ' + Destination + 'sort=' + Positions +
     ',modifiedAt=' + QuotedStr(NowIso) + ' WHERE ' + WriteScope +
@@ -24299,6 +24309,20 @@ begin
     ' AND sort IS NOT ' + Positions + ')' + IfThen(MovedId<>'',' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+
       Scope+' AND id='+QuotedStr(MovedId)+')','') + ' THEN 1 ELSE json(''Checklist sort failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;'); Error := 'Could not reorder checklist items'; Exit(500); end;
+  Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+  for I:=0 to High(Previous) do
+    if TryStrToFloat(Previous[I][1],OldSort,Decimal) and TryStrToInt(Previous[I][2],NewSort) then
+    begin
+      Before:=TJSONObject.Create(['field','sort','value',OldSort]);
+      After:=TJSONObject.Create(['field','sort','value',NewSort]);
+      try
+        try
+          RecordHistoryRow(T.Db,UserId,BoardId,'checklistItem',Previous[I][0],'checklists','edited',Before,After,'','',CardId);
+        except
+          // History never fails the reorder it records.
+        end;
+      finally Before.Free;After.Free;end;
+    end;
 end;
 
 // GET checklists of a card / POST create a checklist

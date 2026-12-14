@@ -4336,7 +4336,7 @@ end;
 
 function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'): Integer;
 var Content, Value, Expected: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue, ExpectedDate: string;
-  Items: TWLRows; Before: TJSONObject; Stamp: TDateTime;
+  Items: TWLRows; Before: TJSONObject; Stamp: TDateTime; OldSort: Double; Decimal: TFormatSettings;
 begin
   BoardId := Str(Row, 'boardId');
   if not Readable.Readable(Row) or not BoardCanWrite(Db, UserId, BoardId) then Exit(-1);
@@ -4392,13 +4392,20 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
-  if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title') or (Field = 'dueAt') or (Field = 'assigneeId')) then TableName := 'checklist_items'
+  if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title') or (Field = 'dueAt') or (Field = 'assigneeId') or (Field = 'sort')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
     ((Field = 'title') or (Field = 'dueAt') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems') or (Field = 'showChecklistAtMinicard')) then TableName := 'checklists'
   else if (EntityType = 'comment') and (Field = 'text') then TableName := 'card_comments'
   else Exit(0);
   Value := TJSONObject(Content).Find('value');
   if Value = nil then Exit(0);
+  if Field = 'sort' then
+  begin
+    if (Group<>'checklists') or (Value.JSONType<>jtNumber) or IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) then Exit(0);
+    NewValue:=CanonicalHistoryValue(Value);
+    CurrentValue:='sort';
+  end
+  else
   if Field = 'assigneeId' then
   begin
     if (Group <> 'checklists') or not (Value.JSONType in [jtString, jtNull]) then Exit(0);
@@ -4442,7 +4449,13 @@ begin
       ' AND userId=' + NewValue + ' AND isActive=1)';
   Items := Db.Query('SELECT ' + CurrentValue + ' FROM ' + TableName + ' WHERE ' + Scope + ';');
   if Length(Items) <> 1 then Exit(0);
-  if Field = 'assigneeId' then OldValue := Q(Items[0][0])
+  if Field = 'sort' then
+  begin
+    Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+    if not TryStrToFloat(Items[0][0],OldSort,Decimal) then Exit(0);
+    OldValue:=FloatToStr(OldSort,Decimal);
+  end
+  else if Field = 'assigneeId' then OldValue := Q(Items[0][0])
   else if Field = 'dueAt' then OldValue := IfThen(Items[0][0] = '', 'NULL', Q(Items[0][0]))
   else if (Field = 'title') or (Field = 'text') then OldValue := Q(Items[0][0])
   else OldValue := IfThen(Items[0][0] = '1', '1', '0');
@@ -4469,6 +4482,10 @@ begin
     begin
       if IfThen(Expected.AsBoolean, '1', '0') <> OldValue then Exit(-2);
     end
+    else if Field = 'sort' then
+    begin
+      if Expected.AsFloat <> OldSort then Exit(-2);
+    end
     else if Expected.AsString <> Items[0][0] then Exit(-2);
   end;
   if Field = 'assigneeId' then Scope := Scope + ' AND COALESCE(assigneeId,'''')=' + OldValue
@@ -4493,6 +4510,7 @@ begin
     else Before.Add('value', TJSONNull.Create);
   end
   else if (Field = 'title') or (Field = 'text') or (Field = 'assigneeId') then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
+  else if Field = 'sort' then Before := TJSONObject.Create(['field',Field,'value',OldSort])
   else Before := TJSONObject.Create(['field', Field, 'value', OldValue = '1']);
   try
     try
