@@ -11689,7 +11689,7 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
     else if (Length(Value)>=10) and (Value[5]='-') and (Value[8]='-') then Row.Add(Key,Value);
   end;
 
-function PivotalImport(const Source: TJSONData): TJSONObject;
+function PivotalImport(const Source: TJSONData; IncludeScrum:Boolean=True): TJSONObject;
 const States:array[0..7] of string=('unscheduled','unstarted','planned','started','finished','delivered','accepted','rejected');
 var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards,Dependencies: TJSONArray;
@@ -11860,7 +11860,7 @@ begin
           'requestedBy',Cell('Requested By'),'sort',I,'dueComplete',SameText(Stage,'Accepted')]);
         Cards.Add(Card);
         IterationId:=Cell('Iteration');
-        if (IterationId<>'') and (Length(IterationId)<=200) and (Pos(#0,IterationId)=0) then
+        if IncludeScrum and (IterationId<>'') and (Length(IterationId)<=200) and (Pos(#0,IterationId)=0) then
         begin
           if Seen.IndexOf(IterationId)<0 then
           begin
@@ -12017,7 +12017,8 @@ begin
             Break;
           end;
       end;
-      if HasStoryPoints then
+      if not IncludeScrum then Board.Delete('scrumTransfer')
+      else if HasStoryPoints then
       begin
         Transfer.Objects['settings'].Booleans['enabled']:=Sprints.Count>0;
         Transfer.Objects['settings'].Add('estimateSource','customField');
@@ -20390,7 +20391,7 @@ begin
       else if Args.Items[2].AsString='businessmap' then Doc:=BusinessmapImport(Args.Items[0])
       else if Args.Items[2].AsString='vikunja' then Doc:=VikunjaImport(Args.Items[0])
       else if Args.Items[2].AsString='notion' then Doc:=NotionImport(Args.Items[0])
-      else if Args.Items[2].AsString='pivotal' then Doc:=PivotalImport(Args.Items[0])
+      else if Args.Items[2].AsString='pivotal' then Doc:=PivotalImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='redmine' then Doc:=RedmineImport(Args.Items[0])
       else if Args.Items[2].AsString='quire' then Doc:=QuireImport(Args.Items[0])
       else if Args.Items[2].AsString='zenkit' then Doc:=ZenkitImport(Args.Items[0])
@@ -20443,7 +20444,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['gitlab','jira','asana']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['gitlab','jira','asana','pivotal']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     not TJSONObject(Args.Items[3]).Get('scrum',True) then
   begin
     Doc:=nil;
@@ -20451,6 +20452,7 @@ begin
       try
         if Args.Items[2].AsString='gitlab' then Doc:=IssueImport(Args.Items[0],'gitlab',False)
         else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0],False)
+        else if Args.Items[2].AsString='pivotal' then Doc:=PivotalImport(Args.Items[0],False)
         else
         begin
           Doc:=ReadJira;
