@@ -3792,6 +3792,63 @@ begin
   Result:=1;
 end;
 
+function ReplayBoardBackground(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject):Integer;
+const Prefix='/cdn/storage/attachments/';
+var BoardId,Target,Current,AttachmentId,CardId,Scope,Guard,Error:string;
+  Before,After,Value:TJSONData; Saved:TJSONObject; Rows:TWLRows; Tenant:TWLTenant;
+begin
+  BoardId:=Str(Row,'boardId');
+  if (BoardId='') or (Pos(#0,BoardId)>0) or (Str(Row,'entityId')<>BoardId) then Exit(0);
+  if not BoardCanAdmin(Db,UserId,BoardId) then Exit(-1);
+  Before:=Row.Find('previousContent'); After:=Row.Find('newContent');
+  if Direction='undo' then begin Before:=After;After:=Row.Find('previousContent');end;
+  if not (Before is TJSONObject) or not (After is TJSONObject) or
+    (Str(TJSONObject(Before),'field')<>'backgroundImageURL') or
+    (Str(TJSONObject(After),'field')<>'backgroundImageURL') then Exit(0);
+  Value:=TJSONObject(After).Find('value');
+  if not (Value is TJSONString) or (Pos(#0,Value.AsString)>0) then Exit(0);
+  Target:=Value.AsString;
+  Scope:='id='+Q(BoardId);
+  Rows:=Db.Query('SELECT COALESCE(backgroundImageURL,'''') FROM boards WHERE '+Scope+';');
+  if Length(Rows)<>1 then Exit(0);
+  Current:=Rows[0][0];
+  if (Direction<>'restore') and (Str(TJSONObject(Before),'value')<>Current) then Exit(-2);
+  if Current=Target then Exit(0);
+  Guard:='EXISTS(SELECT 1 FROM boards WHERE '+Scope+' AND COALESCE(backgroundImageURL,'''')='+Q(Current)+')';
+  AttachmentId:='';
+  if Target<>'' then
+  begin
+    if Copy(Target,1,Length(Prefix))<>Prefix then Exit(0);
+    AttachmentId:=Copy(Target,Length(Prefix)+1,MaxInt);
+    if AttachmentId='' then Exit(0);
+    Rows:=Db.Query('SELECT COALESCE(cardId,'''') FROM attachments WHERE id='+Q(AttachmentId)+
+      ' AND boardId='+Q(BoardId)+' AND '+LiveAttachmentSQL(Db)+';');
+    if Length(Rows)<>1 then Exit(0);
+    CardId:=Rows[0][0];
+    Tenant:=Default(TWLTenant);Tenant.Db:=Db;
+    if ViewImageAttachment(Tenant,BoardId,CardId,AttachmentId,Error)<>200 then Exit(0);
+    Guard:=Guard+' AND EXISTS(SELECT 1 FROM attachments WHERE id='+Q(AttachmentId)+
+      ' AND boardId='+Q(BoardId)+' AND '+LiveAttachmentSQL(Db)+')';
+  end;
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+    ' THEN 1 ELSE json(''Background changed'') END; UPDATE boards SET backgroundImageURL='+Q(Target)+
+    ',backgroundImageId='+Q(AttachmentId)+' WHERE '+Scope+'; COMMIT;') then
+  begin Db.Exec('ROLLBACK;');Exit(-2);end;
+  if Direction='restore' then
+  begin
+    Saved:=TJSONObject.Create(['field','backgroundImageURL','value',Current]);
+    try
+      try
+        RecordHistoryRow(Db,UserId,BoardId,'board',BoardId,'attachments','restored',
+          Saved,After,Str(Row,'_id'),UserId,'');
+      except
+        // History never fails the restore it records.
+      end;
+    finally Saved.Free;end;
+  end;
+  Result:=1;
+end;
+
 function ReplayBoardLabel(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;out Error:string):Boolean;
 var BoardId,LabelId,RowId,Board,LabelKey,Permission,Guard,Mutation,Raw,Tbl,Scope,
     Assignments,CardIds,LabelsQuery,HistoryColumn,HistoryScope,Patch:string;
@@ -6910,6 +6967,14 @@ begin
         if Row = nil then begin Inc(Skipped); Continue; end;
         Before := nil; After := nil;
         try
+          if (Str(Row,'entityType')='board') and (Str(Row,'group')='attachments') then
+          begin
+            Done:=ReplayBoardBackground(T.Db,UserId,'restore',Row);
+            if Done=-2 then Exit(MethodError(409,'history-conflict','It changed after this history entry',Answer));
+            if Done=-1 then Exit(MethodError(403,'not-authorized','Only a board admin can change the background.',Answer));
+            if Done=1 then begin Inc(Restored);AnnounceToAll;end else Inc(Skipped);
+            Continue;
+          end;
           if (Str(Row,'entityType')='board') and (Str(Row,'group')='labels') then
           begin
             Applied:=ReplayBoardLabel(T.Db,UserId,'restore',Row,Error);
@@ -7109,6 +7174,13 @@ begin
     begin
       MethodError(409,'scrum-history-request-unsupported','Selected History entry is not Scrum',Answer);
       Exit(SaveReceipt(409));
+    end
+    else if (Str(Row,'entityType')='board') and (Str(Row,'group')='attachments') then
+    begin
+      Done:=ReplayBoardBackground(T.Db,UserId,Direction,Row);
+      Applied:=Done=1;
+      if Done=-2 then Error:='history-conflict';
+      if Done=-1 then Error:='not-authorized';
     end
     else if (Str(Row,'entityType')='board') and (Str(Row,'group')='labels') then
     begin
