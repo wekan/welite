@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify Planning Poker replay without a deadline. Replay clears ballots and preserves the estimate without adding a deadline History row. The focused macOS WebKit test passed in both apps.
+
 - Support starting a fresh Planning Poker round. `cards.replayPoker` clears ballots and the deadline, preserves the estimate and voting settings, and records the deadline change. The focused macOS WebKit test passed in both apps.
 
 - Verify repeated voting deadline saves avoid duplicate History. The focused macOS WebKit test passed in both apps.
