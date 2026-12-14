@@ -588,6 +588,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- The shared Pivotal CSV regression verifies that two imported sprints claiming the same iteration number receive distinct numbers on export. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/06f228f92f4d606c81f8b27e256e43798abe6dd4).
+
 - The shared Pivotal CSV test verifies that exporting one card preserves its full-board iteration number, even when a sprint outside the scope reserves a conflicting number. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f11c5c9136182ada3a0d20757747694126557c50).
 
 - The shared Pivotal regression verifies that an imported iteration keeps its number even when a local sprint sorts earlier and would otherwise take that number. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c16478835f802d59d3b5d73e8b3b3addac947e58).
