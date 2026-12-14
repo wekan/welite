@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Edit the Blocked field in opened cards. Shared macOS WebKit coverage verifies blocking a card, saving its reason, updating the minicard, and clearing the block.
+
 - Open Markdown card links from editable descriptions in the same tab. The upstream macOS WebKit test passed in both apps.
 
 - Match the WeKan Creator toggle in minicard settings. The upstream macOS WebKit test verifies that older boards show the creator avatar only after the user enables it.

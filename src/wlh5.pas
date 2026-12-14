@@ -6025,6 +6025,46 @@ begin
         E(Row[0]) + '</div>';
 end;
 
+function CardBlockedMarkup(Db:TWLDb; Words:TWLTranslator; const UserId,BoardId,CardId:string; Writable:Boolean):string;
+var SourceBoard,SourceCard,Title,Url,Raw:string; Rows:TWLRows; Blocked:Boolean; Site,Setting:TJSONData;
+begin
+  Result:='';
+  if not BoardSettingFlag(Db,BoardId,'allowsBlockedOnCard',False) then Exit;
+  Raw:=SharedFirstDocument(Db,'settings');
+  if Raw<>'' then
+  begin
+    Site:=GetJSON(Raw);
+    try
+      Setting:=Site.FindPath('cardFieldStates.blocked');
+      if (Setting is TJSONBoolean) and not Setting.AsBoolean then Exit;
+    finally Site.Free;end;
+  end;
+  if not ViewCardSource(Db,BoardId,CardId,SourceBoard,SourceCard) then Exit;
+  if not (BoardCanRead(Db,UserId,SourceBoard) or
+    (AssignedOnlyMember(Db,UserId,SourceBoard) and CardAssignedTo(Db,UserId,SourceBoard,SourceCard))) then Exit;
+  Rows:=Db.Query('SELECT json_type(extra_json,''$.flow.blocked''),json_extract(extra_json,''$.flow.blockedReason''),'+
+    'json_extract(extra_json,''$.flow.blockedAt'') FROM cards WHERE id='+QuotedStr(SourceCard)+
+    ' AND boardId='+QuotedStr(SourceBoard)+';');
+  if Length(Rows)<>1 then Exit;
+  Blocked:=Rows[0][0]='true';
+  Title:=E(Words.Text('card-blocked','Blocked'));
+  Url:='/b/'+HtmlAttr(HTTPEncode(BoardId))+'/cards/'+HtmlAttr(HTTPEncode(CardId))+'/flow/';
+  Result:='<div class="card-details-item card-details-item-flow-blocked"><h3 class="card-details-item-title">'+Title+'</h3>';
+  if Writable and BoardCanWrite(Db,UserId,SourceBoard) then
+  begin
+    Result:=Result+'<form method="post" action="'+Url+'blocked" up-submit up-target=".board-wrapper"><label>'+
+      '<input class="js-card-flow-blocked js-submit-blocked-field" type="checkbox" name="blocked"'+
+      IfThen(Blocked,' checked','')+'> '+Title+'</label></form>';
+    if Blocked then Result:=Result+'<form method="post" action="'+Url+'reason" up-submit up-target=".board-wrapper">'+
+      '<input class="js-card-flow-blocked-reason js-submit-blocked-field" name="reason" type="text" maxlength="1000" value="'+
+      HtmlAttr(Rows[0][1])+'" aria-label="'+HtmlAttr(Words.Text('card-blocked-reason','Blocked reason'))+'"></form>';
+  end
+  else if Blocked then Result:=Result+'<span class="card-flow-blocked-text">'+Title+' '+E(Rows[0][1])+'</span>';
+  if Blocked and (Rows[0][2]<>'') then Result:=Result+'<time class="card-flow-blocked-since" datetime="'+
+    HtmlAttr(Rows[0][2])+'">'+E(Rows[0][2])+'</time>';
+  Result:=Result+'</div>';
+end;
+
 function MinicardFlow(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string;
   const Shows: TMinicardShows): TSectionBodies;
 const WSJFParts: array[0..3] of string = ('businessValue', 'timeCriticality', 'riskReduction', 'jobSize');
@@ -9950,7 +9990,8 @@ begin
     TextEditor := Writable and BoardCanEditCardText(Db, S.UserId, BoardId);
     CanCreateLabel := Writable and BoardCanCreateLabel(Db, S.UserId, BoardId);
     Sections := nil;
-    PutSection(Sections, 'card', ListPickerSection(Db, Words, BoardId, CardId, Card[0][8], Card[0][9], Writable));
+    PutSection(Sections, 'card', ListPickerSection(Db, Words, BoardId, CardId, Card[0][8], Card[0][9], Writable) +
+      CardBlockedMarkup(Db, Words, S.UserId, BoardId, CardId, Writable));
     // Swimlane, Show on Card: the swimlane the card is in.
     if BoardSettingFlag(Db, BoardId, 'allowsSwimlaneNameOnCard', False) then
     begin
@@ -18693,6 +18734,7 @@ begin
   else if (n = 5) and (P[2] = 'members') then Action := 'remove-member'
   else if n = 3 then Action := 'add-card'
   else if (n = 5) and (P[4] = 'title') then Action := 'rename-card'
+  else if (n = 6) and (P[4] = 'flow') then Action := 'set-card-blocked'
   else if (n = 5) and (P[4] = 'kind') then Action := 'set-card-kind'
   else if (n = 6) and (P[4] = 'flowtime') then Action := 'set-flowtime'
   else if (n = 6) and (P[4] = 'pomodoro') then Action := 'set-pomodoro'
@@ -18777,6 +18819,11 @@ begin
   else if Action = 'set-flowtime' then
   begin
     Code := SetViewFlowtime(T, S.UserId, BoardId, CardId, P[5], Error);
+    if Code = 200 then AnnounceToAll;
+  end
+  else if Action = 'set-card-blocked' then
+  begin
+    Code := SetViewCardBlocked(T, S.UserId, BoardId, CardId, P[5], Request.ContentFields.Values[P[5]], Error);
     if Code = 200 then AnnounceToAll;
   end
   else if Action = 'set-card-kind' then
