@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist item assignee History
 
+- History can restore, undo and redo checklist item assignments for active board members and clear assignments. The shared macOS WebKit test passed in both apps.
+
 - History records when a checklist item is assigned or cleared and shows the active board member’s username. The shared macOS WebKit test passed in both apps.
 
 ## Checklist deadline History

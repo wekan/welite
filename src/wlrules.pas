@@ -4166,13 +4166,25 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
-  if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title') or (Field = 'dueAt')) then TableName := 'checklist_items'
+  if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title') or (Field = 'dueAt') or (Field = 'assigneeId')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
     ((Field = 'title') or (Field = 'dueAt') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems') or (Field = 'showChecklistAtMinicard')) then TableName := 'checklists'
   else if (EntityType = 'comment') and (Field = 'text') then TableName := 'card_comments'
   else Exit(0);
   Value := TJSONObject(Content).Find('value');
   if Value = nil then Exit(0);
+  if Field = 'assigneeId' then
+  begin
+    if (Group <> 'checklists') or not (Value.JSONType in [jtString, jtNull]) then Exit(0);
+    NewValue := 'NULL';
+    if (Value.JSONType = jtString) and (Value.AsString <> '') then
+    begin
+      if Pos(#0, Value.AsString) > 0 then Exit(0);
+      NewValue := Q(Value.AsString);
+    end;
+    CurrentValue := 'assigneeId';
+  end
+  else
   if Field = 'dueAt' then
   begin
     if (Group <> 'checklists') or not HistoryDateLiteral(Content, Field, NewValue) then Exit(0);
@@ -4199,12 +4211,25 @@ begin
   if EntityType = 'checklistItem' then
     Scope := Scope + ' AND EXISTS(SELECT 1 FROM checklists l WHERE l.cardId=checklist_items.cardId' +
       ' AND l.id=checklist_items.checklistId AND (l.boardId IS NULL OR l.boardId=' + Q(BoardId) + '))';
+  if (Field = 'assigneeId') and (NewValue <> 'NULL') then
+    Scope := Scope + ' AND EXISTS(SELECT 1 FROM board_members WHERE boardId=' + Q(BoardId) +
+      ' AND userId=' + NewValue + ' AND isActive=1)';
   Items := Db.Query('SELECT ' + CurrentValue + ' FROM ' + TableName + ' WHERE ' + Scope + ';');
   if Length(Items) <> 1 then Exit(0);
-  if Field = 'dueAt' then OldValue := IfThen(Items[0][0] = '', 'NULL', Q(Items[0][0]))
+  if Field = 'assigneeId' then OldValue := Q(Items[0][0])
+  else if Field = 'dueAt' then OldValue := IfThen(Items[0][0] = '', 'NULL', Q(Items[0][0]))
   else if (Field = 'title') or (Field = 'text') then OldValue := Q(Items[0][0])
   else OldValue := IfThen(Items[0][0] = '1', '1', '0');
-  if (Direction <> 'restore') and (Field = 'dueAt') then
+  if (Direction <> 'restore') and (Field = 'assigneeId') then
+  begin
+    if not (Expected is TJSONObject) or (Str(TJSONObject(Expected), 'field') <> Field) then Exit(0);
+    Expected := TJSONObject(Expected).Find('value');
+    if (Expected = nil) or not (Expected.JSONType in [jtString, jtNull]) then Exit(0);
+    if (Expected.JSONType = jtNull) then ExpectedDate := ''
+    else ExpectedDate := Expected.AsString;
+    if ExpectedDate <> Items[0][0] then Exit(-2);
+  end
+  else if (Direction <> 'restore') and (Field = 'dueAt') then
   begin
     if not HistoryDateLiteral(Expected, Field, ExpectedDate) then Exit(0);
     if ExpectedDate <> OldValue then Exit(-2);
@@ -4220,7 +4245,8 @@ begin
     end
     else if Expected.AsString <> Items[0][0] then Exit(-2);
   end;
-  Scope := Scope + ' AND ' + CurrentValue + IfThen(Field = 'dueAt', ' IS ', '=') + OldValue;
+  if Field = 'assigneeId' then Scope := Scope + ' AND COALESCE(assigneeId,'''')=' + OldValue
+  else Scope := Scope + ' AND ' + CurrentValue + IfThen(Field = 'dueAt', ' IS ', '=') + OldValue;
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE ' +
     Scope + ') THEN 1 ELSE json(''Card entry changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' +
     NewValue + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; COMMIT;') then
@@ -4240,7 +4266,7 @@ begin
     end
     else Before.Add('value', TJSONNull.Create);
   end
-  else if (Field = 'title') or (Field = 'text') then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
+  else if (Field = 'title') or (Field = 'text') or (Field = 'assigneeId') then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
   else Before := TJSONObject.Create(['field', Field, 'value', OldValue = '1']);
   try
     try
