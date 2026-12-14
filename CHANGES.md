@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Attachment upload History
 
+- Setting or clearing the board background image now records the previous and new values in board History. Both focused macOS WebKit tests passed in both apps.
+
 - Shared macOS WebKit coverage verifies that restoring a cover whose image has been deleted preserves the current replacement cover in both apps.
 
 - Cover changes show the previous and new filenames in card History. The shared macOS WebKit test passed in both apps.

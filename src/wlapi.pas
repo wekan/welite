@@ -25571,7 +25571,7 @@ begin
 end;
 
 function SetViewBoardBackground(const T:TWLTenant;const UserId,BoardId,CardId,AttachmentId:string;out Error:string):Integer;
-var Url,NextUrl,NextId:string;
+var Url,NextUrl,NextId,Previous,Scope:string; Rows:TWLRows; Before,After:TJSONObject;
 begin
   Error:='';
   if (BoardId='') or (UserId='') or (Pos(#0,BoardId+CardId+UserId)>0) or not BoardCanRead(T.Db,UserId,BoardId) then
@@ -25580,13 +25580,27 @@ begin
   Result:=ViewImageAttachment(T,BoardId,CardId,AttachmentId,Error);
   if Result<>200 then Exit;
   Url:='/cdn/storage/attachments/'+AttachmentId;
-  if Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND backgroundImageURL='+QuotedStr(Url)+';'))=1 then
-  begin NextUrl:='''''';NextId:='''''';end
-  else begin NextUrl:=QuotedStr(Url);NextId:=QuotedStr(AttachmentId);end;
-  if not T.Db.Exec('BEGIN IMMEDIATE; UPDATE boards SET backgroundImageURL='+NextUrl+',backgroundImageId='+NextId+' WHERE id='+
-    QuotedStr(BoardId)+'; SELECT CASE WHEN (SELECT count(*) FROM boards WHERE id='+QuotedStr(BoardId)+' AND COALESCE(backgroundImageURL,'''')='+
-    NextUrl+')=1 THEN 1 ELSE json(''Background failed'') END; COMMIT;') then
-  begin T.Db.Exec('ROLLBACK;');Error:='Could not set the background';Exit(500);end;
+  Scope:='id='+QuotedStr(BoardId);
+  Rows:=T.Db.Query('SELECT COALESCE(backgroundImageURL,'''') FROM boards WHERE '+Scope+';');
+  if Length(Rows)<>1 then begin Error:='Board not found';Exit(404);end;
+  Previous:=Rows[0][0];
+  if Previous=Url then begin NextUrl:='';NextId:='';end
+  else begin NextUrl:=Url;NextId:=AttachmentId;end;
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM boards WHERE '+Scope+
+    ' AND COALESCE(backgroundImageURL,'''')='+QuotedStr(Previous)+') THEN 1 ELSE json(''Background changed'') END; '+
+    'UPDATE boards SET backgroundImageURL='+QuotedStr(NextUrl)+',backgroundImageId='+QuotedStr(NextId)+' WHERE '+Scope+
+    '; SELECT CASE WHEN EXISTS(SELECT 1 FROM boards WHERE '+Scope+' AND COALESCE(backgroundImageURL,'''')='+
+    QuotedStr(NextUrl)+') THEN 1 ELSE json(''Background failed'') END; COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not set the background';Exit(409);end;
+  Before:=TJSONObject.Create(['field','backgroundImageURL','value',Previous]);
+  After:=TJSONObject.Create(['field','backgroundImageURL','value',NextUrl]);
+  try
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,'board',BoardId,'attachments','edited',Before,After,'','','');
+    except
+      // History never fails the background change it records.
+    end;
+  finally Before.Free;After.Free;end;
 end;
 
 function ViewUsernameValid(const Username:string):Boolean;
