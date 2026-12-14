@@ -2424,6 +2424,9 @@ begin
   if not TryStrToInt64(Rows[0][1],Width) or (Width<200) then Width:=220;
   Reply:=TJSONObject.Create;
   try
+    Order:=TJSONArray.Create;
+    Reply.Add('keys',Order);
+    for ViewKey in SupportedViews do Order.Add(ViewKey);
     Reply.Add('autoWidth',Rows[0][0]='true');
     Reply.Add('defaultListWidth',Width);
     for I:=Low(DefaultFields) to High(DefaultFields) do
