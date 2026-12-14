@@ -932,7 +932,8 @@ begin
   if Separator > 0 then Result := Copy(MimeType, 1, Separator - 1)
   else Result := MimeType;
   Result := LowerCase(Trim(Result));
-  if Result = 'image/x-png' then Result := 'image/png';
+  if Result = 'image/x-png' then Result := 'image/png'
+  else if Result = 'image/jpg' then Result := 'image/jpeg';
 end;
 
 function IsIcon(const MimeType: string): Boolean;
