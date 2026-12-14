@@ -253,7 +253,7 @@ function SetViewPomodoro(const T:TWLTenant;const UserId,BoardId,CardId,Action,Mi
   out Error:string):Integer;
 function FlowtimeDate(const Raw:string;out Stamp:TDateTime):Boolean;
 function SetViewFlowtime(const T:TWLTenant;const UserId,BoardId,CardId,Action:string;out Error:string):Integer;
-function SetViewCardBlocked(const T:TWLTenant;const UserId,BoardId,CardId,Part,Value:string;out Error:string):Integer;
+function SetViewCardFlow(const T:TWLTenant;const UserId,BoardId,CardId,Part,Value:string;out Error:string):Integer;
 function SetViewCardKind(const T:TWLTenant;const UserId,BoardId,CardId,Kind:string;out Error:string):Integer;
 function RenameViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out Error:string):Integer;
 // A list added from a view, as WeKan's createListAfter adds one
@@ -25269,23 +25269,24 @@ begin
   Result:=200;
 end;
 
-function SetViewCardBlocked(const T:TWLTenant;const UserId,BoardId,CardId,Part,Value:string;out Error:string):Integer;
-var TargetBoard,TargetCard,Scope,Extra,Permission,Site:string; Policy:TFieldPolicy; Setting:TJSONData;
+function SetViewCardFlow(const T:TWLTenant;const UserId,BoardId,CardId,Part,Value:string;out Error:string):Integer;
+var TargetBoard,TargetCard,Scope,Extra,Permission,Site,Field,Flag:string; Policy:TFieldPolicy; Setting,FieldState:TJSONData;
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
+  Field:='blocked'; Flag:='allowsBlockedOnCard';
+  if Part='moscow' then begin Field:='moscow'; Flag:='allowsMoscowOnCard';end;
   if Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
-    ' AND json_extract(settings_json,''$.allowsBlockedOnCard'')=1;'))<>1 then
-  begin Error:='Blocked field is disabled';Exit(403);end;
+    ' AND json_extract(settings_json,'+QuotedStr('$.'+Flag)+')=1;'))<>1 then
+  begin Error:='Flow field is disabled';Exit(403);end;
   Site:=SharedFirstDocument(T.Db,'settings');
   if Site<>'' then
   begin
     Setting:=GetJSON(Site);
     try
-      if (Setting.FindPath('cardFieldStates.blocked')<>nil) and
-        (Setting.FindPath('cardFieldStates.blocked').JSONType=jtBoolean) and
-        not Setting.FindPath('cardFieldStates.blocked').AsBoolean then
-      begin Error:='Blocked field is disabled';Exit(403);end;
+      FieldState:=Setting.FindPath('cardFieldStates.'+Field);
+      if (FieldState is TJSONBoolean) and not FieldState.AsBoolean then
+      begin Error:='Flow field is disabled';Exit(403);end;
     finally Setting.Free;end;
   end;
   if not ViewCardSource(T.Db,BoardId,CardId,TargetBoard,TargetCard) then
@@ -25309,11 +25310,15 @@ begin
     Extra:='json_set('+Extra+',''$.flow.blockedReason'','+QuotedStr(Trim(Value))+')';
     Scope:=Scope+' AND json_type(extra_json,''$.flow.blocked'')=''true''';
   end
-  else begin Error:='Invalid Blocked field value';Exit(400);end;
+  else if (Part='moscow') and (Value='') then
+    Extra:='json_remove(extra_json,''$.flow.moscow'')'
+  else if (Part='moscow') and ((Value='must') or (Value='should') or (Value='could') or (Value='wont')) then
+    Extra:='json_set('+Extra+',''$.flow.moscow'','+QuotedStr(Value)+')'
+  else begin Error:='Invalid Flow field value';Exit(400);end;
   if Length(T.Db.Query('SELECT 1 WHERE '+Permission+';'))<>1 then
   begin Error:='Card access forbidden';Exit(403);end;
   if not T.Db.Exec('UPDATE cards SET extra_json='+Extra+' WHERE '+Scope+' AND ('+Permission+');') then
-  begin Error:='Could not save Blocked field';Exit(500);end;
+  begin Error:='Could not save Flow field';Exit(500);end;
   Result:=200;
 end;
 

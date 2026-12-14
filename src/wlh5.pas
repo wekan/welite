@@ -6053,15 +6053,56 @@ begin
   if Writable and BoardCanWrite(Db,UserId,SourceBoard) then
   begin
     Result:=Result+'<form method="post" action="'+Url+'blocked" up-submit up-target=".board-wrapper"><label>'+
-      '<input class="js-card-flow-blocked js-submit-blocked-field" type="checkbox" name="blocked"'+
+      '<input class="js-card-flow-blocked js-submit-flow-field" type="checkbox" name="blocked"'+
       IfThen(Blocked,' checked','')+'> '+Title+'</label></form>';
     if Blocked then Result:=Result+'<form method="post" action="'+Url+'reason" up-submit up-target=".board-wrapper">'+
-      '<input class="js-card-flow-blocked-reason js-submit-blocked-field" name="reason" type="text" maxlength="1000" value="'+
+      '<input class="js-card-flow-blocked-reason js-submit-flow-field" name="reason" type="text" maxlength="1000" value="'+
       HtmlAttr(Rows[0][1])+'" aria-label="'+HtmlAttr(Words.Text('card-blocked-reason','Blocked reason'))+'"></form>';
   end
   else if Blocked then Result:=Result+'<span class="card-flow-blocked-text">'+Title+' '+E(Rows[0][1])+'</span>';
   if Blocked and (Rows[0][2]<>'') then Result:=Result+'<time class="card-flow-blocked-since" datetime="'+
     HtmlAttr(Rows[0][2])+'">'+E(Rows[0][2])+'</time>';
+  Result:=Result+'</div>';
+end;
+
+function CardMoscowMarkup(Db:TWLDb; Words:TWLTranslator; const UserId,BoardId,CardId:string; Writable:Boolean):string;
+const Choices:array[0..3] of string=('must','should','could','wont');
+var SourceBoard,SourceCard,Title,Url,Raw,Value,Choice:string; Rows:TWLRows; Site,Setting:TJSONData;
+begin
+  Result:='';
+  if not BoardSettingFlag(Db,BoardId,'allowsMoscowOnCard',False) then Exit;
+  Raw:=SharedFirstDocument(Db,'settings');
+  if Raw<>'' then
+  begin
+    Site:=GetJSON(Raw);
+    try
+      Setting:=Site.FindPath('cardFieldStates.moscow');
+      if (Setting is TJSONBoolean) and not Setting.AsBoolean then Exit;
+    finally Site.Free;end;
+  end;
+  if not ViewCardSource(Db,BoardId,CardId,SourceBoard,SourceCard) then Exit;
+  if not (BoardCanRead(Db,UserId,SourceBoard) or
+    (AssignedOnlyMember(Db,UserId,SourceBoard) and CardAssignedTo(Db,UserId,SourceBoard,SourceCard))) then Exit;
+  Rows:=Db.Query('SELECT json_extract(extra_json,''$.flow.moscow'') FROM cards WHERE id='+QuotedStr(SourceCard)+
+    ' AND boardId='+QuotedStr(SourceBoard)+';');
+  if Length(Rows)<>1 then Exit;
+  Value:=Rows[0][0];
+  Title:=Words.Text('moscow-priority','MoSCoW priority');
+  Url:='/b/'+HtmlAttr(HTTPEncode(BoardId))+'/cards/'+HtmlAttr(HTTPEncode(CardId))+'/flow/moscow';
+  Result:='<div class="card-details-item card-details-item-flow-moscow"><h3 class="card-details-item-title">'+E(Title)+'</h3>';
+  if Writable and BoardCanWrite(Db,UserId,SourceBoard) then
+  begin
+    Result:=Result+'<form method="post" action="'+Url+'" up-submit up-target=".board-wrapper">'+
+      '<select class="js-card-flow-moscow js-submit-flow-field" name="moscow" aria-label="'+
+      HtmlAttr(Title)+'"><option value="">-</option>';
+    for Choice in Choices do
+      Result:=Result+'<option value="'+Choice+'"'+IfThen(Value=Choice,' selected','')+'>'+
+        E(Words.Text('moscow-'+Choice,Choice))+'</option>';
+    Result:=Result+'</select></form>';
+  end
+  else
+    for Choice in Choices do
+      if Value=Choice then Result:=Result+'<span class="card-flow-value">'+E(Words.Text('moscow-'+Choice,Choice))+'</span>';
   Result:=Result+'</div>';
 end;
 
@@ -9991,7 +10032,8 @@ begin
     CanCreateLabel := Writable and BoardCanCreateLabel(Db, S.UserId, BoardId);
     Sections := nil;
     PutSection(Sections, 'card', ListPickerSection(Db, Words, BoardId, CardId, Card[0][8], Card[0][9], Writable) +
-      CardBlockedMarkup(Db, Words, S.UserId, BoardId, CardId, Writable));
+      CardBlockedMarkup(Db, Words, S.UserId, BoardId, CardId, Writable) +
+      CardMoscowMarkup(Db, Words, S.UserId, BoardId, CardId, Writable));
     // Swimlane, Show on Card: the swimlane the card is in.
     if BoardSettingFlag(Db, BoardId, 'allowsSwimlaneNameOnCard', False) then
     begin
@@ -18734,7 +18776,7 @@ begin
   else if (n = 5) and (P[2] = 'members') then Action := 'remove-member'
   else if n = 3 then Action := 'add-card'
   else if (n = 5) and (P[4] = 'title') then Action := 'rename-card'
-  else if (n = 6) and (P[4] = 'flow') then Action := 'set-card-blocked'
+  else if (n = 6) and (P[4] = 'flow') then Action := 'set-card-flow'
   else if (n = 5) and (P[4] = 'kind') then Action := 'set-card-kind'
   else if (n = 6) and (P[4] = 'flowtime') then Action := 'set-flowtime'
   else if (n = 6) and (P[4] = 'pomodoro') then Action := 'set-pomodoro'
@@ -18821,9 +18863,9 @@ begin
     Code := SetViewFlowtime(T, S.UserId, BoardId, CardId, P[5], Error);
     if Code = 200 then AnnounceToAll;
   end
-  else if Action = 'set-card-blocked' then
+  else if Action = 'set-card-flow' then
   begin
-    Code := SetViewCardBlocked(T, S.UserId, BoardId, CardId, P[5], Request.ContentFields.Values[P[5]], Error);
+    Code := SetViewCardFlow(T, S.UserId, BoardId, CardId, P[5], Request.ContentFields.Values[P[5]], Error);
     if Code = 200 then AnnounceToAll;
   end
   else if Action = 'set-card-kind' then
