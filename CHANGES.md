@@ -1,5 +1,9 @@
 # ChangeLog
 
+## PDF search indexing
+
+- Verify that PDF text extraction falls back to MuPDF when Poppler exceeds the output byte limit. The macOS test uses controlled command-line extractors and also exercises the native PDFKit fallback.
+
 ## List Sync copy coverage
 
 - Shared macOS WebKit coverage verifies that a cross-board REST list copy preserves the matching destination list’s sync configuration, credential cleanup state and previous write-back error. [Shared test](https://github.com/wekan/weddy/commit/198909d815c1b628935c07de4cc193f3d1db2315).

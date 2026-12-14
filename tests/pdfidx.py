@@ -57,6 +57,8 @@ printf 'preferred\n'
     subprocess.run([work / 'probe', 'preferred'], env=env, check=True)
     extractor('pdftotext', "printf 'partial text\n'\nexit 1\n")
     subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
+    extractor('pdftotext', "printf '%01025d' 0\n")
+    subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
     extractor('pdftotext', 'exit 0\n')
     subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
     (second / 'pdftotext').unlink()
