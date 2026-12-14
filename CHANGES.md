@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Database health probe
 
+- Verify that the isolated test server returns an empty HTTP 503 with caching disabled while the tenant database directory is unavailable, then returns HTTP 200 after the directory is restored.
+
 - Add an anonymous `/healthz` endpoint. The upstream health probe spec passed in both apps on macOS WebKit.
 
 ## List Sync and card copies
