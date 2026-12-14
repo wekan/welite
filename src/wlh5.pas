@@ -3023,6 +3023,14 @@ end;
 // The kind of preview WeKan's attachmentViewer gives a file: a raster image
 // in the overlay, as the file route serves only those inline
 // (SendStoredDownload); anything else is opened, and so downloaded, in its own tab.
+function IsPdfAttachment(const Name, MimeType: string): Boolean;
+var MediaType: string;
+begin
+  MediaType := LowerCase(Trim(Copy(MimeType, 1, Pos(';', MimeType + ';') - 1)));
+  Result := (MediaType = 'application/pdf') or
+    (MatchStr(MediaType, ['', 'application/octet-stream']) and SameText(ExtractFileExt(Name), '.pdf'));
+end;
+
 function AttachmentPreviewKind(const MimeType: string): string;
 begin
   // An SVG is an image again: sanitized, and served under a script-free sandbox.
@@ -3085,7 +3093,7 @@ begin
       '<button class="attachment-thumbnail-container open-preview" type="button" aria-label="' +
       HtmlAttr(Words.Text('preview', 'Preview') + ': ' + Name) + '" data-attachment-id="' + HtmlAttr(Id) + '" data-kind="' + Kind +
       '" data-name="' + HtmlAttr(Name) + '" data-src="' + HtmlAttr(PreviewSrc) + '">';
-    if ShowPDFThumbnails and (R[i][2] = 'application/pdf') then
+    if ShowPDFThumbnails and IsPdfAttachment(Name, R[i][2]) then
       Result := Result + '<img class="attachment-thumbnail attachment-document-thumbnail" src="/cdn/storage/attachments/' +
         HtmlAttr(HTTPEncode(Id)) + '/thumbnail" alt="" title="' + HtmlAttr(Name) + '" loading="lazy">' +
         '<span class="attachment-thumbnail-text attachment-document-fallback" hidden>' + E(Ext) + '</span>'
@@ -16947,7 +16955,7 @@ end;
 // read. Only a raster image is shown inline (SendStoredDownload); ?download=
 // and every other file come as a download, with nosniff.
 function ServeAttachmentFile(Request: TRequest; Response: TResponse; const Path: string): Boolean;
-var T: TWLTenant; S: TWLSession; P: TStringArray; Rows: TWLRows; Preview, Removed, Token: string; Changed, Signed: Boolean;
+var T: TWLTenant; S: TWLSession; P: TStringArray; Rows: TWLRows; Preview, Removed, Token, ThumbnailType: string; Changed, Signed: Boolean;
 begin
   Result := False;
   P := PathParts(Path);
@@ -17001,11 +17009,17 @@ begin
   end;
   if (Length(P) = 5) then
   begin
-    if (Length(Rows) <> 1) or (not RasterAttachment(Rows[0][2]) and not SupportsAttachmentThumbnail(Rows[0][2]) and (Rows[0][2]<>'application/pdf')) then
-      SendJsonAnswer(Response, 404, '{"error":"No thumbnail for this attachment"}')
-    else if not SendAttachmentThumbnail(Request, Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][2]) then
+    ThumbnailType := '';
+    if Length(Rows) = 1 then
     begin
-      if Rows[0][2]='application/pdf' then
+      ThumbnailType := Rows[0][2];
+      if IsPdfAttachment(Rows[0][1], ThumbnailType) then ThumbnailType := 'application/pdf';
+    end;
+    if (Length(Rows) <> 1) or (not RasterAttachment(Rows[0][2]) and not SupportsAttachmentThumbnail(Rows[0][2]) and (ThumbnailType <> 'application/pdf')) then
+      SendJsonAnswer(Response, 404, '{"error":"No thumbnail for this attachment"}')
+    else if not SendAttachmentThumbnail(Request, Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), ThumbnailType) then
+    begin
+      if ThumbnailType = 'application/pdf' then
       begin SendJsonAnswer(Response,404,'{"error":"No thumbnail for this attachment"}'); Exit; end;
       Response.Code := 302;
       Response.SetCustomHeader('Cache-Control', 'private, no-store');

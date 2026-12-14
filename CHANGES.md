@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Show PDF previews for generic uploads with a PDF extension. The shared macOS WebKit test passed in both apps for an uppercase PDF extension and verified an unchanged original download.
+
 - Show PDF thumbnails in the card gallery. The shared macOS WebKit test passed in both apps for private previews, extension fallback after a failed render and the board preview setting.
 
 - Render first-page thumbnails through the private PDF attachment route. The shared macOS WebKit test passed in both apps for valid PDFs, damaged PDFs and anonymous access. macOS uses sips. Other hosts require pdftoppm.

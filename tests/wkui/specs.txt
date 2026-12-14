@@ -1342,3 +1342,4 @@ weddy-specs/17-export-tools.e2e.js: Wrike workbook exports selected priority dur
 weddy-specs/17-export-tools.e2e.js: Vikunja archive maps selected completion fields and retains custom notes
 attachment-thumbnail.e2e.js: = documents without rendered thumbnails show their extension on the card
 attachment-thumbnail.e2e.js: = the card displays a private PDF thumbnail and falls back for a damaged document
+attachment-thumbnail.e2e.js: = generic PDF uploads render a card thumbnail and retain their original bytes
