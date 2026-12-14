@@ -130,6 +130,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         customHelpLinkUrl: form.elements.helpLink.value,
         productName: form.elements.productName.value,
         hideBoardActivitiesOnAllBoards: form.elements.hideBoardActivities.checked,
+        hideCardCounterList: form.elements.hideCardCounters.checked,
         customTopLeftCornerLogoImageUrl: form.elements.headerLogo.value
       }
     }).then(function () {

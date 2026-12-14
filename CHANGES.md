@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Show per-list card counters on opted-in board tiles. The focused test passed in both apps on macOS WebKit and verifies that the administrator can hide and restore counters on All Boards.
+
 - Verify restoration of the board activities section. The focused test passed in both apps on macOS WebKit and verifies that clearing the instance setting restores the Activities section while preserving the saved board preference.
 
 - Allow site admins to hide the board activities section. The focused test passed in both apps on macOS WebKit and verifies that the instance setting hides the board sidebar section while preserving each board’s saved setting.

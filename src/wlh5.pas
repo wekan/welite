@@ -1544,6 +1544,8 @@ begin
     HtmlAttr(SharedSettingText(Db,'productName'))+'"></label><label><input type="checkbox" name="hideBoardActivities"'+
     IfThen(SharedSettingOn(Db,'hideBoardActivitiesOnAllBoards'),' checked','')+'> '+
     E(Words.Text('hide','Hide'))+' '+E(Words.Text('board-activities','Board activities'))+'</label>'+
+    '<label><input type="checkbox" name="hideCardCounters"'+IfThen(SharedSettingOn(Db,'hideCardCounterList'),' checked','')+
+    '> '+E(Words.Text('hide','Hide'))+' '+E(Words.Text('card-counter-list','List card counters'))+'</label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
   Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
@@ -1651,7 +1653,7 @@ begin
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
-          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and (Name <> 'hideBoardActivitiesOnAllBoards') and
+          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and (Name <> 'hideBoardActivitiesOnAllBoards') and (Name <> 'hideCardCounterList') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
@@ -2084,8 +2086,27 @@ end;
 
 // boards.pug: All Boards, by section. Starred are the user's favorites
 // (users.profile.starredBoards), Remaining the readable boards that are not.
+function BoardSettingFlag(Db:TWLDb; const BoardId,Setting:string; Default:Boolean):Boolean; forward;
+
+function BoardTileCounters(Db:TWLDb; const BoardId,UserId:string):string;
+var Rows:TWLRows; Scope:string; I:Integer;
+begin
+  Result:='';
+  if not BoardSettingFlag(Db,BoardId,'allowsCardCounterList',False) then Exit;
+  Scope:='';
+  if AssignedOnlyMember(Db,UserId,BoardId) then
+    Scope:=' AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId='+QuotedStr(UserId)+')';
+  Rows:=Db.Query('SELECT l.title,COUNT(c.id) FROM lists l LEFT JOIN cards c ON c.listId=l.id AND c.boardId=l.boardId '+
+    'AND c.archived=0 AND c.deletedAt IS NULL'+Scope+' WHERE l.boardId='+QuotedStr(BoardId)+
+    ' AND l.archived=0 AND l.deletedAt IS NULL GROUP BY l.id,l.title,l.sort ORDER BY l.sort,l.id;');
+  if Length(Rows)=0 then Exit;
+  Result:='<div class="minicard-lists">';
+  for I:=0 to High(Rows) do Result:=Result+'<div class="item">'+E(Rows[I][0])+' ('+E(Rows[I][1])+')</div>';
+  Result:=Result+'</div>';
+end;
+
 function BoardsContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const Section: string): string;
-var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items: string; IsStarred: Boolean;
+var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items: string; IsStarred, ShowCounters: Boolean;
   StarredIds: TStringList;
   function StarredSet: TStringList;
   var P: TWLRows; Data: TJSONData; Arr: TJSONArray; k: Integer;
@@ -2141,6 +2162,7 @@ var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items: string; IsStarred: B
   end;
 
 begin
+  ShowCounters := not SharedSettingOn(Db,'hideCardCounterList');
   Sec := Section;
   if (Sec <> 'starred') and (Sec <> 'remaining') and (Sec <> 'archive') then Sec := 'starred';
   StarredIds := StarredSet;
@@ -2168,7 +2190,7 @@ begin
           Items := Items + '<li class="js-board ' + HtmlAttr(R[i][0]) + IfThen(IsStarred, ' starred', '') +
             '" data-id="' + HtmlAttr(R[i][0]) + '"><a class="board-list-item board-color-' + HtmlAttr(R[i][2]) +
             '" href="' + HtmlAttr(BoardRoute(R[i][0], R[i][3])) + '" up-follow><span class="board-list-item-name">' +
-            E(R[i][1]) + '</span></a></li>';
+            E(R[i][1]) + '</span>' + IfThen(ShowCounters, BoardTileCounters(Db,R[i][0],S.UserId), '') + '</a></li>';
       end;
   finally
     StarredIds.Free;
@@ -2196,7 +2218,7 @@ end;
 // progress and items; for whoever may change the card, a checklist added (the
 // title line's "+" before there is one, the bottom one after), an item added
 // under its checklist, an item checked, and the checklist's menu.
-function BoardSettingFlag(Db: TWLDb; const BoardId, Setting: string; Default: Boolean): Boolean; forward;
+
 
 function ChecklistsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Writable, PlainLinks, PlainSource, DragHandles: Boolean): string;
 var Lists, Items, Counts: TWLRows; i, k, Done, Percent: Integer; Base, Checklist, ItemsHtml, Finished, ChecklistUrl, ItemUrl, DueLabel, AssigneeLabel: string;
