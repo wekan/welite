@@ -6855,6 +6855,11 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     if (!event.target.matches('.js-import-zip-file, .js-trello-json-file, #import-textarea')) return;
     var form = event.target.closest('form[data-trello-mapping]');
     if (!form || !form.dataset.trelloMapping) return;
+    if (event.target.value) {
+      form.querySelectorAll('.js-import-zip-file, .js-trello-json-file, #import-textarea').forEach(function (source) {
+        if (source !== event.target) source.value = '';
+      });
+    }
     var fields = form.querySelector('.js-trello-mapping-fields');
     fields.replaceChildren();
     fields.hidden = true;

@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Trello import
 
+- Switching between ZIP, JSON files and pasted JSON clears the previous source and its member mapping preview. All six shared macOS WebKit tests passed.
+
 - Separate translated controls accept Trello JSON and ZIP files. All four shared macOS WebKit tests passed, including placeholder member assignments from both uploads and pasted JSON. A separate shared test verified that the JSON upload preview can map an imported card member to an existing account.
 
 - The Trello import page offers an explicit action to import without member mapping. A shared macOS WebKit test verified that pasted JSON and ZIP uploads preserve the member’s name and card assignment as a placeholder.
