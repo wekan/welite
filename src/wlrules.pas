@@ -4381,6 +4381,13 @@ begin
     ' THEN 1 ELSE json(''Checklist item moved'') END; UPDATE checklist_items SET cardId='+Q(DestinationCard)+
     ',checklistId='+Q(DestinationList)+',sort='+DestinationSort+',modifiedAt='+Q(NowIso)+' WHERE '+Scope+'; COMMIT;') then
   begin Db.Exec('ROLLBACK;');Exit(-2);end;
+  if Direction='restore' then
+    try
+      RecordHistoryRow(Db,UserId,BoardId,'checklistItem',ItemId,'checklists','restored',
+        TJSONObject(Source),TJSONObject(Destination),Str(Row,'_id'),UserId,DestinationCard);
+    except
+      // History never fails the restore it records.
+    end;
 end;
 
 function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'): Integer;
@@ -4439,7 +4446,7 @@ begin
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(ReplayChecklistItemLifecycle(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction, Direction='redo'));
   Field := Str(TJSONObject(Content), 'field');
-  if (EntityType='checklistItem') and (Group='checklists') and (Field='checklistPosition') and (Direction<>'restore') then
+  if (EntityType='checklistItem') and (Group='checklists') and (Field='checklistPosition') then
     Exit(ReplayChecklistItemPosition(Db,UserId,BoardId,EntityId,Direction,Row,Readable));
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));

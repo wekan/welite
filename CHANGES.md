@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Restore a saved checklist item move from the History page. Restore preserves a newer item position and records both locations when it succeeds. The shared macOS WebKit test passed in both apps.
+
 - Undo and redo moves between checklists from History. Replay checks access to both locations and preserves a newer position. The shared macOS WebKit tests passed in both apps.
 
 - Moving an item between checklists records both locations and any affected positions in the destination. The shared macOS WebKit tests passed in both apps.
