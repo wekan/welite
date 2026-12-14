@@ -79,7 +79,7 @@ function ReadPdfSearchText(Input: TStream; Limit: Integer): string;
 const
   TimeoutMs = 10000;
 var Source: TPrivateTempStream;
-  Path, Poppler, MuPDF: string; Deadline: QWord;
+  Path, Poppler, MuPDF, Header: string; Deadline: QWord;
   RemainingExtractors: Integer;
   Buffer: array[0..8191] of Byte;
 
@@ -213,6 +213,11 @@ begin
   Path := '';
   try
     try
+      // Some producers place the PDF header after a short preamble.
+      SetLength(Header, 1024);
+      Input.Position := 0;
+      SetLength(Header, Input.Read(Header[1], Length(Header)));
+      if Pos('%PDF-', Header) = 0 then Exit;
       Source := TPrivateTempStream.Create;
       Input.Position := 0;
       Source.CopyFrom(Input, Input.Size);

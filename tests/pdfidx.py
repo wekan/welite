@@ -55,6 +55,9 @@ printf 'fallback\n'
 printf 'preferred\n'
 """)
     subprocess.run([work / 'probe', 'preferred'], env=env, check=True)
+    invalid_pdf = work / 'not-a-pdf.pdf'
+    invalid_pdf.write_bytes(b'This file is not a PDF.')
+    subprocess.run([work / 'probe', '', invalid_pdf], env=env, check=True)
     extractor('pdftotext', "printf 'partial text\n'\nexit 1\n")
     subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
     extractor('pdftotext', "printf '%01025d' 0\n")
