@@ -3914,7 +3914,7 @@ begin
   Result:=1;
 end;
 
-function RestoreRemovedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject):Integer;
+function RestoreRemovedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject;const Direction:string):Integer;
 var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope:string;
 begin
   Doc:=Content.Find('document');
@@ -3933,11 +3933,12 @@ begin
     'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
     Q(CommentId)+','+Q(BoardId)+','+Q(CardId)+','+Q(Author)+','+Q(Text)+','+Q(Parent)+','+Q(Created)+','+Q(Modified)+'); COMMIT;') then
   begin Db.Exec('ROLLBACK;');Exit(0);end;
-  try
-    RecordHistoryRow(Db,UserId,BoardId,'comment',CommentId,'comments','restored',nil,Content,RowId,UserId,CardId);
-  except
-    // History never fails the restore it records.
-  end;
+  if Direction='restore' then
+    try
+      RecordHistoryRow(Db,UserId,BoardId,'comment',CommentId,'comments','restored',nil,Content,RowId,UserId,CardId);
+    except
+      // History never fails the restore it records.
+    end;
   Result:=1;
 end;
 
@@ -4223,9 +4224,9 @@ begin
     ((Direction = 'redo') and (EntityType = 'checklistItem') and (Group = 'checklists') and
       (Str(Row, 'changeType') = 'removed'))) then Content := Expected;
   if not (Content is TJSONObject) then Exit(0);
-  if (Direction = 'restore') and (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
+  if ((Direction = 'restore') or (Direction = 'undo')) and (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
-    Exit(RestoreRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content)));
+    Exit(RestoreRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),Direction));
   if (EntityType = 'checklistItem') and (Group = 'checklists') and
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(ReplayRemovedChecklistItem(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction));

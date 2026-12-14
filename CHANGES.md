@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Comment History
 
+- Undo brings back a removed comment with its original author and text. All five shared macOS WebKit comment History tests passed in both apps.
+
 - History shows edits to and from empty comment text. All five shared macOS WebKit comment History tests passed in both apps.
 
 ## Bulk checklist History
