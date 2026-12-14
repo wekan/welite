@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Jira fix version export
+
+- A shared macOS WebKit test verified that Jira export preserves the order of planned and released fix versions on the same issue, along with their release status.
+
 ## Taiga sprint export
 
 - Taiga export omits sprints whose finish date precedes their start date. A sprint starting and finishing on the same calendar day exports with its card milestone link. The shared macOS WebKit regression passed in both apps.
