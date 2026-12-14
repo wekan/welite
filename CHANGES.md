@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify that presets created in WeKan with multiple parents restore every selected parent. The focused macOS WebKit test passed in both apps using a WeKan-format saved preset.
+
 - Select and save multiple parent cards in board filters. The filter shows direct subtasks of any selected parent. All five shared parent-filter and preset browser tests passed in both apps on macOS WebKit.
 
 - Include legacy parentIds relationships in the Subtasks filter. Both apps find direct subtasks and show valid parent choices for cards stored with parentId or parentIds. The board-admin and read-only-member cases passed on macOS WebKit.
