@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Support full Planning Poker removal. The `cards.unsetPoker` method removes the settings and ballots. History can replay the previous enabled state. All seven shared macOS WebKit voting History tests passed in both apps.
+
 - Support full vote removal. The `cards.unsetVote` method removes the vote and its ballots. History can recover the question text. All six shared macOS WebKit voting History tests passed in both apps.
 
 - Verify that changing guest voting alone creates no Planning Poker question History row. All five shared macOS WebKit voting History tests passed in both apps.

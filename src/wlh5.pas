@@ -9606,11 +9606,11 @@ end;
 
 function SaveCardVotingSettings(Db:TWLDb; const UserId:string; Args:TJSONArray; const Method:string; out Answer:string):Integer;
 var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp,Expression:string;
-  Clear,RemoveVote:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate:TJSONData;
+  Clear,RemoveSettings:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate:TJSONData;
 begin
   Answer:='{"error":"Match.Error","reason":"Expected a card ID and numeric estimate"}';
-  RemoveVote:=Method='cards.unsetVote';
-  Clear:=RemoveVote or (Method='cards.unsetPokerEstimation');
+  RemoveSettings:=(Method='cards.unsetVote') or (Method='cards.unsetPoker');
+  Clear:=RemoveSettings or (Method='cards.unsetPokerEstimation');
   Field:='poker';
   Key:='estimation';
   PublicVote:='';
@@ -9634,7 +9634,8 @@ begin
   else if Clear then
   begin
     if Args.Count<>1 then Exit(400);
-    if RemoveVote then begin Field:='vote'; Key:='question';end;
+    if RemoveSettings then Key:='question';
+    if Method='cards.unsetVote' then Field:='vote';
   end
   else if (Args.Count<>2) or (Args.Items[1].JSONType<>jtNumber) then Exit(400);
   if not (Args.Items[0] is TJSONString) then Exit(400);
@@ -9657,12 +9658,12 @@ begin
     not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,Method) then Exit(403);
   Prior:=Rows[0][1];
   if Prior='' then Prior:='null';
-  if not RemoveVote and (Guests='') and (Prior=NextValue) then begin Answer:='{"result":0}'; Exit(200);end;
+  if not RemoveSettings and (Guests='') and (Prior=NextValue) then begin Answer:='{"result":0}'; Exit(200);end;
   Scope:=Scope+' AND boardId='+QuotedStr(BoardId);
   Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+
     ' AND COALESCE(extra_json -> ''$.'+Field+'.'+Key+''',''null'')='+QuotedStr(Prior)+')';
   Stamp:='strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')';
-  if RemoveVote then Expression:='json_remove(extra_json,''$.vote'')'
+  if RemoveSettings then Expression:='json_remove(extra_json,''$.'+Field+''')'
   else if Clear then Expression:='json_remove(extra_json,''$.'+Field+'.'+Key+''')'
   else Expression:='json_set(extra_json,''$.'+Field+'.'+Key+''',json('+QuotedStr(NextValue)+'))';
   if Guests<>'' then
@@ -14940,7 +14941,7 @@ begin
       end;
     finally Args.Free; end;
   end;
-  if (Name='cards.setPokerEstimation') or (Name='cards.unsetPokerEstimation') or (Name='cards.setPokerQuestion') or (Name='cards.setVoteQuestion') or (Name='cards.unsetVote') then
+  if (Name='cards.setPokerEstimation') or (Name='cards.unsetPokerEstimation') or (Name='cards.setPokerQuestion') or (Name='cards.setVoteQuestion') or (Name='cards.unsetVote') or (Name='cards.unsetPoker') then
   begin
     Args:=nil;
     try
