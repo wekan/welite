@@ -18685,7 +18685,22 @@ begin
     if Value is TJSONArray then
     begin
       if Values.Get('field', '') = 'checklistItemsAsText' then
-        Exit(HistoryChecklistTextSummary(TJSONArray(Value), Words));
+      begin
+        Result := HistoryChecklistTextSummary(TJSONArray(Value), Words);
+        Document := Row.Find('previousContent');
+        if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'checklistItemsAsText') then
+        begin
+          Item := TJSONObject(Document).Find('value');
+          if Item is TJSONArray then
+          begin
+            Reason := HistoryChecklistTextSummary(TJSONArray(Item), Words);
+            if Reason <> Result then
+              Result := IfThen(Reason = '', #$E2#$80#$94, Reason) + ' '#$E2#$86#$92' ' +
+                IfThen(Result = '', #$E2#$80#$94, Result);
+          end;
+        end;
+        Exit;
+      end;
       if Values.Get('field', '') = 'cardDependencies' then
       begin
         SourceBoard := Row.Get('boardId', '');
