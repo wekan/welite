@@ -7351,6 +7351,14 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
     PlanningCards.Add(TJSONObject.Create(['_id',TaskId,
       'scrum',TJSONObject.Create(['releaseId',ReleaseId])]));
   end;
+  procedure AddBlocker(const BlockerId: string);
+  var K: Integer;
+  begin
+    if (BlockerId='') or (BlockerId=Id) or (TaskIndex.Find(BlockerId)=nil) then Exit;
+    for K:=0 to Dependencies.Count-1 do
+      if Dependencies.Objects[K].Get('cardId','')=BlockerId then Exit;
+    Dependencies.Add(TJSONObject.Create(['cardId',BlockerId,'type','is-blocked-by']));
+  end;
   function ChildObject(Obj: TJSONObject; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -7405,11 +7413,6 @@ begin
       Id:=Task.Get('gid','');
       if (Id='') or (Trim(Task.Get('name',''))='') then raise EConvertError.Create('Invalid Asana task identity');
       if TaskIndex.Find(Id)=nil then TaskIndex.Add(Id,I);
-    end;
-    for I:=0 to Tasks.Count-1 do
-    begin
-      Task:=TJSONObject(Tasks.Items[I]);
-      Id:=Task.Get('gid','');
       Data:=Task.Find('dependents');
       if Data is TJSONArray then
         for J:=0 to Data.Count-1 do
@@ -7421,6 +7424,11 @@ begin
             ReverseDependencies.Add(Name,TJSONArray.Create);
           ReverseDependencies.Arrays[Name].Add(Id);
         end;
+    end;
+    for I:=0 to Tasks.Count-1 do
+    begin
+      Task:=TJSONObject(Tasks.Items[I]);
+      Id:=Task.Get('gid','');
       ListId:='unsectioned'; Name:='Tasks';
       Data:=Task.Find('memberships');
       if Data is TJSONArray then for J:=0 to Data.Count-1 do
@@ -7446,18 +7454,16 @@ begin
         Name:=Entry.Get('gid','');
         if (Name<>'') and (Name<>Id) and (TaskIndex.Find(Name)<>nil) then Card.Add('parentId',Name);
       end;
+      Dependencies:=TJSONArray.Create;
+      Card.Add('cardDependencies',Dependencies);
       Data:=Task.Find('dependencies');
       if Data is TJSONArray then
-      begin
-        Dependencies:=TJSONArray.Create;
-        Card.Add('cardDependencies',Dependencies);
         for J:=0 to Data.Count-1 do
-        begin
-          if not (Data.Items[J] is TJSONObject) then Continue;
-          Name:=TJSONObject(Data.Items[J]).Get('gid','');
-          if (Name='') or (Name=Id) or (TaskIndex.Find(Name)=nil) then Continue;
-          Dependencies.Add(TJSONObject.Create(['cardId',Name,'type','is-blocked-by']));
-        end;
+          if Data.Items[J] is TJSONObject then AddBlocker(TJSONObject(Data.Items[J]).Get('gid',''));
+      if ReverseDependencies.Find(Id)<>nil then
+      begin
+        DependentTasks:=ReverseDependencies.Arrays[Id];
+        for J:=0 to DependentTasks.Count-1 do AddBlocker(DependentTasks.Strings[J]);
       end;
       Entry:=ChildObject(Task,'assignee');
       if Entry<>nil then
