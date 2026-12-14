@@ -2272,8 +2272,8 @@ var
       Term:TLiteralRun;
       BranchEnds,RunEnds,Temp,NearestEnd:TPositions;
       RunIndex, Index, Finish, RunLength, LowFinish, HighFinish,
-        RepeatIndex, RepeatLimit:SizeInt;
-      IterationEnds, RepeatedEnds:TPositions;
+        RepeatIndex, RepeatLimit, EmptyStart, SavedEnd:SizeInt;
+      IterationEnds, RepeatedEnds, ConsumingEnds:TPositions;
     begin
       if LiteralWork<LastPosition then Exit(False);
       Dec(LiteralWork,LastPosition);
@@ -2290,7 +2290,8 @@ var
           if Term.Branches<>nil then
           begin
             RepeatLimit:=Term.Maximum;
-            if Term.BodyWidth>0 then RepeatLimit:=Min(RepeatLimit,(LastPosition-1) div Term.BodyWidth);
+            if Term.BodyWidth>0 then RepeatLimit:=Min(RepeatLimit,(LastPosition-1) div Term.BodyWidth)
+            else RepeatLimit:=Min(RepeatLimit,Term.Minimum+LastPosition-1);
             if RepeatLimit<Term.Minimum then
             begin
               RunEnds:=nil;
@@ -2303,9 +2304,25 @@ var
               begin
                 if not MatchLiteralBranches(Term.Branches,RepeatedEnds,IterationEnds) then Exit(False);
                 if RepeatIndex>Term.Minimum then
+                begin
+                  if Term.BodyWidth=0 then
+                    for EmptyStart:=1 to LastPosition do
+                      if (RepeatedEnds[EmptyStart]<>0) and
+                         (IterationEnds[EmptyStart]=RepeatedEnds[EmptyStart]) and
+                         (not Term.Lazy or (BranchEnds[EmptyStart]=0)) then
+                      begin
+                        // Exclude the zero-width exit at this start while
+                        // preserving all later exits and branch priority.
+                        SavedEnd:=RepeatedEnds[EmptyStart];
+                        RepeatedEnds[EmptyStart]:=0;
+                        if not MatchLiteralBranches(Term.Branches,RepeatedEnds,ConsumingEnds) then Exit(False);
+                        RepeatedEnds[EmptyStart]:=SavedEnd;
+                        IterationEnds[EmptyStart]:=ConsumingEnds[EmptyStart];
+                      end;
                   for Index:=1 to LastPosition do
                     if (IterationEnds[Index]=0) or (Term.Lazy and (BranchEnds[Index]<>0)) then
                       IterationEnds[Index]:=BranchEnds[Index];
+                end;
                 RepeatedEnds:=IterationEnds;
                 IterationEnds:=nil;
               end;
@@ -2687,7 +2704,7 @@ var
             Atom.Quantified:=False;
             Atom.Assertion:=False;
             if not ReadQuantifier or
-               ((Term.BodyWidth=0) and (Atom.Minimum<>Atom.Maximum)) then Exit(False);
+               ((Term.BodyWidth=0) and (Atom.Maximum=MaxInt)) then Exit(False);
           end
           else
           begin

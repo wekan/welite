@@ -1114,6 +1114,10 @@ begin
     '^(?:(?<inner>a{600,602}x|(?:b{700,702}|c{0,702}?){2}y{600,602})?){1,10000}!$','','[$<inner>]',
     '['+StringOfChar('y',601)+']');
   ExpectReplacement('abyy!', '^(?:(?<inner>ab|(?:c?|d){2}yy)?){1,10000}!$','','[$<inner>]','[yy]');
+  ExpectReplacement('abddyy!', '^(?:(?<inner>ab|(?:c??|d){1,2}yy)?){1,10000}!$','','[$<inner>]','[ddyy]');
+  ExpectReplacement('abyy!', '^(?:(?<inner>ab|(?:c?|d){1,2}?yy)?){1,10000}!$','','[$<inner>]','[yy]');
+  ExpectReplacement('axy!', '^(?:(?<inner>a|(?:c??|x){0,1}y)?){1,10000}!$','','[$<inner>]','[xy]');
+  ExpectReplacement('xy!', '^(?:(?<inner>(?:c??|x){0,1}y|z)?){1,10000}!$','','[$<inner>]','[xy]');
   ExpectReplacement('aaab!', '^(?:(?<inner>(?:aa|aaa)b|c)?){1,10000}!$','','[$<inner>]','[aaab]');
   ExpectReplacement('aaab!', '^(?:(?<inner>a{2}|a{3}|b)?){1,2}!$','','[$<inner>]','[b]');
   ExpectReplacement('aaab?', '^(?:(?<inner>a{2}|a{3}|b)?){1,2}!$','','[$<inner>]','aaab?');
