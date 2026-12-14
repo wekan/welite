@@ -304,7 +304,7 @@ def http_checks(server, tmp, backend):
         def check_pdf_search():
             previous = set(re.findall(rb'data-attachment="([^"]+)"',
                                       request('GET', route + '/' + card_id, cookie=owner)[2]))
-            pdf_bytes = sample_pdf()
+            pdf_bytes = sample_pdf(b'PDF indexed quartz', b'Second page zircon')
             pdf_matches = [card_id] if sys.platform == 'darwin' or shutil.which('pdftotext') or shutil.which('mutool') else []
             for mime, payload, expected in [
                 ('application/pdf', pdf_bytes, pdf_matches),
@@ -314,11 +314,14 @@ def http_checks(server, tmp, backend):
                 status, _, page, _ = upload('document.pdf', mime, payload, owner)
                 assert status == 200
                 pdf_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - previous
-                term = 'pdf indexed quartz'
-                assert [match['id'] for match in search_cards(term)[1]] == expected
+                terms = ('pdf indexed quartz', 'second page zircon')
+                for term in terms:
+                    status, matches = search_cards(term)
+                    assert status == 200 and [match['id'] for match in matches] == expected, (term, matches)
                 assert request('GET', '/cdn/storage/attachments/' + pdf_id.decode(), cookie=owner)[2] == payload
                 assert request('POST', '%s/attachments/%s/delete' % (card_path, pdf_id.decode()), {}, cookie=owner)[0] == 200
-                assert search_cards(term) == (200, [])
+                for term in terms:
+                    assert search_cards(term) == (200, [])
             print(f'PASS: PDF search indexing, original download, and deletion ({backend} SQLite)')
 
         if os.environ.get('WELITE_VIEW_PDF_ONLY') == '1':

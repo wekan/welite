@@ -2,6 +2,8 @@
 
 ## PDF search indexing
 
+- The macOS HTTP test verifies that text from both PDF pages is searchable after upload and disappears from search when the attachment is deleted, with linked and CLI SQLite.
+
 - Verified PDF upload, text search, original downloads and deletion on macOS with linked and CLI SQLite. The test also checks PDF detection for generic MIME uploads and confirms that malformed PDFs stay out of search results.
 
 - The macOS PDF indexing test verifies that when both command-line extractors time out and PDFKit finds no text, the search index receives no partial output and the temporary input is removed.
