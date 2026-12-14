@@ -3974,10 +3974,10 @@ begin
   Result:=1;
 end;
 
-function ReplayRemovedChecklist(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId, RowId: string;
-  Content: TJSONObject; const Direction: string): Integer;
+function ReplayChecklistLifecycle(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId, RowId: string;
+  Content: TJSONObject; const Direction: string; Remove, Added: Boolean): Integer;
 var Value: TJSONData; Saved, Item: TJSONObject; Items: TJSONArray;
-  Stamp, Created, Due, Finished, ItemId, Assignee, Statement, Scope, ChecklistMatch, ItemScope, ItemMatch, Guards, ActiveAssignee: string; I: Integer;
+  Stamp, Created, Due, Finished, ItemId, Assignee, Statement, Scope, ChecklistMatch, ItemScope, ItemMatch, Guards, ActiveAssignee: string; I, ItemCount: Integer;
 
   function OptionalDate(Value: TJSONData; out Literal: string): Boolean;
   begin
@@ -4004,8 +4004,10 @@ begin
   if not (Value is TJSONObject) then Exit(0);
   Saved:=TJSONObject(Value);
   Value:=Saved.Find('items');
-  if not (Value is TJSONArray) or (Str(Saved,'_id')<>ChecklistId) or not ValidDocument(Saved) then Exit(0);
-  Items:=TJSONArray(Value);
+  if (not Added and not (Value is TJSONArray)) or (Str(Saved,'_id')<>ChecklistId) or not ValidDocument(Saved) then Exit(0);
+  Items:=nil; ItemCount:=0;
+  if Value is TJSONArray then
+  begin Items:=TJSONArray(Value); ItemCount:=Items.Count; end;
   if not ReadDates(Saved,Created,Due) or not OptionalDate(Saved.Find('finishedAt'),Finished) then Exit(0);
   Stamp:=Q(NowIso);
   Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
@@ -4014,7 +4016,7 @@ begin
   ChecklistMatch:='id='+Q(ChecklistId)+' AND boardId='+Q(BoardId)+' AND cardId='+Q(CardId);
   ItemScope:='checklistId='+Q(ChecklistId);
   Guards:='';
-  if Direction='redo' then
+  if Remove then
   begin
     ChecklistMatch:=ChecklistMatch+' AND title='+Q(Str(Saved,'title'))+
       ' AND sort='+CanonicalHistoryValue(Saved.Find('sort'))+' AND dueAt IS '+Due+' AND finishedAt IS '+Finished+
@@ -4023,7 +4025,7 @@ begin
       ' AND COALESCE(showChecklistAtMinicard,0)='+IntToStr(Ord(Saved.Get('showChecklistAtMinicard',False)));
     if Created<>'NULL' then ChecklistMatch:=ChecklistMatch+' AND createdAt IS '+Created;
     Guards:='EXISTS(SELECT 1 FROM checklists WHERE '+ChecklistMatch+') AND '+
-      '(SELECT count(*) FROM checklist_items WHERE '+ItemScope+')='+IntToStr(Items.Count);
+      '(SELECT count(*) FROM checklist_items WHERE '+ItemScope+')='+IntToStr(ItemCount);
   end
   else
     Statement:=Statement+'INSERT INTO checklists(id,boardId,cardId,title,sort,createdAt,modifiedAt,dueAt,finishedAt,'+
@@ -4033,7 +4035,7 @@ begin
       IntToStr(Ord(Saved.Get('hideCheckedChecklistItems',False)))+','+
       IntToStr(Ord(Saved.Get('hideAllChecklistItems',False)))+','+
       IntToStr(Ord(Saved.Get('showChecklistAtMinicard',False)))+'); ';
-  for I:=0 to Items.Count-1 do
+  for I:=0 to ItemCount-1 do
   begin
     if not (Items.Items[I] is TJSONObject) then Exit(0);
     Item:=TJSONObject(Items.Items[I]);
@@ -4043,7 +4045,7 @@ begin
       not ValidDocument(Item) or not ReadDates(Item,Created,Due) then Exit(0);
     ActiveAssignee:='(SELECT userId FROM board_members WHERE boardId='+Q(BoardId)+
       ' AND userId='+Q(Assignee)+' AND isActive=1)';
-    if Direction='redo' then
+    if Remove then
     begin
       ItemMatch:=ItemScope+' AND id='+Q(ItemId)+' AND boardId='+Q(BoardId)+' AND cardId='+Q(CardId)+
         ' AND title='+Q(Str(Item,'title'))+' AND sort='+CanonicalHistoryValue(Item.Find('sort'))+
@@ -4058,7 +4060,7 @@ begin
         CanonicalHistoryValue(Item.Find('sort'))+','+IntToStr(Ord(Item.Get('isFinished',False)))+','+Created+','+Due+
         ','+ActiveAssignee+','+Stamp+'); ';
   end;
-  if Direction='redo' then
+  if Remove then
     Statement:=Statement+'SELECT CASE WHEN '+Guards+' THEN 1 ELSE json(''Checklist changed'') END; '+
       'DELETE FROM checklists WHERE '+ChecklistMatch+'; ';
   if not Db.Exec(Statement+'COMMIT;') then
@@ -4368,6 +4370,13 @@ begin
     Exit(ReplayChecklistItemLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
       Direction,Direction='undo'));
   end;
+  if (EntityType='checklist') and (Group='checklists') and (Str(Row,'changeType')='added') and (Direction<>'restore') then
+  begin
+    Content:=Row.Find('newContent');
+    if not (Content is TJSONObject) then Exit(0);
+    Exit(ReplayChecklistLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
+      Direction,Direction='undo',True));
+  end;
   if not (Content is TJSONObject) then Exit(0);
   if (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
@@ -4375,7 +4384,8 @@ begin
       Direction,Direction='redo',False));
   if (EntityType='checklist') and
     (Group='checklists') and (Str(Row,'changeType')='removed') then
-    Exit(ReplayRemovedChecklist(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),Direction));
+    Exit(ReplayChecklistLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
+      Direction,Direction='redo',False));
   if (EntityType = 'checklistItem') and (Group = 'checklists') and
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(ReplayChecklistItemLifecycle(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction, Direction='redo'));
