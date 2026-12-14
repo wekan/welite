@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Moving an item between checklists records both locations and any affected positions in the destination. The shared macOS WebKit tests passed in both apps.
+
 - Reordering items within a checklist records their previous and new positions in History. The shared macOS WebKit test passed in both apps for undoing and restoring the positions.
 
 - Undo and redo checklist creation from History. Initial items undo before their checklist and redo after it. Shared macOS WebKit tests passed in both apps, including conflicts from a renamed checklist or an additional item.

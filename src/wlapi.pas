@@ -24230,7 +24230,7 @@ end;
 
 function SortViewChecklistItems(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId: string;
   Fields: TStrings; out Error: string): Integer;
-var Order: TJSONArray; I, NewSort: Integer; Previous: TWLRows; Before, After: TJSONObject; OldSort: Double; Decimal: TFormatSettings; Id, Scope, Entries, Valid, Positions, FromId, MovedId, SourceCardId, WriteScope, Destination, SourceScope, ExtraGuard, SnapshotQuery: string;
+var Order: TJSONArray; I, NewSort: Integer; Previous: TWLRows; Before, After: TJSONObject; OldSort: Double; Moved: TWLRows; Decimal: TFormatSettings; Id, Scope, Entries, Valid, Positions, FromId, MovedId, SourceCardId, WriteScope, Destination, SourceScope, ExtraGuard, SnapshotQuery: string;
 begin
   if ChecklistId = '' then begin Error := 'Checklist not found'; Exit(404); end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, '', Error);
@@ -24292,7 +24292,6 @@ begin
   if Length(T.Db.Query('SELECT 1 WHERE ' + Valid + ';')) <> 1 then
   begin Error := 'Invalid checklist item order'; Exit(400); end;
   Positions := '(SELECT key FROM ' + Entries + ' WHERE value=checklist_items.id)';
-  if MovedId='' then
   begin
     SnapshotQuery:='SELECT json_group_array(json_array(id,sort,nextSort)) FROM '+
       '(SELECT id,sort,'+Positions+' AS nextSort FROM checklist_items WHERE '+Scope+
@@ -24301,6 +24300,13 @@ begin
     if Length(Previous)<>1 then begin Error:='Could not read checklist order';Exit(500);end;
     Valid:=Valid+' AND ('+SnapshotQuery+')='+QuotedStr(Previous[0][0]);
     Previous:=T.Db.Query('SELECT value->>0,value->>1,value->>2 FROM json_each('+QuotedStr(Previous[0][0])+');');
+  end;
+  if MovedId<>'' then
+  begin
+    Moved:=T.Db.Query('SELECT sort,'+Positions+' FROM checklist_items WHERE '+SourceScope+';');
+    if Length(Moved)<>1 then begin Error:='Checklist item changed';Exit(409);end;
+    Valid:=Valid+' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+SourceScope+' AND CAST(sort AS TEXT)='+
+      QuotedStr(Moved[0][0])+')';
   end;
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ' + Valid +
     ' THEN 1 ELSE json(''Checklist scope changed'') END; UPDATE checklist_items SET ' + Destination + 'sort=' + Positions +
@@ -24323,6 +24329,20 @@ begin
         end;
       finally Before.Free;After.Free;end;
     end;
+  if (Length(Moved)=1) and TryStrToFloat(Moved[0][0],OldSort,Decimal) and TryStrToInt(Moved[0][1],NewSort) then
+  begin
+    Before:=TJSONObject.Create(['field','checklistPosition','value',
+      TJSONObject.Create(['cardId',SourceCardId,'checklistId',FromId,'sort',OldSort])]);
+    After:=TJSONObject.Create(['field','checklistPosition','value',
+      TJSONObject.Create(['cardId',CardId,'checklistId',ChecklistId,'sort',NewSort])]);
+    try
+      try
+        RecordHistoryRow(T.Db,UserId,BoardId,'checklistItem',MovedId,'checklists','moved',Before,After,'','',CardId);
+      except
+        // History never fails the move it records.
+      end;
+    finally Before.Free;After.Free;end;
+  end;
 end;
 
 // GET checklists of a card / POST create a checklist
