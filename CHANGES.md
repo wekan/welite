@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- The primary release of a card with multiple release assignments survives an Asana export and reimport. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/b0832dfe81ef543139197332185e550f81fa9b02).
+
 - Asana imports and exports preserve multiple release assignments per card. All three shared Asana tests passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/7e33a7e069ce4d03ee951631077b3fb98c45e925).
 
 - Full-board Asana exports with Scrum selected preserve cancelled releases and restore their state on reimport. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/b6178d31dd6fca82ebd2e757476586d15a7eb341).

@@ -7333,7 +7333,7 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
     if Length(PlanningLosses)<10000 then
       PlanningLosses:=PlanningLosses+'/data/'+IntToStr(I)+' '+Reason+LineEnding;
   end;
-  procedure AssignRelease(const TaskId, ReleaseId: string);
+  procedure AssignRelease(const TaskId, ReleaseId: string; Primary:Boolean=False);
   var Index, K: Integer; Plan:TJSONObject; Ids:TJSONArray;
   begin
     Index:=TaskIndex.Get(TaskId,-1);
@@ -7359,7 +7359,12 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
       Plan.Add('releaseIds',Ids);
     end;
     for K:=0 to Ids.Count-1 do if Ids.Strings[K]=ReleaseId then Exit;
-    Ids.Add(ReleaseId);
+    if Primary then
+    begin
+      Ids.Insert(0,TJSONString.Create(ReleaseId));
+      Plan.Strings['releaseId']:=ReleaseId;
+    end
+    else Ids.Add(ReleaseId);
   end;
   procedure AddBlocker(const BlockerId: string);
   var K: Integer;
@@ -7612,7 +7617,11 @@ begin
       if Data is TJSONArray then
         for J:=0 to Data.Count-1 do
           if Data.Items[J] is TJSONObject then
-            AssignRelease(TJSONObject(Data.Items[J]).Get('gid',''),Id);
+          begin
+            Entry:=TJSONObject(Data.Items[J]);
+            AssignRelease(Entry.Get('gid',''),Id,
+              Task.Get('wekan_release_only',False) and Entry.Get('wekan_primary_release',False));
+          end;
       if ReverseDependencies.Find(Id)<>nil then
       begin
         DependentTasks:=ReverseDependencies.Arrays[Id];
