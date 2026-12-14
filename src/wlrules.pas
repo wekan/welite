@@ -3914,8 +3914,8 @@ begin
   Result:=1;
 end;
 
-function RestoreRemovedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject;const Direction:string):Integer;
-var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope:string;
+function ReplayRemovedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject;const Direction:string):Integer;
+var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope, MatchComment:string;
 begin
   Doc:=Content.Find('document');
   if not (Doc is TJSONObject) then Exit(0);
@@ -3925,9 +3925,23 @@ begin
   Parent:=Str(Snapshot,'parentId'); Created:=Str(Snapshot,'createdAt'); Modified:=Str(Snapshot,'modifiedAt');
   if (Author='') or (Text='') or (Pos(#0,Author+Text+Parent+Created+Modified)>0) then Exit(0);
   if (Author<>UserId) and not BoardCanAdmin(Db,UserId,BoardId) then Exit(-1);
+  Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
+  if Direction='redo' then
+  begin
+    MatchComment:='id='+Q(CommentId)+' AND boardId='+Q(BoardId)+' AND cardId='+Q(CardId)+
+      ' AND userId='+Q(Author)+' AND text='+Q(Text)+' AND COALESCE(parentId,'''')='+Q(Parent)+
+      ' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+')';
+    if Created<>'' then MatchComment:=MatchComment+' AND createdAt='+Q(Created);
+    if Modified='' then Modified:=Created;
+    if Modified<>'' then MatchComment:=MatchComment+' AND modifiedAt='+Q(Modified);
+    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
+      MatchComment+') THEN 1 ELSE json(''Comment changed'') END; DELETE FROM card_comments WHERE '+
+      MatchComment+'; COMMIT;') then
+    begin Db.Exec('ROLLBACK;');Exit(-2);end;
+    Exit(1);
+  end;
   if Created='' then Created:=NowIso;
   if Modified='' then Modified:=Created;
-  Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
     ') AND NOT EXISTS(SELECT 1 FROM card_comments WHERE id='+Q(CommentId)+') THEN 1 ELSE json(''Comment cannot be restored'') END; '+
     'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
@@ -4221,12 +4235,13 @@ begin
     Expected := Row.Find('newContent');
   end
   else if not (Content is TJSONObject) and ((Direction = 'restore') or
-    ((Direction = 'redo') and (EntityType = 'checklistItem') and (Group = 'checklists') and
-      (Str(Row, 'changeType') = 'removed'))) then Content := Expected;
+    ((Direction = 'redo') and (Str(Row, 'changeType') = 'removed') and
+      (((EntityType = 'checklistItem') and (Group = 'checklists')) or
+       ((EntityType = 'comment') and (Group = 'comments'))))) then Content := Expected;
   if not (Content is TJSONObject) then Exit(0);
-  if ((Direction = 'restore') or (Direction = 'undo')) and (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
+  if (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
-    Exit(RestoreRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),Direction));
+    Exit(ReplayRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),Direction));
   if (EntityType = 'checklistItem') and (Group = 'checklists') and
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(ReplayRemovedChecklistItem(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction));
