@@ -18813,7 +18813,8 @@ begin
     begin
       if not (ResolveTenant(Request,T) and TenantOpen(T)) then Exit;
       if not Html5User(T.Db,Request,S) then Exit;
-      if not BoardCanRead(T.Db,S.UserId,P[1]) then
+      if not BoardCanRead(T.Db,S.UserId,P[1]) or
+        (Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(P[1])+' AND archived=0;'))=0) then
       begin SendJsonAnswer(Response,404,'{"error":"Board not found"}'); Exit(True); end;
       Response.SetCustomHeader('Cache-Control','no-store');
       SendJsonAnswer(Response,200,'{"standup":'+IfThen(MeetingEnabled(T.Db,P[1],'standupTimer','standup-timer'),'true','false')+
