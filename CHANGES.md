@@ -2,6 +2,8 @@
 
 ## Git issue import
 
+- GitLab export reserves imported iteration and milestone IIDs before assigning generated IIDs to local records. The shared collision regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/41f06ef38d6a60bfb98ec97047616aeda9b207af).
+
 - GitLab iteration and milestone transfers retain the original IID alongside the global ID when the two differ. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/707e8c806d0c7e284e655767661543383aecb9c3).
 
 - GitLab exports retain original numeric iteration and milestone IDs when Scrum is selected. Issues sharing an assignment export the same planning ID. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/bb0371cb0f6d646bb098eda87f86581802757c2d). The shared test also verifies that locally created sprints and releases receive IDs that do not collide with imported ones. [Mixed planning test](https://github.com/wekan/weddy/commit/bd863f3c13289605feec35415510153839e95f09).

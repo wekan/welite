@@ -1958,9 +1958,19 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   var Data:TJSONArray; Source, Target:TJSONObject; K, StateCode:Integer;
     State, StartDay, EndDay:string;
     PlanID, Candidate, IID:Int64;
-    Provenance:TJSONObject;
-    Used:TStringList;
+    Used,ReservedIIDs:TStringList;
+    PlanIDs:array of Int64;
     N:Integer;
+    function SourceIID(RecordData:TJSONObject):Int64;
+    var Provenance:TJSONObject;
+    begin
+      Result:=0;
+      Provenance:=RecordData.Get('provenance',TJSONObject(nil));
+      if (Provenance=nil) or (Provenance.Get('system','')<>'gitlab') or
+         not TryStrToInt64(Provenance.Get('gitlabIID',''),Result) or
+         (Result<1) or (Result>9007199254740991) then Result:=0;
+    end;
+
   begin
     if ID='' then Exit;
     Data:=Board.Get(CollectionName,TJSONArray(nil));
@@ -1970,34 +1980,39 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
       Source:=Data.Objects[K];
       if Source.Get('_id','')<>ID then Continue;
       State:=Source.Get('state','');
-      PlanID:=0;
       Used:=TStringList.Create;
+      ReservedIIDs:=TStringList.Create;
       try
+        SetLength(PlanIDs,Data.Count);
         for N:=0 to Data.Count-1 do
         begin
+          Candidate:=SourceIID(Data.Objects[N]);
+          if Candidate>0 then ReservedIIDs.Add(IntToStr(Candidate));
           Candidate:=SourcePlanningID(Data.Objects[N]);
-          if (Candidate=0) or (Used.IndexOfName(IntToStr(Candidate))>=0) then Continue;
-          Used.Add(IntToStr(Candidate)+'='+IntToStr(N));
-          if N=K then PlanID:=Candidate;
+          if (Candidate=0) or (Used.IndexOf(IntToStr(Candidate))>=0) then Continue;
+          Used.Add(IntToStr(Candidate));
+          PlanIDs[N]:=Candidate;
         end;
-        if PlanID=0 then
+        Candidate:=1;
+        IID:=0;
+        for N:=0 to K do
         begin
-          Candidate:=1;
-          for N:=0 to K do
+          if PlanIDs[N]=0 then
           begin
-            PlanID:=SourcePlanningID(Data.Objects[N]);
-            if (PlanID>0) and (Used.Values[IntToStr(PlanID)]=IntToStr(N)) then Continue;
-            while Used.IndexOfName(IntToStr(Candidate))>=0 do Inc(Candidate);
-            PlanID:=Candidate;
+            while Used.IndexOf(IntToStr(Candidate))>=0 do Inc(Candidate);
+            PlanIDs[N]:=Candidate;
             Inc(Candidate);
           end;
+          IID:=SourceIID(Data.Objects[N]);
+          if IID=0 then
+          begin
+            IID:=PlanIDs[N];
+            while ReservedIIDs.IndexOf(IntToStr(IID))>=0 do Inc(IID);
+            ReservedIIDs.Add(IntToStr(IID));
+          end;
         end;
-      finally Used.Free; end;
-      IID:=PlanID;
-      Provenance:=Source.Get('provenance',TJSONObject(nil));
-      if (Provenance<>nil) and (Provenance.Get('system','')='gitlab') and
-         TryStrToInt64(Provenance.Get('gitlabIID',''),Candidate) and
-         (Candidate>0) and (Candidate<=9007199254740991) then IID:=Candidate;
+        PlanID:=PlanIDs[K];
+      finally ReservedIIDs.Free; Used.Free; end;
       Target:=TJSONObject.Create(['id',PlanID,'iid',IID,'title',Source.Get('name','')]);
       Issue.Add(PropertyName,Target);
       if Sprint then
