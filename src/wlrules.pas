@@ -3844,7 +3844,7 @@ end;
 
 function ReplayAttachmentRestore(Db:TWLDb;const UserId,Direction:string;
   Row:TJSONObject;Readable:THistoryScope;out Error:string):Boolean;
-var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation:string; Fields,Before,After:TJSONObject; Snapshot,Document:TJSONData; Name:string;
+var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation:string; Fields,Before,After:TJSONObject; Snapshot,Document:TJSONData; Name,BatchId:string; Remove:Boolean;
 begin
   Result:=False;
   BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row);
@@ -3853,6 +3853,18 @@ begin
   if not Readable.Readable(Row) or (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:restore-attachment')<>200) then
   begin Error:='not-authorized'; Exit; end;
   Scope:='id='+Q(Id)+' AND cardId='+Q(CardId)+' AND boardId='+Q(BoardId);
+  BatchId:=RowId;
+  Remove:=Direction='undo';
+  if Str(Row,'changeType')='removed' then
+  begin
+    Snapshot:=Row.Find('previousContent');
+    if not (Snapshot is TJSONObject) then Exit;
+    Name:=Str(TJSONObject(Snapshot),'name');
+    BatchId:=Str(Row,'batchId');
+    if (Name='') or (BatchId='') or (Pos(#0,Name+BatchId)>0) then Exit;
+    Scope:=Scope+' AND name='+Q(Name);
+    Remove:=Direction='redo';
+  end;
   if Str(Row,'changeType')='added' then
   begin
     Snapshot:=Row.Find('newContent');
@@ -3863,27 +3875,27 @@ begin
     if (Name='') or (Pos(#0,Name)>0) then Exit;
     Scope:=Scope+' AND name='+Q(Name);
   end;
-  BatchScope:=Scope+' AND batchId='+Q(RowId);
+  BatchScope:=Scope+' AND batchId='+Q(BatchId);
   if IsShared(Db) then
   begin
     Guard:='1';
-    if Direction='undo' then
+    if Remove then
     begin
       Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+' AND '+LiveAttachmentSQL(Db)+')';
-      Mutation:=SharedAttachmentRemovalSQL(Db,UserId,BoardId,Scope,Q(RowId),True,False);
+      Mutation:=SharedAttachmentRemovalSQL(Db,UserId,BoardId,Scope,Q(BatchId),True,False);
     end
     else
     begin
-      if Str(Row,'changeType')='added' then
+      if Name<>'' then
         Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+' AND NOT ('+LiveAttachmentSQL(Db)+'))';
-      Mutation:=SharedAttachmentRestoreSQL(Db,BoardId,CardId,Id,RowId);
+      Mutation:=SharedAttachmentRestoreSQL(Db,BoardId,CardId,Id,BatchId);
     end;
     if Mutation='' then Exit;
   end
-  else if Direction='undo' then
+  else if Remove then
   begin
     Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+')';
-    Mutation:=NativeAttachmentRemovalSQL(Scope,RowId);
+    Mutation:=NativeAttachmentRemovalSQL(Scope,BatchId);
   end
   else
   begin
@@ -7068,7 +7080,7 @@ begin
       end;
     end
     else if (Str(Row,'entityType')='attachment') and
-      (((Str(Row,'group')='lifecycle') and (Str(Row,'changeType')='restored')) or
+      (((Str(Row,'group')='lifecycle') and ((Str(Row,'changeType')='restored') or (Str(Row,'changeType')='removed'))) or
        ((Str(Row,'group')='attachments') and (Str(Row,'changeType')='added'))) then
     begin
       StackApplied:=True;
