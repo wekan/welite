@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Attachment upload History
 
+- Shared macOS WebKit coverage verifies that selected Restore reapplies a saved attachment filename, preserves the file bytes, and records the restore. Both attachment History tests passed in both apps.
+
 - Shared macOS WebKit coverage verifies that attachment rename undo and redo keep the original file bytes downloadable under the restored filename. Both attachment History tests passed in both apps.
 
 - Shared macOS WebKit coverage verifies that deletion redo preserves attachments renamed after undo and succeeds after the saved filename returns. Both attachment History tests passed in both apps.
