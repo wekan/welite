@@ -2242,6 +2242,7 @@ var
     Text:string;
     LiteralRuns:TLiteralRuns;
     LiteralSuffix,LiteralMatches:TPositions;
+    MatchingStarts:SizeInt;
     LiteralWork:Int64;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF,SearchAnchor,GroupSearchAnchor:Boolean;
 
@@ -2975,7 +2976,8 @@ var
     ByteAt:=1;
     while ByteAt<=Length(Value) do
     begin
-      Offsets[LastPosition]:=ByteAt;
+      LiteralWork:=MaxExpandedCells;
+    Offsets[LastPosition]:=ByteAt;
     // Allow longer expansions on short inputs while bounding the extra
     // suffix and capture table space. Keep the existing limit on long inputs.
     MaxAtoms:=DefaultMaxAtoms;
@@ -3239,9 +3241,23 @@ var
             if MinWidth>0 then
               RepeatMax:=Min(RepeatMax,(LastPosition-1) div MinWidth)
             else if OptionalMinWidth>0 then
-              // The remaining iterations can only be empty. Keep one
-              // extra iteration to preserve a greedy final empty capture.
-              RepeatMax:=Min(RepeatMax,Max(RepeatMin,(LastPosition-1) div OptionalMinWidth+Ord(CaptureIndex>=0)))
+            begin
+              // A consuming iteration starts at a distinct position.
+              // Count viable starts for a single literal-alternative atom
+              // when the width bound would create a large expansion.
+              MatchingStarts:=(LastPosition-1) div OptionalMinWidth;
+              if (GroupWidth=2) and (Atoms[GroupStart+1].Kind='E') and
+                 (Min(RepeatMax,MatchingStarts)>DefaultMaxAtoms div GroupWidth) then
+              begin
+                SetLength(LiteralSuffix,LastPosition+1);
+                for Index:=1 to LastPosition do LiteralSuffix[Index]:=Index;
+                if not MatchLiteralBranches(Atoms[GroupStart+1].Alternatives,LiteralSuffix,LiteralMatches) then Exit;
+                MatchingStarts:=0;
+                for Index:=1 to LastPosition-1 do
+                  if LiteralMatches[Index]<>0 then Inc(MatchingStarts);
+              end;
+              RepeatMax:=Min(RepeatMax,Max(RepeatMin,MatchingStarts+Ord(CaptureIndex>=0)));
+            end
             else if Atom.Lazy and not GroupSearchAnchor then
             begin
               // A nullable sequence may consume through any of its optional
@@ -3428,7 +3444,6 @@ var
     for AtomIndex:=0 to High(Atoms) do
       if Atoms[AtomIndex].OptionalWidth>0 then
         SetLength(OptionalSuffixes[AtomIndex+1+Atoms[AtomIndex].OptionalWidth],LastPosition+1);
-    LiteralWork:=MaxExpandedCells;
     for SuffixIndex:=Length(Atoms) downto 1 do
     begin
       if Length(OptionalSuffixes[SuffixIndex])>0 then
