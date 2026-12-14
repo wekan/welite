@@ -3538,6 +3538,28 @@ begin
   Filter.HasDateRange := AdvancedFilterCards(Db, BoardId, Expr, Filter.DateIds);
 end;
 
+function BoardAssigneeFilterIds(Db: TWLDb; const BoardId, Raw: string): string;
+var Value: string; Rows: TWLRows;
+begin
+  Result := '';
+  for Value in Raw.Split([',']) do
+  begin
+    Rows := nil;
+    if Value = NO_LABEL then
+    begin
+      SetLength(Rows, 1, 1);
+      Rows[0][0] := Value;
+    end
+    else if (Value <> '') and (Pos(#0, Value) = 0) then
+      Rows := Db.Query('SELECT m.userId FROM board_members m LEFT JOIN users u ON u.id=m.userId ' +
+        'WHERE m.boardId=' + QuotedStr(BoardId) + ' AND m.isActive=1 AND (m.userId=' + QuotedStr(Value) +
+        ' OR u.username=' + QuotedStr(Value) + ') ORDER BY (m.userId=' + QuotedStr(Value) + ') DESC LIMIT 1;');
+    if Length(Rows) = 0 then Continue;
+    if Result <> '' then Result := Result + ',';
+    Result := Result + Rows[0][0];
+  end;
+end;
+
 function ParseBoardFilter(Db: TWLDb; const BoardId: string; Query: TStrings): TBoardFilter;
 var Known: TWLRows; Unused: Boolean; Wide: UnicodeString; Candidate: string; k: Integer; DueStart, DueEnd: TDateTime;
   function MovementOffset(const Key: string): Integer;
@@ -3584,7 +3606,7 @@ begin
   Result.Excluded := FilterLabelIds(Known, Query.Values['xlabels'], Unused);
   Known := Db.Query('SELECT userId FROM board_members WHERE isActive=1 AND boardId=' + QuotedStr(BoardId));
   Result.Members := FilterLabelIds(Known, Query.Values['member'], Result.NoMember);
-  Result.Assignees := FilterLabelIds(Known, Query.Values['assignee'], Result.NoAssignee);
+  Result.Assignees := FilterLabelIds(Known, BoardAssigneeFilterIds(Db, BoardId, Query.Values['assignee']), Result.NoAssignee);
   Result.Creators := FilterLabelIds(Known, Query.Values['creator'], Unused);
   // The Advanced Filter typed when it parses, else the last that did
   // (?last=), as WeKan's sidebar keeps its last selector.
@@ -19913,7 +19935,7 @@ function ServeHtml5(Request: TRequest; Response: TResponse): Boolean;
 var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator;
   Path, Title, BoardTitle, Content, Section, Verified, LoginToken, HistoryBoard: string; Found, SignedIn, AnonymizeRules: Boolean;
   RulesPayload, RulesWorkflow:TJSONObject;
-  Parts: TStringArray; Code: Integer;
+  Parts: TStringArray; Code, I: Integer; FilterQuery, FilterTarget: string;
   procedure Send(Code: Integer; const Html: string);
   begin
     Response.Code := Code;
@@ -20253,6 +20275,25 @@ begin
     if not Found then
     begin
       Send(404, Page(Request, Language, Words, S, Words.Text('board-not-found', 'Board not found'), '', NotFoundContent(Words)));
+      Exit;
+    end;
+    if (Request.QueryFields.Values['assignee'] <> '') and
+       (BoardAssigneeFilterIds(T.Db, Request.QueryFields.Values['id'], Request.QueryFields.Values['assignee']) = '') then
+    begin
+      FilterTarget := BoardRoute(Request.QueryFields.Values['id'], BoardSlug(T.Db, Request.QueryFields.Values['id']));
+      if Path = '/board/card' then FilterTarget := FilterTarget + '/' + HTTPEncode(Request.QueryFields.Values['card']);
+      FilterQuery := '';
+      for I := 0 to Request.QueryFields.Count - 1 do
+        if not MatchStr(Request.QueryFields.Names[I], ['assignee', 'id', 'card']) then
+        begin
+          if FilterQuery <> '' then FilterQuery := FilterQuery + '&';
+          FilterQuery := FilterQuery + HTTPEncode(Request.QueryFields.Names[I]) + '=' +
+            HTTPEncode(Request.QueryFields.ValueFromIndex[I]);
+        end;
+      if FilterQuery <> '' then FilterTarget := FilterTarget + '?' + FilterQuery;
+      Response.Code := 303;
+      Response.Location := FilterTarget;
+      SendResponse(Response);
       Exit;
     end;
     Title := BoardTitle;

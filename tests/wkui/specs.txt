@@ -438,6 +438,7 @@ history-recovery-notice.e2e.js
 position-history-bleed.e2e.js: a forged history entry cannot pull another board's card in
 history-nested-dates.e2e.js
 rest-card-field-history-6971.e2e.js
+filter-own-assignee-6948.e2e.js
 checklist-text-history.e2e.js
 weddy-specs/history-dependencies.e2e.js
 weddy-specs/history-voting-summary.e2e.js

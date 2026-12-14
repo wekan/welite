@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Keep assignee username filters after refreshing a board. Both apps resolve the signed-in member and other active members by username, and clear unknown assignee filters. All three WeKan regression cases passed in both apps on macOS WebKit.
+
 - Offer to save unsaved card descriptions on Escape. Members can enable the prompt in Change Settings. The focused macOS WebKit test passed in both apps and verifies both discarding a draft and saving it across a reload.
 
 - Show list card counts on compact mobile lists before opening them. The member threshold applies to compact and expanded lists. Verified in both apps on macOS WebKit.
