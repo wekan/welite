@@ -1940,6 +1940,7 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   I,J:Integer;
   Key, Name, Text, EstimateID, PersonKey, ReleaseID:string;
   Estimate:Double;
+  Decimal:TFormatSettings;
 
   procedure AddPlanning(const CollectionName, ID, PropertyName:string; Sprint:Boolean);
   var Data:TJSONArray; Source, Target:TJSONObject; K, StateCode:Integer;
@@ -1979,6 +1980,9 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   end;
 
 begin
+  Decimal:=DefaultFormatSettings;
+  Decimal.DecimalSeparator:='.';
+  Decimal.ThousandSeparator:=#0;
   Issues:=TJSONArray.Create;
   LabelNames:=TJSONObject.Create;
   UserNames:=TJSONObject.Create;
@@ -2051,22 +2055,21 @@ begin
         Entry:=TJSONArray(Values).Objects[J];
         if Entry.Get('_id','')<>EstimateID then Continue;
         Value:=Entry.Find('value');
-        if (Value<>nil) and (Value.JSONType=jtNumber) then
+        Estimate:=0;
+        if Value is TJSONNumber then Estimate:=Value.AsFloat
+        else if (Value is TJSONString) and not TryStrToFloat(Trim(Value.AsString),Estimate,Decimal) then Estimate:=0;
+        if (Estimate>0) and (Estimate<=9007199254740991.0/3600) then
         begin
-          Estimate:=Value.AsFloat;
-          if (Estimate>0) and (Estimate<=2501999792983) then
+          if GitLab then
           begin
-            if GitLab then
+            if TimeStats=nil then
             begin
-              if TimeStats=nil then
-              begin
-                TimeStats:=TJSONObject.Create;
-                Issue.Add('time_stats',TimeStats);
-              end;
-              TimeStats.Add('time_estimate',Trunc(Estimate*3600+0.5));
-            end
-            else Issue.Add('time_estimate',Trunc(Estimate*3600+0.5));
-          end;
+              TimeStats:=TJSONObject.Create;
+              Issue.Add('time_stats',TimeStats);
+            end;
+            TimeStats.Add('time_estimate',Trunc(Estimate*3600+0.5));
+          end
+          else Issue.Add('time_estimate',Trunc(Estimate*3600+0.5));
         end;
         Break;
       end;
