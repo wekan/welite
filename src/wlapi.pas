@@ -7389,10 +7389,19 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
     end
     else Ids.Add(ReleaseId);
   end;
+  function HasCard(const TaskId:string):Boolean;
+  var Index:Integer; Row:TJSONObject;
+  begin
+    Index:=TaskIndex.Get(TaskId,-1);
+    if Index<0 then Exit(False);
+    Row:=TJSONObject(Tasks.Items[Index]);
+    Result:=not (Row.Get('wekan_release_only',False) and
+      (Row.Get('resource_subtype','')='milestone'));
+  end;
   procedure AddBlocker(const BlockerId: string);
   var K: Integer;
   begin
-    if (BlockerId='') or (BlockerId=Id) or (TaskIndex.Find(BlockerId)=nil) then Exit;
+    if (BlockerId='') or (BlockerId=Id) or not HasCard(BlockerId) then Exit;
     for K:=0 to Dependencies.Count-1 do
       if Dependencies.Objects[K].Get('cardId','')=BlockerId then Exit;
     Dependencies.Add(TJSONObject.Create(['cardId',BlockerId,'type','is-blocked-by']));
@@ -7499,7 +7508,7 @@ begin
       if Entry<>nil then
       begin
         Name:=Entry.Get('gid','');
-        if (Name<>'') and (Name<>Id) and (TaskIndex.Find(Name)<>nil) then Card.Add('parentId',Name);
+        if (Name<>'') and (Name<>Id) and HasCard(Name) then Card.Add('parentId',Name);
       end;
       Dependencies:=TJSONArray.Create;
       Card.Add('cardDependencies',Dependencies);
@@ -7550,7 +7559,7 @@ begin
         begin
           if not (Data.Items[J] is TJSONObject) then Continue;
           Entry:=TJSONObject(Data.Items[J]);
-          if TaskIndex.Find(Entry.Get('gid',''))<>nil then Continue;
+          if HasCard(Entry.Get('gid','')) then Continue;
           if CheckId='' then
           begin
             CheckId:=Id+':subtasks';

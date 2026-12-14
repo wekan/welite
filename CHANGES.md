@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- Asana reimport restores release assignments and ignores card parent and blocker links that point to milestones exported solely to represent Scrum releases. All three shared Asana cases passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/d435825bcd11b406ba9cc9aa8d634ed8a27fb57a).
+
 - Asana round trips preserve the order of secondary releases assigned to a card. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/dbe21da1f0a9f86e9edf48f75a181d4e3695cedc).
 
 - The primary release of a card with multiple release assignments survives an Asana export and reimport. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/b0832dfe81ef543139197332185e550f81fa9b02).
