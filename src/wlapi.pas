@@ -13232,11 +13232,19 @@ begin
             Ranked.AddObject(IntToStr(Cards.Count),Card);
           end;
           if Parent<>'' then Card.Add('parentId',Parent);
+          Value:=Task.Find('milestone');
           Sprint:=ReadText(Task,'milestone');
-          if Sprint<>'' then
+          Text:=Sprint;
+          if Value is TJSONObject then
           begin
-            Text:=Sprint;
-            if SeenMilestones.Find(Sprint)=nil then Sprint:=MilestoneSlugNames.Get(Sprint,Sprint);
+            Sprint:=ReadText(TJSONObject(Value),'name');
+            Text:=ReadText(TJSONObject(Value),'slug');
+            if Text<>'' then Sprint:=MilestoneSlugNames.Get(Text,'')
+            else Text:=Sprint;
+          end
+          else if SeenMilestones.Find(Sprint)=nil then Sprint:=MilestoneSlugNames.Get(Sprint,Sprint);
+          if Text<>'' then
+          begin
             if SeenMilestones.Find(Sprint)=nil then
               Losses.Add(Path+'/milestone: unknown sprint "'+Text+'"; the card stays in the backlog')
             else Card.Add('taigaSprint',Sprint);
