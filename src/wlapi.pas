@@ -2270,9 +2270,14 @@ procedure ApiRemoveBoardMember(aRequest:TRequest;aResponse:TResponse);
 begin ApiBoardMembership(aRequest,aResponse,False);end;
 
 procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard:string;
+const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPrivateBoardView');
+  VisibilityFields:array[0..1] of string=('showOnPublic','showOnPrivate');
+  SupportedViews:array[0..9] of string=('board-view-swimlanes','board-view-table','board-view-cal',
+    'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
+    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal');
+var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation:string;
   Body,Patch,Reply:TJSONObject; Field:TJSONData; Policy:TFieldPolicy;
-  Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean;
+  Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I:Integer;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
@@ -2314,11 +2319,22 @@ begin
         begin SendError(aResponse,400,'Invalid defaultListWidth'); Exit; end;
         Patch.Add('defaultListWidth',Width);
       end;
+      Mutation:='settings_json';
+      for I:=Low(DefaultFields) to High(DefaultFields) do
+      begin
+        Field:=Body.Find(DefaultFields[I]);
+        if Field=nil then Continue;
+        if not (Field is TJSONString) or not MatchStr(Field.AsString,SupportedViews) then
+        begin SendError(aResponse,400,'Unknown default board view'); Exit; end;
+        Patch.Add(DefaultFields[I],Field.AsString);
+        ViewPath:='$.boardViewSettings."'+Field.AsString+'".'+VisibilityFields[I];
+        Mutation:='json_set('+Mutation+','+QuotedStr(ViewPath)+',json(''true''))';
+      end;
       if Patch.Count=0 then
       begin SendError(aResponse,400,'No recognized board view settings in body'); Exit; end;
       if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+RevisionGuard+
         ' THEN 1 ELSE json(''Board settings permission changed'') END; UPDATE boards SET settings_json='+
-        'json_patch(settings_json,'+QuotedStr(Patch.AsJSON)+') WHERE '+Scope+'; COMMIT;') then
+        'json_patch('+Mutation+','+QuotedStr(Patch.AsJSON)+') WHERE '+Scope+'; COMMIT;') then
       begin
         T.Db.Exec('ROLLBACK;');
         if ResourceRevision(T.Db,'boards',BoardId,RevisionGuard)<>Revision then
@@ -2332,7 +2348,8 @@ begin
   begin SendError(aResponse,500,'Could not read board view settings'); Exit; end;
   try
     Rows:=T.Db.Query('SELECT json_type(settings_json,''$.autoWidth''),'+
-      'json_extract(settings_json,''$.defaultListWidth'') FROM boards WHERE '+Scope+';');
+      'json_extract(settings_json,''$.defaultListWidth''),'+
+      'json_extract(settings_json,''$.defaultPublicBoardView''),json_extract(settings_json,''$.defaultPrivateBoardView'') FROM boards WHERE '+Scope+';');
     Revision:=ResourceRevision(T.Db,'boards',BoardId,RevisionGuard);
   finally ReadOk:=T.Db.EndRead; end;
   if not ReadOk then
@@ -2344,6 +2361,12 @@ begin
   try
     Reply.Add('autoWidth',Rows[0][0]='true');
     Reply.Add('defaultListWidth',Width);
+    for I:=Low(DefaultFields) to High(DefaultFields) do
+    begin
+      Raw:=Rows[0][I+2];
+      if not MatchStr(Raw,SupportedViews) then Raw:='board-view-swimlanes';
+      Reply.Add(DefaultFields[I],Raw);
+    end;
     SendResourceRevision(aResponse,Reply.AsJSON,Revision);
   finally Reply.Free; end;
 end;
