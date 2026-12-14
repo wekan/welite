@@ -9616,17 +9616,31 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
     if (Length(Rows)=1) and MatchStr(Rows[0][0],BoardViewKeys) then Result:=Rows[0][0];
   end;
 
+  function HiddenBoardViews:TWLRows;
+  var Side:string;
+  begin
+    Side:='showOn'+ViewAudience;
+    Result:=Db.Query('SELECT v.key FROM boards b,json_each(CASE WHEN json_valid(b.settings_json) '+
+      'THEN b.settings_json ELSE ''{}'' END,''$.boardViewSettings'') v WHERE b.id='+QuotedStr(BoardId)+
+      ' AND CASE WHEN v.type=''object'' THEN json_type(v.value,'+QuotedStr('$.'+Side)+') END=''false'';');
+  end;
+
+  function CanOpenSavedView(const Key:string):Boolean;
+  var Row:TWLRow;
+  begin
+    if not MatchStr(Key,BoardViewKeys) then Exit(False);
+    for Row in HiddenBoardViews do if Row[0]=Key then Exit(False);
+    Result:=True;
+  end;
+
   function OrderedViewLinks(const Links:array of string):string;
   const GroupOf:array[0..9] of Integer=(0,0,1,1,1,2,2,2,2,1);
     GroupKeys:array[0..2] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum');
     GroupLabels:array[0..2] of string=('Board','Calendar and time','Scrum');
-  var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries,Side:string; I,Group:Integer;
+  var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries:string; I,Group:Integer;
   begin
     Result:='';
-    Side:='showOn'+ViewAudience;
-    Hidden:=Db.Query('SELECT v.key FROM boards b,json_each(CASE WHEN json_valid(b.settings_json) '+
-      'THEN b.settings_json ELSE ''{}'' END,''$.boardViewSettings'') v WHERE b.id='+QuotedStr(BoardId)+
-      ' AND CASE WHEN v.type=''object'' THEN json_type(v.value,'+QuotedStr('$.'+Side)+') END=''false'';');
+    Hidden:=HiddenBoardViews;
     Order:=BoardViewOrder(Db,BoardId);
     try
       for Row in Hidden do
@@ -9734,8 +9748,11 @@ begin
     SelectedView := ProfileField(Db, S.UserId, BoardViewProfileKey(BoardId));
     if not MatchStr(SelectedView, BoardViewKeys) then
       SelectedView := ProfileField(Db, S.UserId, 'boardView');
-    if (CardId = '') and not MatchStr(SelectedView, BoardViewKeys) then
+    if (CardId = '') and not CanOpenSavedView(SelectedView) then
+    begin
       SelectedView := SavedDefaultView(ViewAudience);
+      if not CanOpenSavedView(SelectedView) then SelectedView := 'board-view-swimlanes';
+    end;
     case SelectedView of
       'board-view-table': SelectedView := 'table';
       'board-view-cal': SelectedView := 'calendar';
