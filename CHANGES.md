@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Set an optional deadline during card vote setup. The focused macOS WebKit test passed in both apps and verifies the deadline is recorded in History.
+
 - Edit card vote deadlines from the card. Admins can save or clear the deadline while preserving ballots. The focused macOS WebKit test passed in both apps.
 
 - Delete card votes from the card. The focused macOS WebKit test passed in both apps and covers the warning, cancellation, and History undo after deletion.

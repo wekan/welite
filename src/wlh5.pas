@@ -4911,7 +4911,10 @@ begin
       '"></label><label><input type="checkbox" name="publicVote"' + IfThen(V.IsPublic, ' checked', '') + '> ' +
       E(Words.Text('vote-public', 'Show who voted what')) + '</label><label><input type="checkbox" name="guests"' +
       IfThen(V.Guests, ' checked', '') + '> ' +
-      E(Words.Text('allowNonBoardMembers', 'Allow all logged in users')) + '</label><button type="submit">' +
+      E(Words.Text('allowNonBoardMembers', 'Allow all logged in users')) + '</label>' +
+      IfThen(not V.Present, '<label>' + E(Words.Text('editVoteEndDatePopup-title', 'Change vote end date')) +
+        '<input type="datetime-local" name="setupDeadline"></label>', '') +
+      '<button type="submit">' +
       E(Words.Text('card-edit-voting', 'Edit voting')) + '</button></form>';
   if not V.Present then
   begin
