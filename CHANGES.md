@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that a stale reference to a deleted attachment stays hidden on the minicard and in card details. [Shared test](https://github.com/wekan/weddy/commit/c740782e0357d00fac8fa6df2d8ba56f303b6a8b).
+
 - Shared macOS WebKit coverage verifies that deleting a cover attachment removes it from the minicard and card details. [Shared test](https://github.com/wekan/weddy/commit/6d7bd6972d29fd67c8ff8d5ead04cd8171c2fa02).
 
 - Shared macOS WebKit coverage verifies that turning off the minicard cover preserves the saved attachment and the cover in card details. [Shared test](https://github.com/wekan/weddy/commit/6a15c08d92f10b887da2600d36f22dd818735a22).
