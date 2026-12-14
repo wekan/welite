@@ -298,6 +298,12 @@ def run(request, token, db):
         jira['names']['customfield_90099'] = 'Sprint estimate'
         jira['schema']['customfield_90099'] = dict(type='number')
         jira_issue['fields']['customfield_90099'] = 2.5
+        jira_issue['fields']['created'] = '2026-11-14T10:00:00.000Z'
+        # Exercise reconstruction from Jira issue history without portable WeKan snapshots.
+        previous_id = jira_issue['fields'][sprint_key][0]['id']
+        jira['wekanSprintSnapshots'] = [
+            row for row in jira.get('wekanSprintSnapshots', []) if str(row['id']) != str(previous_id)
+        ]
         jira_issue['fields'][sprint_key][0].update(
             startDate='2026-11-15T02:00:00.000+0200', endDate='2026-11-25T02:00:00.000+0200',
             completeDate='unavailable')
@@ -306,7 +312,7 @@ def run(request, token, db):
         assert jira['wekanTextFormat'] == 'markdown'
         jira_issue['wekanListName'] = 'Original list'
         jira_issue['changelog'] = dict(histories=[
-            dict(created='2026-11-20T10:00:00.000+0200', items=[dict(field='Sprint', **{'from': ''})]),
+            dict(created='2026-11-20T10:00:00.000+0200', items=[dict(field='Sprint', **{'from': '', 'to': str(previous_id)})]),
             dict(created='2026-11-26T08:00:00.000Z', items=[dict(field='status', fromString='Closed in Jira')]),
         ])
         jira_issue['fields'].setdefault('subtasks', []).append(dict(id='999999'))
@@ -364,7 +370,7 @@ def run(request, token, db):
         assert restored_card['reminderAt'] == '2026-12-02T08:00:00.000Z', restored_card
         assert restored_card['recurrenceInterval'] == 'weekly', restored_card
         assert restored_card['color'] == '#245789', restored_card
-        assert restored_card['flow'] == dict(blocked=True, blockedReason='Waiting for review'), restored_card
+        assert restored_card['flow'] == dict(blocked=True, blockedReason='Waiting for review', splitDoneListId=list_id), restored_card
         fallback = next(row for row in native['cards'] if row['title'] == 'Status reference')
         assert fallback['parentId'] == restored_card['_id'], fallback
         check, = [row for row in native['checklists'] if row['cardId'] == fallback['_id']]
@@ -382,7 +388,7 @@ def run(request, token, db):
         assert status == 200, (status, body)
         with zipfile.ZipFile(io.BytesIO(body)) as workbook:
             xml = b' '.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
-        assert b'Previous sprint' in xml and b'hours' in xml and b'2.5' in xml, xml
+        assert b'Previous sprint' in xml and b'hours' in xml and any(float(value) == 2.5 for value in re.findall(rb'<v>([^<]+)</v>', xml)), xml
         assert b'partial' in xml.lower() or b'part of the original snapshot' in xml.lower(), xml
 
 
@@ -447,7 +453,7 @@ def run(request, token, db):
         assert status == 200, (status, body)
         rows = {card['title']: card for card in json.loads(body)['cards']}
         assert not rows['Ambiguous child'].get('parentId'), rows
-        assert rows['Explicit child']['parentId'] == rows['Second parent']['_id'], rows
+        assert rows['Explicit child']['parentId'] == rows['[DEMO-2] Second parent']['_id'], rows
         assert not rows['Cycle first'].get('parentId') and not rows['Cycle second'].get('parentId'), rows
         assert rows['Outside cycle']['parentId'] == rows['Cycle first']['_id'], rows
 
@@ -471,13 +477,13 @@ def run(request, token, db):
         status, _, body = request('GET', f'/api/boards/{board}/export/gitlab?' + query)
         assert status == 200, (status, body)
         issue = next(row for row in json.loads(body) if row['title'] == 'Multiple')
-        assert not issue.get('milestone'), issue
+        assert issue['milestone']['title'] == 'First', issue
         assert issue['iteration']['title'] == 'Unassigned sprint', issue
 
         status, _, body = request('GET', f'/api/boards/{board}/export/linear?' + query)
         assert status == 200, (status, body)
         issue = next(row for row in csv.DictReader(io.StringIO(body.decode('utf-8-sig'))) if row['Title'] == 'Multiple')
-        assert not issue.get('Project Milestone'), issue
+        assert issue['Project Milestone'] == 'First', issue
         assert issue['Cycle Name'] == 'Unassigned sprint', issue
 
         status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
@@ -486,7 +492,7 @@ def run(request, token, db):
         assert {row['name'] for row in embedded['versions']} == {'First', 'Ignored'}, embedded
         package = next(row for row in embedded['elements'] if row['subject'] == 'Multiple')
         assert [row['title'] for row in package['_links']['targetVersions']] == ['First'], package
-        assert 'version' not in package['_links'], package
+        assert package['_links']['version'] == package['_links']['targetVersions'][0], package
     finally:
         with sqlite3.connect(db) as con:
             con.execute("UPDATE _wl_scrum_releases SET document=json_set(document,'$.state',?) "
@@ -563,7 +569,7 @@ def run(request, token, db):
                                       json.dumps([jira, {}, 'jira', {'membersMode': 'me'}]).encode(),
                                       extra_headers={'Cookie': 'meteor_login_token=' + token})
             assert status == 200 and 'result' in json.loads(body), (status, body)
-            imported_board = json.loads(body)['result']['_id']
+            imported_board = json.loads(body)['result']
             with sqlite3.connect(db) as con:
                 due, assignee = con.execute(
                     "SELECT dueAt,assigneeId FROM checklist_items WHERE boardId=? AND title='Done'",
