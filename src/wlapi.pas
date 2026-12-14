@@ -11864,20 +11864,25 @@ begin
           end
           else if SameText(Key,'Comment') then
           begin
-            Author:=''; DateText:=''; P:=RPos(' (',Note);
+            Comment:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(J),'cardId',Id,'text',Note]);
+            Comments.Add(Comment);
+            Author:=''; P:=RPos(' (',Note);
             if (P>0) and (Note[Length(Note)]=')') then
             begin
               Name:=Copy(Note,P+2,Length(Note)-P-2);
               K:=RPos(' - ',Name);
-              if K>0 then
+              if K>1 then
               begin
-                Author:=Trim(Copy(Name,1,K-1)); DateText:=Copy(Name,K+3,MaxInt);
-                SetLength(Note,P-1);
+                DateText:=Copy(Name,K+3,MaxInt);
+                ImportPivotalDate(Comment,'createdAt',DateText);
+                if Comment.Find('createdAt')<>nil then
+                begin
+                  Author:=Trim(Copy(Name,1,K-1));
+                  Comment.Strings['text']:=Copy(Note,1,P-1);
+                end;
               end;
             end;
-            Comment:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(J),'cardId',Id,'text',Note,
-              'userId',ImportAuthorIdentity(Authors,Author)]);
-            Comments.Add(Comment); ImportPivotalDate(Comment,'createdAt',DateText);
+            Comment.Add('userId',ImportAuthorIdentity(Authors,Author));
           end;
         end;
       end;
