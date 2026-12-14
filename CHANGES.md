@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Match the WeKan Creator toggle in minicard settings. The upstream macOS WebKit test verifies that older boards show the creator avatar only after the user enables it.
+
 - Run the upstream regression for Flow fields hidden by default. The shared macOS WebKit test verifies that Blocked, Class of Service, MoSCoW, and WSJF stay hidden in card details until the board enables them.
 
 - Render the Add List icon in list headers. Shared macOS WebKit coverage verifies the icon, accessible name, and inline list creation.
