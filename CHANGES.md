@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Attachment upload History
 
+- Shared macOS WebKit coverage verifies that ordinary members can read board background History while Restore requires a board admin.
+
 - Shared macOS WebKit coverage verifies that restoring a board background whose image has been deleted preserves the replacement background in both apps.
 
 - Board background changes show the previous and new filenames in History. Both focused macOS WebKit background and cover tests passed in both apps.
