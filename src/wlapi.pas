@@ -27172,13 +27172,14 @@ end;
 // Match WeKan's bounded indexing for common text formats.
 function AttachmentSearchText(Content:TStream;const FileName,FileType:string):string;
 const MaxSearchBytes=2*1024*1024;
-var Mime,Raw:string; Separator,Bytes,i,n,Last,TryCount:Integer; Space,GenericType:Boolean; C:Char;
+var Mime,Raw:string; Separator,Bytes,i,n,Last,TryCount:Integer; Space,GenericType,PdfType:Boolean; C:Char;
 begin
   Result:='';
   Mime:=LowerCase(Trim(FileType));
   Separator:=Pos(';',Mime);
   if Separator>0 then Mime:=Trim(Copy(Mime,1,Separator-1));
   GenericType:=(Mime='') or (Mime='application/octet-stream') or (Mime='application/zip');
+  PdfType:=(Mime='application/pdf') or (GenericType and SameText(ExtractFileExt(FileName),'.pdf'));
   if (Mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document') or
     (GenericType and SameText(ExtractFileExt(FileName),'.docx')) then
     Raw:=ReadOfficeSearchText(Content,MaxSearchBytes,oskWord)
@@ -27188,7 +27189,7 @@ begin
   else if (Mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') or
     (GenericType and SameText(ExtractFileExt(FileName),'.xlsx')) then
     Raw:=ReadOfficeSearchText(Content,MaxSearchBytes,oskWorkbook)
-  else if (Mime='application/pdf') or (GenericType and SameText(ExtractFileExt(FileName),'.pdf')) then
+  else if PdfType then
   begin
     Raw:=ReadPdfSearchText(Content,MaxSearchBytes);
     try CheckUtf8(Raw); except Exit; end;
@@ -27230,7 +27231,7 @@ begin
   while i<=Last do
   begin
     C:=Raw[i];
-    if C in [#9,#10,#13,' '] then Space:=n>0
+    if (C in [#9,#10,#13,' ']) or (PdfType and (C=#12)) then Space:=n>0
     else if not (C in [#1..#8,#11,#12,#14..#31,#127]) then
     begin
       if Space then begin Inc(n);Result[n]:=' ';end;

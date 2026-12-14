@@ -200,6 +200,19 @@ def http_checks(server, tmp, backend):
                PASSWORD_MIN_LENGTH='9', PASSWORD_MIN_LENGTH_ENFORCE='true')
     for variable in ['REQUIRE_2FA', 'LDAP_ENABLE', 'WELITE_ENTROPY_FILE', 'WELITE_ARGON_SECRET_FILE', 'WELITE_SHORT_NAMES']:
         env.pop(variable, None)
+    pdf_only = os.environ.get('WELITE_VIEW_PDF_ONLY') == '1'
+    if pdf_only and os.name == 'posix':
+        tools_dir = tmp / ('pdf-tools-' + backend)
+        tools_dir.mkdir()
+        extractor = tools_dir / 'pdftotext'
+        extractor.write_text(
+            "#!/bin/sh\n"
+            "if /usr/bin/grep -aq 'Second page zircon' \"$9\"; then\n"
+            "  printf 'PDF indexed quartz\\fSecond page zircon café\\n'\n"
+            "fi\n"
+        )
+        extractor.chmod(0o700)
+        env['PATH'] = str(tools_dir) + os.pathsep + env.get('PATH', '')
     log = (tmp / ('server-' + backend + '.log')).open('w+')
     proc = subprocess.Popen([str(server)], cwd=tmp, env=env, stdout=log, stderr=log)
 
@@ -305,7 +318,7 @@ def http_checks(server, tmp, backend):
             previous = set(re.findall(rb'data-attachment="([^"]+)"',
                                       request('GET', route + '/' + card_id, cookie=owner)[2]))
             pdf_bytes = sample_pdf(b'PDF indexed quartz', rb'Second page zircon caf\351', win_ansi=True)
-            pdf_matches = [card_id] if sys.platform == 'darwin' or shutil.which('pdftotext') or shutil.which('mutool') else []
+            pdf_matches = [card_id] if (pdf_only and os.name == 'posix') or sys.platform == 'darwin' or shutil.which('pdftotext') or shutil.which('mutool') else []
             for mime, payload, expected in [
                 ('application/pdf', pdf_bytes, pdf_matches),
                 ('application/octet-stream', pdf_bytes, pdf_matches),
