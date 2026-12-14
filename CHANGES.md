@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify board date display preferences in voting History. The focused macOS WebKit test passed in both apps and verifies that the board’s date-only format applies to saved and cleared voting deadlines.
+
 - Verify card ballot changes stay out of History. The focused macOS WebKit test passed in both apps and covers casting, switching and retracting a ballot through the card UI.
 
 - Verify deadline labels in voting History. The focused macOS WebKit test passed in both apps and verifies that setting or clearing each deadline produces a distinct card vote or Planning Poker label without exposing voter IDs.
