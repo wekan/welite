@@ -14,7 +14,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## History deletion timestamps
 
-- History labels an added deletion timestamp as Removed and a cleared timestamp as Restored. The shared macOS WebKit tests passed for cards, lists and swimlanes in both apps.
+- History labels an added deletion timestamp as Removed and a cleared timestamp as Restored. The shared macOS WebKit tests passed for cards, lists and swimlanes in both apps. The tests verify both directions for cards, lists and swimlanes.
 
 - History shows the previous and current deletion timestamp. The shared macOS WebKit tests passed in both apps for card deletion summaries and archive restoration. The shared list and swimlane deletion summary tests also passed in both apps.
 
