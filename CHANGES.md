@@ -590,7 +590,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
-- Pivotal CSV import preserves planned start and end dates when different stories supply them for the same iteration. Both stories keep their sprint assignment. The shared regression passed in macOS WebKit on Weddy and WeLite.
+- Pivotal CSV import preserves planned start and end dates when different stories supply them for the same iteration. Both stories keep their sprint assignment. When dates supplied on different rows form a reversed range, import drops both dates and preserves both assignments. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/2fdbc723850c9680af5bc742bc07a0fe3295ee73).
 
 - The shared Pivotal export test verifies that the largest safe iteration number is preserved while an out-of-range source number receives a generated value. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8078d7ce5508f4b3101c6665ecd900d0e8635690).
 
