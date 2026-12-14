@@ -314,7 +314,7 @@ def http_checks(server, tmp, backend):
                 status, _, page, _ = upload('document.pdf', mime, payload, owner)
                 assert status == 200
                 pdf_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - previous
-                terms = ('pdf indexed quartz', 'second page zircon', 'café')
+                terms = ('pdf indexed quartz', 'second page zircon', 'café', 'quartz second')
                 for term in terms:
                     status, matches = search_cards(term)
                     assert status == 200 and [match['id'] for match in matches] == expected, (term, matches)
