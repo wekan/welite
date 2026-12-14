@@ -2207,7 +2207,8 @@ var
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
       RepeatedAt:SizeInt;
-      Skipped, SkipEmptyIteration, RequiredNullableIteration:Boolean;
+      Skipped, SkipEmptyIteration, RequiredNullableIteration, ResetInIteration:Boolean;
+      IterationStart,IterationEnd,IterationOption:SizeInt;
       Earlier:SizeInt;
     end;
   var
@@ -2239,6 +2240,12 @@ var
       begin
         Inc(Entry.FirstAtom,Width);
         Inc(Entry.AfterLastAtom,Width);
+        if Entry.ResetInIteration then
+        begin
+          Inc(Entry.IterationStart,Width);
+          Inc(Entry.IterationEnd,Width);
+          if Entry.IterationOption>=0 then Inc(Entry.IterationOption,Width);
+        end;
         if Entry.RepeatedAt>=0 then Inc(Entry.RepeatedAt,Width);
       end;
 
@@ -2610,6 +2617,9 @@ var
           end;
           if not Capture.SkipEmptyIteration or (First<>AfterLast) then Break;
         end;
+        if Capture.ResetInIteration and
+           ((Capture.IterationOption<0) or (TakenOptions[Max(0,Capture.IterationOption)]<>0)) and
+           (Boundaries[Capture.IterationStart]<>Boundaries[Capture.IterationEnd]) then Exit('');
         if Capture.RequiredNullableIteration then Exit('');
         if Capture.Earlier<0 then Break;
         Capture:=EarlierCaptures[Capture.Earlier];
@@ -3120,6 +3130,15 @@ var
                 CopyOffset:=(Iteration-1)*GroupWidth+
                   Max(0,Iteration-RepeatMin)-Ord(RepeatMin=0);
                 Capture:=CopyCaptureHistory(Captures[CaptureIndex],Capture,CopyOffset);
+                if (Atom.Maximum=MaxInt) and Atom.Lazy and (OptionalMinWidth=0) and
+                   (Length(Captures)-GroupCaptures[Depth]>1) and (Captures[CaptureIndex].Earlier<0) then
+                begin
+                  Capture.ResetInIteration:=True;
+                  Capture.IterationStart:=GroupStart+CopyOffset+Ord(RepeatMin=0);
+                  Capture.IterationEnd:=Capture.IterationStart+GroupWidth;
+                  Capture.IterationOption:=-1;
+                  if Iteration>RepeatMin then Capture.IterationOption:=Capture.IterationStart-1;
+                end;
                 // Optional empty iterations of an open repeat do not
                 // replace the previous consuming capture.
                 Capture.SkipEmptyIteration:=(Atom.Maximum=MaxInt) and
