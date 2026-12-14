@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that deleting a cover attachment removes it from the minicard and card details. [Shared test](https://github.com/wekan/weddy/commit/6d7bd6972d29fd67c8ff8d5ead04cd8171c2fa02).
+
 - Shared macOS WebKit coverage verifies that turning off the minicard cover preserves the saved attachment and the cover in card details. [Shared test](https://github.com/wekan/weddy/commit/6a15c08d92f10b887da2600d36f22dd818735a22).
 
 - Shared macOS WebKit coverage verifies that turning the minicard dependency badge off and back on preserves the dependency count and custom icon. [Shared test](https://github.com/wekan/weddy/commit/2113e570f63c3262a333f27e4534a9e5983b0761).
