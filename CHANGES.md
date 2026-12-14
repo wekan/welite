@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira fix version export
 
-- Jira exports restore fix versions from labels on older imports and preserve their order. Existing Scrum release assignments take precedence. The shared round-trip test passed in macOS WebKit.
+- Jira exports restore fix versions from labels on older imports and preserve their order. Existing Scrum release assignments take precedence. The shared export test also verifies that Scrum assignments take precedence, matching legacy labels are omitted, and unrelated legacy labels are retained. The shared round-trip test passed in macOS WebKit.
 
 - A shared macOS WebKit test verified that Jira export preserves the order of planned and released fix versions on the same issue, along with their release status and dates. The planned version uses its planned finish date, and the released version falls back to its actual release date when no planned finish is set.
 
