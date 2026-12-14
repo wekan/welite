@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Configure logo destinations from Admin Appearance. The focused test passed in both apps on macOS WebKit and verifies the saved HTTP or HTTPS links on the sign-in and header logos.
+
 - Verify header logo rendering and visibility. The focused test passed in both apps on macOS WebKit and verifies that the board header renders the saved URL and omits the logo when Hide Logo is enabled.
 
 - Edit login and header logo URLs from Admin Appearance. The focused macOS WebKit test passed in both apps and verifies the saved header URL and the sign-in image URL in the anonymous response.

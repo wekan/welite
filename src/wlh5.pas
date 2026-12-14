@@ -1500,8 +1500,12 @@ begin
   Result := Result + '<form class="js-admin-login-text" data-setting="'+HtmlAttr(Id)+'"><label>'+
     E(Words.Text('custom-login-logo-image-url','Custom Login Logo Image URL'))+'<input name="loginLogo" value="'+
     HtmlAttr(SharedSettingText(Db,'customLoginLogoImageUrl'))+'"></label><label>'+
+    E(Words.Text('custom-login-logo-link-url','Logo link URL'))+'<input name="loginLink" value="'+
+    HtmlAttr(SharedSettingText(Db,'customLoginLogoLinkUrl'))+'"></label><label>'+
     E(Words.Text('custom-top-left-corner-logo-image-url','Custom Top Left Corner Logo Image URL'))+
     '<input name="headerLogo" value="'+HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoImageUrl'))+'"></label><label>'+
+    E(Words.Text('custom-top-left-corner-logo-link-url','Logo link URL'))+'<input name="headerLink" value="'+
+    HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoLinkUrl'))+'"></label><label>'+
     E(Words.Text('text-below-custom-login-logo','Text below custom login logo'))+'<textarea name="content">'+
     E(SharedSettingText(Db,'textBelowCustomLoginLogo'))+'</textarea></label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
@@ -1612,11 +1616,13 @@ begin
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
           (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and
+          (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
         else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or
+          (Name = 'customLoginLogoLinkUrl') or (Name = 'customTopLeftCornerLogoLinkUrl') or
           (Name = 'customLoginLogoImageUrl') or (Name = 'customTopLeftCornerLogoImageUrl') then
         begin
           if TJSONObject(Part).Items[k].JSONType <> jtString then Exit;
@@ -1722,6 +1728,15 @@ begin
   end;
 end;
 
+function LinkLogo(const Image, Destination:string):string;
+var Url:string;
+begin
+  Result:=Image;
+  Url:=Trim(Destination);
+  if (Image<>'') and (StartsStr('https://',Url) or StartsStr('http://',Url)) then
+    Result:='<a href="'+HtmlAttr(Url)+'">'+Image+'</a>';
+end;
+
 function Page(Request: TRequest; const Language: TWLLanguage; Words: TWLTranslator;
   const S: TWLSession; const Title, BoardTitle, Content: string; const QuickAccess: string = ''): string;
 var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo: string; SiteAdmin, SupportEnabled: Boolean; T: TWLTenant;
@@ -1747,7 +1762,8 @@ begin
     if ResolveTenant(Request, T) and TenantOpen(T) then
     begin
       Logo := SiteLogo(T.Db, 'customTopLeftCornerLogoImageUrl');
-      if Logo <> '' then Header := Header + '<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan" height="27">';
+      if Logo <> '' then Header := Header + LinkLogo('<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan" height="27">',
+        SharedSettingText(T.Db,'customTopLeftCornerLogoLinkUrl'));
     end;
     Header := Header + '<button class="board-header-btn js-toggle-fullscreen" type="button" hidden data-enter-label="' +
       HtmlAttr(Words.Text('maximize-window', 'Maximize')) + '" data-exit-label="' +
@@ -1896,10 +1912,10 @@ begin
       SharedSettingOn(Db,'alwaysShowCodeAsText'));
 end;
 
-function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''): string;
+function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''): string;
 begin
   Result := '<div class="auth-layout"><div class="auth-dialog at-form">' +
-    IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan">', '') +
+    LinkLogo(IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan">', ''), LogoLink) +
     IfThen(LoginTextHtml<>'','<section class="textBelowCustomLoginLogo"><div class="viewer">'+LoginTextHtml+'</div></section>','') +
     '<h1 class="at-title">' + E(Words.Text('log-in', 'Log In')) + '</h1>';
   if Error <> '' then
@@ -19689,7 +19705,7 @@ begin
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
         SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'),
-          SignInText(T.Db))));
+          SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'))));
       Exit;
     end;
     if Path = '/register' then
@@ -19945,7 +19961,7 @@ begin
 end;
 
 procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Username: string);
-var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml: string;
+var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml, LogoLink: string;
 begin
   Language := ViewerLanguage(nil, Default(TWLSession), Request);
   Logo := '';
@@ -19954,11 +19970,12 @@ begin
   begin
     Logo := SiteLogo(T.Db, 'customLoginLogoImageUrl');
     LoginTextHtml := SignInText(T.Db);
+    LogoLink := SharedSettingText(T.Db,'customLoginLogoLinkUrl');
   end;
   Words := TWLTranslator.Create(Language);
   try
     SendPage(Response, 403, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml)));
+      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink)));
   finally
     Words.Free;
   end;
