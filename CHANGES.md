@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Render the minicard checklist count icon. Shared macOS WebKit coverage verifies the checkbox icon and the count updating when an item is completed.
+
 - Render both voting icons on minicards. Shared macOS WebKit coverage verifies both icons, their respective counts, and the board setting that hides the badge.
 
 - Render location, activity and Planning Poker minicard icons. Shared macOS WebKit coverage verifies all three icons and checks that location and activity stay hidden until enabled.
