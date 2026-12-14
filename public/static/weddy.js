@@ -6781,7 +6781,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
 (function () {
   'use strict';
 
-  function trelloMappingRequest(form, preview, values) {
+  function trelloMappingRequest(form, preview, values, skipMapping) {
     var url = new URL(form.action);
     if (preview) url.searchParams.set('preview', '1');
     var headers = { 'X-Requested-With': 'XMLHttpRequest' };
@@ -6796,6 +6796,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         else body.set('text', text);
       }
       if (values) body.set('membersMapping', JSON.stringify(values));
+      if (skipMapping) body.set('membersMode', 'placeholder');
     } else {
       body = file || text;
       headers['Content-Type'] = file ? 'application/zip' : 'application/json';
@@ -6852,18 +6853,20 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     if (!form.dataset.trelloMapping) return;
     var choice = form.querySelector('.js-import-members-mode-value');
     var mode = choice && choice.value;
+    var skipMapping = event.submitter && event.submitter.classList.contains('js-trello-skip-mapping');
+    if (skipMapping) mode = 'placeholder';
     var values = Object.create(null);
     form.querySelectorAll('.js-trello-member-username').forEach(function (input) {
       if ((!mode || mode === 'map') && input.value.trim()) values[input.dataset.personId] = input.value.trim();
     });
-    if ((!mode || mode === 'map') && Object.keys(values).length === 0) return;
+    if (!skipMapping && (!mode || mode === 'map') && Object.keys(values).length === 0) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     var warning = form.querySelector('.js-trello-mapping-error');
     var submit = form.querySelector('.js-import-without-mapping');
     warning.hidden = true;
     submit.disabled = true;
-    trelloMappingRequest(form, false, values).then(function (result) {
+    trelloMappingRequest(form, false, values, skipMapping).then(function (result) {
       if (result.url) location.assign(result.url);
       else if (result._id) location.assign('/b/' + encodeURIComponent(result._id) + '/board');
       else throw new Error('Missing Trello board');

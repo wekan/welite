@@ -19602,7 +19602,10 @@ begin
       '<p class="warning" role="alert" hidden>'+E(Words.Text('import-scoped-failed','Import failed'))+'</p>' +
       IfThen((Source='excel') or (Source='clickup'),'<input type="submit" class="primary js-import-without-mapping" value="'+
         HtmlAttr(Words.Text('import','Import'))+'">','<button class="primary js-import-without-mapping" type="submit">'+
-        E(Words.Text('import','Import'))+'</button>')+'</form>'+IfThen(MatchStr(Source,['clickup','linear','meistertask','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']),'<section class="map-members" hidden><form><div class="js-import-people-fields"></div>'+
+        E(Words.Text('import','Import'))+'</button>')+
+      IfThen(Source='trello','<button class="primary js-trello-skip-mapping" type="submit">'+
+        E(Words.Text('import-without-mapping-members','Import without mapping members'))+'</button>','')+
+      '</form>'+IfThen(MatchStr(Source,['clickup','linear','meistertask','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']),'<section class="map-members" hidden><form><div class="js-import-people-fields"></div>'+
         '<input type="submit" value="'+HtmlAttr(Words.Text('import','Import'))+'"></form></section>','')+IfThen((Source='csv') or (Source='excel'),CsvMappingForm,'')+'<section class="js-import-report" hidden><h2>'+
       E(Words.Text('import-report-heading','Import report'))+'</h2><p>'+
       E(Words.Text('import-report-description','The board was created, but some parts of the file could not be brought over. The same report is kept in Admin Panel → Problems → Recovery.'))+
