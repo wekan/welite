@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Edit login and header logo URLs from Admin Appearance. The focused macOS WebKit test passed in both apps and verifies the saved header URL and the sign-in image URL in the anonymous response.
+
 - Keep configured sign-in text visible after a failed login. The shared macOS WebKit test passed in both apps and verifies that the page shows both the login error and the configured Markdown instructions.
 
 - Configure sign-in page text from Admin Appearance. The shared macOS WebKit test passed in both apps and verifies saving the text and rendering it as Markdown on the anonymous sign-in page.

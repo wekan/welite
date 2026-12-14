@@ -1498,6 +1498,10 @@ begin
     MinicardSwitch('forecast', Words.Text('forecast', 'Forecast'), Forecast) +
     '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
   Result := Result + '<form class="js-admin-login-text" data-setting="'+HtmlAttr(Id)+'"><label>'+
+    E(Words.Text('custom-login-logo-image-url','Custom Login Logo Image URL'))+'<input name="loginLogo" value="'+
+    HtmlAttr(SharedSettingText(Db,'customLoginLogoImageUrl'))+'"></label><label>'+
+    E(Words.Text('custom-top-left-corner-logo-image-url','Custom Top Left Corner Logo Image URL'))+
+    '<input name="headerLogo" value="'+HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoImageUrl'))+'"></label><label>'+
     E(Words.Text('text-below-custom-login-logo','Text below custom login logo'))+'<textarea name="content">'+
     E(SharedSettingText(Db,'textBelowCustomLoginLogo'))+'</textarea></label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
@@ -1608,10 +1612,12 @@ begin
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
           (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and
+          (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
-        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') then
+        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or
+          (Name = 'customLoginLogoImageUrl') or (Name = 'customTopLeftCornerLogoImageUrl') then
         begin
           if TJSONObject(Part).Items[k].JSONType <> jtString then Exit;
           Fields.Add(Name, TJSONObject(Part).Items[k].AsString);
