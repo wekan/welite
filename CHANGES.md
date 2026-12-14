@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- The Asana import form can omit Scrum planning while keeping milestones and their blockers as cards. Both Asana import cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e79cc4a98df3959259c1633094d629269be9649c).
+
 - The Asana import report now explains missing blockers, overlapping milestone assignments and omitted milestone dates. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/45dc3cf841317bd91d387d2b2c334039923252a5).
 
 - Asana milestones import as Scrum releases with planned and completion dates, original milestone IDs, and card assignments from dependencies and dependents. The shared regression passed in macOS WebKit on WeLite and Weddy. [Shared test](https://github.com/wekan/weddy/commit/b924b9e8d6065e670f3339991257b05dc2c5b8da).

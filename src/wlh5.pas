@@ -21423,7 +21423,7 @@ begin
         E(Words.Text('export-card-field-dates','Dates'))+'</label>'+
         '<label class="js-import-part-toggle" data-field="custom-fields"><input type="checkbox" checked><span class="materialCheckBox is-checked" hidden></span> '+
         E(Words.Text('custom-fields','Custom Fields'))+'</label>','')+
-      IfThen((Source='gitlab') or (Source='jira'),'<label class="js-import-part-toggle" data-field="scrum"><input type="checkbox" checked><span class="materialCheckBox is-checked" hidden></span> '+
+      IfThen(MatchStr(Source,['gitlab','jira','asana']),'<label class="js-import-part-toggle" data-field="scrum"><input type="checkbox" checked><span class="materialCheckBox is-checked" hidden></span> '+
         E(Words.Text('scrum-settings','Scrum settings'))+'</label>','')+
       IfThen((Source='monday') or (Source='wrike') or (Source='teamwork') or (Source='businessmap') or (Source='planner'),'<label>'+E(FormatName)+' XLSX<input type="file" class="js-import-file" accept=".xlsx"></label>','')+
       IfThen(Source='excel','<label>'+E(Words.Text('import-file-label','Choose a file'))+

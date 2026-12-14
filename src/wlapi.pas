@@ -7313,7 +7313,7 @@ begin
   finally ReleaseIndex.Free; SprintIndex.Free; end;
 end;
 
-function AsanaImport(const Source: TJSONData): TJSONObject;
+function AsanaImport(const Source: TJSONData; IncludeScrum:Boolean=True): TJSONObject;
 var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields: TJSONArray;
   Transfer, Release, TaskIndex, Assignments, ReverseDependencies: TJSONObject;
@@ -7512,7 +7512,7 @@ begin
         CopyDate(Entry,Comment,'created_at','createdAt');
       end;
     end;
-    for I:=0 to Tasks.Count-1 do
+    if IncludeScrum then for I:=0 to Tasks.Count-1 do
     begin
       Task:=TJSONObject(Tasks.Items[I]);
       Id:=Task.Get('gid','');
@@ -19922,6 +19922,19 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
+  if (Args.Items[2].AsString='asana') and (Args.Count=3) and
+    (TJSONObject(Args.Items[1]).Find('importFields')<>nil) then
+  begin
+    try
+      Doc:=AsanaImport(Args.Items[0],OpenProjectFieldSelected(
+        TJSONObject(Args.Items[1]).Find('importFields'),'scrum'));
+    except
+      on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end;
+    end;
+    try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','asana',nil,nil,False,Doc);
+    finally Doc.Free; end;
+    Exit;
+  end;
   if (Args.Items[2].AsString='openproject') and (Args.Count=3) then
   begin
     Doc:=nil;
@@ -20038,7 +20051,7 @@ begin
   begin
     try
       if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask']) then Doc:=TaskExportCsvImport(Args.Items[0],Args.Items[2].AsString)
-      else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0])
+      else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0])
       else if Args.Items[2].AsString='jira' then Doc:=ReadJira
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0])
@@ -20105,13 +20118,14 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if ((Args.Items[2].AsString='gitlab') or (Args.Items[2].AsString='jira')) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['gitlab','jira','asana']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     not TJSONObject(Args.Items[3]).Get('scrum',True) then
   begin
     Doc:=nil;
     try
       try
         if Args.Items[2].AsString='gitlab' then Doc:=IssueImport(Args.Items[0],'gitlab',False)
+        else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0],False)
         else
         begin
           Doc:=ReadJira;
