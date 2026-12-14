@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify stale dismissals preserve updated announcements. The focused test passed in both apps on macOS WebKit and verifies that dismissing a previous version leaves the updated notice visible.
+
 - Persist per-user dismissal of instance announcements. The focused test passed in both apps on macOS WebKit and verifies dismissal persists after reload, applies only to the current user, and clears when the notice changes.
 
 - Configure instance announcements from Admin Appearance. The focused test passed in both apps on macOS WebKit and verifies admin-only saves, Markdown rendering for signed-in members, and removal when disabled.
