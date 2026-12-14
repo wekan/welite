@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify guest access preserves the Planning Poker deadline. The focused macOS WebKit test passed in both apps.
+
 - Edit Planning Poker guest access from the card. The focused macOS WebKit test passed in both apps and verifies that changing guest access preserves the estimate and ballots.
 
 - Verify saving updated Planning Poker deadlines. The focused macOS WebKit test passed in both apps and checks that the revised deadline persists and is recorded when cleared.
