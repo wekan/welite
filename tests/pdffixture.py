@@ -1,7 +1,7 @@
 """PDFs with searchable text for attachment tests."""
 
 
-def sample_pdf(*pages, win_ansi=False):
+def sample_pdf(*pages, win_ansi=False, preamble=b''):
     pages = pages or (b'PDF indexed quartz',)
     kids = b' '.join(b'%d 0 R' % (4 + 2 * index) for index in range(len(pages)))
     encoding = b' /Encoding /WinAnsiEncoding' if win_ansi else b''
@@ -18,7 +18,7 @@ def sample_pdf(*pages, win_ansi=False):
             b'/Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>' % content,
             b'<< /Length %d >>\nstream\n' % len(text) + text + b'\nendstream',
         ])
-    return encode_pdf(objects)
+    return encode_pdf(objects, preamble)
 
 
 def image_only_pdf():
@@ -31,8 +31,8 @@ def image_only_pdf():
     ])
 
 
-def encode_pdf(objects):
-    pdf = bytearray(b'%PDF-1.4\n')
+def encode_pdf(objects, preamble=b''):
+    pdf = bytearray(preamble + b'%PDF-1.4\n')
     offsets = []
     for number, body in enumerate(objects, 1):
         offsets.append(len(pdf))

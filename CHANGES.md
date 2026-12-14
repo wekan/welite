@@ -2,7 +2,7 @@
 
 ## PDF search indexing
 
-- PDF indexing checks the first 1,024 bytes for a PDF header before starting an extractor. The macOS regression verifies that a non-PDF upload with a PDF filename produces no indexed text.
+- PDF indexing checks the first 1,024 bytes for a PDF header before starting an extractor. The macOS regression verifies that a non-PDF upload with a PDF filename produces no indexed text. A document with a short preamble before the PDF header still reaches PDFKit and yields searchable text.
 
 - PDF indexing validates extractor output before accepting it. The macOS regression verifies that MuPDF supplies usable text when Poppler returns invalid UTF-8 or embedded NUL bytes.
 

@@ -85,6 +85,9 @@ printf 'preferred\n'
         pdf = work / 'text.pdf'
         pdf.write_bytes(sample_pdf())
         subprocess.run([work / 'probe', 'PDF indexed quartz', pdf], env=env, check=True)
+        prefixed = work / 'prefixed.pdf'
+        prefixed.write_bytes(sample_pdf(preamble=b' ' * 128 + b'\n'))
+        subprocess.run([work / 'probe', 'PDF indexed quartz', prefixed], env=env, check=True)
         for name in ('pdftotext', 'mutool'):
             extractor(name, "printf ' \t\n\f'\n")
         subprocess.run([work / 'probe', 'PDF indexed quartz', pdf], env=env, check=True)
