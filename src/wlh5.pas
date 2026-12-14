@@ -18700,11 +18700,12 @@ begin
             Exit;
           end;
       end;
-    if (Values.Get('field', '') = 'spentTime') and (Value.JSONType = jtNumber) then
+    if (Value.JSONType = jtNumber) and ((Values.Get('field', '') = 'spentTime') or
+      ((Row.Get('entityType', '') = 'checklistItem') and (Values.Get('field', '') = 'sort'))) then
     begin
       Result := CanonicalHistoryValue(Value);
       Document := Row.Find('previousContent');
-      if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'spentTime') then
+      if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = Values.Get('field', '')) then
       begin
         Item := TJSONObject(Document).Find('value');
         if (Item <> nil) and (Item.JSONType = jtNumber) and (Item.AsFloat <> Value.AsFloat) then

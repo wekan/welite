@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Checklist item reorder entries show both the previous and new positions. The shared macOS WebKit test passed in both apps.
+
 - Checklist item move entries show the source and destination checklist names. The shared macOS WebKit test passed in both apps.
 
 - Restore a saved checklist item move from the History page. Restore preserves a newer item position and records both locations when it succeeds. The shared macOS WebKit test passed in both apps.
