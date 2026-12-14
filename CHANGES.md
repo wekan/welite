@@ -1332,6 +1332,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira import field selection
 
+- The shared Jira importBoard regression verifies that selecting Scrum creates a sprint and a release and links the issue, while excluding Scrum keeps the issue without those records. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/47679ab47823c3ca6febffdc09d1fa0cca4151f4).
+
 - Two shared macOS WebKit tests verified independent Jira import selection for Description, Dates, People, Labels, Comments, Custom Fields, Checklists, Subtasks, and Dependencies.
 
 - Jira imports retain the source issue key in the card title. Reimporting a WeKan Jira export preserves that title without adding the generated WEKAN key. The title round trip and two shared Jira regressions passed on macOS WebKit.

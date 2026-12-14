@@ -949,6 +949,7 @@ weddy-specs/17-export-tools.e2e.js: linear import method can omit Scrum planning
 weddy-specs/17-export-tools.e2e.js: gitlab import method can omit Scrum planning
 weddy-specs/17-export-tools.e2e.js: openproject import method can omit Scrum planning
 weddy-specs/17-export-tools.e2e.js: asana import method can omit Scrum planning
+weddy-specs/17-export-tools.e2e.js: jira import method can omit Scrum planning
 weddy-specs/17-export-tools.e2e.js: Pivotal CSV preserves iterations and omits reversed dates
 weddy-specs/17-export-tools.e2e.js: Pivotal estimates without iterations configure points without enabling Scrum
 weddy-specs/17-export-tools.e2e.js: Pivotal import can omit Scrum while preserving estimates
