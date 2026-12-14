@@ -1387,3 +1387,4 @@ weddy-specs/minicard-text-notes.e2e.js
 weddy-specs/minicard-comments.e2e.js
 weddy-specs/minicard-sort-number.e2e.js
 weddy-specs/minicard-issue-type.e2e.js
+weddy-specs/minicard-people.e2e.js
