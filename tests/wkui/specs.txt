@@ -240,6 +240,7 @@ card-flow-fields.e2e.js
 75-linked-card-same-tab.e2e.js
 weddy-specs/linked-card-rest.e2e.js
 same-board-linked-cards.e2e.js: #5683: create a same-board mirror and synchronize labels in both directions
+same-board-linked-cards.e2e.js: #5683: selecting the current board without a card cannot create a board self-link
 minicard-checklist-reorder.e2e.js
 minicard-requested-by-6872.e2e.js
 minicard-spacing-6943.e2e.js

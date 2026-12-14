@@ -10061,7 +10061,7 @@ begin
           HtmlAttr(Lanes[i][0]+'-'+Lists[j][0])+'" data-title="'+HtmlAttr(Words.Text('link','Link'))+'">'+
           '<form class="js-linked-card-form" data-board="'+HtmlAttr(BoardId)+'" data-list="'+HtmlAttr(Lists[j][0])+
           '" data-lane="'+HtmlAttr(Lanes[i][0])+'" data-error="'+HtmlAttr(Words.Text('error','Error'))+'">'+
-          '<label>'+E(Words.Text('board','Board'))+'<select class="js-select-boards">'+LinkChoices+'</select></label>'+
+          '<label>'+E(Words.Text('board','Board'))+'<select class="js-select-boards">'+LinkChoices+'</select> <button type="button" class="js-link-board primary">'+E(Words.Text('link','Link'))+'</button></label>'+
           '<label>'+E(Words.Text('cards','Cards'))+'<select class="js-select-cards"><option value="">-</option></select></label>'+
           '<button class="js-done primary" type="submit">'+E(Words.Text('done','Done'))+'</button>'+
           '<p class="js-linked-card-error" role="alert" hidden></p></form></template>'+
@@ -18589,7 +18589,7 @@ begin
   if (Request.Method='POST') and (Copy(Request.PathInfo,1,3)='/b/') then
   begin
     P:=PathParts(Request.PathInfo);
-    if (Length(P)=5) and (P[2]='lists') and (P[4]='linked-cards') then
+    if (Length(P)=5) and (P[2]='lists') and ((P[4]='linked-cards') or (P[4]='linked-boards')) then
     begin
       Result:=True;
       if not ResolveTenant(Request,T) or not TenantOpen(T) or not Html5User(T.Db,Request,S) then
@@ -18603,10 +18603,10 @@ begin
         LinkBody:=nil;
         try
           try LinkBody:=GetJSON(Request.Content); except LinkBody:=nil;end;
-          if not (LinkBody is TJSONObject) or (TJSONObject(LinkBody).Get('linkedId','')='') then
+          if not (LinkBody is TJSONObject) or ((P[4]='linked-cards') and (TJSONObject(LinkBody).Get('linkedId','')='')) then
             SendJsonAnswer(Response,400,'{"error":"invalid-linked-card"}')
           else CreateLinkedRestCard(T.Db,Response,S.UserId,P[1],P[3],
-            TJSONObject(LinkBody).Get('swimlaneId',''),TJSONObject(LinkBody).Get('linkedId',''));
+            TJSONObject(LinkBody).Get('swimlaneId',''),TJSONObject(LinkBody).Get('linkedId',''),P[4]='linked-boards');
         finally LinkBody.Free;end;
       end;
       Exit;
