@@ -85,6 +85,7 @@ procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Userna
 
 // The HTML5 view's sign-up form (Weddy's signup.pug), with an error by its
 // translation key when there is one, and what was typed.
+procedure Html5DismissAnnouncement(Request:TRequest; Response:TResponse);
 procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
 procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
 procedure Html5Accessibility(Request: TRequest; Response: TResponse);
@@ -1805,17 +1806,56 @@ begin
   Result:=' style="background-color:'+Color+';--login-background:'+Color+';--login-foreground:'+Foreground+'"';
 end;
 
-function SiteAnnouncementHtml(Db:TWLDb):string;
-var Doc:TJSONData; Body:string;
+function SiteAnnouncementVersion(Db:TWLDb;out Body:string):string;
+const Digits='0123456789abcdefghijklmnopqrstuvwxyz';
+var Doc:TJSONData; Raw:UnicodeString; Id,Encoded:string; Hash:Cardinal; I:Integer;
 begin
   Result:='';
+  Body:='';
   try Doc:=GetJSON(SharedFirstDocument(Db,'announcements')); except Exit; end;
   try
     if not (Doc is TJSONObject) or not TJSONObject(Doc).Get('enabled',False) then Exit;
     Body:=TJSONObject(Doc).Get('body','');
-    if Body<>'' then Result:='<div class="announcement site-announcement" role="status">'+
-      MarkdownViewer(Body,SharedSettingOn(Db,'renderLinksAsPlainText'),SharedSettingOn(Db,'alwaysShowCodeAsText'))+'</div>';
+    Id:=TJSONObject(Doc).Get('_id','');
+    if (Id='') or (Body='') then Exit;
+    Raw:=UTF8Decode(Id+' '+TJSONObject(Doc).Get('title','')+' '+Body);
+    Hash:=5381;
+    for I:=1 to Length(Raw) do Hash:=Cardinal((QWord(Hash)*33+Ord(Raw[I])) and $FFFFFFFF);
+    Encoded:='';
+    repeat
+      Encoded:=Digits[(Hash mod 36)+1]+Encoded;
+      Hash:=Hash div 36;
+    until Hash=0;
+    Result:=Id+':'+Encoded;
   finally Doc.Free; end;
+end;
+
+function SiteAnnouncementHtml(Db:TWLDb; Words:TWLTranslator; const UserId:string):string;
+var Body,Version:string;
+begin
+  Result:='';
+  Version:=SiteAnnouncementVersion(Db,Body);
+  if (Version='') or (Version=ProfileField(Db,UserId,'dismissedAnnouncementVersion')) then Exit;
+  Result:='<div class="announcement site-announcement" role="status">'+
+    MarkdownViewer(Body,SharedSettingOn(Db,'renderLinksAsPlainText'),SharedSettingOn(Db,'alwaysShowCodeAsText'))+
+    '<form method="post" action="/announcement/dismiss"><input type="hidden" name="version" value="'+HtmlAttr(Version)+'">'+
+    '<button class="js-dismiss-site-announcement" type="submit">'+E(Words.Text('close','Close'))+'</button></form></div>';
+end;
+
+procedure Html5DismissAnnouncement(Request:TRequest; Response:TResponse);
+var T:TWLTenant; S:TWLSession; Body,Version:string;
+begin
+  Response.Code:=404;
+  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) then
+  begin
+    Response.Code:=303;
+    Response.Location:='/';
+    Version:=SiteAnnouncementVersion(T.Db,Body);
+    if (Version<>'') and (Version=Request.ContentFields.Values['version']) and
+      not T.Db.Exec('UPDATE users SET profile_json=json_set(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,'+
+        '''$.dismissedAnnouncementVersion'','+QuotedStr(Version)+') WHERE id='+QuotedStr(S.UserId)+';') then Response.Code:=500;
+  end;
+  Response.SendContent;
 end;
 
 function Page(Request: TRequest; const Language: TWLLanguage; Words: TWLTranslator;
@@ -1851,7 +1891,7 @@ begin
       Logo := SiteLogo(T.Db, 'customTopLeftCornerLogoImageUrl');
       if Logo <> '' then Header := Header + LinkLogo('<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="'+HtmlAttr(ProductName)+'" height="'+HeaderLogoHeight(T.Db)+'">',
         SharedSettingText(T.Db,'customTopLeftCornerLogoLinkUrl'));
-      Header := Header + SiteAnnouncementHtml(T.Db);
+      Header := Header + SiteAnnouncementHtml(T.Db,Words,S.UserId);
     end;
     Header := Header + '<button class="board-header-btn js-toggle-fullscreen" type="button" hidden data-enter-label="' +
       HtmlAttr(Words.Text('maximize-window', 'Maximize')) + '" data-exit-label="' +
