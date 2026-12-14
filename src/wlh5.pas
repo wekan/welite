@@ -17908,7 +17908,7 @@ function SavedCardFilterState(Fields: TStringList): TJSONObject;
 const
   SetFields: array[0..9] of string = ('labelIds', 'excludedLabelIds', 'members',
     'assignees', 'userId', 'parentId', 'archive', 'hideEmpty', 'customFields', 'cardDependencies');
-  QueryFields: array[0..4] of string = ('labels', 'xlabels', 'member', 'assignee', 'creator');
+  QueryFields: array[0..5] of string = ('labels', 'xlabels', 'member', 'assignee', 'creator', 'parent');
 var Sets: TJSONObject; Values: TJSONArray; Seen: TStringList;
     Field, Created, Modified, Due, LabelMode, DaysFrom, DaysTo, MovedFrom, MovedTo, Value, Item: string;
     i: Integer; Parsed: TDateTime;
