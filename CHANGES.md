@@ -590,7 +590,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
-- Pivotal CSV import lets users omit Scrum planning while keeping imported story estimates. The shared regression verified that clearing Scrum settings skips sprints, assignments and the estimate source while preserving the Story points value. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/5f38918299855540e5d7cf379e0e687cc02a2346).
+- Pivotal CSV import lets users omit Scrum planning while keeping imported story estimates. The shared regression verified that clearing Scrum settings skips sprints, assignments and the estimate source while preserving the Story points value. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/5f38918299855540e5d7cf379e0e687cc02a2346). The importBoard method honors the same selection when importFields is supplied. [Shared method regression](https://github.com/wekan/weddy/commit/0acf8cc7ba300738e22a232ef7f9a50ed6f0fdae).
 
 - The shared Pivotal CSV regression verifies that excluding Scrum omits the Iteration column and excluding Description leaves the description blank. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/85c124ab57c5c8642dfcc9b12ec318135a9746ca).
 

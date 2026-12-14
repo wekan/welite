@@ -20248,16 +20248,19 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if (Args.Items[2].AsString='asana') and (Args.Count=3) and
+  if MatchStr(Args.Items[2].AsString,['asana','pivotal']) and (Args.Count=3) and
     (TJSONObject(Args.Items[1]).Find('importFields')<>nil) then
   begin
     try
-      Doc:=AsanaImport(Args.Items[0],OpenProjectFieldSelected(
-        TJSONObject(Args.Items[1]).Find('importFields'),'scrum'));
+      Options:=TJSONObject(Args.Items[1]).Find('importFields');
+      if Args.Items[2].AsString='pivotal' then
+        Doc:=PivotalImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'))
+      else
+        Doc:=AsanaImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
     except
       on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end;
     end;
-    try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','asana',nil,nil,False,Doc);
+    try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'',Args.Items[2].AsString,nil,nil,False,Doc);
     finally Doc.Free; end;
     Exit;
   end;
