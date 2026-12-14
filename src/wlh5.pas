@@ -1497,8 +1497,8 @@ begin
     MinicardSwitch('listTitle', Words.Text('list', 'List') + ' ' + Words.Text('title', 'Title'), ListTitle) +
     MinicardSwitch('forecast', Words.Text('forecast', 'Forecast'), Forecast) +
     '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
-  Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2>'+
-    E(Words.Text('support','Support'))+'</h2><label><input type="checkbox" name="enabled"'+
+  Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
+    E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
     IfThen(SharedSettingOn(Db,'supportPageEnabled'),' checked','')+'> '+
     E(Words.Text('support-page-enabled','Enable Support page'))+'</label><label><input type="checkbox" name="public"'+
     IfThen(SharedSettingOn(Db,'supportPagePublic'),' checked','')+'> '+E(Words.Text('public','Public'))+
