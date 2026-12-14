@@ -22937,20 +22937,45 @@ begin
   RecordChecklistCompletionEdit(T.Db,UserId,BoardId,CardId,ItemId,WasFinished,not WasFinished);
 end;
 
-function DeleteViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string):Integer;
-var Predicate:string;
+function DeleteChecklistWithHistory(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string):Integer;
+var Predicate, SnapshotQuery: string; Rows: TWLRows; Snapshot: TJSONObject;
 begin
-  if ChecklistId='' then begin Error:='Checklist not found';Exit(404);end;
-  Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,'',Error);
-  if Result<>200 then Exit;
   Predicate:='id='+QuotedStr(ChecklistId)+' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklists WHERE '+Predicate+
-    ')=1 THEN 1 ELSE json(''Checklist scope changed'') END; '+
+  SnapshotQuery:='SELECT json_object(''_id'',id,''cardId'',cardId,''boardId'','+QuotedStr(BoardId)+
+    ',''title'',title,''sort'',sort,''dueAt'',dueAt,''finishedAt'',finishedAt,''createdAt'',createdAt,''modifiedAt'',modifiedAt,'+
+    '''hideCheckedChecklistItems'',json(CASE WHEN hideCheckedChecklistItems=1 THEN ''true'' ELSE ''false'' END),'+
+    '''hideAllChecklistItems'',json(CASE WHEN hideAllChecklistItems=1 THEN ''true'' ELSE ''false'' END),'+
+    '''showChecklistAtMinicard'',json(CASE WHEN showChecklistAtMinicard=1 THEN ''true'' ELSE ''false'' END),'+
+    '''items'',json((SELECT json_group_array(json(item)) FROM (SELECT json_object(''_id'',i.id,''cardId'',i.cardId,'+
+    '''boardId'','+QuotedStr(BoardId)+',''checklistId'',i.checklistId,''title'',i.title,''sort'',i.sort,''createdAt'',i.createdAt,'+
+    '''modifiedAt'',i.modifiedAt,''dueAt'',i.dueAt,''assigneeId'',i.assigneeId,''isFinished'',json(CASE WHEN i.isFinished=1 '+
+    'THEN ''true'' ELSE ''false'' END)) item FROM checklist_items i WHERE i.checklistId=c.id AND i.cardId=c.cardId '+
+    'AND (i.boardId IS NULL OR i.boardId='+QuotedStr(BoardId)+') ORDER BY i.sort,i.id)))) FROM checklists c WHERE '+Predicate;
+  Rows:=T.Db.Query(SnapshotQuery);
+  if Length(Rows)<>1 then begin Error:='Checklist not found';Exit(404);end;
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+SnapshotQuery+')='+QuotedStr(Rows[0][0])+
+    ' THEN 1 ELSE json(''Checklist changed'') END; '+
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
       'entry.id='+QuotedStr(ChecklistId),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')+
     'DELETE FROM checklists WHERE '+Predicate+
     '; SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM checklists WHERE '+Predicate+') THEN 1 ELSE json(''Checklist write failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not delete checklist';Exit(500);end;
+  Snapshot:=TJSONObject.Create(['document',GetJSON(Rows[0][0])]);
+  try
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,'checklist',ChecklistId,'checklists','removed',Snapshot,nil,'','',CardId);
+    except
+      // History never fails the deletion it records.
+    end;
+  finally Snapshot.Free;end;
+  Result:=200;
+end;
+
+function DeleteViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string):Integer;
+begin
+  if ChecklistId='' then begin Error:='Checklist not found';Exit(404);end;
+  Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,'',Error);
+  if Result=200 then Result:=DeleteChecklistWithHistory(T,UserId,BoardId,CardId,ChecklistId,Error);
 end;
 
 function DeleteViewChecklistItem(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId: string;
@@ -24339,7 +24364,7 @@ end;
 procedure ApiChecklist(aRequest: TRequest; aResponse: TResponse);
 const CardScopeError = '{"error":"Card not found or does not belong to the specified board"}';
   NotFound = '{"error":"Checklist not found or does not belong to the specified card"}';
-var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Completion, NewTitle, OldTitle, UpdateScope, Statement, FinalCheck, DeadlineLiteral, OldDate: string; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Completion, NewTitle, OldTitle, UpdateScope, Statement, FinalCheck, DeadlineLiteral, OldDate, Error: string; Code: Integer; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -24356,6 +24381,14 @@ begin
   ChecklistId := aRequest.RouteParams['checklistId'];
   if aRequest.Method <> 'GET' then
   begin
+    if aRequest.Method='DELETE' then
+    begin
+      Code:=DeleteChecklistWithHistory(T,UserId,BoardId,CardId,ChecklistId,Error);
+      if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
+      O:=TJSONObject.Create(['_id',ChecklistId]);
+      try SendJson(aResponse,O.AsJSON);finally O.Free;end;
+      Exit;
+    end;
     NewTitle:='';
     Predicate := 'id='+QuotedStr(ChecklistId)+' AND cardId='+QuotedStr(aRequest.RouteParams['cardId'])+
       ' AND (boardId IS NULL OR boardId='+QuotedStr(aRequest.RouteParams['boardId'])+')';
@@ -24376,12 +24409,6 @@ begin
       Statement:='UPDATE checklists SET '+Changes+' WHERE '+UpdateScope;
       FinalCheck:='(SELECT count(*) FROM checklists WHERE '+Predicate+')=1';
       Predicate:=UpdateScope;
-    end else
-    begin
-      Statement:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
-        'entry.id='+QuotedStr(ChecklistId),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')+
-        'DELETE FROM checklists WHERE '+Predicate;
-      FinalCheck:='NOT EXISTS(SELECT 1 FROM checklists WHERE '+Predicate+')';
     end;
     if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklists WHERE '+
       Predicate+')=1 THEN 1 ELSE json(''Checklist scope changed'') END; '+Statement+
