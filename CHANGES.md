@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Bulk export
 
+- A shared macOS WebKit test verified that disabling exports hides the All Boards export menu and returns HTTP 403 for Excel and Markdown bulk downloads.
+
 - A shared macOS WebKit regression downloaded the Excel workbook and Markdown ZIP from All Boards and verified a named worksheet or Markdown file per board. Both downloads included private boards where the exporter was an active member or co-admin, and omitted an inaccessible private board. Both downloads omitted a board where the exporter could see only assigned cards, and the Markdown ZIP listed it in skipped.txt. Both formats also skipped a board with administrator-only custom fields for an ordinary member. A board with the same restriction was included when the exporter was a co-admin.
 
 - The All Boards export menu explains the workbook and ZIP layouts using WeKan’s translations. Five shared macOS WebKit tests passed for Haitian Creole, Malagasy, Irish, Scottish Gaelic and Igbo.
