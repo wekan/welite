@@ -2715,6 +2715,10 @@ begin
               if Sprint.Get('_id','')<>Key then Continue;
               CycleNumber:=IntToStr(EligibleCycle); CycleName:=Sprint.Get('name','');
               CycleStart:=PlanningDay(Sprint,'plannedStart'); CycleEnd:=PlanningDay(Sprint,'plannedEnd');
+              if (CycleStart<>'') and (CycleEnd<>'') and (CycleEnd<CycleStart) then
+              begin
+                CycleStart:=''; CycleEnd:='';
+              end;
               Break;
             end;
           end;

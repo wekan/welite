@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Linear CSV export
 
+- If a cycle ends before it starts, Linear CSV leaves both dates blank and preserves the cycle assignment. The shared macOS WebKit test passed in both apps.
+
 - Linear CSV skips cancelled sprints and releases. Planned cycles retain their dates and are numbered consecutively, and planned milestones retain their card links. The shared macOS WebKit test passed in both apps.
 
 ## Jira fix version export
