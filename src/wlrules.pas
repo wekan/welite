@@ -2124,8 +2124,7 @@ begin
         begin
           R := Db.Query('SELECT id FROM checklists WHERE cardId=' + Q(A.CardId) + ' AND title=' + Q(Str(Act, 'checklistName')) + ' LIMIT 1;');
           if Length(R) = 1 then
-            Db.Exec('BEGIN IMMEDIATE; DELETE FROM checklist_items WHERE checklistId=' + Q(R[0][0]) + '; DELETE FROM checklists WHERE id=' +
-              Q(R[0][0]) + '; COMMIT;');
+            DeleteChecklistWithHistory(T, A.UserId, Card[0][0], A.CardId, R[0][0], Text, False);
         end;
       'addSwimlane':
         Db.Exec('INSERT INTO swimlanes(id,boardId,title,type,sort,archived,createdAt,modifiedAt) VALUES(' + Q(NewId) + ',' + Q(A.BoardId) +

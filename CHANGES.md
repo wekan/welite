@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Removed checklist item History
 
+- Rule-driven checklist removal saves the checklist and its items in History for restoration. The shared macOS WebKit rule button regression passed in both apps.
+
 - Redo removes a restored checklist and its items when their saved details match. The shared macOS WebKit regression passed in both apps and verifies that redo preserves edited items.
 
 - Undo restores a removed checklist and its items. The shared macOS WebKit regression passed in both apps. Undo preserves an item whose ID is already in use and succeeds after the conflict is cleared.

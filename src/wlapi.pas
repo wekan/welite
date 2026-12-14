@@ -358,6 +358,8 @@ function SetViewChecklistDue(const T: TWLTenant; const UserId, BoardId, CardId, 
   Remove: Boolean; out Error: string): Integer;
 // Deletes the checklist and, through checklist_items' ON DELETE CASCADE, its
 // items and only its items.
+function DeleteChecklistWithHistory(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;
+  out Error:string; RecordActivity:Boolean=True):Integer;
 function DeleteViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string):Integer;
 // A board's card setting (boards' allows*, kept in settings_json): on unless
 // the board turned it off, as WeKan's defaults are.
@@ -22937,8 +22939,8 @@ begin
   RecordChecklistCompletionEdit(T.Db,UserId,BoardId,CardId,ItemId,WasFinished,not WasFinished);
 end;
 
-function DeleteChecklistWithHistory(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string):Integer;
-var Predicate, SnapshotQuery: string; Rows: TWLRows; Snapshot: TJSONObject;
+function DeleteChecklistWithHistory(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string;RecordActivity:Boolean):Integer;
+var Predicate, SnapshotQuery, Activity: string; Rows: TWLRows; Snapshot: TJSONObject;
 begin
   Predicate:='id='+QuotedStr(ChecklistId)+' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
   SnapshotQuery:='SELECT json_object(''_id'',id,''cardId'',cardId,''boardId'','+QuotedStr(BoardId)+
@@ -22953,10 +22955,12 @@ begin
     'AND (i.boardId IS NULL OR i.boardId='+QuotedStr(BoardId)+') ORDER BY i.sort,i.id)))) FROM checklists c WHERE '+Predicate;
   Rows:=T.Db.Query(SnapshotQuery);
   if Length(Rows)<>1 then begin Error:='Checklist not found';Exit(404);end;
+  Activity:='';
+  if RecordActivity then
+    Activity:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
+      'entry.id='+QuotedStr(ChecklistId),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)');
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+SnapshotQuery+')='+QuotedStr(Rows[0][0])+
-    ' THEN 1 ELSE json(''Checklist changed'') END; '+
-    CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
-      'entry.id='+QuotedStr(ChecklistId),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')+
+    ' THEN 1 ELSE json(''Checklist changed'') END; '+Activity+
     'DELETE FROM checklists WHERE '+Predicate+
     '; SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM checklists WHERE '+Predicate+') THEN 1 ELSE json(''Checklist write failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not delete checklist';Exit(500);end;
