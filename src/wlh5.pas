@@ -4972,6 +4972,9 @@ begin
       Result := Result + '</dd>';
     end;
     Result := Result + '</dl>';
+    if P.EndedEstimate <> '' then
+      Result := Result + '<p class="poker-estimate">' + E(Words.Text('scrum-estimate', 'Estimate')) +
+        ' <span class="poker-estimate-value">' + E(P.EndedEstimate) + '</span></p>';
   end;
   if BoardOwnAdmin(Db, UserId, BoardId) then
     if P.Ended then
