@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Expose Turn off all webhooks in Admin Features. Shared macOS WebKit coverage verifies that the switch persists, refuses new webhook writes, preserves saved webhooks, and restores the board menu when switched off.
+
 - Place Flow visibility switches in Admin Panel Settings → Features to match WeKan. Verified from the Features pane in both apps on macOS WebKit.
 
 - Add site-wide Flow field visibility switches to Appearance. Shared macOS WebKit coverage verifies that hiding or restoring each Flow field updates open cards and minicards in another browser session. Both test manifests now include the full upstream Flow fields spec.

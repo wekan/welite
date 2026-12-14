@@ -1631,6 +1631,12 @@ begin
       Checkbox('retrospective','retrospective-board','Retrospective board','retrospective-board')+
       '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+
       '</button><p class="js-meeting-feature-status" role="status"></p></form>'+
+      '<section data-setting="'+HtmlAttr(Id)+'">'+
+      '<label><input id="webhooks-off" class="js-toggle-webhooks-off" type="checkbox"'+
+      IfThen(SharedSettingOn(Db,'webhooksDisabled'),' checked','')+'>'+
+      E(Words.Text('webhooks-off','Turn off all webhooks'))+'</label>'+
+      '<p>'+E(Words.Text('webhooks-off-desc','Pause all webhooks without deleting them.'))+'</p>'+
+      '<p class="js-webhooks-setting-error" role="alert" hidden></p></section>'+
       '<section class="admin-minicard-controls" data-setting="'+HtmlAttr(Id)+'"><h2>'+
       E(Words.Text('card-field-visibility','Card fields'))+'</h2>'+
       FlowSwitch('blocked','card-blocked','Blocked')+
@@ -1714,6 +1720,7 @@ begin
           (Name <> 'customPrivateBoardDesc') and (Name <> 'customPublicBoardDesc') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
+          (Name <> 'webhooksDisabled') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
@@ -5207,7 +5214,9 @@ begin
       RuleMenuLink('js-open-rules-list-view', '?view=list', 'fa-list', 'r-list-view', 'List view') +
       RuleMenuLink('js-open-rules-workflow-view', '?view=workflow', 'fa-sitemap', 'r-workflow-view', 'Workflow view') +
       IfThen(not SharedSettingOn(Db, 'webhooksDisabled'),
-        RuleMenuLink('js-open-rules-bots-view', '?view=bots', 'fa-android', 'bots', 'Bots'), '') +
+        RuleMenuLink('js-open-rules-bots-view', '?view=bots', 'fa-android', 'bots', 'Bots') +
+        '<li><a class="js-outgoing-webhooks" href="/board/webhooks?id='+HtmlAttr(HTTPEncode(BoardId))+
+        '"><i class="fa fa-globe"></i> '+E(Words.Text('outgoing-webhooks','Outgoing Webhooks'))+'</a></li>', '') +
       RuleMenuLink('js-open-rules-blocks-view', '?view=blocks', 'fa-puzzle-piece', 'r-blocks-view', 'Blocks') +
       '<li><a class="js-open-rules-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
       '/history?group=rules"><i class="fa fa-history"></i> ' + E(Words.Text('history', 'History')) + '</a></li>' +
