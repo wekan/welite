@@ -26387,7 +26387,8 @@ begin
     '''swimlaneName'',(SELECT title FROM swimlanes WHERE id='+QuotedStr(Scope)+'),''moveReason'','+QuotedStr(MoveReason)+
     ') FROM cards WHERE '+CardScope+'; '+
     'UPDATE cards SET swimlaneId='+QuotedStr(Scope)+',listId='+QuotedStr(DestList)+',sort='+Sort+',modifiedAt='+Stamp+
-    ',dateLastActivity='+Stamp+',extra_json=json_set(extra_json,''$.lastMoveReason'','+QuotedStr(MoveReason)+') WHERE '+CardScope+'; '+
+    ',dateLastActivity='+Stamp+',extra_json=json_set(extra_json,''$.lastMoveReason'','+QuotedStr(MoveReason)+
+    IfThen(DestList<>Card[0][1],',''$.listEnteredAt'','+Stamp,'')+') WHERE '+CardScope+'; '+
     NotificationsSql(T.Db,UserId,BoardId,DestList,CardId,'',ActivityId,'moveCard');
   Result:=200;
 end;
