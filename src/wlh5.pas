@@ -4899,25 +4899,30 @@ end;
 // Weddy): the counts - names to see when the vote is public - the question,
 // and the two buttons for whoever showVotingButtons lets vote.
 function VoteSection(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string): string;
-var V: TCardVote; Tag: string;
+var V: TCardVote; Tag, Editor: string;
 begin
   Result := '';
   V := ReadCardVote(Db, UserId, BoardId, CardId);
+  Editor := '';
+  if BoardOwnAdmin(Db, UserId, BoardId) and BoardAllows(Db, BoardId, 'allowsVote') then
+    Editor := '<form class="js-vote-setup" data-card="' +
+      HtmlAttr(CardId) + '"><label>' + E(Words.Text('vote-question', 'Voting question')) +
+      '<input type="text" name="question" required value="' + HtmlAttr(V.Question) +
+      '"></label><label><input type="checkbox" name="publicVote"' + IfThen(V.IsPublic, ' checked', '') + '> ' +
+      E(Words.Text('vote-public', 'Show who voted what')) + '</label><label><input type="checkbox" name="guests"' +
+      IfThen(V.Guests, ' checked', '') + '> ' +
+      E(Words.Text('allowNonBoardMembers', 'Allow all logged in users')) + '</label><button type="submit">' +
+      E(Words.Text('card-edit-voting', 'Edit voting')) + '</button></form>';
   if not V.Present then
   begin
-    if not BoardOwnAdmin(Db, UserId, BoardId) or not BoardAllows(Db, BoardId, 'allowsVote') then Exit;
-    Exit('<div class="card-details-group card-details-group-vote"><form class="js-vote-setup" data-card="' +
-      HtmlAttr(CardId) + '"><label>' + E(Words.Text('vote-question', 'Voting question')) +
-      '<input type="text" name="question" required></label><label><input type="checkbox" name="publicVote"> ' +
-      E(Words.Text('vote-public', 'Show who voted what')) + '</label><label><input type="checkbox" name="guests"> ' +
-      E(Words.Text('allowNonBoardMembers', 'Allow all logged in users')) + '</label><button type="submit">' +
-      E(Words.Text('card-edit-voting', 'Edit voting')) + '</button></form></div>');
+    if Editor <> '' then Result := '<div class="card-details-group card-details-group-vote">' + Editor + '</div>';
+    Exit;
   end;
   if V.IsPublic then Tag := 'a' else Tag := 'div';
   Result := '<div class="card-details-group card-details-group-vote">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="vote"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
     '<i class="fa fa-caret-down"></i> ' + E(Words.Text('vote-question', 'Voting question')) + '</button></h3>' +
-    '<div class="card-details-section" data-section="vote"><div class="vote-result">' +
+    '<div class="card-details-section" data-section="vote">' + Editor + '<div class="vote-result">' +
     '<' + Tag + ' class="card-label card-label-green' + IfThen(V.IsPublic, ' js-show-positive-votes', '') + '">' +
     IntToStr(V.Positive) + '</' + Tag + '>' +
     '<' + Tag + ' class="card-label card-label-red' + IfThen(V.IsPublic, ' js-show-negative-votes', '') + '">' +

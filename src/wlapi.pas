@@ -433,7 +433,7 @@ function ChangeBoardMembership(const T:TWLTenant;const Actor,BoardId,TargetId:st
 // non-members - until the vote ends.
 type
   TCardVote = record
-    Present, IsPublic, CanVote, ForIt, Against: Boolean;
+    Present, IsPublic, CanVote, ForIt, Against, Guests: Boolean;
     Question: string;
     Positive, Negative: Integer;
   end;
@@ -25363,6 +25363,7 @@ begin
   Result.Present:=True;
   Result.Question:=Rows[0][0];
   Result.IsPublic:=Rows[0][1]='1';
+  Result.Guests:=Rows[0][2]='1';
   Result.Positive:=StrToIntDef(Rows[0][3],0);
   Result.Negative:=StrToIntDef(Rows[0][4],0);
   Result.ForIt:=Rows[0][5]='1';
