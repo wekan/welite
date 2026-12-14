@@ -25477,7 +25477,7 @@ begin
   for i:=High(POKER_FIELDS) downto 0 do
     Voted:='CASE WHEN EXISTS(SELECT 1 FROM json_each(extra_json,''$.poker.'+POKER_FIELDS[i]+''') WHERE value='+
       QuotedStr(UserId)+') THEN '''+POKER_FIELDS[i]+''' ELSE '+Voted+' END';
-  Rows:=Db.Query('SELECT CASE WHEN json_type(extra_json,''$.poker.question'')=''text'' THEN json_extract(extra_json,''$.poker.question'') ELSE '''' END,'+
+  Rows:=Db.Query('SELECT CASE WHEN json_type(extra_json,''$.poker.question'')=''text'' THEN json_extract(extra_json,''$.poker.question'') WHEN json_type(extra_json,''$.poker.question'')=''true'' THEN ''Planning Poker'' ELSE '''' END,'+
     'COALESCE(json_extract(extra_json,''$.poker.allowNonBoardMembers''),0),'+CardEndedSql('poker')+','+Voted+
     ',CASE WHEN json_type(extra_json,''$.poker.estimation'') IN (''text'',''integer'',''real'') '+
     'THEN json_extract(extra_json,''$.poker.estimation'') ELSE '''' END'+

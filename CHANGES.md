@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Save Planning Poker settings with History. The `cards.setPokerQuestion` method preserves estimates and ballots. All four shared macOS WebKit voting History tests passed in both apps.
+
 - Clear Planning Poker estimates with History replay. The `cards.unsetPokerEstimation` method preserves ballots and supports undo and redo. All four shared macOS WebKit voting History tests passed in both apps.
 
 - Record Planning Poker estimate saves in History. The `cards.setPokerEstimation` method preserves existing ballots. All four shared macOS WebKit voting History tests passed in both apps.
