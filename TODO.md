@@ -236,6 +236,11 @@ so a WeKan link opens the same page in WeLite.
   Extend cross-line multiline alternatives to nested variable-width branches.
   Extend unbounded repeats to nullable bodies with
   more complex capture layouts or alternatives with different consuming widths.
+  In the portable matcher, add support for wide bounded nullable repeats
+  such as `^(?:(?<inner>a{600}|b{700})?){1,10000}!$`. With a 600-character
+  run of `a` followed by 700 `b` characters and `!`, the replacement must
+  receive the final run of `b` in the named capture. Weddy passed this case
+  in macOS WebKit. WeLite displayed the unexpanded template.
   Extend repeat coverage beyond the current subject-length and memory budgets.
   Remaining cases include lazy ranges whose required iterations still exceed
   the expansion budget and nullable bodies with deeper capture layouts or
