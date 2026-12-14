@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Attachment upload History
 
+- Shared macOS WebKit coverage verifies that deletion redo preserves attachments renamed after undo and succeeds after the saved filename returns. Both attachment History tests passed in both apps.
+
 - Undo brings back a deleted attachment with its original bytes, and redo hides it again. Both shared macOS WebKit attachment History tests passed in both apps.
 
 - Restore an undone attachment upload from its History entry. Both shared macOS WebKit tests passed in both apps, including recovering the original bytes and retrying without creating a duplicate restore.
