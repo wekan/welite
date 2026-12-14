@@ -21601,10 +21601,11 @@ begin
   TitleSql:=TitleExpression;
   if TitleSql='' then TitleSql:=QuotedStr(Title);
   Result:='INSERT INTO cards(id,boardId,listId,swimlaneId,title,description,userId,parentId,'+
-    'dateLastActivity,createdAt,modifiedAt,sort,cardNumber,type,linkedId) SELECT '+QuotedStr(CardId)+','+Board+','+
+    'dateLastActivity,createdAt,modifiedAt,sort,cardNumber,extra_json,type,linkedId) SELECT '+QuotedStr(CardId)+','+Board+','+
     QuotedStr(ListId)+','+QuotedStr(Lane)+','+TitleSql+','+QuotedStr(Descr)+','+
     QuotedStr(Author)+','+Parent+','+Stamp+','+Stamp+','+Stamp+','+Sort+
-    ',(SELECT max(0,coalesce(max(cardNumber),0))+1 FROM cards WHERE boardId='+Board+'),';
+    ',(SELECT max(0,coalesce(max(cardNumber),0))+1 FROM cards WHERE boardId='+Board+'),'+
+    'json_object(''listEnteredAt'','+Stamp+'),';
   if LinkedId='' then Result:=Result+'''cardType-card'',NULL; '
   else Result:=Result+'''cardType-linkedCard'','+QuotedStr(LinkedId)+'; ';
   // WeKan's createCard activity, as its cards.after.insert writes one for

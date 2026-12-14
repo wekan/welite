@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Record list-entry time when a card is created. The focused macOS WebKit test passed in both apps and verifies the stored timestamp and visibility under a one-day list-age filter.
+
 - Verify list age after a cross-board move. The focused macOS WebKit test passed in both apps and confirms the moved card is treated as newly entered while old cards already in the destination list stay hidden.
 
 - Refresh list-entry timestamps during board bulk moves. Cards already in the destination list keep their entry times. The focused macOS WebKit test passed in both apps and verifies the resulting list-age filter.
