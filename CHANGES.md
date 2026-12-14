@@ -1,5 +1,9 @@
 # ChangeLog
 
+## Git issue import
+
+- WeLite imports GitLab, GitHub, Gitea and Forgejo issue estimates as numeric hours and exports them back in seconds. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/ddbc648bdef58986b5d9934fb2f1df5054d218a0).
+
 ## GitHub-compatible exports
 
 - GitHub, Gitea and Forgejo exports convert selected legacy decimal-string time estimates from hours to seconds. WeLite now matches Weddy for these stored values. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/58439d7e9ba1eb378e2df4b8dad966beb93e4d7f).

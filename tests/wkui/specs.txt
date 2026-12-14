@@ -1350,6 +1350,7 @@ weddy-specs/17-export-tools.e2e.js: Mailbox and Evernote exports include custom 
 weddy-specs/17-export-tools.e2e.js: Zenkit exports retain selected typed custom fields
 weddy-specs/17-export-tools.e2e.js: GitLab exports map selected time estimates without replacing spent time
 weddy-specs/17-export-tools.e2e.js: GitHub-compatible exports map legacy string time estimates only when selected
+weddy-specs/17-export-tools.e2e.js: Git issue imports convert time estimates to numeric hours
 weddy-specs/17-export-tools.e2e.js: Planner workbook maps selected progress priority and completion fields
 weddy-specs/17-export-tools.e2e.js: Monday workbook exports selected typed fields without duplicate reserved columns
 weddy-specs/17-export-tools.e2e.js: Teamwork workbook maps selected priority estimate and completion fields

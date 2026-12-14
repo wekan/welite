@@ -6945,6 +6945,9 @@ function IssueImport(const Source: TJSONData; const FormatName: string; IncludeS
 var Issues, Lists, Cards, Labels, Comments, Tags, Assignees: TJSONArray; Board, Authors, Issue, Card, Note: TJSONObject;
   Data, Value: TJSONData; I,J,K: Integer; Id, Name, Author, Due, Description, Url: string;
   GitLab, Closed: Boolean;
+  EstimateFields:TJSONArray;
+  EstimateSeconds:Double;
+  Decimal:TFormatSettings;
   ParsedDue:TDateTime;
   Planning:TJSONObject;
   Sprints,Releases,PlanningCards:TJSONArray;
@@ -7091,6 +7094,10 @@ begin
   if not (Data is TJSONArray) then raise EConvertError.Create('Invalid issue export');
   Issues:=TJSONArray(Data);
   GitLab:=FormatName='gitlab';
+  EstimateFields:=nil;
+  Decimal:=DefaultFormatSettings;
+  Decimal.DecimalSeparator:='.';
+  Decimal.ThousandSeparator:=#0;
   Result:=TJSONObject.Create;
   SprintIndex:=nil;
   ReleaseIndex:=nil;
@@ -7141,6 +7148,29 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'title',Issue.Get('title',''),'description',Description,
         'listId',IfThen(Closed,'closed','open'),'dueComplete',Closed,'sort',I]);
       Cards.Add(Card);
+      if GitLab then
+      begin
+        Value:=Issue.Find('time_stats');
+        if Value is TJSONObject then Value:=TJSONObject(Value).Find('time_estimate')
+        else Value:=nil;
+      end
+      else Value:=Issue.Find('time_estimate');
+      EstimateSeconds:=0;
+      if Value is TJSONNumber then EstimateSeconds:=Value.AsFloat
+      else if (Value is TJSONString) and not TryStrToFloat(Trim(Value.AsString),EstimateSeconds,Decimal) then
+        EstimateSeconds:=0;
+      if (EstimateSeconds>0) and (EstimateSeconds<=9007199254740991.0) then
+      begin
+        if EstimateFields=nil then
+        begin
+          EstimateFields:=TJSONArray.Create;
+          Board.Add('customFields',EstimateFields);
+          EstimateFields.Add(TJSONObject.Create(['_id','issue-time-estimate','name','Time estimate (hours)','type','number']));
+        end;
+        Card.Add('customFields',TJSONArray.Create([
+          TJSONObject.Create(['_id','issue-time-estimate','value',Trunc(EstimateSeconds/36+0.5)/100])
+        ]));
+      end;
       if GitLab and IncludeScrum then
       begin
         SprintId:=PlanningRecord('iteration',Sprints,SprintIndex);
