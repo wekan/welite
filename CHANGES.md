@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
-- A shared macOS WebKit test verified distinct Taiga milestone names and slugs for same-named sprints and confirmed that each card retains its own milestone link.
+- A shared macOS WebKit test verified distinct Taiga milestone names and slugs for same-named sprints and confirmed that each card retains its own milestone link. Reimporting two planned milestones restored both sprints and each card’s corresponding assignment.
 
 - Enabled the shared test verifying that dated sprints and card milestone links appear only when Scrum is selected. Cancelled and undated sprints were omitted, and their cards had no milestone links. It passed in macOS WebKit in both apps.
 
