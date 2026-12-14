@@ -618,6 +618,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
+- Taiga imports resolve story sprint assignments by milestone name or unique slug. The two shared Taiga import and round-trip cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/3266e9f669d0f4111a451ddaed1cca1539498752).
+
 - Taiga milestones retain the same names and slugs in full-board and scoped exports, even when a milestone outside the scope reserves a conflicting slug. Both shared Taiga regressions passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/315efc5ed583ddcc06ee08449a4c863bdee06ea1).
 
 - The shared Taiga export test verifies that selecting a card assigned to a cancelled sprint produces no milestone and leaves the exported backlog disabled. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ff774e673342758a306633b4cf75861bf6ddce0a).

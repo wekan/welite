@@ -12993,7 +12993,7 @@ const CollectionNames:array[0..3] of string=('epics','user_stories','tasks','iss
   AttributeNames:array[0..3] of string=('epiccustomattributes','userstorycustomattributes','taskcustomattributes','issuecustomattributes');
 var Dump,Board,Authors,Task,Card,Entry,Comment,Attrs,Flow:TJSONObject;
   Lists,Lanes,Cards,Labels,Definitions,Comments,Sprints,Fields,Tags,People:TJSONArray;
-  Stories,Entries,Part,Value:TJSONData; Losses,Ranked:TStringList; EpicParents,StoryLists,ArchivedStatuses,SeenMilestones:TJSONObject;
+  Stories,Entries,Part,Value:TJSONData; Losses,Ranked:TStringList; EpicParents,StoryLists,ArchivedStatuses,SeenMilestones,MilestoneSlugNames:TJSONObject;
   Kind,I,J,N,Total:Integer; Id,Ref,Name,Stage,Lane,Color,Text,Author,Parent,Path,Sprint,FieldKind:string;
   Points,Numeric:Double; HasPoints:Boolean;
 
@@ -13137,7 +13137,7 @@ begin
     if Entries is TJSONArray then Inc(Total,Entries.Count);
   end;
   if Total>50000 then raise EConvertError.Create('Too many Taiga items');
-  SeenMilestones:=TJSONObject.Create; Ranked:=TStringList.Create; Losses:=TStringList.Create; EpicParents:=TJSONObject.Create;
+  SeenMilestones:=TJSONObject.Create; MilestoneSlugNames:=TJSONObject.Create; Ranked:=TStringList.Create; Losses:=TStringList.Create; EpicParents:=TJSONObject.Create;
   StoryLists:=TJSONObject.Create; ArchivedStatuses:=TJSONObject.Create;
   Result:=TJSONObject.Create;
   try
@@ -13164,9 +13164,14 @@ begin
           if SeenMilestones.Find(Name)<>nil then
           begin Losses.Add(Path+': duplicate sprint "'+Name+'" skipped'); Continue; end;
           SeenMilestones.Add(Name,True);
+          Text:=ReadText(Entry,'slug');
+          if Text<>'' then
+          begin
+            if MilestoneSlugNames.Find(Text)=nil then MilestoneSlugNames.Add(Text,Name)
+            else MilestoneSlugNames.Strings[Text]:='';
+          end;
           if Entry.Get('closed',False) then
           begin Losses.Add(Path+': closed sprint "'+Name+'" skipped because no close snapshot is available'); Continue; end;
-          Text:=ReadText(Entry,'slug');
           if Text='' then Text:=Name;
           Comment:=TJSONObject.Create(['name',Name,'state','planned','recordId',Text]); Sprints.Add(Comment);
           DateTo(Comment,Entry,'plannedStart','estimated_start'); DateTo(Comment,Entry,'plannedEnd','estimated_finish');
@@ -13230,6 +13235,7 @@ begin
           Sprint:=ReadText(Task,'milestone');
           if Sprint<>'' then
           begin
+            if SeenMilestones.Find(Sprint)=nil then Sprint:=MilestoneSlugNames.Get(Sprint,Sprint);
             if SeenMilestones.Find(Sprint)=nil then
               Losses.Add(Path+'/milestone: unknown sprint "'+Sprint+'"; the card stays in the backlog')
             else Card.Add('taigaSprint',Sprint);
@@ -13369,7 +13375,7 @@ begin
         TJSONObject(Ranked.Objects[I]).Integers['taigaBacklogRank']:=I+1;
       if Losses.Count>0 then Result.Add('importLosses',Trim(Losses.Text));
     except Result.Free; raise; end;
-  finally SeenMilestones.Free; Ranked.Free; ArchivedStatuses.Free; StoryLists.Free; EpicParents.Free; Losses.Free; end;
+  finally MilestoneSlugNames.Free; SeenMilestones.Free; Ranked.Free; ArchivedStatuses.Free; StoryLists.Free; EpicParents.Free; Losses.Free; end;
 end;
 
 function PlaneImport(const Source:TJSONData):TJSONObject;
