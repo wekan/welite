@@ -6885,7 +6885,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     form.querySelectorAll('.js-trello-member-username').forEach(function (input) {
       if ((!mode || mode === 'map') && input.value.trim()) values[input.dataset.personId] = input.value.trim();
     });
-    if (!skipMapping && !form.querySelector('.js-trello-json-file').files[0] &&
+    if (!skipMapping && !trelloImportFile(form) &&
         (!mode || mode === 'map') && Object.keys(values).length === 0) return;
     event.preventDefault();
     event.stopImmediatePropagation();
