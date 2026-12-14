@@ -1728,6 +1728,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Nullable String Template repeat coverage
 
+- Verify that lazy repeats of optional named groups preserve both captures across mixed CRLF and LF line endings with and without PCRE2.
+
 - The built-in matcher measures consuming widths through nested optional groups when bounding lazy repeats. Tests cover a named capture, optional runs of different widths, case-insensitive matching, and an unchanged subject when the suffix fails.
 
 - Greedy and lazy finite and open-ended repeats of optional fixed-width

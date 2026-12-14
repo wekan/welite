@@ -1100,5 +1100,8 @@ begin
     '^(?:(?:(?<last>a{600})?(?:b{601})?)?){2,}?!$','i','[$<last>]','['+StringOfChar('a',599)+'A]');
   ExpectReplacement(StringOfChar('b',601)+StringOfChar('a',600)+'?',
     '^(?:(?:(?<last>a{600})?(?:b{601})?)?){2,}?!$','','[$<last>]',StringOfChar('b',601)+StringOfChar('a',600)+'?');
+  ExpectReplacement(StringOfChar('a',600)+#13#10+StringOfChar('b',601)+#10+'!',
+    '^(?:(?:(?<left>a{600})\R)?(?:(?<right>b{601})\R)?){2,}?!$','','[$<left>/$<right>]',
+    '['+StringOfChar('a',600)+'/'+StringOfChar('b',601)+']');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
