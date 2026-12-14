@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared Card History test verifies that restoring Show List on Minicard updates the visible badge and records the source History entry. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a1e4852b5cd050115e1700e07326becfdfdbd003).
+
 - The shared Card History test verifies native undo and redo for Show List on Minicard. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/3c468136f85e07cc00559fc6eba19359f3d6576c).
 
 - Card History records changes to Show List on Minicard, displays the previous and current values, and restores a selected value. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/be83302028902619be9fa04fcb430b1efa3c7e26).
