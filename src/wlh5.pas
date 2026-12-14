@@ -19901,7 +19901,7 @@ end;
 
 procedure Html5Support(Request:TRequest; Response:TResponse);
 var T:TWLTenant; S:TWLSession; SignedIn,PublicPage,Enabled:Boolean; Settings:TJSONData;
-  Language:TWLLanguage; Words:TWLTranslator; Body,Title:string;
+  Language:TWLLanguage; Words:TWLTranslator; Body,Title,Text:string;
 begin
   if not (ResolveTenant(Request,T) and TenantOpen(T)) then
   begin
@@ -19931,7 +19931,9 @@ begin
     begin
       if TJSONObject(Settings).Get('supportTitle','')<>'' then
         Title:=TJSONObject(Settings).Get('supportTitle','');
-      Body:='<div class="viewer">'+MarkdownViewer(TJSONObject(Settings).Get('supportPageText',''),
+      Text:=TJSONObject(Settings).Get('supportPageText','');
+      if Text='' then Text:=Words.Text('support-info-not-added-yet','Support info has not been added yet');
+      Body:='<div class="viewer">'+MarkdownViewer(Text,
         SharedSettingOn(T.Db,'renderLinksAsPlainText'),SharedSettingOn(T.Db,'alwaysShowCodeAsText'))+'</div>';
     end;
     Response.SetCustomHeader('Cache-Control','private, no-store');

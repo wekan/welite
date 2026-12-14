@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Show a message when Support content is empty. The shared Support tests passed in both apps on macOS WebKit.
+
 - Edit Support settings from Admin Appearance. Site admins can set enablement, public visibility, the title and content. Both shared Support tests passed in both apps on macOS WebKit.
 
 - Link to Support from the member menu. The shared macOS WebKit test passed in both apps and verifies navigation when Support is enabled and link removal when it is disabled.
