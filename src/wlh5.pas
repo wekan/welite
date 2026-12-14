@@ -2218,13 +2218,16 @@ var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items, TileDetails: string;
     end;
   begin
     if SharedSettingOn(Db,'disableAllExport') then Exit('');
-    Result:='<details class="js-export-all-boards"><summary>'+E(Words.Text('export-all-boards','Export all boards'))+
-      '</summary><p class="quiet">'+E(Words.Text('export-all-boards-hint',''))+'</p><ul>'+Link('excel','Excel (.xlsx)');
+    Result:='<button class="board-header-btn js-export-all-boards" type="button">'+
+      E(Words.Text('export-all-boards','Export all boards'))+'</button>'+
+      '<template class="js-pop-over-template" data-pop="export-all-boards" data-title="'+
+      HtmlAttr(Words.Text('export-all-boards','Export all boards'))+'"><p class="quiet">'+
+      E(Words.Text('export-all-boards-hint',''))+'</p><ul class="pop-over-list">'+Link('excel','Excel (.xlsx)');
     for Entry in BoardArchiveFormats do
       Result:=Result+Link(Entry.Key,Entry.Caption+' (.zip)');
     for Entry in BoardTextExportFormats do
       Result:=Result+Link(Entry.Key,Entry.Caption+' (.zip)');
-    Result:=Result+'</ul></details>';
+    Result:=Result+'</ul></template>';
   end;
 
 begin

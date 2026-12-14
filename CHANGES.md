@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Open Export all boards in a localized popup in the HTML5 view. The shared macOS WebKit tests verify the workbook and ZIP explanations in Haitian Creole, Malagasy, Irish, Scottish Gaelic and Igbo.
+
 - Verify that restoring a cleared card cover from History removes the current cover and records the previous attachment and cleared value. The shared macOS WebKit test passed in both apps.
 
 - Verify that History redo of a checklist item move preserves a newer item position and succeeds once the expected position returns. The shared macOS WebKit test passed in both apps.

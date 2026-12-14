@@ -2418,6 +2418,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       a.setAttribute('href', url.pathname + url.search);
     });
   }
+  up.on('click', '.js-export-all-boards', function () {
+    openPopOver('export-all-boards');
+  });
   up.on('click', '.js-export-board', function (event) {
     event.preventDefault();
     openPopOver('export');

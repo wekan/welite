@@ -1324,3 +1324,4 @@ saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the a
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (chr)
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (iu)
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (tig)
+haitian-bulk-export.e2e.js
