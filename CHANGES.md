@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that linked minicard forecasts use finished cards from the source board and disappear when the viewer loses access to that board. [Shared test](https://github.com/wekan/weddy/commit/2d5f6300521b06d4820194d9b79c9b5d4034c635).
+
 - Shared macOS WebKit coverage verifies that completing a card hides its minicard forecast and reopening it restores the forecast when enough finished cards remain. [Shared test](https://github.com/wekan/weddy/commit/8f26690c02097293d071375ae4ee425b6562d024).
 
 - Shared macOS WebKit coverage verifies that linked-board minicards show a folder icon pointing to the target board and hide the link when the setting is off or access is revoked. [Shared test](https://github.com/wekan/weddy/commit/bead6f19202fb2af5d1a3cafb1346fa88b3079a7).
