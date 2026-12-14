@@ -12,7 +12,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist deadline History
 
-- History can restore, undo and redo checklist and item deadlines. The shared macOS WebKit test passed in both apps. Restoring a saved deadline brings the date back, and restoring a cleared deadline removes it again. The shared tests cover deadline edits through card details and REST in both apps.
+- History can restore, undo and redo checklist and item deadlines. The shared macOS WebKit test passed in both apps. Restoring a saved deadline brings the date back, and restoring a cleared deadline removes it again. The shared tests cover deadline edits through card details and REST in both apps. Setting the same date twice or clearing an already empty deadline creates no extra History rows.
 
 - Setting or clearing a checklist or item deadline from card details records both values in History. The shared macOS WebKit test passed in both apps.
 
