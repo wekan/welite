@@ -18,6 +18,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
+- Bound expansion for lazy nullable sequences by subject length. A 1,000-iteration upper bound with two required iterations and a named capture passed in the portable matcher and in the shared macOS WebKit case.
+
 - The portable matcher supports bounded lazy repeats of nullable sequences. The regression verifies a range of 2–20 iterations with two optional terms, a required suffix and a named capture that preserves its original case. The matcher suite passed with and without PCRE2, and all 12 shared browser cases passed in macOS WebKit in both apps.
 
 - The shared macOS WebKit test verified a 10,000-iteration nullable range with a 600-character named capture on minicards and in card details. The capture retained the original letter case.

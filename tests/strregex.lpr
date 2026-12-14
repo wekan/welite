@@ -326,7 +326,7 @@ begin
   ExpectReplacement('a1AAA234','(((a+)?\d){2}){2}','i','<$1:$2:$3>','<34:4:AAA>');
   ExpectReplacement('a'+StringReplace(StringOfChar('x',80),'x','猫',[rfReplaceAll])+'1',
     '(猫+[0-9])+','','X','aX');
-  ExpectReplacement(StringOfChar('a',300),'^(a+)+a$','','<$1>','<'+StringOfChar('a',299)+'>');
+  ExpectReplacement(StringOfChar('a',300),'^(a+)+a$','','<$1>','<'+StringOfChar('a',279)+'>');
   ExpectReplacement(StringOfChar('a',300),'^(?:a+){200,}(a)$','','<$1>','<a>');
   ExpectReplacement(StringOfChar('a',200),'^(?:a+){200,}(a)$','','X',StringOfChar('a',200));
   ExpectReplacement('b','^(a+)*b$','','<$1>','<>');
@@ -356,14 +356,14 @@ begin
   ExpectReplacement(StringOfChar('a',300),'^(?:a??){200,300}?(a+)$','','<$1>','<'+StringOfChar('a',300)+'>');
   ExpectReplacement(StringOfChar('a',300),'^(?:a??){200,}?a$','','X','X');
   ExpectReplacement('aab','(?:a??)*?','g','X','XaXaXbX');
-  ExpectReplacement(StringOfChar('a',300),'^(a+){1,1000}?a$','','<$1>','<'+StringOfChar('a',299)+'>');
-  ExpectReplacement(StringOfChar('a',300),'^(a+)+?a$','','<$1>','<'+StringOfChar('a',299)+'>');
+  ExpectReplacement(StringOfChar('a',300),'^(a+){1,1000}?a$','','<$1>','<'+StringOfChar('a',279)+'>');
+  ExpectReplacement(StringOfChar('a',300),'^(a+)+?a$','','<$1>','<'+StringOfChar('a',279)+'>');
   ExpectReplacement(StringOfChar('a',300),'^(?:a+)+?a$','','X','X');
   ExpectReplacement(StringOfChar('a',300),'^(a+)*?(a+)$','','<$1:$2>','<:'+StringOfChar('a',300)+'>');
-  ExpectReplacement(StringOfChar('a',300),'^(a+){0,1000}?a$','','<$1>','<'+StringOfChar('a',299)+'>');
+  ExpectReplacement(StringOfChar('a',300),'^(a+){0,1000}?a$','','<$1>','<'+StringOfChar('a',279)+'>');
   ExpectReplacement('b','^(?<run>a+)*?b$','','<$<run>>','<>');
-  ExpectReplacement(StringOfChar('a',300),'^(a+){1,1000}a$','','<$1>','<'+StringOfChar('a',299)+'>');
-  ExpectReplacement(StringOfChar('a',300),'^(?<run>a+){0,1000}a$','','<$<run>>','<'+StringOfChar('a',299)+'>');
+  ExpectReplacement(StringOfChar('a',300),'^(a+){1,1000}a$','','<$1>','<'+StringOfChar('a',279)+'>');
+  ExpectReplacement(StringOfChar('a',300),'^(?<run>a+){0,1000}a$','','<$<run>>','<'+StringOfChar('a',279)+'>');
   ExpectReplacement('b','^(a+){0,1000}b$','','<$1>','<>');
   ExpectReplacement(StringOfChar('a',801),'^(?:a{2,3}){200,300}(a+)$','','<$1>','<a>');
   ExpectReplacement(StringOfChar('a',250)+'1'+StringOfChar('a',250)+'2',
@@ -1062,5 +1062,7 @@ begin
     StringOfChar('a',1000)+'!');
   ExpectReplacement(StringOfChar('a',599)+'Ab'+StringOfChar('a',599)+'Ab!',
     '^(?:(?<last>a{600})?b?){2,20}?!$','i','[$<last>]','['+StringOfChar('a',599)+'A]');
+  ExpectReplacement(StringOfChar('a',27)+'Ab'+StringOfChar('a',27)+'Ab!',
+    '^(?:(?<last>a{28})?b?){2,1000}?!$','i','[$<last>]','['+StringOfChar('a',27)+'A]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

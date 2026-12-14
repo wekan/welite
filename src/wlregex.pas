@@ -2995,6 +2995,10 @@ var
               // The remaining iterations can only be empty. Keep one
               // extra iteration to preserve a greedy final empty capture.
               RepeatMax:=Min(RepeatMax,Max(RepeatMin,(LastPosition-1) div OptionalMinWidth+Ord(CaptureIndex>=0)))
+            else if (RepeatMax<MaxInt) and Atom.Lazy and not GroupSearchAnchor then
+              // Once the required iterations have matched, a lazy repeat
+              // gains nothing from an optional iteration that consumes nothing.
+              RepeatMax:=Min(RepeatMax,LastPosition-1+RepeatMin)
             else if RepeatMax=MaxInt then Exit;
             if RepeatMax<RepeatMin then
             begin
