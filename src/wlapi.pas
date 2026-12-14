@@ -11690,6 +11690,7 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
   end;
 
 function PivotalImport(const Source: TJSONData): TJSONObject;
+const States:array[0..7] of string=('unscheduled','unstarted','planned','started','finished','delivered','accepted','rejected');
 var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards,Dependencies: TJSONArray;
   I,J,K,P,TaskIndex,BlockerIndex,PullRequestCount,BranchCount: Integer; TaskStatuses,BlockerStatuses:array of Integer; Id, Title, Stage, StoryType, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
@@ -11847,7 +11848,7 @@ begin
         Id:=Cell('Id'); if Id='' then Id:='row-'+IntToStr(I);
         Stage:=LowerCase(Cell('Current State'));
         if Stage='' then Stage:='unscheduled';
-        if not MatchStr(Stage,['unscheduled','unstarted','planned','started','finished','delivered','accepted','rejected']) then
+        if not MatchStr(Stage,States) then
         begin
           ReportRowLoss('Current State','Pivotal Tracker state "'+Stage+'" is not one of '+
             'unscheduled, unstarted, planned, started, finished, delivered, accepted, rejected; imported as unstarted');
@@ -12002,6 +12003,16 @@ begin
           ReportRowLoss('pull request',IntToStr(PullRequestCount)+' Pivotal Tracker pull request(s) of this story are not imported');
         if BranchCount>0 then
           ReportRowLoss('git branch',IntToStr(BranchCount)+' Pivotal Tracker git branch(es) of this story are not imported');
+      end;
+      for I:=0 to Lists.Count-1 do
+      begin
+        Stage:=LowerCase(Lists.Objects[I].Get('title',''));
+        for J:=Low(States) to High(States) do
+          if Stage=States[J] then
+          begin
+            Lists.Objects[I].Integers['sort']:=J;
+            Break;
+          end;
       end;
       if HasStoryPoints then
       begin
