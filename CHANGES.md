@@ -2,7 +2,7 @@
 
 ## PDF search indexing
 
-- PDF indexing tries the next extractor when the current one returns only spaces, tabs or page separators. The macOS regression verifies that MuPDF output is used when Poppler returns only whitespace.
+- PDF indexing tries the next extractor when the current one returns only spaces, tabs or page separators. The macOS tests verify that MuPDF output is used when Poppler returns only whitespace and that PDFKit extracts the text when both command-line tools return only whitespace.
 
 - The macOS HTTP test verifies that blank and image-only PDFs remain downloadable byte for byte without adding search results, with linked and CLI SQLite.
 

@@ -80,6 +80,9 @@ printf 'preferred\n'
         pdf.write_bytes(sample_pdf())
         subprocess.run([work / 'probe', 'PDF indexed quartz', pdf], env=env, check=True)
         for name in ('pdftotext', 'mutool'):
+            extractor(name, "printf ' \t\n\f'\n")
+        subprocess.run([work / 'probe', 'PDF indexed quartz', pdf], env=env, check=True)
+        for name in ('pdftotext', 'mutool'):
             extractor(name, "printf 'partial text\n'\nexec /bin/sleep 30\n")
         subprocess.run([work / 'probe', 'PDF indexed quartz', pdf], env=env, check=True, timeout=25)
         for name in ('pdftotext', 'mutool'):
