@@ -9600,6 +9600,22 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
         if Query.Values[Key]<>'' then Result:=Result+'&'+Key+'='+HTTPEncode(Query.Values[Key]);
     Result := HtmlAttr(Result);
   end;
+  function ViewAudience: string;
+  begin
+    Result:='Private';
+    if (B[0][4]='public') and (Length(Db.Query('SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+
+      ' AND userId='+QuotedStr(S.UserId)+' AND isActive=1;'))=0) then Result:='Public';
+  end;
+
+  function SavedDefaultView(const Audience: string): string;
+  var Rows:TWLRows;
+  begin
+    Rows:=Db.Query('SELECT json_extract(CASE WHEN json_valid(settings_json) THEN settings_json ELSE ''{}'' END,'+
+      QuotedStr('$.default'+Audience+'BoardView')+') FROM boards WHERE id='+QuotedStr(BoardId)+';');
+    Result:='';
+    if (Length(Rows)=1) and MatchStr(Rows[0][0],BoardViewKeys) then Result:=Rows[0][0];
+  end;
+
   function OrderedViewLinks(const Links:array of string):string;
   const GroupOf:array[0..9] of Integer=(0,0,1,1,1,2,2,2,2,1);
     GroupKeys:array[0..2] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum');
@@ -9607,9 +9623,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries,Side:string; I,Group:Integer;
   begin
     Result:='';
-    Side:='showOnPrivate';
-    if (B[0][4]='public') and (Length(Db.Query('SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+
-      ' AND userId='+QuotedStr(S.UserId)+' AND isActive=1;'))=0) then Side:='showOnPublic';
+    Side:='showOn'+ViewAudience;
     Hidden:=Db.Query('SELECT v.key FROM boards b,json_each(CASE WHEN json_valid(b.settings_json) '+
       'THEN b.settings_json ELSE ''{}'' END,''$.boardViewSettings'') v WHERE b.id='+QuotedStr(BoardId)+
       ' AND CASE WHEN v.type=''object'' THEN json_type(v.value,'+QuotedStr('$.'+Side)+') END=''false'';');
@@ -9720,6 +9734,8 @@ begin
     SelectedView := ProfileField(Db, S.UserId, BoardViewProfileKey(BoardId));
     if not MatchStr(SelectedView, BoardViewKeys) then
       SelectedView := ProfileField(Db, S.UserId, 'boardView');
+    if (CardId = '') and not MatchStr(SelectedView, BoardViewKeys) then
+      SelectedView := SavedDefaultView(ViewAudience);
     case SelectedView of
       'board-view-table': SelectedView := 'table';
       'board-view-cal': SelectedView := 'calendar';

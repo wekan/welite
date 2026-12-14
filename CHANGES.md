@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Use saved audience defaults when opening board links. Shared macOS WebKit coverage verifies that a member without a saved preference opens Time, a signed-out visitor opens Calendar on the same board, and explicit view and card links still work.
+
 - Honor saved visibility in the Board View menu. Shared macOS WebKit coverage verifies that hidden views disappear for board members and headings disappear when their group has no visible views. [A separate regression verifies that signed-out visitors and members of the same public board see their respective view settings.](https://github.com/wekan/weddy/commit/5aff4f8fd705cbe4918e08cc15396d1a0e528ca5)
 
 - Honor saved view order within Board View menu groups. Shared macOS WebKit coverage verifies that a board can reorder its calendar and Scrum views within their groups while the heading order remains fixed.
