@@ -1938,7 +1938,7 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   ClosedList:TRegExpr;
   Closed:Boolean;
   I,J:Integer;
-  Key, Name, Text, EstimateID, PersonKey, ReleaseID:string;
+  Key, Name, Text, EstimateID, WeightID, PersonKey, ReleaseID:string;
   Estimate:Double;
   Decimal:TFormatSettings;
 
@@ -1995,13 +1995,14 @@ begin
     IndexNames(People,'username',UserNames);
     IndexNames(Lists,'title',ListNames);
     EstimateID:='';
+    WeightID:='';
     PersonKey:=IfThen(GitLab,'username','login');
     Values:=Board.Find('customFields');
     if Values is TJSONArray then for I:=0 to Values.Count-1 do
     begin
       Entry:=TJSONArray(Values).Objects[I];
-      if Entry.Get('name','')='Time estimate (hours)' then
-      begin EstimateID:=Entry.Get('_id',''); Break; end;
+      if Entry.Get('name','')='Time estimate (hours)' then EstimateID:=Entry.Get('_id','');
+      if GitLab and (Entry.Get('name','')='Weight') then WeightID:=Entry.Get('_id','');
     end;
     for I:=0 to Cards.Count-1 do
     begin
@@ -2050,6 +2051,19 @@ begin
         end;
       end;
       Values:=Card.Find('customFields');
+      if (WeightID<>'') and (Values is TJSONArray) then for J:=0 to Values.Count-1 do
+      begin
+        Entry:=TJSONArray(Values).Objects[J];
+        if Entry.Get('_id','')<>WeightID then Continue;
+        Value:=Entry.Find('value');
+        if Value is TJSONNumber then
+        begin
+          Estimate:=Value.AsFloat;
+          if (Estimate>=0) and (Estimate<=9007199254740991.0) and (Frac(Estimate)=0) then
+            Issue.Add('weight',Trunc(Estimate));
+        end;
+        Break;
+      end;
       if (EstimateID<>'') and (Values is TJSONArray) then for J:=0 to Values.Count-1 do
       begin
         Entry:=TJSONArray(Values).Objects[J];

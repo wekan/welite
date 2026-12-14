@@ -6945,8 +6945,9 @@ function IssueImport(const Source: TJSONData; const FormatName: string; IncludeS
 var Issues, Lists, Cards, Labels, Comments, Tags, Assignees: TJSONArray; Board, Authors, Issue, Card, Note: TJSONObject;
   Data, Value: TJSONData; I,J,K: Integer; Id, Name, Author, Due, Description, Url: string;
   GitLab, Closed: Boolean;
-  EstimateFields:TJSONArray;
-  EstimateHours,SpentHours:Double;
+  IssueFields:TJSONArray;
+  HasWeight,HasEstimate:Boolean;
+  EstimateHours,SpentHours,Weight:Double;
   Decimal:TFormatSettings;
   ParsedDue:TDateTime;
   Planning:TJSONObject;
@@ -7106,7 +7107,9 @@ begin
   if not (Data is TJSONArray) then raise EConvertError.Create('Invalid issue export');
   Issues:=TJSONArray(Data);
   GitLab:=FormatName='gitlab';
-  EstimateFields:=nil;
+  IssueFields:=nil;
+  HasWeight:=False;
+  HasEstimate:=False;
   Decimal:=DefaultFormatSettings;
   Decimal.DecimalSeparator:='.';
   Decimal.ThousandSeparator:=#0;
@@ -7172,17 +7175,37 @@ begin
         end;
       end
       else EstimateHours:=TimeHours(Issue.Find('time_estimate'));
-      if EstimateHours>0 then
+      Weight:=-1;
+      if GitLab then
       begin
-        if EstimateFields=nil then
+        Value:=Issue.Find('weight');
+        if Value is TJSONNumber then Weight:=Value.AsFloat;
+      end;
+      if (Weight>=0) and (Weight<=9007199254740991.0) and (Frac(Weight)<>0) then Weight:=-1;
+      if Weight>9007199254740991.0 then Weight:=-1;
+      if (EstimateHours>0) or (Weight>=0) then
+      begin
+        if IssueFields=nil then
         begin
-          EstimateFields:=TJSONArray.Create;
-          Board.Add('customFields',EstimateFields);
-          EstimateFields.Add(TJSONObject.Create(['_id','issue-time-estimate','name','Time estimate (hours)','type','number']));
+          IssueFields:=TJSONArray.Create;
+          Board.Add('customFields',IssueFields);
         end;
-        Card.Add('customFields',TJSONArray.Create([
-          TJSONObject.Create(['_id','issue-time-estimate','value',EstimateHours])
-        ]));
+        Tags:=TJSONArray.Create;
+        Card.Add('customFields',Tags);
+        if EstimateHours>0 then
+        begin
+          if not HasEstimate then
+            IssueFields.Add(TJSONObject.Create(['_id','issue-time-estimate','name','Time estimate (hours)','type','number']));
+          HasEstimate:=True;
+          Tags.Add(TJSONObject.Create(['_id','issue-time-estimate','value',EstimateHours]));
+        end;
+        if Weight>=0 then
+        begin
+          if not HasWeight then
+            IssueFields.Add(TJSONObject.Create(['_id','issue-weight','name','Weight','type','number']));
+          HasWeight:=True;
+          Tags.Add(TJSONObject.Create(['_id','issue-weight','value',Weight]));
+        end;
       end;
       if GitLab and IncludeScrum then
       begin
