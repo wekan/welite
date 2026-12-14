@@ -18034,7 +18034,7 @@ end;
 
 function ServeFilterPresets(Request: TRequest; Response: TResponse): Boolean;
 var P: TStringArray; T: TWLTenant; S: TWLSession; Scope, Name, Query, Id, Advanced, TableName, Sql: string;
-    State, RecordDoc: TJSONObject;
+    State, RecordDoc: TJSONObject; ValidateOnly: Boolean;
     Rows: TWLRows; Row: TWLRow; Items: TJSONArray; Fields: TStringList; Matches: TStringArray; Doc: TJSONData;
   function WeKanTable: string;
   var Tables: TWLRows;
@@ -18117,9 +18117,11 @@ begin
   end
   else
   begin
+    ValidateOnly := Request.ContentFields.Values['operation'] = 'validate';
     Name := Trim(Request.ContentFields.Values['name']);
     Query := Request.ContentFields.Values['query'];
-    if (Name = '') or (Length(UTF8Decode(Name)) > 80) or (Pos(#0, Name + Query) > 0) or (Length(Query) > 16384) then
+    if (not ValidateOnly and ((Name = '') or (Length(UTF8Decode(Name)) > 80) or (Pos(#0, Name) > 0))) or
+       (Pos(#0, Query) > 0) or (Length(Query) > 16384) then
     begin SendJsonAnswer(Response, 400, '{"error":"Invalid preset"}'); Exit; end;
     State := nil;
     Fields := TStringList.Create;
@@ -18128,10 +18130,12 @@ begin
       Fields.Delimiter := '&';
       Fields.DelimitedText := Query;
       Advanced := HTTPDecode(Fields.Values['advanced']);
-      if SharedStore(T.Db) then State := SavedCardFilterState(Fields);
+      if not ValidateOnly and SharedStore(T.Db) then State := SavedCardFilterState(Fields);
     finally Fields.Free; end;
     if (Advanced <> '') and ((Length(Advanced) > 2000) or not AdvancedFilterCards(T.Db, P[1], Advanced, Matches)) then
     begin State.Free; SendJsonAnswer(Response, 400, '{"error":"Invalid preset"}'); Exit; end;
+    if ValidateOnly then
+    begin SendJsonAnswer(Response, 204, ''); Exit; end;
     if SharedStore(T.Db) then
     begin
       if State = nil then

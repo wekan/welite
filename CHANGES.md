@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Validate advanced expressions before applying saved filters. The shared macOS WebKit tests verify preset ownership, board access and rejection of invalid expressions in English, Central Kurdish and Yiddish.
+
 - Verify saving, applying, replacing and deleting localized board filter presets. All 67 locale cases passed in both apps on macOS WebKit.
 
 - Keep keyboard focus on people and due-date filters after a board redraw. The shared keyboard-filter test passed in both apps on macOS WebKit.
