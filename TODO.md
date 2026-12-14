@@ -226,8 +226,8 @@ so a WeKan link opens the same page in WeLite.
   Extend History with additional restore types, row summaries and native
   undo/redo for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
-  document thumbnails for PDF, DXF and legacy Office attachments, including
-  the thumbnail route and rendered images in the card gallery;
+  PDF thumbnails in the card gallery and PDF route verification on hosts
+  using pdftoppm, plus DXF and legacy Office document thumbnails;
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in String Template fields on

@@ -16996,10 +16996,12 @@ begin
   end;
   if (Length(P) = 5) then
   begin
-    if (Length(Rows) <> 1) or (not RasterAttachment(Rows[0][2]) and not SupportsAttachmentThumbnail(Rows[0][2])) then
+    if (Length(Rows) <> 1) or (not RasterAttachment(Rows[0][2]) and not SupportsAttachmentThumbnail(Rows[0][2]) and (Rows[0][2]<>'application/pdf')) then
       SendJsonAnswer(Response, 404, '{"error":"No thumbnail for this attachment"}')
     else if not SendAttachmentThumbnail(Request, Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][2]) then
     begin
+      if Rows[0][2]='application/pdf' then
+      begin SendJsonAnswer(Response,404,'{"error":"No thumbnail for this attachment"}'); Exit; end;
       Response.Code := 302;
       Response.SetCustomHeader('Cache-Control', 'private, no-store');
       Response.SetCustomHeader('Location', '/cdn/storage/attachments/' + HTTPEncode(P[3]));

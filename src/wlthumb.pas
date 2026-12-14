@@ -12,7 +12,7 @@ function SendAttachmentThumbnail(Request: TRequest; Response: TResponse; const P
 
 implementation
 
-uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt, wlstore;
+uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt, wlstore, Process, wltmp;
 
 const
   MaxInputBytes = 32 * 1024 * 1024;
@@ -2066,12 +2066,60 @@ begin
   end;
 end;
 
+function RenderPdfThumbnail(Output:TStream; const Path:string; out Size:TPoint; out OutputType:string):Boolean;
+var Dir, Source, Preview, Executable:string; Input, CopyStream:TFileStream;
+  Child:TProcess; Started:QWord;
+begin
+  Result:=False;
+  if not FileExists(Path) then Exit;
+  {$IFDEF DARWIN}
+  Executable:='/usr/bin/sips';
+  {$ELSE}
+  Executable:=FileSearch('pdftoppm',GetEnvironmentVariable('PATH'),False);
+  {$ENDIF}
+  if Executable='' then Exit;
+  Dir:=NewTempDir;
+  Source:=IncludeTrailingPathDelimiter(Dir)+'source.pdf';
+  Preview:=IncludeTrailingPathDelimiter(Dir)+'preview';
+  try
+    Input:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
+    try
+      if (Input.Size=0) or (Input.Size>16*1024*1024) then Exit;
+      CopyStream:=TFileStream.Create(Source,fmCreate);
+      try CopyStream.CopyFrom(Input,Input.Size); finally CopyStream.Free; end;
+    finally Input.Free; end;
+    Child:=TProcess.Create(nil);
+    try
+      Child.Executable:=Executable;
+      {$IFDEF DARWIN}
+      Child.Parameters.AddStrings(['-s','format','png','-Z','512',Source,'--out',Preview+'.png']);
+      {$ELSE}
+      Child.Parameters.AddStrings(['-q','-f','1','-l','1','-singlefile','-scale-to','512','-png',Source,Preview]);
+      {$ENDIF}
+      Started:=GetTickCount64;
+      Child.Execute;
+      while Child.Running and (GetTickCount64-Started<10000) do Sleep(10);
+      if Child.Running then begin Child.Terminate(1); Child.WaitOnExit; Exit; end;
+      if (Child.ExitStatus<>0) or not FileExists(Preview+'.png') then Exit;
+      Result:=RenderAttachmentThumbnail(Output,Preview+'.png','image/png',True,Size,OutputType);
+    finally Child.Free; end;
+  finally
+    DeleteFile(Preview+'.png');
+    DeleteFile(Source);
+    RemoveDir(Dir);
+  end;
+end;
+
 function SendAttachmentThumbnail(Request: TRequest; Response: TResponse; const Path, MimeType: string): Boolean;
 var Output: TMemoryStream; Size: TPoint; OutputType, Tag: string; Bytes: RawByteString;
 begin
   Output := TMemoryStream.Create;
   try
-    if not RenderAttachmentThumbnail(Output, Path, MimeType, True, Size, OutputType) then Exit(False);
+    if ThumbnailMediaType(MimeType)='application/pdf' then
+    begin
+      if not RenderPdfThumbnail(Output,Path,Size,OutputType) then Exit(False);
+    end
+    else if not RenderAttachmentThumbnail(Output, Path, MimeType, True, Size, OutputType) then Exit(False);
     Output.Position := 0;
     Response.ContentType := OutputType;
     Response.Code := 200;
