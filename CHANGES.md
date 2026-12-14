@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Verify the minicard issue type badge in macOS WebKit. The shared test checks the User Story icon and color, the fallback for a custom type, and that turning off the badge preserves the saved issue type.
+
 - Verify the minicard sorting number in macOS WebKit. The shared test checks that the badge is hidden by default, displays fractional sorting numbers when enabled, and disappears when board-wide sorting numbers are disabled while preserving the stored number.
 
 - Fix the ellipsis at the end of truncated minicard comment previews. Shared macOS WebKit coverage checks that previews show the latest three comments from the card and board and can be enabled independently of the count.
