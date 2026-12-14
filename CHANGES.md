@@ -2,6 +2,8 @@
 
 ## String Template regex
 
+- The portable String Template matcher supports variable-width single-literal runs as alternatives in nullable repeats. It honors branch order and greedy or lazy run lengths. The Pascal suite passed with PCRE2 loading disabled, and all seven shared wide-repeat cases passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/60e3728663f1a3faa802aa102ab0a37f9c17dd0d).
+
 - Wide nullable String Template repeats clear nested captures omitted by the final consuming iteration. Shared macOS WebKit coverage verified bounded and open-ended cases on minicards and card details in both apps. [Shared test](https://github.com/wekan/weddy/commit/7ea929c43198fad9881535272ce531a688718199). [Open-ended test](https://github.com/wekan/weddy/commit/ac3c855c0c95f07965d82282e1f188afb51229d0).
 
 - Open-ended nullable String Template repeats also preserve the final capture across fixed literal branches of different widths. The portable Pascal suite passed with PCRE2 loading disabled, and macOS WebKit verified the result on minicards and card details in both apps. [Shared test](https://github.com/wekan/weddy/commit/da978723a25c4788837dbbc1c93f359badc8e617).

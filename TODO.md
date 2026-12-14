@@ -235,7 +235,8 @@ so a WeKan link opens the same page in WeLite.
   beyond the current search budget.
   Extend cross-line multiline alternatives to nested variable-width branches.
   Extend unbounded repeats to nullable bodies with
-  more complex capture layouts or variable-width branches inside alternatives.
+  more complex capture layouts or variable-width alternatives containing
+  sequences or nested branches.
   Extend repeat coverage beyond the current subject-length and memory budgets.
   Remaining cases include lazy ranges whose required iterations still exceed
   the expansion budget and nullable bodies with deeper capture layouts or
