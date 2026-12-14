@@ -85,6 +85,7 @@ procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Userna
 
 // The HTML5 view's sign-up form (Weddy's signup.pug), with an error by its
 // translation key when there is one, and what was typed.
+procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
 procedure Html5Accessibility(Request: TRequest; Response: TResponse);
 procedure Html5Support(Request: TRequest; Response: TResponse);
 procedure Html5ExternalImport(Request: TRequest; Response: TResponse);
@@ -1408,6 +1409,27 @@ end;
 // Admin Panel / Settings / Appearance (settingBody.jade): what the HTML5 view
 // has of it - Hide Logo as it stands, and the date format for everyone with
 // its own Save (js-visibility-date-save), which writes only those two.
+function AccessibilityForm(Db:TWLDb; Words:TWLTranslator):string;
+var Doc:TJSONData; Enabled:Boolean; Title,Body:string;
+begin
+  Enabled:=False;
+  try Doc:=GetJSON(SharedFirstDocument(Db,'accessibilitySettings')); except Doc:=nil; end;
+  try
+    if Doc is TJSONObject then
+    begin
+      Enabled:=TJSONObject(Doc).Get('enabled',False);
+      Title:=TJSONObject(Doc).Get('title','');
+      Body:=TJSONObject(Doc).Get('body','');
+    end;
+  finally Doc.Free; end;
+  Result:='<form class="js-admin-accessibility" method="post" action="/admin/settings/accessibility"><h2>'+
+    E(Words.Text('accessibility','Accessibility'))+'</h2><label><input type="checkbox" name="enabled"'+
+    IfThen(Enabled,' checked','')+'> '+E(Words.Text('accessibility-page-enabled','Accessibility page enabled'))+
+    '</label><label>'+E(Words.Text('accessibility-title','Accessibility title'))+'<input name="title" value="'+HtmlAttr(Title)+
+    '"></label><label>'+E(Words.Text('accessibility-content','Accessibility content'))+'<textarea name="body">'+
+    E(Body)+'</textarea></label><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
+end;
+
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;
 var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer;
   function Flag(const Name: string): Boolean;
@@ -1484,6 +1506,7 @@ begin
     '<textarea name="content">'+E(SharedSettingText(Db,'supportPageText'))+'</textarea></label>'+
     '<p class="js-admin-support-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
 
+  Result := Result + AccessibilityForm(Db, Words);
 end;
 
 function MeetingFeaturesContent(Db:TWLDb; Words:TWLTranslator):string;
@@ -19911,6 +19934,30 @@ begin
   finally
     Words.Free;
   end;
+end;
+
+procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
+var T:TWLTenant; S:TWLSession; Fields:TJSONObject;
+begin
+  Response.Code:=404;
+  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  begin
+    Response.Code:=500;
+    Fields:=TJSONObject.Create;
+    try
+      Fields.Add('enabled',Request.ContentFields.Values['enabled']='on');
+      Fields.Add('title',Request.ContentFields.Values['title']);
+      Fields.Add('body',Request.ContentFields.Values['body']);
+      try
+        if SaveAccessibilityFields(T.Db,Fields) then
+        begin
+          Response.Code:=303;
+          Response.Location:='/admin/settings/appearance';
+        end;
+      except Response.Code:=500; end;
+    finally Fields.Free; end;
+  end;
+  Response.SendContent;
 end;
 
 procedure Html5Accessibility(Request:TRequest; Response:TResponse);

@@ -50,11 +50,12 @@ function SavePasswordLength(Db: TWLDb; const MinLength, Enforce: string): Boolea
 function PasswordChangeRequiredContent(Db: TWLDb; Words: TWLTranslator): string;
 // The shared store's settings document of Id, each of Fields set (a null
 // removes it), the rest as it was.
+function SaveAccessibilityFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): Boolean;
 
 implementation
 
-uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml;
+uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr;
 
 {$I tpl/securityreport.inc}
 {$I tpl/passwordlength.inc}
@@ -482,6 +483,17 @@ begin
     '<input id="at-field-password_again" type="password" name="newPassword2" autocomplete="new-password" minlength="' + Min + '" required>' +
     '<button id="at-btn" class="at-btn primary" type="submit">' + HtmlEncode(Words.Text('change-password', 'Change password')) + '</button>' +
     '</form></div></div>';
+end;
+
+function SaveAccessibilityFields(Db:TWLDb; Fields:TJSONObject):Boolean;
+var InsertDoc:TJSONObject;
+begin
+  if not EnsureSharedCollection(Db,'accessibilitySettings') then Exit(False);
+  InsertDoc:=TJSONObject(Fields.Clone);
+  try
+    InsertDoc.Add('_id','accessibility-settings');
+    Result:=WriteDoc(Db,'accessibilitySettings','1=1',Fields,InsertDoc,'{}',True);
+  finally InsertDoc.Free; end;
 end;
 
 function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): Boolean;

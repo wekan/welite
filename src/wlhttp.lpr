@@ -934,6 +934,7 @@ begin
   // REST API (subset of public/api/wekan.yml) so the WeKan Python CLI api.py works — see wlapi
   HTTPRouter.RegisterRoute('/healthz', rmGet, @HealthProbe);
   HTTPRouter.RegisterRoute('/support', rmGet, @Html5Support);
+  HTTPRouter.RegisterRoute('/admin/settings/accessibility', rmPost, @Html5SaveAccessibility);
   HTTPRouter.RegisterRoute('/accessibility', rmGet, @Html5Accessibility);
   HTTPRouter.RegisterRoute('/users/login', rmPost, @ApiLogin);
   HTTPRouter.RegisterRoute('/users/logout', rmPost, @ApiLogout);
