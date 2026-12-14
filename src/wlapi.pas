@@ -12429,10 +12429,17 @@ var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Card
             'provenance',TJSONObject.Create(['system','linear','recordId',Cycle])]);
           Sprints.Add(Item);
           StartText:=Copy(Cell('Cycle Start'),1,10); EndText:=Copy(Cell('Cycle End'),1,10);
-          if ((StartText<>'') and not TryISO8601ToDate(StartText,StartDate,True)) or
-            ((EndText<>'') and not TryISO8601ToDate(EndText,EndDate,True)) then
-            CycleLoss('invalid planned dates were omitted')
-          else if (StartText<>'') and (EndText<>'') and (StartDate>EndDate) then
+          if (StartText<>'') and not TryISO8601ToDate(StartText,StartDate,True) then
+          begin
+            CycleLoss('Cycle Start: invalid planned start date was omitted');
+            StartText:='';
+          end;
+          if (EndText<>'') and not TryISO8601ToDate(EndText,EndDate,True) then
+          begin
+            CycleLoss('Cycle End: invalid planned end date was omitted');
+            EndText:='';
+          end;
+          if (StartText<>'') and (EndText<>'') and (StartDate>EndDate) then
             CycleLoss('reversed planned dates were omitted')
           else
           begin
