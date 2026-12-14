@@ -335,6 +335,7 @@ function SetViewProfileValue(const T:TWLTenant;const UserId,Map,BoardId,Key,Json
 function BoardCanComment(Db:TWLDb;const UserId,BoardId:string):Boolean;
 // A comment on a card from a view (the HTML5 view's comment form), stored as
 // POST /api/boards/:boardId/cards/:cardId/comments stores one.
+procedure RecordAddedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId:string);
 function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author:string='';const Parent:string=''):Integer;
 // A card's checklists from a view (the HTML5 view's checklists section), with
 // the checks and writes of the REST API's checklist routes: board write
@@ -22420,6 +22421,23 @@ begin
     NotificationsSql(Db,ActorId,BoardId,ListId,'','',ActivityId,ActivityType);
 end;
 
+procedure RecordAddedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId:string);
+var Rows:TWLRows; Snapshot:TJSONObject;
+begin
+  try
+    Rows:=Db.Query('SELECT json_object(''_id'',id,''boardId'',boardId,''cardId'',cardId,''userId'',userId,'+
+      '''text'',text,''parentId'',parentId,''createdAt'',createdAt,''modifiedAt'',modifiedAt) FROM card_comments WHERE id='+
+      QuotedStr(CommentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+';');
+    if Length(Rows)<>1 then Exit;
+    Snapshot:=TJSONObject.Create(['document',GetJSON(Rows[0][0])]);
+    try
+      RecordHistoryRow(Db,UserId,BoardId,'comment',CommentId,'comments','added',nil,Snapshot,'','',CardId);
+    finally Snapshot.Free;end;
+  except
+    // History never fails the comment creation it records.
+  end;
+end;
+
 function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author,Parent:string):Integer;
 var Stamp,ActivityId,ParentGuard:string;Card:TWLRows;
 begin
@@ -22444,6 +22462,7 @@ begin
     QuotedStr(Card[0][1])+','+Stamp+','+Stamp+',json_object(''commentId'','+QuotedStr(CommentId)+',''commentText'','+QuotedStr(Text)+')); '+
     NotificationsSql(T.Db,UserId,BoardId,Card[0][0],CardId,Text,ActivityId)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');CommentId:='';Error:='Could not add comment';Exit(500);end;
+  RecordAddedComment(T.Db,UserId,BoardId,CardId,CommentId);
   Result:=200;
 end;
 

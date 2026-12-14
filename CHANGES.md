@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Comment History
 
+- Card and rule comment creation records the original text and author in History. All six shared macOS WebKit comment History tests passed in both apps, including creation through REST and rules.
+
 - Redo removes the restored comment again when its recorded content still matches. All five shared macOS WebKit comment History tests passed in both apps, including a refusal that preserves an edited comment.
 
 - Undo brings back a removed comment with its original author and text. All five shared macOS WebKit comment History tests passed in both apps.

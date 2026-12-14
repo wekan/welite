@@ -2139,9 +2139,11 @@ begin
           Text := Trim(SubstituteVars(Str(Act, 'comment'), Vars));
           if Text = '' then Exit;
           Id := NewId;
-          Db.Exec('BEGIN IMMEDIATE; INSERT INTO card_comments(id,boardId,cardId,userId,text,createdAt,modifiedAt) VALUES(' + Q(Id) + ',' +
+          if Db.Exec('BEGIN IMMEDIATE; INSERT INTO card_comments(id,boardId,cardId,userId,text,createdAt,modifiedAt) VALUES(' + Q(Id) + ',' +
             Q(Card[0][0]) + ',' + Q(A.CardId) + ',' + Q(A.UserId) + ',' + Q(Text) + ',' + Stamp + ',' + Stamp + '); ' +
-            ActivitySql('addComment', A.UserId, A.CardId, '{"commentId":"' + Id + '"}') + 'COMMIT;');
+            ActivitySql('addComment', A.UserId, A.CardId, '{"commentId":"' + Id + '"}') + 'COMMIT;') then
+            RecordAddedComment(Db,A.UserId,Card[0][0],A.CardId,Id)
+          else Db.Exec('ROLLBACK;');
         end;
       'markCardComplete', 'markCardIncomplete':
         Db.Exec('UPDATE cards SET dueComplete=' + IfThen(Kind = 'markCardComplete', '1', '0') + ',modifiedAt=' + Stamp + Scope);
