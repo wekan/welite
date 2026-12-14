@@ -16224,6 +16224,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases,JiraSnapshotRows:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
   Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J,CreatedLists,CreatedSwimlanes:Integer;Files,ImportedMembers,RowOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
   JiraOptionMaps:TJSONObject;
+  FallbackListsByLane:TJSONObject;
+  CreateLaneFallback:Boolean;
   ImportedListStorage: string;
   ImportedListStorageResolved: Boolean;
 
@@ -18296,6 +18298,7 @@ begin
   end;
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
   RowOrder:=TStringList.Create; JiraOptionMaps:=TJSONObject.Create; CreatedLists:=0; CreatedSwimlanes:=0;
+  FallbackListsByLane:=nil;
   ImportedListStorageResolved:=False;
   ImportedSprints:=TJSONObject.Create;JiraSnapshotRows:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
   for I:=0 to High(Maps) do Maps[I]:=nil;
@@ -18734,7 +18737,10 @@ begin
           end;
         end;
       end;
-      if (DefaultList='') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
+      CreateLaneFallback:=(TargetLane<>'') and (TargetList='') and (TargetCard='') and
+        (Arrays[0]<>nil) and (Arrays[0].Count>0) and ((Arrays[1]=nil) or (Arrays[1].Count=0));
+      if CreateLaneFallback then FallbackListsByLane:=TJSONObject.Create;
+      if not CreateLaneFallback and (DefaultList='') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
         DefaultList:=NewId;
         Inc(CreatedLists);
@@ -18751,6 +18757,19 @@ begin
         Row:=TJSONObject(RowOrder.Objects[J]);CardId:=Mapped(2,Text(Row,'_id'),True);
         CardCreation(Row,CardId,CardAuthor,CardCreated);
         CardPlacement(Row,ListId,LaneId);
+        if CreateLaneFallback then
+        begin
+          ListId:=FallbackListsByLane.Get(LaneId,'');
+          if ListId='' then
+          begin
+            ListId:=NewId;
+            FallbackListsByLane.Add(LaneId,ListId);
+            Inc(CreatedLists);
+            Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) VALUES('+
+              QuotedStr(ListId)+','+Board+','+QuotedStr(LaneId)+',''Default'',0,'+Stamp+'); '+
+              ImportedListCredential(ListId);
+          end;
+        end;
         Name:=Mapped(2,Text(Row,'parentId'));
         if Name=CardId then Name:='';
         if TargetBoard = '' then NumberSql := IntToStr(CardNumbers[J])
@@ -18923,7 +18942,7 @@ begin
     try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
   finally
     if not Committed then for I:=0 to Files.Count-1 do DeleteFile(Files[I]);
-    JiraOptionMaps.Free; RowOrder.Free;ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
+    FallbackListsByLane.Free; JiraOptionMaps.Free; RowOrder.Free;ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
     for I:=0 to High(Maps) do Maps[I].Free;
     Body.Free;
   end;
