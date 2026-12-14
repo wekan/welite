@@ -237,7 +237,8 @@ so a WeKan link opens the same page in WeLite.
   more complex capture layouts or alternatives with different consuming widths.
   Extend repeat coverage beyond the current subject-length and memory budgets.
   Remaining cases include lazy ranges whose required iterations still exceed
-  the expansion budget and nullable bodies beyond the tested nested optional sequences;
+  the expansion budget and nullable bodies with deeper capture layouts or
+  alternation beyond the nested optional groups covered in CHANGES.md;
   the remaining minicard badges,
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);

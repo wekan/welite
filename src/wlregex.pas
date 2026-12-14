@@ -2233,6 +2233,36 @@ var
     Text:string;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF,SearchAnchor,GroupSearchAnchor:Boolean;
 
+    function MinimumPositiveWidth(First, Limit:SizeInt):Int64;
+    var I, AfterOption:SizeInt;
+      RequiredWidth, OptionalWidth, Width:Int64;
+    begin
+      RequiredWidth:=0;
+      OptionalWidth:=LastPosition;
+      I:=First;
+      while I<Limit do
+      begin
+        if Atoms[I].OptionalWidth>0 then
+        begin
+          AfterOption:=I+1+Atoms[I].OptionalWidth;
+          OptionalWidth:=Min(OptionalWidth,MinimumPositiveWidth(I+1,AfterOption));
+          I:=AfterOption;
+          Continue;
+        end;
+        if not Atoms[I].Assertion then
+        begin
+          Width:=Atoms[I].GroupWidth;
+          if Atoms[I].Minimum>0 then
+            Inc(RequiredWidth,Int64(Atoms[I].Minimum)*Width)
+          else if Atoms[I].Maximum>0 then
+            OptionalWidth:=Min(OptionalWidth,Width);
+        end;
+        Inc(I,Atoms[I].GroupWidth);
+      end;
+      if RequiredWidth>0 then Result:=RequiredWidth
+      else Result:=OptionalWidth;
+    end;
+
     function CopyCaptureHistory(const Original,Latest:TCapture; Width:SizeInt):TCapture;
     var Previous,PreviousLatest,CopyIndex:SizeInt;
 
@@ -3010,35 +3040,7 @@ var
               // A nullable sequence may consume through any of its optional
               // terms. A positive lower bound avoids expanding once per scalar
               // when each consuming term is itself a long fixed-width group.
-              OptionalMinWidth:=LastPosition;
-              BodyIndex:=GroupStart;
-              while BodyIndex<Length(Atoms) do
-              begin
-                if Atoms[BodyIndex].OptionalWidth>0 then
-                begin
-                  MinWidth:=0;
-                  MemberIndex:=BodyIndex+1;
-                  while MemberIndex<=BodyIndex+Atoms[BodyIndex].OptionalWidth do
-                  begin
-                    if Atoms[MemberIndex].OptionalWidth>0 then
-                      Inc(MemberIndex,1+Atoms[MemberIndex].OptionalWidth)
-                    else
-                    begin
-                      if not Atoms[MemberIndex].Assertion then
-                        Inc(MinWidth,Int64(Atoms[MemberIndex].Minimum)*Atoms[MemberIndex].GroupWidth);
-                      Inc(MemberIndex,Atoms[MemberIndex].GroupWidth);
-                    end;
-                  end;
-                  OptionalMinWidth:=Min(OptionalMinWidth,Max(1,MinWidth));
-                  Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth);
-                end
-                else
-                begin
-                  if not Atoms[BodyIndex].Assertion then
-                    OptionalMinWidth:=Min(OptionalMinWidth,Atoms[BodyIndex].GroupWidth);
-                  Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
-                end;
-              end;
+              OptionalMinWidth:=MinimumPositiveWidth(GroupStart,Length(Atoms));
               RepeatMax:=Min(RepeatMax,(LastPosition-1) div OptionalMinWidth+RepeatMin);
               OptionalMinWidth:=0;
             end
