@@ -324,7 +324,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
-- [Keep shared swimlane resize handles in view while scrolling](https://github.com/wekan/caddy-wekan-plugin/commit/9f0caed7ba6195297a72e93fb5ee5e855071948c). Shared macOS WebKit coverage checks both edges at the start, halfway and at the end of the scroll range, and resizes from the far edge.
+- [Keep shared swimlane resize handles in view while scrolling](https://github.com/wekan/caddy-wekan-plugin/commit/9f0caed7ba6195297a72e93fb5ee5e855071948c). Shared macOS WebKit coverage checks both edges at the start, halfway and at the end of the scroll range, then resizes from the far edge in both English (left-to-right) and Arabic (right-to-left).
 
 - [Verify that card comments honor plain-link display](https://github.com/wekan/weddy/commit/1c66383a9fbefe1fa6489aa8e64fca756c49cdf1). Shared macOS WebKit coverage checks that formatted comments link to the intended destination and that the plain-link setting preserves the label while removing the link.
 
