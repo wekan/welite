@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Synchronize labels between source cards and their mirrors. Shared macOS WebKit coverage verifies that a source label appears on a same-board mirror and that removing it through the mirror updates the source card.
+
 - Choose linked card sources across editable boards. Shared macOS WebKit coverage verifies cross-board mirrors, excludes read-only source boards, and checks that changing source boards clears the selected card.
 
 - Link existing cards from the same-board composer. Shared macOS WebKit coverage verifies that the Link popup creates a mirror of the chosen card and that submitting an empty choice does not create a board self-link.

@@ -534,7 +534,7 @@ function ViewInvited(Db:TWLDb;const UserId,BoardId:string):Boolean;
 function AcceptViewInvite(const T:TWLTenant;const UserId,BoardId:string;out Error:string):Integer;
 function QuitViewBoard(const T:TWLTenant;const UserId,BoardId:string;out Error:string):Integer;
 // One of the board's labels on the card, or off it (cardLabelsPopup).
-function ToggleViewCardLabel(const T:TWLTenant;const UserId,BoardId,CardId,LabelId:string;out Error:string):Integer;
+function ToggleViewCardLabel(const T:TWLTenant;const UserId,ViewBoardId,ViewCardId,LabelId:string;out Error:string):Integer;
 procedure ApiCard(aRequest: TRequest; aResponse: TResponse);
 procedure ApiCardFieldHistory(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBulkCardEdit(aRequest:TRequest;aResponse:TResponse);
@@ -26156,12 +26156,22 @@ begin
   Result:=200;
 end;
 
-function ToggleViewCardLabel(const T:TWLTenant;const UserId,BoardId,CardId,LabelId:string;out Error:string):Integer;
-var Pair, CardLabels, BoardLabel, Snapshot, Guard, Mutation, ActivityId, ActivityType, Stamp: string;
+function ToggleViewCardLabel(const T:TWLTenant;const UserId,ViewBoardId,ViewCardId,LabelId:string;out Error:string):Integer;
+var BoardId, CardId, Pair, CardLabels, BoardLabel, Snapshot, Guard, Mutation, ActivityId, ActivityType, Stamp: string;
   Rows, CardRows: TWLRows; Labels: TJSONData; Before, After: TJSONObject; Index: Integer;
 begin
-  Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
+  Result:=ViewCardScope(T,UserId,ViewBoardId,ViewCardId,Error);
   if Result<>200 then Exit;
+  BoardId:=ViewBoardId;
+  CardId:=ViewCardId;
+  Rows:=T.Db.Query('SELECT type FROM cards WHERE id='+QuotedStr(ViewCardId)+';');
+  if (Length(Rows)=1) and (Rows[0][0]='cardType-linkedCard') then
+  begin
+    if not ViewCardSource(T.Db,ViewBoardId,ViewCardId,BoardId,CardId) then
+    begin Error:='Card not found';Exit(404);end;
+    Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
+    if Result<>200 then Exit;
+  end;
   if (LabelId='') or (Pos(#0,LabelId)>0) then begin Error:='Invalid label';Exit(400);end;
   BoardLabel:='EXISTS(SELECT 1 FROM board_labels WHERE boardId='+QuotedStr(BoardId)+' AND id='+QuotedStr(LabelId)+')';
   if Length(T.Db.Query('SELECT 1 WHERE '+BoardLabel+';'))<>1 then

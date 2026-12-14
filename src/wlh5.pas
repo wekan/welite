@@ -5260,14 +5260,14 @@ end;
 // board.pug's cardLabelsPopup - every label of the board, each a form that
 // puts it on the card or takes it off - and, for a board admin,
 // createLabelPopup: a name and a color of WeKan's label palette.
-function LabelsPopups(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; CanCreate: Boolean): string;
+function LabelsPopups(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, LabelBoard, LabelCard: string; CanCreate: Boolean): string;
 const Palette: array[0..23] of string = ('green', 'yellow', 'orange', 'red', 'purple', 'blue', 'sky', 'lime', 'pink',
   'black', 'silver', 'peachpuff', 'crimson', 'plum', 'darkgreen', 'slateblue', 'magenta', 'gold', 'navy', 'gray',
   'saddlebrown', 'paleturquoise', 'mistyrose', 'indigo');
 var R: TWLRows; i: Integer; Selected: Boolean; Name: string;
 begin
   R := Db.Query('SELECT l.id,COALESCE(l.name,''''),l.color,EXISTS(SELECT 1 FROM card_labels c WHERE c.cardId=' +
-    QuotedStr(CardId) + ' AND c.labelId=l.id) FROM board_labels l WHERE l.boardId=' + QuotedStr(BoardId) + ';');
+    QuotedStr(LabelCard) + ' AND c.labelId=l.id) FROM board_labels l WHERE l.boardId=' + QuotedStr(LabelBoard) + ';');
   Result := '<template class="js-pop-over-template" data-pop="card-labels" data-title="' +
     HtmlAttr(Words.Text('cardLabelsPopup-title', 'Labels')) + '"><ul class="edit-labels-pop-over">';
   for i := 0 to High(R) do
@@ -9430,7 +9430,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond, ListCountBadge: string;
   ListCountLimit: Double;
   ParentUnused: Boolean;
-  Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
+  LabelBoard, LabelCard: string;
+  Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, CanEditLabels, ShowLabels, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, TableView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, DefaultWidth: Int64;
   SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
@@ -10217,8 +10218,19 @@ begin
         PutSection(Sections, 'card', '<div class="card-details-item card-details-swimlane-name"><h3 class="card-details-item-title">' +
           '<i class="fa fa-list-alt"></i> ' + E(Words.Text('swimlane', 'Swimlane')) + '</h3>' + E(Lists[0][0]) + '</div>');
     end;
-    if BoardAllows(Db, BoardId, 'allowsLabels') then
-      PutSection(Sections, 'labels', LabelsSection(Db, Words, BoardId, CardId, Writable));
+    LabelBoard := BoardId;
+    LabelCard := CardId;
+    ShowLabels := BoardAllows(Db, BoardId, 'allowsLabels');
+    CanEditLabels := Writable;
+    if Card[0][14] = 'cardType-linkedCard' then
+    begin
+      ShowLabels := ShowLabels and ViewCardSource(Db, BoardId, CardId, LabelBoard, LabelCard) and
+        (BoardCanRead(Db, S.UserId, LabelBoard) or
+          (AssignedOnlyMember(Db, S.UserId, LabelBoard) and CardAssignedTo(Db, S.UserId, LabelBoard, LabelCard)));
+      CanEditLabels := ShowLabels and Writable and BoardCanWrite(Db, S.UserId, LabelBoard);
+    end;
+    if ShowLabels then
+      PutSection(Sections, 'labels', LabelsSection(Db, Words, LabelBoard, LabelCard, CanEditLabels));
     if BoardAllows(Db, BoardId, 'allowsMembers') then
       PutSection(Sections, 'members', MembersSection(Db, Words, CardId, Writable));
     PutSection(Sections, 'members', PeopleSection(Db, Words, S.UserId, BoardId, CardId, Card[0][2], Card[0][3], TextEditor));
@@ -10269,7 +10281,9 @@ begin
       '<div class="card-details-section js-card-section is-hidden" data-section="activities"><div class="activities js-card-activities">' +
       ActivityRows(Db, Words, BoardId, CardId, 100, PlainLinks, PlainSource) + '</div></div></div>';
     if Writable then Details := Details + ChecklistPopups(Db, Words, S.UserId, BoardId, CardId, Card[0][8], Card[0][9], CanExport) + ChecklistAssigneePopup(Db, Words, BoardId) + MembersPopup(Db, Words, BoardId, CardId) +
-      LabelsPopups(Db, Words, BoardId, CardId, CanCreateLabel) + CustomFieldsPopup(Db, Words, S, BoardId, CardId, BoardTitle);
+      CustomFieldsPopup(Db, Words, S, BoardId, CardId, BoardTitle);
+    if ShowLabels and CanEditLabels then
+      Details := Details + LabelsPopups(Db, Words, BoardId, CardId, LabelBoard, LabelCard, CanCreateLabel and (LabelBoard = BoardId));
     Details := Details + AttachmentsPopups(Words, BoardId, CardId, Writable);
     if Writable then
       Details := Details + CardMenuPopups(Db, Words, S, BoardId, B[0][2], CardId, Card[0][0], Card[0][8], Card[0][9], CanExport) +
