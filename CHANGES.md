@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Undo and redo checklist item creation from History. Undo preserves an edited item, and redo restores the original item ID. The shared macOS WebKit tests passed in both apps.
+
 - Creating a checklist or checklist item now records it in card History. The shared macOS WebKit regression passed in both apps for REST and rule creation, including checklists created with initial items.
 
 - Rule-driven checklist completion and reopening record each changed item in History. The shared macOS WebKit regression passed in both apps for undo, restore, and unchanged items.

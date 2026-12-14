@@ -4072,8 +4072,8 @@ begin
   Result:=1;
 end;
 
-function ReplayRemovedChecklistItem(Db: TWLDb; const UserId, BoardId, CardId, ItemId, RowId: string;
-  Content: TJSONObject; const Direction: string): Integer;
+function ReplayChecklistItemLifecycle(Db: TWLDb; const UserId, BoardId, CardId, ItemId, RowId: string;
+  Content: TJSONObject; const Direction: string; Remove: Boolean): Integer;
 var Document, Value: TJSONData; Saved: TJSONObject; ChecklistId, Title, Assignee, Created, Due, Scope, MatchItem, ActiveAssignee: string;
   SortOrder: Double;
 begin
@@ -4101,7 +4101,7 @@ begin
     Q(BoardId) + ') AND c.boardId=' + Q(BoardId) + ' AND c.deletedAt IS NULL';
   ActiveAssignee := '(SELECT userId FROM board_members WHERE boardId=' + Q(BoardId) +
     ' AND userId=' + Q(Assignee) + ' AND isActive=1)';
-  if Direction = 'redo' then
+  if Remove then
   begin
     MatchItem := 'id=' + Q(ItemId) + ' AND boardId=' + Q(BoardId) + ' AND cardId=' + Q(CardId) +
       ' AND checklistId=' + Q(ChecklistId) + ' AND title=' + Q(Title) +
@@ -4361,6 +4361,13 @@ begin
     Exit(ReplayCommentLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
       Direction,Direction='undo',True));
   end;
+  if (EntityType='checklistItem') and (Group='checklists') and (Str(Row,'changeType')='added') and (Direction<>'restore') then
+  begin
+    Content:=Row.Find('newContent');
+    if not (Content is TJSONObject) then Exit(0);
+    Exit(ReplayChecklistItemLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
+      Direction,Direction='undo'));
+  end;
   if not (Content is TJSONObject) then Exit(0);
   if (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
@@ -4371,7 +4378,7 @@ begin
     Exit(ReplayRemovedChecklist(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),Direction));
   if (EntityType = 'checklistItem') and (Group = 'checklists') and
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
-    Exit(ReplayRemovedChecklistItem(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction));
+    Exit(ReplayChecklistItemLifecycle(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction, Direction='redo'));
   Field := Str(TJSONObject(Content), 'field');
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
