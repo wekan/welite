@@ -2,6 +2,8 @@
 
 ## Git issue import
 
+- GitLab exports build iteration and milestone mappings once per board and reuse them for each issue. All six shared Git issue import and export cases passed in macOS WebKit on WeLite. [Change](https://github.com/wekan/welite/commit/30a4c1e4f0f5f6c6f15c688a8a9a7a90d63a2186).
+
 - GitLab export reserves imported iteration and milestone IIDs before assigning generated IIDs to local records. The shared collision regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/41f06ef38d6a60bfb98ec97047616aeda9b207af). Reimport and re-export preserved original and generated IDs, IIDs and issue assignments. [Round-trip test](https://github.com/wekan/weddy/commit/fe9402356b22f3df14bd1e32faa7664c14f1841a).
 
 - GitLab iteration and milestone transfers retain the original IID alongside the global ID when the two differ. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/707e8c806d0c7e284e655767661543383aecb9c3).
