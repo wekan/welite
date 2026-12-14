@@ -3942,7 +3942,7 @@ begin
 end;
 
 function RestoreRemovedChecklistItem(Db: TWLDb; const UserId, BoardId, CardId, ItemId, RowId: string;
-  Content: TJSONObject): Integer;
+  Content: TJSONObject; const Direction: string): Integer;
 var Document, Value: TJSONData; Saved: TJSONObject; ChecklistId, Title, Assignee, Created, Due, Scope: string;
   SortOrder: Double;
 begin
@@ -3977,6 +3977,7 @@ begin
     Created + ',' + Due + ',(SELECT userId FROM board_members WHERE boardId=' + Q(BoardId) +
     ' AND userId=' + Q(Assignee) + ' AND isActive=1),' + Q(NowIso) + '); COMMIT;') then
   begin Db.Exec('ROLLBACK;'); Exit(0); end;
+  if Direction <> 'restore' then Exit(1);
   try
     RecordHistoryRow(Db, UserId, BoardId, 'checklistItem', ItemId, 'checklists', 'restored',
       nil, Content, RowId, UserId, CardId);
@@ -4208,9 +4209,9 @@ begin
   if (Direction = 'restore') and (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(RestoreRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content)));
-  if (Direction = 'restore') and (EntityType = 'checklistItem') and (Group = 'checklists') and
+  if ((Direction = 'restore') or (Direction = 'undo')) and (EntityType = 'checklistItem') and (Group = 'checklists') and
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
-    Exit(RestoreRemovedChecklistItem(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content)));
+    Exit(RestoreRemovedChecklistItem(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction));
   Field := Str(TJSONObject(Content), 'field');
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));

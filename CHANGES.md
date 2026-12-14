@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Removed checklist item History
 
+- Undo restores the original checklist item after removal. The shared macOS WebKit test passed in both apps.
+
 - History restores removed checklist items to their original checklist. The shared macOS WebKit test passed in both apps, including a retry that leaves one copy of the item.
 
 - Removing a checklist item now records its title, order, completion, deadline and assignee in History. The shared macOS WebKit test passed in both apps through REST.
