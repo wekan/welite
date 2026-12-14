@@ -1,5 +1,9 @@
 # ChangeLog
 
+## History field coverage
+
+- All 21 [shared History field tests](https://github.com/wekan/weddy/commit/ca4c879041769669c5205c6def1f50da6f9ed68b) passed in macOS WebKit on Weddy and WeLite. Coverage includes restoring card text, dates, people and labels, swimlane colors, completion and overtime flags, and exact spent time. The suite also verifies list and swimlane deletion summaries and the back arrow in both text directions.
+
 ## PDF search indexing
 
 - Verified the macOS PDFKit fallback through HTTP with both command-line extractors absent from the server’s PATH. Upload, search, download and deletion passed with linked and CLI SQLite.

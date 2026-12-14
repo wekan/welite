@@ -224,7 +224,8 @@ so a WeKan link opens the same page in WeLite.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).
   Extend History with additional restore types, row summaries and native
-  undo/redo for additional fields and entities.
+  undo/redo for fields and entities beyond the verified field suite in
+  [CHANGES.md](CHANGES.md).
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
