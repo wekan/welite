@@ -4334,6 +4334,55 @@ begin
   end;
 end;
 
+function ReplayChecklistItemPosition(Db:TWLDb; const UserId,BoardId,ItemId,Direction:string;
+  Row:TJSONObject; Readable:THistoryScope):Integer;
+var SourceCard,DestinationCard,SourceList,DestinationList,SourceSort,DestinationSort,Scope,Guard:string;
+  Source,Destination:TJSONData;
+
+  function ReadPosition(Snapshot:TJSONData; out CardId,ChecklistId,Sort:string):Integer;
+  var Value, Number:TJSONData; Position, ScopeRow:TJSONObject;
+  begin
+    if not (Snapshot is TJSONObject) or (Str(TJSONObject(Snapshot),'field')<>'checklistPosition') then Exit(0);
+    Value:=TJSONObject(Snapshot).Find('value');
+    if not (Value is TJSONObject) then Exit(0);
+    Position:=TJSONObject(Value);
+    CardId:=Str(Position,'cardId'); ChecklistId:=Str(Position,'checklistId'); Number:=Position.Find('sort');
+    if (CardId='') or (ChecklistId='') or (Pos(#0,CardId+ChecklistId)>0) or (Number=nil) or
+      (Number.JSONType<>jtNumber) or IsNan(Number.AsFloat) or IsInfinite(Number.AsFloat) then Exit(0);
+    Sort:=CanonicalHistoryValue(Number);
+    ScopeRow:=TJSONObject.Create(['boardId',BoardId,'cardId',CardId]);
+    try
+      if not Readable.Readable(ScopeRow) then Exit(-1);
+    finally ScopeRow.Free;end;
+    if not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'history:checklist-position') then Exit(-1);
+    Result:=1;
+  end;
+
+  function ChecklistExists(const CardId,ChecklistId:string):string;
+  begin
+    Result:='EXISTS(SELECT 1 FROM checklists l JOIN cards c ON c.id=l.cardId WHERE l.id='+Q(ChecklistId)+
+      ' AND l.cardId='+Q(CardId)+' AND (l.boardId IS NULL OR l.boardId='+Q(BoardId)+') AND c.boardId='+Q(BoardId)+
+      ' AND c.deletedAt IS NULL AND c.archived=0 AND c.type<>''cardType-linkedCard'')';
+  end;
+
+begin
+  Source:=Row.Find('previousContent'); Destination:=Row.Find('newContent');
+  if Direction='undo' then
+  begin Source:=Row.Find('newContent'); Destination:=Row.Find('previousContent'); end;
+  Result:=ReadPosition(Source,SourceCard,SourceList,SourceSort);
+  if Result<>1 then Exit;
+  Result:=ReadPosition(Destination,DestinationCard,DestinationList,DestinationSort);
+  if Result<>1 then Exit;
+  Scope:='id='+Q(ItemId)+' AND cardId='+Q(SourceCard)+' AND checklistId='+Q(SourceList)+' AND sort='+SourceSort+
+    ' AND (boardId IS NULL OR boardId='+Q(BoardId)+')';
+  Guard:=ChecklistExists(SourceCard,SourceList)+' AND '+ChecklistExists(DestinationCard,DestinationList)+
+    ' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+Scope+')';
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+    ' THEN 1 ELSE json(''Checklist item moved'') END; UPDATE checklist_items SET cardId='+Q(DestinationCard)+
+    ',checklistId='+Q(DestinationList)+',sort='+DestinationSort+',modifiedAt='+Q(NowIso)+' WHERE '+Scope+'; COMMIT;') then
+  begin Db.Exec('ROLLBACK;');Exit(-2);end;
+end;
+
 function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'): Integer;
 var Content, Value, Expected: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue, ExpectedDate: string;
   Items: TWLRows; Before: TJSONObject; Stamp: TDateTime; OldSort: Double; Decimal: TFormatSettings;
@@ -4390,6 +4439,8 @@ begin
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(ReplayChecklistItemLifecycle(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction, Direction='redo'));
   Field := Str(TJSONObject(Content), 'field');
+  if (EntityType='checklistItem') and (Group='checklists') and (Field='checklistPosition') and (Direction<>'restore') then
+    Exit(ReplayChecklistItemPosition(Db,UserId,BoardId,EntityId,Direction,Row,Readable));
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
   if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title') or (Field = 'dueAt') or (Field = 'assigneeId') or (Field = 'sort')) then TableName := 'checklist_items'

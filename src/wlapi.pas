@@ -354,6 +354,8 @@ function DeleteViewChecklistItem(const T: TWLTenant; const UserId, BoardId, Card
   out Error: string): Integer;
 function AssignViewChecklistItem(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, Assignee: string;
   out Error: string): Integer;
+function ChecklistListAllowsWrite(Db:TWLDb; Response:TResponse;
+  const UserId,BoardId,CardId,Source:string):Boolean;
 function SortViewChecklistItems(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId: string;
   Fields: TStrings; out Error: string): Integer;
 function SetViewChecklistDue(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, At: string;
@@ -957,7 +959,7 @@ begin
   if Result then Exit;
   RecordSecurityEvent(Db,UserId,'ListLockBleed',Source,'authz','medium','CWE-863','blocked',
     'The list refuses checklist writes for the caller''s board role.');
-  SendError(Response,403,'List write forbidden');
+  if Response<>nil then SendError(Response,403,'List write forbidden');
 end;
 
 function ApiBoardGuard(const T: TWLTenant; aRequest: TRequest; aResponse: TResponse;
