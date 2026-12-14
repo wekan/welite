@@ -3954,6 +3954,8 @@ begin
       Document.Add('plannedEnd',PlanningDate(Row[5]));
       if (Row[7]='gitlab') and (Row[8]<>'') then
         Document.Add('provenance',TJSONObject.Create(['system',Row[7],'recordId',Row[8],'gitlabIID',Row[14]]));
+      if (Row[7]='asana') and (Row[8]<>'') then
+        Document.Add('provenance',TJSONObject.Create(['system',Row[7],'recordId',Row[8]]));
       if (CollectionName='scrumReleases') and (Row[7]='openproject') then
       begin
         Document.Add('openProjectVersionLocked',Row[9]='1');

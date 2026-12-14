@@ -77,7 +77,7 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
   end;
 
   procedure AddMilestones;
-  var Releases, Assigned, Links:TJSONArray; Release, Plan, Milestone, Assignments:TJSONObject;
+  var Releases, Assigned, Links:TJSONArray; Release, Plan, Milestone, Assignments, Provenance:TJSONObject;
     CardIndex, ReleaseIndex:Integer; ReleaseId, Gid, Stamp:string;
 
     procedure AddDate(const Src, Dest:string);
@@ -120,6 +120,12 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
         Links:=Assignments.Get(ReleaseId,TJSONArray(nil));
         if (Links=nil) and Board.Get('_asanaScoped',False) then Continue;
         Gid:='release:'+ReleaseId;
+        Provenance:=Release.Get('provenance',TJSONObject(nil));
+        if (Provenance<>nil) and (Provenance.Get('system','')='asana') then
+        begin
+          Stamp:=Provenance.Get('recordId','');
+          if (Stamp<>'') and (Index.Find(Stamp)=nil) then Gid:=Stamp;
+        end;
         while Index.Find(Gid)<>nil do Gid:='release:'+Gid;
         Index.Add(Gid,Tasks.Count);
         Milestone:=TJSONObject.Create(['gid',Gid,'resource_subtype','milestone',
