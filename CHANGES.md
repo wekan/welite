@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Copy code blocks from card descriptions. Shared macOS WebKit coverage checks the text sent to the clipboard API, including indentation, and verifies that copying leaves the card open without entering edit mode or opening a tab.
+
 - [Verify per-member focus outline preferences](https://github.com/wekan/weddy/commit/b94fff45c151cd83679e4b9ae5f69e909d22f89b). Shared macOS WebKit coverage verifies that the Member Settings switch persists after reload, applies only to the member who changed it, and can be reversed. The test also checks the rendered focus ring on the Board View control for both members.
 
 - [Expose the selected state of Board View settings controls](https://github.com/wekan/caddy-wekan-plugin/commit/609d3eb8c1f87795614d9ed7ffba30403354d606). The shared macOS WebKit regression sets the private default with Enter and checks the pressed state after reopening the settings. The same test uses Space to change and save visibility.

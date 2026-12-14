@@ -5619,7 +5619,8 @@ begin
   ShowTitle := BoardAllows(Db, BoardId, 'allowsDescriptionTitle');
   ShowText := BoardAllows(Db, BoardId, 'allowsDescriptionText');
   if not (ShowTitle or ShowText) then Exit;
-  Result := '<div class="card-details-group card-details-group-description">';
+  Result := '<div class="card-details-group card-details-group-description" data-copy-code-label="'+
+    HtmlAttr(Words.Text('copy-to-clipboard','Copy to clipboard'))+'">';
   if ShowTitle then
     Result := Result + '<h3 class="card-details-item-title"><i class="fa fa-file-text-o"></i> ' +
       E(Words.Text('description', 'Description')) + '</h3>';

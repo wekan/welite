@@ -7426,3 +7426,20 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     }).catch(function () { warning.hidden = false; }).finally(function () { submit.disabled = false; });
   }, true);
 })();
+
+// Copy rendered code without opening the surrounding description editor.
+up.compiler('.card-details-group-description .viewer pre > code', function (code) {
+  var section = code.closest('.card-details-group-description');
+  if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+  var button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'js-copy-code';
+  var label = section.dataset.copyCodeLabel;
+  button.textContent = label && label !== 'copy-to-clipboard' ? label : 'Copy to clipboard';
+  code.parentElement.before(button);
+  button.addEventListener('click', function (event) {
+    event.stopPropagation();
+    navigator.clipboard.writeText(code.textContent).catch(function () {});
+  });
+  return function () { button.remove(); };
+});
