@@ -18503,7 +18503,12 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLR
     else
     begin
       Entry := TJSONObject(Settings).Find('estimation');
-      if (Entry = nil) or (Entry.JSONType <> jtNumber) then Exit;
+      if (Entry = nil) or (Entry.JSONType <> jtNumber) then
+      begin
+        Entry := TJSONObject(Settings).Find('question');
+        if (Entry is TJSONString) and (Entry.AsString <> '') then Result := Entry.AsString;
+        Exit;
+      end;
       Format := DefaultFormatSettings;
       Format.DecimalSeparator := '.';
       Result := FloatToStr(Entry.AsFloat, Format);
@@ -19115,7 +19120,14 @@ begin
                 GroupLabel := Words.Text('vote-question', 'Voting question');
             'poker':
               if Row.Get('entityType', '') = 'card' then
-                GroupLabel := Words.Text('scrum-source-poker', 'Planning poker estimate');
+                begin
+                  GroupLabel := Words.Text('scrum-source-poker', 'Planning poker estimate');
+                  if (Values.Find('value') is TJSONObject) and
+                    (Values.Objects['value'].Get('question', '') <> '') and
+                    ((Values.Objects['value'].Find('estimation') = nil) or
+                     (Values.Objects['value'].Find('estimation').JSONType <> jtNumber)) then
+                    GroupLabel := Words.Text('poker-question', 'Planning Poker');
+                end;
             'wipLimit':
               if Row.Get('entityType', '') = 'list' then
                 GroupLabel := Words.Text('edit-wip-limit', 'Edit WIP Limit');

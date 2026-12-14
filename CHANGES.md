@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- History shows saved Planning Poker question changes when there is no numeric estimate and keeps voter lists hidden. All three shared macOS WebKit voting History tests passed in both apps.
+
 - History uses the translated labels Voting question and Planning poker estimate for the saved values. All three shared macOS WebKit voting History tests passed in both apps.
 
 - Restore saved vote questions and Planning Poker estimates over newer edits. History records the displaced value and preserves current ballots. All three shared macOS WebKit voting History tests passed in both apps.
