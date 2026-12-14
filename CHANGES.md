@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only WeKan data pages align board, card, attachment and archive table headers to the viewer's reading direction using HTML4 attributes. The macOS HTTP suite verified Arabic and English on read-only grain board and card pages with linked and CLI SQLite. [Change](https://github.com/wekan/welite/commit/1d995b39033a269559077456d74d10b1c8280045).
+
 - The shared retrospective creation test verifies that exactly one board creation activity is attributed to the creator on the new board. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f6c7bb05a6f9d6e36763db5b760cfcae41da2faa).
 
 - The shared retrospective creation test verifies the redirect, private board, creator membership, default swimlane and four ordered meeting lists. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/df42a2fdb7cce52a90b2467ffca0d48e34f7629a).
