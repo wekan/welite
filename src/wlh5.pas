@@ -19586,7 +19586,7 @@ begin
         '<input type="file" class="js-import-file" accept=".zip,.csv,application/zip,text/csv"></label>','')+
       IfThen(Source='vikunja','<label>'+E(Words.Text('import-file-label','Choose a file'))+
         '<input type="file" class="js-import-file" accept=".zip,.json,application/zip,application/json"></label>','')+
-      IfThen(Source='trello','<label>Trello ZIP<input type="file" class="js-import-zip-file" accept=".zip,application/zip"></label>','')+
+      IfThen(Source='trello','<label>Trello ZIP<input type="file" class="js-import-zip-file" accept=".zip,application/zip"></label><p class="quiet js-trello-import-archive-hint">'+E(Words.Text('import-trello-zip-file-hint',''))+'</p>','')+
       IfThen(Source='trello','<button type="button" class="js-trello-people">'+
         E(Words.Text('import-map-members','Map members'))+'</button>'+
         '<div class="js-trello-mapping-fields" hidden data-username="'+HtmlAttr(Words.Text('username','Username'))+'"></div>'+

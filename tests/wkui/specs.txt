@@ -913,6 +913,7 @@ weddy-specs/open-card-window-drag.e2e.js
 weddy-specs/open-card-over-header.e2e.js
 weddy-specs/regex-nullable-capture.e2e.js
 string-template-wide-repeats.e2e.js
+weddy-specs/trello-archive-hint.e2e.js
 string-template-context.e2e.js: String Template help preserves literal examples and is hidden for other field types
 string-template-context.e2e.js: linked String Templates clear source context when access is revoked
 string-template-context.e2e.js: linked String Templates keep unresolved source placement tokens after refresh
