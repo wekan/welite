@@ -4938,7 +4938,7 @@ begin
   Result := '<div class="card-details-group card-details-group-poker">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="poker"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
     '<i class="fa fa-caret-down"></i> ' + E(Words.Text('poker-question', 'Planning Poker')) + '</button></h3>' +
-    '<div class="card-details-section" data-section="poker"><div class="viewer">' + E(P.Question) + '</div>';
+    '<div class="card-details-section" data-section="poker"><div class="viewer">' + E(IfThen(P.Enabled, Words.Text('poker-question', 'Planning Poker'), P.Question)) + '</div>';
   if P.CanVote then
   begin
     Result := Result + '<form class="poker-result" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
@@ -6134,7 +6134,7 @@ begin
     begin
       Poker := ReadCardPoker(Db, UserId, CommentBoard, CommentCard, True);
       if Poker.Present then
-        Result := Result + '<div class="badge badge-state-image-only minicard-poker" title="' + HtmlAttr(Poker.Question) +
+        Result := Result + '<div class="badge badge-state-image-only minicard-poker" title="' + HtmlAttr(IfThen(Poker.Enabled, Words.Text('poker-question', 'Planning Poker'), Poker.Question)) +
           '"><span class="badge-icon' + IfThen(Poker.Voted <> '', ' text-green', '') + '"><i class="fa fa-check-square"></i></span>' +
           IfThen(Poker.EndedEstimate <> '', '<span class="badge-text">' + E(Poker.EndedEstimate) + '</span>', '') + '</div>';
     end;

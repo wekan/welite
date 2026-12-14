@@ -460,7 +460,7 @@ const
     'oneHundred', 'unsure');
 type
   TCardPoker = record
-    Present, CanVote: Boolean;
+    Present, CanVote, Enabled: Boolean;
     Question, Voted, EndedEstimate: string;
   end;
 function ReadCardPoker(Db:TWLDb;const UserId,BoardId,CardId:string; Minicard:Boolean=False):TCardPoker;
@@ -25477,12 +25477,15 @@ begin
   for i:=High(POKER_FIELDS) downto 0 do
     Voted:='CASE WHEN EXISTS(SELECT 1 FROM json_each(extra_json,''$.poker.'+POKER_FIELDS[i]+''') WHERE value='+
       QuotedStr(UserId)+') THEN '''+POKER_FIELDS[i]+''' ELSE '+Voted+' END';
-  Rows:=Db.Query('SELECT CASE WHEN json_type(extra_json,''$.poker.question'')=''text'' THEN json_extract(extra_json,''$.poker.question'') WHEN json_type(extra_json,''$.poker.question'')=''true'' THEN ''Planning Poker'' ELSE '''' END,'+
+  Rows:=Db.Query('SELECT CASE WHEN json_type(extra_json,''$.poker.question'')=''text'' THEN json_extract(extra_json,''$.poker.question'') ELSE '''' END,'+
     'COALESCE(json_extract(extra_json,''$.poker.allowNonBoardMembers''),0),'+CardEndedSql('poker')+','+Voted+
     ',CASE WHEN json_type(extra_json,''$.poker.estimation'') IN (''text'',''integer'',''real'') '+
-    'THEN json_extract(extra_json,''$.poker.estimation'') ELSE '''' END'+
+    'THEN json_extract(extra_json,''$.poker.estimation'') ELSE '''' END,'+
+    'COALESCE(json_type(extra_json,''$.poker.question'')=''true'',0)'+
     ' FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND json_valid(extra_json);');
-  if (Length(Rows)<>1) or (Rows[0][0]='') then Exit;
+  if Length(Rows)<>1 then Exit;
+  Result.Enabled:=Rows[0][5]='1';
+  if (Rows[0][0]='') and not Result.Enabled then Exit;
   Result.Present:=True;
   Result.Question:=Rows[0][0];
   Result.Voted:=Rows[0][3];
