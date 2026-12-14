@@ -2,7 +2,7 @@
 
 ## List Sync copy and import
 
-- WeLite shared-storage imports assign a fresh List Sync identity to the fallback list created for cards without a supplied list. [Change](https://github.com/wekan/welite/commit/2be61dfba0a10294d06145c9839a9c705f6668f9).
+- WeLite shared-storage imports assign a fresh List Sync identity to the fallback list created for cards without a supplied list. macOS WebKit verified that two imports create distinct identities and place each card in its generated list. [Browser test](https://github.com/wekan/weddy/commit/9b047000ea26e5eb457264f9d2701df3a39fbdce). [Change](https://github.com/wekan/welite/commit/2be61dfba0a10294d06145c9839a9c705f6668f9).
 
 - Full board copies through REST and the board copy method give copied lists fresh List Sync identities and leave source settings, status mappings and card bindings on the original board. Both shared regressions passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/f6d8283d4353d2db2c1b7f76324ae36da5c4ac12). [Method test](https://github.com/wekan/weddy/commit/923a2c218ad0803aadb47a38f04205c2a04dfa51).
 
