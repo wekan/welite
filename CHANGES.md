@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared Scrum meeting test verifies that either a site or a board switch can disable its helper, including when the two switches disagree. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/dd79ba6b7911feb1811955c8b4ee0298c30c6fca).
+
 - The shared Scrum meeting test verifies independent standup and retrospective settings at both the site and board levels. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/49d38e73d6f7db0be259020a443f4727dedb3226).
 
 - The shared board Scrum settings test verifies that disabling standup and retrospective helpers is reflected in the meeting availability endpoint. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ce9986d4cdde95ada61ffa2580d53935c2ca11e9).
