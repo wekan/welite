@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Verify the minicard sorting number in macOS WebKit. The shared test checks that the badge is hidden by default, displays fractional sorting numbers when enabled, and disappears when board-wide sorting numbers are disabled while preserving the stored number.
+
 - Fix the ellipsis at the end of truncated minicard comment previews. Shared macOS WebKit coverage checks that previews show the latest three comments from the card and board and can be enabled independently of the count.
 
 - Verify the minicard text note count in macOS WebKit. The shared test checks that the count includes only live notes for that card and board and that turning off the board setting hides the badge.
