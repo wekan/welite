@@ -4149,7 +4149,7 @@ begin
 end;
 
 function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False; IncludeArchived:Boolean=False):string;
-var CreatedAt,ModifiedAt,SelectedFields,ProjectDescription:string; IncludeScrum:Boolean; Workflow:TJSONObject;
+var CreatedAt,ModifiedAt,SelectedFields,ProjectDescription:string; IncludeScrum:Boolean; Workflow, AsanaCard:TJSONObject; Completion:TJSONData; CardIndex:Integer;
 begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
@@ -4186,6 +4186,13 @@ begin
     SetIssueExportReactions(T.Db,Payload,BoardId);
   if (Format='openproject') and ((Fields='') or (Pos(',dates,',SelectedFields)>0)) then
     SetOpenProjectExportTimestamps(Payload);
+  if Format='asana' then
+    for CardIndex:=0 to Payload.Arrays['cards'].Count-1 do
+    begin
+      AsanaCard:=Payload.Arrays['cards'].Objects[CardIndex];
+      Completion:=AsanaCard.Find('dueComplete');
+      if Completion is TJSONBoolean then AsanaCard.Add('_asanaCompleted',Completion.Clone);
+    end;
   FilterBoardExportFields(Payload, Fields,
     MatchStr(Format,['mbox','enex']) or (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
     (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'),
