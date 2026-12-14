@@ -22955,14 +22955,22 @@ end;
 
 function DeleteViewChecklistItem(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId: string;
   out Error: string): Integer;
-var Scope: string;
+var Scope, Guard: string;
+  Rows: TWLRows; Snapshot: TJSONObject;
 begin
   if (ChecklistId = '') or (ItemId = '') then begin Error := 'Item not found'; Exit(404); end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, ItemId, Error);
   if Result <> 200 then Exit;
   Scope := 'id=' + QuotedStr(ItemId) + ' AND checklistId=' + QuotedStr(ChecklistId) +
     ' AND cardId=' + QuotedStr(CardId) + ' AND (boardId IS NULL OR boardId=' + QuotedStr(BoardId) + ')';
-  if not T.Db.Exec('BEGIN IMMEDIATE; '+
+  Rows := T.Db.Query('SELECT json_object(''_id'',id,''checklistId'',checklistId,''cardId'',cardId,' +
+    '''boardId'',' + QuotedStr(BoardId) + ',''title'',title,''sort'',sort,''isFinished'',json(CASE WHEN isFinished=1 ' +
+    'THEN ''true'' ELSE ''false'' END),''createdAt'',createdAt,''dueAt'',dueAt,''assigneeId'',assigneeId,' +
+    '''modifiedAt'',modifiedAt),modifiedAt FROM checklist_items WHERE ' + Scope + ';');
+  if Length(Rows) <> 1 then begin Error := 'Item not found'; Exit(404); end;
+  Guard := 'SELECT CASE WHEN EXISTS(SELECT 1 FROM checklist_items WHERE ' + Scope +
+    ' AND modifiedAt=' + QuotedStr(Rows[0][1]) + ') THEN 1 ELSE json(''Checklist item changed'') END; ';
+  if not T.Db.Exec('BEGIN IMMEDIATE; ' + Guard +
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removedChecklistItem','checklist_items',
       'entry.id='+QuotedStr(ItemId)+' AND entry.checklistId='+QuotedStr(ChecklistId),
       'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+
@@ -22972,6 +22980,15 @@ begin
     '; SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM checklist_items WHERE ' + Scope +
     ') THEN 1 ELSE json(''Checklist item delete failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;'); Error := 'Could not delete checklist item'; Exit(500); end;
+  Snapshot := TJSONObject.Create(['document', GetJSON(Rows[0][0])]);
+  try
+    try
+      RecordHistoryRow(T.Db, UserId, BoardId, 'checklistItem', ItemId, 'checklists', 'removed',
+        Snapshot, nil, '', '', CardId);
+    except
+      // History never fails the deletion it records.
+    end;
+  finally Snapshot.Free; end;
 end;
 
 // Send one card as JSON (incl. its labelIds). Returns False (and sends 404) if missing.
