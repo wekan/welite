@@ -17968,10 +17968,10 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure ImportTrelloArchive;
-  var ArchiveBoards, Ids: TJSONArray; Statements, SavedFiles: TStringList;
+  var ArchiveBoards, Ids, ImportedBoards: TJSONArray; Statements, SavedFiles: TStringList;
     ArchiveBoard, ResponseBody: TJSONObject; Index: Integer; Saved: Boolean;
   begin
-    ArchiveBoards:=nil; Ids:=TJSONArray.Create;
+    ArchiveBoards:=nil; Ids:=TJSONArray.Create; ImportedBoards:=TJSONArray.Create;
     Statements:=TStringList.Create; SavedFiles:=TStringList.Create; Saved:=False;
     try
       try
@@ -17989,6 +17989,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           try
             ImportBoardRequest(aRequest,aResponse,T,Actor,'','trello',Statements,Ids,False,ArchiveBoard,SavedFiles);
             if Ids.Count<>Index+1 then Exit;
+            ImportedBoards.Add(TJSONObject.Create(['Name',ArchiveBoards.Objects[Index].Get('name',''),
+              'URL','/b/'+Ids.Strings[Index]+'/board']));
           finally ArchiveBoard.Free; end;
         end;
         if not T.Db.Exec('BEGIN IMMEDIATE; '+Statements.Text+'COMMIT;') then
@@ -18001,6 +18003,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         ResponseBody:=TJSONObject.Create(['_id',Ids.Strings[0],'boardId',Ids.Strings[0],'ok',True]);
         try
           ResponseBody.Add('boardIds',Ids.Clone);
+          if Ids.Count>1 then ResponseBody.Add('boards',ImportedBoards.Clone);
           SendJson(aResponse,ResponseBody.AsJSON);
         finally ResponseBody.Free; end;
       except
@@ -18010,7 +18013,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       end;
     finally
       if not Saved then for Index:=0 to SavedFiles.Count-1 do DeleteFile(SavedFiles[Index]);
-      SavedFiles.Free; Statements.Free; Ids.Free; ArchiveBoards.Free;
+      SavedFiles.Free; Statements.Free; Ids.Free; ArchiveBoards.Free; ImportedBoards.Free;
     end;
   end;
 
