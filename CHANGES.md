@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify Planning Poker voter privacy for non-members. The focused macOS WebKit test passed in both apps and verifies that non-members can see counts without seeing voter names.
+
 - Show voters on finished Planning Poker rounds. Active board members can see voter names after the round ends. The focused macOS WebKit test passed in both apps.
 
 - Verify empty Planning Poker results. The focused macOS WebKit test passed in both apps and verifies that finishing a round without ballots shows zero counts and no winner.
