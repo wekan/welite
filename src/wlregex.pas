@@ -3277,6 +3277,11 @@ var
                 for Index:=1 to LastPosition-1 do
                   if LiteralMatches[Index]<>0 then Inc(MatchingStarts);
               end;
+              // Keep a final required empty iteration when every
+              // possible consuming iteration has already been counted.
+              if Atom.Lazy and (CaptureIndex<0) and not Atoms[GroupStart].Lazy and
+                 (Atoms[GroupStart+1].Kind='E') then
+                RepeatMin:=Min(RepeatMin,MatchingStarts+1);
               RepeatMax:=Min(RepeatMax,Max(RepeatMin,MatchingStarts+Ord(CaptureIndex>=0)));
             end
             else if Atom.Lazy and not GroupSearchAnchor then
