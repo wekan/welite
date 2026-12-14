@@ -662,7 +662,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Linear CSV export
 
-- The Linear CSV import form lets users omit Scrum planning while keeping issues. The shared regression verified that clearing Scrum settings skips cycles, milestones and their card assignments. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c85e85abe6b8d7f5fbc2e0626368112b4a8682e8).
+- The Linear CSV import form lets users omit Scrum planning while keeping issues. The shared regression verified that clearing Scrum settings skips cycles, milestones and their card assignments. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c85e85abe6b8d7f5fbc2e0626368112b4a8682e8). The importBoard method honors the same Scrum selection when importFields is supplied. [Shared method tests](https://github.com/wekan/weddy/commit/069e26a74954b11bea01de0addb574dd8b632ada).
 
 - Linear CSV preserves imported Linear milestone IDs and uses local IDs for releases created locally. The Linear CSV import and export test also verifies that reimport restores the original milestone ID and the card’s release assignment. The shared macOS WebKit test passed in both apps.
 
@@ -682,7 +682,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
-- The Taiga JSON import form lets users omit Scrum planning while keeping stories. The shared regression verified that clearing Scrum settings skips milestones, sprint assignments and backlog ranks. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9f1db98b8f981589e36483bdd1697d3708c2e69a).
+- The Taiga JSON import form lets users omit Scrum planning while keeping stories. The shared regression verified that clearing Scrum settings skips milestones, sprint assignments and backlog ranks. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9f1db98b8f981589e36483bdd1697d3708c2e69a). The importBoard method honors the same Scrum selection when importFields is supplied. [Shared method tests](https://github.com/wekan/weddy/commit/069e26a74954b11bea01de0addb574dd8b632ada).
 
 - The shared Taiga import test verifies that a valid sprint start date is retained when the end date is malformed, and that the report identifies the invalid end date field. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c42d73b863b16a4db157cca8243fee574ef823c2).
 
