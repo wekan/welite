@@ -26,6 +26,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira fix version export
 
+- Single-card Jira exports include fix-version start dates. The shared macOS WebKit test verified that reimport restores the date in both apps.
+
 - A shared macOS WebKit test verified that unassigned planned and released Jira versions survive a board export and reimport with their IDs, dates and notes. The catalog is omitted when Scrum is excluded. The same test verifies that a single-card Scrum export includes the card’s assigned fix versions and omits the board-wide catalog.
 
 - Jira exports restore fix versions from labels on older imports and preserve their order. Existing Scrum release assignments take precedence. The shared export test also verifies that Scrum assignments take precedence, matching legacy labels are omitted, and unrelated legacy labels are retained. The shared round-trip test passed in macOS WebKit.

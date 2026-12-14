@@ -480,6 +480,8 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
       DateText:=Release.Get('plannedEnd','');
       if DateText='' then DateText:=Release.Get('releasedAt','');
       if Length(DateText)>=10 then Version.Add('releaseDate',Copy(DateText,1,10));
+      DateText:=Release.Get('plannedStart','');
+      if Length(DateText)>=10 then Version.Add('startDate',Copy(DateText,1,10));
       if Release.Get('notes','')<>'' then Version.Add('description',Release.Get('notes',''));
       Versions.Add(Version);
     end;
