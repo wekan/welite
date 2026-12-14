@@ -324,7 +324,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
-- Verify thumbnails and Excel embedding for valid uploads using standard PNG and JPEG MIME types. The shared macOS WebKit test passed in both apps and confirmed two embedded images and byte-for-byte original downloads.
+- Verify thumbnails and Excel embedding for valid uploads using standard PNG, JPEG, GIF and BMP MIME types. The shared macOS WebKit test passed in both apps and confirmed four embedded images and byte-for-byte original downloads.
 
 - Verify Excel omits damaged uploads with standard image MIME types. The shared macOS WebKit test passed in both apps for invalid BMP, PNG, JPEG and GIF uploads with standard MIME types and verified that original downloads preserve their bytes.
 
