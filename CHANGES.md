@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Render both voting icons on minicards. Shared macOS WebKit coverage verifies both icons, their respective counts, and the board setting that hides the badge.
+
 - Render location, activity and Planning Poker minicard icons. Shared macOS WebKit coverage verifies all three icons and checks that location and activity stay hidden until enabled.
 
 - Render Story and Task minicard icons. Shared macOS WebKit coverage verifies that the badges show distinct icons and that cards without a kind show neither badge.
