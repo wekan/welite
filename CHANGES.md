@@ -1,5 +1,9 @@
 # ChangeLog
 
+## Zenkit export
+
+- Zenkit exports preserve selected typed custom fields, including numeric zero, unchecked checkboxes and dropdown labels, and omit them when deselected. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/c984ea2577a4bc7c692bb4aabd52375588dc1979).
+
 ## List Sync copy and import
 
 - Scoped imports with cards and swimlanes but no lists create one fallback list per occupied swimlane. Cards keep their swimlane and each fallback list gets a distinct List Sync identity. All ten shared scoped export and import cases passed in macOS WebKit on both apps, including the single- and multi-swimlane fallback cases. [Shared tests](https://github.com/wekan/weddy/commit/c39fad016d8ba840bf76c2323f4a060cf22e0bf1).
