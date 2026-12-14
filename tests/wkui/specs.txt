@@ -1356,6 +1356,7 @@ weddy-specs/17-export-tools.e2e.js: GitLab task completion survives import and s
 weddy-specs/17-export-tools.e2e.js: GitLab keeps original iteration and milestone IDs when Scrum is selected
 weddy-specs/17-export-tools.e2e.js: GitLab generated planning IIDs stay within the safe integer range
 weddy-specs/17-export-tools.e2e.js: Asana milestones import as Scrum releases with their blockers
+weddy-specs/17-export-tools.e2e.js: Asana round trip keeps a release on a board without cards
 weddy-specs/17-export-tools.e2e.js: Asana import can omit Scrum while keeping milestone cards
 weddy-specs/17-export-tools.e2e.js: Asana task relationships survive export and reimport without duplicate subtasks
 weddy-specs/17-export-tools.e2e.js: Planner workbook maps selected progress priority and completion fields
