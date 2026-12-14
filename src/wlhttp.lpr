@@ -117,6 +117,22 @@ begin
   end;
 end;
 
+procedure HealthProbe(aRequest:TRequest; aResponse:TResponse);
+var T:TWLTenant;
+begin
+  aResponse.SetCustomHeader('Cache-Control','no-store');
+  aResponse.Code:=503;
+  try
+    if ResolveTenant(aRequest,T) and TenantOpen(T) and
+      (Length(T.Db.Query('PRAGMA schema_version;'))=1) then aResponse.Code:=200;
+  except
+    aResponse.Code:=503;
+  end;
+  aResponse.Content:='';
+  aResponse.ContentLength:=0;
+  aResponse.SendContent;
+end;
+
 procedure SendHtml(aResponse: TResponse; const Body: string);
 begin
   aResponse.Code := 200;
@@ -916,6 +932,7 @@ begin
   HTTPRouter.RegisterRoute('/board/restore-list', rmPost, @BoardRestoreListEndpoint);
 
   // REST API (subset of public/api/wekan.yml) so the WeKan Python CLI api.py works — see wlapi
+  HTTPRouter.RegisterRoute('/healthz', rmGet, @HealthProbe);
   HTTPRouter.RegisterRoute('/users/login', rmPost, @ApiLogin);
   HTTPRouter.RegisterRoute('/users/logout', rmPost, @ApiLogout);
   HTTPRouter.RegisterRoute('/api/createtoken/:userId', rmPost, @ApiCreateToken);
