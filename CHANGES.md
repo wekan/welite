@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify Planning Poker views after Restore. The shared macOS WebKit tests verify that restoring a saved enabled setting brings back the minicard badge and card section.
+
 - Verify Planning Poker views after History replay. The shared macOS WebKit tests verify that undo hides the minicard badge and card section and redo brings both back.
 
 - Show enabled Planning Poker on minicards. The shared macOS WebKit tests verify that enabling Planning Poker shows the localized badge and card section in both apps.
