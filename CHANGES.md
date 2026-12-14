@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that restoring a selected completion entry in card History updates the saved completion value and the minicard control. [Shared test](https://github.com/wekan/weddy/commit/981fd788865ecae76e2dd426e316f7e593ebb94a).
+
 - Shared macOS WebKit coverage verifies that History undo and redo restore the saved completion value and that the minicard control reflects it after reload. [Shared test](https://github.com/wekan/weddy/commit/905f468e191613094df5b02650d8aff33ddc5835).
 
 - Shared macOS WebKit coverage verifies that marking a minicard complete or incomplete records the old and new completion values in card History. [Shared test](https://github.com/wekan/weddy/commit/09598758a52002de37a691a4ca10476ddba97b6d).
