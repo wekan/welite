@@ -19124,7 +19124,8 @@ begin
           Content := Content + '<td class="history-select">';
           if (CanRestoreCard and (Row.Get('entityType','')='attachment') and
             (((RowGroup='lifecycle') and (Row.Get('changeType','')='removed')) or
-             ((RowGroup='attachments') and (RowField='name')))) or
+             ((RowGroup='attachments') and ((RowField='name') or
+               ((Row.Get('changeType','')='added') and Row.Get('undone',False)))))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'comment') and
             (RowGroup = 'comments') and
             (((RowField = 'text') and

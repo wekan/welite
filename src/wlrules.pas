@@ -3844,7 +3844,7 @@ end;
 
 function ReplayAttachmentRestore(Db:TWLDb;const UserId,Direction:string;
   Row:TJSONObject;Readable:THistoryScope;out Error:string):Boolean;
-var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation:string; Fields:TJSONObject; Snapshot,Document:TJSONData; Name:string;
+var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation:string; Fields,Before,After:TJSONObject; Snapshot,Document:TJSONData; Name:string;
 begin
   Result:=False;
   BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row);
@@ -3900,6 +3900,18 @@ begin
       UpdateDocSql(Db,'changeHistory',RowId,Fields,'{"undoneAt":"date","createdAt":"date"}')+'COMMIT;');
     if not Result then begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
   finally Fields.Free;end;
+  if Result and (Direction='restore') then
+  begin
+    Before:=TJSONObject.Create(['deleted',True,'name',Name]);
+    After:=TJSONObject.Create(['deleted',False,'name',Name]);
+    try
+      try
+        RecordHistoryRow(Db,UserId,BoardId,'attachment',Id,'lifecycle','restored',Before,After,RowId,UserId,CardId);
+      except
+        // History never fails the restore it records.
+      end;
+    finally Before.Free;After.Free;end;
+  end;
 end;
 
 function ReplayAttachmentName(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;Readable:THistoryScope):Integer;
@@ -6840,6 +6852,15 @@ begin
             Applied:=ReplayScrumMetadata(T.Db,UserId,'restore',Row,Error);
             if Error='history-conflict' then Exit(MethodError(409,Error,'Scrum History could not be restored',Answer));
             if Error<>'' then Exit(MethodError(403,Error,Error,Answer));
+            if Applied then begin Inc(Restored); AnnounceToAll; end else Inc(Skipped);
+            Continue;
+          end;
+          if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='attachments') and
+            (Str(Row,'changeType')='added') then
+          begin
+            Error:='';
+            Applied:=ReplayAttachmentRestore(T.Db,UserId,'restore',Row,Readable,Error);
+            if Error='not-authorized' then Exit(MethodError(403,Error,'This history entry is outside your current access.',Answer));
             if Applied then begin Inc(Restored); AnnounceToAll; end else Inc(Skipped);
             Continue;
           end;
