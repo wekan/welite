@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that hiding completed checklist items preserves the minicard checklist count and completion styling. Turning off the count setting hides the badge. [Shared test](https://github.com/wekan/weddy/commit/d78714473d8694c340f736b89633403f02db3d56).
+
 - Shared macOS WebKit coverage verifies that a subtask on another private board counts toward minicard progress only after the viewer gains access to that board. [Shared test](https://github.com/wekan/weddy/commit/5ac2cd4c322d8cde2207917baf3638b0631edc06).
 
 - Shared macOS WebKit coverage verifies that linked minicards show attachment counts and names from readable source cards and hide both after source access is revoked. [Shared test](https://github.com/wekan/weddy/commit/6544f2b14acbfdfa90a78f405ed2036a2ccbfc81).
