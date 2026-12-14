@@ -21871,13 +21871,13 @@ begin
   begin SendError(aResponse,403,'Board access forbidden'); Exit; end;
   if not ApiChildrenBelong(T.Db,BoardId,'',ListId,'','','','','') then
   begin SendError(aResponse,404,'List not found'); Exit; end;
-  if DestLane='' then
+  if (DestLane='') and (DestBoard<>BoardId) then
   begin
     Rows:=T.Db.Query('SELECT id FROM swimlanes WHERE boardId='+QuotedStr(DestBoard)+
       ' AND archived=0 ORDER BY sort,id LIMIT 1;');
     if Length(Rows)>0 then DestLane:=Rows[0][0];
   end;
-  if (DestLane='') or not ApiChildrenBelong(T.Db,DestBoard,DestLane,'','','','','','') then
+  if ((DestLane='') and (DestBoard<>BoardId)) or not ApiChildrenBelong(T.Db,DestBoard,DestLane,'','','','','','') then
   begin SendError(aResponse,400,'Invalid list copy destination'); Exit; end;
   if not CopyStandaloneContainer(T,Actor,'list',ListId,DestBoard,DestLane,'','','',NewList) then
   begin SendError(aResponse,409,'Could not copy list'); Exit; end;

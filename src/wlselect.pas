@@ -1080,7 +1080,8 @@ begin
               if (((TableName='lists') and (Id=SelectedList)) or ((TableName='swimlanes') and (Id=SelectedLane))) and
                 (Trim(Params.Values['title'])<>'') then
                 PutString(Row,'title',Params.Values['title']);
-              if Row.Find('swimlaneId')<>nil then PutString(Row,'swimlaneId',DestinationLane);
+              if (DestinationLane<>'') and (Row.Find('swimlaneId')<>nil) then
+                PutString(Row,'swimlaneId',DestinationLane);
             end;
             if (Row.Find('createdAt')<>nil) and not (RestCopy and (TableName='card_comments')) then
               PutString(Row,'createdAt',Stamp);
@@ -1284,7 +1285,8 @@ begin
   try SourcePermission:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
   Scope:=SourcePermission+' AND '+Permission+' AND EXISTS(SELECT 1 FROM '+TableName+' WHERE id='+q(ContainerId)+
     ' AND boardId='+q(SourceBoard)+' AND '+ActiveScope+')';
-  if Kind='list' then Scope:=Scope+' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+q(DestLane)+
+  if (Kind='list') and ((DestLane<>'') or (DestBoard<>SourceBoard)) then
+    Scope:=Scope+' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+q(DestLane)+
     ' AND boardId='+q(DestBoard)+' AND archived=0)';
   Rows:=T.Db.Query('SELECT '+Scope);
   if (Length(Rows)<>1) or (Rows[0][0]<>'1') then Exit;
