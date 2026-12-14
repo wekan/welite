@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Loahppabeaivi (mielde)",
   "filter-date-range-missing": "Váldde mielde goarttaid main dát beaivemearri váilu",
   "filter-date-range-list-entry": "Lasihuvvon dálá listui",
-  "filter-date-range-invalid": "Vállje dohkálaš beaivemeriid; loahppabeaivi galgá leat seamma beaivi go álgubeaivi dahje dan maŋŋá."
+  "filter-date-range-invalid": "Vállje dohkálaš beaivemeriid; loahppabeaivi galgá leat seamma beaivi go álgubeaivi dahje dan maŋŋá.",
+  "export-all-boards": "Olggosfievrrit buot távvaliid",
+  "export-all-boards-hint": "Juohke távval maid sáhtát olggosfievrridit, ovtta viežžamis: Excel okta bargogirjin mas lea bláđđi juohke távvalii dan namain, juohke eará hápmi .zip-fiilan mas lea fiila juohke távvalii."
 }

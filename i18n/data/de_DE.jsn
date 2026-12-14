@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Bis (einschließlich)",
   "filter-date-range-missing": "Karten ohne dieses Datum einschließen",
   "filter-date-range-list-entry": "Eintritt in die aktuelle Liste",
-  "filter-date-range-invalid": "Gültige Daten wählen. Das Enddatum darf nicht vor dem Anfangsdatum liegen."
+  "filter-date-range-invalid": "Gültige Daten wählen. Das Enddatum darf nicht vor dem Anfangsdatum liegen.",
+  "export-all-boards": "Alle Arbeitstafeln exportieren",
+  "export-all-boards-hint": "Alle Arbeitstafeln, die du exportieren darfst, in einem Download: Excel als eine Arbeitsmappe mit einem nach der jeweiligen Arbeitstafel benannten Tabellenblatt, jedes andere Format als .zip-Datei mit einer Datei pro Arbeitstafel."
 }

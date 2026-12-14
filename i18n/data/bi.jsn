@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Kasem (wetem dei ia tu)",
   "filter-date-range-missing": "Soemaot ol kad we oli no gat deit ia tu",
   "filter-date-range-list-entry": "Taem we kad i kam insaed long lis blong naoia",
-  "filter-date-range-invalid": "Jusum ol deit we oli stret; deit blong finis i mas sem dei olsem deit blong stat o afta long hem."
+  "filter-date-range-invalid": "Jusum ol deit we oli stret; deit blong finis i mas sem dei olsem deit blong stat o afta long hem.",
+  "export-all-boards": "Sendem evri bod i go",
+  "export-all-boards-hint": "Evri bod we yu save sendem i go, long wan daonlod: Excel olsem wan buk wetem wan sit long evri bod we i karem nem blong hem, evri narafala fomat olsem wan .zip wetem wan fael long evri bod."
 }

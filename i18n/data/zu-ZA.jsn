@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Kuze kube (nalolo suku lufakiwe)",
   "filter-date-range-missing": "Faka namakhadi angenayo le dethi",
   "filter-date-range-list-entry": "Isikhathi sokungena ohlwini lwamanje",
-  "filter-date-range-invalid": "Khetha izinsuku ezifanele; idethi yokuphela kufanele ibe ngosuku olufanayo nolokuqala noma ngemva kwalo."
+  "filter-date-range-invalid": "Khetha izinsuku ezifanele; idethi yokuphela kufanele ibe ngosuku olufanayo nolokuqala noma ngemva kwalo.",
+  "export-all-boards": "Thumela wonke amabhodi ngaphandle",
+  "export-all-boards-hint": "Wonke amabhodi ongawathumela ngaphandle, ekulandweni okukodwa: i-Excel njengencwadi eyodwa eneshidi lebhodi ngalinye eliqanjwe ngegama lalo, zonke ezinye izinhlobo njenge-.zip enefayela lebhodi ngalinye."
 }

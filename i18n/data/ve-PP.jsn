@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Lopuni (nece päiv ühtes)",
   "filter-date-range-missing": "Otta ühtes kartad necida päivmärata",
   "filter-date-range-list-entry": "Tuli nügüd'žehe lugetižehe",
-  "filter-date-range-invalid": "Valiče oiktad päivmärad: lopun päiv olgu algusen päiväl vai jäl'ges sidä."
+  "filter-date-range-invalid": "Valiče oiktad päivmärad: lopun päiv olgu algusen päiväl vai jäl'ges sidä.",
+  "export-all-boards": "Eksportiruida kaik laudad",
+  "export-all-boards-hint": "Kaik laudad, kudambid voit eksportiruida, ühtes ladindas: Excel kut üks' kirj, kus om jogahižen laudan täht ičeze lehtpol' sen nimenke, kaik toižed formatad kut .zip, kus om jogahižen laudan täht ičeze fail."
 }

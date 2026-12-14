@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Dica (incluyiu)",
   "filter-date-range-missing": "Incluir tarchetas sin ista data",
   "filter-date-range-list-entry": "Dentrada en a lista actual",
-  "filter-date-range-invalid": "Triga datas validas, con a fin igual u posterior a l'inicio."
+  "filter-date-range-invalid": "Triga datas validas, con a fin igual u posterior a l'inicio.",
+  "export-all-boards": "Exportar totz os tableros",
+  "export-all-boards-hint": "Totz os tableros que puetz exportar, en una sola descarga: Excel como un libro con una fuella por tablero con o suyo nombre, qualsequier atro formato como un .zip con un fichero por tablero."
 }

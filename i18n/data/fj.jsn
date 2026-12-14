@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Me yacova (wili kina na siga oya)",
   "filter-date-range-missing": "Okata tale ga na kadi e sega ni tiko kina na tikinisiga oqo",
   "filter-date-range-list-entry": "Gauna e curu kina ena lisi e tiko kina oqo",
-  "filter-date-range-invalid": "Digitaka na tikinisiga dodonu; na tikinisiga ni oti e dodonu me tautauvata kei na tikinisiga ni tekivu se me muri mai."
+  "filter-date-range-invalid": "Digitaka na tikinisiga dodonu; na tikinisiga ni oti e dodonu me tautauvata kei na tikinisiga ni tekivu se me muri mai.",
+  "export-all-boards": "Vakauta yani na vola kece",
+  "export-all-boards-hint": "Na vola kece o rawa ni vakauta yani, ena dua ga na lavetaki: Excel me dua na workbook ka dua na pepa ena yadua na vola e vakayacani me vaka na vola, na ivakarau tale eso kece me .zip ka dua na faile ena yadua na vola."
 }

@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Sa (inkluż)",
   "filter-date-range-missing": "Inkludi karti mingħajr din id-data",
   "filter-date-range-list-entry": "Daħlet fil-lista attwali",
-  "filter-date-range-invalid": "Agħżel dati validi, bit-tmiem fl-istess data tal-bidu jew warajha."
+  "filter-date-range-invalid": "Agħżel dati validi, bit-tmiem fl-istess data tal-bidu jew warajha.",
+  "export-all-boards": "Esporta l-bordijiet kollha",
+  "export-all-boards-hint": "Kull bord li tista' tesporta, f'tniżżil wieħed: Excel bħala ktieb tax-xogħol wieħed b'folja għal kull bord bl-isem tiegħu, u kull format ieħor bħala .zip b'fajl għal kull bord."
 }

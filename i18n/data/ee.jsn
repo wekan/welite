@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Va se ɖe (ŋkeke sia hã le eme)",
   "filter-date-range-missing": "Tsɔ agbalẽvi siwo si ŋkeke sia mele o hã kpe ɖe eŋu",
   "filter-date-range-list-entry": "Ge ɖe xexlẽdzesi si le afisia fifia me",
-  "filter-date-range-invalid": "Tia ŋkeke siwo sɔ, ne nuwuwu le ŋkeke si wòdze egɔme dzi alo le emegbe."
+  "filter-date-range-invalid": "Tia ŋkeke siwo sɔ, ne nuwuwu le ŋkeke si wòdze egɔme dzi alo le emegbe.",
+  "export-all-boards": "Ðe kpekpeɖeŋuwo katã",
+  "export-all-boards-hint": "Kpekpeɖeŋu ɖesiaɖe si nàte ŋu aɖe, le xɔxɔ ɖeka me: Excel abe dɔwɔgbalẽ ɖeka ene kple axa ɖeka na kpekpeɖeŋu ɖesiaɖe si woyɔ ɖe eŋkɔ, eye ɖoɖo bubu ɖesiaɖe abe .zip ene kple faɛl ɖeka na kpekpeɖeŋu ɖesiaɖe."
 }

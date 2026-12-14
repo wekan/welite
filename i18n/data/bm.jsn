@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Ka se (don nin fana b’a la)",
   "filter-date-range-missing": "Karti minnu la don nin tɛ yen, olu fana fara a kan",
   "filter-date-range-list-entry": "A donna sisan sɛbɛn na",
-  "filter-date-range-invalid": "Don ɲumanw sugandi; laban don ka kan ka kɛ daminɛ don ye walima k’a kɔ."
+  "filter-date-range-invalid": "Don ɲumanw sugandi; laban don ka kan ka kɛ daminɛ don ye walima k’a kɔ.",
+  "export-all-boards": "Walan bɛɛ labɔ",
+  "export-all-boards-hint": "Walan bɛɛ i bɛ se ka minnu labɔ, jigini kelen kɔnɔ: Excel i n'a fɔ baarasɛbɛn kelen ni ɲɛ kelen ye walan kelen-kelen bɛɛ ye min tɔgɔ ye walan tɔgɔ ye, cogo wɛrɛ bɛɛ i n'a fɔ .zip ni fisiye kelen ye walan kelen-kelen bɛɛ ye."
 }

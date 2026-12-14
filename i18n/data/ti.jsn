@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "ክሳዕ (ነዚ ዕለት ሓዊሱ)",
   "filter-date-range-missing": "እዚ ዕለት ዘይብሎም ካርዳት ሓውስ",
   "filter-date-range-list-entry": "ናብ ህሉው ዝርዝር ዝኣተዉ",
-  "filter-date-range-invalid": "ቅኑዕ ዕለታት ምረጽ፤ መወዳእታ ምስ መጀመርታ ማዕረ ወይ ድሕሪኡ ክኸውን ኣለዎ።"
+  "filter-date-range-invalid": "ቅኑዕ ዕለታት ምረጽ፤ መወዳእታ ምስ መጀመርታ ማዕረ ወይ ድሕሪኡ ክኸውን ኣለዎ።",
+  "export-all-boards": "ኩሉ ሰሌዳታት ኣውጽእ",
+  "export-all-boards-hint": "ከተውጽኦ እትኽእል ኩሉ ሰሌዳ፡ ብሓደ ምውራድ፦ Excel ከም ሓደ workbook ብስም ነፍሲ ወከፍ ሰሌዳ ዝተሰምየ ሉሕ፡ ካልእ ኩሉ ቅርጺ ድማ ከም .zip ምስ ሓደ ፋይል ንነፍሲ ወከፍ ሰሌዳ።"
 }

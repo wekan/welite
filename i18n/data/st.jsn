@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Ho fihlela (ho kenyeletswa letsatsi leo)",
   "filter-date-range-missing": "Kenyeletsa dikarete tse se nang letsatsi lena",
   "filter-date-range-list-entry": "Nako ya ho kena lenaneng la jwale",
-  "filter-date-range-invalid": "Kgetha matsatsi a nepahetseng; letsatsi la ho qetela le lokela ho tshwana le la ho qala kapa le tle ka mora lona."
+  "filter-date-range-invalid": "Kgetha matsatsi a nepahetseng; letsatsi la ho qetela le lokela ho tshwana le la ho qala kapa le tle ka mora lona.",
+  "export-all-boards": "Ntsha diboto tsohle",
+  "export-all-boards-hint": "Boto ka nngwe eo o ka e ntshang, ka jarollo e le nngwe: Excel e le buka e le nngwe ya mosebetsi e nang le leqephe bakeng sa boto ka nngwe le bitswang ka lebitso la yona, mefuta e meng yohle e le .zip e nang le faele bakeng sa boto ka nngwe."
 }

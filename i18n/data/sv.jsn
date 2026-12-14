@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Till och med",
   "filter-date-range-missing": "Inkludera kort utan detta datum",
   "filter-date-range-list-entry": "Flyttat till nuvarande lista",
-  "filter-date-range-invalid": "Välj giltiga datum där slutdatumet är samma som eller senare än startdatumet."
+  "filter-date-range-invalid": "Välj giltiga datum där slutdatumet är samma som eller senare än startdatumet.",
+  "export-all-boards": "Exportera alla tavlor",
+  "export-all-boards-hint": "Alla tavlor som du kan exportera, i en nedladdning: Excel som en arbetsbok med ett kalkylblad per tavla, namngivet efter tavlan, och alla andra format som en .zip-fil med en fil per tavla."
 }

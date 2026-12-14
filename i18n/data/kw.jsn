@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Bys dhe (dalghus)",
   "filter-date-range-missing": "Komprehendya kartennow heb an dedhyas ma",
   "filter-date-range-list-entry": "Devedhys a-berth y'n rol a-lemmyn",
-  "filter-date-range-invalid": "Dewisewgh dedhyasow ewn, gans an diwedh war an dalleth po war-lergh an dalleth."
+  "filter-date-range-invalid": "Dewisewgh dedhyasow ewn, gans an diwedh war an dalleth po war-lergh an dalleth.",
+  "export-all-boards": "Esperthi oll an estyll",
+  "export-all-boards-hint": "Pub estyllen a yllowgh esperthi, yn unn iskarg: Excel avel unn lyver ober gans folen rag pub estyllen henwys warlergh, pub furv aral avel .zip gans restren rag pub estyllen."
 }

@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Oant en mei",
   "filter-date-range-missing": "Nim kaarten sûnder dizze datum mei",
   "filter-date-range-list-entry": "Yn de hjoeddeistige oersjochslist kaam",
-  "filter-date-range-invalid": "Kies jildige datums, mei de eindatum op of nei de begjindatum."
+  "filter-date-range-invalid": "Kies jildige datums, mei de eindatum op of nei de begjindatum.",
+  "export-all-boards": "Alle boerden eksportearje",
+  "export-all-boards-hint": "Elk boerd dat jo eksportearje kinne, yn ien download: Excel as ien wurkboek mei in blêd per boerd, neamd nei it boerd, elk oar formaat as in .zip mei in bestân per boerd."
 }

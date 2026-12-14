@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Go fihla ka (go akaretša letšatši leo)",
   "filter-date-range-missing": "Akaretša dikarata tše di se nago letšatšikgwedi le",
   "filter-date-range-list-entry": "Nako ya go tsena lelokelelong la bjale",
-  "filter-date-range-invalid": "Kgetha matšatšikgwedi a a nepagetšego; la mafelelo le swanetše go swana le la mathomo goba le tle ka morago ga lona."
+  "filter-date-range-invalid": "Kgetha matšatšikgwedi a a nepagetšego; la mafelelo le swanetše go swana le la mathomo goba le tle ka morago ga lona.",
+  "export-all-boards": "Romela dipoto ka moka",
+  "export-all-boards-hint": "Poto ye nngwe le ye nngwe yeo o ka e romelago, ka go theolla go tee: Excel bjalo ka puku ya mošomo e tee ye e nago le letlakala go poto ye nngwe le ye nngwe le reetšwe ka yona, dipopego tše dingwe ka moka bjalo ka .zip ye e nago le faele go poto ye nngwe le ye nngwe."
 }

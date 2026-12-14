@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Son (daxil olmaqla)",
   "filter-date-range-missing": "Bu tarixi olmayan kartları daxil et",
   "filter-date-range-list-entry": "Cari siyahıya daxil olma tarixi",
-  "filter-date-range-invalid": "Düzgün tarixlər seçin; son tarix başlanğıc tarixi ilə eyni və ya ondan sonra olmalıdır."
+  "filter-date-range-invalid": "Düzgün tarixlər seçin; son tarix başlanğıc tarixi ilə eyni və ya ondan sonra olmalıdır.",
+  "export-all-boards": "Bütün lövhələri ixrac edin",
+  "export-all-boards-hint": "İxrac edə bildiyiniz bütün lövhələr bir endirmədə: Excel üçün hər lövhənin adı ilə adlandırılmış bir vərəqi olan vahid iş kitabı, digər formatlar üçün hər lövhəyə bir fayl olmaqla .zip arxivi."
 }

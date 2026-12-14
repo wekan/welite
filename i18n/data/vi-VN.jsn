@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Đến ngày (bao gồm ngày này)",
   "filter-date-range-missing": "Bao gồm thẻ chưa có ngày này",
   "filter-date-range-list-entry": "Đã vào danh sách hiện tại",
-  "filter-date-range-invalid": "Chọn ngày hợp lệ, với ngày kết thúc bằng hoặc sau ngày bắt đầu."
+  "filter-date-range-invalid": "Chọn ngày hợp lệ, với ngày kết thúc bằng hoặc sau ngày bắt đầu.",
+  "export-all-boards": "Xuất tất cả bảng",
+  "export-all-boards-hint": "Mọi bảng bạn có quyền xuất trong một lần tải xuống: Excel là một sổ làm việc với một trang tính mang tên từng bảng; các định dạng khác là tệp .zip chứa một tệp cho mỗi bảng."
 }

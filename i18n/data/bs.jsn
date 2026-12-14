@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Do (uključujući)",
   "filter-date-range-missing": "Uključi kartice bez ovog datuma",
   "filter-date-range-list-entry": "Ulazak na trenutnu listu",
-  "filter-date-range-invalid": "Odaberite važeće datume; kraj mora biti na datum početka ili nakon njega."
+  "filter-date-range-invalid": "Odaberite važeće datume; kraj mora biti na datum početka ili nakon njega.",
+  "export-all-boards": "Izvezi sve table",
+  "export-all-boards-hint": "Svaka tabla koju možete izvesti u jednom preuzimanju: Excel kao jedna radna knjiga s radnim listom za svaku tablu nazvanim po njoj, a svi ostali formati kao .zip s datotekom za svaku tablu."
 }

@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Ba ci (bés bii bokk na)",
   "filter-date-range-missing": "Booletal karta yi amul bés bii",
   "filter-date-range-list-entry": "Dugg ci limu bi nekk fi léegi",
-  "filter-date-range-invalid": "Tànnal bés yu baax, te bés bu mujj bi nekk ci bés bu jëkk bi walla gannaawam."
+  "filter-date-range-invalid": "Tànnal bés yu baax, te bés bu mujj bi nekk ci bés bu jëkk bi walla gannaawam.",
+  "export-all-boards": "Génne tablo yépp",
+  "export-all-boards-hint": "Tablo yépp yoo man a génne, ci benn yeb: Excel ni benn workbook ak benn xët ci benn-benn tablo bu ñu tudde ko, beneen format yépp ni .zip ak benn fiise ci benn-benn tablo."
 }

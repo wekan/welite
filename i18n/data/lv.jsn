@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Līdz (ieskaitot)",
   "filter-date-range-missing": "Iekļaut kartiņas bez šī datuma",
   "filter-date-range-list-entry": "Ievietots pašreizējā sarakstā",
-  "filter-date-range-invalid": "Izvēlieties derīgus datumus; beigām jāsakrīt ar sākumu vai jābūt vēlāk."
+  "filter-date-range-invalid": "Izvēlieties derīgus datumus; beigām jāsakrīt ar sākumu vai jābūt vēlāk.",
+  "export-all-boards": "Eksportēt visus dēļus",
+  "export-all-boards-hint": "Katrs dēlis, kuru varat eksportēt, vienā lejupielādē: Excel kā viena darbgrāmata ar darblapu katram dēlim, kas nosaukta tā vārdā, bet visi citi formāti kā .zip ar failu katram dēlim."
 }

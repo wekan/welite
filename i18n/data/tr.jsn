@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Bitiş (dahil)",
   "filter-date-range-missing": "Bu tarihi olmayan kartları dahil et",
   "filter-date-range-list-entry": "Geçerli listeye giriş",
-  "filter-date-range-invalid": "Bitişi başlangıcına eşit veya daha sonra olan geçerli tarihler seçin."
+  "filter-date-range-invalid": "Bitişi başlangıcına eşit veya daha sonra olan geçerli tarihler seçin.",
+  "export-all-boards": "Tüm panoları dışa aktar",
+  "export-all-boards-hint": "Dışa aktarabileceğiniz tüm panolar tek indirmede: Excel için her panoya kendi adını taşıyan bir çalışma sayfası ayrılmış tek bir çalışma kitabı; diğer tüm biçimler için her panoya bir dosya içeren bir .zip dosyası."
 }

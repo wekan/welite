@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Bulk export
+
+- The All Boards export menu explains the workbook and ZIP layouts using WeKan’s translations. Five shared macOS WebKit tests passed for Haitian Creole, Malagasy, Irish, Scottish Gaelic and Igbo.
+
 ## Trello import
 
 - A shared macOS WebKit regression verified that a malformed board.json in a multi-board Trello ZIP shows an import error and leaves no partial board.

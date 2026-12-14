@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "至（包括當日）",
   "filter-date-range-missing": "包括冇呢個日期嘅卡片",
   "filter-date-range-list-entry": "加入目前清單嘅時間",
-  "filter-date-range-invalid": "請揀有效日期，結束日期唔可以早過開始日期。"
+  "filter-date-range-invalid": "請揀有效日期，結束日期唔可以早過開始日期。",
+  "export-all-boards": "匯出所有看板",
+  "export-all-boards-hint": "你可以匯出嘅所有看板，一次過下載：Excel 係一個活頁簿，每個看板一張用佢命名嘅工作表；其他格式係一個 .zip，每個看板一個檔案。"
 }

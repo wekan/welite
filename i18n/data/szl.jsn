@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Do (włōncznie)",
   "filter-date-range-missing": "Pokoż tyż karty bez tyj daty",
   "filter-date-range-list-entry": "Dodano do teroźnyj listy",
-  "filter-date-range-invalid": "Ôbier prawidłowe daty; data kōńcowŏ musi być takŏ samŏ jak poczōntkowŏ abo pōźniyjszŏ."
+  "filter-date-range-invalid": "Ôbier prawidłowe daty; data kōńcowŏ musi być takŏ samŏ jak poczōntkowŏ abo pōźniyjszŏ.",
+  "export-all-boards": "Eksportuj wszyskie tabule",
+  "export-all-boards-hint": "Kożdŏ tabula, kerŏ możesz eksportować, w jednym ściōngniyńciu: Excel jako jedyn skoroszyt z arkuszym na kożdŏ tabula, nazwanym po nij, kożdy inkszy format jako .zip ze zbiorym na kożdŏ tabula."
 }

@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Okutuuka (n’olunaku luno lulimu)",
   "filter-date-range-missing": "Yongerako kaadi ezitalina lunaku luno",
   "filter-date-range-list-entry": "Yayingira mu lukalala oluliko kati",
-  "filter-date-range-invalid": "Londa ennaku entuufu; olunaku lw’enkomerero lube lwe lumu n’olw’entandikwa oba lube luvannyuma lwalwo."
+  "filter-date-range-invalid": "Londa ennaku entuufu; olunaku lw’enkomerero lube lwe lumu n’olw’entandikwa oba lube luvannyuma lwalwo.",
+  "export-all-boards": "Fulumya embaawo zonna",
+  "export-all-boards-hint": "Buli lubaawo lw'osobola okufulumya, mu kuwanula kumu: Excel nga workbook emu n'olupapula buli lubaawo nga lutuumiddwa erinnya lyalwo, buli ngeri endala nga .zip ne fayiro buli lubaawo."
 }

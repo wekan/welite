@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Kosi (da no nso ka ho)",
   "filter-date-range-missing": "Fa kaad a enni saa da yi nso ka ho",
   "filter-date-range-list-entry": "Ɛbaa mprempren din a wɔahyehyɛ no mu",
-  "filter-date-range-invalid": "Paw nna a ɛfata; awiei da no nyɛ mfiase da no ara anaa da a ɛwɔ ɛno akyi."
+  "filter-date-range-invalid": "Paw nna a ɛfata; awiei da no nyɛ mfiase da no ara anaa da a ɛwɔ ɛno akyi.",
+  "export-all-boards": "Yi bɔɔd nyinaa adi",
+  "export-all-boards-hint": "Bɔɔd biara a wotumi yi adi, wɔ twe baako mu: Excel sɛ adwuma nwoma baako a krataafa wɔ hɔ ma bɔɔd biara a wɔde ne din too so, na nhyehyɛeɛ foforɔ biara sɛ .zip a fael wɔ hɔ ma bɔɔd biara."
 }

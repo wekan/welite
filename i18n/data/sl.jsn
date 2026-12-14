@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Do (vključno)",
   "filter-date-range-missing": "Vključi kartice brez tega datuma",
   "filter-date-range-list-entry": "Vstop na trenutni seznam",
-  "filter-date-range-invalid": "Izberite veljavna datuma; konec mora biti na začetni datum ali pozneje."
+  "filter-date-range-invalid": "Izberite veljavna datuma; konec mora biti na začetni datum ali pozneje.",
+  "export-all-boards": "Izvozi vse table",
+  "export-all-boards-hint": "Vsaka tabla, ki jo lahko izvozite, v enem prenosu: Excel kot en delovni zvezek z delovnim listom za vsako tablo, poimenovanim po njej, vsi drugi formati pa kot .zip z datoteko za vsako tablo."
 }

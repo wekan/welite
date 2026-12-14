@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Fina a (con sto dì compreso)",
   "filter-date-range-missing": "Includi łe schede sensa sta data",
   "filter-date-range-list-entry": "Entrà inte ła lista corente",
-  "filter-date-range-invalid": "Sieli date valide, co ła fine el stesso dì de l’inisio o dopo."
+  "filter-date-range-invalid": "Sieli date valide, co ła fine el stesso dì de l’inisio o dopo.",
+  "export-all-boards": "Esporta tuti i quadri",
+  "export-all-boards-hint": "Ogni quadro che te pol esportar, inte un scargamento soło: Excel come un łibro co un fojo par quadro ciamà come lu, ogni altro formato come un .zip co un file par quadro."
 }

@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Gys (goaill stiagh yn laa shen)",
   "filter-date-range-missing": "Gow stiagh kaartyn gyn yn dait shoh",
   "filter-date-range-list-entry": "Haink stiagh 'sy rolley t'ayn nish",
-  "filter-date-range-invalid": "Reih daityn kiart: shegin da'n dait jerrinagh ve er yn dait toshee ny ny s'anmey."
+  "filter-date-range-invalid": "Reih daityn kiart: shegin da'n dait jerrinagh ve er yn dait toshee ny ny s'anmey.",
+  "export-all-boards": "Cur magh dy chooilley voayrd",
+  "export-all-boards-hint": "Dy chooilley voayrd oddys oo cur magh, ayns un laad neose: Excel myr un lioar-obbree lesh leg son dy chooilley voayrd enmit er, dy chooilley chruth elley myr .zip lesh coadan son dy chooilley voayrd."
 }

@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "እስከ (ይህን ቀን ጨምሮ)",
   "filter-date-range-missing": "ይህ ቀን የሌላቸውን ካርዶች አካትት",
   "filter-date-range-list-entry": "ወደ አሁኑ ዝርዝር የገባበት",
-  "filter-date-range-invalid": "ትክክለኛ ቀናትን ይምረጡ፤ የመጨረሻው ቀን ከመጀመሪያው ቀን ጋር እኩል ወይም ከእሱ በኋላ መሆን አለበት።"
+  "filter-date-range-invalid": "ትክክለኛ ቀናትን ይምረጡ፤ የመጨረሻው ቀን ከመጀመሪያው ቀን ጋር እኩል ወይም ከእሱ በኋላ መሆን አለበት።",
+  "export-all-boards": "ሁሉንም ሰሌዳዎች ላክ",
+  "export-all-boards-hint": "ሊልኩት የሚችሉት እያንዳንዱ ሰሌዳ፣ በአንድ ማውረድ፦ Excel ለእያንዳንዱ ሰሌዳ በስሙ የተሰየመ ሉህ ያለው አንድ የሥራ መጽሐፍ ሆኖ፣ ሌላው እያንዳንዱ ቅርጸት ለእያንዳንዱ ሰሌዳ ፋይል ያለው .zip ሆኖ።"
 }

@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Kuze kube (nalelo langa lifakiwe)",
   "filter-date-range-missing": "Faka nemakhadi langanalo lelusuku",
   "filter-date-range-list-entry": "Sikhatsi sekungena eluhlwini lwanyalo",
-  "filter-date-range-invalid": "Khetsa tinsuku letifanele; lusuku lwekuphela kufanele lufane nelwekucala nobe lube ngemuva kwalo."
+  "filter-date-range-invalid": "Khetsa tinsuku letifanele; lusuku lwekuphela kufanele lufane nelwekucala nobe lube ngemuva kwalo.",
+  "export-all-boards": "Tfumela onkhe emabhodi",
+  "export-all-boards-hint": "Onkhe libhodi longalitfumela, ekulandeni kunye: i-Excel njengencwadzi yemsebenti yinye lenelishidi ngelibhodi ngalinye leliletsa libito lalo, lonkhe lolunye luhlobo njenge-.zip lenelifayela ngelibhodi ngalinye."
 }

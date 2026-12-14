@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "U swika (na ḓuvha iḽi)",
   "filter-date-range-missing": "Katela garaṱa dzi si na datumu iyi",
   "filter-date-range-list-entry": "Yo dzheniswa kha mutevhe wa zwino",
-  "filter-date-range-invalid": "Nangani datumu dzo teaho, magumo a vhe nga ḓuvha ḽa mathomo kana nga murahu haḽo."
+  "filter-date-range-invalid": "Nangani datumu dzo teaho, magumo a vhe nga ḓuvha ḽa mathomo kana nga murahu haḽo.",
+  "export-all-boards": "Bvisela nnḓa bodo dzoṱhe",
+  "export-all-boards-hint": "Bodo iṅwe na iṅwe ine na kona u i bvisela nnḓa, kha u dauniḽouda huthihi: Excel sa bugu ya mushumo nthihi i re na shithi kha bodo iṅwe na iṅwe yo ṋewaho dzina ḽayo, fomati iṅwe na iṅwe sa .zip i re na faela kha bodo iṅwe na iṅwe."
 }

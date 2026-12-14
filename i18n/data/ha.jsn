@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Zuwa (har da wannan ranar)",
   "filter-date-range-missing": "Haɗa katunan da ba su da wannan kwanan wata",
   "filter-date-range-list-entry": "Ya shiga jerin na yanzu",
-  "filter-date-range-invalid": "Zaɓi kwanakin da suka dace, tare da ƙarshen a ranar farawa ko bayanta."
+  "filter-date-range-invalid": "Zaɓi kwanakin da suka dace, tare da ƙarshen a ranar farawa ko bayanta.",
+  "export-all-boards": "Fitar da dukkan alluna",
+  "export-all-boards-hint": "Kowane allo da za ka iya fitarwa, a saukewa ɗaya: Excel a matsayin littafi ɗaya mai takarda ga kowane allo mai sunansa, kowane sauran tsari a matsayin .zip mai fayil ga kowane allo."
 }

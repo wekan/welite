@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Do (razã z tim dniã)",
   "filter-date-range-missing": "Òbjimôj kôrtë bez ti datë",
   "filter-date-range-list-entry": "Weszło na terôczasną lëstã",
-  "filter-date-range-invalid": "Wëbierzë pòprawné datë; kùńc mùszi bëc w dniu zaczãcô abò pò nim."
+  "filter-date-range-invalid": "Wëbierzë pòprawné datë; kùńc mùszi bëc w dniu zaczãcô abò pò nim.",
+  "export-all-boards": "Ekspòrtëjë wszëtczé tôfle",
+  "export-all-boards-hint": "Kòżdô tôfla, chtërną mòżesz ekspòrtowac, w jednym scygniãcym: Excel jakno jeden zesziwk z arkùszã na kòżdą tôflã, mionowónym pò ni, kòżdi jinszi fòrmat jakno .zip z lopkã na kòżdą tôflã."
 }

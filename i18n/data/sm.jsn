@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Seʻia oo i (e aofia ai lea aso)",
   "filter-date-range-missing": "Faaopoopo pepa e leai lenei aso",
   "filter-date-range-list-entry": "Taimi na ulufale ai i le lisi o loo iai nei",
-  "filter-date-range-invalid": "Filifili aso saʻo; e tatau ona tutusa le aso faaiʻu ma le aso amata pe mulimuli mai ai."
+  "filter-date-range-invalid": "Filifili aso saʻo; e tatau ona tutusa le aso faaiʻu ma le aso amata pe mulimuli mai ai.",
+  "export-all-boards": "Auina atu laupapa uma",
+  "export-all-boards-hint": "O laupapa uma e mafai ona e auina atu, i se siimaiga e tasi: Excel o se tusi galuega e tasi ma se laupepa mo laupapa taitasi e faaigoa i ai, o isi faiga uma o se .zip ma se faila mo laupapa taitasi."
 }

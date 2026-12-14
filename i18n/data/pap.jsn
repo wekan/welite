@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Te ku (inkluyendo e dia ei)",
   "filter-date-range-missing": "Inkluí karchinan sin e fecha aki",
   "filter-date-range-list-entry": "Momento di entrada den e lista aktual",
-  "filter-date-range-invalid": "Skohe fechanan válido; e fecha final mester ta riba e mesun dia ku e fecha di kuminsamentu òf despues di dje."
+  "filter-date-range-invalid": "Skohe fechanan válido; e fecha final mester ta riba e mesun dia ku e fecha di kuminsamentu òf despues di dje.",
+  "export-all-boards": "Eksportá tur tabla",
+  "export-all-boards-hint": "Tur tabla ku bo por eksportá, den un solo deskarga: Excel komo un buki di trabou ku un blachi pa kada tabla ku su nòmber, tur otro formato komo un .zip ku un fail pa kada tabla."
 }

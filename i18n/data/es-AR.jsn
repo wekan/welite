@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Hasta (inclusive)",
   "filter-date-range-missing": "Incluir tarjetas sin esta fecha",
   "filter-date-range-list-entry": "Entrada en la lista actual",
-  "filter-date-range-invalid": "Elige fechas válidas, con la fecha final igual o posterior a la inicial."
+  "filter-date-range-invalid": "Elige fechas válidas, con la fecha final igual o posterior a la inicial.",
+  "export-all-boards": "Exportar todos los tableros",
+  "export-all-boards-hint": "Todos los tableros que puedes exportar, en una sola descarga: Excel como un libro con una hoja por tablero que lleva su nombre, y cualquier otro formato como un archivo .zip con un archivo por tablero."
 }

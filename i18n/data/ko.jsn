@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "종료일 (포함)",
   "filter-date-range-missing": "이 날짜가 없는 카드 포함",
   "filter-date-range-list-entry": "현재 목록에 들어온 날짜",
-  "filter-date-range-invalid": "종료일이 시작일과 같거나 이후인 유효한 날짜를 선택하세요."
+  "filter-date-range-invalid": "종료일이 시작일과 같거나 이후인 유효한 날짜를 선택하세요.",
+  "export-all-boards": "모든 보드 내보내기",
+  "export-all-boards-hint": "내보낼 수 있는 모든 보드를 한 번에 다운로드합니다. Excel은 하나의 통합 문서에 각 보드 이름의 시트를 만들고, 다른 형식은 보드별 파일을 하나의 .zip 파일로 묶습니다."
 }

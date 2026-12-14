@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Bis (abegraff)",
   "filter-date-range-missing": "Kaarten ouni dësen Datum abannen",
   "filter-date-range-list-entry": "An déi aktuell Lëscht komm",
-  "filter-date-range-invalid": "Wielt gülteg Datumer, mam Enn um oder nom Ufank."
+  "filter-date-range-invalid": "Wielt gülteg Datumer, mam Enn um oder nom Ufank.",
+  "export-all-boards": "All Tafelen exportéieren",
+  "export-all-boards-hint": "All Tafel, déi Dir exportéiere kënnt, an engem Download: Excel als eng Aarbechtsmapp mat engem Blat pro Tafel no hir benannt, all aner Format als .zip mat engem Fichier pro Tafel."
 }

@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Iki (imtinai)",
   "filter-date-range-missing": "Įtraukti korteles be šios datos",
   "filter-date-range-list-entry": "Pateko į dabartinį sąrašą",
-  "filter-date-range-invalid": "Pasirinkite tinkamas datas: pabaiga turi sutapti su pradžia arba būti vėlesnė."
+  "filter-date-range-invalid": "Pasirinkite tinkamas datas: pabaiga turi sutapti su pradžia arba būti vėlesnė.",
+  "export-all-boards": "Eksportuoti visas lentas",
+  "export-all-boards-hint": "Visos lentos, kurias galite eksportuoti, viename atsisiuntime: Excel formatu — viena darbaknygė su atskiru kiekvienos lentos vardu pavadintu lapu, kitais formatais — .zip archyvas su atskiru failu kiekvienai lentai."
 }

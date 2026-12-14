@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Hanggang (kasama ang petsang ito)",
   "filter-date-range-missing": "Isama ang mga kard na walang petsang ito",
   "filter-date-range-list-entry": "Pumasok sa kasalukuyang listahan",
-  "filter-date-range-invalid": "Pumili ng wastong mga petsa; ang pagtatapos ay dapat kapareho o mas huli kaysa sa simula."
+  "filter-date-range-invalid": "Pumili ng wastong mga petsa; ang pagtatapos ay dapat kapareho o mas huli kaysa sa simula.",
+  "export-all-boards": "I-export ang lahat ng pisara",
+  "export-all-boards-hint": "Bawat pisara na maaari mong i-export, sa isang download: Excel bilang isang workbook na may sheet para sa bawat pisara na may pangalan nito, at bawat ibang format bilang .zip na may file para sa bawat pisara."
 }

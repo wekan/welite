@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Ĝis (inkluzive)",
   "filter-date-range-missing": "Inkluzivi kartojn sen ĉi tiu dato",
   "filter-date-range-list-entry": "Eniris la nunan liston",
-  "filter-date-range-invalid": "Elektu validajn datojn, kun la fino je aŭ post la komenco."
+  "filter-date-range-invalid": "Elektu validajn datojn, kun la fino je aŭ post la komenco.",
+  "export-all-boards": "Eksporti ĉiujn tabulojn",
+  "export-all-boards-hint": "Ĉiuj tabuloj, kiujn vi rajtas eksporti, en unu elŝuto: Excel kiel unu laborlibro kun folio por ĉiu tabulo nomita laŭ ĝi, ĉiu alia formato kiel .zip-dosiero kun dosiero por ĉiu tabulo."
 }

@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Nzinu a (nclusu)",
   "filter-date-range-missing": "Ncludi li carti senza sta data",
   "filter-date-range-list-entry": "Trasuta nta la lista attuali",
-  "filter-date-range-invalid": "Scegghi dati vàlidi, cu la fini a la data d'accuminciata o doppu."
+  "filter-date-range-invalid": "Scegghi dati vàlidi, cu la fini a la data d'accuminciata o doppu.",
+  "export-all-boards": "Spurta tutti li tavuli",
+  "export-all-boards-hint": "Ogni tavula ca poi esportari, nta nu scarricamentu sulu: Excel comu na cartella di travagghiu cu un fogghiu pi tavula cu lu so nomu, ogni àutru furmatu comu nu .zip cu un file pi tavula."
 }

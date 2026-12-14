@@ -3191,5 +3191,7 @@
   "filter-date-range-to": "Hadi (tarehe hiyo ikijumuishwa)",
   "filter-date-range-missing": "Jumuisha kadi zisizo na tarehe hii",
   "filter-date-range-list-entry": "Iliingia kwenye orodha ya sasa",
-  "filter-date-range-invalid": "Chagua tarehe halali, tarehe ya mwisho ikiwa sawa na au baada ya tarehe ya mwanzo."
+  "filter-date-range-invalid": "Chagua tarehe halali, tarehe ya mwisho ikiwa sawa na au baada ya tarehe ya mwanzo.",
+  "export-all-boards": "Hamisha bodi zote",
+  "export-all-boards-hint": "Kila bodi unayoweza kuhamisha, katika upakuaji mmoja: Excel kama kitabu kimoja cha kazi chenye lahajedwali kwa kila bodi lenye jina la bodi hiyo, na kila umbizo jingine kama .zip yenye faili kwa kila bodi."
 }
