@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Restore saved vote questions and Planning Poker estimates over newer edits. History records the displaced value and preserves current ballots. All three shared macOS WebKit voting History tests passed in both apps.
+
 - Planning Poker History tests verify that undo and redo preserve newer estimates and current ballots, and that replay can be retried after the expected estimate returns. All three shared macOS WebKit voting History tests passed in both apps.
 
 - Undo, redo and restore Planning Poker estimates while preserving the question and current ballots. All three shared macOS WebKit voting History tests passed in both apps.

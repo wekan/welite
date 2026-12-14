@@ -2990,7 +2990,7 @@ begin
 end;
 
 function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
-var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql:string; Before,After:TJSONData; Saved,Next:TJSONObject;
+var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql:string; Before,After:TJSONData; Saved,Next:TJSONObject; Current:TJSONData; Rows:TWLRows;
 
   function ReadValue(const Side:string):TJSONData;
   var Snapshot,Value:TJSONData;
@@ -3030,25 +3030,35 @@ begin
   Path:=Q('$.'+Field+'.'+Key);
   if Direction='undo' then begin Before:=ReadValue('newContent');After:=ReadValue('previousContent');end
   else begin Before:=ReadValue('previousContent');After:=ReadValue('newContent');end;
-  if not Literal(Before,BeforeSql) or not Literal(After,AfterSql) or (BeforeSql=AfterSql) then Exit(0);
   Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND archived=0 AND deletedAt IS NULL';
-  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-    ' AND json_extract(extra_json,'+Path+')='+BeforeSql+') THEN 1 ELSE json(''Voting field changed'') END; '+
-    'UPDATE cards SET extra_json=json_set(extra_json,'+Path+','+AfterSql+') WHERE '+Scope+'; COMMIT;') then
-  begin Db.Exec('ROLLBACK;');Exit(-2);end;
-  if Direction='restore' then
-  begin
-    Saved:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,Before.Clone])]);
-    Next:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,After.Clone])]);
-    try
+  Current:=nil;
+  try
+    if Direction='restore' then
+    begin
+      Rows:=Db.Query('SELECT json_quote(json_extract(extra_json,'+Path+')) FROM cards WHERE '+Scope+';');
+      if Length(Rows)<>1 then Exit(0);
+      Current:=GetJSON(Rows[0][0]);
+      Before:=Current;
+    end;
+    if not Literal(Before,BeforeSql) or not Literal(After,AfterSql) or (BeforeSql=AfterSql) then Exit(0);
+    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+      ' AND json_extract(extra_json,'+Path+')='+BeforeSql+') THEN 1 ELSE json(''Voting field changed'') END; '+
+      'UPDATE cards SET extra_json=json_set(extra_json,'+Path+','+AfterSql+') WHERE '+Scope+'; COMMIT;') then
+    begin Db.Exec('ROLLBACK;');Exit(-2);end;
+    if Direction='restore' then
+    begin
+      Saved:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,Before.Clone])]);
+      Next:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,After.Clone])]);
       try
-        RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'customFields','restored',Saved,Next,Str(Row,'_id'),UserId,CardId);
-      except
-        // History never fails the restore it records.
-      end;
-    finally Saved.Free;Next.Free;end;
-  end;
-  Result:=1;
+        try
+          RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'customFields','restored',Saved,Next,Str(Row,'_id'),UserId,CardId);
+        except
+          // History never fails the restore it records.
+        end;
+      finally Saved.Free;Next.Free;end;
+    end;
+    Result:=1;
+  finally Current.Free;end;
 end;
 
 function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
