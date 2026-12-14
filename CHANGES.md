@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Edit and display instance announcement titles. The focused test passed in both apps on macOS WebKit and verifies that a title-only edit redisplays a dismissed notice.
+
 - Verify stale dismissals preserve updated announcements. The focused test passed in both apps on macOS WebKit and verifies that dismissing a previous version leaves the updated notice visible.
 
 - Persist per-user dismissal of instance announcements. The focused test passed in both apps on macOS WebKit and verifies dismissal persists after reload, applies only to the current user, and clears when the notice changes.

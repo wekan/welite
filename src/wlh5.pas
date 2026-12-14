@@ -1434,7 +1434,7 @@ begin
 end;
 
 function AnnouncementForm(Db:TWLDb; Words:TWLTranslator):string;
-var Doc:TJSONData; Enabled:Boolean; Body:string;
+var Doc:TJSONData; Enabled:Boolean; Body,Title:string;
 begin
   Enabled:=False;
   try Doc:=GetJSON(SharedFirstDocument(Db,'announcements')); except Doc:=nil; end;
@@ -1442,12 +1442,14 @@ begin
     if Doc is TJSONObject then
     begin
       Enabled:=TJSONObject(Doc).Get('enabled',False);
+      Title:=TJSONObject(Doc).Get('title','');
       Body:=TJSONObject(Doc).Get('body','');
     end;
   finally Doc.Free; end;
   Result:='<form class="js-admin-announcement" method="post" action="/admin/settings/announcement"><h2>'+
     E(Words.Text('admin-announcement-title','Announcement'))+'</h2><label><input type="checkbox" name="enabled"'+
     IfThen(Enabled,' checked','')+'> '+E(Words.Text('enabled','Enabled'))+'</label><label>'+
+    E(Words.Text('title','Title'))+'<input name="title" value="'+HtmlAttr(Title)+'"></label><label>'+
     E(Words.Text('admin-announcement-title','Announcement'))+'<textarea name="body">'+E(Body)+
     '</textarea></label><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
 end;
@@ -1806,19 +1808,21 @@ begin
   Result:=' style="background-color:'+Color+';--login-background:'+Color+';--login-foreground:'+Foreground+'"';
 end;
 
-function SiteAnnouncementVersion(Db:TWLDb;out Body:string):string;
+function SiteAnnouncementVersion(Db:TWLDb;out Body,Title:string):string;
 const Digits='0123456789abcdefghijklmnopqrstuvwxyz';
 var Doc:TJSONData; Raw:UnicodeString; Id,Encoded:string; Hash:Cardinal; I:Integer;
 begin
   Result:='';
   Body:='';
+  Title:='';
   try Doc:=GetJSON(SharedFirstDocument(Db,'announcements')); except Exit; end;
   try
     if not (Doc is TJSONObject) or not TJSONObject(Doc).Get('enabled',False) then Exit;
     Body:=TJSONObject(Doc).Get('body','');
     Id:=TJSONObject(Doc).Get('_id','');
     if (Id='') or (Body='') then Exit;
-    Raw:=UTF8Decode(Id+' '+TJSONObject(Doc).Get('title','')+' '+Body);
+    Title:=TJSONObject(Doc).Get('title','');
+    Raw:=UTF8Decode(Id+' '+Title+' '+Body);
     Hash:=5381;
     for I:=1 to Length(Raw) do Hash:=Cardinal((QWord(Hash)*33+Ord(Raw[I])) and $FFFFFFFF);
     Encoded:='';
@@ -1831,26 +1835,27 @@ begin
 end;
 
 function SiteAnnouncementHtml(Db:TWLDb; Words:TWLTranslator; const UserId:string):string;
-var Body,Version:string;
+var Body,Title,Version:string;
 begin
   Result:='';
-  Version:=SiteAnnouncementVersion(Db,Body);
+  Version:=SiteAnnouncementVersion(Db,Body,Title);
   if (Version='') or (Version=ProfileField(Db,UserId,'dismissedAnnouncementVersion')) then Exit;
   Result:='<div class="announcement site-announcement" role="status">'+
+    IfThen(Title<>'','<b class="site-announcement-title">'+E(Title)+'</b>','')+
     MarkdownViewer(Body,SharedSettingOn(Db,'renderLinksAsPlainText'),SharedSettingOn(Db,'alwaysShowCodeAsText'))+
     '<form method="post" action="/announcement/dismiss"><input type="hidden" name="version" value="'+HtmlAttr(Version)+'">'+
     '<button class="js-dismiss-site-announcement" type="submit">'+E(Words.Text('close','Close'))+'</button></form></div>';
 end;
 
 procedure Html5DismissAnnouncement(Request:TRequest; Response:TResponse);
-var T:TWLTenant; S:TWLSession; Body,Version:string;
+var T:TWLTenant; S:TWLSession; Body,Title,Version:string;
 begin
   Response.Code:=404;
   if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) then
   begin
     Response.Code:=303;
     Response.Location:='/';
-    Version:=SiteAnnouncementVersion(T.Db,Body);
+    Version:=SiteAnnouncementVersion(T.Db,Body,Title);
     if (Version<>'') and (Version=Request.ContentFields.Values['version']) and
       not T.Db.Exec('UPDATE users SET profile_json=json_set(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,'+
         '''$.dismissedAnnouncementVersion'','+QuotedStr(Version)+') WHERE id='+QuotedStr(S.UserId)+';') then Response.Code:=500;
@@ -20149,6 +20154,7 @@ begin
     Fields:=TJSONObject.Create;
     try
       Fields.Add('enabled',Request.ContentFields.Values['enabled']='on');
+      Fields.Add('title',Request.ContentFields.Values['title']);
       Fields.Add('body',Request.ContentFields.Values['body']);
       try
         if SaveAnnouncementFields(T.Db,Fields) then
