@@ -84,6 +84,8 @@
 
 ## List Sync copy and import
 
+- The shared tests verify that repeated REST and board-method copies give each copied list a distinct List Sync credential identity. Both cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/7e65d742ebb1957fafb9ae29d79c5496c06a9d0f).
+
 - The shared board-copy tests verify that REST and board-method copies leave List Sync credential records linked to the original list. Both cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/3cdc5d8548d24eb8f268501f3efb5da4ffa47cb9).
 
 - The shared cross-board REST list-copy test verifies that reusing a matching destination preserves both existing cards’ List Sync bindings while the new card has its own local state. The test passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f8396804cdb4a2918a35d73e0f4816dfe49d95d4).
