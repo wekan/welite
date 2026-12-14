@@ -1166,6 +1166,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List WIP History
 
+- The shared History test verifies that undoing and redoing WIP enablement through board methods preserves the configured limit and soft flag. Both WIP History cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/16581db5412bc18c10fea81451253dd4ffe9ac71).
+
 - The shared list History suite verifies that undo and redo of a REST WIP edit restore the limit value and both enabled and soft flags together. Both WIP History cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6b756616ba1c107f8b46f27bee8ab6f8dc92f54d).
 
 - Both shared macOS WebKit tests passed. They verify the previous and current list WIP limit, enabled and soft flags, and restoration after edits through REST and board methods. REST edits use the current list revision.
