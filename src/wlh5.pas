@@ -18994,7 +18994,13 @@ begin
             'deletedAt':
               if (Row.Get('group', '') = 'lifecycle') and
                 MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane']) then
+              begin
                 GroupLabel := Words.Text('history-change-removed', 'Removed');
+                if (Row.Find('newContent') is TJSONObject) and
+                  (Row.Objects['newContent'].Get('field', '') = 'deletedAt') and
+                  (Row.Objects['newContent'].Find('value') is TJSONNull) then
+                  GroupLabel := Words.Text('history-change-restored', 'Restored');
+              end;
             'archived':
               if Row.Get('group', '') = 'lifecycle' then
                 GroupLabel := Words.Text('archived', 'Archived');
