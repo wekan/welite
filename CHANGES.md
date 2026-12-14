@@ -64,7 +64,7 @@
 
 ## History validation
 
-- Shared macOS WebKit coverage verifies that toggling a missing card label returns HTTP 404 and records no label activity. Successful changes still notify watchers once. [Shared test](https://github.com/wekan/weddy/commit/da4326ff7c2275efdc827f7e530b554266cdb535).
+- Shared macOS WebKit coverage verifies that toggling a missing card label returns HTTP 404 and creates neither label activity nor watcher notifications. Successful changes still notify watchers once. [Notification assertion](https://github.com/wekan/weddy/commit/aa79078f287582dcec6e38bf932d0914cdccfe78). [Shared test](https://github.com/wekan/weddy/commit/da4326ff7c2275efdc827f7e530b554266cdb535).
 
 - Shared macOS WebKit tests verify that repeating a requester or assigner addition or removal preserves the card’s people list and creates no duplicate History row. Both tests also exercise undo, redo and restoration. [Shared tests](https://github.com/wekan/weddy/commit/68543ddaa3cafd3ac63f2e73e6101fe8eceba79e).
 
