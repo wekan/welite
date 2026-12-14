@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Explain permanent Planning Poker removal. The confirmation uses WeKan's translated deletion warning. The focused macOS WebKit test passed in both apps.
+
 - Remove Planning Poker from the card. The focused macOS WebKit test passed in both apps and covers canceling, confirming, and replaying the recorded removal.
 
 - Verify guest access preserves the Planning Poker deadline. The focused macOS WebKit test passed in both apps.

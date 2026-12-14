@@ -4988,7 +4988,8 @@ begin
       IfThen(P.Deadline <> 'null', '<button type="button" class="js-poker-clear-deadline" data-card="' +
         HtmlAttr(CardId) + '">' + E(Words.Text('blockly-FIELD_BITMAP_BUTTON_LABEL_CLEAR', 'Clear')) + '</button>', '') +
       '</form><button type="button" class="js-poker-remove" data-card="' + HtmlAttr(CardId) +
-      '" data-confirm="' + HtmlAttr(Words.Text('deletePokerPopup-title', 'Delete planning poker?')) + '">' +
+      '" data-confirm="' + HtmlAttr(Words.Text('deletePokerPopup-title', 'Delete planning poker?') + ' ' +
+        Words.Text('poker-delete-pop', 'Deleting is permanent. You will lose all actions associated with this planning poker.')) + '">' +
       E(Words.Text('delete', 'Delete')) + '</button>';
   if BoardOwnAdmin(Db, UserId, BoardId) then
     if not P.Present then
