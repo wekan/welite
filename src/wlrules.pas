@@ -2989,6 +2989,47 @@ begin
   Result:=1;
 end;
 
+function ReplayVoteQuestion(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject):Integer;
+var BoardId,CardId,Before,After,Scope:string; Saved,Next:TJSONObject;
+
+  function Question(const Side:string):string;
+  var Snapshot,Value:TJSONData;
+  begin
+    Result:='';
+    Snapshot:=Row.Find(Side);
+    if not (Snapshot is TJSONObject) or (Str(TJSONObject(Snapshot),'field')<>'vote') then Exit;
+    Value:=TJSONObject(Snapshot).Find('value');
+    if Value is TJSONObject then Result:=Str(TJSONObject(Value),'question');
+  end;
+
+begin
+  BoardId:=Str(Row,'boardId');CardId:=Str(Row,'entityId');
+  if (CardId='') or (BoardId='') or (Pos(#0,CardId+BoardId)>0) then Exit(0);
+  if (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:vote-question')<>200) or
+    not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'history:vote-question') then Exit(-1);
+  if Direction='undo' then begin Before:=Question('newContent');After:=Question('previousContent');end
+  else begin Before:=Question('previousContent');After:=Question('newContent');end;
+  if (Trim(Before)='') or (Trim(After)='') or (Before=After) or (Pos(#0,Before+After)>0) then Exit(0);
+  Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND archived=0 AND deletedAt IS NULL';
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+    ' AND json_extract(extra_json,''$.vote.question'')='+Q(Before)+') THEN 1 ELSE json(''Vote question changed'') END; '+
+    'UPDATE cards SET extra_json=json_set(extra_json,''$.vote.question'','+Q(After)+') WHERE '+Scope+'; COMMIT;') then
+  begin Db.Exec('ROLLBACK;');Exit(-2);end;
+  if Direction='restore' then
+  begin
+    Saved:=TJSONObject.Create(['field','vote','value',TJSONObject.Create(['question',Before])]);
+    Next:=TJSONObject.Create(['field','vote','value',TJSONObject.Create(['question',After])]);
+    try
+      try
+        RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'customFields','restored',Saved,Next,Str(Row,'_id'),UserId,CardId);
+      except
+        // History never fails the restore it records.
+      end;
+    finally Saved.Free;Next.Free;end;
+  end;
+  Result:=1;
+end;
+
 function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
 var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting: string; R: TWLRows; Current: TJSONObject;
   function ValueOf(Content: TJSONData): string;
@@ -3007,6 +3048,15 @@ begin
   if Put is TJSONObject then Field := Str(TJSONObject(Put), 'field')
   else if Expect is TJSONObject then Field := Str(TJSONObject(Expect), 'field')
   else Field := '';
+  if (Field='vote') and (Str(Row,'group')='customFields') then
+  begin
+    case ReplayVoteQuestion(Db,UserId,Direction,Row) of
+      1: Exit(True);
+      -1: Error:='not-authorized';
+      -2: Error:='history-conflict';
+    end;
+    Exit(False);
+  end;
   if (Field='coverId') and (Str(Row,'group')='attachments') then
   begin
     case ReplayCardCover(Db,UserId,Direction,Row) of
@@ -4980,6 +5030,7 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   Group := Str(Row, 'group');
   Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(R[0][0]) + ' AND deletedAt IS NULL';
+  if (Field='vote') and (Group='customFields') then Exit(ReplayVoteQuestion(Db,UserId,'restore',Row));
   if (Field='coverId') and (Group='attachments') then Exit(ReplayCardCover(Db,UserId,'restore',Row));
   if (Field='cardDependencies') and (Group='dependencies') then
   begin
