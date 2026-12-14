@@ -666,6 +666,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Linear CSV export
 
+- Linear CSV export uses the first eligible milestone when the primary release is cancelled or missing. The shared regression verified that a cancelled primary release gives way to the next release and preserves its source milestone ID. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8531a007b3e8b310b9ca299ce4463db2f532a19a).
+
 - Linear CSV export leaves the cycle name blank when an issue is assigned to an excluded sprint, even if a Cycle custom field contains its old name. The shared cancelled-cycle regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/0af6a856e63b629864d52f19388001ad78e2069e). [The shared regression](https://github.com/wekan/weddy/commit/5bb5e3e5d1cbab99585c2f01b1902ec67d97e070) verifies that missing sprint and release targets also leave planning fields blank while retaining the issue. It passed in macOS WebKit on both apps.
 
 - The shared Linear CSV export test verifies that excluding Scrum leaves cycle numbers, cycle dates and milestone fields blank while keeping the issues. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/98b788b4c7e404fc2fd0e61d92369b834e2db548). [The shared custom field regression](https://github.com/wekan/weddy/commit/28aaedf1631eb4ec682499d83601c27af3ebbbd9) verifies that selecting Custom Fields still exports the stored cycle name without its Scrum assignment. It passed in macOS WebKit on both apps.

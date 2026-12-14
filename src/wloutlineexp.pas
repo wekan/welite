@@ -2684,7 +2684,7 @@ end;
 
 function LinearBoard(Board:TJSONObject; IncludeArchived,IncludeDates:Boolean):string;
 var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
-  Cards,Definitions,Sprints,Releases:TJSONArray; Card,Fields,Planning,Sprint,Milestone,CycleNumbers,ReservedCycles:TJSONObject; Values:TJSONData;
+  Cards,Definitions,Sprints,Releases:TJSONArray; Card,Fields,Planning,Sprint,CycleNumbers,ReservedCycles:TJSONObject; Values:TJSONData;
   Title, Team, Status, Owner, Creator, Tags, Key, Name, Finished, CanceledAt, Priority, Estimate,CycleNumber,CycleName,CycleStart,CycleEnd,MilestoneId,MilestoneName:string;
   I,J,NextCycle:Integer; SourceNumber:Int64; Number:Double; Decimal:TFormatSettings;
 
@@ -2701,6 +2701,20 @@ var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
   begin
     if TryISO8601ToDate(Row.Get(Key,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At)
     else Result:='';
+  end;
+
+  procedure ChooseMilestone(const Id:string);
+  var Index:Integer; Milestone:TJSONObject;
+  begin
+    if (Id='') or (Releases=nil) or (MilestoneName<>'') then Exit;
+    for Index:=0 to Releases.Count-1 do
+    begin
+      Milestone:=Releases.Objects[Index];
+      if (Milestone.Get('_id','')<>Id) or (Milestone.Get('state','')='cancelled') then Continue;
+      MilestoneName:=Milestone.Get('name','');
+      if MilestoneName<>'' then MilestoneId:=Milestone.Get('linearMilestoneId',Id);
+      Break;
+    end;
   end;
 
 begin
@@ -2810,15 +2824,13 @@ begin
               Break;
             end;
           end;
-          Key:=PrimaryScrumReleaseId(Planning);
-          if (Key<>'') and (Releases<>nil) then
-            for J:=0 to Releases.Count-1 do
+          ChooseMilestone(Planning.Get('releaseId',''));
+          Values:=Planning.Find('releaseIds');
+          if Values is TJSONArray then
+            for J:=0 to Values.Count-1 do
             begin
-              Milestone:=Releases.Objects[J];
-              if (Milestone.Get('_id','')<>Key) or (Milestone.Get('state','')='cancelled') then Continue;
-              MilestoneName:=Milestone.Get('name','');
-              if MilestoneName<>'' then MilestoneId:=Milestone.Get('linearMilestoneId',Key);
-              Break;
+              if MilestoneName<>'' then Break;
+              if Values.Items[J] is TJSONString then ChooseMilestone(Values.Items[J].AsString);
             end;
         end;
         AddCsvRow(Lines,[Card.Get('_id',''),Team,Title,Card.Get('description',''),Status,Estimate,Priority,Fields.Get('Project ID',''),
