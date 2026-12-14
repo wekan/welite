@@ -2,6 +2,8 @@
 
 ## List Sync copy coverage
 
+- Shared macOS WebKit coverage verifies that a cross-board REST list copy preserves the matching destination list’s credential record, revision and acting user. [Shared test](https://github.com/wekan/weddy/commit/a93a6a6b99b444d2b16a0d681345281858814764).
+
 - Shared macOS WebKit coverage verifies that copying a list across boards into a matching destination preserves existing card content and sync bindings while leaving the new copy detached from source sync. [Shared test](https://github.com/wekan/weddy/commit/4a430531f7842a4cbc8154b1e0d88259db382a41).
 
 ## History validation
