@@ -1760,8 +1760,19 @@ begin
     Result:='<a href="'+HtmlAttr(Url)+'">'+Image+'</a>';
 end;
 
+function SignInBackground(Db:TWLDb):string;
+var Color:string; I:Integer;
+begin
+  Result:='';
+  Color:=Trim(SharedSettingText(Db,'loginBackgroundColor'));
+  if not (Length(Color) in [4,7]) or (Color[1]<>'#') then Exit;
+  for I:=2 to Length(Color) do
+    if not (Color[I] in ['0'..'9','a'..'f','A'..'F']) then Exit;
+  Result:=' style="background-color:'+Color+'"';
+end;
+
 function Page(Request: TRequest; const Language: TWLLanguage; Words: TWLTranslator;
-  const S: TWLSession; const Title, BoardTitle, Content: string; const QuickAccess: string = ''): string;
+  const S: TWLSession; const Title, BoardTitle, Content: string; const QuickAccess: string = ''; const BodyStyle:string = ''): string;
 var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo, HelpLink, ProductName: string; SiteAdmin, SupportEnabled: Boolean; T: TWLTenant;
 begin
   SiteAdmin := (S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and IsSiteAdmin(T.Db, S.UserId);
@@ -1894,7 +1905,7 @@ begin
     '<title>' + E(Title) + ' - ' + E(ProductName) + '</title>' + STATIC_HEAD + '</head>' +
     // Member Settings / Change Settings / Submit editors with Enter, as
     // Weddy's body: weddy.js reads it for every editor of the page.
-    '<body data-popup-close-label="' + HtmlAttr(Words.Text('close', 'Close')) + '" data-desktop-drag-handles="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
+    '<body'+BodyStyle+' data-popup-close-label="' + HtmlAttr(Words.Text('close', 'Close')) + '" data-desktop-drag-handles="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
       ProfileFlag(T.Db, S.UserId, 'showDesktopDragHandles'), 'true', 'false') + '"' +
     ' data-submit-on-enter="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
       ProfileFlag(T.Db, S.UserId, 'submitOnEnter'), 'true', '') + '"' +
@@ -1944,20 +1955,9 @@ begin
       SharedSettingOn(Db,'alwaysShowCodeAsText'));
 end;
 
-function SignInBackground(Db:TWLDb):string;
-var Color:string; I:Integer;
+function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const ProductName:string = 'WeKan'): string;
 begin
-  Result:='';
-  Color:=Trim(SharedSettingText(Db,'loginBackgroundColor'));
-  if not (Length(Color) in [4,7]) or (Color[1]<>'#') then Exit;
-  for I:=2 to Length(Color) do
-    if not (Color[I] in ['0'..'9','a'..'f','A'..'F']) then Exit;
-  Result:=' style="background-color:'+Color+'"';
-end;
-
-function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const Background:string = ''; const ProductName:string = 'WeKan'): string;
-begin
-  Result := '<div class="auth-layout"'+Background+'><div class="auth-dialog at-form">' +
+  Result := '<div class="auth-layout"><div class="auth-dialog at-form">' +
     LinkLogo(IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="'+HtmlAttr(ProductName)+'">', ''), LogoLink) +
     IfThen(LoginTextHtml<>'','<section class="textBelowCustomLoginLogo"><div class="viewer">'+LoginTextHtml+'</div></section>','') +
     '<h1 class="at-title">' + E(Words.Text('log-in', 'Log In')) + '</h1>';
@@ -19748,7 +19748,7 @@ begin
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
         SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'),
-          SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'),SignInBackground(T.Db), SiteProductName(T.Db))));
+          SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'),SiteProductName(T.Db)), '', SignInBackground(T.Db)));
       Exit;
     end;
     if Path = '/register' then
@@ -20021,7 +20021,7 @@ begin
   Words := TWLTranslator.Create(Language);
   try
     SendPage(Response, 403, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink, Background, ProductName)));
+      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink, ProductName), '', Background));
   finally
     Words.Free;
   end;
