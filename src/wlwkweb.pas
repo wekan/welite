@@ -232,6 +232,11 @@ begin
   Result := HtmlEncode(P.Words.Text(Key, Fallback));
 end;
 
+function HeaderAlignment(const P: TPage): string;
+begin
+  if P.Language.Rtl then Result := 'right' else Result := 'left';
+end;
+
 procedure Send(Response: TResponse; var P: TPage; const Title, Body: string; Code: Integer = 200);
 begin
   Response.Code := Code;
@@ -740,12 +745,12 @@ begin
           if Lanes.Count > 0 then
           begin
             Lane := LaneIds[R];
-            Body := Body + '<tr><th align="left" valign="top">' + HtmlEncode(SwimlaneTitle(P, Lanes.Objects[R])) + '</th>';
+            Body := Body + '<tr><th align="' + HeaderAlignment(P) + '" valign="top">' + HtmlEncode(SwimlaneTitle(P, Lanes.Objects[R])) + '</th>';
           end
           else
           begin
             Lane := '';
-            Body := Body + '<tr><th align="left" valign="top">' + W(P, 'swimlane', 'Swimlane') + '</th>';
+            Body := Body + '<tr><th align="' + HeaderAlignment(P) + '" valign="top">' + W(P, 'swimlane', 'Swimlane') + '</th>';
           end;
           for L := 0 to Lists.Count - 1 do
           begin
@@ -878,18 +883,18 @@ begin
       Body := Crumbs(P, [Link(P, '/wekan/boards', SiteQuery(Data.Site, Data.DbName), SiteName(Data.Site)),
         Link(P, '/wekan/board', BoardQuery(Data), WKStr(Data.Board, 'title')), HtmlEncode(Title)]) +
         '<h1>' + HtmlEncode(Title) + '</h1><table border="1" cellpadding="4" cellspacing="0">' +
-        '<tr><th align="left">' + W(P, 'swimlane', 'Swimlane') + '</th><td>' + HtmlEncode(Lane) + '</td></tr>' +
-        '<tr><th align="left">' + W(P, 'list', 'List') + '</th><td>' + HtmlEncode(List) + '</td></tr>';
+        '<tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'swimlane', 'Swimlane') + '</th><td>' + HtmlEncode(Lane) + '</td></tr>' +
+        '<tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'list', 'List') + '</th><td>' + HtmlEncode(List) + '</td></tr>';
       if Labels(Data.Board, Card) <> '' then
-        Body := Body + '<tr><th align="left">' + W(P, 'labels', 'Labels') + '</th><td>' + Labels(Data.Board, Card) + '</td></tr>';
+        Body := Body + '<tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'labels', 'Labels') + '</th><td>' + Labels(Data.Board, Card) + '</td></tr>';
       if Names(Data, WKArr(Card, 'members')) <> '' then
-        Body := Body + '<tr><th align="left">' + W(P, 'members', 'Members') + '</th><td>' + Names(Data, WKArr(Card, 'members')) + '</td></tr>';
+        Body := Body + '<tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'members', 'Members') + '</th><td>' + Names(Data, WKArr(Card, 'members')) + '</td></tr>';
       if Names(Data, WKArr(Card, 'assignees')) <> '' then
-        Body := Body + '<tr><th align="left">' + W(P, 'assignees', 'Assignees') + '</th><td>' + Names(Data, WKArr(Card, 'assignees')) + '</td></tr>';
+        Body := Body + '<tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'assignees', 'Assignees') + '</th><td>' + Names(Data, WKArr(Card, 'assignees')) + '</td></tr>';
       Text := Dates(P, Card, '<br>');
-      if Text <> '' then Body := Body + '<tr><th align="left">' + W(P, 'date', 'Date') + '</th><td>' + Text + '</td></tr>';
+      if Text <> '' then Body := Body + '<tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'date', 'Date') + '</th><td>' + Text + '</td></tr>';
       if WKBool(Card, 'archived') then
-        Body := Body + '<tr><th align="left">' + W(P, 'archived', 'Archived') + '</th><td>' + W(P, 'yes', 'Yes') + '</td></tr>';
+        Body := Body + '<tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'archived', 'Archived') + '</th><td>' + W(P, 'yes', 'Yes') + '</td></tr>';
       Body := Body + '</table>';
       if WKStr(Card, 'description') <> '' then
         Body := Body + '<h2>' + W(P, 'description', 'Description') + '</h2><p class="wekan-description">' +
@@ -908,7 +913,7 @@ begin
           for J := 0 to Fields.Count - 1 do
             if WKStr(Fields.Objects[J], '_id') = WKStr(Item, '_id') then Definition := Fields.Objects[J];
           if Definition = nil then Continue;
-          Text := Text + '<tr><th align="left">' + HtmlEncode(WKStr(Definition, 'name')) + '</th><td>' +
+          Text := Text + '<tr><th align="' + HeaderAlignment(P) + '">' + HtmlEncode(WKStr(Definition, 'name')) + '</th><td>' +
             FieldValue(P, Definition, Item.Find('value')) + '</td></tr>';
         end;
         if Text <> '' then
@@ -1045,13 +1050,13 @@ begin
         Link(P, '/wekan/board', BoardQuery(Data), WKStr(Data.Board, 'title')),
         Link(P, '/wekan/card', BoardQuery(Data) + '&card=' + HTTPEncode(CardId), WKStr(Cards.Objects[0], 'title')),
         HtmlEncode(WKStr(Doc, 'name'))]) + '<h1>' + HtmlEncode(WKStr(Doc, 'name')) + '</h1>' +
-        '<table border="1" cellpadding="4" cellspacing="0"><tr><th align="left">' + W(P, 'type', 'Type') + '</th><td>' +
-        HtmlEncode(Kind) + '</td></tr><tr><th align="left">' + W(P, 'size-bytes', 'Size (bytes)') + '</th><td>' +
+        '<table border="1" cellpadding="4" cellspacing="0"><tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'type', 'Type') + '</th><td>' +
+        HtmlEncode(Kind) + '</td></tr><tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'size-bytes', 'Size (bytes)') + '</th><td>' +
         Bytes(Trunc(Max(WKNum(Doc, 'versions.original.size'), WKNum(Doc, 'size')))) + '</td></tr>';
       if WKDate(WKValue(Doc, 'uploadedAt')) <> '' then
-        Body := Body + '<tr><th align="left">' + W(P, 'createdAt', 'Created at') + '</th><td>' +
+        Body := Body + '<tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'createdAt', 'Created at') + '</th><td>' +
           HtmlEncode(WKDate(WKValue(Doc, 'uploadedAt'))) + '</td></tr>';
-      Body := Body + '<tr><th align="left">' + W(P, 'file', 'File') + '</th><td>';
+      Body := Body + '<tr><th align="' + HeaderAlignment(P) + '">' + W(P, 'file', 'File') + '</th><td>';
       if Found <> '' then
         Body := Body + Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download')) + ' ' + Bytes(WKFileBytes(Found))
       else if GrainFile(Data.Db, Doc, 'attachments', False, Grid) or (ObjectSource(Data.Site, Doc) <> '') then
@@ -1369,7 +1374,7 @@ begin
     begin
       if LaneIds.Count = 0 then Markup := W(P, 'swimlane', 'Swimlane')
       else Markup := HtmlEncode(SwimlaneTitle(P, TJSONObject(LaneIds.Objects[Row])));
-      Result := Result + '<tr><th align="left" valign="top">' + Markup + '</th>';
+      Result := Result + '<tr><th align="' + HeaderAlignment(P) + '" valign="top">' + Markup + '</th>';
       for Column := 0 to ListIds.Count - 1 do
       begin
         Markup := Cells[Row * ListIds.Count + Column];

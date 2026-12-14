@@ -455,6 +455,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and b'Only card in two' in grain_board and b'grain=grain.zip' in grain_board
         status, _, grain_card = request('GET', '/wekan/card?' + grain_query + '&card=tc')
         assert status == 200 and b'Only card in two' in grain_card
+        for language, alignment in [('ar', 'right'), ('en', 'left')]:
+            for path, query in [('board', grain_query), ('card', grain_query + '&card=tc')]:
+                status, headers, markup = request('GET', '/wekan/' + path + '?' + query + '&lang=' + language)
+                assert status == 200 and headers['Content-Language'] == language
+                opposite = 'left' if alignment == 'right' else 'right'
+                assert f'<th align="{alignment}"'.encode() in markup
+                assert f'<th align="{opposite}"'.encode() not in markup
         grain_files = urlencode(dict(root='0', grain='grain-files.zip', sessionId=admin))
         grain_board = grain_files + '&board=b1&card=c1'
         status, _, card = request('GET', '/wekan/card?' + grain_board)
