@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Copying a checklist records the copy and its items in the destination card’s History, including checklist visibility, item completion, and assignee. Both focused macOS WebKit tests passed in both apps.
+
 - Cross-board checklist History labels departures and arrivals separately using the existing translations. Both focused macOS WebKit tests passed in both apps.
 
 - Cross-board checklist moves record departure and arrival in the respective boards, with each entry referring to its own card. Both focused macOS WebKit tests passed in both apps.

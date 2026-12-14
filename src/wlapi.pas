@@ -22819,7 +22819,7 @@ begin
 end;
 
 function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string;RecordMove:Boolean):Integer;
-var Source,Target,Checklist,Items,Sql,Stamp,CopyId:string; Before,After,Snapshot:TJSONObject; Titles:TWLRows;
+var Source,Target,Checklist,Items,Sql,Stamp,CopyId,CopyKey:string; Before,After,Snapshot:TJSONObject; Titles,CopiedItems:TWLRows; CopiedItem:TWLRow;
 begin
   if (ChecklistId='') or (DestinationBoard='') or (DestinationCard='') then
   begin Error:='Checklist or destination missing';Exit(400);end;
@@ -22839,7 +22839,8 @@ begin
     ' AND archived=0 AND deletedAt IS NULL) THEN 1 ELSE json(''Checklist scope changed'') END; ';
   if CopyList then
   begin
-    CopyId:=QuotedStr(NewId);
+    CopyKey:=NewId;
+    CopyId:=QuotedStr(CopyKey);
     Sql:=Sql+'INSERT INTO checklists(id,cardId,boardId,title,sort,finishedAt,dueAt,hideCheckedChecklistItems,'+
       'hideAllChecklistItems,showChecklistAtMinicard,createdAt,modifiedAt) SELECT '+CopyId+','+Target+','+
       QuotedStr(DestinationBoard)+',title,sort,finishedAt,dueAt,hideCheckedChecklistItems,hideAllChecklistItems,'+
@@ -22857,6 +22858,14 @@ begin
     Titles:=T.Db.Query('SELECT title FROM checklists WHERE '+Checklist+';');
   if not T.Db.Exec(Sql+'UPDATE cards SET modifiedAt='+Stamp+' WHERE id IN ('+Source+','+Target+'); COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not transfer checklist';Exit(409);end;
+  if CopyList then
+  begin
+    RecordAddedChecklist(T.Db,UserId,DestinationBoard,DestinationCard,CopyKey);
+    CopiedItems:=T.Db.Query('SELECT id FROM checklist_items WHERE checklistId='+CopyId+' AND cardId='+Target+
+      ' AND boardId='+QuotedStr(DestinationBoard)+' ORDER BY sort,id;');
+    for CopiedItem in CopiedItems do
+      RecordAddedChecklist(T.Db,UserId,DestinationBoard,DestinationCard,CopiedItem[0],True);
+  end;
   if RecordMove and not CopyList and (BoardId=DestinationBoard) then
   begin
     Before:=TJSONObject.Create(['field','checklistCard','value',CardId]);
@@ -22908,8 +22917,12 @@ begin
   if IsItem then
   begin
     EntityType:='checklistItem'; TableName:='checklist_items';
-    ItemFields:=',''checklistId'',checklistId,''isFinished'',json(CASE WHEN isFinished=1 THEN ''true'' ELSE ''false'' END)';
-  end;
+    ItemFields:=',''checklistId'',checklistId,''assigneeId'',assigneeId,''isFinished'',json(CASE WHEN isFinished=1 THEN ''true'' ELSE ''false'' END)';
+  end
+  else
+    ItemFields:=',''finishedAt'',finishedAt,''hideCheckedChecklistItems'',json(CASE WHEN hideCheckedChecklistItems=1 THEN ''true'' ELSE ''false'' END)'+
+      ',''hideAllChecklistItems'',json(CASE WHEN hideAllChecklistItems=1 THEN ''true'' ELSE ''false'' END)'+
+      ',''showChecklistAtMinicard'',json(CASE WHEN showChecklistAtMinicard=1 THEN ''true'' ELSE ''false'' END)';
   try
     Rows:=Db.Query('SELECT json_object(''_id'',id,''boardId'',boardId,''cardId'',cardId,''title'',title,''sort'',sort,'+
       '''dueAt'',dueAt,''createdAt'',createdAt,''modifiedAt'',modifiedAt'+ItemFields+') FROM '+TableName+' WHERE id='+
