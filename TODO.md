@@ -223,8 +223,8 @@ so a WeKan link opens the same page in WeLite.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).
-  Add the REST list-copy endpoint with fresh List Sync credential identities
-  for new lists and detached source bindings on copied cards.
+  Extend REST list copies to match WeKan’s destination rules for existing
+  same-title lists, numeric positions and original swimlane placement.
   Extend History with additional restore types, row summaries and native
   undo/redo for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:

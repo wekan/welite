@@ -221,6 +221,7 @@ procedure ApiList(aRequest: TRequest; aResponse: TResponse);
 procedure ApiListMove(aRequest:TRequest;aResponse:TResponse);
 procedure ApiListEdit(aRequest:TRequest;aResponse:TResponse);
 procedure ApiListArchive(aRequest: TRequest; aResponse: TResponse);
+procedure ApiCopyList(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCopyCard(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBulkCards(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCards(aRequest: TRequest; aResponse: TResponse);          // POST add card
@@ -21848,6 +21849,39 @@ begin
     Deleted:=Doc.FindPath('deletedAt');
     Result:=(Deleted=nil) or (Deleted.JSONType=jtNull);
   finally Doc.Free;end;
+end;
+
+procedure ApiCopyList(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; Actor,BoardId,ListId,DestBoard,DestLane,NewList:string;
+  Rows:TWLRows;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,Actor) then Exit;
+  if not ApiBoardGuard(T,aRequest,aResponse,Actor) then Exit;
+  BoardId:=aRequest.RouteParams['boardId'];
+  ListId:=aRequest.RouteParams['listId'];
+  DestBoard:=BodyField(aRequest,'toBoardId');
+  DestLane:=BodyField(aRequest,'toSwimlaneId');
+  if DestBoard='' then DestBoard:=BoardId;
+  if Pos(#0,ListId+DestBoard+DestLane)>0 then
+  begin SendError(aResponse,400,'Invalid list copy destination'); Exit; end;
+  if not ApiAuthBoard(T,aResponse,Actor,BoardId,True) then Exit;
+  if not ApiAuthBoard(T,aResponse,Actor,DestBoard,True) then Exit;
+  if AssignedOnlyMember(T.Db,Actor,BoardId) then
+  begin SendError(aResponse,403,'Board access forbidden'); Exit; end;
+  if not ApiChildrenBelong(T.Db,BoardId,'',ListId,'','','','','') then
+  begin SendError(aResponse,404,'List not found'); Exit; end;
+  if DestLane='' then
+  begin
+    Rows:=T.Db.Query('SELECT id FROM swimlanes WHERE boardId='+QuotedStr(DestBoard)+
+      ' AND archived=0 ORDER BY sort,id LIMIT 1;');
+    if Length(Rows)>0 then DestLane:=Rows[0][0];
+  end;
+  if (DestLane='') or not ApiChildrenBelong(T.Db,DestBoard,DestLane,'','','','','','') then
+  begin SendError(aResponse,400,'Invalid list copy destination'); Exit; end;
+  if not CopyStandaloneContainer(T,Actor,'list',ListId,DestBoard,DestLane,'','','',NewList) then
+  begin SendError(aResponse,409,'Could not copy list'); Exit; end;
+  SendJson(aResponse,'{"_id":"'+StringToJSONString(NewList)+'"}');
 end;
 
 procedure ApiCopyCard(aRequest:TRequest;aResponse:TResponse);

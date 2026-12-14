@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List Sync and card copies
 
+- Add the REST list-copy route for creating a new list. All four shared List Sync copy tests passed against WeLite on macOS WebKit, including fresh credential identities and detached card bindings on REST copies.
+
 - Verify List Sync copy isolation in macOS WebKit. All three manifest cases passed, covering REST card copies, standalone list copies and cross-board swimlane copies.
 
 - The shared macOS WebKit test verified cross-board swimlane copies. The copied list gets a fresh credential identity, the copied card retains local content, and private credentials and Jira bindings stay on the source.
