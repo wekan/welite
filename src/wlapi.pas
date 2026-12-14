@@ -11691,9 +11691,9 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
 
 function PivotalImport(const Source: TJSONData): TJSONObject;
 var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
-  Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards: TJSONArray;
-  I,J,K,P,TaskIndex: Integer; TaskStatuses:array of Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
-  Unfinished,Seen:TStringList; HasStoryPoints:Boolean; Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
+  Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards,Dependencies: TJSONArray;
+  I,J,K,P,TaskIndex,BlockerIndex: Integer; TaskStatuses,BlockerStatuses:array of Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
+  Unfinished,Seen:TStringList; HasStoryPoints:Boolean; Estimate:Double; Decimal:TFormatSettings; PriorityPattern,BlockerRef:TRegExpr;
   function StoryCell(Column:Integer):string;
   begin
     Result:=Trim(Csv.Cells[Column,I]);
@@ -11749,6 +11749,7 @@ begin
   Csv:=TCSVDocument.Create;
   Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
   PriorityPattern:=TRegExpr.Create('(?i)^p[0-3] - \S.*$');
+  BlockerRef:=TRegExpr.Create('#[0-9]+');
   Unfinished:=TStringList.Create; Seen:=TStringList.Create;
   Unfinished.CaseSensitive:=True; Seen.CaseSensitive:=True;
   IterationDates:=TJSONObject.Create;
@@ -11765,6 +11766,11 @@ begin
         begin
           SetLength(TaskStatuses,Length(TaskStatuses)+1);
           TaskStatuses[High(TaskStatuses)]:=J;
+        end
+        else if SameText(Trim(Csv.Cells[J,0]),'Blocker Status') then
+        begin
+          SetLength(BlockerStatuses,Length(BlockerStatuses)+1);
+          BlockerStatuses[High(BlockerStatuses)]:=J;
         end;
       Board:=TJSONObject.Create(['title','Pivotal Tracker stories']); Result.Add('board',Board);
       Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
@@ -11861,7 +11867,8 @@ begin
           if Key='' then Continue;
           AddNamed(Labels,Key,'name',Key); Tags.Add(Key);
         end;
-        CheckId:=''; TaskIndex:=0;
+        Dependencies:=TJSONArray.Create; Card.Add('cardDependencies',Dependencies);
+        CheckId:=''; TaskIndex:=0; BlockerIndex:=0;
         for J:=0 to Csv.ColCount[0]-1 do
         begin
           Key:=Trim(Csv.Cells[J,0]); Note:=StoryCell(J);
@@ -11876,6 +11883,16 @@ begin
             end;
             Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(J),'checklistId',CheckId,'title',Note,
               'sort',J,'isFinished',(TaskIndex<=Length(TaskStatuses)) and SameText(StoryCell(TaskStatuses[TaskIndex-1]),'completed')]));
+          end
+          else if SameText(Key,'Blocker') then
+          begin
+            Inc(BlockerIndex);
+            if (BlockerIndex<=Length(BlockerStatuses)) and
+              SameText(StoryCell(BlockerStatuses[BlockerIndex-1]),'resolved') then Continue;
+            if not BlockerRef.Exec(Note) then Continue;
+            Name:=Copy(BlockerRef.Match[0],2,MaxInt);
+            if not BlockerRef.ExecNext then
+              Dependencies.Add(TJSONObject.Create(['cardId',Name,'type','is-blocked-by']));
           end
           else if (Note<>'') and SameText(Key,'Comment') then
           begin
@@ -11911,7 +11928,7 @@ begin
       else if Sprints.Count=0 then Board.Delete('scrumTransfer');
       if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
     except Result.Free; raise; end;
-  finally IterationDates.Free; Seen.Free; Unfinished.Free; PriorityPattern.Free; Csv.Free; end;
+  finally BlockerRef.Free; IterationDates.Free; Seen.Free; Unfinished.Free; PriorityPattern.Free; Csv.Free; end;
 end;
 
 function RedmineImport(const Source: TJSONData): TJSONObject;

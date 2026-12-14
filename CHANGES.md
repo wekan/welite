@@ -590,6 +590,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- Pivotal CSV import preserves unresolved blockers that reference one imported story as card dependencies. The shared regression verified the new local card link and that a resolved blocker creates no dependency. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/96be9ded3049aa71c841fd1dba4ce2bda854ef27).
+
 - Pivotal CSV import preserves checklist completion when Task and Task Status columns are grouped separately. The shared regression verified both completed and incomplete tasks in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/016435735c825a91b53707dad8c20e4720dda4c8).
 
 - Pivotal CSV import sets the board's Scrum estimate source to the imported Story points field and uses points as the unit. The shared regression verified the new field ID in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a57d0f9f9eb9c8e875b7874f96a28314a80924b1). [A second shared test](https://github.com/wekan/weddy/commit/6c633f0b11f3465572b6b956a122d486168a82c2) verifies the same settings for a fractional estimate on a board without iterations, with Scrum left disabled. It passed in macOS WebKit on both apps.
