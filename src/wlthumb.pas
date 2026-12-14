@@ -2074,10 +2074,9 @@ var Dir, Source, Preview, Executable:string; Input, CopyStream:TFileStream;
 begin
   Result:=False;
   if not FileExists(Path) then Exit;
-  {$IFDEF DARWIN}
-  Executable:='/usr/bin/sips';
-  {$ELSE}
   Executable:=FileSearch('pdftoppm',GetEnvironmentVariable('PATH'),False);
+  {$IFDEF DARWIN}
+  if Executable='' then Executable:='/usr/bin/sips';
   {$ENDIF}
   if Executable='' then Exit;
   if InterlockedIncrement(ActivePdfThumbnails)>2 then
@@ -2101,10 +2100,11 @@ begin
         try
           Child.Executable:=Executable;
           {$IFDEF DARWIN}
-          Child.Parameters.AddStrings(['-s','format','png','-Z','512',Source,'--out',Preview+'.png']);
-          {$ELSE}
-          Child.Parameters.AddStrings(['-q','-f','1','-l','1','-singlefile','-scale-to','512','-png',Source,Preview]);
+          if Executable='/usr/bin/sips' then
+            Child.Parameters.AddStrings(['-s','format','png','-Z','512',Source,'--out',Preview+'.png'])
+          else
           {$ENDIF}
+            Child.Parameters.AddStrings(['-q','-f','1','-l','1','-singlefile','-scale-to','512','-png',Source,Preview]);
           Started:=GetTickCount64;
           Child.Execute;
           while Child.Running and (GetTickCount64-Started<10000) do Sleep(10);

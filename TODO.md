@@ -226,8 +226,6 @@ so a WeKan link opens the same page in WeLite.
   Extend History with additional restore types, row summaries and native
   undo/redo for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
-  PDF thumbnail route verification on hosts
-  using pdftoppm;
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in String Template fields on
