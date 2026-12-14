@@ -25542,19 +25542,31 @@ begin
 end;
 
 function SetViewCardCover(const T:TWLTenant;const UserId,BoardId,CardId,AttachmentId:string;out Error:string):Integer;
-var Scope,Next:string;
+var Scope,Next,Previous:string; Rows:TWLRows; Before,After:TJSONObject;
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
   Result:=ViewImageAttachment(T,BoardId,CardId,AttachmentId,Error);
   if Result<>200 then Exit;
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
-  // The same image again takes the cover off.
-  if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+' AND coverId='+QuotedStr(AttachmentId)+';'))=1 then Next:=''''''
-  else Next:=QuotedStr(AttachmentId);
-  if not T.Db.Exec('BEGIN IMMEDIATE; UPDATE cards SET coverId='+Next+' WHERE '+Scope+'; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+
-    Scope+' AND COALESCE(coverId,'''')='+Next+')=1 THEN 1 ELSE json(''Cover failed'') END; COMMIT;') then
-  begin T.Db.Exec('ROLLBACK;');Error:='Could not set the cover';Exit(500);end;
+  Rows:=T.Db.Query('SELECT COALESCE(coverId,'''') FROM cards WHERE '+Scope+';');
+  if Length(Rows)<>1 then begin Error:='Card not found';Exit(404);end;
+  Previous:=Rows[0][0];
+  if Previous=AttachmentId then Next:='' else Next:=AttachmentId;
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+    ' AND COALESCE(coverId,'''')='+QuotedStr(Previous)+') THEN 1 ELSE json(''Cover changed'') END; '+
+    'UPDATE cards SET coverId='+QuotedStr(Next)+' WHERE '+Scope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+
+    Scope+' AND COALESCE(coverId,'''')='+QuotedStr(Next)+') THEN 1 ELSE json(''Cover failed'') END; COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not set the cover';Exit(409);end;
+  Before:=TJSONObject.Create(['field','coverId','value',Previous]);
+  After:=TJSONObject.Create(['field','coverId','value',Next]);
+  try
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'attachments','edited',Before,After,'','',CardId);
+    except
+      // History never fails the cover change it records.
+    end;
+  finally Before.Free;After.Free;end;
 end;
 
 function SetViewBoardBackground(const T:TWLTenant;const UserId,BoardId,CardId,AttachmentId:string;out Error:string):Integer;
