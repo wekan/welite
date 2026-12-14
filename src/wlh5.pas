@@ -6960,9 +6960,12 @@ begin
       for i := 0 to High(R) do
       begin
         Shown := R[i][0];
-        if Length(UTF8Decode(Shown)) > 140 then Shown := UTF8Encode(Copy(UTF8Decode(Shown), 1, 140)) + '…';
+        if Length(UTF8Decode(Shown)) > 140 then
+          Shown := E(UTF8Encode(Copy(UTF8Decode(Shown), 1, 140))) + '&#8230;'
+        else
+          Shown := E(Shown);
         Result := Result + '<div class="minicard-comment"><span class="minicard-comment-icon"><i class="fa fa-comment-o"></i></span>' +
-          '<span class="minicard-comment-text">' + E(Shown) + '</span></div>';
+          '<span class="minicard-comment-text">' + Shown + '</span></div>';
       end;
       Result := Result + '</div>';
     end;

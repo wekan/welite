@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Fix the ellipsis at the end of truncated minicard comment previews. Shared macOS WebKit coverage checks that previews show the latest three comments from the card and board and can be enabled independently of the count.
+
 - Verify the minicard text note count in macOS WebKit. The shared test checks that the count includes only live notes for that card and board and that turning off the board setting hides the badge.
 
 - Verify the minicard creator badge in macOS WebKit. The shared test checks initials, avatar URL and alternative text, and confirms that disabling the badge preserves the card creator. A second shared test verifies that linked minicards show the source creator while the viewer can read the source card and hide it when access is revoked.
