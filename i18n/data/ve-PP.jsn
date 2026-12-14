@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Kaik laudad: Peitä",
   "board-activities": "Laudan tegendad",
   "board-member-list": "Laudan ühtnikoiden lugetiž",
-  "card-counter-list": "Kartoiden lugijan lugetiž"
+  "card-counter-list": "Kartoiden lugijan lugetiž",
+  "board-creation-admin-only": "Vaiše administratorad voiba tehta laudoid"
 }

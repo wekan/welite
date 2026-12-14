@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Hemû depo: Veşêre",
   "board-activities": "Çalakiyên depoyê",
   "board-member-list": "Lîsteya endamên depoyê",
-  "card-counter-list": "Lîsteya jimarkerê kartan"
+  "card-counter-list": "Lîsteya jimarkerê kartan",
+  "board-creation-admin-only": "Tenê rêveberan dikarin panoyan çêbikin"
 }

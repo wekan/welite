@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Pob bwrdd: cuddio",
   "board-activities": "Gweithgareddau'r bwrdd",
   "board-member-list": "Rhestr aelodau'r bwrdd",
-  "card-counter-list": "Cyfrifydd cardiau yn y rhestr"
+  "card-counter-list": "Cyfrifydd cardiau yn y rhestr",
+  "board-creation-admin-only": "Dim ond gweinyddwyr all greu byrddau"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Pub estyllen: Kudha",
   "board-activities": "Gwrythresow estyllen",
   "board-member-list": "Rol eseli estyllen",
-  "card-counter-list": "Rol amont karten"
+  "card-counter-list": "Rol amont karten",
+  "board-creation-admin-only": "Yn unnyk gwithysi a yll gwruthyl clorennow"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tots els taulers: amaga",
   "board-activities": "Activitats del tauler",
   "board-member-list": "Llista de membres del tauler",
-  "card-counter-list": "Comptador de targetes per llista"
+  "card-counter-list": "Comptador de targetes per llista",
+  "board-creation-admin-only": "Només els administradors poden crear taulers"
 }

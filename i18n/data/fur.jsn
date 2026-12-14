@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Dutis le taulis: plate",
   "board-activities": "Ativitât de taule",
   "board-member-list": "Liste dai membris de taule",
-  "card-counter-list": "Contatoris des cjartis par lista"
+  "card-counter-list": "Contatoris des cjartis par lista",
+  "board-creation-admin-only": "Nome i aministradôrs a puedin creâ scheis"
 }

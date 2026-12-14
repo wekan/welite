@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Semua papan: sembunyikan",
   "board-activities": "Aktivitas papan",
   "board-member-list": "Daftar anggota papan",
-  "card-counter-list": "Penghitung kartu per daftar"
+  "card-counter-list": "Penghitung kartu per daftar",
+  "board-creation-admin-only": "Hanya admin yang dapat membuat papan"
 }

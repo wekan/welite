@@ -3201,5 +3201,6 @@
   "all-boards-hide": "ክሎም ምዱዳት፦ ሕባዕ",
   "board-activities": "ንጥፈታት ምዱድ",
   "board-member-list": "ዝርዝር አባላት ምዱድ",
-  "card-counter-list": "ዝርዝር ቆጻሪ ወረቀት ካርድ"
+  "card-counter-list": "ዝርዝር ቆጻሪ ወረቀት ካርድ",
+  "board-creation-admin-only": "ኣመሓደርቲ ጥራይ ሓድሽ ምዱድ ክፈጥሩ ይኽእሉ"
 }

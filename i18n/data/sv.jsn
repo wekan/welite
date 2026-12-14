@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Alla tavlor: dölj",
   "board-activities": "Tavelaktiviteter",
   "board-member-list": "Tavlans medlemslista",
-  "card-counter-list": "Korträknare per lista"
+  "card-counter-list": "Korträknare per lista",
+  "board-creation-admin-only": "Endast administratörer kan skapa tavlor"
 }

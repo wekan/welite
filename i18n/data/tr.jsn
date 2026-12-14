@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tüm panolar: gizle",
   "board-activities": "Pano etkinlikleri",
   "board-member-list": "Pano üye listesi",
-  "card-counter-list": "Listedeki kart sayacı"
+  "card-counter-list": "Listedeki kart sayacı",
+  "board-creation-admin-only": "Sadece yöneticiler pano oluşturabilir"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Ĉiuj tabuloj: kaŝi",
   "board-activities": "Agadoj de la tabulo",
   "board-member-list": "Listo de tabulanoj",
-  "card-counter-list": "Kartkalkulilo en la listo"
+  "card-counter-list": "Kartkalkulilo en la listo",
+  "board-creation-admin-only": "Nur administrantoj povas krei tabulojn"
 }

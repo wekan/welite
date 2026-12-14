@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Let site admins restrict board creation from Appearance. Both apps use the shared board creation setting. The focused macOS WebKit test verifies that enabling it hides creation controls for regular users and clearing it restores them.
+
 - Translate Appearance controls using the shared WeKan catalogs. Use the translated All Boards visibility group and system-wide announcement label. All nine Support, Accessibility and Appearance browser tests passed in both apps on macOS WebKit.
 
 - Customize private and public descriptions in the board visibility picker. Instance admins can set the descriptions in Appearance. Clearing either field restores the translated default. Verified in both apps on macOS WebKit.

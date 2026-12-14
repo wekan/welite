@@ -3201,5 +3201,6 @@
   "all-boards-hide": "سٲری بورڈ: ژھانٛڈیو",
   "board-activities": "بورڈ سرگرمی",
   "board-member-list": "بورڈ ممبر فہرست",
-  "card-counter-list": "فہرست کارڈ شمارگر"
+  "card-counter-list": "فہرست کارڈ شمارگر",
+  "board-creation-admin-only": "صرف انتظامی افسر ہی نوٚو بورڈ بناوٕتھ ہیکن"
 }

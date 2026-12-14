@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Бүх самбар: нуух",
   "board-activities": "Самбарын үйл ажиллагаа",
   "board-member-list": "Самбарын гишүүдийн жагсаалт",
-  "card-counter-list": "Жагсаалт дахь картын тоолуур"
+  "card-counter-list": "Жагсаалт дахь картын тоолуур",
+  "board-creation-admin-only": "Зөвхөн админууд самбар үүсгэж чадна"
 }

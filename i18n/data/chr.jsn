@@ -3201,5 +3201,6 @@
   "all-boards-hide": "ᏂᎦᏛ ᏗᎦᏍᎩᎸ: ᏗᏍᎦᏂᏍᏗ",
   "board-activities": "ᎦᏍᎩᎸ ᏗᎦᎸᏫᏍᏓᏁᏗ",
   "board-member-list": "ᎦᏍᎩᎸ ᎠᏂᎳᏫᎩ ᏗᎪᏪᎵ",
-  "card-counter-list": "ᎪᏪᎵ ᎤᏍᏗ ᎢᎦᎢ ᏗᎪᏪᎵ"
+  "card-counter-list": "ᎪᏪᎵ ᎤᏍᏗ ᎢᎦᎢ ᏗᎪᏪᎵ",
+  "board-creation-admin-only": "ᎠᏂᏥᎦᎳᏫᏍᎩ ᎤᏩᏒ ᎨᏥᏂᎬᎬᏍᏗ ᎤᏠ ᏗᎦᎪᏗ ᏗᎦᏘᏄᎯᏍᏗ"
 }

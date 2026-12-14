@@ -3201,5 +3201,6 @@
   "all-boards-hide": "كل اللوحات: إخفاء",
   "board-activities": "أنشطة اللوحة",
   "board-member-list": "قائمة أعضاء اللوحة",
-  "card-counter-list": "عدّاد البطاقات في القائمة"
+  "card-counter-list": "عدّاد البطاقات في القائمة",
+  "board-creation-admin-only": "غير الإداريين يقدرو يديرو بوردات جداد"
 }

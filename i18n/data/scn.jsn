@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tutti li tavuli: ammuccia",
   "board-activities": "Attivitati dâ tàvula",
   "board-member-list": "Lista dî membri dâ tavula",
-  "card-counter-list": "Cuntaturi dî carti pi lista"
+  "card-counter-list": "Cuntaturi dî carti pi lista",
+  "board-creation-admin-only": "Sulu l'amministratura ponnu criari tavuli"
 }

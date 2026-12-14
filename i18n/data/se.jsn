@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Buot távvalat: Čiega",
   "board-activities": "Távvala doaimmat",
   "board-member-list": "Távvala lahttolisti",
-  "card-counter-list": "Goartalogu listu"
+  "card-counter-list": "Goartalogu listu",
+  "board-creation-admin-only": "Dušše hálddašeaddjit sáhttet ráhkadit ođđa tabellaid"
 }

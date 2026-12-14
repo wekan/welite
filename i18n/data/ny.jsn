@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Mabodi Onse: Bisani",
   "board-activities": "Zochitika za bolodi",
   "board-member-list": "Mndandanda wa mamembala a bolodi",
-  "card-counter-list": "Mndandanda wa chiwerengero cha makhadi"
+  "card-counter-list": "Mndandanda wa chiwerengero cha makhadi",
+  "board-creation-admin-only": "Owongolera okha ndiwo angathe kupanga bolodi"
 }

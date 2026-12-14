@@ -3201,5 +3201,6 @@
   "all-boards-hide": "بارلىق تاختىلار: يوشۇرۇش",
   "board-activities": "تاختا پائالىيەتلىرى",
   "board-member-list": "تاختا ئەزالىرى تىزىمى",
-  "card-counter-list": "تىزىمدىكى كارتا سانى"
+  "card-counter-list": "تىزىمدىكى كارتا سانى",
+  "board-creation-admin-only": "پەقەت باشقۇرغۇچىلارلا تاختا قۇرالايدۇ"
 }

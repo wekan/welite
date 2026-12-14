@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Diboto tsohle: Pata",
   "board-activities": "Diketso tsa boto",
   "board-member-list": "Lenane la ditho tsa boto",
-  "card-counter-list": "Lenane la dipalo tsa dikarete"
+  "card-counter-list": "Lenane la dipalo tsa dikarete",
+  "board-creation-admin-only": "Batsamaisi feela ba ka theha diboto tse ncha"
 }

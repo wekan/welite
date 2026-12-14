@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Vola Kece: Vunitaka",
   "board-activities": "iTavi ni vola",
   "board-member-list": "Lisi ni lewe ni vola",
-  "card-counter-list": "Lisi ni iwiliwili ni kadi"
+  "card-counter-list": "Lisi ni iwiliwili ni kadi",
+  "board-creation-admin-only": "Ko ira ga na iliuliu era rawa ni bulia na peleti"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Omnes tabulae: Cela",
   "board-activities": "Actiones tabulae",
   "board-member-list": "Index membrorum tabulae",
-  "card-counter-list": "Index cum numero chartarum"
+  "card-counter-list": "Index cum numero chartarum",
+  "board-creation-admin-only": "Soli administratores tabulas creare possunt"
 }

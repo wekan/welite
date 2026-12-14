@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tut las tabellas: zuppentar",
   "board-activities": "Activitad da la tabella",
   "board-member-list": "Glista dals commembers da la tabella",
-  "card-counter-list": "Dumber da cartas per glista"
+  "card-counter-list": "Dumber da cartas per glista",
+  "board-creation-admin-only": "Mo administraturs pon crear tabellas"
 }

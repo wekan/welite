@@ -3201,5 +3201,6 @@
   "all-boards-hide": "सर्व फलक: लपवा",
   "board-activities": "फलक क्रियाकलाप",
   "board-member-list": "फलक सदस्य यादी",
-  "card-counter-list": "कार्ड संख्या यादी"
+  "card-counter-list": "कार्ड संख्या यादी",
+  "board-creation-admin-only": "फक्त प्रशासक बोर्ड तयार करू शकतात"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Alle boards: ferbergje",
   "board-activities": "Boardaktiviteiten",
   "board-member-list": "Ledenlist fan it board",
-  "card-counter-list": "Kaartteller yn de list"
+  "card-counter-list": "Kaartteller yn de list",
+  "board-creation-admin-only": "Allinnich behearders kinne boerden oanmeitsje"
 }

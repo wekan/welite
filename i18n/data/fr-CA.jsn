@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tous les tableaux : masquer",
   "board-activities": "Activités du tableau",
   "board-member-list": "Liste des membres du tableau",
-  "card-counter-list": "Compteur de cartes par liste"
+  "card-counter-list": "Compteur de cartes par liste",
+  "board-creation-admin-only": "Seuls les administrateurs peuvent créer des tableaux"
 }

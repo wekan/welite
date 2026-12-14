@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Zonke iibhodi: fihla",
   "board-activities": "Imisebenzi yebhodi",
   "board-member-list": "Uluhlu lwamalungu ebhodi",
-  "card-counter-list": "Isibali samakhadi kuluhlu"
+  "card-counter-list": "Isibali samakhadi kuluhlu",
+  "board-creation-admin-only": "Ngoosekelwe kuphela abalawuli abanako ukwenza iibhodi"
 }

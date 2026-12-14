@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Allar töflur: Fela",
   "board-activities": "Virkni töflu",
   "board-member-list": "Listi meðlima töflu",
-  "card-counter-list": "Listi spjaldateljara"
+  "card-counter-list": "Listi spjaldateljara",
+  "board-creation-admin-only": "Aðeins stjórnendur geta búið til töflur"
 }

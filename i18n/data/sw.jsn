@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Mbao zote: ficha",
   "board-activities": "Shughuli za ubao",
   "board-member-list": "Orodha ya wanachama wa ubao",
-  "card-counter-list": "Kihesabu kadi katika orodha"
+  "card-counter-list": "Kihesabu kadi katika orodha",
+  "board-creation-admin-only": "Wasimamizi pekee ndio wanaweza kuunda bodi"
 }

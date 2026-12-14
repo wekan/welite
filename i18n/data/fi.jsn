@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Kaikki taulut: piilota",
   "board-activities": "Taulun toimet",
   "board-member-list": "Taulun jäsenlista",
-  "card-counter-list": "Korttien lukumäärä listassa"
+  "card-counter-list": "Korttien lukumäärä listassa",
+  "board-creation-admin-only": "Vain ylläpitäjät voivat luoda tauluja"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Сите табли: сокриј",
   "board-activities": "Активности на таблата",
   "board-member-list": "Список на членови на таблата",
-  "card-counter-list": "Бројач на картички во списокот"
+  "card-counter-list": "Бројач на картички во списокот",
+  "board-creation-admin-only": "Само администраторите можат да создаваат табли"
 }

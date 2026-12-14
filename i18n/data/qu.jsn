@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Llapa pirqakuna: Pakay",
   "board-activities": "Pirqapa ruraykunan",
   "board-member-list": "Pirqap ayllumasinkuna sutisuyu",
-  "card-counter-list": "Kartakunap yupaynin sutisuyu"
+  "card-counter-list": "Kartakunap yupaynin sutisuyu",
+  "board-creation-admin-only": "Kamachiqkunallam mosoq tablakunata ruwayta atinku"
 }

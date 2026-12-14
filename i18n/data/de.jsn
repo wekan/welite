@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Alle Boards: ausblenden",
   "board-activities": "Boardaktivitäten",
   "board-member-list": "Boardmitgliederliste",
-  "card-counter-list": "Kartenzähler der Liste"
+  "card-counter-list": "Kartenzähler der Liste",
+  "board-creation-admin-only": "Nur Administratoren können Boards erstellen"
 }

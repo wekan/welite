@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Wszëtczé tôblëce: ukryj",
   "board-activities": "Aktiwnoscë tôblëcë",
   "board-member-list": "Lësta członkòw tôblëcë",
-  "card-counter-list": "Licznik kôrtòw na liście"
+  "card-counter-list": "Licznik kôrtòw na liście",
+  "board-creation-admin-only": "Blós admini mogą ùtwòrzëc nowé tafle"
 }

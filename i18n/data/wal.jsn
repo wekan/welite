@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Ubba bookkiyata: Qotta",
   "board-activities": "Bookkiyaa oosuwaata",
   "board-member-list": "Bookkiyaa yaraata mazgabaa",
-  "card-counter-list": "Kaardiyaa qoodiyo mazgabaa"
+  "card-counter-list": "Kaardiyaa qoodiyo mazgabaa",
+  "board-creation-admin-only": "Halaqati xalaala ooratha bordde medhanaw dandiyoosona"
 }

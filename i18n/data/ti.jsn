@@ -3201,5 +3201,6 @@
   "all-boards-hide": "ኩሎም ሰሌዳታት፦ ሕባእ",
   "board-activities": "ንጥፈታት ሰሌዳ",
   "board-member-list": "ዝርዝር ኣባላት ሰሌዳ",
-  "card-counter-list": "ዝርዝር ቆጻሪ ካርድ"
+  "card-counter-list": "ዝርዝር ቆጻሪ ካርድ",
+  "board-creation-admin-only": "ኣመሓደርቲ ጥራይ ሓድሽ ሰሌዳ ክፈጥሩ ይኽእሉ"
 }

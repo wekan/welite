@@ -3201,5 +3201,6 @@
   "all-boards-hide": "所有看板：隱藏",
   "board-activities": "看板動態",
   "board-member-list": "看板成員清單",
-  "card-counter-list": "清單卡片計數"
+  "card-counter-list": "清單卡片計數",
+  "board-creation-admin-only": "只有管理員先可以整新嘅板"
 }

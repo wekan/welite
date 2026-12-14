@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tur e tablanan: skonde",
   "board-activities": "Aktibidatnan di e tabla",
   "board-member-list": "Lista di miembronan di e tabla",
-  "card-counter-list": "Contador di karchinan pa lista"
+  "card-counter-list": "Contador di karchinan pa lista",
+  "board-creation-admin-only": "Solamente administradónan por krea tablanan"
 }

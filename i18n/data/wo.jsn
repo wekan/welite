@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tabax yépp: nëbb",
   "board-activities": "Jëf yi ci tablo bi",
   "board-member-list": "Limu ñi bokk ci tabax bi",
-  "card-counter-list": "Limu kart ci limu bi"
+  "card-counter-list": "Limu kart ci limu bi",
+  "board-creation-admin-only": "Ndaje yalañu jëmm bord bu bees"
 }

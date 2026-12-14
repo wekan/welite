@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Ibibaho Byose: Hisha",
   "board-activities": "Ibikorwa byo ku kibaho",
   "board-member-list": "Urutonde rw'abanyamuryango b'ikibaho",
-  "card-counter-list": "Urutonde rw'imibare y'amakarita"
+  "card-counter-list": "Urutonde rw'imibare y'amakarita",
+  "board-creation-admin-only": "Abayobozi gusa ni bo bashobora gukora ibibaho"
 }

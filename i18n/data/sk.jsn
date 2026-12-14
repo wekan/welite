@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Všetky tabule: skryť",
   "board-activities": "Aktivity tabule",
   "board-member-list": "Zoznam členov tabule",
-  "card-counter-list": "Počítadlo kariet v zozname"
+  "card-counter-list": "Počítadlo kariet v zozname",
+  "board-creation-admin-only": "Iba administrátori môžu vytvárať nástenky"
 }

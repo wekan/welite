@@ -3201,5 +3201,6 @@
   "all-boards-hide": "ټولې تختې: پټې کړئ",
   "board-activities": "د تختې فعاليتونه",
   "board-member-list": "د تختې د غړو لړليک",
-  "card-counter-list": "د کارتونو د شمېر لړليک"
+  "card-counter-list": "د کارتونو د شمېر لړليک",
+  "board-creation-admin-only": "یوازې مدیران کولی شي بورډونه جوړ کړي"
 }

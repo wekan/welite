@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Ähli tagtalar: gizle",
   "board-activities": "Tagta işjeňlikleri",
   "board-member-list": "Tagta agzalarynyň sanawy",
-  "card-counter-list": "Sanawdaky kart sany"
+  "card-counter-list": "Sanawdaky kart sany",
+  "board-creation-admin-only": "Diňe admin ulanyjylar tagta döredip biler"
 }

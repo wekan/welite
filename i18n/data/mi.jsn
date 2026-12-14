@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Ngā Papa Katoa: Huna",
   "board-activities": "Ngā mahi papa",
   "board-member-list": "Rārangi mema papa",
-  "card-counter-list": "Rārangi tatau kāri"
+  "card-counter-list": "Rārangi tatau kāri",
+  "board-creation-admin-only": "Ko ngā kaiwhakahaere anake ka taea te hanga papa"
 }

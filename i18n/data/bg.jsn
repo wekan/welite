@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Всички табла: скриване",
   "board-activities": "Дейности на таблото",
   "board-member-list": "Списък с членове на таблото",
-  "card-counter-list": "Брояч на картите в списъка"
+  "card-counter-list": "Брояч на картите в списъка",
+  "board-creation-admin-only": "Само администраторите могат да създават дъски"
 }

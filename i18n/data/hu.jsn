@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Összes tábla: elrejtés",
   "board-activities": "Tábla tevékenységei",
   "board-member-list": "Tábla tagjainak listája",
-  "card-counter-list": "Kártyaszámláló a listán"
+  "card-counter-list": "Kártyaszámláló a listán",
+  "board-creation-admin-only": "Csak adminisztrátorok hozhatnak létre táblákat"
 }

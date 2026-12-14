@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Sve table: sakrij",
   "board-activities": "Aktivnosti table",
   "board-member-list": "Popis članova table",
-  "card-counter-list": "Brojač kartica na popisu"
+  "card-counter-list": "Brojač kartica na popisu",
+  "board-creation-admin-only": "Samo administratori mogu kreirati table"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "සියලු පුවරු: සඟවන්න",
   "board-activities": "පුවරු ක්‍රියාකාරකම්",
   "board-member-list": "පුවරු සාමාජික ලැයිස්තුව",
-  "card-counter-list": "කාඩ්පත් ගණක ලැයිස්තුව"
+  "card-counter-list": "කාඩ්පත් ගණක ලැයිස්තුව",
+  "board-creation-admin-only": "පරිපාලකයින්ට පමණක් පුවරු සෑදිය හැක"
 }

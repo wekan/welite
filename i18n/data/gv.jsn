@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Dy chooilley voayrd: Follee",
   "board-activities": "Jantyssyn boayrd",
   "board-member-list": "Rolley olteynyn boayrd",
-  "card-counter-list": "Rolley earroo kaartyn"
+  "card-counter-list": "Rolley earroo kaartyn",
+  "board-creation-admin-only": "Cha nod agh reiltee cummal boayrdyn noa"
 }

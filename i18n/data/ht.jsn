@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tout tablo: Kache",
   "board-activities": "Aktivite tablo",
   "board-member-list": "Lis manm tablo",
-  "card-counter-list": "Lis kontè kat"
+  "card-counter-list": "Lis kontè kat",
+  "board-creation-admin-only": "Se sèlman administratè yo ki ka kreye tablo"
 }

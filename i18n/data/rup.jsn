@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tuti tabelili: ascundi",
   "board-activities": "Activitãtsli ali tabelã",
   "board-member-list": "Lista a membrilor ali tabelã",
-  "card-counter-list": "Listã di numãrãtori di cãrtsã"
+  "card-counter-list": "Listã di numãrãtori di cãrtsã",
+  "board-creation-admin-only": "Mash administratorlji pot s-adarã tabeli"
 }

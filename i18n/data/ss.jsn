@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Onkhe Emabhodi: Fihla",
   "board-activities": "Imisebenti yelibhodi",
   "board-member-list": "Luhlu lwemalunga elibhodi",
-  "card-counter-list": "Luhlu lwesibali semakhadi"
+  "card-counter-list": "Luhlu lwesibali semakhadi",
+  "board-creation-admin-only": "Bacale kuphela labatiphatsa lababapha kutfola liward"
 }

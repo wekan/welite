@@ -3201,5 +3201,6 @@
   "all-boards-hide": "ក្តារទាំងអស់៖ លាក់",
   "board-activities": "សកម្មភាពក្តារ",
   "board-member-list": "បញ្ជីសមាជិកក្តារ",
-  "card-counter-list": "ចំនួនកាតក្នុងបញ្ជី"
+  "card-counter-list": "ចំនួនកាតក្នុងបញ្ជី",
+  "board-creation-admin-only": "មានតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះទើបអាចបង្កើតក្តារបាន"
 }

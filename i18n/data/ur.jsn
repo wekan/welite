@@ -3201,5 +3201,6 @@
   "all-boards-hide": "تمام بورڈز: چھپائیں",
   "board-activities": "بورڈ کی سرگرمیاں",
   "board-member-list": "بورڈ ارکان کی فہرست",
-  "card-counter-list": "کارڈ شمار کنندہ کی فہرست"
+  "card-counter-list": "کارڈ شمار کنندہ کی فہرست",
+  "board-creation-admin-only": "صرف منتظمین بورڈ بنا سکتے ہیں"
 }

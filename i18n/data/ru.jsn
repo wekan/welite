@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Все доски: скрыть",
   "board-activities": "Действия на доске",
   "board-member-list": "Список участников доски",
-  "card-counter-list": "Счётчик карточек в списке"
+  "card-counter-list": "Счётчик карточек в списке",
+  "board-creation-admin-only": "Только администраторы могут создавать доски"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Toate panourile: ascunde",
   "board-activities": "Activitățile panoului",
   "board-member-list": "Lista membrilor panoului",
-  "card-counter-list": "Contorul de carduri pe listă"
+  "card-counter-list": "Contorul de carduri pe listă",
+  "board-creation-admin-only": "Numai administratorii pot crea panouri"
 }

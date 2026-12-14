@@ -3201,5 +3201,6 @@
   "all-boards-hide": "hinkwavo tibodo: fihla",
   "board-activities": "bodo mhaka",
   "board-member-list": "bodo xirho nxaxamelo",
-  "card-counter-list": "khadi mhaka nxaxamelo"
+  "card-counter-list": "khadi mhaka nxaxamelo",
+  "board-creation-admin-only": "Vafambisi ntsena va nga endla mabhodo lamantsha"
 }

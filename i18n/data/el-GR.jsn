@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Όλοι οι πίνακες: απόκρυψη",
   "board-activities": "Δραστηριότητες πίνακα",
   "board-member-list": "Λίστα μελών πίνακα",
-  "card-counter-list": "Μετρητής καρτών ανά λίστα"
+  "card-counter-list": "Μετρητής καρτών ανά λίστα",
+  "board-creation-admin-only": "Μόνο οι διαχειριστές μπορούν να δημιουργήσουν πίνακες"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Mandum papan: som",
   "board-activities": "Buet papan",
   "board-member-list": "Dapeuta anggota papan",
-  "card-counter-list": "Peuhitông kad lam dapeuta"
+  "card-counter-list": "Peuhitông kad lam dapeuta",
+  "board-creation-admin-only": "Peungatô mantong nyang jeuet peugöt papan"
 }

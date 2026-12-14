@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Barcha doskalar: yashirish",
   "board-activities": "Doska faoliyati",
   "board-member-list": "Doska a'zolari ro'yxati",
-  "card-counter-list": "Ro'yxatdagi kartalar soni"
+  "card-counter-list": "Ro'yxatdagi kartalar soni",
+  "board-creation-admin-only": "Faqat administratorlar yangi doska yarata oladi"
 }

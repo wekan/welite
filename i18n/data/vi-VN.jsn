@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tất cả bảng: ẩn",
   "board-activities": "Hoạt động của bảng",
   "board-member-list": "Danh sách thành viên bảng",
-  "card-counter-list": "Bộ đếm thẻ theo danh sách"
+  "card-counter-list": "Bộ đếm thẻ theo danh sách",
+  "board-creation-admin-only": "Chỉ quản trị viên mới có thể tạo bảng"
 }

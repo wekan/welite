@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Evri bod: Haedem",
   "board-activities": "Ol wok blong bod",
   "board-member-list": "Lis blong memba blong bod",
-  "card-counter-list": "Lis blong kaontem kad"
+  "card-counter-list": "Lis blong kaontem kad",
+  "board-creation-admin-only": "Ol admin nomo i save mekem niu bod"
 }

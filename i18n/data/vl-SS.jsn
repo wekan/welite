@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Alle borden: verbergen",
   "board-activities": "Bordactiviteiten",
   "board-member-list": "Ledenlijst van het bord",
-  "card-counter-list": "Kaartenteller per lijst"
+  "card-counter-list": "Kaartenteller per lijst",
+  "board-creation-admin-only": "Alleen beheerders kunnen borden aanmaken"
 }

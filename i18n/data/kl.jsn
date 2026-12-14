@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Ilisarnaatit tamarmik: Isertoruk",
   "board-activities": "Ilisarnaatip sulerineri",
   "board-member-list": "Ilisarnaatip ilaasortai allattorsimaffiat",
-  "card-counter-list": "Kortsit kisitsisaata allattorsimaffia"
+  "card-counter-list": "Kortsit kisitsisaata allattorsimaffia",
+  "board-creation-admin-only": "Naalakkersuisut kisimik allattaassanik pilersitsisinnaapput"
 }

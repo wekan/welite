@@ -3201,5 +3201,6 @@
   "all-boards-hide": "هەموو تەختەکان: بشارەوە",
   "board-activities": "چالاکییەکانی تەختە",
   "board-member-list": "لیستی ئەندامانی تەختە",
-  "card-counter-list": "لیستی ژمێرەری کارت"
+  "card-counter-list": "لیستی ژمێرەری کارت",
+  "board-creation-admin-only": "تەنها ئەدمینەکان دەتوانن تەختە دروست بکەن"
 }

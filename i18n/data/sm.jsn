@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Laupapa Uma: Nana",
   "board-activities": "Gaoioiga o le laupapa",
   "board-member-list": "Lisi o sui o le laupapa",
-  "card-counter-list": "Lisi o le faitau pepa"
+  "card-counter-list": "Lisi o le faitau pepa",
+  "board-creation-admin-only": "E mafai ona faia laupapa fou e le au pule"
 }

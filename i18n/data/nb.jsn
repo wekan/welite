@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Alle tavler: skjul",
   "board-activities": "Tavleaktiviteter",
   "board-member-list": "Tavlens medlemsliste",
-  "card-counter-list": "Kortteller per liste"
+  "card-counter-list": "Kortteller per liste",
+  "board-creation-admin-only": "Bare administratorer kan opprette tavler"
 }

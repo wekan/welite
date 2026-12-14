@@ -50,6 +50,7 @@ function SavePasswordLength(Db: TWLDb; const MinLength, Enforce: string): Boolea
 function PasswordChangeRequiredContent(Db: TWLDb; Words: TWLTranslator): string;
 // The shared store's settings document of Id, each of Fields set (a null
 // removes it), the rest as it was.
+function SaveBoardCreationAdminOnly(Db: TWLDb; Enabled: Boolean): Boolean;
 function SaveAnnouncementFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveAccessibilityFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): Boolean;
@@ -495,6 +496,21 @@ begin
     InsertDoc.Add('_id','accessibility-settings');
     Result:=WriteDoc(Db,'accessibilitySettings','1=1',Fields,InsertDoc,'{}',True);
   finally InsertDoc.Free; end;
+end;
+
+function SaveBoardCreationAdminOnly(Db: TWLDb; Enabled: Boolean): Boolean;
+const Collection = 'tableVisibilityModeSettings'; Id = 'tableVisibilityMode-boardCreationAdminOnly';
+var Fields, InsertDoc: TJSONObject;
+begin
+  if not EnsureSharedCollection(Db, Collection) then Exit(False);
+  Fields := TJSONObject.Create(['booleanValue', Enabled]);
+  InsertDoc := TJSONObject.Create(['_id', Id, 'booleanValue', Enabled]);
+  try
+    Result := WriteDoc(Db, Collection, 'json_extract(_ferretdb_sjson,''$._id'')=' + Q(Id), Fields, InsertDoc, '{}', True);
+  finally
+    InsertDoc.Free;
+    Fields.Free;
+  end;
 end;
 
 function SaveAnnouncementFields(Db:TWLDb; Fields:TJSONObject):Boolean;

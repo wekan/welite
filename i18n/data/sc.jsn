@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Totu sas tàulas: cua",
   "board-activities": "Atividades de sa tàula",
   "board-member-list": "Lista de sos sòtzios de sa tàula",
-  "card-counter-list": "Contadore de sas cartas pro lista"
+  "card-counter-list": "Contadore de sas cartas pro lista",
+  "board-creation-admin-only": "Petzi sos amministradores podent creare tàulas"
 }

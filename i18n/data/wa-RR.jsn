@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Ngatanan nga board: Itago",
   "board-activities": "Mga aktibidad han board",
   "board-member-list": "Lista han mga membro han board",
-  "card-counter-list": "Lista han ihap han mga kard"
+  "card-counter-list": "Lista han ihap han mga kard",
+  "board-creation-admin-only": "Mga admin la an mahimo maghimo hin mga board"
 }

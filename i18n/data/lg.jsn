@@ -3201,5 +3201,6 @@
   "all-boards-hide": "embaawo zonna: Kweka",
   "board-activities": "Lubaawo emirimu",
   "board-member-list": "Lubaawo memba lukalala",
-  "card-counter-list": "Kaadi counter lukalala"
+  "card-counter-list": "Kaadi counter lukalala",
+  "board-creation-admin-only": "Bakulembeza bokka be basobola okutonda embaawo"
 }

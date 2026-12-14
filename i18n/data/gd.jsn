@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Gach Bòrd: Falaich",
   "board-activities": "Gnìomhan a' bhùird",
   "board-member-list": "Liosta bhuill a' bhùird",
-  "card-counter-list": "Liosta cunntair chairtean"
+  "card-counter-list": "Liosta cunntair chairtean",
+  "board-creation-admin-only": "Chan urrainn ach do rianairean bùird a chruthachadh"
 }

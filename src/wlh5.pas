@@ -86,6 +86,7 @@ procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Userna
 // The HTML5 view's sign-up form (Weddy's signup.pug), with an error by its
 // translation key when there is one, and what was typed.
 procedure Html5DismissAnnouncement(Request:TRequest; Response:TResponse);
+procedure Html5SaveBoardCreation(Request: TRequest; Response: TResponse);
 procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
 procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
 procedure Html5Accessibility(Request: TRequest; Response: TResponse);
@@ -1558,6 +1559,11 @@ begin
     HtmlAttr(Words.Text('custom-public-desc-placeholder','Leave empty to use the default public board description'))+'">'+
     E(SharedSettingText(Db,'customPublicBoardDesc'))+'</textarea></label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
+  if IsShared(Db) then
+    Result := Result + '<form class="js-admin-board-creation" method="post" action="/admin/settings/board-creation">' +
+      '<label><input type="checkbox" name="adminOnly"' + IfThen(BoardCreationAdminOnly(Db), ' checked', '') + '> ' +
+      E(Words.Text('board-creation-admin-only', 'Only administrators can create boards')) + '</label>' +
+      '<button type="submit">' + E(Words.Text('save', 'Save')) + '</button></form>';
   Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
     IfThen(SharedSettingOn(Db,'supportPageEnabled'),' checked','')+'> '+
@@ -20251,6 +20257,22 @@ begin
         end;
       except Response.Code:=500; end;
     finally Fields.Free; end;
+  end;
+  Response.SendContent;
+end;
+
+procedure Html5SaveBoardCreation(Request: TRequest; Response: TResponse);
+var T: TWLTenant; S: TWLSession;
+begin
+  Response.Code := 404;
+  if ResolveTenant(Request, T) and TenantOpen(T) and Html5User(T.Db, Request, S) and IsSiteAdmin(T.Db, S.UserId) then
+  begin
+    Response.Code := 500;
+    if SaveBoardCreationAdminOnly(T.Db, Request.ContentFields.Values['adminOnly'] = 'on') then
+    begin
+      Response.Code := 303;
+      Response.Location := '/admin/settings/appearance';
+    end;
   end;
   Response.SendContent;
 end;

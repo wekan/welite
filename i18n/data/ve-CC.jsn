@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tuti i quadri: scondi",
   "board-activities": "Ativitá del quadro",
   "board-member-list": "Lista dei membri del quadro",
-  "card-counter-list": "Contador de łe schede inte ła lista"
+  "card-counter-list": "Contador de łe schede inte ła lista",
+  "board-creation-admin-only": "Soło i aministradori i pol crear quadri"
 }

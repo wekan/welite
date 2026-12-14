@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Të gjitha tabelat: Fshih",
   "board-activities": "Aktivitetet e tabelës",
   "board-member-list": "Lista e anëtarëve të tabelës",
-  "card-counter-list": "Lista e numëruesve të kartave"
+  "card-counter-list": "Lista e numëruesve të kartave",
+  "board-creation-admin-only": "Vetëm administratorët mund të krijojnë panele"
 }

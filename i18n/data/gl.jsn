@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Todos os taboleiros: agochar",
   "board-activities": "Actividades do taboleiro",
   "board-member-list": "Lista de membros do taboleiro",
-  "card-counter-list": "Contador de tarxetas por lista"
+  "card-counter-list": "Contador de tarxetas por lista",
+  "board-creation-admin-only": "Só os administradores poden crear taboleiros"
 }

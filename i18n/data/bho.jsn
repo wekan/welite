@@ -3201,5 +3201,6 @@
   "all-boards-hide": "सभ बोर्ड: छिपाईं",
   "board-activities": "बोर्ड गतिविधि",
   "board-member-list": "बोर्ड सदस्य सूची",
-  "card-counter-list": "कार्ड गिनती सूची"
+  "card-counter-list": "कार्ड गिनती सूची",
+  "board-creation-admin-only": "खाली प्रशासक लोग बोर्ड बना सकेलें"
 }

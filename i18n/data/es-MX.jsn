@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Todos los tableros: ocultar",
   "board-activities": "Actividades del tablero",
   "board-member-list": "Lista de miembros del tablero",
-  "card-counter-list": "Contador de tarjetas por lista"
+  "card-counter-list": "Contador de tarjetas por lista",
+  "board-creation-admin-only": "Solo los administradores pueden crear tableros"
 }

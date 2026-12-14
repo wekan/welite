@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Nochi huapaltin: Xiquintlati",
   "board-activities": "Huapalli tequitl",
   "board-member-list": "Huapalli itlacahuan itocatlahtol",
-  "card-counter-list": "Amatlapalli tlapoualli tocatlahtolli"
+  "card-counter-list": "Amatlapalli tlapoualli tocatlahtolli",
+  "board-creation-admin-only": "Zan in tlayacanqueh huelih quichihuah yancuic tlapechtli"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Барлық тақталар: Жасыру",
   "board-activities": "Тақта әрекеттері",
   "board-member-list": "Тақта мүшелерінің тізімі",
-  "card-counter-list": "Карточкалар санағышы бар тізім"
+  "card-counter-list": "Карточкалар санағышы бар тізім",
+  "board-creation-admin-only": "Тек әкімшілер ғана тақта жасай алады"
 }

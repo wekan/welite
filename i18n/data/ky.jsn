@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Бардык такталар: Жашыруу",
   "board-activities": "Тактанын аракеттери",
   "board-member-list": "Такта мүчөлөрүнүн тизмеси",
-  "card-counter-list": "Карточка эсептегич тизмеси"
+  "card-counter-list": "Карточка эсептегич тизмеси",
+  "board-creation-admin-only": "Бир гана администраторлор доска түзө алат"
 }

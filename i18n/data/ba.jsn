@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Бөтә таҡталар: йәшерергә",
   "board-activities": "Таҡта эшмәкәрлеге",
   "board-member-list": "Таҡта ағзалары исемлеге",
-  "card-counter-list": "Карточкалар һанағы исемлеге"
+  "card-counter-list": "Карточкалар һанағы исемлеге",
+  "board-creation-admin-only": "Тик администраторҙар ғына яңы таҡта булдыра ала"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "برچه تخته‌لر: یشیریش",
   "board-activities": "تخته فعالیتی",
   "board-member-list": "تخته اعضالری رۉیختی",
-  "card-counter-list": "رۉیختدگی کارتلر سانی"
+  "card-counter-list": "رۉیختدگی کارتلر سانی",
+  "board-creation-admin-only": "فقط ادمینیستراتار‌لر تخته یرته آله‌دی"
 }

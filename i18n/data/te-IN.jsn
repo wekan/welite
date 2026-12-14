@@ -3188,5 +3188,6 @@
   "all-boards-hide": "అన్ని బోర్డులు: దాచు",
   "board-activities": "బోర్డు కార్యకలాపాలు",
   "board-member-list": "బోర్డు సభ్యుల జాబితా",
-  "card-counter-list": "జాబితాలో కార్డుల లెక్క"
+  "card-counter-list": "జాబితాలో కార్డుల లెక్క",
+  "board-creation-admin-only": "నిర్వాహకులు మాత్రమే బోర్డులను సృష్టించగలరు"
 }

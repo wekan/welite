@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Wszystkie tablice: ukryj",
   "board-activities": "Aktywności tablicy",
   "board-member-list": "Lista członków tablicy",
-  "card-counter-list": "Licznik kart na liście"
+  "card-counter-list": "Licznik kart na liście",
+  "board-creation-admin-only": "Tylko administratorzy mogą tworzyć tablice"
 }

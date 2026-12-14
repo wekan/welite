@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Allar talvur: Fjala",
   "board-activities": "Talvuvirksemi",
   "board-member-list": "Limlisti á talvu",
-  "card-counter-list": "Listi við kortteljara"
+  "card-counter-list": "Listi við kortteljara",
+  "board-creation-admin-only": "Bert umsitarar kunnu stovna nýggjar tavlur"
 }

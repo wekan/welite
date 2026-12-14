@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Gbogbo pátákó: fi pamọ́",
   "board-activities": "Àwọn ìṣe pátákó",
   "board-member-list": "Àkójọ àwọn ọmọ ẹgbẹ́ pátákó",
-  "card-counter-list": "Ìkànnì káàdì nínú àkójọ"
+  "card-counter-list": "Ìkànnì káàdì nínú àkójọ",
+  "board-creation-admin-only": "Àwọn alábòójútó nìkan ni wọ́n lè dá pátákó tuntun"
 }

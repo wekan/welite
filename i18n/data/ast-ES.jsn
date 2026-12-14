@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tolos tableros: anubrir",
   "board-activities": "Actividaes del tableru",
   "board-member-list": "Llista de miembros del tableru",
-  "card-counter-list": "Contador de tarxetes na llista"
+  "card-counter-list": "Contador de tarxetes na llista",
+  "board-creation-admin-only": "Namás los alministradores puen crear tableros"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Todos os quadros: ocultar",
   "board-activities": "Atividades do quadro",
   "board-member-list": "Lista de membros do quadro",
-  "card-counter-list": "Contador de cartões por lista"
+  "card-counter-list": "Contador de cartões por lista",
+  "board-creation-admin-only": "Apenas os administradores podem criar quadros"
 }

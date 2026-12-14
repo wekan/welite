@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Dutes la tofles: platé",
   "board-activities": "Ativiteies dla tofl",
   "board-member-list": "Lista di mëmbri dla tofl",
-  "card-counter-list": "Lista di cuntadëures de ciartes"
+  "card-counter-list": "Lista di cuntadëures de ciartes",
+  "board-creation-admin-only": "Mé i aministradëures possa crië tofles"
 }

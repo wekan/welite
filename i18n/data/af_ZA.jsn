@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Alle borde: versteek",
   "board-activities": "Bordaktiwiteite",
   "board-member-list": "Bordledelys",
-  "card-counter-list": "Kaarttelling in die lys"
+  "card-counter-list": "Kaarttelling in die lys",
+  "board-creation-admin-only": "Slegs administrateurs kan borde skep"
 }

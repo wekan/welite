@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Dhammaan Sabuuradaha: Qari",
   "board-activities": "Hawlaha sabuuradda",
   "board-member-list": "Liiska xubnaha sabuuradda",
-  "card-counter-list": "Liiska tirinta kaararka"
+  "card-counter-list": "Liiska tirinta kaararka",
+  "board-creation-admin-only": "Maamulayaasha oo kaliya ayaa samayn kara looxyo cusub"
 }

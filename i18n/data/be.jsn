@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Усе дошкі: схаваць",
   "board-activities": "Дзеянні на дошцы",
   "board-member-list": "Спіс удзельнікаў дошкі",
-  "card-counter-list": "Лічыльнік картак у спісе"
+  "card-counter-list": "Лічыльнік картак у спісе",
+  "board-creation-admin-only": "Толькі адміністратары могуць ствараць дошкі"
 }

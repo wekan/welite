@@ -517,6 +517,7 @@ function CreateBoardFromViewCard(const T:TWLTenant;const UserId,CardId,Title,Def
 // answers whether they may, for the header's Create Board.
 function CreateViewBoard(const T:TWLTenant;const UserId,Title,DefaultLane:string;out BoardId,Error:string):Integer;
 function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string):Integer;
+function BoardCreationAdminOnly(Db: TWLDb): Boolean;
 function MayCreateBoard(Db:TWLDb;const UserId:string):Boolean;
 // boardChangeVisibilityPopup: a board admin makes the board private, visible
 // to the instance's signed-in users (#3249) or public.
@@ -6344,6 +6345,13 @@ begin
     BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
   if not T.Db.Exec(Sql) then begin T.Db.Exec('ROLLBACK;');BoardId:='';Error:='Could not create board';Exit(500);end;
   Result:=200;
+end;
+
+function BoardCreationAdminOnly(Db: TWLDb): Boolean;
+var AdminOnly, PrivateOnly, RegistryGuard: string;
+begin
+  BoardCreationSettings(Db, AdminOnly, PrivateOnly, RegistryGuard);
+  Result := Db.Query('SELECT ' + AdminOnly + ';')[0][0] = '1';
 end;
 
 function MayCreateBoard(Db:TWLDb;const UserId:string):Boolean;

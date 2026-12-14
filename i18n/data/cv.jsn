@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Пур хӑма: пытӑрас",
   "board-activities": "Хӑма ӗҫӗсем",
   "board-member-list": "Хӑма хутшӑнаканӗсен списокӗ",
-  "card-counter-list": "Карточка шутлавӗн списокӗ"
+  "card-counter-list": "Карточка шутлавӗн списокӗ",
+  "board-creation-admin-only": "Тӗп администраторсем ҫеҫ ҫӗнӗ хӑма туса хума пултараҫҫӗ"
 }

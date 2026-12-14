@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tabali bɛɛ: Dogolen",
   "board-activities": "Tabali kɛwalew",
   "board-member-list": "Tabali mɔgɔ lisiti",
-  "card-counter-list": "Karata jateminɛ lisiti"
+  "card-counter-list": "Karata jateminɛ lisiti",
+  "board-creation-admin-only": "Admin dɔrɔn de se ka tabali kura da"
 }

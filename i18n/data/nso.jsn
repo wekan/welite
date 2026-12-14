@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Diboto ka moka: Fihla",
   "board-activities": "Mešongwana ya boto",
   "board-member-list": "Lenaneo la maloko a boto",
-  "card-counter-list": "Lenaneo la sebadi sa dikarata"
+  "card-counter-list": "Lenaneo la sebadi sa dikarata",
+  "board-creation-admin-only": "Batsamaisi feela ba ka hlama diboto tše difsa"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Solaitra rehetra: Afeno",
   "board-activities": "Hetsiky ny solaitra",
   "board-member-list": "Lisitry ny mpikambana amin'ny solaitra",
-  "card-counter-list": "Lisitra fanisana karatra"
+  "card-counter-list": "Lisitra fanisana karatra",
+  "board-creation-admin-only": "Ny mpitantana ihany no afaka mamorona ny takelaka"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Alluuje fof: Suuɗ",
   "board-activities": "Golle alluwal",
   "board-member-list": "Doggol terɗe alluwal",
-  "card-counter-list": "Doggol limtorde karte"
+  "card-counter-list": "Doggol limtorde karte",
+  "board-creation-admin-only": "Ko ceerimtenaaɓe tan waawi sos taabal"
 }

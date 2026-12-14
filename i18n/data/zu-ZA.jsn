@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Wonke amabhodi: fihla",
   "board-activities": "Imisebenzi yebhodi",
   "board-member-list": "Uhlu lwamalungu ebhodi",
-  "card-counter-list": "Isibali samakhadi ohlwini"
+  "card-counter-list": "Isibali samakhadi ohlwini",
+  "board-creation-admin-only": "Kuphela abaphathi abangenza amabhodi amasha"
 }

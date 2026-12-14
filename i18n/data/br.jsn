@@ -3201,5 +3201,6 @@
   "all-boards-hide": "An holl daolennoù : kuzhat",
   "board-activities": "Oberiantizoù an daolenn",
   "board-member-list": "Roll izili an daolenn",
-  "card-counter-list": "Konter kartennoù er roll"
+  "card-counter-list": "Konter kartennoù er roll",
+  "board-creation-admin-only": "Nemet an aotrounien-verrañ a c'hell krouiñ taolennoù"
 }

@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Kõik tahvlid: peida",
   "board-activities": "Tahvli tegevused",
   "board-member-list": "Tahvli liikmete loend",
-  "card-counter-list": "Kaartide loendur nimekirjas"
+  "card-counter-list": "Kaartide loendur nimekirjas",
+  "board-creation-admin-only": "Ainult administraatorid saavad tahvleid luua"
 }

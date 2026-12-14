@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Tabs valik: klänedön",
   "board-activities": "Tabaäktiväds",
   "board-member-list": "Lised tabagemas",
-  "card-counter-list": "Kadanumam in lised"
+  "card-counter-list": "Kadanumam in lised",
+  "board-creation-admin-only": "Te guvans kanons jafön tabis"
 }

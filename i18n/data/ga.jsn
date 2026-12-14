@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Gach Clár: Folaigh",
   "board-activities": "Gníomhaíochtaí cláir",
   "board-member-list": "Liosta bhaill an chláir",
-  "card-counter-list": "Liosta áiritheora cártaí"
+  "card-counter-list": "Liosta áiritheora cártaí",
+  "board-creation-admin-only": "Ní féidir ach le riarthóirí cláir a chruthú"
 }

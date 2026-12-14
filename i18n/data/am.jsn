@@ -3201,5 +3201,6 @@
   "all-boards-hide": "ሁሉም ሰሌዳዎች፦ ደብቅ",
   "board-activities": "የሰሌዳ እንቅስቃሴዎች",
   "board-member-list": "የሰሌዳ አባላት ዝርዝር",
-  "card-counter-list": "የካርድ ቆጣሪ ዝርዝር"
+  "card-counter-list": "የካርድ ቆጣሪ ዝርዝር",
+  "board-creation-admin-only": "አስተዳዳሪዎች ብቻ ሰሌዳዎችን መፍጠር ይችላሉ"
 }

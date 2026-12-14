@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Ҳамаи тахтаҳо: Пинҳон кардан",
   "board-activities": "Фаъолиятҳои тахта",
   "board-member-list": "Рӯйхати аъзоёни тахта",
-  "card-counter-list": "Рӯйхати ҳисобкунаки кортҳо"
+  "card-counter-list": "Рӯйхати ҳисобкунаки кортҳо",
+  "board-creation-admin-only": "Танҳо маъмурон метавонанд тахта эҷод кунанд"
 }

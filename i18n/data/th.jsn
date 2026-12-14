@@ -3201,5 +3201,6 @@
   "all-boards-hide": "บอร์ดทั้งหมด: ซ่อน",
   "board-activities": "กิจกรรมของบอร์ด",
   "board-member-list": "รายชื่อสมาชิกบอร์ด",
-  "card-counter-list": "ตัวนับการ์ดในรายการ"
+  "card-counter-list": "ตัวนับการ์ดในรายการ",
+  "board-creation-admin-only": "เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถสร้างบอร์ดได้"
 }

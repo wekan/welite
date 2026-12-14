@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Visi dēļi: paslēpt",
   "board-activities": "Dēļa darbības",
   "board-member-list": "Dēļa dalībnieku saraksts",
-  "card-counter-list": "Kartīšu skaitītājs sarakstā"
+  "card-counter-list": "Kartīšu skaitītājs sarakstā",
+  "board-creation-admin-only": "Tikai administratori var izveidot dēļus"
 }

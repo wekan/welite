@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Opa peteĩcha: Mokañy",
   "board-activities": "Peteĩcha rembiapo kuéra",
   "board-member-list": "Peteĩcha rehegua ysaja",
-  "card-counter-list": "Kuatia'i jepapa ysaja"
+  "card-counter-list": "Kuatia'i jepapa ysaja",
+  "board-creation-admin-only": "Umi administrador año ikatu oikuaave tablero pyahu"
 }

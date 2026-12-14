@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Lahat pisaras: Itago",
   "board-activities": "pisara activities",
   "board-member-list": "pisara miyembro listahan",
-  "card-counter-list": "kard counter listahan"
+  "card-counter-list": "kard counter listahan",
+  "board-creation-admin-only": "Ang mga admin lamang ang maaaring gumawa ng mga board"
 }

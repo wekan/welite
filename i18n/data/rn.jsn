@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Ivyapa vyose: Nyegeza",
   "board-activities": "Ibikorwa vyo ku capa",
   "board-member-list": "Urutonde rw'abanywanyi b'icapa",
-  "card-counter-list": "Urutonde rw'ibiharuro vy'amakarata"
+  "card-counter-list": "Urutonde rw'ibiharuro vy'amakarata",
+  "board-creation-admin-only": "Abayobozi gusa ni bo bashobora gukora imbao nshasha"
 }

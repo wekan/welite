@@ -3201,5 +3201,6 @@
   "all-boards-hide": "બધા બોર્ડ: છુપાવો",
   "board-activities": "બોર્ડ પ્રવૃત્તિઓ",
   "board-member-list": "બોર્ડ સભ્ય યાદી",
-  "card-counter-list": "યાદીમાં કાર્ડની ગણતરી"
+  "card-counter-list": "યાદીમાં કાર્ડની ગણતરી",
+  "board-creation-admin-only": "ફક્ત સંચાલકો જ બોર્ડ બનાવી શકે છે"
 }

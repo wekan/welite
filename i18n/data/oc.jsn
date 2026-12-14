@@ -3201,5 +3201,6 @@
   "all-boards-hide": "Totes los tablèus : amagar",
   "board-activities": "Activitats del tablèu",
   "board-member-list": "Lista dels membres del tablèu",
-  "card-counter-list": "Comptador de fichas dins la lista"
+  "card-counter-list": "Comptador de fichas dins la lista",
+  "board-creation-admin-only": "Sonque los administrators pòdon crear tablèus"
 }
