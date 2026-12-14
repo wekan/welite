@@ -2194,7 +2194,8 @@ var
   type
     TLiteralRun=record
       Scalar:Integer;
-      Width:SizeInt;
+      Minimum,Maximum:SizeInt;
+      Lazy:Boolean;
     end;
     TLiteralRuns=array of TLiteralRun;
     TAtom=record
@@ -2245,7 +2246,7 @@ var
     begin
       if Member.Kind<>'E' then Exit(Int64(Member.Minimum)*Member.GroupWidth);
       Result:=LastPosition;
-      for Run in Member.Alternatives do Result:=Min(Result,Run.Width);
+      for Run in Member.Alternatives do Result:=Min(Result,Run.Minimum);
     end;
 
     function MinimumPositiveWidth(First, Limit:SizeInt):Int64;
@@ -2544,7 +2545,7 @@ var
         Atom.Quantified:=False;
     end;
 
-    // A group of fixed literal runs is one variable-width atom. This
+    // A group of positive-length literal runs is one variable-width atom. This
     // preserves branch order without expanding each run into scalar atoms.
     procedure ReadLiteralRunAlternatives;
     var BeginAt, SavedSpecialCount, SavedQuoteEnd, RunIndex:SizeInt;
@@ -2558,12 +2559,13 @@ var
       if (At>Length(Pattern)) or (PosEx('|',Pattern,At)=0) or (Length(Atoms)>=MaxAtoms) then Exit;
       Runs:=nil;
       repeat
-        if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or (Atom.Kind<>'L') or (Atom.Minimum<1) or
-           (Atom.Minimum<>Atom.Maximum) then Break;
+        if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or (Atom.Kind<>'L') or (Atom.Minimum<1) then Break;
         RunIndex:=Length(Runs);
         SetLength(Runs,RunIndex+1);
         Runs[RunIndex].Scalar:=Atom.Literal;
-        Runs[RunIndex].Width:=Atom.Minimum;
+        Runs[RunIndex].Minimum:=Atom.Minimum;
+        Runs[RunIndex].Maximum:=Atom.Maximum;
+        Runs[RunIndex].Lazy:=Atom.Lazy;
         if Copy(Pattern,At,1)<>'|' then
         begin
           Parsed:=(Length(Runs)>1) and (Copy(Pattern,At,1)=')');
@@ -3318,6 +3320,19 @@ var
         // consecutive matching scalars once per branch.
         for Alternative in Atom.Alternatives do
         begin
+          Finish:=0;
+          if Alternative.Lazy then
+            for Index:=LastPosition downto 1 do
+            begin
+              if FollowingEnds[Index]<>0 then Finish:=Index;
+              Nearest[Index]:=Finish;
+            end
+          else
+            for Index:=1 to LastPosition do
+            begin
+              if FollowingEnds[Index]<>0 then Finish:=Index;
+              Nearest[Index]:=Finish;
+            end;
           MemberIndex:=0;
           for Index:=LastPosition-1 downto 1 do
           begin
@@ -3325,8 +3340,12 @@ var
             if CaselessMode then Finish:=FoldScalar(Finish);
             if Finish=Alternative.Scalar then Inc(MemberIndex)
             else MemberIndex:=0;
-            if (Ends[Index]<>0) or (MemberIndex<Alternative.Width) then Continue;
-            Finish:=Index+Alternative.Width;
+            if (Ends[Index]<>0) or (MemberIndex<Alternative.Minimum) then Continue;
+            LowFinish:=Index+Alternative.Minimum;
+            HighFinish:=Index+Min(MemberIndex,Alternative.Maximum);
+            if Alternative.Lazy then Finish:=Nearest[LowFinish]
+            else Finish:=Nearest[HighFinish];
+            if (Finish<LowFinish) or (Finish>HighFinish) then Continue;
             Ends[Index]:=FollowingEnds[Finish];
             if (Ends[Index]<>0) and (Length(Choices)>0) then Choices[AtomIndex][Index]:=Finish;
           end;
