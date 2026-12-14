@@ -324,7 +324,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
-- [Verify History replay for label edits through cross-board mirrors](https://github.com/wekan/weddy/commit/94179cd8bb72b4b5cff8851cfa96dc31ad4cc0d6). The shared macOS WebKit regression checks that History records the edit on the source board and undo and redo update the source card.
+- [Verify History replay for label edits through cross-board mirrors](https://github.com/wekan/weddy/commit/94179cd8bb72b4b5cff8851cfa96dc31ad4cc0d6). The shared macOS WebKit regression checks that History records the edit on the source board and undo and redo update the source card. [The regression also verifies the source History summary when the mirror removes the last label.](https://github.com/wekan/weddy/commit/1cf5af036268c291bacb5c1fb095f1155719f26a)
 
 - Preserve translucent colors in WebP thumbnails. Use lossless WebP when a thumbnail contains transparency. The shared macOS WebKit regression checks decoded color and opacity for QOI, farbfeld and PAM.
 
