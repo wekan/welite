@@ -12,7 +12,7 @@ function SendAttachmentThumbnail(Request: TRequest; Response: TResponse; const P
 
 implementation
 
-uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt, wlstore, Process, wltmp;
+uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt, wlstore, Process, wltmp, wldxfthumb;
 
 const
   MaxInputBytes = 32 * 1024 * 1024;
@@ -2133,6 +2133,15 @@ begin
     if ThumbnailMediaType(MimeType)='application/pdf' then
     begin
       if not RenderPdfThumbnail(Output,Path,Size,OutputType) then Exit(False);
+    end
+    else if ThumbnailMediaType(MimeType)='image/vnd.dxf' then
+    begin
+      try
+        if not RenderDxfThumbnail(Output,Path) then Exit(False);
+      except
+        on E: Exception do Exit(False);
+      end;
+      OutputType:='image/png';
     end
     else if not RenderAttachmentThumbnail(Output, Path, MimeType, True, Size, OutputType) then Exit(False);
     Output.Position := 0;
