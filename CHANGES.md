@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Bulk checklist History
 
-- History shows the previous and current item states after a bulk checklist edit. The focused shared macOS WebKit test passed in both apps.
+- History shows the previous and current item states after a bulk checklist edit. The focused shared macOS WebKit test passed in both apps. The full checklist editor workflow also passed, covering preview, cancellation, stale confirmation, undo and redo, and rejection of a stale undo.
 
 ## History deletion timestamps
 
