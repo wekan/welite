@@ -202,6 +202,16 @@ def http_checks(server, tmp, backend):
         env.pop(variable, None)
     pdf_only = os.environ.get('WELITE_VIEW_PDF_ONLY') == '1'
     pdf_form_feed = pdf_only and os.name == 'posix' and os.environ.get('WELITE_VIEW_PDF_FORM_FEED') == '1'
+    pdfkit_only = pdf_only and sys.platform == 'darwin' and os.environ.get('WELITE_VIEW_PDFKIT_ONLY') == '1'
+    if pdf_form_feed and pdfkit_only:
+        raise ValueError('Select either the form-feed fixture or PDFKit')
+    if pdfkit_only:
+        tools_dir = tmp / ('pdfkit-tools-' + backend)
+        tools_dir.mkdir()
+        sqlite_tool = shutil.which('sqlite3')
+        if sqlite_tool:
+            (tools_dir / 'sqlite3').symlink_to(Path(sqlite_tool).resolve())
+        env['PATH'] = str(tools_dir)
     if pdf_form_feed:
         tools_dir = tmp / ('pdf-tools-' + backend)
         tools_dir.mkdir()

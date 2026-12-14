@@ -2,6 +2,8 @@
 
 ## PDF search indexing
 
+- Verified the macOS PDFKit fallback through HTTP with both command-line extractors absent from the server’s PATH. Upload, search, download and deletion passed with linked and CLI SQLite.
+
 - The PDF-only HTTP suite uses installed extractors by default and offers an explicit controlled form-feed case. Both modes passed on macOS with linked and CLI SQLite.
 
 - PDF search treats extracted form feeds as word separators so words on adjacent pages remain searchable. Verified over HTTP on macOS with linked and CLI SQLite and a controlled extractor that emits a form-feed page break.
