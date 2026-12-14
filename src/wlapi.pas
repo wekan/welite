@@ -11690,7 +11690,7 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
   end;
 
 function PivotalImport(const Source: TJSONData): TJSONObject;
-var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer: TJSONObject;
+var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards: TJSONArray;
   I,J,K,P: Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
   Unfinished,Seen:TStringList; Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
@@ -11726,6 +11726,7 @@ begin
   PriorityPattern:=TRegExpr.Create('(?i)^p[0-3] - \S.*$');
   Unfinished:=TStringList.Create; Seen:=TStringList.Create;
   Unfinished.CaseSensitive:=True; Seen.CaseSensitive:=True;
+  IterationDates:=TJSONObject.Create;
   Result:=TJSONObject.Create;
   try
     try
@@ -11746,9 +11747,18 @@ begin
       for I:=1 to Csv.RowCount-1 do
       begin
         IterationId:=Cell('Iteration');
-        if (Cell('Title')<>'') and (IterationId<>'') and (Length(IterationId)<=200) and
-          (Pos(#0,IterationId)=0) and not SameText(Cell('Current State'),'accepted') and
-          (Unfinished.IndexOf(IterationId)<0) then Unfinished.Add(IterationId);
+        if (Cell('Title')='') or (IterationId='') or (Length(IterationId)>200) or
+          (Pos(#0,IterationId)>0) then Continue;
+        if not SameText(Cell('Current State'),'accepted') and (Unfinished.IndexOf(IterationId)<0) then
+          Unfinished.Add(IterationId);
+        Dates:=IterationDates.Find(IterationId) as TJSONObject;
+        if Dates=nil then
+        begin
+          Dates:=TJSONObject.Create;
+          IterationDates.Add(IterationId,Dates);
+        end;
+        if Dates.Find('plannedStart')=nil then ImportEnglishDate(Dates,'plannedStart',Cell('Iteration Start'));
+        if Dates.Find('plannedEnd')=nil then ImportEnglishDate(Dates,'plannedEnd',Cell('Iteration End'));
       end;
       Sprints:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
       Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
@@ -11777,8 +11787,9 @@ begin
               Sprint:=TJSONObject.Create(['_id',IterationId,'name',Copy('Iteration '+IterationId,1,200),
                 'state','planned','provenance',TJSONObject.Create(['system','pivotal','recordId',IterationId])]);
               Sprints.Add(Sprint);
-              ImportEnglishDate(Sprint,'plannedStart',Cell('Iteration Start'));
-              ImportEnglishDate(Sprint,'plannedEnd',Cell('Iteration End'));
+              Dates:=IterationDates.Objects[IterationId];
+              if Dates.Find('plannedStart')<>nil then Sprint.Add('plannedStart',Dates.Strings['plannedStart']);
+              if Dates.Find('plannedEnd')<>nil then Sprint.Add('plannedEnd',Dates.Strings['plannedEnd']);
               if (Sprint.Get('plannedEnd','')<>'') and
                 (Sprint.Get('plannedStart','')>Sprint.Get('plannedEnd','')) then
               begin
@@ -11853,7 +11864,7 @@ begin
       if Sprints.Count=0 then Board.Delete('scrumTransfer');
       if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
     except Result.Free; raise; end;
-  finally Seen.Free; Unfinished.Free; PriorityPattern.Free; Csv.Free; end;
+  finally IterationDates.Free; Seen.Free; Unfinished.Free; PriorityPattern.Free; Csv.Free; end;
 end;
 
 function RedmineImport(const Source: TJSONData): TJSONObject;
