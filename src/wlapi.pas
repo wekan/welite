@@ -11694,12 +11694,17 @@ var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, Iteratio
   Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards: TJSONArray;
   I,J,K,P: Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
   Unfinished,Seen:TStringList; Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
+  function StoryCell(Column:Integer):string;
+  begin
+    Result:=Trim(Csv.Cells[Column,I]);
+    if Copy(Result,1,2)=#39+'=' then Delete(Result,1,1);
+  end;
   function Cell(const Header: string): string;
   var C: Integer;
   begin
     Result:='';
     for C:=0 to Csv.ColCount[0]-1 do
-      if SameText(Trim(Csv.Cells[C,0]),Header) then Exit(Trim(Csv.Cells[C,I]));
+      if SameText(Trim(Csv.Cells[C,0]),Header) then Exit(StoryCell(C));
   end;
   procedure ImportPivotalDate(Row:TJSONObject; const Key,Value:string);
   var Parts:TStringArray; Part:string; Ch:Char; Year,Month,Day:Integer; DateValue:TDateTime;
@@ -11831,7 +11836,7 @@ begin
         for J:=0 to Csv.ColCount[0]-1 do
           if SameText(Trim(Csv.Cells[J,0]),'Owned By') then
           begin
-            Author:=ImportAuthorIdentity(Authors,Trim(Csv.Cells[J,I]));
+            Author:=ImportAuthorIdentity(Authors,StoryCell(J));
             if Author<>'' then People.Add(Author);
           end;
         Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
@@ -11850,7 +11855,7 @@ begin
         CheckId:='';
         for J:=0 to Csv.ColCount[0]-1 do
         begin
-          Key:=Trim(Csv.Cells[J,0]); Note:=Trim(Csv.Cells[J,I]);
+          Key:=Trim(Csv.Cells[J,0]); Note:=StoryCell(J);
           if Note='' then Continue;
           if SameText(Key,'Task') then
           begin
