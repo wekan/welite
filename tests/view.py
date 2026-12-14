@@ -304,7 +304,7 @@ def http_checks(server, tmp, backend):
         def check_pdf_search():
             previous = set(re.findall(rb'data-attachment="([^"]+)"',
                                       request('GET', route + '/' + card_id, cookie=owner)[2]))
-            pdf_bytes = sample_pdf(b'PDF indexed quartz', b'Second page zircon')
+            pdf_bytes = sample_pdf(b'PDF indexed quartz', rb'Second page zircon caf\351', win_ansi=True)
             pdf_matches = [card_id] if sys.platform == 'darwin' or shutil.which('pdftotext') or shutil.which('mutool') else []
             for mime, payload, expected in [
                 ('application/pdf', pdf_bytes, pdf_matches),
@@ -314,7 +314,7 @@ def http_checks(server, tmp, backend):
                 status, _, page, _ = upload('document.pdf', mime, payload, owner)
                 assert status == 200
                 pdf_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - previous
-                terms = ('pdf indexed quartz', 'second page zircon')
+                terms = ('pdf indexed quartz', 'second page zircon', 'café')
                 for term in terms:
                     status, matches = search_cards(term)
                     assert status == 200 and [match['id'] for match in matches] == expected, (term, matches)
