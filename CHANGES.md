@@ -618,6 +618,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
+- The shared Taiga test verifies that import retains the story assignment when reversed sprint dates are omitted, and re-export leaves out the undated milestone. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e5576cb95e3600d377c82dec284e64e963745cf4).
+
 - Taiga imports preserve planned sprints with reversed date ranges, omit the invalid dates and explain the omission in the import report. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/5ac1d10b9ef07b000be89cee42d5f08d7b08f74d).
 
 - The shared Taiga import test verifies that a nested reference with a stale slug is reported and leaves the story in the backlog, even when its name matches a current milestone. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e02467386bbdbd6ee797b1eb48bf5235d311b4a1).
