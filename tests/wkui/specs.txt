@@ -936,6 +936,7 @@ weddy-specs/17-export-tools.e2e.js: OpenProject export omits reversed planning d
 weddy-specs/17-export-tools.e2e.js: Pivotal CSV preserves iterations and omits reversed dates
 weddy-specs/17-export-tools.e2e.js: Taiga round trip preserves planned sprints and reports closed milestones without snapshots
 
+weddy-specs/02-board-and-cards.e2e.js: browser card creation allocates numbers beyond existing cards
 weddy-specs/02-board-and-cards.e2e.js: the minicard menu opens the correct card actions
 weddy-specs/02-board-and-cards.e2e.js: site settings hide the minicard controls independently of board settings
 weddy-specs/02-board-and-cards.e2e.js: #6811: the minicard draws filled custom fields and hides the empty ones

@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify card-number allocation when adding cards from the browser. Shared macOS WebKit coverage checks that a board with an older counter and an existing card numbered 500 assigns 501 and 502 to the next two cards.
+
 - Apply the webhook pause setting to HTML4 board navigation and direct editor requests. The macOS WebKit regression verifies that the board hides the editor entry, the authenticated editor returns 404 while paused, and the same session can open it again after re-enabling webhooks. The HTML4 test runs with JavaScript disabled.
 
 - Expose Turn off all webhooks in Admin Features. Shared macOS WebKit coverage verifies that the switch persists, refuses new webhook writes, preserves saved webhooks, and restores the board menu when switched off.
