@@ -2992,21 +2992,21 @@ end;
 function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
 var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql:string; Before,After:TJSONData; Saved,Next:TJSONObject; Current:TJSONData; Rows:TWLRows;
 
-  function ReadValue(const Side:string):TJSONData;
+  function ReadValue(const Side,PropertyName:string):TJSONData;
   var Snapshot,Value:TJSONData;
   begin
     Result:=nil;
     Snapshot:=Row.Find(Side);
     if not (Snapshot is TJSONObject) or (Str(TJSONObject(Snapshot),'field')<>Field) then Exit;
     Value:=TJSONObject(Snapshot).Find('value');
-    if Value is TJSONObject then Result:=TJSONObject(Value).Find(Key);
+    if Value is TJSONObject then Result:=TJSONObject(Value).Find(PropertyName);
   end;
 
   function Literal(Value:TJSONData; out Sql:string):Boolean;
   begin
     Result:=False;
     if Value=nil then Exit;
-    if Field='vote' then
+    if Key='question' then
     begin
       if not (Value is TJSONString) or (Trim(Value.AsString)='') or (Pos(#0,Value.AsString)>0) then Exit;
       Sql:=Q(Value.AsString);
@@ -3025,11 +3025,17 @@ begin
   if (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:voting-field')<>200) or
     not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'history:voting-field') then Exit(-1);
   if Field='vote' then Key:='question'
-  else if Field='poker' then Key:='estimation'
+  else if Field='poker' then
+  begin
+    Key:='estimation';
+    if (ReadValue('previousContent','estimation')=nil) and (ReadValue('newContent','estimation')=nil) and
+      (ReadValue('previousContent','question') is TJSONString) and
+      (ReadValue('newContent','question') is TJSONString) then Key:='question';
+  end
   else Exit(0);
   Path:=Q('$.'+Field+'.'+Key);
-  if Direction='undo' then begin Before:=ReadValue('newContent');After:=ReadValue('previousContent');end
-  else begin Before:=ReadValue('previousContent');After:=ReadValue('newContent');end;
+  if Direction='undo' then begin Before:=ReadValue('newContent',Key);After:=ReadValue('previousContent',Key);end
+  else begin Before:=ReadValue('previousContent',Key);After:=ReadValue('newContent',Key);end;
   Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND archived=0 AND deletedAt IS NULL';
   Current:=nil;
   try
