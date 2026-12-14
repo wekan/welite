@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Refresh list-entry time when undo or redo changes a card’s list. The focused History browser regression passed in both apps on macOS WebKit, verifying a fresh entry timestamp after both undo and redo.
+
 - Run the shared list-age filter regression. It passed in both apps on macOS WebKit, covering old cards, unknown entry dates, title edits, moves and clearing the filter.
 
 - Record list-entry time when a card is created. The focused macOS WebKit test passed in both apps and verifies the stored timestamp and visibility under a one-day list-age filter.

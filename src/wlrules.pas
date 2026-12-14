@@ -2879,7 +2879,7 @@ begin
 end;
 
 function ReplayCardPosition(Db:TWLDb; Row:TJSONObject; Put, Expect:TJSONData; out Error:string):Boolean;
-var BoardId, CardId, ListId, LaneId, PutSort, ExpectedSort, Reason, Scope, Destination:string;
+var BoardId, CardId, ListId, LaneId, PutSort, ExpectedSort, Reason, Scope, Destination, Stamp:string;
   function SortLiteral(Content:TJSONObject):string;
   var V:TJSONData;
   begin
@@ -2908,9 +2908,11 @@ begin
   Destination:='EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId='+Q(BoardId)+
     ' AND archived=0 AND deletedAt IS NULL AND COALESCE(swimlaneId,'''') IN ('''','+Q(LaneId)+
     ')) AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Q(LaneId)+' AND boardId='+Q(BoardId)+' AND archived=0)';
+  Stamp:=Q(NowIso);
   Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Destination+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
     ') THEN 1 ELSE json(''Card position changed'') END; UPDATE cards SET listId='+Q(ListId)+',swimlaneId='+Q(LaneId)+
-    ',sort='+PutSort+',extra_json=json_set(extra_json,''$.lastMoveReason'','+Q(Reason)+'),modifiedAt='+Q(NowIso)+
+    ',sort='+PutSort+',extra_json=json_set(extra_json,''$.lastMoveReason'','+Q(Reason)+
+    IfThen(ListId<>Str(TJSONObject(Expect),'listId'),',''$.listEnteredAt'','+Stamp,'')+'),modifiedAt='+Stamp+
     ' WHERE '+Scope+'; COMMIT;');
   if not Result then begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
 end;
