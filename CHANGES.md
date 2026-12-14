@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify saving updated Planning Poker deadlines. The focused macOS WebKit test passed in both apps and checks that the revised deadline persists and is recorded when cleared.
+
 - Edit Planning Poker deadlines from the card. Admins can view, update or clear an existing deadline. The focused macOS WebKit test passed in both apps and covers clearing a saved deadline.
 
 - Set a deadline during Planning Poker setup. The focused macOS WebKit test passed in both apps and verifies the deadline is recorded in History.
