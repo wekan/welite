@@ -5364,7 +5364,8 @@ begin
     E(Words.Text('cardMembersPopup-title', 'Members')) + '</span><a class="close-btn js-close-pop-over" href="#" aria-label="' +
     HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content">' +
     '<input class="card-members-filter" type="search" aria-label="' + HtmlAttr(Words.Text('search', 'Search')) +
-    '" placeholder="' + HtmlAttr(Words.Text('search', 'Search')) + '"><ul class="pop-over-list js-card-member-list">';
+    '" placeholder="' + HtmlAttr(Words.Text('search', 'Search')) + '"><p class="js-card-member-status" role="status" data-empty="' + HtmlAttr(Words.Text('no-results', 'No results')) +
+    '"></p><ul class="pop-over-list js-card-member-list">';
   for i := 0 to High(R) do
   begin
     Selected := R[i][3] = '1';
