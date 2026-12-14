@@ -326,7 +326,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Limit simultaneous PDF thumbnail conversions to two, matching Weddy. Renderer or file errors leave the attachment available through its original download route. Both PDF thumbnail regressions passed on macOS WebKit.
 
-- Show PDF previews for generic uploads with a PDF extension. The shared macOS WebKit test passed in both apps for an uppercase PDF extension and verified an unchanged original download.
+- Show PDF previews for generic uploads with a PDF extension. The shared macOS WebKit test passed in both apps for an uppercase PDF extension and verified that the preview uses the first page’s aspect ratio and the original download retains both pages.
 
 - Show PDF thumbnails in the card gallery. The shared macOS WebKit test passed in both apps for private previews, extension fallback after a failed render and the board preview setting.
 
