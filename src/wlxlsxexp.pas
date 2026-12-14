@@ -13,7 +13,7 @@ procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
 
 implementation
-uses SysUtils, StrUtils, DateUtils, Math, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors, wlcase, wloutlineexp;
+uses SysUtils, StrUtils, DateUtils, Math, RegExpr, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors, wlcase, wloutlineexp;
 
 const
   MainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -1415,7 +1415,16 @@ begin
 end;
 
 procedure WriteBusinessmapDocument(Output:TStream; Board:TJSONObject);
-var Report,Cards,Values,Header,Cells:TJSONArray;
+const NamedFields:array[0..9] of string=('Card ID','Custom Card ID','Workflow name','Priority','Size',
+  'Type','Planned Start','Planned End','Track','Parent');
+  Reserved = '|title|description|column|column name|lane|lane name|owner|coowner|coowners|co-owner|co-owners|'+
+    'color|colour|tag|tags|deadline|template|type name|board name|board id|links|parent card id|'+
+    'created at|creation date|archived at|archivation date|start date|end date|';
+var Report,Cards,Values,Header,Cells,Definitions:TJSONArray;
+  Fields,ParentFields:TJSONObject; Value:TJSONData;
+  CardFields:TFPHashObjectList; Named,Extra:TStringList;
+  Decimal:TFormatSettings; Size:Double;
+  CommentHeader:TRegExpr;
   Lists,Lanes,Users,Labels,Comments:TFPHashObjectList;
   Card,Comment:TJSONObject;
   Replies:TFPList; I,J,MaxComments,CommentCount:Integer;
@@ -1451,17 +1460,66 @@ var Report,Cards,Values,Header,Cells:TJSONArray;
 
 begin
   Report:=TJSONArray.Create;
+  CardFields:=TFPHashObjectList.Create(True);
+  Named:=TStringList.Create; Extra:=TStringList.Create; Extra.CaseSensitive:=True;
+  CommentHeader:=TRegExpr.Create('^comments?( [0-9]+)?$'); CommentHeader.ModifierI:=True;
+  Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
   Lists:=GroupRows(Board,'lists','_id'); Lanes:=GroupRows(Board,'swimlanes','_id');
   Users:=GroupRows(Board,'users','_id'); Comments:=GroupRows(Board,'comments','cardId');
   if Board.Find('labels')<>nil then Labels:=GroupRows(Board,'labels','_id')
   else Labels:=TFPHashObjectList.Create(True);
   try
     Cards:=Board.Arrays['cards'];
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if not Active(Card) then Continue;
+      if Definitions=nil then Fields:=TJSONObject.Create
+      else Fields:=ExportCardFields(Card,Definitions,ectJSON,True);
+      CardFields.Add(Card.Get('_id',''),Fields);
+    end;
     MaxComments:=0; Starts:=False; Ends:=False;
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
       if not Active(Card) then Continue;
+      Fields:=TJSONObject(CardFields.Find(Card.Get('_id','')));
+      Text:=LowerCase(Trim(Fields.Get('Priority','')));
+      if MatchStr(Text,['low','lowest','minor']) then Text:='low'
+      else if MatchStr(Text,['average','medium','normal']) then Text:='average'
+      else if MatchStr(Text,['high','major']) then Text:='high'
+      else if MatchStr(Text,['critical','urgent','highest','blocker']) then Text:='critical'
+      else Text:='';
+      Fields.Delete('Priority');
+      if Text<>'' then Fields.Add('Priority',Text);
+      Value:=Fields.Find('Size');
+      if Value<>nil then
+      begin
+        Text:=Value.AsString;
+        Fields.Delete('Size');
+        if TryStrToFloat(Text,Size,Decimal) and not IsNan(Size) and not IsInfinite(Size) and (Size>=0) then
+          Fields.Add('Size',Size);
+      end;
+      Fields.Delete('Parent');
+      ParentFields:=TJSONObject(CardFields.Find(Card.Get('parentId','')));
+      if ParentFields<>nil then
+      begin
+        Value:=ParentFields.Find('Card ID');
+        if Value<>nil then Fields.Add('Parent',Value.Clone);
+      end;
+      for Field in NamedFields do
+      begin
+        Value:=Fields.Find(Field);
+        if (Value<>nil) and (Value.AsString<>'') and (Named.IndexOf(Field)<0) then Named.Add(Field);
+      end;
+      for J:=0 to Fields.Count-1 do
+      begin
+        Field:=Fields.Names[J]; Text:=LowerCase(Trim(Field));
+        if MatchText(Text,NamedFields) or CommentHeader.Exec(Text) then Continue;
+        if (Pos('|',Text)=0) and (Pos('|'+Text+'|',Reserved)>0) then Continue;
+        if Extra.IndexOf(Field)<0 then Extra.Add(Field);
+      end;
       Starts:=Starts or (Day('startAt')<>''); Ends:=Ends or (Day('endAt')<>'');
       Replies:=TFPList(Comments.Find(Card.Get('_id','')));
       if Replies=nil then Continue;
@@ -1474,7 +1532,9 @@ begin
     Report.Add(Header);
     if Starts then Header.Add('Start Date');
     if Ends then Header.Add('End Date');
+    for Field in NamedFields do if Named.IndexOf(Field)>=0 then Header.Add(Field);
     for I:=1 to MaxComments do Header.Add('Comment');
+    for Field in Extra do Header.Add(Field);
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
@@ -1505,6 +1565,14 @@ begin
       Report.Add(Cells);
       if Starts then Cells.Add(Day('startAt'));
       if Ends then Cells.Add(Day('endAt'));
+      Fields:=TJSONObject(CardFields.Find(Id));
+      for Field in NamedFields do
+        if Named.IndexOf(Field)>=0 then
+        begin
+          Value:=Fields.Find(Field);
+          if Value=nil then Cells.Add('') else Cells.Add(Value.Clone);
+        end;
+      CommentCount:=0;
       Replies:=TFPList(Comments.Find(Id));
       if Replies<>nil then for J:=0 to Replies.Count-1 do
       begin
@@ -1514,8 +1582,14 @@ begin
         Author:=Lookup(Users,Comment.Get('userId',''),'username');
         if Author<>'' then Text:=Author+': '+Text;
         Cells.Add(Text);
+        Inc(CommentCount);
       end;
-      while Cells.Count<Header.Count do Cells.Add('');
+      for J:=CommentCount+1 to MaxComments do Cells.Add('');
+      for Field in Extra do
+      begin
+        Value:=Fields.Find(Field);
+        if Value=nil then Cells.Add('') else Cells.Add(Value.Clone);
+      end;
     end;
     Sheet:=Board.Get('title','');
     for I:=1 to Length(Sheet) do if Sheet[I] in ['\','/','?','*','[',']',':'] then Sheet[I]:=' ';
@@ -1523,6 +1597,7 @@ begin
     if Sheet='' then Sheet:='Cards';
     WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,XmlText(UTF8Encode(Copy(UTF8Decode(Sheet),1,31))));
   finally
+    CommentHeader.Free; Extra.Free; Named.Free; CardFields.Free;
     Labels.Free; Comments.Free; Users.Free; Lanes.Free; Lists.Free; Report.Free;
   end;
 end;
