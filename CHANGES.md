@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Card History lifecycle filter retains deletion and restoration rows and hides unrelated title edits. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/0a99ad43a5e2527372a74a6b23d3ad285bea0be1).
+
 - The full WeLite Admin HTTP suite passed on macOS with linked SQLite. Updated the Jira fixtures to verify issue keys in card titles and to reimport the complete dependency export, preserving the directions of the links. [Regression](https://github.com/wekan/welite/commit/614086294f7d6fe2ad4a5436497f0c9c6c8163f5).
 
 - Restored macOS HTTP coverage for reconstructing Jira sprint snapshots from issue history, exporting the reconstructed estimates to Excel, and falling back to an eligible release in OpenProject, GitLab and Linear. The Jira and OpenProject transfer regression passed in full. [Regression](https://github.com/wekan/welite/commit/84267821bc3fde6e60f433fb82f43ce8eee3d280).
