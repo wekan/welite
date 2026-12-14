@@ -13235,9 +13235,10 @@ begin
           Sprint:=ReadText(Task,'milestone');
           if Sprint<>'' then
           begin
+            Text:=Sprint;
             if SeenMilestones.Find(Sprint)=nil then Sprint:=MilestoneSlugNames.Get(Sprint,Sprint);
             if SeenMilestones.Find(Sprint)=nil then
-              Losses.Add(Path+'/milestone: unknown sprint "'+Sprint+'"; the card stays in the backlog')
+              Losses.Add(Path+'/milestone: unknown sprint "'+Text+'"; the card stays in the backlog')
             else Card.Add('taigaSprint',Sprint);
           end;
           if Task.Get('is_blocked',False) then
