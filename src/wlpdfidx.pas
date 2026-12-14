@@ -15,7 +15,7 @@ function ReadPdfSearchText(Input: TStream; Limit: Integer): string;
 implementation
 
 {$IF DEFINED(UNIX) OR DEFINED(WINDOWS)}
-uses SysUtils, Process, Pipes, wltmp {$IFDEF UNIX}, BaseUnix{$ENDIF}
+uses SysUtils, Process, Pipes, wltmp, wlsjson {$IFDEF UNIX}, BaseUnix{$ENDIF}
   {$IFDEF DARWIN}, CocoaAll, PDFKit{$ENDIF};
 
 const
@@ -180,7 +180,8 @@ var Source: TPrivateTempStream;
         if (Child.ExitStatus = 0) and (Text.Size > 0) then
         begin
           SetString(Result, PChar(Text.Memory), Text.Size);
-          if Trim(Result) = '' then Result := '';
+          if (Pos(#0, Result) > 0) or (Trim(Result) = '') then Result := ''
+          else CheckUtf8(Result);
         end;
       except
         on E: Exception do Result := '';
