@@ -52,6 +52,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Keyboard and date History
 
+- Four shared macOS WebKit tests verified that card History undo and redo recover the exact Received, Start, Due and End timestamps.
+
 - Shared macOS WebKit tests verified that undo restores the card overtime and due completion flags to true and redo restores them to false.
 
 - Two shared macOS WebKit tests verified that requester and assigner History rows show the name added or removed, and that restoring a removal clears the selection and writes a restoration row.
