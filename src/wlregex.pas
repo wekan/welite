@@ -2195,7 +2195,7 @@ var
     TLiteralBranches=array of array of SizeInt;
     TLiteralRun=record
       Scalar:Integer;
-      Minimum,Maximum:SizeInt;
+      Minimum,Maximum,BodyWidth:SizeInt;
       Lazy:Boolean;
       Branches:TLiteralBranches;
     end;
@@ -2242,6 +2242,7 @@ var
     Text:string;
     LiteralRuns:TLiteralRuns;
     LiteralSuffix,LiteralMatches:TPositions;
+    LiteralWork:Int64;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF,SearchAnchor,GroupSearchAnchor:Boolean;
 
     function LiteralBranchWidth(const Branches:TLiteralBranches):Int64;
@@ -2253,7 +2254,8 @@ var
       for Branch in Branches do
       begin
         Width:=0;
-        for RunIndex in Branch do Inc(Width,LiteralRuns[RunIndex].Minimum);
+        for RunIndex in Branch do
+          Inc(Width,Int64(LiteralRuns[RunIndex].Minimum)*LiteralRuns[RunIndex].BodyWidth);
         Result:=Min(Result,Width);
       end;
     end;
@@ -2264,12 +2266,16 @@ var
       Result:=Int64(Member.Minimum)*Member.GroupWidth;
     end;
 
-    procedure MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions);
+    function MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions):Boolean;
     var Branch:TPositions;
       Term:TLiteralRun;
       BranchEnds,RunEnds,Temp,NearestEnd:TPositions;
-      RunIndex, Index, Finish, RunLength, LowFinish, HighFinish:SizeInt;
+      RunIndex, Index, Finish, RunLength, LowFinish, HighFinish,
+        RepeatIndex, RepeatLimit:SizeInt;
+      IterationEnds, RepeatedEnds:TPositions;
     begin
+      if LiteralWork<LastPosition then Exit(False);
+      Dec(LiteralWork,LastPosition);
       Matches:=nil;
       SetLength(Matches,LastPosition+1);
       SetLength(BranchEnds,LastPosition+1);
@@ -2281,9 +2287,34 @@ var
         begin
           Term:=LiteralRuns[Branch[RunIndex]];
           if Term.Branches<>nil then
-            MatchLiteralBranches(Term.Branches,BranchEnds,RunEnds)
+          begin
+            RepeatLimit:=Min(Term.Maximum,(LastPosition-1) div Term.BodyWidth);
+            if RepeatLimit<Term.Minimum then
+            begin
+              RunEnds:=nil;
+              SetLength(RunEnds,LastPosition+1);
+            end
+            else
+            begin
+              RepeatedEnds:=Copy(BranchEnds);
+              for RepeatIndex:=RepeatLimit downto 1 do
+              begin
+                if not MatchLiteralBranches(Term.Branches,RepeatedEnds,IterationEnds) then Exit(False);
+                if RepeatIndex>Term.Minimum then
+                  for Index:=1 to LastPosition do
+                    if (IterationEnds[Index]=0) or (Term.Lazy and (BranchEnds[Index]<>0)) then
+                      IterationEnds[Index]:=BranchEnds[Index];
+                RepeatedEnds:=IterationEnds;
+                IterationEnds:=nil;
+              end;
+              RunEnds:=RepeatedEnds;
+              RepeatedEnds:=nil;
+            end;
+          end
           else
           begin
+            if LiteralWork<LastPosition then Exit(False);
+            Dec(LiteralWork,LastPosition);
             SetLength(RunEnds,LastPosition+1);
             Finish:=0;
             if Term.Lazy then
@@ -2323,6 +2354,7 @@ var
         for Index:=1 to LastPosition do
           if Matches[Index]=0 then Matches[Index]:=BranchEnds[Index];
       end;
+      Result:=True;
     end;
 
     function MinimumPositiveWidth(First, Limit:SizeInt):Int64;
@@ -2643,16 +2675,23 @@ var
             Inc(At,3);
             if not ReadBranches(Term.Branches,Nesting+1) then Exit(False);
             Inc(At);
-            Term.Minimum:=LiteralBranchWidth(Term.Branches);
+            Term.BodyWidth:=LiteralBranchWidth(Term.Branches);
+            Atom.Minimum:=1;
+            Atom.Maximum:=1;
+            Atom.Lazy:=False;
+            Atom.Quantified:=False;
+            Atom.Assertion:=False;
+            if not ReadQuantifier or (Atom.Minimum<1) or (Atom.Maximum=MaxInt) then Exit(False);
           end
           else
           begin
             if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or (Atom.Kind<>'L') or (Atom.Minimum<1) then Exit(False);
             Term.Scalar:=Atom.Literal;
-            Term.Minimum:=Atom.Minimum;
-            Term.Maximum:=Atom.Maximum;
-            Term.Lazy:=Atom.Lazy;
+            Term.BodyWidth:=1;
           end;
+          Term.Minimum:=Atom.Minimum;
+          Term.Maximum:=Atom.Maximum;
+          Term.Lazy:=Atom.Lazy;
           RunIndex:=Length(LiteralRuns);
           SetLength(LiteralRuns,RunIndex+1);
           LiteralRuns[RunIndex]:=Term;
@@ -3389,6 +3428,7 @@ var
     for AtomIndex:=0 to High(Atoms) do
       if Atoms[AtomIndex].OptionalWidth>0 then
         SetLength(OptionalSuffixes[AtomIndex+1+Atoms[AtomIndex].OptionalWidth],LastPosition+1);
+    LiteralWork:=MaxExpandedCells;
     for SuffixIndex:=Length(Atoms) downto 1 do
     begin
       if Length(OptionalSuffixes[SuffixIndex])>0 then
@@ -3422,7 +3462,7 @@ var
         for Index:=1 to LastPosition do
           if FollowingEnds[Index]<>0 then LiteralSuffix[Index]:=Index
           else LiteralSuffix[Index]:=0;
-        MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches);
+        if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches) then Exit;
         for Index:=1 to LastPosition do
         begin
           Finish:=LiteralMatches[Index];
