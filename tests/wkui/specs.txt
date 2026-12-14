@@ -1383,3 +1383,4 @@ weddy-specs/board-view-menu-columns.e2e.js
 weddy-specs/minicard-stickers.e2e.js
 weddy-specs/minicard-time.e2e.js
 weddy-specs/minicard-creator.e2e.js
+weddy-specs/minicard-text-notes.e2e.js
