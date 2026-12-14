@@ -588,6 +588,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- The shared Pivotal export test verifies that the largest safe iteration number is preserved while an out-of-range source number receives a generated value. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8078d7ce5508f4b3101c6665ecd900d0e8635690).
+
 - The shared Pivotal CSV regression verifies that two imported sprints claiming the same iteration number receive distinct numbers on export. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/06f228f92f4d606c81f8b27e256e43798abe6dd4).
 
 - The shared Pivotal CSV test verifies that exporting one card preserves its full-board iteration number, even when a sprint outside the scope reserves a conflicting number. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f11c5c9136182ada3a0d20757747694126557c50).
