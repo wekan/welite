@@ -3694,6 +3694,7 @@ begin
   Result := '(EXISTS(SELECT 1 FROM checklists l WHERE l.cardId=c.id AND (l.boardId IS NULL OR l.boardId=c.boardId) AND ' +
     SearchColumnContains('l.title', Text) + ') OR EXISTS(SELECT 1 FROM checklist_items i JOIN checklists l ON l.id=i.checklistId ' +
     'AND l.cardId=c.id WHERE i.cardId=c.id AND (l.boardId IS NULL OR l.boardId=c.boardId) AND ' +
+    '(i.boardId IS NULL OR i.boardId=c.boardId) AND ' +
     SearchColumnContains('i.title', Text) + '))';
 end;
 

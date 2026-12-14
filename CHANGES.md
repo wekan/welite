@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify literal card text filtering and board access. The shared macOS WebKit test passed in both apps. Text filtering checks the checklist item’s board as well as the checklist’s board.
+
 - Verify that switching to Calendar preserves the direct-subtasks filter. Both apps passed the macOS WebKit test for a direct subtask stored through parentIds, with the parent and grandchild excluded from events.
 
 - Keep list-age and parent filters when switching calendar views. The focused macOS WebKit test passed in both apps and verifies the list-age filter still excludes older cards from Calendar events.
