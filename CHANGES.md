@@ -2,6 +2,8 @@
 
 ## List Sync copy coverage
 
+- All eight shared macOS WebKit tests for List Sync copy and import passed, covering card, list, swimlane and board copies, reuse of a configured destination list, and repeated REST board import. [Shared spec revision](https://github.com/wekan/weddy/commit/9b42913).
+
 - Shared macOS WebKit coverage verifies that two REST imports of the same board create distinct board, list and card IDs and that both imports discard the original List Sync bindings. [Shared test](https://github.com/wekan/weddy/commit/9b42913d745f1306470260d8edf3c21a6d6039bc).
 
 - Shared macOS WebKit coverage verifies that REST board import preserves card content while discarding external issue bindings and synchronization state. [Shared test](https://github.com/wekan/weddy/commit/a9f48be3b31e8195d18eecd16ec73df631ca5781).
