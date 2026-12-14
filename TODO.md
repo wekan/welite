@@ -235,9 +235,9 @@ so a WeKan link opens the same page in WeLite.
   Extend cross-line multiline alternatives to nested variable-width branches.
   Extend unbounded repeats to nullable bodies with
   more complex capture layouts or alternatives with different consuming widths.
-  Extend repeat coverage beyond the current subject-length and memory budgets,
-  including wider lazy ranges with multiple required iterations and
-  nullable bodies beyond optional sequences;
+  Extend repeat coverage beyond the current subject-length and memory budgets.
+  Remaining cases include lazy ranges whose required iterations still exceed
+  the expansion budget and nullable bodies beyond the tested nested optional sequences;
   the remaining minicard badges,
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
