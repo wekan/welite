@@ -866,7 +866,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist text layout
 
-- HTML5 checklist text uses the available card width and wraps long words. The shipped stylesheet passed wide and narrow layout checks on macOS Chromium and WebKit.
+- HTML5 checklist text uses the available card width and wraps long words. The shipped stylesheet passed wide and narrow layout checks on macOS Chromium and WebKit. The shared macOS WebKit test opens a real card at desktop and mobile widths and checks that checklist paragraphs fill the item title and wrap long words without horizontal overflow.
 
 ## Card custom field editor
 

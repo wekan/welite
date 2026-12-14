@@ -1374,3 +1374,4 @@ minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: a linked ca
 minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: a user with many earlier folds, after a reconnect (#6919)
 minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: one shared list header row, first swimlane, after a reconnect (#6919)
 minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: one shared list header row, second swimlane, after a reconnect (#6919)
+weddy-specs/checklist-item-width.e2e.js
