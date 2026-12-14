@@ -1,5 +1,9 @@
 # ChangeLog
 
+## String Template regex
+
+- Wide nullable String Template repeats now preserve the last capture across fixed literal alternatives of different widths in WeLite's portable matcher. The full portable regression suite passed with PCRE2 loading disabled. Shared macOS WebKit coverage passed on minicards and card details in both apps. [Matcher](https://github.com/wekan/welite/commit/cdbebacc9b1a80e86e3b06b5a1d1f0e287cbbbb8). [Shared test](https://github.com/wekan/weddy/commit/ab005be425f3321f83729a17831c7aa91dc41a6d).
+
 ## Card copy dialog
 
 - The shared [card copy dialog test](https://github.com/wekan/wekan/blob/1e44a1ffc174b4e7070c4421e4a67e0cd45f9f3f/tests/playwright/specs/card-copy-boundary.e2e.js#L59) passed in macOS WebKit on both apps. The dialog creates one card with the new title and preserves the source title.
