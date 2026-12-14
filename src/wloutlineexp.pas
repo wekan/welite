@@ -639,10 +639,24 @@ begin
     AddStatus(StatusIssues,'New',False,TJSONNull.Create);
     AddStatus(StatusEpics,'New',False,TJSONNull.Create);
     Milestones:=TJSONArray.Create; Dump.Add('milestones',Milestones);
+    if Board.Get('_taigaScoped',False) then
+    begin
+      Cards:=Board.Arrays['cards'];
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[I];
+        if Card.Get('archived',False) then Continue;
+        Planning:=Card.Get('scrum',TJSONObject(nil));
+        if Planning=nil then Continue;
+        Key:=Planning.Get('sprintId','');
+        if (Key<>'') and (Sprints.Find(Key)=nil) then Sprints.Add(Key,'');
+      end;
+    end;
     Rows:=Board.Get('scrumSprints',TJSONArray(nil));
     if Rows<>nil then for I:=0 to Rows.Count-1 do
     begin
       Row:=Rows.Objects[I];
+      if Board.Get('_taigaScoped',False) and (Sprints.Find(Row.Get('_id',''))=nil) then Continue;
       Start:=DateText(Row.Get('plannedStart',''),ISODate);
       Finish:=DateText(Row.Get('plannedEnd',''),ISODate);
       if (Start='') or (Finish='') or (Finish<Start) or (Row.Get('state','')='cancelled') then Continue;
@@ -654,6 +668,7 @@ begin
     if Rows<>nil then for I:=0 to Rows.Count-1 do
     begin
       Row:=Rows.Objects[I];
+      if Board.Get('_taigaScoped',False) and (Sprints.Find(Row.Get('_id',''))=nil) then Continue;
       Start:=DateText(Row.Get('plannedStart',''),ISODate);
       Finish:=DateText(Row.Get('plannedEnd',''),ISODate);
       if (Start='') or (Finish='') or (Finish<Start) or (Row.Get('state','')='cancelled') then Continue;
@@ -676,7 +691,7 @@ begin
         end;
         MilestoneSlugs.Add(Key,True);
       end;
-      Sprints.Add(Row.Get('_id',''),Name);
+      Sprints.Strings[Row.Get('_id','')]:=Name;
       Milestones.Add(TJSONObject.Create(['name',Name,'slug',Key,'estimated_start',Start,
         'estimated_finish',Finish,'owner',TJSONNull.Create,'closed',Row.Get('state','')='closed',
         'created_date',Stamp,'modified_date',Stamp,'order',Milestones.Count+1,'disponibility',0,'watchers',TJSONArray.Create]));

@@ -4286,6 +4286,7 @@ begin
         ScopeBoardExport(Payload,LaneId,ListId,CardId,'',True);
         if Format='jira' then Payload.Add('_jiraScoped',True);
         if Format='asana' then Payload.Add('_asanaScoped',True);
+        if Format='taiga' then Payload.Add('_taigaScoped',True);
         if MatchStr(Format,['openproject','jira']) then PruneScopedIssueLabels(Payload);
         PruneExportCardLinks(Payload);
       end;

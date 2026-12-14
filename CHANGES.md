@@ -618,6 +618,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
+- Scoped Taiga exports include only milestones referenced by exported cards. The two shared Taiga regressions passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9a94fa5b1f8c8191d29bd7dab8f0f501072dc4ba).
+
 - Taiga exports reserve original milestone slugs before generating new ones, so an earlier sprint cannot take the slug of a later imported milestone. Both shared Taiga regressions passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f3952fe3422ed08e672f65c829fe5a088dc3307d).
 
 - Taiga milestone exports keep generated slugs within 50 characters when duplicate names require a suffix. The shared round-trip passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b98e1525c398eee836555647b60571f61c674a6e).
