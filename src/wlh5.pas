@@ -17952,7 +17952,7 @@ const
   QueryFields: array[0..5] of string = ('labels', 'xlabels', 'member', 'assignee', 'creator', 'parent');
 var Sets: TJSONObject; Values: TJSONArray; Seen: TStringList;
     Field, Created, Modified, Due, LabelMode, DaysFrom, DaysTo, MovedFrom, MovedTo, Value, Item: string;
-    i: Integer; Parsed: TDateTime;
+    i, ColumnDays: Integer; Parsed: TDateTime;
   function Param(const Key: string): string;
   begin Result := HTTPDecode(Fields.Values[Key]); end;
   function ValidDay(const Day: string): Boolean;
@@ -17962,6 +17962,13 @@ var Sets: TJSONObject; Values: TJSONArray; Seen: TStringList;
   end;
 begin
   Result := nil;
+  ColumnDays := 7;
+  if Param('columnAgeList') <> '' then
+  begin
+    ColumnDays := StrToIntDef(Param('columnAgeDays'), 0);
+    if (ColumnDays < 1) or (ColumnDays > 365000) or
+      (Pos(#0, Param('columnAgeList')) > 0) or (Length(Param('columnAgeList')) > 256) then Exit;
+  end;
   Field := Param('dateField');
   if Field = '' then Field := 'createdAt';
   Created := Param('createdRecency');
@@ -18006,7 +18013,7 @@ begin
       TJSONObject.Create(['field', Field, 'from', DaysFrom, 'to', DaysTo, 'includeMissing', Param('dateMissing') = '1']),
       'movementDate', TJSONObject.Create(['field', 'createdAt', 'from', MovedFrom, 'to', MovedTo, 'includeMissing', False]),
       'dateRecency', TJSONObject.Create(['createdAt', Created, 'modifiedAt', Modified]),
-      'columnAge', TJSONObject.Create(['listId', Param('columnAgeList'), 'days', StrToIntDef(Param('columnAgeDays'), 7)])]);
+      'columnAge', TJSONObject.Create(['listId', Param('columnAgeList'), 'days', ColumnDays])]);
     Sets := nil;
     if Due = '' then Result.Add('due', TJSONNull.Create) else Result.Add('due', Due);
   finally
