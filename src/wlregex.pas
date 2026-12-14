@@ -2681,7 +2681,7 @@ var
             Atom.Lazy:=False;
             Atom.Quantified:=False;
             Atom.Assertion:=False;
-            if not ReadQuantifier or (Atom.Minimum<1) or (Atom.Maximum=MaxInt) then Exit(False);
+            if not ReadQuantifier or (Term.BodyWidth=0) then Exit(False);
           end
           else
           begin
