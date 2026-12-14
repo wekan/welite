@@ -2029,7 +2029,7 @@ end;
 
 procedure PerformAction(const T: TWLTenant; const A: TActivity; Act: TJSONObject);
 var Db: TWLDb; Kind, Field, Text, Id, Checklist, Scope, Stamp, Table, JoinKind, Key: string; Vars: TStringList;
-  Card, R: TWLRows; Users: TStringArray; U: string; i: Integer; Items: TStringArray; Remove: Boolean;
+  Card, R: TWLRows; Users: TStringArray; U: string; i: Integer; Items, AddedItems: TStringArray; Remove: Boolean;
 begin
   Db := T.Db;
   Kind := Str(Act, 'actionType');
@@ -2113,16 +2113,27 @@ begin
             Q(A.CardId) + '),' + Stamp + ',' + Stamp + '); ' +
             ActivitySql('addChecklist', A.UserId, A.CardId, '{"checklistId":"' + StringToJSONString(Checklist) + '","checklistName":"' +
             StringToJSONString(Text) + '"}');
+          AddedItems:=nil;
           if Kind = 'addChecklistWithItems' then
           begin
             Items := SubstituteVars(Str(Act, 'checklistItems'), Vars).Split([',']);
             for i := 0 to High(Items) do
               if Trim(Items[i]) <> '' then
+              begin
+                Id:=NewId;
+                SetLength(AddedItems,Length(AddedItems)+1);
+                AddedItems[High(AddedItems)]:=Id;
                 Field := Field + 'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,isFinished,createdAt,modifiedAt) VALUES(' +
-                  Q(NewId) + ',' + Q(Checklist) + ',' + Q(A.CardId) + ',' + Q(Card[0][0]) + ',' + Q(Trim(Items[i])) + ',' + IntToStr(i) + ',0,' +
+                  Q(Id) + ',' + Q(Checklist) + ',' + Q(A.CardId) + ',' + Q(Card[0][0]) + ',' + Q(Trim(Items[i])) + ',' + IntToStr(i) + ',0,' +
                   Stamp + ',' + Stamp + '); ';
+              end;
           end;
-          Db.Exec(Field + 'COMMIT;');
+          if Db.Exec(Field + 'COMMIT;') then
+          begin
+            RecordAddedChecklist(Db,A.UserId,Card[0][0],A.CardId,Checklist);
+            for Id in AddedItems do RecordAddedChecklist(Db,A.UserId,Card[0][0],A.CardId,Id,True);
+          end
+          else Db.Exec('ROLLBACK;');
         end;
       'removeChecklist':
         begin

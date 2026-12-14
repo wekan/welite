@@ -343,6 +343,7 @@ function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:strin
 // that is text. Each returns the HTTP status (200 when done) and sends nothing.
 function EditViewChecklistText(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId,
   Text, Token: string; ReadOnly: Boolean; out Output: TJSONObject): Integer;
+procedure RecordAddedChecklist(Db:TWLDb;const UserId,BoardId,CardId,EntityId:string; IsItem:Boolean=False);
 function CreateViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out ChecklistId,Error:string):Integer;
 function AddViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,Title:string;out ItemId,Error:string):Integer;
 function ToggleViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,ItemId:string;out Error:string):Integer;
@@ -22872,6 +22873,29 @@ begin
     Result:=Result+NotificationsSql(Db,UserId,BoardId,Rows[0][0],CardId,'',ActivityId,Kind);
 end;
 
+procedure RecordAddedChecklist(Db:TWLDb;const UserId,BoardId,CardId,EntityId:string; IsItem:Boolean);
+var Rows:TWLRows; Snapshot:TJSONObject; EntityType,TableName,ItemFields:string;
+begin
+  EntityType:='checklist'; TableName:='checklists'; ItemFields:='';
+  if IsItem then
+  begin
+    EntityType:='checklistItem'; TableName:='checklist_items';
+    ItemFields:=',''checklistId'',checklistId,''isFinished'',json(CASE WHEN isFinished=1 THEN ''true'' ELSE ''false'' END)';
+  end;
+  try
+    Rows:=Db.Query('SELECT json_object(''_id'',id,''boardId'',boardId,''cardId'',cardId,''title'',title,''sort'',sort,'+
+      '''dueAt'',dueAt,''createdAt'',createdAt,''modifiedAt'',modifiedAt'+ItemFields+') FROM '+TableName+' WHERE id='+
+      QuotedStr(EntityId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+';');
+    if Length(Rows)<>1 then Exit;
+    Snapshot:=TJSONObject.Create(['document',GetJSON(Rows[0][0])]);
+    try
+      RecordHistoryRow(Db,UserId,BoardId,EntityType,EntityId,'checklists','added',nil,Snapshot,'','',CardId);
+    finally Snapshot.Free;end;
+  except
+    // History never fails the creation it records.
+  end;
+end;
+
 function CreateViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out ChecklistId,Error:string):Integer;
 var Stamp:string;
 begin
@@ -22887,6 +22911,7 @@ begin
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists','entry.id='+QuotedStr(ChecklistId),
       'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');ChecklistId:='';Error:='Could not create checklist';Exit(500);end;
+  RecordAddedChecklist(T.Db,UserId,BoardId,CardId,ChecklistId);
 end;
 
 function AddViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,Title:string;out ItemId,Error:string):Integer;
@@ -22904,6 +22929,7 @@ begin
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items','entry.id='+QuotedStr(ItemId),
       'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');ItemId:='';Error:='Could not create checklist item';Exit(500);end;
+  RecordAddedChecklist(T.Db,UserId,BoardId,CardId,ItemId,True);
 end;
 
 procedure RecordChecklistCompletionEdit(Db:TWLDb;const UserId,BoardId,CardId,ItemId:string;
@@ -24278,7 +24304,7 @@ end;
 // GET checklists of a card / POST create a checklist
 procedure ApiCardChecklists(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId, BoardId, CardId, Title, Id, Due, Sql, Stamp, ItemTitle, ItemId: string;
-  Body:TJSONObject;Value,Items,Item:TJSONData;i,Count:Integer;Rows:TWLRows;
+  Body:TJSONObject;Value,Items,Item:TJSONData;i,Count:Integer;Rows:TWLRows;AddedItems:TStringArray;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -24320,11 +24346,12 @@ begin
           QuotedStr(Id)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+',0,'+Stamp+','+Stamp+','+Due+'); ';
         Sql:=Sql+CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists',
           'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)');
+        SetLength(AddedItems,Count);
         for i:=0 to Count-1 do
         begin
           Item:=Items;if Items.JSONType=jtArray then Item:=Items.Items[i];
           if (Item.JSONType<>jtString) or (Pos(#0,Item.AsString)>0) then raise Exception.Create('Invalid checklist item');
-          ItemTitle:=Item.AsString;ItemId:=NewId;
+          ItemTitle:=Item.AsString;ItemId:=NewId;AddedItems[i]:=ItemId;
           Sql:=Sql+'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('+
             QuotedStr(ItemId)+','+QuotedStr(Id)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+
             QuotedStr(ItemTitle)+','+IntToStr(i)+','+Stamp+','+Stamp+'); '+
@@ -24334,6 +24361,8 @@ begin
       except SendJson(aResponse,'{"error":"Invalid checklist title, items or dueAt"}',400);Exit;end;
       if not T.Db.Exec(Sql+'COMMIT;') then
       begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create checklist');Exit;end;
+      RecordAddedChecklist(T.Db,UserId,BoardId,CardId,Id);
+      for i:=0 to High(AddedItems) do RecordAddedChecklist(T.Db,UserId,BoardId,CardId,AddedItems[i],True);
       SendJson(aResponse,Format('{"_id":%s}',[AnsiQuotedStr(Id,'"')]));
     finally Body.Free;end;
     Exit;
@@ -24496,6 +24525,7 @@ begin
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items',
       'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create checklist item');Exit;end;
+  RecordAddedChecklist(T.Db,UserId,BoardId,CardId,Id,True);
   SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
 end;
 
