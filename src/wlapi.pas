@@ -327,7 +327,7 @@ function ViewUsersUpdate(Db:TWLDb;const UserId,Content:string):Integer;
 // notification of the user read now, or none left.
 function MarkAllNotificationsRead(Db:TWLDb;const UserId:string):Boolean;
 function DeleteAllNotifications(Db:TWLDb;const UserId:string):Boolean;
-function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string):Integer;
+function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string; RecordMove:Boolean=True):Integer;
 function SetViewProfileValue(const T:TWLTenant;const UserId,Map,BoardId,Key,JsonValue:string;out Error:string):Integer;
 // WeKan's comment capability (models/lib/boardRoleCapabilities.js): a site
 // admin, or an active member who may read the board and whose role may
@@ -22818,7 +22818,7 @@ begin
   end;
 end;
 
-function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string):Integer;
+function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string;RecordMove:Boolean):Integer;
 var Source,Target,Checklist,Items,Sql,Stamp,CopyId:string; Before,After:TJSONObject;
 begin
   if (ChecklistId='') or (DestinationBoard='') or (DestinationCard='') then
@@ -22855,7 +22855,7 @@ begin
       ' AND json_extract(data_json,''$.checklistId'')='+QuotedStr(ChecklistId)+'; ';
   if not T.Db.Exec(Sql+'UPDATE cards SET modifiedAt='+Stamp+' WHERE id IN ('+Source+','+Target+'); COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not transfer checklist';Exit(409);end;
-  if not CopyList and (BoardId=DestinationBoard) then
+  if RecordMove and not CopyList and (BoardId=DestinationBoard) then
   begin
     Before:=TJSONObject.Create(['field','checklistCard','value',CardId]);
     After:=TJSONObject.Create(['field','checklistCard','value',DestinationCard]);

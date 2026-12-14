@@ -4334,6 +4334,41 @@ begin
   end;
 end;
 
+function ReplayChecklistCard(Db:TWLDb; const UserId,BoardId,ChecklistId,Direction:string;
+  Row:TJSONObject; Readable:THistoryScope):Integer;
+var Source,Destination:TJSONData; SourceCard,DestinationCard,Error:string; Tenant:TWLTenant;
+
+  function ReadCard(Snapshot:TJSONData; out CardId:string):Integer;
+  var ScopeRow:TJSONObject;
+  begin
+    if not (Snapshot is TJSONObject) or (Str(TJSONObject(Snapshot),'field')<>'checklistCard') then Exit(0);
+    CardId:=Str(TJSONObject(Snapshot),'value');
+    if (CardId='') or (Pos(#0,CardId)>0) then Exit(0);
+    ScopeRow:=TJSONObject.Create(['boardId',BoardId,'cardId',CardId]);
+    try
+      if not Readable.Readable(ScopeRow) then Exit(-1);
+    finally ScopeRow.Free;end;
+    if not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'history:checklist-card') then Exit(-1);
+    Result:=1;
+  end;
+
+begin
+  Source:=Row.Find('previousContent'); Destination:=Row.Find('newContent');
+  if Direction='undo' then
+  begin Source:=Row.Find('newContent'); Destination:=Row.Find('previousContent'); end;
+  Result:=ReadCard(Source,SourceCard);
+  if Result<>1 then Exit;
+  Result:=ReadCard(Destination,DestinationCard);
+  if Result<>1 then Exit;
+  if SourceCard=DestinationCard then Exit(0);
+  Tenant:=Default(TWLTenant); Tenant.Db:=Db;
+  case TransferViewChecklist(Tenant,UserId,BoardId,SourceCard,ChecklistId,BoardId,DestinationCard,False,Error,False) of
+    200: Result:=1;
+    403: Result:=-1;
+    else Result:=-2;
+  end;
+end;
+
 function ReplayChecklistItemPosition(Db:TWLDb; const UserId,BoardId,ItemId,Direction:string;
   Row:TJSONObject; Readable:THistoryScope):Integer;
 var SourceCard,DestinationCard,SourceList,DestinationList,SourceSort,DestinationSort,Scope,Guard:string;
@@ -4446,6 +4481,8 @@ begin
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(ReplayChecklistItemLifecycle(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction, Direction='redo'));
   Field := Str(TJSONObject(Content), 'field');
+  if (EntityType='checklist') and (Group='checklists') and (Field='checklistCard') and (Direction<>'restore') then
+    Exit(ReplayChecklistCard(Db,UserId,BoardId,EntityId,Direction,Row,Readable));
   if (EntityType='checklistItem') and (Group='checklists') and (Field='checklistPosition') then
     Exit(ReplayChecklistItemPosition(Db,UserId,BoardId,EntityId,Direction,Row,Readable));
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
