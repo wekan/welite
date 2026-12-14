@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Shared macOS WebKit coverage verifies undo and redo for copied checklists in both apps. The original stays in place, and redo restores the copied checklist’s visibility and item completion and assignment.
+
 - Copying a checklist records the copy and its items in the destination card’s History, including checklist visibility, item completion, and assignee. Both focused macOS WebKit tests passed in both apps.
 
 - Cross-board checklist History labels departures and arrivals separately using the existing translations. Both focused macOS WebKit tests passed in both apps.
