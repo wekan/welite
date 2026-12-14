@@ -14,7 +14,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## GitLab planning export
 
-- GitLab export omits dates when an iteration or milestone ends before it starts and preserves the assignment. The shared macOS WebKit test passed in both apps.
+- GitLab export omits dates when an iteration or milestone ends before it starts and preserves the assignment. The test also verifies that one-day iterations and milestones keep both dates and that cancelled planning is omitted. The shared macOS WebKit test passed in both apps.
 
 ## Linear CSV export
 
