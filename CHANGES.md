@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- The shared Asana regression verifies that Subtasks exports parent links and Checklists exports embedded checklist items. Both field selections passed independently in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/afd38a020b6867180cba51779e9f56128d148653).
+
 - Asana exports retain explicit task completion when Dates is deselected and omit the completion timestamp. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/955b2672233e71a982d732f9c6d9e7e52c0304e9).
 
 - The shared Asana round-trip verifies that the task permalink survives alongside the notes in the card description. It passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/a524c8b53b13166dc8b64232a738f56e93f7506c).
