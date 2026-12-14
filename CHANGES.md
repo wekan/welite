@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify History replay when clearing vote questions. Saving an empty question hides voting, and undo restores the question with its ballots. All five shared macOS WebKit voting History tests passed in both apps.
+
 - Verify History replay of the first saved vote question. Undo hides voting and redo brings it back while retaining ballots. All five shared macOS WebKit voting History tests passed in both apps.
 
 - Save vote questions with History. The `cards.setVoteQuestion` method preserves ballots and records question edits. All four shared macOS WebKit voting History tests passed in both apps.
