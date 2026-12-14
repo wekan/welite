@@ -3448,6 +3448,31 @@ var
     Output:=Output+Text;
   end;
 
+  function ReplaceSingleLetterAlternatives:Boolean;
+  var I:SizeInt;
+    Simplified:string;
+  begin
+    Result:=False;
+    if (Pos(#92,Pattern)>0) or (Pos('[',Pattern)>0) or (Pos('(?',Pattern)=0) then Exit;
+    Simplified:='';
+    I:=1;
+    while I<=Length(Pattern) do
+      if (I+6<=Length(Pattern)) and (Copy(Pattern,I,3)='(?:') and
+         (Pattern[I+3] in ['a'..'z','A'..'Z']) and (Pattern[I+4]='|') and
+         (Pattern[I+5] in ['a'..'z','A'..'Z']) and (Pattern[I+6]=')') then
+      begin
+        Simplified:=Simplified+'['+Pattern[I+3]+Pattern[I+5]+']';
+        Inc(I,7);
+      end
+      else
+      begin
+        Simplified:=Simplified+Pattern[I];
+        Inc(I);
+      end;
+    if Simplified<>Pattern then
+      Result:=ReplaceFrom(Value,Simplified,Flags,Replacement,Output,SearchByte);
+  end;
+
 begin
   Result:=False; Output:='';
   if (Length(Pattern)>800) or (Length(UTF8Decode(Pattern))>200) or
@@ -3466,7 +3491,7 @@ begin
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
     ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceCapturedLiteralAlternatives(Pattern) or
     ((Copy(Pattern,1,6)='(*UCP)') and ReplaceCapturedLiteralAlternatives(Copy(Pattern,7,MaxInt),True)) or
-    ReplaceAlternatives(Pattern) then Exit(True);
+    ReplaceAlternatives(Pattern) or ReplaceSingleLetterAlternatives then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
