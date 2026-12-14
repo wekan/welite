@@ -18,6 +18,20 @@ def sample_pdf(*pages, win_ansi=False):
             b'/Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>' % content,
             b'<< /Length %d >>\nstream\n' % len(text) + text + b'\nendstream',
         ])
+    return encode_pdf(objects)
+
+
+def image_only_pdf():
+    image = b'q 40 0 0 40 50 100 cm BI /W 1 /H 1 /CS /RGB /BPC 8 ID \xff\x00\x00 EI Q'
+    return encode_pdf([
+        b'<< /Type /Catalog /Pages 2 0 R >>',
+        b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R >>',
+        b'<< /Length %d >>\nstream\n' % len(image) + image + b'\nendstream',
+    ])
+
+
+def encode_pdf(objects):
     pdf = bytearray(b'%PDF-1.4\n')
     offsets = []
     for number, body in enumerate(objects, 1):

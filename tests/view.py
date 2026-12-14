@@ -27,7 +27,7 @@ from contextlib import closing
 from pathlib import Path
 from urllib.parse import unquote, urlencode
 
-from pdffixture import sample_pdf
+from pdffixture import image_only_pdf, sample_pdf
 
 ROOT = Path(__file__).resolve().parents[1]
 FPC = os.environ.get('FPC', 'fpc')
@@ -310,6 +310,7 @@ def http_checks(server, tmp, backend):
                 ('application/pdf', pdf_bytes, pdf_matches),
                 ('application/octet-stream', pdf_bytes, pdf_matches),
                 ('application/pdf', sample_pdf(b''), []),
+                ('application/pdf', image_only_pdf(), []),
                 ('application/pdf', b'%PDF-1.4\nPDF indexed quartz', []),
             ]:
                 status, _, page, _ = upload('document.pdf', mime, payload, owner)

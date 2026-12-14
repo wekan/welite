@@ -2,7 +2,7 @@
 
 ## PDF search indexing
 
-- The macOS HTTP test verifies that a valid blank PDF remains downloadable byte for byte without adding search results, with linked and CLI SQLite.
+- The macOS HTTP test verifies that blank and image-only PDFs remain downloadable byte for byte without adding search results, with linked and CLI SQLite.
 
 - The macOS HTTP test verifies that text from both PDF pages is searchable, including accented text and a phrase spanning the page break, after upload and disappears from search when the attachment is deleted, with linked and CLI SQLite.
 
