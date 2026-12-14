@@ -96,7 +96,7 @@ begin
       Tags:=TJSONArray.Create;
       Task:=TJSONObject.Create(['gid',Id,'name',Card.Get('title',''),'notes',Card.Get('description',''),
         'completed',Card.Get('dueComplete',ClosedList.Exec(Section)),'memberships',TJSONArray.Create([
-          TJSONObject.Create(['section',TJSONObject.Create(['name',Section])])]),'tags',Tags]);
+          TJSONObject.Create(['section',TJSONObject.Create(['gid',Card.Get('listId',''),'name',Section])])]),'tags',Tags]);
       Tasks.Add(Task);
       Index.Add(Id,Tasks.Count-1);
       if Task.Get('completed',False) then CopyText('endAt','completed_at');
