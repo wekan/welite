@@ -40,6 +40,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Card details now let users toggle whether a checklist appears on the minicard. History records the change and can restore it. All eight shared checklist History tests passed in macOS WebKit in both apps, covering checklist and item titles, item completion, visibility and bulk edit summaries. The regression checks that checklist items appear after enabling the option, disappear after disabling it, and return after a History restore. Undo and redo also restore the expected minicard visibility.
 
+## Attachment upload History
+
+- New attachment uploads record their filenames in History. Both shared macOS WebKit attachment History tests passed in both apps.
+
 ## Comment History
 
 - Undo and redo comment creation from History. Undo preserves an edited comment and redo restores the original ID, author and text. All six shared macOS WebKit comment History tests passed in both apps.

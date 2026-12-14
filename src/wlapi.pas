@@ -26847,7 +26847,7 @@ end;
 function StoreAttachment(const T:TWLTenant;const UserId,BoardId,Sw,Lst,Crd,FileName,FileType:string; Content:TStream;
   out Id:string;RequireLiveCard:Boolean):Boolean;
 var Path,Sql,Guard,SearchText,MediaType:string;Policy:TFieldPolicy;OwnsPath:Boolean;FileSize,OriginalPosition:Int64;Destination:TFileStream;
-  Preview:TJSONObject;Stamp:TDateTime;
+  Preview,Snapshot:TJSONObject;Stamp:TDateTime;
 begin
   Id:=NewId;
   Path:=StoreFilePath(T.FilesDir,'attachme',Id);
@@ -26913,6 +26913,14 @@ begin
     T.Db.Exec('ROLLBACK;');
     if OwnsPath and FileExists(Path) then DeleteFile(Path);
     Exit(False);
+  end;
+  try
+    Snapshot:=TJSONObject.Create(['document',TJSONObject.Create(['_id',Id,'name',FileName])]);
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,'attachment',Id,'attachments','added',nil,Snapshot,'','',Crd);
+    finally Snapshot.Free;end;
+  except
+    // History never fails the registered upload.
   end;
   Result:=True;
 end;
