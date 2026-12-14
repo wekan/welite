@@ -588,6 +588,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- The shared Pivotal regression verifies that an imported iteration keeps its number even when a local sprint sorts earlier and would otherwise take that number. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c16478835f802d59d3b5d73e8b3b3addac947e58).
+
 - Pivotal CSV exports preserve original iteration numbers when available and reserve them before numbering local sprints. The shared regression verified original number retention through reimport in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/51b1bd5551ae44342cc2270c4388055ef6101210).
 
 - Pivotal CSV leaves both dates blank when an iteration ends before it starts and preserves the story assignment. Reimport restores the story in a planned iteration with both dates unset. The shared macOS WebKit test passed in both apps.
