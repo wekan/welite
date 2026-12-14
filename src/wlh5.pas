@@ -9607,6 +9607,20 @@ end;
 function SaveCardVotingSettings(Db:TWLDb; const UserId:string; Args:TJSONArray; const Method:string; out Answer:string):Integer;
 var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp,Expression:string;
   Clear,RemoveSettings,RemoveDeadline,SetDeadline:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate,DateArg:TJSONData; EndDate:TDateTime; Millis:Int64;
+  function Snapshot(const Value:string):TJSONObject;
+  var Data:TJSONData; StampDate:TDateTime;
+  begin
+    Data:=GetJSON(Value);
+    if Key<>'end' then Exit(TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,Data])]));
+    try
+      if (Data is TJSONString) and TryISO8601ToDate(Data.AsString,StampDate,True) then
+        Result:=TJSONObject.Create(['field',Field+'.end','value',
+          DateTimeToUnix(StampDate,True)*1000+MilliSecondOf(StampDate),'isDate',True])
+      else
+        Result:=TJSONObject.Create(['field',Field+'.end','value',TJSONNull.Create]);
+    finally Data.Free;end;
+  end;
+
 begin
   Answer:='{"error":"Match.Error","reason":"Expected a card ID and numeric estimate"}';
   RemoveSettings:=(Method='cards.unsetVote') or (Method='cards.unsetPoker');
@@ -9711,10 +9725,10 @@ begin
     Expression:='json_set('+Expression+',''$.vote.public'',json('+QuotedStr(PublicVote)+'))';
   Mutation:='UPDATE cards SET extra_json='+Expression+',modifiedAt='+Stamp+
     ',dateLastActivity='+Stamp+' WHERE '+Scope+'; ';
-  Previous:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,GetJSON(Prior)])]);
-  Next:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,GetJSON(NextValue)])]);
+  Previous:=Snapshot(Prior);
+  Next:=Snapshot(NextValue);
   try
-    if (Prior=NextValue) or RemoveDeadline or SetDeadline then
+    if Prior=NextValue then
     begin
       if not Db.Exec(Mutation) then Exit(500);
     end
@@ -18838,6 +18852,7 @@ begin
   if ((Values.Get('field', '') = 'dueAt') and MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem'])) or
     ((Row.Get('entityType', '') = 'card') and (Row.Get('group', '') = 'dates') and
     MatchStr(Values.Get('field', ''), ['receivedAt', 'startAt', 'dueAt', 'endAt'])) or
+    MatchStr(Values.Get('field', ''), ['vote.end', 'poker.end']) or
     ((Row.Get('group', '') = 'lifecycle') and (Values.Get('field', '') = 'deletedAt') and
       MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane'])) then
   begin
@@ -19236,6 +19251,8 @@ begin
                 'list': GroupLabel := Words.Text('list', 'List');
                 'swimlane': GroupLabel := Words.Text('swimlane', 'Swimlane');
               end;
+            'vote.end': GroupLabel := Words.Text('editVoteEndDatePopup-title', 'Change vote end date');
+            'poker.end': GroupLabel := Words.Text('editPokerEndDatePopup-title', 'Change Planning Poker vote end date');
             'receivedAt', 'startAt', 'dueAt', 'endAt':
               if (RowField = 'dueAt') and MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem']) then
                 GroupLabel := Words.Text('card-due', 'Due')
