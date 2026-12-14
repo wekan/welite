@@ -1,5 +1,9 @@
 # ChangeLog
 
+## Card copy dialog
+
+- The shared [card copy dialog test](https://github.com/wekan/wekan/blob/1e44a1ffc174b4e7070c4421e4a67e0cd45f9f3f/tests/playwright/specs/card-copy-boundary.e2e.js#L59) passed in macOS WebKit on both apps. The dialog creates one card with the new title and preserves the source title.
+
 ## History field coverage
 
 - All 21 [shared History field tests](https://github.com/wekan/weddy/commit/ca4c879041769669c5205c6def1f50da6f9ed68b) passed in macOS WebKit on Weddy and WeLite. Coverage includes restoring card text, dates, people and labels, swimlane colors, completion and overtime flags, and exact spent time. The suite also verifies list and swimlane deletion summaries and the back arrow in both text directions.
