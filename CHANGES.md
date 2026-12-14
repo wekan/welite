@@ -2,6 +2,8 @@
 
 ## List Sync copy and import
 
+- Full REST board copies give copied lists fresh List Sync identities and leave source settings, status mappings and card bindings on the original board. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/f6d8283d4353d2db2c1b7f76324ae36da5c4ac12).
+
 - Cross-board swimlane copies leave List Sync status mappings on the original lists. Shared macOS WebKit tests passed for both REST and method copies on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/da1790e70146500b656eba47cca2877ac69e7b06).
 
 - A cross-board REST list copy that reuses a matching destination list preserves that list's own List Sync status mapping. Shared macOS WebKit coverage passed in both apps. [Shared test](https://github.com/wekan/weddy/commit/bfc48dc65583f359bfc508a3e3a835d1ea84863a).
