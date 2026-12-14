@@ -657,7 +657,12 @@ begin
       begin
         Title:=Slug(Name); Key:=Title; Suffix:=2;
         while MilestoneSlugs.Find(Key)<>nil do
-        begin Key:=Title+'-'+IntToStr(Suffix); Inc(Suffix); end;
+        begin
+          Key:=Copy(Title,1,49-Length(IntToStr(Suffix)));
+          if (Key<>'') and (Key[Length(Key)]='-') then Delete(Key,Length(Key),1);
+          Key:=Key+'-'+IntToStr(Suffix);
+          Inc(Suffix);
+        end;
       end;
       MilestoneSlugs.Add(Key,True);
       Sprints.Add(Row.Get('_id',''),Name);

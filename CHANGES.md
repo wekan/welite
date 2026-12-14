@@ -618,6 +618,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
+- Taiga milestone exports keep generated slugs within 50 characters when duplicate names require a suffix. The shared round-trip passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b98e1525c398eee836555647b60571f61c674a6e).
+
 - Taiga export omits sprints whose finish date precedes their start date. A sprint starting and finishing on the same calendar day exports with its card milestone link. The shared macOS WebKit regression passed in both apps.
 
 - A shared macOS WebKit test verified distinct Taiga milestone names and slugs for same-named sprints and confirmed that each card retains its own milestone link. Reimporting two planned milestones restored both sprints and each card’s corresponding assignment. A second export retained the restored milestones’ names, slugs and date ranges. When milestones claimed the same source slug, the export retained it once and assigned distinct slugs to the others. A closed milestone without snapshots was reported as skipped, and its card returned to the backlog.
