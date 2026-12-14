@@ -324,7 +324,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
-- [Copy rendered code blocks from card comments](https://github.com/wekan/caddy-wekan-plugin/commit/d0294106fee9a8a07dbdeb33fb162ace715853c8). Shared macOS WebKit coverage posts a comment, copies its code and verifies confirmation without opening the comment editor.
+- [Copy rendered code blocks from card comments](https://github.com/wekan/caddy-wekan-plugin/commit/d0294106fee9a8a07dbdeb33fb162ace715853c8). Shared macOS WebKit coverage posts a comment, copies its code and verifies confirmation without opening the comment editor. [The test also verifies that ordinary line breaks remain visible alongside rendered code.](https://github.com/wekan/caddy-wekan-plugin/commit/3b5508b5013177a110554746d017ebd11b22a1c9)
 
 - [Verify code copy controls honor plain-source display](https://github.com/wekan/weddy/commit/e04f61fe6a0af2f18eff6ef75181c3c9ba7ac67a). Both apps preserve Markdown fences and omit copy controls in plain-source descriptions, and restore the control when formatted display is enabled again.
 
