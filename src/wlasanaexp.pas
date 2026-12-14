@@ -78,7 +78,20 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
 
   procedure AddMilestones;
   var Releases, Assigned, Links:TJSONArray; Release, Plan, Milestone, Assignments, Provenance:TJSONObject;
-    CardIndex, ReleaseIndex:Integer; ReleaseId, Gid, Stamp:string;
+    CardIndex, ReleaseIndex, AssignmentIndex:Integer; ReleaseId, Gid, Stamp:string;
+
+    procedure AddAssignment(const Id:string);
+    begin
+      if Id='' then Exit;
+      Links:=Assignments.Get(Id,TJSONArray(nil));
+      if Links=nil then
+      begin
+        Links:=TJSONArray.Create;
+        Assignments.Add(Id,Links);
+      end;
+      if (Links.Count=0) or (Links.Objects[Links.Count-1].Get('gid','')<>Gid) then
+        Links.Add(TJSONObject.Create(['gid',Gid]));
+    end;
 
     procedure AddDate(const Src, Dest:string);
     begin
@@ -99,19 +112,11 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
         Plan:=Card.Get('scrum',TJSONObject(nil));
         if Plan=nil then Continue;
         ReleaseId:=Plan.Get('releaseId','');
-        if ReleaseId='' then
-        begin
-          Assigned:=Plan.Get('releaseIds',TJSONArray(nil));
-          if (Assigned<>nil) and (Assigned.Count>0) then ReleaseId:=Assigned.Strings[0];
-        end;
-        if ReleaseId='' then Continue;
-        Links:=Assignments.Get(ReleaseId,TJSONArray(nil));
-        if Links=nil then
-        begin
-          Links:=TJSONArray.Create;
-          Assignments.Add(ReleaseId,Links);
-        end;
-        Links.Add(TJSONObject.Create(['gid',Gid]));
+        AddAssignment(ReleaseId);
+        Assigned:=Plan.Get('releaseIds',TJSONArray(nil));
+        if Assigned<>nil then
+          for AssignmentIndex:=0 to Assigned.Count-1 do
+            if Assigned.Strings[AssignmentIndex]<>ReleaseId then AddAssignment(Assigned.Strings[AssignmentIndex]);
       end;
       for ReleaseIndex:=0 to Releases.Count-1 do
       begin

@@ -7334,7 +7334,7 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
       PlanningLosses:=PlanningLosses+'/data/'+IntToStr(I)+' '+Reason+LineEnding;
   end;
   procedure AssignRelease(const TaskId, ReleaseId: string);
-  var Index: Integer;
+  var Index, K: Integer; Plan:TJSONObject; Ids:TJSONArray;
   begin
     Index:=TaskIndex.Get(TaskId,-1);
     if Index<0 then
@@ -7344,15 +7344,22 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
     end;
     if (TaskId<>ReleaseId) and
       (TJSONObject(Tasks.Items[Index]).Get('resource_subtype','')='milestone') then Exit;
-    if Assignments.Find(TaskId)<>nil then
+    Plan:=Assignments.Get(TaskId,TJSONObject(nil));
+    if Plan=nil then
     begin
-      if Assignments.Get(TaskId,'')<>ReleaseId then
-        AddPlanningLoss('task '+TaskId+' belongs to multiple milestones; kept the first release');
+      Plan:=TJSONObject.Create(['releaseId',ReleaseId]);
+      Assignments.Add(TaskId,Plan);
       Exit;
     end;
-    Assignments.Add(TaskId,ReleaseId);
-    PlanningCards.Add(TJSONObject.Create(['_id',TaskId,
-      'scrum',TJSONObject.Create(['releaseId',ReleaseId])]));
+    if Plan.Get('releaseId','')=ReleaseId then Exit;
+    Ids:=Plan.Get('releaseIds',TJSONArray(nil));
+    if Ids=nil then
+    begin
+      Ids:=TJSONArray.Create([Plan.Get('releaseId','')]);
+      Plan.Add('releaseIds',Ids);
+    end;
+    for K:=0 to Ids.Count-1 do if Ids.Strings[K]=ReleaseId then Exit;
+    Ids.Add(ReleaseId);
   end;
   procedure AddBlocker(const BlockerId: string);
   var K: Integer;
@@ -7612,6 +7619,9 @@ begin
         for J:=0 to DependentTasks.Count-1 do AssignRelease(DependentTasks.Strings[J],Id);
       end;
     end;
+    for I:=0 to Assignments.Count-1 do
+      PlanningCards.Add(TJSONObject.Create(['_id',Assignments.Names[I],
+        'scrum',Assignments.Items[I].Clone]));
     if Releases.Count=0 then Board.Delete('scrumTransfer');
     if Title='' then Title:='Asana tasks';
     Board.Add('title',Title);
