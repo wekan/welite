@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify private Support responses omit the configured title and text. The shared Support tests passed in both apps on macOS WebKit. Signed-out responses show the sign-in message and omit the private title and text.
+
 - Show a message when Support content is empty. The shared Support tests passed in both apps on macOS WebKit.
 
 - Edit Support settings from Admin Appearance. Site admins can set enablement, public visibility, the title and content. Both shared Support tests passed in both apps on macOS WebKit.
