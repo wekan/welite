@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Render location, activity and Planning Poker minicard icons. Shared macOS WebKit coverage verifies all three icons and checks that location and activity stay hidden until enabled.
+
 - Render Story and Task minicard icons. Shared macOS WebKit coverage verifies that the badges show distinct icons and that cards without a kind show neither badge.
 
 - Render WeKan dependency icon choices on minicards. Shared macOS WebKit coverage verifies that all 16 dependency icon choices render.
