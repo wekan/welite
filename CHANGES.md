@@ -1,5 +1,9 @@
 # ChangeLog
 
+## Asana import
+
+- Asana milestones import as Scrum releases with planned and completion dates, original milestone IDs, and card assignments from dependencies and dependents. The shared regression passed in macOS WebKit on WeLite and Weddy. [Shared test](https://github.com/wekan/weddy/commit/b924b9e8d6065e670f3339991257b05dc2c5b8da).
+
 ## Git issue import
 
 - Generated GitLab planning IIDs stay within the safe integer range when an imported IID reserves the maximum value. Both shared planning regressions passed in macOS WebKit on Weddy and WeLite. [Boundary test](https://github.com/wekan/weddy/commit/f0e441f8a668ba133956f3048aa5ad23dbbe65f1).

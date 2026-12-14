@@ -7316,7 +7316,27 @@ end;
 function AsanaImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields: TJSONArray;
+  Transfer, Release, TaskIndex, Assignments, ReverseDependencies: TJSONObject;
+  Releases, PlanningCards, DependentTasks: TJSONArray;
   Tasks, Data, Value, Child: TJSONData; Minutes:Double; I,J: Integer; Id, ListId, Title, Name, CheckId, FieldId, Kind: string;
+  StartText, EndText: string; StartDate, EndDate: TDateTime;
+  function AsanaDate(Obj: TJSONObject; const DateKey, TimestampKey: string): string;
+  begin
+    Result:=Obj.Get(DateKey,'');
+    if Result='' then Result:=Obj.Get(TimestampKey,'');
+  end;
+  procedure AssignRelease(const TaskId, ReleaseId: string);
+  var Index: Integer;
+  begin
+    Index:=TaskIndex.Get(TaskId,-1);
+    if (Index<0) then Exit;
+    if (TaskId<>ReleaseId) and
+      (TJSONObject(Tasks.Items[Index]).Get('resource_subtype','')='milestone') then Exit;
+    if Assignments.Find(TaskId)<>nil then Exit;
+    Assignments.Add(TaskId,ReleaseId);
+    PlanningCards.Add(TJSONObject.Create(['_id',TaskId,
+      'scrum',TJSONObject.Create(['releaseId',ReleaseId])]));
+  end;
   function ChildObject(Obj: TJSONObject; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -7340,7 +7360,14 @@ begin
   if Source is TJSONObject then Tasks:=TJSONObject(Source).Find('data');
   if not (Tasks is TJSONArray) then raise EConvertError.Create('Invalid Asana task export');
   Result:=TJSONObject.Create;
+  TaskIndex:=nil;
+  Assignments:=nil;
+  ReverseDependencies:=nil;
   try
+  try
+    TaskIndex:=TJSONObject.Create;
+    Assignments:=TJSONObject.Create;
+    ReverseDependencies:=TJSONObject.Create;
     Board:=TJSONObject.Create; Result.Add('board',Board);
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
@@ -7350,6 +7377,12 @@ begin
     Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
     Items:=TJSONArray.Create; Board.Add('checklistItems',Items);
     Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
+    Releases:=TJSONArray.Create;
+    PlanningCards:=TJSONArray.Create;
+    Transfer:=TJSONObject.Create(['format','wekan-scrum-2',
+      'settings',TJSONObject.Create(['enabled',True]),'sprints',TJSONArray.Create,
+      'releases',Releases,'cards',PlanningCards]);
+    Board.Add('scrumTransfer',Transfer);
     Title:='';
     for I:=0 to Tasks.Count-1 do
     begin
@@ -7357,6 +7390,18 @@ begin
       Task:=TJSONObject(Tasks.Items[I]);
       Id:=Task.Get('gid','');
       if (Id='') or (Trim(Task.Get('name',''))='') then raise EConvertError.Create('Invalid Asana task identity');
+      if TaskIndex.Find(Id)=nil then TaskIndex.Add(Id,I);
+      Data:=Task.Find('dependents');
+      if Data is TJSONArray then
+        for J:=0 to Data.Count-1 do
+        begin
+          if not (Data.Items[J] is TJSONObject) then Continue;
+          Name:=TJSONObject(Data.Items[J]).Get('gid','');
+          if Name='' then Continue;
+          if ReverseDependencies.Find(Name)=nil then
+            ReverseDependencies.Add(Name,TJSONArray.Create);
+          ReverseDependencies.Arrays[Name].Add(Id);
+        end;
       ListId:='unsectioned'; Name:='Tasks';
       Data:=Task.Find('memberships');
       if Data is TJSONArray then for J:=0 to Data.Count-1 do
@@ -7453,9 +7498,52 @@ begin
         CopyDate(Entry,Comment,'created_at','createdAt');
       end;
     end;
+    for I:=0 to Tasks.Count-1 do
+    begin
+      Task:=TJSONObject(Tasks.Items[I]);
+      Id:=Task.Get('gid','');
+      if (Task.Get('resource_subtype','')<>'milestone') or
+        (TaskIndex.Get(Id,-1)<>I) then Continue;
+      Release:=TJSONObject.Create(['_id',Id,'name',Copy(Trim(Task.Get('name','')),1,200),
+        'notes',Copy(Trim(Task.Get('notes','')),1,10000),'state','planned',
+        'provenance',TJSONObject.Create(['system','asana','recordId',Id])]);
+      Releases.Add(Release);
+      if Task.Get('completed',False) then
+      begin
+        Release.Strings['state']:='released';
+        Name:=Task.Get('completed_at','');
+        if TryISO8601ToDate(Name,EndDate,True) then Release.Add('releasedAt',Name);
+      end;
+      StartText:=AsanaDate(Task,'start_on','start_at');
+      EndText:=AsanaDate(Task,'due_on','due_at');
+      if ((StartText='') or TryISO8601ToDate(StartText,StartDate,True)) and
+        ((EndText='') or TryISO8601ToDate(EndText,EndDate,True)) and
+        ((StartText='') or (EndText='') or (StartDate<=EndDate)) then
+      begin
+        if StartText<>'' then Release.Add('plannedStart',StartText);
+        if EndText<>'' then Release.Add('plannedEnd',EndText);
+      end;
+      AssignRelease(Id,Id);
+      Data:=Task.Find('dependencies');
+      if Data is TJSONArray then
+        for J:=0 to Data.Count-1 do
+          if Data.Items[J] is TJSONObject then
+            AssignRelease(TJSONObject(Data.Items[J]).Get('gid',''),Id);
+      if ReverseDependencies.Find(Id)<>nil then
+      begin
+        DependentTasks:=ReverseDependencies.Arrays[Id];
+        for J:=0 to DependentTasks.Count-1 do AssignRelease(DependentTasks.Strings[J],Id);
+      end;
+    end;
+    if Releases.Count=0 then Board.Delete('scrumTransfer');
     if Title='' then Title:='Asana tasks';
     Board.Add('title',Title);
   except Result.Free; raise; end;
+  finally
+    ReverseDependencies.Free;
+    Assignments.Free;
+    TaskIndex.Free;
+  end;
 end;
 
 function CompareOpenProjectPosition(List:TStringList; Left,Right:Integer):Integer;
