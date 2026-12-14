@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Card move History
+
+- History shows both swimlane names when a card moves within a shared list. A macOS WebKit regression exercises the REST move and verifies that the History row includes the move reason.
+
 ## New card title drafts
 
 - New card composers preserve unfinished titles when closed or reloaded in the same tab, and saving clears only the submitted draft. Shared macOS WebKit tests verify list and account separation. Drafts also persist on the server by account, list, swimlane and composer position. Shared macOS WebKit tests restore and clear a draft from a fresh browser context. Both apps also open, edit and clear Meteor-compatible draft documents in shared FerretDB while preserving other accounts’ drafts.

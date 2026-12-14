@@ -19880,9 +19880,20 @@ begin
       (NewEstimate.JSONType = jtNumber) and (OldEstimate.AsFloat = NewEstimate.AsFloat));
 end;
 
+function HistoryPositionName(Db: TWLDb; Snapshot: TJSONObject; const BoardId, Field, TableName: string): string;
+var Rows: TWLRows;
+begin
+  Result := Snapshot.Get(Field, '');
+  if (Result = '') or (BoardId = '') or (Snapshot.Get('boardId', BoardId) <> BoardId) or
+    (Pos(#0, Result + BoardId) > 0) then Exit;
+  Rows := Db.Query('SELECT title FROM ' + TableName + ' WHERE id=' + QuotedStr(Result) +
+    ' AND boardId=' + QuotedStr(BoardId));
+  if (Length(Rows) = 1) and (Rows[0][0] <> '') then Result := Rows[0][0];
+end;
+
 function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTranslator;
   const DateFormat, UserId: string): string;
-var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLRows; ListId, Reason, SourceBoard: string;
+var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Destination, ListId, Reason, SourceBoard: string;
   function ArrayItemText(Entry:TJSONData;const Field,BoardId:string):string;
   var Id,Scope:string; Names:TWLRows;
   begin
@@ -20262,28 +20273,22 @@ begin
   if Row.Get('group', '') = 'position' then
   begin
     Reason := Values.Get('lastMoveReason', '');
-    ListId := Values.Get('listId', '');
     SourceBoard := Row.Get('boardId', '');
-    if (ListId <> '') and (SourceBoard <> '') and (Values.Get('boardId', SourceBoard) = SourceBoard) and (Pos(#0, ListId + SourceBoard) = 0) then
-    begin
-      Lists := Db.Query('SELECT title FROM lists WHERE id=' + QuotedStr(ListId) +
-        ' AND boardId=' + QuotedStr(SourceBoard) + ';');
-      if Length(Lists) = 1 then Result := Lists[0][0];
-    end;
-    if Result = '' then Result := ListId;
+    Result := HistoryPositionName(Db, Values, SourceBoard, 'listId', 'lists');
     Document := Row.Find('previousContent');
-    if (Document is TJSONObject) and (Result <> '') and
-      (TJSONObject(Document).Get('listId', '') <> ListId) then
+    if Document is TJSONObject then
     begin
-      ListId := TJSONObject(Document).Get('listId', '');
-      if (ListId <> '') and (SourceBoard <> '') and
-        (TJSONObject(Document).Get('boardId', SourceBoard) = SourceBoard) and (Pos(#0, ListId + SourceBoard) = 0) then
+      if TJSONObject(Document).Get('listId', '') <> Values.Get('listId', '') then
       begin
-        Lists := Db.Query('SELECT title FROM lists WHERE id=' + QuotedStr(ListId) +
-          ' AND boardId=' + QuotedStr(SourceBoard) + ';');
-        if (Length(Lists) = 1) and (Lists[0][0] <> '') then ListId := Lists[0][0];
+        ListId := HistoryPositionName(Db, TJSONObject(Document), SourceBoard, 'listId', 'lists');
+        if (ListId <> '') and (Result <> '') then Result := ListId + ' '#$E2#$86#$92' ' + Result;
+      end
+      else if TJSONObject(Document).Get('swimlaneId', '') <> Values.Get('swimlaneId', '') then
+      begin
+        ListId := HistoryPositionName(Db, TJSONObject(Document), SourceBoard, 'swimlaneId', 'swimlanes');
+        Destination := HistoryPositionName(Db, Values, SourceBoard, 'swimlaneId', 'swimlanes');
+        if (ListId <> '') and (Destination <> '') then Result := ListId + ' '#$E2#$86#$92' ' + Destination;
       end;
-      if ListId <> '' then Result := ListId + ' '#$E2#$86#$92' ' + Result;
     end;
     if Reason <> '' then
     begin
