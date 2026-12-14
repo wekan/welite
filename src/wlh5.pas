@@ -20692,6 +20692,7 @@ begin
               (RowGroup = 'customFields') and (MatchStr(RowField, ['customFields', 'vote', 'poker', 'vote.end', 'poker.end']))) or
             (CanRestoreCard and (Row.Get('entityType', '') = 'card') and
               ((RowField = 'title') or (RowField = 'description') or ((RowGroup='attachments') and (RowField='coverId')) or
+                ((RowGroup = 'position') and CanRestoreList) or
                 ((RowGroup = 'title') and (RowField = 'color')) or
                 ((RowGroup = 'lifecycle') and (RowField = 'archived')) or
                 ((RowGroup = 'labels') and (RowField = 'labelIds')) or

@@ -5135,7 +5135,7 @@ begin
 end;
 
 function RestoreCardRow(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
-var Content: TJSONData; Field, CardId, Value, Literal, Group, Scope, ReadField: string; R: TWLRows; Before, After: TJSONObject;
+var Content: TJSONData; Field, CardId, Value, Literal, Group, Scope, ReadField, ReplayError: string; R: TWLRows; Before, After: TJSONObject;
   function MayChange(const BoardId: string): Boolean;
   begin
     Result := BoardCanWrite(Db, UserId, BoardId) or (Length(Db.Query('SELECT 1 FROM board_members WHERE boardId=' + Q(BoardId) +
@@ -5154,6 +5154,32 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   Group := Str(Row, 'group');
   Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(R[0][0]) + ' AND deletedAt IS NULL';
+
+  if Group = 'position' then
+  begin
+    if not BoardCanWrite(Db, UserId, R[0][0]) or
+      not BoardCanWrite(Db, UserId, Str(TJSONObject(Content), 'boardId')) then Exit(-1);
+    R := Db.Query('SELECT boardId,swimlaneId,listId,json_quote(sort),' +
+      'COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''') FROM cards WHERE ' + Scope);
+    if Length(R) <> 1 then Exit(0);
+    Before := TJSONObject.Create(['boardId', R[0][0], 'swimlaneId', R[0][1], 'listId', R[0][2],
+      'sort', GetJSON(R[0][3]), 'lastMoveReason', R[0][4]]);
+    try
+      if CanonicalHistoryValue(Before) = CanonicalHistoryValue(Content) then Exit(0);
+      if not ReplayCardPosition(Db, UserId, Row, Content, Before, ReplayError) then
+      begin
+        if ReplayError = 'not-authorized' then Exit(-1);
+        if ReplayError = 'history-conflict' then Exit(-2);
+        Exit(0);
+      end;
+      RecordHistoryRow(Db, UserId, Str(TJSONObject(Content), 'boardId'), 'card', CardId, 'position',
+        'restored', Before, Content, Str(Row, '_id'), UserId, CardId, '1', '',
+        Str(TJSONObject(Content), 'listId'), Str(TJSONObject(Content), 'swimlaneId'), True);
+      Exit(1);
+    finally
+      Before.Free;
+    end;
+  end;
   if MatchStr(Field,['vote','poker','vote.end','poker.end']) and (Group='customFields') then Exit(ReplayVotingField(Db,UserId,'restore',Field,Row));
   if (Field='coverId') and (Group='attachments') then Exit(ReplayCardCover(Db,UserId,'restore',Row));
   if (Field='cardDependencies') and (Group='dependencies') then
@@ -7207,7 +7233,7 @@ begin
           if (Str(Row, 'entityType') = 'card') and ((Str(Row, 'group') = 'title') or (Str(Row, 'group') = 'description') or (Str(Row, 'group') = 'dates') or (Str(Row, 'group') = 'customFields') or
             (Str(Row, 'group') = 'lifecycle') or (Str(Row, 'group') = 'labels') or
             (Str(Row, 'group') = 'members') or (Str(Row, 'group') = 'assignees') or (Str(Row, 'group') = 'dependencies') or
-            (Str(Row, 'group') = 'attachments')) then
+            (Str(Row, 'group') = 'attachments') or (Str(Row, 'group') = 'position')) then
           begin
             Done := RestoreCardRow(T.Db, UserId, Row, Readable);
             if Done=-2 then Exit(MethodError(409,'history-conflict','It changed after this history entry',Answer));
