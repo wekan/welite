@@ -9604,6 +9604,43 @@ begin
   Result := 200;
 end;
 
+function SetPokerEstimation(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
+var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp:string;
+  Rows:TWLRows; Previous,Next:TJSONObject; Estimate:TJSONData;
+begin
+  Answer:='{"error":"Match.Error","reason":"Expected a card ID and numeric estimate"}';
+  if (Args.Count<>2) or not (Args.Items[0] is TJSONString) or (Args.Items[1].JSONType<>jtNumber) then Exit(400);
+  CardId:=Args.Strings[0]; Estimate:=Args.Items[1];
+  if (CardId='') or (Pos(#0,CardId)>0) or IsNan(Estimate.AsFloat) or IsInfinite(Estimate.AsFloat) then Exit(400);
+  Scope:='id='+QuotedStr(CardId)+' AND deletedAt IS NULL';
+  Rows:=Db.Query('SELECT boardId,extra_json -> ''$.poker.estimation'' FROM cards WHERE '+Scope+';');
+  Answer:='{"error":"not-found","reason":"Card not found"}';
+  if Length(Rows)<>1 then Exit(404);
+  BoardId:=Rows[0][0];
+  Answer:='{"error":"not-authorized","reason":"Access denied"}';
+  if (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'cards.setPokerEstimation')<>200) or
+    not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'cards.setPokerEstimation') then Exit(403);
+  Prior:=Rows[0][1];
+  if Prior='' then Prior:='null';
+  NextValue:=Estimate.AsJSON;
+  if Prior=NextValue then begin Answer:='{"result":0}'; Exit(200);end;
+  Scope:=Scope+' AND boardId='+QuotedStr(BoardId);
+  Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+    ' AND COALESCE(extra_json -> ''$.poker.estimation'',''null'')='+QuotedStr(Prior)+')';
+  Stamp:='strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')';
+  Mutation:='UPDATE cards SET extra_json=json_set(extra_json,''$.poker.estimation'',json('+QuotedStr(NextValue)+
+    ')),modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE '+Scope+'; ';
+  Previous:=TJSONObject.Create(['field','poker','value',TJSONObject.Create(['estimation',GetJSON(Prior)])]);
+  Next:=TJSONObject.Create(['field','poker','value',TJSONObject.Create(['estimation',Estimate.Clone])]);
+  try
+    if not RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'customFields','edited',Previous,Next,
+      '','',CardId,Guard,Mutation) then
+    begin Answer:='{"error":"conflict","reason":"Could not save estimate"}';Exit(409);end;
+  finally Previous.Free;Next.Free;end;
+  Answer:='{"result":1}';
+  Result:=200;
+end;
+
 function UpdateScrumCard(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var CardId,BoardId,Original,Guard,Scope,Key,Id,OldSprint,NewSprint,FirstRelease,TableName,ColumnName,Constraint:string;
   Rows,Sprints,Releases:TWLRows; Doc,Changes,Before,Meta,Reply:TJSONObject; Data,Value:TJSONData;
@@ -14857,6 +14894,19 @@ begin
         Exit;
       end;
     finally Args.Free; end;
+  end;
+  if Name='cards.setPokerEstimation' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except Args:=nil;end;
+      if not (Args is TJSONArray) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}');Exit;end;
+      Code:=SetPokerEstimation(T.Db,S.UserId,TJSONArray(Args),Error);
+      if Code=200 then AnnounceToAll;
+      SendJsonAnswer(Response,Code,Error);
+    finally Args.Free;end;
+    Exit;
   end;
   if (Name='scrum.configure') or (Name='scrum.updateCard') or (Name='scrum.updateList') or (Name='scrum.updateSwimlane') or (Name='scrum.saveSprint') or
     (Name='scrum.saveRelease') or (Name='scrum.saveEvent') or (Name='scrum.startSprint') or
