@@ -135,7 +135,11 @@ def run(request, token, db):
             print('PASS: OpenProject Dates preserves completion and supported recurrence only when selected')
         versions = payload['_embedded']['versions']
         multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')
-        assert multiple['updatedAt'] == '2026-12-01T10:00:00.000Z', multiple
+        assert multiple['updatedAt'] == '2026-12-01T11:00:00+01:00', multiple
+        with sqlite3.connect(db) as con:
+            modified, = con.execute("SELECT modifiedAt FROM cards WHERE boardId=? AND title='Multiple'",
+                                    (board,)).fetchone()
+        assert modified == '2026-12-01T10:00:00.000Z', modified
         assert multiple['wekanEndAt'] == '2026-12-02T10:00:00.000Z', multiple
         assert multiple['wekanReceivedAt'] == '2026-12-01T10:00:00.000Z', multiple
         assert multiple['wekanDueComplete'] is True, multiple
@@ -263,7 +267,8 @@ def run(request, token, db):
                 for item in issue['subtasks']} == {'Done': 'done', 'Pending': 'new'}, issue
         assigned, = issue[sprint_key]
         assert assigned['state'] == 'closed', assigned
-        assert assigned['startDate'] == '2026-12-03T08:30:00.000Z', assigned
+        assert assigned['startDate'] == '2026-12-01T00:00:00.000Z', assigned
+        assert assigned['activatedDate'] == '2026-12-03T08:30:00.000Z', assigned
         assert assigned['endDate'].startswith('2026-12-10'), assigned
     finally:
         with sqlite3.connect(db) as con:
@@ -497,7 +502,7 @@ def run(request, token, db):
     assert {version['name'] for version in export['versions']} == {'First', 'Second', 'Ignored'}, export
     assert all('version' not in row['_links'] for row in export['elements']), export
     multiple = next(row for row in export['elements'] if row['subject'] == 'Multiple')
-    assert multiple['updatedAt'] == '2026-12-01T10:00:00.000Z', multiple
+    assert multiple['updatedAt'] == '2026-12-01T11:00:00+01:00', multiple
     import_query = urlencode(dict(token=token, source='openproject'))
     status, _, body = request('POST', '/api/boards/import?' + import_query,
                               json.dumps({'_embedded': export}).encode())
