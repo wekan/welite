@@ -328,7 +328,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Verify six shared minicard checklist fold cases on Persian boards. Both apps passed on macOS WebKit, covering linked cards, multiple checklists, 300 earlier folds, and both swimlanes with shared list headers.
 
-- Render minicard issue-type icons using character fallbacks. The shared macOS WebKit test passed in both apps for Bug, a custom issue type, and a card with no issue type.
+- Render minicard issue-type icons using character fallbacks. The shared macOS WebKit test passed in both apps for Bug, a custom issue type, and a card with no issue type. A second shared test verifies that Board Settings hides the badge across a reload and restores the icon when re-enabled.
 
 - Verify all 17 manifest-selected attachment thumbnail cases on macOS WebKit in both apps. The document fallback regression scrolls each lazy-loaded tile into view before checking its extension.
 
