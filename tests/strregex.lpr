@@ -1066,5 +1066,7 @@ begin
     '^(?:(?<last>a{28})?b?){2,1000}?!$','i','[$<last>]','['+StringOfChar('a',27)+'A]');
   ExpectReplacement(StringOfChar('a',27)+'Ab'+StringOfChar('a',27)+'Ab!',
     '^(?:(?<last>a{28})?b?){2,}?!$','i','[$<last>]','['+StringOfChar('a',27)+'A]');
+  ExpectReplacement(StringOfChar('a',27)+'Ab!',
+    '^(?:(?<last>a{28})?b?){2,}?!$','i','[$<last>]','['+StringOfChar('a',27)+'A]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

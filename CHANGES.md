@@ -18,6 +18,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
+- Verified that an empty required iteration in an open-ended lazy sequence preserves the earlier named capture. The portable and browser regressions both passed.
+
 - The portable matcher supports open-ended lazy repeats of nullable sequences within its expansion budget. A case with two required iterations and a named capture passed with and without PCRE2, and all 14 shared macOS WebKit cases passed in both apps.
 
 - Bound expansion for lazy nullable sequences by subject length. A 1,000-iteration upper bound with two required iterations and a named capture passed in the portable matcher and in the shared macOS WebKit case.
