@@ -2034,9 +2034,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject card update timestamps
 
-- Include the card modification timestamp as `updatedAt` when exporting dates.
-  Verify that an imported offset timestamp survives HTTP export and reimport
-  as the equivalent UTC instant.
+- Preserve the original offset in OpenProject `updatedAt` exports and store the equivalent UTC card modification time on import and reimport. The macOS HTTP regression also checks Jira's planned start and actual activation dates for a closed sprint. [Regression](https://github.com/wekan/welite/commit/95f292a8a72d4080e18f92f1df5c00c4a55378e4).
 
 ## OpenProject target versions
 
