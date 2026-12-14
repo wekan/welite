@@ -85,6 +85,7 @@ procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Userna
 
 // The HTML5 view's sign-up form (Weddy's signup.pug), with an error by its
 // translation key when there is one, and what was typed.
+procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
 procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
 procedure Html5Accessibility(Request: TRequest; Response: TResponse);
 procedure Html5Support(Request: TRequest; Response: TResponse);
@@ -1431,6 +1432,25 @@ begin
     E(Words.Text('legal-privacy-draft','Insert draft'))+'</button><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
 end;
 
+function AnnouncementForm(Db:TWLDb; Words:TWLTranslator):string;
+var Doc:TJSONData; Enabled:Boolean; Body:string;
+begin
+  Enabled:=False;
+  try Doc:=GetJSON(SharedFirstDocument(Db,'announcements')); except Doc:=nil; end;
+  try
+    if Doc is TJSONObject then
+    begin
+      Enabled:=TJSONObject(Doc).Get('enabled',False);
+      Body:=TJSONObject(Doc).Get('body','');
+    end;
+  finally Doc.Free; end;
+  Result:='<form class="js-admin-announcement" method="post" action="/admin/settings/announcement"><h2>'+
+    E(Words.Text('admin-announcement-title','Announcement'))+'</h2><label><input type="checkbox" name="enabled"'+
+    IfThen(Enabled,' checked','')+'> '+E(Words.Text('enabled','Enabled'))+'</label><label>'+
+    E(Words.Text('admin-announcement-title','Announcement'))+'<textarea name="body">'+E(Body)+
+    '</textarea></label><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
+end;
+
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;
 var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer;
   function Flag(const Name: string): Boolean;
@@ -1530,7 +1550,7 @@ begin
     '<textarea name="content">'+E(SharedSettingText(Db,'supportPageText'))+'</textarea></label>'+
     '<p class="js-admin-support-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
 
-  Result := Result + AccessibilityForm(Db, Words);
+  Result := Result + AccessibilityForm(Db, Words) + AnnouncementForm(Db, Words);
 end;
 
 function MeetingFeaturesContent(Db:TWLDb; Words:TWLTranslator):string;
@@ -1785,6 +1805,19 @@ begin
   Result:=' style="background-color:'+Color+';--login-background:'+Color+';--login-foreground:'+Foreground+'"';
 end;
 
+function SiteAnnouncementHtml(Db:TWLDb):string;
+var Doc:TJSONData; Body:string;
+begin
+  Result:='';
+  try Doc:=GetJSON(SharedFirstDocument(Db,'announcements')); except Exit; end;
+  try
+    if not (Doc is TJSONObject) or not TJSONObject(Doc).Get('enabled',False) then Exit;
+    Body:=TJSONObject(Doc).Get('body','');
+    if Body<>'' then Result:='<div class="announcement site-announcement" role="status">'+
+      MarkdownViewer(Body,SharedSettingOn(Db,'renderLinksAsPlainText'),SharedSettingOn(Db,'alwaysShowCodeAsText'))+'</div>';
+  finally Doc.Free; end;
+end;
+
 function Page(Request: TRequest; const Language: TWLLanguage; Words: TWLTranslator;
   const S: TWLSession; const Title, BoardTitle, Content: string; const QuickAccess: string = ''; const BodyStyle:string = ''): string;
 var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo, HelpLink, ProductName: string; SiteAdmin, SupportEnabled: Boolean; T: TWLTenant;
@@ -1818,6 +1851,7 @@ begin
       Logo := SiteLogo(T.Db, 'customTopLeftCornerLogoImageUrl');
       if Logo <> '' then Header := Header + LinkLogo('<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="'+HtmlAttr(ProductName)+'" height="'+HeaderLogoHeight(T.Db)+'">',
         SharedSettingText(T.Db,'customTopLeftCornerLogoLinkUrl'));
+      Header := Header + SiteAnnouncementHtml(T.Db);
     end;
     Header := Header + '<button class="board-header-btn js-toggle-fullscreen" type="button" hidden data-enter-label="' +
       HtmlAttr(Words.Text('maximize-window', 'Maximize')) + '" data-exit-label="' +
@@ -20055,6 +20089,29 @@ begin
       Fields.Add('body',Request.ContentFields.Values['body']);
       try
         if SaveAccessibilityFields(T.Db,Fields) then
+        begin
+          Response.Code:=303;
+          Response.Location:='/admin/settings/appearance';
+        end;
+      except Response.Code:=500; end;
+    finally Fields.Free; end;
+  end;
+  Response.SendContent;
+end;
+
+procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
+var T:TWLTenant; S:TWLSession; Fields:TJSONObject;
+begin
+  Response.Code:=404;
+  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  begin
+    Response.Code:=500;
+    Fields:=TJSONObject.Create;
+    try
+      Fields.Add('enabled',Request.ContentFields.Values['enabled']='on');
+      Fields.Add('body',Request.ContentFields.Values['body']);
+      try
+        if SaveAnnouncementFields(T.Db,Fields) then
         begin
           Response.Code:=303;
           Response.Location:='/admin/settings/appearance';

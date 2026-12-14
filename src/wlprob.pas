@@ -50,6 +50,7 @@ function SavePasswordLength(Db: TWLDb; const MinLength, Enforce: string): Boolea
 function PasswordChangeRequiredContent(Db: TWLDb; Words: TWLTranslator): string;
 // The shared store's settings document of Id, each of Fields set (a null
 // removes it), the rest as it was.
+function SaveAnnouncementFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveAccessibilityFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): Boolean;
 
@@ -493,6 +494,18 @@ begin
   try
     InsertDoc.Add('_id','accessibility-settings');
     Result:=WriteDoc(Db,'accessibilitySettings','1=1',Fields,InsertDoc,'{}',True);
+  finally InsertDoc.Free; end;
+end;
+
+function SaveAnnouncementFields(Db:TWLDb; Fields:TJSONObject):Boolean;
+var InsertDoc:TJSONObject;
+begin
+  if not EnsureSharedCollection(Db,'announcements') then Exit(False);
+  InsertDoc:=TJSONObject(Fields.Clone);
+  try
+    InsertDoc.Add('_id','site-announcement');
+    InsertDoc.Add('sort',0);
+    Result:=WriteDoc(Db,'announcements','1=1',Fields,InsertDoc,'{}',True);
   finally InsertDoc.Free; end;
 end;
 
