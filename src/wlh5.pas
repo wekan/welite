@@ -1672,12 +1672,13 @@ end;
 
 function Page(Request: TRequest; const Language: TWLLanguage; Words: TWLTranslator;
   const S: TWLSession; const Title, BoardTitle, Content: string; const QuickAccess: string = ''): string;
-var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo: string; SiteAdmin: Boolean; T: TWLTenant;
+var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo: string; SiteAdmin, SupportEnabled: Boolean; T: TWLTenant;
 begin
   SiteAdmin := (S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and IsSiteAdmin(T.Db, S.UserId);
-  ProfilePopup := ''; Drawer := ''; DateAttributes := '';
+  ProfilePopup := ''; Drawer := ''; DateAttributes := ''; SupportEnabled := False;
   if (S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) then
   begin
+    SupportEnabled := SharedSettingOn(T.Db,'supportPageEnabled');
     ProfilePopup := EditProfilePopup(T.Db, Words, S.UserId) + MemberSettingsPopups(T.Db, Words, S.UserId, ViewBoardId) +
       ChangeAvatarPopup(T.Db, Words, S.UserId, Request.QueryFields.Values['avatarError']);
     Drawer := DrawerItems(T.Db, Words, S.UserId);
@@ -1762,6 +1763,7 @@ begin
       '<li><a class="board-header-btn js-open-archived-board" href="/allboards/archive"><i class="fa fa-archive"></i> ' +
       E(Words.Text('archives', 'Archives')) + '</a></li>' +
       '<li><a class="js-edit-profile" href="#"><i class="fa fa-user"></i> ' + E(Words.Text('edit-profile', 'Edit Profile')) + '</a></li>' +
+      IfThen(SupportEnabled, '<li><a href="/support">'+E(Words.Text('support','Support'))+'</a></li>', '') +
       '<li><a href="/profile#notification-settings">'+E(Words.Text('notifications','Notifications'))+'</a></li>' +
       '<li><a href="/profile/history"><i class="fa fa-history"></i> ' + E(Words.Text('history', 'History')) + '</a></li>' +
       '<li><a class="js-change-password" href="/profile/password"><i class="fa fa-key"></i> ' +
