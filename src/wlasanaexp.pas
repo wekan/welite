@@ -79,7 +79,7 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
 var K:Integer; Choices:TJSONArray; Entry:TJSONObject;
 begin
   Tasks:=TJSONArray.Create;
-  Document:=TJSONObject.Create(['data',Tasks]);
+  Document:=TJSONObject.Create(['project',TJSONObject.Create(['name',Board.Get('title','')]),'data',Tasks]);
   Index:=TJSONObject.Create;
   Sections:=TJSONObject.Create; People:=TJSONObject.Create;
   Labels:=TJSONObject.Create; Definitions:=TJSONObject.Create;

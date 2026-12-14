@@ -7409,6 +7409,11 @@ begin
       'releases',Releases,'cards',PlanningCards]);
     Board.Add('scrumTransfer',Transfer);
     Title:='';
+    if Source is TJSONObject then
+    begin
+      Entry:=ChildObject(TJSONObject(Source),'project');
+      if Entry<>nil then Title:=Entry.Get('name','');
+    end;
     for I:=0 to Tasks.Count-1 do
     begin
       if not (Tasks.Items[I] is TJSONObject) then raise EConvertError.Create('Invalid Asana task');

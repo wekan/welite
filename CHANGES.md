@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- Asana exports carry the board title as the project name, and imports use the project name as the board title. The shared round-trip passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/30ecb9fb1b02fa2b9025d6ae0106aca5b12284af).
+
 - Asana imports accept recorded minutes supplied as numbers or numeric strings. The shared round-trip verified that 75 minutes imports as 1.25 hours and exports as 75 minutes in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/fd7d8157c82d499ac946de894337d79812de3670).
 
 - Asana exports include section IDs so cards in distinct sections with the same title remain in separate lists after reimport. All three shared Asana tests passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/10642549d83d7a8042e0d075d14f8e16c31c4097).
