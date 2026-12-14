@@ -6955,7 +6955,14 @@ begin
     end;
   Result := '<div class="card-details-item card-details-subtasks"><h3 class="card-details-item-title js-toggle-card-section" data-section="subtasks">' +
     E(Words.Text('subtasks', 'Subtasks')) + IfThen(Total > 0, ' <span class="card-details-item-count">(' +
-    IntToStr(Done) + '/' + IntToStr(Total) + ')</span>', '') + '</h3><div class="card-subtasks-items">' + Items + '</div>';
+    IntToStr(Done) + '/' + IntToStr(Total) + ')</span>', '') + '</h3>' +
+    '<button class="js-open-subtasks-menu" type="button" aria-label="' + HtmlAttr(Words.Text('subtasks', 'Subtasks')) +
+    '"><i class="fa fa-bars" aria-hidden="true"></i></button>' +
+    '<template class="js-pop-over-template" data-pop="subtasks-menu" data-title="' + HtmlAttr(Words.Text('subtasks', 'Subtasks')) +
+    '"><ul class="pop-over-list"><li><a class="js-filter-subtasks" href="' +
+    HtmlAttr(BoardRoute(BoardId, BoardSlug(Db, BoardId)) + '?parent=' + HTTPEncode(CardId)) +
+    '"><i class="fa fa-filter"></i> ' + E(Words.Text('filter', 'Filter')) + ': ' + E(Words.Text('subtasks', 'Subtasks')) +
+    '</a></li></ul></template><div class="card-subtasks-items">' + Items + '</div>';
   if Writable then
   begin
     AddTitle := HtmlAttr(Words.Text('add-subtask', 'Add Subtask'));

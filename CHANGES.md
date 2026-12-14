@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Open the parent filter from the card’s Subtasks menu. Board admins and read-only members can close the card and show its direct subtasks without changing any cards. Both shared browser cases passed on macOS WebKit.
+
 - Filter board cards by their direct parent in the sidebar. The focused macOS WebKit test passed in both apps. The filter survives reload and clearing it restores the board view.
 
 - Verify checklist folding on linked minicards in right-to-left layouts. Both apps passed the macOS WebKit test for saving and restoring a linked minicard’s fold state independently of the source card.
