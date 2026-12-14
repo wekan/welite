@@ -590,6 +590,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- Pivotal CSV import sets the board's Scrum estimate source to the imported Story points field and uses points as the unit. The shared regression verified the new field ID in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a57d0f9f9eb9c8e875b7874f96a28314a80924b1).
+
 - The shared Pivotal CSV round-trip test verifies that selecting Custom Fields exports a zero estimate and valid priority, and leaves the fields blank for the unestimated sentinel and an invalid priority. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/dd4d8296dab36cfd9e6c185a54811b463bd1b805).
 
 - Pivotal CSV import restores text starting with an equals sign from spreadsheet-safe exports. The shared regression verifies that a description keeps its original text on import and receives the protective apostrophe on re-export. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a702ef2e2ca3752960bb25c2eb7abf02e588583f).

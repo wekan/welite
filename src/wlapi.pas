@@ -11693,7 +11693,7 @@ function PivotalImport(const Source: TJSONData): TJSONObject;
 var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards: TJSONArray;
   I,J,K,P: Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
-  Unfinished,Seen:TStringList; Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
+  Unfinished,Seen:TStringList; HasStoryPoints:Boolean; Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
   function StoryCell(Column:Integer):string;
   begin
     Result:=Trim(Csv.Cells[Column,I]);
@@ -11789,7 +11789,7 @@ begin
       Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
         'sprints',Sprints,'releases',TJSONArray.Create,'cards',PlanningCards]);
       Board.Add('scrumTransfer',Transfer);
-      PlanningLosses:='';
+      PlanningLosses:=''; HasStoryPoints:=False;
       for I:=1 to Csv.RowCount-1 do
       begin
         Title:=Cell('Title');
@@ -11841,7 +11841,10 @@ begin
           end;
         Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
         if TryStrToFloat(Cell('Estimate'),Estimate,Decimal) and (Estimate>=0) and not IsInfinite(Estimate) then
+        begin
           AddField('Story points','number',TJSONFloatNumber.Create(Estimate));
+          HasStoryPoints:=True;
+        end;
         Name:=Cell('Priority');
         if PriorityPattern.Exec(Name) then AddField('Priority','text',TJSONString.Create(Name));
         ImportPivotalDate(Card,'createdAt',Cell('Created at')); ImportPivotalDate(Card,'endAt',Cell('Accepted at')); ImportPivotalDate(Card,'dueAt',Cell('Deadline'));
@@ -11891,7 +11894,14 @@ begin
           end;
         end;
       end;
-      if Sprints.Count=0 then Board.Delete('scrumTransfer');
+      if HasStoryPoints then
+      begin
+        Transfer.Objects['settings'].Booleans['enabled']:=Sprints.Count>0;
+        Transfer.Objects['settings'].Add('estimateSource','customField');
+        Transfer.Objects['settings'].Add('estimateCustomFieldId','Story points');
+        Transfer.Objects['settings'].Add('estimateUnit','points');
+      end
+      else if Sprints.Count=0 then Board.Delete('scrumTransfer');
       if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
     except Result.Free; raise; end;
   finally IterationDates.Free; Seen.Free; Unfinished.Free; PriorityPattern.Free; Csv.Free; end;
