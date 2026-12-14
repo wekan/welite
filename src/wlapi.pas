@@ -12335,7 +12335,7 @@ begin
 end;
 
 function TaskExportCsvImport(const Source:TJSONData; const FormatName:string; IncludeScrum:Boolean=True):TJSONObject;
-var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees,CardFields,Sprints,Releases,PlanningCards:TJSONArray;
+var Csv:TCSVDocument; Board,Card,Transfer,Planning,CycleDates:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees,CardFields,Sprints,Releases,PlanningCards:TJSONArray;
   I,Column:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status,Ended,Canceled:string; Ms:Int64; MeisterTask:Boolean;
   Estimate:Double; Decimal:TFormatSettings;
   Unfinished,Cycles,Milestones:TStringList; PlanningLosses,SyntheticIdPrefix:string;
@@ -12395,8 +12395,32 @@ var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Card
     if (Length(Result)>200) or (Pos(#0,Result)>0) then Result:='';
   end;
 
+  procedure CollectCycleDates(const Cycle:string);
+  var Dates:TJSONObject; Parsed:TDateTime;
+    procedure Collect(const Column,Field,InvalidField:string);
+    var Text:string;
+    begin
+      Text:=Copy(Cell(Column),1,10);
+      if Text='' then Exit;
+      if TryISO8601ToDate(Text,Parsed,True) then
+      begin
+        if Dates.Find(Field)=nil then Dates.Add(Field,FormatDateTime('yyyy-mm-dd',Parsed));
+      end
+      else Dates.Booleans[InvalidField]:=True;
+    end;
+  begin
+    Dates:=CycleDates.Find(Cycle) as TJSONObject;
+    if Dates=nil then
+    begin
+      Dates:=TJSONObject.Create;
+      CycleDates.Add(Cycle,Dates);
+    end;
+    Collect('Cycle Start','start','invalidStart');
+    Collect('Cycle End','end','invalidEnd');
+  end;
+
   procedure AddLinearPlanning;
-  var Cycle,Milestone,Title,StartText,EndText:string; StartDate,EndDate:TDateTime;
+  var Cycle,Milestone,Title,StartText,EndText:string; Dates:TJSONObject;
     Item:TJSONObject;
     procedure CycleLoss(const Reason:string);
     begin
@@ -12428,18 +12452,11 @@ var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Card
           Item:=TJSONObject.Create(['_id',Cycle,'name',Title,'state','planned',
             'provenance',TJSONObject.Create(['system','linear','recordId',Cycle])]);
           Sprints.Add(Item);
-          StartText:=Copy(Cell('Cycle Start'),1,10); EndText:=Copy(Cell('Cycle End'),1,10);
-          if (StartText<>'') and not TryISO8601ToDate(StartText,StartDate,True) then
-          begin
-            CycleLoss('Cycle Start: invalid planned start date was omitted');
-            StartText:='';
-          end;
-          if (EndText<>'') and not TryISO8601ToDate(EndText,EndDate,True) then
-          begin
-            CycleLoss('Cycle End: invalid planned end date was omitted');
-            EndText:='';
-          end;
-          if (StartText<>'') and (EndText<>'') and (StartDate>EndDate) then
+          Dates:=CycleDates.Objects[Cycle];
+          StartText:=Dates.Get('start',''); EndText:=Dates.Get('end','');
+          if Dates.Get('invalidStart',False) then CycleLoss('Cycle Start: invalid planned start date was omitted');
+          if Dates.Get('invalidEnd',False) then CycleLoss('Cycle End: invalid planned end date was omitted');
+          if (StartText<>'') and (EndText<>'') and (StartText>EndText) then
             CycleLoss('reversed planned dates were omitted')
           else
           begin
@@ -12483,6 +12500,7 @@ begin
   Raw:=Source.AsString;
   if Copy(Raw,1,3)=#$EF#$BB#$BF then Delete(Raw,1,3);
   Csv:=TCSVDocument.Create;
+  CycleDates:=TJSONObject.Create;
   Unfinished:=TStringList.Create; Cycles:=TStringList.Create; Milestones:=TStringList.Create;
   Unfinished.CaseSensitive:=True; Cycles.CaseSensitive:=True; Milestones.CaseSensitive:=True;
   Result:=TJSONObject.Create;
@@ -12524,6 +12542,7 @@ begin
             (Pos(SyntheticIdPrefix,Cell(ParentColumn))=1) do
             SyntheticIdPrefix:=SyntheticIdPrefix+'-';
           Name:=CycleId;
+          if IncludeScrum and (Name<>'') and (Cell(TitleColumn)<>'') then CollectCycleDates(Name);
           if (Name<>'') and (Cell(TitleColumn)<>'') and
             (LinearTimestamp('Completed')='') and (LinearTimestamp('Canceled')='') and (Unfinished.IndexOf(Name)<0) then Unfinished.Add(Name);
         end;
@@ -12672,7 +12691,7 @@ begin
       if BoardTitle='' then BoardTitle:=Caption;
       Board.Add('title',BoardTitle);
     except Result.Free; raise; end;
-  finally Milestones.Free; Cycles.Free; Unfinished.Free; Csv.Free; end;
+  finally CycleDates.Free; Milestones.Free; Cycles.Free; Unfinished.Free; Csv.Free; end;
 end;
 
 function TickTickImport(const Source:TJSONData):TJSONObject;
