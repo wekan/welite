@@ -1506,6 +1506,9 @@ begin
     '<input name="headerLogo" value="'+HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoImageUrl'))+'"></label><label>'+
     E(Words.Text('custom-top-left-corner-logo-link-url','Logo link URL'))+'<input name="headerLink" value="'+
     HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoLinkUrl'))+'"></label><label>'+
+    E(Words.Text('custom-top-left-corner-logo-height','Header logo height'))+
+    '<input type="number" name="headerHeight" min="1" max="32767" value="'+
+    HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoHeight'))+'"></label><label>'+
     E(Words.Text('text-below-custom-login-logo','Text below custom login logo'))+'<textarea name="content">'+
     E(SharedSettingText(Db,'textBelowCustomLoginLogo'))+'</textarea></label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
@@ -1616,13 +1619,13 @@ begin
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
           (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and
-          (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and
+          (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
         else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or
-          (Name = 'customLoginLogoLinkUrl') or (Name = 'customTopLeftCornerLogoLinkUrl') or
+          (Name = 'customLoginLogoLinkUrl') or (Name = 'customTopLeftCornerLogoLinkUrl') or (Name = 'customTopLeftCornerLogoHeight') or
           (Name = 'customLoginLogoImageUrl') or (Name = 'customTopLeftCornerLogoImageUrl') then
         begin
           if TJSONObject(Part).Items[k].JSONType <> jtString then Exit;
@@ -1728,6 +1731,14 @@ begin
   end;
 end;
 
+function HeaderLogoHeight(Db:TWLDb):string;
+var Height:Integer;
+begin
+  Height:=StrToIntDef(Trim(SharedSettingText(Db,'customTopLeftCornerLogoHeight')),27);
+  if (Height<=0) or (Height>32767) then Height:=27;
+  Result:=IntToStr(Height);
+end;
+
 function LinkLogo(const Image, Destination:string):string;
 var Url:string;
 begin
@@ -1762,7 +1773,7 @@ begin
     if ResolveTenant(Request, T) and TenantOpen(T) then
     begin
       Logo := SiteLogo(T.Db, 'customTopLeftCornerLogoImageUrl');
-      if Logo <> '' then Header := Header + LinkLogo('<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan" height="27">',
+      if Logo <> '' then Header := Header + LinkLogo('<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan" height="'+HeaderLogoHeight(T.Db)+'">',
         SharedSettingText(T.Db,'customTopLeftCornerLogoLinkUrl'));
     end;
     Header := Header + '<button class="board-header-btn js-toggle-fullscreen" type="button" hidden data-enter-label="' +

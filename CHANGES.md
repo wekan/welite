@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Configure header logo height from Admin Appearance. The focused test passed in both apps on macOS WebKit and verifies the saved height on the header image.
+
 - Configure logo destinations from Admin Appearance. The focused test passed in both apps on macOS WebKit and verifies the saved HTTP or HTTPS links on the sign-in and header logos.
 
 - Verify header logo rendering and visibility. The focused test passed in both apps on macOS WebKit and verifies that the board header renders the saved URL and omits the logo when Hide Logo is enabled.
