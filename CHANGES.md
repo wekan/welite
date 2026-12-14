@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that an attachment can serve as the minicard cover only on its own card, even when another card on the same board references it. [Shared test](https://github.com/wekan/weddy/commit/1d66f8096371ae5e3f8a04bb380b2ff435d68226).
+
 - Shared macOS WebKit coverage verifies that a stale reference to a deleted attachment stays hidden on the minicard and in card details. [Shared test](https://github.com/wekan/weddy/commit/c740782e0357d00fac8fa6df2d8ba56f303b6a8b).
 
 - Shared macOS WebKit coverage verifies that deleting a cover attachment removes it from the minicard and card details. [Shared test](https://github.com/wekan/weddy/commit/6d7bd6972d29fd67c8ff8d5ead04cd8171c2fa02).
