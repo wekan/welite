@@ -4918,6 +4918,11 @@ begin
     if Editor <> '' then Result := '<div class="card-details-group card-details-group-vote">' + Editor + '</div>';
     Exit;
   end;
+  if Editor <> '' then
+    Editor := Editor + '<button type="button" class="js-vote-remove" data-card="' + HtmlAttr(CardId) +
+      '" data-confirm="' + HtmlAttr(Words.Text('deleteVotePopup-title', 'Delete vote?') + ' ' +
+        Words.Text('vote-delete-pop', 'Deleting is permanent. You will lose all actions associated with this vote.')) +
+      '">' + E(Words.Text('delete', 'Delete')) + '</button>';
   if V.IsPublic then Tag := 'a' else Tag := 'div';
   Result := '<div class="card-details-group card-details-group-vote">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="vote"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
