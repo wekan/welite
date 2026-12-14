@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify checklist folding on linked minicards in right-to-left layouts. Both apps passed the macOS WebKit test for saving and restoring a linked minicard’s fold state independently of the source card.
+
 - Verify that minicard checklist folds persist on right-to-left boards. The focused macOS WebKit test passed in both apps and checks collapse and expansion across reloads on a Persian board with shared list headers.
 
 - Allow sidebar edits to filters loaded from board links. The focused test passed in both apps on macOS WebKit and verifies removing a linked member filter and switching a linked label from included to excluded.
