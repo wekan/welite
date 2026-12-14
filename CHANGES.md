@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that turning off the Planning Poker minicard badge preserves the card details panel and the saved question and estimate. [Shared test](https://github.com/wekan/weddy/commit/34d3010626f8e93886859a021769c7b9210b66ef).
+
 - Shared macOS WebKit coverage verifies that minicards show multiple locations in order, display angle brackets as text, and honor the location and recent activity settings independently. [Shared test](https://github.com/wekan/weddy/commit/717d15c404ca0ca668162c40dd791882ebeca247).
 
 - Shared macOS WebKit coverage verifies that hiding completed checklist items preserves the minicard checklist count and completion styling. Turning off the count setting hides the badge. [Shared test](https://github.com/wekan/weddy/commit/d78714473d8694c340f736b89633403f02db3d56).
