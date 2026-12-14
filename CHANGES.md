@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Show counts for finished Planning Poker rounds. The focused macOS WebKit test passed in both apps and verifies that Replay hides the tally until the round ends.
+
 - Expose the Planning Poker estimate editor. Board admins can save an estimate from a finished round. The focused macOS WebKit test passed in both apps.
 
 - Expose Planning Poker Finish on cards. Board admins can end an active round from the card. The focused macOS WebKit test passed in both apps.

@@ -462,6 +462,7 @@ type
   TCardPoker = record
     Present, CanVote, Enabled, Ended: Boolean;
     Question, Voted, EndedEstimate: string;
+    Counts: array[0..9] of Integer;
   end;
 function ReadCardPoker(Db:TWLDb;const UserId,BoardId,CardId:string; Minicard:Boolean=False):TCardPoker;
 // WeKan's cards.pokerVote: the user's card is State, and no other.
@@ -25469,11 +25470,15 @@ begin
 end;
 
 function ReadCardPoker(Db:TWLDb;const UserId,BoardId,CardId:string; Minicard:Boolean):TCardPoker;
-var Rows:TWLRows;Voted:string;i:Integer;
+var Rows:TWLRows;Voted,Counts:string;i:Integer;
 begin
   Result:=Default(TCardPoker);
   if (UserId='') or (CardId='') or (Pos(#0,UserId+BoardId+CardId)>0) or (not Minicard and not BoardAllows(Db,BoardId,'allowsPoker')) then Exit;
   Voted:='''''';
+  Counts:='';
+  if not Minicard then
+    for i:=0 to High(POKER_FIELDS) do
+      Counts:=Counts+',COALESCE(json_array_length(extra_json,''$.poker.'+POKER_FIELDS[i]+'''),0)';
   for i:=High(POKER_FIELDS) downto 0 do
     Voted:='CASE WHEN EXISTS(SELECT 1 FROM json_each(extra_json,''$.poker.'+POKER_FIELDS[i]+''') WHERE value='+
       QuotedStr(UserId)+') THEN '''+POKER_FIELDS[i]+''' ELSE '+Voted+' END';
@@ -25481,7 +25486,7 @@ begin
     'COALESCE(json_extract(extra_json,''$.poker.allowNonBoardMembers''),0),'+CardEndedSql('poker')+','+Voted+
     ',CASE WHEN json_type(extra_json,''$.poker.estimation'') IN (''text'',''integer'',''real'') '+
     'THEN json_extract(extra_json,''$.poker.estimation'') ELSE '''' END,'+
-    'COALESCE(json_type(extra_json,''$.poker.question'')=''true'',0)'+
+    'COALESCE(json_type(extra_json,''$.poker.question'')=''true'',0)'+Counts+
     ' FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND json_valid(extra_json);');
   if Length(Rows)<>1 then Exit;
   Result.Enabled:=Rows[0][5]='1';
@@ -25490,7 +25495,12 @@ begin
   Result.Question:=Rows[0][0];
   Result.Voted:=Rows[0][3];
   Result.Ended:=Rows[0][2]='1';
-  if Result.Ended then Result.EndedEstimate:=Rows[0][4];
+  if Result.Ended then
+  begin
+    Result.EndedEstimate:=Rows[0][4];
+    if not Minicard then
+      for i:=0 to High(POKER_FIELDS) do Result.Counts[i]:=StrToIntDef(Rows[0][6+i],0);
+  end;
   Result.CanVote:=(Rows[0][2]<>'1') and (EnabledBoardMember(Db,BoardId,UserId) or
     ((Rows[0][1]='1') and BoardCanRead(Db,UserId,BoardId)));
 end;

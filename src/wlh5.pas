@@ -4949,6 +4949,14 @@ begin
         E(Words.Text('poker-' + POKER_FIELDS[i], Fallbacks[i])) + '</button></div></div>';
     Result := Result + '</form>';
   end;
+  if P.Ended then
+  begin
+    Result := Result + '<dl class="poker-tally">';
+    for i := 0 to High(POKER_FIELDS) do
+      Result := Result + '<dt>' + E(Words.Text('poker-' + POKER_FIELDS[i], Fallbacks[i])) + '</dt>' +
+        '<dd data-choice="' + POKER_FIELDS[i] + '">' + IntToStr(P.Counts[i]) + '</dd>';
+    Result := Result + '</dl>';
+  end;
   if BoardOwnAdmin(Db, UserId, BoardId) then
     if P.Ended then
       Result := Result + '<button type="button" class="js-poker-replay" data-card="' + HtmlAttr(CardId) + '">' +
