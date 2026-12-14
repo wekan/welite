@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Show text thumbnails for supported legacy Word attachments. The shared macOS WebKit test passed in both apps for private previews, fallback for encrypted Word documents and byte-for-byte original downloads. The preview font covers printable ASCII.
+
 - Decline DXF thumbnails for incomplete polylines. The shared macOS WebKit test passed in both apps and verifies the original bytes remain downloadable.
 
 - Verify original downloads remain byte-for-byte intact when DXF and PDF attachments exceed their 2 MiB and 16 MiB thumbnail limits. The shared macOS WebKit test passed in both apps.

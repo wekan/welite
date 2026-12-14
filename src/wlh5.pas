@@ -3039,6 +3039,14 @@ begin
     (MatchStr(MediaType, ['', 'application/octet-stream']) and SameText(ExtractFileExt(Name), '.dxf'));
 end;
 
+function IsWordAttachment(const Name, MimeType: string): Boolean;
+var MediaType: string;
+begin
+  MediaType := LowerCase(Trim(Copy(MimeType, 1, Pos(';', MimeType + ';') - 1)));
+  Result := (MediaType = 'application/msword') or
+    (MatchStr(MediaType, ['', 'application/octet-stream']) and SameText(ExtractFileExt(Name), '.doc'));
+end;
+
 function AttachmentPreviewKind(const MimeType: string): string;
 begin
   // An SVG is an image again: sanitized, and served under a script-free sandbox.
@@ -3101,7 +3109,7 @@ begin
       '<button class="attachment-thumbnail-container open-preview" type="button" aria-label="' +
       HtmlAttr(Words.Text('preview', 'Preview') + ': ' + Name) + '" data-attachment-id="' + HtmlAttr(Id) + '" data-kind="' + Kind +
       '" data-name="' + HtmlAttr(Name) + '" data-src="' + HtmlAttr(PreviewSrc) + '">';
-    if ShowPDFThumbnails and (IsPdfAttachment(Name, R[i][2]) or IsDxfAttachment(Name, R[i][2])) then
+    if ShowPDFThumbnails and (IsPdfAttachment(Name, R[i][2]) or IsDxfAttachment(Name, R[i][2]) or IsWordAttachment(Name, R[i][2])) then
       Result := Result + '<img class="attachment-thumbnail attachment-document-thumbnail" src="/cdn/storage/attachments/' +
         HtmlAttr(HTTPEncode(Id)) + '/thumbnail" alt="" title="' + HtmlAttr(Name) + '" loading="lazy">' +
         '<span class="attachment-thumbnail-text attachment-document-fallback" hidden>' + E(Ext) + '</span>'
@@ -17022,13 +17030,14 @@ begin
     begin
       ThumbnailType := Rows[0][2];
       if IsPdfAttachment(Rows[0][1], ThumbnailType) then ThumbnailType := 'application/pdf'
-      else if IsDxfAttachment(Rows[0][1], ThumbnailType) then ThumbnailType := 'image/vnd.dxf';
+      else if IsDxfAttachment(Rows[0][1], ThumbnailType) then ThumbnailType := 'image/vnd.dxf'
+      else if IsWordAttachment(Rows[0][1], ThumbnailType) then ThumbnailType := 'application/msword';
     end;
-    if (Length(Rows) <> 1) or (not RasterAttachment(Rows[0][2]) and not SupportsAttachmentThumbnail(Rows[0][2]) and not MatchStr(ThumbnailType, ['application/pdf','image/vnd.dxf'])) then
+    if (Length(Rows) <> 1) or (not RasterAttachment(Rows[0][2]) and not SupportsAttachmentThumbnail(Rows[0][2]) and not MatchStr(ThumbnailType, ['application/pdf','image/vnd.dxf','application/msword'])) then
       SendJsonAnswer(Response, 404, '{"error":"No thumbnail for this attachment"}')
     else if not SendAttachmentThumbnail(Request, Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), ThumbnailType) then
     begin
-      if MatchStr(ThumbnailType, ['application/pdf','image/vnd.dxf']) then
+      if MatchStr(ThumbnailType, ['application/pdf','image/vnd.dxf','application/msword']) then
       begin SendJsonAnswer(Response,404,'{"error":"No thumbnail for this attachment"}'); Exit; end;
       Response.Code := 302;
       Response.SetCustomHeader('Cache-Control', 'private, no-store');
