@@ -1497,6 +1497,10 @@ begin
     MinicardSwitch('listTitle', Words.Text('list', 'List') + ' ' + Words.Text('title', 'Title'), ListTitle) +
     MinicardSwitch('forecast', Words.Text('forecast', 'Forecast'), Forecast) +
     '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
+  Result := Result + '<form class="js-admin-login-text" data-setting="'+HtmlAttr(Id)+'"><label>'+
+    E(Words.Text('text-below-custom-login-logo','Text below custom login logo'))+'<textarea name="content">'+
+    E(SharedSettingText(Db,'textBelowCustomLoginLogo'))+'</textarea></label>'+
+    '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
   Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
     IfThen(SharedSettingOn(Db,'supportPageEnabled'),' checked','')+'> '+
@@ -1603,11 +1607,11 @@ begin
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
-          (Name <> 'supportTitle') and (Name <> 'supportPageText') and
+          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
-        else if (Name = 'supportTitle') or (Name = 'supportPageText') then
+        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') then
         begin
           if TJSONObject(Part).Items[k].JSONType <> jtString then Exit;
           Fields.Add(Name, TJSONObject(Part).Items[k].AsString);
@@ -1876,10 +1880,11 @@ begin
     '</form><p><a href="/sign-in">' + E(Words.Text('log-in', 'Log In')) + '</a></p></div></div>';
 end;
 
-function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''): string;
+function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''): string;
 begin
   Result := '<div class="auth-layout"><div class="auth-dialog at-form">' +
     IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan">', '') +
+    IfThen(LoginTextHtml<>'','<section class="textBelowCustomLoginLogo"><div class="viewer">'+LoginTextHtml+'</div></section>','') +
     '<h1 class="at-title">' + E(Words.Text('log-in', 'Log In')) + '</h1>';
   if Error <> '' then
     Result := Result + '<div class="at-error js-login-error">' + E(Error) + '</div>';
@@ -19667,7 +19672,9 @@ begin
     if Path = '/sign-in' then
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-        SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'))));
+        SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'),
+          MarkdownViewer(SharedSettingText(T.Db,'textBelowCustomLoginLogo'), SharedSettingOn(T.Db,'renderLinksAsPlainText'),
+            SharedSettingOn(T.Db,'alwaysShowCodeAsText')))));
       Exit;
     end;
     if Path = '/register' then
