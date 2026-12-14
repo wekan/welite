@@ -2,6 +2,8 @@
 
 ## PDF search indexing
 
+- The macOS PDF indexing test verifies that when both command-line extractors time out and PDFKit finds no text, the search index receives no partial output and the temporary input is removed.
+
 - The macOS PDF indexing test verifies that PDFKit still extracts the original text after both Poppler and MuPDF time out and their partial output is discarded.
 
 - Reserve a share of the existing ten-second PDF extraction limit for each available fallback. A hung Poppler process no longer prevents MuPDF from trying. Verified on macOS with a controlled hanging extractor.

@@ -63,6 +63,11 @@ printf 'preferred\n'
     with tempfile.TemporaryDirectory(prefix='pdf-timeout-', dir=work) as scratch:
         subprocess.run([work / 'probe', 'fallback'], env=dict(env, TMPDIR=scratch), check=True, timeout=25)
         assert not list(Path(scratch).iterdir())
+    extractor('mutool', "printf 'partial text\n'\nexec /bin/sleep 30\n")
+    with tempfile.TemporaryDirectory(prefix='pdf-all-timeout-', dir=work) as scratch:
+        subprocess.run([work / 'probe', ''], env=dict(env, TMPDIR=scratch), check=True, timeout=15)
+        assert not list(Path(scratch).iterdir())
+    extractor('mutool', "printf 'fallback\n'")
     extractor('pdftotext', 'exit 0\n')
     subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
     (second / 'pdftotext').unlink()
