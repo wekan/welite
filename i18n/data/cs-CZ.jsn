@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Pouze administrátoři mohou vytvářet nástěnky",
   "filter-column-age": "Skrýt staré karty v seznamu",
   "filter-column-age-disabled": "Neskrývat podle doby v seznamu",
-  "filter-column-age-days": "Počet dní v tomto seznamu"
+  "filter-column-age-days": "Počet dní v tomto seznamu",
+  "board-view-group-board": "Tablo",
+  "board-view-group-calendar": "Kalendář a čas",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Tok Kanban",
+  "board-view-group-overview": "Přehled",
+  "board-view-group-communication": "Komunikace a kód"
 }

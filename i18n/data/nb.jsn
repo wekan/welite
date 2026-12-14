@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Bare administratorer kan opprette tavler",
   "filter-column-age": "Skjul gamle kort i en liste",
   "filter-column-age-disabled": "Ikke skjul etter tid i listen",
-  "filter-column-age-days": "Dager i denne listen"
+  "filter-column-age-days": "Dager i denne listen",
+  "board-view-group-board": "Tavle",
+  "board-view-group-calendar": "Kalender og tid",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban-flyt",
+  "board-view-group-overview": "Oversikt",
+  "board-view-group-communication": "Kommunikasjon og kode"
 }

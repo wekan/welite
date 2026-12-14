@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "फक्त प्रशासक बोर्ड तयार करू शकतात",
   "filter-column-age": "यादीतील जुनी कार्डे लपवा",
   "filter-column-age-disabled": "यादीत घालवलेल्या काळानुसार लपवू नका",
-  "filter-column-age-days": "या यादीतील दिवस"
+  "filter-column-age-days": "या यादीतील दिवस",
+  "board-view-group-board": "फलक",
+  "board-view-group-calendar": "दिनदर्शिका आणि वेळ",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "कानबान प्रवाह",
+  "board-view-group-overview": "आढावा",
+  "board-view-group-communication": "संवाद आणि कोड"
 }

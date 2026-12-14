@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Cha nod agh reiltee cummal boayrdyn noa",
   "filter-column-age": "Follaghey kaartyn shenn 'sy rolley",
   "filter-column-age-disabled": "Ny follaghey rere yn traa 'sy rolley",
-  "filter-column-age-days": "Laghyn 'sy rolley shoh"
+  "filter-column-age-days": "Laghyn 'sy rolley shoh",
+  "board-view-group-board": "Boayrd",
+  "board-view-group-calendar": "Feaillere as traa",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Sroo Kanban",
+  "board-view-group-overview": "Shilley harrish",
+  "board-view-group-communication": "Co-chiarail as coad"
 }

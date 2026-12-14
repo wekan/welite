@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "ਸਿਰਫ਼ ਪ੍ਰਬੰਧਕ ਹੀ ਬੋਰਡ ਬਣਾ ਸਕਦੇ ਹਨ",
   "filter-column-age": "ਸੂਚੀ ਵਿੱਚ ਪੁਰਾਣੇ ਕਾਰਡ ਲੁਕਾਓ",
   "filter-column-age-disabled": "ਸੂਚੀ ਵਿੱਚ ਬਿਤਾਏ ਸਮੇਂ ਦੇ ਆਧਾਰ 'ਤੇ ਨਾ ਲੁਕਾਓ",
-  "filter-column-age-days": "ਇਸ ਸੂਚੀ ਵਿੱਚ ਦਿਨ"
+  "filter-column-age-days": "ਇਸ ਸੂਚੀ ਵਿੱਚ ਦਿਨ",
+  "board-view-group-board": "ਬੋਰਡ",
+  "board-view-group-calendar": "ਕੈਲੰਡਰ ਅਤੇ ਸਮਾਂ",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban ਵਹਾਅ",
+  "board-view-group-overview": "ਸੰਖੇਪ ਜਾਣਕਾਰੀ",
+  "board-view-group-communication": "ਸੰਚਾਰ ਅਤੇ ਕੋਡ"
 }

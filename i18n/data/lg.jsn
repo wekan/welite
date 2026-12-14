@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Bakulembeza bokka be basobola okutonda embaawo",
   "filter-column-age": "Kweka kaadi enkadde mu lukalala",
   "filter-column-age-disabled": "Tokweka okusinziira ku bbanga mu lukalala",
-  "filter-column-age-days": "Ennaku mu lukalala luno"
+  "filter-column-age-days": "Ennaku mu lukalala luno",
+  "board-view-group-board": "Olubaawo",
+  "board-view-group-calendar": "Kalenda n'obudde",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Okukulukuta kwa Kanban",
+  "board-view-group-overview": "Okulaba okw'awamu",
+  "board-view-group-communication": "Empuliziganya ne koodi"
 }

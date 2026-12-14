@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "پەقەت باشقۇرغۇچىلارلا تاختا قۇرالايدۇ",
   "filter-column-age": "تىزىملىكتىكى كونا كارتىلارنى يوشۇرۇڭ",
   "filter-column-age-disabled": "تىزىملىكتە تۇرغان ۋاقتىغا ئاساسەن يوشۇرماڭ",
-  "filter-column-age-days": "بۇ تىزىملىكتە تۇرغان كۈن سانى"
+  "filter-column-age-days": "بۇ تىزىملىكتە تۇرغان كۈن سانى",
+  "board-view-group-board": "تاختا",
+  "board-view-group-calendar": "كالېندار ۋە ۋاقىت",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban ئېقىمى",
+  "board-view-group-overview": "ئومۇمىي كۆرۈنۈش",
+  "board-view-group-communication": "ئالاقە ۋە كود"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Mash administratorlji pot s-adarã tabeli",
   "filter-column-age": "Ascundi cartili veclji tu unã listã",
   "filter-column-age-disabled": "Nu ascundi dupã chirolu pitricut tu listã",
-  "filter-column-age-days": "Dzãli tu lista aistã"
+  "filter-column-age-days": "Dzãli tu lista aistã",
+  "board-view-group-board": "Tabelã",
+  "board-view-group-calendar": "Calendar shi chiro",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flux Kanban",
+  "board-view-group-overview": "Videari di ansamblu",
+  "board-view-group-communication": "Zbor shi cod"
 }

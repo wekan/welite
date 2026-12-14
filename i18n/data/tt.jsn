@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Бары тик администраторлар гына яңа такта булдыра ала",
   "filter-column-age": "Исемлектәге иске карточкаларны яшерү",
   "filter-column-age-disabled": "Исемлектә тору вакыты буенча яшермәү",
-  "filter-column-age-days": "Бу исемлектә торган көннәр"
+  "filter-column-age-days": "Бу исемлектә торган көннәр",
+  "board-view-group-board": "Такта",
+  "board-view-group-calendar": "Календарь һәм вакыт",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban агымы",
+  "board-view-group-overview": "Гомуми күзәтү",
+  "board-view-group-communication": "Аралашу һәм код"
 }

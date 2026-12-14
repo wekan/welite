@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "L-amministraturi biss jistgħu joħolqu bordijiet",
   "filter-column-age": "Aħbi karti qodma f’lista",
   "filter-column-age-disabled": "Taħbix skont iż-żmien fil-lista",
-  "filter-column-age-days": "Jiem f’din il-lista"
+  "filter-column-age-days": "Jiem f’din il-lista",
+  "board-view-group-board": "Bord",
+  "board-view-group-calendar": "Kalendarju u ħin",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Fluss Kanban",
+  "board-view-group-overview": "Ħarsa ġenerali",
+  "board-view-group-communication": "Komunikazzjoni u kodiċi"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Abayobozi gusa ni bo bashobora gukora ibibaho",
   "filter-column-age": "Hisha amakarita ashaje mu rutonde",
   "filter-column-age-disabled": "Ntuhishe ukurikije igihe ikarita imaze mu rutonde",
-  "filter-column-age-days": "Iminsi muri uru rutonde"
+  "filter-column-age-days": "Iminsi muri uru rutonde",
+  "board-view-group-board": "Ikibaho",
+  "board-view-group-calendar": "Kalendari n'igihe",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Uruzi rwa Kanban",
+  "board-view-group-overview": "Incamake",
+  "board-view-group-communication": "Itumanaho na kode"
 }

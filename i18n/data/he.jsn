@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "רק מנהלי מערכת יכולים ליצור לוחות",
   "filter-column-age": "הסתרת כרטיסים ישנים ברשימה",
   "filter-column-age-disabled": "ללא הסתרה לפי זמן שהייה ברשימה",
-  "filter-column-age-days": "ימים ברשימה הזאת"
+  "filter-column-age-days": "ימים ברשימה הזאת",
+  "board-view-group-board": "לוח",
+  "board-view-group-calendar": "לוח שנה וזמן",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "זרימת קנבן",
+  "board-view-group-overview": "סקירה כללית",
+  "board-view-group-communication": "תקשורת וקוד"
 }

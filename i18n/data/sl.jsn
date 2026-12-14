@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Samo skrbniki lahko ustvarijo table",
   "filter-column-age": "Skrij stare kartice na seznamu",
   "filter-column-age-disabled": "Ne skrivaj glede na čas na seznamu",
-  "filter-column-age-days": "Dnevi na tem seznamu"
+  "filter-column-age-days": "Dnevi na tem seznamu",
+  "board-view-group-board": "Tabla",
+  "board-view-group-calendar": "Koledar in čas",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Tok Kanban",
+  "board-view-group-overview": "Pregled",
+  "board-view-group-communication": "Komunikacija in koda"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Samo administratori mogu kreirati table",
   "filter-column-age": "Sakrij stare kartice na listi",
   "filter-column-age-disabled": "Ne skrivaj prema vremenu na listi",
-  "filter-column-age-days": "Dani na ovoj listi"
+  "filter-column-age-days": "Dani na ovoj listi",
+  "board-view-group-board": "Tabla",
+  "board-view-group-calendar": "Kalendar i vrijeme",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban tok",
+  "board-view-group-overview": "Pregled",
+  "board-view-group-communication": "Komunikacija i kod"
 }

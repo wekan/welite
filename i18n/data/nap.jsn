@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Sulo l'amministrature ponno crià tavule nove",
   "filter-column-age": "Annascunne 'e carte vecchie dint'â lista",
   "filter-column-age-disabled": "Nun annascunnere pe tiempo dint'â lista",
-  "filter-column-age-days": "Juorne dint'a sta lista"
+  "filter-column-age-days": "Juorne dint'a sta lista",
+  "board-view-group-board": "Tavula",
+  "board-view-group-calendar": "Calannàrio e tiempo",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flusso Kanban",
+  "board-view-group-overview": "Panoramica generale",
+  "board-view-group-communication": "Cumunicazzione e codece"
 }

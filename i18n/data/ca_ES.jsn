@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Només els administradors poden crear taulers",
   "filter-column-age": "Amaga les fitxes antigues d'una llista",
   "filter-column-age-disabled": "No amaguis per antiguitat a la llista",
-  "filter-column-age-days": "Dies en aquesta llista"
+  "filter-column-age-days": "Dies en aquesta llista",
+  "board-view-group-board": "Tauler",
+  "board-view-group-calendar": "Calendari i temps",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flux Kanban",
+  "board-view-group-overview": "Visió general",
+  "board-view-group-communication": "Comunicació i codi"
 }

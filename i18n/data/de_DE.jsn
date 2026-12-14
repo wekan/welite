@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Nur Administratoren können Boards erstellen",
   "filter-column-age": "Alte Karten in einer Liste ausblenden",
   "filter-column-age-disabled": "Nicht nach Verweildauer in der Liste ausblenden",
-  "filter-column-age-days": "Tage in dieser Liste"
+  "filter-column-age-days": "Tage in dieser Liste",
+  "board-view-group-board": "Arbeitstafel",
+  "board-view-group-calendar": "Kalender und Zeit",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban-Fluss",
+  "board-view-group-overview": "Übersicht",
+  "board-view-group-communication": "Kommunikation und Code"
 }

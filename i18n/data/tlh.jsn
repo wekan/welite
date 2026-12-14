@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "raSmey chenmoHlaH che'wI'pu' neH",
   "filter-column-age": "tetlhDaq 'echletHommey ngo' tISo'",
   "filter-column-age-disabled": "tetlhDaq ratlhmeH poHmo' tISo'Qo'",
-  "filter-column-age-days": "tetlhvamDaq ratlhmeH jajmey"
+  "filter-column-age-days": "tetlhvamDaq ratlhmeH jajmey",
+  "board-view-group-board": "'echlet",
+  "board-view-group-calendar": "'ISjaH poH je",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban bIQ",
+  "board-view-group-overview": "Hoch nejmeH",
+  "board-view-group-communication": "ja'chuq ngoq je"
 }

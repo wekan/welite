@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "只有管理員先可以整新嘅板",
   "filter-column-age": "隱藏清單入面嘅舊卡片",
   "filter-column-age-disabled": "唔按加入清單嘅日數隱藏",
-  "filter-column-age-days": "喺呢個清單嘅日數"
+  "filter-column-age-days": "喺呢個清單嘅日數",
+  "board-view-group-board": "看板",
+  "board-view-group-calendar": "日曆同時間",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban 流程",
+  "board-view-group-overview": "概覽",
+  "board-view-group-communication": "溝通同代碼"
 }

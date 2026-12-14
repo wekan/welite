@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Seuls les administrateurs peuvent créer des tableaux",
   "filter-column-age": "Masquer les anciennes cartes d’une liste",
   "filter-column-age-disabled": "Ne pas masquer selon l’ancienneté dans la liste",
-  "filter-column-age-days": "Jours dans cette liste"
+  "filter-column-age-days": "Jours dans cette liste",
+  "board-view-group-board": "Tableau",
+  "board-view-group-calendar": "Calendrier et temps",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flux Kanban",
+  "board-view-group-overview": "Vue d'ensemble",
+  "board-view-group-communication": "Communication et code"
 }

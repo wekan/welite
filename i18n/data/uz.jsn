@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Faqat administratorlar yangi doska yarata oladi",
   "filter-column-age": "Roʻyxatdagi eski kartalarni yashirish",
   "filter-column-age-disabled": "Roʻyxatda boʻlgan vaqtiga qarab yashirmaslik",
-  "filter-column-age-days": "Bu roʻyxatdagi kunlar"
+  "filter-column-age-days": "Bu roʻyxatdagi kunlar",
+  "board-view-group-board": "Taxta",
+  "board-view-group-calendar": "Kalendar va vaqt",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban oqimi",
+  "board-view-group-overview": "Umumiy ko'rinish",
+  "board-view-group-communication": "Muloqot va kod"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ko ngā kaiwhakahaere anake ka taea te hanga papa",
   "filter-column-age": "Hunaia ngā kāri tawhito o tētahi rārangi",
   "filter-column-age-disabled": "Kaua e huna i runga i te roa o te noho ki te rārangi",
-  "filter-column-age-days": "Ngā rā i tēnei rārangi"
+  "filter-column-age-days": "Ngā rā i tēnei rārangi",
+  "board-view-group-board": "Papa",
+  "board-view-group-calendar": "Maramataka me te wā",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Rerenga Kanban",
+  "board-view-group-overview": "Tirohanga whānui",
+  "board-view-group-communication": "Whakawhitiwhiti kōrero me te waehere"
 }

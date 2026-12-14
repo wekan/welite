@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Само администратори могу да праве табле",
   "filter-column-age": "Сакриј старе картице на листи",
   "filter-column-age-disabled": "Не скривај према времену на листи",
-  "filter-column-age-days": "Дани на овој листи"
+  "filter-column-age-days": "Дани на овој листи",
+  "board-view-group-board": "Табла",
+  "board-view-group-calendar": "Календар и време",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban ток",
+  "board-view-group-overview": "Преглед",
+  "board-view-group-communication": "Комуникација и код"
 }

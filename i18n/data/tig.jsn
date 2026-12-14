@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "ኣመሓደርቲ ጥራይ ሓድሽ ምዱድ ክፈጥሩ ይኽእሉ",
   "filter-column-age": "እት ዝርዝር ለቀደም ካርዳት ሕባእ",
   "filter-column-age-disabled": "ብዕምር ናይ ዝርዝር ኢትሕባእ",
-  "filter-column-age-days": "አምዕል እት ለእሊ ዝርዝር"
+  "filter-column-age-days": "አምዕል እት ለእሊ ዝርዝር",
+  "board-view-group-board": "ምዱድ",
+  "board-view-group-calendar": "አምዕል ለልተዐለብ ወወቅት",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "ፍሰት Kanban",
+  "board-view-group-overview": "ጠቅላሊ ርኢት",
+  "board-view-group-communication": "ርክብ ወኮድ"
 }

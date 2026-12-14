@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "صرف انتظامی افسر ہی نوٚو بورڈ بناوٕتھ ہیکن",
   "filter-column-age": "فہرستس منٛز پرونۍ کارڈ چھپٲویو",
   "filter-column-age-disabled": "فہرستس منٛز گزرٲمژ مُدّتہٕ حسابہٕ مٲ چھپٲویو",
-  "filter-column-age-days": "یِمہِ فہرستس منٛز دۄہ"
+  "filter-column-age-days": "یِمہِ فہرستس منٛز دۄہ",
+  "board-view-group-board": "بورڈ",
+  "board-view-group-calendar": "کیلنڈر تہٕ وقت",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "کانبان وہاؤ",
+  "board-view-group-overview": "جائزہ",
+  "board-view-group-communication": "رابطہٕ تہٕ کوڈ"
 }

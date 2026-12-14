@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Vetëm administratorët mund të krijojnë panele",
   "filter-column-age": "Fshih kartat e vjetra në një listë",
   "filter-column-age-disabled": "Mos fshih sipas kohës në listë",
-  "filter-column-age-days": "Ditë në këtë listë"
+  "filter-column-age-days": "Ditë në këtë listë",
+  "board-view-group-board": "Tabelë",
+  "board-view-group-calendar": "Kalendari dhe koha",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Rrjedha Kanban",
+  "board-view-group-overview": "Përmbledhje",
+  "board-view-group-communication": "Komunikimi dhe kodi"
 }

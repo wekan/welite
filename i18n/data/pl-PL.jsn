@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Tylko administratorzy mogą tworzyć tablice",
   "filter-column-age": "Ukryj stare karty na liście",
   "filter-column-age-disabled": "Nie ukrywaj według czasu na liście",
-  "filter-column-age-days": "Liczba dni na tej liście"
+  "filter-column-age-days": "Liczba dni na tej liście",
+  "board-view-group-board": "Tablica",
+  "board-view-group-calendar": "Kalendarz i czas",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Przepływ Kanban",
+  "board-view-group-overview": "Przegląd",
+  "board-view-group-communication": "Komunikacja i kod"
 }

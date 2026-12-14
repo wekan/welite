@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Tenê rêveberan dikarin panoyan çêbikin",
   "filter-column-age": "Kartên kevn ên lîsteyê veşêre",
   "filter-column-age-disabled": "Li gorî dema di lîsteyê de neveşêre",
-  "filter-column-age-days": "Rojên di vê lîsteyê de"
+  "filter-column-age-days": "Rojên di vê lîsteyê de",
+  "board-view-group-board": "Depo",
+  "board-view-group-calendar": "Salname û dem",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Herikîna Kanban",
+  "board-view-group-overview": "Nêrîna giştî",
+  "board-view-group-communication": "Ragihandin û kod"
 }

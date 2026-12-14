@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Vain ylläpitäjät voivat luoda tauluja",
   "filter-column-age": "Piilota listan vanhat kortit",
   "filter-column-age-disabled": "Älä piilota listallaoloajan perusteella",
-  "filter-column-age-days": "Päiviä tässä listassa"
+  "filter-column-age-days": "Päiviä tässä listassa",
+  "board-view-group-board": "Taulu",
+  "board-view-group-calendar": "Kalenteri ja aika",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban-virtaus",
+  "board-view-group-overview": "Yleiskatsaus",
+  "board-view-group-communication": "Viestintä ja koodi"
 }

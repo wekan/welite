@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "አስተዳዳሪዎች ብቻ ሰሌዳዎችን መፍጠር ይችላሉ",
   "filter-column-age": "በዝርዝር ውስጥ ያሉ የቆዩ ካርዶችን ደብቅ",
   "filter-column-age-disabled": "በዝርዝሩ ውስጥ በቆዩበት ጊዜ መሠረት አትደብቅ",
-  "filter-column-age-days": "በዚህ ዝርዝር ውስጥ የቆዩባቸው ቀናት"
+  "filter-column-age-days": "በዚህ ዝርዝር ውስጥ የቆዩባቸው ቀናት",
+  "board-view-group-board": "ሰሌዳ",
+  "board-view-group-calendar": "የቀን መቁጠሪያ እና ጊዜ",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "የKanban ፍሰት",
+  "board-view-group-overview": "አጠቃላይ እይታ",
+  "board-view-group-communication": "ግንኙነት እና ኮድ"
 }

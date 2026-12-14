@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Nëmmen Administrateure kënnen Tafelen erstellen",
   "filter-column-age": "Al Kaarten an enger Lëscht verstoppen",
   "filter-column-age-disabled": "Net nom Alter an der Lëscht verstoppen",
-  "filter-column-age-days": "Deeg an dëser Lëscht"
+  "filter-column-age-days": "Deeg an dëser Lëscht",
+  "board-view-group-board": "Tafel",
+  "board-view-group-calendar": "Kalenner an Zäit",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban-Floss",
+  "board-view-group-overview": "Iwwersiicht",
+  "board-view-group-communication": "Kommunikatioun a Code"
 }

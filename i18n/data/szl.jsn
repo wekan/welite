@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ino administratory mogōm tworzić tafle",
   "filter-column-age": "Skryj stare karty na liście",
   "filter-column-age-disabled": "Niy skrywŏj podug czasu na liście",
-  "filter-column-age-days": "Dni na tyj liście"
+  "filter-column-age-days": "Dni na tyj liście",
+  "board-view-group-board": "Tabula",
+  "board-view-group-calendar": "Kalyndŏrz i czas",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Przepływ Kanban",
+  "board-view-group-overview": "Przeglōnd",
+  "board-view-group-communication": "Kōmunikacyjŏ i kod"
 }

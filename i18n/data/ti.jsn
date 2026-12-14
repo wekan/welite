@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "ኣመሓደርቲ ጥራይ ሓድሽ ሰሌዳ ክፈጥሩ ይኽእሉ",
   "filter-column-age": "ኣብ ዝርዝር ዝጸንሑ ካርዳት ሕባእ",
   "filter-column-age-disabled": "ብግዜ ጽንሓት ዝርዝር ኣይትሕባእ",
-  "filter-column-age-days": "ኣብዚ ዝርዝር ዝጸንሑሉ መዓልታት"
+  "filter-column-age-days": "ኣብዚ ዝርዝር ዝጸንሑሉ መዓልታት",
+  "board-view-group-board": "ሰሌዳ",
+  "board-view-group-calendar": "ዓውደ ኣዋርሕን ግዜን",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "ፍሰት Kanban",
+  "board-view-group-overview": "ሓፈሻዊ ትሕዝቶ",
+  "board-view-group-communication": "ርክብን ኮድን"
 }

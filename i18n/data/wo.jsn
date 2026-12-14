@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ndaje yalañu jëmm bord bu bees",
   "filter-column-age": "Nëbb karta yu yàgg yi ci limu bi",
   "filter-column-age-disabled": "Bul nëbb ndax yàgg ci limu bi",
-  "filter-column-age-days": "Fan yi mu nekk ci limu bii"
+  "filter-column-age-days": "Fan yi mu nekk ci limu bii",
+  "board-view-group-board": "Tablo",
+  "board-view-group-calendar": "Kalandriye ak waxtu",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Doxu Kanban",
+  "board-view-group-overview": "Xool bu mat",
+  "board-view-group-communication": "Jokkoo ak kood"
 }

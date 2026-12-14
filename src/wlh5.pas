@@ -9601,14 +9601,23 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
     Result := HtmlAttr(Result);
   end;
   function OrderedViewLinks(const Links:array of string):string;
-  var Order:TStringList; Key:string; I:Integer;
+  const GroupOf:array[0..9] of Integer=(0,0,1,1,1,2,2,2,2,1);
+    GroupKeys:array[0..2] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum');
+    GroupLabels:array[0..2] of string=('Board','Calendar and time','Scrum');
+  var Order:TStringList; Key,Entries:string; I,Group:Integer;
   begin
     Result:='';
     Order:=BoardViewOrder(Db,BoardId);
     try
-      for Key in Order do
-        for I:=Low(BoardViewKeys) to High(BoardViewKeys) do
-          if Key=BoardViewKeys[I] then Result:=Result+Links[I];
+      for Group:=Low(GroupKeys) to High(GroupKeys) do
+      begin
+        Entries:='';
+        for Key in Order do
+          for I:=Low(BoardViewKeys) to High(BoardViewKeys) do
+            if (Key=BoardViewKeys[I]) and (GroupOf[I]=Group) then Entries:=Entries+Links[I];
+        if Entries<>'' then
+          Result:=Result+'<li class="board-view-group-heading">'+E(Words.Text(GroupKeys[Group],GroupLabels[Group]))+'</li>'+Entries;
+      end;
     finally Order.Free; end;
   end;
 

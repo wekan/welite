@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Admin nkutoo na wɔtumi yɛ mmuaƴa foforo",
   "filter-column-age": "Fa kaad dedaw sie wɔ din a wɔahyehyɛ no mu",
   "filter-column-age-disabled": "Mmfa bere a kaad adi wɔ din a wɔahyehyɛ no mu nnyɛ nea wode sie",
-  "filter-column-age-days": "Nna a ɛwɔ saa din a wɔahyehyɛ yi mu"
+  "filter-column-age-days": "Nna a ɛwɔ saa din a wɔahyehyɛ yi mu",
+  "board-view-group-board": "Bɔɔd",
+  "board-view-group-calendar": "Kalenda ne berɛ",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban nsu",
+  "board-view-group-overview": "Nhwɛsoɔ a ɛkeka ne nyinaa",
+  "board-view-group-communication": "Nkitahodie ne kood"
 }

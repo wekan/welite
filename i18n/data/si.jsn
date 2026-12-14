@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "පරිපාලකයින්ට පමණක් පුවරු සෑදිය හැක",
   "filter-column-age": "ලැයිස්තුවක පැරණි කාඩ්පත් සඟවන්න",
   "filter-column-age-disabled": "ලැයිස්තුවේ ගත කළ කාලය අනුව නොසඟවන්න",
-  "filter-column-age-days": "මෙම ලැයිස්තුවේ ගත කළ දින"
+  "filter-column-age-days": "මෙම ලැයිස්තුවේ ගත කළ දින",
+  "board-view-group-board": "පුවරුව",
+  "board-view-group-calendar": "දින දර්ශනය සහ කාලය",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban ප්‍රවාහය",
+  "board-view-group-overview": "දළ විශ්ලේෂණය",
+  "board-view-group-communication": "සන්නිවේදනය සහ කේතය"
 }

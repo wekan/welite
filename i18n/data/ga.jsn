@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ní féidir ach le riarthóirí cláir a chruthú",
   "filter-column-age": "Folaigh seanchártaí i liosta",
   "filter-column-age-disabled": "Ná folaigh de réir aoise sa liosta",
-  "filter-column-age-days": "Laethanta sa liosta seo"
+  "filter-column-age-days": "Laethanta sa liosta seo",
+  "board-view-group-board": "Clár",
+  "board-view-group-calendar": "Féilire agus am",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Sreabhadh Kanban",
+  "board-view-group-overview": "Forbhreathnú",
+  "board-view-group-communication": "Cumarsáid agus cód"
 }

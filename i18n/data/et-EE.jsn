@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ainult administraatorid saavad tahvleid luua",
   "filter-column-age": "Peida loendis vanad kaardid",
   "filter-column-age-disabled": "Ära peida loendis veedetud aja järgi",
-  "filter-column-age-days": "Päevi selles loendis"
+  "filter-column-age-days": "Päevi selles loendis",
+  "board-view-group-board": "Tahvel",
+  "board-view-group-calendar": "Kalender ja aeg",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanbani voog",
+  "board-view-group-overview": "Ülevaade",
+  "board-view-group-communication": "Suhtlus ja kood"
 }

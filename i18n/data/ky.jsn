@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Бир гана администраторлор доска түзө алат",
   "filter-column-age": "Тизмедеги эски карточкаларды жашыруу",
   "filter-column-age-disabled": "Тизмеде болгон убактысы боюнча жашырбоо",
-  "filter-column-age-days": "Бул тизмеде болгон күндөр"
+  "filter-column-age-days": "Бул тизмеде болгон күндөр",
+  "board-view-group-board": "Такта",
+  "board-view-group-calendar": "Жылнаама жана убакыт",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Канбан агымы",
+  "board-view-group-overview": "Сереп",
+  "board-view-group-communication": "Байланыш жана код"
 }

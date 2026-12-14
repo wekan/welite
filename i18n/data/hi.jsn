@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "केवल व्यवस्थापक ही बोर्ड बना सकते हैं",
   "filter-column-age": "सूची में पुराने कार्ड छिपाएँ",
   "filter-column-age-disabled": "सूची में बिताए समय के आधार पर न छिपाएँ",
-  "filter-column-age-days": "इस सूची में दिन"
+  "filter-column-age-days": "इस सूची में दिन",
+  "board-view-group-board": "बोर्ड",
+  "board-view-group-calendar": "तिथि-पत्र और समय",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "कानबन प्रवाह",
+  "board-view-group-overview": "अवलोकन",
+  "board-view-group-communication": "संचार और कोड"
 }

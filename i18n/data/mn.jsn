@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Зөвхөн админууд самбар үүсгэж чадна",
   "filter-column-age": "Жагсаалтын хуучин картуудыг нуух",
   "filter-column-age-disabled": "Жагсаалтад байсан хугацаагаар нь нуухгүй",
-  "filter-column-age-days": "Энэ жагсаалтад байсан хоног"
+  "filter-column-age-days": "Энэ жагсаалтад байсан хоног",
+  "board-view-group-board": "Самбар",
+  "board-view-group-calendar": "Хуанли ба хугацаа",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Канбан урсгал",
+  "board-view-group-overview": "Тойм",
+  "board-view-group-communication": "Харилцаа ба код"
 }

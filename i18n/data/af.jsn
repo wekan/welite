@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Slegs administrateurs kan borde skep",
   "filter-column-age": "Versteek ou kaarte in 'n lys",
   "filter-column-age-disabled": "Moenie volgens tyd in die lys versteek nie",
-  "filter-column-age-days": "Dae in hierdie lys"
+  "filter-column-age-days": "Dae in hierdie lys",
+  "board-view-group-board": "Raad",
+  "board-view-group-calendar": "Kalender en tyd",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban-vloei",
+  "board-view-group-overview": "Oorsig",
+  "board-view-group-communication": "Kommunikasie en kode"
 }

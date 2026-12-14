@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "فقط ادمینیستراتار‌لر تخته یرته آله‌دی",
   "filter-column-age": "رۉیخت‌دگی ایسکی کارت‌لرنی یشیریش",
   "filter-column-age-disabled": "رۉیختده بۉلگن وقتیگه قرب یشیرمسلیک",
-  "filter-column-age-days": "بو رۉیخت‌دگی کونلر"
+  "filter-column-age-days": "بو رۉیخت‌دگی کونلر",
+  "board-view-group-board": "تخته",
+  "board-view-group-calendar": "کالیندر و وقت",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban آقیمی",
+  "board-view-group-overview": "عمومی کورینیش",
+  "board-view-group-communication": "علاقه و کاد"
 }

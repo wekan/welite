@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "അഡ്മിനുകൾക്ക് മാത്രമേ ബോർഡുകൾ സൃഷ്ടിക്കാൻ കഴിയൂ",
   "filter-column-age": "ഒരു പട്ടികയിലെ പഴയ കാർഡുകൾ മറയ്ക്കുക",
   "filter-column-age-disabled": "പട്ടികയിൽ കഴിഞ്ഞ സമയം അനുസരിച്ച് മറയ്ക്കരുത്",
-  "filter-column-age-days": "ഈ പട്ടികയിൽ കഴിഞ്ഞ ദിവസങ്ങൾ"
+  "filter-column-age-days": "ഈ പട്ടികയിൽ കഴിഞ്ഞ ദിവസങ്ങൾ",
+  "board-view-group-board": "ബോർഡ്",
+  "board-view-group-calendar": "കലണ്ടറും സമയവും",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban പ്രവാഹം",
+  "board-view-group-overview": "അവലോകനം",
+  "board-view-group-communication": "ആശയവിനിമയവും കോഡും"
 }

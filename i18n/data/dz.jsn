@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "འགོ་འཛིན་མིན་པ་ཚུ་གིས་ཨང་ཐིག་གསར་བསྐྲུན་འབད་མི་ཚུགས།",
   "filter-column-age": "ཐོ་ཡིག་ནང་གི་ཤོག་བྱང་རྙིངམ་ཚུ་སྦ།",
   "filter-column-age-disabled": "ཐོ་ཡིག་ནང་སྡོད་པའི་དུས་ཡུན་ལུ་བལྟ་སྟེ་མ་སྦ།",
-  "filter-column-age-days": "ཐོ་ཡིག་འདི་ནང་གི་ཉིནམ་གྲངས།"
+  "filter-column-age-days": "ཐོ་ཡིག་འདི་ནང་གི་ཉིནམ་གྲངས།",
+  "board-view-group-board": "པད་ཤིང་",
+  "board-view-group-calendar": "ལོ་ཐོ་དང་དུས་ཚོད",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban རྒྱུན",
+  "board-view-group-overview": "སྤྱིར་བཏང་མཐོང་སྣང",
+  "board-view-group-communication": "འབྲེལ་བ་དང་ཀོཌ"
 }

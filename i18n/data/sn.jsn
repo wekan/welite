@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Vatariri chete vanogona kugadzira bhodhi",
   "filter-column-age": "Viga makadhi ekare murondedzero",
   "filter-column-age-disabled": "Usaviga nenguva iri murondedzero",
-  "filter-column-age-days": "Mazuva ari murondedzero ino"
+  "filter-column-age-days": "Mazuva ari murondedzero ino",
+  "board-view-group-board": "Bhodhi",
+  "board-view-group-calendar": "Karenda nenguva",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kuyerera kweKanban",
+  "board-view-group-overview": "Pfupiso",
+  "board-view-group-communication": "Kutaurirana nekodhi"
 }

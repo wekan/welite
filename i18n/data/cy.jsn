@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Dim ond gweinyddwyr all greu byrddau",
   "filter-column-age": "Cuddio hen gardiau mewn rhestr",
   "filter-column-age-disabled": "Peidio â chuddio yn ôl oedran yn y rhestr",
-  "filter-column-age-days": "Diwrnodau yn y rhestr hon"
+  "filter-column-age-days": "Diwrnodau yn y rhestr hon",
+  "board-view-group-board": "Bwrdd",
+  "board-view-group-calendar": "Calendr ac amser",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Llif Kanban",
+  "board-view-group-overview": "Trosolwg",
+  "board-view-group-communication": "Cyfathrebu a chod"
 }

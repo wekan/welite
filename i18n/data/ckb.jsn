@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "تەنها ئەدمینەکان دەتوانن تەختە دروست بکەن",
   "filter-column-age": "کارتە کۆنەکانی لیست بشارەوە",
   "filter-column-age-disabled": "بەپێی ماوەی مانەوە لە لیستدا مەشارەوە",
-  "filter-column-age-days": "ڕۆژەکانی مانەوە لەم لیستەدا"
+  "filter-column-age-days": "ڕۆژەکانی مانەوە لەم لیستەدا",
+  "board-view-group-board": "تەختە",
+  "board-view-group-calendar": "ڕۆژژمێر و کات",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "لێشاوی کانبان",
+  "board-view-group-overview": "تێڕوانینی گشتی",
+  "board-view-group-communication": "پەیوەندی و کۆد"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Kamachiqkunallam mosoq tablakunata ruwayta atinku",
   "filter-column-age": "Sutisuyupi mawk'a kartakunata pakay",
   "filter-column-age-disabled": "Ama sutisuyupi kasqan pacharayku pakaychu",
-  "filter-column-age-days": "Kay sutisuyupi p'unchawkuna"
+  "filter-column-age-days": "Kay sutisuyupi p'unchawkuna",
+  "board-view-group-board": "Pirqa",
+  "board-view-group-calendar": "Watanqillqa hinallataq pacha",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban puriy",
+  "board-view-group-overview": "Llapan qhaway",
+  "board-view-group-communication": "Willanakuy hinallataq chiqikuna"
 }

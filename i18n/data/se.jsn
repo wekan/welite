@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Dušše hálddašeaddjit sáhttet ráhkadit ođđa tabellaid",
   "filter-column-age": "Čiega boares goarttaid listtus",
   "filter-column-age-disabled": "Ale čiega listtus leamaš áiggi vuođul",
-  "filter-column-age-days": "Beaivvit dán listtus"
+  "filter-column-age-days": "Beaivvit dán listtus",
+  "board-view-group-board": "Távval",
+  "board-view-group-calendar": "Kaleanddar ja áigi",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban-golgan",
+  "board-view-group-overview": "Bajilgovva",
+  "board-view-group-communication": "Gulahallan ja koda"
 }

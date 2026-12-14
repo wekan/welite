@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "प्रशासकहरूले मात्र बोर्ड सिर्जना गर्न सक्छन्",
   "filter-column-age": "सूचीका पुराना कार्डहरू लुकाउनुहोस्",
   "filter-column-age-disabled": "सूचीमा बसेको समयअनुसार नलुकाउनुहोस्",
-  "filter-column-age-days": "यो सूचीमा बसेका दिनहरू"
+  "filter-column-age-days": "यो सूचीमा बसेका दिनहरू",
+  "board-view-group-board": "बोर्ड",
+  "board-view-group-calendar": "पात्रो र समय",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "कानबान प्रवाह",
+  "board-view-group-overview": "सिंहावलोकन",
+  "board-view-group-communication": "सञ्चार र कोड"
 }

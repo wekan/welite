@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Iba administrátori môžu vytvárať nástenky",
   "filter-column-age": "Skryť staré karty v zozname",
   "filter-column-age-disabled": "Neskrývať podľa času v zozname",
-  "filter-column-age-days": "Počet dní v tomto zozname"
+  "filter-column-age-days": "Počet dní v tomto zozname",
+  "board-view-group-board": "Nástenka",
+  "board-view-group-calendar": "Kalendár a čas",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Tok Kanban",
+  "board-view-group-overview": "Prehľad",
+  "board-view-group-communication": "Komunikácia a kód"
 }

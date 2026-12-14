@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "केवल प्रशासक बोर्ड बना सकैत छथि",
   "filter-column-age": "सूची मे पुरान कार्ड सभकेँ नुकाउ",
   "filter-column-age-disabled": "सूची मे बिताओल समयक आधार पर नहि नुकाउ",
-  "filter-column-age-days": "एहि सूची मे बिताओल दिन"
+  "filter-column-age-days": "एहि सूची मे बिताओल दिन",
+  "board-view-group-board": "पट्ट",
+  "board-view-group-calendar": "कैलेंडर आ समय",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "कानबान प्रवाह",
+  "board-view-group-overview": "सिंहावलोकन",
+  "board-view-group-communication": "संवाद आ कोड"
 }

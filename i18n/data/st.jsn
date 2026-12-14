@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Batsamaisi feela ba ka theha diboto tse ncha",
   "filter-column-age": "Pata dikarete tsa kgale lenaneng",
   "filter-column-age-disabled": "Se pate ho latela nako e qetilweng lenaneng",
-  "filter-column-age-days": "Matsatsi lenaneng lena"
+  "filter-column-age-days": "Matsatsi lenaneng lena",
+  "board-view-group-board": "Boto",
+  "board-view-group-calendar": "Khalendara le nako",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Phallo ya Kanban",
+  "board-view-group-overview": "Kakaretso",
+  "board-view-group-communication": "Puisano le khoutu"
 }

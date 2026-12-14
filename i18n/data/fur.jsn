@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Nome i aministradôrs a puedin creâ scheis",
   "filter-column-age": "Plate lis cjartis vieris intune liste",
   "filter-column-age-disabled": "No sta platâ in base al timp te liste",
-  "filter-column-age-days": "Dîs in cheste liste"
+  "filter-column-age-days": "Dîs in cheste liste",
+  "board-view-group-board": "Taule",
+  "board-view-group-calendar": "Calendari e timp",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flus Kanban",
+  "board-view-group-overview": "Panoramiche",
+  "board-view-group-communication": "Comunicazion e codiç"
 }

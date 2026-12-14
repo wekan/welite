@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "მხოლოდ ადმინისტრატორებს შეუძლიათ დაფების შექმნა",
   "filter-column-age": "სიაში ძველი ბარათების დამალვა",
   "filter-column-age-disabled": "არ დაიმალოს სიაში ყოფნის ხანგრძლივობის მიხედვით",
-  "filter-column-age-days": "ამ სიაში ყოფნის დღეები"
+  "filter-column-age-days": "ამ სიაში ყოფნის დღეები",
+  "board-view-group-board": "დაფა",
+  "board-view-group-calendar": "კალენდარი და დრო",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban ნაკადი",
+  "board-view-group-overview": "მიმოხილვა",
+  "board-view-group-communication": "კომუნიკაცია და კოდი"
 }

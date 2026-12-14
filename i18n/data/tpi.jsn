@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ol edmin tasol inap wokim ol bot",
   "filter-column-age": "Haitim ol olpela kat long lis",
   "filter-column-age-disabled": "No ken haitim kat long hamas taim em i stap long lis",
-  "filter-column-age-days": "Ol de kat i stap long dispela lis"
+  "filter-column-age-days": "Ol de kat i stap long dispela lis",
+  "board-view-group-board": "Bot",
+  "board-view-group-calendar": "Kalenda na taim",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Wara bilong Kanban",
+  "board-view-group-overview": "Lukluk long olgeta",
+  "board-view-group-communication": "Toktok na kod"
 }

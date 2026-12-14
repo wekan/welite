@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Танҳо маъмурон метавонанд тахта эҷод кунанд",
   "filter-column-age": "Кортҳои кӯҳнаро дар рӯйхат пинҳон кунед",
   "filter-column-age-disabled": "Аз рӯйи муддати будан дар рӯйхат пинҳон накунед",
-  "filter-column-age-days": "Рӯзҳо дар ин рӯйхат"
+  "filter-column-age-days": "Рӯзҳо дар ин рӯйхат",
+  "board-view-group-board": "Тахта",
+  "board-view-group-calendar": "Тақвим ва вақт",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Ҷараёни Kanban",
+  "board-view-group-overview": "Шарҳи умумӣ",
+  "board-view-group-communication": "Муошират ва код"
 }

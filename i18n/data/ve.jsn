@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Vhalanguli fhedzi vha nga sika mabodo",
   "filter-column-age": "Dzumbani garaṱa dza kale kha mutevhe",
   "filter-column-age-disabled": "Ni songo dzumba nga tshifhinga tsho fhelaho kha mutevhe",
-  "filter-column-age-days": "Maḓuvha kha mutevhe uyu"
+  "filter-column-age-days": "Maḓuvha kha mutevhe uyu",
+  "board-view-group-board": "Bodo",
+  "board-view-group-calendar": "Khalenda na tshifhinga",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Mutshinyalelo wa Kanban",
+  "board-view-group-overview": "Tsedzuluso",
+  "board-view-group-communication": "Vhudavhidzani na khoudu"
 }

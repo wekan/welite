@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Naanị ndị nchịkwa ka nwere ike ịmepụta bọọdụ",
   "filter-column-age": "Zoo kaadị ochie nʼime ndepụta",
   "filter-column-age-disabled": "Ejila oge kaadị nọ na ndepụta zoo ya",
-  "filter-column-age-days": "Ụbọchị nʼime ndepụta a"
+  "filter-column-age-days": "Ụbọchị nʼime ndepụta a",
+  "board-view-group-board": "Bọọdụ",
+  "board-view-group-calendar": "Kalenda na oge",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Iyi Kanban",
+  "board-view-group-overview": "Nchịkọta",
+  "board-view-group-communication": "Nkwukọrịta na koodu"
 }

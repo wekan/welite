@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Solu l’amministratori ponu creà tavule",
   "filter-column-age": "Piattà e vechje carte in una lista",
   "filter-column-age-disabled": "Ùn piattà secondu l'età in a lista",
-  "filter-column-age-days": "Ghjorni in sta lista"
+  "filter-column-age-days": "Ghjorni in sta lista",
+  "board-view-group-board": "Tavula",
+  "board-view-group-calendar": "Calendariu è tempu",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flussu Kanban",
+  "board-view-group-overview": "Vista generale",
+  "board-view-group-communication": "Cumunicazione è codice"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Tikai administratori var izveidot dēļus",
   "filter-column-age": "Slēpt vecas kartiņas sarakstā",
   "filter-column-age-disabled": "Neslēpt pēc sarakstā pavadītā laika",
-  "filter-column-age-days": "Dienas šajā sarakstā"
+  "filter-column-age-days": "Dienas šajā sarakstā",
+  "board-view-group-board": "Dēlis",
+  "board-view-group-calendar": "Kalendārs un laiks",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban plūsma",
+  "board-view-group-overview": "Pārskats",
+  "board-view-group-communication": "Saziņa un kods"
 }

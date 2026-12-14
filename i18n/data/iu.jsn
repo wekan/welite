@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "ᐊᖓᔪᖅᑳᖅ ᑐᙵᓇᖅᑐᑦ ᑕᐃᒫᑦᓴᒥᒃ ᓴᓇᔭᐅᔪᓐᓇᖅᑐᖅ",
   "filter-column-age": "ᑎᑎᖅᑲᓕᐊᒥ ᐊᓪᓚᖅᓯᒪᔪᑦ ᐱᑐᖃᐃᑦ ᐃᔨᕐᓗᒋᑦ",
   "filter-column-age-disabled": "ᑎᑎᖅᑲᓕᐊᒦᓐᓂᖓᑕ ᐊᑯᓂᐅᓂᖓ ᒪᓕᓪᓗᒍ ᐃᔨᖅᓯᙱᓪᓗᑎᑦ",
-  "filter-column-age-days": "ᐅᓪᓗᑦ ᑕᕝᕙᓂ ᑎᑎᖅᑲᓕᐊᒥ"
+  "filter-column-age-days": "ᐅᓪᓗᑦ ᑕᕝᕙᓂ ᑎᑎᖅᑲᓕᐊᒥ",
+  "board-view-group-board": "ᐊᓪᓚᕕᒃ",
+  "board-view-group-calendar": "ᐅᓪᓗᖅᓯᐅᑎ ᐱᓯᖓᓗ",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban ᐱᖃᓐᓇᖅ",
+  "board-view-group-overview": "ᑕᑯᓐᓇᐅᑎ",
+  "board-view-group-communication": "ᐅᖃᓪᓚᒃᑐᑦ ᑲᑎᖕᖓᓂᖏᓪᓗ"
 }

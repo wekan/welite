@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "صرف منتظمین بورڈ بنا سکتے ہیں",
   "filter-column-age": "فہرست کے پرانے کارڈز چھپائیں",
   "filter-column-age-disabled": "فہرست میں گزارے وقت کے مطابق نہ چھپائیں",
-  "filter-column-age-days": "اس فہرست میں گزارے دن"
+  "filter-column-age-days": "اس فہرست میں گزارے دن",
+  "board-view-group-board": "بورڈ",
+  "board-view-group-calendar": "کیلنڈر اور وقت",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban بہاؤ",
+  "board-view-group-overview": "جائزہ",
+  "board-view-group-communication": "رابطہ اور کوڈ"
 }

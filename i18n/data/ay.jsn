@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Amtir jaqinakakiw tablasa luraskaspa",
   "filter-column-age": "Sutinakana nayra kartanaka imantaña",
   "filter-column-age-disabled": "Sutinakana qhawqha pachatap laykuxa jan imantañati",
-  "filter-column-age-days": "Aka sutinakana urunaka"
+  "filter-column-age-days": "Aka sutinakana urunaka",
+  "board-view-group-board": "Pirqa",
+  "board-view-group-calendar": "Pachachimpu ukat pacha",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban saraw",
+  "board-view-group-overview": "Taqpach uñakipaña",
+  "board-view-group-communication": "Aruskipäwi ukat código"
 }

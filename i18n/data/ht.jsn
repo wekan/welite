@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Se sèlman administratè yo ki ka kreye tablo",
   "filter-column-age": "Kache ansyen kat nan yon lis",
   "filter-column-age-disabled": "Pa kache kat selon kantite tan yo pase nan lis la",
-  "filter-column-age-days": "Kantite jou nan lis sa a"
+  "filter-column-age-days": "Kantite jou nan lis sa a",
+  "board-view-group-board": "Tablo",
+  "board-view-group-calendar": "Kalandriye ak tan",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Koule Kanban",
+  "board-view-group-overview": "Apèsi",
+  "board-view-group-communication": "Kominikasyon ak kòd"
 }

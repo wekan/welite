@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Peungatô mantong nyang jeuet peugöt papan",
   "filter-column-age": "Peusom kad tuha lam dapeuta",
   "filter-column-age-disabled": "Bèk peusom meunurot treb lam dapeuta",
-  "filter-column-age-days": "Uroe lam dapeuta nyoe"
+  "filter-column-age-days": "Uroe lam dapeuta nyoe",
+  "board-view-group-board": "Papan",
+  "board-view-group-calendar": "Almanak ngon watèe",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Aliran Kanban",
+  "board-view-group-overview": "Gambaran umum",
+  "board-view-group-communication": "Meucurito ngon kode"
 }

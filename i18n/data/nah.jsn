@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Zan in tlayacanqueh huelih quichihuah yancuic tlapechtli",
   "filter-column-age": "Xiquintlatia huehueh amatlapaltin ipan tocatlahtolli",
   "filter-column-age-disabled": "Amo xiquintlatia ica quezqui cahuitl catcah ipan tocatlahtolli",
-  "filter-column-age-days": "Tonaltin ipan inin tocatlahtolli"
+  "filter-column-age-days": "Tonaltin ipan inin tocatlahtolli",
+  "board-view-group-board": "Huapalli",
+  "board-view-group-calendar": "Tonalamatl ihuan tonalli",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban ohtli",
+  "board-view-group-overview": "Nochi tlachiyaliztli",
+  "board-view-group-communication": "Nenotzaliztli ihuan tlahtolmachiyotl"
 }

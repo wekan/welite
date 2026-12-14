@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ko ceerimtenaaɓe tan waawi sos taabal",
   "filter-column-age": "Suuɗ karte boɗɗe e doggol",
   "filter-column-age-disabled": "Hoto suuɗ sabu juutugol e doggol",
-  "filter-column-age-days": "Balɗe e doggol ngol"
+  "filter-column-age-days": "Balɗe e doggol ngol",
+  "board-view-group-board": "Alluwal",
+  "board-view-group-calendar": "Haatumeere e saanga",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Ilfollo Kanban",
+  "board-view-group-overview": "Yiyannde fof",
+  "board-view-group-communication": "Jokkondiral e kod"
 }

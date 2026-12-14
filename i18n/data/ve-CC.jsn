@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Soło i aministradori i pol crear quadri",
   "filter-column-age": "Scondi łe schede vecie inte na lista",
   "filter-column-age-disabled": "No stà sconder in base al tenpo inte ła lista",
-  "filter-column-age-days": "Dì inte sta lista"
+  "filter-column-age-days": "Dì inte sta lista",
+  "board-view-group-board": "Quadro",
+  "board-view-group-calendar": "Calendario e tenpo",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Fluso Kanban",
+  "board-view-group-overview": "Panoràmega",
+  "board-view-group-communication": "Comunicasion e còdexe"
 }

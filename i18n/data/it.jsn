@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Solo gli amministratori possono creare bacheche",
   "filter-column-age": "Nascondi le schede vecchie in una lista",
   "filter-column-age-disabled": "Non nascondere in base alla permanenza nella lista",
-  "filter-column-age-days": "Giorni in questa lista"
+  "filter-column-age-days": "Giorni in questa lista",
+  "board-view-group-board": "Bacheca",
+  "board-view-group-calendar": "Calendario e tempo",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flusso Kanban",
+  "board-view-group-overview": "Panoramica",
+  "board-view-group-communication": "Comunicazione e codice"
 }

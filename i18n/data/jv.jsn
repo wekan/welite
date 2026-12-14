@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Mung admin sing bisa nggawe papan",
   "filter-column-age": "Singidake kertu lawas ing dhaptar",
   "filter-column-age-disabled": "Aja ndhelikake adhedhasar suwene ing dhaptar",
-  "filter-column-age-days": "Cacah dina ing dhaptar iki"
+  "filter-column-age-days": "Cacah dina ing dhaptar iki",
+  "board-view-group-board": "Papan",
+  "board-view-group-calendar": "Tanggalan lan wektu",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Aliran Kanban",
+  "board-view-group-overview": "Ringkesan",
+  "board-view-group-communication": "Komunikasi lan kode"
 }

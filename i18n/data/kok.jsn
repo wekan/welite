@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "फकत प्रशासकांक बोर्ड तयार करूंक मेळटा",
   "filter-column-age": "वळेरेंतलीं पोरणीं कार्डां लिपयात",
   "filter-column-age-disabled": "वळेरेंत राविल्ल्या वेळा प्रमाणें लिपोवं नाकात",
-  "filter-column-age-days": "ह्या वळेरेंतले दीस"
+  "filter-column-age-days": "ह्या वळेरेंतले दीस",
+  "board-view-group-board": "फळो",
+  "board-view-group-calendar": "दिनदर्शिका आनी समय",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "कानबान प्रवाह",
+  "board-view-group-overview": "सारांश",
+  "board-view-group-communication": "संवाद आनी कोड"
 }

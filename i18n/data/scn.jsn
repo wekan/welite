@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Sulu l'amministratura ponnu criari tavuli",
   "filter-column-age": "Ammuccia li carti vecchi nta na lista",
   "filter-column-age-disabled": "Nun ammucciari secunnu l'età nta la lista",
-  "filter-column-age-days": "Jorna nta sta lista"
+  "filter-column-age-days": "Jorna nta sta lista",
+  "board-view-group-board": "Tavula",
+  "board-view-group-calendar": "Calendariu e tempu",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flussu Kanban",
+  "board-view-group-overview": "Panurámica",
+  "board-view-group-communication": "Cumunicazzioni e còdici"
 }

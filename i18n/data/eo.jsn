@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Nur administrantoj povas krei tabulojn",
   "filter-column-age": "Kaŝi malnovajn kartojn en listo",
   "filter-column-age-disabled": "Ne kaŝi laŭ tempo en listo",
-  "filter-column-age-days": "Tagoj en ĉi tiu listo"
+  "filter-column-age-days": "Tagoj en ĉi tiu listo",
+  "board-view-group-board": "Tabulo",
+  "board-view-group-calendar": "Kalendaro kaj tempo",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban-fluo",
+  "board-view-group-overview": "Superrigardo",
+  "board-view-group-communication": "Komunikado kaj kodo"
 }

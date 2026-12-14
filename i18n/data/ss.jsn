@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Bacale kuphela labatiphatsa lababapha kutfola liward",
   "filter-column-age": "Fihla emakhadi lamadzala eluhlwini",
   "filter-column-age-disabled": "Ungafihli ngekuya ngesikhatsi lesicitfwe eluhlwini",
-  "filter-column-age-days": "Emalanga kuloluhla"
+  "filter-column-age-days": "Emalanga kuloluhla",
+  "board-view-group-board": "Libhodi",
+  "board-view-group-calendar": "Likhalenda nesikhatsi",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kugeleta kweKanban",
+  "board-view-group-overview": "Umbono jikelele",
+  "board-view-group-communication": "Kuchumana nelikhodi"
 }

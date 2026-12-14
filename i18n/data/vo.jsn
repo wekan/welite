@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Te guvans kanons jafön tabis",
   "filter-column-age": "Klänedön kadis bäldik in lised",
   "filter-column-age-disabled": "No klänedön ma lisedabäldot",
-  "filter-column-age-days": "Dels in lised at"
+  "filter-column-age-days": "Dels in lised at",
+  "board-view-group-board": "Tab",
+  "board-view-group-calendar": "Kaled e tim",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flon Kanban",
+  "board-view-group-overview": "Logot valemik",
+  "board-view-group-communication": "Komunik e kodot"
 }

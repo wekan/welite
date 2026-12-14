@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "یوازې مدیران کولی شي بورډونه جوړ کړي",
   "filter-column-age": "په يوه لړليک کې زاړه کارتونه پټ کړئ",
   "filter-column-age-disabled": "په لړليک کې د تېرې مودې له مخې یې مه پټوئ",
-  "filter-column-age-days": "په دې لړليک کې ورځې"
+  "filter-column-age-days": "په دې لړليک کې ورځې",
+  "board-view-group-board": "تخته",
+  "board-view-group-calendar": "جنتري او وخت",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "د Kanban جریان",
+  "board-view-group-overview": "عمومي کتنه",
+  "board-view-group-communication": "اړیکې او کوډ"
 }

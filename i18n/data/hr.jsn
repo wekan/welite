@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Samo administratori mogu stvarati ploče",
   "filter-column-age": "Sakrij stare kartice na popisu",
   "filter-column-age-disabled": "Ne skrivaj prema vremenu na popisu",
-  "filter-column-age-days": "Dani na ovom popisu"
+  "filter-column-age-days": "Dani na ovom popisu",
+  "board-view-group-board": "Ploča",
+  "board-view-group-calendar": "Kalendar i vrijeme",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban tok",
+  "board-view-group-overview": "Pregled",
+  "board-view-group-communication": "Komunikacija i kod"
 }

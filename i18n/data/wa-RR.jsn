@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Mga admin la an mahimo maghimo hin mga board",
   "filter-column-age": "Itago an daan nga mga kard ha usa nga lista",
   "filter-column-age-disabled": "Ayaw pagtago sumala han kaiha ha lista",
-  "filter-column-age-days": "Mga adlaw ha ini nga lista"
+  "filter-column-age-days": "Mga adlaw ha ini nga lista",
+  "board-view-group-board": "Pisara",
+  "board-view-group-calendar": "Kalendaryo ngan oras",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Pag-agos han Kanban",
+  "board-view-group-overview": "Kabug-osan nga panginano",
+  "board-view-group-communication": "Komunikasyon ngan code"
 }

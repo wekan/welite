@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "நிர்வாகிகள் மட்டுமே பலகைகளை உருவாக்க முடியும்",
   "filter-column-age": "பட்டியலில் உள்ள பழைய அட்டைகளை மறைக்கவும்",
   "filter-column-age-disabled": "பட்டியலில் இருந்த காலத்தின் அடிப்படையில் மறைக்க வேண்டாம்",
-  "filter-column-age-days": "இந்தப் பட்டியலில் இருந்த நாட்கள்"
+  "filter-column-age-days": "இந்தப் பட்டியலில் இருந்த நாட்கள்",
+  "board-view-group-board": "பலகை",
+  "board-view-group-calendar": "நாள்காட்டி மற்றும் நேரம்",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban ஓட்டம்",
+  "board-view-group-overview": "கண்ணோட்டம்",
+  "board-view-group-communication": "தகவல்தொடர்பு மற்றும் குறியீடு"
 }

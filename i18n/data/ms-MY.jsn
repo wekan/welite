@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Hanya pentadbir boleh mencipta papan",
   "filter-column-age": "Sembunyikan kad lama dalam senarai",
   "filter-column-age-disabled": "Jangan sembunyikan berdasarkan tempoh dalam senarai",
-  "filter-column-age-days": "Hari dalam senarai ini"
+  "filter-column-age-days": "Hari dalam senarai ini",
+  "board-view-group-board": "Papan",
+  "board-view-group-calendar": "Kalendar dan masa",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Aliran Kanban",
+  "board-view-group-overview": "Gambaran keseluruhan",
+  "board-view-group-communication": "Komunikasi dan kod"
 }

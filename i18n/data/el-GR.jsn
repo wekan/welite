@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Μόνο οι διαχειριστές μπορούν να δημιουργήσουν πίνακες",
   "filter-column-age": "Απόκρυψη παλιών καρτών σε μια λίστα",
   "filter-column-age-disabled": "Χωρίς απόκρυψη βάσει χρόνου στη λίστα",
-  "filter-column-age-days": "Ημέρες σε αυτή τη λίστα"
+  "filter-column-age-days": "Ημέρες σε αυτή τη λίστα",
+  "board-view-group-board": "Πίνακας",
+  "board-view-group-calendar": "Ημερολόγιο και χρόνος",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Ροή Kanban",
+  "board-view-group-overview": "Επισκόπηση",
+  "board-view-group-communication": "Επικοινωνία και κώδικας"
 }

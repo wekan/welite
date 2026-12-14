@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Soli administratores tabulas creare possunt",
   "filter-column-age": "Chartas veteres in indice cela",
   "filter-column-age-disabled": "Ne chartas propter tempus in indice celes",
-  "filter-column-age-days": "Dies in hoc indice"
+  "filter-column-age-days": "Dies in hoc indice",
+  "board-view-group-board": "Tabula",
+  "board-view-group-calendar": "Calendarium et tempus",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Fluxus Kanban",
+  "board-view-group-overview": "Conspectus",
+  "board-view-group-communication": "Communicatio et codex"
 }

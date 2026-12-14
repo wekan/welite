@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Само администраторите могат да създават дъски",
   "filter-column-age": "Скриване на стари карти в списък",
   "filter-column-age-disabled": "Без скриване според престоя в списъка",
-  "filter-column-age-days": "Дни в този списък"
+  "filter-column-age-days": "Дни в този списък",
+  "board-view-group-board": "Табло",
+  "board-view-group-calendar": "Календар и време",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban поток",
+  "board-view-group-overview": "Общ преглед",
+  "board-view-group-communication": "Комуникация и код"
 }

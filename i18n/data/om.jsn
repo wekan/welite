@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Bulchitoonni qofti boordii haaraa uumuu ni danda'u",
   "filter-column-age": "Kaardiiwwan moofaa tarree keessaa dhoksi",
   "filter-column-age-disabled": "Yeroo tarree keessa turan irratti hundaa'uun hin dhoksin",
-  "filter-column-age-days": "Guyyoota tarree kana keessatti"
+  "filter-column-age-days": "Guyyoota tarree kana keessatti",
+  "board-view-group-board": "Gabatee",
+  "board-view-group-calendar": "Kaalaandarii fi yeroo",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Qulqulka Kanban",
+  "board-view-group-overview": "Ilaalcha waliigalaa",
+  "board-view-group-communication": "Quunnamtii fi koodii"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Batsamaisi feela ba ka hlama diboto tše difsa",
   "filter-column-age": "Fihla dikarata tša kgale lelokelelong",
   "filter-column-age-disabled": "O se ke wa fihla go ya ka nako ye e feditšwego lelokelelong",
-  "filter-column-age-days": "Matšatši lelokelelong le"
+  "filter-column-age-days": "Matšatši lelokelelong le",
+  "board-view-group-board": "Poto",
+  "board-view-group-calendar": "Khalentara le nako",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Phallo ya Kanban",
+  "board-view-group-overview": "Kakaretšo",
+  "board-view-group-communication": "Poledišano le khoutu"
 }

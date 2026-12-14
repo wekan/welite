@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Naalakkersuisut kisimik allattaassanik pilersitsisinnaapput",
   "filter-column-age": "Allattorsimaffimmi kortit pisoqqat toqqortikkit",
   "filter-column-age-disabled": "Allattorsimaffimmi sivisussuseq tunngavigalugu toqqortissanngillat",
-  "filter-column-age-days": "Ullut allattorsimaffimmi matumani"
+  "filter-column-age-days": "Ullut allattorsimaffimmi matumani",
+  "board-view-group-board": "Ilisarnaat",
+  "board-view-group-calendar": "Ullorsiut piffissarlu",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban kuuttoq",
+  "board-view-group-overview": "Takussutissaq tamakkiisoq",
+  "board-view-group-communication": "Attaveqarneq kodilu"
 }

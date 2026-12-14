@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Numai administratorii pot crea panouri",
   "filter-column-age": "Ascunde cardurile vechi dintr-o listă",
   "filter-column-age-disabled": "Nu ascunde după vechimea în listă",
-  "filter-column-age-days": "Zile în această listă"
+  "filter-column-age-days": "Zile în această listă",
+  "board-view-group-board": "Panou",
+  "board-view-group-calendar": "Calendar și timp",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flux Kanban",
+  "board-view-group-overview": "Prezentare generală",
+  "board-view-group-communication": "Comunicare și cod"
 }

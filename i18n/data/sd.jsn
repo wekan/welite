@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "صرف منتظمين ئي نوان بورڊ ٺاهي سگهن ٿا",
   "filter-column-age": "فهرست ۾ پراڻا ڪارڊ لڪايو",
   "filter-column-age-disabled": "فهرست ۾ گذاريل وقت موجب نه لڪايو",
-  "filter-column-age-days": "هن فهرست ۾ ڏينهن"
+  "filter-column-age-days": "هن فهرست ۾ ڏينهن",
+  "board-view-group-board": "بورڊ",
+  "board-view-group-calendar": "ڪئلينڊر ۽ وقت",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "ڪانبان وهڪرو",
+  "board-view-group-overview": "جائزو",
+  "board-view-group-communication": "رابطو ۽ ڪوڊ"
 }

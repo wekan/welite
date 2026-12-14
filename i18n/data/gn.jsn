@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Umi administrador año ikatu oikuaave tablero pyahu",
   "filter-column-age": "Emokañy kuatia'i yma ysajápe",
   "filter-column-age-disabled": "Ani emokañy ára ysajápe ohasáva rupi",
-  "filter-column-age-days": "Ára ko ysajápe"
+  "filter-column-age-days": "Ára ko ysajápe",
+  "board-view-group-board": "Tembiapo renda",
+  "board-view-group-calendar": "Arapapaha ha ára",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban syry",
+  "board-view-group-overview": "Jehechapa",
+  "board-view-group-communication": "Ñomongeta ha kódigo"
 }

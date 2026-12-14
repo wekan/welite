@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Vaiše administratorad voiba tehta laudoid",
   "filter-column-age": "Peitä vanhad kartad lugetižes",
   "filter-column-age-disabled": "Ala peitä lugetižes oldud aigan mödhe",
-  "filter-column-age-days": "Päivät neciš lugetižes"
+  "filter-column-age-days": "Päivät neciš lugetižes",
+  "board-view-group-board": "Laud",
+  "board-view-group-calendar": "Kalendar' da aig",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban-voda",
+  "board-view-group-overview": "Ülevaiduz",
+  "board-view-group-communication": "Ühtenzoitand da kod"
 }

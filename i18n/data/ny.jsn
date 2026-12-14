@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Owongolera okha ndiwo angathe kupanga bolodi",
   "filter-column-age": "Bisani makhadi akale m'ndandanda",
   "filter-column-age-disabled": "Musabise potengera nthawi yomwe khadi lakhala m'ndandanda",
-  "filter-column-age-days": "Masiku m'ndandandawu"
+  "filter-column-age-days": "Masiku m'ndandandawu",
+  "board-view-group-board": "Bolodi",
+  "board-view-group-calendar": "Kalendala ndi nthawi",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kayendedwe ka Kanban",
+  "board-view-group-overview": "Chidule",
+  "board-view-group-communication": "Kulankhulana ndi khodi"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "အက်ဒမင်များသာလျှင် ဘုတ်များကို ဖန်တီးနိုင်သည်",
   "filter-column-age": "စာရင်းတစ်ခုရှိ ကတ်ဟောင်းများကို ဖျောက်ရန်",
   "filter-column-age-disabled": "စာရင်းတွင် ရှိနေသည့်ကြာချိန်အလိုက် မဖျောက်ပါနှင့်",
-  "filter-column-age-days": "ဤစာရင်းတွင် ရှိနေသည့်ရက်အရေအတွက်"
+  "filter-column-age-days": "ဤစာရင်းတွင် ရှိနေသည့်ရက်အရေအတွက်",
+  "board-view-group-board": "ဘုတ်",
+  "board-view-group-calendar": "ပြက္ခဒိန်နှင့် အချိန်",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban စီးဆင်းမှု",
+  "board-view-group-overview": "ခြုံငုံသုံးသပ်ချက်",
+  "board-view-group-communication": "ဆက်သွယ်ရေးနှင့် ကုဒ်"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "يمكن للمسؤولين فقط إنشاء اللوحات",
   "filter-column-age": "إخفاء البطاقات القديمة في قائمة",
   "filter-column-age-disabled": "عدم الإخفاء حسب مدة البقاء في القائمة",
-  "filter-column-age-days": "عدد الأيام في هذه القائمة"
+  "filter-column-age-days": "عدد الأيام في هذه القائمة",
+  "board-view-group-board": "لوحة",
+  "board-view-group-calendar": "التقويم والوقت",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "تدفق كانبان",
+  "board-view-group-overview": "نظرة عامة",
+  "board-view-group-communication": "التواصل والشيفرة"
 }

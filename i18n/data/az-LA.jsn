@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Yalnız adminlər lövhə yarada bilər",
   "filter-column-age": "Siyahıdakı köhnə kartları gizlət",
   "filter-column-age-disabled": "Siyahıda qalma müddətinə görə gizlətmə",
-  "filter-column-age-days": "Bu siyahıdakı günlərin sayı"
+  "filter-column-age-days": "Bu siyahıdakı günlərin sayı",
+  "board-view-group-board": "Lövhə",
+  "board-view-group-calendar": "Təqvim və vaxt",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban axını",
+  "board-view-group-overview": "Ümumi baxış",
+  "board-view-group-communication": "Ünsiyyət və kod"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Sonque los administrators pòdon crear tablèus",
   "filter-column-age": "Amagar las cartas ancianas dins una lista",
   "filter-column-age-disabled": "Amagar pas segon l'ancianetat dins la lista",
-  "filter-column-age-days": "Jorns dins aquesta lista"
+  "filter-column-age-days": "Jorns dins aquesta lista",
+  "board-view-group-board": "Tablèu",
+  "board-view-group-calendar": "Calendièr e temps",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flux Kanban",
+  "board-view-group-overview": "Vista d'ensemble",
+  "board-view-group-communication": "Comunicacion e còdi"
 }

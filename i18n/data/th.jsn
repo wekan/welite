@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถสร้างบอร์ดได้",
   "filter-column-age": "ซ่อนการ์ดเก่าในรายการ",
   "filter-column-age-disabled": "ไม่ซ่อนตามระยะเวลาที่อยู่ในรายการ",
-  "filter-column-age-days": "จำนวนวันที่อยู่ในรายการนี้"
+  "filter-column-age-days": "จำนวนวันที่อยู่ในรายการนี้",
+  "board-view-group-board": "บอร์ด",
+  "board-view-group-calendar": "ปฏิทินและเวลา",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "กระแส Kanban",
+  "board-view-group-overview": "ภาพรวม",
+  "board-view-group-communication": "การสื่อสารและโค้ด"
 }

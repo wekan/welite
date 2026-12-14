@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Тик администраторҙар ғына яңы таҡта булдыра ала",
   "filter-column-age": "Исемлектәге иҫке карточкаларҙы йәшерергә",
   "filter-column-age-disabled": "Исемлектә тороу ваҡыты буйынса йәшермәҫкә",
-  "filter-column-age-days": "Был исемлектәге көндәр һаны"
+  "filter-column-age-days": "Был исемлектәге көндәр һаны",
+  "board-view-group-board": "Такта",
+  "board-view-group-calendar": "Календарь һәм ваҡыт",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Канбан ағымы",
+  "board-view-group-overview": "Дөйөм күҙәтеү",
+  "board-view-group-communication": "Аралашыу һәм код"
 }

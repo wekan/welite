@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "ફક્ત સંચાલકો જ બોર્ડ બનાવી શકે છે",
   "filter-column-age": "યાદીના જૂના કાર્ડ છુપાવો",
   "filter-column-age-disabled": "યાદીમાં રહેલા સમય પ્રમાણે છુપાવશો નહીં",
-  "filter-column-age-days": "આ યાદીમાં રહેલા દિવસો"
+  "filter-column-age-days": "આ યાદીમાં રહેલા દિવસો",
+  "board-view-group-board": "બોર્ડ",
+  "board-view-group-calendar": "કેલેન્ડર અને સમય",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban પ્રવાહ",
+  "board-view-group-overview": "ઝાંખી",
+  "board-view-group-communication": "સંચાર અને કોડ"
 }

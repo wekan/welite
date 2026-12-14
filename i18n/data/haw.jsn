@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "ʻO nā luna wale nō e hiki ke hana i papa hou",
   "filter-column-age": "E hūnā i nā kāleka kahiko ma ka papa inoa",
   "filter-column-age-disabled": "Mai hūnā ma muli o ka lōʻihi o ka noho ʻana ma ka papa inoa",
-  "filter-column-age-days": "Nā lā ma kēia papa inoa"
+  "filter-column-age-days": "Nā lā ma kēia papa inoa",
+  "board-view-group-board": "Papa",
+  "board-view-group-calendar": "ʻAlemanaka a me ka manawa",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kahe Kanban",
+  "board-view-group-overview": "Nānā ākea",
+  "board-view-group-communication": "Kamaʻilio a me ke kuhi"
 }

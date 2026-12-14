@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Vafambisi ntsena va nga endla mabhodo lamantsha",
   "filter-column-age": "Fihla makhadi ya khale eka nxaxamelo",
   "filter-column-age-disabled": "U nga fihli hi ku ya hi nkarhi lowu khadi ri wu heteke eka nxaxamelo",
-  "filter-column-age-days": "Masiku eka nxaxamelo lowu"
+  "filter-column-age-days": "Masiku eka nxaxamelo lowu",
+  "board-view-group-board": "Bodo",
+  "board-view-group-calendar": "Khalendara na sikhatsi",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kugeleta ka Kanban",
+  "board-view-group-overview": "Langutelo hinkwaro",
+  "board-view-group-communication": "Vuhlanganisi na khodi"
 }

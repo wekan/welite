@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Group available views in the Board View menu. The headings use WeKan translations. Shared macOS WebKit coverage verifies heading order, view placement and that clicking a heading leaves the menu open.
+
 - Reset skipped captures in open-ended lazy String Template repeats. A shared regression checks that nested optional branches clear a capture that participated only in an earlier iteration. All 23 nullable-capture cases passed in macOS WebKit on both apps.
 
 - [Verify String Template captures in an open-ended lazy repeat with three unequal optional terms](https://github.com/wekan/weddy/commit/2915a3524d244e20e069f6e873f3df1d834a4c56). The shared macOS WebKit regression checks the final named capture on minicards and in card details.

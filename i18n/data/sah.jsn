@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Аныгар администратордар эрэ саҥа дааска оҥорорго сатыылар",
   "filter-column-age": "Испииһэккэ эргэ карточкалары кистиир",
   "filter-column-age-disabled": "Испииһэккэ баар кэминэн кистээмэ",
-  "filter-column-age-days": "Бу испииһэккэ баар хонуктара"
+  "filter-column-age-days": "Бу испииһэккэ баар хонуктара",
+  "board-view-group-board": "Дуоска",
+  "board-view-group-calendar": "Халандаар уонна кэм",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban агыма",
+  "board-view-group-overview": "Уопсай көрүү",
+  "board-view-group-communication": "Кэпсэтии уонна куод"
 }

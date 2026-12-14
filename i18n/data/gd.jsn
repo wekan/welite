@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Chan urrainn ach do rianairean bùird a chruthachadh",
   "filter-column-age": "Falaich seann chairtean ann an liosta",
   "filter-column-age-disabled": "Na falaich a-rèir aois san liosta",
-  "filter-column-age-days": "Làithean san liosta seo"
+  "filter-column-age-days": "Làithean san liosta seo",
+  "board-view-group-board": "Bòrd",
+  "board-view-group-calendar": "Mìosachan is ùine",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Sruth Kanban",
+  "board-view-group-overview": "Foir-shealladh",
+  "board-view-group-communication": "Conaltradh is còd"
 }

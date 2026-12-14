@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "管理者のみがボードを作成できます",
   "filter-column-age": "リスト内の古いカードを非表示",
   "filter-column-age-disabled": "リスト内の経過日数で非表示にしない",
-  "filter-column-age-days": "このリスト内の経過日数"
+  "filter-column-age-days": "このリスト内の経過日数",
+  "board-view-group-board": "ボード",
+  "board-view-group-calendar": "カレンダーと時間",
+  "board-view-group-scrum": "スクラム",
+  "board-view-group-flow": "カンバンフロー",
+  "board-view-group-overview": "概要",
+  "board-view-group-communication": "コミュニケーションとコード"
 }

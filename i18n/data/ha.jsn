@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Kawai masu gudanarwa ne za su iya ƙirƙirar allo",
   "filter-column-age": "Ɓoye tsofaffin katuna a cikin jeri",
   "filter-column-age-disabled": "Kada a ɓoye bisa tsawon zama a jeri",
-  "filter-column-age-days": "Kwanaki a cikin wannan jerin"
+  "filter-column-age-days": "Kwanaki a cikin wannan jerin",
+  "board-view-group-board": "Allo",
+  "board-view-group-calendar": "Kalanda da lokaci",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kwararar Kanban",
+  "board-view-group-overview": "Bayani gaba ɗaya",
+  "board-view-group-communication": "Sadarwa da lamba"
 }

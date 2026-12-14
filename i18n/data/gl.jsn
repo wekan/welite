@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Só os administradores poden crear taboleiros",
   "filter-column-age": "Agochar tarxetas antigas dunha lista",
   "filter-column-age-disabled": "Non agochar pola antigüidade na lista",
-  "filter-column-age-days": "Días nesta lista"
+  "filter-column-age-days": "Días nesta lista",
+  "board-view-group-board": "Taboleiro",
+  "board-view-group-calendar": "Calendario e tempo",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Fluxo Kanban",
+  "board-view-group-overview": "Visión xeral",
+  "board-view-group-communication": "Comunicación e código"
 }

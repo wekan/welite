@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Yn unnyk gwithysi a yll gwruthyl clorennow",
   "filter-column-age": "Kudha kartennow koth yn rol",
   "filter-column-age-disabled": "Na gudhewgh herwydh oes y'n rol",
-  "filter-column-age-days": "Dedhyow y'n rol ma"
+  "filter-column-age-days": "Dedhyow y'n rol ma",
+  "board-view-group-board": "Estyllen",
+  "board-view-group-calendar": "Kalender ha termyn",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Livrans Kanban",
+  "board-view-group-overview": "Gwel ollgemmyn",
+  "board-view-group-communication": "Kesklapp ha kod"
 }

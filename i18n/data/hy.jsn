@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Միայն ադմինիստրատորները կարող են ստեղծել գրատախտակներ",
   "filter-column-age": "Թաքցնել ցուցակի հին քարտերը",
   "filter-column-age-disabled": "Չթաքցնել ըստ ցուցակում անցկացրած ժամանակի",
-  "filter-column-age-days": "Օրեր այս ցուցակում"
+  "filter-column-age-days": "Օրեր այս ցուցակում",
+  "board-view-group-board": "Տախտակ",
+  "board-view-group-calendar": "Օրացույց և ժամանակ",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban հոսք",
+  "board-view-group-overview": "Ընդհանուր տեսք",
+  "board-view-group-communication": "Հաղորդակցություն և կոդ"
 }

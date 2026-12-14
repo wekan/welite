@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "কেৱল প্ৰশাসকসকলে নতুন বৰ্ড সৃষ্টি কৰিব পাৰে",
   "filter-column-age": "তালিকাৰ পুৰণি কাৰ্ড লুকুৱাওক",
   "filter-column-age-disabled": "তালিকাত থকা সময় অনুসৰি নুলুকুৱাব",
-  "filter-column-age-days": "এই তালিকাত থকা দিনৰ সংখ্যা"
+  "filter-column-age-days": "এই তালিকাত থকা দিনৰ সংখ্যা",
+  "board-view-group-board": "ফলক",
+  "board-view-group-calendar": "দিনপঞ্জী আৰু সময়",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "কানবান প্ৰবাহ",
+  "board-view-group-overview": "অৱলোকন",
+  "board-view-group-communication": "যোগাযোগ আৰু ক'ড"
 }

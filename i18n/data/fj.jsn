@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ko ira ga na iliuliu era rawa ni bulia na peleti",
   "filter-column-age": "Vunitaka na kadi makawa ena lisi",
   "filter-column-age-disabled": "Kakua ni vunitaka ena vuku ni dede ni tiko ena lisi",
-  "filter-column-age-days": "Na siga ena lisi oqo"
+  "filter-column-age-days": "Na siga ena lisi oqo",
+  "board-view-group-board": "Vola",
+  "board-view-group-calendar": "Kaleda kei na gauna",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Dave ni Kanban",
+  "board-view-group-overview": "Raici vakararaba",
+  "board-view-group-communication": "Veiwasaewasei kei na kodi"
 }

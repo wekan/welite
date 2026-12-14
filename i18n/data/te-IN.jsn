@@ -3192,5 +3192,11 @@
   "board-creation-admin-only": "నిర్వాహకులు మాత్రమే బోర్డులను సృష్టించగలరు",
   "filter-column-age": "జాబితాలోని పాత కార్డులను దాచండి",
   "filter-column-age-disabled": "జాబితాలో గడిపిన సమయం ఆధారంగా దాచవద్దు",
-  "filter-column-age-days": "ఈ జాబితాలో గడిపిన రోజులు"
+  "filter-column-age-days": "ఈ జాబితాలో గడిపిన రోజులు",
+  "board-view-group-board": "బోర్డు",
+  "board-view-group-calendar": "క్యాలెండర్ మరియు సమయం",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban ప్రవాహం",
+  "board-view-group-overview": "అవలోకనం",
+  "board-view-group-communication": "సంభాషణ మరియు కోడ్"
 }

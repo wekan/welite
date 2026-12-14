@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Solamente administradónan por krea tablanan",
   "filter-column-age": "Sconde karchinan bieu den un lista",
   "filter-column-age-disabled": "No sconde segun tempu den lista",
-  "filter-column-age-days": "Dianan den e lista aki"
+  "filter-column-age-days": "Dianan den e lista aki",
+  "board-view-group-board": "Tabla",
+  "board-view-group-calendar": "Calendario i tempu",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Fluho Kanban",
+  "board-view-group-overview": "Bista general",
+  "board-view-group-communication": "Komunikashon i kódigo"
 }

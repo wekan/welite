@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Csak adminisztrátorok hozhatnak létre táblákat",
   "filter-column-age": "Régi kártyák elrejtése egy listában",
   "filter-column-age-disabled": "Ne rejtse el a listában töltött idő alapján",
-  "filter-column-age-days": "A listában töltött napok száma"
+  "filter-column-age-days": "A listában töltött napok száma",
+  "board-view-group-board": "Tábla",
+  "board-view-group-calendar": "Naptár és idő",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban folyamat",
+  "board-view-group-overview": "Áttekintés",
+  "board-view-group-communication": "Kommunikáció és kód"
 }

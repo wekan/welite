@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ko e kau pule pē 'e lava ke fa'u ha popao fo'ou",
   "filter-column-age": "Fufuuʻi ʻa e ngaahi kaati motuʻa ʻi ha lisi",
   "filter-column-age-disabled": "ʻOua ʻe fufuuʻi ʻo fakatatau ki he fuoloa ʻi he lisi",
-  "filter-column-age-days": "Ngaahi ʻaho ʻi he lisi ko ʻeni"
+  "filter-column-age-days": "Ngaahi ʻaho ʻi he lisi ko ʻeni",
+  "board-view-group-board": "Papa",
+  "board-view-group-calendar": "Tohi māhina mo e taimi",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Tafe Kanban",
+  "board-view-group-overview": "Vakai fakalūkufua",
+  "board-view-group-communication": "Fetuʻutaki mo e kouti"
 }

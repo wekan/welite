@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Толькі адміністратары могуць ствараць дошкі",
   "filter-column-age": "Хаваць старыя карткі ў спісе",
   "filter-column-age-disabled": "Не хаваць паводле часу ў спісе",
-  "filter-column-age-days": "Дні ў гэтым спісе"
+  "filter-column-age-days": "Дні ў гэтым спісе",
+  "board-view-group-board": "Дошка",
+  "board-view-group-calendar": "Каляндар і час",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Паток Kanban",
+  "board-view-group-overview": "Агляд",
+  "board-view-group-communication": "Камунікацыя і код"
 }

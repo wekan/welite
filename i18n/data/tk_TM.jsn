@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Diňe admin ulanyjylar tagta döredip biler",
   "filter-column-age": "Sanawdaky köne kartlary gizläň",
   "filter-column-age-disabled": "Sanawda geçen wagta görä gizlemäň",
-  "filter-column-age-days": "Bu sanawda geçen günler"
+  "filter-column-age-days": "Bu sanawda geçen günler",
+  "board-view-group-board": "Geňeş",
+  "board-view-group-calendar": "Senenama we wagt",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban akymy",
+  "board-view-group-overview": "Umumy syn",
+  "board-view-group-communication": "Aragatnaşyk we kod"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Wasimamizi pekee ndio wanaweza kuunda bodi",
   "filter-column-age": "Ficha kadi za zamani katika orodha",
   "filter-column-age-disabled": "Usifiche kulingana na muda katika orodha",
-  "filter-column-age-days": "Siku katika orodha hii"
+  "filter-column-age-days": "Siku katika orodha hii",
+  "board-view-group-board": "Bodi",
+  "board-view-group-calendar": "Kalenda na wakati",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Mtiririko wa Kanban",
+  "board-view-group-overview": "Muhtasari",
+  "board-view-group-communication": "Mawasiliano na msimbo"
 }

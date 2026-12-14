@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Solo los administradores pueden crear tableros",
   "filter-column-age": "Ocultar tarjetas antiguas de una lista",
   "filter-column-age-disabled": "No ocultar por antigüedad en la lista",
-  "filter-column-age-days": "Días en esta lista"
+  "filter-column-age-days": "Días en esta lista",
+  "board-view-group-board": "Tablero",
+  "board-view-group-calendar": "Calendario y tiempo",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flujo Kanban",
+  "board-view-group-overview": "Vista general",
+  "board-view-group-communication": "Comunicación y código"
 }

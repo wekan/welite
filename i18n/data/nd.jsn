@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ngabaphathi kuphela abangenza amabhodi amatsha",
   "filter-column-age": "Fihla amakhadi amadala kuluhlu",
   "filter-column-age-disabled": "Ungafihli ngokwesikhathi esichithwe kuluhlu",
-  "filter-column-age-days": "Insuku kulolu luhlu"
+  "filter-column-age-days": "Insuku kulolu luhlu",
+  "board-view-group-board": "Ibhodi",
+  "board-view-group-calendar": "Ikhalenda lesikhathi",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Ukugeleza kweKanban",
+  "board-view-group-overview": "Umbono jikelele",
+  "board-view-group-communication": "Ukuxhumana lekhodi"
 }

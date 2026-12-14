@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Sadece yöneticiler pano oluşturabilir",
   "filter-column-age": "Bir listedeki eski kartları gizle",
   "filter-column-age-disabled": "Listede kalma süresine göre gizleme",
-  "filter-column-age-days": "Bu listedeki gün sayısı"
+  "filter-column-age-days": "Bu listedeki gün sayısı",
+  "board-view-group-board": "Pano",
+  "board-view-group-calendar": "Takvim ve zaman",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban akışı",
+  "board-view-group-overview": "Genel bakış",
+  "board-view-group-communication": "İletişim ve kod"
 }

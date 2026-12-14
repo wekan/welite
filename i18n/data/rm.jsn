@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Mo administraturs pon crear tabellas",
   "filter-column-age": "Zuppentar cartas veglias en ina glista",
   "filter-column-age-disabled": "Betg zuppentar tenor il temp en la glista",
-  "filter-column-age-days": "Dis en questa glista"
+  "filter-column-age-days": "Dis en questa glista",
+  "board-view-group-board": "Tabella",
+  "board-view-group-calendar": "Calendari e temp",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flux Kanban",
+  "board-view-group-overview": "Survista",
+  "board-view-group-communication": "Communicaziun e code"
 }

@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Только администраторы могут создавать доски",
   "filter-column-age": "Скрывать старые карточки в списке",
   "filter-column-age-disabled": "Не скрывать по времени в списке",
-  "filter-column-age-days": "Количество дней в этом списке"
+  "filter-column-age-days": "Количество дней в этом списке",
+  "board-view-group-board": "Доска",
+  "board-view-group-calendar": "Календарь и время",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Kanban-поток",
+  "board-view-group-overview": "Обзор",
+  "board-view-group-communication": "Общение и код"
 }

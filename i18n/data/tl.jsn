@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Ang mga admin lamang ang maaaring gumawa ng mga board",
   "filter-column-age": "Itago ang mga lumang kard sa isang listahan",
   "filter-column-age-disabled": "Huwag magtago batay sa tagal sa listahan",
-  "filter-column-age-days": "Mga araw sa listahang ito"
+  "filter-column-age-days": "Mga araw sa listahang ito",
+  "board-view-group-board": "Pisara",
+  "board-view-group-calendar": "Kalendaryo at oras",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Daloy ng Kanban",
+  "board-view-group-overview": "Pangkalahatang-tanaw",
+  "board-view-group-communication": "Komunikasyon at code"
 }

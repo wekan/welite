@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Nomás os administradors pueden creyar tableros",
   "filter-column-age": "Amagar tarchetas antigas en una lista",
   "filter-column-age-disabled": "No amagar por antiguedat en a lista",
-  "filter-column-age-days": "Días en ista lista"
+  "filter-column-age-days": "Días en ista lista",
+  "board-view-group-board": "Tablero",
+  "board-view-group-calendar": "Calendario y tiempo",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Fluxo Kanban",
+  "board-view-group-overview": "Vista cheneral",
+  "board-view-group-communication": "Comunicación y codigo"
 }

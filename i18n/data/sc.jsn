@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "Petzi sos amministradores podent creare tàulas",
   "filter-column-age": "Cua is cartas antigas in una lista",
   "filter-column-age-disabled": "Non cuare segundu s'edade in sa lista",
-  "filter-column-age-days": "Dies in custa lista"
+  "filter-column-age-days": "Dies in custa lista",
+  "board-view-group-board": "Tàula",
+  "board-view-group-calendar": "Calendàriu e tempus",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Flussu Kanban",
+  "board-view-group-overview": "Visione generale",
+  "board-view-group-communication": "Comunicatzione e còdighe"
 }

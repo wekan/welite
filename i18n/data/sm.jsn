@@ -3205,5 +3205,11 @@
   "board-creation-admin-only": "E mafai ona faia laupapa fou e le au pule",
   "filter-column-age": "Nana pepa tuai i se lisi",
   "filter-column-age-disabled": "Aua le nana e tusa ma le umi i le lisi",
-  "filter-column-age-days": "Aso i lenei lisi"
+  "filter-column-age-days": "Aso i lenei lisi",
+  "board-view-group-board": "Laupapa",
+  "board-view-group-calendar": "Kalena ma taimi",
+  "board-view-group-scrum": "Scrum",
+  "board-view-group-flow": "Tafega Kanban",
+  "board-view-group-overview": "Aotelega",
+  "board-view-group-communication": "Fesootaiga ma tulafono faapolokalame"
 }
