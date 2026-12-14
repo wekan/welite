@@ -590,6 +590,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- Pivotal CSV import preserves accepted stories as completed cards. The shared regression verifies that an iteration containing only accepted stories is skipped while its cards are still imported. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6a2b74d289760c08d2f3142e5e38e14b2869f271).
+
 - Pivotal CSV import preserves the full comment text when its apparent author and date suffix contains an invalid date. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/cf6576b991a411ba763ac1b02713b5d7a31f10f5).
 
 - The shared Pivotal CSV test now covers numeric story creation, acceptance and deadline dates and the imported comment date. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ead8835b3b96a18b5024065c4e508e5e4b6a9cd2).
