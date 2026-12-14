@@ -3339,7 +3339,7 @@ begin
       KindOption('', 'card-kind-none', 'Ordinary Card') + '</select></label>' +
       '<button class="primary wide" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></template>';
   end;
-  Result := '<template class="js-pop-over-template" data-pop="card-actions" data-title="' +
+  Result := '<template class="js-pop-over-template" data-pop="card-actions" data-popup="cardDetailsActionsPopup" data-title="' +
     HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '"><ul class="pop-over-list">' +
     '<li><a class="js-copy-card-link" href="#" data-path="' + HtmlAttr(CardRoute(BoardId, Slug, CardId)) + '"><i class="fa fa-link"></i> ' +
     E(Words.Text('copy-card-link-to-clipboard', 'Copy card link to clipboard')) + '</a></li>' +
