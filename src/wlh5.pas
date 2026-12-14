@@ -19200,7 +19200,8 @@ begin
       if not (ResolveTenant(Request,T) and TenantOpen(T)) then Exit;
       if not Html5User(T.Db,Request,S) then Exit;
       BoardId:=P[1];
-      if not BoardCanRead(T.Db,S.UserId,BoardId) then
+      if not BoardCanRead(T.Db,S.UserId,BoardId) or
+        (Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0;'))=0) then
       begin SendJsonAnswer(Response,404,'{"error":"Board not found"}'); Exit(True); end;
       if not MeetingEnabled(T.Db,BoardId,'retrospectiveBoard','retrospective-board') then
       begin SendJsonAnswer(Response,403,'{"error":"Retrospective boards are disabled"}'); Exit(True); end;
