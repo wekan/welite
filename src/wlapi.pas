@@ -11732,6 +11732,16 @@ var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, Iteratio
       PlanningLosses:=PlanningLosses+'/row/'+IntToStr(I+1)+'/'+Column+': '+Reason+LineEnding;
   end;
 
+  procedure ImportStoryDate(const Key,Column:string);
+  var Raw:string;
+  begin
+    Raw:=Cell(Column);
+    if Raw='' then Exit;
+    ImportPivotalDate(Card,Key,Raw);
+    if Card.Find(Key)=nil then
+      ReportRowLoss(Column,'Pivotal Tracker date "'+Raw+'" is not "Mon D, YYYY" or "MM/DD/YYYY"');
+  end;
+
   procedure ReportBlockerLoss(const Reason:string);
   begin
     ReportRowLoss('Blocker/'+IntToStr(BlockerIndex),Reason);
@@ -11889,7 +11899,9 @@ begin
           if PriorityPattern.Exec(Name) then AddField('Priority','text',TJSONString.Create(Name))
           else ReportRowLoss('Priority','Pivotal Tracker priority "'+Name+'" is not p0 to p3');
         end;
-        ImportPivotalDate(Card,'createdAt',Cell('Created at')); ImportPivotalDate(Card,'endAt',Cell('Accepted at')); ImportPivotalDate(Card,'dueAt',Cell('Deadline'));
+        ImportStoryDate('createdAt','Created at');
+        ImportStoryDate('endAt','Accepted at');
+        ImportStoryDate('dueAt','Deadline');
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         StoryType:=LowerCase(Cell('Type'));
         if StoryType='' then StoryType:='feature';
