@@ -199,6 +199,7 @@ var Lanes,Lists,Cards,Checks:TStringList; BoardId,Scope,CardScope,FieldScope:str
   begin
     Result:='boardId='+q(BoardId)+' AND '+Link(Name,'boardId')+' AND '+Link(Name,'id');
     if (Name='lists') or (Name='cards') then Result:=Result+' AND deletedAt IS NULL';
+    if (Name='cards') and (Params.Values['activeCardsOnly']='1') then Result:=Result+' AND archived=0';
   end;
   function CardOwner(const Name:string):string;
   begin Result:='cardId IN ('+IdSet(Cards)+') AND '+Link(Name,'cardId');end;
@@ -1326,6 +1327,7 @@ begin
     Params.Values['toBoardId']:=DestBoard; Params.Values['toSwimlaneId']:=DestLane; Params.Values['title']:=Title;
     Params.Values['neighbor']:=Neighbor; Params.Values['position']:=Position;
     Params.Values['existingList']:=ExistingList;
+    if ReuseList then Params.Values['activeCardsOnly']:='1';
     Graph:=SelectionGraph(T,Params);
     if not ClonePermissionGuards(T,Session,Graph,Guards) then Exit;
     Guards:=Guards+'SELECT CASE WHEN '+Scope+' THEN 1 ELSE json(''List copy scope changed'') END; ';
