@@ -3381,13 +3381,13 @@ begin
   Json := Json + '],"lists":[' + Part + ']';
   if IncludeCards then
   begin
-    Cards := Db.Query('SELECT id,title,listId,swimlaneId FROM cards WHERE boardId=' + QuotedStr(BoardId) +
+    Cards := Db.Query('SELECT id,title,listId,swimlaneId,type FROM cards WHERE boardId=' + QuotedStr(BoardId) +
       ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
     Json := Json + ',"cards":[';
     for i := 0 to High(Cards) do
       Json := Json + IfThen(i > 0, ',', '') + '{"_id":"' + StringToJSONString(Cards[i][0]) +
         '","title":"' + StringToJSONString(Cards[i][1]) + '","listId":"' + StringToJSONString(Cards[i][2]) +
-        '","swimlaneId":"' + StringToJSONString(Cards[i][3]) + '"}';
+        '","swimlaneId":"' + StringToJSONString(Cards[i][3]) + '","type":"' + StringToJSONString(Cards[i][4]) + '"}';
     Json := Json + ']';
   end;
   Json := Json + '}';
@@ -10045,7 +10045,16 @@ begin
       end;
       Canvas := Canvas + '</div>';
       if Writable then
-        Canvas := Canvas + '<template class="js-card-composer-template">' +
+        Canvas := Canvas + '<template class="js-pop-over-template" data-pop="link-card-'+
+          HtmlAttr(Lanes[i][0]+'-'+Lists[j][0])+'" data-title="'+HtmlAttr(Words.Text('link','Link'))+'">'+
+          '<form class="js-linked-card-form" data-board="'+HtmlAttr(BoardId)+'" data-list="'+HtmlAttr(Lists[j][0])+
+          '" data-lane="'+HtmlAttr(Lanes[i][0])+'" data-error="'+HtmlAttr(Words.Text('error','Error'))+'">'+
+          '<label>'+E(Words.Text('board','Board'))+'<select class="js-select-boards"><option value="'+
+          HtmlAttr(BoardId)+'">'+E(B[0][0])+'</option></select></label>'+
+          '<label>'+E(Words.Text('cards','Cards'))+'<select class="js-select-cards"><option value="">-</option></select></label>'+
+          '<button class="js-done primary" type="submit">'+E(Words.Text('done','Done'))+'</button>'+
+          '<p class="js-linked-card-error" role="alert" hidden></p></form></template>'+
+          '<template class="js-card-composer-template">' +
           '<form class="js-inlined-form js-card-composer" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
           '/cards" up-target=".board-wrapper">' +
           '<input type="hidden" name="listId" value="' + HtmlAttr(Lists[j][0]) + '">' +
@@ -10058,7 +10067,9 @@ begin
           '</label><label><input class="js-multiline-title-mode" type="radio" name="titleMode" value="separate"> ' +
           E(StringReplace(Words.Text('many-items', '__items__'), '__items__', Words.Text('cards', 'Cards'), [rfReplaceAll])) + '</label></fieldset>' +
           '<div class="add-controls clearfix"><button class="primary confirm" type="submit">' +
-          E(Words.Text('add-card', 'Add Card')) + '</button><a class="js-close-inlined-form" href="#" aria-label="' +
+          E(Words.Text('add-card', 'Add Card')) + '</button><button type="button" class="js-link" data-popup="link-card-'+
+          HtmlAttr(Lanes[i][0]+'-'+Lists[j][0])+'">'+E(Words.Text('link','Link'))+'</button>'+
+          '<a class="js-close-inlined-form" href="#" aria-label="' +
           HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div></form></template>' +
           '<a class="open-minicard-composer js-card-composer js-open-inlined-form" href="#" title="' +
           HtmlAttr(Words.Text('add-card-to-bottom-of-list', 'Add card to bottom of list')) + '"><i class="fa fa-plus"></i> ' +
@@ -18483,7 +18494,7 @@ begin
 end;
 
 function ServeHtml5Action(Request: TRequest; Response: TResponse): Boolean;
-var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator; Lines: TStringList;
+var LinkBody:TJSONData; T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator; Lines: TStringList;
   Path, BoardId, CardId, ChecklistId, ItemId, NewId, Action, Error, Content, BoardTitle, Title, Back, Columns, Values, Sets, DestinationBoard, VisibilityField: string;
   P: TStringArray; Code, n: Integer; Found: Boolean; Proof: TWLLoginProof;
 begin
@@ -18550,6 +18561,32 @@ begin
     Response.Content := Content;
     SendResponse(Response);
     Exit;
+  end;
+  if (Request.Method='POST') and (Copy(Request.PathInfo,1,3)='/b/') then
+  begin
+    P:=PathParts(Request.PathInfo);
+    if (Length(P)=5) and (P[2]='lists') and (P[4]='linked-cards') then
+    begin
+      Result:=True;
+      if not ResolveTenant(Request,T) or not TenantOpen(T) or not Html5User(T.Db,Request,S) then
+        SendJsonAnswer(Response,401,'{"error":"not-authorized"}')
+      else if not BoardCanWrite(T.Db,S.UserId,P[1]) then
+        SendJsonAnswer(Response,403,'{"error":"not-authorized"}')
+      else if Pos('application/json',LowerCase(Request.ContentType))<>1 then
+        SendJsonAnswer(Response,415,'{"error":"unsupported-content-type"}')
+      else
+      begin
+        LinkBody:=nil;
+        try
+          try LinkBody:=GetJSON(Request.Content); except LinkBody:=nil;end;
+          if not (LinkBody is TJSONObject) or (TJSONObject(LinkBody).Get('linkedId','')='') then
+            SendJsonAnswer(Response,400,'{"error":"invalid-linked-card"}')
+          else CreateLinkedRestCard(T.Db,Response,S.UserId,P[1],P[3],
+            TJSONObject(LinkBody).Get('swimlaneId',''),TJSONObject(LinkBody).Get('linkedId',''));
+        finally LinkBody.Free;end;
+      end;
+      Exit;
+    end;
   end;
   // A guest's page of a public board follows it live too (#3249).
   if (Request.Method = 'GET') and (Copy(Request.PathInfo, 1, 3) = '/b/') and (Request.CookieFields.Values[LOGIN_COOKIE] = '') then

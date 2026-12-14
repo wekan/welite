@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Link existing cards from the same-board composer. Shared macOS WebKit coverage verifies that the Link popup creates a mirror of the chosen card and that submitting an empty choice does not create a board self-link.
+
 - Return the WeKan error code for invalid linked-card sources. Shared macOS WebKit coverage verifies creating a same-board mirror through REST and rejecting a mirror as the source of a second link.
 
 - Verify card-number allocation when adding cards from the browser. Shared macOS WebKit coverage checks that a board with an older counter and an existing card numbered 500 assigns 501 and 502 to the next two cards.
