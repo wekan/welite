@@ -219,7 +219,6 @@ so a WeKan link opens the same page in WeLite.
   same piece of work, so WeKan's own Web UI and REST API specs pass against
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
-  WeLite still needs interoperability with draft records written directly by Meteor WeKan.
   Add remaining test cases to both manifests once verified.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond

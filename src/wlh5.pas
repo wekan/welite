@@ -15318,7 +15318,10 @@ begin
 end;
 
 procedure ServeCardTitleDraft(Db: TWLDb; const UserId: string; Args: TJSONData; Response: TResponse);
-var A: TJSONArray; I: Integer; Scope, FieldName, ListId, LaneId, Position, Value, Sql: string; Rows: TWLRows;
+var A: TJSONArray; I: Integer; Scope, FieldName, ListId, LaneId, Position, Value, Sql, SharedScope, TableName, RawTable, Doc, Stamp, Updated: string;
+    Rows: TWLRows; Shared: Boolean;
+const Collection = 'unsaved-edits';
+      DateHints = '{"createdAt":"date","modifiedAt":"date"}';
 begin
   if Args is TJSONArray then A := TJSONArray(Args) else A := nil;
   if Assigned(A) and (A.Count in [4, 5, 6]) then
@@ -15328,6 +15331,9 @@ begin
       begin SendJsonAnswer(Response, 400, '{"error":"Match.Error"}'); Exit; end;
     if A.Strings[0] <> UserId then
     begin SendJsonAnswer(Response, 403, '{"error":403}'); Exit; end;
+    for I := 1 to A.Count - 1 do
+      if Pos(#0, A.Strings[I]) > 0 then
+      begin SendJsonAnswer(Response, 400, '{"error":"Match.Error"}'); Exit; end;
     ListId := A.Strings[1];
     LaneId := A.Strings[2];
     Position := A.Strings[3];
@@ -15342,23 +15348,73 @@ begin
       begin SendJsonAnswer(Response, 500, '{"error":"Draft storage unavailable"}'); Exit; end;
       FieldName := 'newCardTitle:' + LaneId + ':' + Position;
       Scope := 'userId=' + QuotedStr(UserId) + ' AND docId=' + QuotedStr(ListId) + ' AND fieldName=' + QuotedStr(FieldName);
+      Shared := SharedStore(Db);
+      if Shared then
+      begin
+        if not EnsureSharedCollection(Db, Collection) then
+        begin SendJsonAnswer(Response, 500, '{"error":"Draft storage unavailable"}'); Exit; end;
+        Rows := Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(Collection));
+        if Length(Rows) <> 1 then
+        begin SendJsonAnswer(Response, 500, '{"error":"Draft storage unavailable"}'); Exit; end;
+        RawTable := Rows[0][0];
+        TableName := '"' + StringReplace(RawTable, '"', '""', [rfReplaceAll]) + '"';
+        SharedScope := 'json_extract(_ferretdb_sjson,''$.userId'')=' + QuotedStr(UserId) +
+          ' AND json_extract(_ferretdb_sjson,''$.docId'')=' + QuotedStr(ListId) +
+          ' AND json_extract(_ferretdb_sjson,''$.fieldName'')=' + QuotedStr(FieldName) +
+          ' AND json_extract(_ferretdb_sjson,''$.$s.p.userId.t'')=''string''' +
+          ' AND json_extract(_ferretdb_sjson,''$.$s.p.docId.t'')=''string''' +
+          ' AND json_extract(_ferretdb_sjson,''$.$s.p.fieldName.t'')=''string''';
+      end;
       if A.Count = 4 then
       begin
-        Rows := Db.Query('SELECT value FROM _wl_card_title_drafts WHERE ' + Scope);
+        SetLength(Rows, 0);
+        if Shared then Rows := Db.Query('SELECT json_extract(_ferretdb_sjson,''$.value'') FROM ' +
+          TableName + ' WHERE ' + SharedScope + ' LIMIT 1');
+        if Length(Rows) = 0 then
+          Rows := Db.Query('SELECT value FROM _wl_card_title_drafts WHERE ' + Scope);
         if Length(Rows) > 0 then Value := Rows[0][0];
         SendJsonAnswer(Response, 200, '{"result":"' + StringToJSONString(Value) + '"}');
         Exit;
       end;
       if Trim(Value) = '' then
       begin
-        if A.Count = 6 then Scope := Scope + ' AND value=' + QuotedStr(A.Strings[5]);
+        if A.Count = 6 then
+        begin
+          Scope := Scope + ' AND value=' + QuotedStr(A.Strings[5]);
+          if Shared then SharedScope := SharedScope + ' AND json_extract(_ferretdb_sjson,''$.value'')=' + QuotedStr(A.Strings[5]);
+        end;
         Sql := 'DELETE FROM _wl_card_title_drafts WHERE ' + Scope;
       end
       else
         Sql := 'INSERT INTO _wl_card_title_drafts VALUES (' + QuotedStr(UserId) + ',' + QuotedStr(ListId) +
           ',' + QuotedStr(FieldName) + ',' + QuotedStr(Value) + ') ON CONFLICT(userId,docId,fieldName) DO UPDATE SET value=excluded.value';
+      if Shared then
+      begin
+        if Trim(Value) = '' then
+          Sql := 'DELETE FROM ' + TableName + ' WHERE ' + SharedScope + '; ' + Sql
+        else
+        begin
+          Stamp := 'CAST(unixepoch(''subsec'')*1000 AS INTEGER)';
+          Doc := 'json_object(''_id'',lower(hex(randomblob(12))),''userId'',' + QuotedStr(UserId) +
+            ',''docId'',' + QuotedStr(ListId) + ',''fieldName'',' + QuotedStr(FieldName) +
+            ',''value'',' + QuotedStr(Value) + ',''createdAt'',' + Stamp + ',''modifiedAt'',' + Stamp + ')';
+          Doc := 'wl_sjson(' + Doc + ',NULL,' + QuotedStr(DateHints) + ')';
+          Updated := 'wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.value'',' + QuotedStr(Value) +
+            ',''$.modifiedAt'',' + Stamp + '),json(_ferretdb_sjson),' + QuotedStr(DateHints) + ')';
+          Sql := 'UPDATE ' + TableName + ' SET _ferretdb_sjson=CASE WHEN wl_storage(' + QuotedStr(RawTable) +
+            ')=''blob'' THEN jsonb(' + Updated + ') ELSE ' + Updated + ' END WHERE ' + SharedScope + '; ' +
+            'INSERT INTO ' + TableName + '(_ferretdb_sjson) SELECT CASE WHEN wl_storage(' + QuotedStr(RawTable) +
+            ')=''blob'' THEN jsonb(' + Doc + ') ELSE ' + Doc + ' END WHERE NOT EXISTS(SELECT 1 FROM ' +
+            TableName + ' WHERE ' + SharedScope + '); DELETE FROM _wl_card_title_drafts WHERE ' + Scope;
+        end;
+        Sql := 'BEGIN IMMEDIATE; ' + Sql + '; COMMIT;';
+      end;
       if Db.Exec(Sql) then SendJsonAnswer(Response, 200, '{"result":true}')
-      else SendJsonAnswer(Response, 500, '{"error":"Draft storage unavailable"}');
+      else
+      begin
+        if Shared then Db.Exec('ROLLBACK;');
+        SendJsonAnswer(Response, 500, '{"error":"Draft storage unavailable"}');
+      end;
       Exit;
     end;
   end;
