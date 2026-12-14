@@ -7319,20 +7319,34 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
   Transfer, Release, TaskIndex, Assignments, ReverseDependencies: TJSONObject;
   Releases, PlanningCards, DependentTasks: TJSONArray;
   Tasks, Data, Value, Child: TJSONData; Minutes:Double; I,J: Integer; Id, ListId, Title, Name, CheckId, FieldId, Kind: string;
-  StartText, EndText: string; StartDate, EndDate: TDateTime;
+  StartText, EndText, PlanningLosses: string; StartDate, EndDate: TDateTime;
   function AsanaDate(Obj: TJSONObject; const DateKey, TimestampKey: string): string;
   begin
     Result:=Obj.Get(DateKey,'');
     if Result='' then Result:=Obj.Get(TimestampKey,'');
   end;
+  procedure AddPlanningLoss(const Reason: string);
+  begin
+    if Length(PlanningLosses)<10000 then
+      PlanningLosses:=PlanningLosses+'/data/'+IntToStr(I)+' '+Reason+LineEnding;
+  end;
   procedure AssignRelease(const TaskId, ReleaseId: string);
   var Index: Integer;
   begin
     Index:=TaskIndex.Get(TaskId,-1);
-    if (Index<0) then Exit;
+    if Index<0 then
+    begin
+      if TaskId<>'' then AddPlanningLoss('task '+TaskId+' of the milestone was absent from the import');
+      Exit;
+    end;
     if (TaskId<>ReleaseId) and
       (TJSONObject(Tasks.Items[Index]).Get('resource_subtype','')='milestone') then Exit;
-    if Assignments.Find(TaskId)<>nil then Exit;
+    if Assignments.Find(TaskId)<>nil then
+    begin
+      if Assignments.Get(TaskId,'')<>ReleaseId then
+        AddPlanningLoss('task '+TaskId+' belongs to multiple milestones; kept the first release');
+      Exit;
+    end;
     Assignments.Add(TaskId,ReleaseId);
     PlanningCards.Add(TJSONObject.Create(['_id',TaskId,
       'scrum',TJSONObject.Create(['releaseId',ReleaseId])]));
@@ -7512,13 +7526,17 @@ begin
       begin
         Release.Strings['state']:='released';
         Name:=Task.Get('completed_at','');
-        if TryISO8601ToDate(Name,EndDate,True) then Release.Add('releasedAt',Name);
+        if TryISO8601ToDate(Name,EndDate,True) then Release.Add('releasedAt',Name)
+        else AddPlanningLoss('completed milestone imported as released without a completion date');
       end;
       StartText:=AsanaDate(Task,'start_on','start_at');
       EndText:=AsanaDate(Task,'due_on','due_at');
-      if ((StartText='') or TryISO8601ToDate(StartText,StartDate,True)) and
-        ((EndText='') or TryISO8601ToDate(EndText,EndDate,True)) and
-        ((StartText='') or (EndText='') or (StartDate<=EndDate)) then
+      if ((StartText<>'') and not TryISO8601ToDate(StartText,StartDate,True)) or
+        ((EndText<>'') and not TryISO8601ToDate(EndText,EndDate,True)) then
+        AddPlanningLoss('invalid planned dates were omitted')
+      else if (StartText<>'') and (EndText<>'') and (StartDate>EndDate) then
+        AddPlanningLoss('reversed planned dates were omitted')
+      else
       begin
         if StartText<>'' then Release.Add('plannedStart',StartText);
         if EndText<>'' then Release.Add('plannedEnd',EndText);
@@ -7538,6 +7556,7 @@ begin
     if Releases.Count=0 then Board.Delete('scrumTransfer');
     if Title='' then Title:='Asana tasks';
     Board.Add('title',Title);
+    if PlanningLosses<>'' then Result.Add('importLosses',Trim(PlanningLosses));
   except Result.Free; raise; end;
   finally
     ReverseDependencies.Free;
