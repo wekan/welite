@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Enable Planning Poker from the card. Board admins can open a round on a card where Planning Poker is inactive. The focused macOS WebKit test passed in both apps.
+
 - Clear Planning Poker estimates from the card. The focused macOS WebKit test passed in both apps and verifies the History entry and preserved round deadline.
 
 - Show the estimate on finished Planning Poker rounds. Both focused macOS WebKit tests passed in both apps, including fractional estimates and a zero estimate visible to a public board reader.

@@ -4935,11 +4935,12 @@ var P: TCardPoker; i, Best, Winner, VoterIndex: Integer;
 begin
   Result := '';
   P := ReadCardPoker(Db, UserId, BoardId, CardId);
-  if not P.Present then Exit;
+  if not P.Present and (not BoardOwnAdmin(Db, UserId, BoardId) or
+    not BoardAllows(Db, BoardId, 'allowsPoker')) then Exit;
   Result := '<div class="card-details-group card-details-group-poker">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="poker"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
     '<i class="fa fa-caret-down"></i> ' + E(Words.Text('poker-question', 'Planning Poker')) + '</button></h3>' +
-    '<div class="card-details-section" data-section="poker"><div class="viewer">' + E(IfThen(P.Enabled, Words.Text('poker-question', 'Planning Poker'), P.Question)) + '</div>';
+    '<div class="card-details-section" data-section="poker"><div class="viewer">' + E(IfThen(P.Enabled or not P.Present, Words.Text('poker-question', 'Planning Poker'), P.Question)) + '</div>';
   if P.CanVote then
   begin
     Result := Result + '<form class="poker-result" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
@@ -4977,7 +4978,10 @@ begin
         ' <span class="poker-estimate-value">' + E(P.EndedEstimate) + '</span></p>';
   end;
   if BoardOwnAdmin(Db, UserId, BoardId) then
-    if P.Ended then
+    if not P.Present then
+      Result := Result + '<button type="button" class="js-poker-enable" data-card="' + HtmlAttr(CardId) + '">' +
+        E(Words.Text('card-edit-planning-poker', 'Edit Planning Poker')) + '</button>'
+    else if P.Ended then
       Result := Result + '<button type="button" class="js-poker-replay" data-card="' + HtmlAttr(CardId) + '">' +
         E(Words.Text('poker-replay', 'Replay')) + '</button>' +
         '<form class="js-poker-estimation" data-card="' + HtmlAttr(CardId) + '">' +
