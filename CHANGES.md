@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Link to Accessibility from the board sidebar. The shared macOS WebKit tests passed in both apps and verify that the sidebar link opens the enabled statement and is absent when the statement is disabled.
+
 - Render the configured Accessibility page. The shared macOS WebKit test passed in both apps and verifies the configured title and statement, signed-out redirects and the disabled state.
 
 - Display the configured Support page heading. The shared Support tests passed in both apps on macOS WebKit and verify the visible heading and private title visibility.

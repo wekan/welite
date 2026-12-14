@@ -4158,6 +4158,19 @@ begin
     ' AND COALESCE(json_type('+QuotedStr(Settings)+','+QuotedStr('$.featureStates.'+SiteFlag)+'),'''')<>''false'';'))=1;
 end;
 
+function AccessibilitySidebarLink(Db:TWLDb; Words:TWLTranslator; const UserId:string):string;
+var Settings:TJSONData;
+begin
+  Result:='';
+  if UserId='' then Exit;
+  try Settings:=GetJSON(SharedFirstDocument(Db,'accessibilitySettings')); except Exit; end;
+  try
+    if (Settings is TJSONObject) and TJSONObject(Settings).Get('enabled',False) then
+      Result:='<a class="sidebar-accessibility" href="/accessibility"><i class="fa fa-universal-access" aria-hidden="true"></i><span>'+
+        E(Words.Text('accessibility','Accessibility'))+'</span></a>';
+  finally Settings.Free; end;
+end;
+
 function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId: string; Writable: Boolean;
   const FilterView: string; PlainLinks, PlainSource: Boolean): string;
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
@@ -4629,7 +4642,7 @@ begin
     HtmlAttr(Words.Text('search-step', '%s of %s - press Enter for the next')) + '"></span> ' +
     '<button class="js-search-step" type="button" data-direction="1" aria-label="' + HtmlAttr(Words.Text('next', 'Next')) +
     '"><span class="board-search-arrow" aria-hidden="true">&#8250;</span></button></p><ul class="js-board-search-results sidebar-list js-minicards" aria-live="polite"></ul></div>' +
-    '<div class="sidebar-content js-board-sidebar-content">' +
+    '<div class="sidebar-content js-board-sidebar-content">' + AccessibilitySidebarLink(Db, Words, S.UserId) +
     JiraProjectSummary + FilterView +
     // sidebar.jade: an invitation to this board, to accept or decline.
     IfThen(ViewInvited(Db, S.UserId, BoardId), '<div class="js-board-invitation"><p><i class="fa fa-exclamation-triangle"></i> ' +
