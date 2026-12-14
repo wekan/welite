@@ -2990,7 +2990,7 @@ begin
 end;
 
 function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
-var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows;
+var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string; Deadline:Boolean; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows;
 
   function ReadValue(const Side,PropertyName:string):TJSONData;
   var Snapshot,Value:TJSONData;
@@ -2999,14 +2999,31 @@ var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string;
     Snapshot:=Row.Find(Side);
     if not (Snapshot is TJSONObject) or (Str(TJSONObject(Snapshot),'field')<>Field) then Exit;
     Value:=TJSONObject(Snapshot).Find('value');
+    if Deadline then
+    begin
+      if (Value is TJSONNull) or TJSONObject(Snapshot).Get('isDate',False) then Result:=Value;
+      Exit;
+    end;
     if Value is TJSONObject then Result:=TJSONObject(Value).Find(PropertyName);
   end;
 
   function Literal(Value:TJSONData; out Sql:string):Boolean;
+  var Millis:Int64;
   begin
     Result:=False;
     if Value=nil then Exit;
-    if Key='question' then
+    if Deadline then
+    begin
+      if Value is TJSONNull then Sql:='NULL'
+      else if Value is TJSONString then Sql:=Q(Value.AsString)
+      else
+      begin
+        if not (Value is TJSONNumber) or not HistoryDateMillis(Value,Millis) or
+          (Millis < -62135596800000) or (Millis > 253402300799999) then Exit;
+        Sql:=Q(DateToISO8601(UnixToDateTime(Millis div 1000,True)+(Millis mod 1000)/MSecsPerDay,True));
+      end;
+    end
+    else if Key='question' then
     begin
       if Value is TJSONNull then Sql:='NULL'
       else if (Field='poker') and (Value is TJSONBoolean) then Sql:='json('+Q(Value.AsJSON)+')'
@@ -3033,7 +3050,9 @@ begin
   if (CardId='') or (BoardId='') or (Pos(#0,CardId+BoardId)>0) then Exit(0);
   if (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:voting-field')<>200) or
     not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'history:voting-field') then Exit(-1);
-  if Field='vote' then Key:='question'
+  Deadline:=MatchStr(Field,['vote.end','poker.end']);
+  if Deadline then Key:='end'
+  else if Field='vote' then Key:='question'
   else if Field='poker' then
   begin
     Key:='estimation';
@@ -3047,7 +3066,7 @@ begin
       (ReadValue('newContent','question')<>nil) then Key:='question';
   end
   else Exit(0);
-  Path:=Q('$.'+Field+'.'+Key);
+  if Deadline then Path:=Q('$.'+Field) else Path:=Q('$.'+Field+'.'+Key);
   if Direction='undo' then begin Before:=ReadValue('newContent',Key);After:=ReadValue('previousContent',Key);end
   else begin Before:=ReadValue('previousContent',Key);After:=ReadValue('newContent',Key);end;
   Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND archived=0 AND deletedAt IS NULL';
@@ -3062,6 +3081,8 @@ begin
     end;
     if not Literal(Before,BeforeSql) or not Literal(After,AfterSql) or (BeforeSql=AfterSql) then Exit(0);
     Expected:='json_extract(extra_json,'+Path+')='+BeforeSql;
+    if Deadline and not (Before is TJSONNull) then
+      Expected:='julianday(json_extract(extra_json,'+Path+'))=julianday('+BeforeSql+')';
     if Before is TJSONBoolean then
       Expected:='json_type(extra_json,'+Path+')='+Q(Before.AsJSON);
     if Before is TJSONNull then Expected:='json_extract(extra_json,'+Path+') IS NULL';
@@ -3073,8 +3094,24 @@ begin
     begin Db.Exec('ROLLBACK;');Exit(-2);end;
     if Direction='restore' then
     begin
+      if Deadline then
+      begin
+        Saved:=TJSONObject.Create(['field',Field,'value',Before.Clone]);
+        if Before is TJSONString then
+        begin
+          Saved.Delete('value');
+          Saved.Add('value',DateTimeToUnix(ISO8601ToDate(Before.AsString,True),True)*1000+
+            MilliSecondOf(ISO8601ToDate(Before.AsString,True)));
+          Saved.Add('isDate',True);
+        end;
+        Next:=TJSONObject.Create(['field',Field,'value',After.Clone]);
+        if After is TJSONNumber then Next.Add('isDate',True);
+      end
+      else
+      begin
       Saved:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,Before.Clone])]);
       Next:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,After.Clone])]);
+      end;
       try
         try
           RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'customFields','restored',Saved,Next,Str(Row,'_id'),UserId,CardId);
@@ -3105,7 +3142,7 @@ begin
   if Put is TJSONObject then Field := Str(TJSONObject(Put), 'field')
   else if Expect is TJSONObject then Field := Str(TJSONObject(Expect), 'field')
   else Field := '';
-  if ((Field='vote') or (Field='poker')) and (Str(Row,'group')='customFields') then
+  if MatchStr(Field,['vote','poker','vote.end','poker.end']) and (Str(Row,'group')='customFields') then
   begin
     case ReplayVotingField(Db,UserId,Direction,Field,Row) of
       1: Exit(True);
@@ -5087,7 +5124,7 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   Group := Str(Row, 'group');
   Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(R[0][0]) + ' AND deletedAt IS NULL';
-  if ((Field='vote') or (Field='poker')) and (Group='customFields') then Exit(ReplayVotingField(Db,UserId,'restore',Field,Row));
+  if MatchStr(Field,['vote','poker','vote.end','poker.end']) and (Group='customFields') then Exit(ReplayVotingField(Db,UserId,'restore',Field,Row));
   if (Field='coverId') and (Group='attachments') then Exit(ReplayCardCover(Db,UserId,'restore',Row));
   if (Field='cardDependencies') and (Group='dependencies') then
   begin

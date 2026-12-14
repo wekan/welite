@@ -19373,7 +19373,7 @@ begin
             (CanRestoreList and (Row.Get('entityType', '') = 'card') and
               (RowGroup = 'dependencies') and (RowField = 'cardDependencies')) or
             (CanRestoreCard and CanRestoreRule and (Row.Get('entityType', '') = 'card') and
-              (RowGroup = 'customFields') and ((RowField = 'customFields') or (RowField = 'vote') or (RowField = 'poker'))) or
+              (RowGroup = 'customFields') and (MatchStr(RowField, ['customFields', 'vote', 'poker', 'vote.end', 'poker.end']))) or
             (CanRestoreCard and (Row.Get('entityType', '') = 'card') and
               ((RowField = 'title') or (RowField = 'description') or ((RowGroup='attachments') and (RowField='coverId')) or
                 ((RowGroup = 'title') and (RowField = 'color')) or

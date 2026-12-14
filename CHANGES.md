@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Undo, redo and restore card voting deadlines. Replay updates the deadline and preserves ballots. All nine shared macOS WebKit voting tests passed in both apps.
+
 - Record card voting deadlines in History. Saving or clearing a vote or Planning Poker deadline records the previous and new values. All nine shared macOS WebKit voting tests passed in both apps.
 
 - Support setting card voting deadlines. The `cards.setVoteEnd` and `cards.setPokerEnd` methods accept ISO and EJSON dates and preserve ballots. All nine shared macOS WebKit voting tests passed in both apps.
