@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## History deletion timestamps
 
-- History shows the previous and current deletion timestamp. The shared macOS WebKit tests passed in both apps for card deletion summaries and archive restoration.
+- History shows the previous and current deletion timestamp. The shared macOS WebKit tests passed in both apps for card deletion summaries and archive restoration. The shared list and swimlane deletion summary tests also passed in both apps.
 
 ## Shared WebKit tests
 
