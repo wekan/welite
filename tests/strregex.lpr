@@ -1072,6 +1072,9 @@ begin
     '^(?:(?<last>a{18})?b?){2,}?!$','i','[$<last>]','['+StringOfChar('a',17)+'A]');
   ExpectReplacement('aaaBaaab!',
     '^(?:(?<last>(?<stem>a{3})b)?c?){2,}?!$','i','[$<last>/$<stem>]','[aaab/aaa]');
+  ExpectReplacement(StringOfChar('a',30)+StringOfChar('b',31)+'!',
+    '^(?:(?<left>a{30}(?<inner>b{31})?)?(?<right>c{32})?){2,}?!$','i','[$<left>/$<inner>/$<right>]',
+    '['+StringOfChar('a',30)+StringOfChar('b',31)+'/'+StringOfChar('b',31)+'/]');
   ExpectReplacement('aaaBaaab?',
     '^(?:(?<last>(?<stem>a{3})b)?c?){2,}?!$','i','[$<last>/$<stem>]','aaaBaaab?');
   ExpectReplacement(StringOfChar('a',1200)+'!',
