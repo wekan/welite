@@ -85,6 +85,7 @@ procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Userna
 
 // The HTML5 view's sign-up form (Weddy's signup.pug), with an error by its
 // translation key when there is one, and what was typed.
+procedure Html5Accessibility(Request: TRequest; Response: TResponse);
 procedure Html5Support(Request: TRequest; Response: TResponse);
 procedure Html5ExternalImport(Request: TRequest; Response: TResponse);
 procedure Html5SignUpPage(Request: TRequest; Response: TResponse; Code: Integer; const ErrorKey, Fallback, Username, Email: string);
@@ -19897,6 +19898,48 @@ begin
   finally
     Words.Free;
   end;
+end;
+
+procedure Html5Accessibility(Request:TRequest; Response:TResponse);
+var T:TWLTenant; S:TWLSession; Settings:TJSONData;
+  Language:TWLLanguage; Words:TWLTranslator; Body,Title,Text:string;
+begin
+  if not (ResolveTenant(Request,T) and TenantOpen(T)) then
+  begin
+    Response.Code:=404;
+    Response.SendContent;
+    Exit;
+  end;
+  if not Html5User(T.Db,Request,S) then
+  begin
+    Response.Code:=303;
+    Response.Location:='/sign-in';
+    Response.SendContent;
+    Exit;
+  end;
+  Language:=ViewerLanguage(T.Db,S,Request);
+  Words:=TWLTranslator.Create(Language);
+  Settings:=nil;
+  try
+    try Settings:=GetJSON(SharedFirstDocument(T.Db,'accessibilitySettings')); except end;
+    Title:=Words.Text('accessibility','Accessibility');
+    Body:=E(Words.Text('accessibility-info-not-added-yet','Accessibility info has not been added yet'));
+    if (Settings is TJSONObject) and TJSONObject(Settings).Get('enabled',False) then
+    begin
+      Text:=TJSONObject(Settings).Get('title','');
+      if Text<>'' then Title:=Text;
+      Text:=TJSONObject(Settings).Get('body','');
+      if Text='' then Text:=Words.Text('accessibility-content','Accessibility content');
+      Body:='<div class="viewer">'+MarkdownViewer(Text,
+        SharedSettingOn(T.Db,'renderLinksAsPlainText'),SharedSettingOn(T.Db,'alwaysShowCodeAsText'))+'</div>';
+    end;
+    Response.SetCustomHeader('Cache-Control','private, no-store');
+    Response.Code:=200;
+    Response.ContentType:='text/html; charset=utf-8';
+    Response.Content:=LanguagePage(Response,Language,Title,
+      '<main class="accessibility-page"><h1>'+E(Title)+'</h1><div class="accessibility-page-content">'+Body+'</div></main>');
+    Response.SendContent;
+  finally Settings.Free; Words.Free; end;
 end;
 
 procedure Html5Support(Request:TRequest; Response:TResponse);
