@@ -3400,7 +3400,8 @@ const
   NO_LABEL = '__none__';
 type
   TBoardFilter = record
-    Text, CreatedRecency, ModifiedRecency, Parent: string;
+    Text, CreatedRecency, ModifiedRecency: string;
+    Parents: TStringArray;
     Members, Assignees, Creators: TStringArray;
     NoMember, NoAssignee: Boolean;
     Labels, Excluded: TStringArray;
@@ -3577,6 +3578,8 @@ begin
   end;
 end;
 
+function SqlList(const Items: TStringArray): string; forward;
+
 function BoardParentFilterChoices(Db: TWLDb; const BoardId, AssignedOnly, Selected: string): TWLRows;
 var Scope, Children: string;
 begin
@@ -3589,7 +3592,7 @@ begin
     'parents AS (SELECT parentId AS id FROM children UNION SELECT parentLink.value FROM children ' +
     'JOIN json_each(CASE WHEN json_valid(extra_json) THEN CASE WHEN json_type(extra_json,''$.parentIds'')=''array'' ' +
     'THEN json_extract(extra_json,''$.parentIds'') ELSE ''[]'' END ELSE ''[]'' END) parentLink WHERE parentLink.type=''text'') ' +
-    'SELECT c.id,c.title' + Children + ' AND (c.id=' + QuotedStr(Selected) +
+    'SELECT c.id,c.title' + Children + ' AND (c.id IN (' + SqlList(Selected.Split([','])) + ')' +
     ' OR c.id IN (SELECT id FROM parents)) ORDER BY c.sort,c.id;');
 end;
 
@@ -3659,7 +3662,7 @@ end;
 
 function FilterActive(const F: TBoardFilter): Boolean;
 begin
-  Result := (F.Parent <> '') or (F.MovementFrom <> '') or (F.MovementTo <> '') or F.NoMember or F.NoAssignee or (Length(F.Members) + Length(F.Assignees) + Length(F.Creators) > 0) or (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
+  Result := (Length(F.Parents) > 0) or (F.MovementFrom <> '') or (F.MovementTo <> '') or F.NoMember or F.NoAssignee or (Length(F.Members) + Length(F.Assignees) + Length(F.Creators) > 0) or (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
 end;
 
 function SqlList(const Items: TStringArray): string;
@@ -3695,7 +3698,7 @@ end;
 
 // ' AND ...' on cards c: the cards the filter matches; '' for no filter.
 function BoardFilterSql(Db: TWLDb; const F: TBoardFilter): string;
-var Alts, Has: string;
+var Alts, Has, Parent, ParentSql: string;
   function PeopleSql(const TableName: string; const Ids: TStringArray; Empty: Boolean): string;
   var Relation, Choices: string;
   begin
@@ -3765,7 +3768,13 @@ begin
     if F.MovementTo <> '' then Result := Result + ' AND julianday(movement.createdAt)<julianday(' + QuotedStr(F.MovementTo) + ',''+1 day'',' + QuotedStr(IntToStr(F.MovementEndOffset) + ' minutes') + ')';
     Result := Result + ')';
   end;
-  if F.Parent <> '' then Result := Result + ' AND ' + SubtaskParentSql(F.Parent, 'c.');
+  ParentSql := '';
+  for Parent in F.Parents do
+  begin
+    if ParentSql <> '' then ParentSql := ParentSql + ' OR ';
+    ParentSql := ParentSql + SubtaskParentSql(Parent, 'c.');
+  end;
+  if ParentSql <> '' then Result := Result + ' AND (' + ParentSql + ')';
   Result := Result + PeopleSql('card_members', F.Members, F.NoMember) +
     PeopleSql('card_assignees', F.Assignees, F.NoAssignee);
   if Length(F.Creators) > 0 then Result := Result + ' AND c.userId IN (' + SqlList(F.Creators) + ')';
@@ -3872,12 +3881,12 @@ begin
       E(R[i][1]) + '</span></label></li>';
   end;
   Result := Result + '</ul>';
-  R := BoardParentFilterChoices(Db, BoardId, AssignedOnly, F.Parent);
+  R := BoardParentFilterChoices(Db, BoardId, AssignedOnly, string.Join(',', F.Parents));
   if Length(R) > 0 then
   begin
     Result := Result + '<fieldset class="filter-native-group"><legend>' + E(Words.Text('parent-card', 'Parent card')) + '</legend>';
     for i := 0 to High(R) do Result := Result + '<a href="#" class="name js-toggle-parent-filter" data-parent-id="' +
-      HtmlAttr(R[i][0]) + '" aria-pressed="' + IfThen(F.Parent = R[i][0], 'true', 'false') + '">' + E(R[i][1]) + '</a>';
+      HtmlAttr(R[i][0]) + '" aria-pressed="' + IfThen(HasString(F.Parents, R[i][0]), 'true', 'false') + '">' + E(R[i][1]) + '</a>';
     Result := Result + '</fieldset>';
   end;
   Result := Result + '<fieldset class="js-board-filter-presets" data-url="/b/' + HTTPEncode(BoardId) +
@@ -9110,6 +9119,7 @@ end;
 var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond, ListCountBadge: string;
   ListCountLimit: Double;
+  ParentUnused: Boolean;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, TableView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, DefaultWidth: Int64;
@@ -9338,8 +9348,7 @@ begin
   if (Query <> nil) and (Query.Values['parent'] <> '') then
   begin
     R := BoardParentFilterChoices(Db, BoardId, ViewAssignedOnly, Query.Values['parent']);
-    for k := 0 to High(R) do
-      if R[k][0] = Query.Values['parent'] then Filter.Parent := R[k][0];
+    Filter.Parents := FilterLabelIds(R, Query.Values['parent'], ParentUnused);
   end;
   FilterCond := BoardFilterSql(Db, Filter);
   MovementLive := '';
