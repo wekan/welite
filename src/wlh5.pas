@@ -1514,7 +1514,9 @@ begin
     E(Words.Text('login-background-color','Login page background color'))+'<input name="loginBackground" placeholder="#1b365d" value="'+
     HtmlAttr(SharedSettingText(Db,'loginBackgroundColor'))+'"></label><label>'+
     E(Words.Text('custom-help-link-url','Custom Help link URL'))+'<input name="helpLink" value="'+
-    HtmlAttr(SharedSettingText(Db,'customHelpLinkUrl'))+'"></label>'+
+    HtmlAttr(SharedSettingText(Db,'customHelpLinkUrl'))+'"></label><label>'+
+    E(Words.Text('custom-product-name','Custom Product Name'))+'<input name="productName" value="'+
+    HtmlAttr(SharedSettingText(Db,'productName'))+'"></label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
   Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
@@ -1622,13 +1624,13 @@ begin
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
-          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and
+          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
-        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or (Name = 'customHelpLinkUrl') or
+        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or (Name = 'customHelpLinkUrl') or (Name = 'productName') or
           (Name = 'customLoginLogoLinkUrl') or (Name = 'customTopLeftCornerLogoLinkUrl') or (Name = 'customTopLeftCornerLogoHeight') or
           (Name = 'customLoginLogoImageUrl') or (Name = 'customTopLeftCornerLogoImageUrl') then
         begin
@@ -1754,7 +1756,7 @@ end;
 
 function Page(Request: TRequest; const Language: TWLLanguage; Words: TWLTranslator;
   const S: TWLSession; const Title, BoardTitle, Content: string; const QuickAccess: string = ''): string;
-var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo, HelpLink: string; SiteAdmin, SupportEnabled: Boolean; T: TWLTenant;
+var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo, HelpLink, ProductName: string; SiteAdmin, SupportEnabled: Boolean; T: TWLTenant;
 begin
   SiteAdmin := (S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and IsSiteAdmin(T.Db, S.UserId);
   ProfilePopup := ''; Drawer := ''; DateAttributes := ''; SupportEnabled := False;
@@ -1770,6 +1772,12 @@ begin
   end;
   if Language.Rtl then Dir := 'rtl' else Dir := 'ltr';
   Header := '';
+  ProductName := 'WeKan';
+  if ResolveTenant(Request,T) and TenantOpen(T) then
+  begin
+    ProductName := SharedSettingText(T.Db,'productName');
+    if ProductName='' then ProductName := 'WeKan';
+  end;
   if S.UserId <> '' then
   begin
     Header := '<header id="header" class="header-bar">' +
@@ -1781,7 +1789,7 @@ begin
         Header := Header + '<a class="js-custom-help" href="'+HtmlAttr(HelpLink)+
           '" target="_blank" rel="noopener noreferrer">'+E(Words.Text('help','Help'))+'</a>';
       Logo := SiteLogo(T.Db, 'customTopLeftCornerLogoImageUrl');
-      if Logo <> '' then Header := Header + LinkLogo('<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan" height="'+HeaderLogoHeight(T.Db)+'">',
+      if Logo <> '' then Header := Header + LinkLogo('<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="'+HtmlAttr(ProductName)+'" height="'+HeaderLogoHeight(T.Db)+'">',
         SharedSettingText(T.Db,'customTopLeftCornerLogoLinkUrl'));
     end;
     Header := Header + '<button class="board-header-btn js-toggle-fullscreen" type="button" hidden data-enter-label="' +
@@ -1881,7 +1889,7 @@ begin
     IfThen(not ((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and ProfileLanguageSet(T.Db, S)),
       ' data-language-source="browser" data-language-tags="' + E(LanguageTags) + '"', '') + '>' +
     '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<title>' + E(Title) + ' - WeKan</title>' + STATIC_HEAD + '</head>' +
+    '<title>' + E(Title) + ' - ' + E(ProductName) + '</title>' + STATIC_HEAD + '</head>' +
     // Member Settings / Change Settings / Submit editors with Enter, as
     // Weddy's body: weddy.js reads it for every editor of the page.
     '<body data-popup-close-label="' + HtmlAttr(Words.Text('close', 'Close')) + '" data-desktop-drag-handles="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and

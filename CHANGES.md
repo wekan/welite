@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Configure the instance product name from Admin Appearance. The focused test passed in both apps on macOS WebKit and verifies the custom name in the sign-in browser title and header logo alternative text.
+
 - Show configured Help in the member menu. The focused test passed in both apps on macOS WebKit and verifies the saved destination and new-tab behavior.
 
 - Configure the custom Help destination. The focused test passed in both apps on macOS WebKit and verifies the saved destination and external link attributes in the signed-in header.
