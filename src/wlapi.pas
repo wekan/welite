@@ -16224,6 +16224,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases,JiraSnapshotRows:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
   Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J,CreatedLists,CreatedSwimlanes:Integer;Files,ImportedMembers,RowOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
   JiraOptionMaps:TJSONObject;
+  ImportedListStorage: string;
+  ImportedListStorageResolved: Boolean;
+
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
   begin
@@ -16238,9 +16241,14 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   begin
     Result:='';
     if not IsShared(T.Db) then Exit;
-    Storage:=T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''lists'';');
-    if Length(Storage)<>1 then Exit;
-    TableName:='"'+StringReplace(Storage[0][0],'"','""',[rfReplaceAll])+'"';
+    if not ImportedListStorageResolved then
+    begin
+      Storage:=T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''lists'';');
+      if Length(Storage)=1 then ImportedListStorage:=Storage[0][0];
+      ImportedListStorageResolved:=True;
+    end;
+    if ImportedListStorage='' then Exit;
+    TableName:='"'+StringReplace(ImportedListStorage,'"','""',[rfReplaceAll])+'"';
     Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.syncCredentialIncarnation'','+
       QuotedStr(NewId)+'),json(_ferretdb_sjson),''{}'')';
     Result:='UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+
@@ -18288,6 +18296,7 @@ begin
   end;
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
   RowOrder:=TStringList.Create; JiraOptionMaps:=TJSONObject.Create; CreatedLists:=0; CreatedSwimlanes:=0;
+  ImportedListStorageResolved:=False;
   ImportedSprints:=TJSONObject.Create;JiraSnapshotRows:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
   for I:=0 to High(Maps) do Maps[I]:=nil;
   try
@@ -18699,7 +18708,7 @@ begin
           (ListTitle=Text(Input,'jiraCommitmentList')) then
           Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.commitmentListId'','+
             QuotedStr(ListId)+') WHERE id='+Board+'; ';
-        if Input.Find('scrumTransfer')<>nil then Sql:=Sql+ImportedListCredential(ListId);
+        Sql:=Sql+ImportedListCredential(ListId);
       end;
       if (DefaultList='') and (TargetBoard<>'') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
