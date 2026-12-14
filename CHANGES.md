@@ -1,5 +1,9 @@
 # ChangeLog
 
+## History validation
+
+- Shared macOS WebKit coverage verifies that a negative spent-time correction leaves the card unchanged and creates no History row. A valid correction still appears in History and can be restored. [Shared test](https://github.com/wekan/weddy/commit/f13c379140f915725b20090e3e3c85663d2d6979).
+
 WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLite-only, no-JS /
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
