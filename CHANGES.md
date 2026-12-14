@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify original downloads remain byte-for-byte intact when DXF and PDF attachments exceed their 2 MiB and 16 MiB thumbnail limits. The shared macOS WebKit test passed in both apps.
+
 - Render model geometry from ASCII DXF attachments in the card gallery. The shared macOS WebKit test passed in both apps for private thumbnails and the extension fallback for binary DXF. It also verifies that a generic DXF attachment renders model-space geometry without paper-space geometry and retains its exact original bytes.
 
 - Limit simultaneous PDF thumbnail conversions to two, matching Weddy. Renderer or file errors leave the attachment available through its original download route. Both PDF thumbnail regressions passed on macOS WebKit.

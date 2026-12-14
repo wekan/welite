@@ -1344,3 +1344,4 @@ attachment-thumbnail.e2e.js: = documents without rendered thumbnails show their 
 attachment-thumbnail.e2e.js: = the card displays a private PDF thumbnail and falls back for a damaged document
 attachment-thumbnail.e2e.js: = generic PDF uploads render a card thumbnail and retain their original bytes
 attachment-thumbnail.e2e.js: = DXF model geometry renders in the card gallery and binary DXF falls back
+attachment-thumbnail.e2e.js: = oversized documents keep their original downloads when thumbnails are declined
