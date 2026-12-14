@@ -2965,7 +2965,7 @@ var
                  (GroupWidth<>Atoms[GroupStart].GroupWidth) or Atoms[GroupStart].Lazy or Atoms[GroupStart].Assertion or
                  (Atoms[GroupStart].Kind='R') or (Atoms[GroupStart].OptionalWidth<>0)) and
                  (OptionalMinWidth=0) and
-                 not ((RepeatMax<MaxInt) and Atom.Lazy and not GroupSearchAnchor) then Exit;
+                 not (Atom.Lazy and not GroupSearchAnchor) then Exit;
               // A consuming iteration cannot return to the search start.
               if GroupSearchAnchor then
               begin
@@ -2995,7 +2995,7 @@ var
               // The remaining iterations can only be empty. Keep one
               // extra iteration to preserve a greedy final empty capture.
               RepeatMax:=Min(RepeatMax,Max(RepeatMin,(LastPosition-1) div OptionalMinWidth+Ord(CaptureIndex>=0)))
-            else if (RepeatMax<MaxInt) and Atom.Lazy and not GroupSearchAnchor then
+            else if Atom.Lazy and not GroupSearchAnchor then
               // Once the required iterations have matched, a lazy repeat
               // gains nothing from an optional iteration that consumes nothing.
               RepeatMax:=Min(RepeatMax,LastPosition-1+RepeatMin)
@@ -3022,7 +3022,7 @@ var
               Continue;
             end;
             ExpansionLimit:=MaxAtoms;
-            if (Atom.Maximum<>MaxInt) or (MinWidth>0) or (OptionalMinWidth>0) then
+            if (Atom.Maximum<>MaxInt) or (MinWidth>0) or (OptionalMinWidth>0) or Atom.Lazy then
               ExpansionLimit:=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition));
             if RepeatMax>ExpansionLimit then Exit;
             ExtraAtoms:=(RepeatMax-1)*GroupWidth+RepeatMax-RepeatMin;
