@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Map selected Progress, Priority and Completed By fields into Planner workbooks. The shared macOS WebKit test passed in both apps and verifies the late flag and completion cells.
+
 - Include selected custom fields in Mailbox and Evernote exports. The shared macOS WebKit test passed in both apps for custom fields alone, descriptions alone, and both together.
 
 - Verify that Pivotal Tracker CSV exports retain a lone iteration start or end date and omit cancelled iterations. The shared macOS WebKit regression passed in both apps.

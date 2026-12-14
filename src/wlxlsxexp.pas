@@ -13,7 +13,7 @@ procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
 
 implementation
-uses SysUtils, StrUtils, DateUtils, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors, wlcase;
+uses SysUtils, StrUtils, DateUtils, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors, wlcase, wloutlineexp;
 
 const
   MainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -1006,11 +1006,11 @@ begin
   end;
 end;
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
-var Report, Cards: TJSONArray; Card, Entry: TJSONObject;
+var Report, Cards, Definitions: TJSONArray; Card, Entry, Fields: TJSONObject;
   Lists, Users, Labels, Checklists, Items: TFPHashObjectList;
   CardChecks, CheckItems: TFPList;
   Id, Title, Bucket, Progress, Assignees, Creator, Completed, Late,
-    ChecklistCount, ChecklistText, LabelNames, AssignedNames: string;
+    ChecklistCount, ChecklistText, LabelNames, AssignedNames, Priority, CompletedBy: string;
   NowUtc, Due: TDateTime; I,J,K,Done,Total: Integer;
 
   function IndexById(const Key:string):TFPHashObjectList;
@@ -1074,6 +1074,7 @@ begin
       'Created By','Created Date','Start Date','Due Date','Late','Completed Date','Completed By',
       'Description','Completed Checklist Items','Checklist Items','Labels']));
     Cards:=Board.Arrays['cards'];
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
@@ -1082,9 +1083,23 @@ begin
       Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
       Bucket:=Lookup(Lists,Card.Get('listId',''),'title'); if Bucket='' then Bucket:='No bucket';
       Completed:=PlannerDay('endAt');
-      Progress:=IfThen(Completed<>'','Completed','Not started');
+      if Definitions=nil then Fields:=TJSONObject.Create
+      else Fields:=ExportCardFields(Card,Definitions);
+      try
+        Progress:=Fields.Get('Progress','');
+        Priority:=Fields.Get('Priority','');
+        CompletedBy:=Fields.Get('Completed By','');
+      finally Fields.Free; end;
+      if not MatchStr(Progress,['Not started','In progress','Completed']) then
+        Progress:=IfThen(Completed<>'','Completed','Not started');
+      if not MatchStr(Priority,['Urgent','Important','Medium','Low']) then Priority:='Medium';
+      if Progress<>'Completed' then
+      begin
+        Completed:='';
+        CompletedBy:='';
+      end;
       Late:='false';
-      if (Completed='') and TryISO8601ToDate(Card.Get('dueAt',''),Due,True) and (Due<NowUtc) then Late:='true';
+      if (Progress<>'Completed') and TryISO8601ToDate(Card.Get('dueAt',''),Due,True) and (Due<NowUtc) then Late:='true';
       Creator:=Lookup(Users,Card.Get('userId',''),'username');
       if Creator='' then Creator:=Card.Get('requestedBy','');
       Assignees:='';
@@ -1109,8 +1124,8 @@ begin
           end;
         end;
       if Total>0 then ChecklistCount:=IntToStr(Done)+'/'+IntToStr(Total);
-      Report.Add(TJSONArray.Create([Id,Title,Bucket,Progress,'Medium',Assignees,Creator,
-        PlannerDay('createdAt'),PlannerDay('startAt'),PlannerDay('dueAt'),Late,Completed,'',
+      Report.Add(TJSONArray.Create([Id,Title,Bucket,Progress,Priority,Assignees,Creator,
+        PlannerDay('createdAt'),PlannerDay('startAt'),PlannerDay('dueAt'),Late,Completed,CompletedBy,
         Card.Get('description',''),ChecklistCount,ChecklistText,LabelNames]));
     end;
     WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,'Tasks',4);
