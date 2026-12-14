@@ -3578,15 +3578,19 @@ begin
 end;
 
 function BoardParentFilterChoices(Db: TWLDb; const BoardId, AssignedOnly, Selected: string): TWLRows;
-var Scope: string;
+var Scope, Children: string;
 begin
   Scope := '';
   if AssignedOnly <> '' then
     Scope := ' AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId=' + QuotedStr(AssignedOnly) + ')';
-  Result := Db.Query('SELECT c.id,c.title FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
-    ' AND c.archived=0 AND c.deletedAt IS NULL' + Scope +
-    ' AND (c.id=' + QuotedStr(Selected) + ' OR c.id IN (SELECT c.parentId FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
-    ' AND c.archived=0 AND c.deletedAt IS NULL' + Scope + ')) ORDER BY c.sort,c.id;');
+  Children := ' FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
+    ' AND c.archived=0 AND c.deletedAt IS NULL' + Scope;
+  Result := Db.Query('WITH children AS (SELECT c.parentId,c.extra_json' + Children + '), ' +
+    'parents AS (SELECT parentId AS id FROM children UNION SELECT parentLink.value FROM children ' +
+    'JOIN json_each(CASE WHEN json_valid(extra_json) THEN CASE WHEN json_type(extra_json,''$.parentIds'')=''array'' ' +
+    'THEN json_extract(extra_json,''$.parentIds'') ELSE ''[]'' END ELSE ''[]'' END) parentLink WHERE parentLink.type=''text'') ' +
+    'SELECT c.id,c.title' + Children + ' AND (c.id=' + QuotedStr(Selected) +
+    ' OR c.id IN (SELECT id FROM parents)) ORDER BY c.sort,c.id;');
 end;
 
 function ParseBoardFilter(Db: TWLDb; const BoardId: string; Query: TStrings): TBoardFilter;
@@ -3761,7 +3765,7 @@ begin
     if F.MovementTo <> '' then Result := Result + ' AND julianday(movement.createdAt)<julianday(' + QuotedStr(F.MovementTo) + ',''+1 day'',' + QuotedStr(IntToStr(F.MovementEndOffset) + ' minutes') + ')';
     Result := Result + ')';
   end;
-  if F.Parent <> '' then Result := Result + ' AND c.parentId=' + QuotedStr(F.Parent);
+  if F.Parent <> '' then Result := Result + ' AND ' + SubtaskParentSql(F.Parent, 'c.');
   Result := Result + PeopleSql('card_members', F.Members, F.NoMember) +
     PeopleSql('card_assignees', F.Assignees, F.NoAssignee);
   if Length(F.Creators) > 0 then Result := Result + ' AND c.userId IN (' + SqlList(F.Creators) + ')';
