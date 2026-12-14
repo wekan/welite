@@ -19588,7 +19588,12 @@ begin
         '<input type="file" class="js-import-file" accept=".zip,.csv,application/zip,text/csv"></label>','')+
       IfThen(Source='vikunja','<label>'+E(Words.Text('import-file-label','Choose a file'))+
         '<input type="file" class="js-import-file" accept=".zip,.json,application/zip,application/json"></label>','')+
-      IfThen(Source='trello','<label>Trello ZIP<input type="file" class="js-import-zip-file" accept=".zip,application/zip"></label><p class="quiet js-trello-import-archive-hint">'+E(Words.Text('import-trello-zip-file-hint',''))+'</p>','')+
+      IfThen(Source='trello','<p class="import-file-row"><label for="import-file">'+
+        E(Words.Text('import-trello-json-file','Trello .json file'))+'</label>'+
+        '<input type="file" id="import-file" class="js-trello-json-file" accept=".json,application/json"></p>'+
+        '<p class="import-file-row"><label for="import-zip-file">'+E(Words.Text('import-trello-zip-file','Trello .zip file'))+'</label>'+
+        '<input type="file" id="import-zip-file" class="js-import-zip-file" accept=".zip,application/zip">'+
+        '<span class="quiet js-trello-import-archive-hint">'+E(Words.Text('import-trello-zip-file-hint',''))+'</span></p>','')+
       IfThen(Source='trello','<button type="button" class="js-trello-people">'+
         E(Words.Text('import-map-members','Map members'))+'</button>'+
         '<div class="js-trello-mapping-fields" hidden data-username="'+HtmlAttr(Words.Text('username','Username'))+'"></div>'+

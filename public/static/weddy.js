@@ -6781,32 +6781,45 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
 (function () {
   'use strict';
 
+  function trelloImportFile(form) {
+    return form.querySelector('.js-import-zip-file').files[0] || form.querySelector('.js-trello-json-file').files[0];
+  }
+
   function trelloMappingRequest(form, preview, values, skipMapping) {
     var url = new URL(form.action);
     if (preview) url.searchParams.set('preview', '1');
     var headers = { 'X-Requested-With': 'XMLHttpRequest' };
     var raw = form.dataset.trelloMapping === 'raw';
-    var file = form.querySelector('.js-import-zip-file').files[0];
+    var file = trelloImportFile(form);
     var text = form.querySelector('textarea').value;
-    var body;
-    if (!raw || values) {
-      body = new FormData(form);
-      if (raw) {
-        if (file) body.set('file', file);
-        else body.set('text', text);
-      }
-      if (values) body.set('membersMapping', JSON.stringify(values));
-      if (skipMapping) body.set('membersMode', 'placeholder');
-    } else {
-      body = file || text;
-      headers['Content-Type'] = file ? 'application/zip' : 'application/json';
+    if (raw && file && !form.querySelector('.js-import-zip-file').files[0]) {
+      return file.text().then(function (json) {
+        return request(null, json);
+      });
     }
-    return fetch(url, { method: 'POST', headers: headers, body: body }).then(function (response) {
-      if (!response.ok) throw new Error('Trello import failed');
-      if (preview || raw) return response.json();
-      if (!response.redirected) throw new Error('Missing Trello board');
-      return { url: response.url };
-    });
+    return request(file, text);
+
+    function request(file, text) {
+      var body;
+      if (!raw || values) {
+        body = new FormData(form);
+        if (raw) {
+          if (file) body.set('file', file);
+          else body.set('text', text);
+        }
+        if (values) body.set('membersMapping', JSON.stringify(values));
+        if (skipMapping) body.set('membersMode', 'placeholder');
+      } else {
+        body = file || text;
+        headers['Content-Type'] = form.querySelector('.js-import-zip-file').files[0] ? 'application/zip' : 'application/json';
+      }
+      return fetch(url, { method: 'POST', headers: headers, body: body }).then(function (response) {
+        if (!response.ok) throw new Error('Trello import failed');
+        if (preview || raw) return response.json();
+        if (!response.redirected) throw new Error('Missing Trello board');
+        return { url: response.url };
+      });
+    }
   }
 
   document.addEventListener('click', function (event) {
@@ -6815,13 +6828,12 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     var form = button.form;
     var fields = form.querySelector('.js-trello-mapping-fields');
     var warning = form.querySelector('.js-trello-mapping-error');
-    var fileInput = form.querySelector('.js-import-zip-file');
     var textInput = form.querySelector('textarea');
-    var source = fileInput.files[0] || textInput.value;
+    var source = trelloImportFile(form) || textInput.value;
     button.disabled = true;
     warning.hidden = true;
     trelloMappingRequest(form, true).then(function (result) {
-      if (source !== (fileInput.files[0] || textInput.value)) return;
+      if (source !== (trelloImportFile(form) || textInput.value)) return;
       fields.replaceChildren();
       result.people.forEach(function (person) {
         var label = document.createElement('label');
@@ -6840,7 +6852,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   });
 
   document.addEventListener('input', function (event) {
-    if (!event.target.matches('.js-import-zip-file, #import-textarea')) return;
+    if (!event.target.matches('.js-import-zip-file, .js-trello-json-file, #import-textarea')) return;
     var form = event.target.closest('form[data-trello-mapping]');
     if (!form || !form.dataset.trelloMapping) return;
     var fields = form.querySelector('.js-trello-mapping-fields');
@@ -6859,7 +6871,8 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     form.querySelectorAll('.js-trello-member-username').forEach(function (input) {
       if ((!mode || mode === 'map') && input.value.trim()) values[input.dataset.personId] = input.value.trim();
     });
-    if (!skipMapping && (!mode || mode === 'map') && Object.keys(values).length === 0) return;
+    if (!skipMapping && !form.querySelector('.js-trello-json-file').files[0] &&
+        (!mode || mode === 'map') && Object.keys(values).length === 0) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     var warning = form.querySelector('.js-trello-mapping-error');
