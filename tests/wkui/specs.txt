@@ -440,6 +440,7 @@ history-nested-dates.e2e.js
 rest-card-field-history-6971.e2e.js
 filter-own-assignee-6948.e2e.js
 parent-card-filter.e2e.js
+column-age-filter.e2e.js
 checklist-text-history.e2e.js
 weddy-specs/history-dependencies.e2e.js
 weddy-specs/history-voting-summary.e2e.js

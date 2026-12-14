@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Run the shared list-age filter regression. It passed in both apps on macOS WebKit, covering old cards, unknown entry dates, title edits, moves and clearing the filter.
+
 - Record list-entry time when a card is created. The focused macOS WebKit test passed in both apps and verifies the stored timestamp and visibility under a one-day list-age filter.
 
 - Verify list age after a cross-board move. The focused macOS WebKit test passed in both apps and confirms the moved card is treated as newly entered while old cards already in the destination list stay hidden.
