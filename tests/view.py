@@ -309,6 +309,7 @@ def http_checks(server, tmp, backend):
             for mime, payload, expected in [
                 ('application/pdf', pdf_bytes, pdf_matches),
                 ('application/octet-stream', pdf_bytes, pdf_matches),
+                ('application/pdf', sample_pdf(b''), []),
                 ('application/pdf', b'%PDF-1.4\nPDF indexed quartz', []),
             ]:
                 status, _, page, _ = upload('document.pdf', mime, payload, owner)
