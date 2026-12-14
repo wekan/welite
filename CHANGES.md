@@ -2,6 +2,8 @@
 
 ## Git issue import
 
+- GitLab task completion round-trips through the Tasks custom field, including zero completed tasks. Exports omit it when custom fields are deselected or the issue has no task counts. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/4d8ec48c356c52eba299af8a97af7deca772f00c).
+
 - GitLab issue weight round-trips through the numeric Weight custom field, including zero. Exports omit it when custom fields are deselected or the issue has no weight. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/376a860fbe5234d79a7d2e849c51760a584ebb9a).
 
 - WeLite imports GitLab recorded spent time in hours alongside the estimate and exports both back in seconds when selected. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/7329c516267640e428b4365934f3cba0504d77ba).

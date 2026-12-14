@@ -6946,7 +6946,9 @@ var Issues, Lists, Cards, Labels, Comments, Tags, Assignees: TJSONArray; Board, 
   Data, Value: TJSONData; I,J,K: Integer; Id, Name, Author, Due, Description, Url: string;
   GitLab, Closed: Boolean;
   IssueFields:TJSONArray;
-  HasWeight,HasEstimate:Boolean;
+  HasWeight,HasEstimate,HasTasks:Boolean;
+  TasksText:string;
+  TaskCount,TaskDone:Double;
   EstimateHours,SpentHours,Weight:Double;
   Decimal:TFormatSettings;
   ParsedDue:TDateTime;
@@ -7109,6 +7111,7 @@ begin
   GitLab:=FormatName='gitlab';
   IssueFields:=nil;
   HasWeight:=False;
+  HasTasks:=False;
   HasEstimate:=False;
   Decimal:=DefaultFormatSettings;
   Decimal.DecimalSeparator:='.';
@@ -7183,7 +7186,23 @@ begin
       end;
       if (Weight>=0) and (Weight<=9007199254740991.0) and (Frac(Weight)<>0) then Weight:=-1;
       if Weight>9007199254740991.0 then Weight:=-1;
-      if (EstimateHours>0) or (Weight>=0) then
+      TasksText:='';
+      if GitLab then
+      begin
+        Value:=Issue.FindPath('task_completion_status.count');
+        if Value is TJSONNumber then
+        begin
+          TaskCount:=Value.AsFloat;
+          TaskDone:=0;
+          Value:=Issue.FindPath('task_completion_status.completed_count');
+          if Value is TJSONNumber then TaskDone:=Value.AsFloat;
+          if (TaskCount>0) and (TaskCount<=9007199254740991.0) and
+             (TaskDone>=0) and (TaskDone<=TaskCount) and
+             (Frac(TaskCount)=0) and (Frac(TaskDone)=0) then
+            TasksText:=IntToStr(Trunc(TaskDone))+'/'+IntToStr(Trunc(TaskCount));
+        end;
+      end;
+      if (EstimateHours>0) or (Weight>=0) or (TasksText<>'') then
       begin
         if IssueFields=nil then
         begin
@@ -7205,6 +7224,13 @@ begin
             IssueFields.Add(TJSONObject.Create(['_id','issue-weight','name','Weight','type','number']));
           HasWeight:=True;
           Tags.Add(TJSONObject.Create(['_id','issue-weight','value',Weight]));
+        end;
+        if TasksText<>'' then
+        begin
+          if not HasTasks then
+            IssueFields.Add(TJSONObject.Create(['_id','issue-tasks','name','Tasks','type','text']));
+          HasTasks:=True;
+          Tags.Add(TJSONObject.Create(['_id','issue-tasks','value',TasksText]));
         end;
       end;
       if GitLab and IncludeScrum then

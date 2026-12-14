@@ -1938,8 +1938,10 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   ClosedList:TRegExpr;
   Closed:Boolean;
   I,J:Integer;
-  Key, Name, Text, EstimateID, WeightID, PersonKey, ReleaseID:string;
+  Key, Name, Text, EstimateID, WeightID, TasksID, PersonKey, ReleaseID:string;
   Estimate:Double;
+  Slash:SizeInt;
+  TaskDone,TaskCount:Int64;
   Decimal:TFormatSettings;
 
   procedure AddPlanning(const CollectionName, ID, PropertyName:string; Sprint:Boolean);
@@ -1996,6 +1998,7 @@ begin
     IndexNames(Lists,'title',ListNames);
     EstimateID:='';
     WeightID:='';
+    TasksID:='';
     PersonKey:=IfThen(GitLab,'username','login');
     Values:=Board.Find('customFields');
     if Values is TJSONArray then for I:=0 to Values.Count-1 do
@@ -2003,6 +2006,7 @@ begin
       Entry:=TJSONArray(Values).Objects[I];
       if Entry.Get('name','')='Time estimate (hours)' then EstimateID:=Entry.Get('_id','');
       if GitLab and (Entry.Get('name','')='Weight') then WeightID:=Entry.Get('_id','');
+      if GitLab and (Entry.Get('name','')='Tasks') then TasksID:=Entry.Get('_id','');
     end;
     for I:=0 to Cards.Count-1 do
     begin
@@ -2051,6 +2055,19 @@ begin
         end;
       end;
       Values:=Card.Find('customFields');
+      if (TasksID<>'') and (Values is TJSONArray) then for J:=0 to Values.Count-1 do
+      begin
+        Entry:=TJSONArray(Values).Objects[J];
+        if Entry.Get('_id','')<>TasksID then Continue;
+        Text:=Entry.Get('value','');
+        Slash:=Pos('/',Text);
+        if (Slash>0) and TryStrToInt64(Copy(Text,1,Slash-1),TaskDone) and
+           TryStrToInt64(Copy(Text,Slash+1,MaxInt),TaskCount) and
+           (TaskCount>0) and (TaskCount<=9007199254740991) and
+           (TaskDone>=0) and (TaskDone<=TaskCount) then
+          Issue.Add('task_completion_status',TJSONObject.Create(['count',TaskCount,'completed_count',TaskDone]));
+        Break;
+      end;
       if (WeightID<>'') and (Values is TJSONArray) then for J:=0 to Values.Count-1 do
       begin
         Entry:=TJSONArray(Values).Objects[J];
