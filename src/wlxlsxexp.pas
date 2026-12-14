@@ -1133,8 +1133,12 @@ begin
 end;
 
 procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
-var Report,Cards,Lanes,Ids,Members,Dependencies,Predecessors:TJSONArray; Keys,Lists,Users,StatusGroups,DependsByCard:TJSONObject;
-  Card,Row:TJSONObject; LaneNames,People:TStringList;
+const Reserved = '|key|parent task|title|status|custom status|priority|assigned to|start date|duration|'+
+  'end date|depends on|start date constraint|description|default task workflow|default project workflow|workflow|';
+var Report,Cards,Lanes,Ids,Members,Dependencies,Predecessors,Definitions,Header,Cells:TJSONArray; Keys,Lists,Users,StatusGroups,DependsByCard:TJSONObject;
+  Card,Row,Selected:TJSONObject; LaneNames,People,Columns:TStringList;
+  CardFields:TFPHashObjectList; Value:TJSONData;
+  Priority,Duration,Column:string;
   I,J,K,NextKey:Integer; LaneName,BoardName,Key,ParentKey,Title,Status,Group,Name,Field,Target,Predecessor,Depends,Ref:string;
 
   function Day(const DateField:string):string;
@@ -1164,12 +1168,29 @@ var Report,Cards,Lanes,Ids,Members,Dependencies,Predecessors:TJSONArray; Keys,Li
 
 begin
   Report:=TJSONArray.Create;
+  CardFields:=TFPHashObjectList.Create(True);
+  Columns:=TStringList.Create; Columns.CaseSensitive:=True;
   Keys:=TJSONObject.Create; Lists:=TJSONObject.Create; Users:=TJSONObject.Create; StatusGroups:=TJSONObject.Create;
   DependsByCard:=TJSONObject.Create;
   LaneNames:=TStringList.Create; People:=TStringList.Create;
   try
     People.Delimiter:=','; People.StrictDelimiter:=True;
     Cards:=Board.Arrays['cards']; Lanes:=Board.Arrays['swimlanes'];
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if not Active(Card) then Continue;
+      if Definitions=nil then Selected:=TJSONObject.Create
+      else Selected:=ExportCardFields(Card,Definitions,ectJSON,True);
+      CardFields.Add(Card.Get('_id',''),Selected);
+      for J:=0 to Selected.Count-1 do
+      begin
+        Column:=Selected.Names[J]; Field:=LowerCase(Trim(Column));
+        if (Pos('|',Field)=0) and (Pos('|'+Field+'|',Reserved)>0) then Continue;
+        if Columns.IndexOf(Column)<0 then Columns.Add(Column);
+      end;
+    end;
     Row:=Workflow.Arrays['data'].Objects[0];
     BoardName:=Row.Get('name','WeKan board');
     Ids:=Row.Arrays['customStatuses'];
@@ -1231,9 +1252,11 @@ begin
         if K=Predecessors.Count then Predecessors.Add(Ref);
       end;
     end;
-    Report.Add(TJSONArray.Create(['Key','Parent Task','Title','Default task workflow','Default project workflow',
+    Header:=TJSONArray.Create(['Key','Parent Task','Title','Default task workflow','Default project workflow',
       'Workflow','Status','Custom Status','Priority','Assigned To','Start Date','Duration','End Date','Depends On',
-      'Start Date Constraint','Description']));
+      'Start Date Constraint','Description']);
+    Report.Add(Header);
+    for Column in Columns do Header.Add(Column);
     NextKey:=1;
     for LaneName in LaneNames do
     begin
@@ -1277,14 +1300,31 @@ begin
             if J>0 then Depends:=Depends+', ';
             Depends:=Depends+Predecessors.Strings[J];
           end;
-        Report.Add(TJSONArray.Create([StrToInt(Key),ParentKey,Title,'','',BoardName,Group,Status,'',Name,
-          Day('startAt'),'',Day('dueAt'),Depends,'',Card.Get('description','')]));
+        Selected:=TJSONObject(CardFields.Find(Card.Get('_id','')));
+        Priority:=''; Duration:='';
+        for J:=0 to Selected.Count-1 do
+          case LowerCase(Selected.Names[J]) of
+            'priority': Priority:=LowerCase(Trim(Selected.Items[J].AsString));
+            'duration': Duration:=Selected.Items[J].AsString;
+          end;
+        if MatchStr(Priority,['urgent','highest','high']) then Priority:='High'
+        else if MatchStr(Priority,['medium','normal']) then Priority:='Normal'
+        else if MatchStr(Priority,['low','lowest']) then Priority:='Low'
+        else Priority:='';
+        Cells:=TJSONArray.Create([StrToInt(Key),ParentKey,Title,'','',BoardName,Group,Status,Priority,Name,
+          Day('startAt'),Duration,Day('dueAt'),Depends,'',Card.Get('description','')]);
+        Report.Add(Cells);
+        for Column in Columns do
+        begin
+          Value:=Selected.Find(Column);
+          if Value=nil then Cells.Add('') else Cells.Add(Value.Clone);
+        end;
         Inc(NextKey);
       end;
     end;
     WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,'Tasks');
   finally
-    DependsByCard.Free;
+    Columns.Free; CardFields.Free; DependsByCard.Free;
     People.Free; LaneNames.Free; StatusGroups.Free; Users.Free; Lists.Free; Keys.Free; Report.Free;
   end;
 end;
