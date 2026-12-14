@@ -16,7 +16,9 @@ and removes its own temporary directory.
 - `python3 tests/pdfidx.py`: verify PDF extractor selection, timeouts, fallback and
   output limits. On macOS this also tests PDFKit with the command-line tools absent.
 - `WELITE_VIEW_PDF_ONLY=1 python3 tests/view.py`: exercise PDF upload, search,
-  original downloads and deletion over HTTP on linked and CLI SQLite.
+  original downloads and deletion over HTTP on linked and CLI SQLite. On Unix, add
+  `WELITE_VIEW_PDF_FORM_FEED=1` to use a controlled extractor that emits a form-feed
+  page break. The default uses the available system extractors.
 - `python3 tests/movelist.py`: compile actual Pascal movement code and test canonical
   schema fixtures against linked and CLI SQLite (the latter needs `sqlite3` on PATH).
 - `python3 tests/admin.py`: compile the server, run it on an ephemeral local port with

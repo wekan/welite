@@ -201,7 +201,8 @@ def http_checks(server, tmp, backend):
     for variable in ['REQUIRE_2FA', 'LDAP_ENABLE', 'WELITE_ENTROPY_FILE', 'WELITE_ARGON_SECRET_FILE', 'WELITE_SHORT_NAMES']:
         env.pop(variable, None)
     pdf_only = os.environ.get('WELITE_VIEW_PDF_ONLY') == '1'
-    if pdf_only and os.name == 'posix':
+    pdf_form_feed = pdf_only and os.name == 'posix' and os.environ.get('WELITE_VIEW_PDF_FORM_FEED') == '1'
+    if pdf_form_feed:
         tools_dir = tmp / ('pdf-tools-' + backend)
         tools_dir.mkdir()
         extractor = tools_dir / 'pdftotext'
@@ -318,7 +319,7 @@ def http_checks(server, tmp, backend):
             previous = set(re.findall(rb'data-attachment="([^"]+)"',
                                       request('GET', route + '/' + card_id, cookie=owner)[2]))
             pdf_bytes = sample_pdf(b'PDF indexed quartz', rb'Second page zircon caf\351', win_ansi=True)
-            pdf_matches = [card_id] if (pdf_only and os.name == 'posix') or sys.platform == 'darwin' or shutil.which('pdftotext') or shutil.which('mutool') else []
+            pdf_matches = [card_id] if pdf_form_feed or sys.platform == 'darwin' or shutil.which('pdftotext') or shutil.which('mutool') else []
             for mime, payload, expected in [
                 ('application/pdf', pdf_bytes, pdf_matches),
                 ('application/octet-stream', pdf_bytes, pdf_matches),
@@ -340,7 +341,7 @@ def http_checks(server, tmp, backend):
                     assert search_cards(term) == (200, [])
             print(f'PASS: PDF search indexing, original download, and deletion ({backend} SQLite)')
 
-        if os.environ.get('WELITE_VIEW_PDF_ONLY') == '1':
+        if pdf_only:
             check_pdf_search()
             return
 

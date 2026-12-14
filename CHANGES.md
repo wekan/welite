@@ -2,6 +2,8 @@
 
 ## PDF search indexing
 
+- The PDF-only HTTP suite uses installed extractors by default and offers an explicit controlled form-feed case. Both modes passed on macOS with linked and CLI SQLite.
+
 - PDF search treats extracted form feeds as word separators so words on adjacent pages remain searchable. Verified over HTTP on macOS with linked and CLI SQLite and a controlled extractor that emits a form-feed page break.
 
 - The macOS PDF indexing test verifies that a PDF exceeding the 64 MiB input cap by one byte produces no indexed text.
