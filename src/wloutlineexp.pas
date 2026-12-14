@@ -2626,7 +2626,7 @@ function LinearBoard(Board:TJSONObject; IncludeArchived,IncludeDates:Boolean):st
 var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
   Cards,Definitions,Sprints,Releases:TJSONArray; Card,Fields,Planning,Sprint,Milestone:TJSONObject; Values:TJSONData;
   Title, Team, Status, Owner, Creator, Tags, Key, Name, Finished, CanceledAt, Priority, Estimate,CycleNumber,CycleName,CycleStart,CycleEnd,MilestoneId,MilestoneName:string;
-  I,J:Integer; Number:Double; Decimal:TFormatSettings;
+  I,J,EligibleCycle:Integer; Number:Double; Decimal:TFormatSettings;
 
   function DateText(const Value:string; DayOnly:Boolean=False):string;
   var At:TDateTime;
@@ -2705,20 +2705,25 @@ begin
         begin
           Key:=Planning.Get('sprintId','');
           if (Key<>'') and (Sprints<>nil) then
+          begin
+            EligibleCycle:=0;
             for J:=0 to Sprints.Count-1 do
             begin
               Sprint:=Sprints.Objects[J];
+              if Sprint.Get('state','')='cancelled' then Continue;
+              Inc(EligibleCycle);
               if Sprint.Get('_id','')<>Key then Continue;
-              CycleNumber:=IntToStr(J+1); CycleName:=Sprint.Get('name','');
+              CycleNumber:=IntToStr(EligibleCycle); CycleName:=Sprint.Get('name','');
               CycleStart:=PlanningDay(Sprint,'plannedStart'); CycleEnd:=PlanningDay(Sprint,'plannedEnd');
               Break;
             end;
+          end;
           Key:=PrimaryScrumReleaseId(Planning);
           if (Key<>'') and (Releases<>nil) then
             for J:=0 to Releases.Count-1 do
             begin
               Milestone:=Releases.Objects[J];
-              if Milestone.Get('_id','')<>Key then Continue;
+              if (Milestone.Get('_id','')<>Key) or (Milestone.Get('state','')='cancelled') then Continue;
               MilestoneName:=Milestone.Get('name','');
               if MilestoneName<>'' then MilestoneId:=Key;
               Break;

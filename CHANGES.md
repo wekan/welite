@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Linear CSV export
+
+- Linear CSV skips cancelled sprints and releases. Planned cycles retain their dates and are numbered consecutively, and planned milestones retain their card links. The shared macOS WebKit test passed in both apps.
+
 ## Jira fix version export
 
 - A shared macOS WebKit test verified that unassigned planned and released Jira versions survive a board export and reimport with their IDs, dates and notes. The catalog is omitted when Scrum is excluded. The same test verifies that a single-card Scrum export includes the card’s assigned fix versions and omits the board-wide catalog.
