@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- [Read and save board view order through REST](https://github.com/wekan/weddy/commit/ef78dc768957f8d784629c18f3f9b65138ef0a87). Shared coverage verifies deduplication, appending omitted views, rejecting unknown keys, and applying saved order within menu groups.
+
 - [Read and save per-view visibility through REST](https://github.com/wekan/weddy/commit/f551f31ddc884930949a63a3cabd7692d2272648). Shared coverage verifies independent audience flags, changing a default and hiding the previous default together, and rejection of requests that hide the active default.
 
 - [Read and save audience board view defaults through REST](https://github.com/wekan/weddy/commit/98caf11bf97bd90c7246e9553d418b0b35a5ed5a). The shared regression verifies both defaults through GET and conditional PUT and checks that an unknown view leaves the saved settings intact.

@@ -2276,8 +2276,29 @@ const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPriv
     'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
     'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal');
 var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation,ViewKey:string;
-  Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Policy:TFieldPolicy;
+  Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Order:TJSONArray; Policy:TFieldPolicy;
   Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I,J:Integer; Defaults:array[0..1] of string;
+  function NormalizeOrder(Input:TJSONData):TJSONArray;
+  var Seen:TStringList; Key:string; Item:TJSONData; Index:Integer;
+  begin
+    Result:=TJSONArray.Create;
+    Seen:=TStringList.Create;
+    Seen.CaseSensitive:=True;
+    try
+      if Input is TJSONArray then
+        for Index:=0 to Input.Count-1 do
+        begin
+          Item:=Input.Items[Index];
+          if (Item is TJSONString) and MatchStr(Item.AsString,SupportedViews) and (Seen.IndexOf(Item.AsString)<0) then
+          begin
+            Seen.Add(Item.AsString);
+            Result.Add(Item.AsString);
+          end;
+        end;
+      for Key in SupportedViews do if Seen.IndexOf(Key)<0 then Result.Add(Key);
+    finally Seen.Free; end;
+  end;
+
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
@@ -2321,7 +2342,8 @@ begin
       end;
       Rows:=T.Db.Query('SELECT json_extract(settings_json,''$.defaultPublicBoardView''),'+
         'json_extract(settings_json,''$.defaultPrivateBoardView''),'+
-      'COALESCE(json_extract(settings_json,''$.boardViewSettings''),''{}'') FROM boards WHERE '+Scope+';');
+      'COALESCE(json_extract(settings_json,''$.boardViewSettings''),''{}''),'+
+      'COALESCE(json_extract(settings_json,''$.boardViewOrder''),''[]'') FROM boards WHERE '+Scope+';');
       if Length(Rows)<>1 then begin SendError(aResponse,404,'Board not found'); Exit; end;
       Mutation:='settings_json';
       for I:=Low(DefaultFields) to High(DefaultFields) do
@@ -2360,6 +2382,17 @@ begin
           end;
         end;
       end;
+      Field:=Body.Find('boardViewOrder');
+      if Field<>nil then
+      begin
+        if not (Field is TJSONArray) then
+        begin SendError(aResponse,400,'boardViewOrder must be an array'); Exit; end;
+        for J:=0 to Field.Count-1 do
+          if not (Field.Items[J] is TJSONString) or not MatchStr(Field.Items[J].AsString,SupportedViews) then
+          begin SendError(aResponse,400,'Unknown board view in order'); Exit; end;
+        Order:=NormalizeOrder(Field);
+        Patch.Add('boardViewOrder',Order);
+      end;
       if (Patch.Count=0) and (Mutation='settings_json') then
       begin SendError(aResponse,400,'No recognized board view settings in body'); Exit; end;
       if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+RevisionGuard+
@@ -2380,7 +2413,8 @@ begin
     Rows:=T.Db.Query('SELECT json_type(settings_json,''$.autoWidth''),'+
       'json_extract(settings_json,''$.defaultListWidth''),'+
       'json_extract(settings_json,''$.defaultPublicBoardView''),json_extract(settings_json,''$.defaultPrivateBoardView''),'+
-      'COALESCE(json_extract(settings_json,''$.boardViewSettings''),''{}'') FROM boards WHERE '+Scope+';');
+      'COALESCE(json_extract(settings_json,''$.boardViewSettings''),''{}''),'+
+      'COALESCE(json_extract(settings_json,''$.boardViewOrder''),''[]'') FROM boards WHERE '+Scope+';');
     Revision:=ResourceRevision(T.Db,'boards',BoardId,RevisionGuard);
   finally ReadOk:=T.Db.EndRead; end;
   if not ReadOk then
@@ -2413,6 +2447,11 @@ begin
           if Value is TJSONObject then Entry.Add(VisibilityFields[I],TJSONObject(Value).Get(VisibilityFields[I],True))
           else Entry.Add(VisibilityFields[I],True);
       end;
+    finally Field.Free; end;
+    Field:=nil;
+    try
+      try Field:=GetJSON(Rows[0][5]); except Field:=nil; end;
+      Reply.Add('boardViewOrder',NormalizeOrder(Field));
     finally Field.Free; end;
     SendResourceRevision(aResponse,Reply.AsJSON,Revision);
   finally Reply.Free; end;
