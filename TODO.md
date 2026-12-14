@@ -245,8 +245,7 @@ so a WeKan link opens the same page in WeLite.
   types and row summaries described above;
   notifications for the remaining activity types beyond HTML5 and REST changes to card dates, titles and descriptions, board import and ZIP import into an existing board, HTML5 and REST custom field creation, REST deletion, and REST and HTML5 value changes and clearing, REST and HTML5 multi-selection card moves within and across boards, card creation, archive and restore, REST card deletion for list and card watchers, attachment uploads and deletion, HTML5 and REST comment creation, edits and deletion, REST and HTML5 checklist and item creation, completion and removal, REST card assignment, HTML5 card member and label changes, board creation and membership changes, container creation, renaming, archive changes and deletion of lists and swimlanes, and remaining board views beyond those documented in CHANGES.md.
 - **Admin Panel**: Organizations, Teams and the remaining Settings and
-  Problems panes. In Appearance, add login and header logo file uploads
-  alongside the existing URL controls. Completed Appearance, Support,
+  Problems panes. Completed Appearance, Support,
   Accessibility and Problems work is recorded in [CHANGES.md](CHANGES.md).
   Two that wait on something WeLite does not have yet: instance-board-visibility's
   last three tests subscribe to the board with `Meteor.subscribe` and read

@@ -1499,11 +1499,13 @@ begin
     '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
   Result := Result + '<form class="js-admin-login-text" data-setting="'+HtmlAttr(Id)+'"><label>'+
     E(Words.Text('custom-login-logo-image-url','Custom Login Logo Image URL'))+'<input name="loginLogo" value="'+
-    HtmlAttr(SharedSettingText(Db,'customLoginLogoImageUrl'))+'"></label><label>'+
+    HtmlAttr(SharedSettingText(Db,'customLoginLogoImageUrl'))+'"><input class="js-site-logo-file" type="file" data-field="loginLogo" '+
+    'accept="image/png,image/jpeg,image/gif,image/webp" aria-label="'+HtmlAttr(Words.Text('upload','Upload'))+' login logo"></label><label>'+
     E(Words.Text('custom-login-logo-link-url','Logo link URL'))+'<input name="loginLink" value="'+
     HtmlAttr(SharedSettingText(Db,'customLoginLogoLinkUrl'))+'"></label><label>'+
     E(Words.Text('custom-top-left-corner-logo-image-url','Custom Top Left Corner Logo Image URL'))+
-    '<input name="headerLogo" value="'+HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoImageUrl'))+'"></label><label>'+
+    '<input name="headerLogo" value="'+HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoImageUrl'))+'"><input class="js-site-logo-file" type="file" data-field="headerLogo" '+
+    'accept="image/png,image/jpeg,image/gif,image/webp" aria-label="'+HtmlAttr(Words.Text('upload','Upload'))+' header logo"></label><label>'+
     E(Words.Text('custom-top-left-corner-logo-link-url','Logo link URL'))+'<input name="headerLink" value="'+
     HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoLinkUrl'))+'"></label><label>'+
     E(Words.Text('custom-top-left-corner-logo-height','Header logo height'))+
