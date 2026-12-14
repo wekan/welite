@@ -1473,7 +1473,7 @@ begin
 end;
 
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;
-var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse, ListTitle, Forecast, FlowBlocked, FlowClass, FlowMoscow, FlowWSJF: Boolean; i: Integer;
+var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer;
   function Flag(const Name: string): Boolean;
   var V: TJSONData;
   begin
@@ -1494,7 +1494,6 @@ var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardColl
   end;
 begin
   MinicardMenu := True; MinicardCollapse := True; ListTitle := True; Forecast := True;
-  FlowBlocked := True; FlowClass := True; FlowMoscow := True; FlowWSJF := True;
   Id := ''; Format := ''; DateOn := False; Logo := False;
   Doc := nil;
   try
@@ -1513,10 +1512,6 @@ begin
       MinicardCollapse := Shown('cardFieldStates.collapse');
       ListTitle := Shown('cardFieldStates.listTitle');
       Forecast := Shown('cardFieldStates.forecast');
-      FlowBlocked := Shown('cardFieldStates.blocked');
-      FlowClass := Shown('cardFieldStates.classOfService');
-      FlowMoscow := Shown('cardFieldStates.moscow');
-      FlowWSJF := Shown('cardFieldStates.wsjf');
     end;
   finally
     Doc.Free;
@@ -1542,13 +1537,6 @@ begin
     MinicardSwitch('collapse', Words.Text('collapse', 'Collapse'), MinicardCollapse) +
     MinicardSwitch('listTitle', Words.Text('list', 'List') + ' ' + Words.Text('title', 'Title'), ListTitle) +
     MinicardSwitch('forecast', Words.Text('forecast', 'Forecast'), Forecast) +
-    '<p class="error js-admin-minicard-error" role="alert" hidden></p></section>'+
-    '<section class="admin-minicard-controls" data-setting="'+HtmlAttr(Id)+'"><h2>'+
-    E(Words.Text('card-field-visibility','Card fields'))+'</h2>'+
-    MinicardSwitch('blocked', Words.Text('card-blocked', 'Blocked'), FlowBlocked) +
-    MinicardSwitch('classOfService', Words.Text('class-of-service', 'Class of service'), FlowClass) +
-    MinicardSwitch('moscow', Words.Text('moscow-priority', 'MoSCoW priority'), FlowMoscow) +
-    MinicardSwitch('wsjf', Words.Text('wsjf-score', 'WSJF score'), FlowWSJF) +
     '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
   Result := Result + '<form class="js-admin-login-text" data-setting="'+HtmlAttr(Id)+'"><label>'+
     E(Words.Text('custom-login-logo-image-url','Custom Login Logo Image URL'))+'<input name="loginLogo" value="'+
@@ -1620,6 +1608,15 @@ var Doc:TJSONData; V:TJSONData; Id:string;
       IfThen((V=nil) or (V.JSONType<>jtBoolean) or V.AsBoolean,' checked','')+'>'+
       E(Words.Text(Key,Caption))+'</label>';
   end;
+  function FlowSwitch(const Field, Key, Caption:string):string;
+  var Shown:Boolean;
+  begin
+    V:=Doc.FindPath('cardFieldStates.'+Field);
+    Shown:=(V=nil) or (V.JSONType<>jtBoolean) or V.AsBoolean;
+    Result:='<button class="js-admin-minicard-control" type="button" role="switch" data-field="'+Field+
+      '" aria-checked="'+IfThen(Shown,'true','false')+'"><span class="materialCheckBox'+
+      IfThen(Shown,' is-checked','')+'" aria-hidden="true"></span><span>'+E(Words.Text(Key,Caption))+'</span></button>';
+  end;
 begin
   Result:='';
   Doc:=nil;
@@ -1633,7 +1630,14 @@ begin
       Checkbox('standup','daily-standup','Daily standup','standup-timer')+
       Checkbox('retrospective','retrospective-board','Retrospective board','retrospective-board')+
       '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+
-      '</button><p class="js-meeting-feature-status" role="status"></p></form></main>';
+      '</button><p class="js-meeting-feature-status" role="status"></p></form>'+
+      '<section class="admin-minicard-controls" data-setting="'+HtmlAttr(Id)+'"><h2>'+
+      E(Words.Text('card-field-visibility','Card fields'))+'</h2>'+
+      FlowSwitch('blocked','card-blocked','Blocked')+
+      FlowSwitch('classOfService','class-of-service','Class of service')+
+      FlowSwitch('moscow','moscow-priority','MoSCoW priority')+
+      FlowSwitch('wsjf','wsjf-score','WSJF score')+
+      '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></main>';
   finally Doc.Free;end;
 end;
 
