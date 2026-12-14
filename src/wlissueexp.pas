@@ -545,6 +545,42 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
     if Versions.Count=0 then Fields.Delete('fixVersions');
   end;
 
+  procedure AddVersionLabels;
+  var Versions:TJSONArray; HasAssignments:Boolean; N,K:Integer; LabelName,VersionName:string;
+  begin
+    Versions:=Fields.Get('fixVersions',TJSONArray(nil));
+    HasAssignments:=Versions<>nil;
+    if not HasAssignments then Versions:=TJSONArray.Create;
+    N:=0;
+    while N<Names.Count do
+    begin
+      LabelName:=Names.Strings[N];
+      if StartsStr('version:',LabelName) then
+      begin
+        VersionName:=Copy(LabelName,9,MaxInt);
+        if Trim(VersionName)<>'' then
+        begin
+          K:=0;
+          while (K<Versions.Count) and (Versions.Objects[K].Get('name','')<>VersionName) do Inc(K);
+          if K<Versions.Count then
+          begin
+            Names.Delete(N);
+            Continue;
+          end;
+          if not HasAssignments then
+          begin
+            Versions.Add(TJSONObject.Create(['name',VersionName]));
+            Names.Delete(N);
+            Continue;
+          end;
+        end;
+      end;
+      Inc(N);
+    end;
+    if not HasAssignments then
+      if Versions.Count>0 then Fields.Add('fixVersions',Versions) else Versions.Free;
+  end;
+
   procedure AddPortableContainers(const Collection,OutputKey:string);
   var SourceRows,Names,Categories,FlowRows,Colors,Limits:TJSONArray; Container,Row,Limit:TJSONObject; N:Integer; Title,Category,Policy,Color:string; Flag:TJSONData;
   begin
@@ -1165,6 +1201,7 @@ begin
         end;
       end;
       AddPlanning;
+      AddVersionLabels;
     end;
     if PortableDropdowns.Count=0 then Output.Delete('wekanDropdownCatalogs');
     if Schema.Count=0 then Output.Delete('schema');
