@@ -2192,7 +2192,13 @@ var
     MaxExpandedCells=1000000;
     MaxExpandedCaptureRecords=8192;
   type
+    TLiteralRun=record
+      Scalar:Integer;
+      Width:SizeInt;
+    end;
+    TLiteralRuns=array of TLiteralRun;
     TAtom=record
+      Alternatives:TLiteralRuns;
       Literal:Integer;
       Kind:Char;
       ClassBytes,PropertyKinds:TClassBytes;
@@ -2231,7 +2237,16 @@ var
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
     NewlineScalar:Integer;
     Text:string;
+    Alternative:TLiteralRun;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF,SearchAnchor,GroupSearchAnchor:Boolean;
+
+    function AtomMinimumWidth(const Member:TAtom):Int64;
+    var Run:TLiteralRun;
+    begin
+      if Member.Kind<>'E' then Exit(Int64(Member.Minimum)*Member.GroupWidth);
+      Result:=LastPosition;
+      for Run in Member.Alternatives do Result:=Min(Result,Run.Width);
+    end;
 
     function MinimumPositiveWidth(First, Limit:SizeInt):Int64;
     var I, AfterOption:SizeInt;
@@ -2253,7 +2268,7 @@ var
         begin
           Width:=Atoms[I].GroupWidth;
           if Atoms[I].Minimum>0 then
-            Inc(RequiredWidth,Int64(Atoms[I].Minimum)*Width)
+            Inc(RequiredWidth,AtomMinimumWidth(Atoms[I]))
           else if Atoms[I].Maximum>0 then
             OptionalWidth:=Min(OptionalWidth,Width);
         end;
@@ -2390,6 +2405,7 @@ var
     var ByteValue,PropertyKind:Char; StartAt:SizeInt; HexScalar:Integer;
     begin
       Result:=False;
+      Atom.Alternatives:=nil;
       Atom.Kind:='L';
       HexScalar:=-1;
       Atom.ClassRanges:=nil;
@@ -2526,6 +2542,52 @@ var
       Result:=ReadQuantifier;
       if Result and (Atom.Minimum=1) and (Atom.Maximum=1) then
         Atom.Quantified:=False;
+    end;
+
+    // A group of fixed literal runs is one variable-width atom. This
+    // preserves branch order without expanding each run into scalar atoms.
+    procedure ReadLiteralRunAlternatives;
+    var BeginAt, SavedSpecialCount, SavedQuoteEnd, RunIndex:SizeInt;
+      Runs:TLiteralRuns;
+      Parsed:Boolean;
+    begin
+      Parsed:=False;
+      BeginAt:=At;
+      SavedSpecialCount:=SpecialCount;
+      SavedQuoteEnd:=QuoteEnd;
+      if (At>Length(Pattern)) or (PosEx('|',Pattern,At)=0) or (Length(Atoms)>=MaxAtoms) then Exit;
+      Runs:=nil;
+      repeat
+        if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or (Atom.Kind<>'L') or (Atom.Minimum<1) or
+           (Atom.Minimum<>Atom.Maximum) then Break;
+        RunIndex:=Length(Runs);
+        SetLength(Runs,RunIndex+1);
+        Runs[RunIndex].Scalar:=Atom.Literal;
+        Runs[RunIndex].Width:=Atom.Minimum;
+        if Copy(Pattern,At,1)<>'|' then
+        begin
+          Parsed:=(Length(Runs)>1) and (Copy(Pattern,At,1)=')');
+          Break;
+        end;
+        Inc(At);
+        if At>Length(Pattern) then Break;
+      until False;
+      if not Parsed then
+      begin
+        At:=BeginAt;
+        SpecialCount:=SavedSpecialCount;
+        QuoteEnd:=SavedQuoteEnd;
+        Exit;
+      end;
+      Atom.Kind:='E';
+      Atom.Alternatives:=Runs;
+      Atom.Minimum:=1;
+      Atom.Maximum:=1;
+      Atom.Lazy:=False;
+      Atom.Quantified:=True;
+      Inc(SpecialCount);
+      SetLength(Atoms,Length(Atoms)+1);
+      Atoms[High(Atoms)]:=Atom;
     end;
 
     function IsWordAt(Position:SizeInt):Boolean;
@@ -2831,6 +2893,7 @@ var
           OpenGroups[Depth]:=CaptureIndex;
         end;
         Inc(Depth);
+        ReadLiteralRunAlternatives;
         Continue;
       end;
       if (QuoteEnd=0) and (Pattern[At]=')') then
@@ -2887,7 +2950,7 @@ var
             // quantifiers are lazy and the inner minimum is zero or one.
             if (GroupWidth=1) and (Length(Captures)=GroupCaptures[Depth]) and
                not Atoms[GroupStart].Assertion and
-               (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') and
+               (Atoms[GroupStart].OptionalWidth=0) and (not (Atoms[GroupStart].Kind in ['R','E'])) and
                ((RepeatMin=RepeatMax) or
                 (Atom.Lazy and Atoms[GroupStart].Lazy and (Atoms[GroupStart].Minimum<=1)) or
                 (Atom.Lazy and (RepeatMin=1) and not Atoms[GroupStart].Lazy and
@@ -2910,7 +2973,7 @@ var
                (GroupWidth=1) and (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
                (Atoms[GroupStart].Minimum=1) and (Atoms[GroupStart].Maximum=MaxInt) and
                not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
-               (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') then
+               (Atoms[GroupStart].OptionalWidth=0) and (not (Atoms[GroupStart].Kind in ['R','E'])) then
             begin
               // Keep a skippable capture distinct from an empty match so
               // enclosing repeats can retain its last participating value.
@@ -2982,7 +3045,7 @@ var
                 else
                 begin
                   if not Atoms[BodyIndex].Assertion then
-                    Inc(OptionalMinWidth,Int64(Atoms[BodyIndex].Minimum)*Atoms[BodyIndex].GroupWidth);
+                    Inc(OptionalMinWidth,AtomMinimumWidth(Atoms[BodyIndex]));
                   Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
                 end;
               end;
@@ -3025,7 +3088,7 @@ var
               else
               begin
                 if not Atoms[BodyIndex].Assertion then
-                  Inc(MinWidth,Int64(Atoms[BodyIndex].Minimum)*Atoms[BodyIndex].GroupWidth);
+                  Inc(MinWidth,AtomMinimumWidth(Atoms[BodyIndex]));
                 Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
               end;
             end;
@@ -3177,7 +3240,7 @@ var
       // the atom budget.
       BodyStart:=Length(Atoms);
       ExpansionLimit:=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition));
-      if ExpandExactCounts and (Depth>0) and not Atom.Assertion and (Atom.Kind<>'R') and
+      if ExpandExactCounts and (Depth>0) and not Atom.Assertion and (not (Atom.Kind in ['R','E'])) and
          (Atom.Minimum=Atom.Maximum) and (Atom.Minimum>1) and
          (BodyStart+Atom.Minimum<=ExpansionLimit) then
       begin
@@ -3240,6 +3303,32 @@ var
             if Length(Choices)>0 then Choices[AtomIndex][Index]:=1;
           end
           else Ends[Index]:=Finish;
+        end;
+        Swap:=FollowingEnds;
+        FollowingEnds:=Ends;
+        Ends:=Swap;
+        Swap:=nil;
+        Continue;
+      end;
+      if Atom.Kind='E' then
+      begin
+        FillChar(Ends[0],Length(Ends)*SizeOf(SizeInt),0);
+        // Try branches in their written order. A backward scan counts
+        // consecutive matching scalars once per branch.
+        for Alternative in Atom.Alternatives do
+        begin
+          MemberIndex:=0;
+          for Index:=LastPosition-1 downto 1 do
+          begin
+            Finish:=Scalars[Index];
+            if CaselessMode then Finish:=FoldScalar(Finish);
+            if Finish=Alternative.Scalar then Inc(MemberIndex)
+            else MemberIndex:=0;
+            if (Ends[Index]<>0) or (MemberIndex<Alternative.Width) then Continue;
+            Finish:=Index+Alternative.Width;
+            Ends[Index]:=FollowingEnds[Finish];
+            if (Ends[Index]<>0) and (Length(Choices)>0) then Choices[AtomIndex][Index]:=Finish;
+          end;
         end;
         Swap:=FollowingEnds;
         FollowingEnds:=Ends;
