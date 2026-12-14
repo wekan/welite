@@ -13518,15 +13518,23 @@ end;
 function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData; out Answer: string;
   const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil; const StandaloneListTitle:string=''; ReorderTitledLane:Boolean=False; RESTListPosition:Int64=-2; RESTKeepListLane:Boolean=False; const BeforeMove:string=''): Integer;
 const OpenCard = 'archived=0 AND deletedAt IS NULL';
+  PositionFields = 'id,boardId,swimlaneId,listId,json_quote(sort),COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''')';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
   ListStorage,ListColumn,ListPatch,ContainerMoveSql,ReasonValue,ActivitiesSql:string;
   RootListMap,RootListCardSql:string;
-  Rows: TWLRows; I, Count, RootCount, ListCount, LaneCount, ChecklistCount, Code: Integer; Drag, CrossBoard: Boolean;
+  Rows, BeforePositions, AfterPosition: TWLRows;
+  BeforePosition, NewPosition: TJSONObject;
+  I, Count, RootCount, ListCount, LaneCount, ChecklistCount, Code: Integer; Drag, CrossBoard: Boolean;
   function Failure(Status: Integer; const Reason: string): Integer;
   begin
     Answer := '{"error":"' + Reason + '","reason":"' + Reason + '"}';
     Result := Status;
+  end;
+  function PositionDocument(const Row: TWLRow): TJSONObject;
+  begin
+    Result := TJSONObject.Create(['boardId', Row[1], 'swimlaneId', Row[2], 'listId', Row[3],
+      'sort', GetJSON(Row[4]), 'lastMoveReason', Row[5]]);
   end;
 begin
   ReasonValue := '';
@@ -13841,6 +13849,9 @@ begin
       ActivitiesSql := ActivitiesSql + SelectedCardMoveActivitySql(Db, UserId, Source, Target.Get('boardId', ''), Rows[I][0],
         Target.Get('listId', ''), Target.Get('swimlaneId', ''), ReasonValue);
   end;
+  if CrossBoard and (RootCount > 0) then
+    BeforePositions := Db.Query('SELECT ' + PositionFields + ' FROM cards WHERE boardId=' +
+      QuotedStr(Source) + ' AND id IN (' + RootIds + ')');
   Sql := 'BEGIN IMMEDIATE; ' + BeforeMove + 'SELECT CASE WHEN (SELECT count(*) FROM cards WHERE ' + CardScope + ' AND id IN (' + Ids +
     '))=' + IntToStr(Count) + ' AND ' + Capacity +
     IfThen(Anchor <> '', ' AND EXISTS(SELECT 1 FROM cards WHERE ' + Destination + ' AND id=' + Anchor + ')', '') +
@@ -13877,6 +13888,21 @@ begin
   begin
     Db.Exec('ROLLBACK;');
     Exit(Failure(409, 'move-conflict'));
+  end;
+  for I := 0 to High(BeforePositions) do
+  begin
+    AfterPosition := Db.Query('SELECT ' + PositionFields + ' FROM cards WHERE boardId=' + Board +
+      ' AND id=' + QuotedStr(BeforePositions[I][0]));
+    if Length(AfterPosition) <> 1 then Continue;
+    BeforePosition := PositionDocument(BeforePositions[I]);
+    NewPosition := PositionDocument(AfterPosition[0]);
+    try
+      RecordHistoryRow(Db, UserId, AfterPosition[0][1], 'card', AfterPosition[0][0], 'position', 'moved',
+        BeforePosition, NewPosition, '', '', AfterPosition[0][0], '1', '', AfterPosition[0][3], AfterPosition[0][2]);
+    finally
+      BeforePosition.Free;
+      NewPosition.Free;
+    end;
   end;
   Answer := '{"result":{"moved":' + IntToStr(RootCount + ListCount + LaneCount + ChecklistCount) +
     IfThen(ChecklistCard <> '', ',"cardId":"' + StringToJSONString(ChecklistCard) + '"', '') + '}}';
