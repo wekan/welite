@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- [Report code-copy success and failure](https://github.com/wekan/caddy-wekan-plugin/commit/471caf46b4b2f636aff099a183f7b76f0a020142). The card description announces the outcome and permits another attempt if copying fails. Shared macOS WebKit coverage exercises both clipboard API outcomes.
+
 - Copy code blocks from card descriptions. Shared macOS WebKit coverage checks the text sent to the clipboard API, including indentation, and verifies that copying leaves the card open without entering edit mode or opening a tab.
 
 - [Verify per-member focus outline preferences](https://github.com/wekan/weddy/commit/b94fff45c151cd83679e4b9ae5f69e909d22f89b). Shared macOS WebKit coverage verifies that the Member Settings switch persists after reload, applies only to the member who changed it, and can be reversed. The test also checks the rendered focus ring on the Board View control for both members.
