@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage uploads two files, deletes one, and verifies that the minicard attachment count and names omit the deleted file and follow independent board settings. [Shared test](https://github.com/wekan/weddy/commit/82397d1084a688e1748d5926867c365481ca4cea).
+
 - Minicard member and assignee badges show the profile avatar when available and use initials as the fallback. Shared macOS WebKit coverage checks both avatar URLs and alternative text.
 
 - Minicard member badges use the profile display name and initials when available. Shared macOS WebKit coverage verifies that member and assignee badges use the board-wide settings on older boards and honor separate minicard overrides.
