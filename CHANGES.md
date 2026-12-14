@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- Asana imports accept recorded minutes supplied as numbers or numeric strings. The shared round-trip verified that 75 minutes imports as 1.25 hours and exports as 75 minutes in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/fd7d8157c82d499ac946de894337d79812de3670).
+
 - Asana exports include section IDs so cards in distinct sections with the same title remain in separate lists after reimport. All three shared Asana tests passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/10642549d83d7a8042e0d075d14f8e16c31c4097).
 
 - Asana transfer preserves explicit completion and completion dates independently of section titles when Dates is selected. All three shared Asana cases passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/240c60be0776a204973801cf3853acfd11e9fb2c).

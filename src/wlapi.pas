@@ -7319,7 +7319,7 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
   Transfer, Release, TaskIndex, Assignments, ReverseDependencies: TJSONObject;
   Releases, PlanningCards, DependentTasks: TJSONArray;
   Tasks, Data, Value, Child: TJSONData; Minutes:Double; I,J: Integer; Id, ListId, Title, Name, CheckId, FieldId, Kind: string;
-  StartText, EndText, PlanningLosses: string; StartDate, EndDate: TDateTime;
+  StartText, EndText, PlanningLosses: string; StartDate, EndDate: TDateTime; Decimal: TFormatSettings;
   function AsanaDate(Obj: TJSONObject; const DateKey, TimestampKey: string): string;
   begin
     Result:=Obj.Get(DateKey,'');
@@ -7378,6 +7378,9 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
     if Obj.Get(SourceKey,'')<>'' then Target.Add(TargetKey,Obj.Get(SourceKey,''));
   end;
 begin
+  Decimal:=DefaultFormatSettings;
+  Decimal.DecimalSeparator:='.';
+  Decimal.ThousandSeparator:=#0;
   Tasks:=Source;
   if Source is TJSONObject then Tasks:=TJSONObject(Source).Find('data');
   if not (Tasks is TJSONArray) then raise EConvertError.Create('Invalid Asana task export');
@@ -7479,12 +7482,12 @@ begin
       CopyDate(Task,Card,'created_at','createdAt');
       if Task.Get('completed',False) then CopyDate(Task,Card,'completed_at','endAt');
       Value:=Task.Find('actual_time_minutes');
-      if (Value<>nil) and (Value.JSONType=jtNumber) then
-      begin
-        Minutes:=Value.AsFloat;
-        if (Minutes>0) and (Minutes<=9007199254740991) then
-          Card.Add('spentTime',Trunc(Minutes/0.6+0.5)/100);
-      end;
+      Minutes:=0;
+      if Value is TJSONNumber then Minutes:=Value.AsFloat
+      else if Value is TJSONString then
+        if not TryStrToFloat(Trim(Value.AsString),Minutes,Decimal) then Minutes:=0;
+      if (Minutes>0) and (Minutes<=9007199254740991) then
+        Card.Add('spentTime',Trunc(Minutes/0.6+0.5)/100);
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       Data:=Task.Find('tags');
       if Data is TJSONArray then for J:=0 to Data.Count-1 do
