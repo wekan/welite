@@ -64,6 +64,8 @@
 
 ## History validation
 
+- REST bulk label requests update valid cards and list missing IDs in notFound. Shared macOS WebKit coverage verifies both outcomes in one request. [Shared test](https://github.com/wekan/weddy/commit/74fa8d1dfcdb3b6adbb9648539aea7d4709363b9).
+
 - Shared macOS WebKit coverage verifies that the REST bulk label response returns the saved labels in request order. [Shared test](https://github.com/wekan/weddy/commit/191482f9e30a975dcbea5ea756f1bc3830079ab6).
 
 - Shared macOS WebKit coverage verifies that a bulk member request retains a member listed for both addition and removal on every selected card. [Shared test](https://github.com/wekan/weddy/commit/4cb2ece00bcd5cd0580845d659f9c31bcfa2d16d).
