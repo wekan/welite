@@ -1346,3 +1346,4 @@ attachment-thumbnail.e2e.js: = generic PDF uploads render a card thumbnail and r
 attachment-thumbnail.e2e.js: = DXF model geometry renders in the card gallery and binary DXF falls back
 attachment-thumbnail.e2e.js: = oversized documents keep their original downloads when thumbnails are declined
 attachment-thumbnail.e2e.js: = legacy Word documents show private card thumbnails and encrypted files fall back
+attachment-thumbnail.e2e.js: = legacy Excel workbooks show private first-sheet thumbnails
