@@ -174,6 +174,8 @@
 
 ## History field coverage
 
+- The shared History test verifies that selecting a REST label deletion in the History table restores the board label, its card assignment, and its original position. It also checks the author and source shown in the table and verifies the restore audit row. The test passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/4e06e665db2f6c90793315fb7d0735df8a6bb5e5).
+
 - All 21 [shared History field tests](https://github.com/wekan/weddy/commit/ca4c879041769669c5205c6def1f50da6f9ed68b) passed in macOS WebKit on Weddy and WeLite. Coverage includes restoring card text, dates, people and labels, swimlane colors, completion and overtime flags, and exact spent time. The suite also verifies list and swimlane deletion summaries and the back arrow in both text directions.
 
 ## PDF search indexing
