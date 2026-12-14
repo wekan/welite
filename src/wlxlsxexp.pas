@@ -1503,7 +1503,10 @@ begin
 end;
 
 procedure WriteMondayDocument(Output:TStream; Board:TJSONObject);
-var Report,Cards,Values:TJSONArray; Card:TJSONObject;
+const Reserved = '|name|status|group|person|people|owner|owners|assignee|assignees|date|due date|due|deadline|'+
+  'timeline|tag|tags|item id|long text|description|notes|priority|';
+var Report,Cards,Values,Definitions,Header,Row:TJSONArray; Card,Fields:TJSONObject; Value:TJSONData;
+  Columns:TStringList; CardFields:TFPHashObjectList;
   Lists,Lanes,Labels,Users:TFPHashObjectList;
   I,J:Integer; Title,Lane,People,Tags,Field,Due,Start,Timeline,Sheet:string;
 
@@ -1531,13 +1534,33 @@ var Report,Cards,Values:TJSONArray; Card:TJSONObject;
 
 begin
   Report:=TJSONArray.Create;
+  Columns:=TStringList.Create;
+  Columns.CaseSensitive:=True;
+  CardFields:=TFPHashObjectList.Create(True);
   Lists:=GroupRows(Board,'lists','_id'); Lanes:=GroupRows(Board,'swimlanes','_id');
   Users:=GroupRows(Board,'users','_id');
   if Board.Find('labels')<>nil then Labels:=GroupRows(Board,'labels','_id')
   else Labels:=TFPHashObjectList.Create(True);
   try
-    Report.Add(TJSONArray.Create(['Name','Group','Status','Person','Date','Timeline','Tags','Priority','Description','Item ID']));
+    Header:=TJSONArray.Create(['Name','Group','Status','Person','Date','Timeline','Tags','Priority','Description','Item ID']);
+    Report.Add(Header);
     Cards:=Board.Arrays['cards'];
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) or (Card.Get('deletedAt','')<>'') or (Card.Get('linkedId','')<>'') then Continue;
+      if Definitions=nil then Fields:=TJSONObject.Create
+      else Fields:=ExportCardFields(Card,Definitions,ectJSON,True);
+      CardFields.Add(Card.Get('_id',''),Fields);
+      for J:=0 to Fields.Count-1 do
+      begin
+        Field:=Fields.Names[J];
+        if (((Pos('|',Field)>0) or (Pos('|'+LowerCase(Trim(Field))+'|',Reserved)=0))) and (Columns.IndexOf(Field)<0) then
+          Columns.Add(Field);
+      end;
+    end;
+    for Field in Columns do Header.Add(Field);
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
@@ -1558,8 +1581,15 @@ begin
         Append(Tags,StringReplace(Lookup(Labels,Values.Strings[J],'name'),',',' ',[rfReplaceAll]));
       Due:=Day('dueAt'); Start:=Day('startAt'); Timeline:='';
       if (Start<>'') and (Due<>'') then Timeline:=Start+' - '+Due;
-      Report.Add(TJSONArray.Create([Title,Lane,Lookup(Lists,Card.Get('listId',''),'title'),People,Due,Timeline,
-        Tags,'',Card.Get('description',''),Card.Get('_id','')]));
+      Fields:=TJSONObject(CardFields.Find(Card.Get('_id','')));
+      Row:=TJSONArray.Create([Title,Lane,Lookup(Lists,Card.Get('listId',''),'title'),People,Due,Timeline,
+        Tags,Fields.Get('Priority',''),Card.Get('description',''),Card.Get('_id','')]);
+      Report.Add(Row);
+      for Field in Columns do
+      begin
+        Value:=Fields.Find(Field);
+        if Value=nil then Row.Add('') else Row.Add(Value.Clone);
+      end;
     end;
     Sheet:=LowerCase(Board.Get('title',''));
     for I:=1 to Length(Sheet) do if Sheet[I] in ['\','/','?','*','[',']',':'] then Sheet[I]:=' ';
@@ -1567,7 +1597,7 @@ begin
     if Sheet='' then Sheet:='board';
     WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,XmlText(UTF8Encode(Copy(UTF8Decode(Sheet),1,31))));
   finally
-    Labels.Free; Users.Free; Lanes.Free; Lists.Free; Report.Free;
+    CardFields.Free; Columns.Free; Labels.Free; Users.Free; Lanes.Free; Lists.Free; Report.Free;
   end;
 end;
 

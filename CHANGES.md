@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Export selected custom fields in monday.com workbooks. The shared macOS WebKit test passed in both apps and verifies the Priority column, native zero and false cells, and suppression of reserved columns.
+
 - Map selected Progress, Priority and Completed By fields into Planner workbooks. The shared macOS WebKit test passed in both apps and verifies the late flag and completion cells.
 
 - Include selected custom fields in Mailbox and Evernote exports. The shared macOS WebKit test passed in both apps for custom fields alone, descriptions alone, and both together.
