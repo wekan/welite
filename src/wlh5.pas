@@ -9606,11 +9606,12 @@ end;
 
 function SaveCardVotingSettings(Db:TWLDb; const UserId:string; Args:TJSONArray; const Method:string; out Answer:string):Integer;
 var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp,Expression:string;
-  Clear,RemoveSettings:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate:TJSONData;
+  Clear,RemoveSettings,RemoveDeadline:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate:TJSONData;
 begin
   Answer:='{"error":"Match.Error","reason":"Expected a card ID and numeric estimate"}';
   RemoveSettings:=(Method='cards.unsetVote') or (Method='cards.unsetPoker');
-  Clear:=RemoveSettings or (Method='cards.unsetPokerEstimation');
+  RemoveDeadline:=(Method='cards.unsetVoteEnd') or (Method='cards.unsetPokerEnd');
+  Clear:=RemoveSettings or RemoveDeadline or (Method='cards.unsetPokerEstimation');
   Field:='poker';
   Key:='estimation';
   PublicVote:='';
@@ -9635,7 +9636,8 @@ begin
   begin
     if Args.Count<>1 then Exit(400);
     if RemoveSettings then Key:='question';
-    if Method='cards.unsetVote' then Field:='vote';
+    if RemoveDeadline then Key:='end';
+    if (Method='cards.unsetVote') or (Method='cards.unsetVoteEnd') then Field:='vote';
   end
   else if (Args.Count<>2) or (Args.Items[1].JSONType<>jtNumber) then Exit(400);
   if not (Args.Items[0] is TJSONString) then Exit(400);
@@ -9684,7 +9686,7 @@ begin
   Previous:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,GetJSON(Prior)])]);
   Next:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,GetJSON(NextValue)])]);
   try
-    if Prior=NextValue then
+    if (Prior=NextValue) or RemoveDeadline then
     begin
       if not Db.Exec(Mutation) then Exit(500);
     end
@@ -14950,7 +14952,8 @@ begin
       end;
     finally Args.Free; end;
   end;
-  if (Name='cards.setPokerEstimation') or (Name='cards.unsetPokerEstimation') or (Name='cards.setPokerQuestion') or (Name='cards.setVoteQuestion') or (Name='cards.unsetVote') or (Name='cards.unsetPoker') then
+  if (Name='cards.setPokerEstimation') or (Name='cards.unsetPokerEstimation') or (Name='cards.setPokerQuestion') or (Name='cards.setVoteQuestion') or (Name='cards.unsetVote') or (Name='cards.unsetPoker') or
+    (Name='cards.unsetVoteEnd') or (Name='cards.unsetPokerEnd') then
   begin
     Args:=nil;
     try
