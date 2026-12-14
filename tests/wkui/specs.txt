@@ -443,6 +443,9 @@ parent-card-filter.e2e.js
 column-age-filter.e2e.js
 card-text-filter.e2e.js
 filter-native-controls.e2e.js
+saved-filter-presets.e2e.js: = save, reload, apply, replace and delete a private board filter combination (en)
+saved-filter-presets.e2e.js: = save, reload, apply, replace and delete a private board filter combination (ckb)
+saved-filter-presets.e2e.js: = save, reload, apply, replace and delete a private board filter combination (yi)
 checklist-text-history.e2e.js
 weddy-specs/history-dependencies.e2e.js
 weddy-specs/history-voting-summary.e2e.js
