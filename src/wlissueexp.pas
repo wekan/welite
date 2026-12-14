@@ -2188,6 +2188,13 @@ begin
         if Value<>nil then Issue.Add('iteration',Value.Clone);
         ReleaseID:=PrimaryScrumReleaseId(Meta);
         Value:=ReleaseExports.Find(ReleaseID);
+        if (Value=nil) and (Meta.Find('releaseIds') is TJSONArray) then
+          for J:=0 to Meta.Arrays['releaseIds'].Count-1 do
+          begin
+            if not (Meta.Arrays['releaseIds'].Items[J] is TJSONString) then Continue;
+            Value:=ReleaseExports.Find(Meta.Arrays['releaseIds'].Strings[J]);
+            if Value<>nil then Break;
+          end;
         if Value<>nil then Issue.Add('milestone',Value.Clone);
       end;
     end;
