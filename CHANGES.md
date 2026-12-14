@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
-- Verify the minicard spent-time badge in macOS WebKit. The shared test checks duration formatting, overtime color, and hiding the badge for zero time or when the board setting is off.
+- Verify the minicard spent-time badge in macOS WebKit. The shared test checks duration formatting, overtime color, and hiding the badge for zero time or when the board setting is off. A second shared test verifies that linked minicards show the source card’s duration and overtime color while the viewer can read it.
 
 - Verify minicard stickers in macOS WebKit. The shared test checks sticker names, fallback names and highlight classes, then disables stickers through the saved board setting. A second shared test verifies that linked minicards show source stickers only while the viewer can read the source card.
 
