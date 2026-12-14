@@ -4978,7 +4978,10 @@ begin
         ' <span class="poker-estimate-value">' + E(P.EndedEstimate) + '</span></p>';
   end;
   if P.Present and BoardOwnAdmin(Db, UserId, BoardId) then
-    Result := Result + '<form class="js-poker-deadline" data-card="' + HtmlAttr(CardId) + '"><label>' +
+    Result := Result + IfThen(P.Enabled, '<label><input class="js-poker-edit-guests" type="checkbox" data-card="' + HtmlAttr(CardId) +
+      '" data-poker-guests="' + IfThen(P.AllowGuests, 'true', 'false') + '"> ' +
+      E(Words.Text('allowNonBoardMembers', 'Allow all logged in users')) + '</label>', '') +
+      '<form class="js-poker-deadline" data-card="' + HtmlAttr(CardId) + '"><label>' +
       E(Words.Text('editPokerEndDatePopup-title', 'Change Planning Poker vote end date')) +
       '<input type="datetime-local" name="deadline" data-poker-deadline="' + HtmlAttr(P.Deadline) +
       '"></label><button type="submit">' + E(Words.Text('save', 'Save')) + '</button>' +

@@ -460,7 +460,7 @@ const
     'oneHundred', 'unsure');
 type
   TCardPoker = record
-    Present, CanVote, Enabled, Ended: Boolean;
+    Present, CanVote, Enabled, Ended, AllowGuests: Boolean;
     Question, Voted, EndedEstimate, Deadline: string;
     Counts: array[0..9] of Integer;
     Voters: array[0..9] of TWLRows;
@@ -25492,6 +25492,7 @@ begin
     ' FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND json_valid(extra_json);');
   if Length(Rows)<>1 then Exit;
   Result.Enabled:=Rows[0][5]='1';
+  Result.AllowGuests:=Rows[0][1]='1';
   if (Rows[0][0]='') and not Result.Enabled then Exit;
   Result.Present:=True;
   Result.Question:=Rows[0][0];
