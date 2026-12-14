@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify all nine committed raster attachment tests on macOS WebKit in both apps, including private download behavior, thumbnail fallbacks and Excel embedding. The test manifests name these cases explicitly.
+
 - Preview BMP attachments uploaded as image/x-bmp. The shared macOS WebKit test passed in both apps for thumbnails, three Excel previews and original downloads across generic and legacy BMP MIME types.
 
 - Preview JPEG attachments uploaded as image/x-jpeg. The shared macOS WebKit test passed in both apps for thumbnails, three Excel previews and original downloads across image/jpg, image/x-jpeg and image/pjpeg.

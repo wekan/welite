@@ -1144,7 +1144,15 @@ attachment-range-streaming.e2e.js
 45-axe-accessibility.e2e.js: a board, and a card opened on it
 45-axe-accessibility.e2e.js: keyboard focus is never hidden
 45-axe-accessibility.e2e.js: Board View popup moves keyboard focus
-attachment-thumbnail.e2e.js
+attachment-thumbnail.e2e.js: = an image attachment has a small thumbnail with the same access rules
+attachment-thumbnail.e2e.js: = a private attachment is private and revalidated in every response
+attachment-thumbnail.e2e.js: = generic JFIF and JPE attachments get thumbnails and Excel previews
+attachment-thumbnail.e2e.js: = BMP uploads get previews with generic and Windows bitmap MIME types
+attachment-thumbnail.e2e.js: = legacy TIFF MIME type supports thumbnails and Excel previews
+attachment-thumbnail.e2e.js: = legacy PNG MIME type supports thumbnails and Excel previews
+attachment-thumbnail.e2e.js: = legacy JPEG MIME type supports thumbnails and Excel previews
+attachment-thumbnail.e2e.js: = invalid uploads with image MIME types remain downloadable without previews
+attachment-thumbnail.e2e.js: = standard PNG JPEG GIF and BMP uploads preserve their Excel previews
 
 board-drag-settings.e2e.js
 
