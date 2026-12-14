@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify repeated voting deadline saves avoid duplicate History. The focused macOS WebKit test passed in both apps.
+
 - Record previously stored voting deadlines when setting or clearing them. The focused macOS WebKit test passed in both apps.
 
 - Compare saved voting deadlines by timestamp during undo and redo. The focused macOS WebKit test passed in both apps.
