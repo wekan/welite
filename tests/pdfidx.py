@@ -58,6 +58,11 @@ printf 'preferred\n'
     invalid_pdf = work / 'not-a-pdf.pdf'
     invalid_pdf.write_bytes(b'This file is not a PDF.')
     subprocess.run([work / 'probe', '', invalid_pdf], env=env, check=True)
+    oversized_pdf = work / 'oversized.pdf'
+    with oversized_pdf.open('wb') as pdf:
+        pdf.write(sample_pdf())
+        pdf.truncate(64 * 1024 * 1024 + 1)
+    subprocess.run([work / 'probe', '', oversized_pdf], env=env, check=True)
     extractor('pdftotext', "printf 'partial text\n'\nexit 1\n")
     subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
     extractor('pdftotext', "printf '%01025d' 0\n")

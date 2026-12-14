@@ -2,6 +2,8 @@
 
 ## PDF search indexing
 
+- The macOS PDF indexing test verifies that a PDF exceeding the 64 MiB input cap by one byte produces no indexed text.
+
 - PDF indexing checks the first 1,024 bytes for a PDF header before starting an extractor. The macOS HTTP tests verify that a non-PDF upload with a PDF filename and MIME type remains downloadable byte for byte without producing indexed text on either SQLite backend. A document with a short preamble before the PDF header still reaches PDFKit and yields searchable text.
 
 - PDF indexing validates extractor output before accepting it. The macOS regression verifies that MuPDF supplies usable text when Poppler returns invalid UTF-8 or embedded NUL bytes.
