@@ -64,7 +64,7 @@
 
 ## History validation
 
-- REST bulk label requests update valid cards and list missing IDs in notFound. Shared macOS WebKit coverage verifies both outcomes in one request. [Shared test](https://github.com/wekan/weddy/commit/74fa8d1dfcdb3b6adbb9648539aea7d4709363b9).
+- REST bulk label requests update valid cards and list missing IDs in notFound. Shared macOS WebKit coverage verifies both outcomes in one request. [Shared test](https://github.com/wekan/weddy/commit/74fa8d1dfcdb3b6adbb9648539aea7d4709363b9). Requests containing only missing cards return HTTP 200 with an empty updated array and list every missing ID in request order. [All-missing test](https://github.com/wekan/weddy/commit/e03cf4938adc85be1b79894c2240bc728e16e690).
 
 - Shared macOS WebKit coverage verifies that the REST bulk label response returns the saved labels in request order. [Shared test](https://github.com/wekan/weddy/commit/191482f9e30a975dcbea5ea756f1bc3830079ab6).
 
