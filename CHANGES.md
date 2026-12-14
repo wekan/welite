@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List Sync and card copies
 
+- Verify unrelated cards stay outside REST swimlane copies. The focused test passed in both apps on macOS WebKit. A cross-swimlane subtask follows the copied parent, while an unrelated card in the same list stays on the source board.
+
 - Keep subtasks linked to their copied parents on REST swimlane copies. The focused test passed in both apps on macOS WebKit and verifies that a subtask from another swimlane follows its copied parent.
 
 - Keep REST swimlane copies within the selected swimlane. The copy includes legacy cards without a swimlane when copying the first swimlane and skips cards assigned to other swimlanes. All six shared tests passed in both apps on macOS WebKit.
