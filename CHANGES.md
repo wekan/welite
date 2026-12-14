@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify previews for uploads using the legacy TIFF MIME type. The shared macOS WebKit test passed in both apps for thumbnails, Excel embedding and byte-for-byte original downloads.
+
 - Verify previews for generic and Windows bitmap uploads. The shared macOS WebKit test passed in both apps for thumbnails, both embedded Excel previews and byte-for-byte original downloads.
 
 - Preview JPEG attachments with JFIF and JPE extensions. The shared macOS WebKit test passed in both apps for generic uploads, thumbnails, Excel embedding and byte-for-byte original downloads.
