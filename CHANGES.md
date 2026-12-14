@@ -4,7 +4,9 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
-## Minicard stickers
+## Minicard badges
+
+- Verify the minicard spent-time badge in macOS WebKit. The shared test checks duration formatting, overtime color, and hiding the badge for zero time or when the board setting is off.
 
 - Verify minicard stickers in macOS WebKit. The shared test checks sticker names, fallback names and highlight classes, then disables stickers through the saved board setting. A second shared test verifies that linked minicards show source stickers only while the viewer can read the source card.
 
