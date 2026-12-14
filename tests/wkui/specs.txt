@@ -942,6 +942,7 @@ weddy-specs/17-export-tools.e2e.js: Taiga export includes dated sprints only whe
 weddy-specs/17-export-tools.e2e.js: Linear CSV excludes cancelled cycles and milestones
 weddy-specs/17-export-tools.e2e.js: OpenProject export omits reversed planning dates
 weddy-specs/17-export-tools.e2e.js: OpenProject import can omit Scrum while keeping work packages
+weddy-specs/17-export-tools.e2e.js: Taiga import can omit Scrum while keeping stories
 weddy-specs/17-export-tools.e2e.js: Pivotal CSV preserves iterations and omits reversed dates
 weddy-specs/17-export-tools.e2e.js: Pivotal estimates without iterations configure points without enabling Scrum
 weddy-specs/17-export-tools.e2e.js: Pivotal import can omit Scrum while preserving estimates

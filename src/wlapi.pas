@@ -13162,7 +13162,7 @@ begin
   Result:=StrToInt(List[Left])-StrToInt(List[Right]);
 end;
 
-function TaigaImport(const Source:TJSONData):TJSONObject;
+function TaigaImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
 const CollectionNames:array[0..3] of string=('epics','user_stories','tasks','issues');
   Prefixes:array[0..3] of string=('epic:','story:','task:','issue:');
   LaneNames:array[0..3] of string=('Epics','Default','Default','Issues');
@@ -13329,7 +13329,7 @@ begin
       Comments:=TJSONArray.Create; Board.Add('comments',Comments);
       Sprints:=TJSONArray.Create; Board.Add('taigaSprints',Sprints);
       Entries:=Dump.Find('milestones');
-      if Entries is TJSONArray then
+      if IncludeScrum and (Entries is TJSONArray) then
         for I:=0 to Entries.Count-1 do
         begin
           if not (Entries.Items[I] is TJSONObject) then Continue;
@@ -13409,7 +13409,7 @@ begin
             'archived',ArchivedStatuses.Get(Stage,False)]);
           Cards.Add(Card);
           Value:=Task.Find('backlog_order');
-          if (Kind=1) and (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) then
+          if IncludeScrum and (Kind=1) and (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) then
           begin
             Card.Add('taigaBacklogRank',Value.Clone);
             Ranked.AddObject(IntToStr(Cards.Count),Card);
@@ -13426,7 +13426,7 @@ begin
             else Text:=Sprint;
           end
           else if SeenMilestones.Find(Sprint)=nil then Sprint:=MilestoneSlugNames.Get(Sprint,Sprint);
-          if Text<>'' then
+          if IncludeScrum and (Text<>'') then
           begin
             if SeenMilestones.Find(Sprint)=nil then
               Losses.Add(Path+'/milestone: unknown sprint "'+Text+'"; the card stays in the backlog')
@@ -20384,7 +20384,7 @@ begin
       else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='jira' then Doc:=ReadJira
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0])
-      else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0])
+      else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
       else if Args.Items[2].AsString='planner' then Doc:=PlannerImport(Args.Items[0])
@@ -20447,7 +20447,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['gitlab','jira','asana','pivotal','openproject']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['gitlab','jira','asana','pivotal','openproject','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     not TJSONObject(Args.Items[3]).Get('scrum',True) then
   begin
     Doc:=nil;
@@ -20457,6 +20457,7 @@ begin
         else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0],False)
         else if Args.Items[2].AsString='pivotal' then Doc:=PivotalImport(Args.Items[0],False)
         else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0],False)
+        else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0],False)
         else
         begin
           Doc:=ReadJira;
