@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify that History redo of a checklist item move preserves a newer item position and succeeds once the expected position returns. The shared macOS WebKit test passed in both apps.
+
 - Verify redo of checklist item reordering from History. The shared macOS WebKit regression checks both item positions after undo, redo and explicit restore.
 
 - Validate advanced expressions before applying saved filters. The shared macOS WebKit suite passed all 135 checks in both apps, covering preset ownership, board access and rejection of invalid expressions in 67 locales.
