@@ -1,13 +1,14 @@
 """PDFs with searchable text for attachment tests."""
 
 
-def sample_pdf(*pages):
+def sample_pdf(*pages, win_ansi=False):
     pages = pages or (b'PDF indexed quartz',)
     kids = b' '.join(b'%d 0 R' % (4 + 2 * index) for index in range(len(pages)))
+    encoding = b' /Encoding /WinAnsiEncoding' if win_ansi else b''
     objects = [
         b'<< /Type /Catalog /Pages 2 0 R >>',
         b'<< /Type /Pages /Kids [%s] /Count %d >>' % (kids, len(pages)),
-        b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica' + encoding + b' >>',
     ]
     for page in pages:
         content = len(objects) + 2

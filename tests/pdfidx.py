@@ -77,6 +77,12 @@ printf 'preferred\n'
             result = subprocess.run([work / 'probe', '--extract-pdfkit', pdf, str(limit)],
                                     env=env, check=True, stdout=subprocess.PIPE)
             assert result.stdout == output, result.stdout
+        pdf.write_bytes(sample_pdf(rb'Caf\351', rb'R\351sum\351', win_ansi=True))
+        expected = 'Café\nRésumé'.encode()
+        for limit, output in [(len(expected), expected), (len(expected) - 1, b'')]:
+            result = subprocess.run([work / 'probe', '--extract-pdfkit', pdf, str(limit)],
+                                    env=env, check=True, stdout=subprocess.PIPE)
+            assert result.stdout == output, result.stdout
         pages = [b'Page %03d' % number for number in range(1, 202)]
         pdf.write_bytes(sample_pdf(*pages))
         expected = b'\n'.join(pages[:200])
