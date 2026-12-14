@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Expose the Planning Poker estimate editor. Board admins can save an estimate from a finished round. The focused macOS WebKit test passed in both apps.
+
 - Expose Planning Poker Finish on cards. Board admins can end an active round from the card. The focused macOS WebKit test passed in both apps.
 
 - Expose Planning Poker Replay on cards. Board admins can restart a finished round from the card. The focused macOS WebKit test passed in both apps.
