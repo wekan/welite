@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Support setting card voting deadlines. The `cards.setVoteEnd` and `cards.setPokerEnd` methods accept ISO and EJSON dates and preserve ballots. All nine shared macOS WebKit voting tests passed in both apps.
+
 - Support clearing card voting deadlines. The `cards.unsetVoteEnd` and `cards.unsetPokerEnd` methods preserve questions and ballots. All nine shared macOS WebKit voting tests passed in both apps.
 
 - Verify Restore for cleared Planning Poker estimates. Restore clears a newer estimate, records the displaced value, and preserves current ballots. All eight shared macOS WebKit voting History tests passed in both apps.

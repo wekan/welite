@@ -9606,11 +9606,12 @@ end;
 
 function SaveCardVotingSettings(Db:TWLDb; const UserId:string; Args:TJSONArray; const Method:string; out Answer:string):Integer;
 var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp,Expression:string;
-  Clear,RemoveSettings,RemoveDeadline:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate:TJSONData;
+  Clear,RemoveSettings,RemoveDeadline,SetDeadline:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate,DateArg:TJSONData; EndDate:TDateTime; Millis:Int64;
 begin
   Answer:='{"error":"Match.Error","reason":"Expected a card ID and numeric estimate"}';
   RemoveSettings:=(Method='cards.unsetVote') or (Method='cards.unsetPoker');
   RemoveDeadline:=(Method='cards.unsetVoteEnd') or (Method='cards.unsetPokerEnd');
+  SetDeadline:=(Method='cards.setVoteEnd') or (Method='cards.setPokerEnd');
   Clear:=RemoveSettings or RemoveDeadline or (Method='cards.unsetPokerEstimation');
   Field:='poker';
   Key:='estimation';
@@ -9632,6 +9633,12 @@ begin
     Key:='question';
     Guests:=Args.Items[2].AsJSON;
   end
+  else if SetDeadline then
+  begin
+    if Args.Count<>2 then Exit(400);
+    Key:='end';
+    if Method='cards.setVoteEnd' then Field:='vote';
+  end
   else if Clear then
   begin
     if Args.Count<>1 then Exit(400);
@@ -9644,6 +9651,27 @@ begin
   CardId:=Args.Strings[0];
   if (CardId='') or (Pos(#0,CardId)>0) then Exit(400);
   if Clear then NextValue:='null'
+  else if SetDeadline then
+  begin
+    DateArg:=Args.Items[1];
+    if DateArg is TJSONObject then
+    begin
+      if DateArg.Count<>1 then Exit(400);
+      DateArg:=TJSONObject(DateArg).Find('$date');
+      if DateArg=nil then Exit(400);
+    end;
+    try
+      if (Args.Items[1] is TJSONObject) and (DateArg is TJSONNumber) then
+      begin
+        if not TryStrToInt64(DateArg.AsJSON,Millis) or (Millis < -62135596800000) or
+          (Millis > 253402300799999) then Exit(400);
+        EndDate:=UnixToDateTime(Millis div 1000,True)+(Millis mod 1000)/MSecsPerDay;
+      end
+      else if not (DateArg is TJSONString) or (Pos('T',DateArg.AsString)=0) or
+        not TryISO8601ToDate(DateArg.AsString,EndDate,True) then Exit(400);
+      NextValue:='"'+DateToISO8601(EndDate,True)+'"';
+    except Exit(400);end;
+  end
   else
   begin
     Estimate:=Args.Items[1];
@@ -9686,7 +9714,7 @@ begin
   Previous:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,GetJSON(Prior)])]);
   Next:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,GetJSON(NextValue)])]);
   try
-    if (Prior=NextValue) or RemoveDeadline then
+    if (Prior=NextValue) or RemoveDeadline or SetDeadline then
     begin
       if not Db.Exec(Mutation) then Exit(500);
     end
@@ -14953,7 +14981,8 @@ begin
     finally Args.Free; end;
   end;
   if (Name='cards.setPokerEstimation') or (Name='cards.unsetPokerEstimation') or (Name='cards.setPokerQuestion') or (Name='cards.setVoteQuestion') or (Name='cards.unsetVote') or (Name='cards.unsetPoker') or
-    (Name='cards.unsetVoteEnd') or (Name='cards.unsetPokerEnd') then
+    (Name='cards.unsetVoteEnd') or (Name='cards.unsetPokerEnd') or
+    (Name='cards.setVoteEnd') or (Name='cards.setPokerEnd') then
   begin
     Args:=nil;
     try
