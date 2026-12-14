@@ -1348,3 +1348,4 @@ attachment-thumbnail.e2e.js: = oversized documents keep their original downloads
 attachment-thumbnail.e2e.js: = legacy Word documents show private card thumbnails and encrypted files fall back
 attachment-thumbnail.e2e.js: = legacy Excel workbooks show private first-sheet thumbnails
 attachment-thumbnail.e2e.js: = legacy PowerPoint presentations show private first-slide thumbnails
+issue-type-badge.e2e.js

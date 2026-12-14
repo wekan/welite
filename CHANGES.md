@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Render minicard issue-type icons using character fallbacks. The shared macOS WebKit test passed in both apps for Bug, a custom issue type, and a card with no issue type.
+
 - Verify all 17 manifest-selected attachment thumbnail cases on macOS WebKit in both apps. The document fallback regression scrolls each lazy-loaded tile into view before checking its extension.
 
 - Show first-slide text thumbnails for supported legacy PowerPoint attachments. The shared macOS WebKit test passed in both apps for private previews, fallback for damaged presentations and byte-for-byte original downloads. The preview font covers printable ASCII.
