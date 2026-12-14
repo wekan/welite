@@ -1078,6 +1078,8 @@ begin
   ExpectReplacement(StringOfChar('a',30)+StringOfChar('b',31)+StringOfChar('a',30)+'!',
     '^(?:(?<left>a{30}(?<inner>b{31})?)?(?<right>c{32})?){2,}?!$','i','[$<left>/$<inner>/$<right>]',
     '['+StringOfChar('a',30)+'//]');
+  ExpectReplacement('aaaB!ccc!', '(?:(?<left>a{3}(?<inner>b)?)?(?<right>c{3})?){2,}?!',
+    'gi','[$<left>/$<inner>/$<right>]','[aaaB/B/][//ccc]');
   ExpectReplacement('aaaBaaab?',
     '^(?:(?<last>(?<stem>a{3})b)?c?){2,}?!$','i','[$<last>/$<stem>]','aaaBaaab?');
   ExpectReplacement(StringOfChar('a',1200)+'!',
