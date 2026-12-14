@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Edit board view defaults and visibility from Board Settings. Shared macOS WebKit coverage verifies that a board admin can save Time as the private default, hide Calendar and see the updated Board View menu.
+
 - Remember personal Scrum board views. Shared macOS WebKit coverage verifies that choosing Sprints, Product Backlog, Velocity or Sprint Report saves it for that board and that a plain board link reopens it.
 
 - Remember Time as a personal board view. Shared macOS WebKit coverage verifies that choosing Time saves it for the current board and that a plain board link reopens it.

@@ -4599,7 +4599,14 @@ begin
 end;
 
 function BoardViewOrderPopup(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Handles:Boolean):string;
-var Order:TStringList; Key,Hint:string;
+const Audiences:array[0..1] of string=('Public','Private');
+var Order:TStringList; Key,Hint,Side,LabelKey,Markup:string; Rows:TWLRows;
+  function Toggle(const Kind,Audience,Caption:string; Checked:Boolean):string;
+  begin
+    Result:='<a href="#" class="js-board-view-'+Kind+IfThen(Checked,' is-checked','')+
+      '" data-visibility="'+LowerCase(Audience)+'" aria-label="'+HtmlAttr(Caption)+'" title="'+HtmlAttr(Caption)+
+      '"><i class="fa '+IfThen(Checked,'fa-check','fa-square-o')+'"></i></a> ';
+  end;
 begin
   Hint:=HtmlAttr(Words.Text('drag-to-reorder','Drag to reorder'));
   Result:='<template class="js-pop-over-template" data-pop="board-view-settings" data-popup="boardViewSettingsPopup" data-title="'+
@@ -4613,10 +4620,24 @@ begin
   Order:=BoardViewOrder(Db,BoardId);
   try
     for Key in Order do
-      Result:=Result+'<div class="js-board-view-row board-view-order-row" data-view="'+HtmlAttr(Key)+'">'+
+    begin
+      Markup:='';
+      for Side in Audiences do
+      begin
+        Rows:=Db.Query('SELECT COALESCE(json_extract(settings_json,'+
+          QuotedStr('$.default'+Side+'BoardView')+'),''board-view-swimlanes''), COALESCE(json_type(settings_json,'+
+          QuotedStr('$.boardViewSettings."'+Key+'".showOn'+Side)+'),'''') FROM boards WHERE id='+QuotedStr(BoardId)+';');
+        if Length(Rows)<>1 then Continue;
+        LabelKey:='default-on-'+LowerCase(Side)+'-board';
+        Markup:=Markup+Toggle('default',Side,Words.Text(LabelKey,LabelKey),Rows[0][0]=Key);
+        LabelKey:='show-on-'+LowerCase(Side)+'-board';
+        Markup:=Markup+Toggle('show',Side,Words.Text(LabelKey,LabelKey),Rows[0][1]<>'false');
+      end;
+      Result:=Result+'<div class="js-board-view-row board-view-order-row" data-view="'+HtmlAttr(Key)+'">'+Markup+
         IfThen(Handles,'<a class="board-view-order-handle js-board-view-order-handle" href="#" role="button" aria-label="'+
           Hint+'"><i class="fa fa-arrows"></i></a> <span>','<span class="board-view-drag-label js-board-view-order-handle" tabindex="0" title="'+Hint+'">')+
         E(Words.Text(Key,IfThen(Key='board-view-swimlanes','Swimlanes',Key)))+'</span></div>';
+    end;
   finally Order.Free; end;
   Result:=Result+'</div></div></div></template>';
 end;
@@ -12805,6 +12826,39 @@ begin
         'THEN settings_json ELSE ''{}'' END,''$.boardViewOrder'',json('+QuotedStr(V.AsJSON)+')) WHERE id='+QuotedStr(BoardId)+';') then
       begin Error:='Could not save'; Exit(500); end;
       Exit(200);
+    end;
+    if SetPart.Count=1 then
+    begin
+      Field:=SetPart.Names[0];
+      V:=SetPart.Items[0];
+      Profile:='CASE WHEN json_valid(settings_json) THEN settings_json ELSE ''{}'' END';
+      if MatchStr(Field,['defaultPublicBoardView','defaultPrivateBoardView']) then
+      begin
+        if not (V is TJSONString) or not MatchStr(V.AsString,BoardViewKeys) then Exit;
+        Id:=V.AsString;
+        Path:='$.boardViewSettings."'+Id+'".showOn'+IfThen(Field='defaultPublicBoardView','Public','Private');
+        Sql:='json_set('+Profile+','+QuotedStr('$.'+Field)+','+QuotedStr(Id)+','+QuotedStr(Path)+',json(''true''))';
+      end
+      else if StartsStr('boardViewSettings.',Field) then
+      begin
+        i:=RPos('.',Field);
+        Id:=Copy(Field,Length('boardViewSettings.')+1,i-Length('boardViewSettings.')-1);
+        Kind:=Copy(Field,i+1,MaxInt);
+        if not MatchStr(Id,BoardViewKeys) or not MatchStr(Kind,['showOnPublic','showOnPrivate']) or
+          (V.JSONType<>jtBoolean) then Exit;
+        Path:='$.boardViewSettings."'+Id+'".'+Kind;
+        Deposit:='$.default'+Copy(Kind,Length('showOn')+1,MaxInt)+'BoardView';
+        Sql:='CASE WHEN '+IfThen(V.AsBoolean,'0','COALESCE(json_extract('+Profile+','+QuotedStr(Deposit)+
+          '),''board-view-swimlanes'')='+QuotedStr(Id))+' THEN json(''Cannot hide the default view'') ELSE json_set('+
+          Profile+','+QuotedStr(Path)+',json('+QuotedStr(V.AsJSON)+')) END';
+      end
+      else Sql:='';
+      if Sql<>'' then
+      begin
+        if not T.Db.Exec('UPDATE boards SET settings_json='+Sql+' WHERE id='+QuotedStr(BoardId)+';') then
+        begin Error:='Could not save board view setting'; Exit(400); end;
+        Exit(200);
+      end;
     end;
     if not CardSettingsBoardWrite(TJSONObject(Modifier.Find('$set')), Clean) then
     begin Clean.Free; Error := 'Access denied'; Exit(403); end;
