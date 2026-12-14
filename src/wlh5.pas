@@ -10516,7 +10516,7 @@ begin
       '"><i class="fa fa-th-large"></i><span class="board-header-btn-label">' + E(Words.Text('swimlanes', 'Swimlanes')) + '</span></a>' +
     '</div>' +
     ScrumCheckpointNotice(Db, Words, BoardId, S.UserId) +
-    '<template class="js-pop-over-template" data-pop="board-view" data-title="' + HtmlAttr(Words.Text('board-view', 'Board View')) +
+    '<template class="js-pop-over-template" data-pop="board-view" data-popup="boardChangeViewPopup" data-title="' + HtmlAttr(Words.Text('board-view', 'Board View')) +
       '"><div class="header"><span class="header-title">' + E(Words.Text('board-view', 'Board View')) + '</span><a class="close-btn js-close-pop-over" ' +
       'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list">' + OrderedViewLinks([
       '<li>'+
