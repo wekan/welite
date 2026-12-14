@@ -280,11 +280,11 @@ begin
           IdSet(Lists)+') AND (SELECT id FROM swimlanes WHERE '+BoardScope('swimlanes')+
           ' AND archived=0 ORDER BY sort,id LIMIT 1)='+q(Params.Values['sel_swimlane']),Cards);
       end;
-      repeat
-        Previous:=Cards.Count;
-        AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+' AND parentId IN ('+IdSet(Cards)+') AND '+Link('cards','parentId')+';',Cards);
-      until Cards.Count=Previous;
     end;
+    repeat
+      Previous:=Cards.Count;
+      AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+' AND parentId IN ('+IdSet(Cards)+') AND '+Link('cards','parentId')+';',Cards);
+    until Cards.Count=Previous;
     CardScope:='cardId IN (SELECT id FROM cards WHERE '+BoardScope('cards')+' AND id IN ('+IdSet(Cards)+'))';
     AddQuery(T.Db,'SELECT id FROM checklists WHERE '+CardOwner('checklists')+' AND '+Link('checklists','id')+';',Checks);
     Table('boards','id='+q(BoardId));
