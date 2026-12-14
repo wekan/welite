@@ -237,7 +237,7 @@ so a WeKan link opens the same page in WeLite.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
   Extend repeat coverage beyond the current subject-length and memory budgets.
-  Remaining cases include lazy ranges whose required iterations still exceed
+  Remaining cases include lazy ranges with more general nullable bodies whose required iterations still exceed
   the expansion budget and nullable bodies with deeper capture layouts or
   alternation beyond the nested optional groups covered in CHANGES.md;
   the remaining minicard badges,
