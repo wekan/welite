@@ -9482,7 +9482,7 @@ begin
         Canvas := Canvas + '<a class="mini-list js-select-list js-list mobile-view" id="js-list-' + HtmlAttr(Lists[j][0]) +
           '" href="#" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) +
           '"><div class="list-header">' + NumericBadge + '<span class="list-header-name' + IfThen(WipExceeded, ' highlight wip-group-exceeded', '') +
-          '">' + E(Lists[j][1]) + '</span>' + WipBadges + '</div></a>';
+          '">' + E(Lists[j][1]) + '</span>' + ListCountBadge + WipBadges + '</div></a>';
         Continue;
       end;
       Composer := '';
