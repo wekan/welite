@@ -2,6 +2,8 @@
 
 ## History validation
 
+- Shared macOS WebKit tests verify that repeating a requester or assigner addition or removal preserves the card’s people list and creates no duplicate History row. Both tests also exercise undo, redo and restoration. [Shared tests](https://github.com/wekan/weddy/commit/68543ddaa3cafd3ac63f2e73e6101fe8eceba79e).
+
 - Shared macOS WebKit coverage verifies that History displays member names when card members are added or removed and that restoring either row updates the card membership and records the restoration. [Shared test](https://github.com/wekan/weddy/commit/ca4c879041769669c5205c6def1f50da6f9ed68b).
 
 - Shared macOS WebKit coverage verifies that a negative spent-time correction leaves the card unchanged and creates no History row. A valid correction still appears in History and can be restored. [Shared test](https://github.com/wekan/weddy/commit/f13c379140f915725b20090e3e3c85663d2d6979).
