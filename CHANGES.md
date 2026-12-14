@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Weddy preserves the final consuming capture in greedy, open-ended nullable String Template repeats followed by a delimiter. All 35 shared nullable-capture cases passed in macOS WebKit on Weddy and WeLite. [Go fix](https://github.com/wekan/caddy-wekan-plugin/commit/e27a9c6ab26265be0a9105a2f0dd17513a249af9).
+
 - A lazy String Template range with 1,200 required nullable iterations renders an empty nested capture when the final required iteration leaves it unmatched. The shared regression passed on minicards and card details in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/76ac837bc32e79c5835cc7852ac14626181d45cc).
 
 - String Template fields render the final named capture on minicards and card details when a nullable group repeats nested variable-width alternatives. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c97ea694c373dfaf9ad5b22de9493416404a7ff0).
