@@ -15,7 +15,7 @@ function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestB
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
   out CopyId:string):Boolean;
 implementation
-uses StrUtils,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi;
+uses StrUtils,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
 type EInvalidSelection=class(Exception);
 function q(const V:string):string;
 begin Result:=QuotedStr(V); end;
@@ -100,7 +100,9 @@ begin
       if Action='clone' then
       begin
         if TableName='cards' then Audit.Add(TJSONObject.Create(['id',Row.Get('id',''),'table',SourceTable,'_wl_source',Physical]));
-        Physical:=RootCloneSeed(Physical,Spec);Row.Delete('_wl_source');Row.Add('_wl_source',Physical);
+        if TableName='lists' then Physical:=RootCloneSeed(Physical,Spec,wlrules.NewId)
+        else Physical:=RootCloneSeed(Physical,Spec,'');
+        Row.Delete('_wl_source');Row.Add('_wl_source',Physical);
       end
       else
       begin

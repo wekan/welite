@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List Sync and card copies
 
+- Standalone list copies get a fresh List Sync credential identity. The shared macOS WebKit test verified that copied cards keep local content and the original list retains its private credential and Jira bindings.
+
 - The shared macOS WebKit test verified that a copied board’s list gets a fresh List Sync credential incarnation and that the credential record remains attached to the original list.
 
 - The shared macOS WebKit regression also verified that full board copies preserve local card content while leaving Jira source tracking fields on the original.

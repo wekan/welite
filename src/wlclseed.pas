@@ -3,7 +3,7 @@ unit wlclseed;
 interface
 uses SysUtils,fpjson,wlsjson;
 // Retain typed root data, excluding managed relations reconstructed by cloning.
-function RootCloneSeed(const Source,Model:string):string;
+function RootCloneSeed(const Source,Model,ListIncarnation:string):string;
 function CloneReferenceTable(const Name,TableName:string):string;
 function CloneRootPatch(const Source,Model:string;Before,After:TJSONObject;NewSort,NewNumber:Boolean):TJSONObject;
 implementation
@@ -66,7 +66,7 @@ begin
   finally Typed.Free;Spec.Free;end;
 end;
 
-function RootCloneSeed(const Source,Model:string):string;
+function RootCloneSeed(const Source,Model,ListIncarnation:string):string;
 var Plain,Spec,Parent,Typed:TJSONObject;Managed,IdSchema:TJSONData;Parts:TStringArray;Path:string;i,j:Integer;Child:TJSONData;FromObjectId:Boolean;
 begin
   Plain:=nil;Spec:=nil;Typed:=nil;
@@ -88,6 +88,11 @@ begin
       end;
       if Parts[High(Parts)]='' then raise Exception.Create('Invalid clone relation path');
       if Parent<>nil then Parent.Delete(Parts[High(Parts)]);
+    end;
+    if Spec.Get('table','')='lists' then
+    begin
+      Plain.Delete('syncCredentialIncarnation');
+      Plain.Add('syncCredentialIncarnation',ListIncarnation);
     end;
     if Spec.Get('table','')='cards' then
       for Path in ['syncExternalId', 'syncSourceType', 'syncSourceKey', 'syncLastSource',
