@@ -2996,9 +2996,42 @@ var
               // extra iteration to preserve a greedy final empty capture.
               RepeatMax:=Min(RepeatMax,Max(RepeatMin,(LastPosition-1) div OptionalMinWidth+Ord(CaptureIndex>=0)))
             else if Atom.Lazy and not GroupSearchAnchor then
-              // Once the required iterations have matched, a lazy repeat
-              // gains nothing from an optional iteration that consumes nothing.
-              RepeatMax:=Min(RepeatMax,LastPosition-1+RepeatMin)
+            begin
+              // A nullable sequence may consume through any of its optional
+              // terms. A positive lower bound avoids expanding once per scalar
+              // when each consuming term is itself a long fixed-width group.
+              OptionalMinWidth:=LastPosition;
+              BodyIndex:=GroupStart;
+              while BodyIndex<Length(Atoms) do
+              begin
+                if Atoms[BodyIndex].OptionalWidth>0 then
+                begin
+                  MinWidth:=0;
+                  MemberIndex:=BodyIndex+1;
+                  while MemberIndex<=BodyIndex+Atoms[BodyIndex].OptionalWidth do
+                  begin
+                    if Atoms[MemberIndex].OptionalWidth>0 then
+                      Inc(MemberIndex,1+Atoms[MemberIndex].OptionalWidth)
+                    else
+                    begin
+                      if not Atoms[MemberIndex].Assertion then
+                        Inc(MinWidth,Int64(Atoms[MemberIndex].Minimum)*Atoms[MemberIndex].GroupWidth);
+                      Inc(MemberIndex,Atoms[MemberIndex].GroupWidth);
+                    end;
+                  end;
+                  OptionalMinWidth:=Min(OptionalMinWidth,Max(1,MinWidth));
+                  Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth);
+                end
+                else
+                begin
+                  if not Atoms[BodyIndex].Assertion then
+                    OptionalMinWidth:=Min(OptionalMinWidth,Atoms[BodyIndex].GroupWidth);
+                  Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
+                end;
+              end;
+              RepeatMax:=Min(RepeatMax,(LastPosition-1) div OptionalMinWidth+RepeatMin);
+              OptionalMinWidth:=0;
+            end
             else if RepeatMax=MaxInt then Exit;
             if RepeatMax<RepeatMin then
             begin

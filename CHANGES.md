@@ -18,6 +18,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
+- Bound lazy nullable expansion using the minimum consuming width of optional terms. A 1,000-iteration upper bound with two optional 600-character terms passed in the portable matcher and in macOS WebKit.
+
 - Verified that an open-ended lazy nullable sequence returns both nested named captures from the final consuming iteration. The same pattern preserves the input when its required suffix is absent. The matcher suite passed with and without PCRE2, and the shared browser case passed in both apps.
 
 - Verified that an empty required iteration in an open-ended lazy sequence preserves the earlier named capture. The portable and browser regressions both passed. They also verified that a third consuming iteration updates the capture when needed to reach the suffix.
