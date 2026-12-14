@@ -24,6 +24,8 @@
 
 ## Asana import
 
+- The shared Asana importBoard regression verifies that selecting Scrum creates a release and links the milestone card, while excluding Scrum keeps the card without a release. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/2e0f7224302c795556501956f0ad2cf25510128c).
+
 - The shared Asana regression verifies that Subtasks exports parent links and Checklists exports embedded checklist items. Both field selections passed independently in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/afd38a020b6867180cba51779e9f56128d148653).
 
 - Asana exports retain explicit task completion when Dates is deselected and omit the completion timestamp. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/955b2672233e71a982d732f9c6d9e7e52c0304e9).
