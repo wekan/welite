@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that turning the minicard dependency badge off and back on preserves the dependency count and custom icon. [Shared test](https://github.com/wekan/weddy/commit/2113e570f63c3262a333f27e4534a9e5983b0761).
+
 - Shared macOS WebKit coverage verifies that the minicard vote badge updates its totals and highlights the viewer’s vote when it changes from positive to negative. Disabling and re-enabling the badge preserves the saved vote. [Shared test](https://github.com/wekan/weddy/commit/2072d390f1f0671174b60c00490eaedfb4ca4358).
 
 - Shared macOS WebKit coverage verifies that linked minicard forecasts use finished cards from the source board and disappear when the viewer loses access to that board. [Shared test](https://github.com/wekan/weddy/commit/2d5f6300521b06d4820194d9b79c9b5d4034c635).
