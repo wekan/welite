@@ -1349,3 +1349,9 @@ attachment-thumbnail.e2e.js: = legacy Word documents show private card thumbnail
 attachment-thumbnail.e2e.js: = legacy Excel workbooks show private first-sheet thumbnails
 attachment-thumbnail.e2e.js: = legacy PowerPoint presentations show private first-slide thumbnails
 issue-type-badge.e2e.js
+minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: the reporter's card (#6919)
+minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: the second of two checklists (#6919)
+minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: a linked card (#6919)
+minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: a user with many earlier folds (#6919)
+minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: one shared list header row, first swimlane (#6919)
+minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: one shared list header row, second swimlane (#6919)
