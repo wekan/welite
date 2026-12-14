@@ -660,7 +660,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## GitLab planning export
 
-- GitLab export uses the first eligible milestone when the primary release is cancelled or missing. The shared regression verified that a cancelled release gives way to the next release and that the milestone ID and IID survive reimport. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/13a1535cf92a0cf50bdf7e641cefbb5b8b413ba7).
+- GitLab export uses the first eligible milestone when the primary release is cancelled or missing. The shared regression verified that a cancelled release gives way to the next release and that the milestone ID and IID survive reimport. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/13a1535cf92a0cf50bdf7e641cefbb5b8b413ba7). [The shared regression](https://github.com/wekan/weddy/commit/30c6d608f358318aeab5b46d178f51f7e467216d) verifies the same fallback and round trip when the primary release is missing. It passed in macOS WebKit on both apps.
 
 - The GitLab importBoard method honors the Scrum selection in importFields. The shared regression verified that excluding Scrum keeps issues and skips iterations, milestones and their card assignments. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f5864989b32fbd78045f83795156dbcfc59cbe6f). [The shared regression](https://github.com/wekan/weddy/commit/04e816573c248e31f30114e920aba40d723256d2) verifies that selecting Scrum for the same GitLab, Taiga and Linear inputs creates planning records and card assignments. All three cases passed in macOS WebKit on both apps.
 
