@@ -1,5 +1,9 @@
 # ChangeLog
 
+## List Sync copy coverage
+
+- Shared macOS WebKit coverage verifies that copying a list across boards into a matching destination preserves existing card content and sync bindings while leaving the new copy detached from source sync. [Shared test](https://github.com/wekan/weddy/commit/4a430531f7842a4cbc8154b1e0d88259db382a41).
+
 ## History validation
 
 - Shared macOS WebKit tests verify that repeating a requester or assigner addition or removal preserves the card’s people list and creates no duplicate History row. Both tests also exercise undo, redo and restoration. [Shared tests](https://github.com/wekan/weddy/commit/68543ddaa3cafd3ac63f2e73e6101fe8eceba79e).
