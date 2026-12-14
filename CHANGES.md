@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that linked-board minicards show a folder icon pointing to the target board and hide the link when the setting is off or access is revoked. [Shared test](https://github.com/wekan/weddy/commit/bead6f19202fb2af5d1a3cafb1346fa88b3079a7).
+
 - Restore the missing icons for linked cards and boards on minicards. Shared macOS WebKit coverage verifies the linked-card icon and source URL and confirms that the icon disappears when the setting is off or source access is revoked. [Shared test](https://github.com/wekan/weddy/commit/010a9466e81ed1568d899ff80b516d68c939e916).
 
 - Shared macOS WebKit coverage verifies that turning off the Planning Poker minicard badge preserves the card details panel and the saved question and estimate. [Shared test](https://github.com/wekan/weddy/commit/34d3010626f8e93886859a021769c7b9210b66ef).
