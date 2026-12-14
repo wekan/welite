@@ -1544,6 +1544,8 @@ begin
     HtmlAttr(SharedSettingText(Db,'productName'))+'"></label><label><input type="checkbox" name="hideBoardActivities"'+
     IfThen(SharedSettingOn(Db,'hideBoardActivitiesOnAllBoards'),' checked','')+'> '+
     E(Words.Text('hide','Hide'))+' '+E(Words.Text('board-activities','Board activities'))+'</label>'+
+    '<label><input type="checkbox" name="hideBoardMembers"'+IfThen(SharedSettingOn(Db,'hideBoardMemberList'),' checked','')+
+    '> '+E(Words.Text('hide','Hide'))+' '+E(Words.Text('board-member-list','Board member list'))+'</label>'+
     '<label><input type="checkbox" name="hideCardCounters"'+IfThen(SharedSettingOn(Db,'hideCardCounterList'),' checked','')+
     '> '+E(Words.Text('hide','Hide'))+' '+E(Words.Text('card-counter-list','List card counters'))+'</label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
@@ -1653,7 +1655,7 @@ begin
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
-          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and (Name <> 'hideBoardActivitiesOnAllBoards') and (Name <> 'hideCardCounterList') and
+          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and (Name <> 'hideBoardActivitiesOnAllBoards') and (Name <> 'hideCardCounterList') and (Name <> 'hideBoardMemberList') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
@@ -2105,8 +2107,30 @@ begin
   Result:=Result+'</div>';
 end;
 
+function BoardTileMembers(Db: TWLDb; const BoardId: string): string;
+var Rows: TWLRows; Row: TWLRow; Avatar: string;
+begin
+  Result := '';
+  if not BoardSettingFlag(Db, BoardId, 'allowsBoardMemberList', False) then Exit;
+  Rows := Db.Query('SELECT u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN ' +
+    'json_extract(u.profile_json,''$.avatarUrl'') END,'''') FROM board_members m JOIN users u ON u.id=m.userId ' +
+    'WHERE m.boardId=' + QuotedStr(BoardId) + ' AND m.isActive=1 ORDER BY u.username;');
+  if Length(Rows) = 0 then Exit;
+  Result := '<div class="minicard-members">';
+  for Row in Rows do
+  begin
+    Avatar := AvatarDisplayUrl(Row[1], '');
+    Result := Result + '<span class="member" title="' + HtmlAttr(Row[0]) + '">';
+    if Avatar <> '' then
+      Result := Result + '<img class="avatar avatar-image" src="' + HtmlAttr(Avatar) + '" alt="' + HtmlAttr(Row[0]) + '">'
+    else Result := Result + '<span class="member-initials">' + E(Row[0]) + '</span>';
+    Result := Result + '</span>';
+  end;
+  Result := Result + '</div>';
+end;
+
 function BoardsContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const Section: string): string;
-var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items: string; IsStarred, ShowCounters: Boolean;
+var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items, TileDetails: string; IsStarred, ShowCounters, ShowMembers: Boolean;
   StarredIds: TStringList;
   function StarredSet: TStringList;
   var P: TWLRows; Data: TJSONData; Arr: TJSONArray; k: Integer;
@@ -2163,6 +2187,7 @@ var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items: string; IsStarred, S
 
 begin
   ShowCounters := not SharedSettingOn(Db,'hideCardCounterList');
+  ShowMembers := not SharedSettingOn(Db,'hideBoardMemberList');
   Sec := Section;
   if (Sec <> 'starred') and (Sec <> 'remaining') and (Sec <> 'archive') then Sec := 'starred';
   StarredIds := StarredSet;
@@ -2187,10 +2212,15 @@ begin
         IsStarred := StarredIds.IndexOf(R[i][0]) >= 0;
         if IsStarred then Inc(Starred) else Inc(Remaining);
         if IsStarred = (Sec = 'starred') then
+        begin
+          TileDetails := '';
+          if ShowMembers then TileDetails := BoardTileMembers(Db, R[i][0]);
+          if ShowCounters then TileDetails := TileDetails + BoardTileCounters(Db, R[i][0], S.UserId);
           Items := Items + '<li class="js-board ' + HtmlAttr(R[i][0]) + IfThen(IsStarred, ' starred', '') +
             '" data-id="' + HtmlAttr(R[i][0]) + '"><a class="board-list-item board-color-' + HtmlAttr(R[i][2]) +
             '" href="' + HtmlAttr(BoardRoute(R[i][0], R[i][3])) + '" up-follow><span class="board-list-item-name">' +
-            E(R[i][1]) + '</span>' + IfThen(ShowCounters, BoardTileCounters(Db,R[i][0],S.UserId), '') + '</a></li>';
+            E(R[i][1]) + '</span>' + TileDetails + '</a></li>';
+        end;
       end;
   finally
     StarredIds.Free;
@@ -4750,16 +4780,16 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
       E(Words.Text('move-selection-after', 'After')) + '</option></select><button type="submit" ' +
       'class="primary js-move-objects" disabled>' + E(MoveTitle) + '</button></form></template>';
   end;
-  function ListCountersForm: string;
+  function BoardTileForm(const SiteField, BoardField, CssClass, Route, LabelKey, LabelText: string): string;
   begin
     Result := '';
-    if SharedSettingOn(Db, 'hideCardCounterList') or not BoardCanAdmin(Db, S.UserId, BoardId) then Exit;
-    Result := '<li><form class="js-board-list-counters" method="post" action="/b/' +
-      HtmlAttr(HTTPEncode(BoardId)) + '/list-counters"><h3>' +
+    if SharedSettingOn(Db, SiteField) or not BoardCanAdmin(Db, S.UserId, BoardId) then Exit;
+    Result := '<li><form class="' + CssClass + '" method="post" action="/b/' +
+      HtmlAttr(HTTPEncode(BoardId)) + '/' + Route + '"><h3>' +
       E(Words.Text('show-at-all-boards-page', 'Show at All Boards page')) +
       '</h3><label><input type="checkbox" name="enabled" value="true"' +
-      IfThen(BoardSettingFlag(Db, BoardId, 'allowsCardCounterList', False), ' checked', '') + '> ' +
-      E(Words.Text('show-card-counter-per-list', 'Show card count per list')) +
+      IfThen(BoardSettingFlag(Db, BoardId, BoardField, False), ' checked', '') + '> ' +
+      E(Words.Text(LabelKey, LabelText)) +
       '</label><button type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></li>';
   end;
   function AutoArchiveForm:string;
@@ -4940,7 +4970,10 @@ begin
       E(Words.Text('board-announcement', 'Board announcement')) + '</a></li>', '') +
     IfThen((S.UserId <> '') and BoardCanAdmin(Db, S.UserId, BoardId), '<li><a class="js-open-board-wip-limit-groups" href="#">' +
       E(Words.Text('wip-limit-groups', 'WIP Limit Groups')) + '</a></li>', '') +
-    ListCountersForm +
+    BoardTileForm('hideCardCounterList', 'allowsCardCounterList', 'js-board-list-counters',
+      'list-counters', 'show-card-counter-per-list', 'Show card count per list') +
+    BoardTileForm('hideBoardMemberList', 'allowsBoardMemberList', 'js-board-tile-members',
+      'tile-members', 'show-board_members-avatar', 'Show board member avatars') +
     AutoArchiveForm +
     IfThen(BoardCanAdmin(Db, S.UserId, BoardId),
       '<li><a class="js-open-board-swimlane-settings" href="#">' + E(Words.Text('swimlane', 'Swimlane')) +
@@ -5385,14 +5418,14 @@ type
   end;
 
 // A board's card setting as stored (settings_json), Default when it has none.
-function SetBoardListCounters(Db: TWLDb; const UserId, BoardId: string; Enabled: Boolean): Integer;
+function SetBoardTileOption(Db: TWLDb; const UserId, BoardId, Field: string; Enabled: Boolean): Integer;
 var Permission: string;
 begin
   if not BoardAdminPermission(Db, UserId, BoardId, Permission) then Exit(403);
   if Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ' + Permission +
     ' THEN 1 ELSE json(''Board settings permission changed'') END; ' +
     'UPDATE boards SET settings_json=json_set(CASE WHEN json_valid(settings_json) THEN settings_json ' +
-    'ELSE ''{}'' END,''$.allowsCardCounterList'',json(' + QuotedStr(IfThen(Enabled, 'true', 'false')) +
+    'ELSE ''{}'' END,' + QuotedStr('$.' + Field) + ',json(' + QuotedStr(IfThen(Enabled, 'true', 'false')) +
     ')) WHERE id=' + QuotedStr(BoardId) + '; COMMIT;') then Exit(200);
   Db.Exec('ROLLBACK;');
   Result := 500;
@@ -18376,7 +18409,7 @@ begin
   P := PathParts(Path);
   n := Length(P);
   if (n < 3) or (P[0] <> 'b') or (P[1] = '') or
-    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and (P[3] = 'title')) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
+    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and (P[3] = 'title')) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
   BoardId := P[1]; CardId := ''; ChecklistId := ''; ItemId := '';
   Title := Request.ContentFields.Values['title'];
   if (n = 3) and (P[2] = 'lists') then Action := 'add-list'
@@ -18384,6 +18417,7 @@ begin
   else if (n = 3) and (P[2] = 'labels') then Action := 'add-label'
   else if (n = 3) and (P[2] = 'title') then Action := 'rename-board'
   else if (n = 3) and (P[2] = 'list-counters') then Action := 'list-counters'
+  else if (n = 3) and (P[2] = 'tile-members') then Action := 'tile-members'
   else if (n = 3) and (P[2] = 'auto-archive') then Action := 'auto-archive'
   else if (n = 3) and (P[2] = 'announcement') then Action := 'announcement'
   else if (n = 4) and (P[2] = 'archive') and (P[3] = 'restore-all-cards') then Action := 'restore-all'
@@ -18505,9 +18539,11 @@ begin
     if (Code = 409) and (Error = 'restore-blocked') then
     begin ViewRestoreBlocked := Request.ContentFields.Values['id']; Code := 200; end;
   end
-  else if Action = 'list-counters' then
+  else if (Action = 'list-counters') or (Action = 'tile-members') then
   begin
-    Code := SetBoardListCounters(T.Db, S.UserId, BoardId, Request.ContentFields.Values['enabled'] = 'true');
+    Code := SetBoardTileOption(T.Db, S.UserId, BoardId,
+      IfThen(Action = 'list-counters', 'allowsCardCounterList', 'allowsBoardMemberList'),
+      Request.ContentFields.Values['enabled'] = 'true');
     Error := 'Could not save';
     if Code = 403 then Error := 'Board administration required';
     if Code = 200 then AnnounceToAll;

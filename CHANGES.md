@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Show member avatars on opted-in All Boards tiles. Board admins can enable avatars from the board menu. The instance Appearance setting hides and restores them across boards. Verified in both apps on macOS WebKit.
+
 - Let board admins enable per-list card counters on All Boards. The focused test passed in both apps on macOS WebKit and verifies that the board menu can enable counters and that the instance-wide setting still controls their visibility.
 
 - Show per-list card counters on opted-in board tiles. The focused test passed in both apps on macOS WebKit and verifies that the administrator can hide and restore counters on All Boards.
