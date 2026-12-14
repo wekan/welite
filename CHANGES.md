@@ -666,6 +666,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Linear CSV export
 
+- Linear CSV export preserves valid source cycle numbers and reserves them before numbering local sprints. The shared regression verified that both issues from imported cycle 4 export with that number in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9b04c859d3d01f49e550db99c59dbe4573f3ebf3).
+
 - Linear CSV import combines the first valid start and end dates supplied by issues in the same cycle. The shared regression verified that a later valid end date is kept after an invalid value and that both issues are assigned to the same sprint. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c7be1a7248067ddb94c053e87a713f2795ca6d8e). [A second shared regression](https://github.com/wekan/weddy/commit/b67de6e336559038a4cd37bf10c57de49d948a36) verifies that reversed dates split across issues are reported and omitted while both issues keep their sprint assignment. It passed in macOS WebKit on both apps.
 
 - Linear CSV import preserves a valid cycle date when the other date is malformed and identifies the omitted date in the import report. The shared regression verified a valid start and invalid end in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/281ef877ee6189f8f724f4f0762214c56d3cb319).

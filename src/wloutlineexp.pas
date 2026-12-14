@@ -2684,9 +2684,9 @@ end;
 
 function LinearBoard(Board:TJSONObject; IncludeArchived,IncludeDates:Boolean):string;
 var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
-  Cards,Definitions,Sprints,Releases:TJSONArray; Card,Fields,Planning,Sprint,Milestone:TJSONObject; Values:TJSONData;
+  Cards,Definitions,Sprints,Releases:TJSONArray; Card,Fields,Planning,Sprint,Milestone,CycleNumbers,ReservedCycles:TJSONObject; Values:TJSONData;
   Title, Team, Status, Owner, Creator, Tags, Key, Name, Finished, CanceledAt, Priority, Estimate,CycleNumber,CycleName,CycleStart,CycleEnd,MilestoneId,MilestoneName:string;
-  I,J,EligibleCycle:Integer; Number:Double; Decimal:TFormatSettings;
+  I,J,NextCycle:Integer; SourceNumber:Int64; Number:Double; Decimal:TFormatSettings;
 
   function DateText(const Value:string; DayOnly:Boolean=False):string;
   var At:TDateTime;
@@ -2706,6 +2706,7 @@ var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; LaneNames:=TStringList.Create;
   LabelNames:=TStringList.Create; UserNames:=TStringList.Create;
+  CycleNumbers:=TJSONObject.Create; ReservedCycles:=TJSONObject.Create;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
@@ -2719,6 +2720,34 @@ begin
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
     Sprints:=Board.Get('scrumSprints',TJSONArray(nil));
     Releases:=Board.Get('scrumReleases',TJSONArray(nil));
+    if Sprints<>nil then
+    begin
+      for J:=0 to Sprints.Count-1 do
+      begin
+        Sprint:=Sprints.Objects[J];
+        if Sprint.Get('state','')='cancelled' then Continue;
+        CycleNumber:=Sprint.Get('linearCycleNumber','');
+        Delete(CycleNumber,1,RPos('#',CycleNumber));
+        if TryStrToInt64(CycleNumber,SourceNumber) and (SourceNumber>0) and
+          (SourceNumber<=9007199254740991) and (IntToStr(SourceNumber)=CycleNumber) and
+          (ReservedCycles.Find(CycleNumber)=nil) then
+        begin
+          ReservedCycles.Add(CycleNumber,True);
+          CycleNumbers.Add(Sprint.Strings['_id'],CycleNumber);
+        end;
+      end;
+      NextCycle:=1;
+      for J:=0 to Sprints.Count-1 do
+      begin
+        Sprint:=Sprints.Objects[J];
+        if Sprint.Get('state','')='cancelled' then Continue;
+        Key:=Sprint.Strings['_id'];
+        if CycleNumbers.Find(Key)<>nil then Continue;
+        while ReservedCycles.Find(IntToStr(NextCycle))<>nil do Inc(NextCycle);
+        CycleNumbers.Add(Key,IntToStr(NextCycle));
+        Inc(NextCycle);
+      end;
+    end;
     Cards:=Board.Arrays['cards'];
     for I:=0 to Cards.Count-1 do
     begin
@@ -2766,14 +2795,12 @@ begin
           Key:=Planning.Get('sprintId','');
           if (Key<>'') and (Sprints<>nil) then
           begin
-            EligibleCycle:=0;
             for J:=0 to Sprints.Count-1 do
             begin
               Sprint:=Sprints.Objects[J];
               if Sprint.Get('state','')='cancelled' then Continue;
-              Inc(EligibleCycle);
               if Sprint.Get('_id','')<>Key then Continue;
-              CycleNumber:=IntToStr(EligibleCycle); CycleName:=Sprint.Get('name','');
+              CycleNumber:=CycleNumbers.Get(Key,''); CycleName:=Sprint.Get('name','');
               CycleStart:=PlanningDay(Sprint,'plannedStart'); CycleEnd:=PlanningDay(Sprint,'plannedEnd');
               if (CycleStart<>'') and (CycleEnd<>'') and (CycleEnd<CycleStart) then
               begin
@@ -2799,7 +2826,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;
-  finally UserNames.Free; LabelNames.Free; LaneNames.Free; ListNames.Free; Lines.Free; end;
+  finally ReservedCycles.Free; CycleNumbers.Free; UserNames.Free; LabelNames.Free; LaneNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function MeisterTaskBoard(Board:TJSONObject):string;
