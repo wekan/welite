@@ -11701,6 +11701,26 @@ var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, Iteratio
     for C:=0 to Csv.ColCount[0]-1 do
       if SameText(Trim(Csv.Cells[C,0]),Header) then Exit(Trim(Csv.Cells[C,I]));
   end;
+  procedure ImportPivotalDate(Row:TJSONObject; const Key,Value:string);
+  var Parts:TStringArray; Part:string; Ch:Char; Year,Month,Day:Integer; DateValue:TDateTime;
+  begin
+    if Pos('/',Value)=0 then
+    begin
+      ImportEnglishDate(Row,Key,Value);
+      Exit;
+    end;
+    Parts:=Trim(Value).Split(['/']);
+    if Length(Parts)<>3 then Exit;
+    if (Length(Parts[0])>2) or (Length(Parts[1])>2) or (Length(Parts[2])<>4) then Exit;
+    for Part in Parts do
+      for Ch in Part do
+        if not (Ch in ['0'..'9']) then Exit;
+    Month:=StrToIntDef(Parts[0],0);
+    Day:=StrToIntDef(Parts[1],0);
+    Year:=StrToIntDef(Parts[2],0);
+    if Year<100 then Inc(Year,1900);
+    if TryEncodeDate(Year,Month,Day,DateValue) then Row.Add(Key,FormatDateTime('yyyy-mm-dd',DateValue));
+  end;
   procedure AddNamed(Rows: TJSONArray; const Id, Field, Value: string);
   var C: Integer;
   begin
@@ -11757,8 +11777,8 @@ begin
           Dates:=TJSONObject.Create;
           IterationDates.Add(IterationId,Dates);
         end;
-        if Dates.Find('plannedStart')=nil then ImportEnglishDate(Dates,'plannedStart',Cell('Iteration Start'));
-        if Dates.Find('plannedEnd')=nil then ImportEnglishDate(Dates,'plannedEnd',Cell('Iteration End'));
+        if Dates.Find('plannedStart')=nil then ImportPivotalDate(Dates,'plannedStart',Cell('Iteration Start'));
+        if Dates.Find('plannedEnd')=nil then ImportPivotalDate(Dates,'plannedEnd',Cell('Iteration End'));
       end;
       Sprints:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
       Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
@@ -11819,7 +11839,7 @@ begin
           AddField('Story points','number',TJSONFloatNumber.Create(Estimate));
         Name:=Cell('Priority');
         if PriorityPattern.Exec(Name) then AddField('Priority','text',TJSONString.Create(Name));
-        ImportEnglishDate(Card,'createdAt',Cell('Created at')); ImportEnglishDate(Card,'endAt',Cell('Accepted at')); ImportEnglishDate(Card,'dueAt',Cell('Deadline'));
+        ImportPivotalDate(Card,'createdAt',Cell('Created at')); ImportPivotalDate(Card,'endAt',Cell('Accepted at')); ImportPivotalDate(Card,'dueAt',Cell('Deadline'));
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         for Name in (Cell('Labels')+','+Cell('Type')).Split([',']) do
         begin
@@ -11857,7 +11877,7 @@ begin
             end;
             Comment:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(J),'cardId',Id,'text',Note,
               'userId',ImportAuthorIdentity(Authors,Author)]);
-            Comments.Add(Comment); ImportEnglishDate(Comment,'createdAt',DateText);
+            Comments.Add(Comment); ImportPivotalDate(Comment,'createdAt',DateText);
           end;
         end;
       end;
