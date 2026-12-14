@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Support starting a fresh Planning Poker round. `cards.replayPoker` clears ballots and the deadline, preserves the estimate and voting settings, and records the deadline change. The focused macOS WebKit test passed in both apps.
+
 - Verify repeated voting deadline saves avoid duplicate History. The focused macOS WebKit test passed in both apps.
 
 - Record previously stored voting deadlines when setting or clearing them. The focused macOS WebKit test passed in both apps.

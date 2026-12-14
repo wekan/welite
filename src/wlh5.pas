@@ -9606,7 +9606,7 @@ end;
 
 function SaveCardVotingSettings(Db:TWLDb; const UserId:string; Args:TJSONArray; const Method:string; out Answer:string):Integer;
 var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp,Expression:string;
-  Clear,RemoveSettings,RemoveDeadline,SetDeadline:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate,DateArg:TJSONData; EndDate:TDateTime; Millis:Int64;
+  Clear,RemoveSettings,RemoveDeadline,SetDeadline,ReplayPoker:Boolean; Field,Key,Guests,PublicVote,Choice:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate,DateArg:TJSONData; EndDate:TDateTime; Millis:Int64;
   function Snapshot(const Value:string):TJSONObject;
   var Data:TJSONData; SnapshotMillis:Int64;
   begin
@@ -9624,7 +9624,8 @@ var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp,Expression:string;
 begin
   Answer:='{"error":"Match.Error","reason":"Expected a card ID and numeric estimate"}';
   RemoveSettings:=(Method='cards.unsetVote') or (Method='cards.unsetPoker');
-  RemoveDeadline:=(Method='cards.unsetVoteEnd') or (Method='cards.unsetPokerEnd');
+  ReplayPoker:=Method='cards.replayPoker';
+  RemoveDeadline:=ReplayPoker or (Method='cards.unsetVoteEnd') or (Method='cards.unsetPokerEnd');
   SetDeadline:=(Method='cards.setVoteEnd') or (Method='cards.setPokerEnd');
   Clear:=RemoveSettings or RemoveDeadline or (Method='cards.unsetPokerEstimation');
   Field:='poker';
@@ -9708,7 +9709,7 @@ begin
     Prior:=Rows[0][2];
   end;
   if Prior='' then Prior:='null';
-  if not RemoveSettings and (Guests='') and (Prior=NextValue) then begin Answer:='{"result":0}'; Exit(200);end;
+  if not RemoveSettings and not ReplayPoker and (Guests='') and (Prior=NextValue) then begin Answer:='{"result":0}'; Exit(200);end;
   Scope:=Scope+' AND boardId='+QuotedStr(BoardId);
   Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+
     ' AND COALESCE(extra_json -> ''$.'+Field+'.'+Key+''',''null'')='+QuotedStr(Prior)+')';
@@ -9723,6 +9724,9 @@ begin
     Expression:='json_set('+Expression+',''$.'+Field+'.allowNonBoardMembers'',json('+QuotedStr(Guests)+'))';
   if PublicVote<>'' then
     Expression:='json_set('+Expression+',''$.vote.public'',json('+QuotedStr(PublicVote)+'))';
+  if ReplayPoker then
+    for Choice in POKER_FIELDS do
+      Expression:='json_set('+Expression+',''$.poker.'+Choice+''',json(''[]''))';
   Mutation:='UPDATE cards SET extra_json='+Expression+',modifiedAt='+Stamp+
     ',dateLastActivity='+Stamp+' WHERE '+Scope+'; ';
   Previous:=Snapshot(Prior);
@@ -14996,7 +15000,7 @@ begin
   end;
   if (Name='cards.setPokerEstimation') or (Name='cards.unsetPokerEstimation') or (Name='cards.setPokerQuestion') or (Name='cards.setVoteQuestion') or (Name='cards.unsetVote') or (Name='cards.unsetPoker') or
     (Name='cards.unsetVoteEnd') or (Name='cards.unsetPokerEnd') or
-    (Name='cards.setVoteEnd') or (Name='cards.setPokerEnd') then
+    (Name='cards.setVoteEnd') or (Name='cards.setPokerEnd') or (Name='cards.replayPoker') then
   begin
     Args:=nil;
     try
