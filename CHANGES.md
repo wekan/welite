@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Comment History
+
+- History shows edits to and from empty comment text. All five shared macOS WebKit comment History tests passed in both apps.
+
 ## Bulk checklist History
 
 - History shows the previous and current item states after a bulk checklist edit. The focused shared macOS WebKit test passed in both apps. The full checklist editor workflow also passed, covering preview, cancellation, stale confirmation, undo and redo, and rejection of a stale undo.

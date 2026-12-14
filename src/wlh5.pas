@@ -18564,7 +18564,8 @@ begin
     begin
       Value := TJSONObject(Document).Find('value');
       Item := Values.Find('value');
-      if (Row.Get('entityType', '') = 'card') and (Values.Get('field', '') = 'description') then
+      if ((Row.Get('entityType', '') = 'card') and (Values.Get('field', '') = 'description')) or
+        ((Row.Get('entityType', '') = 'comment') and (Values.Get('field', '') = 'text')) then
       begin
         ListId := TJSONObject(Document).Get('value', '');
         Reason := Values.Get('value', '');
