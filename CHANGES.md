@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Render WeKan dependency icon choices on minicards. Shared macOS WebKit coverage verifies that all 16 dependency icon choices render.
+
 - Render the default minicard dependency icon. Shared macOS WebKit coverage verifies that adding a dependency shows the link icon and count and removing it clears the badge.
 
 - Render the forecast chart icon on minicards. Shared macOS WebKit coverage verifies that the enabled badge shows the chart icon with five finished cards and disappears with four.
