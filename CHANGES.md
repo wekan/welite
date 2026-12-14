@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Keep the Subtasks filter active when a card has no children. The selected parent stays available to clear in the sidebar. The empty-result, board-admin and read-only-member cases passed in both apps on macOS WebKit.
+
 - Open the parent filter from the card’s Subtasks menu. Board admins and read-only members can close the card and show its direct subtasks without changing any cards. Both shared browser cases passed on macOS WebKit.
 
 - Filter board cards by their direct parent in the sidebar. The focused macOS WebKit test passed in both apps. The filter survives reload and clearing it restores the board view.

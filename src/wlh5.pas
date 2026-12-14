@@ -3577,7 +3577,7 @@ begin
   end;
 end;
 
-function BoardParentFilterChoices(Db: TWLDb; const BoardId, AssignedOnly: string): TWLRows;
+function BoardParentFilterChoices(Db: TWLDb; const BoardId, AssignedOnly, Selected: string): TWLRows;
 var Scope: string;
 begin
   Scope := '';
@@ -3585,8 +3585,8 @@ begin
     Scope := ' AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId=' + QuotedStr(AssignedOnly) + ')';
   Result := Db.Query('SELECT c.id,c.title FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
     ' AND c.archived=0 AND c.deletedAt IS NULL' + Scope +
-    ' AND c.id IN (SELECT c.parentId FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
-    ' AND c.archived=0 AND c.deletedAt IS NULL' + Scope + ') ORDER BY c.sort,c.id;');
+    ' AND (c.id=' + QuotedStr(Selected) + ' OR c.id IN (SELECT c.parentId FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
+    ' AND c.archived=0 AND c.deletedAt IS NULL' + Scope + ')) ORDER BY c.sort,c.id;');
 end;
 
 function ParseBoardFilter(Db: TWLDb; const BoardId: string; Query: TStrings): TBoardFilter;
@@ -3868,7 +3868,7 @@ begin
       E(R[i][1]) + '</span></label></li>';
   end;
   Result := Result + '</ul>';
-  R := BoardParentFilterChoices(Db, BoardId, AssignedOnly);
+  R := BoardParentFilterChoices(Db, BoardId, AssignedOnly, F.Parent);
   if Length(R) > 0 then
   begin
     Result := Result + '<fieldset class="filter-native-group"><legend>' + E(Words.Text('parent-card', 'Parent card')) + '</legend>';
@@ -9333,7 +9333,7 @@ begin
   Filter := ParseBoardFilter(Db, BoardId, Query);
   if (Query <> nil) and (Query.Values['parent'] <> '') then
   begin
-    R := BoardParentFilterChoices(Db, BoardId, ViewAssignedOnly);
+    R := BoardParentFilterChoices(Db, BoardId, ViewAssignedOnly, Query.Values['parent']);
     for k := 0 to High(R) do
       if R[k][0] = Query.Values['parent'] then Filter.Parent := R[k][0];
   end;
