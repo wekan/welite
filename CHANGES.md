@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Set up card voting from the card. Board admins can enter a question and choose voter visibility and guest access. The focused macOS WebKit test passed in both apps.
+
 - Verify ballot privacy during active Planning Poker. The focused macOS WebKit test passed in both apps and verifies that a board member can see voter names after the round ends.
 
 - Explain permanent Planning Poker removal. The confirmation uses WeKan's translated deletion warning. The focused macOS WebKit test passed in both apps.

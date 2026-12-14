@@ -4903,7 +4903,16 @@ var V: TCardVote; Tag: string;
 begin
   Result := '';
   V := ReadCardVote(Db, UserId, BoardId, CardId);
-  if not V.Present then Exit;
+  if not V.Present then
+  begin
+    if not BoardOwnAdmin(Db, UserId, BoardId) or not BoardAllows(Db, BoardId, 'allowsVote') then Exit;
+    Exit('<div class="card-details-group card-details-group-vote"><form class="js-vote-setup" data-card="' +
+      HtmlAttr(CardId) + '"><label>' + E(Words.Text('vote-question', 'Voting question')) +
+      '<input type="text" name="question" required></label><label><input type="checkbox" name="publicVote"> ' +
+      E(Words.Text('vote-public', 'Show who voted what')) + '</label><label><input type="checkbox" name="guests"> ' +
+      E(Words.Text('allowNonBoardMembers', 'Allow all logged in users')) + '</label><button type="submit">' +
+      E(Words.Text('card-edit-voting', 'Edit voting')) + '</button></form></div>');
+  end;
   if V.IsPublic then Tag := 'a' else Tag := 'div';
   Result := '<div class="card-details-group card-details-group-vote">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="vote"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
