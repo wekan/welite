@@ -4983,7 +4983,10 @@ begin
         '<form class="js-poker-estimation" data-card="' + HtmlAttr(CardId) + '">' +
         '<input type="number" name="estimation" step="any" required value="' + HtmlAttr(P.EndedEstimate) +
         '" aria-label="' + HtmlAttr(Words.Text('set-estimation', 'Set Estimation')) + '">' +
-        '<button type="submit">' + E(Words.Text('set-estimation', 'Set Estimation')) + '</button></form>'
+        '<button type="submit">' + E(Words.Text('set-estimation', 'Set Estimation')) + '</button>' +
+        IfThen(P.EndedEstimate <> '', '<button type="button" class="js-poker-clear-estimation" data-card="' +
+          HtmlAttr(CardId) + '">' + E(Words.Text('blockly-FIELD_BITMAP_BUTTON_LABEL_CLEAR', 'Clear')) + '</button>', '') +
+        '</form>'
     else
       Result := Result + '<button type="button" class="js-poker-finish" data-card="' + HtmlAttr(CardId) + '">' +
         E(Words.Text('poker-finish', 'Finish')) + '</button>';
