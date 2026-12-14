@@ -72,6 +72,11 @@ printf 'preferred\n'
         pdf = work / 'text.pdf'
         pdf.write_bytes(sample_pdf())
         subprocess.run([work / 'probe', 'PDF indexed quartz', pdf], env=env, check=True)
+        for name in ('pdftotext', 'mutool'):
+            extractor(name, "printf 'partial text\n'\nexec /bin/sleep 30\n")
+        subprocess.run([work / 'probe', 'PDF indexed quartz', pdf], env=env, check=True, timeout=25)
+        for name in ('pdftotext', 'mutool'):
+            (second / name).unlink()
         expected = b'PDF indexed quartz'
         for limit, output in [(len(expected), expected), (len(expected) - 1, b'')]:
             result = subprocess.run([work / 'probe', '--extract-pdfkit', pdf, str(limit)],
