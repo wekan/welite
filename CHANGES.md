@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Keep keyboard focus on people and due-date filters after a board redraw. The shared keyboard-filter test passed in both apps on macOS WebKit.
+
 - Verify literal card text filtering and board access. The shared macOS WebKit test passed in both apps. Text filtering checks the checklist item’s board as well as the checklist’s board.
 
 - Verify that switching to Calendar preserves the direct-subtasks filter. Both apps passed the macOS WebKit test for a direct subtask stored through parentIds, with the parent and grandchild excluded from events.
