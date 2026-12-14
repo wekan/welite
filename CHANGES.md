@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist minicard visibility
 
-- Card details now let users toggle whether a checklist appears on the minicard. History records the change and can restore it. Both shared checklist visibility tests passed in macOS WebKit in both apps.
+- Card details now let users toggle whether a checklist appears on the minicard. History records the change and can restore it. Both shared checklist visibility tests passed in macOS WebKit in both apps. The regression checks that checklist items appear after enabling the option, disappear after disabling it, and return after a History restore.
 
 ## Comment History
 
