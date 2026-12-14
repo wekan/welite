@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify deadline labels in voting History. The focused macOS WebKit test passed in both apps and verifies that setting or clearing each deadline produces a distinct card vote or Planning Poker label without exposing voter IDs.
+
 - Run the complete voting and Planning Poker History spec in WebKit. All 15 tests passed in each app on macOS after restricting the guest checkbox locators to the Planning Poker section.
 
 - Verify public card vote privacy for non-members. The focused macOS WebKit test passed in both apps and verifies that the tally shows the count before the reader joins the board and shows the voter name after they join.
