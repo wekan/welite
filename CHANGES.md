@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify that switching to Calendar preserves the direct-subtasks filter. Both apps passed the macOS WebKit test for a direct subtask stored through parentIds, with the parent and grandchild excluded from events.
+
 - Keep list-age and parent filters when switching calendar views. The focused macOS WebKit test passed in both apps and verifies the list-age filter still excludes older cards from Calendar events.
 
 - Reject invalid list ages when saving filter presets. An invalid age leaves the saved preset intact. The focused macOS WebKit test passed in both apps with zero, fractional and above-limit ages.
