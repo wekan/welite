@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
+- The shared macOS WebKit test verified a 10,000-iteration nullable range with a 600-character named capture on minicards and in card details. The capture retained the original letter case.
+
 - Ten shared macOS WebKit tests passed, including greedy and lazy ranges of 1,199–1,200 iterations where a required suffix forces 1,199. Both card views rendered the final named capture.
 
 - All eight shared macOS WebKit cases passed, including display of the final named capture across a 10,000-character input on minicards and in card details.
