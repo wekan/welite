@@ -95,7 +95,7 @@ begin
       Id:=Card.Get('_id',''); Section:=Lookup(Sections,Card.Get('listId',''),'title');
       Tags:=TJSONArray.Create;
       Task:=TJSONObject.Create(['gid',Id,'name',Card.Get('title',''),'notes',Card.Get('description',''),
-        'completed',ClosedList.Exec(Section),'memberships',TJSONArray.Create([
+        'completed',Card.Get('dueComplete',ClosedList.Exec(Section)),'memberships',TJSONArray.Create([
           TJSONObject.Create(['section',TJSONObject.Create(['name',Section])])]),'tags',Tags]);
       Tasks.Add(Task);
       Index.Add(Id,Tasks.Count-1);

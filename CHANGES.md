@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- Asana transfer preserves explicit completion and completion dates independently of section titles when Dates is selected. All three shared Asana cases passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/240c60be0776a204973801cf3853acfd11e9fb2c).
+
 - The shared Asana round-trip verifies text and numeric custom fields, including zero, when exported field entries contain names without Asana IDs. It passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/2c6cb3faaefcad3b29b999c8a1e9d771680034cf).
 
 - The shared Asana round-trip verifies that parent links, blockers and completed checklist subtasks survive export and reimport. It passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/31032ec74fc7039ba6a9584ad8c50ad1747482d6).
