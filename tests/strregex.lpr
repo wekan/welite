@@ -1083,6 +1083,9 @@ begin
   ExpectReplacement(StringOfChar('a',600)+StringOfChar('b',699)+'B!',
     '^(?:(?<inner>a{600}|b{700})?){1,10000}!$','i','[$<inner>/$1]',
     '['+StringOfChar('b',699)+'B/'+StringOfChar('b',699)+'B]');
+  ExpectReplacement(StringOfChar('a',600)+StringOfChar('b',699)+'B!',
+    '^(?:(?<inner>a{600}|b{700})?){1,}!$','i','[$<inner>/$1]',
+    '['+StringOfChar('b',699)+'B/'+StringOfChar('b',699)+'B]');
   ExpectReplacement('aaab!', '^(?:(?<inner>a{2}|a{3}|b)?){1,2}!$','','[$<inner>]','[b]');
   ExpectReplacement('aaab?', '^(?:(?<inner>a{2}|a{3}|b)?){1,2}!$','','[$<inner>]','aaab?');
   ExpectReplacement(StringOfChar('a',1200)+'!', '^(?:(?<last>a{600})?){2,1200}?!$',
