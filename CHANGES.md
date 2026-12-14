@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard stickers
 
-- Verify minicard stickers in macOS WebKit. The shared test checks sticker names, fallback names and highlight classes, then disables stickers through the saved board setting.
+- Verify minicard stickers in macOS WebKit. The shared test checks sticker names, fallback names and highlight classes, then disables stickers through the saved board setting. A second shared test verifies that linked minicards show source stickers only while the viewer can read the source card.
 
 ## Board View menu
 
