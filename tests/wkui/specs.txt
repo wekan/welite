@@ -201,8 +201,6 @@ checklist-item-reorder.e2e.js: #6723 third-position drop follows placeholder (ha
 admin-attachment-retention.e2e.js: negative: an ordinary user cannot open the retention settings
 admin-new-env-settings.e2e.js: negative: an ordinary user is offered none of them
 assist-due-from-title.e2e.js: Due date from the title › Board Settings / Card turns it off for the add-card form (negative)
-avatar-sub-path.e2e.js: a stored avatar URL is drawn under the path WeKan is served at now
-avatar-sub-path.e2e.js: lazily loaded code is fetched from the page origin, not ROOT_URL's host
 board-view-titles.e2e.js: minicard title honors formatted
 board-view-titles.e2e.js: minicard title honors plain-links
 board-view-titles.e2e.js: minicard title honors plain-source
@@ -438,7 +436,6 @@ history-read-scope.e2e.js
 scrum-history-checkpoint-recovery.e2e.js
 history-recovery-notice.e2e.js
 position-history-bleed.e2e.js: a forged history entry cannot pull another board's card in
-history-read-scope.e2e.js
 history-nested-dates.e2e.js
 rest-card-field-history-6971.e2e.js
 checklist-text-history.e2e.js

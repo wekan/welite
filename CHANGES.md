@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Shared WebKit tests
+
+- Removed redundant manifest entries for the avatar subpath and History read-scope specs. All eight tests passed in macOS WebKit in WeLite and Weddy.
+
 ## Pivotal CSV export
 
 - Pivotal CSV leaves both dates blank when an iteration ends before it starts and preserves the story assignment. Reimport restores the story in a planned iteration with both dates unset. The shared macOS WebKit test passed in both apps.
