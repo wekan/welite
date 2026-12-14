@@ -18522,20 +18522,32 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLR
       ' AND userId=u.id AND isActive=1);');
     if (Length(Names) = 1) and (Names[0][0] <> '') then Result := Names[0][0];
   end;
-  function ChecklistName(Snapshot:TJSONData):string;
-  var Position:TJSONData; ChecklistId,CardId,BoardId:string; Names:TWLRows;
+  function ChecklistLocationName(Snapshot:TJSONData; WholeChecklist:Boolean):string;
+  var Position:TJSONData; ChecklistId,CardId,BoardId,SelectTitle,ChecklistScope:string; Names:TWLRows;
   begin
     Result:=#$E2#$80#$94;
     if not (Snapshot is TJSONObject) then Exit;
-    Position:=TJSONObject(Snapshot).Find('value');
-    if not (Position is TJSONObject) then Exit;
-    CardId:=TJSONObject(Position).Get('cardId','');
-    ChecklistId:=TJSONObject(Position).Get('checklistId','');
+    ChecklistId:='';
+    if WholeChecklist then CardId:=TJSONObject(Snapshot).Get('value','')
+    else
+    begin
+      Position:=TJSONObject(Snapshot).Find('value');
+      if not (Position is TJSONObject) then Exit;
+      CardId:=TJSONObject(Position).Get('cardId','');
+      ChecklistId:=TJSONObject(Position).Get('checklistId','');
+    end;
     BoardId:=Row.Get('boardId','');
-    if (CardId='') or (ChecklistId='') or (BoardId='') or (Pos(#0,CardId+ChecklistId+BoardId)>0) then Exit;
-    Names:=Db.Query('SELECT l.title FROM checklists l JOIN cards c ON c.id=l.cardId WHERE l.id='+QuotedStr(ChecklistId)+
-      ' AND c.id='+QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+' AND c.deletedAt IS NULL'+
-      ' AND (l.boardId IS NULL OR l.boardId=c.boardId) AND (NOT EXISTS(SELECT 1 FROM board_members m WHERE '+
+    if (CardId='') or (BoardId='') or (Pos(#0,CardId+ChecklistId+BoardId)>0) then Exit;
+    SelectTitle:='SELECT c.title FROM cards c';
+    ChecklistScope:='';
+    if not WholeChecklist then
+    begin
+      if ChecklistId='' then Exit;
+      SelectTitle:='SELECT l.title FROM cards c JOIN checklists l ON l.cardId=c.id';
+      ChecklistScope:=' AND l.id='+QuotedStr(ChecklistId)+' AND (l.boardId IS NULL OR l.boardId=c.boardId)';
+    end;
+    Names:=Db.Query(SelectTitle+' WHERE c.id='+QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+
+      ' AND c.deletedAt IS NULL'+ChecklistScope+' AND (NOT EXISTS(SELECT 1 FROM board_members m WHERE '+
       'm.boardId=c.boardId AND m.userId='+QuotedStr(UserId)+' AND m.isActive=1 AND '+
       '(m.isNormalAssignedOnly=1 OR m.isCommentAssignedOnly=1 OR m.isReadAssignedOnly=1)) OR '+
       'EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId='+QuotedStr(UserId)+'));');
@@ -18593,7 +18605,9 @@ begin
     end;
   end;
   if (Row.Get('entityType','')='checklistItem') and (Values.Get('field','')='checklistPosition') then
-    Exit(ChecklistName(Row.Find('previousContent'))+' '#$E2#$86#$92' '+ChecklistName(Values));
+    Exit(ChecklistLocationName(Row.Find('previousContent'),False)+' '#$E2#$86#$92' '+ChecklistLocationName(Values,False));
+  if (Row.Get('entityType','')='checklist') and (Values.Get('field','')='checklistCard') then
+    Exit(ChecklistLocationName(Row.Find('previousContent'),True)+' '#$E2#$86#$92' '+ChecklistLocationName(Values,True));
   if ((Row.Get('entityType', '') = 'attachment') and (Values.Get('field', '') = 'name')) or
     ((Row.Get('entityType', '') = 'card') and (Values.Get('field', '') = 'description')) or
     ((Row.Get('entityType', '') = 'comment') and (Values.Get('field', '') = 'text')) or
