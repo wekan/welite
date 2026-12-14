@@ -92,6 +92,7 @@ begin
     if Spec.Get('table','')='lists' then
     begin
       Plain.Delete('syncSource');
+      Plain.Delete('importSyncStatus');
       Plain.Delete('syncRevision');
       Plain.Delete('syncCredentialGeneration');
       Plain.Delete('syncCredentialFence');
