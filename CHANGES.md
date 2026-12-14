@@ -2,6 +2,8 @@
 
 ## PDF search indexing
 
+- Reserve a share of the existing ten-second PDF extraction limit for each available fallback. A hung Poppler process no longer prevents MuPDF from trying. Verified on macOS with a controlled hanging extractor.
+
 - The macOS PDFKit test verifies that accented text on either side of a blank page is joined with one newline and returned at the exact UTF-8 byte limit and rejected when the limit is one byte smaller.
 
 - The macOS PDF indexing test verifies that a timed-out extractor discards partial text and removes its temporary input.

@@ -79,8 +79,17 @@ function ReadPdfSearchText(Input: TStream; Limit: Integer): string;
 const
   TimeoutMs = 10000;
 var Source: TPrivateTempStream;
-  Path, Poppler, MuPDF: string; Started: QWord;
+  Path, Poppler, MuPDF: string; Deadline: QWord;
+  RemainingExtractors: Integer;
   Buffer: array[0..8191] of Byte;
+
+  function AttemptDeadline(Count: Integer): QWord;
+  var NowTick: QWord;
+  begin
+    NowTick := GetTickCount64;
+    if NowTick >= Deadline then Exit(Deadline);
+    Result := NowTick + (Deadline - NowTick) div Count;
+  end;
 
   function FindExtractor(const Name: string): string;
   {$IFDEF UNIX}
@@ -112,12 +121,12 @@ var Source: TPrivateTempStream;
     if Result > 0 then Result := Pipe.Read(Buffer, Result);
   end;
 
-  function Extract(const Executable: string; Engine: TPdfExtractor): string;
+  function Extract(const Executable: string; Engine: TPdfExtractor; Deadline: QWord): string;
   var Child: TProcess; Text: TMemoryStream;
     Active: Boolean; OutBytes, ErrBytes: Integer;
   begin
     Result := '';
-    if Executable = '' then Exit;
+    if (Executable = '') or (GetTickCount64 >= Deadline) then Exit;
     Child := nil;
     Text := nil;
     try
@@ -156,7 +165,7 @@ var Source: TPrivateTempStream;
         Text := TMemoryStream.Create;
         Child.Execute;
         repeat
-          if GetTickCount64 - Started >= TimeoutMs then Exit;
+          if GetTickCount64 >= Deadline then Exit;
           Active := Child.Running;
           OutBytes := ReadAvailable(Child.Output);
           if OutBytes > Limit - Text.Size then Exit;
@@ -206,14 +215,19 @@ begin
       Path := Source.ReleaseFile;
       FreeAndNil(Source);
 
-      Started := GetTickCount64;
-      Result := Extract(Poppler, pePoppler);
-      if (Result = '') and (GetTickCount64 - Started < TimeoutMs) then
-        Result := Extract(MuPDF, peMuPDF);
+      Deadline := GetTickCount64 + TimeoutMs;
+      RemainingExtractors := Ord(Poppler <> '') + Ord(MuPDF <> '') {$IFDEF DARWIN}+ 1{$ENDIF};
+      if Poppler <> '' then
+      begin
+        Result := Extract(Poppler, pePoppler, AttemptDeadline(RemainingExtractors));
+        Dec(RemainingExtractors);
+      end;
+      if (Result = '') and (MuPDF <> '') then
+        Result := Extract(MuPDF, peMuPDF, AttemptDeadline(RemainingExtractors));
       {$IFDEF DARWIN}
-      if (Result = '') and (GetTickCount64 - Started < TimeoutMs) then
-        Result := Extract(ExpandFileName(ParamStr(0)), pePDFKit)
-      {$ENDIF};
+      if (Result = '') and (GetTickCount64 < Deadline) then
+        Result := Extract(ExpandFileName(ParamStr(0)), pePDFKit, Deadline);
+      {$ENDIF}
     except
       on E: Exception do Result := ''; // The original upload remains available.
     end;
