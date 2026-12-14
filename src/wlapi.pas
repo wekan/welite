@@ -461,7 +461,7 @@ const
 type
   TCardPoker = record
     Present, CanVote, Enabled, Ended: Boolean;
-    Question, Voted, EndedEstimate: string;
+    Question, Voted, EndedEstimate, Deadline: string;
     Counts: array[0..9] of Integer;
     Voters: array[0..9] of TWLRows;
   end;
@@ -25487,7 +25487,8 @@ begin
     'COALESCE(json_extract(extra_json,''$.poker.allowNonBoardMembers''),0),'+CardEndedSql('poker')+','+Voted+
     ',CASE WHEN json_type(extra_json,''$.poker.estimation'') IN (''text'',''integer'',''real'') '+
     'THEN json_extract(extra_json,''$.poker.estimation'') ELSE '''' END,'+
-    'COALESCE(json_type(extra_json,''$.poker.question'')=''true'',0)'+Counts+
+    'COALESCE(json_type(extra_json,''$.poker.question'')=''true'',0),'+
+    'COALESCE(extra_json -> ''$.poker.end'',''null'')'+Counts+
     ' FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND json_valid(extra_json);');
   if Length(Rows)<>1 then Exit;
   Result.Enabled:=Rows[0][5]='1';
@@ -25496,13 +25497,14 @@ begin
   Result.Question:=Rows[0][0];
   Result.Voted:=Rows[0][3];
   Result.Ended:=Rows[0][2]='1';
+  Result.Deadline:=Rows[0][6];
   if Result.Ended then
   begin
     Result.EndedEstimate:=Rows[0][4];
     if not Minicard then
       for i:=0 to High(POKER_FIELDS) do
       begin
-        Result.Counts[i]:=StrToIntDef(Rows[0][6+i],0);
+        Result.Counts[i]:=StrToIntDef(Rows[0][7+i],0);
         if (Result.Counts[i]>0) and EnabledBoardMember(Db,BoardId,UserId) then
           Result.Voters[i]:=Db.Query('SELECT u.username FROM cards c, json_each(c.extra_json,''$.poker.'+
             POKER_FIELDS[i]+''') v JOIN users u ON u.id=v.value WHERE c.boardId='+QuotedStr(BoardId)+

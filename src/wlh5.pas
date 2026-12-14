@@ -4977,6 +4977,14 @@ begin
       Result := Result + '<p class="poker-estimate">' + E(Words.Text('scrum-estimate', 'Estimate')) +
         ' <span class="poker-estimate-value">' + E(P.EndedEstimate) + '</span></p>';
   end;
+  if P.Present and BoardOwnAdmin(Db, UserId, BoardId) then
+    Result := Result + '<form class="js-poker-deadline" data-card="' + HtmlAttr(CardId) + '"><label>' +
+      E(Words.Text('editPokerEndDatePopup-title', 'Change Planning Poker vote end date')) +
+      '<input type="datetime-local" name="deadline" data-poker-deadline="' + HtmlAttr(P.Deadline) +
+      '"></label><button type="submit">' + E(Words.Text('save', 'Save')) + '</button>' +
+      IfThen(P.Deadline <> 'null', '<button type="button" class="js-poker-clear-deadline" data-card="' +
+        HtmlAttr(CardId) + '">' + E(Words.Text('blockly-FIELD_BITMAP_BUTTON_LABEL_CLEAR', 'Clear')) + '</button>', '') +
+      '</form>';
   if BoardOwnAdmin(Db, UserId, BoardId) then
     if not P.Present then
       Result := Result + '<div class="poker-setup"><label><input class="js-poker-allow-guests" type="checkbox"> ' +

@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Edit Planning Poker deadlines from the card. Admins can view, update or clear an existing deadline. The focused macOS WebKit test passed in both apps and covers clearing a saved deadline.
+
 - Set a deadline during Planning Poker setup. The focused macOS WebKit test passed in both apps and verifies the deadline is recorded in History.
 
 - Choose guest access when enabling Planning Poker. Board admins can allow signed-in non-members on boards those users can read. The focused macOS WebKit test passed in both apps.
