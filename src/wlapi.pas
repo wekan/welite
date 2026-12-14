@@ -11692,7 +11692,7 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
 function PivotalImport(const Source: TJSONData): TJSONObject;
 var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards,Dependencies: TJSONArray;
-  I,J,K,P,TaskIndex,BlockerIndex: Integer; TaskStatuses,BlockerStatuses:array of Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
+  I,J,K,P,TaskIndex,BlockerIndex,PullRequestCount,BranchCount: Integer; TaskStatuses,BlockerStatuses:array of Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
   Unfinished,Seen,StoryIds:TStringList; HasStoryPoints:Boolean; Estimate:Double; Decimal:TFormatSettings; PriorityPattern,BlockerRef:TRegExpr;
   function StoryCell(Column:Integer):string;
   begin
@@ -11726,11 +11726,15 @@ var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, Iteratio
     if Year<100 then Inc(Year,1900);
     if TryEncodeDate(Year,Month,Day,DateValue) then Row.Add(Key,FormatDateTime('yyyy-mm-dd',DateValue));
   end;
-  procedure ReportBlockerLoss(const Reason:string);
+  procedure ReportRowLoss(const Column,Reason:string);
   begin
     if Length(PlanningLosses)<12000 then
-      PlanningLosses:=PlanningLosses+'/row/'+IntToStr(I+1)+'/Blocker/'+IntToStr(BlockerIndex)+
-        ': '+Reason+LineEnding;
+      PlanningLosses:=PlanningLosses+'/row/'+IntToStr(I+1)+'/'+Column+': '+Reason+LineEnding;
+  end;
+
+  procedure ReportBlockerLoss(const Reason:string);
+  begin
+    ReportRowLoss('Blocker/'+IntToStr(BlockerIndex),Reason);
   end;
   procedure AddNamed(Rows: TJSONArray; const Id, Field, Value: string);
   var C: Integer;
@@ -11878,11 +11882,13 @@ begin
           AddNamed(Labels,Key,'name',Key); Tags.Add(Key);
         end;
         Dependencies:=TJSONArray.Create; Card.Add('cardDependencies',Dependencies);
-        CheckId:=''; TaskIndex:=0; BlockerIndex:=0;
+        CheckId:=''; TaskIndex:=0; BlockerIndex:=0; PullRequestCount:=0; BranchCount:=0;
         for J:=0 to Csv.ColCount[0]-1 do
         begin
           Key:=Trim(Csv.Cells[J,0]); Note:=StoryCell(J);
-          if SameText(Key,'Task') then
+          if (Note<>'') and SameText(Key,'Pull Request') then Inc(PullRequestCount)
+          else if (Note<>'') and SameText(Key,'Git Branch') then Inc(BranchCount)
+          else if SameText(Key,'Task') then
           begin
             Inc(TaskIndex);
             if Note='' then Continue;
@@ -11941,6 +11947,10 @@ begin
             Comment.Add('userId',ImportAuthorIdentity(Authors,Author));
           end;
         end;
+        if PullRequestCount>0 then
+          ReportRowLoss('pull request',IntToStr(PullRequestCount)+' Pivotal Tracker pull request(s) of this story are not imported');
+        if BranchCount>0 then
+          ReportRowLoss('git branch',IntToStr(BranchCount)+' Pivotal Tracker git branch(es) of this story are not imported');
       end;
       if HasStoryPoints then
       begin
