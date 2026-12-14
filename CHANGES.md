@@ -658,6 +658,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## GitLab planning export
 
+- The GitLab importBoard method honors the Scrum selection in importFields. The shared regression verified that excluding Scrum keeps issues and skips iterations, milestones and their card assignments. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f5864989b32fbd78045f83795156dbcfc59cbe6f).
+
 - GitLab export omits dates when an iteration or milestone ends before it starts and preserves the assignment. The test also verifies that one-day iterations and milestones keep both dates and that cancelled planning is omitted. The shared macOS WebKit test passed in both apps.
 
 ## Linear CSV export
