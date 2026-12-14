@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Bulk export
 
+- A shared macOS WebKit test verified that repeated board IDs in a bulk request produce one Excel sheet and one Markdown ZIP entry for the selected board.
+
 - A shared macOS WebKit test verified that Excel and Markdown bulk requests targeting only an inaccessible board return HTTP 404 with an empty skipped list and do not disclose the board title.
 
 - A shared macOS WebKit test verified that selecting only an assigned-cards-only board returns HTTP 404 with “No board to export” and no Excel or Markdown download. The response now includes the skipped board and reason, matching WeKan’s bulk export error format.
