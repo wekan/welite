@@ -144,6 +144,7 @@ begin
         end;
       end;
       if Entity='EOF' then begin Ended:=True; Break; end;
+      if InPolyline and not MatchStr(Entity,['VERTEX','SEQEND']) then Exit;
       if Entity='SECTION' then Inside:=Fields.Values['2']='ENTITIES'
       else if Entity='ENDSEC' then Inside:=False;
       if not Inside then Continue;
@@ -179,7 +180,7 @@ begin
       end;
     end;
   finally Fields.Free; Lines.Free; end;
-  if not Ended or Inside or not Valid or (Length(Paths)=0) then Exit;
+  if not Ended or Inside or InPolyline or not Valid or (Length(Paths)=0) then Exit;
   XMin:=Infinity; XMax:=-Infinity; YMin:=Infinity; YMax:=-Infinity;
   for I:=0 to High(Paths) do
     for P in Paths[I] do
