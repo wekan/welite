@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify unsupported logo files leave the selection intact. The focused test passed in both apps on macOS WebKit and checks that rejecting a text file leaves the selected PNG available to save.
+
 - Select local logo images in Admin Appearance. The editor saves selected images as data URLs. The focused macOS WebKit test passed in both apps and verifies PNG selection and rendering on the sign-in page and header.
 
 - Choose contrasting text for sign-in instructions. The focused test passed in both apps on macOS WebKit and verifies white text on a dark background and black text on a light background.
