@@ -22819,7 +22819,7 @@ begin
 end;
 
 function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string):Integer;
-var Source,Target,Checklist,Items,Sql,Stamp,CopyId:string;
+var Source,Target,Checklist,Items,Sql,Stamp,CopyId:string; Before,After:TJSONObject;
 begin
   if (ChecklistId='') or (DestinationBoard='') or (DestinationCard='') then
   begin Error:='Checklist or destination missing';Exit(400);end;
@@ -22855,6 +22855,18 @@ begin
       ' AND json_extract(data_json,''$.checklistId'')='+QuotedStr(ChecklistId)+'; ';
   if not T.Db.Exec(Sql+'UPDATE cards SET modifiedAt='+Stamp+' WHERE id IN ('+Source+','+Target+'); COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not transfer checklist';Exit(409);end;
+  if not CopyList and (BoardId=DestinationBoard) then
+  begin
+    Before:=TJSONObject.Create(['field','checklistCard','value',CardId]);
+    After:=TJSONObject.Create(['field','checklistCard','value',DestinationCard]);
+    try
+      try
+        RecordHistoryRow(T.Db,UserId,BoardId,'checklist',ChecklistId,'checklists','moved',Before,After,'','',DestinationCard);
+      except
+        // History never fails the transfer it records.
+      end;
+    finally Before.Free;After.Free;end;
+  end;
 end;
 
 function ValidViewTitle(const Title:string):Boolean;

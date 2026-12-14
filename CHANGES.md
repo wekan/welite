@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Moving a whole checklist to another card on the same board records the source and destination in History. The shared macOS WebKit test passed in both apps.
+
 - Checklist item reorder entries show both the previous and new positions. The shared macOS WebKit test passed in both apps.
 
 - Checklist item move entries show the source and destination checklist names. The shared macOS WebKit test passed in both apps.
