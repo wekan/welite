@@ -618,6 +618,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
+- The shared Taiga import test verifies that a valid sprint start date is retained when the end date is malformed, and that the report identifies the invalid end date field. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c42d73b863b16a4db157cca8243fee574ef823c2).
+
 - The shared Taiga test verifies that import retains the story assignment when reversed sprint dates are omitted, and re-export leaves out the undated milestone. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e5576cb95e3600d377c82dec284e64e963745cf4).
 
 - Taiga imports preserve planned sprints with reversed date ranges, omit the invalid dates and explain the omission in the import report. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/5ac1d10b9ef07b000be89cee42d5f08d7b08f74d).
