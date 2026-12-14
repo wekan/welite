@@ -2729,7 +2729,7 @@ begin
               Milestone:=Releases.Objects[J];
               if (Milestone.Get('_id','')<>Key) or (Milestone.Get('state','')='cancelled') then Continue;
               MilestoneName:=Milestone.Get('name','');
-              if MilestoneName<>'' then MilestoneId:=Key;
+              if MilestoneName<>'' then MilestoneId:=Milestone.Get('linearMilestoneId',Key);
               Break;
             end;
         end;

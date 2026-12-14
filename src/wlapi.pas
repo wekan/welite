@@ -3826,6 +3826,8 @@ begin
         if Row[10]<>'' then Document.Add('openProjectVersionSharing',Row[10]);
       end;
       if SprintsOnly and (Row[7]='taiga') then Document.Add('taigaSlug',Row[8]);
+      if (CollectionName='scrumReleases') and (Row[7]='linear') and (Row[8]<>'') then
+        Document.Add('linearMilestoneId',Row[8]);
       if Jira then
       begin
         Document.Add(LifecycleField,PlanningDate(Row[6]));
