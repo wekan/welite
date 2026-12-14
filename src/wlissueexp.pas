@@ -1936,7 +1936,7 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
 
   procedure AddPlanning(const CollectionName, ID, PropertyName:string; Sprint:Boolean);
   var Data:TJSONArray; Source, Target:TJSONObject; K, StateCode:Integer;
-    State, DateText:string;
+    State, StartDay, EndDay:string;
   begin
     if ID='' then Exit;
     Data:=Board.Get(CollectionName,TJSONArray(nil));
@@ -1960,10 +1960,13 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
         Target.Add('description',Source.Get('notes',''));
         Target.Add('state',IfThen(State='released','closed','active'));
       end;
-      DateText:=Source.Get('plannedStart','');
-      if DateText<>'' then Target.Add('start_date',Copy(DateText,1,10));
-      DateText:=Source.Get('plannedEnd','');
-      if DateText<>'' then Target.Add('due_date',Copy(DateText,1,10));
+      StartDay:=Copy(Source.Get('plannedStart',''),1,10);
+      EndDay:=Copy(Source.Get('plannedEnd',''),1,10);
+      if (StartDay='') or (EndDay='') or (StartDay<=EndDay) then
+      begin
+        if StartDay<>'' then Target.Add('start_date',StartDay);
+        if EndDay<>'' then Target.Add('due_date',EndDay);
+      end;
       Exit;
     end;
   end;
