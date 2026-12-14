@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Show configured Help in the member menu. The focused test passed in both apps on macOS WebKit and verifies the saved destination and new-tab behavior.
+
 - Configure the custom Help destination. The focused test passed in both apps on macOS WebKit and verifies the saved destination and external link attributes in the signed-in header.
 
 - Verify rendered sign-in background and invalid color fallback. The focused test passed in both apps on macOS WebKit and checks the computed color before and after an invalid stored value.

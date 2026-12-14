@@ -1850,6 +1850,9 @@ begin
       '<li><a class="board-header-btn js-open-archived-board" href="/allboards/archive"><i class="fa fa-archive"></i> ' +
       E(Words.Text('archives', 'Archives')) + '</a></li>' +
       '<li><a class="js-edit-profile" href="#"><i class="fa fa-user"></i> ' + E(Words.Text('edit-profile', 'Edit Profile')) + '</a></li>' +
+      IfThen(StartsStr('https://',HelpLink) or StartsStr('http://',HelpLink),
+        '<li><a class="js-member-custom-help" href="'+HtmlAttr(HelpLink)+'" target="_blank" rel="noopener noreferrer">'+
+        E(Words.Text('help','Help'))+'</a></li>', '') +
       IfThen(SupportEnabled, '<li><a href="/support">'+E(Words.Text('support','Support'))+'</a></li>', '') +
       '<li><a href="/profile#notification-settings">'+E(Words.Text('notifications','Notifications'))+'</a></li>' +
       '<li><a href="/profile/history"><i class="fa fa-history"></i> ' + E(Words.Text('history', 'History')) + '</a></li>' +
