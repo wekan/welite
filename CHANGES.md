@@ -590,6 +590,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- Pivotal CSV import reports unsupported columns. The shared regression verified that an extra column appears in the report without creating a custom field. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/2f270adb861b8b30312c4809825ed7596bbdce18).
+
 - Pivotal CSV import reports stories skipped because they lack a title. The shared regression verified that the other stories still import in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9e41abcadd8fe6a0e878185f74cb0b6eca6e6784).
 
 - Pivotal CSV import reports invalid story dates. The shared regression verified that an impossible deadline appears in the report and leaves the card due date unset in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/77a8196e3da8433ebd1d98bed518530004e97d94).

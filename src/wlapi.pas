@@ -11783,17 +11783,27 @@ begin
       I:=0;
       if not SameText(Cell('Title'),'Title') or not SameText(Cell('Current State'),'Current State') then
         raise EConvertError.Create('Missing Pivotal Tracker CSV columns');
+      PlanningLosses:='';
       for J:=0 to Csv.ColCount[0]-1 do
-        if SameText(Trim(Csv.Cells[J,0]),'Task Status') then
+      begin
+        Key:=LowerCase(Trim(Csv.Cells[J,0]));
+        if Key='task status' then
         begin
           SetLength(TaskStatuses,Length(TaskStatuses)+1);
           TaskStatuses[High(TaskStatuses)]:=J;
         end
-        else if SameText(Trim(Csv.Cells[J,0]),'Blocker Status') then
+        else if Key='blocker status' then
         begin
           SetLength(BlockerStatuses,Length(BlockerStatuses)+1);
           BlockerStatuses[High(BlockerStatuses)]:=J;
-        end;
+        end
+        else if not MatchStr(Key,['','id','title','labels','iteration','iteration start','iteration end',
+          'type','estimate','priority','current state','created at','accepted at','deadline','requested by',
+          'description','url','owned by','blocker','comment','task','pull request','git branch']) and
+          (Length(PlanningLosses)<12000) then
+          PlanningLosses:=PlanningLosses+'/columns/'+Key+': Pivotal Tracker does not write a "'+Key+
+            '" column; it is not imported'+LineEnding;
+      end;
       Board:=TJSONObject.Create(['title','Pivotal Tracker stories']); Result.Add('board',Board);
       Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
@@ -11825,7 +11835,7 @@ begin
       Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
         'sprints',Sprints,'releases',TJSONArray.Create,'cards',PlanningCards]);
       Board.Add('scrumTransfer',Transfer);
-      PlanningLosses:=''; HasStoryPoints:=False;
+      HasStoryPoints:=False;
       for I:=1 to Csv.RowCount-1 do
       begin
         Title:=Cell('Title');
