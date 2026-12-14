@@ -1049,7 +1049,7 @@ begin
   if not IsSunRasterExtension(Ext) and (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
     (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.cur') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
     (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') and
-    (Ext <> '.pfm') and (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg')
+    (Ext <> '.pfm') and (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg') and (Ext <> '.jpe') and (Ext <> '.jfif')
     {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} and (Ext <> '.gif') and (Ext <> '.tif') and (Ext <> '.tiff') {$ENDIF} then Exit;
   Position := Input.Position;
   try
@@ -1072,7 +1072,7 @@ begin
     end
     else
     {$ENDIF}
-    if (Ext = '.png') or (Ext = '.jpg') or (Ext = '.jpeg') then
+    if (Ext = '.png') or (Ext = '.jpg') or (Ext = '.jpeg') or (Ext = '.jpe') or (Ext = '.jfif') then
     begin
       if Ext = '.png' then MediaType := 'image/png' else MediaType := 'image/jpeg';
       if ValidatePhoto(Input, MediaType) then Result := MediaType;

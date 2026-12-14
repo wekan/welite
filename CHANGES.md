@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Preview JPEG attachments with JFIF and JPE extensions. The shared macOS WebKit test passed in both apps for generic uploads, thumbnails, Excel embedding and byte-for-byte original downloads.
+
 - Use Boolean completion values in Vikunja archives. The shared macOS WebKit test passed in both apps and verifies Boolean completion, numeric priority, bounded progress and escaped custom notes.
 
 - Export selected custom fields in Wrike workbooks. The shared macOS WebKit test passed in both apps and verifies normalized priority, duration, typed values and reserved columns.
