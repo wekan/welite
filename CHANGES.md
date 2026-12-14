@@ -2,6 +2,8 @@
 
 ## String Template regex
 
+- Portable String Template regex accepts zero-minimum and open-ended quantifiers on nested noncapturing alternatives whose branches consume text, within the existing work budget. The Pascal suite passed with PCRE2 loading disabled and the shared open-ended case passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/6c1b61b90034501868351ec9001bb100c98e3294).
+
 - Shared macOS WebKit coverage verifies wide nested String Template repeats on minicards and card details in Weddy and WeLite. Weddy expands small noncapturing group counts when RE2 rejects their combination with long inner runs. [Shared test](https://github.com/wekan/weddy/commit/290369b954c1282075f6fddf9f3cb1cdc9f479c4).
 
 - Portable String Template regex supports positive bounded quantifiers on nested noncapturing alternatives in literal sequences. The Pascal suite passed with PCRE2 loading disabled, and a shared macOS WebKit test passed on both apps. [Shared test](https://github.com/wekan/weddy/commit/d6da139eac102ae2d3018c2e8a1417568b501a80).
