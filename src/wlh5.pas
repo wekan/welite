@@ -1510,7 +1510,9 @@ begin
     '<input type="number" name="headerHeight" min="1" max="32767" value="'+
     HtmlAttr(SharedSettingText(Db,'customTopLeftCornerLogoHeight'))+'"></label><label>'+
     E(Words.Text('text-below-custom-login-logo','Text below custom login logo'))+'<textarea name="content">'+
-    E(SharedSettingText(Db,'textBelowCustomLoginLogo'))+'</textarea></label>'+
+    E(SharedSettingText(Db,'textBelowCustomLoginLogo'))+'</textarea></label><label>'+
+    E(Words.Text('login-background-color','Login page background color'))+'<input name="loginBackground" placeholder="#1b365d" value="'+
+    HtmlAttr(SharedSettingText(Db,'loginBackgroundColor'))+'"></label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
   Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
@@ -1618,13 +1620,13 @@ begin
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
-          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and
+          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
-        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or
+        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or
           (Name = 'customLoginLogoLinkUrl') or (Name = 'customTopLeftCornerLogoLinkUrl') or (Name = 'customTopLeftCornerLogoHeight') or
           (Name = 'customLoginLogoImageUrl') or (Name = 'customTopLeftCornerLogoImageUrl') then
         begin
@@ -1923,9 +1925,20 @@ begin
       SharedSettingOn(Db,'alwaysShowCodeAsText'));
 end;
 
-function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''): string;
+function SignInBackground(Db:TWLDb):string;
+var Color:string; I:Integer;
 begin
-  Result := '<div class="auth-layout"><div class="auth-dialog at-form">' +
+  Result:='';
+  Color:=Trim(SharedSettingText(Db,'loginBackgroundColor'));
+  if not (Length(Color) in [4,7]) or (Color[1]<>'#') then Exit;
+  for I:=2 to Length(Color) do
+    if not (Color[I] in ['0'..'9','a'..'f','A'..'F']) then Exit;
+  Result:=' style="background-color:'+Color+'"';
+end;
+
+function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const Background:string = ''): string;
+begin
+  Result := '<div class="auth-layout"'+Background+'><div class="auth-dialog at-form">' +
     LinkLogo(IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan">', ''), LogoLink) +
     IfThen(LoginTextHtml<>'','<section class="textBelowCustomLoginLogo"><div class="viewer">'+LoginTextHtml+'</div></section>','') +
     '<h1 class="at-title">' + E(Words.Text('log-in', 'Log In')) + '</h1>';
@@ -19716,7 +19729,7 @@ begin
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
         SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'),
-          SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'))));
+          SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'),SignInBackground(T.Db))));
       Exit;
     end;
     if Path = '/register' then
@@ -19972,7 +19985,7 @@ begin
 end;
 
 procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Username: string);
-var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml, LogoLink: string;
+var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml, LogoLink, Background: string;
 begin
   Language := ViewerLanguage(nil, Default(TWLSession), Request);
   Logo := '';
@@ -19982,11 +19995,12 @@ begin
     Logo := SiteLogo(T.Db, 'customLoginLogoImageUrl');
     LoginTextHtml := SignInText(T.Db);
     LogoLink := SharedSettingText(T.Db,'customLoginLogoLinkUrl');
+    Background := SignInBackground(T.Db);
   end;
   Words := TWLTranslator.Create(Language);
   try
     SendPage(Response, 403, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink)));
+      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink, Background)));
   finally
     Words.Free;
   end;

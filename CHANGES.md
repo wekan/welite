@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Configure sign-in background color from Admin Appearance. The focused test passed in both apps on macOS WebKit and verifies the saved hexadecimal color on the anonymous sign-in page.
+
 - Verify the rendered header logo height. The focused test passed in both apps on macOS WebKit and checks the computed image height.
 
 - Configure header logo height from Admin Appearance. The focused test passed in both apps on macOS WebKit and verifies the saved height on the header image.
