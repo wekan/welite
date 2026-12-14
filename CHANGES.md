@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- [Copy rendered code blocks from card comments](https://github.com/wekan/caddy-wekan-plugin/commit/d0294106fee9a8a07dbdeb33fb162ace715853c8). Shared macOS WebKit coverage posts a comment, copies its code and verifies confirmation without opening the comment editor.
+
 - [Verify code copy controls honor plain-source display](https://github.com/wekan/weddy/commit/e04f61fe6a0af2f18eff6ef75181c3c9ba7ac67a). Both apps preserve Markdown fences and omit copy controls in plain-source descriptions, and restore the control when formatted display is enabled again.
 
 - [Report code-copy success and failure](https://github.com/wekan/caddy-wekan-plugin/commit/471caf46b4b2f636aff099a183f7b76f0a020142). The card description announces the outcome and permits another attempt if copying fails. Shared macOS WebKit coverage exercises both clipboard API outcomes. [A separate test copies and pastes a code block using the real WebKit clipboard.](https://github.com/wekan/weddy/commit/f17e40601e217833f0d3fb0befd3cafa962af77d)

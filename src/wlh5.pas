@@ -2528,7 +2528,9 @@ function CommentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId,
 var R: TWLRows; i: Integer; Shown: string;
 begin
   Result := '<h3 class="card-details-item-title js-toggle-card-section" data-section="comments"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
-    '<i class="fa fa-comment-o" aria-hidden="true"></i> ' + E(Words.Text('comments', 'Comments')) + '</button></h3><div class="comments">';
+    '<i class="fa fa-comment-o" aria-hidden="true"></i> ' + E(Words.Text('comments', 'Comments')) + '</button></h3><div class="comments" data-copy-code-label="'+
+    HtmlAttr(Words.Text('copy-to-clipboard','Copy to clipboard'))+'" data-copy-code-success="'+
+    HtmlAttr(Words.Text('copied','Copied!'))+'" data-copy-code-error="'+HtmlAttr(Words.Text('error','Error'))+'">';
   if CanComment then
     Result := Result + '<div class="new-comment js-new-comment"><form class="js-new-comment-form" method="post" action="/b/' +
       HtmlAttr(HTTPEncode(BoardId)) + '/cards/' + HtmlAttr(HTTPEncode(CardId)) + '/comments" up-submit up-target=".board-wrapper">' +

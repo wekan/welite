@@ -7428,8 +7428,8 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
 })();
 
 // Copy rendered code without opening the surrounding description editor.
-up.compiler('.card-details-group-description .viewer pre > code', function (code) {
-  var section = code.closest('.card-details-group-description');
+up.compiler('.card-details [data-copy-code-label] .viewer pre > code', function (code) {
+  var section = code.closest('[data-copy-code-label]');
   if (!navigator.clipboard || !navigator.clipboard.writeText) return;
   var button = document.createElement('button');
   button.type = 'button';
