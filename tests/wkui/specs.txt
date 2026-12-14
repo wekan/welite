@@ -235,8 +235,7 @@ minicard-dates-width-6834.e2e.js
 minicard-filled-custom-fields-6811.e2e.js
 weddy-specs/minicard-checklist-fold.e2e.js
 weddy-specs/minicard-flow.e2e.js
-card-flow-fields.e2e.js: off until the board turns them on (negative)
-card-flow-fields.e2e.js: a card is blocked with a reason, classed, prioritised and scored
+card-flow-fields.e2e.js
 46-card-creator-default.e2e.js
 75-linked-card-same-tab.e2e.js
 minicard-checklist-reorder.e2e.js

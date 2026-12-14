@@ -1473,7 +1473,7 @@ begin
 end;
 
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;
-var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer;
+var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse, ListTitle, Forecast, FlowBlocked, FlowClass, FlowMoscow, FlowWSJF: Boolean; i: Integer;
   function Flag(const Name: string): Boolean;
   var V: TJSONData;
   begin
@@ -1494,6 +1494,7 @@ var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardColl
   end;
 begin
   MinicardMenu := True; MinicardCollapse := True; ListTitle := True; Forecast := True;
+  FlowBlocked := True; FlowClass := True; FlowMoscow := True; FlowWSJF := True;
   Id := ''; Format := ''; DateOn := False; Logo := False;
   Doc := nil;
   try
@@ -1512,6 +1513,10 @@ begin
       MinicardCollapse := Shown('cardFieldStates.collapse');
       ListTitle := Shown('cardFieldStates.listTitle');
       Forecast := Shown('cardFieldStates.forecast');
+      FlowBlocked := Shown('cardFieldStates.blocked');
+      FlowClass := Shown('cardFieldStates.classOfService');
+      FlowMoscow := Shown('cardFieldStates.moscow');
+      FlowWSJF := Shown('cardFieldStates.wsjf');
     end;
   finally
     Doc.Free;
@@ -1537,6 +1542,13 @@ begin
     MinicardSwitch('collapse', Words.Text('collapse', 'Collapse'), MinicardCollapse) +
     MinicardSwitch('listTitle', Words.Text('list', 'List') + ' ' + Words.Text('title', 'Title'), ListTitle) +
     MinicardSwitch('forecast', Words.Text('forecast', 'Forecast'), Forecast) +
+    '<p class="error js-admin-minicard-error" role="alert" hidden></p></section>'+
+    '<section class="admin-minicard-controls" data-setting="'+HtmlAttr(Id)+'"><h2>'+
+    E(Words.Text('card-field-visibility','Card fields'))+'</h2>'+
+    MinicardSwitch('blocked', Words.Text('card-blocked', 'Blocked'), FlowBlocked) +
+    MinicardSwitch('classOfService', Words.Text('class-of-service', 'Class of service'), FlowClass) +
+    MinicardSwitch('moscow', Words.Text('moscow-priority', 'MoSCoW priority'), FlowMoscow) +
+    MinicardSwitch('wsjf', Words.Text('wsjf-score', 'WSJF score'), FlowWSJF) +
     '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
   Result := Result + '<form class="js-admin-login-text" data-setting="'+HtmlAttr(Id)+'"><label>'+
     E(Words.Text('custom-login-logo-image-url','Custom Login Logo Image URL'))+'<input name="loginLogo" value="'+
@@ -1691,6 +1703,8 @@ begin
         if (Name <> 'hideDateFormat') and (Name <> 'globalDateFormat') and (Name <> 'hideLogo') and (Name <> 'disableAllImport') and
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
+          (Name <> 'cardFieldStates.blocked') and (Name <> 'cardFieldStates.classOfService') and
+          (Name <> 'cardFieldStates.moscow') and (Name <> 'cardFieldStates.wsjf') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
           (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and (Name <> 'hideBoardActivitiesOnAllBoards') and (Name <> 'hideCardCounterList') and (Name <> 'hideBoardMemberList') and
           (Name <> 'customPrivateBoardDesc') and (Name <> 'customPublicBoardDesc') and
@@ -5683,6 +5697,10 @@ begin
     Result.Forecast := Flag('allowsForecastOnMinicard', False);
     Result.ForecastOnCard := Flag('allowsForecastOnCard', True);
     Result.ForecastNow := LocalTimeToUniversal(Now);
+    Result.Blocked := Flag('allowsBlockedOnMinicard', False);
+    Result.ClassOfService := Flag('allowsClassOfServiceOnMinicard', False);
+    Result.Moscow := Flag('allowsMoscowOnMinicard', False);
+    Result.WSJF := Flag('allowsWsjfOnMinicard', False);
     Raw := SharedFirstDocument(Db, 'settings');
     if Raw <> '' then
     begin
@@ -5730,10 +5748,6 @@ begin
     // Off unless the board turns them on.
     Result.CommentCount := Flag('allowsCommentCountOnMinicard', True);
     Result.Comments := Flag('allowsCommentsOnMinicard', False);
-    Result.Blocked := Flag('allowsBlockedOnMinicard', False);
-    Result.ClassOfService := Flag('allowsClassOfServiceOnMinicard', False);
-    Result.Moscow := Flag('allowsMoscowOnMinicard', False);
-    Result.WSJF := Flag('allowsWsjfOnMinicard', False);
     Result.Dependencies := Flag('allowsDependenciesOnMinicard', True);
     Result.Creator := Flag('allowsCreatorOnMinicard', False);
     Result.AttachmentCount := Flag('allowsBadgeAttachmentOnMinicard', False);
@@ -16138,7 +16152,10 @@ begin
     if Code <> 200 then
       SendJsonAnswer(Response, Code, '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Error) + '"}')
     else
+    begin
+      AnnounceToAll;
       SendJsonAnswer(Response, 200, '{"result":1}');
+    end;
     Exit;
   end;
   if IsPreferenceMethod(Name) then

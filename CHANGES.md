@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Add site-wide Flow field visibility switches to Appearance. Shared macOS WebKit coverage verifies that hiding or restoring each Flow field updates open cards and minicards in another browser session. Both test manifests now include the full upstream Flow fields spec.
+
 - Edit Class of Service in opened cards. Shared macOS WebKit coverage verifies editing all four Flow fields together, refusing a second open Expedite card, and freeing the Expedite slot by clearing the first card.
 
 - Edit WSJF components in opened cards. Shared macOS WebKit coverage verifies score recalculation on the card and minicard, clearing an individual component, and rejection of off-scale values.
