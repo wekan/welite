@@ -2793,6 +2793,7 @@ begin
         if Planning<>nil then
         begin
           Key:=Planning.Get('sprintId','');
+          if Key<>'' then CycleName:='';
           if (Key<>'') and (Sprints<>nil) then
           begin
             for J:=0 to Sprints.Count-1 do
