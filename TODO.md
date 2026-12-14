@@ -236,7 +236,7 @@ so a WeKan link opens the same page in WeLite.
   Extend unbounded repeats to nullable bodies with
   more complex capture layouts or alternatives with different consuming widths.
   Extend repeat coverage beyond the current subject-length and memory budgets,
-  including complex lazy ranges with an inner minimum greater than one and
+  including wider lazy ranges with multiple required iterations and
   nullable bodies beyond optional sequences;
   the remaining minicard badges,
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;

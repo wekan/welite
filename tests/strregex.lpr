@@ -1060,5 +1060,7 @@ begin
     '['+StringOfChar('a',600)+']');
   ExpectReplacement(StringOfChar('a',1000)+'!', '^((?:a{1000}b{1000})?){1,1000}!$','','X',
     StringOfChar('a',1000)+'!');
+  ExpectReplacement(StringOfChar('a',599)+'Ab'+StringOfChar('a',599)+'Ab!',
+    '^(?:(?<last>a{600})?b?){2,20}?!$','i','[$<last>]','['+StringOfChar('a',599)+'A]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

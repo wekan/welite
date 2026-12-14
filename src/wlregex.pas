@@ -2964,7 +2964,8 @@ var
               if (BodyIndex=Length(Atoms)) and (GroupSearchAnchor or
                  (GroupWidth<>Atoms[GroupStart].GroupWidth) or Atoms[GroupStart].Lazy or Atoms[GroupStart].Assertion or
                  (Atoms[GroupStart].Kind='R') or (Atoms[GroupStart].OptionalWidth<>0)) and
-                 (OptionalMinWidth=0) then Exit;
+                 (OptionalMinWidth=0) and
+                 not ((RepeatMax<MaxInt) and Atom.Lazy and not GroupSearchAnchor) then Exit;
               // A consuming iteration cannot return to the search start.
               if GroupSearchAnchor then
               begin
