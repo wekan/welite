@@ -2990,7 +2990,7 @@ begin
 end;
 
 function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
-var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected:string; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows;
+var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows;
 
   function ReadValue(const Side,PropertyName:string):TJSONData;
   var Snapshot,Value:TJSONData;
@@ -3017,8 +3017,12 @@ var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected:string; Before,Aft
     end
     else
     begin
-      if (Value.JSONType<>jtNumber) or IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) then Exit;
-      Sql:=CanonicalHistoryValue(Value);
+      if Value is TJSONNull then Sql:='NULL'
+      else
+      begin
+        if (Value.JSONType<>jtNumber) or IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) then Exit;
+        Sql:=CanonicalHistoryValue(Value);
+      end;
     end;
     Result:=True;
   end;
@@ -3050,7 +3054,7 @@ begin
   try
     if Direction='restore' then
     begin
-      Rows:=Db.Query('SELECT extra_json -> '+Path+' FROM cards WHERE '+Scope+';');
+      Rows:=Db.Query('SELECT COALESCE(extra_json -> '+Path+',''null'') FROM cards WHERE '+Scope+';');
       if (Length(Rows)<>1) or (Rows[0][0]='') then Exit(0);
       Current:=GetJSON(Rows[0][0]);
       Before:=Current;
@@ -3059,9 +3063,12 @@ begin
     Expected:='json_extract(extra_json,'+Path+')='+BeforeSql;
     if Before is TJSONBoolean then
       Expected:='json_type(extra_json,'+Path+')='+Q(Before.AsJSON);
+    if Before is TJSONNull then Expected:='json_extract(extra_json,'+Path+') IS NULL';
+    if After is TJSONNull then Expression:='json_remove(extra_json,'+Path+')'
+    else Expression:='json_set(extra_json,'+Path+','+AfterSql+')';
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
       ' AND '+Expected+') THEN 1 ELSE json(''Voting field changed'') END; '+
-      'UPDATE cards SET extra_json=json_set(extra_json,'+Path+','+AfterSql+') WHERE '+Scope+'; COMMIT;') then
+      'UPDATE cards SET extra_json='+Expression+' WHERE '+Scope+'; COMMIT;') then
     begin Db.Exec('ROLLBACK;');Exit(-2);end;
     if Direction='restore' then
     begin

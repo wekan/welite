@@ -9604,14 +9604,26 @@ begin
   Result := 200;
 end;
 
-function SetPokerEstimation(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
-var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp:string;
+function SetPokerEstimation(Db:TWLDb; const UserId:string; Args:TJSONArray; Clear:Boolean; out Answer:string):Integer;
+var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp,Expression:string;
   Rows:TWLRows; Previous,Next:TJSONObject; Estimate:TJSONData;
 begin
   Answer:='{"error":"Match.Error","reason":"Expected a card ID and numeric estimate"}';
-  if (Args.Count<>2) or not (Args.Items[0] is TJSONString) or (Args.Items[1].JSONType<>jtNumber) then Exit(400);
-  CardId:=Args.Strings[0]; Estimate:=Args.Items[1];
-  if (CardId='') or (Pos(#0,CardId)>0) or IsNan(Estimate.AsFloat) or IsInfinite(Estimate.AsFloat) then Exit(400);
+  if Clear then
+  begin
+    if Args.Count<>1 then Exit(400);
+  end
+  else if (Args.Count<>2) or (Args.Items[1].JSONType<>jtNumber) then Exit(400);
+  if not (Args.Items[0] is TJSONString) then Exit(400);
+  CardId:=Args.Strings[0];
+  if (CardId='') or (Pos(#0,CardId)>0) then Exit(400);
+  if Clear then NextValue:='null'
+  else
+  begin
+    Estimate:=Args.Items[1];
+    if IsNan(Estimate.AsFloat) or IsInfinite(Estimate.AsFloat) then Exit(400);
+    NextValue:=Estimate.AsJSON;
+  end;
   Scope:='id='+QuotedStr(CardId)+' AND deletedAt IS NULL';
   Rows:=Db.Query('SELECT boardId,extra_json -> ''$.poker.estimation'' FROM cards WHERE '+Scope+';');
   Answer:='{"error":"not-found","reason":"Card not found"}';
@@ -9622,16 +9634,17 @@ begin
     not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'cards.setPokerEstimation') then Exit(403);
   Prior:=Rows[0][1];
   if Prior='' then Prior:='null';
-  NextValue:=Estimate.AsJSON;
   if Prior=NextValue then begin Answer:='{"result":0}'; Exit(200);end;
   Scope:=Scope+' AND boardId='+QuotedStr(BoardId);
   Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+
     ' AND COALESCE(extra_json -> ''$.poker.estimation'',''null'')='+QuotedStr(Prior)+')';
   Stamp:='strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')';
-  Mutation:='UPDATE cards SET extra_json=json_set(extra_json,''$.poker.estimation'',json('+QuotedStr(NextValue)+
-    ')),modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE '+Scope+'; ';
+  if Clear then Expression:='json_remove(extra_json,''$.poker.estimation'')'
+  else Expression:='json_set(extra_json,''$.poker.estimation'',json('+QuotedStr(NextValue)+'))';
+  Mutation:='UPDATE cards SET extra_json='+Expression+',modifiedAt='+Stamp+
+    ',dateLastActivity='+Stamp+' WHERE '+Scope+'; ';
   Previous:=TJSONObject.Create(['field','poker','value',TJSONObject.Create(['estimation',GetJSON(Prior)])]);
-  Next:=TJSONObject.Create(['field','poker','value',TJSONObject.Create(['estimation',Estimate.Clone])]);
+  Next:=TJSONObject.Create(['field','poker','value',TJSONObject.Create(['estimation',GetJSON(NextValue)])]);
   try
     if not RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'customFields','edited',Previous,Next,
       '','',CardId,Guard,Mutation) then
@@ -14895,14 +14908,14 @@ begin
       end;
     finally Args.Free; end;
   end;
-  if Name='cards.setPokerEstimation' then
+  if (Name='cards.setPokerEstimation') or (Name='cards.unsetPokerEstimation') then
   begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content); except Args:=nil;end;
       if not (Args is TJSONArray) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}');Exit;end;
-      Code:=SetPokerEstimation(T.Db,S.UserId,TJSONArray(Args),Error);
+      Code:=SetPokerEstimation(T.Db,S.UserId,TJSONArray(Args),Name='cards.unsetPokerEstimation',Error);
       if Code=200 then AnnounceToAll;
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free;end;
