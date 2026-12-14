@@ -1512,7 +1512,9 @@ begin
     E(Words.Text('text-below-custom-login-logo','Text below custom login logo'))+'<textarea name="content">'+
     E(SharedSettingText(Db,'textBelowCustomLoginLogo'))+'</textarea></label><label>'+
     E(Words.Text('login-background-color','Login page background color'))+'<input name="loginBackground" placeholder="#1b365d" value="'+
-    HtmlAttr(SharedSettingText(Db,'loginBackgroundColor'))+'"></label>'+
+    HtmlAttr(SharedSettingText(Db,'loginBackgroundColor'))+'"></label><label>'+
+    E(Words.Text('custom-help-link-url','Custom Help link URL'))+'<input name="helpLink" value="'+
+    HtmlAttr(SharedSettingText(Db,'customHelpLinkUrl'))+'"></label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
   Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
@@ -1620,13 +1622,13 @@ begin
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
-          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and
+          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
-        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or
+        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or (Name = 'customHelpLinkUrl') or
           (Name = 'customLoginLogoLinkUrl') or (Name = 'customTopLeftCornerLogoLinkUrl') or (Name = 'customTopLeftCornerLogoHeight') or
           (Name = 'customLoginLogoImageUrl') or (Name = 'customTopLeftCornerLogoImageUrl') then
         begin
@@ -1752,7 +1754,7 @@ end;
 
 function Page(Request: TRequest; const Language: TWLLanguage; Words: TWLTranslator;
   const S: TWLSession; const Title, BoardTitle, Content: string; const QuickAccess: string = ''): string;
-var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo: string; SiteAdmin, SupportEnabled: Boolean; T: TWLTenant;
+var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo, HelpLink: string; SiteAdmin, SupportEnabled: Boolean; T: TWLTenant;
 begin
   SiteAdmin := (S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and IsSiteAdmin(T.Db, S.UserId);
   ProfilePopup := ''; Drawer := ''; DateAttributes := ''; SupportEnabled := False;
@@ -1774,6 +1776,10 @@ begin
       '<a class="header-all-boards js-all-boards" href="/" up-follow>' + E(Words.Text('all-boards', 'All Boards')) + '</a>';
     if ResolveTenant(Request, T) and TenantOpen(T) then
     begin
+      HelpLink := Trim(SharedSettingText(T.Db,'customHelpLinkUrl'));
+      if StartsStr('https://',HelpLink) or StartsStr('http://',HelpLink) then
+        Header := Header + '<a class="js-custom-help" href="'+HtmlAttr(HelpLink)+
+          '" target="_blank" rel="noopener noreferrer">'+E(Words.Text('help','Help'))+'</a>';
       Logo := SiteLogo(T.Db, 'customTopLeftCornerLogoImageUrl');
       if Logo <> '' then Header := Header + LinkLogo('<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan" height="'+HeaderLogoHeight(T.Db)+'">',
         SharedSettingText(T.Db,'customTopLeftCornerLogoLinkUrl'));
