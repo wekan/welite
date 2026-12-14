@@ -3051,7 +3051,7 @@ end;
 // as a tile, its thumbnail or its extension opening attachmentViewer, with
 // its name, size, download and delete.
 function AttachmentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Writable, Admin: Boolean): string;
-var R, C: TWLRows; i: Integer; Id, Name, Kind, Src, PreviewSrc, Ext, Act, Cover, Background, Count: string; ThumbnailOnly: Boolean;
+var R, C: TWLRows; i: Integer; Id, Name, Kind, Src, PreviewSrc, Ext, Act, Cover, Background, Count: string; ThumbnailOnly, ShowPDFThumbnails: Boolean;
 begin
   C := Db.Query('SELECT COALESCE((SELECT coverId FROM cards WHERE id=' + QuotedStr(CardId) + '),''''),' +
     'COALESCE((SELECT backgroundImageURL FROM boards WHERE id=' + QuotedStr(BoardId) + '),'''');');
@@ -3071,6 +3071,7 @@ begin
     Result := Result + '<a class="card-label add-label add-attachment js-add-attachment" href="#" title="' +
       HtmlAttr(Words.Text('add-attachment', 'Add Attachment')) + '" aria-label="' +
       HtmlAttr(Words.Text('add-attachment', 'Add Attachment')) + '"><i class="fa fa-plus"></i></a>';
+  ShowPDFThumbnails := BoardSettingFlag(Db, BoardId, 'allowsAttachmentPreviewsOnCard', True);
   for i := 0 to High(R) do
   begin
     Id := R[i][0]; Name := R[i][1]; Kind := AttachmentPreviewKind(R[i][2]);
@@ -3084,7 +3085,11 @@ begin
       '<button class="attachment-thumbnail-container open-preview" type="button" aria-label="' +
       HtmlAttr(Words.Text('preview', 'Preview') + ': ' + Name) + '" data-attachment-id="' + HtmlAttr(Id) + '" data-kind="' + Kind +
       '" data-name="' + HtmlAttr(Name) + '" data-src="' + HtmlAttr(PreviewSrc) + '">';
-    if Kind = 'image' then
+    if ShowPDFThumbnails and (R[i][2] = 'application/pdf') then
+      Result := Result + '<img class="attachment-thumbnail attachment-document-thumbnail" src="/cdn/storage/attachments/' +
+        HtmlAttr(HTTPEncode(Id)) + '/thumbnail" alt="" title="' + HtmlAttr(Name) + '" loading="lazy">' +
+        '<span class="attachment-thumbnail-text attachment-document-fallback" hidden>' + E(Ext) + '</span>'
+    else if Kind = 'image' then
       Result := Result + '<img class="attachment-thumbnail" src="/cdn/storage/attachments/' + HtmlAttr(HTTPEncode(Id)) +
         IfThen(RasterAttachment(R[i][2]) or SupportsAttachmentThumbnail(R[i][2]), '/thumbnail', '') + '" alt="' + HtmlAttr(Name) + '" title="' + HtmlAttr(Name) + '" loading="lazy">'
     else

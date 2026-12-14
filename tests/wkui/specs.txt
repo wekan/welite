@@ -1341,4 +1341,4 @@ weddy-specs/17-export-tools.e2e.js: Businessmap workbook exports selected typed 
 weddy-specs/17-export-tools.e2e.js: Wrike workbook exports selected priority duration and typed fields
 weddy-specs/17-export-tools.e2e.js: Vikunja archive maps selected completion fields and retains custom notes
 attachment-thumbnail.e2e.js: = documents without rendered thumbnails show their extension on the card
-attachment-thumbnail.e2e.js: = the private PDF thumbnail route renders valid files and declines damaged PDFs
+attachment-thumbnail.e2e.js: = the card displays a private PDF thumbnail and falls back for a damaged document
