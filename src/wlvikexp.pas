@@ -58,23 +58,27 @@ var Projects,Lists,Lanes,Cards,Views,Buckets,Tasks,Labels,People,Comments:TJSONA
   procedure TaskFields(Card:TJSONObject; var Text:string; var Done:Boolean;
     out Priority:Integer; out Progress:Double);
   const Priorities:array[1..5] of string=('low','medium','high','urgent','do now');
-  var Definitions:TJSONArray; Fields:TJSONObject; Value:string; N:Integer;
+  var Definitions:TJSONArray; Fields:TJSONObject; Raw:TJSONData; Value:string; N:Integer;
     NumberFormat:TFormatSettings;
   begin
     Priority:=0;
     Progress:=0;
     Definitions:=Board.Get('customFields',TJSONArray(nil));
     if Definitions=nil then Exit;
-    Fields:=ExportCardFields(Card,Definitions);
+    Fields:=ExportCardFields(Card,Definitions,ectJSON,True);
     try
-      Done:=Done or (Fields.Get('Done','')='true');
-      Value:=LowerCase(Trim(Fields.Get('Priority','')));
+      Raw:=Fields.Find('Done');
+      if (Raw is TJSONBoolean) and Raw.AsBoolean then Done:=True;
+      Raw:=Fields.Find('Priority');
+      Value:='';
+      if Raw<>nil then Value:=LowerCase(Trim(Raw.AsString));
       if Value='important' then Priority:=3;
       for N:=Low(Priorities) to High(Priorities) do
         if (Value=Priorities[N]) or (Value=IntToStr(N)) then Priority:=N;
       NumberFormat:=DefaultFormatSettings;
       NumberFormat.DecimalSeparator:='.';
-      if TryStrToFloat(Fields.Get('Percent Done',''),Progress,NumberFormat) and
+      Raw:=Fields.Find('Percent Done');
+      if (Raw<>nil) and TryStrToFloat(Raw.AsString,Progress,NumberFormat) and
         not IsNan(Progress) and not IsInfinite(Progress) then
         Progress:=EnsureRange(Progress,0,100)/100
       else Progress:=0;

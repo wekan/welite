@@ -1331,3 +1331,4 @@ weddy-specs/17-export-tools.e2e.js: Monday workbook exports selected typed field
 weddy-specs/17-export-tools.e2e.js: Teamwork workbook maps selected priority estimate and completion fields
 weddy-specs/17-export-tools.e2e.js: Businessmap workbook exports selected typed fields and parent IDs
 weddy-specs/17-export-tools.e2e.js: Wrike workbook exports selected priority duration and typed fields
+weddy-specs/17-export-tools.e2e.js: Vikunja archive maps selected completion fields and retains custom notes
