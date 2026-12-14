@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared retrospective creation test verifies the redirect, private board, creator membership, default swimlane and four ordered meeting lists. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/df42a2fdb7cce52a90b2467ffca0d48e34f7629a).
+
 - Retrospective creation returns 403 when disabled at the site or board level and 404 for archived boards. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/af9a566f5e7a84d3acc4a19de859ca8b305e23a9).
 
 - The shared Scrum meeting test verifies that either a site or a board switch can disable its helper, including when the two switches disagree. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/dd79ba6b7911feb1811955c8b4ee0298c30c6fca).
