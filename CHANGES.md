@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test passed on both apps. It verified that Email Recovery groups and paginates recipient jobs, includes paused recipients with empty queues, exports aggregate counts, and denies access to non-admins. [Shared test](https://github.com/wekan/weddy/commit/0c729939873f1023826a993aef0cf2e286bdc190).
+
 - Two shared board-loading tests passed on Weddy and WeLite in macOS WebKit without retries. They verify that the board loads within ten seconds and renders all three seeded lists.
 
 - Board Table respects the board’s card dragging setting. The shared macOS WebKit test passed on both apps and verified that turning off dragging leaves the Move form available. [Shared test](https://github.com/wekan/weddy/commit/5b8d204d242917c4656d869e59fec6b53d82115d).

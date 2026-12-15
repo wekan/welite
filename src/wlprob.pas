@@ -1551,7 +1551,7 @@ begin
   LastPage:=Max(Int64(1),(Total+PageSize-1) div PageSize);
   Page:=Min(Int64(Page),LastPage);
   Link:='/api/admin/export/'+Dataset+'.csv';
-  Result:='<section id="'+Dataset+'" class="'+Dataset+'-summary"><h2>'+HtmlEncode(Heading)+'</h2>'+
+  Result:='<section id="'+Dataset+'" class="'+Dataset+'-summary'+IfThen(Email,' email-recovery-reports','')+'"><h2>'+HtmlEncode(Heading)+'</h2>'+
     '<p class="quiet">'+HtmlEncode(Description)+'</p>'+
     '<form method="get" action="/admin/problems/recovery#'+Dataset+'">'+
     '<input type="hidden" name="'+OtherPrefix+'Search" value="'+HtmlAttr(OtherSearch)+'">'+
@@ -1581,7 +1581,8 @@ begin
   Result:=Result+'</tr></thead><tbody>';
   for I:=0 to Min(High(Rows),PageSize-1) do
   begin
-    if (not Email) and (Rows[I][5]='processing') then
+    if Email then Result:=Result+'<tr data-recipient="'+HtmlAttr(Rows[I][0])+'">'
+    else if Rows[I][5]='processing' then
       Result:=Result+'<tr data-activity-processing>'
     else Result:=Result+'<tr>';
     for J:=0 to High(Columns) do
@@ -1627,7 +1628,17 @@ begin
           'pending': Value:=Words.Text('activity-recovery-status-pending','Pending delivery');
           'cancelled': Value:=Words.Text('activity-recovery-status-cancelled','Activity notification delivery is cancelled.');
         end;
-      Result:=Result+'<td>'+HtmlEncode(Value)+'</td>';
+      LabelText:='';
+      if Email then
+        case J of
+          3: LabelText:=Words.Text('email-recovery-queued','Queued messages');
+          4: LabelText:=Words.Text('email-recovery-retrying','Messages retrying');
+        end;
+      if Email and (J=2) and (Rows[I][2]='yes') then
+        Result:=Result+'<td><span class="sr-only">'+HtmlEncode(Words.Text('paused','Paused'))+' </span>'+HtmlEncode(Value)+'</td>'
+      else if LabelText<>'' then
+        Result:=Result+'<td><span class="sr-only">'+HtmlEncode(LabelText)+': </span>'+HtmlEncode(Value)+'</td>'
+      else Result:=Result+'<td>'+HtmlEncode(Value)+'</td>';
     end;
     if Email then
     begin

@@ -1436,4 +1436,5 @@ recovery-summary-export.e2e.js
 30-ldap-orgs-teams.e2e.js
 32-org-team-feature-toggles.e2e.js
 # Live SMTP requires WEDDY_RECEIPT_BINARY to run the shared queue worker.
+email-recovery-controls.e2e.js: Recovery groups email jobs by recipient, paginates, and denies non-admin access
 email-recovery-controls.e2e.js: permanent SMTP rejection stays stopped until an administrator retries delivery

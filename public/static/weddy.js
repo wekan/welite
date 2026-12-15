@@ -6448,7 +6448,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   // recipient, paused, resumed, cancelled and retried. A request keeps its id
   // until it is confirmed, so trying it again never repeats an old cancel
   // against mail queued later.
-  up.compiler('.email-recovery-reports', function (panel) {
+  up.compiler('.email-recovery-reports:has(.js-recovery-strings)', function (panel) {
     var strings = {};
     var tpl = panel.querySelector('template.js-recovery-strings');
     if (tpl) tpl.content.querySelectorAll('[data-k]').forEach(function (el) { strings[el.dataset.k] = el.textContent; });
