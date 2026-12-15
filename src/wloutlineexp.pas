@@ -1071,7 +1071,7 @@ end;
 
 function SuperProductivityBoard(Board:TJSONObject):string;
 var Backup,Data,Projects,Tasks,Tags,Notes,Boards,Project,Task,Panel,
-  Config,Row,Parent,DayTimes,Archive,Theme,Advanced,Fields:TJSONObject;
+  Config,Row,Parent,DayTimes,Archive,Theme,Advanced,Fields,SprintNames:TJSONObject;
   TasksIds,Panels,PanelIds,ProjectTaskIds,Selected,Checks,Items,
   Cards,Lists,Lanes,Labels,Ids,Definitions:TJSONArray;
   ListNames,LaneNames,LabelNames,ProjectKeys,TagNames,CardKeys,UsedLanes,Seen:TStringList;
@@ -1164,6 +1164,7 @@ begin
   ListNames:=TStringList.Create; LaneNames:=TStringList.Create; LabelNames:=TStringList.Create;
   ProjectKeys:=TStringList.Create; TagNames:=TStringList.Create; CardKeys:=TStringList.Create;
   UsedLanes:=TStringList.Create; Seen:=TStringList.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
     ProjectKeys.CaseSensitive:=True; TagNames.CaseSensitive:=True; CardKeys.CaseSensitive:=True;
@@ -1240,7 +1241,7 @@ begin
       Done:=(Ended<>0) or (Kind='done');
       Title:=Trim(Row.Get('title',''));
       if Title='' then Title:='Untitled';
-      Text:=Trim(Row.Get('description',''));
+      Text:=Trim(AppendExportSprint(Row.Get('description',''),Row,SprintNames));
       for J:=0 to Checks.Count-1 do
       begin
         Parent:=Checks.Objects[J];
@@ -1373,13 +1374,14 @@ begin
     if Panels.Count=0 then Boards.Arrays['boardCfgs'].Clear;
     Result:=Backup.FormatJSON([],2);
   finally
+    SprintNames.Free;
     Seen.Free; UsedLanes.Free; CardKeys.Free; TagNames.Free; ProjectKeys.Free;
     LabelNames.Free; LaneNames.Free; ListNames.Free; Advanced.Free; Theme.Free; Backup.Free;
   end;
 end;
 
 function TasksOrgBoard(Board:TJSONObject):string;
-var Backup,Data,Task,Card,Entry,Parent,Tag,Fields:TJSONObject;
+var Backup,Data,Task,Card,Entry,Parent,Tag,Fields,SprintNames:TJSONObject;
   Tasks,Calendars,Tags,Cards,Comments,Items,Rows,Ids,Values,Definitions:TJSONArray;
   Lists,Labels,CardLists,TagNames:TStringList;
   Account,CardId,ListId,Calendar,RemoteId,ParentId,Name,Text:string;
@@ -1446,6 +1448,7 @@ begin
   for Name in ['intPrefs','longPrefs','stringPrefs','boolPrefs','setPrefs'] do Data.Add(Name,TJSONObject.Create);
   Lists:=TStringList.Create; Labels:=TStringList.Create;
   CardLists:=TStringList.Create; TagNames:=TStringList.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     Lists.CaseSensitive:=True; Labels.CaseSensitive:=True;
     CardLists.CaseSensitive:=True; TagNames.CaseSensitive:=True;
@@ -1480,7 +1483,7 @@ begin
       Task:=Entry.Objects['task'];
       AddDate('dueAt','dueDate',True);
       AddDate('startAt','hideUntil',True);
-      Text:=Card.Get('description','');
+      Text:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
       if Definitions<>nil then
       begin
         Fields:=ExportCardFields(Card,Definitions);
@@ -1545,6 +1548,7 @@ begin
     end;
     Result:=Backup.FormatJSON([],2);
   finally
+    SprintNames.Free;
     TagNames.Free; CardLists.Free; Labels.Free; Lists.Free; Backup.Free;
   end;
 end;
