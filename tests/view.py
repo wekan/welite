@@ -1354,7 +1354,9 @@ def http_checks(server, tmp, backend):
         assert b'Linked &lt;requester&gt;' not in page and b'Stale requester' not in page
         assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 403
         card_set(type='cardType-linkedBoard', linkedId=board_id)
-        assert b'class="js-linked-link"' in shown() and b'class="fa fa-folder" aria-hidden="true"' in shown()
+        page = shown()
+        assert re.search(rb'class="js-linked-link"[^>]+aria-label="Board: [^"]+"', page)
+        assert b'class="fa fa-folder" aria-hidden="true"' in page
         card_set(type='cardType-linkedBoard', linkedId='missing-board')
         assert b'class="js-linked-link"' not in shown()
         card_set(type='cardType-card', linkedId=None, requestedBy='', assignedBy='')

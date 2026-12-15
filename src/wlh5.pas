@@ -6457,11 +6457,13 @@ begin
     Icon := 'fa-folder';
   end
   else Exit;
-  Rows := Db.Query('SELECT slug FROM boards WHERE id=' + QuotedStr(SourceBoard) + ' AND archived=0;');
+  Rows := Db.Query('SELECT slug,title FROM boards WHERE id=' + QuotedStr(SourceBoard) + ' AND archived=0;');
   if Length(Rows) = 0 then Exit;
   if SourceCard = '' then Url := BoardRoute(SourceBoard, Rows[0][0])
   else Url := CardRoute(SourceBoard, Rows[0][0], SourceCard);
-  Caption := HtmlAttr(Words.Text('card-settings-linked-card', 'Linked card'));
+  if SourceCard = '' then
+    Caption := HtmlAttr(Words.Text('board', 'Board') + IfThen(Rows[0][1] <> '', ': ' + Rows[0][1], ''))
+  else Caption := HtmlAttr(Words.Text('card-settings-linked-card', 'Linked card'));
   Result := '<a class="js-linked-link" href="' + HtmlAttr(Url) + '" title="' + Caption + '" aria-label="' + Caption +
     '"><span class="linked-icon"><i class="fa ' + Icon + '" aria-hidden="true"></i></span></a>';
 end;
