@@ -14034,7 +14034,7 @@ begin
       ActivitiesSql := ActivitiesSql + SelectedCardMoveActivitySql(Db, UserId, Source, Target.Get('boardId', ''), Rows[I][0],
         Target.Get('listId', ''), Target.Get('swimlaneId', ''), ReasonValue);
   end;
-  if CrossBoard and (RootCount > 0) and (ReplaySort = '') then
+  if (CrossBoard or Drag) and (RootCount > 0) and (ReplaySort = '') then
     BeforePositions := Db.Query('SELECT ' + PositionFields + ' FROM cards WHERE boardId=' +
       QuotedStr(Source) + ' AND id IN (' + RootIds + ')');
   Sql := 'BEGIN IMMEDIATE; ' + BeforeMove + 'SELECT CASE WHEN (SELECT count(*) FROM cards WHERE ' + CardScope + ' AND id IN (' + Ids +
@@ -14084,7 +14084,8 @@ begin
     BeforePosition := PositionDocument(BeforePositions[I]);
     NewPosition := PositionDocument(AfterPosition[0]);
     try
-      RecordHistoryRow(Db, UserId, AfterPosition[0][1], 'card', AfterPosition[0][0], 'position', 'moved',
+      if BeforePosition.AsJSON <> NewPosition.AsJSON then
+        RecordHistoryRow(Db, UserId, AfterPosition[0][1], 'card', AfterPosition[0][0], 'position', 'moved',
         BeforePosition, NewPosition, '', '', AfterPosition[0][0], '1', '', AfterPosition[0][3], AfterPosition[0][2]);
     finally
       BeforePosition.Free;

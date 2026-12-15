@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board Table drag-and-drop records the card position before and after the move in one History entry. The shared macOS WebKit test passed on both apps and verified that undo and redo restore the exact list and saved order. [Shared test](https://github.com/wekan/weddy/commit/4353825cac74b7592c21edf800b1ccb6f26fc70b).
+
 - The shared macOS WebKit test verified that setting and clearing Received, Start, Due, and End dates from Board Table records the exact timestamps in History. Undo restores the original timestamp after clearing it, and redo clears it again. [Shared test](https://github.com/wekan/weddy/commit/6e2f38356d5e4eb10b8881431fdbb4fe8800cd01).
 
 - Dragging a Board Table row onto another card moves it immediately before the target in its list and swimlane. The shared macOS WebKit test passed on both apps, verifying destination, card order, and search retention. [Shared test](https://github.com/wekan/weddy/commit/70f7f8624a99c4492df2dd27671534e36ba3edce).
