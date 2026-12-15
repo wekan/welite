@@ -1363,7 +1363,7 @@ def http_checks(server, tmp, backend):
         page = shown()
         assert b'class="minicard-description-title"' in page and b'<strong>Minicard preview</strong>' in page
         assert b'badge-state-image-only" role="img" aria-label="Description" title="**Minicard preview**"' not in page
-        assert b'Fallback &amp; address' in page and b'fa fa-history"></i>2026-03-21 12:00' in page
+        assert b'aria-label="Location: Fallback &amp; address"' in page and b'aria-label="Last activity: 2026-03-21 12:00"' in page
         card_set(extra_json=json.dumps({'locations': [{'address': 'Current & address'}]}))
         page = shown()
         assert b'Current &amp; address' in page and b'Fallback &amp; address' not in page

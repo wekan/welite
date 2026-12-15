@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicard locations and last activity expose their translated names and displayed values to assistive technology. The linked SQLite view suite passed.
+
 - Minicard dates expose the translated field name and displayed date to assistive technology. The linked SQLite view suite verified editable and read-only due dates.
 
 - The minicard text note badge exposes its translated name and count to assistive technology. The macOS WebKit regression passed.

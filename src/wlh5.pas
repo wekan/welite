@@ -6977,12 +6977,16 @@ begin
     begin
       Places := LocationNames(R[0][4], R[0][3]);
       for i := 0 to High(Places) do
-        Result := Result + '<div class="minicard-location"><i class="fa fa-map-marker"></i>' + E(Places[i]) + '</div>';
+        Result := Result + '<div class="minicard-location" role="img" aria-label="' +
+          HtmlAttr(Words.Text('location', 'Location') + ': ' + Places[i]) +
+          '"><i class="fa fa-map-marker" aria-hidden="true"></i>' + E(Places[i]) + '</div>';
     end;
     Piece('location');
     if Shows.LastActivity and (R[0][2] <> '') then
-      Result := Result + '<div class="minicard-last-activity" title="' + HtmlAttr(Words.Text('activities', 'Activities')) +
-        '"><i class="fa fa-history"></i>' + E(FormatShownDate(R[0][2], ViewDateFormat)) + '</div>';
+      Result := Result + '<div class="minicard-last-activity" role="img" aria-label="' +
+        HtmlAttr(Words.Text('last-activity', 'Last activity') + ': ' + FormatShownDate(R[0][2], ViewDateFormat)) +
+        '" title="' + HtmlAttr(Words.Text('activities', 'Activities')) +
+        '"><i class="fa fa-history" aria-hidden="true"></i>' + E(FormatShownDate(R[0][2], ViewDateFormat)) + '</div>';
     Piece('activities');
     if R[0][1] <> '' then
       if Shows.DescriptionText then
