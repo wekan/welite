@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Two shared board-loading tests passed on Weddy and WeLite in macOS WebKit without retries. They verify that the board loads within ten seconds and renders all three seeded lists.
+
 - Board Table respects the board’s card dragging setting. The shared macOS WebKit test passed on both apps and verified that turning off dragging leaves the Move form available. [Shared test](https://github.com/wekan/weddy/commit/5b8d204d242917c4656d869e59fec6b53d82115d).
 
 - All eight shared Board Table cases passed together in macOS WebKit on Weddy and WeLite without retries. The suite covers filtering, responsive columns, sorting, search and pagination, card creation and moves, date settings, swimlane grouping, and History undo and redo for date edits and moves.
