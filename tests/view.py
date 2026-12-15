@@ -6,6 +6,7 @@ the welite-ui cookie. The HTML5 view signs in with WeKan's meteor_login_token
 cookie. Linked and CLI SQLite.
 """
 import html
+import hashlib
 import ctypes
 import base64
 import http.client
@@ -4323,6 +4324,8 @@ def http_checks(server, tmp, backend):
                                                             cookie=owner)[2]
         print('PASS: import Recovery is saved and scoped to its importer (%s SQLite)' % backend)
 
+
+
         # WeKan's setPassword: a site admin's, and it signs that user out too.
         status, _, body, _ = request('POST', '/_methods/setPassword', ['Admin-set-pass-1', users['stranger']], cookie=worker, as_json=True)
         assert status == 403, body
@@ -4472,6 +4475,75 @@ def http_checks(server, tmp, backend):
         log.close()
 
 
+def recovery_checksum_check(tmp):
+    db_path = tmp / 'recovery.db'
+    out = tmp / 'recovery-build'
+    out.mkdir()
+    program = tmp / 'recoverycheck.lpr'
+    program.write_text('''
+program recoverycheck;
+{$mode objfpc}{$H+}
+uses fpjson, wldb, wlprob;
+var db: TWLDb; args: TJSONObject;
+begin
+  db := WLDbOpen(ParamStr(1));
+  args := TJSONObject.Create(['search', 'recovery-plan-checksum', 'page', 1]);
+  try
+    WriteLn(ReadNotificationRecoveryRequest(db, False, args));
+  finally
+    args.Free;
+    db.Free;
+  end;
+end.
+''')
+    result = subprocess.run([FPC, '-Fu' + str(ROOT / 'src'), '-FU' + str(out), '-FE' + str(out), str(program)],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    assert result.returncode == 0, result.stdout
+    def recovery_schema(value):
+        if isinstance(value, dict):
+            return {'t': 'object', '$s': {'$k': list(value), 'p': {k: recovery_schema(v) for k, v in value.items()}}}
+        if isinstance(value, list):
+            return {'t': 'array', 'i': [recovery_schema(v) for v in value]}
+        return {'t': {type(None): 'null', bool: 'bool', int: 'long', str: 'string'}[type(value)]}
+    def recovery_digest(value):
+        canonical = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+        return hashlib.sha256(canonical.encode()).hexdigest()
+
+    activity = dict(_id='recovery-plan-checksum', activityType='createCard')
+    activity_hash = recovery_digest(activity)
+    intent = dict(_id=recovery_digest(['activity-notification-intent', activity['_id']]),
+                  version=1, state='pending', activity=activity, activityHash=activity_hash,
+                  dispatchUserId=None, writerId='test-writer')
+    plan = dict(version=1, activityId=activity['_id'], activityHash=activity_hash,
+                dispatchUserId=None, recipients=[])
+    plan_id = recovery_digest(['activity-notification-plan', activity['_id']])
+    with sqlite3.connect(db_path) as conn:
+        conn.execute('CREATE TABLE IF NOT EXISTS _ferretdb_collections('
+                     'name TEXT NOT NULL UNIQUE, table_name TEXT NOT NULL UNIQUE, settings TEXT NOT NULL)')
+        for collection, document in (
+            ('activities', activity),
+            ('activityNotificationIntents', intent),
+            ('activityNotificationPlans', dict(_id=plan_id, checksum=recovery_digest(plan), plan=plan)),
+        ):
+            table, = conn.execute('SELECT table_name FROM _ferretdb_collections WHERE name=?', (collection,)).fetchone() or (None,)
+            if table is None:
+                table = 'test_recovery_' + collection
+                conn.execute(f'CREATE TABLE "{table}" (_ferretdb_sjson TEXT NOT NULL)')
+                conn.execute('INSERT INTO _ferretdb_collections(name,table_name,settings) VALUES(?,?,?)',
+                             (collection, table, '{}'))
+            document['$s'] = recovery_schema(document)['$s']
+            conn.execute(f'INSERT INTO "{table}" (_ferretdb_sjson) VALUES(?)', (json.dumps(document),))
+    def report():
+        return subprocess.check_output([str(out / ('recoverycheck.exe' if sys.platform == 'win32' else 'recoverycheck')), str(db_path)], text=True)
+
+    assert json.loads(report())['rows'][0]['status'] == 'pending'
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(f"""UPDATE "{table}" SET _ferretdb_sjson=json_set(_ferretdb_sjson,'$.checksum',?)
+                         WHERE json_extract(_ferretdb_sjson,'$._id')=?""", ('0' * 64, plan_id))
+    assert json.loads(report())['rows'][0]['status'] == 'inconsistent'
+    print('PASS: Activity Recovery detects a changed plan checksum')
+
+
 def main():
     backends = {'linked': [], 'cli': ['-dWLDB_CLI']}
     selected = os.environ.get('WELITE_VIEW_BACKEND')
@@ -4483,6 +4555,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='view.', dir=base) as name:
         tmp = Path(name)
         pure_checks(tmp)
+        recovery_checksum_check(tmp)
         for backend, flags in backends.items():
             out = tmp / ('build-' + backend)
             out.mkdir(parents=True, exist_ok=True)

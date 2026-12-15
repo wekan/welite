@@ -512,6 +512,7 @@ begin
             try
               Body:=Plan.Objects['plan'];
               if (Plan.Find('compactReceiptVersion')<>nil) or not IsRecoveryDigest(Plan.Get('checksum','')) or
+                (CanonicalTypedDocumentHash(PlanRows[0][0],'plan')<>Plan.Get('checksum','')) or
                 (Body.Get('version',0)<>1) or (Body.Get('activityId','')<>Row[1]) or
                 (Body.Get('activityHash','')<>ActivityHash) or (Body.Get('dispatchUserId','')<>DispatchUser) then
                 Row[5]:='inconsistent';

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery checks the saved recipient plan checksum before reporting an intent as pending delivery. A FerretDB-format regression verified that a valid plan is pending and that a checksum mismatch is reported as inconsistent. The linked SQLite HTTP view suite also passed.
+
 - The HTTP view tests open the local tenant database directly, avoiding a race with server cleanup of temporary directories. The full HTTP view suite passed with both linked and CLI SQLite.
 
 - The minicard fold control hides its decorative caret from assistive technology. The linked SQLite HTTP suite verified the collapsed state and its accessible label.
