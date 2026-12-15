@@ -66,7 +66,7 @@ function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): B
 
 implementation
 
-uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt, wlpasswd;
+uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt, wlpasswd, wlapi;
 
 {$I tpl/securityreport.inc}
 {$I tpl/passwordlength.inc}
@@ -576,7 +576,7 @@ begin
             PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+PlanTable+
               ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(HistoryBoardKey('activity-notification-plan',Row[1]))+' LIMIT 2;');
           if Length(PlanRows)=0 then Row[5]:='preparing';
-          if Length(PlanRows)=0 then SupportedPlan:=Row[2]=''
+          if Length(PlanRows)=0 then SupportedPlan:=True
           else if (Length(PlanRows)>1) or
             not ValidActivityRecoveryPlan(PlanRows[0][0],Row[1],ActivityHash,DispatchUser,SupportedPlan) then
             Row[5]:='inconsistent';
@@ -1073,9 +1073,9 @@ end;
 
 function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Controls,Leases,Scope,Guard,
-  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql,PlanSql:string;
+  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql,PlanSql,RecipientId,CommentText:string;
   IntentRows,PlanRows,SourceRows:TWLRows;
-  Intent,Plan,Receipt:TJSONObject; Field:TJSONData; SupportedPlan:Boolean;
+  Intent,Plan,Receipt,Activity:TJSONObject; Recipients:TJSONArray; Comments:TWLRows; Field:TJSONData; SupportedPlan:Boolean;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -1129,16 +1129,31 @@ begin
       PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Plans+' WHERE '+PlanScope+' LIMIT 2;');
       if Length(PlanRows)=0 then
       begin
-        // The shared planner has no recipients when the activity has no board.
-        if Intent.Objects['activity'].Get('boardId','')<>'' then Exit(Fail(409,'activity-recovery-failed'));
+        Activity:=Intent.Objects['activity'];
+        if (Activity.Get('boardId','')<>'') and SharedSettingOn(Db,'disableNotifications') then
+          Exit(Fail(409,'activity-recovery-disabled'));
+        CommentText:='';
+        if (Activity.Get('commentId','')<>'') and CollectionTable(Db,'card_comments',Raw,CommentText) then
+        begin
+          Comments:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$.text'') FROM '+CommentText+
+            ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Activity.Get('commentId',''))+' LIMIT 1;');
+          CommentText:='';
+          if Length(Comments)=1 then CommentText:=Comments[0][0];
+        end;
         Plan:=TJSONObject.Create(['version',1,'activityId',ActivityId,'activityHash',Hash]);
         try
           if Field=nil then Plan.Add('dispatchUserId',TJSONNull.Create)
           else Plan.Add('dispatchUserId',Field.Clone);
-          Plan.Add('recipients',TJSONArray.Create);
+          Recipients:=TJSONArray.Create;
+          Plan.Add('recipients',Recipients);
+          for RecipientId in ActivityTrayRecipients(Db,Dispatch,Activity.Get('boardId',''),
+            Activity.Get('listId',''),Activity.Get('cardId',''),CommentText,
+            Activity.Get('activityType',''),Activity.Get('memberId',Activity.Get('assigneeId',''))) do
+            Recipients.Add(TJSONObject.Create(['userId',RecipientId,'tray',True]));
+          if not RecoveryDeliveryStatements(Db,Activity,Recipients,DeliverySql) then
+            Exit(Fail(409,'activity-recovery-failed'));
           Checksum:=CanonicalTypedDocumentHash(TypedDocument(Plan.AsJSON,'','{}'));
         finally Plan.Free;end;
-        DeliverySql:='';
       end
       else
       begin

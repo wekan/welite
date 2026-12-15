@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery uses WeLite’s board tray recipient selection when an activity has no saved plan. A macOS WebKit test verified delivery to a board watcher and completion of the intent.
+
 - Activity Recovery retries an activity without a board when it has no saved plan. The macOS WebKit test verified that it completes the intent and writes a compact receipt with the same checksum as the shared planner’s empty plan.
 
 - A macOS WebKit test verified that retrying activity email from WeLite queues a job that the shared Weddy worker sends once to a local SMTP sink. The worker retains a sent receipt and clears the message body. [Browser test](https://github.com/wekan/weddy/commit/646a62e36ea2a9d4ab3b7465b41c4b7efa549623).
