@@ -23490,28 +23490,29 @@ end;
 
 // WeKan's @mentions in a comment: @name or @"a name".
 function CommentMentions(const Text:string):TStringArray;
-var i,j:Integer;Name:string;
-  procedure Add(const N:string);
-  begin if N<>'' then begin SetLength(Result,Length(Result)+1);Result[High(Result)]:=N;end;end;
+var Pattern:TRegExpr; Name:string; Start,Offset:Integer;
 begin
-  Result:=nil;i:=1;
-  while i<=Length(Text) do
-  begin
-    if (Text[i]='@') and ((i=1) or not (Text[i-1] in ['A'..'Z','a'..'z','0'..'9','_'])) then
+  Result:=nil;Offset:=1;
+  Pattern:=TRegExpr.Create('@(?:"([a-zA-Z0-9_.\s-]*)"|([a-zA-Z0-9_.@-]+))');
+  try
+    Pattern.InputString:=Text;
+    while Pattern.ExecPos(Offset) do
     begin
-      j:=i+1;Name:='';
-      if (j<=Length(Text)) and (Text[j]='"') then
-      begin
-        Inc(j);
-        while (j<=Length(Text)) and (Text[j]<>'"') do begin Name:=Name+Text[j];Inc(j);end;
-        if j>Length(Text) then Name:='';
-      end
-      else
-        while (j<=Length(Text)) and (Text[j] in ['A'..'Z','a'..'z','0'..'9','_','.','@','-']) do begin Name:=Name+Text[j];Inc(j);end;
-      Add(Name);i:=j;
+        Start:=Pattern.MatchPos[0];
+        Offset:=Start+1;
+        if (Start=1) or not (Text[Start-1] in ['A'..'Z','a'..'z','0'..'9','_']) then
+        begin
+          Offset:=Start+Pattern.MatchLen[0];
+          Name:=Pattern.Match[1];
+          if Name='' then Name:=Pattern.Match[2];
+          if Name<>'' then
+          begin
+            SetLength(Result,Length(Result)+1);
+            Result[High(Result)]:=Name;
+          end;
+        end;
     end;
-    Inc(i);
-  end;
+  finally Pattern.Free;end;
 end;
 
 function HasId(const L:TStringArray;const Id:string):Boolean;
