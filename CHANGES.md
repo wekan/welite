@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery searches include top-level activity, board and card IDs even when the intent also has nested IDs. The shared macOS WebKit test verified a search by a legacy board ID in both apps. [Shared test](https://github.com/wekan/weddy/commit/7fd7153164b7739d360c0f198be6cf9bdf365419).
+
 - Email and activity Recovery reports ignore surrounding spaces in searches. Both shared macOS WebKit tests passed. [Shared test](https://github.com/wekan/weddy/commit/d06f3a8dc9016ead1546ec8b2935646fe55f7b0c).
 
 - Searching or paging through the email or activity Recovery report preserves the other report’s filters and page. Both report navigation regressions passed in macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/6d5a09b44e556ebe9a22e55f81bce038340a9643).

@@ -490,7 +490,10 @@ begin
       'WHEN NOT EXISTS(SELECT 1 FROM activities a WHERE a.uid=i.activity) THEN ''missing'' ELSE ''pending'' END,'+
       'CASE WHEN c.paused OR c.cancelled OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1),i.validMetadata,CASE WHEN c.uid IS NULL THEN 0 ELSE c.revision END,i.doc FROM intents i '+
       'LEFT JOIN controls c ON c.uid=i.uid LEFT JOIN leases l ON l.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
-      'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0) ORDER BY i.uid';
+      'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0 OR '+
+      'instr(lower(json_extract(i.doc,''$.activityId'')),'+Filter+')>0 OR '+
+      'instr(lower(json_extract(i.doc,''$.boardId'')),'+Filter+')>0 OR '+
+      'instr(lower(json_extract(i.doc,''$.cardId'')),'+Filter+')>0) ORDER BY i.uid';
   end;
   if Total<>nil then
   begin
