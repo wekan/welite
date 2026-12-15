@@ -1313,9 +1313,9 @@ def http_checks(server, tmp, backend):
         card_set(cardNumber=7)
         assert b'class="card-number"' not in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardNumberOnMinicard': True}}])[0] == 200
-        assert b'class="card-number">#7' in shown()
+        assert b'class="card-number" role="img" aria-label="Card number: #7">#7' in shown()
         linked_requester_fixture("UPDATE boards SET settings_json=json_set(settings_json,'$.key','DEV') WHERE id=?", (board_id,))
-        assert b'class="card-number">DEV-7' in shown()
+        assert b'class="card-number" role="img" aria-label="Card number: DEV-7">DEV-7' in shown()
         linked_requester_fixture(
             "INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,createdAt,modifiedAt,dateLastActivity,requestedBy,extra_json) "
             "SELECT 'requester-source',boardId,swimlaneId,listId,'Source',userId,createdAt,modifiedAt,dateLastActivity,?,? "
@@ -1336,7 +1336,7 @@ def http_checks(server, tmp, backend):
         assert b'class="js-linked-link"' not in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsLinkedCardOnMinicard': True}}])[0] == 200
         assert page.count(b'Linked &lt;requester&gt;') == 2 and b'Stale requester' not in page
-        assert page.count(b'class="card-number">DEV-8') == 2
+        assert page.count(b'class="card-number" role="img" aria-label="Card number: DEV-8">DEV-8') == 2
         assert page.count(b'Linked assigner') == 2 and b'Stale assigner' not in page
         assert b'class="card-requester">owner</span>' in opened()
         assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 200
@@ -3725,7 +3725,7 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsSwimlaneNameOnMinicard': False}}])[0] == 200
         assert b'check-list-sort' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardSortingByNumberOnMinicard': True}}])[0] == 200
-        assert b'check-list-sort' in mini()
+        assert b'check-list-sort' in mini() and b'aria-label="Card sorting by number: ' in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardSortingByNumber': False}}])[0] == 200
         assert b'check-list-sort' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardSortingByNumber': True, 'allowsCardSortingByNumberOnMinicard': False}}])[0] == 200

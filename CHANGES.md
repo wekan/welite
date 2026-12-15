@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicards expose translated labels for card numbers and sorting numbers to assistive technology. The linked SQLite HTTP suite passed.
+
 - Minicard requester and assigner badges expose translated group labels. Initials-only avatars expose the person’s name to assistive technology. The linked SQLite HTTP suite passed.
 
 - Minicard list and swimlane names expose their translated context to assistive technology. The linked SQLite view suite passed.

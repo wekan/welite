@@ -6775,7 +6775,9 @@ begin
   PutSection(Pieces, 'moscow', SectionOf(FlowPieces, 'moscow'));
   PutSection(Pieces, 'wsjf', SectionOf(FlowPieces, 'wsjf'));
   if Shows.SortingNumber then
-    Result := Result + '<div class="badge"><span class="badge-icon"><i class="fa fa-sort-numeric-asc"></i></span>' +
+    Result := Result + '<div class="badge" role="img" aria-label="' +
+      HtmlAttr(Words.Text('card-sorting-by-number', 'Card sorting by number') + ': ' + SortNumber) +
+      '"><span class="badge-icon"><i class="fa fa-sort-numeric-asc" aria-hidden="true"></i></span>' +
       '<span class="badge-text check-list-sort">' + E(SortNumber) + '</span></div>';
   Piece('cardSortingByNumber');
   Result := Result + RuleButtons;
@@ -10200,7 +10202,8 @@ begin
             '"><div class="materialCheckBox' + IfThen(Cards[k][8] = '1', ' is-checked', '') + '" aria-hidden="true"></div></a>', '') +
           SourceLink +
           '<span class="minicard-title-text">' +
-          IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + ' &nbsp;</span>', '') +
+          IfThen(CardKey <> '', '<span class="card-number" role="img" aria-label="' +
+            HtmlAttr(Words.Text('card-number', 'Card number') + ': ' + CardKey) + '">' + E(CardKey) + ' &nbsp;</span>', '') +
           MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' +
           // WeKan's minicard cover: the card's cover image.
           IfThen(Shows.Cover and (Cards[k][7] <> '') and (RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]) or
