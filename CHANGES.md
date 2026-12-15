@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared date-format cascade passed in macOS WebKit on Weddy and WeLite without retries. The test verifies global, board and member overrides through their settings controls, rejection of unauthorized and invalid changes, and preservation of the stored due date. It also checks alignment of the member override status in both states. [Shared test](https://github.com/wekan/weddy/commit/a01de28).
+
 - Both shared card-comment scope cases passed without retries in macOS WebKit on Weddy and WeLite. Opening a card shows its stored comment once, and a comment carrying another board ID stays out even when it references the same card. [Shared tests](https://github.com/wekan/weddy/commit/ebf81faa9156821460b05c17543399fcf2298867).
 
 - Card dependency edits accept an explicit empty field as a reset to its default and return WeKan-compatible validation errors. The Board Settings auto-archive label sits above the days input. The focused macOS WebKit run passed dependency CRUD, unauthenticated rejection, and the English auto-archive setting case without retries.
