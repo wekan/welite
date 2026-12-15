@@ -10,7 +10,7 @@
 
 - The shared macOS WebKit test verified a 1,200-character String Template capture between mixed CRLF and LF delimiters on minicards and opened cards. [Shared test](https://github.com/wekan/weddy/commit/931eaaebb8cd98494b52312b151a7107a19cf8ec).
 
-- The portable String Template matcher preserves enclosing and branch-specific named captures when nested alternatives share variable-width newline delimiters (`\R`). Both Pascal harness modes verified mixed LF and CRLF input and preservation of unmatched input. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/67c0de07d6f31fa784f1a8c692b0264f1f0de817).
+- The portable String Template matcher preserves enclosing and branch-specific named captures when nested alternatives share variable-width newline delimiters (`\R`). Both Pascal harness modes verified mixed LF and CRLF input and preservation of unmatched input. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/67c0de07d6f31fa784f1a8c692b0264f1f0de817). This completes the shared-delimiter case, alongside the verified literal LF and CRLF prefixes and suffixes.
 
 - Global multiline String Template replacements preserve both the enclosing named capture and each branch’s named capture when the group is surrounded by CRLF delimiters. The normal and portable Pascal harnesses passed. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/7c3683c206d9ad7b81af81dc59a694df2ebfecef).
 
