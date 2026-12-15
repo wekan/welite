@@ -18,7 +18,7 @@
 
 - The macOS read-only data-folder suite verified a grain backup whose ZIP filename contains spaces and Unicode. The archive redirect preserved the filename, the board index opened and the attachment matched the original bytes with linked and CLI SQLite.
 
-- The macOS read-only data-folder suite followed an attachment link from an Arabic grain card and verified that the file detail page kept Arabic and right-aligned its metadata row headers. Its download link returned the original bytes, and the breadcrumb returned to the same grain card in Arabic. Linked and CLI SQLite both passed.
+- The macOS read-only data-folder suite followed an attachment link from an Arabic grain card and verified that the file detail page kept Arabic and right-aligned its metadata row headers. Its download link kept the selected language and grain and returned the requested bytes for both full and suffix-range downloads, and the breadcrumb returned to the same grain card in Arabic. Linked and CLI SQLite both passed.
 
 - The macOS read-only data-folder suite verified a wrapped grain archive with ZIP64 end-of-central-directory records. The card opened and both attachment and avatar bytes matched with linked and CLI SQLite. ZIP64 central-directory member sizes and offsets still need verification.
 

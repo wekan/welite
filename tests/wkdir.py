@@ -675,8 +675,15 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert b'<pre>Garden notes\nline two &amp; &lt;tags&gt;\n</pre>' in detail
         download = re.search(rb'<a href="([^"]*file=a1[^"]*)">', detail)
         assert download, backend
-        status, _, downloaded = request('GET', html.unescape(download.group(1).decode()))
-        assert status == 200 and downloaded == wkfix.TEXT, (backend, status)
+        download_url = html.unescape(download.group(1).decode())
+        params = parse_qs(urlsplit(download_url).query)
+        assert params['lang'] == ['ar'] and params['grain'] == ['grain-files.zip']
+        status, _, downloaded = request('GET', download_url)
+        assert status == 200 and downloaded == wkfix.TEXT
+        status, headers, partial = request('GET', download_url, extra_headers={'Range': 'bytes=-4'})
+        assert status == 206 and partial == wkfix.TEXT[-4:]
+        assert headers['Content-Disposition'].startswith('attachment')
+        assert headers['Content-Range'] == f'bytes {len(wkfix.TEXT) - 4}-{len(wkfix.TEXT) - 1}/{len(wkfix.TEXT)}', (backend, status)
         back = re.search(rb'<a href="([^"]*/wekan/card[?][^"]+)">', detail)
         assert back, backend
         status, headers, returned_card = request('GET', html.unescape(back.group(1).decode()))
