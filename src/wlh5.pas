@@ -3370,7 +3370,10 @@ begin
     '<option value="">' + E(Words.Text('unset-color','Unset')) + '</option>';
   for Color in ViewCardColors do
     ColorPopup := ColorPopup + '<option value="' + Color + '"' + IfThen(Color=CurrentColor,' selected','') + '>' + E(Words.Text('color-'+Color,Color)) + '</option>';
-  ColorPopup := ColorPopup + '</select></label><button type="submit">' + E(Words.Text('save','Save')) +
+  ColorPopup := ColorPopup + '</select></label><label>' + E(Words.Text('custom-color','Custom color')) +
+    '<input type="color" name="customColor" value="' + IfThen(NormalizeHex(CurrentColor)<>'',NormalizeHex(CurrentColor),'#ffffff') +
+    '"></label><button name="useCustom" value="1" type="submit">' + E(Words.Text('custom-color','Custom color')) +
+    '</button><button type="submit">' + E(Words.Text('save','Save')) +
     '</button><button type="submit" class="js-remove-color" name="clear" value="1">' + E(Words.Text('remove-btn','Remove')) +
     '</button></form></template>';
   Result := '<template class="js-pop-over-template" data-pop="card-actions" data-popup="cardDetailsActionsPopup" data-title="' +
@@ -10213,7 +10216,8 @@ begin
           '"' + IfThen(Writable, ' data-selection-labels="'+HtmlAttr(Cards[k][29])+'" data-selection-members="'+HtmlAttr(Cards[k][30])+'"', '') +
           '>' + IfThen(Writable, SelectionCheckbox(Words, 'card', Cards[k][0], Cards[k][1]), '') +
           // Card colour, Show on Minicard (WeKan's minicard-<color>).
-          '<div class="minicard' + IfThen(not (Shows.Menu and Writable), ' minicard-no-menu', '') + IfThen(MinicardFolded, ' minicard-collapsed', '') + IfThen(Shows.CardColor and ColorName(Cards[k][9]), ' minicard-' + Cards[k][9], '') + '">' +
+          '<div class="minicard' + IfThen(not (Shows.Menu and Writable), ' minicard-no-menu', '') + IfThen(MinicardFolded, ' minicard-collapsed', '') + IfThen(Shows.CardColor and ColorName(Cards[k][9]), ' minicard-' + Cards[k][9], '') + '"' +
+          IfThen(Shows.CardColor and (NormalizeHex(Cards[k][9])<>''), ' style="background-color:'+NormalizeHex(Cards[k][9])+'"','') + '>' +
           IfThen(Writable, '<div class="minicard-move-buttons"><button type="button" class="js-card-move-up">' +
             E(Words.Text('move-card-up', 'Move card up')) + '</button><button type="button" class="js-card-move-down">' +
             E(Words.Text('move-card-down', 'Move card down')) + '</button></div>', '') +
@@ -10348,7 +10352,9 @@ begin
       IfThen(CardCollapsed, ' card-details-collapsed', '') + '" data-card="' + HtmlAttr(CardId) + '">' +
       '<div class="card-details-header' + IfThen(BoardSettingFlag(Db, BoardId, 'allowsCardColorOnCard', True) and ColorName(Card[0][10]),
         ' card-details-' + Card[0][10], '') +
-      IfThen(Writable and DesktopDragHandles and not Maximized, ' card-window-handle-mode', '') + '">' +
+      IfThen(Writable and DesktopDragHandles and not Maximized, ' card-window-handle-mode', '') + '"' +
+      IfThen(BoardSettingFlag(Db, BoardId, 'allowsCardColorOnCard', True) and (NormalizeHex(Card[0][10])<>''),
+        ' style="background-color:'+NormalizeHex(Card[0][10])+'"','') + '>' +
       IfThen(Writable and DesktopDragHandles and not Maximized,
         '<span class="card-window-drag-handle js-card-drag-handle" aria-hidden="true"><i class="fa fa-arrows"></i></span>', '') +
       IfThen(CardCollapse and (S.UserId <> ''), '<a class="card-collapse-toggle js-card-collapse-toggle" href="#" draggable="false" data-collapsed="' +
@@ -19621,7 +19627,8 @@ begin
       Request.ContentFields.Values['inheritLabels'] = 'on', NewId, Error)
   else if Action = 'color-card' then
     Code := ColorViewCard(T,S.UserId,BoardId,CardId,
-      IfThen(Request.ContentFields.Values['clear']='1','',Request.ContentFields.Values['color']),Error)
+      IfThen(Request.ContentFields.Values['clear']='1','',IfThen(Request.ContentFields.Values['useCustom']='1',
+        Request.ContentFields.Values['customColor'],Request.ContentFields.Values['color'])),Error)
   else if Action = 'rename-card' then
     Code := RenameViewCard(T, S.UserId, BoardId, CardId, Title, Error)
   else if Action = 'set-pomodoro' then

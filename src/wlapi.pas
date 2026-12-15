@@ -23422,7 +23422,7 @@ function ColorViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Color:strin
 var Old,Scope:string;
 begin
   Error:='';
-  if (Color<>'') and not MatchStr(Color,ViewCardColors) then
+  if (Color<>'') and not MatchStr(Color,ViewCardColors) and not ((Length(Color)=7) and (NormalizeHex(Color)<>'')) then
   begin Error:='Invalid color';Exit(400);end;
   if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
   if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then
