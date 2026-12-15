@@ -1,5 +1,7 @@
 # ChangeLog
 
+- On live FerretDB, a card response redacts a malformed custom-field metadata batch and still reads its checklists in the same SQLite snapshot. The focused HTTP suite passed on macOS with linked and CLI SQLite, covering corrupt metadata, unchanged stored data, denied writes, and field positions across a 70-field batch.
+
 - Card Settings reserves scrollbar space in each pane. Nine focused macOS WebKit pointer cases passed without retries across Kurdish, Samoan, and South African Zulu. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/fca17468ba7e99d3ff2233f7eee720bd7c0a3d59).
 
 - WeLite passed all 70 shared board drag-settings tests in macOS WebKit on linked SQLite, without retries. The suite covered 67 locales, board permissions, and checklist dragging with desktop handles enabled and disabled. [Shared spec](https://github.com/wekan/weddy/commit/c5b3020).

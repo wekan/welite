@@ -10,7 +10,7 @@ type
     FShared,FPublicGuest:Boolean;
     FTables:array[0..3] of string;
     function Source(const Model,Collection:string):string;
-    function Build(const FieldId:string;WriteAccess,DefinitionAccess,AdminRequired:Boolean;HistoryAccess:Boolean=False;CardOnly:Boolean=False;FieldColumn:Boolean=False;CardColumn:Boolean=False;AllowSiteAdmin:Boolean=False;AllowArchivedBoard:Boolean=False):string;
+    function Build(const FieldId:string;WriteAccess,DefinitionAccess,AdminRequired:Boolean;HistoryAccess:Boolean=False;CardOnly:Boolean=False;FieldColumn:Boolean=False;CardColumn:Boolean=False;AllowSiteAdmin:Boolean=False;AllowArchivedBoard:Boolean=False;Redaction:Boolean=False):string;
   public
     constructor Create(Db:TWLDb;const UserId,BoardId,CardId:string;AllowPublicGuest:Boolean=False);
     function Expression(const FieldId:string;WriteAccess:Boolean):string;
@@ -77,10 +77,10 @@ begin
     FTables[2]:=Source('custom_fields','customFields');FTables[3]:=Source('cards','cards');
   end;
 end;
-function TFieldPolicy.Build(const FieldId:string;WriteAccess,DefinitionAccess,AdminRequired,HistoryAccess,CardOnly,FieldColumn,CardColumn,AllowSiteAdmin,AllowArchivedBoard:Boolean):string;
+function TFieldPolicy.Build(const FieldId:string;WriteAccess,DefinitionAccess,AdminRequired,HistoryAccess,CardOnly,FieldColumn,CardColumn,AllowSiteAdmin,AllowArchivedBoard,Redaction:Boolean):string;
 const Roles:array[0..5] of string=('isReadOnly','isCommentOnly','isReadAssignedOnly','isCommentAssignedOnly','isNormalAssignedOnly','isWorker');
   Aliases:array[0..3] of string=('u','b','f','c');
-var Admin,Member,Access,Flags,Prefix,Ids,Value,UserSchema,Tables,WhereSql,FieldSql,ValueSql,CardSql:string;i,Last:Integer;HasField,Guest:Boolean;
+var Admin,Member,Access,Flags,Prefix,Ids,Value,UserSchema,Tables,WhereSql,FieldSql,ValueSql,CardSql,Decoder,Invalid:string;i,Last:Integer;HasField,Guest:Boolean;
 begin
   Guest:=FPublicGuest and not WriteAccess and not AdminRequired;
   HasField:=not CardOnly and (not DefinitionAccess or (FieldId<>''));
@@ -119,6 +119,8 @@ begin
     Exit('(SELECT count(*)=1 FROM '+Tables+' WHERE '+WhereSql+')');
   end;
   Last:=High(Aliases);if DefinitionAccess then begin Last:=1;if HasField then Last:=2;end else if HistoryAccess then Last:=2;
+  Decoder:='wl_plain';Invalid:='';
+  if Redaction then Decoder:='wl_policy_plain';
   if Guest then Prefix:='WITH u AS (SELECT 1) ' else Prefix:='WITH ';
   for i:=0 to Last do
   begin
@@ -127,8 +129,13 @@ begin
     ValueSql:=QuotedStr(Value);if (i=2) and FieldColumn then ValueSql:=FieldSql;
     if (i=3) and CardColumn then ValueSql:=CardSql;
     if i>0 then Prefix:=Prefix+',';
-    Prefix:=Prefix+Aliases[i]+' AS MATERIALIZED(SELECT json(_ferretdb_sjson) s,wl_plain(json(_ferretdb_sjson)) d FROM '+
+    Prefix:=Prefix+Aliases[i]+' AS MATERIALIZED(SELECT json(_ferretdb_sjson) s,'+Decoder+'(json(_ferretdb_sjson)) d FROM '+
       FTables[i]+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+ValueSql+')';
+    if Redaction then
+    begin
+      if Invalid<>'' then Invalid:=Invalid+' OR ';
+      Invalid:=Invalid+'EXISTS(SELECT 1 FROM '+Aliases[i]+' WHERE d=''null'')';
+    end;
   end;
   // wl_plain validates the complete BSON metadata; the schema checks below also
   // distinguish a BSON string ID from ObjectID and a boolean from numeric/date data.
@@ -176,9 +183,13 @@ begin
       'COALESCE(json_extract(c.s,''$."$s".p.customFields.i[''||cf.key||'']."$s".p._id.t''),'''')<>''string''))';
 
   end;
-  Result:='('+Prefix+' SELECT '+FBinding;
+  Result:='('+Prefix+' SELECT ';
+  if Redaction then Result:=Result+'CASE WHEN '+Invalid+' THEN NULL ELSE ';
+  Result:=Result+FBinding;
   for i:=0 to Last do if not (CardOnly and (i=2)) then Result:=Result+' AND (SELECT count(*) FROM '+Aliases[i]+')=1';
-  Result:=Result+' AND EXISTS(SELECT 1 FROM '+Tables+' WHERE '+WhereSql+'))';
+  Result:=Result+' AND EXISTS(SELECT 1 FROM '+Tables+' WHERE '+WhereSql+')';
+  if Redaction then Result:=Result+' END';
+  Result:=Result+')';
 end;
 function TFieldPolicy.Expression(const FieldId:string;WriteAccess:Boolean):string;
 begin Result:=Build(FieldId,WriteAccess,False,False);end;
@@ -224,9 +235,11 @@ begin
     for j:=i to Last do
     begin
       if Sql<>'' then Sql:=Sql+' UNION ALL ';
-      Field:=TJSONObject(Fields.Items[j]);Sql:=Sql+'SELECT '+Expression(Field.Get('_id',''),False);
+      Field:=TJSONObject(Fields.Items[j]);Sql:=Sql+'SELECT '+Build(Field.Get('_id',''),False,False,False,False,False,False,False,False,False,True);
     end;
     Rows:=FDb.Query(Sql+';');
+    for j:=0 to High(Rows) do
+      if (Length(Rows[j])<>1) or (Rows[j][0]='') then begin Rows:=nil;Break;end;
     for j:=i to Last do
       if (Length(Rows)<>Last-i+1) or (Length(Rows[j-i])<>1) or (Rows[j-i][0]<>'1') then
       begin

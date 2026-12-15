@@ -49,6 +49,14 @@ begin
     ResultText(Context,PAnsiChar(Value),Length(Value),Pointer(PtrInt(-1)));
   except ResultError(Context,'Invalid typed document',-1);end;
 end;
+// A policy read can redact malformed rows without aborting its SQLite snapshot.
+procedure PolicyPlainFunc(Context:Pointer;Count:cint;Args:Pointer);cdecl;
+var Value:string;
+begin
+  try Value:=PlainDocument(ReadArg(PArgs(Args)^[0]));
+  except Value:='null';end;
+  ResultText(Context,PAnsiChar(Value),Length(Value),Pointer(PtrInt(-1)));
+end;
 procedure ModelFunc(Context:Pointer;Count:cint;Args:Pointer);cdecl;
 var Value:string;
 begin
@@ -124,6 +132,7 @@ const Flags=1 or $800 or $200000; // UTF8, deterministic, innocuous (no external
 begin
   Result:=CreateFunc(Db,'wl_sjson',3,Flags,nil,@TypedFunc,nil,nil,nil);
   if Result=0 then Result:=CreateFunc(Db,'wl_plain',1,Flags,nil,@PlainFunc,nil,nil,nil);
+  if Result=0 then Result:=CreateFunc(Db,'wl_policy_plain',1,Flags,nil,@PolicyPlainFunc,nil,nil,nil);
   if Result=0 then Result:=CreateFunc(Db,'wl_model',4,Flags,nil,@ModelFunc,nil,nil,nil);
   if Result=0 then Result:=CreateFunc(Db,'wl_relation',3,Flags,nil,@RelationFunc,nil,nil,nil);
   if Result=0 then Result:=CreateFunc(Db,'wl_clone_rel',3,Flags,nil,@CloneRelationsFunc,nil,nil,nil);

@@ -133,6 +133,20 @@ def run_native(request, db):
     check_native_policy(call,db,login['id'],'cust-board','cust-list')
 
 
+def shared_card_request(request, token):
+    def call(method, path, data):
+        revision = None
+        if '/cards/' in path and (method == 'PUT' or (method == 'POST' and '/customFields/' in path)):
+            card_path = path.split('/customFields/', 1)[0]
+            status, headers, body = request('GET', card_path, token=token)
+            if status == 200:
+                assert headers.get('ETag'), (status, body)
+                revision = headers['ETag']
+        # Preserve raw malformed/duplicate JSON, rather than re-encoding it.
+        return request(method, path, data, token, revision=revision)
+    return call
+
+
 def run_shared(request, client, db, token, lifecycle_only=False):
     identity = 'cust-"漢'
     kinds = dict(text='text', array='dropdownMultiSelect', number='number', bool='checkbox', date='date', failure='text', foreign='text')
@@ -145,16 +159,7 @@ def run_shared(request, client, db, token, lifecycle_only=False):
     original['customFields'][1:1]=[dict(_id='cust-'+kind,value=None,unknown=DateMs(-2))
                                  for kind in ['array','number','bool','date']]
     assert client.command({'insert':'cards','documents':[original]})['n'] == 1
-    def call(method, path, data):
-        revision = None
-        if '/cards/' in path and (method == 'PUT' or (method == 'POST' and '/customFields/' in path)):
-            card_path = path.split('/customFields/', 1)[0]
-            status, headers, body = request('GET', card_path, token=token)
-            if status == 200:
-                assert headers.get('ETag'), (status, body)
-                revision = headers['ETag']
-        # Preserve raw malformed/duplicate JSON, rather than re-encoding it.
-        return request(method, path, data, token, revision=revision)
+    call = shared_card_request(request, token)
     def snapshot():return encode(client.find('cards', identity)[0])
     def check(kind, expected):
         card=client.find('cards', identity)[0]

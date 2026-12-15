@@ -19,7 +19,7 @@ from urllib.parse import urlencode,urlsplit,parse_qs
 from wire import Client,DateMs,Long,Regex,encode
 from layout import Forms
 from signin import signed_in
-from custapi import run_shared as check_custom_api
+from custapi import run_shared as check_custom_api, shared_card_request
 from chkshare import run as check_shared_checklists
 from listsoft import run as check_list_soft_delete
 from cfexpt import run_shared as check_export_policy
@@ -70,6 +70,9 @@ graph_snapshot_only = os.environ.get('WELITE_SHARED_GRAPH_SNAPSHOT') == '1'
 relation_scope_only = os.environ.get('WELITE_SHARED_RELATION_SCOPE') == '1'
 definition_roundtrip = os.environ.get('WELITE_SHARED_DEFINITION_ROUNDTRIP') == '1'
 dropdown_editor_only = os.environ.get('WELITE_SHARED_DROPDOWN_EDITOR') == '1'
+field_policy_only = os.environ.get('WELITE_SHARED_FIELD_POLICY') == '1'
+if field_policy_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only or definition_roundtrip or dropdown_editor_only):
+    raise SystemExit('Run the field policy fixture on its own')
 if dropdown_editor_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only or definition_roundtrip):
     raise SystemExit('Run the dropdown editor fixture on its own')
 if definition_roundtrip and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only):
@@ -306,7 +309,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         WEKAN_PLAYWRIGHT_ALL='0',WEKAN_PLAYWRIGHT_WORKERS='1'),
                         check=True)
                     continue
-                if custom_field_lifecycle or definition_roundtrip or dropdown_editor_only:
+                if custom_field_lifecycle or definition_roundtrip or dropdown_editor_only or field_policy_only:
                     password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}
                     client.command({'insert': 'users', 'documents': [
                         dict(_id='u', username='user', services=dict(password=password))]})
@@ -319,7 +322,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     status, _, body = request('POST', '/users/login', dict(username='user', password='test-password'))
                     assert status == 200, (backend, status, body)
                     token = json.loads(body)['token']
-                    if dropdown_editor_only:
+                    if field_policy_only:
+                        from cfpolicy import run_shared as check_field_policy
+                        check_field_policy(shared_card_request(request, token),
+                                           client, database, 'u', 'b', 'l')
+                    elif dropdown_editor_only:
                         check_dropdown_editor(request, client, database, token)
                     elif definition_roundtrip:
                         client.command({'insert': 'cards', 'documents': [
