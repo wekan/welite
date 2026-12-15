@@ -273,6 +273,11 @@ def make_tree(tmp, ferret):
                 archive.writestr('data/files/avatars/a2-original-photo.png', b'wrong avatar directory')
             if target == 'grain-wrapped-wal.zip':
                 archive.writestr('data/files/db/wekan.db-wal', b'wrong WAL directory')
+    with zipfile.ZipFile(weddy / 'grain-wrapped-files.zip') as original:
+        for target, prefix in [('grain-nested.zip', 'backups/weekly/'), ('grain-dotdot.zip', 'backups/../')]:
+            with zipfile.ZipFile(weddy / target, 'w') as archive:
+                for name in original.namelist():
+                    archive.writestr(prefix + name, original.read(name))
     with zipfile.ZipFile(weddy / 'grain-ambiguous.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.write(snap / 'db/wekan.sqlite', 'saved-grain/data/files/db/wekan.sqlite')
@@ -474,6 +479,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, wrapped = request('GET', '/wekan/file?' +
                                      grain_board.replace('grain-files.zip', 'grain-wrapped-files.zip') + '&file=a1')
         assert status == 200 and wrapped == request('GET', '/wekan/file?' + grain_board + '&file=a1')[2]
+        status, _, nested = request('GET', '/wekan/file?' +
+                                     grain_board.replace('grain-files.zip', 'grain-nested.zip') + '&file=a1')
+        assert status == 200 and nested == wkfix.TEXT
+        rejected = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-dotdot.zip', sessionId=admin))
+        assert request('GET', rejected)[0] == 404
         ambiguous = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-ambiguous.zip', sessionId=admin))
         assert request('GET', ambiguous)[0] == 404
 

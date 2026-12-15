@@ -866,7 +866,7 @@ end;
 function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath, GrainPrefix: string; out RollbackJournal: Boolean): Boolean;
 const DatabaseBase = 'data/files/db/wekan';
 var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Database, Sidecar: TFullZipFileEntry;
-  Output: TStream; Name, ShortName, LongName, Wrapper, Prefix: string; I, Slash: Integer;
+  Output: TStream; Name, ShortName, LongName, Wrapper, Prefix, Component, Suffix: string; I: Integer;
 begin
   Result := False;
   DatabasePath := '';
@@ -890,22 +890,24 @@ begin
     begin
       Item := Archive.Entries[I];
       Name := Item.ArchiveFileName;
-      Wrapper := '';
-      if not AnsiStartsStr('data/files/db/', Name) then
+      Suffix := DatabaseBase + ExtractFileExt(Name);
+      if not ((ExtractFileExt(Name) = '.db') or (ExtractFileExt(Name) = '.sqlite')) or
+        not AnsiEndsStr(Suffix, Name) then Continue;
+      Wrapper := Copy(Name, 1, Length(Name) - Length(Suffix));
+      if Wrapper <> '' then
       begin
-        Slash := Pos('/', Name);
-        if Slash <= 1 then Continue;
-        Wrapper := Copy(Name, 1, Slash - 1);
-        if (Wrapper = '.') or (Wrapper = '..') or (Pos('\', Wrapper) > 0) or
+        if not AnsiEndsStr('/', Wrapper) or (Pos('\', Wrapper) > 0) or
           (Pos(':', Wrapper) > 0) or (Pos(#0, Wrapper) > 0) then Continue;
+        SetLength(Wrapper, Length(Wrapper) - 1);
+        Component := '';
+        for Component in SplitString(Wrapper, '/') do
+          if (Component = '') or (Component = '.') or (Component = '..') then Break;
+        if (Component = '') or (Component = '.') or (Component = '..') then Continue;
         Wrapper := Wrapper + '/';
       end;
-      if (Name = Wrapper + DatabaseBase + '.sqlite') or (Name = Wrapper + DatabaseBase + '.db') then
-      begin
-        if (Database <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size < 512) then Exit;
-        Database := Item;
-        GrainPrefix := Wrapper;
-      end
+      if (Database <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size < 512) then Exit;
+      Database := Item;
+      GrainPrefix := Wrapper;
     end;
     if Database = nil then Exit;
     Prefix := GrainPrefix + DatabaseBase;
