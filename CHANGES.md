@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Email Recovery shows the last recorded pause, resume, retry or cancellation beside its timestamp. The macOS WebKit regression verified the cancellation label. [Shared test](https://github.com/wekan/weddy/commit/a8e322f11d71db46af5f52e663168a71c683f209).
+
 - The administrator email Recovery method now returns the last recorded queue action alongside the administrator ID and timestamp. All eight Recovery tests passed on macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/23350cc9541df6bfa281a214185d4497dd015981).
 
 - Email Recovery displays translated delivery failure labels beside their counts. The shared WebKit test verified the permanent rejection label and successful delivery after an admin retry. [Shared test](https://github.com/wekan/weddy/commit/8352a83208faaa9f8dfb72e07e6968faeb480db7).

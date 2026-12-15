@@ -1059,6 +1059,21 @@ begin
         end;
         Value:=LabelText;
       end;
+      if Email and (J=10) then
+      begin
+        LabelText:='';
+        case Rows[I][12] of
+          'pause': LabelText:=Words.Text('email-recovery-pause','Pause delivery');
+          'resume': LabelText:=Words.Text('email-recovery-resume','Resume delivery');
+          'retry': LabelText:=Words.Text('email-recovery-retry','Retry failed messages');
+          'cancel': LabelText:=Words.Text('email-recovery-cancel','Cancel queued messages');
+        end;
+        if LabelText<>'' then
+        begin
+          if Value<>'' then LabelText:=LabelText+' ('+Value+')';
+          Value:=LabelText;
+        end;
+      end;
       if (not Email) and (J=5) then
         case Value of
           'changed': Value:=Words.Text('activity-recovery-status-changed','Original activity has changed');
