@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The expanded read-only workflow passed in macOS Chromium at 320 by 480 on linked and CLI SQLite with JavaScript disabled and no cookies. It verifies heading alignment after language switches and keeps missing avatar, export attachment and file preview requests on the same records with HTTP 404.
+
 - Read-only card attachment tables align the Name, Type, Size and File headings with the page language. The HTTP suite verified right alignment in Arabic and left alignment in English with both SQLite backends. macOS WebKit verified all four rendered headings after switching languages at 320 by 480 with JavaScript disabled and no cookies.
 
 - The read-only board index aligns all six column headings with the page language. The HTTP suite verified right alignment in Arabic and left alignment in English with both SQLite backends. macOS WebKit verified all six headings after switching languages at 320 by 480 with JavaScript disabled and no cookies.
