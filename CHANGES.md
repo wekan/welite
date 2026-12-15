@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A macOS WebKit test verified that a rebuilt daily activity email uses the board’s Asia/Kolkata timezone when the recipient’s saved timezone is invalid.
+
 - The macOS timezone regression verifies that a local delivery time on Apia’s skipped date moves forward by 24 hours while preserving the local time of day.
 
 - Recovery email scheduling can choose the second occurrence of a repeated local time when the first has already passed. The macOS timezone regression verified a delivery scheduled during the repeated New York hour.
