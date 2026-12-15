@@ -903,7 +903,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and b'avatar=a2' in avatars and b'avatar=a1' not in avatars, (status, avatars)
         status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
         assert status == 200 and payload == wkfix.PNG
-        assert request('GET', '/wekan/avatars?' + grain_files + '&avatar=a1')[0] == 404
+        for language in ('ar', 'en'):
+            status, headers, missing_avatar = request(
+                'GET', '/wekan/avatars?' + grain_files + '&avatar=a1&lang=' + language)
+            assert status == 404 and headers['Content-Language'] == language
+            assert b'<form method="get" action="/wekan/avatars">' in missing_avatar
+            assert b'name="avatar" value="a1"' in missing_avatar
+            assert b'name="grain" value="grain-files.zip"' in missing_avatar
         nested_avatar = '/wekan/avatars?' + grain_files.replace('grain-files.zip', 'grain-nested.zip') + '&avatar=a2'
         status, headers, partial_avatar = request('GET', nested_avatar, extra_headers={'Range': 'bytes=0-7'})
         assert status == 206 and partial_avatar == wkfix.PNG[:8]

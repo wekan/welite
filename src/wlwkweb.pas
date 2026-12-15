@@ -263,7 +263,7 @@ begin
 end;
 
 function DataLanguagePicker(const P: TPage; Request: TRequest; const Path: string): string;
-const Keys: array[0..9] of string = ('root', 'grain', 'domain', 'db', 'board', 'card', 'file', 'view', 'archived', 'archive');
+const Keys: array[0..10] of string = ('root', 'grain', 'domain', 'db', 'board', 'card', 'file', 'view', 'archived', 'archive', 'avatar');
 var Key: string; I: Integer; Language: TWLLanguage;
 begin
   Result := '<form method="get" action="' + HtmlAttr(Path) + '">' +
@@ -1570,7 +1570,7 @@ begin
   if not OpenSite(aRequest, P, Site, DbName, Db) then
   begin
     Body := Crumbs(P, []) + NoDatabase(P);
-    if Param(aRequest, 'avatar') = '' then Body := Body + DataLanguagePicker(P, aRequest, '/wekan/avatars');
+    Body := Body + DataLanguagePicker(P, aRequest, '/wekan/avatars');
     Send(aResponse, P, 'WeKan', Body, 404);
     Exit;
   end;
@@ -1601,7 +1601,8 @@ begin
       end;
       if Found = '' then
       begin
-        Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>', 404);
+        Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>' +
+          DataLanguagePicker(P, aRequest, '/wekan/avatars'), 404);
         Exit;
       end;
       FreeAndNil(P.Words);
