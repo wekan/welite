@@ -23641,8 +23641,8 @@ begin
   if ((ActivityType='joinMember') or (ActivityType='joinAssignee')) and
     (GetEnvironmentVariable('NOTIFY_ON_ASSIGN')<>'false') then
   begin
-    AddId(Watchers,MemberId);
-    AddId(Watchers,AssigneeId);
+    if AssigneeId<>'' then AddId(Watchers,AssigneeId)
+    else AddId(Watchers,MemberId);
   end;
   for i:=0 to High(Watchers) do
     if HasId(Members,Watchers[i]) and (HasId(Watching,Watchers[i]) or HasId(Tracking,Watchers[i]) or HasId(Scoped,Watchers[i])) and

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery uses the assignee for direct assignment delivery and falls back to the member ID when the assignee field is empty. Three macOS WebKit cases verified ordinary tracking, direct delivery when a mention suppresses ordinary tracking, and the exact assignment opt-out. [Tests](https://github.com/wekan/weddy/commit/6b094faa5281f50cd7c028a258569f0c80288145).
+
 - The macOS Free Pascal timezone suite verified Activity Recovery interval delivery during Lord Howe’s repeated half-hour and quiet hours ending in its skipped or repeated half-hour. Daily, interval, and quiet-hours scheduling now have direct coverage for both hour and half-hour transitions.
 
 - Two macOS WebKit tests verified that rebuilding a missing Activity Recovery plan respects a muted board for direct assignments and still delivers to the assignee when they explicitly watch the card. [Tests](https://github.com/wekan/weddy/commit/dd8c354a0a5cffb8353be39c05d57a7d5a762bc6).
