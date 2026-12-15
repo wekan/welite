@@ -460,9 +460,10 @@ begin
     if not CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then Exit;
     Controls:='SELECT NULL AS uid,0 AS paused,NULL AS revision,0 AS cancelled WHERE 0';
     if CollectionTable(Db,'activityNotificationControls',Raw,Jobs) then
-      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused,' +
-        ActivityControlRevisionSQL+' AS revision,'+
-        'json_type(_ferretdb_sjson,''$.cancelled'')=''true'' AS cancelled FROM '+Jobs;
+      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,'+
+        'count(*)=1 AND max(json_type(_ferretdb_sjson,''$.paused'')=''true'') AS paused,'+
+        'CASE WHEN count(*)=1 THEN max('+ActivityControlRevisionSQL+') END AS revision,'+
+        'count(*)=1 AND max(json_type(_ferretdb_sjson,''$.cancelled'')=''true'') AS cancelled FROM '+Jobs+' GROUP BY uid';
     Jobs:='SELECT NULL AS uid,NULL AS expires WHERE 0';
     if CollectionTable(Db,'activityNotificationLeases',Raw,CellTable) then
       Jobs:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,'+

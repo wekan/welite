@@ -4610,6 +4610,15 @@ end.
         conn.commit()
         row = json.loads(report())['rows'][0]
         assert row['status'] == 'pending' and row['paused'] is True and row['controlRevision'] == 1
+        conn.execute('INSERT INTO test_recovery_controls VALUES(?)',
+                     (json.dumps(dict(_id=intent['_id'], revision=2, paused=False)),))
+        conn.commit()
+        duplicate_report = json.loads(report())
+        assert duplicate_report['total'] == 1
+        assert len(duplicate_report['rows']) == 1
+        row = duplicate_report['rows'][0]
+        assert row['status'] == 'invalid' and row['canControl'] is False
+        assert row['controlRevision'] is None
         conn.execute('DELETE FROM test_recovery_controls')
     print('PASS: Activity Recovery rejects malformed control state')
 
