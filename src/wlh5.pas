@@ -9534,7 +9534,7 @@ begin
       Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="'+IfThen(Writable,'9','8')+'">'+E(Row[3])+'</th></tr>';
       GroupKey:=Lane;
     end;
-    Result:=Result+'<tr><td class="table-view-cell-card-title"><a href="'+
+    Result:=Result+'<tr><td class="table-view-cell-card-title" title="'+HtmlAttr(Row[1])+'"><a href="'+
       HtmlAttr(Route+'/'+HTTPEncode(Row[0])+Copy(Base,Length(Route)+1,MaxInt)+
         '&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+'&tablePage='+IntToStr(PageNumber))+
       '">'+E(Row[1])+'</a></td>';

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board Table fills the available width and lets users wrap long card titles. The shared macOS WebKit test passed on Weddy and WeLite, verifying ellipses before toggling and wrapping after reload. [Shared test](https://github.com/wekan/weddy/commit/1849322b141ae00a39750104cc746ddcda986427).
+
 - Board Table can group cards by swimlane. The shared macOS WebKit test passed on Weddy and WeLite, verifying group headings, card rows, and persistence on reload. [Shared test](https://github.com/wekan/weddy/commit/176a479399727a573a534d1a0e429ed57c26ffb3).
 
 - Board Table headings support ascending and descending sorting. The shared macOS WebKit test passed on Weddy and WeLite, verifying title order in both directions and the ascending indicator when switching to List. [Shared test](https://github.com/wekan/weddy/commit/9b9052ca5480021b7290a12a3da0468aca488884).
