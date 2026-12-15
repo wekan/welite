@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Nextcloud Deck JSON preserves the assigned sprint name in card descriptions when Scrum is selected. The shared macOS WebKit test passed on Weddy and WeLite. It verified that the description and sprint can be selected independently and that cancelled sprints are omitted. [Test](https://github.com/wekan/weddy/commit/abadc2402ad7466dfd75ba986c1d800a1ad79b89).
+
 - Three macOS WebKit Activity Recovery cases verified comment scope for removed cards. A matching mention reaches the saved card member, while comments on a different card or board leave ordinary watcher delivery intact. [Tests](https://github.com/wekan/weddy/commit/aa26698519d35dacb6399626713c0771a4705ab3).
 
 - Activity Recovery recognizes quoted and adjacent mentions when rebuilding a notification plan. macOS WebKit verified delivery for valid quoted and adjacent board mentions and ordinary handling for malformed quotes. [Test](https://github.com/wekan/weddy/commit/2ef0b8505df08abce63074ee843e5dfaa50457bf).

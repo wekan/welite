@@ -13,18 +13,26 @@ implementation
 uses wloutlineexp;
 
 function DeckExport(Board: TJSONObject): string;
-var Output, Stack, Card, Source, Row, People, Labels: TJSONObject;
-  Stacks, Lists, Cards, Users, Comments, LabelsSource, StackCards, CardLabels, Assigned, CardComments, Definitions: TJSONArray;
+var Output, Stack, Card, Source, Row, People, Labels, SprintNames, Planning: TJSONObject;
+  Stacks, Lists, Cards, Users, Comments, LabelsSource, StackCards, CardLabels, Assigned, CardComments, Definitions, Sprints: TJSONArray;
   Values: TJSONData;
   I, J, K, N: Integer;
-  ListId, CardId, Name, Key: string;
+  ListId, CardId, Name, Key, Description: string;
 
 begin
   Stacks:=TJSONArray.Create;
   Output:=TJSONObject.Create(['title',Board.Get('title',''),'stacks',Stacks]);
   People:=TJSONObject.Create;
   Labels:=TJSONObject.Create;
+  SprintNames:=TJSONObject.Create;
   try
+    Sprints:=Board.Get('scrumSprints',TJSONArray(nil));
+    if Sprints<>nil then
+      for I:=0 to Sprints.Count-1 do
+      begin
+        Row:=Sprints.Objects[I];
+        if Row.Get('_id','')<>'' then SprintNames.Add(Row.Get('_id',''),Row.Get('name',''));
+      end;
     Definitions:=Board.Get('customFields',TJSONArray(nil));
     Users:=Board.Arrays['users'];
     for I:=0 to Users.Count-1 do
@@ -53,7 +61,18 @@ begin
         Source:=Cards.Objects[J];
         if (Source.Get('listId','')<>ListId) or Source.Get('archived',False) then Continue;
         CardId:=Source.Get('_id','');
-        Card:=TJSONObject.Create(['title',Source.Get('title',''),'description',OutlineCardBody(Source,Definitions)]);
+        Description:=OutlineCardBody(Source,Definitions);
+        Planning:=Source.Get('scrum',TJSONObject(nil));
+        if Planning<>nil then
+        begin
+          Name:=SprintNames.Get(Planning.Get('sprintId',''),'');
+          if Name<>'' then
+          begin
+            if Description<>'' then Description:=Description+#10;
+            Description:=Description+'Sprint: '+Name;
+          end;
+        end;
+        Card:=TJSONObject.Create(['title',Source.Get('title',''),'description',Description]);
         StackCards.Add(Card);
         Name:=Source.Get('dueAt','');
         if Name<>'' then Card.Add('duedate',Name);
@@ -98,7 +117,7 @@ begin
     end;
     Result:=Output.FormatJSON(AsCompressedJSON);
   finally
-    Labels.Free; People.Free; Output.Free;
+    SprintNames.Free; Labels.Free; People.Free; Output.Free;
   end;
 end;
 
