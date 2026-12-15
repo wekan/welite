@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Nullboard exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/57479b16f3b259f16c979cd7ffc2c5003fcf8026). [Tests](https://github.com/wekan/weddy/commit/d9e4c247d639423b50415139ed634bae781c8c9d).
+
 - Leo outline exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Seven selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/e9de6beb240622359db4aab0a91b3f2c1ca0b364). [Tests](https://github.com/wekan/weddy/commit/849ac777063ce0b8a8c9d2698b3f3c2b6a619057).
 
 - OPML exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/fd2cd0202f40874873df7a0162e7bdefb64da533). [Tests](https://github.com/wekan/weddy/commit/541f1b9311636503153cdcea5855ea2554cce7ea).
