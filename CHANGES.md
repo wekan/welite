@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared checklist suite passed all six cases in macOS WebKit without retries across the full and focused runs. The export case verified that JSON includes only the selected checklist and its items and that the Excel and PDF links carry the same checklist scope. [Shared tests](https://github.com/wekan/weddy/commit/892019a08d1c31058efba8376151bd4f99ae5e3c).
+
 - Three shared due-date shortcut tests passed in macOS WebKit without retries. They verified that hovering a minicard honors the keyboard shortcut preference and that pressing D during card navigation opens the correct editor after the response. [Shared tests](https://github.com/wekan/weddy/commit/af8f35832904aa18b0d2441e0772b23dc3f3001d).
 
 - The shared date-format test passed in macOS WebKit without retries. It verified global, board, and member precedence, guest board formatting, and alignment of the member override status in both states. [Shared test](https://github.com/wekan/weddy/commit/a01de2871084654ad04e23229019f6cb835be0ac).
