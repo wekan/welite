@@ -6002,7 +6002,8 @@ begin
         Result := Result + '<a href="#" role="button" class="fa checklist-collapse js-collapse-checklist ' +
           IfThen(Folded, 'fa-caret-right', 'fa-caret-down') + '" data-checklist="' + HtmlAttr(ChecklistId) +
           '" data-collapsed="' + IfThen(Folded, 'true', '') + '" aria-expanded="' + IfThen(Folded, 'false', 'true') +
-          '" aria-label="' + HtmlAttr(LabelText) + '" title="' + HtmlAttr(LabelText) + '"></a>';
+          '" aria-label="' + HtmlAttr(LabelText + IfThen(Row[1] <> '', ': ' + Row[1], '')) +
+          '" title="' + HtmlAttr(LabelText) + '"></a>';
       end;
       if ShowTitle then Result := Result + '<h4 class="checklist-title">' + E(Row[1]) + '</h4>';
       if ShowDue and (Row[5] <> '') then

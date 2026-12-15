@@ -1494,6 +1494,12 @@ def http_checks(server, tmp, backend):
         def checklists():
             return json.loads(request('GET', '/api/boards/%s/cards/%s/checklists' % (board_id, card_id), headers=auth)[2])
         cl = [c for c in checklists() if c['title'] == '**Steps**'][0]
+        with sqlite3.connect(database_paths[0]) as conn:
+            conn.execute('UPDATE checklists SET showChecklistAtMinicard=1 WHERE id=?', (cl['_id'],))
+        assert b'aria-expanded="true" aria-label="Collapse checklist: **Steps**"' in shown()
+        assert method('setCollapsedCardSection', [card_id, 'checklist-' + cl['_id'], True])[0] == 200
+        assert b'aria-expanded="false" aria-label="Expand checklist: **Steps**"' in shown()
+        assert method('setCollapsedCardSection', [card_id, 'checklist-' + cl['_id'], False])[0] == 200
         badge_setting = 'allowsChecklistCountBadgeOnMinicard'
         badge_text = b'class="badge-text check-list-text"'
         assert badge_text not in shown()
