@@ -184,7 +184,7 @@ var Raw, Tbl, Sql: string; R: TWLRows; i: Integer;
 begin
   Result := TJSONArray.Create;
   if (Collection='changeHistory') and not IsShared(Db) then
-    Tbl:='(SELECT document AS _ferretdb_sjson FROM _wl_change_history)'
+    Tbl:='(SELECT document AS _ferretdb_sjson, rowid AS historyInsertionOrder FROM _wl_change_history)'
   else if not CollectionTable(Db, Collection, Raw, Tbl) then Exit;
   Sql := 'SELECT json(_ferretdb_sjson) FROM ' + Tbl + ' WHERE ' + DocField('$s.p._id.t') + '=''string''';
   if Where <> '' then Sql := Sql + ' AND (' + Where + ')';
@@ -7349,7 +7349,8 @@ begin
     ' AND json_type(_ferretdb_sjson,''$.undone'')=' + IfThen(Direction = 'redo', '''true''', '''false''') +
     ' AND COALESCE(json_type(_ferretdb_sjson,''$.isCheckpoint''),'''')<>''true''' +
     ' AND COALESCE(json_type(_ferretdb_sjson,''$.newContent.archiveCascadeChild''),'''')<>''true''' +
-    ' AND COALESCE(json_type(_ferretdb_sjson,''$.superseded''),'''')<>''true''', DocField(Sort) + ' DESC LIMIT 1');
+    ' AND COALESCE(json_type(_ferretdb_sjson,''$.superseded''),'''')<>''true''', DocField(Sort) + ' DESC' +
+    IfThen(Direction='undo', IfThen(IsShared(T.Db), ', rowid DESC', ', historyInsertionOrder DESC'), '') + ' LIMIT 1');
   try
     if Rows.Count = 0 then begin Answer := '{"result":{"' + Key + '":false}}'; Exit(SaveReceipt(200)); end;
     Row := Rows.Objects[0];
