@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery honors the exact assignment notification opt-out used by WeKan and Weddy. The macOS WebKit test verified that lowercase `false` suppresses the direct notification and uppercase `FALSE` preserves it when rebuilding a missing plan. [Test](https://github.com/wekan/weddy/commit/17238e5b76d312ec37d5f30da0abe52c1766e164).
+
 - Activity Recovery scopes live-card watcher and mention lookups to the activity board. macOS WebKit verified that rebuilding a missing plan ignores card and previous-list watchers on other boards and retains valid tracking recipients. [Card watcher test](https://github.com/wekan/weddy/commit/0ef95a17e468fe0fdb6c49ab4c089650cbbfd572).
 
 - All seven Activity Recovery email scheduling browser cases passed together in macOS WebKit after the timezone scheduler changes. They verify rebuilding a missing plan and queuing email for interval and daily schedules, same-day and overnight quiet hours, member timezones, and board timezone fallback.

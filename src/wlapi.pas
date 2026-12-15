@@ -23639,7 +23639,7 @@ begin
     for i:=0 to High(Participants) do if HasId(Tracking,Participants[i]) then AddId(Watchers,Participants[i]);
   end;
   if ((ActivityType='joinMember') or (ActivityType='joinAssignee')) and
-    (LowerCase(GetEnvironmentVariable('NOTIFY_ON_ASSIGN'))<>'false') then
+    (GetEnvironmentVariable('NOTIFY_ON_ASSIGN')<>'false') then
   begin
     AddId(Watchers,MemberId);
     AddId(Watchers,AssigneeId);
