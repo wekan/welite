@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The complete linked SQLite live FerretDB root suite passed on macOS, including board-label rename with its optional Jira component field, typed document round trips, relation cascades and rollback. The CLI run stopped while installing the root models.
+- The complete live FerretDB root and SJSON suites passed on macOS with linked SQLite and the extension-enabled SQLite CLI. Coverage includes board-label rename with its optional Jira component field, typed document round trips, floating-point bits, relation cascades and rollback.
 
 - Live FerretDB fixtures now verify that String Template inserts and first writes into null or missing values store BSON arrays of strings. These checks passed on linked SQLite.
 

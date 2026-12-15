@@ -337,7 +337,8 @@ search, download, and deletion over HTTP on both SQLite backends. Set
 Set `WELITE_SHARED_BACKEND=linked` or `WELITE_SHARED_BACKEND=cli` to run one
 shared HTTP backend. With the variable unset, the suite runs both and prints
 the backend name when each pass starts.
-The shared CLI suite builds and loads the WeLite SQLite extension. Use a
+The shared HTTP, live root (`ferroot.py`) and SJSON (`sjson.py`) CLI tests
+build and load the WeLite SQLite extension. Use a
 `sqlite3` on PATH that supports extension loading. On macOS, the bundled
 `/usr/bin/sqlite3` may report `OMIT_LOAD_EXTENSION` in
 `PRAGMA compile_options`. The Homebrew SQLite CLI worked for the suite's
