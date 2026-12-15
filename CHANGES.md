@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery reads comment mentions only from the activity’s board and card when rebuilding a plan. Three macOS WebKit cases passed, including a matching mention and a different-card comment that leaves ordinary watcher delivery intact. [Test](https://github.com/wekan/weddy/commit/17acd7340f311a4e7061483af2d57dcf4fd3872f).
+
 - Activity Recovery honors the exact assignment notification opt-out used by WeKan and Weddy. The macOS WebKit test verified that lowercase `false` suppresses the direct notification and uppercase `FALSE` preserves it when rebuilding a missing plan. [Test](https://github.com/wekan/weddy/commit/17238e5b76d312ec37d5f30da0abe52c1766e164).
 
 - Activity Recovery scopes live-card watcher and mention lookups to the activity board. macOS WebKit verified that rebuilding a missing plan ignores card and previous-list watchers on other boards and retains valid tracking recipients. [Card watcher test](https://github.com/wekan/weddy/commit/0ef95a17e468fe0fdb6c49ab4c089650cbbfd572).

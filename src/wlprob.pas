@@ -1279,10 +1279,13 @@ begin
         if (Activity.Get('boardId','')<>'') and SharedSettingOn(Db,'disableNotifications') then
           Exit(Fail(409,'activity-recovery-disabled'));
         CommentText:='';
-        if (Activity.Get('commentId','')<>'') and CollectionTable(Db,'card_comments',Raw,CommentText) then
+        if (Activity.Get('commentId','')<>'') and (Activity.Get('cardId','')<>'') and
+          CollectionTable(Db,'card_comments',Raw,CommentText) then
         begin
           Comments:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$.text'') FROM '+CommentText+
-            ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Activity.Get('commentId',''))+' LIMIT 1;');
+            ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Activity.Get('commentId',''))+
+            ' AND json_extract(_ferretdb_sjson,''$.boardId'')='+Q(Activity.Get('boardId',''))+
+            ' AND json_extract(_ferretdb_sjson,''$.cardId'')='+Q(Activity.Get('cardId',''))+' LIMIT 1;');
           CommentText:='';
           if Length(Comments)=1 then CommentText:=Comments[0][0];
         end;
