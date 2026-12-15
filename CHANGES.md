@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All three shared swimlane list-header tests passed in macOS WebKit without retries on Weddy and WeLite. They verified that the first swimlane shows the shared desktop header row, cards stay in their own swimlane, scrolling stays synchronized, and disabling the setting restores separate lists and scrolling. [Shared test](https://github.com/wekan/weddy/commit/b1eda75cb15d4cebd712da3beda56ca7e6a6ce1c).
+
 - Shared FerretDB HTTP field-policy tests passed on macOS with linked and CLI SQLite. They verified API card-response redaction, null and missing value positions, editor, read-only, inactive and global-admin boundaries, and rollback when policy, membership or source changes during a write. The fixtures also checked fail-closed handling of malformed BSON flags and position preservation across 70 fields. The focused CLI run bypasses the snapshot fixture used by the full suite.
 
 - Excel table exports include the selected custom-field columns and values. All five shared macOS WebKit tests passed without retries, including field exclusion, private-board access, and deleted-board handling. [Shared tests](https://github.com/wekan/weddy/commit/f09e3eea14ebdec65c385231257301f4aec0a5b4).
