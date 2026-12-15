@@ -3653,7 +3653,7 @@ def http_checks(server, tmp, backend):
                 json.dumps([{'icon': 'star', 'name': '<Review>', 'highlight': 'green'},
                             {'icon': 'bad icon', 'name': 'Invalid sticker'}]), card_id)
         sticker_page = mini()
-        assert b'class="badge-icon minicard-sticker" title="&lt;Review&gt;"' in sticker_page
+        assert b'class="badge-icon minicard-sticker" role="img" aria-label="&lt;Review&gt;" title="&lt;Review&gt;"' in sticker_page
         assert b'fa-star sticker-green' in sticker_page and b'Invalid sticker' not in sticker_page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsStickersOnMinicard': False}}])[0] == 200
         assert b'minicard-stickers' not in mini()

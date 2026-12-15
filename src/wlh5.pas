@@ -6520,8 +6520,9 @@ begin
     end;
     if not ClassToken(Icon) then Continue;
     if Name = '' then Name := Icon;
-    Result := Result + '<span class="badge-icon minicard-sticker" title="' + HtmlAttr(Name) +
-      '"><i class="fa fa-' + Icon + IfThen(ClassToken(Highlight), ' sticker-' + Highlight, '') + '"></i></span>';
+    Result := Result + '<span class="badge-icon minicard-sticker" role="img" aria-label="' + HtmlAttr(Name) +
+      '" title="' + HtmlAttr(Name) + '"><i class="fa fa-' + Icon +
+      IfThen(ClassToken(Highlight), ' sticker-' + Highlight, '') + '" aria-hidden="true"></i></span>';
   end;
   if Result <> '' then Result := '<div class="badge badge-state-image-only minicard-stickers">' + Result + '</div>';
 end;

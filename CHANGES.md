@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicard stickers expose their names to assistive technology while retaining tooltips. The linked SQLite view suite passed.
+
 - The minicard description badge has a translated accessible name and its decorative icon is hidden from assistive technology. The linked SQLite view suite passed and verified that showing the full description hides the badge.
 
 - The linked SQLite HTTP suite verifies that adding a member from People to an organization or team with propagation enabled grants board access once. The same suite verifies that removing the member revokes the selected group grant.
