@@ -3307,7 +3307,7 @@ end;
 // board.pug's cardDetailsActionsPopup - copy link, move, copy, archive - and
 // the moveCardPopup, copyCardPopup and cardArchivePopup it opens.
 function CardMenuPopups(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, Slug, CardId, Title,
-  LaneId, ListId: string; CanExport: Boolean): string;
+  LaneId, ListId, CurrentColor: string; CanExport: Boolean): string;
 var Lanes, Lists, Boards, Preference, KindRows: TWLRows; Base, BoardOptions, CopyBoards, PrefBoard, PrefCard, PrefItem, KindTitle, CurrentKind, KindItem, KindPopup, ColorPopup, Color: string; i: Integer;
   function Target(const Kind, Action, Extra, ButtonText: string; const Choices: string): string;
   begin
@@ -3368,7 +3368,7 @@ begin
     HtmlAttr(Words.Text('setCardColorPopup-title','Set color')) + '"><form method="post" up-submit up-target=".board-wrapper" action="' +
     HtmlAttr(Base + '/color') + '"><label>' + E(Words.Text('setCardColorPopup-title','Set color')) + '<select name="color">';
   for Color in ViewCardColors do
-    ColorPopup := ColorPopup + '<option value="' + Color + '">' + E(Words.Text('color-'+Color,Color)) + '</option>';
+    ColorPopup := ColorPopup + '<option value="' + Color + '"' + IfThen(Color=CurrentColor,' selected','') + '>' + E(Words.Text('color-'+Color,Color)) + '</option>';
   ColorPopup := ColorPopup + '</select></label><button type="submit">' + E(Words.Text('save','Save')) +
     '</button><button type="submit" class="js-remove-color" name="clear" value="1">' + E(Words.Text('remove-btn','Remove')) +
     '</button></form></template>';
@@ -10512,7 +10512,7 @@ begin
       Details := Details + LabelsPopups(Db, Words, BoardId, CardId, LabelBoard, LabelCard, CanCreateLabel and (LabelBoard = BoardId));
     Details := Details + AttachmentsPopups(Words, BoardId, CardId, Writable);
     if Writable then
-      Details := Details + CardMenuPopups(Db, Words, S, BoardId, B[0][2], CardId, Card[0][0], Card[0][8], Card[0][9], CanExport) +
+      Details := Details + CardMenuPopups(Db, Words, S, BoardId, B[0][2], CardId, Card[0][0], Card[0][8], Card[0][9], Card[0][10], CanExport) +
         IfThen(CanExport, BoardExportPopup(Words, BoardId, CardId, Card[0][9]), '');
   end;
   if (Length(Card)=0) and BoardOwnAdmin(Db,S.UserId,BoardId) and BoardAllows(Db,BoardId,'allowsCustomFields') then

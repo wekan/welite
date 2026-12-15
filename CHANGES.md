@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The card color picker opens with the saved named color selected. The shared Tamazight macOS WebKit test verified selecting Indigo, reopening the picker, and removing the color in both apps.
+
 - The card color picker offers the full named palette with translated color names. The Tamazight macOS WebKit test verified selecting and removing Indigo.
 
 - The HTML5 card menu can set or remove a card color. The Tamazight macOS WebKit test verified the translated removal label, saved color and updated card header.
