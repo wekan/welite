@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Tamazight browser regression verifies that numeric totals exclude fields hidden from totals and that the total tooltip uses the translation. It passed in macOS WebKit and is enabled in the HTML5 manifest.
+
 - HTML5 board tooltips use the translated sidebar toggle and swimlane actions labels. The Tamazight WebKit assertions passed for both tooltips.
 
 - HTML5 board headers translate the default swimlane title while preserving its stored name in the rename form. The focused Tamazight browser regression passed in macOS WebKit and is enabled in the HTML5 test manifest.
