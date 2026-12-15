@@ -2018,6 +2018,8 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', timer_flags)[0] == 200
         timer_page = request('GET', route, cookie=owner)[2]
         assert b'2 interruptions' in timer_page and b'3 completed' in timer_page
+        assert b'minicard-flowtime" role="img" aria-label="Flowtime: 2 interruptions"' in timer_page
+        assert b'minicard-pomodoro" role="img" aria-label="Pomodoro: 3 completed"' in timer_page
         for db_path in data.glob('**/files/db/wekan.db'):
             with sqlite3.connect(db_path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
