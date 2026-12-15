@@ -3715,7 +3715,7 @@ def http_checks(server, tmp, backend):
         assert method('setShowLabelTextOverride', [False])[0] == 200
         page = mini()
         assert 0 <= page.index(label) < page.index(title, page.index(label))
-        assert b'title="Needs &lt;review&gt;"></span>' in page
+        assert b'title="Needs &lt;review&gt;" role="img" aria-label="Needs &lt;review&gt;"></span>' in page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsLabelsOnMinicard': False}}])[0] == 200
         assert label not in mini()
         assert method('setShowLabelTextOverride', [None])[0] == 200

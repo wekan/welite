@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicard labels expose their names to assistive technology when visible label text is hidden. The linked SQLite HTTP suite verified the accessible name and its HTML escaping.
+
 - Minicard custom checkbox badges expose the field name and translated Yes or No state to assistive technology. The linked SQLite HTTP suite verified both states and checked that markup in the field name is escaped.
 
 - The minicard work item type badge exposes its translated label and displayed value to assistive technology. The linked SQLite HTTP suite verified the label and the board visibility setting.

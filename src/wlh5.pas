@@ -6484,7 +6484,8 @@ begin
   Result := '<div class="minicard-labels">';
   for Row in Rows do
     Result := Result + '<span class="card-label card-label-' + HtmlAttr(Row[1]) + '" title="' + HtmlAttr(Row[0]) +
-      '">' + IfThen(ShowText, E(Row[0]), '') + '</span>';
+      '"' + IfThen(not ShowText and (Row[0] <> ''), ' role="img" aria-label="' + HtmlAttr(Row[0]) + '"', '') +
+      '>' + IfThen(ShowText, E(Row[0]), '') + '</span>';
   Result := Result + '</div>';
 end;
 
