@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Fixed the swimlane archive fixture to read the board ID returned by native WeKan import. The complete HTML4 and HTML5 HTTP suite passed on macOS with linked SQLite, including atomic archive and restore.
+
 - The HTML5 view regression verifies that a minicard assignee without an avatar shows initials in the member badge and the escaped full name in its tooltip. The check passed on linked SQLite.
 
 - The HTML5 view regression suite verifies that board admins see Planning Poker setup before a round begins and that ballot controls stay hidden until a round exists. The check passed on linked SQLite.

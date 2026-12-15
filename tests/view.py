@@ -4341,7 +4341,8 @@ def http_checks(server, tmp, backend):
             ],
         }, {}, 'wekan'], cookie=owner, as_json=True)
         assert status == 200, body
-        archive_board = json.loads(body)['result']['_id']
+        archive_board = json.loads(body)['result']
+        assert isinstance(archive_board, str) and archive_board, body
         archive_lane = card_db('SELECT id FROM swimlanes WHERE boardId=?', archive_board)[0]
         assert request('POST', '/b/%s/swimlanes/archive' % archive_board,
                        {'lane': archive_lane}, cookie=owner)[0] == 200
