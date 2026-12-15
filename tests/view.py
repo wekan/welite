@@ -2187,7 +2187,7 @@ def http_checks(server, tmp, backend):
         # served by WeKan's file route - a raster image inline, anything else
         # as a download with nosniff - and deleted.
         page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
-        assert b'js-add-attachment' in page and b'data-pop="card-attachments"' in page and b'id="pdf-viewer"' in page
+        assert b'js-add-attachment' in page and b'data-pop="card-attachments"' in page and b'id="pdf-viewer-slot"' in page
         dot_png = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010806000000'
                                 '1f15c4890000000d49444154789c6360000000000500010d0a2db40000000049454e44ae426082')
         status, _, page, _ = upload('dot.png', 'image/png', dot_png, owner)
