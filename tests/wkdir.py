@@ -278,6 +278,11 @@ def make_tree(tmp, ferret):
             with zipfile.ZipFile(weddy / target, 'w') as archive:
                 for name in original.namelist():
                     archive.writestr(prefix + name, original.read(name))
+    for source, target in [('grain-wrapped-wal.zip', 'grain-nested-wal.zip'),
+                           ('grain-wrapped-journal.zip', 'grain-nested-journal.zip')]:
+        with zipfile.ZipFile(weddy / source) as original, zipfile.ZipFile(weddy / target, 'w') as archive:
+            for name in original.namelist():
+                archive.writestr('backups/weekly/' + name, original.read(name))
     with zipfile.ZipFile(weddy / 'grain-ambiguous.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.write(snap / 'db/wekan.sqlite', 'saved-grain/data/files/db/wekan.sqlite')
@@ -500,7 +505,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert request('GET', bad_grain)[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-invalid-wal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-mismatched-wal.zip'))[0] == 404
-        for filename in ('wekan.sqlite-wal.zip', 'wekan.wal.zip', 'wekan.db-wal.zip', 'grain-wrapped-wal.zip'):
+        for filename in ('wekan.sqlite-wal.zip', 'wekan.wal.zip', 'wekan.db-wal.zip', 'grain-wrapped-wal.zip',
+                         'grain-nested-wal.zip'):
             grain_wal_url = '/wekan/boards?' + urlencode(dict(root='0', grain=filename, sessionId=admin))
             status, _, recovered = request('GET', grain_wal_url)
             assert status == 200 and b'Only in the backup WAL' in recovered and b'Second domain board' not in recovered
@@ -513,7 +519,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-super-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-unrelated-super-journal.zip'))[0] == 404
         for filename in ('grain-linked-super-journal.zip', 'grain-relocated-super-journal.zip',
-                         'grain-windows-super-journal.zip', 'grain-wrapped-journal.zip'):
+                         'grain-windows-super-journal.zip', 'grain-wrapped-journal.zip', 'grain-nested-journal.zip'):
             status, _, recovered = request('GET', bad_grain.replace('grain-wal.zip', filename))
             assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered, filename
 
