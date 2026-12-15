@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that Board Table preserves the selected label filter and title sort while opening and closing a card, and restores hidden rows when the filter is cleared. [Shared test](https://github.com/wekan/weddy/commit/0358bbeef2a463a4cf7f4b691b30dead5d19cf86).
+
 - Board Table search matches the displayed color of unnamed labels. The shared macOS WebKit test verified case-insensitive color matching and excluded cards without the label. [Shared test](https://github.com/wekan/weddy/commit/823b472aadc444a043e167364939acfdf35400a1).
 
 - The shared macOS WebKit test verified that opening and closing a card on the second page of Board Table search results preserves the query and page. [Shared test](https://github.com/wekan/weddy/commit/192e10d1c0b3284a7fe333a3f878166990eb0285).
