@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A macOS WebKit test verified that an assigned-only watcher receives a rebuilt notification for their assigned card while a board-wide activity stays outside their notification scope.
+
 - Rebuilt activity notification plans omit assigned-only watchers when the activity is outside their assigned cards. The macOS WebKit test verified that another eligible watcher still receives the board notification.
 
 - WeLite preserves both the member and the assignee when rebuilding an assignment notification plan. The macOS WebKit test verified that both tracking board members receive a tray notification.
