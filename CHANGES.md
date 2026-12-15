@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The macOS WebKit History run exercised 63 WeLite cases covering attachments, archive state, checklists, comments, dependencies, list WIP, swimlane positions and voting. All succeeded, with the checklist-copy case passing on retry.
+- The macOS WebKit History run exercised 63 WeLite cases covering attachments, archive state, checklists, comments, dependencies, list WIP, swimlane positions and voting. All succeeded. Undo now uses reverse insertion order when timestamps tie, so copied items are undone before their checklist. The checklist-copy case passed 10 consecutive times without retries in macOS WebKit with shared SQLite. [Fix](https://github.com/wekan/welite/commit/fd643d6de7580ad76e222e7b3f34b5b88aedcaad).
 
 - Weddy preserves the final consuming capture in greedy, open-ended nullable String Template repeats followed by a delimiter. All 35 shared nullable-capture cases passed in macOS WebKit on Weddy and WeLite. [Go fix](https://github.com/wekan/caddy-wekan-plugin/commit/e27a9c6ab26265be0a9105a2f0dd17513a249af9).
 
