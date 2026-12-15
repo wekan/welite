@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared sign-in accessibility test passed three consecutive times without retries in macOS WebKit. It verified that Option-Tab reaches the password visibility button and that Enter and Space toggle visibility without submitting the form.
+
 - Scoped reimport of a portable Jira export preserves card titles. The shared Jira round-trip test passed in macOS WebKit without retries and verified boolean list split settings, threaded comments and their reactions, and the remapped split-list reference. [Change](https://github.com/wekan/welite/commit/a9ed5e8dec3931330c07c52d87fa64ed86f0a220).
 
 - Both shared multiple-release tests passed in macOS WebKit without retries. They verified Product Backlog and card-details edits, per-release counts, History undo and redo, and editing cards with legacy single-release data. [Shared tests](https://github.com/wekan/weddy/commit/5bf13bb15e4463c6d5aed2fb2ebb3aae104ccd10).
