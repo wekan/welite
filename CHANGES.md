@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The shared GitLab import test passed in macOS WebKit without retries. The import reported the missing commitment and close snapshots, skipped the closed iteration, and preserved the release without assigning the card to a sprint. [Shared test](https://github.com/wekan/weddy/commit/49b90cc036da901f8765418765cf2a091746b00b).
+- The shared GitLab import test passed in macOS WebKit without retries. The import reported the missing commitment and close snapshots, skipped the closed iteration, and preserved the release without assigning the card to a sprint. [Shared test](https://github.com/wekan/weddy/commit/3f2b8895a32260750f68ed9186a6690006b3590c).
 
 - Both shared #6430 card drag tests passed in macOS WebKit without retries. They paused the move request and verified that a cross-list drop immediately fills the target and that reordering within a list shows the card only at its new position.
 
