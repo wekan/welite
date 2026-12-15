@@ -1439,3 +1439,8 @@ recovery-summary-export.e2e.js
 email-recovery-controls.e2e.js: Recovery groups email jobs by recipient, paginates, and denies non-admin access
 email-recovery-controls.e2e.js: admin pauses new delivery, resumes it, confirms cancellation, and retries busy controls
 email-recovery-controls.e2e.js: permanent SMTP rejection stays stopped until an administrator retries delivery
+email-recovery-controls.e2e.js: a slow SMTP recipient remains visible while another recipient completes delivery
+email-recovery-controls.e2e.js: deployment SMTP capacity keeps queued mail visible without spending retry attempts
+email-recovery-controls.e2e.js: SMTP greeting timeout closes the socket and retains delivery for retry
+email-recovery-controls.e2e.js: SMTP idle timeout closes the socket and retains delivery for retry
+email-recovery-controls.e2e.js: SMTP total timeout closes the socket and retains delivery for retry
