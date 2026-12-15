@@ -13,6 +13,7 @@
 04-search.e2e.js: changing card status in global search results keeps the card visible
 04-search.e2e.js: filter sidebar filters cards by title fragment
 04-search.e2e.js: filter sidebar filters cards by member
+04-search.e2e.js: filter sidebar filters cards by label and keeps selected label active
 weddy-specs/global-search-move.e2e.js
 weddy-specs/global-search-places.e2e.js
 weddy-specs/global-search-card-properties.e2e.js
