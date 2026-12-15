@@ -1008,15 +1008,21 @@ begin
       ' WHERE length(json_extract(_ferretdb_sjson,''$.mailServer.host''))>0 LIMIT 1;'))=1);
 end;
 
+function RecoveryClockMinute(const Value:string):Integer;
+begin
+  Result:=-1;
+  if (Length(Value)<>5) or (Value[3]<>':') or
+    not (Value[1] in ['0'..'2']) or not (Value[2] in ['0'..'9']) or (Copy(Value,1,2)>'23') or
+    not (Value[4] in ['0'..'5']) or not (Value[5] in ['0'..'9']) then Exit;
+  Result:=StrToInt(Copy(Value,1,2))*60+StrToInt(Copy(Value,4,2));
+end;
+
 function RecoveryEmailSetting(Db:TWLDb; const UserId,BoardId,Key:string;
   const Valid:array of string):string;
 var Path,Raw,Tbl:string; Rows:TWLRows;
   function ValidValue(const Value:string):Boolean;
   begin
-    if Key='dailyTime' then
-      Exit((Length(Value)=5) and (Value[3]=':') and
-        (Value[1] in ['0'..'2']) and (Value[2] in ['0'..'9']) and (Copy(Value,1,2)<='23') and
-        (Value[4] in ['0'..'5']) and (Value[5] in ['0'..'9']));
+    if Key='dailyTime' then Exit(RecoveryClockMinute(Value)>=0);
     Result:=IndexStr(Value,Valid)>=0;
   end;
   function SharedValue(const Collection,Filter:string):string;
@@ -1042,10 +1048,33 @@ begin
   if not ValidValue(Result) then Result:='';
 end;
 
+procedure RecoveryQuietHours(Db:TWLDb; const UserId,BoardId:string; out StartMinute,EndMinute:Integer);
+const Path='$.notificationDelivery.email';
+var Raw,Tbl:string; Rows:TWLRows;
+  function ReadWindow(const Source,Document,Filter:string):Boolean;
+  begin
+    Rows:=Db.Query('SELECT json_extract('+Document+','+Q(Path+'.quietStart')+'),json_extract('+
+      Document+','+Q(Path+'.quietEnd')+') FROM '+Source+Filter+' LIMIT 1;');
+    Result:=(Length(Rows)=1) and (Rows[0][0]<>'');
+    if Result then
+    begin
+      StartMinute:=RecoveryClockMinute(Rows[0][0]);
+      EndMinute:=RecoveryClockMinute(Rows[0][1]);
+    end;
+  end;
+begin
+  StartMinute:=-1;
+  EndMinute:=-1;
+  if ReadWindow('users','profile_json',' WHERE id='+Q(UserId)) then Exit;
+  if (BoardId<>'') and CollectionTable(Db,'boards',Raw,Tbl) and
+    ReadWindow(Tbl,'_ferretdb_sjson',' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(BoardId)) then Exit;
+  if CollectionTable(Db,'settings',Raw,Tbl) then ReadWindow(Tbl,'_ferretdb_sjson','');
+end;
+
 function RecoveryEmailPlan(Db:TWLDb; Activity:TJSONObject; const UserId,Preference:string):TJSONData;
 var Rows:TWLRows; Words:TWLTranslator; Language:TWLLanguage;
   BoardId,CardId,Subject,Body,GroupKey,Grouping,Schedule,DailyTime:string; Job:TJSONObject;
-  Interval,Stamp,Due:Int64;
+  Interval,Stamp,Due,Delay:Int64; QuietStart,QuietEnd,Minute:Integer;
 begin
   BoardId:=Activity.Get('boardId','');
   CardId:=Activity.Get('cardId','');
@@ -1068,23 +1097,40 @@ begin
   else if (Grouping='card') and (CardId<>'') then GroupKey:='card:'+CardId
   else if (Grouping='board') or (Grouping='card') then GroupKey:='board:'+BoardId;
   Schedule:=RecoveryEmailSetting(Db,UserId,BoardId,'schedule',['immediate','interval','daily']);
+  Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+  RecoveryQuietHours(Db,UserId,BoardId,QuietStart,QuietEnd);
+  Due:=0;
   if Schedule='interval' then
   begin
     Interval:=60000*StrToInt64Def(RecoveryEmailSetting(Db,UserId,BoardId,'intervalMinutes',
       ['5','10','15','30','60','120','240','480','720','1440']),60);
-    Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
-    Job.Add('deliverAt',(Stamp div Interval+1)*Interval);
+    Due:=(Stamp div Interval+1)*Interval;
   end
   else if Schedule='daily' then
   begin
     DailyTime:=RecoveryEmailSetting(Db,UserId,BoardId,'dailyTime',[]);
     if DailyTime='' then DailyTime:='08:00';
-    Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
-    Due:=(Stamp div 86400000)*86400000+
-      (StrToInt(Copy(DailyTime,1,2))*60+StrToInt(Copy(DailyTime,4,2)))*60000;
+    Due:=(Stamp div 86400000)*86400000+RecoveryClockMinute(DailyTime)*60000;
     if Due<Stamp then Inc(Due,86400000);
-    Job.Add('deliverAt',Due);
   end;
+  if (QuietStart>=0) and (QuietEnd>=0) and (QuietStart<>QuietEnd) then
+  begin
+    if Due=0 then
+    begin
+      Delay:=StrToInt64Def(GetEnvironmentVariable('EMAIL_NOTIFICATION_TIMEOUT'),30000);
+      if (Delay<=0) or (Delay>High(Int64)-Stamp) then Delay:=30000;
+      Due:=Stamp+Delay;
+    end;
+    Minute:=(Due mod 86400000) div 60000;
+    if ((QuietStart<QuietEnd) and (Minute>=QuietStart) and (Minute<QuietEnd)) or
+      ((QuietStart>QuietEnd) and ((Minute>=QuietStart) or (Minute<QuietEnd))) then
+    begin
+      Stamp:=(Due div 86400000)*86400000+QuietEnd*60000;
+      if Stamp<Due then Inc(Stamp,86400000);
+      Due:=Stamp;
+    end;
+  end;
+  if Due>0 then Job.Add('deliverAt',Due);
   if GroupKey<>'' then Job.Add('groupKey',GroupKey);
   Result:=Job;
 end;
