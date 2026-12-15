@@ -36,9 +36,13 @@ async function check() {
       assert.ok(pickerBounds && pickerBounds.width > 0 && pickerBounds.x >= 0 &&
         pickerBounds.x + pickerBounds.width <= 320, JSON.stringify(pickerBounds));
       await overviewPicker.selectOption('en');
+      await overviewPicker.focus();
+      await page.keyboard.press('Alt+Tab');
+      const applyLanguage = page.locator('form[action="/wekan"]:has(select[name="lang"]) input[type="submit"]');
+      assert.equal(await applyLanguage.evaluate(button => button === document.activeElement), true);
       await Promise.all([
         page.waitForNavigation(),
-        page.locator('form[action="/wekan"]:has(select[name="lang"]) input[type="submit"]').click(),
+        page.keyboard.press('Enter'),
       ]);
       assert.equal(await page.locator('html').getAttribute('lang'), 'en');
 
