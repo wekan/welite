@@ -331,6 +331,11 @@ def make_tree(tmp, ferret):
         with zipfile.ZipFile(weddy / 'grain-empty-attachment.zip', 'w') as archive:
             for name in original.namelist():
                 archive.writestr(name, b'' if name.endswith('/attachments/a1.txt') else original.read(name))
+    with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
+        with zipfile.ZipFile(weddy / 'grain-missing-attachment.zip', 'w') as archive:
+            for name in original.namelist():
+                if not name.endswith('/attachments/a2-original-photo.png'):
+                    archive.writestr(name, original.read(name))
     shutil.copyfile(weddy / 'grain-files.zip', weddy / 'Varmuuskopio sää.zip')
     with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
         with zipfile.ZipFile(weddy / 'grain-explicit-directories.zip', 'w') as archive:
@@ -688,6 +693,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert preview_query['file'] == ['a2'] and preview_query['preview'] == ['1']
         status, headers, inline_preview = request('GET', preview_url)
         assert status == 200 and headers['Content-Type'] == 'image/png' and inline_preview == wkfix.PNG
+        missing_image = '/wekan/file?' + grain_board.replace(
+            'grain-files.zip', 'grain-missing-attachment.zip') + '&file=a2'
+        status, _, missing_detail = request('GET', missing_image + '&view=1')
+        assert status == 200 and b'<img' not in missing_detail and b'>Download</a>' not in missing_detail
+        assert request('GET', missing_image)[0] == 404
+        assert request('GET', missing_image + '&preview=1')[0] == 404
         status, headers, payload = request('GET', '/wekan/file?' + grain_board + '&file=a2&preview=1')
         assert status == 200 and payload == wkfix.PNG and headers['Content-Type'] == 'image/png'
         assert request('GET', '/wekan/file?' + grain_files + '&board=b1&card=c2&file=a1')[0] == 404
