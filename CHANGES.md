@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery checks pending intent identity, version, writer metadata, and digest format before classifying a row. The shared macOS WebKit suite passed both report cases, including correct missing-activity status for valid pending intents.
+
 - Both shared read-only Recovery summary cases passed in macOS WebKit without retries on Weddy and WeLite. The regular manifests now cover literal search, final-page clamping, CSV downloads, omission of message content, and rejection of ordinary users. [Shared tests](https://github.com/wekan/weddy/commit/e09fb3f3f02a44e0c5de2ca58c0102e11b60897b).
 
 - The HTML5 activity notification and email Recovery report methods return paginated summaries to site admins. A focused macOS WebKit test verified literal search, final-page clamping, invalid page rejection, ordinary-user denial, and omission of message content.

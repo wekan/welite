@@ -393,6 +393,14 @@ begin
   if (V <> nil) and (V.JSONType = jtString) then Result := StringReplace(Copy(V.AsString, 1, 16), 'T', ' ', []);
 end;
 
+function IsRecoveryDigest(const Value:string):Boolean;
+var C:Char;
+begin
+  if Length(Value)<>64 then Exit(False);
+  for C in Value do if not (C in ['0'..'9','a'..'f']) then Exit(False);
+  Result:=True;
+end;
+
 function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
   Offset, Limit:Integer; out Header:string; Total:PInt64=nil):TWLRows;
 var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable,PlanTable,ActivityTable,ActivityHash,DispatchUser:string;
@@ -451,12 +459,17 @@ begin
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.boardId''),json_extract(_ferretdb_sjson,''$.boardId'')) AS board,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.cardId''),json_extract(_ferretdb_sjson,''$.cardId'')) AS card,'+
       'json_extract(_ferretdb_sjson,''$.activityHash'') AS activityHash,json_extract(_ferretdb_sjson,''$.dispatchUserId'') AS dispatchUser,'+
+      'CASE WHEN json_extract(_ferretdb_sjson,''$.version'')=1 AND json_type(_ferretdb_sjson,''$.writerId'')=''text'' '+
+      'AND length(json_extract(_ferretdb_sjson,''$.writerId'')) BETWEEN 1 AND 1024 '+
+      'AND (COALESCE(json_type(_ferretdb_sjson,''$.dispatchUserId''),''null'')=''null'' OR '+
+      '(json_type(_ferretdb_sjson,''$.dispatchUserId'')=''text'' AND length(json_extract(_ferretdb_sjson,''$.dispatchUserId'')) BETWEEN 1 AND 1024)) '+
+      'THEN 1 ELSE 0 END AS validMetadata,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.createdAt''),json_extract(_ferretdb_sjson,''$.createdAt'')) AS created FROM '+Tbl+') '+
       'SELECT i.uid,i.activity,i.board,i.card,strftime(''%Y-%m-%dT%H:%M:%fZ'',i.created/1000.0,''unixepoch''),'+
       'CASE WHEN i.state=''cancelled'' THEN ''cancelled'' '+
       'WHEN l.expires>CAST((julianday(''now'')-2440587.5)*86400000 AS INTEGER) THEN ''processing'' '+
       'WHEN NOT EXISTS(SELECT 1 FROM activities a WHERE a.uid=i.activity) THEN ''missing'' ELSE ''pending'' END,'+
-      'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1) FROM intents i '+
+      'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1),i.validMetadata FROM intents i '+
       'LEFT JOIN controls c ON c.uid=i.uid LEFT JOIN leases l ON l.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
       'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0) ORDER BY i.uid';
   end;
@@ -474,6 +487,10 @@ begin
     Row:=Result[I];
     ActivityHash:=Row[7];
     DispatchUser:=Row[8];
+    if (Row[5]<>'cancelled') and ((Row[10]<>'1') or (Row[1]='') or (Length(Row[1])>1024) or
+      not IsRecoveryDigest(ActivityHash) or (Row[0]<>HistoryBoardKey('activity-notification-intent',Row[1]))) then
+      Row[5]:='invalid';
+    if not IsRecoveryDigest(Row[0]) then Row[0]:='';
     if Row[5]='pending' then
       try
         if CanonicalTypedDocumentHash(Row[9])<>ActivityHash then Row[5]:='changed'
@@ -490,7 +507,7 @@ begin
             Plan:=DocumentJson(PlanRows[0][0]);
             try
               Body:=Plan.Objects['plan'];
-              if (Plan.Find('compactReceiptVersion')<>nil) or (Length(Plan.Get('checksum',''))<>64) or
+              if (Plan.Find('compactReceiptVersion')<>nil) or not IsRecoveryDigest(Plan.Get('checksum','')) or
                 (Body.Get('version',0)<>1) or (Body.Get('activityId','')<>Row[1]) or
                 (Body.Get('activityHash','')<>ActivityHash) or (Body.Get('dispatchUserId','')<>DispatchUser) then
                 Row[5]:='inconsistent';
