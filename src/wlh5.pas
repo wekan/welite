@@ -6349,10 +6349,10 @@ function MinicardFlow(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, Ca
 var SourceBoard, SourceCard, Caption, Title, Value, Score: string; Rows: TWLRows;
   Data, Field, WSJF: TJSONData; Flow: TJSONObject;
 
-  function Badge(const Classes, Icon, Hint, Text: string): string;
+  function Badge(const Classes, Icon, Hint, Text: string; const LabelSuffix: string=''): string;
   begin
-    Result := '<div class="badge ' + Classes + '" title="' + HtmlAttr(Hint) + '">';
-    if Icon <> '' then Result := Result + '<span class="badge-icon"><i class="fa ' + Icon + '"></i></span>';
+    Result := '<div class="badge ' + Classes + '" role="img" aria-label="' + HtmlAttr(Hint + LabelSuffix) + '" title="' + HtmlAttr(Hint) + '">';
+    if Icon <> '' then Result := Result + '<span class="badge-icon"><i class="fa ' + Icon + '" aria-hidden="true"></i></span>';
     Result := Result + '<span class="badge-text">' + E(Text) + '</span></div>';
   end;
 
@@ -6399,7 +6399,7 @@ begin
     Score := WSJFScore(WSJF);
     if Score = '' then Exit;
     PutSection(Result, 'wsjf', Badge('minicard-flow-wsjf', 'fa-balance-scale',
-      Words.Text('wsjf-score', 'WSJF score'), Score));
+      Words.Text('wsjf-score', 'WSJF score'), Score, ': ' + Score));
   finally
     Data.Free;
   end;

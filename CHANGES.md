@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicards expose translated blocked reasons, class of service, MoSCoW priority and WSJF scores to assistive technology. The linked SQLite view suite passed.
+
 - The minicard completion action exposes the translated Mark as complete or Mark as incomplete label to assistive technology. The linked SQLite view suite passed.
 
 - The minicard forecast badge exposes the forecast probabilities and dates to assistive technology. The linked SQLite view suite passed.

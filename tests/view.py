@@ -1374,6 +1374,18 @@ def http_checks(server, tmp, backend):
             'allowsLocationOnMinicard': False, 'allowsActivitiesOnMinicard': False}}])[0] == 200
         card_set(description='The card <b>text</b>', locationAddress=None, extra_json='{}')
         card_set(color=None, requestedBy='')
+        flow_flags = ['allowsBlockedOnMinicard', 'allowsClassOfServiceOnMinicard',
+                      'allowsMoscowOnMinicard', 'allowsWsjfOnMinicard']
+        assert method('/boards/update', [{'_id': board_id}, {'$set': dict.fromkeys(flow_flags, True)}])[0] == 200
+        card_set(extra_json=json.dumps({'flow': {'blocked': True, 'blockedReason': 'Await review',
+                 'classOfService': 'expedite', 'moscow': 'must', 'wsjf': {
+                     'businessValue': 5, 'timeCriticality': 3, 'riskReduction': 2, 'jobSize': 2}}}))
+        flow_page = shown()
+        for label in [b'Blocked: Await review', b'Class of service: Expedite', b'MoSCoW priority: Must have',
+                      b'WSJF score: 5']:
+            assert b'aria-label="' + label + b'"' in flow_page, label
+        card_set(extra_json='{}')
+        assert method('/boards/update', [{'_id': board_id}, {'$set': dict.fromkeys(flow_flags, False)}])[0] == 200
         assert b'js-card-collapse-toggle' in opened()
         assert method('setCardCollapsed', [True])[0] == 200 and b'card-details-collapsed' in opened()
         assert method('setCardCollapsed', ['yes'])[0] == 400
