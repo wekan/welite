@@ -3122,11 +3122,11 @@ begin
 end;
 
 function TaskwarriorBoard(Board:TJSONObject):string;
-var ListNames,LabelNames,People:TStringList;
-  Offsets,Card,Task,Item,Annotation,Fields,SprintNames:TJSONObject;
+var ListNames,LabelNames,People,PlanningLines,ReleaseIds:TStringList;
+  Offsets,Card,Task,Item,Annotation,Fields,SprintNames,ReleaseNames:TJSONObject;
   Cards,Tasks,Comments,Tags,Annotations,Dependencies,Definitions:TJSONArray;
   Values:TJSONData; Spaces,ClosedList:TRegExpr;
-  I,J,Offset:Integer; Id,Title,ListTitle,Name,Key,Text,DateValue,FieldValue,Priority:string; Done:Boolean;
+  I,J,Offset:Integer; Id,Title,ListTitle,Name,Key,Text,DateValue,FieldValue,Priority,Line:string; Done:Boolean;
 
   function CompactDate(const Value:string):string;
   var At:TDateTime;
@@ -3165,6 +3165,9 @@ begin
   Spaces:=TRegExpr.Create('(?:'+WhiteSpace+')+');
   ClosedList:=TRegExpr.Create(TerminalList);
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     ListNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True; People.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title');
@@ -3256,7 +3259,13 @@ begin
           end;
         finally Fields.Free; end;
       end;
-      Text:=AppendExportSprint(Text,Card,SprintNames);
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for Line in PlanningLines do
+      begin
+        if Text<>'' then Text:=Text+#10;
+        Text:=Text+Line;
+      end;
       if Text<>'' then Task.Add('wekandescription',Text);
     end;
     for I:=0 to Cards.Count-1 do
@@ -3276,7 +3285,7 @@ begin
     end;
     Result:=Tasks.FormatJSON([],2)+#10;
   finally
-    SprintNames.Free; Tasks.Free; Offsets.Free; ClosedList.Free; Spaces.Free; People.Free; LabelNames.Free; ListNames.Free;
+    PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free; Tasks.Free; Offsets.Free; ClosedList.Free; Spaces.Free; People.Free; LabelNames.Free; ListNames.Free;
   end;
 end;
 

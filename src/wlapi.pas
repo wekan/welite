@@ -4471,8 +4471,8 @@ begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion','todotxt']) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','deck','kanboard','zenkit','trello','github','gitea','forgejo','todoist','meistertask','mbox','enex','ticktick','taskwarrior','focalboard','clickup','quire','redmine','mslists','azuredevops','tasksorg','superproductivity','notion']),Format='jira',
-      MatchStr(Format,['gitlab','linear','openproject','asana']),MatchStr(Format,['openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri']),Format='asana');
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','deck','kanboard','zenkit','trello','github','gitea','forgejo','todoist','meistertask','mbox','enex','ticktick','focalboard','clickup','quire','redmine','mslists','azuredevops','tasksorg','superproductivity','notion']),Format='jira',
+      MatchStr(Format,['gitlab','linear','openproject','asana']),MatchStr(Format,['openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']),Format='asana');
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);
@@ -16411,11 +16411,12 @@ begin
   end;
 end;
 
-function TaskwarriorImport(const Source:TJSONData):TJSONObject;
-var Document,Entry,Notes,Note:TJSONData; Tasks,Lists,Cards,Labels,Comments,Tags,Dependencies:TJSONArray;
+function TaskwarriorImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
+var Document,Entry,Notes,Note:TJSONData; Tasks,Lists,Cards,Labels,Comments,Tags,Dependencies,Sprints,Releases:TJSONArray;
   Task,Board,Card,Comment:TJSONObject;
   ListNames,LabelNames,CardIds,Losses:TStringList;
-  Input,RawLine,Line,Id,Status,Stage,Title,Name,Ref,Path:string;
+  Input,RawLine,Line,Id,Status,Stage,Title,Name,Ref,Path,Description,BodyLine,Kept:string;
+  BodyLines:TStringArray;
   I,J:Integer;
 
   function ReadDate(Obj:TJSONObject; const Key:string):string;
@@ -16497,6 +16498,8 @@ begin
       Board:=TJSONObject.Create(['title','Imported Taskwarrior']); Result.Add('board',Board);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
+      Sprints:=TJSONArray.Create; Board.Add('taskwarriorSprints',Sprints);
+      Releases:=TJSONArray.Create; Board.Add('taskwarriorReleases',Releases);
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
       Comments:=TJSONArray.Create; Board.Add('comments',Comments);
       for I:=0 to Document.Count-1 do
@@ -16546,6 +16549,12 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'title',Title,'description',Task.Get('wekandescription',''),
           'listId',Stage,'sort',Cards.Count]);
         Cards.Add(Card);
+        Description:=Card.Get('description',''); BodyLines:=Description.Split([#10]); Kept:='';
+        for BodyLine in BodyLines do
+          if not ReadTextPlanning(Card,Sprints,Releases,BodyLine,'taskwarrior',IncludeScrum) then
+            Kept:=Kept+BodyLine+#10;
+        if Kept<>'' then SetLength(Kept,Length(Kept)-1);
+        Card.Strings['description']:=Kept;
         AddDate(Card,Task,'createdAt','entry');
         AddDate(Card,Task,'dueAt','due');
         AddDate(Card,Task,'startAt','scheduled');
@@ -17674,7 +17683,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
   var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot,Chunk:TJSONObject; Rows,ChunkRows:TJSONArray; Closed,Active:Boolean; K,N,Missing,ChunkIndex,ChunkEnd:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
   begin
-    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri']) then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     EstimateUnit:='points';
@@ -17792,7 +17801,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
     end;
-    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri']) and (TargetBoard='') then
+    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (TargetBoard='') then
       Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.enabled'',json(''true'')) '+
         'WHERE id='+Board+'; ';
   end;
@@ -17800,7 +17809,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportJiraReleases;
   var Source,Value:TJSONData; Entry,Doc:TJSONObject; K:Integer; Id,RecordId,Key:string; At:TDateTime;
   begin
-    if not MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri']) then Exit;
+    if not MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) then Exit;
     Source:=Input.Find(SourceFormat+'Releases');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     if not IsShared(T.Db) then
@@ -18172,7 +18181,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   var Delta,Planning:TJSONObject; Field:TJSONData; Sprint,ReleaseId:string;
     ReleaseIds:TJSONArray; Seen:TStringList; K:Integer;
   begin
-    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri']) then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) then Exit;
     Delta:=TJSONObject.Create;
     try
       if SourceFormat='jira' then
@@ -20790,7 +20799,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['asana','pivotal','taiga','linear','gitlab','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri']) and (Args.Count=3) and
+  if MatchStr(Args.Items[2].AsString,['asana','pivotal','taiga','linear','gitlab','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (Args.Count=3) and
     (TJSONObject(Args.Items[1]).Find('importFields')<>nil) then
   begin
     try
@@ -20803,6 +20812,7 @@ begin
         'todotxt': Doc:=TodoTxtImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
         'markdown': Doc:=MarkdownBoardImport(Args.Items[0],False,OpenProjectFieldSelected(Options,'scrum'));
         'obsidian': Doc:=MarkdownBoardImport(Args.Items[0],True,OpenProjectFieldSelected(Options,'scrum'));
+        'taskwarrior': Doc:=TaskwarriorImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
         'kanri': Doc:=KanriPlanningImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
         'nullboard': Doc:=NullboardImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
         'opml','leo': Doc:=XmlOutlineImport(Args.Items[0],Args.Items[2].AsString='leo',OpenProjectFieldSelected(Options,'scrum'));
@@ -20927,10 +20937,11 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) then
+  if MatchStr(Args.Items[2].AsString,['todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) then
   begin
     try
-      if Args.Items[2].AsString='kanri' then Doc:=KanriPlanningImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
+      if Args.Items[2].AsString='taskwarrior' then Doc:=TaskwarriorImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
+      else if Args.Items[2].AsString='kanri' then Doc:=KanriPlanningImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='nullboard' then Doc:=NullboardImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if MatchStr(Args.Items[2].AsString,['opml','leo']) then Doc:=XmlOutlineImport(Args.Items[0],Args.Items[2].AsString='leo',TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='orgmode' then Doc:=OrgModeImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
