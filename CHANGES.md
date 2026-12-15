@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS read-only data-folder suite verified a wrapped grain archive with ZIP64 end-of-central-directory records. The card opened and both attachment and avatar bytes matched with linked and CLI SQLite. ZIP64 central-directory member sizes and offsets still need verification.
+
 - The macOS read-only data-folder suite verified a wrapped grain archive whose members use ZIP64 local headers. The card opened and both the attachment and avatar matched their original bytes with linked and CLI SQLite.
 
 - The macOS read-only data-folder suite verified a streamed grain ZIP with deflated members and ZIP data descriptors. The card opened and both the attachment and avatar matched their original bytes with linked and CLI SQLite.
