@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that opening and closing a card on the second page of Board Table search results preserves the query and page. [Shared test](https://github.com/wekan/weddy/commit/192e10d1c0b3284a7fe333a3f878166990eb0285).
+
 - The shared WebKit test verified Board Table search and pagination, including case-insensitive title matching, query retention and the empty result. [Shared test](https://github.com/wekan/weddy/commit/13f45236915543867fc55c0840e681c320f31e37).
 
 - The shared macOS WebKit test verified the Members, Assignees and Labels columns in WeLite Board Table, including username and label-color display and sorting in both directions. [Shared test](https://github.com/wekan/weddy/commit/3280134950b49ec55051b74f796a61702db4c335).
