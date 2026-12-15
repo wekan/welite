@@ -1148,7 +1148,8 @@ begin
     HtmlAttr(Words.Text('email-recovery-busy','A delivery or another queue operation is in progress. Refresh and retry shortly.'))+'"></p>'
   else Result:=Result+'<p class="js-welite-activity-control-error" role="alert" hidden data-message="'+
     HtmlAttr(Words.Text('activity-recovery-control-failed','Could not update delivery. Refresh and try again.'))+'" data-busy="'+
-    HtmlAttr(Words.Text('activity-recovery-busy','Another worker is handling this notification. Refresh and try again.'))+'"></p>';
+    HtmlAttr(Words.Text('activity-recovery-busy','Another worker is handling this notification. Refresh and try again.'))+'" data-conflict="'+
+    HtmlAttr(Words.Text('activity-recovery-control-conflict','This notification changed since it was loaded. Review the refreshed state before trying again.'))+'"></p>';
   Result:=Result+'</section>';
 end;
 

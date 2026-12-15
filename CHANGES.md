@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery explains stale changes and refreshes the report so administrators can act on the current state. The shared macOS WebKit regression passed. [Shared test](https://github.com/wekan/weddy/commit/660a0aa9f6de38a891b76323a27b8e6c5a2abc38).
+
 - Email and activity Recovery reports now have Refresh controls that keep the current search and page. Both shared macOS WebKit cases passed. [Shared tests](https://github.com/wekan/weddy/commit/e8ab301f544228d9826a9d3b91529790be2c2a97).
 
 - Activity Recovery distinguishes an active delivery lease from a revision conflict. The shared WebKit regression verified the busy response and a successful pause after the lease was released. [Shared test](https://github.com/wekan/weddy/commit/902b3eb6bf5299ca4bcb3881574cffbb76e35962).
