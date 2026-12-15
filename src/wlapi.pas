@@ -1914,7 +1914,10 @@ begin
       ') ELSE '+Expression+' END WHERE '+Scope+
       '; SELECT CASE WHEN (SELECT count(*) FROM '+TableName+' WHERE '+Scope+
       ' AND json_type(_ferretdb_sjson,'+QuotedStr('$.'+Key)+')='+QuotedStr(Flag)+')='+Count+
-      ' THEN 1 ELSE json(''Feature update failed'') END; COMMIT;';
+      ' THEN 1 ELSE json(''Feature update failed'') END;';
+    if (Key=Kind+'PropagateMembersToBoards') and (Flag='true') then
+      Sql:=Sql+GroupPropagationSql(T.Db,TableName,Scope,Kind);
+    Sql:=Sql+' COMMIT;';
     if not T.Db.Exec(Sql) then
     begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not update group features');Exit;end;
     SendJson(aResponse,'{"updated":'+Count+'}');Exit;
@@ -1950,7 +1953,10 @@ begin
           ' THEN 1 ELSE json(''Feature scope changed'') END; UPDATE '+TableName+
           ' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Source)+')=''blob'' THEN jsonb('+Encoded+
           ') ELSE '+Encoded+' END WHERE '+Scope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+
-          ' WHERE '+Scope+' AND json(_ferretdb_sjson)=json('+Encoded+')) THEN 1 ELSE json(''Feature update failed'') END; COMMIT;';
+          ' WHERE '+Scope+' AND json(_ferretdb_sjson)=json('+Encoded+')) THEN 1 ELSE json(''Feature update failed'') END;';
+        if Body.Get(Kind+'PropagateMembersToBoards',False) then
+          Sql:=Sql+GroupPropagationSql(T.Db,TableName,Scope,Kind);
+        Sql:=Sql+' COMMIT;';
         if not T.Db.Exec(Sql) then raise Exception.Create('Feature update failed');
       end;
       Reply:=ProjectGroup(Kind,Doc,False);

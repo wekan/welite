@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Organization and team REST feature updates now apply board membership grants in the same transaction when propagation is enabled. The linked SQLite HTTP suite verified individual organization updates and bulk team updates, including repeated enabling and preservation of grants after disabling.
+
 - Enabling group membership propagation through the People forms or browser methods adds grants to active group memberships on ordinary boards. Shared macOS WebKit coverage verified repeat organization propagation, direct member preservation, template exclusion and add-only behavior. [Shared test](https://github.com/wekan/weddy/commit/bd6ba039aad33c2d6b8e31e5a4e4f1a93d2a0319).
 
 - The People panel now has Select all and Unselect all controls for shared templates and sign-in synchronization. The linked SQLite HTTP suite verified setting and clearing flags across organizations and teams independently.

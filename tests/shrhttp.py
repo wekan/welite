@@ -2099,6 +2099,28 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         assert client.find(group,'group')[0][flag] is enabled
                         assert client.find(group,'other')[0][flag] is enabled
                         assert client.find(other_group,'group')[0][other_group+'SyncMembersFromAuth'] is False
+                original_board=client.find('boards','b')[0]
+                for group,bulk in [('org',False),('team',True)]:
+                    group_list=group+'s'
+                    group_links=[{group+'Id':'group','isActive':True}]
+                    flag=group+'PropagateMembersToBoards'
+                    client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
+                        'u':{'$set':{group_list:group_links}}}]})
+                    client.command({'update':'boards','updates':[{'q':{'_id':'b'},
+                        'u':{'$set':{'type':'board',group_list:group_links}}}]})
+                    endpoint='/api/admin/'+group_list+('/features' if bulk else '/group/features')
+                    for enabled in [True,True,False]:
+                        payload=dict(field=flag,value=enabled) if bulk else {flag:enabled}
+                        assert request('PUT',endpoint,payload,admin_token)[0]==200
+                        members=client.find('boards','b')[0]['members']
+                        grants=[m for m in members if m['userId']=='fixture-admin']
+                        assert len(grants)==1 and grants[0]['grantedBy']==[group+':group'],grants
+                        assert all(m in members for m in original_board['members'])
+                    client.command({'update':'boards','updates':[{'q':{'_id':'b'},
+                        'u':{'$set':{'members':original_board['members']},'$unset':{group_list:''}}}]})
+                    client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
+                        'u':{'$unset':{group_list:''}}}]})
+                print('PASS: individual and bulk REST propagation add grants without duplicating or removing memberships')
                 print('PASS: native People forms save individual and bulk organization and team feature flags')
                 if os.environ.get('WELITE_UI')=='1':
                     subprocess.run([os.environ.get('NODE','node'),str(root/'tests/people.js'),
