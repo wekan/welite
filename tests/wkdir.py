@@ -642,12 +642,19 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
                 assert f'<th scope="row" align="{alignment}"'.encode() in markup
                 assert f'<th scope="row" align="{opposite}"'.encode() not in markup
         named_backup = 'Varmuuskopio + sää.zip'
-        named_url = '/wekan/archive?' + urlencode(dict(root='0', archive=named_backup, sessionId=admin))
+        status, _, overview = page('/wekan', lang='ar')
+        assert status == 200
+        listed = re.search(r'<a href="([^"]+)">' + re.escape(named_backup) + r'</a>', overview)
+        assert listed, backend
+        named_url = html.unescape(listed.group(1))
+        listed_query = parse_qs(urlsplit(named_url).query)
+        assert listed_query['archive'] == [named_backup] and listed_query['lang'] == ['ar']
         status, named_headers, _ = request('GET', named_url)
         assert status == 303, (backend, status)
         named_location = named_headers['Location']
         assert '%2B' in named_location.upper()
         assert parse_qs(urlsplit(named_location).query)['grain'] == [named_backup]
+        assert parse_qs(urlsplit(named_location).query)['lang'] == ['ar']
         status, _, named_boards = request('GET', named_location)
         assert status == 200, (backend, status)
         named_board = re.search(rb'<a href="(/wekan/board[?][^"]+\bboard=b1(?:&amp;[^"]*)?)">', named_boards)
