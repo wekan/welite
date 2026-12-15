@@ -66,7 +66,7 @@ function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): B
 
 implementation
 
-uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt, wlpasswd, wlapi;
+uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt, wlpasswd, wlapi, wlh5;
 
 {$I tpl/securityreport.inc}
 {$I tpl/passwordlength.inc}
@@ -1019,14 +1019,11 @@ begin
   if Length(Rows)<>1 then Exit(TJSONNull.Create);
   Language:=ResolveLanguage('',Rows[0][0],'');
   Words:=TWLTranslator.Create(Language);
-  try Subject:=Words.Text('act-activity-notify','Activity Notification');
+  try
+    Subject:=Words.Text('act-activity-notify','Activity Notification');
+    Body:=ActivityRows(Db,Words,BoardId,CardId,1,True,True,Activity.Get('_id',''),True);
   finally Words.Free;end;
-  Body:=Subject;
-  if CardId<>'' then
-  begin
-    Rows:=Db.Query('SELECT title FROM cards WHERE id='+Q(CardId)+' AND boardId='+Q(BoardId)+';');
-    if Length(Rows)=1 then Body:=Body+#10+Rows[0][0];
-  end;
+  if Body='' then Body:=Subject;
   Job:=TJSONObject.Create(['userId',UserId,'eventId',Activity.Get('_id',''),
     'boardId',BoardId,'cardId',CardId,'language',Language.Tag,'subject',Subject,
     'text',Body,'html','<p>'+HtmlEncode(Body)+'</p>']);

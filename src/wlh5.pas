@@ -123,6 +123,9 @@ function MoveRESTList(Db:TWLDb; const UserId,Source,Board,ListId,Lane:string; Po
 function MoveRESTSwimlane(Db:TWLDb; const UserId,Source,Board,Lane,Title:string; HasPosition:Boolean;
   Position:Double; out Answer:string):Integer;
 
+function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string; Limit:Integer;
+  PlainLinks,PlainSource:Boolean; const ActivityId:string=''; PlainText:Boolean=False):string;
+
 implementation
 
 uses wlboard, wlthumb, wlcolors, wlanon, Math,
@@ -4307,7 +4310,7 @@ end;
 // the newest first, each its member and its sentence in the reader's
 // language - the sentence escaped, each name in it escaped too.
 function ActivityRows(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Limit: Integer;
-  PlainLinks, PlainSource: Boolean): string;
+  PlainLinks, PlainSource: Boolean; const ActivityId:string; PlainText:Boolean): string;
 var R: TWLRows; i, k: Integer; Key, Fallback, Board, Text, Sentence, Part, Color, Foreground: string; RGB: LongInt; Args: array of string;
   function Data(const Field: string): string;
   begin
@@ -4327,7 +4330,7 @@ var R: TWLRows; i, k: Integer; Key, Fallback, Board, Text, Sentence, Part, Color
   end;
 begin
   Result := '';
-  if Pos(#0, BoardId + CardId) > 0 then Exit;
+  if Pos(#0, BoardId + CardId + ActivityId) > 0 then Exit;
   R := Db.Query('SELECT a.id,a.activityType,COALESCE(' + Person('a.userId') + ',''''),' +
     'COALESCE((SELECT title FROM cards WHERE id=a.cardId),' + Data('cardTitle') + ',''''),' +
     'COALESCE((SELECT title FROM lists WHERE id=a.listId),' + Data('listName') + ',''''),' +
@@ -4343,6 +4346,7 @@ begin
 
     'FROM activities a LEFT JOIN board_labels l ON l.boardId=a.boardId AND l.id=' + Data('labelId') +
     ' WHERE a.boardId=' + QuotedStr(BoardId) + IfThen(CardId <> '', ' AND a.cardId=' + QuotedStr(CardId), '') +
+    IfThen(ActivityId<>'',' AND a.id='+QuotedStr(ActivityId),'') +
     ' ORDER BY a.createdAt DESC LIMIT ' + IntToStr(Limit) + ';');
   for i := 0 to High(R) do
   begin
@@ -4390,9 +4394,10 @@ begin
     while Pos('%s', Sentence) > 0 do
     begin
       Part := Copy(Sentence, 1, Pos('%s', Sentence) - 1);
-      Text := Text + E(Part);
+      Text := Text + IfThen(PlainText,Part,E(Part));
       if k <= High(Args) then
-        if (k = 0) and (R[i][1] = 'a-changedTitle') then
+        if PlainText then Text := Text + Args[k]
+        else if (k = 0) and (R[i][1] = 'a-changedTitle') then
           Text := Text + MarkdownViewer(Args[k], PlainLinks, PlainSource)
         else if (k = 0) and ((R[i][1] = 'addedLabel') or (R[i][1] = 'removedLabel')) and
           (Length(Color) = 7) and TryStrToInt('$' + Copy(Color, 2, 6), RGB) then
@@ -4408,6 +4413,7 @@ begin
       Inc(k);
       Delete(Sentence, 1, Length(Part) + 2);
     end;
+    if PlainText then Exit(Trim(R[i][2]+' '+Text+Sentence));
     Text := Text + E(Sentence);
     Result := Result + '<div class="activity" data-id="' + HtmlAttr(R[i][0]) + '"><div class="activity-desc"><span class="activity-member">' +
       E(R[i][2]) + '</span> ' + Text + '</div><time class="activity-time" datetime="' + HtmlAttr(R[i][14]) + '">' +
