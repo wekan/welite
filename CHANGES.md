@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicard avatars appear in groups with translated Members and Assignees labels for assistive technology. The linked SQLite HTTP suite verified the assignee group label.
+
 - Minicard creator avatars are grouped under the translated Creator label for assistive technology. The linked SQLite HTTP suite verified the accessible label.
 
 - Minicards expose the translated Parent card label and the displayed parent name or path to assistive technology. The linked SQLite HTTP suite verified both placements.

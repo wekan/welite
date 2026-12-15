@@ -6851,7 +6851,7 @@ begin
       'FROM card_members c JOIN users u ON u.id=c.userId WHERE c.cardId=' + QuotedStr(CardId) + ' ORDER BY u.username;');
     if Length(R) > 0 then
     begin
-      Result := Result + '<div class="minicard-members js-minicard-members">';
+      Result := Result + '<div class="minicard-members js-minicard-members" role="group" aria-label="' + HtmlAttr(Words.Text('members', 'Members')) + '">';
       for i := 0 to High(R) do
         begin
           Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member');
@@ -6871,7 +6871,7 @@ begin
       'FROM card_assignees c JOIN users u ON u.id=c.userId WHERE c.cardId=' + QuotedStr(CardId) + ' ORDER BY u.username;');
     if Length(R) > 0 then
     begin
-      Result := Result + '<div class="minicard-assignees js-minicard-assignees">';
+      Result := Result + '<div class="minicard-assignees js-minicard-assignees" role="group" aria-label="' + HtmlAttr(Words.Text('assignees', 'Assignees')) + '">';
       for i := 0 to High(R) do
         Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member');
       Result := Result + '</div>';

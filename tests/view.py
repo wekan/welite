@@ -3770,7 +3770,7 @@ def http_checks(server, tmp, backend):
         board_db("UPDATE boards SET settings_json=json_set(settings_json,'$.allowsCommentsOnMinicard',json('true'),"
                  "'$.allowsDueCompleteOnMinicard',json('true')) WHERE id=?", board_id)
         page = mini()
-        assert b'<div class="minicard-assignees js-minicard-assignees"><span class="member" title="Renamed &lt;Worker&gt;"><span class="member-initials" role="img" aria-label="Renamed &lt;Worker&gt;">RW</span></span>' in page
+        assert b'<div class="minicard-assignees js-minicard-assignees" role="group" aria-label="Assignees"><span class="member" title="Renamed &lt;Worker&gt;"><span class="member-initials" role="img" aria-label="Renamed &lt;Worker&gt;">RW</span></span>' in page
         assert b'<span class="minicard-comment-text">Zebra quartz</span>' in page and page.count(b'class="minicard-comment"') >= 3
         toggle = ('class="minicard-complete-toggle js-toggle-card-complete" href="#" data-card="%s" data-complete="true"' % card_id).encode()
         assert toggle in page and toggle not in mini(worker), 'not for a Worker'
