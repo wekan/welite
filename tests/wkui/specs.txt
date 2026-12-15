@@ -10,6 +10,7 @@
 04-search.e2e.js: public boards are searchable only by their active members
 04-search.e2e.js: all seeded cards are findable via global search
 04-search.e2e.js: global search can page through cards after the first result
+04-search.e2e.js: changing card status in global search results keeps the card visible
 weddy-specs/global-search-move.e2e.js
 weddy-specs/global-search-places.e2e.js
 weddy-specs/global-search-card-properties.e2e.js
