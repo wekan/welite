@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The minicard dependency badge exposes its translated name and count to assistive technology. The linked SQLite view suite passed.
+
 - Minicard stickers expose their names to assistive technology while retaining tooltips. The linked SQLite view suite passed.
 
 - The minicard description badge has a translated accessible name and its decorative icon is hidden from assistive technology. The linked SQLite view suite passed and verified that showing the full description hides the badge.

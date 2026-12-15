@@ -1320,7 +1320,7 @@ def http_checks(server, tmp, backend):
             "FROM cards WHERE id=?", ('Linked <requester>', json.dumps({'requesters': [login['id']]}), card_id))
         linked_requester_fixture("INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) "
                                  "VALUES(?,'requester-source','blocks','#123456','chain')", (card_id,))
-        assert b'class="badge badge-state-image-only minicard-dependencies"' in shown()
+        assert b'class="badge badge-state-image-only minicard-dependencies" role="img" aria-label="Dependencies: 1"' in shown()
         assert b'style="color:#123456"><i class="fa fa-chain"' in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsDependenciesOnMinicard': False}}])[0] == 200
         assert b'minicard-dependencies' not in shown()

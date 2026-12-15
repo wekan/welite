@@ -6430,9 +6430,10 @@ begin
   for Ch in Icon do
     if not (Ch in ['a'..'z', '0'..'9', '-']) then begin Icon := ''; Break; end;
   if Icon = '' then Icon := 'link';
-  Result := '<div class="badge badge-state-image-only minicard-dependencies" title="' +
+  Result := '<div class="badge badge-state-image-only minicard-dependencies" role="img" aria-label="' +
+    HtmlAttr(Words.Text('card-dependencies', 'Dependencies')) + ': ' + IntToStr(Length(Rows)) + '" title="' +
     HtmlAttr(Words.Text('card-dependencies', 'Dependencies')) + '"><span class="badge-icon" style="color:' + Color +
-    '"><i class="fa fa-' + Icon + '"></i></span><span class="badge-text">' + IntToStr(Length(Rows)) + '</span></div>';
+    '"><i class="fa fa-' + Icon + '" aria-hidden="true"></i></span><span class="badge-text">' + IntToStr(Length(Rows)) + '</span></div>';
 end;
 
 function MinicardSourceLink(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, CardType, LinkedId: string): string;
