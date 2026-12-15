@@ -218,10 +218,13 @@ def http_checks(server, tmp, backend):
     if pdf_form_feed:
         tools_dir = tmp / ('pdf-tools-' + backend)
         tools_dir.mkdir()
-        extractor = tools_dir / 'pdftotext'
+        preferred = tools_dir / 'pdftotext'
+        preferred.write_text("#!/bin/sh\nprintf '\\302\\240\\343\\200\\200\\n'\n")
+        preferred.chmod(0o700)
+        extractor = tools_dir / 'mutool'
         extractor.write_text(
             "#!/bin/sh\n"
-            "if /usr/bin/grep -aq 'Second page zircon' \"$9\"; then\n"
+            "if /usr/bin/grep -aq 'Second page zircon' \"$5\"; then\n"
             "  printf 'PDF indexed quartz\\fSecond page zircon café\\n'\n"
             "fi\n"
         )
