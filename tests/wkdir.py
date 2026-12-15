@@ -704,6 +704,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert preview_query['file'] == ['a2'] and preview_query['preview'] == ['1']
         status, headers, inline_preview = request('GET', preview_url)
         assert status == 200 and headers['Content-Type'] == 'image/png' and inline_preview == wkfix.PNG
+        assert headers['Content-Disposition'].startswith('inline')
+        assert headers['X-Content-Type-Options'] == 'nosniff'
+        status, headers, image_download = request('GET', '/wekan/file?' + grain_board + '&file=a2')
+        assert status == 200 and image_download == wkfix.PNG
+        assert headers['Content-Disposition'].startswith('attachment')
+        assert headers['Content-Type'] == 'application/octet-stream'
+
         missing_image = '/wekan/file?' + grain_board.replace(
             'grain-files.zip', 'grain-missing-attachment.zip') + '&file=a2'
         status, _, missing_detail = request('GET', missing_image + '&view=1')
