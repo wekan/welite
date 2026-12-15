@@ -6981,8 +6981,9 @@ begin
         Result := Result + '<div class="minicard-description">' + MarkdownViewer(R[0][1], PlainLinks, PlainSource) + '</div>';
       end
       else if Shows.DescriptionBadge then
-        Result := Result + '<div class="badges"><div class="badge badge-state-image-only" title="' + HtmlAttr(R[0][1]) +
-          '"><span class="badge-icon"><i class="fa fa-file-text-o"></i></span></div></div>';
+        Result := Result + '<div class="badges"><div class="badge badge-state-image-only" role="img" aria-label="' +
+          HtmlAttr(Words.Text('description', 'Description')) + '" title="' + HtmlAttr(R[0][1]) +
+          '"><span class="badge-icon"><i class="fa fa-file-text-o" aria-hidden="true"></i></span></div></div>';
     Piece('descriptionBadge');
   end;
   // Its newest three comments, each cut at 140 characters, each on a line

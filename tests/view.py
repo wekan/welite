@@ -1355,14 +1355,14 @@ def http_checks(server, tmp, backend):
         linked_requester_fixture("DELETE FROM cards WHERE id='requester-source'")
         card_set(description='**Minicard preview**', locationAddress='Fallback & address', dateLastActivity='2026-03-21T12:00:00.000Z')
         page = shown()
-        assert b'badge-state-image-only" title="**Minicard preview**"' in page
+        assert b'badge-state-image-only" role="img" aria-label="Description" title="**Minicard preview**"' in page
         assert b'class="minicard-location"' not in page and b'class="minicard-last-activity"' not in page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {
             'allowsDescriptionTextOnMinicard': True, 'allowsLocationOnMinicard': True,
             'allowsActivitiesOnMinicard': True}}])[0] == 200
         page = shown()
         assert b'class="minicard-description-title"' in page and b'<strong>Minicard preview</strong>' in page
-        assert b'badge-state-image-only" title="**Minicard preview**"' not in page
+        assert b'badge-state-image-only" role="img" aria-label="Description" title="**Minicard preview**"' not in page
         assert b'Fallback &amp; address' in page and b'fa fa-history"></i>2026-03-21 12:00' in page
         card_set(extra_json=json.dumps({'locations': [{'address': 'Current & address'}]}))
         page = shown()
