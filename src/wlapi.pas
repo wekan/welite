@@ -1912,7 +1912,7 @@ begin
     ' THEN 1 ELSE json(''Group membership scope changed'') END; UPDATE '+UserTable+
     ' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Users)+')=''blob'' THEN jsonb('+Expression+
     ') ELSE '+Expression+' END WHERE '+UserScope+
-    ' AND NOT EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,'+Path+') WHERE json_extract(value,'+
+    ' AND NOT EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,'+Path+') WHERE json_extract(CASE WHEN type=''object'' THEN value ELSE ''{}'' END,'+
     QuotedStr('$.'+Kind+'Id')+')='+QuotedStr(Id)+');';
   Sql:=Sql+GroupPropagationSql(Db,GroupTable,Scope+' AND changes()=1 AND json_type(_ferretdb_sjson,'+
     QuotedStr('$.'+Kind+'PropagateMembersToBoards')+')=''true''',Kind,UserId)+' COMMIT;';

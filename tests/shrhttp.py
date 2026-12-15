@@ -2162,12 +2162,16 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert linked==[{group+'Id':group_id,group+'DisplayName':'Renamed Group'}],linked
                     board_before=client.find('boards','b')[0]['members']
                     grant=group+':'+group_id
+                    legacy_memberships=['legacy group label',False,None,
+                                        {group+'Id':'legacy-group','counter':Long(9007199254740993)}]
                     direct=dict(userId='fixture-admin',isActive=True,isReadOnly=True)
                     for derived,after in [(dict(direct,grantedBy=[grant,'team:other']),
                                            [dict(direct,grantedBy=['team:other'])]),
                                           (dict(direct,grantedBy=[grant]),[]),
                                           (direct,[direct])]:
                         assert add_group_member('fixture-admin')==303
+                        client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
+                            'u':{'$set':{group+'s':[{group+'Id':group_id}]+legacy_memberships}}}]})
                         page=request('GET',people_url)[2]
                         assert b'<ul class="group-members"><li>fixture-admin' in page
                         client.command({'update':'boards','updates':[{'q':{'_id':'b'},
@@ -2177,10 +2181,14 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         payload=next(data for path,data in parser.forms if path=='/admin/people' and
                                      data.get('action')=='group-member-remove' and data.get('groupId')==group_id)
                         assert request('POST','/admin/people',urlencode(payload))[0]==303
-                        assert client.find('users','fixture-admin')[0][group+'s']==[]
+                        remaining=client.find('users','fixture-admin')[0][group+'s']
+                        assert remaining==legacy_memberships,remaining
+                        assert isinstance(remaining[-1]['counter'],Long)
                         assert client.find('boards','b')[0]['members']==board_before+after
                     client.command({'update':'boards','updates':[{'q':{'_id':'b'},
                         'u':{'$set':{'members':board_before}}}]})
+                    client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
+                        'u':{'$unset':{group+'s':''}}}]})
                 print('PASS: People member removal revokes the sole grant and preserves direct or other group access')
                 print('PASS: People forms assign existing users to organizations and teams without duplicates')
                 print('PASS: People forms create and rename organizations and teams and reject duplicate short names')

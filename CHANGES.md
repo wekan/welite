@@ -1,5 +1,7 @@
 # ChangeLog
 
+- People panel membership changes handle older organization and team arrays containing scalar values alongside membership objects. The linked SQLite HTTP suite verified that removing the chosen group preserves legacy entries and exact BSON integer values.
+
 - The linked SQLite HTTP suite verifies that removing an organization or team member drops board membership when that group supplied the only grant, and preserves direct read-only membership and grants through other groups.
 
 - Site administrators can remove organization and team members from People. Removing a member revokes the selected group’s board grant while preserving direct access and grants through other groups. The linked SQLite HTTP suite passed.
