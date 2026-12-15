@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Verified on macOS with linked and CLI SQLite that read-only grain recovery returns HTTP 404 when a rollback journal references a missing or unrelated super-journal. A matching super-journal recovers the committed board title without changing the source files. The HTTP suite used checked-in FerretDB-written fixtures.
+
 - The macOS WebKit History run exercised 63 WeLite cases covering attachments, archive state, checklists, comments, dependencies, list WIP, swimlane positions and voting. All succeeded. Undo now uses reverse insertion order when timestamps tie, so copied items are undone before their checklist. The checklist-copy case passed 10 consecutive times without retries in macOS WebKit with shared SQLite. [Fix](https://github.com/wekan/welite/commit/fd643d6de7580ad76e222e7b3f34b5b88aedcaad). The full macOS Admin HTTP suite passed with both native linked SQLite and the SQLite CLI backend using a fixture that forces the item and checklist timestamps to tie. [Native regression](https://github.com/wekan/welite/commit/c8720f0f5bc00cbc750890809efa239f7fbb7954).
 
 - Weddy preserves the final consuming capture in greedy, open-ended nullable String Template repeats followed by a delimiter. All 35 shared nullable-capture cases passed in macOS WebKit on Weddy and WeLite. [Go fix](https://github.com/wekan/caddy-wekan-plugin/commit/e27a9c6ab26265be0a9105a2f0dd17513a249af9).
