@@ -1000,7 +1000,7 @@ end;
 
 function RecoveryDeliveryStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; out Sql:string):Boolean;
 var I:Integer; Recipient,Mail,Job:TJSONObject; Field:TJSONData;
-  UserId,BoardId,CardId,ListId,ActivityId,Guard,TrayGuard,MailGuard,Profile,TrayPreference,EmailPreference,Jobs,JobRaw,JobId,Key:string;
+  UserId,BoardId,CardId,ListId,OldListId,ActivityId,Guard,TrayGuard,MailGuard,Profile,TrayPreference,EmailPreference,Jobs,JobRaw,JobId,Key:string;
   Stamp,Due,Delay:Int64;
 begin
   Result:=False;
@@ -1008,6 +1008,7 @@ begin
   BoardId:=Activity.Get('boardId','');
   CardId:=Activity.Get('cardId','');
   ListId:=Activity.Get('listId','');
+  OldListId:=Activity.Get('oldListId','');
   ActivityId:=Activity.Get('_id','');
   Profile:='CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END';
   TrayPreference:='';
@@ -1029,7 +1030,7 @@ begin
         ' AND COALESCE(m.isCommentAssignedOnly,0)=0) OR EXISTS(SELECT 1 FROM card_assignees a JOIN cards c ON c.id=a.cardId'+
         ' WHERE a.userId=users.id AND c.id='+Q(CardId)+' AND c.boardId='+Q(BoardId)+')))'+
         ' AND NOT EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId IS NOT '+Q(BoardId)+')'+
-        ' AND NOT EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId IS NOT '+Q(BoardId)+')';
+        ' AND NOT EXISTS(SELECT 1 FROM lists WHERE id IN ('+Q(ListId)+','+Q(OldListId)+') AND boardId IS NOT '+Q(BoardId)+')';
     if Recipient.Booleans['tray'] then
     begin
       TrayGuard:=Guard+' AND '+TrayPreference;
@@ -1159,7 +1160,7 @@ begin
           if Activity.Get('boardId','')<>'' then TrayPreference:=RecoveryPreference(Db,Activity.Get('boardId',''),'Tray');
           for RecipientId in ActivityTrayRecipients(Db,Dispatch,Activity.Get('boardId',''),
             Activity.Get('listId',''),Activity.Get('cardId',''),CommentText,
-            Activity.Get('activityType',''),Activity.Get('memberId',Activity.Get('assigneeId',''))) do
+            Activity.Get('activityType',''),Activity.Get('memberId',Activity.Get('assigneeId','')),Activity.Get('oldListId','')) do
             Recipients.Add(TJSONObject.Create(['userId',RecipientId,'tray',
               Length(Db.Query('SELECT 1 FROM users WHERE id='+Q(RecipientId)+' AND '+TrayPreference+';'))=1,
               'email',TJSONNull.Create]));

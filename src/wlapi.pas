@@ -599,7 +599,7 @@ function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string
 procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
 
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
-  const ActivityType:string;const MemberId:string):TStringArray;
+  const ActivityType,MemberId,OldListId:string):TStringArray;
 
 implementation
 uses wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
@@ -23543,9 +23543,9 @@ end;
 // Nothing when Admin Panel turned notifications off (#5820), and only once
 // the activity is there: a statement that wrote none notifies nobody.
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
-  const ActivityType:string;const MemberId:string):TStringArray;
+  const ActivityType,MemberId,OldListId:string):TStringArray;
 var Participants,Watchers,Scoped,Watching,Tracking,Members,Names:TStringArray;R:TWLRows;i,j:Integer;
-  Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
+  WatchedListId:string; Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
 begin
   Result:=nil;Participants:=nil;Watchers:=nil;Scoped:=nil;Watching:=nil;Tracking:=nil;Members:=nil;
   if (BoardId='') or SharedSettingOn(Db,'disableNotifications') then Exit;
@@ -23553,11 +23553,12 @@ begin
   AddRows(Members,Db.Query('SELECT m.userId FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId='+QuotedStr(BoardId)+
     ' AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0;'));
   // The list's watchers: a shared store's lists document has them.
-  if ListId<>'' then
+  for WatchedListId in [ListId,OldListId] do
+  if WatchedListId<>'' then
   begin
     Doc:=nil;
     try
-      try Doc:=GetJSON(SharedDocument(Db,'lists',ListId));except Doc:=nil;end;
+      try Doc:=GetJSON(SharedDocument(Db,'lists',WatchedListId));except Doc:=nil;end;
       if Doc is TJSONObject then
       begin
         Arr:=TJSONObject(Doc).Find('watchers');
@@ -23618,7 +23619,7 @@ function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentTe
 var Recipient:string;
 begin
   Result:='';
-  for Recipient in ActivityTrayRecipients(Db,ActorId,BoardId,ListId,CardId,CommentText,ActivityType,MemberId) do
+  for Recipient in ActivityTrayRecipients(Db,ActorId,BoardId,ListId,CardId,CommentText,ActivityType,MemberId,'') do
       Result:=Result+'UPDATE users SET profile_json=json_set(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,'+
         '''$.notifications'',json_insert(COALESCE(json_extract(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,''$.notifications''),json(''[]'')),'+
         '''$[#]'',json_object(''activity'','+QuotedStr(ActivityId)+',''read'',json(''null'')))) WHERE id='+QuotedStr(Recipient)+
