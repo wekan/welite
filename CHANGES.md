@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The HTML5 view regression verifies that a minicard assignee without an avatar shows initials in the member badge and the escaped full name in its tooltip. The check passed on linked SQLite.
+
 - The HTML5 view regression suite verifies that board admins see Planning Poker setup before a round begins and that ballot controls stay hidden until a round exists. The check passed on linked SQLite.
 
 - Updated the HTML5 view regression suite to check the Planning Poker History estimate label, the missing-label HTTP 404 response, the voting setup form and private vote counts without voter names. These assertions passed on linked SQLite.
