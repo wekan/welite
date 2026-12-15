@@ -483,7 +483,11 @@ begin
       '(json_type(_ferretdb_sjson,''$.dispatchUserId'')=''text'' AND length(json_extract(_ferretdb_sjson,''$.dispatchUserId'')) BETWEEN 1 AND 1024)) '+
       'THEN 1 ELSE 0 END AS validMetadata,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.createdAt''),json_extract(_ferretdb_sjson,''$.createdAt'')) AS created,json(_ferretdb_sjson) AS doc FROM '+Tbl+') '+
-      'SELECT i.uid,i.activity,i.board,i.card,strftime(''%Y-%m-%dT%H:%M:%fZ'',i.created/1000.0,''unixepoch''),'+
+      'SELECT i.uid,'+
+      'CASE WHEN i.state=''cancelled'' THEN json_extract(i.doc,''$.activityId'') ELSE i.activity END,'+
+      'CASE WHEN i.state=''cancelled'' THEN json_extract(i.doc,''$.boardId'') ELSE i.board END,'+
+      'CASE WHEN i.state=''cancelled'' THEN json_extract(i.doc,''$.cardId'') ELSE i.card END,'+
+      'strftime(''%Y-%m-%dT%H:%M:%fZ'',(CASE WHEN i.state=''cancelled'' THEN json_extract(i.doc,''$.createdAt'') ELSE i.created END)/1000.0,''unixepoch''),'+
       'CASE WHEN c.uid IS NOT NULL AND c.revision IS NULL THEN ''invalid'' '+
       'WHEN i.state=''cancelled'' OR c.cancelled THEN ''cancelled'' '+
       'WHEN l.expires>CAST((julianday(''now'')-2440587.5)*86400000 AS INTEGER) THEN ''processing'' '+

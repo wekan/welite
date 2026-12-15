@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery displays IDs and creation time from the cancellation receipt when a cancelled intent still contains an older activity payload. [Shared test](https://github.com/wekan/weddy/commit/2a475c038840d9e900f2b95cad2a5d8d8db9915d).
+
 - Activity Recovery searches include top-level activity, board and card IDs even when the intent also has nested IDs. The shared macOS WebKit test verified a search by a legacy board ID in both apps. [Shared test](https://github.com/wekan/weddy/commit/7fd7153164b7739d360c0f198be6cf9bdf365419).
 
 - Email and activity Recovery reports ignore surrounding spaces in searches. Both shared macOS WebKit tests passed. [Shared test](https://github.com/wekan/weddy/commit/d06f3a8dc9016ead1546ec8b2935646fe55f7b0c).
