@@ -310,6 +310,23 @@ def make_tree(tmp, ferret):
             for name in original.namelist():
                 payload = b'Invalid UTF-8: \xff' if name.endswith('/attachments/a1.txt') else original.read(name)
                 archive.writestr(name, payload)
+    json_payload = b'{"value":"<garden> & notes"}'
+    with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
+        json_database = tmp / 'grain-json.sqlite'
+        json_database.write_bytes(original.read('data/files/db/wekan.sqlite'))
+        with sqlite3.connect(json_database) as connection:
+            table, = connection.execute(
+                "SELECT table_name FROM _ferretdb_collections WHERE name='attachments'").fetchone()
+            connection.execute(
+                f'UPDATE "{table}" SET _ferretdb_sjson=jsonb_set(_ferretdb_sjson, ?, ?) '
+                "WHERE json_extract(_ferretdb_sjson, '$._id') = 'a1'",
+                ('$.type', 'application/json'))
+        with zipfile.ZipFile(weddy / 'grain-json.zip', 'w') as archive:
+            for name in original.namelist():
+                if name.endswith('/wekan.sqlite'):
+                    archive.write(json_database, name)
+                else:
+                    archive.writestr(name, json_payload if name.endswith('/attachments/a1.txt') else original.read(name))
     shutil.copyfile(weddy / 'grain-files.zip', weddy / 'Varmuuskopio sää.zip')
     with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
         with zipfile.ZipFile(weddy / 'grain-explicit-directories.zip', 'w') as archive:
@@ -644,6 +661,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and b'<pre>' not in invalid_detail and b'>Download</a>' in invalid_detail
         status, _, invalid_download = request('GET', invalid_text)
         assert status == 200 and invalid_download == b'Invalid UTF-8: \xff'
+        json_file = '/wekan/file?' + grain_board.replace('grain-files.zip', 'grain-json.zip') + '&file=a1'
+        status, _, json_detail = request('GET', json_file + '&view=1')
+        assert status == 200 and b'application/json' in json_detail
+        assert b'&lt;garden&gt; &amp; notes' in json_detail and b'<garden>' not in json_detail
+        status, _, json_download = request('GET', json_file)
+        assert status == 200 and json_download == b'{"value":"<garden> & notes"}'
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         status, _, image_detail = request('GET', '/wekan/file?' + grain_board + '&file=a2&view=1&lang=ar')
