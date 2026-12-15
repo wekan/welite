@@ -1140,13 +1140,14 @@ begin
   Result:=Job;
 end;
 
-function RecoveryDeliveryStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; out Sql:string):Boolean;
+function RecoveryDeliveryStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; out Sql,Denied:string):Boolean;
 var I:Integer; Recipient,Mail,Job:TJSONObject; Field:TJSONData;
   UserId,BoardId,CardId,ListId,ActivityId,Guard,TrayGuard,MailGuard,Profile,TrayPreference,EmailPreference,Jobs,JobRaw,JobId,Key:string;
   Stamp,Due,Delay:Int64;
 begin
   Result:=False;
   Sql:='';
+  Denied:='';
   BoardId:=Activity.Get('boardId','');
   CardId:=Activity.Get('cardId','');
   ListId:=Activity.Get('listId','');
@@ -1175,6 +1176,7 @@ begin
     if Recipient.Booleans['tray'] then
     begin
       TrayGuard:=Guard+' AND '+TrayPreference;
+      Denied:=Denied+' OR (SELECT count(*) FROM users WHERE '+TrayGuard+')<>1';
       Sql:=Sql+' SELECT CASE WHEN (SELECT count(*) FROM users WHERE '+TrayGuard+')=1 THEN 1 ELSE json(''Recipient denied'') END;'+
         ' UPDATE users SET profile_json=json_set('+Profile+',''$.notifications'',json_insert(COALESCE(json_extract('+Profile+
         ',''$.notifications''),json(''[]'')),''$[#]'',json_object(''activity'','+Q(ActivityId)+',''read'',NULL))) WHERE '+TrayGuard+
@@ -1213,6 +1215,7 @@ begin
           Job.Add(Key,Field.Clone);
         end;
       end;
+      Denied:=Denied+' OR (SELECT count(*) FROM users WHERE '+MailGuard+')<>1';
       Sql:=Sql+' SELECT CASE WHEN (SELECT count(*) FROM users WHERE '+MailGuard+')=1 THEN 1 ELSE json(''Recipient denied'') END;'+
         ' INSERT INTO '+Jobs+'(_ferretdb_sjson) SELECT '+Literal(JobRaw,TypedDocument(Job.AsJSON,'',
         '{"createdAt":"date","nextAttemptAt":"date"}'))+' WHERE NOT EXISTS(SELECT 1 FROM '+Jobs+
@@ -1224,7 +1227,7 @@ end;
 
 function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Controls,Leases,Scope,Guard,
-  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql,PlanSql,RecipientId,CommentText,TrayPreference,EmailPreference:string;
+  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql,Denied,PlanSql,RecipientId,CommentText,TrayPreference,EmailPreference:string;
   IntentRows,PlanRows,SourceRows:TWLRows;
   Intent,Plan,Receipt,Activity,RemovedCard:TJSONObject; Recipients:TJSONArray; Comments:TWLRows; Mail:TJSONData; Field:TJSONData; SupportedPlan:Boolean;
   function Fail(Code:Integer; const Reason:string):Integer;
@@ -1317,7 +1320,7 @@ begin
               Length(Db.Query('SELECT 1 FROM users WHERE id='+Q(RecipientId)+' AND '+TrayPreference+';'))=1,
               'email',Mail]));
           end;
-          if not RecoveryDeliveryStatements(Db,Activity,Recipients,DeliverySql) then
+          if not RecoveryDeliveryStatements(Db,Activity,Recipients,DeliverySql,Denied) then
             Exit(Fail(409,'activity-recovery-failed'));
           Checksum:=CanonicalTypedDocumentHash(TypedDocument(Plan.AsJSON,'','{}'));
         finally Plan.Free;end;
@@ -1330,7 +1333,7 @@ begin
         try
           if (Plan.Objects['plan'].Arrays['recipients'].Count>0) and SharedSettingOn(Db,'disableNotifications') then
             Exit(Fail(409,'activity-recovery-disabled'));
-          if not RecoveryDeliveryStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],DeliverySql) then
+          if not RecoveryDeliveryStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],DeliverySql,Denied) then
             Exit(Fail(409,'activity-recovery-failed'));
           Checksum:=Plan.Get('checksum','');
         finally Plan.Free;end;
@@ -1376,6 +1379,8 @@ begin
       Exit(Fail(403,'not-authorized'));
     if Length(Db.Query(Leases+' LIMIT 1;'))>0 then Exit(Fail(409,'activity-recovery-busy'));
     if Length(Db.Query(Controls+' LIMIT 1;'))>0 then Exit(Fail(409,'activity-recovery-paused'));
+    if (Denied<>'') and (Length(Db.Query('SELECT 1 WHERE 0'+Denied+';'))=1) then
+      Exit(Fail(409,'activity-recovery-denied'));
     Exit(Fail(409,'activity-recovery-failed'));
   end;
   Result:=Done('completed');
@@ -1625,7 +1630,9 @@ begin
           'invalid': Value:=Words.Text('activity-recovery-status-invalid','Invalid recovery metadata');
           'missing': Value:=Words.Text('activity-recovery-status-missing','Original activity is missing');
           'processing': Value:=Words.Text('activity-recovery-status-processing','Delivery reservation active');
-          'pending': Value:=Words.Text('activity-recovery-status-pending','Pending delivery');
+          'pending':
+            if Rows[I][6]='yes' then Value:=Words.Text('activity-recovery-paused','Activity notification delivery is paused.')
+            else Value:=Words.Text('activity-recovery-status-pending','Pending delivery');
           'cancelled': Value:=Words.Text('activity-recovery-status-cancelled','Activity notification delivery is cancelled.');
         end;
       LabelText:='';
@@ -1689,7 +1696,9 @@ begin
   if Email then Result:=Result+'<p class="js-welite-email-control-error" role="alert" hidden data-message="'+
     HtmlAttr(Words.Text('email-recovery-failed','The operation could not be confirmed. Refresh the queue and retry the same action if needed.'))+'" data-busy="'+
     HtmlAttr(Words.Text('email-recovery-busy','A delivery or another queue operation is in progress. Refresh and retry shortly.'))+'"></p>'
-  else Result:=Result+'<p class="js-welite-activity-control-error" role="alert" hidden data-message="'+
+  else Result:=Result+'<p class="js-welite-activity-control-error" role="alert" hidden data-denied="'+
+    HtmlAttr(Words.Text('activity-recovery-denied','Recipient access or notification preferences no longer permit delivery.'))+
+    '" data-message="'+
     HtmlAttr(Words.Text('activity-recovery-control-failed','Could not update delivery. Refresh and try again.'))+'" data-busy="'+
     HtmlAttr(Words.Text('activity-recovery-busy','Another worker is handling this notification. Refresh and try again.'))+'" data-conflict="'+
     HtmlAttr(Words.Text('activity-recovery-control-conflict','This notification changed since it was loaded. Review the refreshed state before trying again.'))+'"></p>';

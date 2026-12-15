@@ -6638,7 +6638,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     callAsync('retryActivityNotification', { intentId: button.dataset.intent }).then(function () {
       window.location.reload();
     }, function (failure) {
-      error.textContent = failure && failure.error === 'activity-recovery-busy' ? error.dataset.busy : error.dataset.message;
+      var code = failure && failure.error;
+      error.textContent = code === 'activity-recovery-busy' ? error.dataset.busy :
+        code === 'activity-recovery-denied' ? error.dataset.denied : error.dataset.message;
       error.hidden = false;
       button.disabled = false;
     });
