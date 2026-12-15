@@ -957,8 +957,16 @@ begin
   Result:=Success;
 end;
 
+function ActivityRecoveryAdminGuard(Db:TWLDb; const Actor:string):string;
+var Raw,Users:string;
+begin
+  if not CollectionTable(Db,'users',Raw,Users) then Exit('0');
+  Result:='(SELECT count(*) FROM '+Users+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Actor)+
+    ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')=1';
+end;
+
 function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
-var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Users,Controls,Leases,Scope,Guard,
+var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Controls,Leases,Scope,Guard,
   ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt:string;
   IntentRows,PlanRows,SourceRows:TWLRows;
   Intent,Plan,Receipt:TJSONObject; Field:TJSONData; RecipientCount:Integer;
@@ -977,9 +985,7 @@ begin
   if (Args.Count<>1) or not (Field is TJSONString) or not IsRecoveryDigest(Field.AsString) then
     Exit(Fail(400,'activity-recovery-invalid-request'));
   Id:=Field.AsString;
-  if not CollectionTable(Db,'users',Raw,Users) then Exit(Fail(403,'not-authorized'));
-  Guard:='EXISTS(SELECT 1 FROM '+Users+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Actor)+
-    ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')';
+  Guard:=ActivityRecoveryAdminGuard(Db,Actor);
   if Length(Db.Query('SELECT 1 WHERE '+Guard+';'))<>1 then Exit(Fail(403,'not-authorized'));
   if not CollectionTable(Db,'activityNotificationIntents',IntentRaw,Intents) then Exit(Done('skipped'));
   Scope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(Id);
@@ -1052,6 +1058,8 @@ begin
     ' SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery plan changed'') END; COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
+    if Length(Db.Query('SELECT 1 WHERE '+ActivityRecoveryAdminGuard(Db,Actor)+';'))<>1 then
+      Exit(Fail(403,'not-authorized'));
     if Length(Db.Query(Leases+' LIMIT 1;'))>0 then Exit(Fail(409,'activity-recovery-busy'));
     if Length(Db.Query(Controls+' LIMIT 1;'))>0 then Exit(Fail(409,'activity-recovery-paused'));
     Exit(Fail(409,'activity-recovery-failed'));
@@ -1063,6 +1071,11 @@ function RetryAllActivityRecovery(Db:TWLDb; const Actor:string; out Answer:strin
 var Raw,Tbl,Scope,Reply:string; Rows:TWLRows; Row:TWLRow; Args:TJSONObject;
   Visited,Completed,Skipped,Failed,Busy,Cancelled,Remaining,Code:Integer;
 begin
+  if Length(Db.Query('SELECT 1 WHERE '+ActivityRecoveryAdminGuard(Db,Actor)+';'))<>1 then
+  begin
+    Answer:='{"error":"not-authorized"}';
+    Exit(403);
+  end;
   Visited:=0; Completed:=0; Skipped:=0; Failed:=0; Busy:=0; Cancelled:=0; Remaining:=0;
   if CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then
   begin

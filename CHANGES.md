@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery checks administrator access before scanning for bulk retry, including when the queue is empty, and rechecks access if a single retry transaction fails. The SQLite regression and both macOS WebKit retry cases passed.
+
 - Activity Recovery offers Retry all for eligible saved plans with zero recipients. The macOS WebKit test verified that it completes an eligible plan outside the report search and leaves a paused plan pending.
 
 - Activity Recovery offers Retry on eligible saved plans with zero recipients. The macOS WebKit test verified that clicking it completes the intent, compacts the saved plan and removes the row.

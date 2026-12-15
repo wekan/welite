@@ -4527,7 +4527,12 @@ begin
   db := WLDbOpen(ParamStr(1));
   args := TJSONObject.Create(['search', 'recovery-plan-checksum', 'page', 1]);
   try
-    if ParamCount=3 then
+    if (ParamCount=2) and (ParamStr(2)='bulk-denied') then
+    begin
+      code:=RetryAllActivityRecovery(db,'ordinary-user',answer);
+      WriteLn(code,' ',answer);
+    end
+    else if ParamCount=3 then
     begin
       args.Free;
       args := TJSONObject.Create(['intentId',ParamStr(2)]);
@@ -4707,6 +4712,11 @@ end.
         receipt = json.loads(conn.execute(f'SELECT _ferretdb_sjson FROM "{table}"').fetchone()[0])
         assert receipt['compactReceiptVersion'] == 1 and 'plan' not in receipt
     print('PASS: Activity Recovery completes an empty plan exactly once')
+    exe = out / ('recoverycheck.exe' if sys.platform == 'win32' else 'recoverycheck')
+    reply = subprocess.check_output([str(exe), str(db_path), 'bulk-denied'], text=True).strip()
+    assert reply == '403 {"error":"not-authorized"}'
+    print('PASS: Activity Recovery requires administrator access even with an empty queue')
+
 
 
 
