@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery scopes live-card watcher and mention lookups to the activity board. macOS WebKit verified that rebuilding a missing plan ignores card and previous-list watchers on other boards and retains valid tracking recipients. [Card watcher test](https://github.com/wekan/weddy/commit/0ef95a17e468fe0fdb6c49ab4c089650cbbfd572).
+
 - All seven Activity Recovery email scheduling browser cases passed together in macOS WebKit after the timezone scheduler changes. They verify rebuilding a missing plan and queuing email for interval and daily schedules, same-day and overnight quiet hours, member timezones, and board timezone fallback.
 
 - The macOS Free Pascal timezone suite verified Activity Recovery quiet hours that end during New York’s spring gap or repeated autumn hour, including delivery at the exact end of quiet hours.

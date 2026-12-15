@@ -23589,7 +23589,8 @@ begin
         end;
     end;
   end
-  else if CardId<>'' then
+  else if (CardId<>'') and (Length(Db.Query('SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+
+    ' AND boardId='+QuotedStr(BoardId)+';'))=1) then
   begin
     AddRows(Participants,Db.Query('SELECT userId FROM cards WHERE id='+QuotedStr(CardId)+';'));
     AddRows(Participants,Db.Query('SELECT userId FROM card_members WHERE cardId='+QuotedStr(CardId)+';'));
@@ -23608,7 +23609,8 @@ begin
     else if (Names[i]='card_members') or (Names[i]='card_assignees') then
     begin
       if RemovedCard=nil then
-        AddRows(Watchers,Db.Query('SELECT userId FROM '+Names[i]+' WHERE cardId='+QuotedStr(CardId)+';'))
+        AddRows(Watchers,Db.Query('SELECT rel.userId FROM '+Names[i]+' rel JOIN cards c ON c.id=rel.cardId WHERE c.id='+
+          QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+';'))
       else
       begin
         Arr:=RemovedCard.Find(Copy(Names[i],6,Length(Names[i])));
