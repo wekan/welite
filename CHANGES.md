@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Story and task minicard badges expose their translated names to assistive technology in the HTML5 view. Focused HTTP checks passed with linked and CLI SQLite.
+
 - WeLite and Weddy use whole-spec entries for shared password submission and session invalidation coverage. All three cases passed in WeLite on macOS Chromium after removing redundant per-test selectors.
 
 - The read-only data-folder suite verifies a grain with a wekan.db database inside a three-level wrapper. The fixture includes an unrelated SQLite database that the reader skips. Both SQLite backends open the card and return the expected attachment and avatar bytes. The macOS HTTP suite also passed against live and stopped FerretDB v1 SQLite data and verified that the data folders stayed unchanged.

@@ -7052,10 +7052,10 @@ begin
   end;
   Piece('textNotes');
   if CardKind = 'story' then
-    Result := Result + '<div class="badge card-kind-badge" title="' + HtmlAttr(Words.Text('card-kind-story', 'Story')) +
+    Result := Result + '<div class="badge card-kind-badge" role="img" aria-label="' + HtmlAttr(Words.Text('card-kind-story', 'Story')) + '" title="' + HtmlAttr(Words.Text('card-kind-story', 'Story')) +
       '"><span class="badge-icon"><i class="fa fa-book" aria-hidden="true"></i></span></div>'
   else if CardKind = 'task' then
-    Result := Result + '<div class="badge card-kind-badge" title="' + HtmlAttr(Words.Text('card-kind-task', 'Task')) +
+    Result := Result + '<div class="badge card-kind-badge" role="img" aria-label="' + HtmlAttr(Words.Text('card-kind-task', 'Task')) + '" title="' + HtmlAttr(Words.Text('card-kind-task', 'Task')) +
       '"><span class="badge-icon"><i class="fa fa-check-square-o" aria-hidden="true"></i></span></div>';
   Piece('cardKind');
   Result:=Result+Scrum; Piece('scrum');
