@@ -73,7 +73,7 @@ begin
 end;
 
 function KanriExport(Board: TJSONObject; const CreatedAt, ModifiedAt: string): string;
-var Output, Entry, Card, Checklist, Item, Definition, Tag, Column: TJSONObject;
+var Output, Entry, Card, Checklist, Item, Definition, Tag, Column, SprintNames: TJSONObject;
   Columns, Cards, Lists, Checklists, Items, Labels, CardLabels, ColumnCards, Tasks, Tags, GlobalTags, Definitions: TJSONArray;
   ListIndex, LabelIndex, Used: TStringList;
   CardId, ListId, Name, Hex, Due, Edited, Created: string;
@@ -102,6 +102,7 @@ begin
   ListIndex := TStringList.Create;
   LabelIndex := TStringList.Create;
   Used := TStringList.Create;
+  SprintNames := ExportSprintNames(Board);
   try
     ListIndex.CaseSensitive := True;
     LabelIndex.CaseSensitive := True;
@@ -139,7 +140,7 @@ begin
       Due := ExportDate(Card.Get('dueAt',''));
       Tasks := TJSONArray.Create;
       Tags := TJSONArray.Create;
-      Entry := TJSONObject.Create(['id', CardId, 'name', Name, 'description', OutlineCardBody(Card, Definitions),
+      Entry := TJSONObject.Create(['id', CardId, 'name', Name, 'description', AppendExportSprint(OutlineCardBody(Card, Definitions),Card,SprintNames),
         'color', CardColor(Card.Get('color',''))]);
       ColumnCards.Add(Entry);
       if Due = '' then Entry.Add('dueDate', TJSONNull.Create) else Entry.Add('dueDate', Due);
@@ -197,6 +198,7 @@ begin
     end;
     Result := Output.FormatJSON(AsCompressedJSON);
   finally
+    SprintNames.Free;
     Used.Free;
     LabelIndex.Free;
     ListIndex.Free;

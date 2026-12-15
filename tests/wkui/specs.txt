@@ -924,6 +924,8 @@ import-export-format-audit.e2e.js: OPML export preserves selected sprint names i
 import-export-format-audit.e2e.js: Leo export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Todoist export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: MeisterTask export preserves selected sprint names in card descriptions
+import-export-format-audit.e2e.js: Kanri export preserves selected sprint names in card descriptions
+import-export-format-audit.e2e.js: Nullboard export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Trello HTTP import enforces the Admin Panel import switch and rejects invalid requests
 import-export-format-audit.e2e.js: GitLab export maps selected board planning to iterations and milestones
 gitlab-scrum-import.e2e.js: a GitLab iteration and milestone import as a sprint and a release, and export back

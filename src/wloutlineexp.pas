@@ -3724,7 +3724,7 @@ begin
 end;
 
 function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
-var Output, List, Card, Check, Item: TJSONObject;
+var Output, List, Card, Check, Item, SprintNames: TJSONObject;
   Lists, Cards, Labels, Checklists, Items, Notes, OutputLists, CardLabels, Fallback, Definitions: TJSONArray;
   ListNotes, LabelNames: TStringList;
   FoldLines, TrimEdges, TrimEnd: TRegExpr;
@@ -3758,6 +3758,7 @@ begin
   FoldLines := TRegExpr.Create('(' + WhiteSpace + ')*[\r\n]+(' + WhiteSpace + ')*');
   TrimEdges := TRegExpr.Create('^(' + WhiteSpace + ')+|(' + WhiteSpace + ')+$');
   TrimEnd := TRegExpr.Create('(' + WhiteSpace + ')+$');
+  SprintNames := ExportSprintNames(Board);
   try
     ListNotes.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
@@ -3788,7 +3789,7 @@ begin
       end;
       Title := TrimEdges.Replace(FoldLines.Replace(Card.Get('title', ''), ' '), '');
       if Title = '' then Title := 'Untitled';
-      Description := TrimEnd.Replace(OutlineCardBody(Card, Definitions), '');
+      Description := TrimEnd.Replace(AppendExportSprint(OutlineCardBody(Card, Definitions),Card,SprintNames), '');
       Text := Title;
       if Description <> '' then Text := Text + #10 + Description;
       for J := 0 to Checklists.Count - 1 do
@@ -3823,6 +3824,7 @@ begin
     end;
     Result := Output.FormatJSON(AsCompressedJSON) + #10;
   finally
+    SprintNames.Free;
     TrimEnd.Free;
     TrimEdges.Free;
     FoldLines.Free;
