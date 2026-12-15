@@ -1495,7 +1495,12 @@ def http_checks(server, tmp, backend):
             return json.loads(request('GET', '/api/boards/%s/cards/%s/checklists' % (board_id, card_id), headers=auth)[2])
         cl = [c for c in checklists() if c['title'] == '**Steps**'][0]
         with sqlite3.connect(database_paths[0]) as conn:
-            conn.execute('UPDATE checklists SET showChecklistAtMinicard=1 WHERE id=?', (cl['_id'],))
+            conn.execute("UPDATE checklists SET showChecklistAtMinicard=1,dueAt='2026-11-20T15:00:00Z' WHERE id=?",
+                         (cl['_id'],))
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsChecklistDueDateOnMinicard': True}}])[0] == 200
+        assert b'class="minicard-checklist-due" role="img" aria-label="Due: 2026-11-20' in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsChecklistDueDateOnMinicard': False}}])[0] == 200
+        assert b'minicard-checklist-due' not in shown()
         assert b'aria-expanded="true" aria-label="Collapse checklist: **Steps**"' in shown()
         assert method('setCollapsedCardSection', [card_id, 'checklist-' + cl['_id'], True])[0] == 200
         assert b'aria-expanded="false" aria-label="Expand checklist: **Steps**"' in shown()

@@ -6007,8 +6007,10 @@ begin
       end;
       if ShowTitle then Result := Result + '<h4 class="checklist-title">' + E(Row[1]) + '</h4>';
       if ShowDue and (Row[5] <> '') then
-        Result := Result + '<span class="minicard-checklist-due" title="' + HtmlAttr(Words.Text('card-due', 'Due')) +
-          '"><i class="fa fa-clock-o"></i> ' + E(FormatShownDate(Row[5], ViewDateFormat)) + '</span>';
+        Result := Result + '<span class="minicard-checklist-due" role="img" aria-label="' +
+          HtmlAttr(Words.Text('card-due', 'Due') + ': ' + FormatShownDate(Row[5], ViewDateFormat)) +
+          '" title="' + HtmlAttr(Words.Text('card-due', 'Due')) +
+          '"><i class="fa fa-clock-o" aria-hidden="true"></i> ' + E(FormatShownDate(Row[5], ViewDateFormat)) + '</span>';
       Result := Result + '</div>';
       Done := StrToInt64Def(Row[6], 0);
       Total := StrToInt64Def(Row[7], 0);
