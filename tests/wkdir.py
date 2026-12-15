@@ -507,6 +507,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 303 and 'grain=grain.zip' in headers['Location']
         status, _, grain_boards = request('GET', headers['Location'])
         assert status == 200 and b'Second domain board' in grain_boards
+        assert re.search(rb'<th scope="row" align="left"><a [^>]+>Second domain board</a></th>', grain_boards)
+        status, _, arabic_boards = request('GET', headers['Location'] + '&lang=ar')
+        assert status == 200 and re.search(
+            rb'<th scope="row" align="right"><a [^>]+>Second domain board</a></th>', arabic_boards)
+
         for sidecar in ('wal', 'journal'):
             status, _, empty_sidecar = request('GET', headers['Location'].replace(
                 'grain.zip', 'grain-empty-' + sidecar + '.zip'))
@@ -607,7 +612,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert request('GET', '/wekan/archive?root=0&archive=Example+board.zip&sessionId=' + local,
                        host='localhost')[0] == 403
 
-        row = re.search(r'<tr><td><a [^>]*>one\.example</a></td>(.*?)</tr>', body).group(1)
+        row = re.search(r'<tr><th scope="row" align="left"><a [^>]*>one\.example</a></th>(.*?)</tr>', body).group(1)
         cells = re.findall(r'<td[^>]*>(.*?)</td>', row)
         sizes = len(wkfix.TEXT) + len(wkfix.PNG) + 7 + 7 + 7 + 11 + 3
         large_fixture = env.get('WELITE_TEST_GRID_FIXTURE') == '1' and env.get('WELITE_TEST_LARGE_GRID') in ('1', 'wide')

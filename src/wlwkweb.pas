@@ -384,7 +384,8 @@ begin
       DbName := WKDefaultDatabase(Site);
       Db := nil;
       if DbName <> '' then Db := WKOpen(Site, DbName);
-      Row := '<tr><td>' + Link(P, '/wekan/boards', SiteQuery(Site, DbName), SiteName(Site)) + '</td>';
+      Row := '<tr><th scope="row" align="' + HeaderAlignment(P) + '">' +
+          Link(P, '/wekan/boards', SiteQuery(Site, DbName), SiteName(Site)) + '</th>';
       try
         if Db = nil then
           Row := Row + '<td colspan="6">' + W(P, 'wekan-data-no-database', 'No readable WeKan database was found.') + '</td>'
@@ -398,7 +399,8 @@ begin
             Bytes(WKDatabaseBytes(DbFile)) + '</td>';
         end;
       except
-        Row := '<tr><td>' + Link(P, '/wekan/boards', SiteQuery(Site, DbName), SiteName(Site)) + '</td><td colspan="6">' +
+        Row := '<tr><th scope="row" align="' + HeaderAlignment(P) + '">' +
+          Link(P, '/wekan/boards', SiteQuery(Site, DbName), SiteName(Site)) + '</th><td colspan="6">' +
           W(P, 'wekan-data-no-database', 'No readable WeKan database was found.') + '</td>';
       end;
       Db.Free;
@@ -485,7 +487,8 @@ begin
         Query := SiteQuery(Site, DbName) + '&board=' + HTTPEncode(Id);
         Mark := '';
         if WKBool(Board, 'archived') then Mark := ' <small>(' + W(P, 'archived', 'Archived') + ')</small>';
-        Body := Body + '<tr><td>' + Link(P, '/wekan/board', Query, WKStr(Board, 'title')) + Mark + '</td><td>' +
+        Body := Body + '<tr><th scope="row" align="' + HeaderAlignment(P) + '">' +
+          Link(P, '/wekan/board', Query, WKStr(Board, 'title')) + Mark + '</th><td>' +
           HtmlEncode(WKStr(Board, 'type')) + '</td><td>';
         if WKArr(Board, 'members') <> nil then Body := Body + IntToStr(WKArr(Board, 'members').Count)
         else Body := Body + '0';
