@@ -330,7 +330,14 @@ begin
         Result:=Result+'<ul class="group-members">';
         while (MemberIndex<Length(Members)) and (Members[MemberIndex][0]=Id) do
         begin
-          Result:=Result+'<li>'+HtmlEncode(Members[MemberIndex][1])+'</li>';
+          Result:=Result+'<li>'+HtmlEncode(Members[MemberIndex][1])+
+            '<form method="POST" action="/admin/people">'+
+            AuthHiddenFields(S,'admin:people:group-member-remove:'+Kind+':'+Id+':'+Members[MemberIndex][2])+
+            '<input type="hidden" name="action" value="group-member-remove">'+
+            '<input type="hidden" name="groupKind" value="'+HtmlAttr(Kind)+'">'+
+            '<input type="hidden" name="groupId" value="'+HtmlAttr(Id)+'">'+
+            '<input type="hidden" name="userId" value="'+HtmlAttr(Members[MemberIndex][2])+'">'+
+            '<button type="submit">'+HtmlEncode(Words.Text('remove','Remove'))+'</button></form></li>';
           Inc(MemberIndex);
         end;
         Result:=Result+'</ul>';
@@ -521,6 +528,20 @@ begin
   aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
   Action:=aRequest.ContentFields.Values['action'];
   Uid:=aRequest.ContentFields.Values['userId'];
+  if (aRequest.Method='POST') and (Action='group-member-remove') then
+  begin
+    Kind:=aRequest.ContentFields.Values['groupKind'];
+    GroupId:=aRequest.ContentFields.Values['groupId'];
+    if ((Kind<>'org') and (Kind<>'team')) or (GroupId='') or (Uid='') or
+      not VerifyActionToken(aRequest,S,'admin:people:group-member-remove:'+Kind+':'+GroupId+':'+Uid) then
+    begin AdminError(aRequest,aResponse,T.Db,S,403,'Bad token');Exit;end;
+    if not RemoveAdminGroupMember(T.Db,S.UserId,Kind,GroupId,Uid) then
+    begin AdminError(aRequest,aResponse,T.Db,S,400,'Could not remove group member');Exit;end;
+    aResponse.Code:=303;
+    aResponse.SetCustomHeader('Location',SessionUrl('/admin/people',S));
+    aResponse.SendContent;
+    Exit;
+  end;
   if (aRequest.Method='POST') and (Action='group-member-add') then
   begin
     Kind:=aRequest.ContentFields.Values['groupKind'];

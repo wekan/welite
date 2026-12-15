@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site administrators can remove organization and team members from People. Removing a member revokes the selected group’s board grant while preserving direct access and grants through other groups. The linked SQLite HTTP suite passed.
+
 - The People panel lists member usernames under each organization and team. The linked SQLite HTTP suite verified that both lists show newly added members.
 
 - Site administrators can add existing users to organizations and teams by username from the People panel. The linked SQLite HTTP suite verified both forms, rejection of unknown users and duplicate-free repeated submissions.

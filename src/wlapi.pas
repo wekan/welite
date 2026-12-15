@@ -50,6 +50,7 @@ function SaveAdminGroupNames(Db:TWLDb; const Actor,Kind,Id,DisplayName,ShortName
 function SetGroupFeature(Db:TWLDb; const Actor,Kind,Id,Field:string; Enabled:Boolean):Boolean;
 function AddAdminGroupMember(Db:TWLDb; const Actor,Kind,Id,Username:string):Boolean;
 function SyncUserGroups(Db:TWLDb; const Actor,UserId,Kind:string; Names:TJSONArray):Boolean;
+function RemoveAdminGroupMember(Db:TWLDb; const Actor,Kind,Id,UserId:string):Boolean;
 function ReadGroupMembers(Db:TWLDb; const Kind:string):TWLRows;
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;
 procedure ApiOrgFeatures(aRequest:TRequest;aResponse:TResponse);
@@ -1985,6 +1986,55 @@ begin
   if not Result then Db.Exec('ROLLBACK;');
 end;
 
+function RemoveAdminGroupMember(Db:TWLDb; const Actor,Kind,Id,UserId:string):Boolean;
+var Groups,Users,Boards,UserTable,BoardTable,Path,Grant,Scope,Guard,Expr,Sql,Plain,Match,Remaining:string;
+begin
+  Result:=False;
+  if ((Kind<>'org') and (Kind<>'team')) or (Id='') or (UserId='') then Exit;
+  Groups:=GroupStorage(Db,Kind);
+  Users:=GroupStorage(Db,'users');
+  Boards:=GroupStorage(Db,'boards');
+  if (Groups='') or (Users='') then Exit;
+  UserTable:='"'+StringReplace(Users,'"','""',[rfReplaceAll])+'"';
+  Path:=QuotedStr('$.'+Kind+'s');
+  Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(UserId)+
+    ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+  Guard:='EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Actor)+' AND isAdmin=1 AND loginDisabled=0)'+
+    ' AND (SELECT count(*) FROM '+UserTable+' WHERE '+Scope+')=1'+
+    ' AND (SELECT count(*) FROM "'+StringReplace(Groups,'"','""',[rfReplaceAll])+'" WHERE '+
+    'json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+
+    ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string'')=1';
+  Match:='CASE WHEN m.type=''object'' THEN json_extract(m.value,'+QuotedStr('$.'+Kind+'Id')+') IS '+
+    QuotedStr(Id)+' ELSE 0 END';
+  Expr:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),'+Path+
+    ',json((SELECT json_group_array(CASE m.type WHEN ''object'' THEN json(m.value) WHEN ''array'' THEN json(m.value) '+
+    'WHEN ''true'' THEN json(''true'') WHEN ''false'' THEN json(''false'') ELSE m.value END) '+
+    'FROM json_each(wl_plain(json(_ferretdb_sjson)),'+Path+') m WHERE NOT ('+Match+')))),json(_ferretdb_sjson),''{}'')';
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+AuthSourceCondition(Db)+' AND '+Guard+
+    ' THEN 1 ELSE json(''Group membership scope changed'') END; UPDATE '+UserTable+
+    ' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Users)+')=''blob'' THEN jsonb('+Expr+
+    ') ELSE '+Expr+' END WHERE '+Scope+' AND EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,'+Path+') m WHERE '+Match+');';
+  if Boards<>'' then
+  begin
+    BoardTable:='"'+StringReplace(Boards,'"','""',[rfReplaceAll])+'"';
+    Plain:='wl_plain(json(_ferretdb_sjson))';
+    Grant:=QuotedStr(Kind+':'+Id);
+    Match:='CASE WHEN m.type=''object'' THEN json_extract(m.value,''$.userId'') IS '+QuotedStr(UserId)+
+      ' AND EXISTS(SELECT 1 FROM json_each(m.value,''$.grantedBy'') WHERE type=''text'' AND value='+Grant+
+      ') ELSE 0 END';
+    Remaining:='SELECT value FROM json_each(m.value,''$.grantedBy'') WHERE value IS NOT '+Grant;
+    Expr:='wl_sjson(json_set('+Plain+',''$.members'',json((SELECT json_group_array(CASE WHEN '+Match+
+      ' THEN json_set(m.value,''$.grantedBy'',json((SELECT json_group_array(value) FROM ('+Remaining+
+      ')))) WHEN m.type IN (''object'',''array'') THEN json(m.value) ELSE m.value END) FROM json_each('+Plain+
+      ',''$.members'') m WHERE NOT ('+Match+') OR EXISTS('+Remaining+')))),json(_ferretdb_sjson),''{}'')';
+    Sql:=Sql+' UPDATE '+BoardTable+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Boards)+
+      ')=''blob'' THEN jsonb('+Expr+') ELSE '+Expr+' END WHERE EXISTS(SELECT 1 FROM json_each('+Plain+
+      ',''$.members'') m WHERE '+Match+');';
+  end;
+  Result:=Db.Exec(Sql+' COMMIT;');
+  if not Result then Db.Exec('ROLLBACK;');
+end;
+
 function ReadGroupMembers(Db:TWLDb; const Kind:string):TWLRows;
 var Storage,GroupId:string;
 begin
@@ -1994,7 +2044,8 @@ begin
   if Storage='' then Exit;
   GroupId:='json_extract(CASE WHEN m.type=''object'' THEN m.value ELSE ''{}'' END,'+
     QuotedStr('$.'+Kind+'Id')+')';
-  Result:=Db.Query('SELECT DISTINCT '+GroupId+' AS group_id,json_extract(u._ferretdb_sjson,''$.username'') AS username '+
+  Result:=Db.Query('SELECT DISTINCT '+GroupId+' AS group_id,json_extract(u._ferretdb_sjson,''$.username'') AS username,'+
+    'json_extract(u._ferretdb_sjson,''$._id'') AS user_id '+
     'FROM "'+StringReplace(Storage,'"','""',[rfReplaceAll])+'" u JOIN json_each(u._ferretdb_sjson,'+
     QuotedStr('$.'+Kind+'s')+') m WHERE '+GroupId+'<>'''' '+
     'AND json_type(u._ferretdb_sjson,''$.username'')=''text'' ORDER BY group_id,username;');
