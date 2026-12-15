@@ -3200,7 +3200,8 @@ begin
 end;
 
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
-var Lines, ListTitles, ListNames, LabelNames: TStringList;
+var SprintNames:TJSONObject;
+  Lines, ListTitles, ListNames, LabelNames: TStringList;
   Spaces, TagSeparators, ChecklistText, ClosedList: TRegExpr;
   Lists, Cards, Labels, Checklists, Items, CardLabels, Definitions: TJSONArray;
   Entry, Card, Checklist, Item: TJSONObject;
@@ -3228,6 +3229,7 @@ begin
   TagSeparators := TRegExpr.Create('(' + WhiteSpace + '|#)+');
   ChecklistText := TRegExpr.Create('^((' + WhiteSpace + ')*)([-*+](' + WhiteSpace + ')+\[)');
   ClosedList := TRegExpr.Create(TerminalList);
+  SprintNames:=ExportSprintNames(Board);
   try
     ListTitles.CaseSensitive := True;
     ListNames.CaseSensitive := True;
@@ -3330,7 +3332,7 @@ begin
             if Clock <> '00:00' then Task := Task + ' @@{' + Clock + '}';
           end;
           Lines.Add(Task);
-          Description := OutlineCardBody(Card, Definitions);
+          Description := AppendExportSprint(OutlineCardBody(Card, Definitions),Card,SprintNames);
           for RawLine in Description.Split([#10]) do
             if RawLine <> '' then
             begin
@@ -3380,6 +3382,7 @@ begin
     Result := Lines.Text;
     Delete(Result, Length(Result), 1);
   finally
+    SprintNames.Free;
     ClosedList.Free;
     ChecklistText.Free;
     TagSeparators.Free;
