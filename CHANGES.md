@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared Activity Recovery report tests passed in macOS WebKit in English, Southern Sotho, and Hawaiian. They verified literal search, pagination, disabled retries for missing activities, aggregate CSV export, and admin-only access. The localized report strings come from the WeKan catalogs.
+
 - WeLite now includes the full shared Email Recovery controls spec. The compacted cancellation case passed in macOS WebKit with the shared worker and receipt sweeper enabled. Replaying a compacted cancellation preserves jobs queued later, does not increase the cancellation count, and is denied to ordinary users.
 
 - Five shared Email Recovery cases passed in macOS WebKit with Weddy processing the shared queue. They verified that a slow recipient does not block another recipient, a full SMTP worker pool does not consume retry attempts, and greeting, idle, and total timeouts close their sockets and retain mail for retry. The timeout cases use the worker settings specified by the shared tests.

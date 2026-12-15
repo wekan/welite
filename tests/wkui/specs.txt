@@ -1437,3 +1437,4 @@ recovery-summary-export.e2e.js
 32-org-team-feature-toggles.e2e.js
 # Live SMTP requires WEDDY_RECEIPT_BINARY to run the shared queue worker.
 email-recovery-controls.e2e.js
+activity-notification-recovery.e2e.js: Recovery paginates pending activity summaries, disables orphan retries and denies ordinary users

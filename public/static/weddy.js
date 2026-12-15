@@ -6678,7 +6678,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       button.disabled = false;
     });
   });
-  up.compiler('.activity-notification-recovery-reports', function (panel) {
+  up.compiler('.activity-notification-recovery-reports:has(.js-recovery-strings)', function (panel) {
     var strings = {};
     var tpl = panel.querySelector('template.js-recovery-strings');
     if (tpl) tpl.content.querySelectorAll('[data-k]').forEach(function (el) { strings[el.dataset.k] = el.textContent; });

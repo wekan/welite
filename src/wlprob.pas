@@ -1551,7 +1551,7 @@ begin
   LastPage:=Max(Int64(1),(Total+PageSize-1) div PageSize);
   Page:=Min(Int64(Page),LastPage);
   Link:='/api/admin/export/'+Dataset+'.csv';
-  Result:='<section id="'+Dataset+'" class="'+Dataset+'-summary'+IfThen(Email,' email-recovery-reports','')+'"><h2>'+HtmlEncode(Heading)+'</h2>'+
+  Result:='<section id="'+Dataset+'" class="'+Dataset+'-summary'+IfThen(Email,' email-recovery-reports',' activity-notification-recovery-reports')+'"><h2>'+HtmlEncode(Heading)+'</h2>'+
     '<p class="quiet">'+HtmlEncode(Description)+'</p>'+
     '<form method="get" action="/admin/problems/recovery#'+Dataset+'">'+
     '<input type="hidden" name="'+OtherPrefix+'Search" value="'+HtmlAttr(OtherSearch)+'">'+
@@ -1661,20 +1661,23 @@ begin
     else
     begin
       Result:=Result+'<td>';
-      if Rows[I][8]='yes' then
-        Result:=Result+'<button type="button" class="js-welite-activity-retry" data-intent="'+HtmlAttr(Rows[I][0])+'">'+
-          HtmlEncode(Words.Text('activity-recovery-retry','Retry'))+'</button> ';
+      Result:=Result+'<button type="button" class="js-welite-activity-retry js-retry-activity-notification" data-intent="'+
+        HtmlAttr(Rows[I][0])+'"'+IfThen(Rows[I][8]='yes','',' disabled')+'>'+
+        HtmlEncode(Words.Text('activity-recovery-retry','Retry'))+'</button> ';
       if Rows[I][7]<>'' then
       begin
         if Rows[I][6]='yes' then Value:=Words.Text('activity-recovery-resume','Resume delivery')
         else Value:=Words.Text('activity-recovery-pause','Pause delivery');
-        Result:=Result+'<button type="button" class="js-welite-activity-control" data-intent="'+HtmlAttr(Rows[I][0])+
+        Result:=Result+'<button type="button" class="js-welite-activity-control js-control-activity-notification" data-intent="'+HtmlAttr(Rows[I][0])+
           '" data-revision="'+HtmlAttr(Rows[I][7])+'" data-paused="'+Rows[I][6]+'">'+HtmlEncode(Value)+'</button>'+
-          ' <button type="button" class="js-welite-activity-control" data-intent="'+HtmlAttr(Rows[I][0])+
+          ' <button type="button" class="js-welite-activity-control js-cancel-activity-notification" data-intent="'+HtmlAttr(Rows[I][0])+
           '" data-revision="'+HtmlAttr(Rows[I][7])+'" data-confirm="'+
           HtmlAttr(Words.Text('activity-recovery-cancel-confirm','Permanently cancel remaining delivery for this activity? This cannot be resumed. Already queued email and delivered notifications are not recalled.'))+'">'+
           HtmlEncode(Words.Text('activity-recovery-cancel','Cancel delivery'))+'</button>';
-      end;
+      end
+      else if Rows[I][5]='cancelled' then
+        Result:=Result+'<button type="button" class="js-control-activity-notification" disabled>'+
+          HtmlEncode(Words.Text('activity-recovery-resume','Resume delivery'))+'</button>';
       Result:=Result+'</td>';
     end;
     Result:=Result+'</tr>';
