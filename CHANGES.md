@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Planning Poker minicard badge exposes its translated name and completed estimate. The linked SQLite view suite verified the accessible name before and after voting ends.
+
 - The minicard dependency badge exposes its translated name and count to assistive technology. The linked SQLite view suite passed.
 
 - Minicard stickers expose their names to assistive technology while retaining tooltips. The linked SQLite view suite passed.

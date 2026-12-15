@@ -7062,8 +7062,10 @@ begin
     begin
       Poker := ReadCardPoker(Db, UserId, CommentBoard, CommentCard, True);
       if Poker.Present then
-        Result := Result + '<div class="badge badge-state-image-only minicard-poker" title="' + HtmlAttr(IfThen(Poker.Enabled, Words.Text('poker-question', 'Planning Poker'), Poker.Question)) +
-          '"><span class="badge-icon' + IfThen(Poker.Voted <> '', ' text-green', '') + '"><i class="fa fa-check-square"></i></span>' +
+        Result := Result + '<div class="badge badge-state-image-only minicard-poker" role="img" aria-label="' +
+          HtmlAttr(Words.Text('poker-question', 'Planning Poker') + IfThen(Poker.EndedEstimate <> '', ': ' + Poker.EndedEstimate, '')) +
+          '" title="' + HtmlAttr(IfThen(Poker.Enabled, Words.Text('poker-question', 'Planning Poker'), Poker.Question)) +
+          '"><span class="badge-icon' + IfThen(Poker.Voted <> '', ' text-green', '') + '"><i class="fa fa-check-square" aria-hidden="true"></i></span>' +
           IfThen(Poker.EndedEstimate <> '', '<span class="badge-text">' + E(Poker.EndedEstimate) + '</span>', '') + '</div>';
     end;
   end;

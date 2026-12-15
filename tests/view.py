@@ -3339,7 +3339,7 @@ def http_checks(server, tmp, backend):
         status, _, page, _ = request('POST', card_path + '/poker', {'state': 'five'}, cookie=owner)
         assert status == 200 and b'js-poker-vote-five poker-voted' in page and poker_of()['five'] == [login['id']]
         mini_poker = request('GET', route, cookie=owner)[2]
-        assert b'minicard-poker" title="Size &lt;it&gt;"' in mini_poker
+        assert b'minicard-poker" role="img" aria-label="Planning Poker" title="Size &lt;it&gt;"' in mini_poker
         assert b'badge-icon text-green"><i class="fa fa-check-square"' in mini_poker
         assert b'class="badge-text">13</span>' not in mini_poker
         assert request('POST', card_path + '/poker', {'state': 'eight'}, cookie=owner)[0] == 200
@@ -3354,7 +3354,9 @@ def http_checks(server, tmp, backend):
                 json.dumps({'$date': '2001-01-01T00:00:00.000Z'}), card_id)
         assert request('POST', card_path + '/poker', {'state': 'one'}, cookie=owner)[0] == 403
         assert b'js-poker-vote-one' not in card_page() and b'Size &lt;it&gt;' in card_page()
-        assert b'class="badge-text">13</span>' in request('GET', route, cookie=owner)[2]
+        ended_poker = request('GET', route, cookie=owner)[2]
+        assert b'class="badge-text">13</span>' in ended_poker
+        assert b'minicard-poker" role="img" aria-label="Planning Poker: 13"' in ended_poker
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsPokerOnMinicard': False}}])[0] == 200
         assert b'minicard-poker' not in request('GET', route, cookie=owner)[2]
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsPokerOnMinicard': True}}])[0] == 200
