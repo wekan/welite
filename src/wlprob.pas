@@ -930,8 +930,8 @@ begin
 end;
 
 function CancelOldActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
-var Field:TJSONData; Days:Double; Raw,Tbl,Controls,Id,Filter,Reply:string;
-  Cutoff,Remaining,Cancelled:Int64; Rows:TWLRows; Row:TWLRow; Command:TJSONObject;
+var Field:TJSONData; Days:Double; Raw,Tbl,Controls,Leases,Id,Filter,Available,Reply:string;
+  Stamp,Cutoff,Remaining,Cancelled:Int64; Rows:TWLRows; Row:TWLRow; Command:TJSONObject;
 begin
   Field:=Args.Find('days');
   Answer:='{"error":"Match.Error"}';
@@ -940,7 +940,8 @@ begin
   Days:=Field.AsFloat;
   Answer:='{"error":"activity-recovery-invalid-request"}';
   if IsNan(Days) or (Days<0) or (Days>3650) then Exit;
-  Cutoff:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now)-Trunc(Days*86400000);
+  Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+  Cutoff:=Stamp-Trunc(Days*86400000);
   Remaining:=0;
   Cancelled:=0;
   if CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then
@@ -953,7 +954,12 @@ begin
       Controls:='COALESCE((SELECT json_extract(c._ferretdb_sjson,''$.revision'') FROM '+Controls+
         ' c WHERE json_extract(c._ferretdb_sjson,''$._id'')='+Id+'),0)'
     else Controls:='0';
-    Rows:=Db.Query('SELECT '+Id+','+Controls+' FROM '+Tbl+' i'+Filter+' ORDER BY '+Id+' LIMIT 5000;');
+    Available:='';
+    if CollectionTable(Db,'activityNotificationLeases',Raw,Leases) then
+      Available:=' AND NOT EXISTS(SELECT 1 FROM '+Leases+
+        ' l WHERE json_extract(l._ferretdb_sjson,''$._id'')='+Id+
+        ' AND json_extract(l._ferretdb_sjson,''$.expiresAt'')>'+IntToStr(Stamp)+')';
+    Rows:=Db.Query('SELECT '+Id+','+Controls+' FROM '+Tbl+' i'+Filter+Available+' ORDER BY '+Id+' LIMIT 5000;');
     for Row in Rows do
     begin
       Command:=TJSONObject.Create(['intentId',Row[0],'expectedRevision',StrToInt64Def(Row[1],-1),

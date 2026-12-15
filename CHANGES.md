@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Bulk cancellation skips intents with active delivery leases before applying the batch limit. The shared WebKit regression verified that these intents stay pending and count toward the remaining total. [Shared test](https://github.com/wekan/weddy/commit/0986d974304d05585131f6a8a94ec45433a1c47e).
+
 - Site admins can cancel pending activity notifications older than a chosen age. Shared macOS WebKit coverage verified that the action compacts an older paused intent, preserves a newer one, reports the result, and rejects non-admin requests. [Shared test](https://github.com/wekan/weddy/commit/9abbc6d4ae2b134840c547c9eccc96c3ed01d9fc).
 
 - Shared macOS WebKit tests verified that site administrators can search the activity notification and email queue Recovery reports and page forward and back through matching rows. [Shared tests](https://github.com/wekan/weddy/commit/f71b53eb704c746b47548182a7d3962b91fef527).
