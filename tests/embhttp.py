@@ -42,6 +42,9 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
         for key in ['WELITE_SCHEMA','WELITE_DESIGNER','WELITE_SHORT_NAMES','WELITE_SQLITE_EXT','WELITE_ENTROPY_FILE',
                     'WELITE_ARGON_SECRET_FILE','REQUIRE_2FA','LDAP_ENABLE','LDAP_LOGIN_FALLBACK','LDAP_MIGRATION_ALLOW_PASSWORD_LOGIN',
                     'PASSWORD_LOGIN_ENABLED','ACCOUNTS_COMMON_LOGIN_EXPIRATION_IN_DAYS','WELITE_TRUSTED_PROXIES']:env.pop(key,None)
+        data_root = out / 'read-only'
+        (data_root / 'domains' / 'missing.example' / 'files' / 'db').mkdir(parents=True)
+        env['WELITE_WEKAN_ROOTS'] = str(data_root)
         missing=out/'bad';missing.mkdir()
         refused=subprocess.run([*runner,str(binary),'initadmin','embedded-admin'],cwd=missing,
             env=dict(env,WELITE_DATA=str(missing/'data'),WELITE_SCHEMA=str(missing/'none.sql')),capture_output=True,text=True)
@@ -176,6 +179,10 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                 login=request('POST','/sign-in',dict(username='embedded-admin',password='test-password',lang='ar'),host='admin')
                 admin=signed_in(login)
                 assert request('POST','/admin/domains',dict(sessionId=admin,nav_view='1',lang='ar'),host='admin')[0]==200
+                query = urlencode(dict(sessionId=admin, lang='ar'))
+                status, headers, body = request('GET', '/wekan?' + query, host='admin')
+                assert status == 200 and headers['Content-Language'] == 'ar', (status, body)
+                assert b'dir="rtl"' in body and words['wekan-data-no-database'].encode() in body
                 for name in ['public','i18n','src','schema.sql','designer.sql','absent-public','absent-i18n']:assert not (work/name).exists(),name
                 with sqlite3.connect(work/'data/local/files/db/wekan.db') as con:
                     assert con.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('users','pages','page_widgets')").fetchone()==(3,)
