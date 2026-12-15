@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site admins can confirm activity cancellation from the HTML5 Recovery page. The focused macOS WebKit test verified that dismissing the prompt preserves the intent, confirming it records cancellation, replay returns the same revision, and later resume is rejected.
+
 - Site admins can pause and resume activity notification delivery from the HTML5 Recovery page. The focused macOS WebKit test verified that the row switches between Pause delivery and Resume delivery and that both clicks persist the next control revision.
 
 - The HTML5 activity Recovery method supports pausing and resuming a pending intent. A focused macOS WebKit test verified revision increments, idempotent replay, rejection of stale revisions and active leases, and denial for ordinary users.

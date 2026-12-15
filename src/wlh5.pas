@@ -16088,7 +16088,7 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
-  if Name='controlActivityNotificationRecovery' then
+  if (Name='controlActivityNotificationRecovery') or (Name='cancelActivityNotificationRecovery') then
   begin
     Args:=nil;
     try
@@ -16097,7 +16097,7 @@ begin
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
       if not IsSiteAdmin(T.Db,S.UserId) then
       begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
-      Code:=ControlActivityRecovery(T.Db,S.UserId,TJSONArray(Args).Objects[0],Error);
+      Code:=ControlActivityRecovery(T.Db,S.UserId,TJSONArray(Args).Objects[0],Name='cancelActivityNotificationRecovery',Error);
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free;end;
     Exit;

@@ -6498,17 +6498,20 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   // each row's buttons pause, resume, cancel and retry with the revision the
   // administrator saw, never a newer one.
   up.on('click', '.js-welite-activity-control', function (event, button) {
+    var cancel = Boolean(button.dataset.confirm);
+    if (cancel && !window.confirm(button.dataset.confirm)) return;
     var error = button.closest('section').querySelector('.js-welite-activity-control-error');
     var bytes = crypto.getRandomValues(new Uint8Array(16));
     var requestId = Array.from(bytes, function (n) { return ('0' + n.toString(16)).slice(-2); }).join('');
     error.hidden = true;
     button.disabled = true;
-    callAsync('controlActivityNotificationRecovery', {
+    var args = {
       intentId: button.dataset.intent,
       expectedRevision: Number(button.dataset.revision),
-      paused: button.dataset.paused !== 'yes',
       requestId: requestId
-    }).then(function () {
+    };
+    if (!cancel) args.paused = button.dataset.paused !== 'yes';
+    callAsync(cancel ? 'cancelActivityNotificationRecovery' : 'controlActivityNotificationRecovery', args).then(function () {
       window.location.reload();
     }, function () {
       error.textContent = error.dataset.message;

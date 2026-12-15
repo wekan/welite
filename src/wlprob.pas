@@ -42,7 +42,7 @@ function PasswordChangeRequired(Db: TWLDb; const UserId: string): Boolean;
 procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 // The page: the minimum and its enforcement, and the report by Filter
 // (short, fixed or all) and Search, ten rows a page.
-function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
+function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
@@ -443,9 +443,9 @@ begin
   begin
     Header:='intent id,activity id,board id,card id,created at,status,paused';
     if not CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then Exit;
-    Controls:='SELECT NULL AS uid,0 AS paused,NULL AS revision WHERE 0';
+    Controls:='SELECT NULL AS uid,0 AS paused,NULL AS revision,0 AS cancelled WHERE 0';
     if CollectionTable(Db,'activityNotificationControls',Raw,Jobs) then
-      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused,json_extract(_ferretdb_sjson,''$.revision'') AS revision FROM '+Jobs;
+      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused,json_extract(_ferretdb_sjson,''$.revision'') AS revision,json_type(_ferretdb_sjson,''$.cancelled'')=''true'' AS cancelled FROM '+Jobs;
     Jobs:='SELECT NULL AS uid,NULL AS expires WHERE 0';
     if CollectionTable(Db,'activityNotificationLeases',Raw,CellTable) then
       Jobs:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,'+
@@ -467,10 +467,10 @@ begin
       'THEN 1 ELSE 0 END AS validMetadata,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.createdAt''),json_extract(_ferretdb_sjson,''$.createdAt'')) AS created FROM '+Tbl+') '+
       'SELECT i.uid,i.activity,i.board,i.card,strftime(''%Y-%m-%dT%H:%M:%fZ'',i.created/1000.0,''unixepoch''),'+
-      'CASE WHEN i.state=''cancelled'' THEN ''cancelled'' '+
+      'CASE WHEN i.state=''cancelled'' OR c.cancelled THEN ''cancelled'' '+
       'WHEN l.expires>CAST((julianday(''now'')-2440587.5)*86400000 AS INTEGER) THEN ''processing'' '+
       'WHEN NOT EXISTS(SELECT 1 FROM activities a WHERE a.uid=i.activity) THEN ''missing'' ELSE ''pending'' END,'+
-      'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1),i.validMetadata,CASE WHEN c.uid IS NULL THEN 0 ELSE c.revision END FROM intents i '+
+      'CASE WHEN c.paused OR c.cancelled OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1),i.validMetadata,CASE WHEN c.uid IS NULL THEN 0 ELSE c.revision END FROM intents i '+
       'LEFT JOIN controls c ON c.uid=i.uid LEFT JOIN leases l ON l.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
       'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0) ORDER BY i.uid';
   end;
@@ -579,9 +579,9 @@ begin
   end;
 end;
 
-function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
+function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
 var Intent,RequestId,Raw,Tbl,IntentTable,LeaseTable,UserTable,Previous,Scope,Guard,Sql:string;
-  Expected,Revision,Stamp:Int64; Paused:TJSONData; Rows:TWLRows; Doc:TJSONObject; C:Char;
+  Expected,Revision,Stamp:Int64; PauseField:TJSONData; Paused:Boolean; Rows:TWLRows; Doc:TJSONObject; C:Char;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -589,15 +589,16 @@ var Intent,RequestId,Raw,Tbl,IntentTable,LeaseTable,UserTable,Previous,Scope,Gua
   end;
   function Success:Integer;
   begin
-    Answer:='{"result":{"revision":'+IntToStr(Expected+1)+',"paused":'+Paused.AsJSON+'}}';
+    Answer:='{"result":{"revision":'+IntToStr(Expected+1)+',"paused":'+IfThen(Paused,'true','false')+IfThen(Cancel,',"cancelled":true','')+'}}';
     Result:=200;
   end;
 begin
   Intent:=Args.Get('intentId','');
   RequestId:=Args.Get('requestId','');
-  Paused:=Args.Find('paused');
-  if (Args.Count<>4) or not IsRecoveryDigest(Intent) or (Length(RequestId)<16) or
-    (Length(RequestId)>128) or not (Paused is TJSONBoolean) or
+  PauseField:=Args.Find('paused');
+  Paused:=Cancel or ((PauseField is TJSONBoolean) and PauseField.AsBoolean);
+  if (Args.Count<>IfThen(Cancel,3,4)) or not IsRecoveryDigest(Intent) or (Length(RequestId)<16) or
+    (Length(RequestId)>128) or (not Cancel and not (PauseField is TJSONBoolean)) or
     (Args.Find('expectedRevision')=nil) or (Args.Find('expectedRevision').JSONType<>jtNumber) or
     not TryStrToInt64(Args.Find('expectedRevision').AsJSON,Expected) or
     (Expected<0) or (Expected>=9007199254740991) then Exit(Fail(400,'Match.Error'));
@@ -626,21 +627,23 @@ begin
     Doc:=DocumentJson(Previous);
     try
       Revision:=Doc.Get('revision',Int64(-1));
-      if Doc.Get('cancelled',False) or (Revision<1) then Exit(Fail(409,'activity-recovery-control-conflict'));
+      if Revision<1 then Exit(Fail(409,'activity-recovery-control-conflict'));
       if Doc.Get('requestId','')=RequestId then
       begin
-        if (Revision=Expected+1) and (Doc.Get('actorId','')=Actor) and (Doc.Get('paused',not Paused.AsBoolean)=Paused.AsBoolean) then
+        if (Revision=Expected+1) and (Doc.Get('actorId','')=Actor) and (Doc.Get('paused',not Paused)=Paused) and (Doc.Get('cancelled',False)=Cancel) then
           Exit(Success);
         Exit(Fail(409,'activity-recovery-control-conflict'));
       end;
+      if Doc.Get('cancelled',False) then Exit(Fail(409,'activity-recovery-control-conflict'));
     finally Doc.Free;end;
   end;
   if Revision<>Expected then Exit(Fail(409,'activity-recovery-control-conflict'));
   Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+IntentTable+' WHERE '+Scope+
     ' AND json_extract(_ferretdb_sjson,''$.state'')=''pending'')';
-  Doc:=TJSONObject.Create(['_id',Intent,'revision',Expected+1,'paused',Paused.AsBoolean,
+  Doc:=TJSONObject.Create(['_id',Intent,'revision',Expected+1,'paused',Paused,
     'requestId',RequestId,'actorId',Actor,'changedAt',Stamp]);
   try
+    if Cancel then Doc.Add('cancelled',True);
     Sql:=Literal(Raw,TypedDocument(Doc.AsJSON,'','{"changedAt":"date"}'));
   finally Doc.Free;end;
   if Previous='' then
@@ -743,7 +746,11 @@ begin
         if Rows[I][6]='yes' then Value:=Words.Text('activity-recovery-resume','Resume delivery')
         else Value:=Words.Text('activity-recovery-pause','Pause delivery');
         Result:=Result+'<button type="button" class="js-welite-activity-control" data-intent="'+HtmlAttr(Rows[I][0])+
-          '" data-revision="'+HtmlAttr(Rows[I][7])+'" data-paused="'+Rows[I][6]+'">'+HtmlEncode(Value)+'</button>';
+          '" data-revision="'+HtmlAttr(Rows[I][7])+'" data-paused="'+Rows[I][6]+'">'+HtmlEncode(Value)+'</button>'+
+          ' <button type="button" class="js-welite-activity-control" data-intent="'+HtmlAttr(Rows[I][0])+
+          '" data-revision="'+HtmlAttr(Rows[I][7])+'" data-confirm="'+
+          HtmlAttr(Words.Text('activity-recovery-cancel-confirm','Permanently cancel remaining delivery for this activity? This cannot be resumed. Already queued email and delivered notifications are not recalled.'))+'">'+
+          HtmlEncode(Words.Text('activity-recovery-cancel','Cancel delivery'))+'</button>';
       end;
       Result:=Result+'</td>';
     end;
