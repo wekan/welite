@@ -49,7 +49,11 @@ async function check() {
       assert.equal(image.status(), 200);
       assert.equal(image.headers()['content-type'], 'image/png');
       assert.deepEqual((await image.body()).subarray(0, 8), Buffer.from('89504e470d0a1a0a', 'hex'));
-      assert.equal(await page.locator('img[src*="file=a2"][src*="preview=1"]').count(), 1);
+      const preview = page.locator('img[src*="file=a2"][src*="preview=1"]');
+      await preview.waitFor({ state: 'visible' });
+      const bounds = await preview.boundingBox();
+      assert.ok(bounds && bounds.width > 0 && bounds.height > 0);
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320, JSON.stringify(bounds));
       const english = new URL(page.url());
       english.searchParams.set('lang', 'en');
       const localized = await page.goto(english.href);
