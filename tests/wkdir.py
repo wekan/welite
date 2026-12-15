@@ -752,6 +752,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and headers['Content-Type'] == 'image/png' and inline_preview == wkfix.PNG
         assert headers['Content-Disposition'].startswith('inline')
         assert headers['X-Content-Type-Options'] == 'nosniff'
+        status, headers, preview_head = request('HEAD', preview_url)
+        assert status == 200 and preview_head == b'' and headers['Content-Length'] == str(len(wkfix.PNG))
+        assert headers['Content-Type'] == 'image/png' and headers['Content-Disposition'].startswith('inline')
+        assert headers['X-Content-Type-Options'] == 'nosniff'
         status, headers, partial_preview = request('GET', preview_url, extra_headers={'Range': 'bytes=0-7'})
         assert status == 206 and partial_preview == wkfix.PNG[:8]
         assert headers['Content-Range'] == f'bytes 0-7/{len(wkfix.PNG)}'

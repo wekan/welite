@@ -2,7 +2,7 @@
 
 - Read-only board export members and avatars accept HEAD requests. The macOS HTTP suite verified that HEAD returns the full file size and ignores Range for grain attachments, nested grain avatars and board export members with linked and CLI SQLite.
 
-- The read-only attachment endpoint accepts HEAD requests. The macOS HTTP suite verified the full attachment size and byte-range capability headers for a grain download with linked and CLI SQLite.
+- The read-only attachment endpoint accepts HEAD requests. The macOS HTTP suite verified the full attachment size and byte-range capability headers for a grain download with linked and CLI SQLite. A HEAD request for an inline grain image preview kept the PNG type, inline disposition and full image length.
 
 - Read-only avatar streams now support HTTP byte ranges. The macOS HTTP suite verified that a range request on a nested grain avatar returned the PNG signature and correct Content-Range with linked and CLI SQLite.
 
