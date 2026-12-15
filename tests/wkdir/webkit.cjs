@@ -41,6 +41,16 @@ async function check() {
       const download = await context.request.get(new URL(href, page.url()).href);
       assert.equal(download.status(), 200);
       assert.equal(await download.text(), 'Garden notes\nline two & <tags>\n');
+      await page.locator('a[href*="/wekan/card?"][href*="card=c1"]').first().click();
+      const imageResponse = page.waitForResponse(response =>
+        response.url().includes('file=a2') && response.url().includes('preview=1'));
+      await page.locator('a[href*="file=a2"][href*="view=1"]').first().click();
+      const image = await imageResponse;
+      assert.equal(image.status(), 200);
+      assert.equal(image.headers()['content-type'], 'image/png');
+      assert.deepEqual((await image.body()).subarray(0, 8), Buffer.from('89504e470d0a1a0a', 'hex'));
+      assert.equal(await page.locator('img[src*="file=a2"][src*="preview=1"]').count(), 1);
+
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {
