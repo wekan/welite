@@ -262,6 +262,7 @@ function FlowtimeDate(const Raw:string;out Stamp:TDateTime):Boolean;
 function SetViewFlowtime(const T:TWLTenant;const UserId,BoardId,CardId,Action:string;out Error:string):Integer;
 function SetViewCardFlow(const T:TWLTenant;const UserId,BoardId,CardId,Part,Value:string;out Error:string):Integer;
 function SetViewCardKind(const T:TWLTenant;const UserId,BoardId,CardId,Kind:string;out Error:string):Integer;
+const ViewCardColors:array[0..24] of string=('green','yellow','orange','red','purple','blue','sky','lime','pink','black','white','silver','peachpuff','crimson','plum','darkgreen','slateblue','magenta','gold','navy','gray','saddlebrown','paleturquoise','mistyrose','indigo');
 function ColorViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Color:string;out Error:string):Integer;
 function RenameViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out Error:string):Integer;
 // A list added from a view, as WeKan's createListAfter adds one
@@ -23421,7 +23422,7 @@ function ColorViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Color:strin
 var Old,Scope:string;
 begin
   Error:='';
-  if (Color<>'') and not MatchStr(Color,['green','yellow','orange','red','purple','blue','sky','lime','pink','black','white']) then
+  if (Color<>'') and not MatchStr(Color,ViewCardColors) then
   begin Error:='Invalid color';Exit(400);end;
   if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
   if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then

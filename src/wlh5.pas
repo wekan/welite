@@ -3308,7 +3308,6 @@ end;
 // the moveCardPopup, copyCardPopup and cardArchivePopup it opens.
 function CardMenuPopups(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, Slug, CardId, Title,
   LaneId, ListId: string; CanExport: Boolean): string;
-const CardColors:array[0..10] of string=('green','yellow','orange','red','purple','blue','sky','lime','pink','black','white');
 var Lanes, Lists, Boards, Preference, KindRows: TWLRows; Base, BoardOptions, CopyBoards, PrefBoard, PrefCard, PrefItem, KindTitle, CurrentKind, KindItem, KindPopup, ColorPopup, Color: string; i: Integer;
   function Target(const Kind, Action, Extra, ButtonText: string; const Choices: string): string;
   begin
@@ -3368,8 +3367,8 @@ begin
   ColorPopup := '<template class="js-pop-over-template" data-pop="card-color" data-popup="setCardColorPopup" data-title="' +
     HtmlAttr(Words.Text('setCardColorPopup-title','Set color')) + '"><form method="post" up-submit up-target=".board-wrapper" action="' +
     HtmlAttr(Base + '/color') + '"><label>' + E(Words.Text('setCardColorPopup-title','Set color')) + '<select name="color">';
-  for Color in CardColors do
-    ColorPopup := ColorPopup + '<option value="' + Color + '">' + E(Words.Text(Color,Color)) + '</option>';
+  for Color in ViewCardColors do
+    ColorPopup := ColorPopup + '<option value="' + Color + '">' + E(Words.Text('color-'+Color,Color)) + '</option>';
   ColorPopup := ColorPopup + '</select></label><button type="submit">' + E(Words.Text('save','Save')) +
     '</button><button type="submit" class="js-remove-color" name="clear" value="1">' + E(Words.Text('remove-btn','Remove')) +
     '</button></form></template>';

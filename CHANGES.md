@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The card color picker offers the full named palette with translated color names. The Tamazight macOS WebKit test verified selecting and removing Indigo.
+
 - The HTML5 card menu can set or remove a card color. The Tamazight macOS WebKit test verified the translated removal label, saved color and updated card header.
 
 - HTML5 list menus open a translated archive confirmation and submit through the existing list archive operation. The Tamazight macOS WebKit regression verified both cancelling and archiving a list. The REST route retains its original scope checks, and the shared REST archive, restore and access-denial test passed.
