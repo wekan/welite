@@ -755,6 +755,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             assert headers['Content-Range'] == f'bytes 2-6/{len(wkfix.TEXT)}'
         status, _, full = request('GET', grain_download, extra_headers={'Range': 'bytes=2-6', 'If-Range': '"old"'})
         assert status == 200 and full == wkfix.TEXT
+        for ignored_range in ('items=0-1', 'bytes=0-1,4-5', 'bytes=6-2'):
+            status, headers, complete = request('GET', grain_download, extra_headers={'Range': ignored_range})
+            assert status == 200 and complete == wkfix.TEXT, (backend, ignored_range, status)
+            assert 'Content-Range' not in headers and headers['Content-Length'] == str(len(wkfix.TEXT))
+
 
         status, _, image_detail = request('GET', '/wekan/file?' + grain_board + '&file=a2&view=1&lang=ar')
         assert status == 200
