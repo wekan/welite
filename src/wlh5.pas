@@ -9470,7 +9470,7 @@ begin
     Needle:=QuotedStr(Search);
     Needle:=' AND (instr(lower(c.title),lower('+Needle+'))>0 OR instr(lower(l.title),lower('+Needle+
       '))>0 OR instr(lower(sw.title),lower('+Needle+'))>0 OR EXISTS(SELECT 1 FROM card_labels cl JOIN board_labels label '+
-      'ON label.id=cl.labelId AND label.boardId=c.boardId WHERE cl.cardId=c.id AND instr(lower(label.name),lower('+Needle+'))>0))';
+      'ON label.id=cl.labelId AND label.boardId=c.boardId WHERE cl.cardId=c.id AND instr(lower(COALESCE(NULLIF(label.name,''''),label.color)),lower('+Needle+'))>0))';
   end;
   Scope:='FROM cards c JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId '+
     'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId WHERE c.boardId='+QuotedStr(BoardId)+
