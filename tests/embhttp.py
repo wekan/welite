@@ -13,9 +13,10 @@ import sqlite3
 import subprocess
 import tempfile
 import time
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 from signin import signed_in
 from layout import Forms
+from langnav import parsed as links
 root=Path(__file__).resolve().parents[1]
 fpc=os.environ.get('FPC','fpc');resource=os.environ.get('FPCRES',str(Path(fpc).with_name('fpcres')))
 runner=shlex.split(os.environ.get('WELITE_RUNNER',''))
@@ -184,6 +185,14 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                     status, headers, body = request('GET', '/wekan?' + query, host='admin')
                     assert status == 200 and headers['Content-Language'] == language, (status, body)
                     catalog = json.loads((root / 'i18n/data' / (language + '.jsn')).read_text())
+                    assert (b'dir="rtl"' in body) == (direction == 'rtl'), language
+                    assert catalog['wekan-data-no-database'].encode() in body
+                    domain_url, = [url for url in links(body)
+                                   if urlsplit(url).path == '/wekan/boards'
+                                   and parse_qs(urlsplit(url).query).get('domain') == ['missing.example']]
+                    assert parse_qs(urlsplit(domain_url).query)['lang'] == [language]
+                    status, headers, body = request('GET', domain_url, host='admin')
+                    assert status == 404 and headers['Content-Language'] == language
                     assert (b'dir="rtl"' in body) == (direction == 'rtl'), language
                     assert catalog['wekan-data-no-database'].encode() in body
                 for name in ['public','i18n','src','schema.sql','designer.sql','absent-public','absent-i18n']:assert not (work/name).exists(),name
