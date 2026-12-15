@@ -60,7 +60,7 @@ function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): B
 
 implementation
 
-uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr;
+uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash;
 
 {$I tpl/securityreport.inc}
 {$I tpl/passwordlength.inc}
@@ -394,7 +394,8 @@ end;
 
 function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
   Offset, Limit:Integer; out Header:string):TWLRows;
-var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable:string;
+var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable,PlanTable,ActivityTable,ActivityHash,DispatchUser:string;
+  Row:TWLRow; PlanRows:TWLRows; Plan,Body:TJSONObject; I:Integer;
 begin
   Result:=nil;
   Filter:=Q(UTF8Lower(Copy(Search,1,100)));
@@ -438,24 +439,60 @@ begin
     if CollectionTable(Db,'activityNotificationLeases',Raw,CellTable) then
       Jobs:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,'+
         'json_extract(_ferretdb_sjson,''$.expiresAt'') AS expires FROM '+CellTable;
-    Activities:='SELECT NULL AS uid WHERE 0';
-    if CollectionTable(Db,'activities',Raw,CellTable) then
-      Activities:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid FROM '+CellTable;
+    ActivityTable:='';
+    Activities:='SELECT NULL AS uid,NULL AS doc WHERE 0';
+    if CollectionTable(Db,'activities',Raw,ActivityTable) then
+      Activities:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json(_ferretdb_sjson) AS doc FROM '+ActivityTable;
     Sql:='WITH controls AS ('+Controls+'), leases AS ('+Jobs+'), activities AS ('+Activities+'), intents AS ('+
       'SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_extract(_ferretdb_sjson,''$.state'') AS state,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity._id''),json_extract(_ferretdb_sjson,''$.activityId'')) AS activity,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.boardId''),json_extract(_ferretdb_sjson,''$.boardId'')) AS board,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.cardId''),json_extract(_ferretdb_sjson,''$.cardId'')) AS card,'+
+      'json_extract(_ferretdb_sjson,''$.activityHash'') AS activityHash,json_extract(_ferretdb_sjson,''$.dispatchUserId'') AS dispatchUser,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.createdAt''),json_extract(_ferretdb_sjson,''$.createdAt'')) AS created FROM '+Tbl+') '+
       'SELECT i.uid,i.activity,i.board,i.card,strftime(''%Y-%m-%dT%H:%M:%fZ'',i.created/1000.0,''unixepoch''),'+
       'CASE WHEN i.state=''cancelled'' THEN ''cancelled'' '+
       'WHEN l.expires>CAST((julianday(''now'')-2440587.5)*86400000 AS INTEGER) THEN ''processing'' '+
       'WHEN NOT EXISTS(SELECT 1 FROM activities a WHERE a.uid=i.activity) THEN ''missing'' ELSE ''pending'' END,'+
-      'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END FROM intents i '+
+      'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1) FROM intents i '+
       'LEFT JOIN controls c ON c.uid=i.uid LEFT JOIN leases l ON l.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
       'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0) ORDER BY i.uid';
   end;
   Result:=Db.Query(Sql+' LIMIT '+IntToStr(Limit)+' OFFSET '+IntToStr(Offset)+';');
+  if Email then Exit;
+  if not CollectionTable(Db,'activityNotificationPlans',Raw,PlanTable) then PlanTable:='';
+  for I:=0 to High(Result) do
+  begin
+    Row:=Result[I];
+    ActivityHash:=Row[7];
+    DispatchUser:=Row[8];
+    if Row[5]='pending' then
+      try
+        if CanonicalTypedDocumentHash(Row[9])<>ActivityHash then Row[5]:='changed'
+        else
+        begin
+          PlanRows:=nil;
+          if PlanTable<>'' then
+            PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+PlanTable+
+              ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(HistoryBoardKey('activity-notification-plan',Row[1]))+' LIMIT 2;');
+          if Length(PlanRows)=0 then Row[5]:='preparing'
+          else if Length(PlanRows)>1 then Row[5]:='inconsistent'
+          else
+          begin
+            Plan:=DocumentJson(PlanRows[0][0]);
+            try
+              Body:=Plan.Objects['plan'];
+              if (Plan.Find('compactReceiptVersion')<>nil) or (Length(Plan.Get('checksum',''))<>64) or
+                (Body.Get('version',0)<>1) or (Body.Get('activityId','')<>Row[1]) or
+                (Body.Get('activityHash','')<>ActivityHash) or (Body.Get('dispatchUserId','')<>DispatchUser) then
+                Row[5]:='inconsistent';
+            finally Plan.Free;end;
+          end;
+        end;
+      except Row[5]:='invalid';end;
+    SetLength(Row,7);
+    Result[I]:=Row;
+  end;
 end;
 
 function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
@@ -513,6 +550,10 @@ begin
       Value:=Rows[I][J];
       if (not Email) and (J=5) then
         case Value of
+          'changed': Value:=Words.Text('activity-recovery-status-changed','Original activity has changed');
+          'preparing': Value:=Words.Text('activity-recovery-status-preparing','Waiting for a recipient plan');
+          'inconsistent': Value:=Words.Text('activity-recovery-status-inconsistent','Plan and pending activity do not match');
+          'invalid': Value:=Words.Text('activity-recovery-status-invalid','Invalid recovery metadata');
           'missing': Value:=Words.Text('activity-recovery-status-missing','Original activity is missing');
           'processing': Value:=Words.Text('activity-recovery-status-processing','Delivery reservation active');
           'pending': Value:=Words.Text('activity-recovery-status-pending','Pending delivery');
