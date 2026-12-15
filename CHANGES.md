@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery schedules honor timezone files that specify a permanent offset after the last explicit transition. The macOS test verified both conversion directions for Asia/Kolkata in 2100.
+
 - The macOS zoneinfo test also verified the skipped and repeated local times during Lord Howe’s half-hour daylight-saving transitions.
 
 - Rebuilt activity schedules shift skipped local times forward by the daylight-saving gap and use the first occurrence of a repeated local time. The macOS zoneinfo test verified both transitions in America/New_York.

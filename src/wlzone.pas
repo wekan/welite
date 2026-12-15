@@ -7,6 +7,8 @@ type
     Changes: array of Int64;
     Types: TBytes;
     Offsets: array of LongInt;
+    HasFixedTail:Boolean;
+    FixedTailOffset:LongInt;
   end;
 function ReadZone(const Name:string; out Zone:TWLZone):Boolean;
 function ZoneWallTime(const Zone:TWLZone; Stamp:Int64):Int64;
@@ -14,8 +16,56 @@ function ZoneUTC(const Zone:TWLZone; Wall:Int64):Int64;
 implementation
 uses Classes;
 
+// A POSIX TZ footer can specify a permanent standard offset, without DST.
+function FixedFooterOffset(const Footer:string; out Offset:LongInt):Boolean;
+var I,First,Sign,Hour,Minute,Second:Integer;
+  function Digits(out Value:Integer):Boolean;
+  var Start:Integer;
+  begin
+    Start:=I;
+    while (I<=Length(Footer)) and (Footer[I] in ['0'..'9']) do Inc(I);
+    Result:=(I>Start) and TryStrToInt(Copy(Footer,Start,I-Start),Value);
+  end;
+begin
+  Result:=False;
+  I:=1;
+  if (Footer<>'') and (Footer[1]='<') then
+  begin
+    I:=Pos('>',Footer);
+    if I<5 then Exit;
+    Inc(I);
+  end
+  else
+  begin
+    while (I<=Length(Footer)) and (Footer[I] in ['A'..'Z','a'..'z']) do Inc(I);
+    if I<4 then Exit;
+  end;
+  Sign:=-1;
+  if (I<=Length(Footer)) and (Footer[I] in ['-','+']) then
+  begin
+    if Footer[I]='-' then Sign:=1;
+    Inc(I);
+  end;
+  Minute:=0;
+  Second:=0;
+  if not Digits(Hour) or (Hour>24) then Exit;
+  for First:=1 to 2 do
+    if (I<=Length(Footer)) and (Footer[I]=':') then
+    begin
+      Inc(I);
+      if First=1 then
+      begin
+        if not Digits(Minute) or (Minute>59) then Exit;
+      end
+      else if not Digits(Second) or (Second>59) then Exit;
+    end;
+  if I<=Length(Footer) then Exit;
+  Offset:=Sign*(Hour*3600+Minute*60+Second);
+  Result:=True;
+end;
+
 function ReadZone(const Name:string; out Zone:TWLZone):Boolean;
-var C:Char; Stream:TFileStream; Bytes:TBytes; Header,Width,I,Count,TypeCount,At:Integer;
+var C:Char; Stream:TFileStream; Bytes:TBytes; Header,Width,I,Count,TypeCount,At:Integer; Footer:string;
   function Number(Pos,Size:Integer):Int64;
   var J:Integer; Value:QWord;
   begin
@@ -70,12 +120,24 @@ begin
   end;
   Inc(At,Count*(Width+1));
   for I:=0 to TypeCount-1 do Zone.Offsets[I]:=Number(At+I*6,4);
+  if Width=8 then
+  begin
+    Next:=Int64(Header)+44+BlockSize(Header,Width);
+    if (Next>=At+TypeCount*6) and (Next<Length(Bytes)-1) and (Bytes[Next]=10) and
+      (Bytes[High(Bytes)]=10) then
+    begin
+      SetString(Footer,PAnsiChar(@Bytes[Next+1]),Length(Bytes)-Next-2);
+      Zone.HasFixedTail:=FixedFooterOffset(Footer,Zone.FixedTailOffset);
+    end;
+  end;
   Result:=True;
 end;
 
 function ZoneWallTime(const Zone:TWLZone; Stamp:Int64):Int64;
 var I,Kind:Integer;
 begin
+  if Zone.HasFixedTail and ((Length(Zone.Changes)=0) or (Stamp div 1000>Zone.Changes[High(Zone.Changes)])) then
+    Exit(Stamp+Int64(Zone.FixedTailOffset)*1000);
   if Length(Zone.Offsets)=0 then Exit(Stamp);
   Kind:=0;
   for I:=High(Zone.Changes) downto 0 do
@@ -98,6 +160,11 @@ begin
       Found:=True;
       Result:=Candidate;
     end;
+  end;
+  if Zone.HasFixedTail then
+  begin
+    Candidate:=Wall-Int64(Zone.FixedTailOffset)*1000;
+    if (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then Exit(Candidate);
   end;
   if Found or (Length(Zone.Offsets)=0) then Exit;
 

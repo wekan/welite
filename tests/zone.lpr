@@ -12,7 +12,7 @@ begin
   if Actual<>Expected then raise Exception.Create(Name+': got '+IntToStr(Actual)+', expected '+IntToStr(Expected));
 end;
 
-var Eastern,LordHowe:TWLZone;
+var Eastern,LordHowe,Kolkata:TWLZone; Future:Int64;
 begin
   if not ReadZone('America/New_York',Eastern) then Halt(1);
   Check(ZoneWallTime(Eastern,Stamp(3,8,6,59)),Stamp(3,8,1,59),'before the spring transition');
@@ -28,4 +28,9 @@ begin
   Check(ZoneUTC(LordHowe,Stamp(4,5,1,45)),Stamp(4,4,14,45),'first occurrence of repeated half-hour time');
   Check(ZoneWallTime(LordHowe,Stamp(4,4,15,15)),Stamp(4,5,1,45),'second occurrence of repeated half-hour time');
   WriteLn('PASS: Lord Howe half-hour daylight-saving transitions');
+  if not ReadZone('Asia/Kolkata',Kolkata) or not Kolkata.HasFixedTail then Halt(1);
+  Future:=DateTimeToUnix(EncodeDate(2100,1,1))*1000;
+  Check(ZoneWallTime(Kolkata,Future),Future+19800000,'fixed footer offset');
+  Check(ZoneUTC(Kolkata,Future+19800000),Future,'fixed footer inverse');
+  WriteLn('PASS: fixed timezone footer in Asia/Kolkata');
 end.
