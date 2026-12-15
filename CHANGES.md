@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The HTTP view tests open the local tenant database directly, avoiding a race with server cleanup of temporary directories. The linked SQLite suite passed.
+
 - The minicard fold control hides its decorative caret from assistive technology. The linked SQLite HTTP suite verified the collapsed state and its accessible label.
 
 - Minicard links to cards expose the destination card title in their tooltip and accessible label. The linked SQLite HTTP suite passed.

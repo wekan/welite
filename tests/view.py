@@ -192,6 +192,8 @@ def pure_checks(tmp):
 
 def http_checks(server, tmp, backend):
     data = tmp / ('data-' + backend)
+    # All requests use localhost. Avoid walking directories the server may remove.
+    database_paths = (data / 'local/files/db/wekan.db',)
     listen = free_port()
     env = dict(os.environ, WELITE_DATA=str(data), WELITE_SHARED='0', WELITE_PORT=str(listen),
                WELITE_SCHEMA=str(ROOT / 'src/schema.sql'), WELITE_DESIGNER=str(ROOT / 'src/designer.sql'),
@@ -954,7 +956,7 @@ def http_checks(server, tmp, backend):
         # board's rules read (wlrules); anything else is 403.
         def activities(kind):
             n = 0
-            for path in data.glob('**/files/db/wekan.db'):
+            for path in database_paths:
                 with sqlite3.connect(path) as con:
                     if con.execute("SELECT 1 FROM sqlite_master WHERE name='activities'").fetchone():
                         n += con.execute('SELECT count(*) FROM activities WHERE cardId=? AND activityType=?', (card_id, kind)).fetchone()[0]
@@ -1046,7 +1048,7 @@ def http_checks(server, tmp, backend):
                                      [board_id, list_id, 'Due card', '2027-01-01T00:00:00.000Z', lane], cookie=owner, as_json=True)
         assert status == 200 and json.loads(body)['result'], body
         due_card = json.loads(body)['result']
-        for path in data.glob('**/files/db/wekan.db'):
+        for path in database_paths:
             with sqlite3.connect(path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                     assert con.execute('SELECT dueAt FROM cards WHERE id=?', (due_card,)).fetchone() == ('2027-01-01T00:00:00.000Z',)
@@ -1062,7 +1064,7 @@ def http_checks(server, tmp, backend):
         # under now (avatarDisplayUrl): no old host or prefix survives, and a
         # stored value that is not an avatar is escaped, never markup.
         def set_avatar(value):
-            for path in data.glob('**/files/db/wekan.db'):
+            for path in database_paths:
                 with sqlite3.connect(path) as con:
                     if con.execute("SELECT 1 FROM sqlite_master WHERE name='board_members'").fetchone():
                         con.execute("UPDATE users SET profile_json=json_set(COALESCE(profile_json,'{}'),'$.avatarUrl',?) "
@@ -1084,7 +1086,7 @@ def http_checks(server, tmp, backend):
         # The date format a date is drawn in (wldatef): the member's own while
         # their override is on, the board's while its own is on, else
         # YYYY-MM-DD; refused for a format that is not one of WeKan's six.
-        for path in data.glob('**/files/db/wekan.db'):
+        for path in database_paths:
             with sqlite3.connect(path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                     con.execute("UPDATE cards SET dueAt='2026-03-21T12:00:00.000Z' WHERE id=?", (card_id,))
@@ -1113,7 +1115,7 @@ def http_checks(server, tmp, backend):
         assert method('changeCalendarSystem', ['jalali'])[0] == 200
         assert method('setBoardDateFormat', [board_id, 'YYYY-MM-DD', False])[0] == 200
         assert b'>2026-03-21 12:00</time>' in shown()
-        for path in data.glob('**/files/db/wekan.db'):
+        for path in database_paths:
             with sqlite3.connect(path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                     con.execute('UPDATE cards SET dueAt=NULL WHERE id=?', (card_id,))
@@ -1126,7 +1128,7 @@ def http_checks(server, tmp, backend):
         assert b'data-method="toggleKeepTitleTags"' in page
         assert method('toggleKeepTitleTags', [])[0] == 200
         assert method('toggleKeepTitleTags', [1])[0] == 400
-        for path in data.glob('**/files/db/wekan.db'):
+        for path in database_paths:
             with sqlite3.connect(path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='users'").fetchone():
                     profile = json.loads(con.execute("SELECT profile_json FROM users WHERE username='owner'").fetchone()[0])
@@ -1173,7 +1175,7 @@ def http_checks(server, tmp, backend):
                            ([{'_id': board_id}], 400)]:
             assert method('/boards/update', args)[0] == code, args
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsLabels': False}}], cookie=stranger)[0] == 403
-        for path in data.glob('**/files/db/wekan.db'):
+        for path in database_paths:
             with sqlite3.connect(path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='boards'").fetchone():
                     settings, title = con.execute('SELECT settings_json,title FROM boards WHERE id=?', (board_id,)).fetchone()
@@ -1231,7 +1233,7 @@ def http_checks(server, tmp, backend):
         # The rows' minicard and card sides: the card colour (a class only for a
         # colour name), Requested By, the caret folding the card's details.
         def card_set(**values):
-            for path in data.glob('**/files/db/wekan.db'):
+            for path in database_paths:
                 with sqlite3.connect(path) as con:
                     if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                         for column, value in values.items():
@@ -1256,7 +1258,7 @@ def http_checks(server, tmp, backend):
         page = shown()
         assert b'minicard-green' not in page and b'card-details-green' in opened() and b'minicard-requested-by' not in page
         # Older board records can store integer flags. A string is not a flag.
-        for path in data.glob('**/files/db/wekan.db'):
+        for path in database_paths:
             with sqlite3.connect(path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='boards'").fetchone():
                     con.execute("UPDATE boards SET settings_json=json_set(settings_json,"
@@ -1266,7 +1268,7 @@ def http_checks(server, tmp, backend):
         assert b'minicard-green' not in page and b'minicard-requested-by' in page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardColorOnMinicard': True, 'allowsRequestedByOnMinicard': True}}])[0] == 200
         outsider_id = None
-        for path in data.glob('**/files/db/wekan.db'):
+        for path in database_paths:
             with sqlite3.connect(path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                     outsider_id, = con.execute('SELECT id FROM users WHERE username=?', ('stranger',)).fetchone()
@@ -1311,7 +1313,7 @@ def http_checks(server, tmp, backend):
         assert b'class="card-requester">owner</span>' not in opened()
         assert b'class="member minicard-requester"' not in shown()
         def linked_requester_fixture(sql, params=()):
-            for path in data.glob('**/files/db/wekan.db'):
+            for path in database_paths:
                 with sqlite3.connect(path) as con:
                     if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                         con.execute(sql, params)
@@ -1416,7 +1418,7 @@ def http_checks(server, tmp, backend):
         for bad in [{'subtasksDefaultBoardId': 'not-a-board'}, {'subtasksDefaultListId': 'no-such-list'},
                     {'subtasksDefaultBoardId': 'a"b'}, {'subtasksDefaultListId': 7}]:
             assert method('/boards/update', [{'_id': board_id}, {'$set': bad}])[0] == 403, bad
-        for path in data.glob('**/files/db/wekan.db'):
+        for path in database_paths:
             with sqlite3.connect(path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='boards'").fetchone():
                     assert con.execute('SELECT subtasksDefaultBoardId,subtasksDefaultListId FROM boards WHERE id=?', (board_id,)).fetchone() == (board_id, list_id)
@@ -1820,7 +1822,7 @@ def http_checks(server, tmp, backend):
         assert list_card_count >= 3, 'the list includes the cards added earlier in this test'
         numeric_title = ('(6.25&#8211;6.25, 1/%d)' % list_card_count).encode()
         assert numeric_title in totals_page
-        for db_path in data.glob('**/files/db/wekan.db'):
+        for db_path in database_paths:
             with sqlite3.connect(db_path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='card_custom_field_values'").fetchone():
                     con.execute('UPDATE card_custom_field_values SET value=? WHERE cardId=? AND customFieldId=?',
@@ -1843,7 +1845,7 @@ def http_checks(server, tmp, backend):
         date_page = request('GET', route, cookie=owner)[2]
         date_badge = re.search(rb'<span class="list-sum-badge" title="Date range[^<]*</?[^>]*>[^<]*</time></span>', date_page)
         assert date_badge and ('(1/%d)' % list_card_count).encode() in date_badge[0] and b'>2099-01-03</time>' in date_badge[0]
-        for db_path in data.glob('**/files/db/wekan.db'):
+        for db_path in database_paths:
             with sqlite3.connect(db_path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='card_custom_field_values'").fetchone():
                     con.execute('UPDATE card_custom_field_values SET value=? WHERE cardId=? AND customFieldId=?',
@@ -1874,7 +1876,7 @@ def http_checks(server, tmp, backend):
         check_path = card_path + '/custom-fields/' + check_id
         assert request('POST', check_path + '/toggle', {}, cookie=owner)[0] == 200
         assert request('POST', check_path, {'value': '12.50'}, cookie=owner)[0] == 200
-        for db_path in data.glob('**/files/db/wekan.db'):
+        for db_path in database_paths:
             with sqlite3.connect(db_path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='custom_fields'").fetchone():
                     con.execute("UPDATE custom_fields SET settings_json=json_object('extra','keep') WHERE id=?", (check_id,))
@@ -2018,7 +2020,7 @@ def http_checks(server, tmp, backend):
         print('PASS: native dropdown can add choices again after clearing (%s SQLite)' % backend)
         assert request('POST', option_delete, {}, cookie=owner)[0] == 200
         timer_flags = [{'_id': board_id}, {'$set': {'allowsFlowtimeOnMinicard': True, 'allowsPomodoroOnMinicard': True}}]
-        for db_path in data.glob('**/files/db/wekan.db'):
+        for db_path in database_paths:
             with sqlite3.connect(db_path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                     con.execute("UPDATE cards SET extra_json=json_patch(extra_json,?) WHERE id=?", (json.dumps(dict(
@@ -2031,7 +2033,7 @@ def http_checks(server, tmp, backend):
         assert b'2 interruptions' in timer_page and b'3 completed' in timer_page
         assert b'minicard-flowtime" role="img" aria-label="Flowtime: 2 interruptions"' in timer_page
         assert b'minicard-pomodoro" role="img" aria-label="Pomodoro: 3 completed"' in timer_page
-        for db_path in data.glob('**/files/db/wekan.db'):
+        for db_path in database_paths:
             with sqlite3.connect(db_path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                     con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.flowStartAt','$.pomodoroPhase') WHERE id=?", (card_id,))
@@ -2046,7 +2048,7 @@ def http_checks(server, tmp, backend):
         spent_rows = "SELECT count(*) FROM _wl_change_history WHERE json_extract(document,'$.cardId')=? " \
                      "AND json_extract(document,'$.newContent.field')='spentTime'"
         previous_spent_rows = 0
-        for db_path in data.glob('**/files/db/wekan.db'):
+        for db_path in database_paths:
             with sqlite3.connect(db_path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                     if con.execute("SELECT 1 FROM sqlite_master WHERE name='_wl_change_history'").fetchone():
@@ -2055,7 +2057,7 @@ def http_checks(server, tmp, backend):
                                 "strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 hour')) WHERE id=?", (card_id,))
         for _ in range(2):
             assert request('POST', flow_path + 'stop', {}, cookie=owner)[0] == 200
-        for db_path in data.glob('**/files/db/wekan.db'):
+        for db_path in database_paths:
             with sqlite3.connect(db_path) as con:
                 if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                     continue
@@ -2079,7 +2081,7 @@ def http_checks(server, tmp, backend):
             return end, dict(started=started, phase=phase)
 
         def set_timer_start(delta, count=None):
-            for db_path in data.glob('**/files/db/wekan.db'):
+            for db_path in database_paths:
                 with sqlite3.connect(db_path) as con:
                     if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                         continue
@@ -2107,7 +2109,7 @@ def http_checks(server, tmp, backend):
         assert request('POST', pomodoro_path + 'start', {'minutes': '10'}, cookie=owner)[0] == 200
         set_timer_start('-3 minutes')
         assert request('POST', pomodoro_path + 'stop', {}, cookie=owner)[0] == 200
-        for db_path in data.glob('**/files/db/wekan.db'):
+        for db_path in database_paths:
             with sqlite3.connect(db_path) as con:
                 if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                     continue
@@ -2120,7 +2122,7 @@ def http_checks(server, tmp, backend):
         assert search_cards('123')[1] == []
         assert search_cards('1.2345e2')[1] == []
         def set_field_admin_only(value):
-            for path in data.glob('**/files/db/wekan.db'):
+            for path in database_paths:
                 with sqlite3.connect(path) as con:
                     if con.execute("SELECT 1 FROM sqlite_master WHERE name='custom_fields'").fetchone():
                         con.execute('UPDATE custom_fields SET adminOnly=? WHERE id=?', (value, field_id))
@@ -2177,7 +2179,7 @@ def http_checks(server, tmp, backend):
         other_card = json.loads(request('POST', '/api/boards/%s/lists/%s/cards' % (other_id, other_list),
                                         {'title': 'Other card', 'authorId': login['id'], 'swimlaneId': other_lane},
                                         headers=auth, as_json=True)[2])['_id']
-        for db_path in data.glob('**/files/db/wekan.db'):
+        for db_path in database_paths:
             with closing(sqlite3.connect(db_path)) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='custom_fields'").fetchone():
                     break
@@ -2964,7 +2966,7 @@ def http_checks(server, tmp, backend):
         # The archived boards: a member's, and not a non-member's.
         archived = json.loads(request('POST', '/api/boards', {'title': 'Old Board', 'owner': login['id']}, headers=auth, as_json=True)[2])['_id']
         # The REST API has no board archive route: archived in its database, as WeKan's Archive would.
-        for path in data.glob('**/files/db/wekan.db'):
+        for path in database_paths:
             with sqlite3.connect(path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='boards'").fetchone():
                     con.execute('UPDATE boards SET archived=1 WHERE id=?', (archived,))
@@ -3013,7 +3015,7 @@ def http_checks(server, tmp, backend):
         # database as WeKan's vote popup would set it.
         def card_db(sql, *args):
             out = None
-            for path in data.glob('**/files/db/wekan.db'):
+            for path in database_paths:
                 with sqlite3.connect(path) as con:
                     if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                         out = con.execute(sql, args).fetchone()
@@ -3080,7 +3082,7 @@ def http_checks(server, tmp, backend):
         # and the board's level, the user's own; muted is no watcher at all.
         def board_db(sql, *args):
             out = None
-            for path in data.glob('**/files/db/wekan.db'):
+            for path in database_paths:
                 with sqlite3.connect(path) as con:
                     if con.execute("SELECT 1 FROM sqlite_master WHERE name='boards'").fetchone():
                         out = con.execute(sql, args).fetchone()
