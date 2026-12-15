@@ -308,6 +308,24 @@ def make_tree(tmp, ferret):
         with zipfile.ZipFile(weddy / 'grain-deflated.zip', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
             for name in original.namelist():
                 archive.writestr('compressed backup/' + name, original.read(name))
+    # A non-seekable output forces ZIP data descriptors after each member.
+    class StreamedZip:
+        def __init__(self, output):
+            self.output = output
+
+        def write(self, data):
+            return self.output.write(data)
+
+        def flush(self):
+            self.output.flush()
+
+    streamed = weddy / 'grain-streamed.zip'
+    with zipfile.ZipFile(weddy / 'grain-files.zip') as original, streamed.open('wb') as output:
+        with zipfile.ZipFile(StreamedZip(output), 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            for name in original.namelist():
+                archive.writestr('streamed backup/' + name, original.read(name))
+    with zipfile.ZipFile(streamed) as archive:
+        assert all(member.flag_bits & 8 for member in archive.infolist())
     with zipfile.ZipFile(weddy / 'grain-wrapped-files.zip') as original:
         for target, prefix in (
             ('grain-nested.zip', 'backups/weekly/'),
@@ -562,7 +580,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, wrapped = request('GET', '/wekan/file?' +
                                      grain_board.replace('grain-files.zip', 'grain-wrapped-files.zip') + '&file=a1')
         assert status == 200 and wrapped == request('GET', '/wekan/file?' + grain_board + '&file=a1')[2]
-        for backup in ('grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip'):
+        for backup in ('grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip', 'grain-streamed.zip'):
             query = grain_board.replace('grain-files.zip', backup)
             status, _, card = request('GET', '/wekan/card?' + query)
             assert status == 200 and b'file=a1' in card, (backend, backup)
@@ -579,7 +597,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
         assert status == 200 and payload == wkfix.PNG
         assert request('GET', '/wekan/avatars?' + grain_files + '&avatar=a1')[0] == 404
-        for backup in ('grain-wrapped-files.zip', 'grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip'):
+        for backup in ('grain-wrapped-files.zip', 'grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip', 'grain-streamed.zip'):
             wrapped_avatars = grain_files.replace('grain-files.zip', backup)
             status, _, payload = request('GET', '/wekan/avatars?' + wrapped_avatars + '&avatar=a2')
             assert status == 200 and payload == wkfix.PNG, backup
