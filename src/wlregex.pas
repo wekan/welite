@@ -1119,6 +1119,12 @@ var
       Result:=True;
     end;
 
+    function DecodeLineBreaks(const Segment:string):string;
+    begin
+      Result:=StringReplace(Segment,#92+'r',#13,[rfReplaceAll]);
+      Result:=StringReplace(Result,#92+'n',#10,[rfReplaceAll]);
+    end;
+
     function IsLiteral(const Segment:string):Boolean;
     var C:Char;
     begin
@@ -1142,7 +1148,7 @@ var
     repeat
       LeftText:=Copy(Inner,1,OpenAt-1);
       if Copy(Inner,OpenAt,3)='(?:' then
-        LeftText:=StringReplace(LeftText,#92+'n',#10,[rfReplaceAll]);
+        LeftText:=DecodeLineBreaks(LeftText);
       if not IsLiteral(LeftText) then Exit;
       Depth:=1; CloseAt:=OpenAt+1;
       while (CloseAt<=Length(Inner)) and (Depth>0) do
@@ -1160,7 +1166,7 @@ var
       begin
         // Only a noncapturing wrapper can expand an escaped line break
         // without changing byte offsets for a surrounding capture.
-        RightText:=StringReplace(RightText,#92+'n',#10,[rfReplaceAll]);
+        RightText:=DecodeLineBreaks(RightText);
       end;
       if not IsLiteral(RightText) then Exit;
       Prefix:=Prefix+LeftText;
