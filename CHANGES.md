@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit tests verified the add-swimlane editor with submit-on-Enter enabled and disabled, including newline entry, IME composition, and saving with the configured shortcut. [Shared test fix](https://github.com/wekan/wekan/commit/2e4d57728519c60fe80878e07622ad43a966f911).
+
 - On live FerretDB, a card response redacts a malformed custom-field metadata batch and still reads its checklists in the same SQLite snapshot. The focused HTTP suite passed on macOS with linked and CLI SQLite, covering corrupt metadata, unchanged stored data, denied writes, and field positions across a 70-field batch.
 
 - Card Settings reserves scrollbar space in each pane. Nine focused macOS WebKit pointer cases passed without retries across Kurdish, Samoan, and South African Zulu. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/fca17468ba7e99d3ff2233f7eee720bd7c0a3d59).
