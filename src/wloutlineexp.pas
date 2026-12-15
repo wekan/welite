@@ -3505,7 +3505,10 @@ begin
       Planning := Card.Get('scrum',TJSONObject(nil));
       if Planning<>nil then
       begin
-        Sprint := Respace(SprintNames.Get(Planning.Get('sprintId',''),''));
+        Sprint := SprintNames.Get(Planning.Get('sprintId',''),'');
+        Sprint := StringReplace(Sprint,'%','%25',[rfReplaceAll]);
+        Sprint := StringReplace(Sprint,'_','%5F',[rfReplaceAll]);
+        Sprint := Respace(StringReplace(Sprint,':','%3A',[rfReplaceAll]));
         if Sprint<>'' then Words.Add('sprint:'+Sprint);
       end;
       Title := Words[0];

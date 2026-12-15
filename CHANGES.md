@@ -1,5 +1,7 @@
 # ChangeLog
 
+- todo.txt sprint assignments preserve literal underscores, colons and percent signs. The shared macOS WebKit round-trip test passed on both apps and distinguished sprint names with spaces from names with literal underscores. [Test](https://github.com/wekan/weddy/commit/f68d9ef410a08c93f3a7426151d948a918a91ca6).
+
 - todo.txt imports create planned Scrum sprints from `sprint:<name>` tokens. A shared macOS WebKit test passed on both apps, verifying that open and completed tasks share one sprint, keep their titles and dates, and export the sprint token again. [Test](https://github.com/wekan/weddy/commit/3f028c599835c706130b7e9f242bce0a1bbb0539).
 
 - todo.txt exports include assigned sprint names as `sprint:<name>` tokens when Scrum is selected. Three macOS WebKit tests passed on each app for sprint selection, omission of cancelled and other-board sprints, and existing priority, date and list syntax. [Tests](https://github.com/wekan/weddy/commit/7a0458b1444491019243bb220b74a2c6e417adce).

@@ -16605,7 +16605,10 @@ begin
         if (Priority='') and IsPriority(Seen.Values['pri']) then Priority:=Seen.Values['pri'];
         if Priority<>'' then AddLabel('priority:'+Priority);
         Card.Add('title',Title); Card.Add('listId',Stage);
-        Sprint:=Copy(Trim(Unspace(Seen.Values['sprint'])),1,200);
+        Sprint:=Unspace(Seen.Values['sprint']);
+        Sprint:=StringReplace(Sprint,'%5F','_',[rfReplaceAll]);
+        Sprint:=StringReplace(Sprint,'%3A',':',[rfReplaceAll]);
+        Sprint:=Copy(Trim(StringReplace(Sprint,'%25','%',[rfReplaceAll])),1,200);
         if Sprint<>'' then
         begin
           Card.Add('todotxtSprint',Sprint);
