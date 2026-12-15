@@ -1,6 +1,6 @@
 # ChangeLog
 
-- Fixed the swimlane archive fixture to read the board ID returned by native WeKan import. The complete HTML4 and HTML5 HTTP suite passed on macOS with linked SQLite, including atomic archive and restore.
+- Fixed the swimlane archive fixture to read the board ID returned by native WeKan import. The complete HTML4 and HTML5 HTTP suite passed on macOS with both linked and CLI SQLite, including atomic archive and restore.
 
 - The HTML5 view regression verifies that a minicard assignee without an avatar shows initials in the member badge and the escaped full name in its tooltip. The check passed on linked SQLite.
 
