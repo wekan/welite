@@ -298,6 +298,24 @@ async function check() {
       const missingCardQuery = new URL(page.url()).searchParams;
       assert.equal(missingCardQuery.get('archive'), 'Example board.zip');
       assert.equal(missingCardQuery.get('card'), 'absent-card');
+      const missingPreview = new URL('/wekan/file', start);
+      missingPreview.search = new URLSearchParams({
+        root: '0', grain: 'grain-missing-attachment.zip', board: 'b1', card: 'c1',
+        file: 'a2', preview: '1', lang: 'ar', sessionId: start.searchParams.get('sessionId'),
+      });
+      assert.equal((await page.goto(missingPreview.href)).status(), 404);
+      const previewPicker = page.locator('form[action="/wekan/file"]');
+      await previewPicker.locator('select').selectOption('en');
+      const [previewError] = await Promise.all([
+        page.waitForNavigation(),
+        previewPicker.locator('input[type="submit"]').click(),
+      ]);
+      assert.equal(previewError.status(), 404);
+      assert.equal(previewError.headers()['content-language'], 'en');
+      const previewQuery = new URL(page.url()).searchParams;
+      for (const key of ['grain', 'board', 'card', 'file', 'preview']) {
+        assert.equal(previewQuery.get(key), missingPreview.searchParams.get(key));
+      }
       for (const [route, board, card] of [['board', 'absent-board', ''], ['card', 'b1', 'absent-card']]) {
         const missing = new URL(start);
         missing.pathname = '/wekan/' + route;
