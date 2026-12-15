@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified branch-local captures across a variable newline in one String Template alternative and a literal LF in another, on minicards and opened cards. Both Pascal harness modes also passed. [Shared test](https://github.com/wekan/weddy/commit/454bc333b94c1bf69dd9103705ad69c145ab7c59).
+
 - The shared macOS WebKit test verified explicit String Template LF mode combined with UTF mode on minicards and opened cards. [Shared test](https://github.com/wekan/weddy/commit/0d0ce3916ea90755fa34c9f5c0d1b55f8df0d052).
 
 - The shared macOS WebKit test verified explicit String Template UTF mode with named Unicode captures across a CRLF delimiter on minicards and opened cards. [Shared test](https://github.com/wekan/weddy/commit/267c8b6a6c7f0f346c06a8e1d7f920dc458f6d04).

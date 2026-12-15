@@ -1177,5 +1177,8 @@ begin
   ExpectFallback('R','[[:alpha:]\R]','','matched');
   ExpectFallback('R','[]\R]','','matched');
   ExpectFallback('R','[^]\R]','','matched');
+  ExpectReplacement('a'+#13+#10+'left'+#10+'b'+#10+'right',
+    '^(?:(?<left>a\Rleft)|(?<right>b\nright))$','gm','[$<left>/$<right>]',
+    '[a'+#13+#10+'left/]'+#10+'[/b'+#10+'right]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
