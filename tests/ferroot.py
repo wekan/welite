@@ -164,7 +164,8 @@ with tempfile.TemporaryDirectory(prefix='wlroots-',dir=os.environ['TMPDIR']) as 
                 assert client.find('boards','board')[0]['labels'][0]['_id']=='label'
                 assert client.find('users','author')[0]['emails'][0]['verified'] is True
                 assert sql("UPDATE board_labels SET id='renamed',name='Changed',color='blue' WHERE boardId='board' AND id='label';",'exec')=='ok'
-                assert client.find('boards','board')[0]['labels']==[dict(_id='renamed',name='Changed',color='blue')]
+                labels=client.find('boards','board')[0]['labels']
+                assert labels==[dict(_id='renamed',name='Changed',color='blue',jiraComponent=None)],labels
                 assert sql("UPDATE board_labels SET boardId='new' WHERE boardId='board';",'exec')=='error'
                 assert sql("INSERT INTO board_labels(boardId,id,color) VALUES('absent','bad','red');",'exec')=='error'
                 assert sql("UPDATE board_members SET isAdmin=2 WHERE userId='extra';",'exec')=='error'

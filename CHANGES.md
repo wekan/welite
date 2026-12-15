@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The complete linked SQLite live FerretDB root suite passed on macOS, including board-label rename with its optional Jira component field, typed document round trips, relation cascades and rollback. The CLI run stopped while installing the root models.
+
 - Live FerretDB fixtures now verify that String Template inserts and first writes into null or missing values store BSON arrays of strings. These checks passed on linked SQLite.
 
 - WeLite accepts FerretDB double metadata for negative zero and NaN payloads when the bits match the stored value. The FerretDB oracle and linked SQLite tests passed, and the live root suite passed the board update that previously failed before reaching a separate String Template storage mismatch.
