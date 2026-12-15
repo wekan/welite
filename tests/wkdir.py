@@ -588,7 +588,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert b'Export lane' in archive and b'Export list' in archive and b'Export card' in archive
         table = archive.split(b'<table class="wekan-kanban"', 1)[1].split(b'</table>', 1)[0]
         columns, first_lane, second_lane = table.split(b'</tr>')[:3]
-        assert re.findall(rb'<th scope="col">([^<]+)</th>', columns) == [
+        assert re.findall(rb'<th scope="col" align="left">([^<]+)</th>', columns) == [
             b'Swimlanes / Lists', b'Export list', b'Later list',
         ], (backend, columns)
         assert b'<th scope="row" align="left" valign="top">Export lane</th>' in first_lane
@@ -602,7 +602,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert b'<th scope="row" align="right" valign="top">Export lane</th>' in arabic_table
         assert b'<th scope="row" align="right" valign="top">Later lane</th>' in arabic_table
         assert b'<th scope="row" align="left"' not in arabic_table
-        assert b'<th scope="col">Export list</th>' in arabic_table
+        arabic_columns = arabic_table.split(b'</tr>', 1)[0]
+        assert re.findall(rb'<th scope="col" align="([^"]+)">', arabic_columns) == [b'right'] * 3
 
 
         assert b'member=Example.png' in archive

@@ -1411,10 +1411,12 @@ begin
       Cells[Offset] := Cells[Offset] + Markup;
     end;
 
-    Result := '<table class="wekan-kanban" border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' +
+    Result := '<table class="wekan-kanban" border="1" cellpadding="4" cellspacing="0"><tr><th scope="col" align="' +
+      HeaderAlignment(P) + '">' +
       W(P, 'swimlanes', 'Swimlanes') + ' / ' + W(P, 'lists', 'Lists') + '</th>';
     for Column := 0 to ListIds.Count - 1 do
-      Result := Result + '<th scope="col">' + HtmlEncode(WKStr(TJSONObject(ListIds.Objects[Column]), 'title')) + '</th>';
+      Result := Result + '<th scope="col" align="' + HeaderAlignment(P) + '">' +
+        HtmlEncode(WKStr(TJSONObject(ListIds.Objects[Column]), 'title')) + '</th>';
     Result := Result + '</tr>';
     for Row := 0 to RowCount - 1 do
     begin
