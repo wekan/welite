@@ -621,6 +621,16 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
 
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
+        status, _, image_detail = request('GET', '/wekan/file?' + grain_board + '&file=a2&view=1&lang=ar')
+        assert status == 200
+        image = re.search(rb'<img src="([^"]+)"', image_detail)
+        assert image, backend
+        preview_url = html.unescape(image.group(1).decode())
+        preview_query = parse_qs(urlsplit(preview_url).query)
+        assert preview_query['grain'] == ['grain-files.zip'] and preview_query['lang'] == ['ar']
+        assert preview_query['file'] == ['a2'] and preview_query['preview'] == ['1']
+        status, headers, inline_preview = request('GET', preview_url)
+        assert status == 200 and headers['Content-Type'] == 'image/png' and inline_preview == wkfix.PNG
         status, headers, payload = request('GET', '/wekan/file?' + grain_board + '&file=a2&preview=1')
         assert status == 200 and payload == wkfix.PNG and headers['Content-Type'] == 'image/png'
         assert request('GET', '/wekan/file?' + grain_files + '&board=b1&card=c2&file=a1')[0] == 404

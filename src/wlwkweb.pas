@@ -1074,17 +1074,15 @@ begin
       end
       else Body := Body + W(P, 'attachment-repair-broken', 'Not found');
       Body := Body + '</td></tr></table>';
-      if Found <> '' then
+      if RasterAttachment(Kind) and
+         ((Found <> '') or GrainFile(Data.Db, Doc, 'attachments', False, Grid)) then
+        Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><p><img src="' +
+          HtmlAttr(Url(P, '/wekan/file', Query + '&preview=1')) + '" alt="' + HtmlAttr(WKStr(Doc, 'name')) + '"></p>'
+      else if (Found <> '') and ((Copy(Kind, 1, 5) = 'text/') or (Kind = 'application/json')) then
       begin
-        if RasterAttachment(Kind) then
-          Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><p><img src="' +
-            HtmlAttr(Url(P, '/wekan/file', Query + '&preview=1')) + '" alt="' + HtmlAttr(WKStr(Doc, 'name')) + '"></p>'
-        else if (Copy(Kind, 1, 5) = 'text/') or (Kind = 'application/json') then
-        begin
-          Preview := TextPreview(Found);
-          if Preview <> '' then
-            Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><pre>' + HtmlEncode(Preview) + '</pre>';
-        end;
+        Preview := TextPreview(Found);
+        if Preview <> '' then
+          Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><pre>' + HtmlEncode(Preview) + '</pre>';
       end;
       Send(aResponse, P, WKStr(Doc, 'name'), Body);
     except
