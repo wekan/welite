@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                         assert status == 200 and headers['Content-Type'] == mime and body == (office/name).read_bytes(), name
                 status, _, body = request('GET', '/static/office/officeAttachmentViewer.js')
                 assert status == 200 and all(f'./{ext}.mjs'.encode() in body for ext in ('docx', 'xlsx', 'pptx'))
-                for tag, direction in [('am','ltr'),('ckb','rtl'),('ur','rtl')]:
+                for tag, direction in [('ace','ltr'),('am','ltr'),('ckb','rtl'),('ur','rtl')]:
                     locale_file=root/f'i18n/data/{tag}.jsn'
                     status,_,body=request('GET',f'/i18n/data/{tag}.jsn')
                     assert status==200 and body==locale_file.read_bytes(),tag

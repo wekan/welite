@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS embedded HTTP suite verified the Acehnese catalog bytes, sign-in label, page direction and four localized 404 routes on linked and CLI SQLite.
+
 - Verified that all 3,202 shared Acehnese strings match WeKan’s catalog. The Acehnese regression now checks all nine legacy prose keys for English fallback and continues to verify placeholders across the catalog.
 
 - The expanded read-only workflow passed in macOS Chromium at 320 by 480 on linked and CLI SQLite with JavaScript disabled and no cookies. It verifies heading alignment after language switches and keeps missing avatar, export attachment and file preview requests on the same records with HTTP 404.
