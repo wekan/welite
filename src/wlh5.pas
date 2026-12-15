@@ -6959,7 +6959,8 @@ begin
     if Shows.Creator then
     begin
       Line := MinicardPeople(Db, PeopleBoard, CreatorID, 'creator-avatar');
-      if Line <> '' then Result := Result + '<div class="minicard-creator">' + Line + '</div>';
+      if Line <> '' then Result := Result + '<div class="minicard-creator" role="group" aria-label="' +
+        HtmlAttr(Words.Text('creator', 'Creator')) + '">' + Line + '</div>';
     end;
     Piece('creator');
     if Shows.SpentTime then

@@ -1284,7 +1284,9 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsRequestedByOnMinicard': True}}])[0] == 200
         assert b'class="minicard-creator"' not in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCreatorOnMinicard': True}}])[0] == 200
-        assert b'class="member minicard-creator-avatar" title="owner"' in shown()
+        creator_page = shown()
+        assert b'class="minicard-creator" role="group" aria-label="Creator"' in creator_page
+        assert b'class="member minicard-creator-avatar" title="owner"' in creator_page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCreatorOnMinicard': False}}])[0] == 200
         assert b'class="minicard-creator"' not in shown()
         card_set(spentTime=25.5, isOvertime=1)
