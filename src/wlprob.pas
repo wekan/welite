@@ -998,6 +998,41 @@ begin
     StringReplace(DefaultPref,'notifyDefaultTray','notifyDefault'+Service,[])+',1)=1';
 end;
 
+function RecoveryMailConfigured(Db:TWLDb):Boolean;
+var Url,Raw,TableName:string;
+begin
+  Url:=GetEnvironmentVariable('MAIL_URL');
+  if Url<>'' then Exit(StartsStr('smtp://',Url) or StartsStr('smtps://',Url));
+  Result:=CollectionTable(Db,'settings',Raw,TableName) and
+    (Length(Db.Query('SELECT 1 FROM '+TableName+
+      ' WHERE length(json_extract(_ferretdb_sjson,''$.mailServer.host''))>0 LIMIT 1;'))=1);
+end;
+
+function RecoveryEmailPlan(Db:TWLDb; Activity:TJSONObject; const UserId,Preference:string):TJSONData;
+var Rows:TWLRows; Words:TWLTranslator; Language:TWLLanguage;
+  BoardId,CardId,Subject,Body:string; Job:TJSONObject;
+begin
+  BoardId:=Activity.Get('boardId','');
+  CardId:=Activity.Get('cardId','');
+  Rows:=Db.Query('SELECT json_extract(profile_json,''$.language'') FROM users WHERE id='+Q(UserId)+
+    ' AND '+Preference+' AND EXISTS(SELECT 1 FROM user_emails WHERE userId=users.id AND address<>'''');');
+  if Length(Rows)<>1 then Exit(TJSONNull.Create);
+  Language:=ResolveLanguage('',Rows[0][0],'');
+  Words:=TWLTranslator.Create(Language);
+  try Subject:=Words.Text('act-activity-notify','Activity Notification');
+  finally Words.Free;end;
+  Body:=Subject;
+  if CardId<>'' then
+  begin
+    Rows:=Db.Query('SELECT title FROM cards WHERE id='+Q(CardId)+' AND boardId='+Q(BoardId)+';');
+    if Length(Rows)=1 then Body:=Body+#10+Rows[0][0];
+  end;
+  Job:=TJSONObject.Create(['userId',UserId,'eventId',Activity.Get('_id',''),
+    'boardId',BoardId,'cardId',CardId,'language',Language.Tag,'subject',Subject,
+    'text',Body,'html','<p>'+HtmlEncode(Body)+'</p>']);
+  Result:=Job;
+end;
+
 function RecoveryDeliveryStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; out Sql:string):Boolean;
 var I:Integer; Recipient,Mail,Job:TJSONObject; Field:TJSONData;
   UserId,BoardId,CardId,ListId,OldListId,ActivityId,Guard,TrayGuard,MailGuard,Profile,TrayPreference,EmailPreference,Jobs,JobRaw,JobId,Key:string;
@@ -1083,9 +1118,9 @@ end;
 
 function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Controls,Leases,Scope,Guard,
-  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql,PlanSql,RecipientId,CommentText,TrayPreference:string;
+  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql,PlanSql,RecipientId,CommentText,TrayPreference,EmailPreference:string;
   IntentRows,PlanRows,SourceRows:TWLRows;
-  Intent,Plan,Receipt,Activity,RemovedCard:TJSONObject; Recipients:TJSONArray; Comments:TWLRows; Field:TJSONData; SupportedPlan:Boolean;
+  Intent,Plan,Receipt,Activity,RemovedCard:TJSONObject; Recipients:TJSONArray; Comments:TWLRows; Mail:TJSONData; Field:TJSONData; SupportedPlan:Boolean;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -1161,12 +1196,19 @@ begin
           Plan.Add('recipients',Recipients);
           TrayPreference:='';
           if Activity.Get('boardId','')<>'' then TrayPreference:=RecoveryPreference(Db,Activity.Get('boardId',''),'Tray');
+          EmailPreference:='';
+          if (Activity.Get('boardId','')<>'') and RecoveryMailConfigured(Db) then
+            EmailPreference:=RecoveryPreference(Db,Activity.Get('boardId',''),'Email');
           for RecipientId in ActivityTrayRecipients(Db,Dispatch,Activity.Get('boardId',''),
             Activity.Get('listId',''),Activity.Get('cardId',''),CommentText,
             Activity.Get('activityType',''),Activity.Get('memberId',Activity.Get('assigneeId','')),Activity.Get('oldListId',''),RemovedCard) do
+          begin
+            if EmailPreference='' then Mail:=TJSONNull.Create
+            else Mail:=RecoveryEmailPlan(Db,Activity,RecipientId,EmailPreference);
             Recipients.Add(TJSONObject.Create(['userId',RecipientId,'tray',
               Length(Db.Query('SELECT 1 FROM users WHERE id='+Q(RecipientId)+' AND '+TrayPreference+';'))=1,
-              'email',TJSONNull.Create]));
+              'email',Mail]));
+          end;
           if not RecoveryDeliveryStatements(Db,Activity,Recipients,DeliverySql) then
             Exit(Fail(409,'activity-recovery-failed'));
           Checksum:=CanonicalTypedDocumentHash(TypedDocument(Plan.AsJSON,'','{}'));

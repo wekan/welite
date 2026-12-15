@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery can queue email when rebuilding a missing plan for a board activity. The macOS WebKit test verified that a watcher who enables email and disables tray notifications receives a queued email job.
+
 - Activity Recovery resolves card-member and card-assignee mentions using the saved snapshot of a removed card. A macOS WebKit test verified delivery to a tracking board member named by a card-member mention.
 
 - Activity Recovery uses the saved card snapshot to find participants and watchers when rebuilding a tray plan for a removed card. Three macOS WebKit tests passed, including delivery to a watcher from the snapshot after card removal.
