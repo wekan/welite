@@ -2160,23 +2160,28 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         assert add_group_member('fixture-admin')==303
                     linked=client.find('users','fixture-admin')[0][group+'s']
                     assert linked==[{group+'Id':group_id,group+'DisplayName':'Renamed Group'}],linked
-                    page=request('GET',people_url)[2]
-                    assert b'<ul class="group-members"><li>fixture-admin' in page
                     board_before=client.find('boards','b')[0]['members']
                     grant=group+':'+group_id
-                    derived=dict(userId='fixture-admin',isActive=True,grantedBy=[grant,'team:other'])
-                    client.command({'update':'boards','updates':[{'q':{'_id':'b'},
-                        'u':{'$set':{'members':board_before+[derived]}}}]})
-                    parser=Forms()
-                    parser.feed(page.decode())
-                    payload=next(data for path,data in parser.forms if path=='/admin/people' and
-                                 data.get('action')=='group-member-remove' and data.get('groupId')==group_id)
-                    assert request('POST','/admin/people',urlencode(payload))[0]==303
-                    assert client.find('users','fixture-admin')[0][group+'s']==[]
-                    assert client.find('boards','b')[0]['members']==board_before+[dict(derived,grantedBy=['team:other'])]
+                    direct=dict(userId='fixture-admin',isActive=True,isReadOnly=True)
+                    for derived,after in [(dict(direct,grantedBy=[grant,'team:other']),
+                                           [dict(direct,grantedBy=['team:other'])]),
+                                          (dict(direct,grantedBy=[grant]),[]),
+                                          (direct,[direct])]:
+                        assert add_group_member('fixture-admin')==303
+                        page=request('GET',people_url)[2]
+                        assert b'<ul class="group-members"><li>fixture-admin' in page
+                        client.command({'update':'boards','updates':[{'q':{'_id':'b'},
+                            'u':{'$set':{'members':board_before+[derived]}}}]})
+                        parser=Forms()
+                        parser.feed(page.decode())
+                        payload=next(data for path,data in parser.forms if path=='/admin/people' and
+                                     data.get('action')=='group-member-remove' and data.get('groupId')==group_id)
+                        assert request('POST','/admin/people',urlencode(payload))[0]==303
+                        assert client.find('users','fixture-admin')[0][group+'s']==[]
+                        assert client.find('boards','b')[0]['members']==board_before+after
                     client.command({'update':'boards','updates':[{'q':{'_id':'b'},
                         'u':{'$set':{'members':board_before}}}]})
-                print('PASS: People member removal revokes the selected group grant and preserves other board access')
+                print('PASS: People member removal revokes the sole grant and preserves direct or other group access')
                 print('PASS: People forms assign existing users to organizations and teams without duplicates')
                 print('PASS: People forms create and rename organizations and teams and reject duplicate short names')
                 print('PASS: native People forms save individual and bulk organization and team feature flags')

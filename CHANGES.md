@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The linked SQLite HTTP suite verifies that removing an organization or team member drops board membership when that group supplied the only grant, and preserves direct read-only membership and grants through other groups.
+
 - Site administrators can remove organization and team members from People. Removing a member revokes the selected group’s board grant while preserving direct access and grants through other groups. The linked SQLite HTTP suite passed.
 
 - The People panel lists member usernames under each organization and team. The linked SQLite HTTP suite verified that both lists show newly added members.
