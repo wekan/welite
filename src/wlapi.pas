@@ -23554,7 +23554,8 @@ begin
     ' AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0;'));
   // The list's watchers: a shared store's lists document has them.
   for WatchedListId in [ListId,OldListId] do
-  if WatchedListId<>'' then
+  if (WatchedListId<>'') and (Length(Db.Query('SELECT 1 FROM lists WHERE id='+QuotedStr(WatchedListId)+
+    ' AND boardId='+QuotedStr(BoardId)+';'))=1) then
   begin
     Doc:=nil;
     try
