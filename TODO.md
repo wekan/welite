@@ -312,7 +312,12 @@ Platform and browser claims require testing on those targets.
   application labels and messages.
   Review the nine low-confidence Acehnese compatibility phrases and verify
   RTL behavior on retro browsers.
-  Remaining: Review other wrong/mixed-language data and untranslated entries beyond the Arabic batch recorded in CHANGES.md, translate remaining pages/errors, verify other error-route coverage and audit remaining physical RTL controls with responsive/retro acceptance.
+  Review wrong-language, mixed-language and untranslated entries beyond the
+  Arabic batch. Translate and verify remaining pages and errors. The
+  [completed read-only cases](CHANGES.md) cover heading alignment and
+  language switching on missing avatar, export attachment and file preview
+  pages in macOS WebKit and Chromium. Continue the audit on other pages
+  and verify the read-only cases in retro browsers.
 - [ ] Verify responsive HTML4 colors and workflows on retro browser targets.
   Extend responsive color and workflow acceptance beyond the Linux Dillo and
   NetSurf cases recorded in [CHANGES.md](CHANGES.md).
