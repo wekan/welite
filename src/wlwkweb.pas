@@ -1564,7 +1564,9 @@ begin
   if not Start(aRequest, aResponse, P) then Exit;
   if not OpenSite(aRequest, P, Site, DbName, Db) then
   begin
-    Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 404);
+    Body := Crumbs(P, []) + NoDatabase(P);
+    if Param(aRequest, 'avatar') = '' then Body := Body + DataLanguagePicker(P, aRequest, '/wekan/avatars');
+    Send(aResponse, P, 'WeKan', Body, 404);
     Exit;
   end;
   Docs := nil;

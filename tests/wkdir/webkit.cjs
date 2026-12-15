@@ -271,6 +271,20 @@ async function check() {
       for (const key of ['grain', 'board', 'card', 'file', 'view']) {
         assert.equal(attachmentQuery.get(key), missingAttachment.searchParams.get(key));
       }
+      const missingAvatars = new URL(start);
+      missingAvatars.pathname = '/wekan/avatars';
+      missingAvatars.searchParams.set('root', '0');
+      missingAvatars.searchParams.set('domain', 'nodb.example');
+      assert.equal((await page.goto(missingAvatars.href)).status(), 404);
+      const avatarErrorPicker = page.locator('form[action="/wekan/avatars"]').filter({ has: page.locator('select[name="lang"]') });
+      await avatarErrorPicker.locator('select').selectOption('en');
+      const [avatarError] = await Promise.all([
+        page.waitForNavigation(),
+        avatarErrorPicker.locator('input[type="submit"]').click(),
+      ]);
+      assert.equal(avatarError.status(), 404);
+      assert.equal(avatarError.headers()['content-language'], 'en');
+      assert.equal(new URL(page.url()).searchParams.get('domain'), 'nodb.example');
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {

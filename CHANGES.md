@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The avatar index keeps its language picker when a domain has no readable database. The macOS WebKit suite switched the HTTP 404 page from Arabic to English and kept the domain selected with linked and CLI SQLite.
+
 - The read-only missing attachment detail page offers the language picker. The macOS WebKit suite switched the HTTP 404 page to English and preserved the grain, board, card and attachment selection with both SQLite backends.
 
 - Read-only pages for missing grain boards and cards keep the language picker available. The macOS WebKit suite switched both HTTP 404 pages from Arabic to English while preserving the grain and requested IDs with linked and CLI SQLite.
