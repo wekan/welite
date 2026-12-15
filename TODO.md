@@ -310,8 +310,9 @@ Platform and browser claims require testing on those targets.
 - [ ] Complete language selection, translation rendering and RTL behavior.
   Translate remaining validation and error prose, longer instructions, and
   application labels and messages.
-  Review the nine low-confidence Acehnese compatibility phrases and verify
-  RTL behavior on retro browsers.
+  Review the nine low-confidence Acehnese compatibility phrases retained in
+  the catalog. They have no direct references in the current Pascal or
+  JavaScript UI. Verify RTL behavior on retro browsers.
   Review wrong-language, mixed-language and untranslated entries beyond the
   Arabic batch. Translate and verify remaining pages and errors. The
   [completed read-only cases](CHANGES.md) cover heading alignment and
