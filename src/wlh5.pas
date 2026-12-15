@@ -6505,7 +6505,7 @@ begin
   Result := Result + '</div>';
 end;
 
-function MinicardStickers(Db: TWLDb; const UserId, BoardId, CardId, LinkedId: string): string;
+function MinicardStickers(Db: TWLDb; const UserId, BoardId, CardId: string; Linked, Opened: Boolean): string;
 var SourceBoard, SourceCard, Icon, Name, Highlight: string; Rows: TWLRows; Row: TWLRow;
   function ClassToken(const Value: string): Boolean;
   var Ch: Char;
@@ -6518,7 +6518,7 @@ begin
   Result := '';
   SourceBoard := BoardId;
   SourceCard := CardId;
-  if LinkedId <> '' then
+  if Linked then
   begin
     if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
     if not (BoardCanRead(Db, UserId, SourceBoard) or
@@ -6539,11 +6539,11 @@ begin
     end;
     if not ClassToken(Icon) then Continue;
     if Name = '' then Name := Icon;
-    Result := Result + '<span class="badge-icon minicard-sticker" role="img" aria-label="' + HtmlAttr(Name) +
+    Result := Result + '<span class="' + IfThen(Opened, 'card-sticker', 'badge-icon minicard-sticker') + '" role="img" aria-label="' + HtmlAttr(Name) +
       '" title="' + HtmlAttr(Name) + '"><i class="fa fa-' + Icon +
       IfThen(ClassToken(Highlight), ' sticker-' + Highlight, '') + '" aria-hidden="true"></i></span>';
   end;
-  if Result <> '' then Result := '<div class="badge badge-state-image-only minicard-stickers">' + Result + '</div>';
+  if Result <> '' then Result := '<div class="' + IfThen(Opened, 'card-stickers', 'badge badge-state-image-only minicard-stickers') + '">' + Result + '</div>';
 end;
 
 function MinicardParentPath(Db: TWLDb; const UserId, CardId, ParentId: string; FullPath: Boolean): string;
@@ -7092,7 +7092,7 @@ begin
     end;
   end;
   Piece('vote');
-  if Shows.Stickers then Result := Result + MinicardStickers(Db, UserId, BoardId, CardId, LinkedId);
+  if Shows.Stickers then Result := Result + MinicardStickers(Db, UserId, BoardId, CardId, LinkedId <> '', False);
   Piece('stickers');
   if Shows.Poker and (UserId <> '') then
   begin
@@ -10344,6 +10344,8 @@ begin
       IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + '</span>', '') +
       '<h2 class="card-details-title js-card-title">' +
       '<span class="card-details-title-edit-zone js-open-inlined-form">' + MarkdownViewer(Card[0][0], PlainLinks, PlainSource) + '</span></h2>' +
+      IfThen((Card[0][14] = 'cardType-linkedCard') and BoardAllows(Db, BoardId, 'allowsStickers'),
+        MinicardStickers(Db, S.UserId, BoardId, CardId, True, True), '') +
       IfThen(BoardSettingFlag(Db, BoardId, 'allowsDescriptionBadgeOnCard', False) and (Trim(Card[0][1]) <> ''),
         '<i class="fa fa-file-text-o card-details-description-badge" title="' + HtmlAttr(Words.Text('description', 'Description')) + '"></i>', '');
     // board.pug: the title's editor, opened by its leading part (weddy.js).
