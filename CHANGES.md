@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verified that a linked-card rename returns HTTP 403 when the source board is read-only for the editor. Both stored titles were preserved in both apps.
+
 - Editing a linked card title updates both the link and its source when the user can edit both boards. The complete linked-card reload and title-edit regression passed in macOS WebKit. The regression is enabled in the HTML5 test manifest. A rename rolls back if the link changes target or either card is archived before the write.
 
 - Opened linked cards show read-only custom fields from readable source cards. The macOS WebKit reload runs verified a source text field in both apps.
