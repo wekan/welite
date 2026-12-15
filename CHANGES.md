@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A String Template regression verifies that a lazy range with 1,200 required nullable iterations clears both the enclosing and nested captures when the final required iteration is empty. The normal and portable Pascal harnesses passed.
+
 - The minicard Planning Poker badge identifies the viewer’s participation in its accessible label while keeping the ballot value private. The linked SQLite HTTP suite verified the cue in active and closed rounds.
 
 - Minicard vote badges identify the viewer’s own vote in their accessible label using the translated Me label. The linked SQLite HTTP suite verified both voting directions.
