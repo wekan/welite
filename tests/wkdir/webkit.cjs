@@ -65,6 +65,18 @@ async function check() {
       assert.ok(await page.locator('th[scope="row"][align="left"]').count() > 0);
 
 
+      const wideImage = new URL(english);
+      wideImage.searchParams.set('grain', 'grain-wide-image.zip');
+      assert.equal((await page.goto(wideImage.href)).status(), 200);
+      const widePreview = page.locator('img[src*="file=a2"][src*="preview=1"]');
+      await widePreview.waitFor({ state: 'visible' });
+      const wideDimensions = await widePreview.evaluate(image => ({
+        original: image.naturalWidth,
+        rendered: image.getBoundingClientRect().width,
+      }));
+      assert.equal(wideDimensions.original, 1024);
+      assert.ok(wideDimensions.rendered > 0 && wideDimensions.rendered <= 320, JSON.stringify(wideDimensions));
+
       const longText = new URL(english);
       longText.searchParams.set('grain', 'grain-text-65536.zip');
       longText.searchParams.set('file', 'a1');

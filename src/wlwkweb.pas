@@ -1087,7 +1087,7 @@ begin
       Body := Body + '</td></tr></table>';
       if RasterAttachment(Kind) and
          ((Found <> '') or GrainFile(Data.Db, Doc, 'attachments', False, Grid)) then
-        Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><p><img src="' +
+        Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><p><img style="max-width:100%;height:auto" src="' +
           HtmlAttr(Url(P, '/wekan/file', Query + '&preview=1')) + '" alt="' + HtmlAttr(WKStr(Doc, 'name')) + '"></p>'
       else if (Copy(Kind, 1, 5) = 'text/') or (Kind = 'application/json') then
       begin

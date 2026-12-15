@@ -21,6 +21,8 @@ import re
 import shlex
 import shutil
 import socket
+import struct
+import zlib
 import subprocess
 import sys
 import tempfile
@@ -338,6 +340,18 @@ def make_tree(tmp, ferret):
             for name in original.namelist():
                 if not name.endswith('/attachments/a2-original-photo.png'):
                     archive.writestr(name, original.read(name))
+    def png_chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+
+    wide_png = (b'\x89PNG\r\n\x1a\n'
+                + png_chunk(b'IHDR', struct.pack('>IIBBBBB', 1024, 8, 8, 0, 0, 0, 0))
+                + png_chunk(b'IDAT', zlib.compress(bytes((1024 + 1) * 8)))
+                + png_chunk(b'IEND', b''))
+    with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
+        with zipfile.ZipFile(weddy / 'grain-wide-image.zip', 'w') as archive:
+            for name in original.namelist():
+                payload = wide_png if name.endswith('/attachments/a2-original-photo.png') else original.read(name)
+                archive.writestr(name, payload)
     shutil.copyfile(weddy / 'grain-files.zip', weddy / 'Varmuuskopio + sää.zip')
     with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
         with zipfile.ZipFile(weddy / 'grain-explicit-directories.zip', 'w') as archive:
@@ -797,7 +811,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
 
         status, _, image_detail = request('GET', '/wekan/file?' + grain_board + '&file=a2&view=1&lang=ar')
         assert status == 200
-        image = re.search(rb'<img src="([^"]+)"', image_detail)
+        image = re.search(rb'<img [^>]*src="([^"]+)"', image_detail)
         assert image, backend
         preview_url = html.unescape(image.group(1).decode())
         preview_query = parse_qs(urlsplit(preview_url).query)
@@ -1010,7 +1024,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, raw = file('a1', view='1')
         assert status == 200 and b'<pre style="white-space:pre-wrap;word-wrap:break-word">Garden notes\nline two &amp; &lt;tags&gt;\n</pre>' in raw, raw
         status, _, raw = file('a2', view='1')
-        assert status == 200 and b'<img src="/wekan/file?' in raw and b'preview=1' in raw
+        assert status == 200 and b'src="/wekan/file?' in raw and b'preview=1' in raw
         status, _, raw = file('a6', card='c2', view='1')
         assert status == 200 and b'gridfs' in raw
         if env.get('WELITE_TEST_GRID_FIXTURE') == '1':
