@@ -23431,7 +23431,9 @@ begin
     begin Error:='Card not found';Exit(404);end;
     if not BoardCanWrite(T.Db,UserId,SourceBoard) then
     begin Error:='Board access forbidden';Exit(403);end;
-    SourceScope:='id='+QuotedStr(SourceCard)+' AND boardId='+QuotedStr(SourceBoard)+' AND deletedAt IS NULL';
+    Scope:=Scope+' AND archived=0 AND type=''cardType-linkedCard'' AND linkedId='+QuotedStr(SourceCard);
+    SourceScope:='id='+QuotedStr(SourceCard)+' AND boardId='+QuotedStr(SourceBoard)+
+      ' AND archived=0 AND deletedAt IS NULL AND type=''cardType-card''';
     SourceOld:=CardTextOf(T.Db,SourceCard,'title');
     SourceSql:=CardTextActivitySql(T.Db,UserId,SourceBoard,SourceCard,SourceScope,'title',Title_)+
       'UPDATE cards SET title='+QuotedStr(Title_)+',modifiedAt='+Stamp+',dateLastActivity='+Stamp+
