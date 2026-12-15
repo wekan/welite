@@ -327,6 +327,10 @@ def make_tree(tmp, ferret):
                     archive.write(json_database, name)
                 else:
                     archive.writestr(name, json_payload if name.endswith('/attachments/a1.txt') else original.read(name))
+    with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
+        with zipfile.ZipFile(weddy / 'grain-empty-attachment.zip', 'w') as archive:
+            for name in original.namelist():
+                archive.writestr(name, b'' if name.endswith('/attachments/a1.txt') else original.read(name))
     shutil.copyfile(weddy / 'grain-files.zip', weddy / 'Varmuuskopio sää.zip')
     with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
         with zipfile.ZipFile(weddy / 'grain-explicit-directories.zip', 'w') as archive:
@@ -667,6 +671,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert b'&lt;garden&gt; &amp; notes' in json_detail and b'<garden>' not in json_detail
         status, _, json_download = request('GET', json_file)
         assert status == 200 and json_download == b'{"value":"<garden> & notes"}'
+        empty_file = '/wekan/file?' + grain_board.replace('grain-files.zip', 'grain-empty-attachment.zip') + '&file=a1'
+        status, _, empty_detail = request('GET', empty_file + '&view=1')
+        assert status == 200 and b'>Download</a>' in empty_detail and b'<pre>' not in empty_detail
+        status, headers, empty_download = request('GET', empty_file)
+        assert status == 200 and headers['Content-Length'] == '0' and empty_download == b''
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         status, _, image_detail = request('GET', '/wekan/file?' + grain_board + '&file=a2&view=1&lang=ar')
