@@ -404,6 +404,18 @@ begin
   Result:=True;
 end;
 
+function ActivityControlRevisionSQL:string;
+begin
+  Result:=
+        'CASE WHEN json_type(_ferretdb_sjson,''$.revision'') IN (''integer'',''real'') '+
+        'AND json_extract(_ferretdb_sjson,''$.revision'') BETWEEN 1 AND 9007199254740991 '+
+        'AND json_extract(_ferretdb_sjson,''$.revision'')=CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) '+
+        'AND json_type(_ferretdb_sjson,''$.paused'') IN (''true'',''false'') '+
+        'AND (json_type(_ferretdb_sjson,''$.cancelled'') IS NULL OR '+
+        '(json_type(_ferretdb_sjson,''$.cancelled'')=''true'' AND json_type(_ferretdb_sjson,''$.paused'')=''true'')) '+
+        'THEN CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) END';
+end;
+
 function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
   Offset, Limit:Integer; out Header:string; Total:PInt64=nil):TWLRows;
 var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable,PlanTable,ActivityTable,ActivityHash,DispatchUser:string;
@@ -449,13 +461,7 @@ begin
     Controls:='SELECT NULL AS uid,0 AS paused,NULL AS revision,0 AS cancelled WHERE 0';
     if CollectionTable(Db,'activityNotificationControls',Raw,Jobs) then
       Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused,' +
-        'CASE WHEN json_type(_ferretdb_sjson,''$.revision'') IN (''integer'',''real'') '+
-        'AND json_extract(_ferretdb_sjson,''$.revision'') BETWEEN 1 AND 9007199254740991 '+
-        'AND json_extract(_ferretdb_sjson,''$.revision'')=CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) '+
-        'AND json_type(_ferretdb_sjson,''$.paused'') IN (''true'',''false'') '+
-        'AND (json_type(_ferretdb_sjson,''$.cancelled'') IS NULL OR '+
-        '(json_type(_ferretdb_sjson,''$.cancelled'')=''true'' AND json_type(_ferretdb_sjson,''$.paused'')=''true'')) '+
-        'THEN CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) END AS revision,'+
+        ActivityControlRevisionSQL+' AS revision,'+
         'json_type(_ferretdb_sjson,''$.cancelled'')=''true'' AS cancelled FROM '+Jobs;
     Jobs:='SELECT NULL AS uid,NULL AS expires WHERE 0';
     if CollectionTable(Db,'activityNotificationLeases',Raw,CellTable) then
@@ -804,17 +810,16 @@ begin
       ' AND json_extract(_ferretdb_sjson,''$.expiresAt'')>'+IntToStr(Stamp);
     Guard:=Guard+' AND NOT EXISTS('+LeaseQuery+')';
   end;
-  Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Tbl+' WHERE '+Scope+' LIMIT 2;');
+  Rows:=Db.Query('SELECT json(_ferretdb_sjson),'+ActivityControlRevisionSQL+' FROM '+Tbl+' WHERE '+Scope+' LIMIT 2;');
   if Length(Rows)>1 then Exit(Fail(409,'activity-recovery-control-conflict'));
   Previous:='';
   Revision:=0;
   if Length(Rows)=1 then
   begin
+    if not TryStrToInt64(Rows[0][1],Revision) then Exit(Fail(409,'activity-recovery-control-conflict'));
     Previous:=Rows[0][0];
     Doc:=DocumentJson(Previous);
     try
-      Revision:=Doc.Get('revision',Int64(-1));
-      if Revision<1 then Exit(Fail(409,'activity-recovery-control-conflict'));
       if Doc.Get('requestId','')=RequestId then
       begin
         if (Revision=Expected+1) and (Doc.Get('actorId','')=Actor) and (Doc.Get('paused',not Paused)=Paused) and (Doc.Get('cancelled',False)=Cancel) then

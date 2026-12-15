@@ -4484,12 +4484,20 @@ def recovery_checksum_check(tmp):
 program recoverycheck;
 {$mode objfpc}{$H+}
 uses fpjson, wldb, wlprob;
-var db: TWLDb; args: TJSONObject;
+var db: TWLDb; args: TJSONObject; answer: string; code: Integer;
 begin
   db := WLDbOpen(ParamStr(1));
   args := TJSONObject.Create(['search', 'recovery-plan-checksum', 'page', 1]);
   try
-    WriteLn(ReadNotificationRecoveryRequest(db, False, args));
+    if ParamCount=2 then
+    begin
+      args.Free;
+      args := TJSONObject.Create(['intentId',ParamStr(2),'expectedRevision',1,
+        'paused',True,'requestId','recovery-test-command']);
+      code:=ControlActivityRecovery(db,'test-admin',args,False,answer);
+      WriteLn(code,' ',answer);
+    end
+    else WriteLn(ReadNotificationRecoveryRequest(db, False, args));
   finally
     args.Free;
     db.Free;
@@ -4541,6 +4549,9 @@ end.
         conn.execute('CREATE TABLE test_recovery_controls (_ferretdb_sjson TEXT NOT NULL)')
         conn.execute('INSERT INTO _ferretdb_collections VALUES(?,?,?)',
                      ('activityNotificationControls', 'test_recovery_controls', '{}'))
+        conn.execute('CREATE TABLE test_recovery_users (_ferretdb_sjson TEXT NOT NULL)')
+        conn.execute('INSERT INTO _ferretdb_collections VALUES(?,?,?)', ('users', 'test_recovery_users', '{}'))
+        conn.execute('INSERT INTO test_recovery_users VALUES(?)', (json.dumps(dict(_id='test-admin', isAdmin=True)),))
         for control in (dict(revision='1', paused=False), dict(revision=1, paused='false'),
                         dict(revision=1, paused=False, cancelled=True)):
             control['_id'] = intent['_id']
@@ -4549,6 +4560,12 @@ end.
             conn.commit()
             row = json.loads(report())['rows'][0]
             assert row['status'] == 'invalid' and row['canControl'] is False
+            exe = out / ('recoverycheck.exe' if sys.platform == 'win32' else 'recoverycheck')
+            reply = subprocess.check_output([str(exe), str(db_path), intent['_id']], text=True)
+            assert reply.strip() == '409 {"error":"activity-recovery-control-conflict"}', reply
+            saved, = conn.execute('SELECT _ferretdb_sjson FROM test_recovery_controls').fetchone()
+            assert json.loads(saved) == control
+
         conn.execute('DELETE FROM test_recovery_controls')
         conn.execute('INSERT INTO test_recovery_controls VALUES(?)',
                      (json.dumps(dict(_id=intent['_id'], revision=1.0, paused=True)),))

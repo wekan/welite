@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery commands apply the same saved-state checks as the report. The FerretDB-format regression verified that malformed controls return a conflict and remain untouched. The linked SQLite HTTP view suite passed.
+
 - Activity Recovery marks malformed pause, cancellation, and revision data as invalid and hides the affected controls. The FerretDB-format regression and linked SQLite HTTP view suite passed.
 
 - Activity Recovery reports a saved plan without a recipient list as inconsistent, even when its checksum matches. The FerretDB-format regression and linked SQLite HTTP view suite passed.
