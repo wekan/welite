@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All 26 shared submit-on-Enter tests passed in macOS WebKit without retries. The tests covered both preference values in 12 editors, IME composition, and changing the shortcut in Member Settings without a page reload. [Shared spec](https://github.com/wekan/weddy/commit/37c9772).
+
 - The shared macOS WebKit tests verified the add-swimlane editor with submit-on-Enter enabled and disabled, including newline entry, IME composition, and saving with the configured shortcut. [Shared test fix](https://github.com/wekan/wekan/commit/2e4d57728519c60fe80878e07622ad43a966f911).
 
 - On live FerretDB, a card response redacts a malformed custom-field metadata batch and still reads its checklists in the same SQLite snapshot. The focused HTTP suite passed on macOS with linked and CLI SQLite, covering corrupt metadata, unchanged stored data, denied writes, and field positions across a 70-field batch.
