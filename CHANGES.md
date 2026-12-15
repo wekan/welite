@@ -20,7 +20,7 @@
 
 - Read-only board and card pages now offer the language picker. The cookie-free macOS WebKit suite switched languages on both grain pages and verified that the selected board and card stayed open with linked and CLI SQLite.
 
-- Read-only attachment details have a language picker that preserves the selected archive, card and file. The cookie-free macOS WebKit suite switched a grain image detail from Arabic to English with JavaScript disabled on both SQLite backends.
+- Read-only attachment details have a language picker that preserves the selected archive, card and file. The cookie-free macOS WebKit suite switched a grain image detail from Arabic to English with JavaScript disabled on both SQLite backends. The same check switched a local text attachment while preserving its root, domain, database and record IDs.
 
 - Read-only attachment image previews scale to fit the available width. The cookie-free macOS WebKit suite displayed a 1,024-pixel grain PNG within a 320-pixel viewport while preserving its aspect ratio with linked and CLI SQLite. The download returned the same full-resolution PNG bytes as the preview response.
 

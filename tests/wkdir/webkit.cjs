@@ -285,6 +285,25 @@ async function check() {
       assert.equal(avatarError.status(), 404);
       assert.equal(avatarError.headers()['content-language'], 'en');
       assert.equal(new URL(page.url()).searchParams.get('domain'), 'nodb.example');
+      const localFile = new URL(start);
+      localFile.pathname = '/wekan/file';
+      for (const [key, value] of Object.entries({
+        root: '0', domain: 'one.example', db: 'wekan', board: 'b1', card: 'c1', file: 'a1', view: '1',
+      })) localFile.searchParams.set(key, value);
+      assert.equal((await page.goto(localFile.href)).status(), 200);
+      const localPicker = page.locator('form[action="/wekan/file"]').filter({ has: page.locator('select[name="lang"]') });
+      await localPicker.locator('select').selectOption('en');
+      const [localEnglish] = await Promise.all([
+        page.waitForNavigation(),
+        localPicker.locator('input[type="submit"]').click(),
+      ]);
+      assert.equal(localEnglish.status(), 200);
+      assert.equal(localEnglish.headers()['content-language'], 'en');
+      const localQuery = new URL(page.url()).searchParams;
+      for (const key of ['root', 'domain', 'db', 'board', 'card', 'file', 'view']) {
+        assert.equal(localQuery.get(key), localFile.searchParams.get(key));
+      }
+      assert.match(await page.locator('pre').first().textContent(), /Garden notes/);
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {
