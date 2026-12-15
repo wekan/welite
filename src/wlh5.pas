@@ -10015,13 +10015,13 @@ begin
       Header := Header + SelectionCheckbox(Words, 'swimlane', Lanes[i][0], Lanes[i][1]);
     if Writable and (Lanes[i][3] <> 'template-container') then
       Header := Header + '<details class="swimlane-rename"><summary title="' +
-        HtmlAttr(Words.Text('rename', 'Rename')) + '"><span class="swimlane-header-name title">' + E(Lanes[i][1]) +
+        HtmlAttr(Words.Text('rename', 'Rename')) + '"><span class="swimlane-header-name title">' + E(IfThen(Lanes[i][1]='Default', Words.Text('defaultdefault','Default'), Lanes[i][1])) +
         '</span></summary><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/swimlanes/title" up-submit up-target=".board-wrapper"><input type="hidden" name="lane" value="' +
         HtmlAttr(Lanes[i][0]) + '"><textarea class="swimlane-name-input" name="title" rows="2" dir="auto" required aria-label="' +
         HtmlAttr(Words.Text('rename', 'Rename')) + '">' + E(Lanes[i][1]) + '</textarea><button class="primary" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></details>'
     else
-      Header := Header + '<span class="swimlane-header-name title">' + E(Lanes[i][1]) + '</span>';
+      Header := Header + '<span class="swimlane-header-name title">' + E(IfThen(Lanes[i][1]='Default', Words.Text('defaultdefault','Default'), Lanes[i][1])) + '</span>';
     if CanExport or Writable then
       Header := Header + '<a class="js-open-swimlane-menu" href="#" data-color="' + HtmlAttr(LaneColor) +
         '" data-swimlane="' + HtmlAttr(Lanes[i][0]) +
