@@ -1495,3 +1495,8 @@ recovery-summary-export.e2e.js
 # Live SMTP requires WEDDY_RECEIPT_BINARY to run the shared queue worker.
 email-recovery-controls.e2e.js
 activity-notification-recovery.e2e.js
+import-export-format-audit.e2e.js: monday workbook exports selected releases in assignment order
+import-export-format-audit.e2e.js: teamwork workbook exports selected releases in assignment order
+import-export-format-audit.e2e.js: businessmap workbook exports selected releases in assignment order
+import-export-format-audit.e2e.js: planner workbook exports selected releases in assignment order
+import-export-format-audit.e2e.js: wrike workbook exports selected releases in assignment order

@@ -4627,29 +4627,41 @@ procedure WriteExternalWorkbook(Output:TStream; const T:TWLTenant; const BoardId
   Payload:TJSONObject; const Fields:string; Anonymize:Boolean=False);
 var Workflow:TJSONObject;
 
-  procedure AddSprintNames;
-  var SprintNames,Card:TJSONObject; I:Integer; Description:string;
+  procedure AddPlanningNames;
+  var SprintNames,ReleaseNames,Card:TJSONObject; PlanningLines,ReleaseIds:TStringList;
+    I:Integer; Description,Line:string;
   begin
     SprintNames:=ExportSprintNames(Payload);
+    ReleaseNames:=ExportTextReleaseNames(Payload);
+    PlanningLines:=TStringList.Create;
+    ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
     try
       for I:=0 to Payload.Arrays['cards'].Count-1 do
       begin
         Card:=Payload.Arrays['cards'].Objects[I];
-        Description:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
-        if Description<>'' then Card.Strings['description']:=Description;
+        PlanningLines.Clear;
+        AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+        if PlanningLines.Count=0 then Continue;
+        Description:=Card.Get('description','');
+        for Line in PlanningLines do
+        begin
+          if Description<>'' then Description:=Description+#10;
+          Description:=Description+Line;
+        end;
+        Card.Strings['description']:=Description;
       end;
-    finally SprintNames.Free;end;
+    finally ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; end;
   end;
 
 begin
   if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
   if (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,False,False,True);
   if Format<>'wrike' then
   begin
     if Anonymize then AnonymizeBoardUsers(Payload);
     FilterBoardExportFields(Payload,Fields,True,Format='planner',True);
-    AddSprintNames;
+    AddPlanningNames;
   end;
   case Format of
     'planner': WritePlannerDocument(Output,Payload);
@@ -4662,7 +4674,7 @@ begin
         try
           if Anonymize then AnonymizeBoardUsers(Payload,Workflow);
           FilterBoardExportFields(Payload,Fields,True,False,True);
-          AddSprintNames;
+          AddPlanningNames;
           WriteWrikeDocument(Output,Payload,Workflow);
         finally Workflow.Free; end;
       end;
