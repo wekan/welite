@@ -662,7 +662,8 @@ begin
         ActivityId:=Activity.Get('_id','');
         ActivityHash:=IntentDoc.Get('activityHash','');
         if (ActivityId='') or (HistoryBoardKey('activity-notification-intent',ActivityId)<>Intent) or
-          not IsRecoveryDigest(IntentDoc.Get('activityHash','')) then
+          not IsRecoveryDigest(ActivityHash) or
+          (CanonicalTypedDocumentHash(Rows[0][0],'activity')<>ActivityHash) then
           Exit(Fail(409,'activity-recovery-control-conflict'));
         Field:=Activity.Find('createdAt');
         if (Field=nil) or (Field.JSONType<>jtNumber) then Exit(Fail(409,'activity-recovery-control-conflict'));

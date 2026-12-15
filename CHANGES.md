@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery verifies the captured activity digest before writing cancellation receipts. The focused macOS WebKit test rejected a changed snapshot without writing a control or plan receipt, then verified successful cancellation after restoring the snapshot.
+
 - Activity Recovery cancellation compacts a stored recipient plan into a receipt in the same transaction as the activity intent and control updates. When no plan exists, it writes a cancellation receipt. Both focused macOS WebKit cases passed, covering payload removal, checksum preservation, and safe replay.
 
 - Activity Recovery cancellation replaces the pending intent payload with a compact receipt in the same transaction as the control update. A focused macOS WebKit test verified preserved identifiers and timestamp, removal of private activity text, and idempotent replay.
