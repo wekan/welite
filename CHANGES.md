@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit tests in English and Kurdish verified that board drag settings persist independently after reload and that disabling card dragging is reflected in the rendered board. [Shared test fix](https://github.com/wekan/wekan/commit/b0169025ff8161543c5c8189687b8e8760169c4b).
+
 - The shared macOS WebKit regression verified that Escape closes the inline list composer both before and after creating a list. The test targets the composer directly so that hidden rename fields cannot intercept its assertions. [Shared test fix](https://github.com/wekan/wekan/commit/23c449dd7bdfc1e599139755f2396837652e7efb).
 
 - The shared card drag-sort spec passed all nine applicable tests in macOS WebKit. The tenth test uses Chromium touch emulation and passed separately in macOS Chromium, verifying that a fast touch drag moves the card without opening it. [Shared spec](https://github.com/wekan/weddy/blob/d0821413d6ac99ba299e92c2139ed7ca20d62604/tests/wekan/tests/playwright/specs/37-card-drag-sort.e2e.js).
