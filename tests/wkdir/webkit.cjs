@@ -67,6 +67,8 @@ async function check() {
 
       const wideImage = new URL(english);
       wideImage.searchParams.set('grain', 'grain-wide-image.zip');
+      const wideResponse = page.waitForResponse(response =>
+        response.url().includes('grain-wide-image.zip') && response.url().includes('preview=1'));
       assert.equal((await page.goto(wideImage.href)).status(), 200);
       const widePreview = page.locator('img[src*="file=a2"][src*="preview=1"]');
       await widePreview.waitFor({ state: 'visible' });
@@ -76,6 +78,13 @@ async function check() {
       }));
       assert.equal(wideDimensions.original, 1024);
       assert.ok(wideDimensions.rendered > 0 && wideDimensions.rendered <= 320, JSON.stringify(wideDimensions));
+      const originalPNG = await (await wideResponse).body();
+      const wideDownloadLink = page.locator('a[href*="file=a2"]:not([href*="preview=1"])');
+      const original = await context.request.get(new URL(await wideDownloadLink.getAttribute('href'), page.url()).href);
+      assert.equal(original.status(), 200);
+      assert.ok(original.headers()['content-disposition'].startsWith('attachment'));
+      assert.deepEqual(await original.body(), originalPNG);
+
 
       const longText = new URL(english);
       longText.searchParams.set('grain', 'grain-text-65536.zip');
