@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Global multiline String Template replacements retain branch-specific named captures when nested variable-width alternatives share a literal newline suffix. The normal and portable Pascal harnesses passed.
+
 - A String Template regression verifies that a lazy range with 1,200 required nullable iterations clears both the enclosing and nested captures when the final required iteration is empty. The normal and portable Pascal harnesses passed. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/5724d403b894be5f949db07a2ffe95c3fa17c847).
 
 - The minicard Planning Poker badge identifies the viewer’s participation in its accessible label while keeping the ballot value private. The linked SQLite HTTP suite verified the cue in active and closed rounds.

@@ -1153,5 +1153,8 @@ begin
     '['+StringOfChar('a',600)+'/'+StringOfChar('b',601)+']');
   ExpectReplacement(StringOfChar('a',600)+'d'+StringOfChar('a',600)+'e!',
     '^(?:(?<part>a{600}(?:d|e))?){2,}?!$','','[$<part>]','['+StringOfChar('a',600)+'e]');
+  ExpectReplacement('header'+#10+'aaa'+#10+'end'+#10+'bbbbb'+#10+'end'+#10+'footer',
+    '^(?:(?<left>a{2,4})|(?<right>b{3,5}))\nend$','gm','[$<left>/$<right>]',
+    'header'+#10+'[aaa/]'+#10+'[/bbbbb]'+#10+'footer');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

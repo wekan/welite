@@ -1154,6 +1154,12 @@ var
       end;
       if Depth<>0 then Exit;
       RightText:=Copy(Inner,CloseAt,MaxInt);
+      if Copy(Inner,OpenAt,3)='(?:' then
+      begin
+        // Only a noncapturing wrapper can expand an escaped line break
+        // without changing byte offsets for a surrounding capture.
+        RightText:=StringReplace(RightText,#92+'n',#10,[rfReplaceAll]);
+      end;
       if not IsLiteral(RightText) then Exit;
       Prefix:=Prefix+LeftText;
       Suffix:=RightText+Suffix;
