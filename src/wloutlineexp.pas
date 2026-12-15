@@ -1642,7 +1642,7 @@ end;
 
 function NotionBoard(Board:TJSONObject):string;
 var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,Lanes,People,Tags:TStringList;
-  Cards,Definitions:TJSONArray; Card,Fields:TJSONObject; Values:TJSONData; Cells:TStringArray;
+  Cards,Definitions:TJSONArray; Card,Fields,SprintNames:TJSONObject; Values:TJSONData; Cells:TStringArray;
   I,J,FirstCustom:Integer; Name,Key,Title,Person:string;
 
   function Lane:string;
@@ -1677,6 +1677,7 @@ begin
   UserNames:=TStringList.Create; LabelNames:=TStringList.Create;
   Columns:=TStringList.Create; Reserved:=TStringList.Create; Lanes:=TStringList.Create;
   People:=TStringList.Create; Tags:=TStringList.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; UserNames.CaseSensitive:=True;
@@ -1735,7 +1736,7 @@ begin
       Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
       Cells[0]:=Title; Cells[1]:=ListNames.Values[Card.Get('listId','')];
       Cells[2]:=Joined(People); Cells[3]:=Joined(Tags); Cells[4]:=DateText('startAt');
-      Cells[5]:=DateText('dueAt'); Cells[6]:=Card.Get('description','');
+      Cells[5]:=DateText('dueAt'); Cells[6]:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
       if Lanes.Count>1 then Cells[7]:=Lane;
       Fields:=ExportCardFields(Card,Definitions,ectYesNo);
       try
@@ -1744,7 +1745,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;
-  finally Tags.Free; People.Free; Lanes.Free; Reserved.Free; Columns.Free; LabelNames.Free;
+  finally SprintNames.Free; Tags.Free; People.Free; Lanes.Free; Reserved.Free; Columns.Free; LabelNames.Free;
     UserNames.Free; LaneNames.Free; ListNames.Free; Lines.Free;
   end;
 end;

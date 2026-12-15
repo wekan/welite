@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Notion CSV exports include assigned sprint names in descriptions when Scrum is selected. Three shared macOS WebKit tests passed on each app for independent field selection, omission of cancelled and other-board sprints, and existing Notion CSV and ZIP imports. [Tests](https://github.com/wekan/weddy/commit/2a56a8aa34165afc4d51c91a21d63cf30db61064).
+
 - Vikunja ZIP exports include assigned sprint names in task descriptions when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and existing custom field export. [Tests](https://github.com/wekan/weddy/commit/2135ace3c27d4a0e3d1b09ea6bf00d24a88ce1ea).
 
 - monday.com, Teamwork, Businessmap, Microsoft Planner and Wrike workbooks include assigned sprint names in description cells when Scrum is selected. Five shared macOS WebKit tests passed on each app for independent field selection and omission of cancelled and other-board sprints. [Tests](https://github.com/wekan/weddy/commit/9af3459063ee880f947463b7e42ae480f9af01dd).
