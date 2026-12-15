@@ -748,7 +748,7 @@ begin
 end;
 
 function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
-var Intent,RequestId,Raw,Tbl,IntentTable,LeaseTable,UserTable,Previous,Scope,Guard,Sql,CompactSql,IntentRaw,Receipt,ActivityId,Key,ActivityHash,PlanRaw,PlanTbl,PlanId,PlanScope,Checksum,PlanReceipt:string;
+var Intent,RequestId,Raw,Tbl,IntentTable,LeaseTable,LeaseQuery,UserTable,Previous,Scope,Guard,Sql,CompactSql,IntentRaw,Receipt,ActivityId,Key,ActivityHash,PlanRaw,PlanTbl,PlanId,PlanScope,Checksum,PlanReceipt:string;
   Expected,Revision,Stamp:Int64; PauseField:TJSONData; Paused:Boolean; Rows,Plans:TWLRows; Doc,IntentDoc,Activity,Plan,Body:TJSONObject; Field:TJSONData; C:Char;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
@@ -782,9 +782,13 @@ begin
   Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
   Guard:='EXISTS(SELECT 1 FROM '+UserTable+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Actor)+
     ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')';
+  LeaseQuery:='';
   if CollectionTable(Db,'activityNotificationLeases',Previous,LeaseTable) then
-    Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+LeaseTable+' WHERE '+Scope+
-      ' AND json_extract(_ferretdb_sjson,''$.expiresAt'')>'+IntToStr(Stamp)+')';
+  begin
+    LeaseQuery:='SELECT 1 FROM '+LeaseTable+' WHERE '+Scope+
+      ' AND json_extract(_ferretdb_sjson,''$.expiresAt'')>'+IntToStr(Stamp);
+    Guard:=Guard+' AND NOT EXISTS('+LeaseQuery+')';
+  end;
   Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Tbl+' WHERE '+Scope+' LIMIT 2;');
   if Length(Rows)>1 then Exit(Fail(409,'activity-recovery-control-conflict'));
   Previous:='';
@@ -899,6 +903,8 @@ begin
     '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery control changed'') END;'+CompactSql+' COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
+    if (LeaseQuery<>'') and (Length(Db.Query(LeaseQuery+' LIMIT 1;'))>0) then
+      Exit(Fail(409,'activity-recovery-busy'));
     Exit(Fail(409,'activity-recovery-control-conflict'));
   end;
   Result:=Success;
@@ -1137,7 +1143,8 @@ begin
     HtmlAttr(Words.Text('email-recovery-failed','The operation could not be confirmed. Refresh the queue and retry the same action if needed.'))+'" data-busy="'+
     HtmlAttr(Words.Text('email-recovery-busy','A delivery or another queue operation is in progress. Refresh and retry shortly.'))+'"></p>'
   else Result:=Result+'<p class="js-welite-activity-control-error" role="alert" hidden data-message="'+
-    HtmlAttr(Words.Text('activity-recovery-control-failed','Could not update delivery. Refresh and try again.'))+'"></p>';
+    HtmlAttr(Words.Text('activity-recovery-control-failed','Could not update delivery. Refresh and try again.'))+'" data-busy="'+
+    HtmlAttr(Words.Text('activity-recovery-busy','Another worker is handling this notification. Refresh and try again.'))+'"></p>';
   Result:=Result+'</section>';
 end;
 

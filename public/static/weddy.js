@@ -6557,8 +6557,8 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     if (!cancel) args.paused = button.dataset.paused !== 'yes';
     callAsync(cancel ? 'cancelActivityNotificationRecovery' : 'controlActivityNotificationRecovery', args).then(function () {
       window.location.reload();
-    }, function () {
-      error.textContent = error.dataset.message;
+    }, function (failure) {
+      error.textContent = failure && failure.error === 'activity-recovery-busy' ? error.dataset.busy : error.dataset.message;
       error.hidden = false;
       button.disabled = false;
     });

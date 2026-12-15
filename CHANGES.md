@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery distinguishes an active delivery lease from a revision conflict. The shared WebKit regression verified the busy response and a successful pause after the lease was released. [Shared test](https://github.com/wekan/weddy/commit/902b3eb6bf5299ca4bcb3881574cffbb76e35962).
+
 - Email Recovery explains when an active delivery lease blocks a queue action. The shared WebKit regression verified that an administrator can retry the same resume action after the worker releases the lease. [Shared test](https://github.com/wekan/weddy/commit/c7dd7b5f5e751f0da19fe279546c5b5e3ce727c3).
 
 - Shared macOS WebKit coverage verified that an administrator can resume delivery for a paused recipient with an empty email queue. The row disappears after resuming and the action creates no email job. [Shared test](https://github.com/wekan/weddy/commit/1eb3dca543ff0030eb6cb32f074c10d6157b6bc5).
