@@ -286,6 +286,9 @@ def make_tree(tmp, ferret):
     with zipfile.ZipFile(weddy / 'grain-ambiguous.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.write(snap / 'db/wekan.sqlite', 'saved-grain/data/files/db/wekan.sqlite')
+    with zipfile.ZipFile(weddy / 'grain-nested-ambiguous.zip', 'w') as archive:
+        for directory in ('backups/weekly/grain-one', 'backups/weekly/grain-two'):
+            archive.write(snap / 'db/wekan.sqlite', directory + '/data/files/db/wekan.sqlite')
     with zipfile.ZipFile(weddy / 'grain-wal.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.writestr('data/files/db/wekan.sqlite-wal', b'incomplete WAL')
@@ -491,6 +494,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert request('GET', rejected)[0] == 404
         ambiguous = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-ambiguous.zip', sessionId=admin))
         assert request('GET', ambiguous)[0] == 404
+        assert request('GET', ambiguous.replace('grain-ambiguous.zip', 'grain-nested-ambiguous.zip'))[0] == 404
 
         status, _, avatars = request('GET', '/wekan/avatars?' + grain_files)
         assert status == 200 and b'avatar=a2' in avatars and b'avatar=a1' not in avatars, (status, avatars)
