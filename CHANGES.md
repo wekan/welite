@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The global search and board import icons render in the board header. All 12 shared Chromium viewport cases passed without retries, checking header visibility and horizontal overflow from phone to large touchscreen layouts.
+
 - With desktop drag handles disabled, the open-card caret supports mouse and touch dragging while a tap still collapses the card. All three shared Chromium window-drag tests passed without retries, including handle mode and popup dragging. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/b7359601a37bbbedc2ec9ec37672fe96f8501168).
 
 - Card Settings inline menu buttons sit clear of the pane scrollbar and popup resize grip. The shared macOS WebKit test verified opening and closing the panel by pointer, switching sections, and dismissing the panel with Escape. All 11 Card Settings section tests passed without retries, including reordering, responsive panes, resizing, and inline custom fields. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/f9cfafb11ce81f2b96312ea64c1ae4b3d9a449c0).
