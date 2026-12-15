@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS read-only data-folder suite verified that a grain backup nested under ZIP directories with spaces and Unicode opens its card and serves the original attachment and avatar bytes. The check passed with linked and CLI SQLite using FerretDB-written fixtures.
+
 - The macOS read-only data-folder suite verified that a grain backup containing both a WAL and a rollback journal for the same database returns HTTP 404 in either ZIP entry order. The check passed with linked and CLI SQLite using FerretDB-written fixtures.
 
 - The macOS read-only data-folder suite verified that a grain backup containing both the long and 8.3 rollback journal names for the same database returns HTTP 404. The check passed with linked and CLI SQLite using FerretDB-written fixtures.

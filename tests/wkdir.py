@@ -290,7 +290,11 @@ def make_tree(tmp, ferret):
                 archive.writestr('data/files/db/wekan.sqlite-journal', b'wrong rollback directory')
                 archive.writestr('data/files/db/other-db-mj003', b'wrong super-journal directory')
     with zipfile.ZipFile(weddy / 'grain-wrapped-files.zip') as original:
-        for target, prefix in [('grain-nested.zip', 'backups/weekly/'), ('grain-dotdot.zip', 'backups/../')]:
+        for target, prefix in (
+            ('grain-nested.zip', 'backups/weekly/'),
+            ('grain-unicode.zip', 'Varmuuskopiot/Viikko 1 – sää/'),
+            ('grain-dotdot.zip', 'backups/../'),
+        ):
             with zipfile.ZipFile(weddy / target, 'w') as archive:
                 for name in original.namelist():
                     archive.writestr(prefix + name, original.read(name))
@@ -503,9 +507,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, wrapped = request('GET', '/wekan/file?' +
                                      grain_board.replace('grain-files.zip', 'grain-wrapped-files.zip') + '&file=a1')
         assert status == 200 and wrapped == request('GET', '/wekan/file?' + grain_board + '&file=a1')[2]
-        status, _, nested = request('GET', '/wekan/file?' +
-                                     grain_board.replace('grain-files.zip', 'grain-nested.zip') + '&file=a1')
-        assert status == 200 and nested == wkfix.TEXT
+        for backup in ('grain-nested.zip', 'grain-unicode.zip'):
+            query = grain_board.replace('grain-files.zip', backup)
+            status, _, card = request('GET', '/wekan/card?' + query)
+            assert status == 200 and b'file=a1' in card, (backend, backup)
+            status, _, payload = request('GET', '/wekan/file?' + query + '&file=a1')
+            assert status == 200 and payload == wkfix.TEXT, (backend, backup)
         rejected = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-dotdot.zip', sessionId=admin))
         assert request('GET', rejected)[0] == 404
         ambiguous = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-ambiguous.zip', sessionId=admin))
@@ -517,7 +524,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
         assert status == 200 and payload == wkfix.PNG
         assert request('GET', '/wekan/avatars?' + grain_files + '&avatar=a1')[0] == 404
-        for backup in ('grain-wrapped-files.zip', 'grain-nested.zip'):
+        for backup in ('grain-wrapped-files.zip', 'grain-nested.zip', 'grain-unicode.zip'):
             wrapped_avatars = grain_files.replace('grain-files.zip', backup)
             status, _, payload = request('GET', '/wekan/avatars?' + wrapped_avatars + '&avatar=a2')
             assert status == 200 and payload == wkfix.PNG, backup
