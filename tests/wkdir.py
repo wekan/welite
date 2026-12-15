@@ -743,8 +743,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
 
 
 
-        status, headers, partial = request('GET', grain_download, extra_headers={'Range': 'bytes=999-'})
-        assert status == 416 and headers['Content-Range'] == f'bytes */{len(wkfix.TEXT)}' and partial == b''
+        for unavailable_range in ('bytes=999-', 'bytes=-0'):
+            status, headers, partial = request('GET', grain_download, extra_headers={'Range': unavailable_range})
+            assert status == 416 and headers['Content-Range'] == f'bytes */{len(wkfix.TEXT)}' and partial == b''
+            assert headers['Content-Length'] == '0'
         for archive in ('grain-deflated.zip', 'grain-streamed.zip'):
             compressed = grain_download.replace('grain-files.zip', archive)
             status, headers, partial = request('GET', compressed, extra_headers={'Range': 'bytes=2-6'})

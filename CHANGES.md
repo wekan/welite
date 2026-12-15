@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only attachment downloads return HTTP 416 for a zero-length suffix range and report the full file size in Content-Range. The macOS grain suite verified an empty response body with linked and CLI SQLite.
+
 - Read-only board export members and avatars accept HEAD requests. The macOS HTTP suite verified that HEAD returns the full file size and ignores Range for grain attachments, nested grain avatars and board export members with linked and CLI SQLite.
 
 - The read-only attachment endpoint accepts HEAD requests. The macOS HTTP suite verified the full attachment size and byte-range capability headers for a grain download with linked and CLI SQLite. A HEAD request for an inline grain image preview kept the PNG type, inline disposition and full image length.

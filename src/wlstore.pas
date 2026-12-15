@@ -170,6 +170,7 @@ begin
   if StartText = '' then
   begin
     if not Decimal(EndText, First) then Exit;
+    if First = 0 then Exit(416);
     if First >= Size then First := 0 else First := Size - First;
     Last := Size - 1;
   end
