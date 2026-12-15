@@ -18,6 +18,7 @@
 04-search.e2e.js: #6632: Table view uses full width and remembers wrapped card titles
 04-search.e2e.js: #6633: Table view headers toggle ascending and descending sorting
 04-search.e2e.js: #6634: Table view optionally groups cards by swimlane and remembers it
+04-search.e2e.js: Board Table searches and pages matching cards
 weddy-specs/global-search-move.e2e.js
 weddy-specs/global-search-places.e2e.js
 weddy-specs/global-search-card-properties.e2e.js
