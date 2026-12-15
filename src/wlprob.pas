@@ -582,8 +582,8 @@ end;
 
 function ControlEmailRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 var Recipient,Action,RequestId,Raw,UserTbl,ControlRaw,ControlTbl,CommandRaw,CommandTbl,
-  LeaseTbl,JobTbl,Scope,Guard,Previous,CommandScope,Sql,Value,StampText:string;
-  Rows:TWLRows; Doc:TJSONObject; Stamp,Generation:Int64; C:Char;
+  LeaseTbl,JobTbl,Scope,Guard,Previous,CommandScope,Sql,Value,StampText,JobValue,JobState,JobScope,Hints:string;
+  Rows,Jobs:TWLRows; Job:TWLRow; Doc:TJSONObject; Stamp,Generation:Int64; C:Char;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -601,7 +601,7 @@ begin
   if (Args.Count<>3) or not (Args.Find('userId') is TJSONString) or
     not (Args.Find('action') is TJSONString) or not (Args.Find('requestId') is TJSONString) or
     (Recipient='') or (Length(Recipient)>200) or (Pos(#0,Recipient)>0) or
-    ((Action<>'pause') and (Action<>'resume')) or (Length(RequestId)<20) or (Length(RequestId)>64) then
+    not MatchStr(Action,['pause','resume','cancel','retry']) or (Length(RequestId)<20) or (Length(RequestId)>64) then
     Exit(Fail(400,'email-recovery-failed'));
   for C in RequestId do
     if not (C in ['a'..'z','A'..'Z','0'..'9','-','_']) then Exit(Fail(400,'email-recovery-failed'));
@@ -642,18 +642,29 @@ begin
     Generation:=Doc.Get('generation',Int64(0));
     if (Generation<0) or (Generation>=9007199254740991) then Exit(Fail(409,'email-recovery-failed'));
     Inc(Generation);
-    for Value in ['generation','lastRequestId','lastAction','changedAt','changedBy','paused'] do
+    for Value in ['generation','lastRequestId','lastAction','changedAt','changedBy'] do
       if Doc.Find(Value)<>nil then Doc.Delete(Value);
     Doc.Add('generation',Generation);
     Doc.Add('lastRequestId',RequestId);
     Doc.Add('lastAction',Action);
     Doc.Add('changedAt',Stamp);
     Doc.Add('changedBy',Actor);
-    Doc.Add('paused',Action='pause');
+    if MatchStr(Action,['pause','resume']) then
+    begin
+      if Doc.Find('paused')<>nil then Doc.Delete('paused');
+      Doc.Add('paused',Action='pause');
+    end;
+    if Action='cancel' then
+    begin
+      Stamp:=Max(Stamp,Doc.Get('cancelBefore',Int64(0)));
+      if Doc.Find('cancelBefore')<>nil then Doc.Delete('cancelBefore');
+      Doc.Add('cancelBefore',Stamp);
+      Stamp:=StrToInt64(StampText);
+    end;
     Generation:=Doc.Get(Action+'Count',Int64(0));
     if Doc.Find(Action+'Count')<>nil then Doc.Delete(Action+'Count');
     Doc.Add(Action+'Count',Generation+1);
-    Value:=Literal(ControlRaw,TypedDocument(Doc.AsJSON,Previous,'{"changedAt":"date"}'));
+    Value:=Literal(ControlRaw,TypedDocument(Doc.AsJSON,Previous,'{"changedAt":"date","cancelBefore":"date"}'));
     Generation:=Doc.Get('generation',Int64(0));
   finally Doc.Free;end;
   if Previous='' then
@@ -663,12 +674,47 @@ begin
     Sql:='UPDATE '+ControlTbl+' SET _ferretdb_sjson='+Value+
       ' WHERE '+Scope+' AND json(_ferretdb_sjson)='+Q(Previous)+' AND '+Guard;
   Sql:=Sql+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Email control changed'') END;';
-  if (Action='resume') and CollectionTable(Db,'notificationEmailJobs',Raw,JobTbl) then
-    Sql:=Sql+' UPDATE '+JobTbl+' SET _ferretdb_sjson=CASE WHEN wl_storage('+Q(Raw)+')=''blob'' THEN '+
-      'jsonb_set(_ferretdb_sjson,''$.nextAttemptAt'','+StampText+',''$."$s".p.nextAttemptAt'',json(''{"t":"date"}'')) '+
-      'ELSE json_set(_ferretdb_sjson,''$.nextAttemptAt'','+StampText+',''$."$s".p.nextAttemptAt'',json(''{"t":"date"}'')) END '+
-      'WHERE json_extract(_ferretdb_sjson,''$.userId'')='+Q(Recipient)+
-      ' AND json_extract(_ferretdb_sjson,''$.state'')=''pending'' AND json_extract(_ferretdb_sjson,''$.createdAt'')<='+StampText+';';
+  if (Action<>'pause') and CollectionTable(Db,'notificationEmailJobs',Raw,JobTbl) then
+  begin
+    JobState:='=''pending''';
+    if Action='cancel' then JobState:=' IN (''pending'',''failed'')'
+    else if Action='retry' then JobState:='=''failed''';
+    JobScope:='json_extract(_ferretdb_sjson,''$.userId'')='+Q(Recipient)+
+      ' AND json_extract(_ferretdb_sjson,''$.state'')'+JobState+
+      ' AND json_extract(_ferretdb_sjson,''$.createdAt'')<='+StampText;
+    Jobs:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+JobTbl+' WHERE '+JobScope+';');
+    for Job in Jobs do
+    begin
+      Doc:=ExactObject(PlainDocument(Job[0]));
+      try
+        if Action='cancel' then
+        begin
+          for Value in ['html','text','subject','language','cardId','nextAttemptAt','lastFailure','failedAt','finishedAt','state'] do
+            if Doc.Find(Value)<>nil then Doc.Delete(Value);
+          Doc.Add('state','cancelled');
+          Doc.Add('finishedAt',Stamp);
+          Hints:='{"finishedAt":"date"}';
+        end
+        else
+        begin
+          if Doc.Find('nextAttemptAt')<>nil then Doc.Delete('nextAttemptAt');
+          Doc.Add('nextAttemptAt',Stamp);
+          Hints:='{"nextAttemptAt":"date"}';
+          if Action='retry' then
+          begin
+            for Value in ['state','cycleAttempts','retryRequestId','failedAt','lastFailure','attemptId'] do
+              if Doc.Find(Value)<>nil then Doc.Delete(Value);
+            Doc.Add('state','pending');
+            Doc.Add('cycleAttempts',0);
+            Doc.Add('retryRequestId',RequestId);
+          end;
+        end;
+        JobValue:=Literal(Raw,TypedDocument(Doc.AsJSON,Job[0],Hints));
+      finally Doc.Free;end;
+      Sql:=Sql+' UPDATE '+JobTbl+' SET _ferretdb_sjson='+JobValue+' WHERE json(_ferretdb_sjson)='+Q(Job[0])+
+        '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Email job changed'') END;';
+    end;
+  end;
   Doc:=TJSONObject.Create(['_id',RequestId,'userId',Recipient,'action',Action,'actorId',Actor,
     'cutoff',Stamp,'finishedAt',Stamp,'generation',Generation,'status','completed']);
   try
@@ -926,7 +972,17 @@ begin
       else Value:=Words.Text('email-recovery-pause','Pause delivery');
       Result:=Result+'<td><button type="button" class="js-welite-email-control" data-recipient="'+
         HtmlAttr(Rows[I][0])+'" data-action="'+IfThen(Rows[I][2]='yes','resume','pause')+'">'+
-        HtmlEncode(Value)+'</button></td>';
+        HtmlEncode(Value)+'</button>';
+      if StrToInt64Def(Rows[I][3],0)>0 then
+        Result:=Result+' <button type="button" class="js-welite-email-control" data-recipient="'+
+          HtmlAttr(Rows[I][0])+'" data-action="cancel" data-confirm="'+
+          HtmlAttr(Words.Text('email-recovery-confirm-cancel','Cancel queued messages?'))+'">'+
+          HtmlEncode(Words.Text('email-recovery-cancel','Cancel queued messages'))+'</button>';
+      if StrToInt64Def(Rows[I][5],0)>0 then
+        Result:=Result+' <button type="button" class="js-welite-email-control" data-recipient="'+
+          HtmlAttr(Rows[I][0])+'" data-action="retry">'+
+          HtmlEncode(Words.Text('email-recovery-retry','Retry failed messages'))+'</button>';
+      Result:=Result+'</td>';
     end
     else
     begin

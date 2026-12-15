@@ -307,7 +307,7 @@ Platform and browser claims require testing on those targets.
   index parity, existing-account migration, typed custom values and legacy
   relations, file-store compatibility, strict 8.3 verification beyond Linux and macOS, and full
   Meteor application workflows. See [the remaining interoperability work](docs/ferret.md#verified-workflows-and-remaining-interoperability-work).
-- [ ] Match the interactive activity notification and email queue Recovery reports, including email cancellation and retry controls and shared browser coverage for delivery and retry. Search, pagination, and admin CSV summaries are recorded in [CHANGES.md](CHANGES.md).
+- [ ] Match the interactive activity notification and email queue Recovery reports, including shared browser coverage for delivery and retry with an SMTP worker. Search, pagination, and admin CSV summaries are recorded in [CHANGES.md](CHANGES.md).
 - [ ] Complete language selection, translation rendering and RTL behavior.
   Translate remaining validation and error prose, longer instructions, and
   application labels and messages.

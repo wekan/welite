@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site admins can retry failed email jobs or cancel queued messages from Recovery. A focused macOS WebKit test with linked SQLite verified retry counter handling, cancellation confirmation, payload removal, preservation of mail beyond the command cutoff, and idempotent replay.
+
 - Site admins can pause and resume recipient queues from the HTML5 Recovery page. The focused macOS WebKit test with linked SQLite verified that each button updates to reflect the saved state and resuming brings forward the next delivery attempt.
 
 - The HTML5 email Recovery method supports pausing and resuming a recipient queue with transactional command receipts. A focused macOS WebKit test using CLI SQLite verified replay, rejection of request ID reuse with a different action, rescheduling pending mail on resume, and denial for ordinary users.

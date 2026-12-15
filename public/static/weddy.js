@@ -6498,6 +6498,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   // each row's buttons pause, resume, cancel and retry with the revision the
   // administrator saw, never a newer one.
   up.on('click', '.js-welite-email-control', function (event, button) {
+    if (button.dataset.confirm && !window.confirm(button.dataset.confirm)) return;
     var error = button.closest('section').querySelector('.js-welite-email-control-error');
     if (!button.dataset.requestId) {
       var bytes = crypto.getRandomValues(new Uint8Array(16));
