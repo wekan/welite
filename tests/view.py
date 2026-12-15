@@ -1376,7 +1376,7 @@ def http_checks(server, tmp, backend):
         linked_requester_fixture("DELETE FROM cards WHERE id='requester-source'")
         card_set(description='**Minicard preview**', locationAddress='Fallback & address', dateLastActivity='2026-03-21T12:00:00.000Z')
         page = shown()
-        assert b'badge-state-image-only" role="img" aria-label="Description" title="**Minicard preview**"' in page
+        assert b'badge-state-image-only" role="img" aria-label="Description" title="**Minicard preview**" aria-description="**Minicard preview**"' in page
         assert b'class="minicard-location"' not in page and b'class="minicard-last-activity"' not in page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {
             'allowsDescriptionTextOnMinicard': True, 'allowsLocationOnMinicard': True,
