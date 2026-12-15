@@ -73,10 +73,10 @@ begin
 end;
 
 function KanriExport(Board: TJSONObject; const CreatedAt, ModifiedAt: string): string;
-var Output, Entry, Card, Checklist, Item, Definition, Tag, Column, SprintNames: TJSONObject;
+var Output, Entry, Card, Checklist, Item, Definition, Tag, Column, SprintNames, ReleaseNames: TJSONObject;
   Columns, Cards, Lists, Checklists, Items, Labels, CardLabels, ColumnCards, Tasks, Tags, GlobalTags, Definitions: TJSONArray;
-  ListIndex, LabelIndex, Used: TStringList;
-  CardId, ListId, Name, Hex, Due, Edited, Created: string;
+  ListIndex, LabelIndex, Used, PlanningLines, ReleaseIds: TStringList;
+  CardId, ListId, Name, Hex, Due, Edited, Created, Description, Line: string;
   I, J, K, N, Index: Integer;
 
   function AddColumn(const Id, Title: string): TJSONArray;
@@ -103,6 +103,9 @@ begin
   LabelIndex := TStringList.Create;
   Used := TStringList.Create;
   SprintNames := ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     ListIndex.CaseSensitive := True;
     LabelIndex.CaseSensitive := True;
@@ -140,7 +143,15 @@ begin
       Due := ExportDate(Card.Get('dueAt',''));
       Tasks := TJSONArray.Create;
       Tags := TJSONArray.Create;
-      Entry := TJSONObject.Create(['id', CardId, 'name', Name, 'description', AppendExportSprint(OutlineCardBody(Card, Definitions),Card,SprintNames),
+      Description:=OutlineCardBody(Card,Definitions);
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for Line in PlanningLines do
+      begin
+        if Description<>'' then Description:=Description+#10;
+        Description:=Description+Line;
+      end;
+      Entry := TJSONObject.Create(['id', CardId, 'name', Name, 'description', Description,
         'color', CardColor(Card.Get('color',''))]);
       ColumnCards.Add(Entry);
       if Due = '' then Entry.Add('dueDate', TJSONNull.Create) else Entry.Add('dueDate', Due);
@@ -198,7 +209,7 @@ begin
     end;
     Result := Output.FormatJSON(AsCompressedJSON);
   finally
-    SprintNames.Free;
+    PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
     Used.Free;
     LabelIndex.Free;
     ListIndex.Free;

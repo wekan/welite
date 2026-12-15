@@ -4,7 +4,7 @@ unit wloutlineexp;
 
 interface
 
-uses fpjson;
+uses Classes, fpjson;
 
 type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
 
@@ -40,9 +40,13 @@ function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
 
+procedure AddTextPlanning(Lines:TStrings; Card,SprintNames,ReleaseNames:TJSONObject;
+  ReleaseIds:TStringList; const Indent:string);
+function ExportTextReleaseNames(Board:TJSONObject):TJSONObject;
+
 implementation
 
-uses Classes, SysUtils, DateUtils, RegExpr, Character, StrUtils, Math, MD5;
+uses SysUtils, DateUtils, RegExpr, Character, StrUtils, Math, MD5;
 
 const WhiteSpace = '\s| | | | | | | | | | | | | | | | | |　|﻿';
   TerminalList = '(?i)done|closed|complete|archiv|finished';
