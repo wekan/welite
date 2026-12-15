@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicard attachment names expose the translated Attachments label and filename to assistive technology. The linked SQLite HTTP suite verified the accessible name.
+
 - Nonempty minicard checklists display and announce 0% progress before any item is finished. The linked SQLite HTTP suite verified the accessible progress value.
 
 - Minicard checklist due dates expose the translated Due label and displayed date to assistive technology. The linked SQLite HTTP suite verified the accessible label and board visibility setting.

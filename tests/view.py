@@ -2247,7 +2247,7 @@ def http_checks(server, tmp, backend):
         assert b'minicard-attachment-name' not in count_page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsBadgeAttachmentOnMinicard': False}}])[0] == 200
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAttachmentListOnMinicard': True}}])[0] == 200
-        assert b'class="minicard-attachment-name"' in request('GET', route, cookie=owner)[2] and b' dot.png</div>' in request('GET', route, cookie=owner)[2]
+        assert b'class="minicard-attachment-name" role="img" aria-label="Attachments: dot.png"' in request('GET', route, cookie=owner)[2] and b' dot.png</div>' in request('GET', route, cookie=owner)[2]
         for day in range(1, 6):
             linked_requester_fixture(
                 'INSERT INTO attachments(id,boardId,cardId,name,createdAt) VALUES(?,?,?,?,?)',

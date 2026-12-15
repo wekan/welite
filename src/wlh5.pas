@@ -6126,7 +6126,8 @@ begin
   Names := Db.Query('SELECT COALESCE(name,'''')' + Filter + ' ORDER BY createdAt DESC,id DESC LIMIT 5;');
   for Row in Names do
     if Row[0] <> '' then
-      Result := Result + '<div class="minicard-attachment-name"><i class="fa fa-paperclip" aria-hidden="true"></i> ' +
+      Result := Result + '<div class="minicard-attachment-name" role="img" aria-label="' +
+        HtmlAttr(Words.Text('attachments', 'Attachments') + ': ' + Row[0]) + '"><i class="fa fa-paperclip" aria-hidden="true"></i> ' +
         E(Row[0]) + '</div>';
 end;
 
