@@ -690,6 +690,14 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, headers, named_card_page = request('GET', named_card_url)
         assert headers['Content-Language'] == 'ar'
         assert status == 200 and b'notes.txt' in named_card_page, (backend, status)
+        picker = re.search(rb'<form method="get" action="/wekan/card">(.+?)</form>', named_card_page, re.S)
+        assert picker, backend
+        fields = picker.group(1)
+        assert b'<option value="ar" selected="selected">' in fields
+        assert b'<option value="en" selected="selected">' not in fields
+        archive_field = re.search(rb'<input type="hidden" name="grain" value="([^"]*)">', fields)
+        assert archive_field and html.unescape(archive_field.group(1).decode()) == named_backup
+
         named_file = '/wekan/file?' + urlencode(dict(root='0', grain=named_backup, sessionId=admin,
                                                     board='b1', card='c1', file='a1'))
         status, _, named_attachment = request('GET', named_file)

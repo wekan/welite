@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The data-folder HTTP suite verified that the grain card language picker selects Arabic and preserves a Unicode archive filename with a literal plus sign in the hidden form field.
+
 - The avatar index keeps its language picker when a domain has no readable database. The macOS WebKit suite switched the HTTP 404 page from Arabic to English and kept the domain selected with linked and CLI SQLite.
 
 - The read-only missing attachment detail page offers the language picker. The macOS WebKit suite switched the HTTP 404 page to English and preserved the grain, board, card and attachment selection with both SQLite backends.
