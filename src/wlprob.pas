@@ -1038,6 +1038,10 @@ begin
     '<label>'+HtmlEncode(Words.Text('search','Search'))+' <input class="js-table-page-search" type="search" name="'+
     Prefix+'Search" maxlength="100" value="'+HtmlAttr(Search)+'"></label>'+
     '<button type="submit">'+HtmlEncode(Words.Text('search','Search'))+'</button></form>';
+  Result:=Result+'<button type="button" class="js-table-page-action js-welite-recovery-refresh" data-action="refresh-'+
+    IfThen(Email,'email','activity-notifications')+'">'+
+    HtmlEncode(Words.Text('refresh','Refresh'))+'</button>';
+
   if not SharedSettingOn(Db,'disableAllExport') then
     Result:=Result+'<a href="'+Link+'" data-dataset="'+Dataset+'" download>'+HtmlEncode(Words.Text('export-csv','Export CSV'))+'</a>';
   if not Email then

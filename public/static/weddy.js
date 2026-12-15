@@ -6518,6 +6518,10 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       button.disabled = false;
     });
   });
+  up.on('click', '.js-welite-recovery-refresh', function (event) {
+    event.preventDefault();
+    window.location.reload();
+  });
   up.on('click', '.js-welite-activity-cancel-old', function (event, button) {
     var answer = window.prompt(button.dataset.prompt, '7');
     if (answer === null || !answer.trim()) return;

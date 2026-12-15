@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Email and activity Recovery reports now have Refresh controls that keep the current search and page. Both shared macOS WebKit cases passed. [Shared tests](https://github.com/wekan/weddy/commit/e8ab301f544228d9826a9d3b91529790be2c2a97).
+
 - Activity Recovery distinguishes an active delivery lease from a revision conflict. The shared WebKit regression verified the busy response and a successful pause after the lease was released. [Shared test](https://github.com/wekan/weddy/commit/902b3eb6bf5299ca4bcb3881574cffbb76e35962).
 
 - Email Recovery explains when an active delivery lease blocks a queue action. The shared WebKit regression verified that an administrator can retry the same resume action after the worker releases the lease. [Shared test](https://github.com/wekan/weddy/commit/c7dd7b5f5e751f0da19fe279546c5b5e3ce727c3).
