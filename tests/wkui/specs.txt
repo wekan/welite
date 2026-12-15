@@ -947,6 +947,7 @@ import-export-format-audit.e2e.js: Planner export preserves selected sprint name
 import-export-format-audit.e2e.js: Wrike export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Vikunja export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Notion export preserves selected sprint names in card descriptions
+import-export-format-audit.e2e.js: todo.txt export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Trello HTTP import enforces the Admin Panel import switch and rejects invalid requests
 import-export-format-audit.e2e.js: GitLab export maps selected board planning to iterations and milestones
 gitlab-scrum-import.e2e.js: a GitLab iteration and milestone import as a sprint and a release, and export back

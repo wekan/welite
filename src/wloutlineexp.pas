@@ -3421,9 +3421,9 @@ function TodoTxtBoard(Board: TJSONObject): string;
 var Lines, ListNames, LabelNames, Words, Tags: TStringList;
   Spaces, ClosedList: TRegExpr;
   Cards, CardLabels, Definitions: TJSONArray;
-  Card, Fields: TJSONObject;
+  Card, Fields, SprintNames, Planning: TJSONObject;
   I, J: Integer;
-  ListTitle, Title, Created, Finished, Due, StartDay, Tag, Priority, FieldPriority: string;
+  ListTitle, Title, Created, Finished, Due, StartDay, Tag, Priority, FieldPriority, Sprint: string;
   Done: Boolean;
 
   function Day(const Key: string): string;
@@ -3446,6 +3446,7 @@ begin
   Tags := TStringList.Create;
   Spaces := TRegExpr.Create('(' + WhiteSpace + ')+');
   ClosedList := TRegExpr.Create(TerminalList);
+  SprintNames := ExportSprintNames(Board);
   try
     ListNames.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
@@ -3501,6 +3502,12 @@ begin
       if Due <> '' then Words.Add('due:' + Due);
       if StartDay <> '' then Words.Add('t:' + StartDay);
       if ListTitle <> '' then Words.Add('list:' + Respace(ListTitle));
+      Planning := Card.Get('scrum',TJSONObject(nil));
+      if Planning<>nil then
+      begin
+        Sprint := Respace(SprintNames.Get(Planning.Get('sprintId',''),''));
+        if Sprint<>'' then Words.Add('sprint:'+Sprint);
+      end;
       Title := Words[0];
       for J := 1 to Words.Count - 1 do Title := Title + ' ' + Words[J];
       Lines.Add(Title);
@@ -3508,6 +3515,7 @@ begin
     Lines.LineBreak := #10;
     Result := Lines.Text;
   finally
+    SprintNames.Free;
     ClosedList.Free;
     Spaces.Free;
     Tags.Free;
