@@ -423,7 +423,7 @@ var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable,PlanTable,ActivityTabl
 begin
   Result:=nil;
   if Total<>nil then Total^:=0;
-  Filter:=Q(UTF8Lower(Copy(Search,1,100)));
+  Filter:=Q(UTF8Lower(Copy(Trim(Search),1,100)));
   if Email then
   begin
     Header:='user id,username,paused,queued,retrying,failed,attempts,failure counts,oldest at,next attempt at,changed at,changed by';
