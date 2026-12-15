@@ -1552,7 +1552,7 @@ end;
 function ObsidianBoard(Board:TJSONObject):string;
 var Lines,Body,Names:TStringList; Space:TRegExpr;
   Lists,Cards,Labels,Ids,Items:TJSONArray;
-  Lane,Card,Limit,Item:TJSONObject;
+  Lane,Card,Limit,Item,SprintNames:TJSONObject;
   I,J,K:Integer;
   ListId,CardId,Title,Tag,Details,Line,Due,Start,Finished,Clock:string;
   Done:Boolean;
@@ -1568,6 +1568,7 @@ var Lines,Body,Names:TStringList; Space:TRegExpr;
 begin
   Lines:=TStringList.Create; Body:=TStringList.Create; Names:=TStringList.Create;
   Space:=TRegExpr.Create('('+WhiteSpace+')+');
+  SprintNames:=ExportSprintNames(Board);
   try
     Lines.LineBreak:=#10;
     Lists:=Board.Arrays['lists']; Cards:=Board.Arrays['cards'];
@@ -1613,7 +1614,7 @@ begin
         if Start<>'' then Title:=Title+' 🛫 '+Start;
         if Finished<>'' then Title:=Title+' ✅ '+Finished;
         Lines.Add(IfThen(Done,'- [x] ','- [ ] ')+Title);
-        Details:=Card.Get('description','');
+        Details:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
         Body.Text:=Details;
         for Line in Body do Lines.Add('    '+Line);
         if Items<>nil then
@@ -1631,7 +1632,7 @@ begin
     Lines.Add('{"kanban-plugin":"board"}'); Lines.Add('```'); Lines.Add('%%');
     Result:=Lines.Text;
   finally
-    Space.Free; Names.Free; Body.Free; Lines.Free;
+    SprintNames.Free; Space.Free; Names.Free; Body.Free; Lines.Free;
   end;
 end;
 

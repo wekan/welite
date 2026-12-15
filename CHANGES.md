@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Obsidian Kanban exports include assigned sprint names in card notes when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/1183703c0cca8ee45ce4e9af3025cb2254105865).
+
 - Microsoft Lists and Azure DevOps CSV exports include assigned sprint names in descriptions when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection and omission of cancelled and other-board sprints. [Tests](https://github.com/wekan/weddy/commit/7654e75e2410f9f0a8cab4ced930ea8a8a7eecd8).
 
 - Redmine CSV exports include assigned sprint names in issue descriptions when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/9c127819dbe16a2a5dbc9fd9e852a963e53fe1c3).
