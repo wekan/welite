@@ -175,6 +175,8 @@ def make_tree(tmp, ferret):
         archive.writestr('data/files/avatars/../avatars/a1.txt', b'unrelated')
     with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
         with zipfile.ZipFile(weddy / 'grain-nested-db.zip', 'w') as archive:
+            # A backup can include an unrelated SQLite database before its WeKan grain.
+            archive.write(snap / 'db/wekan.sqlite', 'backups/weekly/inventory.sqlite')
             for name in original.namelist():
                 member = 'data/files/db/wekan.db' if name == 'data/files/db/wekan.sqlite' else name
                 archive.writestr('backups/weekly/saved-grain/' + member, original.read(name))

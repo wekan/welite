@@ -2,7 +2,7 @@
 
 - WeLite and Weddy use whole-spec entries for shared password submission and session invalidation coverage. All three cases passed in WeLite on macOS Chromium after removing redundant per-test selectors.
 
-- The read-only data-folder suite verifies a grain with a wekan.db database inside a three-level wrapper. Both SQLite backends open the card and return the expected attachment and avatar bytes. The macOS HTTP suite also passed against live and stopped FerretDB v1 SQLite data and verified that the data folders stayed unchanged.
+- The read-only data-folder suite verifies a grain with a wekan.db database inside a three-level wrapper. The fixture includes an unrelated SQLite database that the reader skips. Both SQLite backends open the card and return the expected attachment and avatar bytes. The macOS HTTP suite also passed against live and stopped FerretDB v1 SQLite data and verified that the data folders stayed unchanged.
 
 - The repeatable read-only data-folder browser check accepts WELITE_WKDIR_BROWSER. macOS Chromium passed at 320 by 480 and 640 by 480 with JavaScript disabled and no cookies, covering grain navigation, language switching, text and image previews, downloads and localized error pages on both SQLite backends.
 
