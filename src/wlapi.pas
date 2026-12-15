@@ -23546,6 +23546,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
   const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject; const AssigneeId:string):TStringArray;
 var Participants,Watchers,Scoped,Watching,Tracking,Members,Names:TStringArray;R:TWLRows;i,j:Integer;
   WatchedListId,SnapshotField:string; Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
+  EventPattern:string; EventRegex:TRegExpr;
 begin
   Result:=nil;Participants:=nil;Watchers:=nil;Scoped:=nil;Watching:=nil;Tracking:=nil;Members:=nil;
   if (BoardId='') or SharedSettingOn(Db,'disableNotifications') then Exit;
@@ -23633,6 +23634,20 @@ begin
   for i:=0 to High(R) do
     if R[i][1]='watching' then AddId(Watching,R[i][0])
     else if R[i][1]='tracking' then AddId(Tracking,R[i][0]);
+  EventPattern:=GetEnvironmentVariable('BIGEVENTS_PATTERN');
+  if EventPattern<>'' then
+  begin
+    EventRegex:=TRegExpr.Create;
+    try
+      try
+        EventRegex.Expression:=EventPattern;
+        if EventRegex.Exec(ActivityType) then
+          for i:=0 to High(Members) do AddId(Watchers,Members[i]);
+      except
+        on E:ERegExpr do begin end;
+      end;
+    finally EventRegex.Free;end;
+  end;
   if not Mentioned then
   begin
     for i:=0 to High(Watching) do AddId(Watchers,Watching[i]);

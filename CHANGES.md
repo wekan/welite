@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery honors `BIGEVENTS_PATTERN` when rebuilding missing plans. macOS WebKit verified that a matching event reaches a tracking member, a nonmatching event leaves ordinary delivery in place, and the muted member stays excluded. [Test](https://github.com/wekan/weddy/commit/0b1cf63b29204d320081b8024cd25da9bda5a637).
+
 - Activity Recovery uses the assignee for direct assignment delivery and falls back to the member ID when the assignee field is empty. Three macOS WebKit cases verified ordinary tracking, direct delivery when a mention suppresses ordinary tracking, and the exact assignment opt-out. [Tests](https://github.com/wekan/weddy/commit/6b094faa5281f50cd7c028a258569f0c80288145).
 
 - The macOS Free Pascal timezone suite verified Activity Recovery interval delivery during Lord Howe’s repeated half-hour and quiet hours ending in its skipped or repeated half-hour. Daily, interval, and quiet-hours scheduling now have direct coverage for both hour and half-hour transitions.
