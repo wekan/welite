@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Live FerretDB fixtures now verify that String Template inserts and first writes into null or missing values store BSON arrays of strings. These checks passed on linked SQLite.
+
 - WeLite accepts FerretDB double metadata for negative zero and NaN payloads when the bits match the stored value. The FerretDB oracle and linked SQLite tests passed, and the live root suite passed the board update that previously failed before reaching a separate String Template storage mismatch.
 
 - The HTML4 sign-in and registration language picker caps its width at the available space. The macOS embedded HTTP suite verified the width rule on linked and CLI SQLite. macOS WebKit verified that the sign-in and local registration pickers fit at 320 by 480 and switch from Arabic to Finnish with JavaScript disabled and no cookies on both backends.

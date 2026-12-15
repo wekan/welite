@@ -34,7 +34,7 @@ def run(client, sql):
         ('date', q('1969-12-31T23:59:59.999Z'), DateMs(-1)),
         ('dropdown', q('option'), 'option'),
         ('dropdownMultiSelect', q(json.dumps(['option', '漢字', '\\value\\'])), ['option', '漢字', '\\value\\']),
-        ('stringtemplate', q('["literal"]'), '["literal"]'),
+        ('stringtemplate', q('["literal"]'), ['literal']),
     ]
     for kind, expression, expected in cases:
         assert sql(statement(kind, expression), 'exec') == 'ok', kind

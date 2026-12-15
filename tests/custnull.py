@@ -27,7 +27,7 @@ def run(client, sql):
         return sql("UPDATE card_custom_field_values SET value="+expression+" WHERE cardId='null-custom-card' AND customFieldId="+q(key)+';','exec')
     cases=dict(text=(q('true'),'true'),number=(q('12.5'),12.5),currency=(q('42.25'),42.25),
                checkbox=('0',False),date=('-1',DateMs(-1)),dropdown=(q('option'),'option'),
-               dropdownMultiSelect=(q(json.dumps(['漢','one'])),['漢','one']),stringtemplate=(q('["literal"]'),'["literal"]'))
+               dropdownMultiSelect=(q(json.dumps(['漢','one'])),['漢','one']),stringtemplate=(q('["literal"]'),['literal']))
     for state in ['null','missing']:
         for kind in types:
             key=state+'-'+kind;expression,expected=cases[kind]
