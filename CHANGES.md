@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS read-only data-folder suite followed an attachment link from an Arabic grain card and verified that the file detail page kept Arabic and right-aligned its metadata row headers. Linked and CLI SQLite both passed.
+
 - The macOS read-only data-folder suite verified a wrapped grain archive with ZIP64 end-of-central-directory records. The card opened and both attachment and avatar bytes matched with linked and CLI SQLite. ZIP64 central-directory member sizes and offsets still need verification.
 
 - The macOS read-only data-folder suite verified a wrapped grain archive whose members use ZIP64 local headers. The card opened and both the attachment and avatar matched their original bytes with linked and CLI SQLite.

@@ -11,6 +11,7 @@ WELITE_TEST_SHORT_SIDECARS=1 requires short-name FerretDB and both SQLite builds
 """
 from contextlib import contextmanager
 import hashlib
+import html
 import http.client
 import json
 import os
@@ -588,6 +589,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert re.search(rb'<h2>Attachments</h2><table[^>]*><tr>'
                          rb'<th scope="col">Name</th><th scope="col">Type</th>'
                          rb'<th scope="col">Size \(bytes\)</th><th scope="col">File</th>', card)
+        attachment = re.search(rb'<a href="([^"]+)">notes[.]txt</a>', arabic_card)
+        assert attachment, backend
+        attachment_url = html.unescape(attachment.group(1).decode())
+        status, headers, detail = request('GET', attachment_url)
+        assert status == 200 and headers['Content-Language'] == 'ar', (backend, status)
+        assert b'<th scope="row" align="right">' in detail and b'text/plain' in detail
+        assert b'<th scope="row" align="left">' not in detail
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         status, headers, payload = request('GET', '/wekan/file?' + grain_board + '&file=a2&preview=1')
