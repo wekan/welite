@@ -1,6 +1,6 @@
 # ChangeLog
 
-- Read-only grain board list headings align with the page language using HTML4 table attributes. The HTTP suite verified right alignment in Arabic and left alignment in English with both SQLite backends. macOS WebKit verified the rendered alignment at 320 by 480 after switching languages with JavaScript disabled.
+- Read-only grain board list headings align with the page language using HTML4 table attributes. The HTTP suite verified right alignment in Arabic and left alignment in English with both SQLite backends. On macOS, WebKit at 320 by 480 and Chromium at 640 by 480 verified the rendered alignment after switching languages with JavaScript disabled.
 
 - The read-only HTTP suite verifies that switching a Unicode-named grain card from Arabic to English changes the document direction and aligns the card’s row headers to the left while preserving its attachment. Arabic row headers align to the right, and the picker still marks the Arabic option as RTL. Both SQLite backends passed.
 
