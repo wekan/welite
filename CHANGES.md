@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only board export previews and exported card details now offer the language picker. The cookie-free macOS WebKit suite switched an exported card to English and confirmed the same archive and card stayed open with both SQLite backends.
+
 - The read-only overview and board index now offer the language picker. The cookie-free macOS WebKit suite switched the overview from Arabic to English and the grain board index back to Arabic, preserving the selected archive with linked and CLI SQLite.
 
 - Read-only board and card pages now offer the language picker. The cookie-free macOS WebKit suite switched languages on both grain pages and verified that the selected board and card stayed open with linked and CLI SQLite.

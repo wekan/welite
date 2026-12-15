@@ -156,6 +156,20 @@ async function check() {
         assert.ok(dimensions.visible > 0 && dimensions.content <= dimensions.visible, JSON.stringify(dimensions));
         assert.equal(await page.locator('html').getAttribute('lang'), language);
       }
+      await page.goto(start.href);
+      await page.locator('a[href*="archive=Example"][href*="board.zip"]').first().click();
+      await page.locator('a[href*="card=export-card"]').first().click();
+      const exportPicker = page.locator('form[action="/wekan/archive"]').filter({ has: page.locator('select[name="lang"]') });
+      await exportPicker.locator('select').selectOption('en');
+      await Promise.all([
+        page.waitForNavigation(),
+        exportPicker.locator('input[type="submit"]').click(),
+      ]);
+      const exportQuery = new URL(page.url()).searchParams;
+      assert.equal(exportQuery.get('archive'), 'Example board.zip');
+      assert.equal(exportQuery.get('card'), 'export-card');
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert.match(await page.locator('h1').last().textContent(), /Export card/);
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {

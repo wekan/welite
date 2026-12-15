@@ -263,7 +263,7 @@ begin
 end;
 
 function DataLanguagePicker(const P: TPage; Request: TRequest; const Path: string): string;
-const Keys: array[0..8] of string = ('root', 'grain', 'domain', 'db', 'board', 'card', 'file', 'view', 'archived');
+const Keys: array[0..9] of string = ('root', 'grain', 'domain', 'db', 'board', 'card', 'file', 'view', 'archived', 'archive');
 var Key: string; I: Integer; Language: TWLLanguage;
 begin
   Result := '<form method="get" action="' + HtmlAttr(Path) + '">' +
@@ -1501,7 +1501,8 @@ begin
       else
         Send(aResponse, P, WKStr(Card, 'title'), Crumbs(P, [Link(P, '/wekan/archive', Query, Title)]) +
           '<h1>' + HtmlEncode(WKStr(Card, 'title')) + '</h1>' + ArchiveCardDetails(P, Board, Card) +
-          ArchiveCardAttachments(P, Board, Query, CardId, Names, '', ContainsMember));
+          ArchiveCardAttachments(P, Board, Query, CardId, Names, '', ContainsMember) +
+          DataLanguagePicker(P, aRequest, '/wekan/archive'));
       Exit;
     end;
     Body := Crumbs(P, []) + '<h1>' + HtmlEncode(Title) + '</h1><p>' +
@@ -1538,7 +1539,7 @@ begin
         Body := Body + '<li>' + Link(P, '/wekan/archive', Query + '&member=' + HTTPEncode(Name), Name) + '</li>';
       Body := Body + '</ul>';
     end;
-    Send(aResponse, P, Title, Body);
+    Send(aResponse, P, Title, Body + DataLanguagePicker(P, aRequest, '/wekan/archive'));
   finally
     Names.Free;
     Board.Free;
