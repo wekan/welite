@@ -33,6 +33,10 @@ begin
   Check(ZoneUTC(LordHowe,Stamp(10,4,2,15)),Stamp(10,3,15,45),'skipped half-hour local time');
   Check(ZoneUTC(LordHowe,Stamp(4,5,1,45)),Stamp(4,4,14,45),'first occurrence of repeated half-hour time');
   Check(ZoneWallTime(LordHowe,Stamp(4,4,15,15)),Stamp(4,5,1,45),'second occurrence of repeated half-hour time');
+  Check(ZoneNextDaily(LordHowe,Stamp(10,3,15,29),135),Stamp(10,3,15,45),'daily delivery during half-hour gap');
+  Check(ZoneNextDaily(LordHowe,Stamp(10,3,15,46),135),Stamp(10,4,15,15),'daily delivery after half-hour gap');
+  Check(ZoneNextDaily(LordHowe,Stamp(4,4,15,1),105),Stamp(4,4,15,15),'daily delivery during half-hour overlap');
+  Check(ZoneNextDaily(LordHowe,Stamp(4,4,15,16),105),Stamp(4,5,15,15),'daily delivery after half-hour overlap');
   WriteLn('PASS: Lord Howe half-hour daylight-saving transitions');
   if not ReadZone('Asia/Kolkata',Kolkata) or not Kolkata.HasFixedTail then Halt(1);
   Future:=DateTimeToUnix(EncodeDate(2100,1,1))*1000;
