@@ -1053,7 +1053,9 @@ begin
       end;
       if Doc = nil then
       begin
-        Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>', 404);
+        Body := Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>';
+        if Param(aRequest, 'view') = '1' then Body := Body + DataLanguagePicker(P, aRequest, '/wekan/file');
+        Send(aResponse, P, 'WeKan', Body, 404);
         Exit;
       end;
       Kind := WKStr(Doc, 'type');
