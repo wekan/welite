@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Trello JSON preserves the assigned sprint name in card descriptions when Scrum is selected. Shared macOS WebKit tests passed for Trello, Zenkit, Kanboard and Deck on both apps, verifying independent field selection and excluding cancelled sprints and sprints from other boards. [Tests](https://github.com/wekan/weddy/commit/687ce2881d2b1fa78dd6fc3f7dacdc21766d5797).
+
 - Zenkit JSON preserves the assigned sprint name when Scrum is selected. Shared macOS WebKit tests passed for Zenkit, Kanboard and Deck on both apps, verifying independent field selection and excluding cancelled sprints and sprints from other boards. [Tests](https://github.com/wekan/weddy/commit/5f43148318b880fe2b69a879b0bf669be0dbc217).
 
 - Kanboard JSON preserves the assigned sprint name in task descriptions when Scrum is selected. Shared macOS WebKit tests passed for Kanboard and Deck on both apps, verifying independent field selection and excluding cancelled sprints and sprints from other boards. [Tests](https://github.com/wekan/weddy/commit/8df2b274e83d01f042d488d275b7fea2c7d07882).

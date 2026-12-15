@@ -10,7 +10,7 @@ function TrelloExport(Board: TJSONObject; WithAttachments: Boolean = False): str
 
 implementation
 
-uses SysUtils, DateUtils;
+uses SysUtils, DateUtils, wloutlineexp;
 
 function TrelloExport(Board: TJSONObject; WithAttachments: Boolean): string;
 const Epoch = '1970-01-01T00:00:00.000Z';
@@ -20,7 +20,7 @@ var Output, Source, Card, Check, Comment, Entry: TJSONObject;
   Data: TJSONData;
   I, J, K, Count: Integer;
   BoardId, CardId, CheckId, Title, Stamp, Name, State, Key, Username: string;
-  UserNames, MemberNames, FieldsByName, CardFields: TJSONObject;
+  UserNames, MemberNames, FieldsByName, CardFields, SprintNames: TJSONObject;
   AuthorId, Author: TJSONData;
 
   function DateValue(const Text: string): string;
@@ -191,6 +191,7 @@ begin
   Values := TJSONArray.Create;
   UserNames := TJSONObject.Create;
   MemberNames := TJSONObject.Create;
+  SprintNames := ExportSprintNames(Board);
   Output := TJSONObject.Create(['name', Board.Get('title', ''), 'prefs',
     TJSONObject.Create(['background', 'blue', 'permissionLevel', 'private']),
     'members', Members, 'customFields', Fields,
@@ -227,7 +228,7 @@ begin
       Stamp := Source.Get('modifiedAt', '');
       if Stamp = '' then Stamp := Source.Get('createdAt', '');
       if Stamp = '' then Stamp := Epoch;
-      Card := TJSONObject.Create(['id', CardId, 'name', Title, 'desc', Source.Get('description', ''),
+      Card := TJSONObject.Create(['id', CardId, 'name', Title, 'desc', AppendExportSprint(Source.Get('description', ''), Source, SprintNames),
         'pos', I + 1, 'dateLastActivity', Stamp, 'idList', Source.Get('listId', ''),
         'dueComplete', Source.Get('dueComplete', False), 'closed', Source.Get('archived', False)]);
       OutCards.Add(Card);
@@ -327,6 +328,7 @@ begin
   finally
     Values.Free;
     FieldsByName.Free;
+    SprintNames.Free;
     MemberNames.Free;
     UserNames.Free;
     Output.Free;
