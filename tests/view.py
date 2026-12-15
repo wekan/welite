@@ -4538,6 +4538,27 @@ end.
 
     assert json.loads(report())['rows'][0]['status'] == 'pending'
     with sqlite3.connect(db_path) as conn:
+        conn.execute('CREATE TABLE test_recovery_controls (_ferretdb_sjson TEXT NOT NULL)')
+        conn.execute('INSERT INTO _ferretdb_collections VALUES(?,?,?)',
+                     ('activityNotificationControls', 'test_recovery_controls', '{}'))
+        for control in (dict(revision='1', paused=False), dict(revision=1, paused='false'),
+                        dict(revision=1, paused=False, cancelled=True)):
+            control['_id'] = intent['_id']
+            conn.execute('DELETE FROM test_recovery_controls')
+            conn.execute('INSERT INTO test_recovery_controls VALUES(?)', (json.dumps(control),))
+            conn.commit()
+            row = json.loads(report())['rows'][0]
+            assert row['status'] == 'invalid' and row['canControl'] is False
+        conn.execute('DELETE FROM test_recovery_controls')
+        conn.execute('INSERT INTO test_recovery_controls VALUES(?)',
+                     (json.dumps(dict(_id=intent['_id'], revision=1.0, paused=True)),))
+        conn.commit()
+        row = json.loads(report())['rows'][0]
+        assert row['status'] == 'pending' and row['paused'] is True and row['controlRevision'] == 1
+        conn.execute('DELETE FROM test_recovery_controls')
+    print('PASS: Activity Recovery rejects malformed control state')
+
+    with sqlite3.connect(db_path) as conn:
         conn.execute(f"""UPDATE "{table}" SET _ferretdb_sjson=json_set(_ferretdb_sjson,'$.checksum',?)
                          WHERE json_extract(_ferretdb_sjson,'$._id')=?""", ('0' * 64, plan_id))
     assert json.loads(report())['rows'][0]['status'] == 'inconsistent'

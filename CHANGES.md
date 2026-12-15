@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery marks malformed pause, cancellation, and revision data as invalid and hides the affected controls. The FerretDB-format regression and linked SQLite HTTP view suite passed.
+
 - Activity Recovery reports a saved plan without a recipient list as inconsistent, even when its checksum matches. The FerretDB-format regression and linked SQLite HTTP view suite passed.
 
 - Activity Recovery marks a pending intent invalid and hides its controls if the saved activity snapshot no longer matches its digest. The FerretDB-format regression and linked SQLite HTTP view suite passed.

@@ -448,7 +448,15 @@ begin
     if not CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then Exit;
     Controls:='SELECT NULL AS uid,0 AS paused,NULL AS revision,0 AS cancelled WHERE 0';
     if CollectionTable(Db,'activityNotificationControls',Raw,Jobs) then
-      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused,json_extract(_ferretdb_sjson,''$.revision'') AS revision,json_type(_ferretdb_sjson,''$.cancelled'')=''true'' AS cancelled FROM '+Jobs;
+      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused,' +
+        'CASE WHEN json_type(_ferretdb_sjson,''$.revision'') IN (''integer'',''real'') '+
+        'AND json_extract(_ferretdb_sjson,''$.revision'') BETWEEN 1 AND 9007199254740991 '+
+        'AND json_extract(_ferretdb_sjson,''$.revision'')=CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) '+
+        'AND json_type(_ferretdb_sjson,''$.paused'') IN (''true'',''false'') '+
+        'AND (json_type(_ferretdb_sjson,''$.cancelled'') IS NULL OR '+
+        '(json_type(_ferretdb_sjson,''$.cancelled'')=''true'' AND json_type(_ferretdb_sjson,''$.paused'')=''true'')) '+
+        'THEN CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) END AS revision,'+
+        'json_type(_ferretdb_sjson,''$.cancelled'')=''true'' AS cancelled FROM '+Jobs;
     Jobs:='SELECT NULL AS uid,NULL AS expires WHERE 0';
     if CollectionTable(Db,'activityNotificationLeases',Raw,CellTable) then
       Jobs:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,'+
@@ -470,7 +478,8 @@ begin
       'THEN 1 ELSE 0 END AS validMetadata,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.createdAt''),json_extract(_ferretdb_sjson,''$.createdAt'')) AS created,json(_ferretdb_sjson) AS doc FROM '+Tbl+') '+
       'SELECT i.uid,i.activity,i.board,i.card,strftime(''%Y-%m-%dT%H:%M:%fZ'',i.created/1000.0,''unixepoch''),'+
-      'CASE WHEN i.state=''cancelled'' OR c.cancelled THEN ''cancelled'' '+
+      'CASE WHEN c.uid IS NOT NULL AND c.revision IS NULL THEN ''invalid'' '+
+      'WHEN i.state=''cancelled'' OR c.cancelled THEN ''cancelled'' '+
       'WHEN l.expires>CAST((julianday(''now'')-2440587.5)*86400000 AS INTEGER) THEN ''processing'' '+
       'WHEN NOT EXISTS(SELECT 1 FROM activities a WHERE a.uid=i.activity) THEN ''missing'' ELSE ''pending'' END,'+
       'CASE WHEN c.paused OR c.cancelled OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1),i.validMetadata,CASE WHEN c.uid IS NULL THEN 0 ELSE c.revision END,i.doc FROM intents i '+
