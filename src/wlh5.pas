@@ -3366,7 +3366,8 @@ begin
   end;
   ColorPopup := '<template class="js-pop-over-template" data-pop="card-color" data-popup="setCardColorPopup" data-title="' +
     HtmlAttr(Words.Text('setCardColorPopup-title','Set color')) + '"><form method="post" up-submit up-target=".board-wrapper" action="' +
-    HtmlAttr(Base + '/color') + '"><label>' + E(Words.Text('setCardColorPopup-title','Set color')) + '<select name="color">';
+    HtmlAttr(Base + '/color') + '"><label>' + E(Words.Text('setCardColorPopup-title','Set color')) + '<select name="color">' +
+    '<option value="">' + E(Words.Text('unset-color','Unset')) + '</option>';
   for Color in ViewCardColors do
     ColorPopup := ColorPopup + '<option value="' + Color + '"' + IfThen(Color=CurrentColor,' selected','') + '>' + E(Words.Text('color-'+Color,Color)) + '</option>';
   ColorPopup := ColorPopup + '</select></label><button type="submit">' + E(Words.Text('save','Save')) +

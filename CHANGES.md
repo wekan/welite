@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The card color picker shows a translated Unset option for uncolored cards. The shared Tamazight macOS WebKit test verified the initial selection, the separate Remove action, and the Indigo workflow in both apps.
+
 - The card color picker opens with the saved named color selected. The shared Tamazight macOS WebKit test verified selecting Indigo, reopening the picker, and removing the color in both apps.
 
 - The card color picker offers the full named palette with translated color names. The Tamazight macOS WebKit test verified selecting and removing Indigo.
