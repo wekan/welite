@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Email Recovery recognizes compact command receipts written by Weddy. A focused macOS WebKit test verified that replaying a completed compacted cancellation leaves newer mail queued and rejects using the same request ID for a different action.
+
 - Site admins can retry failed email jobs or cancel queued messages from Recovery. A focused macOS WebKit test with linked SQLite verified retry counter handling, cancellation confirmation, payload removal, preservation of mail beyond the command cutoff, and idempotent replay.
 
 - Site admins can pause and resume recipient queues from the HTML5 Recovery page. The focused macOS WebKit test with linked SQLite verified that each button updates to reflect the saved state and resuming brings forward the next delivery attempt.

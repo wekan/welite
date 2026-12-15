@@ -63,7 +63,7 @@ function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): B
 
 implementation
 
-uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash;
+uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt;
 
 {$I tpl/securityreport.inc}
 {$I tpl/passwordlength.inc}
@@ -583,7 +583,7 @@ end;
 function ControlEmailRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 var Recipient,Action,RequestId,Raw,UserTbl,ControlRaw,ControlTbl,CommandRaw,CommandTbl,
   LeaseTbl,JobTbl,Scope,Guard,Previous,CommandScope,Sql,Value,StampText,JobValue,JobState,JobScope,Hints:string;
-  Rows,Jobs:TWLRows; Job:TWLRow; Doc:TJSONObject; Stamp,Generation:Int64; C:Char;
+  Rows,Jobs:TWLRows; Job:TWLRow; Doc:TJSONObject; Identity:TJSONArray; IdentityHash:string; Stamp,Generation:Int64; C:Char;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -612,6 +612,8 @@ begin
     Exit(Fail(409,'email-recovery-failed'));
   Scope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(Recipient);
   CommandScope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(RequestId);
+  Identity:=TJSONArray.Create([Recipient,Action,Actor]);
+  try IdentityHash:=Sha256Hex(CanonicalHistoryValue(Identity));finally Identity.Free;end;
   Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+CommandTbl+' WHERE '+CommandScope+' LIMIT 2;');
   if Length(Rows)>1 then Exit(Fail(409,'email-recovery-failed'));
   if Length(Rows)=1 then
@@ -619,8 +621,16 @@ begin
     Doc:=DocumentJson(Rows[0][0]);
     try
       Value:=Doc.Get('status','');
-      if (Doc.Get('userId','')=Recipient) and (Doc.Get('action','')=Action) and
-        (Doc.Get('actorId','')=Actor) and ((Value='completed') or (Value='superseded')) then Exit(Success(Value));
+      if (Value='completed') or (Value='superseded') then
+      begin
+        if Doc.Find('compactReceiptVersion')<>nil then
+        begin
+          if (Doc.Count=4) and (Doc.Get('compactReceiptVersion',0)=1) and
+            (Doc.Get('identityHash','')=IdentityHash) then Exit(Success(Value));
+        end
+        else if (Doc.Get('userId','')=Recipient) and (Doc.Get('action','')=Action) and
+          (Doc.Get('actorId','')=Actor) then Exit(Success(Value));
+      end;
     finally Doc.Free;end;
     Exit(Fail(409,'email-recovery-failed'));
   end;
