@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Both shared multiple-release tests passed in macOS WebKit without retries. They verified Product Backlog and card-details edits, per-release counts, History undo and redo, and editing cards with legacy single-release data. [Shared tests](https://github.com/wekan/weddy/commit/5bf13bb15e4463c6d5aed2fb2ebb3aae104ccd10).
+
 - The shared Pivotal Tracker CSV audit passed in macOS WebKit without retries. It verified that export retains the source iteration number and dates and leaves the iteration blank for a finished story without an imported sprint. [Shared test](https://github.com/wekan/weddy/commit/9fd526e525c26a1f7307a5cfb5744a8024f83a17).
 
 - The shared Linear CSV audit passed on macOS WebKit without retries. It verified that export retains the source cycle number, names the invalid start date in the import report, preserves the valid end date, and omits both dates for a reversed range. [Shared test](https://github.com/wekan/weddy/commit/28ecaf3502c1fd8c66499ea706e18e02b88a4828).
