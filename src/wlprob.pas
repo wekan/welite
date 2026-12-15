@@ -1566,8 +1566,8 @@ begin
   if not SharedSettingOn(Db,'disableAllExport') then
     Result:=Result+'<a href="'+Link+'" data-dataset="'+Dataset+'" download>'+HtmlEncode(Words.Text('export-csv','Export CSV'))+'</a>';
   if not Email then
-    Result:=Result+'<button type="button" class="js-welite-activity-retry-all" data-result="'+
-      HtmlAttr(Words.Text('activity-recovery-bulk-result','Cancelled %s, delivered %s, %s older still pending.'))+'">'+
+    Result:=Result+'<button type="button" class="js-welite-activity-retry-all" data-completed="'+
+      HtmlAttr(Words.Text('completed','Completed'))+'" data-pending="'+HtmlAttr(Words.Text('pending','Pending'))+'">'+
       HtmlEncode(Words.Text('activity-recovery-retry-all','Retry all'))+'</button> '+
       '<button type="button" class="js-welite-activity-cancel-old" data-prompt="'+
       HtmlAttr(Words.Text('activity-recovery-cancel-older-prompt','Cancel activity delivery older than how many days?'))+

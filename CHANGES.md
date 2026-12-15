@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery’s Retry all action shows localized completed and pending totals. The macOS WebKit test verified the displayed counts after retrying a queue with invalid and paused intents.
+
 - All 23 Activity Recovery browser tests passed in one macOS WebKit run without retries, including shared SMTP delivery, bulk retry, rebuilding missing plans, timezone scheduling, and assigned-only delivery.
 
 - Activity Recovery requires a live assigned card when delivering to an assigned-only recipient. The macOS WebKit test verified that a saved plan remains pending after card deletion and sends no notification.

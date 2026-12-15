@@ -6581,7 +6581,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     callAsync.apply(null, command).then(function (result) {
       var index = 0;
       var counts = [result.cancelled, result.completed || 0, result.remaining];
-      var summary = button.dataset.result.replace(/%s/g, function () { return counts[index++]; });
+      var summary = button.dataset.result
+        ? button.dataset.result.replace(/%s/g, function () { return counts[index++]; })
+        : button.dataset.completed + ' (' + result.completed + ') · ' + button.dataset.pending + ' (' + result.remaining + ')';
       return up.render({ target: selector, url: window.location.href, history: false }).then(function () {
         document.querySelector(selector + ' .js-welite-activity-bulk-result').textContent = summary;
       });
