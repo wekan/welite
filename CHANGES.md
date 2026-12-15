@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Eight shared import and export audit cases passed in macOS WebKit without retries across the initial and focused runs on both apps. The OpenProject hierarchy test now waits for the imported board through the UI and selects the active-board export. It verifies parent links, dependency direction, and selected export fields. The audit also covers comments, checklists and card fields in six import formats and Jira export field selection. [Shared test](https://github.com/wekan/weddy/commit/0b770573fb432596146ea65b5464cd229cd0908f).
+
 - Site admins can set separate defaults for member full names beside avatars on cards and minicards. Board admins can override each default in Card Settings. All four shared Card Settings cases passed without retries in macOS WebKit on both apps, including live name updates and an explicit board override of the site default.
 
 - The macOS WebKit baseline failure for closed GitLab iterations is resolved. The shared test accepts both report phrasings and verifies that the report explains the missing commitment and close snapshots, no sprint is created, and the supported milestone still imports. All eight GitLab Scrum cases passed without retries on both apps. [Shared test](https://github.com/wekan/weddy/commit/49b90cc).
