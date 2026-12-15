@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All four shared Board Table regressions passed together in macOS WebKit on Weddy and WeLite without retries. They cover label filtering, saved view selection, full-width title wrapping, sorting, and swimlane grouping.
+
 - Board Table fills the available width and lets users wrap long card titles. The shared macOS WebKit test passed on Weddy and WeLite, verifying ellipses before toggling and wrapping after reload. [Shared test](https://github.com/wekan/weddy/commit/1849322b141ae00a39750104cc746ddcda986427).
 
 - Board Table can group cards by swimlane. The shared macOS WebKit test passed on Weddy and WeLite, verifying group headings, card rows, and persistence on reload. [Shared test](https://github.com/wekan/weddy/commit/176a479399727a573a534d1a0e429ed57c26ffb3).
