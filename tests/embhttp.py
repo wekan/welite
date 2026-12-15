@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                     assert status==200 and body==locale_file.read_bytes(),tag
                     status,headers,body=request('GET',f'/sign-in?lang={tag}')
                     assert status==200 and headers['Content-Language']==tag and 'Set-Cookie' not in headers
-                    assert (b'dir="rtl"' in body)==(direction=='rtl'),tag
+                    assert (b'dir="rtl"' in re.search(rb'<html\b[^>]*>', body)[0]) == (direction == 'rtl'), tag
                     label=json.loads(locale_file.read_text())['username']
                     assert label!='Username' and label.encode() in body,(tag,label)
                     words=json.loads(locale_file.read_text())
@@ -102,7 +102,7 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                                      ('/board/attachment?id=missing&card=missing&file=missing','attachment-repair-broken')]:
                         status,headers,body=request('GET',f'{path}&lang={tag}')
                         assert status==404 and headers['Content-Language']==tag and 'Set-Cookie' not in headers
-                        assert (b'dir="rtl"' in body)==(direction=='rtl'),tag
+                        assert (b'dir="rtl"' in re.search(rb'<html\b[^>]*>', body)[0]) == (direction == 'rtl'), tag
                         assert words[key].encode() in body,(tag,key)
                 for tag in ('fi', 'ar'):
                     status,headers,body=request('GET',f'/two-factor/setup?lang={tag}')
@@ -112,6 +112,9 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                     assert words['enrollment-password-instructions'].encode() in body
                 status,headers,body=request('GET','/sign-in?lang=fi')
                 assert status==200 and headers['Content-Language']=='fi'
+                assert b'<option value="af_ZA" lang="af-ZA" dir="ltr">' in body
+                assert b'<option value="ar" lang="ar" dir="rtl">' in body
+                assert b'<option value="fi" lang="fi" dir="ltr" selected="selected">' in body
                 assert json.loads((root/'i18n/data/fi.jsn').read_text())['username'].encode() in body
                 registration=request('POST','/register',dict(username='embedded-user',password='test-password',
                                      confirm='test-password',lang='fi'))

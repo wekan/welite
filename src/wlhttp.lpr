@@ -250,7 +250,9 @@ begin
   for i:=0 to LanguageCount-1 do
   begin
     Language:=LanguageAt(i);
-    Result:=Result+'<option value="'+HtmlAttr(Language.Tag)+'"';
+    Result:=Result+'<option value="'+HtmlAttr(Language.Tag)+'" lang="'+
+      HtmlAttr(StringReplace(Language.Tag,'_','-',[rfReplaceAll]))+'"';
+    if Language.Rtl then Result:=Result+' dir="rtl"' else Result:=Result+' dir="ltr"';
     if Language.Tag=Selected.Tag then Result:=Result+' selected="selected"';
     Result:=Result+'>'+HtmlEncode(Language.Name)+'</option>';
   end;

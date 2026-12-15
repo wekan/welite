@@ -1,5 +1,7 @@
 # ChangeLog
 
+- HTML4 authentication language picker options identify the language and reading direction of each label. The macOS embedded suite verified Afrikaans, Arabic and Finnish option markup and document direction on both SQLite backends.
+
 - Read-only language picker options use hyphenated HTML language tags while retaining their catalog IDs for form submissions. The HTTP suite verified Afrikaans for South Africa on linked and CLI SQLite.
 
 - The read-only board index regression verifies the Acehnese missing-database message, HTTP 404 status and selected left-to-right language option on linked and CLI SQLite.
