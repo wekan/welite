@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression for cross-board card moves is enabled in the test manifest. Both apps verified that moved cards receive a unique finite position and stay visible.
+
 - The 18 card operations cases selected in the local test runs passed in macOS WebKit on both apps, including checkbox toggling and editing, card movement and archiving, and multi-selection updates. [Checkbox test timing fix](https://github.com/wekan/weddy/commit/f0f1a21).
 
 - The test manifest now runs the full card opening and view-mode suite. All 10 cases passed in macOS WebKit on both apps, including mobile Search navigation, full-screen card links and Markdown links in minicard titles.
