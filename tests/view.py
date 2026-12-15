@@ -421,7 +421,7 @@ def http_checks(server, tmp, backend):
             with sqlite3.connect(forecast_db) as conn:
                 conn.execute("UPDATE boards SET settings_json=json_set(COALESCE(settings_json,'{}'),"
                              "'$.allowsForecastOnMinicard',json('true')) WHERE id=?", (board_id,))
-            assert b'js-minicard-forecast" title="50 % by ' in request('GET', route, cookie=owner)[2]
+            assert b'js-minicard-forecast" role="img" aria-label="50 % by ' in request('GET', route, cookie=owner)[2]
             status, _, _, restricted_cookies = request('POST', '/sign-in', {'username': 'stranger', 'password': 'test-password'})
             assert status == 302
             restricted = 'meteor_login_token=' + cookie_value(restricted_cookies, 'meteor_login_token')

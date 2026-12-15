@@ -6721,7 +6721,8 @@ var Forecast: TCardForecast; Enough: Boolean;
 begin
   Result := '';
   if not ViewForecast(Db, UserId, BoardId, CardId, Shows, Forecast, Enough) or not Enough then Exit;
-  Result := '<div class="badge minicard-forecast js-minicard-forecast" title="' + HtmlAttr(ForecastCaption(Words, Forecast)) +
+  Result := '<div class="badge minicard-forecast js-minicard-forecast" role="img" aria-label="' + HtmlAttr(ForecastCaption(Words, Forecast)) +
+    '" title="' + HtmlAttr(ForecastCaption(Words, Forecast)) +
     '"><span class="badge-icon"><i class="fa fa-line-chart" aria-hidden="true"></i></span>' +
     '<span class="badge-text">' + E(ForecastDateText(Forecast.P85)) + '</span></div>';
 end;
