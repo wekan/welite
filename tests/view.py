@@ -4623,6 +4623,24 @@ end.
     print('PASS: Activity Recovery rejects malformed control state')
 
     with sqlite3.connect(db_path) as conn:
+        conn.execute('CREATE TABLE test_recovery_leases (_ferretdb_sjson TEXT NOT NULL)')
+        conn.execute('INSERT INTO _ferretdb_collections VALUES(?,?,?)',
+                     ('activityNotificationLeases', 'test_recovery_leases', '{}'))
+        for expires_at in (0, int((time.time() + 60) * 1000)):
+            conn.execute('INSERT INTO test_recovery_leases VALUES(?)',
+                         (json.dumps(dict(_id=intent['_id'], expiresAt=expires_at)),))
+        conn.commit()
+        snapshot = json.loads(report())
+        assert snapshot['total'] == len(snapshot['rows']) == 1
+        assert snapshot['rows'][0]['status'] == 'processing'
+        assert snapshot['rows'][0]['canControl'] is False
+        conn.execute("DELETE FROM test_recovery_leases WHERE json_extract(_ferretdb_sjson,'$.expiresAt')>0")
+        conn.commit()
+        row = json.loads(report())['rows'][0]
+        assert row['status'] == 'pending' and row['canControl'] is True
+    print('PASS: Activity Recovery counts an intent once with overlapping leases')
+
+    with sqlite3.connect(db_path) as conn:
         conn.execute(f"""UPDATE "{table}" SET _ferretdb_sjson=json_set(_ferretdb_sjson,'$.checksum',?)
                          WHERE json_extract(_ferretdb_sjson,'$._id')=?""", ('0' * 64, plan_id))
     assert json.loads(report())['rows'][0]['status'] == 'inconsistent'

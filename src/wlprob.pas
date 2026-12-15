@@ -467,7 +467,7 @@ begin
     Jobs:='SELECT NULL AS uid,NULL AS expires WHERE 0';
     if CollectionTable(Db,'activityNotificationLeases',Raw,CellTable) then
       Jobs:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,'+
-        'json_extract(_ferretdb_sjson,''$.expiresAt'') AS expires FROM '+CellTable;
+        'max(json_extract(_ferretdb_sjson,''$.expiresAt'')) AS expires FROM '+CellTable+' GROUP BY uid';
     ActivityTable:='';
     Activities:='SELECT NULL AS uid,NULL AS doc WHERE 0';
     if CollectionTable(Db,'activities',Raw,ActivityTable) then
