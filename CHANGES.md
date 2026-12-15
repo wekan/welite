@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only export page now keeps the language picker available when a requested card is missing. The macOS WebKit suite switched the HTTP 404 page to English and verified that the archive and requested card stayed selected on both SQLite backends.
+
 - The read-only archive error page offers a language picker when a requested archive is missing. The macOS WebKit suite switched the error from Arabic to English while preserving a Unicode filename with a plus sign and the HTTP 404 status.
 
 - The read-only board index keeps its language picker available when the selected domain has no readable database. The cookie-free macOS WebKit suite switched the error from Arabic to English, kept the same domain and verified HTTP 404 in both languages on linked and CLI SQLite.

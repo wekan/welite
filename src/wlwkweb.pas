@@ -1500,7 +1500,8 @@ begin
       Card := ArchiveObject(WKArr(Board, 'cards'), CardId);
       if Card = nil then
         Send(aResponse, P, Title, Crumbs(P, [Link(P, '/wekan/archive', Query, Title)]) +
-          '<p>' + W(P, 'field-link-not-found', 'Card not found.') + '</p>', 404)
+          '<p>' + W(P, 'field-link-not-found', 'Card not found.') + '</p>' +
+          DataLanguagePicker(P, aRequest, '/wekan/archive'), 404)
       else
         Send(aResponse, P, WKStr(Card, 'title'), Crumbs(P, [Link(P, '/wekan/archive', Query, Title)]) +
           '<h1>' + HtmlEncode(WKStr(Card, 'title')) + '</h1>' + ArchiveCardDetails(P, Board, Card) +

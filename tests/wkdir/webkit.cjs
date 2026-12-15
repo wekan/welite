@@ -217,6 +217,23 @@ async function check() {
       assert.equal(archiveError.status(), 404);
       assert.equal(archiveError.headers()['content-language'], 'en');
       assert.equal(new URL(page.url()).searchParams.get('archive'), 'Missing + sää.zip');
+      const missingCard = new URL(start);
+      missingCard.pathname = '/wekan/archive';
+      missingCard.searchParams.set('root', '0');
+      missingCard.searchParams.set('archive', 'Example board.zip');
+      missingCard.searchParams.set('card', 'absent-card');
+      assert.equal((await page.goto(missingCard.href)).status(), 404);
+      const missingCardPicker = page.locator('form[action="/wekan/archive"]').filter({ has: page.locator('select[name="lang"]') });
+      await missingCardPicker.locator('select').selectOption('en');
+      const [cardError] = await Promise.all([
+        page.waitForNavigation(),
+        missingCardPicker.locator('input[type="submit"]').click(),
+      ]);
+      assert.equal(cardError.status(), 404);
+      assert.equal(cardError.headers()['content-language'], 'en');
+      const missingCardQuery = new URL(page.url()).searchParams;
+      assert.equal(missingCardQuery.get('archive'), 'Example board.zip');
+      assert.equal(missingCardQuery.get('card'), 'absent-card');
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {
