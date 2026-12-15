@@ -42,6 +42,7 @@ function PasswordChangeRequired(Db: TWLDb; const UserId: string): Boolean;
 procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 // The page: the minimum and its enforcement, and the report by Filter
 // (short, fixed or all) and Search, ten rows a page.
+function PasswordLengthCSV(Db:TWLDb):string;
 function PasswordLengthContent(Db: TWLDb; Words: TWLTranslator; const Lang: string; Query: TStrings): string;
 // The page's Save: MinLength 1 to 256 (empty takes the environment's back),
 // Enforce 'true' or not. False for a minimum out of range.
@@ -389,6 +390,23 @@ begin
   if (V <> nil) and (V.JSONType = jtString) then Result := StringReplace(Copy(V.AsString, 1, 16), 'T', ' ', []);
 end;
 
+function PasswordLengthCSV(Db:TWLDb):string;
+var Raw,Tbl:string; Rows:TWLRows; Row:TWLRow;
+begin
+  Result:='status,accounts,logins,first observed at,last observed at'+#13#10;
+  if not CollectionTable(Db,'shortPasswordLogins',Raw,Tbl) then Exit;
+  Rows:=Db.Query('SELECT status,count(*),COALESCE(sum(logins),0),'+
+    'COALESCE(strftime(''%Y-%m-%dT%H:%M:%fZ'',min(firstAt)/1000.0,''unixepoch''),''''),'+
+    'COALESCE(strftime(''%Y-%m-%dT%H:%M:%fZ'',max(lastAt)/1000.0,''unixepoch''),'''') FROM ('+
+    'SELECT CASE WHEN json_type(_ferretdb_sjson,''$.fixedAt'') IN (''integer'',''real'') THEN ''fixed'' ELSE ''short'' END AS status,'+
+    'CASE WHEN json_type(_ferretdb_sjson,''$.count'') IN (''integer'',''real'') THEN CAST(json_extract(_ferretdb_sjson,''$.count'') AS INTEGER) ELSE 0 END AS logins,'+
+    'CASE WHEN json_type(_ferretdb_sjson,''$.firstAt'') IN (''integer'',''real'') THEN json_extract(_ferretdb_sjson,''$.firstAt'') END AS firstAt,'+
+    'CASE WHEN json_type(_ferretdb_sjson,''$.at'') IN (''integer'',''real'') THEN json_extract(_ferretdb_sjson,''$.at'') END AS lastAt '+
+    'FROM '+Tbl+' WHERE COALESCE(json_type(_ferretdb_sjson,''$.fixedAt''),''null'') IN (''null'',''integer'',''real'')) '+
+    'GROUP BY status ORDER BY status;');
+  for Row in Rows do Result:=Result+Row[0]+','+Row[1]+','+Row[2]+','+Row[3]+','+Row[4]+#13#10;
+end;
+
 function PasswordLengthContent(Db: TWLDb; Words: TWLTranslator; const Lang: string; Query: TStrings): string;
 const PER = 10;
 var Data, Row, Doc: TJSONObject; Rows, Filters: TJSONArray; Filter, Search, Raw, Tbl, Where, Needle, Value: string;
@@ -406,7 +424,7 @@ begin
   if Page < 1 then Page := 1;
   PasswordPolicy(Db, MinLength, Enforce);
   Data := TJSONObject.Create(['L', Lang, 'MinLength', MinLength, 'Enforce', Enforce, 'Saved', Query.Values['saved'] <> '',
-    'Filter', Filter, 'Search', Search]);
+    'Filter', Filter, 'Search', Search, 'ExportDisabled', SharedSettingOn(Db,'disableAllExport')]);
   try
     if Query.Values['error'] <> '' then
       Data.Add('SaveError', Words.Text('password-min-length', 'Minimum password length') + ': 1 - 256');

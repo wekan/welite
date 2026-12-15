@@ -20,7 +20,9 @@ const TPL_PASSWORDLENGTH =
 'lass="password-length-saved">{{t $.L "password-length-saved"}}</span>{{ end }}{{ if .SaveError }}<p c' +
 'lass="error password-length-error">{{.SaveError}}</p>{{ end }}{{ if .FromEnvironment }}<p class="desc' +
 'ription">{{t $.L "password-length-from-environment"}}</p>{{ end }}</li></ul></form><section class="pa' +
-'ssword-length-report"><p class="quiet">{{t $.L "password-length-report-desc"}}</p><form class="table-' +
+'ssword-length-report"><p class="quiet">{{t $.L "password-length-report-desc"}}</p>' +
+'{{ if not .ExportDisabled }}<a href="/api/admin/export/password-length.csv" download>{{t $.L "export-csv"}}</a>{{ end }}' +
+'<form class="table-' +
 'page-controls" method="get" action="/admin/problems/password-length"><input class="js-table-page-sear' +
 'ch" type="search" name="q" value="{{.Search}}" placeholder="{{t $.L `search`}}" aria-label="{{t $.L `' +
 'search`}}"/><select class="js-table-page-filter" id="password-length-status" name="filter" data-filte' +

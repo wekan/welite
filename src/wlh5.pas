@@ -20842,7 +20842,7 @@ begin
   if not (((Length(Parts)=4) and (Parts[0]='b') and (Parts[3]='notifications')) or (HistoryBoard <> '') or (Path = '/profile/history') or (Path = '/') or (Path = '/sign-in') or (Path = '/register') or (Path = '/board') or (Path = '/board/card') or
     (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/shortcuts') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
-    (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
+    (Path = '/api/admin/export/password-length.csv') or (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
     (Path = '/profile') or (Path = '/profile/password') or (Path = '/language/popup')) then Exit;
   // A session in the URL is the HTML4 view's: that page keeps its own view.
   if Request.QueryFields.Values['sessionId'] <> '' then Exit;
@@ -20919,6 +20919,37 @@ begin
       Content := GlobalSearchContent(T.Db, Words, S.UserId, Request.QueryFields.Values['q'],
         Min(Max(StrToIntDef(Request.QueryFields.Values['page'], 1), 1), 100000));
       Send(200, Page(Request, Language, Words, S, Title, '', Content));
+      Exit;
+    end;
+    if Path='/api/admin/export/password-length.csv' then
+    begin
+      if SharedSettingOn(T.Db,'disableAllExport') then Send(403,'Export is disabled by the administrator.')
+      else
+      begin
+        Title:=Request.QueryFields.Values['authToken'];
+        if Title<>'' then
+        begin
+          S.UserId:='';
+          SignedIn:=(Length(Title)<=10000) and ValidateLoginToken(T.Db,Request,Title,S.UserId);
+        end;
+        if not SignedIn then Send(401,'Unauthorized')
+        else if not IsSiteAdmin(T.Db,S.UserId) then Send(403,'Forbidden')
+        else
+        begin
+          Response.Code:=200;
+          Response.ContentType:='text/csv; charset=utf-8';
+          Response.SetCustomHeader('Content-Disposition','attachment; filename="wekan-password-length.csv"');
+          Response.SetCustomHeader('Cache-Control','no-store');
+          Response.ContentStream:=TStringStream.Create(PasswordLengthCSV(T.Db));
+          try
+            Response.ContentLength:=Response.ContentStream.Size;
+            SendResponse(Response);
+          finally
+            Response.ContentStream.Free;
+            Response.ContentStream:=nil;
+          end;
+        end;
+      end;
       Exit;
     end;
     // Admin Panel / Problems / Password length (wlprob), a site admin's.
