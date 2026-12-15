@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verified that dragging a card away from the board edges leaves the lane, board canvas and page scroll positions unchanged. [Shared test](https://github.com/wekan/weddy/commit/d0821413d6ac99ba299e92c2139ed7ca20d62604).
+
 - The shared macOS WebKit regression verified that cards can be moved into and out of a reopened list after repeated collapses and reloads. Both moves were verified in stored card data. [Shared test](https://github.com/wekan/weddy/commit/b072fc1).
 
 - The shared macOS WebKit tests held the card move request open and verified that the card appeared exactly once in its destination, both across lists and when reordering within a list. The tests also verified the saved order after releasing the request. [Shared test](https://github.com/wekan/wekan/commit/9d9761dd499cbc2297ceea3abac477857cb60ba3).
