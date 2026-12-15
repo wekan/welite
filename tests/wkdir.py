@@ -725,6 +725,9 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
 
         status, headers, partial = request('GET', grain_download, extra_headers={'Range': 'bytes=2-6'})
         assert status == 206 and partial == wkfix.TEXT[2:7]
+        assert headers['Content-Disposition'].startswith('attachment;')
+        assert 'notes.txt' in headers['Content-Disposition']
+        assert headers['Content-Type'] == 'application/octet-stream'
         assert headers['Accept-Ranges'] == 'bytes' and headers['Content-Range'] == f'bytes 2-6/{len(wkfix.TEXT)}'
         offset = len(wkfix.TEXT) // 2
         status, headers, remainder = request('GET', grain_download, extra_headers={'Range': f'bytes={offset}-'})
