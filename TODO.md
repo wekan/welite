@@ -234,8 +234,8 @@ so a WeKan link opens the same page in WeLite.
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in String Template fields on
   hosts without PCRE2. Extend global captured alternatives beyond the
-  verified nested multiline cases in CHANGES.md, including patterns
-  beyond the current search budget.
+  verified nested multiline cases in CHANGES.md. Extend coverage beyond the
+  separate search budget for global alternatives.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
   Extend repeat coverage beyond the current subject-length and memory budgets.

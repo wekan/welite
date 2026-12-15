@@ -1332,7 +1332,8 @@ var
   end;
 
   function ReplaceAlternatives(const SourcePattern:string):Boolean;
-  const NewlineScalars:array[0..7] of Integer=(0,10,11,12,13,$85,$2028,$2029);
+  const GlobalAlternativeSearchLimit=16*1024*1024;
+    NewlineScalars:array[0..7] of Integer=(0,10,11,12,13,$85,$2028,$2029);
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine,Cursor,MatchEnd,SearchBytes,BranchCaptureShift:Integer;
     Pattern,Directive,Separator,BSRDirective:string;
     Parts,Names:TStringArray; Counts:array of Integer;
@@ -1681,8 +1682,9 @@ var
         SearchBytes:=0;
         Start:=SearchByte;
         repeat
-          Inc(SearchBytes,Length(Value));
-          if SearchBytes>OutputLimit then Exit;
+          // Each pass can revisit the full subject when selecting an alternative.
+          Inc(SearchBytes,2*Length(Value));
+          if SearchBytes>GlobalAlternativeSearchLimit then Exit;
           if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+'$&'+Marker,Candidate,Start,OuterNames,OuterCaptureInBranch) then Exit;
           MatchAt:=Pos(Marker,Candidate);
           if MatchAt=0 then
