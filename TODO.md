@@ -288,7 +288,7 @@ The design above remains the acceptance criteria. Move verified items to [CHANGE
 Platform and browser claims require testing on those targets.
 
 - [ ] Implement and verify FerretDB SQLite interoperability from the actual storage format.
-  Verify shutdown controls on the remaining platforms.
+  Verify shutdown controls on the remaining platforms beyond the verified macOS and Linux Unix signal paths.
   Remaining compatibility work includes explicit type changes, normalized
   typed migration and validation, and settings API parity beyond the
   supported settings and OpenProject dropdown metadata,

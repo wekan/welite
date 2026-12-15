@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS shutdown suite passed with linked and CLI SQLite. SIGTERM and SIGINT exited cleanly with idle, busy and partial HTTP connections. The suite also verified immediate restart and database integrity.
+
 - Shared macOS WebKit coverage verified that undo restores a null custom field, redo restores its multiline Unicode value, and restoring an earlier History row replaces a later REST edit. The regression passed on Weddy and WeLite.
 
 - All 22 shared History field tests passed in macOS WebKit on Weddy and WeLite. The run included restoring the minicard list-title preference and checking that an invalid spent-time correction is rejected.
