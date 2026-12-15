@@ -1480,6 +1480,7 @@ def http_checks(server, tmp, backend):
         assert status == 200 and b'checklist-progress-bar-container' in page and b'50%' in page
         assert [i['isFinished'] for i in [c for c in checklists() if c['_id'] == cl['_id']][0]['items']] == [True, False]
         assert badge_text + b'>1/2</span>' in shown()
+        assert b'role="img" aria-label="Checklists: 1/2"' in shown()
         second_toggle = '%s/%s/items/%s/toggle' % (base, cl['_id'], cl['items'][1]['_id'])
         assert request('POST', second_toggle, {}, cookie=owner)[0] == 200
         completed = shown()

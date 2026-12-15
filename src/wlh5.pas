@@ -6877,8 +6877,9 @@ begin
       'HAVING COUNT(l.id)>0;');
     if Length(R) > 0 then
       Result := Result + '<div class="badge' + IfThen((R[0][0] <> '0') and (R[0][0] = R[0][1]), ' is-finished', '') +
+        '" role="img" aria-label="' + HtmlAttr(Words.Text('checklists', 'Checklists') + ': ' + R[0][1] + '/' + R[0][0]) +
         '" title="' + HtmlAttr(Words.Text('checklists', 'Checklists')) + '"><span class="badge-icon">' +
-        '<i class="fa fa-check-square-o"></i></span><span class="badge-text check-list-text">' +
+        '<i class="fa fa-check-square-o" aria-hidden="true"></i></span><span class="badge-text check-list-text">' +
         E(R[0][1]) + '/' + E(R[0][0]) + '</span></div>';
   end;
   Piece('checklistCount');
