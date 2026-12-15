@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Editing a linked card title updates both the link and its source when the user can edit both boards. The complete linked-card reload and title-edit regression passed in macOS WebKit.
+
 - Opened linked cards show read-only custom fields from readable source cards. The macOS WebKit reload runs verified a source text field in both apps.
 
 - Opened linked cards show locations from readable source cards when the board allows locations. The macOS WebKit reload runs verified the source location and sticker in both apps.

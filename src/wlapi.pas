@@ -23410,7 +23410,7 @@ begin
 end;
 
 function RenameViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out Error:string):Integer;
-var Scope,Stamp,Title_,Old:string;
+var Scope,Stamp,Title_,Old,SourceBoard,SourceCard,SourceScope,SourceOld,SourceSql:string;
 begin
   Error:='';
   // A title may be cleared (WeKan's card details), and is kept without the
@@ -23424,10 +23424,25 @@ begin
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
   Stamp:=QuotedStr(NowIso);
   Old:=CardTextOf(T.Db,CardId,'title');
-  if not T.Db.Exec('BEGIN IMMEDIATE; '+CardTextActivitySql(T.Db,UserId,BoardId,CardId,Scope,'title',Title_)+'UPDATE cards SET title='+QuotedStr(Title_)+',modifiedAt='+Stamp+
+  SourceSql:='';
+  if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+' AND type=''cardType-linkedCard'';'))>0 then
+  begin
+    if not ViewCardSource(T.Db,BoardId,CardId,SourceBoard,SourceCard) then
+    begin Error:='Card not found';Exit(404);end;
+    if not BoardCanWrite(T.Db,UserId,SourceBoard) then
+    begin Error:='Board access forbidden';Exit(403);end;
+    SourceScope:='id='+QuotedStr(SourceCard)+' AND boardId='+QuotedStr(SourceBoard)+' AND deletedAt IS NULL';
+    SourceOld:=CardTextOf(T.Db,SourceCard,'title');
+    SourceSql:=CardTextActivitySql(T.Db,UserId,SourceBoard,SourceCard,SourceScope,'title',Title_)+
+      'UPDATE cards SET title='+QuotedStr(Title_)+',modifiedAt='+Stamp+',dateLastActivity='+Stamp+
+      ' WHERE '+SourceScope+'; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+SourceScope+
+      ' AND title='+QuotedStr(Title_)+')=1 THEN 1 ELSE json(''Source card rename failed'') END; ';
+  end;
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+SourceSql+CardTextActivitySql(T.Db,UserId,BoardId,CardId,Scope,'title',Title_)+'UPDATE cards SET title='+QuotedStr(Title_)+',modifiedAt='+Stamp+
     ',dateLastActivity='+Stamp+' WHERE '+Scope+'; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+
     ' AND title='+QuotedStr(Title_)+')=1 THEN 1 ELSE json(''Card rename failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not rename card';Exit(500);end;
+  if SourceSql<>'' then RecordCardTextHistory(T.Db,UserId,SourceBoard,SourceCard,'title',SourceOld,Title_);
   RecordCardTextHistory(T.Db,UserId,BoardId,CardId,'title',Old,Title_);
   Result:=200;
 end;
