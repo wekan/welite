@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Org mode exports include assigned sprint names in card notes when Scrum is selected. Three shared macOS WebKit tests passed on each app for independent field selection, omission of cancelled and other-board sprints, and existing planning and custom field behavior. [Tests](https://github.com/wekan/weddy/commit/80b7b5a0276eca4d6c43478e1e22fece99c2589d).
+
 - Taskwarrior JSON exports include assigned sprint names in the WeKan description field when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing Taskwarrior import workflow. [Tests](https://github.com/wekan/weddy/commit/88e4c877d801627ddda9b6cb37788ee4145bc754).
 
 - TickTick CSV exports include assigned sprint names in task content when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing TickTick backup workflow. [Tests](https://github.com/wekan/weddy/commit/2db2407f85cebac5c5c0e3c4e4ed826fa9845a2b).

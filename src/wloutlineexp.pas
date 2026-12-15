@@ -3548,7 +3548,7 @@ function OrgModeBoard(Board: TJSONObject): string;
 var Lines, ListNames, LabelNames, ListTitles: TStringList;
   Spaces, ClosedList, PropertySeparators: TRegExpr;
   Lists, Cards, CardLabels, Checklists, Items, Fields, Values, Options: TJSONArray;
-  Card, Checklist, Item, Field, Entry, Settings: TJSONObject;
+  Card, Checklist, Item, Field, Entry, Settings, SprintNames: TJSONObject;
   Value: TJSONData;
   ListTitle, Title, Tag, Tags, Priority, State, Plan, Stamp, Repeater, Description, Line, Name, FieldText: string;
   I, J, K, N, L, FirstItem, PropertyStart: Integer;
@@ -3575,6 +3575,7 @@ begin
   Spaces := TRegExpr.Create('(' + WhiteSpace + ')+');
   ClosedList := TRegExpr.Create(TerminalList);
   PropertySeparators := TRegExpr.Create('(' + WhiteSpace + '|:)+');
+  SprintNames := ExportSprintNames(Board);
   try
     ListNames.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
@@ -3690,7 +3691,7 @@ begin
           Lines.Insert(PropertyStart, '   :PROPERTIES:');
           Lines.Add('   :END:');
         end;
-        Description := Card.Get('description','');
+        Description := AppendExportSprint(Card.Get('description',''),Card,SprintNames);
         if Description <> '' then
         begin
           Description := StringReplace(Description, #13#10, #10, [rfReplaceAll]);
@@ -3719,6 +3720,7 @@ begin
     Lines.LineBreak := #10;
     Result := Lines.Text;
   finally
+    SprintNames.Free;
     PropertySeparators.Free;
     ClosedList.Free;
     Spaces.Free;
