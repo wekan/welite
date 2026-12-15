@@ -599,7 +599,7 @@ function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string
 procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
 
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
-  const ActivityType,MemberId,OldListId:string):TStringArray;
+  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject=nil):TStringArray;
 
 implementation
 uses wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
@@ -23543,9 +23543,9 @@ end;
 // Nothing when Admin Panel turned notifications off (#5820), and only once
 // the activity is there: a statement that wrote none notifies nobody.
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
-  const ActivityType,MemberId,OldListId:string):TStringArray;
+  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject):TStringArray;
 var Participants,Watchers,Scoped,Watching,Tracking,Members,Names:TStringArray;R:TWLRows;i,j:Integer;
-  WatchedListId:string; Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
+  WatchedListId,SnapshotField:string; Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
 begin
   Result:=nil;Participants:=nil;Watchers:=nil;Scoped:=nil;Watching:=nil;Tracking:=nil;Members:=nil;
   if (BoardId='') or SharedSettingOn(Db,'disableNotifications') then Exit;
@@ -23569,7 +23569,26 @@ begin
       end;
     finally Doc.Free;end;
   end;
-  if CardId<>'' then
+  if RemovedCard<>nil then
+  begin
+    AddId(Participants,RemovedCard.Get('userId',''));
+    for SnapshotField in ['members','assignees','watchers'] do
+    begin
+      Arr:=RemovedCard.Find(SnapshotField);
+      if not (Arr is TJSONArray) then Continue;
+      for i:=0 to TJSONArray(Arr).Count-1 do
+        if TJSONArray(Arr).Items[i] is TJSONString then
+        begin
+          if SnapshotField='watchers' then
+          begin
+            AddId(Scoped,TJSONArray(Arr).Items[i].AsString);
+            AddId(Watchers,TJSONArray(Arr).Items[i].AsString);
+          end
+          else AddId(Participants,TJSONArray(Arr).Items[i].AsString);
+        end;
+    end;
+  end
+  else if CardId<>'' then
   begin
     AddRows(Participants,Db.Query('SELECT userId FROM cards WHERE id='+QuotedStr(CardId)+';'));
     AddRows(Participants,Db.Query('SELECT userId FROM card_members WHERE cardId='+QuotedStr(CardId)+';'));

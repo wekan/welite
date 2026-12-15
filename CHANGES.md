@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery uses the saved card snapshot to find participants and watchers when rebuilding a tray plan for a removed card. Three macOS WebKit tests passed, including delivery to a watcher from the snapshot after card removal.
+
 - Activity Recovery includes watchers of the previous list when rebuilding a missing plan for a list move. The macOS WebKit test verified tray delivery to a previous-list watcher and completion of the intent.
 
 - When Activity Recovery builds a missing plan, it resolves each watcher’s tray preference before retrying. Two macOS WebKit tests passed, including delivery to an opted-in watcher alongside an opted-out watcher and rollback when a saved plan’s recipient later opts out.

@@ -1085,7 +1085,7 @@ function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; o
 var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Controls,Leases,Scope,Guard,
   ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql,PlanSql,RecipientId,CommentText,TrayPreference:string;
   IntentRows,PlanRows,SourceRows:TWLRows;
-  Intent,Plan,Receipt,Activity:TJSONObject; Recipients:TJSONArray; Comments:TWLRows; Field:TJSONData; SupportedPlan:Boolean;
+  Intent,Plan,Receipt,Activity,RemovedCard:TJSONObject; Recipients:TJSONArray; Comments:TWLRows; Field:TJSONData; SupportedPlan:Boolean;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -1140,6 +1140,9 @@ begin
       if Length(PlanRows)=0 then
       begin
         Activity:=Intent.Objects['activity'];
+        RemovedCard:=nil;
+        if Intent.Find('removedCardRecipients') is TJSONObject then
+          RemovedCard:=TJSONObject(Intent.Find('removedCardRecipients'));
         if (Activity.Get('boardId','')<>'') and SharedSettingOn(Db,'disableNotifications') then
           Exit(Fail(409,'activity-recovery-disabled'));
         CommentText:='';
@@ -1160,7 +1163,7 @@ begin
           if Activity.Get('boardId','')<>'' then TrayPreference:=RecoveryPreference(Db,Activity.Get('boardId',''),'Tray');
           for RecipientId in ActivityTrayRecipients(Db,Dispatch,Activity.Get('boardId',''),
             Activity.Get('listId',''),Activity.Get('cardId',''),CommentText,
-            Activity.Get('activityType',''),Activity.Get('memberId',Activity.Get('assigneeId','')),Activity.Get('oldListId','')) do
+            Activity.Get('activityType',''),Activity.Get('memberId',Activity.Get('assigneeId','')),Activity.Get('oldListId',''),RemovedCard) do
             Recipients.Add(TJSONObject.Create(['userId',RecipientId,'tray',
               Length(Db.Query('SELECT 1 FROM users WHERE id='+Q(RecipientId)+' AND '+TrayPreference+';'))=1,
               'email',TJSONNull.Create]));
