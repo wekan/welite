@@ -4626,12 +4626,30 @@ end;
 procedure WriteExternalWorkbook(Output:TStream; const T:TWLTenant; const BoardId,Format:string;
   Payload:TJSONObject; const Fields:string; Anonymize:Boolean=False);
 var Workflow:TJSONObject;
+
+  procedure AddSprintNames;
+  var SprintNames,Card:TJSONObject; I:Integer; Description:string;
+  begin
+    SprintNames:=ExportSprintNames(Payload);
+    try
+      for I:=0 to Payload.Arrays['cards'].Count-1 do
+      begin
+        Card:=Payload.Arrays['cards'].Objects[I];
+        Description:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
+        if Description<>'' then Card.Strings['description']:=Description;
+      end;
+    finally SprintNames.Free;end;
+  end;
+
 begin
   if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
+  if (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
   if Format<>'wrike' then
   begin
     if Anonymize then AnonymizeBoardUsers(Payload);
     FilterBoardExportFields(Payload,Fields,True,Format='planner',True);
+    AddSprintNames;
   end;
   case Format of
     'planner': WritePlannerDocument(Output,Payload);
@@ -4644,6 +4662,7 @@ begin
         try
           if Anonymize then AnonymizeBoardUsers(Payload,Workflow);
           FilterBoardExportFields(Payload,Fields,True,False,True);
+          AddSprintNames;
           WriteWrikeDocument(Output,Payload,Workflow);
         finally Workflow.Free; end;
       end;
