@@ -48,6 +48,7 @@ procedure ApiMyCards(aRequest:TRequest;aResponse:TResponse);
 procedure ApiUser(aRequest: TRequest; aResponse: TResponse);
 function SaveAdminGroupNames(Db:TWLDb; const Actor,Kind,Id,DisplayName,ShortName:string):Boolean;
 function SetGroupFeature(Db:TWLDb; const Actor,Kind,Id,Field:string; Enabled:Boolean):Boolean;
+function AddAdminGroupMember(Db:TWLDb; const Actor,Kind,Id,Username:string):Boolean;
 function SyncUserGroups(Db:TWLDb; const Actor,UserId,Kind:string; Names:TJSONArray):Boolean;
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;
 procedure ApiOrgFeatures(aRequest:TRequest;aResponse:TResponse);
@@ -1873,6 +1874,46 @@ begin
   if Enabled and (Field=Kind+'PropagateMembersToBoards') then
     Sql:=Sql+GroupPropagationSql(Db,TableName,Scope,Kind);
   Sql:=Sql+' COMMIT;';
+  Result:=Db.Exec(Sql);
+  if not Result then Db.Exec('ROLLBACK;');
+end;
+
+function AddAdminGroupMember(Db:TWLDb; const Actor,Kind,Id,Username:string):Boolean;
+var Groups,Users,GroupTable,UserTable,Scope,UserScope,Guard,Sql,Path,Expression,UserId:string;
+  Rows:TWLRows;
+begin
+  Result:=False;
+  if ((Kind<>'org') and (Kind<>'team')) or (Id='') or (Username='') or (Pos(#0,Username)>0) then Exit;
+  Groups:=GroupStorage(Db,Kind);
+  Users:=GroupStorage(Db,'users');
+  if (Groups='') or (Users='') then Exit;
+  GroupTable:='"'+StringReplace(Groups,'"','""',[rfReplaceAll])+'"';
+  UserTable:='"'+StringReplace(Users,'"','""',[rfReplaceAll])+'"';
+  UserScope:='json_extract(_ferretdb_sjson,''$.username'')='+QuotedStr(Username)+
+    ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+  Rows:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id'') FROM '+UserTable+' WHERE '+UserScope+' LIMIT 2;');
+  if Length(Rows)<>1 then Exit;
+  UserId:=Rows[0][0];
+  UserScope:=UserScope+' AND json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(UserId);
+  Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+
+    ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+  Guard:='EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Actor)+' AND isAdmin=1 AND loginDisabled=0)'+
+    ' AND (SELECT count(*) FROM '+UserTable+' WHERE '+UserScope+')=1'+
+    ' AND (SELECT count(*) FROM '+GroupTable+' WHERE '+Scope+')=1';
+  Path:=QuotedStr('$.'+Kind+'s');
+  Expression:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),'+Path+',json_insert(CASE WHEN '+
+    'json_type(_ferretdb_sjson,'+Path+')=''array'' THEN json_extract(wl_plain(json(_ferretdb_sjson)),'+Path+
+    ') ELSE json(''[]'') END,''$[#]'',json_object('+QuotedStr(Kind+'Id')+','+QuotedStr(Id)+','+
+    QuotedStr(Kind+'DisplayName')+',(SELECT json_extract(_ferretdb_sjson,'+QuotedStr('$.'+Kind+'DisplayName')+
+    ') FROM '+GroupTable+' WHERE '+Scope+')))),json(_ferretdb_sjson),''{}'')';
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+AuthSourceCondition(Db)+' AND '+Guard+
+    ' THEN 1 ELSE json(''Group membership scope changed'') END; UPDATE '+UserTable+
+    ' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Users)+')=''blob'' THEN jsonb('+Expression+
+    ') ELSE '+Expression+' END WHERE '+UserScope+
+    ' AND NOT EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,'+Path+') WHERE json_extract(value,'+
+    QuotedStr('$.'+Kind+'Id')+')='+QuotedStr(Id)+');';
+  Sql:=Sql+GroupPropagationSql(Db,GroupTable,Scope+' AND changes()=1 AND json_type(_ferretdb_sjson,'+
+    QuotedStr('$.'+Kind+'PropagateMembersToBoards')+')=''true''',Kind,UserId)+' COMMIT;';
   Result:=Db.Exec(Sql);
   if not Result then Db.Exec('ROLLBACK;');
 end;

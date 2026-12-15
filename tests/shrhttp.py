@@ -2149,6 +2149,20 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert rename_group('Renamed Group','renamed-short')==303
                     assert client.find(group,group_id)[0]==dict(before,**{
                         group+'DisplayName':'Renamed Group',group+'ShortName':'renamed-short'})
+                    def add_group_member(username):
+                        parser=Forms()
+                        parser.feed(request('GET',people_url)[2].decode())
+                        payload=next(data for path,data in parser.forms if path=='/admin/people' and
+                                     data.get('action')=='group-member-add' and data.get('groupId')==group_id)
+                        return request('POST','/admin/people',urlencode(dict(payload,username=username)))[0]
+                    assert add_group_member('missing-group-user')==400
+                    for attempt in range(2):
+                        assert add_group_member('fixture-admin')==303
+                    linked=client.find('users','fixture-admin')[0][group+'s']
+                    assert linked==[{group+'Id':group_id,group+'DisplayName':'Renamed Group'}],linked
+                    client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
+                        'u':{'$unset':{group+'s':''}}}]})
+                print('PASS: People forms assign existing users to organizations and teams without duplicates')
                 print('PASS: People forms create and rename organizations and teams and reject duplicate short names')
                 print('PASS: native People forms save individual and bulk organization and team feature flags')
                 if os.environ.get('WELITE_UI')=='1':

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site administrators can add existing users to organizations and teams by username from the People panel. The linked SQLite HTTP suite verified both forms, rejection of unknown users and duplicate-free repeated submissions.
+
 - Site administrators can edit organization and team display and short names in the People panel without JavaScript. The linked SQLite HTTP suite verified both renames, preservation of the rest of the group record, and rejection of duplicate short names.
 
 - Site administrators can create organizations and teams from the People panel without JavaScript. The linked SQLite HTTP suite verified creation through both forms, rejection of empty names and duplicate short names, and listing the new records.

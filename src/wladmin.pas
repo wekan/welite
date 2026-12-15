@@ -291,7 +291,8 @@ begin
       HtmlEncode(Words.Text('shortName','Short Name'))+'</th><th>'+
       HtmlEncode(Words.Text('shared-templates','Shared templates'))+BulkFeature(Kind+'SharedTemplates')+'</th><th>'+
       HtmlEncode(Words.Text(Kind+'-propagate-members-to-boards','Propagate members to boards'))+BulkFeature(Kind+'PropagateMembersToBoards')+'</th><th>'+
-      HtmlEncode(Words.Text(Kind+'-sync-members-from-auth','Sync members from auth provider'))+BulkFeature(Kind+'SyncMembersFromAuth')+'</th></tr>';
+      HtmlEncode(Words.Text(Kind+'-sync-members-from-auth','Sync members from auth provider'))+BulkFeature(Kind+'SyncMembersFromAuth')+'</th><th>'+
+      HtmlEncode(Words.Text('members','Members'))+'</th></tr>';
     for I:=0 to Groups.Count-1 do
     begin
       Entry:=Groups.Objects[I];
@@ -320,7 +321,13 @@ begin
             '<input type="checkbox" name="enabled" value="1" data-feature="'+HtmlAttr(Flag)+'"'+Checked+'>'+
             '<input type="submit" value="'+HtmlAttr(Words.Text('save','Save'))+'"></form></td>';
       end;
-      Result:=Result+'</tr>';
+      Result:=Result+'<td><form method="POST" action="/admin/people">'+
+        AuthHiddenFields(S,'admin:people:group-member-add:'+Kind+':'+Id)+
+        '<input type="hidden" name="action" value="group-member-add">'+
+        '<input type="hidden" name="groupKind" value="'+HtmlAttr(Kind)+'">'+
+        '<input type="hidden" name="groupId" value="'+HtmlAttr(Id)+'">'+
+        '<label>'+HtmlEncode(Words.Text('username','Username'))+' <input name="username" required maxlength="1024"></label> '+
+        '<button type="submit">'+HtmlEncode(Words.Text('add','Add'))+'</button></form></td></tr>';
     end;
     Result:=Result+'</table>';
   finally Groups.Free;end;
@@ -500,6 +507,20 @@ begin
   aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
   Action:=aRequest.ContentFields.Values['action'];
   Uid:=aRequest.ContentFields.Values['userId'];
+  if (aRequest.Method='POST') and (Action='group-member-add') then
+  begin
+    Kind:=aRequest.ContentFields.Values['groupKind'];
+    GroupId:=aRequest.ContentFields.Values['groupId'];
+    if ((Kind<>'org') and (Kind<>'team')) or (GroupId='') or (Length(GroupId)>1024) or (Pos(#0,GroupId)>0) or
+      not VerifyActionToken(aRequest,S,'admin:people:group-member-add:'+Kind+':'+GroupId) then
+    begin AdminError(aRequest,aResponse,T.Db,S,403,'Bad token');Exit;end;
+    if not AddAdminGroupMember(T.Db,S.UserId,Kind,GroupId,Trim(aRequest.ContentFields.Values['username'])) then
+    begin AdminError(aRequest,aResponse,T.Db,S,400,'Could not add group member');Exit;end;
+    aResponse.Code:=303;
+    aResponse.SetCustomHeader('Location',SessionUrl('/admin/people',S));
+    aResponse.SendContent;
+    Exit;
+  end;
   if (aRequest.Method='POST') and ((Action='group-create') or (Action='group-rename')) then
   begin
     Kind:=aRequest.ContentFields.Values['groupKind'];
