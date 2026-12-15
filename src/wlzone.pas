@@ -22,6 +22,7 @@ function ReadZone(const Name:string; out Zone:TWLZone):Boolean;
 function ZoneWallTime(const Zone:TWLZone; Stamp:Int64):Int64;
 function ZoneUTC(const Zone:TWLZone; Wall:Int64; Earliest:Int64=Low(Int64)):Int64;
 function ZoneNextDaily(const Zone:TWLZone; Stamp:Int64; Minute:Integer):Int64;
+function ZoneNextInterval(const Zone:TWLZone; Stamp,Interval:Int64):Int64;
 implementation
 uses Classes,DateUtils;
 
@@ -338,6 +339,11 @@ begin
   Wall:=(ZoneWallTime(Zone,Stamp) div 86400000)*86400000+Int64(Minute)*60000;
   Result:=ZoneUTC(Zone,Wall,Stamp);
   if Result<Stamp then Result:=ZoneUTC(Zone,Wall+86400000);
+end;
+
+function ZoneNextInterval(const Zone:TWLZone; Stamp,Interval:Int64):Int64;
+begin
+  Result:=ZoneUTC(Zone,(ZoneWallTime(Zone,Stamp) div Interval+1)*Interval,Stamp);
 end;
 
 end.

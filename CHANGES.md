@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS Free Pascal timezone suite verified Activity Recovery interval deadlines across New York’s spring gap and within both occurrences of the autumn repeated hour.
+
 - The macOS Free Pascal timezone suite verified Activity Recovery’s daily deadlines during and after Lord Howe’s half-hour spring gap and autumn overlap.
 
 - The timezone suite now exercises the daily scheduler used by Activity Recovery at the New York spring gap and autumn overlap. It verifies the next deadline before and after each transition. The macOS Free Pascal suite passed.

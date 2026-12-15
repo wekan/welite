@@ -1101,13 +1101,12 @@ begin
   Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
   RecoveryQuietHours(Db,UserId,BoardId,QuietStart,QuietEnd);
   ReadZone(RecoveryEmailSetting(Db,UserId,BoardId,'timezone',[]),Zone);
-  Wall:=ZoneWallTime(Zone,Stamp);
   Due:=0;
   if Schedule='interval' then
   begin
     Interval:=60000*StrToInt64Def(RecoveryEmailSetting(Db,UserId,BoardId,'intervalMinutes',
       ['5','10','15','30','60','120','240','480','720','1440']),60);
-    Due:=ZoneUTC(Zone,(Wall div Interval+1)*Interval,Stamp);
+    Due:=ZoneNextInterval(Zone,Stamp,Interval);
   end
   else if Schedule='daily' then
   begin
