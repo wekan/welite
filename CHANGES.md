@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The HTML5 card menu can set or remove a card color. The Tamazight macOS WebKit test verified the translated removal label, saved color and updated card header.
+
 - HTML5 list menus open a translated archive confirmation and submit through the existing list archive operation. The Tamazight macOS WebKit regression verified both cancelling and archiving a list. The REST route retains its original scope checks, and the shared REST archive, restore and access-denial test passed.
 
 - The Tamazight browser regression verifies that numeric totals exclude fields hidden from totals and that the total tooltip uses the translation. It passed in macOS WebKit and is enabled in the HTML5 manifest.

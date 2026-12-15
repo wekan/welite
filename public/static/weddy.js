@@ -4637,6 +4637,10 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       openPopOver('card-actions');
     }).catch(function () { window.location.assign(link.href); });
   });
+  up.on('click', '.js-set-card-color', function (event) {
+    event.preventDefault();
+    openPopOverFrom('card-color', 'card-actions');
+  });
   up.on('click', '.js-open-card-kind', function (event) {
     event.preventDefault();
     openPopOverFrom('card-kind', 'card-actions');

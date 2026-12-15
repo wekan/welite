@@ -3308,7 +3308,8 @@ end;
 // the moveCardPopup, copyCardPopup and cardArchivePopup it opens.
 function CardMenuPopups(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, Slug, CardId, Title,
   LaneId, ListId: string; CanExport: Boolean): string;
-var Lanes, Lists, Boards, Preference, KindRows: TWLRows; Base, BoardOptions, CopyBoards, PrefBoard, PrefCard, PrefItem, KindTitle, CurrentKind, KindItem, KindPopup: string; i: Integer;
+const CardColors:array[0..10] of string=('green','yellow','orange','red','purple','blue','sky','lime','pink','black','white');
+var Lanes, Lists, Boards, Preference, KindRows: TWLRows; Base, BoardOptions, CopyBoards, PrefBoard, PrefCard, PrefItem, KindTitle, CurrentKind, KindItem, KindPopup, ColorPopup, Color: string; i: Integer;
   function Target(const Kind, Action, Extra, ButtonText: string; const Choices: string): string;
   begin
     Result := '<template class="js-pop-over-template" data-pop="' + Kind + '" data-title="' + HtmlAttr(ButtonText) + '">' +
@@ -3364,10 +3365,19 @@ begin
       KindOption('', 'card-kind-none', 'Ordinary Card') + '</select></label>' +
       '<button class="primary wide" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></template>';
   end;
+  ColorPopup := '<template class="js-pop-over-template" data-pop="card-color" data-popup="setCardColorPopup" data-title="' +
+    HtmlAttr(Words.Text('setCardColorPopup-title','Set color')) + '"><form method="post" up-submit up-target=".board-wrapper" action="' +
+    HtmlAttr(Base + '/color') + '"><label>' + E(Words.Text('setCardColorPopup-title','Set color')) + '<select name="color">';
+  for Color in CardColors do
+    ColorPopup := ColorPopup + '<option value="' + Color + '">' + E(Words.Text(Color,Color)) + '</option>';
+  ColorPopup := ColorPopup + '</select></label><button type="submit">' + E(Words.Text('save','Save')) +
+    '</button><button type="submit" class="js-remove-color" name="clear" value="1">' + E(Words.Text('remove-btn','Remove')) +
+    '</button></form></template>';
   Result := '<template class="js-pop-over-template" data-pop="card-actions" data-popup="cardDetailsActionsPopup" data-title="' +
     HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '"><ul class="pop-over-list">' +
     '<li><a class="js-copy-card-link" href="#" data-path="' + HtmlAttr(CardRoute(BoardId, Slug, CardId)) + '"><i class="fa fa-link"></i> ' +
     E(Words.Text('copy-card-link-to-clipboard', 'Copy card link to clipboard')) + '</a></li>' +
+    '<li><a class="js-set-card-color" href="#">' + E(Words.Text('setCardColorPopup-title','Set color')) + '</a></li>' +
     PrefItem + KindItem + '<li><a class="js-move-card" href="#"><i class="fa fa-arrow-right"></i> ' + E(Words.Text('moveCardPopup-title', 'Move Card')) + '</a></li>' +
     '<li><a class="js-copy-card" href="#"><i class="fa fa-copy"></i> ' + E(Words.Text('copyCardPopup-title', 'Copy Card')) + '</a></li>' +
     IfThen(not SharedSettingOn(Db,'disableAllImport'), '<li><a class="js-import-card" href="#" data-card="' +
@@ -3378,7 +3388,7 @@ begin
       '/history?card=' + HtmlAttr(HTTPEncode(CardId)) + '" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +
       E(Words.Text('history', 'History')) + '</a></li>', '') +
     '<li><a class="js-archive" href="#"><i class="fa fa-archive"></i> ' + E(Words.Text('archive', 'Archive')) + '</a></li></ul></template>' +
-    KindPopup + Target('move-card', '/move-to', '<label for="move-card-reason">' + E(Words.Text('move-reason', 'Move reason')) +
+    ColorPopup + KindPopup + Target('move-card', '/move-to', '<label for="move-card-reason">' + E(Words.Text('move-reason', 'Move reason')) +
       '</label><input id="move-card-reason" name="reason" maxlength="1000">', Words.Text('moveCardPopup-title', 'Move Card'), CopyBoards) +
     Target('copy-card', '/copy-to', '<label for="copy-card-title">' + E(Words.Text('title', 'Title')) +
       '</label><textarea id="copy-card-title" name="title" rows="2">' + E(Title) + '</textarea>',
@@ -19540,6 +19550,7 @@ begin
   else if (n = 5) and (P[2] = 'members') then Action := 'remove-member'
   else if n = 3 then Action := 'add-card'
   else if (n = 5) and (P[4] = 'title') then Action := 'rename-card'
+  else if (n = 5) and (P[4] = 'color') then Action := 'color-card'
   else if (n = 6) and (P[4] = 'flow') then Action := 'set-card-flow'
   else if (n = 5) and (P[4] = 'kind') then Action := 'set-card-kind'
   else if (n = 6) and (P[4] = 'flowtime') then Action := 'set-flowtime'
@@ -19608,6 +19619,9 @@ begin
   else if Action = 'add-subtask' then
     Code := CreateViewSubtask(T, S.UserId, BoardId, CardId, Title,
       Request.ContentFields.Values['inheritLabels'] = 'on', NewId, Error)
+  else if Action = 'color-card' then
+    Code := ColorViewCard(T,S.UserId,BoardId,CardId,
+      IfThen(Request.ContentFields.Values['clear']='1','',Request.ContentFields.Values['color']),Error)
   else if Action = 'rename-card' then
     Code := RenameViewCard(T, S.UserId, BoardId, CardId, Title, Error)
   else if Action = 'set-pomodoro' then

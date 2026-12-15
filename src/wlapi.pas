@@ -262,6 +262,7 @@ function FlowtimeDate(const Raw:string;out Stamp:TDateTime):Boolean;
 function SetViewFlowtime(const T:TWLTenant;const UserId,BoardId,CardId,Action:string;out Error:string):Integer;
 function SetViewCardFlow(const T:TWLTenant;const UserId,BoardId,CardId,Part,Value:string;out Error:string):Integer;
 function SetViewCardKind(const T:TWLTenant;const UserId,BoardId,CardId,Kind:string;out Error:string):Integer;
+function ColorViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Color:string;out Error:string):Integer;
 function RenameViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out Error:string):Integer;
 // A list added from a view, as WeKan's createListAfter adds one
 // (server/models/lists.js): with board write access, into the swimlane of
@@ -23414,6 +23415,24 @@ begin
   finally
     Before.Free;After.Free;
   end;
+end;
+
+function ColorViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Color:string;out Error:string):Integer;
+var Old,Scope:string;
+begin
+  Error:='';
+  if (Color<>'') and not MatchStr(Color,['green','yellow','orange','red','purple','blue','sky','lime','pink','black','white']) then
+  begin Error:='Invalid color';Exit(400);end;
+  if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
+  if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then
+  begin Error:='Card not found';Exit(404);end;
+  Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
+  Old:=CardTextOf(T.Db,CardId,'color');
+  if Old=Color then Exit(200);
+  if not T.Db.Exec('UPDATE cards SET color='+QuotedStr(Color)+',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+';') then
+  begin Error:='Could not save card color';Exit(500);end;
+  RecordCardTextHistory(T.Db,UserId,BoardId,CardId,'color',Old,Color);
+  Result:=200;
 end;
 
 function RenameViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out Error:string):Integer;

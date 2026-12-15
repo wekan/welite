@@ -768,6 +768,7 @@ weddy-specs/container-creation-notifications.e2e.js
 03-cards-operations.e2e.js: Tamazight translates the default swimlane title
 03-cards-operations.e2e.js: Tamazight numeric total tooltip describes only display-enabled fields
 03-cards-operations.e2e.js: Tamazight list archive confirmation uses a translated title
+03-cards-operations.e2e.js: Tamazight card color removal uses an action label while Unset stays a status
 export-access.e2e.js
 import-export-format-audit.e2e.js: kanboard: import adapter fixture text through the UI
 import-export-format-audit.e2e.js: kanboard: comments, checklists and card fields survive a UI import
