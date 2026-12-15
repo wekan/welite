@@ -47,6 +47,7 @@ procedure ApiDeleteToken(aRequest:TRequest;aResponse:TResponse);
 procedure ApiMyCards(aRequest:TRequest;aResponse:TResponse);
 procedure ApiUser(aRequest: TRequest; aResponse: TResponse);
 function SetGroupFeature(Db:TWLDb; const Actor,Kind,Id,Field:string; Enabled:Boolean):Boolean;
+function SyncUserGroups(Db:TWLDb; const Actor,UserId,Kind:string; Names:TJSONArray):Boolean;
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;
 procedure ApiOrgFeatures(aRequest:TRequest;aResponse:TResponse);
 procedure ApiTeamFeatures(aRequest:TRequest;aResponse:TResponse);
@@ -1767,7 +1768,7 @@ begin
   if Length(Rows)=1 then Result:=Rows[0][0];
 end;
 
-function GroupPropagationSql(Db:TWLDb; const GroupTable,Scope,Kind:string):string;
+function GroupPropagationSql(Db:TWLDb; const GroupTable,Scope,Kind:string; const OnlyUser:string=''):string;
 var Boards,Users,GroupPath,IdPath,Membership,Existing,NewMembers,Plain,Document:string;
 begin
   Result:='';
@@ -1783,6 +1784,7 @@ begin
     'JOIN "'+StringReplace(Users,'"','""',[rfReplaceAll])+'" u '+
     'JOIN json_each(u._ferretdb_sjson,'+GroupPath+') ug ON json_extract(ug.value,'+IdPath+')=g.id '+
     'WHERE json_type(bg.value,''$.isActive'')=''true'' AND json_type(u._ferretdb_sjson,''$._id'')=''text'' '+
+    IfThen(OnlyUser<>'','AND json_extract(u._ferretdb_sjson,''$._id'')='+QuotedStr(OnlyUser)+' ','')+
     'GROUP BY uid,grant';
   Existing:='SELECT CASE WHEN m.type=''object'' AND json_type(m.value,''$.grantedBy'') IS NOT NULL '+
     'AND EXISTS(SELECT 1 FROM grants WHERE uid=json_extract(m.value,''$.userId'')) THEN '+
@@ -1828,6 +1830,72 @@ begin
     Sql:=Sql+GroupPropagationSql(Db,TableName,Scope,Kind);
   Sql:=Sql+' COMMIT;';
   Result:=Db.Exec(Sql);
+  if not Result then Db.Exec('ROLLBACK;');
+end;
+
+function SyncUserGroups(Db:TWLDb; const Actor,UserId,Kind:string; Names:TJSONArray):Boolean;
+var Groups,Users,GroupTable,UserTable,Scope,UserScope,Guard,Sql,Name,Id,Path,Flag,DocSql,Expression:string;
+  Rows:TWLRows; I:Integer; Doc:TJSONObject; Seen:TStringList;
+begin
+  Result:=False;
+  if (Kind<>'org') and (Kind<>'team') then Exit;
+  Users:=GroupStorage(Db,'users');
+  if Users='' then Exit(True);
+  UserTable:='"'+StringReplace(Users,'"','""',[rfReplaceAll])+'"';
+  UserScope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(UserId)+
+    ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+  if Length(Db.Query('SELECT 1 FROM '+UserTable+' WHERE '+UserScope+' LIMIT 1;'))=0 then Exit(True);
+  if not EnsureSharedCollection(Db,Kind) then Exit;
+  Groups:=GroupStorage(Db,Kind);
+  if Groups='' then Exit;
+  GroupTable:='"'+StringReplace(Groups,'"','""',[rfReplaceAll])+'"';
+  Guard:='EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Actor)+' AND isAdmin=1 AND loginDisabled=0)'+
+    ' AND (SELECT count(*) FROM '+UserTable+' WHERE '+UserScope+')=1';
+  Flag:=Kind+'SyncMembersFromAuth';
+  Path:=QuotedStr('$.'+Kind+'s');
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+AuthSourceCondition(Db)+' AND '+Guard+
+    ' THEN 1 ELSE json(''Group sync scope changed'') END;';
+  Seen:=TStringList.Create;
+  try
+    Seen.CaseSensitive:=True;
+    for I:=0 to Names.Count-1 do
+    begin
+      Name:=Trim(Names.Strings[I]);
+      if (Name='') or (Length(Name)>1000) or (Pos(#0,Name)>0) or (Seen.IndexOf(Name)>=0) then Continue;
+      Seen.Add(Name);
+      Scope:='json_extract(_ferretdb_sjson,'+QuotedStr('$.'+Kind+'DisplayName')+')='+QuotedStr(Name)+
+        ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+      Rows:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id'') FROM '+GroupTable+' WHERE '+Scope+' LIMIT 2;');
+      if Length(Rows)>1 then Exit;
+      if Length(Rows)=0 then
+      begin
+        Id:=NewId;
+        Doc:=TJSONObject.Create(['_id',Id,Kind+'DisplayName',Name,Kind+'ShortName',Name,
+          Kind+'IsActive',True,Flag,True,'createdAt',DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now)]);
+        try DocSql:=QuotedStr(TypedDocument(Doc.AsJSON,'','{"createdAt":"date"}'));finally Doc.Free;end;
+        Sql:=Sql+' INSERT INTO '+GroupTable+'(_ferretdb_sjson) SELECT CASE WHEN wl_storage('+QuotedStr(Groups)+
+          ')=''blob'' THEN jsonb('+DocSql+') ELSE '+DocSql+' END WHERE NOT EXISTS(SELECT 1 FROM '+GroupTable+' WHERE '+Scope+');';
+      end
+      else Id:=Rows[0][0];
+      Scope:=Scope+' AND json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id);
+      Sql:=Sql+' SELECT CASE WHEN (SELECT count(*) FROM '+GroupTable+' WHERE '+Scope+
+        ')=1 THEN 1 ELSE json(''Group changed during sync'') END;';
+      Expression:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),'+
+        QuotedStr('$.'+Flag)+',json(''true'')),json(_ferretdb_sjson),''{}'')';
+      Sql:=Sql+' UPDATE '+GroupTable+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Groups)+
+        ')=''blob'' THEN jsonb('+Expression+') ELSE '+Expression+' END WHERE '+Scope+';';
+      Expression:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),'+Path+',json_insert(CASE WHEN '+
+        'json_type(_ferretdb_sjson,'+Path+')=''array'' THEN json_extract(wl_plain(json(_ferretdb_sjson)),'+Path+
+        ') ELSE json(''[]'') END,''$[#]'',json_object('+QuotedStr(Kind+'Id')+','+QuotedStr(Id)+','+
+        QuotedStr(Kind+'DisplayName')+','+QuotedStr(Name)+'))),json(_ferretdb_sjson),''{}'')';
+      Sql:=Sql+' UPDATE '+UserTable+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Users)+
+        ')=''blob'' THEN jsonb('+Expression+') ELSE '+Expression+' END WHERE '+UserScope+
+        ' AND NOT EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,'+Path+') WHERE json_extract(value,'+
+        QuotedStr('$.'+Kind+'Id')+')='+QuotedStr(Id)+');';
+      if Kind='team' then Sql:=Sql+GroupPropagationSql(Db,GroupTable,Scope,Kind,UserId);
+    end;
+  finally Seen.Free;end;
+  Result:=Db.Exec(Sql+' COMMIT;');
   if not Result then Db.Exec('ROLLBACK;');
 end;
 

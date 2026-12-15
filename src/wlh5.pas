@@ -15494,6 +15494,27 @@ begin
   SendJsonAnswer(Response, 400, '{"error":"Match.Error"}');
 end;
 
+procedure SyncUserGroupsMethod(Db:TWLDb; const Actor:string; Request:TRequest; Response:TResponse);
+var Args:TJSONData; Kind:string; I:Integer;
+begin
+  Args:=nil;
+  try
+    try Args:=GetJSON(Request.Content); except end;
+    if not (Args is TJSONArray) or (Args.Count<>3) or not (Args.Items[0] is TJSONString) or
+      not (Args.Items[1] is TJSONArray) or not (Args.Items[2] is TJSONBoolean) or (Args.Items[1].Count>1000) then
+    begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit;end;
+    for I:=0 to Args.Items[1].Count-1 do
+      if not (Args.Items[1].Items[I] is TJSONString) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit;end;
+    if not IsSiteAdmin(Db,Actor) then
+    begin SendJsonAnswer(Response,403,'{"error":"forbidden"}'); Exit;end;
+    if Args.Items[2].AsBoolean then Kind:='org' else Kind:='team';
+    if not SyncUserGroups(Db,Actor,Args.Items[0].AsString,Kind,TJSONArray(Args.Items[1])) then
+    begin SendJsonAnswer(Response,500,'{"error":"group-sync-failed"}'); Exit;end;
+    SendJsonAnswer(Response,200,'{"result":null}');
+  finally Args.Free;end;
+end;
+
 procedure SetGroupFeatureMethod(Db:TWLDb; const Actor,Name:string; Request:TRequest; Response:TResponse);
 var Args:TJSONData; Selector:TJSONObject; Field,Kind,Id:string; Bulk:Boolean;
 begin
@@ -16131,6 +16152,11 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
+  if Name='setUserOrgsTeamsFromLdap' then
+  begin
+    SyncUserGroupsMethod(T.Db,S.UserId,Request,Response);
+    Exit;
+  end;
   if (Name='setOrgSharedTemplates') or (Name='setOrgSyncMembersFromAuth') or
     (Name='setOrgPropagateMembersToBoards') or (Name='setTeamPropagateMembersToBoards') or
     (Name='setTeamSharedTemplates') or (Name='setTeamSyncMembersFromAuth') or
