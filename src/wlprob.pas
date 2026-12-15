@@ -418,11 +418,26 @@ begin
         'THEN CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) END';
 end;
 
-function ValidActivityRecoveryPlan(const Stored,ActivityId,ActivityHash,DispatchUser:string; out RecipientCount:Integer):Boolean;
+function IsTrayRecoveryPlan(Recipients:TJSONArray):Boolean;
+var I:Integer; Entry:TJSONData; Recipient:TJSONObject; Mail:TJSONData;
+begin
+  for I:=0 to Recipients.Count-1 do
+  begin
+    Entry:=Recipients.Items[I];
+    if not (Entry is TJSONObject) then Exit(False);
+    Recipient:=TJSONObject(Entry);
+    Mail:=Recipient.Find('email');
+    if not (Recipient.Find('userId') is TJSONString) or not (Recipient.Find('tray') is TJSONBoolean) or
+      ((Mail<>nil) and (Mail.JSONType<>jtNull)) then Exit(False);
+  end;
+  Result:=True;
+end;
+
+function ValidActivityRecoveryPlan(const Stored,ActivityId,ActivityHash,DispatchUser:string; out TrayPlan:Boolean):Boolean;
 var Plan,Body:TJSONObject; Version,Dispatcher:TJSONData; Checksum:string;
 begin
   Result:=False;
-  RecipientCount:=-1;
+  TrayPlan:=False;
   Plan:=DocumentJson(Stored);
   try
     Body:=Plan.Objects['plan'];
@@ -440,14 +455,14 @@ begin
     Result:=(Body.Get('activityId','')=ActivityId) and
       (Body.Get('activityHash','')=ActivityHash) and IsRecoveryDigest(Checksum) and
       (CanonicalTypedDocumentHash(Stored,'plan')=Checksum);
-    if Result then RecipientCount:=Body.Arrays['recipients'].Count;
+    if Result then TrayPlan:=IsTrayRecoveryPlan(Body.Arrays['recipients']);
   finally Plan.Free;end;
 end;
 
 function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
   Offset, Limit:Integer; out Header:string; Total:PInt64=nil):TWLRows;
 var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable,PlanTable,ActivityTable,ActivityHash,DispatchUser:string;
-  Row:TWLRow; PlanRows,CountRows:TWLRows; I,RecipientCount:Integer;
+  Row:TWLRow; PlanRows,CountRows:TWLRows; I:Integer; TrayPlan:Boolean;
 begin
   Result:=nil;
   if Total<>nil then Total^:=0;
@@ -540,7 +555,7 @@ begin
   for I:=0 to High(Result) do
   begin
     Row:=Result[I];
-    RecipientCount:=-1;
+    TrayPlan:=False;
     ActivityHash:=Row[7];
     DispatchUser:=Row[8];
     if (Row[5]<>'cancelled') and ((Row[10]<>'1') or (Row[1]='') or (Length(Row[1])>1024) or
@@ -562,7 +577,7 @@ begin
               ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(HistoryBoardKey('activity-notification-plan',Row[1]))+' LIMIT 2;');
           if Length(PlanRows)=0 then Row[5]:='preparing'
           else if (Length(PlanRows)>1) or
-            not ValidActivityRecoveryPlan(PlanRows[0][0],Row[1],ActivityHash,DispatchUser,RecipientCount) then
+            not ValidActivityRecoveryPlan(PlanRows[0][0],Row[1],ActivityHash,DispatchUser,TrayPlan) then
             Row[5]:='inconsistent';
         end;
       except Row[5]:='invalid';end;
@@ -570,7 +585,7 @@ begin
       (StrToInt64Def(Row[11],-1)<0) or (StrToInt64Def(Row[11],-1)>=9007199254740991) then Row[11]:='';
     Row[7]:=Row[11];
     SetLength(Row,9);
-    Row[8]:=IfThen((Row[5]='pending') and (Row[6]='no') and (Row[7]<>'') and (RecipientCount=0),'yes','no');
+    Row[8]:=IfThen((Row[5]='pending') and (Row[6]='no') and (Row[7]<>'') and TrayPlan,'yes','no');
     Result[I]:=Row;
   end;
 end;
@@ -965,11 +980,54 @@ begin
     ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')=1';
 end;
 
+function RecoveryTrayStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; out Sql:string):Boolean;
+var I:Integer; Entry:TJSONData; Recipient:TJSONObject; UserId,BoardId,CardId,ListId,ActivityId,
+  Guard,Profile,Raw,TableName,BoardPref,DefaultPref:string;
+begin
+  Result:=False;
+  Sql:='';
+  BoardId:=Activity.Get('boardId','');
+  CardId:=Activity.Get('cardId','');
+  ListId:=Activity.Get('listId','');
+  ActivityId:=Activity.Get('_id','');
+  Profile:='CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END';
+  BoardPref:='NULL';
+  DefaultPref:='NULL';
+  if (BoardId<>'') and CollectionTable(Db,'boards',Raw,TableName) then
+    BoardPref:='(SELECT CASE json_type(_ferretdb_sjson,''$.notifyOverrideTray'') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END FROM '+
+      TableName+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(BoardId)+' LIMIT 1)';
+  if CollectionTable(Db,'settings',Raw,TableName) then
+    DefaultPref:='(SELECT CASE json_type(_ferretdb_sjson,''$.notifyDefaultTray'') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END FROM '+
+      TableName+' LIMIT 1)';
+  for I:=0 to Recipients.Count-1 do
+  begin
+    Entry:=Recipients.Items[I];
+    Recipient:=TJSONObject(Entry);
+    UserId:=Recipient.Get('userId','');
+    if (UserId='') or (Pos(#0,UserId)>0) then Exit;
+    if not Recipient.Booleans['tray'] then Continue;
+    Guard:='id='+Q(UserId)+' AND COALESCE(loginDisabled,0)=0 AND COALESCE(CASE json_type('+Profile+
+      ',''$.notifyOverrideTray'') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END,'+BoardPref+','+DefaultPref+',1)=1';
+    if BoardId<>'' then
+      Guard:=Guard+' AND EXISTS(SELECT 1 FROM board_members m WHERE m.userId=users.id AND m.boardId='+Q(BoardId)+
+        ' AND m.isActive=1 AND ((COALESCE(m.isReadAssignedOnly,0)=0 AND COALESCE(m.isNormalAssignedOnly,0)=0'+
+        ' AND COALESCE(m.isCommentAssignedOnly,0)=0) OR EXISTS(SELECT 1 FROM card_assignees a JOIN cards c ON c.id=a.cardId'+
+        ' WHERE a.userId=users.id AND c.id='+Q(CardId)+' AND c.boardId='+Q(BoardId)+')))'+
+        ' AND NOT EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId IS NOT '+Q(BoardId)+')'+
+        ' AND NOT EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId IS NOT '+Q(BoardId)+')';
+    Sql:=Sql+' SELECT CASE WHEN (SELECT count(*) FROM users WHERE '+Guard+')=1 THEN 1 ELSE json(''Recipient denied'') END;'+
+      ' UPDATE users SET profile_json=json_set('+Profile+',''$.notifications'',json_insert(COALESCE(json_extract('+Profile+
+      ',''$.notifications''),json(''[]'')),''$[#]'',json_object(''activity'','+Q(ActivityId)+',''read'',NULL))) WHERE '+Guard+
+      ' AND NOT EXISTS(SELECT 1 FROM json_each('+Profile+',''$.notifications'') n WHERE json_extract(n.value,''$.activity'')='+Q(ActivityId)+');';
+  end;
+  Result:=True;
+end;
+
 function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Controls,Leases,Scope,Guard,
-  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt:string;
+  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql:string;
   IntentRows,PlanRows,SourceRows:TWLRows;
-  Intent,Plan,Receipt:TJSONObject; Field:TJSONData; RecipientCount:Integer;
+  Intent,Plan,Receipt:TJSONObject; Field:TJSONData; TrayPlan:Boolean;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -1020,10 +1078,14 @@ begin
       PlanId:=HistoryBoardKey('activity-notification-plan',ActivityId);
       PlanScope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(PlanId);
       PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Plans+' WHERE '+PlanScope+' LIMIT 2;');
-      if (Length(PlanRows)<>1) or not ValidActivityRecoveryPlan(PlanRows[0][0],ActivityId,Hash,Dispatch,RecipientCount) or (RecipientCount<>0) then
+      if (Length(PlanRows)<>1) or not ValidActivityRecoveryPlan(PlanRows[0][0],ActivityId,Hash,Dispatch,TrayPlan) or not TrayPlan then
         Exit(Fail(409,'activity-recovery-failed'));
       Plan:=DocumentJson(PlanRows[0][0]);
       try
+        if (Plan.Objects['plan'].Arrays['recipients'].Count>0) and SharedSettingOn(Db,'disableNotifications') then
+          Exit(Fail(409,'activity-recovery-disabled'));
+        if not RecoveryTrayStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],DeliverySql) then
+          Exit(Fail(409,'activity-recovery-failed'));
         Checksum:=Plan.Get('checksum','');
       finally Plan.Free;end;
       Receipt:=TJSONObject.Create(['_id',Id,'version',1,'state','completed',
@@ -1055,7 +1117,7 @@ begin
     ' UPDATE '+Plans+' SET _ferretdb_sjson='+PlanReceipt+' WHERE '+PlanScope+
     ' AND (SELECT count(*) FROM '+Plans+' WHERE '+PlanScope+')=1'+
     ' AND json(_ferretdb_sjson)='+Q(PlanRows[0][0])+';'+
-    ' SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery plan changed'') END; COMMIT;') then
+    ' SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery plan changed'') END;'+DeliverySql+' COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
     if Length(Db.Query('SELECT 1 WHERE '+ActivityRecoveryAdminGuard(Db,Actor)+';'))<>1 then
