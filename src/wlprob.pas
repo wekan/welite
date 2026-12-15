@@ -575,7 +575,8 @@ begin
           if PlanTable<>'' then
             PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+PlanTable+
               ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(HistoryBoardKey('activity-notification-plan',Row[1]))+' LIMIT 2;');
-          if Length(PlanRows)=0 then Row[5]:='preparing'
+          if Length(PlanRows)=0 then Row[5]:='preparing';
+          if Length(PlanRows)=0 then SupportedPlan:=Row[2]=''
           else if (Length(PlanRows)>1) or
             not ValidActivityRecoveryPlan(PlanRows[0][0],Row[1],ActivityHash,DispatchUser,SupportedPlan) then
             Row[5]:='inconsistent';
@@ -585,7 +586,7 @@ begin
       (StrToInt64Def(Row[11],-1)<0) or (StrToInt64Def(Row[11],-1)>=9007199254740991) then Row[11]:='';
     Row[7]:=Row[11];
     SetLength(Row,9);
-    Row[8]:=IfThen((Row[5]='pending') and (Row[6]='no') and (Row[7]<>'') and SupportedPlan,'yes','no');
+    Row[8]:=IfThen(((Row[5]='pending') or (Row[5]='preparing')) and (Row[6]='no') and (Row[7]<>'') and SupportedPlan,'yes','no');
     Result[I]:=Row;
   end;
 end;
@@ -1072,7 +1073,7 @@ end;
 
 function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Controls,Leases,Scope,Guard,
-  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql:string;
+  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql,PlanSql:string;
   IntentRows,PlanRows,SourceRows:TWLRows;
   Intent,Plan,Receipt:TJSONObject; Field:TJSONData; SupportedPlan:Boolean;
   function Fail(Code:Integer; const Reason:string):Integer;
@@ -1121,20 +1122,37 @@ begin
       SourceRows:=Db.Query('SELECT json(_ferretdb_sjson)'+Activities+' LIMIT 2;');
       if (Length(SourceRows)<>1) or (CanonicalTypedDocumentHash(SourceRows[0][0])<>Hash) then
         Exit(Fail(409,'activity-recovery-source-unavailable'));
-      if not CollectionTable(Db,'activityNotificationPlans',PlanRaw,Plans) then Exit(Fail(409,'activity-recovery-failed'));
+      if not EnsureSharedCollection(Db,'activityNotificationPlans') or
+        not CollectionTable(Db,'activityNotificationPlans',PlanRaw,Plans) then Exit(Fail(409,'activity-recovery-failed'));
       PlanId:=HistoryBoardKey('activity-notification-plan',ActivityId);
       PlanScope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(PlanId);
       PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Plans+' WHERE '+PlanScope+' LIMIT 2;');
-      if (Length(PlanRows)<>1) or not ValidActivityRecoveryPlan(PlanRows[0][0],ActivityId,Hash,Dispatch,SupportedPlan) or not SupportedPlan then
-        Exit(Fail(409,'activity-recovery-failed'));
-      Plan:=DocumentJson(PlanRows[0][0]);
-      try
-        if (Plan.Objects['plan'].Arrays['recipients'].Count>0) and SharedSettingOn(Db,'disableNotifications') then
-          Exit(Fail(409,'activity-recovery-disabled'));
-        if not RecoveryDeliveryStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],DeliverySql) then
+      if Length(PlanRows)=0 then
+      begin
+        // The shared planner has no recipients when the activity has no board.
+        if Intent.Objects['activity'].Get('boardId','')<>'' then Exit(Fail(409,'activity-recovery-failed'));
+        Plan:=TJSONObject.Create(['version',1,'activityId',ActivityId,'activityHash',Hash]);
+        try
+          if Field=nil then Plan.Add('dispatchUserId',TJSONNull.Create)
+          else Plan.Add('dispatchUserId',Field.Clone);
+          Plan.Add('recipients',TJSONArray.Create);
+          Checksum:=CanonicalTypedDocumentHash(TypedDocument(Plan.AsJSON,'','{}'));
+        finally Plan.Free;end;
+        DeliverySql:='';
+      end
+      else
+      begin
+        if (Length(PlanRows)<>1) or not ValidActivityRecoveryPlan(PlanRows[0][0],ActivityId,Hash,Dispatch,SupportedPlan) or not SupportedPlan then
           Exit(Fail(409,'activity-recovery-failed'));
-        Checksum:=Plan.Get('checksum','');
-      finally Plan.Free;end;
+        Plan:=DocumentJson(PlanRows[0][0]);
+        try
+          if (Plan.Objects['plan'].Arrays['recipients'].Count>0) and SharedSettingOn(Db,'disableNotifications') then
+            Exit(Fail(409,'activity-recovery-disabled'));
+          if not RecoveryDeliveryStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],DeliverySql) then
+            Exit(Fail(409,'activity-recovery-failed'));
+          Checksum:=Plan.Get('checksum','');
+        finally Plan.Free;end;
+      end;
       Receipt:=TJSONObject.Create(['_id',Id,'version',1,'state','completed',
         'activityHash',Hash,'writerId',Intent.Get('writerId','')]);
       try
@@ -1147,6 +1165,13 @@ begin
   Receipt:=TJSONObject.Create(['_id',PlanId,'activityHash',Hash,'checksum',Checksum,'compactReceiptVersion',1]);
   try PlanReceipt:=Literal(PlanRaw,TypedDocument(Receipt.AsJSON,'','{}'));
   finally Receipt.Free;end;
+  if Length(PlanRows)=0 then
+    PlanSql:=' INSERT INTO '+Plans+'(_ferretdb_sjson) SELECT '+PlanReceipt+
+      ' WHERE NOT EXISTS(SELECT 1 FROM '+Plans+' WHERE '+PlanScope+');'
+  else
+    PlanSql:=' UPDATE '+Plans+' SET _ferretdb_sjson='+PlanReceipt+' WHERE '+PlanScope+
+      ' AND (SELECT count(*) FROM '+Plans+' WHERE '+PlanScope+')=1'+
+      ' AND json(_ferretdb_sjson)='+Q(PlanRows[0][0])+';';
   if not EnsureSharedCollection(Db,'activityNotificationControls') or
     not CollectionTable(Db,'activityNotificationControls',Raw,Controls) or
     not EnsureSharedCollection(Db,'activityNotificationLeases') or
@@ -1161,9 +1186,7 @@ begin
     ' AND NOT EXISTS('+Controls+') AND NOT EXISTS('+Leases+') AND (SELECT count(*)'+Activities+
     ')=1 AND EXISTS(SELECT 1'+Activities+' AND json(_ferretdb_sjson)='+Q(SourceRows[0][0])+');'+
     ' SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery intent changed'') END;'+
-    ' UPDATE '+Plans+' SET _ferretdb_sjson='+PlanReceipt+' WHERE '+PlanScope+
-    ' AND (SELECT count(*) FROM '+Plans+' WHERE '+PlanScope+')=1'+
-    ' AND json(_ferretdb_sjson)='+Q(PlanRows[0][0])+';'+
+    PlanSql+
     ' SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery plan changed'') END;'+DeliverySql+' COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
