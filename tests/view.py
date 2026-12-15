@@ -650,7 +650,10 @@ def http_checks(server, tmp, backend):
             status, _, page, _ = request('GET', '/b/%s/history?group=customFields' % board_id, cookie=owner)
             assert status == 200 and b'hidden-voter' not in page
             assert re.search(rb'data-id="vote-history"[^>]*>.*?Voting.*?Ship &lt;today&gt;\?', page, re.S)
-            assert re.search(rb'data-id="poker-history"[^>]*>.*?Planning Poker.*?class="history-content">0</td>', page, re.S)
+            poker_history = re.search(rb'data-id="poker-history"[^>]*>(.*?)</tr>', page, re.S)
+            assert poker_history, page[-2000:]
+            assert b'Planning poker estimate' in poker_history[1]
+            assert b'class="history-content">0</td>' in poker_history[1]
             for group, row_id, label in (('members', b'requester-history', b'Requested By'),
                                          ('assignees', b'assigner-history', b'Assigned By')):
                 status, _, page, _ = request('GET', '/b/%s/history?group=%s' % (board_id, group), cookie=owner)
@@ -1619,7 +1622,7 @@ def http_checks(server, tmp, backend):
         assert b'data-pop="create-label"' not in request('GET', '%s/%s' % (route, card_id), cookie=worker)[2]
         assert request('POST', '/b/%s/labels' % board_id, {'name': 'S', 'color': 'red'}, cookie=stranger)[0] == 403
         assert request('POST', '/b/%s/labels' % board_id, {'name': 'C', 'color': 'chartreuse'}, cookie=owner)[0] == 400
-        assert request('POST', '%s/labels/no-such-label' % card_path, {}, cookie=owner)[0] == 400
+        assert request('POST', '%s/labels/no-such-label' % card_path, {}, cookie=owner)[0] == 404
         assert request('POST', '%s/labels/%s' % (card_path, urgent), {}, cookie=stranger)[0] == 403
         popup = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert popup.count(b'js-select-label') == 1 and card_doc()['labelIds'] == [], 'no label was added'
@@ -2985,7 +2988,9 @@ def http_checks(server, tmp, backend):
             return out
         vote_of = lambda: json.loads(card_db("SELECT json_extract(extra_json,'$.vote') FROM cards WHERE id=?", card_id)[0])
         card_page = lambda who=owner: request('GET', '%s/%s' % (route, card_id), cookie=who)[2]
-        assert b'card-details-group-vote' not in card_page(), 'no vote, no section'
+        no_vote = card_page()
+        assert b'class="js-vote-setup"' in no_vote, 'an admin can set up voting'
+        assert b'js-vote-positive' not in no_vote, 'no vote, no ballot controls'
         assert request('POST', card_path + '/vote', {'vote': 'positive'}, cookie=owner)[0] == 403, 'no vote to vote in'
         card_db("UPDATE cards SET extra_json=json_set(extra_json,'$.vote',json(?)) WHERE id=?",
                 json.dumps({'question': 'Ship <it>?', 'public': True, 'positive': [], 'negative': []}), card_id)
@@ -3023,7 +3028,10 @@ def http_checks(server, tmp, backend):
         assert len(vote_of()['positive']) == 2 and vote_of()['negative'] == []
         # A private vote shows the counts without the voters' names to open.
         card_db("UPDATE cards SET extra_json=json_set(extra_json,'$.vote.public',json('false')) WHERE id=?", card_id)
-        assert b'js-show-positive-votes' not in card_page() and b'card-label card-label-green">2<' in card_page()
+        private_vote = card_page()
+        assert b'js-show-positive-votes">2<' in private_vote
+        assert b'class="vote-positive-voter"' not in private_vote
+        assert b'class="vote-negative-voter"' not in private_vote
         # setLanguage (server/models/users.js): a supported language, the user's own.
         assert request('POST', '/_methods/setLanguage', ['la'], cookie=owner, as_json=True)[0] == 200
         assert b'Quaestio suffragii' in card_page() and b'Voting question' in card_page(worker)

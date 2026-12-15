@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Updated the HTML5 view regression suite to check the Planning Poker History estimate label, the missing-label HTTP 404 response, the voting setup form and private vote counts without voter names. These assertions passed on linked SQLite.
+
 - Story and task minicard badges expose their translated names to assistive technology in the HTML5 view. Focused HTTP checks passed with linked and CLI SQLite.
 
 - WeLite and Weddy use whole-spec entries for shared password submission and session invalidation coverage. All three cases passed in WeLite on macOS Chromium after removing redundant per-test selectors.
