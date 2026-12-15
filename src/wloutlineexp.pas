@@ -3418,11 +3418,12 @@ begin
 end;
 
 function TodoTxtBoard(Board: TJSONObject): string;
-var Lines, ListNames, LabelNames, Words, Tags: TStringList;
+var Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: TStringList;
   Spaces, ClosedList: TRegExpr;
-  Cards, CardLabels, Definitions, Releases: TJSONArray;
+  Cards, CardLabels, Definitions, Releases, AssignedReleases: TJSONArray;
   Card, Fields, SprintNames, ReleaseNames, Planning, Release: TJSONObject;
   I, J: Integer;
+  ReleaseId: string;
   ListTitle, Title, Created, Finished, Due, StartDay, Tag, Priority, FieldPriority, Sprint: string;
   Done: Boolean;
 
@@ -3448,6 +3449,7 @@ begin
   ClosedList := TRegExpr.Create(TerminalList);
   SprintNames := ExportSprintNames(Board);
   ReleaseNames:=TJSONObject.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   Releases:=Board.Get('scrumReleases',TJSONArray(nil));
   if Releases<>nil then
     for I:=0 to Releases.Count-1 do
@@ -3518,11 +3520,24 @@ begin
         Sprint := StringReplace(Sprint,'_','%5F',[rfReplaceAll]);
         Sprint := Respace(StringReplace(Sprint,':','%3A',[rfReplaceAll]));
         if Sprint<>'' then Words.Add('sprint:'+Sprint);
-        Sprint:=ReleaseNames.Get(Planning.Get('releaseId',''),'');
-        Sprint:=StringReplace(Sprint,'%','%25',[rfReplaceAll]);
-        Sprint:=StringReplace(Sprint,'_','%5F',[rfReplaceAll]);
-        Sprint:=Respace(StringReplace(Sprint,':','%3A',[rfReplaceAll]));
-        if Sprint<>'' then Words.Add('release:'+Sprint);
+        ReleaseIds.Clear;
+        ReleaseId:=Planning.Get('releaseId','');
+        if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
+        AssignedReleases:=Planning.Get('releaseIds',TJSONArray(nil));
+        if AssignedReleases<>nil then
+          for J:=0 to AssignedReleases.Count-1 do
+          begin
+            ReleaseId:=AssignedReleases.Items[J].AsString;
+            if ReleaseIds.IndexOf(ReleaseId)<0 then ReleaseIds.Add(ReleaseId);
+          end;
+        for ReleaseId in ReleaseIds do
+        begin
+          Sprint:=ReleaseNames.Get(ReleaseId,'');
+          Sprint:=StringReplace(Sprint,'%','%25',[rfReplaceAll]);
+          Sprint:=StringReplace(Sprint,'_','%5F',[rfReplaceAll]);
+          Sprint:=Respace(StringReplace(Sprint,':','%3A',[rfReplaceAll]));
+          if Sprint<>'' then Words.Add('release:'+Sprint);
+        end;
       end;
       Title := Words[0];
       for J := 1 to Words.Count - 1 do Title := Title + ' ' + Words[J];
@@ -3531,7 +3546,7 @@ begin
     Lines.LineBreak := #10;
     Result := Lines.Text;
   finally
-    ReleaseNames.Free; SprintNames.Free;
+    ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
     ClosedList.Free;
     Spaces.Free;
     Tags.Free;

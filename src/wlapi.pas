@@ -16491,9 +16491,9 @@ begin
 end;
 
 function TodoTxtImport(const Source:TJSONData):TJSONObject;
-var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,Records:TJSONArray;
+var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases:TJSONArray;
   Lines,Words:TStringArray;
-  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint,PlanningField:string;
+  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint:string;
   Seen:TStringList;
   I,First,J,P,InvalidDates,N:Integer;
   Done:Boolean;
@@ -16528,6 +16528,22 @@ var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,Records:TJS
   begin
     for L:=0 to Lists.Count-1 do if Lists.Objects[L].Get('_id','')=Name then Exit;
     Lists.Add(TJSONObject.Create(['_id',Name,'title',Name,'sort',Lists.Count]));
+  end;
+
+  function PlanningName(const Value:string):string;
+  begin
+    Result:=Unspace(Value);
+    Result:=StringReplace(Result,'%5F','_',[rfReplaceAll]);
+    Result:=StringReplace(Result,'%3A',':',[rfReplaceAll]);
+    Result:=Copy(Trim(StringReplace(Result,'%25','%',[rfReplaceAll])),1,200);
+  end;
+
+  procedure AddRecord(Records:TJSONArray; const Name:string);
+  var Index:Integer;
+  begin
+    for Index:=0 to Records.Count-1 do
+      if Records.Objects[Index].Get('name','')=Name then Exit;
+    Records.Add(TJSONObject.Create(['name',Name,'recordId',Name,'state','planned','system','todotxt']));
   end;
 
 begin
@@ -16578,6 +16594,7 @@ begin
         Card:=TJSONObject.Create(['_id','task-'+IntToStr(I),'sort',Cards.Count]);
         Cards.Add(Card);
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
+        CardReleases:=TJSONArray.Create; Card.Add('todotxtReleases',CardReleases);
         for J:=First to High(Words) do
         begin
           Word:=Words[J];
@@ -16589,8 +16606,20 @@ begin
           end;
           P:=Pos(':',Word);
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
+          if (Key='release') and (Value<>'') and (Pos(':',Value)=0) then
+          begin
+            Sprint:=PlanningName(Value);
+            if Sprint<>'' then
+            begin
+              N:=0;
+              while (N<CardReleases.Count) and (CardReleases.Strings[N]<>Sprint) do Inc(N);
+              if N=CardReleases.Count then CardReleases.Add(Sprint);
+              AddRecord(Releases,Sprint);
+            end;
+            Continue;
+          end;
           if (P>1) and (Value<>'') and (Pos(':',Value)=0) and
-             ((Key='due') or (Key='t') or (Key='list') or (Key='pri') or (Key='sprint') or (Key='release')) and
+             ((Key='due') or (Key='t') or (Key='list') or (Key='pri') or (Key='sprint')) and
              (Seen.IndexOfName(Key)<0) then
           begin
             Seen.Values[Key]:=Value;
@@ -16606,21 +16635,13 @@ begin
         if (Priority='') and IsPriority(Seen.Values['pri']) then Priority:=Seen.Values['pri'];
         if Priority<>'' then AddLabel('priority:'+Priority);
         Card.Add('title',Title); Card.Add('listId',Stage);
-        for PlanningField in ['sprint','release'] do
+        Sprint:=PlanningName(Seen.Values['sprint']);
+        if Sprint<>'' then
         begin
-          Sprint:=Unspace(Seen.Values[PlanningField]);
-          Sprint:=StringReplace(Sprint,'%5F','_',[rfReplaceAll]);
-          Sprint:=StringReplace(Sprint,'%3A',':',[rfReplaceAll]);
-          Sprint:=Copy(Trim(StringReplace(Sprint,'%25','%',[rfReplaceAll])),1,200);
-          if Sprint='' then Continue;
-          if PlanningField='sprint' then
-          begin Records:=Sprints; Card.Add('todotxtSprint',Sprint); end
-          else begin Records:=Releases; Card.Add('todotxtRelease',Sprint); end;
-          N:=0;
-          while (N<Records.Count) and (Records.Objects[N].Get('name','')<>Sprint) do Inc(N);
-          if N=Records.Count then Records.Add(TJSONObject.Create(['name',Sprint,'recordId',Sprint,
-            'state','planned','system','todotxt']));
+          Card.Add('todotxtSprint',Sprint);
+          AddRecord(Sprints,Sprint);
         end;
+        if CardReleases.Count=0 then Card.Delete('todotxtReleases');
         if Created<>'' then Card.Add('createdAt',Created);
         if Completed<>'' then Card.Add('endAt',Completed);
         Due:=Seen.Values['due']; StartDate:=Seen.Values['t'];
@@ -18092,14 +18113,24 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Field:=Entry.Find('taigaFlow');
         if Field is TJSONObject then Delta.Add('flow',Field.Clone);
         Sprint:=ImportedSprints.Get(Text(Entry,IfThen(SourceFormat='todotxt','todotxtSprint','taigaSprint')),'');
-        ReleaseId:=JiraReleases.Get(Text(Entry,'todotxtRelease'),'');
         Field:=Entry.Find('taigaBacklogRank');
-        if (Sprint<>'') or (ReleaseId<>'') or (Field is TJSONNumber) then
+        if (Sprint<>'') or (Entry.Find('todotxtReleases') is TJSONArray) or (Field is TJSONNumber) then
         begin
           Planning:=TJSONObject.Create;
           Delta.Add('scrum',Planning);
           if Sprint<>'' then Planning.Add('sprintId',Sprint);
-          if ReleaseId<>'' then Planning.Add('releaseId',ReleaseId);
+          if Entry.Find('todotxtReleases') is TJSONArray then
+          begin
+            ReleaseIds:=TJSONArray.Create;
+            Planning.Add('releaseIds',ReleaseIds);
+            for K:=0 to Entry.Arrays['todotxtReleases'].Count-1 do
+            begin
+              ReleaseId:=JiraReleases.Get(Entry.Arrays['todotxtReleases'].Strings[K],'');
+              if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
+            end;
+            if ReleaseIds.Count>0 then Planning.Add('releaseId',ReleaseIds.Strings[0]);
+            if ReleaseIds.Count<2 then Planning.Delete('releaseIds');
+          end;
           if Field is TJSONNumber then Planning.Add('backlogRank',Field.Clone);
         end;
       end;
