@@ -296,6 +296,14 @@ def make_tree(tmp, ferret):
             if target == 'grain-wrapped-journal.zip':
                 archive.writestr('data/files/db/wekan.sqlite-journal', b'wrong rollback directory')
                 archive.writestr('data/files/db/other-db-mj003', b'wrong super-journal directory')
+    with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
+        with zipfile.ZipFile(weddy / 'grain-explicit-directories.zip', 'w') as archive:
+            prefix = 'saved-grain/'
+            archive.writestr(prefix, b'')
+            for name in ('data/', 'data/files/', 'data/files/db/', 'data/files/attachments/', 'data/files/avatars/'):
+                archive.writestr(prefix + name, b'')
+            for name in original.namelist():
+                archive.writestr(prefix + name, original.read(name))
     with zipfile.ZipFile(weddy / 'grain-wrapped-files.zip') as original:
         for target, prefix in (
             ('grain-nested.zip', 'backups/weekly/'),
@@ -550,7 +558,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, wrapped = request('GET', '/wekan/file?' +
                                      grain_board.replace('grain-files.zip', 'grain-wrapped-files.zip') + '&file=a1')
         assert status == 200 and wrapped == request('GET', '/wekan/file?' + grain_board + '&file=a1')[2]
-        for backup in ('grain-nested.zip', 'grain-unicode.zip'):
+        for backup in ('grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip'):
             query = grain_board.replace('grain-files.zip', backup)
             status, _, card = request('GET', '/wekan/card?' + query)
             assert status == 200 and b'file=a1' in card, (backend, backup)
@@ -567,7 +575,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
         assert status == 200 and payload == wkfix.PNG
         assert request('GET', '/wekan/avatars?' + grain_files + '&avatar=a1')[0] == 404
-        for backup in ('grain-wrapped-files.zip', 'grain-nested.zip', 'grain-unicode.zip'):
+        for backup in ('grain-wrapped-files.zip', 'grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip'):
             wrapped_avatars = grain_files.replace('grain-files.zip', backup)
             status, _, payload = request('GET', '/wekan/avatars?' + wrapped_avatars + '&avatar=a2')
             assert status == 200 and payload == wkfix.PNG, backup
