@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rebuilt activity notification plans omit assigned-only watchers when the activity is outside their assigned cards. The macOS WebKit test verified that another eligible watcher still receives the board notification.
+
 - WeLite preserves both the member and the assignee when rebuilding an assignment notification plan. The macOS WebKit test verified that both tracking board members receive a tray notification.
 
 - Activity Recovery scans bulk retries in batches of 100 intents. The macOS WebKit test verified that it continues past a full batch of invalid intents, completes an eligible plan, and leaves a paused plan pending.

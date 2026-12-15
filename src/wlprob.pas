@@ -1309,6 +1309,8 @@ begin
             Activity.Get('listId',''),Activity.Get('cardId',''),CommentText,
             Activity.Get('activityType',''),Activity.Get('memberId',''),Activity.Get('oldListId',''),RemovedCard,Activity.Get('assigneeId','')) do
           begin
+            if AssignedOnlyMember(Db,RecipientId,Activity.Get('boardId','')) and
+              not CardAssignedTo(Db,RecipientId,Activity.Get('boardId',''),Activity.Get('cardId','')) then Continue;
             if EmailPreference='' then Mail:=TJSONNull.Create
             else Mail:=RecoveryEmailPlan(Db,Activity,RecipientId,EmailPreference);
             Recipients.Add(TJSONObject.Create(['userId',RecipientId,'tray',
