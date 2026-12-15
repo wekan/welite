@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The live shared HTTP fixture now compares canonical paths and reads card revisions before testing REST updates. On linked SQLite, the suite passed assignment normalization, date handling and atomic validation checks.
+- The live shared HTTP fixture now compares canonical paths and reads card revisions before testing REST updates. On linked SQLite, the suite passed assignment normalization, date handling and atomic validation checks. Subsequent linked checks passed REST sort-zero rendering, bulk card placement and typed list WIP updates with current revisions.
 
 - The complete live FerretDB root and SJSON suites passed on macOS with linked SQLite and the extension-enabled SQLite CLI. Coverage includes board-label rename with its optional Jira component field, typed document round trips, floating-point bits, relation cascades and rollback.
 
