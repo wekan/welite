@@ -1,6 +1,6 @@
 # ChangeLog
 
-- Taskwarrior exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Four selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/47af6a719f50862181a706c90643e409f1b8b0c4). [Tests](https://github.com/wekan/weddy/commit/392fc22312755ab967335aa6134246a38c40a246).
+- Taskwarrior exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Five macOS WebKit tests passed on each app, including a release-only import that enabled Scrum without creating a sprint. [Release-only test](https://github.com/wekan/weddy/commit/0cf465e3f4244eebb37d12fa217fba1251865ee0). [Change](https://github.com/wekan/welite/commit/47af6a719f50862181a706c90643e409f1b8b0c4). [Tests](https://github.com/wekan/weddy/commit/392fc22312755ab967335aa6134246a38c40a246).
 
 - Kanri exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Seven selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/0b7773fb8cf2703096f2cf37f5cd137f17228585). [Tests](https://github.com/wekan/weddy/commit/e625480a5504e070a9e5a74583d75e9ea78dc9c3).
 
