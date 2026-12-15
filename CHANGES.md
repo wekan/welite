@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only grain backups can have nested wrapper directories. WeLite locates the database and attachments under the same prefix and refuses parent-directory path components. The macOS HTTP suite passed with linked and CLI SQLite using FerretDB-written fixtures. [Change](https://github.com/wekan/welite/commit/6b7f35d7ac01b11829f18e0e477d59429a95d8ab).
+
 - Verified on macOS with linked and CLI SQLite that read-only grain recovery returns HTTP 404 when a rollback journal references a missing or unrelated super-journal. A matching super-journal recovers the committed board title without changing the source files. The HTTP suite used checked-in FerretDB-written fixtures.
 
 - The macOS WebKit History run exercised 63 WeLite cases covering attachments, archive state, checklists, comments, dependencies, list WIP, swimlane positions and voting. All succeeded. Undo now uses reverse insertion order when timestamps tie, so copied items are undone before their checklist. The checklist-copy case passed 10 consecutive times without retries in macOS WebKit with shared SQLite. [Fix](https://github.com/wekan/welite/commit/fd643d6de7580ad76e222e7b3f34b5b88aedcaad). The full macOS Admin HTTP suite passed with both native linked SQLite and the SQLite CLI backend using a fixture that forces the item and checklist timestamps to tie. [Native regression](https://github.com/wekan/welite/commit/c8720f0f5bc00cbc750890809efa239f7fbb7954).
