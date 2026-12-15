@@ -3702,7 +3702,7 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardSortingByNumber': False}}])[0] == 200
         assert b'check-list-sort' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardSortingByNumber': True, 'allowsCardSortingByNumberOnMinicard': False}}])[0] == 200
-        assert b'minicard-comment-count' in mini()
+        assert re.search(rb'minicard-comment-count" role="img" aria-label="Comments: [1-9][0-9]*"', mini())
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCommentCountOnMinicard': False}}])[0] == 200
         assert b'minicard-comment-count' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCommentCountOnMinicard': True}}])[0] == 200
