@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified WeLite's Board Table Start and Due columns alongside Weddy. It covered same-day times, undated cards, and both sort directions. [Shared test](https://github.com/wekan/weddy/commit/db7186f9c1acd8bc5fcbced4148b8984fe664995).
+
 - The shared macOS WebKit regression verified that reloading Board Table preserves descending title order and its sort indicator on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ea4607b5639f4f16d4cdd6b149113351b8e7d344).
 
 - Table view restores the saved swimlane grouping when reopened from a plain board URL. The macOS WebKit test verified reopening after enabling and disabling grouping.
