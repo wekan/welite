@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Three shared card drag regressions passed in macOS WebKit without retries on Weddy and WeLite. Dragging near the bottom scrolls a long list and accepts the drop (#761), dragging away from edges preserves the lane and board scroll positions (#6558), and expanded lists accept and release cards after repeated collapse and reload (#6705). [Shared tests](https://github.com/wekan/weddy/commit/d082141).
+
 - All three shared swimlane list-header tests passed in macOS WebKit without retries on Weddy and WeLite. They verified that the first swimlane shows the shared desktop header row, cards stay in their own swimlane, scrolling stays synchronized, and disabling the setting restores separate lists and scrolling. [Shared test](https://github.com/wekan/weddy/commit/b1eda75cb15d4cebd712da3beda56ca7e6a6ce1c).
 
 - Shared FerretDB HTTP field-policy tests passed on macOS with linked and CLI SQLite. They verified API card-response redaction, null and missing value positions, editor, read-only, inactive and global-admin boundaries, and rollback when policy, membership or source changes during a write. The fixtures also checked fail-closed handling of malformed BSON flags and position preservation across 70 fields. The focused CLI run bypasses the snapshot fixture used by the full suite.
