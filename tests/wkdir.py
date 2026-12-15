@@ -315,6 +315,12 @@ def make_tree(tmp, ferret):
     with zipfile.ZipFile(weddy / 'grain-nested-ambiguous.zip', 'w') as archive:
         for directory in ('backups/weekly/grain-one', 'backups/weekly/grain-two'):
             archive.write(snap / 'db/wekan.sqlite', directory + '/data/files/db/wekan.sqlite')
+    with zipfile.ZipFile(weddy / 'grain.zip') as original:
+        for sidecar in ('wal', 'journal'):
+            with zipfile.ZipFile(weddy / ('grain-empty-' + sidecar + '.zip'), 'w') as archive:
+                for name in original.namelist():
+                    archive.writestr(name, original.read(name))
+                archive.writestr('data/files/db/wekan.sqlite-' + sidecar, b'')
     with zipfile.ZipFile(weddy / 'grain-wal.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.writestr('data/files/db/wekan.sqlite-wal', b'incomplete WAL')
@@ -489,6 +495,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 303 and 'grain=grain.zip' in headers['Location']
         status, _, grain_boards = request('GET', headers['Location'])
         assert status == 200 and b'Second domain board' in grain_boards
+        for sidecar in ('wal', 'journal'):
+            status, _, empty_sidecar = request('GET', headers['Location'].replace(
+                'grain.zip', 'grain-empty-' + sidecar + '.zip'))
+            assert status == 200 and b'Second domain board' in empty_sidecar, (backend, sidecar, status)
         grain_query = urlencode(dict(root='0', grain='grain.zip', board='tb', sessionId=admin))
         status, _, grain_board = request('GET', '/wekan/board?' + grain_query)
         assert status == 200 and b'Only card in two' in grain_board and b'grain=grain.zip' in grain_board

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS read-only data-folder suite verified that a grain backup with an empty WAL or rollback journal still displays the board from its SQLite database. The check passed with linked and CLI SQLite using FerretDB-written fixtures.
+
 - The macOS read-only data-folder suite verified grain backups pairing wekan.db with the short wekan.wal or wekan.nal sidecar. Linked and CLI SQLite both showed the committed board title and left the source files unchanged. The suite used FerretDB-written fixtures.
 
 - The macOS read-only data-folder suite verified that a grain backup nested under ZIP directories with spaces and Unicode opens its card and serves the original attachment and avatar bytes. The check passed with linked and CLI SQLite using FerretDB-written fixtures.
