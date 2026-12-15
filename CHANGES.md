@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Two shared export-menu audits passed in macOS WebKit without retries. They verified that external formats export active-board content, reject unrelated users, and that Jira exports honor the selected issue fields. [Shared tests](https://github.com/wekan/weddy/commit/28d3f16123fca6f972eab9c6c019db52a776a7b9).
+
 - The shared macOS WebKit test verified that a Trello ZIP with two boards shows a link to each imported board and that each board exports only its own bytes for a same-named attachment. [Shared test](https://github.com/wekan/weddy/commit/b2dd1020b783026505db4ea7d92c106441479840).
 
 - The shared Jira and OpenProject UI import audits passed in macOS WebKit without retries. They verified imported comments, Jira checklist items and creator metadata, and OpenProject custom-field values including the selected dropdown label. [Shared test](https://github.com/wekan/weddy/commit/091e8db58a0976b8c4cb177f40e9e9a6b24fba86).
