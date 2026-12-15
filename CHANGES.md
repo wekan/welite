@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The minicard Planning Poker badge announces the question and includes the estimate when the round has ended. The linked SQLite HTTP suite verified both round states and escaped question text.
+
 - Minicard labels expose their names to assistive technology when visible label text is hidden. The linked SQLite HTTP suite verified the accessible name and its HTML escaping.
 
 - Minicard custom checkbox badges expose the field name and translated Yes or No state to assistive technology. The linked SQLite HTTP suite verified both states and checked that markup in the field name is escaped.
