@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that board title filtering keeps the matching card visible and that clearing the filter from the sidebar brings other cards back on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/06daba20b00c2ea324246542ea38e905b6f4ece1).
+
 - The shared macOS WebKit test verified that moving a card from the second page of global search preserves both the query and page number on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/364e59ff39e9aec118bce6344c1b3b1ed624a9bf).
 
 - The shared macOS WebKit test verified that moving a card from global search saves the new list and keeps the card visible under the same query on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/134a4b6e598e43a0e543bece3866759bf4c7c3a4).

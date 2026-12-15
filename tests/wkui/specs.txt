@@ -11,6 +11,7 @@
 04-search.e2e.js: all seeded cards are findable via global search
 04-search.e2e.js: global search can page through cards after the first result
 04-search.e2e.js: changing card status in global search results keeps the card visible
+04-search.e2e.js: filter sidebar filters cards by title fragment
 weddy-specs/global-search-move.e2e.js
 weddy-specs/global-search-places.e2e.js
 weddy-specs/global-search-card-properties.e2e.js
