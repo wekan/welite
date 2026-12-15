@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A macOS WebKit test verified that retrying activity email from WeLite queues a job that the shared Weddy worker sends once to a local SMTP sink. The worker retains a sent receipt and clears the message body. [Browser test](https://github.com/wekan/weddy/commit/646a62e36ea2a9d4ab3b7465b41c4b7efa549623).
+
 - Activity Recovery retries saved email plans by adding deduplicated jobs to the shared outbox in the same transaction as the completion receipts. Five macOS WebKit retry cases passed, including a check for the shared job ID and delivery timestamps.
 
 - A macOS WebKit regression verified that Activity Recovery keeps a tray plan pending and rolls back all deliveries when a recipient opts out. Retrying after the recipient opts back in delivers one notification to each recipient. [Browser test](https://github.com/wekan/weddy/commit/fb4621c0ffd615b705e45cf79fc52903c72bf49e).
