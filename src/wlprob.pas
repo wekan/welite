@@ -417,10 +417,11 @@ begin
         'THEN CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) END';
 end;
 
-function ValidActivityRecoveryPlan(const Stored,ActivityId,ActivityHash,DispatchUser:string):Boolean;
+function ValidActivityRecoveryPlan(const Stored,ActivityId,ActivityHash,DispatchUser:string; out RecipientCount:Integer):Boolean;
 var Plan,Body:TJSONObject; Version,Dispatcher:TJSONData; Checksum:string;
 begin
   Result:=False;
+  RecipientCount:=-1;
   Plan:=DocumentJson(Stored);
   try
     Body:=Plan.Objects['plan'];
@@ -438,13 +439,14 @@ begin
     Result:=(Body.Get('activityId','')=ActivityId) and
       (Body.Get('activityHash','')=ActivityHash) and IsRecoveryDigest(Checksum) and
       (CanonicalTypedDocumentHash(Stored,'plan')=Checksum);
+    if Result then RecipientCount:=Body.Arrays['recipients'].Count;
   finally Plan.Free;end;
 end;
 
 function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
   Offset, Limit:Integer; out Header:string; Total:PInt64=nil):TWLRows;
 var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable,PlanTable,ActivityTable,ActivityHash,DispatchUser:string;
-  Row:TWLRow; PlanRows,CountRows:TWLRows; I:Integer;
+  Row:TWLRow; PlanRows,CountRows:TWLRows; I,RecipientCount:Integer;
 begin
   Result:=nil;
   if Total<>nil then Total^:=0;
@@ -537,6 +539,7 @@ begin
   for I:=0 to High(Result) do
   begin
     Row:=Result[I];
+    RecipientCount:=-1;
     ActivityHash:=Row[7];
     DispatchUser:=Row[8];
     if (Row[5]<>'cancelled') and ((Row[10]<>'1') or (Row[1]='') or (Length(Row[1])>1024) or
@@ -558,14 +561,15 @@ begin
               ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(HistoryBoardKey('activity-notification-plan',Row[1]))+' LIMIT 2;');
           if Length(PlanRows)=0 then Row[5]:='preparing'
           else if (Length(PlanRows)>1) or
-            not ValidActivityRecoveryPlan(PlanRows[0][0],Row[1],ActivityHash,DispatchUser) then
+            not ValidActivityRecoveryPlan(PlanRows[0][0],Row[1],ActivityHash,DispatchUser,RecipientCount) then
             Row[5]:='inconsistent';
         end;
       except Row[5]:='invalid';end;
     if (Row[0]='') or (Row[5]='invalid') or (Row[5]='processing') or (Row[5]='cancelled') or
       (StrToInt64Def(Row[11],-1)<0) or (StrToInt64Def(Row[11],-1)>=9007199254740991) then Row[11]:='';
     Row[7]:=Row[11];
-    SetLength(Row,8);
+    SetLength(Row,9);
+    Row[8]:=IfThen((Row[5]='pending') and (Row[6]='no') and (Row[7]<>'') and (RecipientCount=0),'yes','no');
     Result[I]:=Row;
   end;
 end;
@@ -617,7 +621,7 @@ begin
       Optional('createdAt',Row[4]);
       Item.Add('status',Row[5]);
       Item.Add('paused',Row[6]='yes');
-      Item.Add('canRetry',False);
+      Item.Add('canRetry',Row[8]='yes');
       Item.Add('canControl',Row[7]<>'');
       if Row[7]='' then Optional('controlRevision','')
       else Item.Add('controlRevision',StrToInt64(Row[7]));
@@ -956,7 +960,7 @@ function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; o
 var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Users,Controls,Leases,Scope,Guard,
   ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt:string;
   IntentRows,PlanRows,SourceRows:TWLRows;
-  Intent,Plan,Receipt:TJSONObject; Field:TJSONData;
+  Intent,Plan,Receipt:TJSONObject; Field:TJSONData; RecipientCount:Integer;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -1009,11 +1013,10 @@ begin
       PlanId:=HistoryBoardKey('activity-notification-plan',ActivityId);
       PlanScope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(PlanId);
       PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Plans+' WHERE '+PlanScope+' LIMIT 2;');
-      if (Length(PlanRows)<>1) or not ValidActivityRecoveryPlan(PlanRows[0][0],ActivityId,Hash,Dispatch) then
+      if (Length(PlanRows)<>1) or not ValidActivityRecoveryPlan(PlanRows[0][0],ActivityId,Hash,Dispatch,RecipientCount) or (RecipientCount<>0) then
         Exit(Fail(409,'activity-recovery-failed'));
       Plan:=DocumentJson(PlanRows[0][0]);
       try
-        if Plan.Objects['plan'].Arrays['recipients'].Count<>0 then Exit(Fail(409,'activity-recovery-failed'));
         Checksum:=Plan.Get('checksum','');
       finally Plan.Free;end;
       Receipt:=TJSONObject.Create(['_id',Id,'version',1,'state','completed',
@@ -1274,6 +1277,9 @@ begin
     else
     begin
       Result:=Result+'<td>';
+      if Rows[I][8]='yes' then
+        Result:=Result+'<button type="button" class="js-welite-activity-retry" data-intent="'+HtmlAttr(Rows[I][0])+'">'+
+          HtmlEncode(Words.Text('activity-recovery-retry','Retry'))+'</button> ';
       if Rows[I][7]<>'' then
       begin
         if Rows[I][6]='yes' then Value:=Words.Text('activity-recovery-resume','Resume delivery')

@@ -6585,6 +6585,18 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       button.disabled = false;
     });
   });
+  up.on('click', '.js-welite-activity-retry', function (event, button) {
+    var error = button.closest('section').querySelector('.js-welite-activity-control-error');
+    error.hidden = true;
+    button.disabled = true;
+    callAsync('retryActivityNotification', { intentId: button.dataset.intent }).then(function () {
+      window.location.reload();
+    }, function (failure) {
+      error.textContent = failure && failure.error === 'activity-recovery-busy' ? error.dataset.busy : error.dataset.message;
+      error.hidden = false;
+      button.disabled = false;
+    });
+  });
   up.on('click', '.js-welite-activity-control', function (event, button) {
     var cancel = Boolean(button.dataset.confirm);
     if (cancel && !window.confirm(button.dataset.confirm)) return;
