@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Obsidian Kanban exports mark sprint and release assignments so that importing the board restores them in order and preserves ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/012fd31f21e4f934cfad982b3dc8170274bd14c8). [Tests](https://github.com/wekan/weddy/commit/16010c97ad61e270c3539d4124be3db0007cac58).
+
 - Markdown planning names preserve repeated spaces and replace a CRLF line break with one space. The macOS WebKit round-trip test passed for names with repeated spaces. [Test](https://github.com/wekan/weddy/commit/737faf6c986773f6e73f1da0a16c8a2e020892ae).
 
 - The shared macOS WebKit test passed on both apps for exporting a Markdown board and importing the downloaded file into a fresh board. It verified that ordinary card notes, a shared sprint and the order of multiple release assignments survive the round trip. [Test](https://github.com/wekan/weddy/commit/d0b89006d2a900302028dad219cc56d19c4a06e1).
