@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Activity Recovery retry method can complete a saved plan with zero recipients and compact both records atomically. The FerretDB-format SQLite test verified administrator access, paused and busy handling, and an idempotent repeat. [Implementation and test](https://github.com/wekan/welite/commit/ecf812a1493d53bf77356a1a4176cc936e3dcbf3).
+
 - Activity Recovery marks saved plans with an incorrectly typed version or dispatcher as inconsistent. The FerretDB-format SQLite test verified that a matching checksum does not make either plan valid. [Fix and regression](https://github.com/wekan/welite/commit/a2e8e07d8d9f3f9aff9890a82ebdd7f5188e303f).
 
 - Activity Recovery counts each intent once when saved delivery reservations overlap. The FerretDB-format SQLite test verified that an active reservation blocks row controls and that an expired reservation alone leaves them available. [Fix and regression](https://github.com/wekan/welite/commit/5218fed3b4e528ebfa192efdb101939918406106).
