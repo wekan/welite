@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only card attachment tables use the linked filename as the row header for file type, size and download. The macOS HTTP suite verified English and Arabic header alignment with linked and CLI SQLite.
+
 - The read-only domain and board indexes use domain and board names as HTML4 row headers. The macOS HTTP suite verified the domain header and the English and Arabic grain board headers with linked and CLI SQLite.
 
 - Read-only HTML4 board, minimap and attachment tables identify column headers with scope="col". The macOS data-folder suite checked board and attachment markup with linked and CLI SQLite using FerretDB-written fixtures. The archive minimap regression also checked list and swimlane header scope and preserved list order on both backends. It also verified left-aligned swimlane headings in English and right-aligned headings in Arabic.

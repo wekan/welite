@@ -847,7 +847,8 @@ begin
     if (Found <> '') or GrainFile(Data.Db, Doc, 'attachments', False, Unused) or (ObjectSource(Data.Site, Doc) <> '') then State := Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download'))
     else if Reason = 'storage' then State := HtmlEncode(WKStr(Doc, 'versions.original.storage'))
     else State := W(P, 'attachment-repair-broken', 'Not found');
-    Result := Result + '<tr><td>' + Link(P, '/wekan/file', Query + '&view=1', WKStr(Doc, 'name')) + '</td><td>' +
+    Result := Result + '<tr><th scope="row" align="' + HeaderAlignment(P) + '">' +
+      Link(P, '/wekan/file', Query + '&view=1', WKStr(Doc, 'name')) + '</th><td>' +
       HtmlEncode(WKStr(Doc, 'type')) + '</td><td>' + Bytes(Trunc(Max(WKNum(Doc, 'versions.original.size'), WKNum(Doc, 'size')))) +
       '</td><td>' + State + '</td></tr>';
   end;

@@ -533,6 +533,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         grain_board = grain_files + '&board=b1&card=c1'
         status, _, card = request('GET', '/wekan/card?' + grain_board)
         assert status == 200 and b'file=a1' in card and b'>Download</a>' in card
+        assert re.search(rb'<th scope="row" align="left"><a [^>]+>notes[.]txt</a></th><td>text/plain</td>', card)
+        status, _, arabic_card = request('GET', '/wekan/card?' + grain_board + '&lang=ar')
+        assert status == 200 and re.search(
+            rb'<th scope="row" align="right"><a [^>]+>notes[.]txt</a></th><td>text/plain</td>', arabic_card)
+
         assert re.search(rb'<h2>Attachments</h2><table[^>]*><tr>'
                          rb'<th scope="col">Name</th><th scope="col">Type</th>'
                          rb'<th scope="col">Size \(bytes\)</th><th scope="col">File</th>', card)
