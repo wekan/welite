@@ -968,6 +968,27 @@ end;
 
 { ---------------------------------------------------------------- /wekan/file }
 
+function FileLanguagePicker(const P: TPage; Request: TRequest): string;
+const Keys: array[0..6] of string = ('root', 'grain', 'domain', 'db', 'board', 'card', 'file');
+var Key: string; I: Integer; Language: TWLLanguage;
+begin
+  Result := '<form method="get" action="/wekan/file">' + '<input type="hidden" name="sessionId" value="' + HtmlAttr(P.S.SessionId) + '">' +
+    '<input type="hidden" name="view" value="1">';
+  for Key in Keys do
+    Result := Result + '<input type="hidden" name="' + Key + '" value="' +
+      HtmlAttr(Param(Request, Key)) + '">';
+  Result := Result + '<label>' + W(P, 'language', 'Language') + ' <select name="lang">';
+  for I := 0 to LanguageCount - 1 do
+  begin
+    Language := LanguageAt(I);
+    Result := Result + '<option value="' + HtmlAttr(Language.Tag) + '"';
+    if Language.Tag = P.Language.Tag then Result := Result + ' selected="selected"';
+    Result := Result + '>' + HtmlEncode(Language.Name) + '</option>';
+  end;
+  Result := Result + '</select></label> <input type="submit" value="' +
+    HtmlAttr(P.Words.Text('apply', 'Apply')) + '"></form>';
+end;
+
 function TextPreview(Stream: TStream): string; overload;
 var Count: Integer;
 begin
@@ -1097,7 +1118,7 @@ begin
         if Preview <> '' then
           Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><pre style="white-space:pre-wrap;word-wrap:break-word">' + HtmlEncode(Preview) + '</pre>';
       end;
-      Send(aResponse, P, WKStr(Doc, 'name'), Body);
+      Send(aResponse, P, WKStr(Doc, 'name'), Body + FileLanguagePicker(P, aRequest));
     except
       if P.Words <> nil then Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 500);
     end;

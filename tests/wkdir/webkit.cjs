@@ -54,11 +54,16 @@ async function check() {
       const bounds = await preview.boundingBox();
       assert.ok(bounds && bounds.width > 0 && bounds.height > 0);
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320, JSON.stringify(bounds));
-      const english = new URL(page.url());
-      english.searchParams.set('lang', 'en');
-      const localized = await page.goto(english.href);
+      const picker = page.locator('form[action="/wekan/file"]').filter({ has: page.locator('select[name="lang"]') });
+      assert.equal(await picker.locator('select').inputValue(), 'ar');
+      await picker.locator('select').selectOption('en');
+      const [localized] = await Promise.all([
+        page.waitForNavigation(),
+        picker.locator('input[type="submit"]').click(),
+      ]);
       assert.equal(localized.status(), 200);
       assert.equal(localized.headers()['content-language'], 'en');
+      const english = new URL(page.url());
       assert.equal(await page.locator('html').getAttribute('lang'), 'en');
       assert.equal(new URL(page.url()).searchParams.get('grain'), 'Varmuuskopio + sää.zip');
       assert.equal(await page.locator('th[scope="row"][align="right"]').count(), 0);

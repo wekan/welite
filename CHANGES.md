@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only attachment details have a language picker that preserves the selected archive, card and file. The cookie-free macOS WebKit suite switched a grain image detail from Arabic to English with JavaScript disabled on both SQLite backends.
+
 - Read-only attachment image previews scale to fit the available width. The cookie-free macOS WebKit suite displayed a 1,024-pixel grain PNG within a 320-pixel viewport while preserving its aspect ratio with linked and CLI SQLite. The download returned the same full-resolution PNG bytes as the preview response.
 
 - Read-only attachment text previews wrap long lines while preserving whitespace. The cookie-free macOS WebKit suite displayed a 64 KiB grain text preview within a 320-pixel viewport without horizontal overflow in Arabic and English with linked and CLI SQLite.
