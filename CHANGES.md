@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The focused live relation-scope fixture passed with macOS CLI SQLite. It verified that selections distinguish typed keys from lookalikes, preserve null/default dependencies and BSON, reject duplicate shadows, and roll back relation epoch changes.
+
 - The macOS CLI SQLite snapshot regression passed against live FerretDB. An independent WAL writer committed between board and card reads. Clone and export each saw a consistent snapshot, and the original retained the writer’s update.
 
 - Replacing a FerretDB negative zero or NaN with a finite number keeps its BSON double type and removes the old special bits. The SJSON suite passed against the FerretDB oracle and both SQLite backends. The live root suite also verified that a BSON client reads the replacement as a double on both backends.
