@@ -1,5 +1,7 @@
 # ChangeLog
 
+- todo.txt imports create planned Scrum sprints from `sprint:<name>` tokens. A shared macOS WebKit test passed on both apps, verifying that open and completed tasks share one sprint, keep their titles and dates, and export the sprint token again. [Test](https://github.com/wekan/weddy/commit/3f028c599835c706130b7e9f242bce0a1bbb0539).
+
 - todo.txt exports include assigned sprint names as `sprint:<name>` tokens when Scrum is selected. Three macOS WebKit tests passed on each app for sprint selection, omission of cancelled and other-board sprints, and existing priority, date and list syntax. [Tests](https://github.com/wekan/weddy/commit/7a0458b1444491019243bb220b74a2c6e417adce).
 
 - Notion CSV exports include assigned sprint names in descriptions when Scrum is selected. Three shared macOS WebKit tests passed on each app for independent field selection, omission of cancelled and other-board sprints, and existing Notion CSV and ZIP imports. [Tests](https://github.com/wekan/weddy/commit/2a56a8aa34165afc4d51c91a21d63cf30db61064).

@@ -16491,11 +16491,11 @@ begin
 end;
 
 function TodoTxtImport(const Source:TJSONData):TJSONObject;
-var Board,Card:TJSONObject; Lists,Cards,Labels,Tags:TJSONArray;
+var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints:TJSONArray;
   Lines,Words:TStringArray;
-  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses:string;
+  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint:string;
   Seen:TStringList;
-  I,First,J,P,InvalidDates:Integer;
+  I,First,J,P,InvalidDates,N:Integer;
   Done:Boolean;
 
   function IsDate(const DateText:string):Boolean;
@@ -16546,6 +16546,7 @@ begin
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
+      Sprints:=TJSONArray.Create; Board.Add('todotxtSprints',Sprints);
       InvalidDates:=0;
       for I:=0 to High(Lines) do
       begin
@@ -16588,7 +16589,7 @@ begin
           P:=Pos(':',Word);
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
           if (P>1) and (Value<>'') and (Pos(':',Value)=0) and
-             ((Key='due') or (Key='t') or (Key='list') or (Key='pri')) and
+             ((Key='due') or (Key='t') or (Key='list') or (Key='pri') or (Key='sprint')) and
              (Seen.IndexOfName(Key)<0) then
           begin
             Seen.Values[Key]:=Value;
@@ -16604,6 +16605,14 @@ begin
         if (Priority='') and IsPriority(Seen.Values['pri']) then Priority:=Seen.Values['pri'];
         if Priority<>'' then AddLabel('priority:'+Priority);
         Card.Add('title',Title); Card.Add('listId',Stage);
+        Sprint:=Copy(Trim(Unspace(Seen.Values['sprint'])),1,200);
+        if Sprint<>'' then
+        begin
+          Card.Add('todotxtSprint',Sprint);
+          N:=0;
+          while (N<Sprints.Count) and (Sprints.Objects[N].Get('name','')<>Sprint) do Inc(N);
+          if N=Sprints.Count then Sprints.Add(TJSONObject.Create(['name',Sprint,'recordId',Sprint]));
+        end;
         if Created<>'' then Card.Add('createdAt',Created);
         if Completed<>'' then Card.Add('endAt',Completed);
         Due:=Seen.Values['due']; StartDate:=Seen.Values['t'];
@@ -17525,7 +17534,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
   var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot,Chunk:TJSONObject; Rows,ChunkRows:TJSONArray; Closed,Active:Boolean; K,N,Missing,ChunkIndex,ChunkEnd:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
   begin
-    if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt']) then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     EstimateUnit:='points';
@@ -17643,7 +17652,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
     end;
-    if not StoreClosed and (SourceFormat='jira') and (TargetBoard='') then
+    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt']) and (TargetBoard='') then
       Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.enabled'',json(''true'')) '+
         'WHERE id='+Board+'; ';
   end;
@@ -18023,7 +18032,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   var Delta,Planning:TJSONObject; Field:TJSONData; Sprint,ReleaseId:string;
     ReleaseIds:TJSONArray; Seen:TStringList; K:Integer;
   begin
-    if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt']) then Exit;
     Delta:=TJSONObject.Create;
     try
       if SourceFormat='jira' then
@@ -18074,7 +18083,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       begin
         Field:=Entry.Find('taigaFlow');
         if Field is TJSONObject then Delta.Add('flow',Field.Clone);
-        Sprint:=ImportedSprints.Get(Text(Entry,'taigaSprint'),'');
+        Sprint:=ImportedSprints.Get(Text(Entry,IfThen(SourceFormat='todotxt','todotxtSprint','taigaSprint')),'');
         Field:=Entry.Find('taigaBacklogRank');
         if (Sprint<>'') or (Field is TJSONNumber) then
         begin
