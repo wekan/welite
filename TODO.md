@@ -315,9 +315,6 @@ Platform and browser claims require testing on those targets.
   NetSurf cases recorded in [CHANGES.md](CHANGES.md).
 - [ ] Extend the read-only WeKan data folder pages.
   Verify additional grain layouts beyond the root and nested-directory backups in CHANGES.md.
-  Verify live short-name sidecars with both WeLite SQLite backends built with
-  SQLITE_ENABLE_8_3_NAMES=2. The macOS run generated wekan.wal and wekan.shm
-  with FerretDB and reached the expected refusal with ordinary SQLite.
   Verify Windows runtime, other target builds, and retro browsers beyond the
   Linux Dillo and NetSurf cases documented in the changelog.
 - [ ] Verify embedded assets and supported cross-platform builds.
