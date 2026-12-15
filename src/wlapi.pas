@@ -1892,7 +1892,7 @@ begin
         ')=''blob'' THEN jsonb('+Expression+') ELSE '+Expression+' END WHERE '+UserScope+
         ' AND NOT EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,'+Path+') WHERE json_extract(value,'+
         QuotedStr('$.'+Kind+'Id')+')='+QuotedStr(Id)+');';
-      if Kind='team' then Sql:=Sql+GroupPropagationSql(Db,GroupTable,Scope,Kind,UserId);
+      if Kind='team' then Sql:=Sql+GroupPropagationSql(Db,GroupTable,Scope+' AND changes()=1',Kind,UserId);
     end;
   finally Seen.Free;end;
   Result:=Db.Exec(Sql+' COMMIT;');

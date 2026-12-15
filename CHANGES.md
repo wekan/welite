@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Repeating a sync for an existing team membership preserves board grants that were removed after the first sync. The shared regression passed on Weddy and WeLite in macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/e65d3b37448da240c22821ee513a9a0f61dac479).
+
 - All four shared sign-in group method tests passed on macOS WebKit. The new case verifies that syncing an existing team grants board access only to the selected user, preserves existing board members and creates no duplicate grant. [Shared test](https://github.com/wekan/weddy/commit/a4e0509a40947555e6085588fb18ec6f681a70a9).
 
 - WeLite supports the administrator browser method for syncing supplied sign-in groups into organizations and teams. All three shared macOS WebKit tests passed, including idempotent team assignment and rejection of non-admin requests.
