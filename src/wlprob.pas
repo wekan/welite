@@ -977,7 +977,7 @@ end;
 
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 const PageSize=10;
-var Header,Dataset,Heading,Prefix,Link,Value:string; Rows:TWLRows; Columns:TStringArray; I,J:Integer;
+var Header,Dataset,Heading,Prefix,Link,Value:string; Rows:TWLRows; Columns:TStringArray; I,J:Integer; Total,LastPage:Int64;
   function PageLink(Target:Integer):string;
   begin
     Result:='/admin/problems/recovery?'+Prefix+'Search='+HTTPEncode(Search)+'&amp;'+Prefix+
@@ -989,7 +989,9 @@ begin
   if Email then Heading:=Words.Text('email-recovery-heading','Email delivery queue')
   else Heading:=Words.Text('activity-recovery-heading','Pending activity notifications');
   Page:=Min(Max(Page,1),20000);
-  Rows:=NotificationRecoveryRows(Db,Email,Search,(Page-1)*PageSize,PageSize+1,Header);
+  Rows:=NotificationRecoveryRows(Db,Email,Search,(Page-1)*PageSize,PageSize,Header,@Total);
+  LastPage:=Max(Int64(1),(Total+PageSize-1) div PageSize);
+  Page:=Min(Int64(Page),LastPage);
   Link:='/api/admin/export/'+Dataset+'.csv';
   Result:='<section id="'+Dataset+'" class="'+Dataset+'-summary"><h2>'+HtmlEncode(Heading)+'</h2>'+
     '<form method="get" action="/admin/problems/recovery#'+Dataset+'">'+
@@ -1067,7 +1069,7 @@ begin
   end;
   Result:=Result+'</tbody></table>';
   if Page>1 then Result:=Result+'<a class="js-table-page-prev" href="'+PageLink(Page-1)+'">'+HtmlEncode(Words.Text('previous','Previous'))+'</a>';
-  if Length(Rows)>PageSize then Result:=Result+'<a class="js-table-page-next" href="'+PageLink(Page+1)+'">'+HtmlEncode(Words.Text('next','Next'))+'</a>';
+  if Page<LastPage then Result:=Result+'<a class="js-table-page-next" href="'+PageLink(Page+1)+'">'+HtmlEncode(Words.Text('next','Next'))+'</a>';
   if Email then Result:=Result+'<p class="js-welite-email-control-error" role="alert" hidden data-message="'+
     HtmlAttr(Words.Text('email-recovery-failed','The operation could not be confirmed. Refresh the queue and retry the same action if needed.'))+'"></p>'
   else Result:=Result+'<p class="js-welite-activity-control-error" role="alert" hidden data-message="'+
