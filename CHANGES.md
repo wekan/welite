@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Three macOS WebKit Activity Recovery cases verified comment scope for removed cards. A matching mention reaches the saved card member, while comments on a different card or board leave ordinary watcher delivery intact. [Tests](https://github.com/wekan/weddy/commit/aa26698519d35dacb6399626713c0771a4705ab3).
+
 - Activity Recovery recognizes quoted and adjacent mentions when rebuilding a notification plan. macOS WebKit verified delivery for valid quoted and adjacent board mentions and ordinary handling for malformed quotes. [Test](https://github.com/wekan/weddy/commit/2ef0b8505df08abce63074ee843e5dfaa50457bf).
 
 - Activity Recovery retains the author when rebuilding a plan for a board mention that selects them. macOS WebKit verified that an ordinary comment is suppressed for its author and a comment mentioning the board members reaches the eligible author. [Test](https://github.com/wekan/weddy/commit/08d4165f6cd7fe26c15322f06c56d5be69231bda).
