@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS read-only data-folder suite verified that wrapped and nested grain backups recover the committed board title even when another directory contains conflicting rollback and super-journal files. The check passed with linked and CLI SQLite using FerretDB-written fixtures.
+
 - Read-only WeKan detail tables mark swimlane and field labels as HTML4 row headers. The macOS data-folder suite verified row scope and Arabic and English alignment with linked and CLI SQLite. [Change](https://github.com/wekan/welite/commit/ee9ea19d4c565a9ef618e19d3403b6c27b7a0fb9).
 
 - The read-only domain and board overviews mark their table column headers explicitly in HTML4. The macOS embedded HTTP suite verified the translated domain header in Arabic and Finnish with linked and CLI SQLite. [Change](https://github.com/wekan/welite/commit/ecaba3048e913c172b980570d0350e82c54288aa).

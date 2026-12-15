@@ -314,7 +314,7 @@ Platform and browser claims require testing on those targets.
   Extend responsive color and workflow acceptance beyond the Linux Dillo and
   NetSurf cases recorded in [CHANGES.md](CHANGES.md).
 - [ ] Extend the read-only WeKan data folder pages.
-  Verify additional grain layouts beyond the root and nested-directory backups in CHANGES.md.
+  Verify additional grain layouts beyond the root, wrapped, and nested-directory cases in CHANGES.md.
   Verify Windows runtime, other target builds, and retro browsers beyond the
   Linux Dillo and NetSurf cases documented in the changelog.
 - [ ] Verify embedded assets and builds on the remaining platforms.

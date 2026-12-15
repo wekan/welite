@@ -273,6 +273,9 @@ def make_tree(tmp, ferret):
                 archive.writestr('data/files/avatars/a2-original-photo.png', b'wrong avatar directory')
             if target == 'grain-wrapped-wal.zip':
                 archive.writestr('data/files/db/wekan.db-wal', b'wrong WAL directory')
+            if target == 'grain-wrapped-journal.zip':
+                archive.writestr('data/files/db/wekan.sqlite-journal', b'wrong rollback directory')
+                archive.writestr('data/files/db/other-db-mj003', b'wrong super-journal directory')
     with zipfile.ZipFile(weddy / 'grain-wrapped-files.zip') as original:
         for target, prefix in [('grain-nested.zip', 'backups/weekly/'), ('grain-dotdot.zip', 'backups/../')]:
             with zipfile.ZipFile(weddy / target, 'w') as archive:
@@ -526,7 +529,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         for filename in ('grain-linked-super-journal.zip', 'grain-relocated-super-journal.zip',
                          'grain-windows-super-journal.zip', 'grain-wrapped-journal.zip', 'grain-nested-journal.zip'):
             status, _, recovered = request('GET', bad_grain.replace('grain-wal.zip', filename))
-            assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered, filename
+            assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered, (backend, filename, status, recovered[-800:])
 
 
 
