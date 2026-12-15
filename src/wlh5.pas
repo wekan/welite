@@ -9416,11 +9416,11 @@ begin
   Result:=200;
 end;
 
-function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:string; Query:TStrings; Writable:Boolean):string;
+function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter,UserId:string; Query:TStrings; Writable:Boolean):string;
 const Keys:array[0..7] of string=('title','list','swimlane','card-start','card-due','members','assignees','labels');
   Columns:array[0..7] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt','memberNames COLLATE NOCASE','assigneeNames COLLATE NOCASE','labelNames COLLATE NOCASE');
   PageSize=25;
-var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope,ReturnFields:string; Grouped:Boolean;
+var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope,ReturnFields:string; Grouped,CanEditDates,AllowsStart,AllowsDue:Boolean;
   I,J,Column,PageNumber,TotalPages:Integer;
   function Param(const Name:string):string;
   begin
@@ -9436,12 +9436,30 @@ var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needl
         IfThen(Lists[N][0]=Selected,' selected','')+
         IfThen((Lists[N][2]<>'') and (Lists[N][2]<>SelectedLane),' hidden disabled','')+'>'+E(Lists[N][1])+'</option>';
   end;
+  function DateCell(const CardId,Kind,Caption,DefaultTime,Value:string; Enabled:Boolean):string;
+  var LabelText:string;
+  begin
+    Result:='<td class="table-view-secondary-column table-view-date">';
+    if CanEditDates and Enabled then
+    begin
+      LabelText:=HtmlAttr(Words.Text(Caption,Caption));
+      Result:=Result+'<button type="button" class="js-'+Kind+'-date" aria-label="'+LabelText+
+        '" data-title="'+LabelText+'" data-url="/b/'+HtmlAttr(HTTPEncode(BoardId))+'/cards/'+
+        HtmlAttr(HTTPEncode(CardId))+'/dates/'+Kind+'" data-date="'+HtmlAttr(Value)+
+        '" data-default-time="'+DefaultTime+'">'+E(IfThen(Value='','+',Value))+'</button>';
+    end
+    else Result:=Result+E(Value);
+    Result:=Result+'</td>';
+  end;
   function PageLink(Number:Integer; const Caption:string):string;
   begin
     Result:='<a href="'+HtmlAttr(Base+'&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+
       '&tablePage='+IntToStr(Number))+'">'+E(Caption)+'</a>';
   end;
 begin
+  CanEditDates:=Writable and BoardCanEditCardText(Db,UserId,BoardId);
+  AllowsStart:=BoardAllows(Db,BoardId,'allowsStartDate');
+  AllowsDue:=BoardAllows(Db,BoardId,'allowsDueDate');
   Grouped:=Param('tableGroup')='1';
   Search:=Trim(Param('tableSearch'));
   Base:=Route+'?view=table';
@@ -9539,7 +9557,10 @@ begin
       HtmlAttr(Route+'/'+HTTPEncode(Row[0])+Copy(Base,Length(Route)+1,MaxInt)+
         '&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+'&tablePage='+IntToStr(PageNumber))+
       '">'+E(Row[1])+'</a></td>';
-    for J:=2 to 8 do Result:=Result+'<td'+IfThen(J>=4,' class="table-view-secondary-column"','')+'>'+E(Row[J])+'</td>';
+    for J:=2 to 3 do Result:=Result+'<td>'+E(Row[J])+'</td>';
+    Result:=Result+DateCell(Row[0],'start','editCardStartDatePopup-title','now',Row[4],AllowsStart)+
+      DateCell(Row[0],'due','editCardDueDatePopup-title','17:00',Row[5],AllowsDue);
+    for J:=6 to 8 do Result:=Result+'<td class="table-view-secondary-column">'+E(Row[J])+'</td>';
     if Writable then
       Result:=Result+'<td><details><summary>'+E(Words.Text('move','Move'))+'</summary>'+
         '<form class="js-table-view-move-card" method="post" action="/b/'+HtmlAttr(HTTPEncode(BoardId))+
@@ -9939,7 +9960,7 @@ begin
   end;
   Canvas := '';
   if Velocity or ProductBacklog then SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,S.UserId,SettingsAttr);
-  if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond,Query,Writable)
+  if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond,S.UserId,Query,Writable)
   else if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
@@ -19932,7 +19953,8 @@ begin
       Back := BoardRoute(BoardId, BoardSlug(T.Db, BoardId));
       for Path in ['view','text','labels','xlabels','labelMode','advanced','last','sort',
         'dateField','dateFrom','dateTo','dateMissing','createdRecency','modifiedRecency',
-        'duePreset','dueFrom','dueUntil','movementFrom','movementTo','movementStartOffset','movementEndOffset'] do
+        'duePreset','dueFrom','dueUntil','movementFrom','movementTo','movementStartOffset','movementEndOffset',
+        'tableSearch','tableSort','tableDirection','tablePage','tableGroup'] do
         if Request.QueryFields.Values[Path] <> '' then
         begin
           Back := Back + IfThen(Pos('?', Back) = 0, '?', '&') + Path + '=' +

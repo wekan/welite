@@ -3313,7 +3313,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     form._focus = null;
     drawCalendar(form);
     if (anchor) {
-      if (!document.querySelector('.board-wrapper > .js-card-details')) {
+      if (el.closest('.table-view-date') || !document.querySelector('.board-wrapper > .js-card-details')) {
         var back = new URLSearchParams(location.search);
         back.set('returnBoard', '1');
         form.setAttribute('action', form.getAttribute('action') + '?' + back.toString());
@@ -3396,7 +3396,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   up.on('click', '.js-card-details .card-details-item .js-edit-date, .js-received-date, .js-start-date, .js-due-date, .js-end-date', function (event, el) {
     event.preventDefault();
     event.stopPropagation();
-    openDatePicker(el, el.getAttribute('data-default-time') || '12:00', el.closest('.js-minicard'));
+    openDatePicker(el, el.getAttribute('data-default-time') || '12:00', el.closest('.js-minicard, .table-view-date'));
   });
   up.on('change', '.js-pop-over form.edit-date .js-calendar-hour, .js-pop-over form.edit-date .js-calendar-minute', function (event, el) {
     var form = el.form;
