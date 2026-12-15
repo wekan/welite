@@ -10260,7 +10260,7 @@ begin
       IfThen(Writable and DesktopDragHandles and not Maximized, ' card-window-handle-mode', '') + '">' +
       IfThen(Writable and DesktopDragHandles and not Maximized,
         '<span class="card-window-drag-handle js-card-drag-handle" aria-hidden="true"><i class="fa fa-arrows"></i></span>', '') +
-      IfThen(CardCollapse and (S.UserId <> ''), '<a class="card-collapse-toggle js-card-collapse-toggle" href="#" data-collapsed="' +
+      IfThen(CardCollapse and (S.UserId <> ''), '<a class="card-collapse-toggle js-card-collapse-toggle" href="#" draggable="false" data-collapsed="' +
         IfThen(CardCollapsed, 'true', '') + '" title="' + HtmlAttr(Words.Text('collapse', 'Collapse')) + '" aria-label="' +
         HtmlAttr(Words.Text('collapse', 'Collapse')) + '"><i class="fa ' + IfThen(CardCollapsed, 'fa-caret-right', 'fa-caret-down') +
         '"></i></a>', '') +
