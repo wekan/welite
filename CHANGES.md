@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that a permanent SMTP rejection stops email delivery until a site administrator clicks Retry failed messages. The worker then delivers the message and clears its queued body. WeLite used Weddy’s SMTP worker with the shared SQLite queue. [Shared test](https://github.com/wekan/weddy/commit/17d2944d9757bb70b10cc16e0ef4d04eeacdb97e).
+
 - All five shared Recovery cases passed in macOS WebKit on Weddy and WeLite. The activity test verifies pause and resume, rejection of stale revisions, compaction of cancelled intents and their plans, safe cancellation replay, and rejection of resume after cancellation. [Shared test](https://github.com/wekan/weddy/commit/12b24d3d847475aa53c4c70e075b8895c44d28e3).
 
 - All four shared Recovery cases passed in macOS WebKit without retries on Weddy and WeLite. The added queue test verifies retry preserves lifetime attempts, resets cycle attempts, and records the retry request. Cancellation removes the queued payload, preserves newer mail, and can be replayed safely. [Shared test](https://github.com/wekan/weddy/commit/ba8759603df9247342afd576a90175f0ad096a0b).

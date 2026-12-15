@@ -178,7 +178,9 @@ http://127.0.0.1:$WEDDY_PORT {
   wekan
 }
 CADDY
-  "$WEDDY_RECEIPT_BINARY" run --config "$WORK/Caddyfile" --adapter caddyfile > "$LOG_DIR/weddy-receipt.log" 2>&1 &
+  # Serve the shared queue through Weddy while Playwright uses WeLite's UI.
+  export WEKAN_TEST_SMTP_PORT="$(free_port)"
+  MAIL_URL="smtp://127.0.0.1:$WEKAN_TEST_SMTP_PORT" "$WEDDY_RECEIPT_BINARY" run --config "$WORK/Caddyfile" --adapter caddyfile > "$LOG_DIR/weddy-receipt.log" 2>&1 &
   WEDDY_PID=$!
   export WEDDY_RECEIPT_URL="http://127.0.0.1:$WEDDY_PORT"
   for _ in $(seq 1 100); do
