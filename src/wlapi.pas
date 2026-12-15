@@ -4788,6 +4788,8 @@ begin
                 if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
                 if Anonymize then AnonymizeBoardUsers(Payload);
                 FilterBoardExportFields(Payload,Fields,True,False,True);
+                if (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
+                  LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
                 WriteVikunjaArchive(EntryStream,Payload);
                 EntryStream.Position:=0;
               end;
@@ -4892,6 +4894,8 @@ begin
       if Anonymize then AnonymizeBoardUsers(Payload);
       if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
       FilterBoardExportFields(Payload,aRequest.QueryFields.Values['fields'],True,False,True);
+      if (aRequest.QueryFields.Values['fields']='') or (Pos(',scrum,',','+StringReplace(aRequest.QueryFields.Values['fields'],' ','',[rfReplaceAll])+',')>0) then
+        LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
       WriteVikunjaArchive(Output,Payload);
     except SendError(aResponse,500,'Could not export board'); Exit; end;
     aResponse.Code:=200;
