@@ -2872,12 +2872,14 @@ begin
 end;
 
 function MeisterTaskBoard(Board:TJSONObject):string;
-var Lines, ListNames, Labels, Tags:TStringList;
+var SprintNames:TJSONObject;
+  Lines, ListNames, Labels, Tags:TStringList;
   Cards, Definitions:TJSONArray; Values:TJSONData; Card:TJSONObject;
   Project, Section, Title, Due, Status, Name, TagText:string; At:TDateTime; I,J:Integer;
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create;
   Labels:=TStringList.Create; Tags:=TStringList.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     Lines.LineBreak:=#13#10; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title');
@@ -2912,14 +2914,15 @@ begin
         if J>0 then TagText:=TagText+'; ';
         TagText:=TagText+Tags[J];
       end;
-      AddCsvRow(Lines,[Project,Section,Title,OutlineCardBody(Card,Definitions),Due,Status,TagText],7);
+      AddCsvRow(Lines,[Project,Section,Title,AppendExportSprint(OutlineCardBody(Card,Definitions),Card,SprintNames),Due,Status,TagText],7);
     end;
     Result:=Lines.Text;
-  finally Tags.Free; Labels.Free; ListNames.Free; Lines.Free; end;
+  finally SprintNames.Free; Tags.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function TodoistBoard(Board:TJSONObject):string;
-var Lines, Sections, ListNames, Labels, Users:TStringList;
+var SprintNames:TJSONObject;
+  Lines, Sections, ListNames, Labels, Users:TStringList;
   Cards, Items, Comments, Definitions:TJSONArray;
   Card, Entry:TJSONObject;
   Spaces:TRegExpr; Values:TJSONData;
@@ -2948,6 +2951,7 @@ begin
   Lines:=TStringList.Create; Sections:=TStringList.Create;
   ListNames:=TStringList.Create; Labels:=TStringList.Create; Users:=TStringList.Create;
   Spaces:=TRegExpr.Create('(?:'+WhiteSpace+')+');
+  SprintNames:=ExportSprintNames(Board);
   try
     Lines.LineBreak:=#13#10;
     Sections.CaseSensitive:=True; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True; Users.CaseSensitive:=True;
@@ -3006,7 +3010,7 @@ begin
           if StartDate='' then StartDate:=DueDate
           else begin Deadline:=DueDate; DeadlineLang:='en'; end;
         end;
-        Row(['task',Content,OutlineCardBody(Card,Definitions),Priority,'1','',Owner,StartDate,DateLang,Zone,'','',Deadline,DeadlineLang]);
+        Row(['task',Content,AppendExportSprint(OutlineCardBody(Card,Definitions),Card,SprintNames),Priority,'1','',Owner,StartDate,DateLang,Zone,'','',Deadline,DeadlineLang]);
         for J:=0 to Items.Count-1 do
         begin
           Entry:=Items.Objects[J];
@@ -3023,7 +3027,7 @@ begin
       end;
     end;
     Result:=Lines.Text;
-  finally Spaces.Free; Users.Free; Labels.Free; ListNames.Free; Sections.Free; Lines.Free; end;
+  finally SprintNames.Free; Spaces.Free; Users.Free; Labels.Free; ListNames.Free; Sections.Free; Lines.Free; end;
 end;
 
 function TaskwarriorUUID(const CardId:string):string;
