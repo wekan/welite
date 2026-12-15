@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared Jira and OpenProject UI import audits passed in macOS WebKit without retries. They verified imported comments, Jira checklist items and creator metadata, and OpenProject custom-field values including the selected dropdown label. [Shared test](https://github.com/wekan/weddy/commit/091e8db58a0976b8c4cb177f40e9e9a6b24fba86).
+
 - OpenProject imports can index top-level and embedded sprint and version records without an access violation. The macOS WebKit round trip verified card hierarchy, a single correctly directed blocking relation, and the fixture’s planning metadata. [Shared test](https://github.com/wekan/weddy/commit/764ec086bb3785ebf23dc221bbaff4f8de8dfd68).
 
 - The shared macOS WebKit regression verified that Jira status names matching JavaScript object properties appear as visible list titles and preserve their Scrum categories. It also checked that the valid issue dependency survives import and unmatched issue references are omitted. [Shared test fix](https://github.com/wekan/wekan/commit/eff52c6780f1b5b345afa4a1753501fdaed2769f).
