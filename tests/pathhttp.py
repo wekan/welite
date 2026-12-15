@@ -81,7 +81,8 @@ def run_native(call, db, uid):
 def run_shared(call, client, uid):
     assert client.command({'insert':'boards','documents':[dict(_id=bid,title=bid,slug=bid,permission='private',members=[dict(userId=uid,isAdmin=True,isActive=True,isReadOnly=False)]) for bid in [BOARD,FOREIGN]]})['n']==2
     assert client.command({'insert':'lists','documents':[dict(_id=lid,title=lid,boardId=bid) for lid,bid in [(LIST,BOARD),(FOREIGN,FOREIGN)]]})['n']==2
-    docs=[dict(_id=cid,title=cid,listId=LIST,boardId=BOARD,unknown=DateMs(-1)) for cid in IDS]
+    docs=[dict(_id=cid,title=cid,listId=LIST,boardId=BOARD,unknown=DateMs(-1),
+               customFields=[dict(_id=FIELD, value=None)]) for cid in IDS]
     docs.append(dict(_id=FOREIGN,title=FOREIGN,listId=FOREIGN,boardId=FOREIGN,unknown=DateMs(-1)))
     assert client.command({'insert':'cards','documents':docs})['n']==len(docs)
     assert client.command({'insert':'customFields','documents':[dict(_id=FIELD,name=FIELD,type='text',boardIds=[BOARD])]})['n']==1

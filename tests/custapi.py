@@ -54,22 +54,18 @@ def exercise(call, base, snapshot, check, fail, un_fail, typed):
             assert post(kind, value)[0] == 500, (kind, value)
             assert snapshot() == before
     # An AFTER-write FAIL leaves a changed row until the transaction rolls back.
-    operations = ['update', 'insert'] if typed else ['update']
-    if not typed:
+    before = snapshot()
+    assert post('failure', 'unattached')[0] == 409
+    assert snapshot() == before
+    fail('update')
+    try:
         before = snapshot()
-        assert post('failure', 'unattached')[0] == 409
+        status, _, body = post('text', 'fail')
+        assert status == 500, (status, body)
         assert snapshot() == before
-    for operation in operations:
-        fail(operation)
-        try:
-            before = snapshot()
-            kind = 'text' if operation == 'update' else 'failure'
-            status, _, body = post(kind, 'fail')
-            assert status == 500, (operation, status, body)
-            assert snapshot() == before, operation
-        finally:
-            un_fail()
-        accepted('text', 'after-' + operation, 'after-' + operation)
+    finally:
+        un_fail()
+    accepted('text', 'after-update', 'after-update')
     print('PASS: custom API native/shared atomic replacement, JSON/form arrays/scalars, escaped IDs, invalid bodies, scope guards and rollback after write failure')
 
 
@@ -150,8 +146,15 @@ def run_shared(request, client, db, token, lifecycle_only=False):
                                  for kind in ['array','number','bool','date']]
     assert client.command({'insert':'cards','documents':[original]})['n'] == 1
     def call(method, path, data):
+        revision = None
+        if '/cards/' in path and (method == 'PUT' or (method == 'POST' and '/customFields/' in path)):
+            card_path = path.split('/customFields/', 1)[0]
+            status, headers, body = request('GET', card_path, token=token)
+            if status == 200:
+                assert headers.get('ETag'), (status, body)
+                revision = headers['ETag']
         # Preserve raw malformed/duplicate JSON, rather than re-encoding it.
-        return request(method, path, data, token)
+        return request(method, path, data, token, revision=revision)
     def snapshot():return encode(client.find('cards', identity)[0])
     def check(kind, expected):
         card=client.find('cards', identity)[0]

@@ -1843,7 +1843,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert status==200,(status,body)
                 label_id=json.loads(body)
                 assert isinstance(label_id,str)
-                assert client.find('boards','b')[0]['labels']==[dict(_id=label_id,name='Bug',color='green')]
+                labels=client.find('boards','b')[0]['labels']
+                assert labels==[dict(_id=label_id,name='Bug',color='green',jiraComponent=None)],labels
                 repeat=request('PUT',label_path,dict(label=dict(name='Bug',color='green')),token)
                 assert repeat[0]==200 and json.loads(repeat[2])==label_id
                 assert len(client.find('boards','b')[0]['labels'])==1
