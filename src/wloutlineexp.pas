@@ -1759,7 +1759,7 @@ end;
 function TickTickBoard(Board:TJSONObject):string;
 var Lines,ListNames,Labels:TStringList;
   Cards,Items,Definitions:TJSONArray; Rows:array of TJSONObject;
-  Card,Entry,Ids,Fields:TJSONObject; Values:TJSONData;
+  Card,Entry,Ids,Fields,SprintNames:TJSONObject; Values:TJSONData;
   I,J,Count,ColumnOrder:Integer;
   Name,Id,Title,ColumnTitle,Content,Kind,Check,Tags,Tag,State,StartAt,DueAt,Completed,AllDay,
     RepeatRule,Priority,Folder:string;
@@ -1786,6 +1786,7 @@ var Lines,ListNames,Labels:TStringList;
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; Labels:=TStringList.Create;
   Ids:=TJSONObject.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     Lines.LineBreak:=#10; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title');
@@ -1832,6 +1833,7 @@ begin
           Content:=Content+Name+': '+Fields.Items[J].AsString;
         end;
       finally Fields.Free; end;
+      Content:=AppendExportSprint(Content,Card,SprintNames);
       for J:=0 to Items.Count-1 do
       begin
         Entry:=Items.Objects[J];
@@ -1869,7 +1871,7 @@ begin
         Ids.Get(Id,''),Ids.Get(Card.Get('parentId',''),''),'TASK']);
     end;
     Result:=Lines.Text;
-  finally Ids.Free; Labels.Free; ListNames.Free; Lines.Free; end;
+  finally SprintNames.Free; Ids.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText; PreserveTypes:Boolean):TJSONObject;
