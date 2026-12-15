@@ -3420,8 +3420,8 @@ end;
 function TodoTxtBoard(Board: TJSONObject): string;
 var Lines, ListNames, LabelNames, Words, Tags: TStringList;
   Spaces, ClosedList: TRegExpr;
-  Cards, CardLabels, Definitions: TJSONArray;
-  Card, Fields, SprintNames, Planning: TJSONObject;
+  Cards, CardLabels, Definitions, Releases: TJSONArray;
+  Card, Fields, SprintNames, ReleaseNames, Planning, Release: TJSONObject;
   I, J: Integer;
   ListTitle, Title, Created, Finished, Due, StartDay, Tag, Priority, FieldPriority, Sprint: string;
   Done: Boolean;
@@ -3447,6 +3447,14 @@ begin
   Spaces := TRegExpr.Create('(' + WhiteSpace + ')+');
   ClosedList := TRegExpr.Create(TerminalList);
   SprintNames := ExportSprintNames(Board);
+  ReleaseNames:=TJSONObject.Create;
+  Releases:=Board.Get('scrumReleases',TJSONArray(nil));
+  if Releases<>nil then
+    for I:=0 to Releases.Count-1 do
+    begin
+      Release:=Releases.Objects[I];
+      if Release.Get('_id','')<>'' then ReleaseNames.Add(Release.Get('_id',''),Release.Get('name',''));
+    end;
   try
     ListNames.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
@@ -3510,6 +3518,11 @@ begin
         Sprint := StringReplace(Sprint,'_','%5F',[rfReplaceAll]);
         Sprint := Respace(StringReplace(Sprint,':','%3A',[rfReplaceAll]));
         if Sprint<>'' then Words.Add('sprint:'+Sprint);
+        Sprint:=ReleaseNames.Get(Planning.Get('releaseId',''),'');
+        Sprint:=StringReplace(Sprint,'%','%25',[rfReplaceAll]);
+        Sprint:=StringReplace(Sprint,'_','%5F',[rfReplaceAll]);
+        Sprint:=Respace(StringReplace(Sprint,':','%3A',[rfReplaceAll]));
+        if Sprint<>'' then Words.Add('release:'+Sprint);
       end;
       Title := Words[0];
       for J := 1 to Words.Count - 1 do Title := Title + ' ' + Words[J];
@@ -3518,7 +3531,7 @@ begin
     Lines.LineBreak := #10;
     Result := Lines.Text;
   finally
-    SprintNames.Free;
+    ReleaseNames.Free; SprintNames.Free;
     ClosedList.Free;
     Spaces.Free;
     Tags.Free;

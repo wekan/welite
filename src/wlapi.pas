@@ -4471,8 +4471,8 @@ begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion','todotxt']) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion','todotxt']),Format='jira',
-      MatchStr(Format,['gitlab','linear','openproject','asana']),(Format='openproject') or (Format='asana'),Format='asana');
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion']),Format='jira',
+      MatchStr(Format,['gitlab','linear','openproject','asana']),MatchStr(Format,['openproject','asana','todotxt']),Format='asana');
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);
@@ -16491,9 +16491,9 @@ begin
 end;
 
 function TodoTxtImport(const Source:TJSONData):TJSONObject;
-var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints:TJSONArray;
+var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,Records:TJSONArray;
   Lines,Words:TStringArray;
-  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint:string;
+  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint,PlanningField:string;
   Seen:TStringList;
   I,First,J,P,InvalidDates,N:Integer;
   Done:Boolean;
@@ -16547,6 +16547,7 @@ begin
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
       Sprints:=TJSONArray.Create; Board.Add('todotxtSprints',Sprints);
+      Releases:=TJSONArray.Create; Board.Add('todotxtReleases',Releases);
       InvalidDates:=0;
       for I:=0 to High(Lines) do
       begin
@@ -16589,7 +16590,7 @@ begin
           P:=Pos(':',Word);
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
           if (P>1) and (Value<>'') and (Pos(':',Value)=0) and
-             ((Key='due') or (Key='t') or (Key='list') or (Key='pri') or (Key='sprint')) and
+             ((Key='due') or (Key='t') or (Key='list') or (Key='pri') or (Key='sprint') or (Key='release')) and
              (Seen.IndexOfName(Key)<0) then
           begin
             Seen.Values[Key]:=Value;
@@ -16605,16 +16606,20 @@ begin
         if (Priority='') and IsPriority(Seen.Values['pri']) then Priority:=Seen.Values['pri'];
         if Priority<>'' then AddLabel('priority:'+Priority);
         Card.Add('title',Title); Card.Add('listId',Stage);
-        Sprint:=Unspace(Seen.Values['sprint']);
-        Sprint:=StringReplace(Sprint,'%5F','_',[rfReplaceAll]);
-        Sprint:=StringReplace(Sprint,'%3A',':',[rfReplaceAll]);
-        Sprint:=Copy(Trim(StringReplace(Sprint,'%25','%',[rfReplaceAll])),1,200);
-        if Sprint<>'' then
+        for PlanningField in ['sprint','release'] do
         begin
-          Card.Add('todotxtSprint',Sprint);
+          Sprint:=Unspace(Seen.Values[PlanningField]);
+          Sprint:=StringReplace(Sprint,'%5F','_',[rfReplaceAll]);
+          Sprint:=StringReplace(Sprint,'%3A',':',[rfReplaceAll]);
+          Sprint:=Copy(Trim(StringReplace(Sprint,'%25','%',[rfReplaceAll])),1,200);
+          if Sprint='' then Continue;
+          if PlanningField='sprint' then
+          begin Records:=Sprints; Card.Add('todotxtSprint',Sprint); end
+          else begin Records:=Releases; Card.Add('todotxtRelease',Sprint); end;
           N:=0;
-          while (N<Sprints.Count) and (Sprints.Objects[N].Get('name','')<>Sprint) do Inc(N);
-          if N=Sprints.Count then Sprints.Add(TJSONObject.Create(['name',Sprint,'recordId',Sprint]));
+          while (N<Records.Count) and (Records.Objects[N].Get('name','')<>Sprint) do Inc(N);
+          if N=Records.Count then Records.Add(TJSONObject.Create(['name',Sprint,'recordId',Sprint,
+            'state','planned','system','todotxt']));
         end;
         if Created<>'' then Card.Add('createdAt',Created);
         if Completed<>'' then Card.Add('endAt',Completed);
@@ -17663,8 +17668,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportJiraReleases;
   var Source,Value:TJSONData; Entry,Doc:TJSONObject; K:Integer; Id,RecordId,Key:string; At:TDateTime;
   begin
-    if SourceFormat<>'jira' then Exit;
-    Source:=Input.Find('jiraReleases');
+    if not MatchStr(SourceFormat,['jira','todotxt']) then Exit;
+    Source:=Input.Find(SourceFormat+'Releases');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     if not IsShared(T.Db) then
       Sql:=Sql+'CREATE TABLE IF NOT EXISTS _wl_scrum_releases('+
@@ -18087,12 +18092,14 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Field:=Entry.Find('taigaFlow');
         if Field is TJSONObject then Delta.Add('flow',Field.Clone);
         Sprint:=ImportedSprints.Get(Text(Entry,IfThen(SourceFormat='todotxt','todotxtSprint','taigaSprint')),'');
+        ReleaseId:=JiraReleases.Get(Text(Entry,'todotxtRelease'),'');
         Field:=Entry.Find('taigaBacklogRank');
-        if (Sprint<>'') or (Field is TJSONNumber) then
+        if (Sprint<>'') or (ReleaseId<>'') or (Field is TJSONNumber) then
         begin
           Planning:=TJSONObject.Create;
           Delta.Add('scrum',Planning);
           if Sprint<>'' then Planning.Add('sprintId',Sprint);
+          if ReleaseId<>'' then Planning.Add('releaseId',ReleaseId);
           if Field is TJSONNumber then Planning.Add('backlogRank',Field.Clone);
         end;
       end;
