@@ -14929,6 +14929,8 @@ begin
   if (Args.Count<>3) or not (Args.Items[0] is TJSONString) or
     not (Args.Items[1] is TJSONObject) or not (Args.Items[2] is TJSONObject) then
     Exit(Fail(400,'Match.Error','Expected board, Scrum transfer and options'));
+  if SharedSettingOn(Db,'disableAllImport') then
+    Exit(Fail(403,'import-disabled','Import is disabled by the administrator.'));
   BoardId:=Args.Strings[0];
   if (NativeSql=nil) and not BoardCanAdmin(Db,UserId,BoardId) then
     Exit(Fail(403,'not-authorized','Board administration required'));

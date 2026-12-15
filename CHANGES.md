@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Scrum planning transfers honor the global import switch for previews and imports into an existing board. The English macOS WebKit regression passed on both apps without retries. It verifies no sprint or release is written while imports are disabled, and reimporting the same planning data after enabling imports creates each record once.
+
 - Site admins can download an aggregate CSV from Admin Panel / Problems / Password length. It reports account and login counts and observation times for short and fixed passwords. The shared macOS WebKit test passed on both apps and verified that account identifiers are absent and an ordinary user is denied. The shared list, swimlane and card CSV scope case also passed on both apps.
 
 - Eight shared import and export audit cases passed in macOS WebKit without retries across the initial and focused runs on both apps. The OpenProject hierarchy test now waits for the imported board through the UI and selects the active-board export. It verifies parent links, dependency direction, and selected export fields. The audit also covers comments, checklists and card fields in six import formats and Jira export field selection. [Shared test](https://github.com/wekan/weddy/commit/0b770573fb432596146ea65b5464cd229cd0908f).
