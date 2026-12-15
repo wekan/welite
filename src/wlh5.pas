@@ -7042,10 +7042,12 @@ begin
     begin
       Vote := ReadCardVote(Db, UserId, CommentBoard, CommentCard);
       if Vote.Present then
-        Result := Result + '<div class="badge badge-state-image-only minicard-vote" title="' + HtmlAttr(Vote.Question) +
-          '"><span class="badge-icon' + IfThen(Vote.ForIt, ' text-green', '') + '"><i class="fa fa-thumbs-up"></i></span>' +
+        Result := Result + '<div class="badge badge-state-image-only minicard-vote" role="img" aria-label="' +
+          HtmlAttr(Vote.Question + ': ' + IntToStr(Vote.Positive) + ' ' + Words.Text('vote-for-it', 'for it') +
+            ', ' + IntToStr(Vote.Negative) + ' ' + Words.Text('vote-against', 'against')) + '" title="' + HtmlAttr(Vote.Question) +
+          '"><span class="badge-icon' + IfThen(Vote.ForIt, ' text-green', '') + '"><i class="fa fa-thumbs-up" aria-hidden="true"></i></span>' +
           '<span class="badge-text">' + IntToStr(Vote.Positive) + '</span><span class="badge-icon' +
-          IfThen(Vote.Against, ' text-red', '') + '"><i class="fa fa-thumbs-down"></i></span>' +
+          IfThen(Vote.Against, ' text-red', '') + '"><i class="fa fa-thumbs-down" aria-hidden="true"></i></span>' +
           '<span class="badge-text">' + IntToStr(Vote.Negative) + '</span></div>';
     end;
   end;
