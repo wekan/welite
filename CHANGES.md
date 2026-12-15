@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The complete live shared HTTP suite passed on macOS with linked SQLite. The clone fixture verifies that copied lists receive a fresh List Sync identity while preserving the original and the expected typed data, references and attachment bytes.
+
 - Live shared HTTP tests verify board label creation and bulk label edits, revision-aware custom field updates, rejection of unattached fields and rollback after a failed write. The linked SQLite run also passed escaped custom field path and typed export checks.
 
 - The live shared HTTP fixture now compares canonical paths and reads card revisions before testing REST updates. On linked SQLite, the suite passed assignment normalization, date handling and atomic validation checks. Subsequent linked checks passed REST sort-zero rendering, bulk card placement and typed list WIP updates with current revisions.

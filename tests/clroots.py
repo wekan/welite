@@ -82,6 +82,10 @@ def run(request,client,db,board,session):
         assert encode(client.find(name,records[name]['_id'])[0])==encode(originals[name]),name
     expected=copy.deepcopy(originals)
     expected['lists']['swimlaneId']=copies['swimlanes']['_id']
+    incarnation=copies['lists']['syncCredentialIncarnation']
+    assert isinstance(incarnation,str) and incarnation
+    assert incarnation!=originals['lists'].get('syncCredentialIncarnation')
+    expected['lists']['syncCredentialIncarnation']=incarnation
     expected['cards'].update(listId=copies['lists']['_id'],swimlaneId=copies['swimlanes']['_id'])
     for name in ['checklists','checklistItems','card_comments']:expected[name]['cardId']=copies['cards']['_id']
     expected['checklistItems']['checklistId']=copies['checklists']['_id']
