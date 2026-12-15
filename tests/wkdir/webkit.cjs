@@ -156,6 +156,23 @@ async function check() {
         assert.ok(dimensions.visible > 0 && dimensions.content <= dimensions.visible, JSON.stringify(dimensions));
         assert.equal(await page.locator('html').getAttribute('lang'), language);
       }
+      const avatars = new URL(english);
+      avatars.pathname = '/wekan/avatars';
+      for (const key of ['board', 'card', 'file', 'view']) avatars.searchParams.delete(key);
+      assert.equal((await page.goto(avatars.href)).status(), 200);
+      const avatarPicker = page.locator('form[action="/wekan/avatars"]').filter({ has: page.locator('select[name="lang"]') });
+      await avatarPicker.locator('select').selectOption('ar');
+      await Promise.all([
+        page.waitForNavigation(),
+        avatarPicker.locator('input[type="submit"]').click(),
+      ]);
+      assert.equal(await page.locator('html').getAttribute('lang'), 'ar');
+      assert.equal(new URL(page.url()).searchParams.get('grain'), 'Varmuuskopio + sää.zip');
+      const avatarLink = await page.locator('a[href*="avatar=a2"]').getAttribute('href');
+      const avatar = await context.request.get(new URL(avatarLink, page.url()).href);
+      assert.equal(avatar.status(), 200);
+      assert.deepEqual((await avatar.body()).subarray(0, 8), Buffer.from('89504e470d0a1a0a', 'hex'));
+
       await page.goto(start.href);
       await page.locator('a[href*="archive=Example"][href*="board.zip"]').first().click();
       await page.locator('a[href*="card=export-card"]').first().click();

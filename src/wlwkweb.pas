@@ -1615,7 +1615,8 @@ begin
       Body := Body + '</li>';
     end;
     if Docs.Count = 0 then Body := Body + '<li>' + W(P, 'no-results', 'No results') + '</li>';
-    Send(aResponse, P, P.Words.Text('avatars', 'Avatars'), Body + '</ul>');
+    Send(aResponse, P, P.Words.Text('avatars', 'Avatars'),
+      Body + '</ul>' + DataLanguagePicker(P, aRequest, '/wekan/avatars'));
   finally
     Grid.Free; Docs.Free; Db.Free; FreeAndNil(P.Words);
   end;

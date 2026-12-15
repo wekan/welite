@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only avatar index now has a language picker. The cookie-free macOS WebKit suite switched the grain avatar index to Arabic, kept the same archive selected and downloaded a PNG avatar on both SQLite backends.
+
 - Read-only board export previews and exported card details now offer the language picker. The cookie-free macOS WebKit suite switched an exported card to English and confirmed the same archive and card stayed open with both SQLite backends.
 
 - The read-only overview and board index now offer the language picker. The cookie-free macOS WebKit suite switched the overview from Arabic to English and the grain board index back to Arabic, preserving the selected archive with linked and CLI SQLite.
