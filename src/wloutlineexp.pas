@@ -3366,10 +3366,21 @@ begin
             if Clock <> '00:00' then Task := Task + ' @@{' + Clock + '}';
           end;
           Lines.Add(Task);
-          Description := AppendExportSprint(OutlineCardBody(Card, Definitions),Card,SprintNames);
+          Description := OutlineCardBody(Card, Definitions);
+          for RawLine in Description.Split([#10]) do
+            if RawLine <> '' then
+            begin
+              DescriptionLine := RawLine;
+              if ChecklistText.Exec(DescriptionLine) then
+                Insert('\', DescriptionLine, Length(ChecklistText.Match[1]) + 1);
+              Lines.Add('  ' + DescriptionLine);
+            end;
           Planning:=Card.Get('scrum',TJSONObject(nil));
           if Planning<>nil then
           begin
+            ReleaseName:=SprintNames.Get(Planning.Get('sprintId',''),'');
+            if ReleaseName<>'' then
+              Lines.Add('  Sprint: '+StringReplace(StringReplace(ReleaseName,#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:sprint -->');
             ReleaseIds.Clear;
             ReleaseId:=Planning.Get('releaseId','');
             if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
@@ -3382,19 +3393,10 @@ begin
             for ReleaseId in ReleaseIds do
             begin
               ReleaseName:=ReleaseNames.Get(ReleaseId,'');
-              if ReleaseName='' then Continue;
-              if Description<>'' then Description:=Description+#10;
-              Description:=Description+'Release: '+ReleaseName;
+              if ReleaseName<>'' then
+                Lines.Add('  Release: '+StringReplace(StringReplace(ReleaseName,#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:release -->');
             end;
           end;
-          for RawLine in Description.Split([#10]) do
-            if RawLine <> '' then
-            begin
-              DescriptionLine := RawLine;
-              if ChecklistText.Exec(DescriptionLine) then
-                Insert('\', DescriptionLine, Length(ChecklistText.Match[1]) + 1);
-              Lines.Add('  ' + DescriptionLine);
-            end;
         end;
         for K := 0 to Checklists.Count - 1 do
         begin

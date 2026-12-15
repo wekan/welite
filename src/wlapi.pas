@@ -11711,7 +11711,7 @@ begin
 end;
 
 function MarkdownBoardImport(const Source: TJSONData; Obsidian: Boolean = False): TJSONObject;
-var Lines: TStringList; Board, Card, ListRow: TJSONObject; Lists, Cards, Labels, Tags: TJSONArray;
+var Lines: TStringList; Board, Card, ListRow: TJSONObject; Lists, Cards, Labels, Tags, Sprints, Releases, CardReleases: TJSONArray;
   Line, Title, ListId, Name, Word, CardTitle, Due: string; I, P, Limit: Integer; Done, CompleteLane, FrontMatter: Boolean;
   procedure AddLabel(const Name: string);
   var J: Integer;
@@ -11721,6 +11721,14 @@ var Lines: TStringList; Board, Card, ListRow: TJSONObject; Lists, Cards, Labels,
     for J:=0 to Labels.Count-1 do if Labels.Objects[J].Get('_id','')=Name then Exit;
     Labels.Add(TJSONObject.Create(['_id',Name,'name',Name,'color','blue']));
   end;
+  procedure RegisterPlanning(Records:TJSONArray; const Name:string);
+  var N:Integer;
+  begin
+    for N:=0 to Records.Count-1 do
+      if Records.Objects[N].Get('name','')=Name then Exit;
+    Records.Add(TJSONObject.Create(['name',Name,'recordId',Name,'state','planned','system','markdown']));
+  end;
+
 begin
   if not (Source is TJSONString) or (Trim(Source.AsString)='') then
     raise EConvertError.Create('Invalid Markdown board');
@@ -11734,6 +11742,8 @@ begin
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
+      Sprints:=TJSONArray.Create; Board.Add('markdownSprints',Sprints);
+      Releases:=TJSONArray.Create; Board.Add('markdownReleases',Releases);
       Title:=''; ListId:=''; Card:=nil; CompleteLane:=False; FrontMatter:=False;
       for I:=0 to Lines.Count-1 do
       begin
@@ -11793,6 +11803,31 @@ begin
         end
         else if (Card<>nil) and (Line<>'') then
         begin
+          if not Obsidian and AnsiStartsStr('Sprint: ',Line) and AnsiEndsStr(' <!-- wekan:sprint -->',Line) then
+          begin
+            Name:=Copy(Line,9,Length(Line)-8-Length(' <!-- wekan:sprint -->'));
+            if Name<>'' then
+            begin
+              Card.Strings['todotxtSprint']:=Name;
+              RegisterPlanning(Sprints,Name);
+              Continue;
+            end;
+          end;
+          if not Obsidian and AnsiStartsStr('Release: ',Line) and AnsiEndsStr(' <!-- wekan:release -->',Line) then
+          begin
+            Name:=Copy(Line,10,Length(Line)-9-Length(' <!-- wekan:release -->'));
+            if Name<>'' then
+            begin
+              CardReleases:=Card.Get('todotxtReleases',TJSONArray(nil));
+              if CardReleases=nil then
+              begin CardReleases:=TJSONArray.Create; Card.Add('todotxtReleases',CardReleases); end;
+              P:=0;
+              while (P<CardReleases.Count) and (CardReleases.Strings[P]<>Name) do Inc(P);
+              if P=CardReleases.Count then CardReleases.Add(Name);
+              RegisterPlanning(Releases,Name);
+              Continue;
+            end;
+          end;
           Name:=Card.Get('description','');
           if Name<>'' then Name:=Name+LineEnding;
           Card.Delete('description'); Card.Add('description',Name+Line);
@@ -17564,7 +17599,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
   var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot,Chunk:TJSONObject; Rows,ChunkRows:TJSONArray; Closed,Active:Boolean; K,N,Missing,ChunkIndex,ChunkEnd:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
   begin
-    if not MatchStr(SourceFormat,['taiga','jira','todotxt']) then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown']) then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     EstimateUnit:='points';
@@ -17682,7 +17717,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
     end;
-    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt']) and (TargetBoard='') then
+    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt','markdown']) and (TargetBoard='') then
       Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.enabled'',json(''true'')) '+
         'WHERE id='+Board+'; ';
   end;
@@ -17690,7 +17725,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportJiraReleases;
   var Source,Value:TJSONData; Entry,Doc:TJSONObject; K:Integer; Id,RecordId,Key:string; At:TDateTime;
   begin
-    if not MatchStr(SourceFormat,['jira','todotxt']) then Exit;
+    if not MatchStr(SourceFormat,['jira','todotxt','markdown']) then Exit;
     Source:=Input.Find(SourceFormat+'Releases');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     if not IsShared(T.Db) then
@@ -18062,7 +18097,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   var Delta,Planning:TJSONObject; Field:TJSONData; Sprint,ReleaseId:string;
     ReleaseIds:TJSONArray; Seen:TStringList; K:Integer;
   begin
-    if not MatchStr(SourceFormat,['taiga','jira','todotxt']) then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown']) then Exit;
     Delta:=TJSONObject.Create;
     try
       if SourceFormat='jira' then
@@ -18113,7 +18148,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       begin
         Field:=Entry.Find('taigaFlow');
         if Field is TJSONObject then Delta.Add('flow',Field.Clone);
-        Sprint:=ImportedSprints.Get(Text(Entry,IfThen(SourceFormat='todotxt','todotxtSprint','taigaSprint')),'');
+        Sprint:=ImportedSprints.Get(Text(Entry,IfThen(SourceFormat='taiga','taigaSprint','todotxtSprint')),'');
         Field:=Entry.Find('taigaBacklogRank');
         if (Sprint<>'') or (Entry.Find('todotxtReleases') is TJSONArray) or (Field is TJSONNumber) then
         begin
