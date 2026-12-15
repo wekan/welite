@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit coverage verified that an administrator can resume delivery for a paused recipient with an empty email queue. The row disappears after resuming and the action creates no email job. [Shared test](https://github.com/wekan/weddy/commit/1eb3dca543ff0030eb6cb32f074c10d6157b6bc5).
+
 - Email Recovery shows the last recorded pause, resume, retry or cancellation beside its timestamp. The macOS WebKit regression verified the cancellation label. [Shared test](https://github.com/wekan/weddy/commit/a8e322f11d71db46af5f52e663168a71c683f209).
 
 - The administrator email Recovery method now returns the last recorded queue action alongside the administrator ID and timestamp. All eight Recovery tests passed on macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/23350cc9541df6bfa281a214185d4497dd015981).
