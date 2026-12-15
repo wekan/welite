@@ -3852,14 +3852,14 @@ begin
 end;
 
 function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
-var Output, List, Card, Check, Item, SprintNames: TJSONObject;
+var Output, List, Card, Check, Item, SprintNames, ReleaseNames: TJSONObject;
   Lists, Cards, Labels, Checklists, Items, Notes, OutputLists, CardLabels, Fallback, Definitions: TJSONArray;
-  ListNotes, LabelNames: TStringList;
+  ListNotes, LabelNames, PlanningLines, ReleaseIds: TStringList;
   FoldLines, TrimEdges, TrimEnd: TRegExpr;
   At: TDateTime;
   Id: Int64;
   I, J, K, Index: Integer;
-  Title, Text, Description, Block, Name, Box: string;
+  Title, Text, Description, Block, Name, Box, Line: string;
   Raw: Boolean;
 
   function AddList(const ListTitle: string): TJSONArray;
@@ -3887,6 +3887,9 @@ begin
   TrimEdges := TRegExpr.Create('^(' + WhiteSpace + ')+|(' + WhiteSpace + ')+$');
   TrimEnd := TRegExpr.Create('(' + WhiteSpace + ')+$');
   SprintNames := ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     ListNotes.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
@@ -3917,9 +3920,12 @@ begin
       end;
       Title := TrimEdges.Replace(FoldLines.Replace(Card.Get('title', ''), ' '), '');
       if Title = '' then Title := 'Untitled';
-      Description := TrimEnd.Replace(AppendExportSprint(OutlineCardBody(Card, Definitions),Card,SprintNames), '');
+      Description := TrimEnd.Replace(OutlineCardBody(Card, Definitions), '');
       Text := Title;
       if Description <> '' then Text := Text + #10 + Description;
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for Line in PlanningLines do Text:=Text+#10+Line;
       for J := 0 to Checklists.Count - 1 do
       begin
         Check := Checklists.Objects[J];
@@ -3952,7 +3958,7 @@ begin
     end;
     Result := Output.FormatJSON(AsCompressedJSON) + #10;
   finally
-    SprintNames.Free;
+    PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
     TrimEnd.Free;
     TrimEdges.Free;
     FoldLines.Free;
