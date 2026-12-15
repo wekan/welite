@@ -263,8 +263,8 @@ begin
 end;
 
 function DataLanguagePicker(const P: TPage; Request: TRequest; const Path: string): string;
-const Keys: array[0..11] of string = ('root', 'grain', 'domain', 'db', 'board', 'card',
-  'file', 'view', 'archived', 'archive', 'avatar', 'member');
+const Keys: array[0..12] of string = ('root', 'grain', 'domain', 'db', 'board', 'card',
+  'file', 'view', 'archived', 'archive', 'avatar', 'member', 'preview');
 var Key: string; I: Integer; Language: TWLLanguage;
 begin
   Result := '<form method="get" action="' + HtmlAttr(Path) + '">' +
@@ -1058,7 +1058,7 @@ begin
       if Doc = nil then
       begin
         Body := Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>';
-        if Param(aRequest, 'view') = '1' then Body := Body + DataLanguagePicker(P, aRequest, '/wekan/file');
+        Body := Body + DataLanguagePicker(P, aRequest, '/wekan/file');
         Send(aResponse, P, 'WeKan', Body, 404);
         Exit;
       end;
@@ -1080,7 +1080,8 @@ begin
         end;
         if Found = '' then
         begin
-          Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>', 404);
+          Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>' +
+            DataLanguagePicker(P, aRequest, '/wekan/file'), 404);
           Exit;
         end;
         if Param(aRequest, 'preview') <> '1' then Kind := '';

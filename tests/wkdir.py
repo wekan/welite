@@ -889,7 +889,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, missing_detail = request('GET', missing_image + '&view=1')
         assert status == 200 and b'<img' not in missing_detail and b'>Download</a>' not in missing_detail
         assert request('GET', missing_image)[0] == 404
-        assert request('GET', missing_image + '&preview=1')[0] == 404
+        for language in ('ar', 'en'):
+            status, headers, error_page = request('GET', missing_image + '&preview=1&lang=' + language)
+            assert status == 404 and headers['Content-Language'] == language
+            assert b'<form method="get" action="/wekan/file">' in error_page
+            assert b'name="preview" value="1"' in error_page
+            assert b'name="file" value="a2"' in error_page
         status, headers, payload = request('GET', '/wekan/file?' + grain_board + '&file=a2&preview=1')
         assert status == 200 and payload == wkfix.PNG and headers['Content-Type'] == 'image/png'
         assert request('GET', '/wekan/file?' + grain_files + '&board=b1&card=c2&file=a1')[0] == 404
