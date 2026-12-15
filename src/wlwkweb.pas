@@ -766,7 +766,7 @@ begin
           for C := 0 to Cards.Count - 1 do
             if not WKBool(Cards.Objects[C], 'archived') and (WKStr(Cards.Objects[C], 'listId') = ListIds[L]) then
               Inc(CardCount);
-          Body := Body + '<th scope="col" valign="top">' + HtmlEncode(WKStr(Lists.Objects[L], 'title')) + ' (' + IntToStr(CardCount) + ')</th>';
+          Body := Body + '<th scope="col" align="' + HeaderAlignment(P) + '" valign="top">' + HtmlEncode(WKStr(Lists.Objects[L], 'title')) + ' (' + IntToStr(CardCount) + ')</th>';
         end;
         Body := Body + '</tr>';
         // A board without swimlanes still shows its cards in one row.

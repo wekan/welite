@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only grain board list headings align with the page language using HTML4 table attributes. The HTTP suite verified right alignment in Arabic and left alignment in English with both SQLite backends.
+
 - The read-only HTTP suite verifies that switching a Unicode-named grain card from Arabic to English changes the document direction and aligns the card’s row headers to the left while preserving its attachment. Arabic row headers align to the right, and the picker still marks the Arabic option as RTL. Both SQLite backends passed.
 
 - The embedded read-only HTTP tests now verify Arabic and Finnish direction on the document itself. An RTL language-picker option can appear inside a Finnish page. Both embedded SQLite builds passed the full macOS HTTP suite.
