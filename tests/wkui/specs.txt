@@ -255,8 +255,6 @@ notification-delivery-settings.e2e.js: #5171 tray: an entry scheduled for later 
 notification-delivery-settings.e2e.js: Corsican clear notification drawer renders corrected card activity
 notification-delivery-settings.e2e.js: Corsican delete-all confirmation preserves cancellation
 oidc-redirect-guard.e2e.js: OIDC automatic attempt stays latched across browser callback reloads
-password-submit-event.e2e.js: password submit replay reaches the form handler after click
-password-submit-event.e2e.js: password submit replay reaches the form handler after Enter
 rest-checklist-not-found.e2e.js: missing and existing checklist IDs preserve board access and authentication errors
 rest-integration-update.e2e.js: integration PUT preserves authentication and board-admin requirements
 rest-list-archive.e2e.js: a list is archived and restored by REST, and not by someone without access
@@ -278,7 +276,6 @@ viewport-matrix.e2e.js: laptop-portrait › board header: icons and texts on scr
 viewport-matrix.e2e.js: touchscreen55-landscape › board header: icons and texts on screen, no sideways page scroll
 viewport-matrix.e2e.js: touchscreen55-portrait › board header: icons and texts on screen, no sideways page scroll
 tray-bleed.e2e.js: a client cannot add a notification entry, but can still mark one read
-password-change-other-sessions.e2e.js: changing one's own password signs every session out, and only the new one signs in
 50-language-popup.e2e.js: language popup places flags by language and region (ltr)
 50-language-popup.e2e.js: language popup places flags by language and region (rtl)
 50-language-popup.e2e.js: audited pull keeps target-language board controls (ve-PP)
