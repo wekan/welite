@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Table view restores the saved swimlane grouping when reopened from a plain board URL. The macOS WebKit test verified reopening after enabling and disabling grouping.
+
 - All four shared Board Table regressions passed together in macOS WebKit on Weddy and WeLite without retries. They cover label filtering, saved view selection, full-width title wrapping, sorting, and swimlane grouping.
 
 - Board Table fills the available width and lets users wrap long card titles. The shared macOS WebKit test passed on Weddy and WeLite, verifying ellipses before toggling and wrapping after reload. [Shared test](https://github.com/wekan/weddy/commit/1849322b141ae00a39750104cc746ddcda986427).

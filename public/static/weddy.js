@@ -1701,8 +1701,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     try {
       applyTableTitleWrap(section, localStorage.getItem('tableViewWrapCardTitles') === 'true');
       var url = new URL(window.location.href);
-      if (url.searchParams.get('view') === 'table' && !url.searchParams.has('tableGroup') &&
+      if (!url.searchParams.has('tableGroup') &&
           localStorage.getItem('tableViewGroupBySwimlane') === 'true') {
+        url.searchParams.set('view', 'table');
         url.searchParams.set('tableGroup', '1');
         window.location.replace(url.href);
       }
