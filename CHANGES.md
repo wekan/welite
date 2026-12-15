@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicard links to cards expose the destination card title in their tooltip and accessible label. The linked SQLite HTTP suite passed.
+
 - Minicard links to boards expose the destination board name in their tooltip and accessible label. The linked SQLite HTTP suite passed.
 
 - The minicard Planning Poker badge announces the question and includes the estimate when the round has ended. The linked SQLite HTTP suite verified both round states and escaped question text.
