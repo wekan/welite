@@ -16,6 +16,24 @@ activity=ace['act-addAttachment']
 assert 'geutamah' in activity and ' bak ' in activity and 'dapeuta' in activity
 assert 'menambahkan' not in activity and 'pada daftar' not in activity
 assert ace['username']!='Nama Pengguna' and ace['list']!='Senarai'
+legacy_keys = {
+    'board-members-same-org-team-only',
+    'can-invite-if-same-mailDomainName',
+    'click-to-change-zoom',
+    'disable-forgot-password',
+    'disable-self-registration',
+    'grey-icons',
+    'hide-activities-of-all-boards',
+    'hide-board-member-list',
+    'hide-card-counter-list',
+}
+for key in legacy_keys:
+    assert ace[key] and ace[key] != english[key], key
+assert 'domain' in ace['can-invite-if-same-mailDomainName']
+assert 'keu' in ace['click-to-change-zoom']
+assert 'sandi' in ace['disable-forgot-password']
+assert 'papan' in ace['hide-activities-of-all-boards']
+assert ace['hide-board-member-list'].startswith('Peusom')
 assert ace['hide-card-counter-list'].startswith('Peusom')
 assert 'keulabee' in ace['grey-icons']
 assert 'keudroe' in ace['disable-self-registration']
