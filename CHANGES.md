@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All seven shared CSV export tests passed in macOS WebKit without retries. They verified public and private column selection across comma, semicolon, and tab delimiters, private-board access checks, and scoped rows from the export menu. [Shared spec](https://github.com/wekan/weddy/commit/199b589).
+
 - CSV exports can target a list, swimlane, or card. The shared macOS WebKit test verified the selected rows, rejection of an empty scope, the intersection of card and list filters, and the CSV returned by the list export menu. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/ae25e45cda16bfc0b59b1008523d56d672ab6220).
 
 - All 26 shared submit-on-Enter tests passed in macOS WebKit without retries. The tests covered both preference values in 12 editors, IME composition, and changing the shortcut in Member Settings without a page reload. [Shared spec](https://github.com/wekan/weddy/commit/37c9772).
