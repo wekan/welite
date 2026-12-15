@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared Activity Recovery cancellation test passed in macOS WebKit with Weddy’s shared worker. Dismissing confirmation leaves the intent unchanged. Confirming cancellation stops delivery, prevents resume and retry, and safely removes retained activity and plan payloads, including for a missing activity.
+
 - The shared Activity Recovery report tests passed in macOS WebKit in English, Southern Sotho, and Hawaiian. They verified literal search, pagination, disabled retries for missing activities, aggregate CSV export, and admin-only access. The localized report strings come from the WeKan catalogs.
 
 - WeLite now includes the full shared Email Recovery controls spec. The compacted cancellation case passed in macOS WebKit with the shared worker and receipt sweeper enabled. Replaying a compacted cancellation preserves jobs queued later, does not increase the cancellation count, and is denied to ordinary users.
