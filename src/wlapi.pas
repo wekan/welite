@@ -11766,9 +11766,29 @@ begin
   Result:=False;
 end;
 
-function KanriPlanningImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
-var Data:TJSONData; Board,Card:TJSONObject; Cards,Sprints,Releases:TJSONArray;
+procedure ReadDescriptionPlanning(Board:TJSONObject; const SourceFormat:string; IncludeScrum:Boolean);
+var Card:TJSONObject; Cards,Sprints,Releases:TJSONArray;
   I:Integer; Note,Line,Kept:string; Lines:TStringArray;
+begin
+  Cards:=Board.Get('cards',TJSONArray(nil));
+  if Cards=nil then Exit;
+  Sprints:=TJSONArray.Create; Board.Add(SourceFormat+'Sprints',Sprints);
+  Releases:=TJSONArray.Create; Board.Add(SourceFormat+'Releases',Releases);
+  for I:=0 to Cards.Count-1 do
+  begin
+    Card:=Cards.Objects[I]; Note:=Card.Get('description','');
+    if Note='' then Continue;
+    Lines:=Note.Split([#10]); Kept:='';
+    for Line in Lines do
+      if not ReadTextPlanning(Card,Sprints,Releases,Line,SourceFormat,IncludeScrum) then
+        Kept:=Kept+Line+#10;
+    if Kept<>'' then SetLength(Kept,Length(Kept)-1);
+    Card.Strings['description']:=Kept;
+  end;
+end;
+
+function KanriPlanningImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
+var Data:TJSONData;
 begin
   if Source is TJSONString then
   begin
@@ -11778,20 +11798,7 @@ begin
     Exit;
   end;
   Result:=KanriProjectImport(Source);
-  try
-    Board:=Result.Objects['board']; Cards:=Board.Arrays['cards'];
-    Sprints:=TJSONArray.Create; Board.Add('kanriSprints',Sprints);
-    Releases:=TJSONArray.Create; Board.Add('kanriReleases',Releases);
-    for I:=0 to Cards.Count-1 do
-    begin
-      Card:=Cards.Objects[I]; Note:=Card.Get('description','');
-      Lines:=Note.Split([#10]); Kept:='';
-      for Line in Lines do
-        if not ReadTextPlanning(Card,Sprints,Releases,Line,'kanri',IncludeScrum) then
-          Kept:=Kept+Line+#10;
-      if Kept<>'' then SetLength(Kept,Length(Kept)-1);
-      Card.Strings['description']:=Kept;
-    end;
+  try ReadDescriptionPlanning(Result.Objects['board'],'kanri',IncludeScrum);
   except Result.Free; raise; end;
 end;
 
@@ -13443,6 +13450,7 @@ begin
       Sheet:=Workbook.Arrays[0];
       if (Sheet.Count=0) or (Sheet.Arrays[0].Count=0) then raise EConvertError.Create('Empty monday.com workbook');
       Title:=Trim(Sheet.Arrays[0].Strings[0]);
+      if SameText(Title,'Name') then Title:='Imported monday.com board';
       Board:=TJSONObject.Create(['title',Title]); Result.Add('board',Board);
       Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
@@ -13451,7 +13459,7 @@ begin
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
       Comments:=TJSONArray.Create; Board.Add('comments',Comments);
       Header:=nil; Group:='Items'; ReadingRows:=False;
-      for I:=1 to Sheet.Count-1 do
+      for I:=0 to Sheet.Count-1 do
       begin
         Row:=Sheet.Arrays[I];
         if Row.Count=0 then begin ReadingRows:=False; Continue; end;
@@ -13461,7 +13469,7 @@ begin
         Stage:=Cell('Status'); if Stage='' then Stage:='Items';
         Named(Lanes,Group,'title',Group); Named(Lists,Stage,'title',Stage);
         Id:=Cell('Item ID'); if Id='' then Id:='row-'+IntToStr(I);
-        Card:=TJSONObject.Create(['_id',Id,'title',Name,'listId',Stage,'swimlaneId',Group,'sort',I]);
+        Card:=TJSONObject.Create(['_id',Id,'title',Name,'description',Cell('Description'),'listId',Stage,'swimlaneId',Group,'sort',I]);
         Cards.Add(Card);
         if MapPeople then
         begin
@@ -17102,7 +17110,7 @@ begin
       Sheet:=Workbook.Arrays[0];
       if Sheet.Count=0 then raise EConvertError.Create('Empty Businessmap workbook');
       Header:=Sheet.Arrays[0]; Row:=Header;
-      if not SameText(Cell('Card ID'),'Card ID') or not SameText(Cell('Title'),'Title') then
+      if not SameText(Cell('Card ID'),'Card ID') and not SameText(Cell('Title'),'Title') then
         raise EConvertError.Create('Missing Businessmap columns');
       Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
       Board:=TJSONObject.Create; Result.Add('board',Board);
@@ -17118,7 +17126,7 @@ begin
       begin
         Row:=Sheet.Arrays[I]; Title:=Cell('Title'); if Title='' then Continue;
         Id:=Cell('Card ID');
-        if Id='' then raise EConvertError.Create('Missing Businessmap card ID');
+        if Id='' then Id:='row-'+IntToStr(I);
         if BoardTitle='' then BoardTitle:=Cell('Board name');
         Stage:=Cell('Column'); if Stage='' then Stage:='Cards';
         Lane:=Cell('Lane'); if Lane='' then Lane:='Default';
@@ -17300,7 +17308,7 @@ begin
   finally Relations.Free; end;
 end;
 
-procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil; const ScopedBoard: string = ''; const ScopedList: string = ''; const ScopedLane: string = ''; const ScopedCard: string = ''; const ScopedFields: string = ''; MethodBoardIdOnly:Boolean=False);
+procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil; const ScopedBoard: string = ''; const ScopedList: string = ''; const ScopedLane: string = ''; const ScopedCard: string = ''; const ScopedFields: string = ''; MethodBoardIdOnly:Boolean=False; WorkbookScrum:Boolean=True);
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId,ListTitle,LaneTitle:string;
@@ -17695,7 +17703,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
   var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot,Chunk:TJSONObject; Rows,ChunkRows:TJSONArray; Closed,Active:Boolean; K,N,Missing,ChunkIndex,ChunkEnd:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
   begin
-    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike']) then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     EstimateUnit:='points';
@@ -17813,7 +17821,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
     end;
-    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (TargetBoard='') then
+    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike']) and (TargetBoard='') then
       Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.enabled'',json(''true'')) '+
         'WHERE id='+Board+'; ';
   end;
@@ -17821,7 +17829,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportJiraReleases;
   var Source,Value:TJSONData; Entry,Doc:TJSONObject; K:Integer; Id,RecordId,Key:string; At:TDateTime;
   begin
-    if not MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) then Exit;
+    if not MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike']) then Exit;
     Source:=Input.Find(SourceFormat+'Releases');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     if not IsShared(T.Db) then
@@ -18193,7 +18201,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   var Delta,Planning:TJSONObject; Field:TJSONData; Sprint,ReleaseId:string;
     ReleaseIds:TJSONArray; Seen:TStringList; K:Integer;
   begin
-    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike']) then Exit;
     Delta:=TJSONObject.Create;
     try
       if SourceFormat='jira' then
@@ -19520,6 +19528,8 @@ begin
       Value:=Body.Find('board');
       if not (Value is TJSONObject) then raise EConvertError.Create('Missing board export');
       Input:=TJSONObject(Value);
+      if MatchStr(SourceFormat,['monday','teamwork','businessmap','planner','wrike']) then
+        ReadDescriptionPlanning(Input,SourceFormat,WorkbookScrum);
       Name:=Text(Input,'_format');
       if (Name<>'') and (Name<>'wekan-board-1.0.0') then raise EConvertError.Create('Invalid board export format');
       Title:=Text(Input,'title');
@@ -21034,7 +21044,7 @@ begin
       end;
       Doc.Add('importPeopleAsActor',TJSONObject(Args.Items[3]).Get('membersMode','')='me');
       Doc.Add('importPeopleAsPlaceholders',TJSONObject(Args.Items[3]).Get('membersMode','')<>'me');
-      ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'',Args.Items[2].AsString,nil,nil,False,Doc);
+      ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'',Args.Items[2].AsString,nil,nil,False,Doc,nil,'','','','','',False,TJSONObject(Args.Items[3]).Get('scrum',True));
     finally Doc.Free; end;
     Exit;
   end;
@@ -21078,6 +21088,13 @@ begin
     except on E:EConvertError do begin SendJson(aResponse,'{"error":"invalid-import-format"}',400); Exit; end; end;
     try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','jira',nil,nil,False,Doc);
     finally Doc.Free; end;
+    Exit;
+  end;
+  if MatchStr(Args.Items[2].AsString,['monday','teamwork','businessmap','planner','wrike']) and
+    (Args.Count=4) and (Args.Items[3] is TJSONObject) then
+  begin
+    ImportBoardRequest(aRequest,aResponse,Tenant,Actor,Args.Items[0].AsJSON,Args.Items[2].AsString,
+      nil,nil,False,nil,nil,'','','','','',False,TJSONObject(Args.Items[3]).Get('scrum',True));
     Exit;
   end;
   ImportBoardRequest(aRequest,aResponse,Tenant,Actor,Args.Items[0].AsJSON,Args.Items[2].AsString);
