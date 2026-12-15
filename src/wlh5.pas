@@ -2038,7 +2038,9 @@ begin
       '<a class="header-user js-open-header-member-menu" href="/">' + E(S.Username) + '</a>' +
       // The sidebar hamburger, on a board (header.jade).
       IfThen(BoardTitle <> '', '<div class="board-header-btns header-sidebar-toggle"><div class="separator"></div>' +
-        '<a class="board-header-btn js-toggle-page-sidebar" href="#" title="' + HtmlAttr(Words.Text('sidebar-open', 'Open Sidebar')) +
+        '<a class="board-header-btn js-toggle-page-sidebar" href="#" title="' +
+        HtmlAttr(Words.Text('sidebar-open', 'Open Sidebar') + ' ' + Words.Text('or', 'or') + ' ' +
+          Words.Text('sidebar-close', 'Close Sidebar')) +
         '" aria-label="' + HtmlAttr(Words.Text('sidebar-open', 'Open Sidebar')) + '">&#9776;</a></div>', '') +
       // WeKan's memberMenuPopup: what the HTML5 view has of it.
       '<template class="js-pop-over-template" data-pop="member-menu" data-popup="memberMenuPopup" data-title="' +
@@ -10025,6 +10027,7 @@ begin
     if CanExport or Writable then
       Header := Header + '<a class="js-open-swimlane-menu" href="#" data-color="' + HtmlAttr(LaneColor) +
         '" data-swimlane="' + HtmlAttr(Lanes[i][0]) +
+        '" title="' + HtmlAttr(Words.Text('swimlaneActionPopup-title', 'Swimlane actions')) +
         '" aria-label="' + HtmlAttr(Words.Text('swimlaneActionPopup-title', 'Swimlane actions')) + '"><i class="fa fa-navicon"></i></a>';
     if Writable then
       Header := Header + '<a class="js-open-add-swimlane-menu swimlane-header-plus-icon" href="#" data-swimlane="' +

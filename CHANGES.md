@@ -1,5 +1,7 @@
 # ChangeLog
 
+- HTML5 board tooltips use the translated sidebar toggle and swimlane actions labels. The Tamazight WebKit assertions passed for both tooltips.
+
 - HTML5 board headers translate the default swimlane title while preserving its stored name in the rename form. The focused Tamazight browser regression passed in macOS WebKit and is enabled in the HTML5 test manifest.
 
 - The shared macOS WebKit regression verified that a linked-card rename returns HTTP 403 when the source board is read-only for the editor. Both stored titles were preserved in both apps.
