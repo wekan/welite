@@ -22648,6 +22648,7 @@ procedure ApiListArchive(aRequest:TRequest;aResponse:TResponse);
 var T:TWLTenant; UserId:string;
 begin
   if not ApiTenant(aRequest,aResponse,T) or not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  if not ApiBoardGuard(T,aRequest,aResponse,UserId,'{"error":"List not found"}') then Exit;
   ListArchive(T,UserId,aRequest.RouteParams['boardId'],aRequest.RouteParams['listId'],
     not AnsiEndsStr('/unarchive',aRequest.PathInfo),aResponse);
 end;
