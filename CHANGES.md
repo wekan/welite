@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Native macOS PDF attachment indexing skips whitespace-only pages so they do not consume the text budget. The PDF extractor harness passed, including UTF-8 page order and the exact byte limit.
+
 - All 10 shared Recovery summary and export browser tests passed in macOS WebKit on both apps, including report navigation, cancellation receipts and email queue controls. [Shared suite](https://github.com/wekan/weddy/blob/2a475c0/tests/wekan/tests/playwright/specs/recovery-summary-export.e2e.js).
 
 - Activity Recovery displays IDs and creation time from the cancellation receipt when a cancelled intent still contains an older activity payload. [Shared test](https://github.com/wekan/weddy/commit/2a475c038840d9e900f2b95cad2a5d8d8db9915d).

@@ -52,15 +52,12 @@ begin
         if Text = nil then Continue;
         Bytes := Text.lengthOfBytesUsingEncoding(NSUTF8StringEncoding);
         if Bytes = 0 then Continue;
-        if Result <> '' then
-        begin
-          if Length(Result) = Limit then Exit('');
-          Result := Result + #10;
-        end;
-        if Bytes > NSUInteger(Limit - Length(Result)) then Exit('');
         Utf8 := Text.UTF8String;
         if Utf8 = nil then Exit('');
         SetString(Chunk, Utf8, Bytes);
+        if Trim(Chunk) = '' then Continue;
+        if Bytes + Ord(Result <> '') > NSUInteger(Limit - Length(Result)) then Exit('');
+        if Result <> '' then Result := Result + #10;
         Result := Result + Chunk;
       end;
     finally
