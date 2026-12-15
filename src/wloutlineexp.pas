@@ -12,6 +12,8 @@ function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText
 
 function PrimaryScrumReleaseId(Planning:TJSONObject):string;
 function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
+function ExportSprintNames(Board:TJSONObject):TJSONObject;
+function AppendExportSprint(const Description:string; Card, SprintNames:TJSONObject):string;
 function NoteBoard(Board: TJSONObject; Evernote, IncludeArchived: Boolean): string;
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
@@ -74,6 +76,32 @@ begin
     Value:=Values.Items[I];
     if (Value is TJSONString) and (Value.AsString<>'') then Exit(Value.AsString);
   end;
+end;
+
+function ExportSprintNames(Board:TJSONObject):TJSONObject;
+var Sprints:TJSONArray; Sprint:TJSONObject; I:Integer; Id:string;
+begin
+  Result:=TJSONObject.Create;
+  Sprints:=Board.Get('scrumSprints',TJSONArray(nil));
+  if Sprints=nil then Exit;
+  for I:=0 to Sprints.Count-1 do
+  begin
+    Sprint:=Sprints.Objects[I];
+    Id:=Sprint.Get('_id','');
+    if Id<>'' then Result.Add(Id,Sprint.Get('name',''));
+  end;
+end;
+
+function AppendExportSprint(const Description:string; Card, SprintNames:TJSONObject):string;
+var Planning:TJSONObject; Name:string;
+begin
+  Result:=Description;
+  Planning:=Card.Get('scrum',TJSONObject(nil));
+  if Planning=nil then Exit;
+  Name:=SprintNames.Get(Planning.Get('sprintId',''),'');
+  if Name='' then Exit;
+  if Result<>'' then Result:=Result+#10;
+  Result:=Result+'Sprint: '+Name;
 end;
 
 function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;

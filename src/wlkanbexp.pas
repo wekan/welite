@@ -13,7 +13,7 @@ implementation
 uses SysUtils, Classes, wloutlineexp;
 
 function KanboardExport(Board: TJSONObject): string;
-var Doc, Names, People, Labels, Numbers, Fields, Source, Row, Task, ExtraFields: TJSONObject;
+var Doc, Names, People, Labels, Numbers, Fields, Source, Row, Task, ExtraFields, SprintNames: TJSONObject;
   Columns, Lanes, Tasks, Cards, Comments, Items, Checks, Tags, Subtasks, Notes, Definitions: TJSONArray;
   IDs, FieldValue: TJSONData;
   I,J,LinkID,Other: Integer;
@@ -91,6 +91,7 @@ begin
   Names:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create;
   Numbers:=TJSONObject.Create;
   Fields:=TJSONObject.Create;
+  SprintNames:=ExportSprintNames(Board);
   Seen:=TStringList.Create;
   Seen.Sorted:=True;
   try
@@ -211,6 +212,7 @@ begin
           Task.Strings['description']:=Description;
         finally ExtraFields.Free; end;
       end;
+      Task.Strings['description']:=AppendExportSprint(Task.Get('description',''),Source,SprintNames);
     end;
     LinkID:=0;
     for I:=0 to Cards.Count-1 do
@@ -237,7 +239,7 @@ begin
     end;
     Result:=Doc.AsJSON;
   finally
-    Seen.Free; Numbers.Free; Fields.Free; Labels.Free; People.Free; Names.Free; Doc.Free;
+    Seen.Free; Numbers.Free; SprintNames.Free; Fields.Free; Labels.Free; People.Free; Names.Free; Doc.Free;
   end;
 end;
 

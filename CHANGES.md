@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Kanboard JSON preserves the assigned sprint name in task descriptions when Scrum is selected. Shared macOS WebKit tests passed for Kanboard and Deck on both apps, verifying independent field selection and excluding cancelled sprints and sprints from other boards. [Tests](https://github.com/wekan/weddy/commit/8df2b274e83d01f042d488d275b7fea2c7d07882).
+
 - Nextcloud Deck JSON preserves the assigned sprint name in card descriptions when Scrum is selected. The shared macOS WebKit test passed on Weddy and WeLite. It verified that the description and sprint can be selected independently and that cancelled sprints are omitted. The shared test also verified that cards referring to another board’s sprint omit that sprint name. [Scope test](https://github.com/wekan/weddy/commit/ff5ef3f5cd7cad9e92f57f2b23abdbccb81d9b84). [Test](https://github.com/wekan/weddy/commit/abadc2402ad7466dfd75ba986c1d800a1ad79b89).
 
 - Three macOS WebKit Activity Recovery cases verified comment scope for removed cards. A matching mention reaches the saved card member, while comments on a different card or board leave ordinary watcher delivery intact. [Tests](https://github.com/wekan/weddy/commit/aa26698519d35dacb6399626713c0771a4705ab3).
