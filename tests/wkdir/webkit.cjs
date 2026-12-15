@@ -234,6 +234,27 @@ async function check() {
       const missingCardQuery = new URL(page.url()).searchParams;
       assert.equal(missingCardQuery.get('archive'), 'Example board.zip');
       assert.equal(missingCardQuery.get('card'), 'absent-card');
+      for (const [route, board, card] of [['board', 'absent-board', ''], ['card', 'b1', 'absent-card']]) {
+        const missing = new URL(start);
+        missing.pathname = '/wekan/' + route;
+        missing.searchParams.set('root', '0');
+        missing.searchParams.set('grain', 'Varmuuskopio + sää.zip');
+        missing.searchParams.set('board', board);
+        if (card) missing.searchParams.set('card', card);
+        assert.equal((await page.goto(missing.href)).status(), 404);
+        const picker = page.locator('form[action="/wekan/' + route + '"]').filter({ has: page.locator('select[name="lang"]') });
+        await picker.locator('select').selectOption('en');
+        const [error] = await Promise.all([
+          page.waitForNavigation(),
+          picker.locator('input[type="submit"]').click(),
+        ]);
+        assert.equal(error.status(), 404);
+        assert.equal(error.headers()['content-language'], 'en');
+        const query = new URL(page.url()).searchParams;
+        assert.equal(query.get('grain'), 'Varmuuskopio + sää.zip');
+        assert.equal(query.get('board'), board);
+        if (card) assert.equal(query.get('card'), card);
+      }
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {

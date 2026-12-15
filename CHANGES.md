@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only pages for missing grain boards and cards keep the language picker available. The macOS WebKit suite switched both HTTP 404 pages from Arabic to English while preserving the grain and requested IDs with linked and CLI SQLite.
+
 - The read-only export page now keeps the language picker available when a requested card is missing. The macOS WebKit suite switched the HTTP 404 page to English and verified that the archive and requested card stayed selected on both SQLite backends.
 
 - The read-only archive error page offers a language picker when a requested archive is missing. The macOS WebKit suite switched the error from Arabic to English while preserving a Unicode filename with a plus sign and the HTTP 404 status.

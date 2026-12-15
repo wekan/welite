@@ -708,7 +708,8 @@ begin
       Data := LoadBoard(aRequest, P);
       if Data = nil then
       begin
-        Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'board-not-found', 'Board not found') + '</p>', 404);
+        Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'board-not-found', 'Board not found') + '</p>' +
+          DataLanguagePicker(P, aRequest, '/wekan/board'), 404);
         Exit;
       end;
       BoardLit := WKLit(Data.BoardId);
@@ -898,7 +899,8 @@ begin
       end;
       if (Data = nil) or (Cards = nil) or (Cards.Count <> 1) then
       begin
-        Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'field-link-not-found', 'Card not found.') + '</p>', 404);
+        Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'field-link-not-found', 'Card not found.') + '</p>' +
+          DataLanguagePicker(P, aRequest, '/wekan/card'), 404);
         Exit;
       end;
       Card := Cards.Objects[0];
