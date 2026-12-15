@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only language picker options now identify the language and reading direction of each language name. The HTTP and macOS WebKit suites verified the Arabic and English option markup on both SQLite backends.
+
 - The read-only language picker limits its width to the available space. The macOS WebKit suite verified that the Arabic overview picker fits a 320-pixel viewport and still submits language changes with linked and CLI SQLite. The macOS keyboard check used Option-Tab to move from the selector to Apply and Return to submit.
 
 - The data-folder HTTP suite verified that the grain card language picker selects Arabic and preserves a Unicode archive filename with a literal plus sign in the hidden form field. A separate archive with an ampersand in its filename opened correctly and its language form escaped the ampersand.

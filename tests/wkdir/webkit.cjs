@@ -35,6 +35,9 @@ async function check() {
       const pickerBounds = await overviewPicker.boundingBox();
       assert.ok(pickerBounds && pickerBounds.width > 0 && pickerBounds.x >= 0 &&
         pickerBounds.x + pickerBounds.width <= 320, JSON.stringify(pickerBounds));
+      assert.equal(await overviewPicker.locator('option[value="en"]').getAttribute('lang'), 'en');
+      assert.equal(await overviewPicker.locator('option[value="ar"]').getAttribute('lang'), 'ar');
+      assert.equal(await overviewPicker.locator('option[value="ar"]').getAttribute('dir'), 'rtl');
       await overviewPicker.selectOption('en');
       await overviewPicker.focus();
       await page.keyboard.press('Alt+Tab');

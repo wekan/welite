@@ -694,8 +694,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         picker = re.search(rb'<form method="get" action="/wekan/card">(.+?)</form>', named_card_page, re.S)
         assert picker, backend
         fields = picker.group(1)
-        assert b'<option value="ar" selected="selected">' in fields
-        assert b'<option value="en" selected="selected">' not in fields
+        assert b'<option value="ar" lang="ar" dir="rtl" selected="selected">' in fields
+        assert b'<option value="en" lang="en" dir="ltr" selected="selected">' not in fields
         archive_field = re.search(rb'<input type="hidden" name="grain" value="([^"]*)">', fields)
         assert archive_field and html.unescape(archive_field.group(1).decode()) == named_backup
         special_name = 'Board & notes.zip'
