@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verified stable global search pagination on Weddy and WeLite when all results have the same due date. Cards keep their ID order across page changes. [Shared test](https://github.com/wekan/weddy/commit/d9d8c7cf99d1dd27a5f48bc09a4900b79ec17fc1).
+
 - Global search exposes the shared Next and Previous controls. The macOS WebKit test verified paging forward and back for both a title predicate and a text query with explicit due-date sorting.
 
 - The shared Haitian Creole attachment search test passed in macOS WebKit on Weddy and WeLite. It verified the translated help, attachment predicate, and negation.
