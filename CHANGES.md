@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site admins can download activity notification and email queue CSV summaries from Recovery. Both exports omit message content and respect the global export switch. Two focused macOS WebKit checks passed for summary fields, queued and paused recipients, safe failure counts and rejection of ordinary users. Interactive queue controls and detailed activity recovery statuses remain open.
+
 - Scrum planning transfers honor the global import switch for previews and imports into an existing board. The English macOS WebKit regression passed on both apps without retries. It verifies no sprint or release is written while imports are disabled, and reimporting the same planning data after enabling imports creates each record once.
 
 - Site admins can download an aggregate CSV from Admin Panel / Problems / Password length. It reports account and login counts and observation times for short and fixed passwords. The shared macOS WebKit test passed on both apps and verified that account identifiers are absent and an ordinary user is denied. The shared list, swimlane and card CSV scope case also passed on both apps.

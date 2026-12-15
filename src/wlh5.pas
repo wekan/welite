@@ -1787,7 +1787,13 @@ begin
         '</td><td>'+E(Row.Get('detail',''))+'</td></tr>';
     end;
   finally Rows.Free; end;
-  Result:=Result+'</tbody></table></main>';
+  Result:=Result+'</tbody></table>';
+  if not SharedSettingOn(Db,'disableAllExport') then
+    Result:=Result+'<section><h2>'+E(Words.Text('activity-recovery-heading','Pending activity notifications'))+'</h2>'+
+      '<a href="/api/admin/export/activity-notification-recovery.csv" download>'+E(Words.Text('export-csv','Export CSV'))+'</a></section>'+
+      '<section><h2>'+E(Words.Text('email-recovery-heading','Email delivery queue'))+'</h2>'+
+      '<a href="/api/admin/export/email-recovery.csv" download>'+E(Words.Text('export-csv','Export CSV'))+'</a></section>';
+  Result:=Result+'</main>';
 end;
 
 function BoardZipImportPopup(Words: TWLTranslator; const BoardId: string): string;
@@ -20844,7 +20850,8 @@ begin
   if not (((Length(Parts)=4) and (Parts[0]='b') and (Parts[3]='notifications')) or (HistoryBoard <> '') or (Path = '/profile/history') or (Path = '/') or (Path = '/sign-in') or (Path = '/register') or (Path = '/board') or (Path = '/board/card') or
     (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/shortcuts') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
-    (Path = '/api/admin/export/password-length.csv') or (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
+    (Path = '/api/admin/export/password-length.csv') or (Path = '/api/admin/export/email-recovery.csv') or
+    (Path = '/api/admin/export/activity-notification-recovery.csv') or (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
     (Path = '/profile') or (Path = '/profile/password') or (Path = '/language/popup')) then Exit;
   // A session in the URL is the HTML4 view's: that page keeps its own view.
   if Request.QueryFields.Values['sessionId'] <> '' then Exit;
@@ -20923,7 +20930,8 @@ begin
       Send(200, Page(Request, Language, Words, S, Title, '', Content));
       Exit;
     end;
-    if Path='/api/admin/export/password-length.csv' then
+    if (Path='/api/admin/export/password-length.csv') or (Path='/api/admin/export/email-recovery.csv') or
+      (Path='/api/admin/export/activity-notification-recovery.csv') then
     begin
       if SharedSettingOn(T.Db,'disableAllExport') then Send(403,'Export is disabled by the administrator.')
       else
@@ -20940,9 +20948,11 @@ begin
         begin
           Response.Code:=200;
           Response.ContentType:='text/csv; charset=utf-8';
-          Response.SetCustomHeader('Content-Disposition','attachment; filename="wekan-password-length.csv"');
+          Response.SetCustomHeader('Content-Disposition','attachment; filename="wekan-'+ExtractFileName(Path)+'"');
           Response.SetCustomHeader('Cache-Control','no-store');
-          Response.ContentStream:=TStringStream.Create(PasswordLengthCSV(T.Db));
+          if Path='/api/admin/export/password-length.csv' then Content:=PasswordLengthCSV(T.Db)
+          else Content:=NotificationRecoveryCSV(T.Db,Path='/api/admin/export/email-recovery.csv');
+          Response.ContentStream:=TStringStream.Create(Content);
           try
             Response.ContentLength:=Response.ContentStream.Size;
             SendResponse(Response);

@@ -42,6 +42,7 @@ function PasswordChangeRequired(Db: TWLDb; const UserId: string): Boolean;
 procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 // The page: the minimum and its enforcement, and the report by Filter
 // (short, fixed or all) and Search, ten rows a page.
+function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
 function PasswordLengthCSV(Db:TWLDb):string;
 function PasswordLengthContent(Db: TWLDb; Words: TWLTranslator; const Lang: string; Query: TStrings): string;
 // The page's Save: MinLength 1 to 256 (empty takes the environment's back),
@@ -388,6 +389,72 @@ begin
   Result := '';
   V := Doc.Find(Name);
   if (V <> nil) and (V.JSONType = jtString) then Result := StringReplace(Copy(V.AsString, 1, 16), 'T', ' ', []);
+end;
+
+function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
+var Raw,Tbl,Controls,Jobs,Sql,Cell:string; Rows:TWLRows; Row:TWLRow; I:Integer;
+begin
+  if Email then
+  begin
+    Result:='user id,username,paused,queued,retrying,failed,attempts,failure counts,oldest at,next attempt at,changed at,changed by'+#13#10;
+    Jobs:='SELECT NULL AS uid,NULL AS state,0 AS attempts,NULL AS created,NULL AS nextAt,NULL AS reason WHERE 0';
+    if CollectionTable(Db,'notificationEmailJobs',Raw,Tbl) then
+      Jobs:='SELECT json_extract(_ferretdb_sjson,''$.userId'') AS uid,json_extract(_ferretdb_sjson,''$.state'') AS state,'+
+        'CAST(COALESCE(json_extract(_ferretdb_sjson,''$.attempts''),0) AS INTEGER) AS attempts,'+
+        'json_extract(_ferretdb_sjson,''$.createdAt'') AS created,json_extract(_ferretdb_sjson,''$.nextAttemptAt'') AS nextAt,json_extract(_ferretdb_sjson,''$.lastFailure'') AS reason FROM '+Tbl;
+    Controls:='SELECT NULL AS uid,0 AS paused,NULL AS changed,NULL AS actor WHERE 0';
+    if CollectionTable(Db,'notificationEmailControls',Raw,Tbl) then
+      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused,'+
+        'json_extract(_ferretdb_sjson,''$.changedAt'') AS changed,json_extract(_ferretdb_sjson,''$.changedBy'') AS actor FROM '+Tbl;
+    Sql:='WITH jobs AS ('+Jobs+'), controls AS ('+Controls+'), queued AS ('+
+      'SELECT uid,count(*) AS total,sum(state=''pending'' AND attempts>0) AS retrying,sum(state=''failed'') AS failed,'+
+      'max(attempts) AS attempts,min(created) AS oldest,min(nextAt) AS nextAt FROM jobs '+
+      'WHERE uid<>'''' AND state IN (''pending'',''failed'') GROUP BY uid), recipients AS ('+
+      'SELECT uid FROM queued UNION SELECT uid FROM controls WHERE paused AND uid<>''''), failures AS ('+
+      'SELECT uid,group_concat(reason||'': ''||n,''; '') AS counts FROM ('+
+      'SELECT uid,reason,count(*) AS n FROM jobs WHERE state IN (''pending'',''failed'') AND reason IN ('+
+      '''smtp-temporary'',''smtp-rejected'',''smtp-authentication'',''smtp-configuration'',''recipient-unavailable'','+
+      '''delivery-unconfirmed'',''acknowledgement-failed'',''delivery-failed'',''retry-limit'') GROUP BY uid,reason ORDER BY reason) GROUP BY uid) '+
+      'SELECT r.uid,COALESCE(u.username,''''),CASE WHEN c.paused THEN ''yes'' ELSE ''no'' END,'+
+      'COALESCE(q.total,0),COALESCE(q.retrying,0),COALESCE(q.failed,0),COALESCE(q.attempts,0),f.counts,'+
+      'strftime(''%Y-%m-%dT%H:%M:%fZ'',q.oldest/1000.0,''unixepoch''),'+
+      'CASE WHEN NOT COALESCE(c.paused,0) THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',q.nextAt/1000.0,''unixepoch'') END,'+
+      'strftime(''%Y-%m-%dT%H:%M:%fZ'',c.changed/1000.0,''unixepoch''),c.actor '+
+      'FROM recipients r LEFT JOIN queued q ON q.uid=r.uid LEFT JOIN controls c ON c.uid=r.uid '+
+      'LEFT JOIN failures f ON f.uid=r.uid LEFT JOIN users u ON u.id=r.uid ORDER BY r.uid LIMIT 200000;';
+  end
+  else
+  begin
+    Result:='intent id,activity id,board id,card id,created at,status,paused'+#13#10;
+    if not CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then Exit;
+    Controls:='SELECT NULL AS uid,0 AS paused WHERE 0';
+    if CollectionTable(Db,'activityNotificationControls',Raw,Jobs) then
+      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused FROM '+Jobs;
+    Sql:='WITH controls AS ('+Controls+'), intents AS ('+
+      'SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_extract(_ferretdb_sjson,''$.state'') AS state,'+
+      'COALESCE(json_extract(_ferretdb_sjson,''$.activity._id''),json_extract(_ferretdb_sjson,''$.activityId'')) AS activity,'+
+      'COALESCE(json_extract(_ferretdb_sjson,''$.activity.boardId''),json_extract(_ferretdb_sjson,''$.boardId'')) AS board,'+
+      'COALESCE(json_extract(_ferretdb_sjson,''$.activity.cardId''),json_extract(_ferretdb_sjson,''$.cardId'')) AS card,'+
+      'COALESCE(json_extract(_ferretdb_sjson,''$.activity.createdAt''),json_extract(_ferretdb_sjson,''$.createdAt'')) AS created FROM '+Tbl+') '+
+      'SELECT i.uid,i.activity,i.board,i.card,strftime(''%Y-%m-%dT%H:%M:%fZ'',i.created/1000.0,''unixepoch''),'+
+      'CASE WHEN i.state=''cancelled'' THEN ''cancelled'' WHEN c.paused THEN ''paused'' ELSE ''pending'' END,'+
+      'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END FROM intents i '+
+      'LEFT JOIN controls c ON c.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') ORDER BY i.uid LIMIT 200000;';
+  end;
+  Rows:=Db.Query(Sql);
+  for Row in Rows do
+  begin
+    for I:=0 to High(Row) do
+    begin
+      if I>0 then Result:=Result+',';
+      Cell:=Row[I];
+      if (Cell<>'') and (Cell[1] in ['=','+','-','@',#9,#13]) then Cell:=''''+Cell;
+      if (Pos(',',Cell)>0) or (Pos('"',Cell)>0) or (Pos(#10,Cell)>0) or (Pos(#13,Cell)>0) then
+        Cell:='"'+StringReplace(Cell,'"','""',[rfReplaceAll])+'"';
+      Result:=Result+Cell;
+    end;
+    Result:=Result+#13#10;
+  end;
 end;
 
 function PasswordLengthCSV(Db:TWLDb):string;
