@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The HTML4 sign-in and registration language picker caps its width at the available space. The macOS embedded HTTP suite verified the width rule on linked and CLI SQLite.
+
 - HTML5 language menu labels identify their own language and reading direction. The macOS embedded suite verified Afrikaans and Arabic labels on linked and CLI SQLite. The [shared browser tests](https://github.com/wekan/weddy/commit/55e5f2dd15a14284fceaf0a7da7eb07ff37a1b1f) verified Brazilian English, Hebrew and Afrikaans labels in both menu directions in macOS WebKit and Chromium.
 
 - HTML4 authentication language picker options identify the language and reading direction of each label. The macOS embedded suite verified Afrikaans, Arabic and Finnish option markup and document direction on both SQLite backends.

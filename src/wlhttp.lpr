@@ -246,7 +246,7 @@ function LanguagePicker(const Selected:TWLLanguage;Words:TWLTranslator;const Pat
 var i:Integer;Language:TWLLanguage;
 begin
   Result:='<form method="POST" action="'+HtmlAttr(Path)+'"><input type="hidden" name="auth_view" value="1"><label>'+HtmlEncode(Words.Text('language','Language'))+
-    ' <select name="lang">';
+    ' <select name="lang" style="max-width:100%">';
   for i:=0 to LanguageCount-1 do
   begin
     Language:=LanguageAt(i);

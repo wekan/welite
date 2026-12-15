@@ -112,6 +112,7 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                     assert words['enrollment-password-instructions'].encode() in body
                 status,headers,body=request('GET','/sign-in?lang=fi')
                 assert status==200 and headers['Content-Language']=='fi'
+                assert b'<select name="lang" style="max-width:100%">' in body
                 assert b'<option value="af_ZA" lang="af-ZA" dir="ltr">' in body
                 assert b'<option value="ar" lang="ar" dir="rtl">' in body
                 assert b'<option value="fi" lang="fi" dir="ltr" selected="selected">' in body
