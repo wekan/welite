@@ -1474,6 +1474,15 @@ var T:TWLTenant;UserId,Actor,Board,Source,Target,Method,Member,Allowed,SourceSco
   Dependency,Scope,Columns,Values,Patch,Mutation,Guard,AfterWrite,Bindings,CardFilter,RoleBinding,RoleDecision,DependencyRows,Snapshot,NextSnapshot,NextEdge,Kind:string;
   Rows,HistoryRows:TWLRows;Row:TWLRow;Input,Item,Reply,Before,After:TJSONObject;Items:TJSONArray;
   Selector:TSelectionScope;Field:TJSONData;I:Integer;Props:array[0..2] of string;
+  procedure InvalidRequest(const MessageText:string);
+  var ErrorBody:TJSONObject;
+  begin
+    ErrorBody:=TJSONObject.Create;
+    try
+      ErrorBody.Add('error',MessageText);
+      SendJson(aResponse,ErrorBody.AsJSON,400);
+    finally ErrorBody.Free;end;
+  end;
   function TypeValid(const Value:string):Boolean;
   begin Result:=(Value<>'') and (Pos('|',Value)=0) and (Pos('|'+Value+'|',Types)>0);end;
   function CardScope(const Card:string):string;
@@ -1591,7 +1600,8 @@ begin
     if Method<>'DELETE' then
     begin
       try
-        Input:=ExactObject(aRequest.Content);
+        if aRequest.Content='' then Input:=TJSONObject.Create
+        else Input:=ExactObject(aRequest.Content);
         Patch:='';
         for I:=0 to 2 do
         begin
@@ -1599,25 +1609,33 @@ begin
           if Field=nil then Continue;
           if not (Field is TJSONString) then raise EConvertError.Create('Invalid dependency field');
           Props[I]:=Field.AsString;
-          if (Pos(#0,Props[I])>0) or ((I=0) and (Props[I]<>'') and not TypeValid(Props[I])) then
-            raise EConvertError.Create('Invalid dependency field');
+          if Pos(#0,Props[I])>0 then raise EConvertError.Create('Invalid dependency field');
+          if (I=0) and (Props[I]<>'') and not TypeValid(Props[I]) then
+            raise EConvertError.Create('type must be one of: related-to, blocks, is-blocked-by, fixes, is-fixed-by, duplicates, is-duplicated-by');
+          if (Method='PUT') and (Props[I]='') then Props[I]:=Defaults[I];
           if Patch<>'' then Patch:=Patch+',';
           Patch:=Patch+Fields[I]+'='+QuotedStr(Props[I]);
         end;
         if Method='POST' then
         begin
-          Target:=Input.Get('cardId','');if Target='' then Target:=Input.Get('dependsOn','');
+          Field:=Input.Find('cardId');
+          if not (Field is TJSONString) or (Field.AsString='') then Field:=Input.Find('dependsOn');
+          Target:='';
+          if Field is TJSONString then Target:=Field.AsString;
           if (Target='') or (Target=Source) or (Pos(#0,Target)>0) then
-            raise EConvertError.Create('Invalid target card');
+            raise EConvertError.Create('A valid target cardId is required');
         end
         else if Patch='' then raise EConvertError.Create('Provide at least one of type, color, icon');
-      except SendError(aResponse,400,'Invalid dependency request');Exit;end;
+      except
+        on E:EConvertError do begin InvalidRequest(E.Message);Exit;end;
+        on E:Exception do begin InvalidRequest('Invalid dependency request');Exit;end;
+      end;
     end;
     if Method='POST' then
     begin
       TargetScope:=CardScope(Target);
       if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+TargetScope+';'))<>1 then
-      begin SendError(aResponse,400,'Target card is not on this board');Exit;end;
+      begin InvalidRequest('Target card is not on this board');Exit;end;
       Guard:=Guard+' AND '+CanEdit(Target)+' AND EXISTS(SELECT 1 FROM cards WHERE '+TargetScope+' AND archived=0)';
     end;
     if Length(T.Db.Query('SELECT 1 WHERE '+Guard+';'))<>1 then

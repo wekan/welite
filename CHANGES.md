@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card dependency edits accept an explicit empty field as a reset to its default and return WeKan-compatible validation errors. The Board Settings auto-archive label sits above the days input. The focused macOS WebKit run passed dependency CRUD, unauthenticated rejection, and the English auto-archive setting case without retries.
+
 - Three shared card drag regressions passed in macOS WebKit without retries on Weddy and WeLite. Dragging near the bottom scrolls a long list and accepts the drop (#761), dragging away from edges preserves the lane and board scroll positions (#6558), and expanded lists accept and release cards after repeated collapse and reload (#6705). [Shared tests](https://github.com/wekan/weddy/commit/d082141).
 
 - All three shared swimlane list-header tests passed in macOS WebKit without retries on Weddy and WeLite. They verified that the first swimlane shows the shared desktop header row, cards stay in their own swimlane, scrolling stays synchronized, and disabling the setting restores separate lists and scrolling. [Shared test](https://github.com/wekan/weddy/commit/b1eda75cb15d4cebd712da3beda56ca7e6a6ce1c).
