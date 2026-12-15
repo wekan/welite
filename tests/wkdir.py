@@ -297,6 +297,14 @@ def make_tree(tmp, ferret):
             if target == 'grain-wrapped-journal.zip':
                 archive.writestr('data/files/db/wekan.sqlite-journal', b'wrong rollback directory')
                 archive.writestr('data/files/db/other-db-mj003', b'wrong super-journal directory')
+    with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
+        for size in (65536, 65537):
+            with zipfile.ZipFile(weddy / f'grain-text-{size}.zip', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+                for name in original.namelist():
+                    payload = original.read(name)
+                    if name.endswith('/attachments/a1.txt'):
+                        payload = b'Preview boundary ' + b'x' * (size - len(b'Preview boundary '))
+                    archive.writestr(name, payload)
     shutil.copyfile(weddy / 'grain-files.zip', weddy / 'Varmuuskopio sää.zip')
     with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
         with zipfile.ZipFile(weddy / 'grain-explicit-directories.zip', 'w') as archive:
@@ -620,6 +628,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and headers['Content-Language'] == 'ar', (backend, status)
         assert b'notes.txt' in returned_card and b'grain=grain-files.zip' in returned_card
 
+        for size in (65536, 65537):
+            path = '/wekan/file?' + grain_board.replace('grain-files.zip', f'grain-text-{size}.zip') + '&file=a1'
+            status, _, sized_detail = request('GET', path + '&view=1')
+            assert status == 200 and ((b'<pre>Preview boundary ' in sized_detail) == (size == 65536)), (backend, size)
+            status, _, sized_download = request('GET', path)
+            assert status == 200 and sized_download == b'Preview boundary ' + b'x' * (size - len(b'Preview boundary '))
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         status, _, image_detail = request('GET', '/wekan/file?' + grain_board + '&file=a2&view=1&lang=ar')
