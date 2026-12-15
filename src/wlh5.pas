@@ -15512,7 +15512,8 @@ begin
       begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit;end;
       if Name='setAllOrgsFeature' then Kind:='org' else Kind:='team';
       Field:=Args.Items[0].AsString;
-      if (Field<>Kind+'SharedTemplates') and (Field<>Kind+'SyncMembersFromAuth') then
+      if (Field<>Kind+'SharedTemplates') and (Field<>Kind+'SyncMembersFromAuth') and
+        (Field<>Kind+'PropagateMembersToBoards') then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-field"}'); Exit;end;
     end
     else
@@ -16131,6 +16132,7 @@ begin
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
   if (Name='setOrgSharedTemplates') or (Name='setOrgSyncMembersFromAuth') or
+    (Name='setOrgPropagateMembersToBoards') or (Name='setTeamPropagateMembersToBoards') or
     (Name='setTeamSharedTemplates') or (Name='setTeamSyncMembersFromAuth') or
     (Name='setAllOrgsFeature') or (Name='setAllTeamsFeature') then
   begin

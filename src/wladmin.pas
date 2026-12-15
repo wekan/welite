@@ -283,7 +283,7 @@ begin
       '<tr><th>'+HtmlEncode(Words.Text('name','Name'))+'</th><th>'+
       HtmlEncode(Words.Text('shortName','Short Name'))+'</th><th>'+
       HtmlEncode(Words.Text('shared-templates','Shared templates'))+BulkFeature(Kind+'SharedTemplates')+'</th><th>'+
-      HtmlEncode(Words.Text(Kind+'-propagate-members-to-boards','Propagate members to boards'))+'</th><th>'+
+      HtmlEncode(Words.Text(Kind+'-propagate-members-to-boards','Propagate members to boards'))+BulkFeature(Kind+'PropagateMembersToBoards')+'</th><th>'+
       HtmlEncode(Words.Text(Kind+'-sync-members-from-auth','Sync members from auth provider'))+BulkFeature(Kind+'SyncMembersFromAuth')+'</th></tr>';
     for I:=0 to Groups.Count-1 do
     begin
@@ -297,10 +297,7 @@ begin
         Flag:=Kind+Suffixes[J];
         Checked:='';
         if Entry.Get(Flag,False) then Checked:=' checked';
-        if Suffixes[J]='PropagateMembersToBoards' then
-          Result:=Result+'<td><input type="checkbox" data-feature="'+HtmlAttr(Flag)+'" disabled'+Checked+'></td>'
-        else
-          Result:=Result+'<td><form method="POST" action="/admin/people">'+
+        Result:=Result+'<td><form method="POST" action="/admin/people">'+
             AuthHiddenFields(S,GroupFeatureToken(Kind,Id,Flag))+
             '<input type="hidden" name="action" value="group-feature">'+
             '<input type="hidden" name="groupKind" value="'+HtmlAttr(Kind)+'">'+

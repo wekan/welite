@@ -1767,12 +1767,49 @@ begin
   if Length(Rows)=1 then Result:=Rows[0][0];
 end;
 
+function GroupPropagationSql(Db:TWLDb; const GroupTable,Scope,Kind:string):string;
+var Boards,Users,GroupPath,IdPath,Membership,Existing,NewMembers,Plain,Document:string;
+begin
+  Result:='';
+  Boards:=GroupStorage(Db,'boards');
+  Users:=GroupStorage(Db,'users');
+  if (Boards='') or (Users='') then Exit;
+  GroupPath:=QuotedStr('$.'+Kind+'s');
+  IdPath:=QuotedStr('$.'+Kind+'Id');
+  Plain:='wl_plain(json(b._ferretdb_sjson))';
+  Membership:='SELECT json_extract(u._ferretdb_sjson,''$._id'') AS uid,'+QuotedStr(Kind+':')+
+    '||g.id AS grant FROM selected_groups g JOIN json_each('+Plain+','+GroupPath+') bg '+
+    'ON json_extract(bg.value,'+IdPath+')=g.id '+
+    'JOIN "'+StringReplace(Users,'"','""',[rfReplaceAll])+'" u '+
+    'JOIN json_each(u._ferretdb_sjson,'+GroupPath+') ug ON json_extract(ug.value,'+IdPath+')=g.id '+
+    'WHERE json_type(bg.value,''$.isActive'')=''true'' AND json_type(u._ferretdb_sjson,''$._id'')=''text'' '+
+    'GROUP BY uid,grant';
+  Existing:='SELECT CASE WHEN m.type=''object'' AND json_type(m.value,''$.grantedBy'') IS NOT NULL '+
+    'AND EXISTS(SELECT 1 FROM grants WHERE uid=json_extract(m.value,''$.userId'')) THEN '+
+    'json_set(m.value,''$.isActive'',json(''true''),''$.grantedBy'',json((SELECT json_group_array(grant) FROM ('+
+    'SELECT value AS grant FROM json_each(m.value,''$.grantedBy'') WHERE type=''text'' UNION '+
+    'SELECT grant FROM grants WHERE uid=json_extract(m.value,''$.userId''))))) ELSE m.value END AS member '+
+    'FROM json_each('+Plain+',''$.members'') m';
+  NewMembers:='SELECT json_object(''userId'',uid,''isActive'',json(''true''),''grantedBy'',json_group_array(grant)) AS member '+
+    'FROM grants WHERE NOT EXISTS(SELECT 1 FROM json_each('+Plain+',''$.members'') m '+
+    'WHERE m.type=''object'' AND json_extract(m.value,''$.userId'')=uid) GROUP BY uid';
+  Document:='wl_sjson(json_set('+Plain+',''$.members'',json((WITH grants AS ('+Membership+') '+
+    'SELECT json_group_array(json(member)) FROM ('+Existing+' UNION ALL '+NewMembers+')))),json(b._ferretdb_sjson),''{}'')';
+  Result:=' WITH selected_groups AS (SELECT json_extract(_ferretdb_sjson,''$._id'') AS id FROM '+GroupTable+
+    ' WHERE '+Scope+') UPDATE "'+StringReplace(Boards,'"','""',[rfReplaceAll])+'" AS b SET _ferretdb_sjson='+
+    'CASE WHEN wl_storage('+QuotedStr(Boards)+')=''blob'' THEN jsonb('+Document+') ELSE '+Document+' END '+
+    'WHERE json_extract(b._ferretdb_sjson,''$.type'')=''board'' '+
+    'AND COALESCE(json_type(b._ferretdb_sjson,''$.archived''),'''')<>''true'' '+
+    'AND EXISTS('+Membership+');';
+end;
+
 function SetGroupFeature(Db:TWLDb; const Actor,Kind,Id,Field:string; Enabled:Boolean):Boolean;
 var Source,TableName,Scope,Guard,Expression,Sql:string;
 begin
   Result:=False;
   if ((Kind<>'org') and (Kind<>'team')) or
-    ((Field<>Kind+'SharedTemplates') and (Field<>Kind+'SyncMembersFromAuth')) then Exit;
+    ((Field<>Kind+'SharedTemplates') and (Field<>Kind+'SyncMembersFromAuth') and
+     (Field<>Kind+'PropagateMembersToBoards')) then Exit;
   Source:=GroupStorage(Db,Kind);
   if Source='' then Exit(True);
   TableName:='"'+StringReplace(Source,'"','""',[rfReplaceAll])+'"';
@@ -1786,7 +1823,10 @@ begin
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+AuthSourceCondition(Db)+' AND '+Guard+
     ' THEN 1 ELSE json(''Feature scope changed'') END; UPDATE '+TableName+
     ' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Source)+')=''blob'' THEN jsonb('+Expression+
-    ') ELSE '+Expression+' END WHERE '+Scope+'; COMMIT;';
+    ') ELSE '+Expression+' END WHERE '+Scope+';';
+  if Enabled and (Field=Kind+'PropagateMembersToBoards') then
+    Sql:=Sql+GroupPropagationSql(Db,TableName,Scope,Kind);
+  Sql:=Sql+' COMMIT;';
   Result:=Db.Exec(Sql);
   if not Result then Db.Exec('ROLLBACK;');
 end;

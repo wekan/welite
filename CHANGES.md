@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Enabling group membership propagation through the People forms or browser methods adds grants to active group memberships on ordinary boards. Shared macOS WebKit coverage verified repeat organization propagation, direct member preservation, template exclusion and add-only behavior. [Shared test](https://github.com/wekan/weddy/commit/bd6ba039aad33c2d6b8e31e5a4e4f1a93d2a0319).
+
 - The People panel now has Select all and Unselect all controls for shared templates and sign-in synchronization. The linked SQLite HTTP suite verified setting and clearing flags across organizations and teams independently.
 
 - Site administrators can save shared-template and sign-in synchronization flags for individual organizations and teams in the People panel without JavaScript. The linked SQLite HTTP suite verified setting and clearing flags through the forms and reading the stored values back.
