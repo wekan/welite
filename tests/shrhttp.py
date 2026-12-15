@@ -176,7 +176,7 @@ def check_dropdown_editor(request, client, database, token):
 def port():
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));return sock.getsockname()[1]
 with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as directory:
-    tmp=Path(directory)
+    tmp=Path(os.path.abspath(directory))
     def build(source,dest,flags=(),name=None):
         dest.mkdir(parents=True,exist_ok=True)
         result=subprocess.run([os.environ.get('FPC','fpc'),'-B',*flags,'-Fu'+str(root/'src'),'-FU'+str(dest),'-FE'+str(dest),*(['-o'+str(dest/name)] if name else []),str(source)],capture_output=True,text=True)
@@ -238,11 +238,12 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 raise AssertionError(f'FerretDB startup timed out:\n{mongo_log.read()}')
             # CLI queries start a SQLite process for each call.
             request_timeout = 60 if backend == 'cli' else 10
-            def request(method,path,body=None,token=None,timeout=request_timeout,content_type=None,cookie=None):
+            def request(method,path,body=None,token=None,timeout=request_timeout,content_type=None,cookie=None,revision=None):
                 con=http.client.HTTPConnection('127.0.0.1',http_port,timeout=timeout)
                 headers={'Host':'localhost','User-Agent':'shared-http-test'}
                 if token:headers['Authorization']='Bearer '+token
                 if cookie:headers['Cookie']=cookie
+                if revision:headers['If-Match']=revision
                 if body is not None:headers['Content-Type']='application/json' if isinstance(body,(dict,bytes)) else 'application/x-www-form-urlencoded'
                 if content_type:headers['Content-Type']=content_type
                 con.request(method,path,json.dumps(body) if isinstance(body,dict) else body,headers)
@@ -575,16 +576,21 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert card['members']==[] and card['assignees']==[]
                 client.command({'update':'cards','updates':[
                     dict(q=dict(_id=card['_id']),u={'$set':{'members':None},'$unset':{'assignees':''}})]})
-                assert request('PUT',card_path,dict(members=None,assignees=''),token)[0]==200
+                def update_card(fields):
+                    status, headers, body = request('GET', card_path, token=token)
+                    assert status == 200 and 'ETag' in headers, (backend, status, body)
+                    return request('PUT', card_path, fields, token, revision=headers['ETag'])
+                status,_,body=update_card(dict(members=None,assignees=''))
+                assert status==200,(backend,status,body)
                 assignments=client.find('cards',card['_id'])[0]
                 assert assignments['members']==[] and assignments['assignees']==[]
                 print('PASS: shared REST card assignments normalize missing and null BSON arrays')
                 dates=dict(receivedAt=0,startAt='-1',dueAt='2026-06-07T14:00:00.000+02:00',endAt='2026-06-08')
-                assert request('PUT',card_path,dates,token)[0]==200
+                assert update_card(dates)[0]==200
                 stored=client.find('cards',card['_id'])[0]
                 assert [stored[field] for field in dates]==[
                     DateMs(0),DateMs(-1),DateMs(1780833600000),DateMs(1780876800000)]
-                assert request('PUT',card_path,dict(members=['u']),token)[0]==200
+                assert update_card(dict(members=['u']))[0]==200
                 def my_cards(query=''):
                     status,_,body=request('GET','/api/user/cards'+query,token=token)
                     assert status==200,(status,body)
@@ -603,7 +609,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert card['_id'] not in my_cards()
                 finally:
                     set_card_membership(board_members)
-                assert request('PUT',card_path,dict(members=[]),token)[0]==200
+                assert update_card(dict(members=[]))[0]==200
                 stored=client.find('cards',card['_id'])[0]
                 print('PASS: shared My Cards requires active board membership and applies due date bounds')
                 dep_source='dep-source';dep_target='dep-target'
@@ -698,47 +704,47 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert request('DELETE',domain_path+'/second.example',token=token)[0]==200
                 client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$unset':{'domains':''}})]})
                 print('PASS: board domain writes normalize names and preserve siblings on deletion')
-                assert request('PUT',card_path,dict(dueAt='invalid'),token)[0]==404
+                assert update_card(dict(dueAt='invalid'))[0]==404
                 assert client.find('cards',card['_id'])[0]==stored
-                assert request('PUT',card_path,dict(receivedAt=None,startAt='null',dueAt='',endAt=''),token)[0]==200
+                assert update_card(dict(receivedAt=None,startAt='null',dueAt='',endAt=''))[0]==200
                 cleared=client.find('cards',card['_id'])[0]
                 assert all(field not in cleared for field in dates)
                 print('PASS: shared REST card dates set as BSON Date and clear by field removal')
 
                 update=dict(dueComplete=True,stickers=[dict(icon='star',highlight='round')],
                             locations=[dict(name='HQ',latitude='60.17',longitude=24.94)])
-                assert request('PUT',card_path,update,token)[0]==200
+                assert update_card(update)[0]==200
                 decorated,=client.find('cards',card['_id'])
                 assert decorated['dueComplete'] is True and decorated['stickers']==update['stickers']
                 location,=decorated['locations']
                 assert location['_id'] and location['name']=='HQ' and location['latitude']==60.17 and location['longitude']==24.94
-                assert request('PUT',card_path,dict(dueComplete=False,locations=[dict(latitude='bad')]),token)[0]==400
+                assert update_card(dict(dueComplete=False,locations=[dict(latitude='bad')]))[0]==400
                 assert client.find('cards',card['_id'])[0]==decorated
-                assert request('PUT',card_path,dict(dueComplete=False,stickers=[],locations=[]),token)[0]==200
+                assert update_card(dict(dueComplete=False,stickers=[],locations=[]))[0]==200
                 undecorated,=client.find('cards',card['_id'])
                 assert undecorated['dueComplete'] is False and undecorated['stickers']==[] and undecorated['locations']==[]
                 print('PASS: REST card decorations normalize coordinates and reject invalid updates atomically')
 
                 for payload,overtime in [(dict(isOverTime=True),True),('isOverTime=false',False)]:
-                    status,_,body=request('PUT',card_path,payload,token)
+                    status,_,body=update_card(payload)
                     assert status==200 and json.loads(body)==dict(_id=card['_id'])
                     stored=client.find('cards',card['_id'])[0]
                     assert stored['isOvertime'] is overtime and 'isOverTime' not in stored
                     status,_,body=request('GET',card_path,token=token)
                     assert status==200 and json.loads(body)['isOvertime'] is overtime
-                status,_,body=request('PUT',card_path,dict(isOverTime=None,title='Do not write'),token)
+                status,_,body=update_card(dict(isOverTime=None,title='Do not write'))
                 assert status==400 and json.loads(body)==dict(error='Invalid isOverTime')
                 assert client.find('cards',card['_id'])[0]==stored
                 print('PASS: REST overtime uses the canonical boolean and rejects invalid edits atomically')
 
                 for payload,sort in [(dict(sort=0),0),(dict(sort=-1.25),-1.25),('sort=0',0)]:
-                    status,_,body=request('PUT',card_path,payload,token)
+                    status,_,body=update_card(payload)
                     assert status==200 and json.loads(body)==dict(_id=card['_id'])
                     stored=client.find('cards',card['_id'])[0]
                     assert stored['sort']==sort
                     status,_,body=request('GET',card_path,token=token)
                     assert status==200 and json.loads(body)['sort']==sort
-                status,_,body=request('PUT',card_path,dict(sort=' ',title='Do not write'),token)
+                status,_,body=update_card(dict(sort=' ',title='Do not write'))
                 assert status==400 and json.loads(body)==dict(error='Invalid sort')
                 assert client.find('cards',card['_id'])[0]==stored
                 print('PASS: REST card sort persists zero and fractional values and rejects invalid edits atomically')
@@ -758,12 +764,12 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 for payload,description in [(dict(description="O'Brien"),"O'Brien"),
                                             (dict(description=None),''),('description=From+form','From form'),
                                             ('description=','')]:
-                    status,_,body=request('PUT',card_path,payload,token)
+                    status,_,body=update_card(payload)
                     assert status==200 and json.loads(body)['description']==description,(status,body)
                     stored=client.find('cards',card['_id'])[0]
                     assert stored['description']==description
                 for invalid in [0,False,[],{}]:
-                    status,_,body=request('PUT',card_path,dict(description=invalid,title='Do not write'),token)
+                    status,_,body=update_card(dict(description=invalid,title='Do not write'))
                     assert status==400 and json.loads(body)==dict(error='Invalid description')
                     assert client.find('cards',card['_id'])[0]==stored
                 print('PASS: REST card description clears with null or empty form values and rejects invalid edits atomically')
