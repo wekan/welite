@@ -466,7 +466,7 @@ def http_checks(server, tmp, backend):
                                               [card_id, checkbox_id, state], cookie=owner, as_json=True)
                 assert status == 200, (status, reply)
                 page = request('GET', route, cookie=owner)[2]
-                assert icon + b'" role="img" aria-label="' + caption + b'"' in page, page[-1500:]
+                assert icon + b'" role="img" aria-label="Checkbox &lt;status&gt;: ' + caption + b'"' in page, page[-1500:]
             assert set_checkbox_minicard(False) == 200
             assert b'minicard-custom-field-checkbox-icon' not in request('GET', route, cookie=owner)[2]
         finally:

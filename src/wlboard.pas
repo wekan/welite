@@ -210,7 +210,7 @@ end;
 
 function CardFieldsHtml(Db:TWLDb;const S:TWLSession;const BoardId,CardId:string;Words:TWLTranslator;MiniCard:Boolean;Html5Minicard:Boolean=False):string;
 var Values:TJSONArray;Field,Definition:TJSONObject;Value,ShowLabel:TJSONData;
-  Policy:TFieldPolicy;Id,Caption,Display,Icon:string;I:Integer;
+  Policy:TFieldPolicy;Id,Caption,Display,Icon,AccessibleName:string;I:Integer;
 begin
   Result:='';
   if S.UserId='' then Exit;
@@ -245,9 +245,12 @@ begin
           begin
             if SameText(Value.AsString,'true') or (Value.AsString='1') then Icon:='fa-check-circle minicard-custom-field-checkbox-true'
             else Icon:='fa-times-circle minicard-custom-field-checkbox-false';
+            AccessibleName:=Definition.Get('name','');
+            if AccessibleName<>'' then AccessibleName:=AccessibleName+': ';
             Result:=Result+'<p class="minicard-custom-field">'+Caption+
               '<i class="fa minicard-custom-field-checkbox-icon '+Icon+'" role="img" aria-label="'+
-              HtmlAttr(Display)+'" title="'+HtmlAttr(Display)+'"></i></p>';
+              HtmlAttr(AccessibleName+Display)+
+              '" title="'+HtmlAttr(Display)+'"></i></p>';
           end
           else if Html5Minicard and (Definition.Get('type','')='stringtemplate') then
             Result:=Result+'<div class="minicard-custom-field">'+Caption+
