@@ -4470,8 +4470,8 @@ var CreatedAt,ModifiedAt,SelectedFields,ProjectDescription:string; IncludeScrum:
 begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
-  if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard']) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','deck','kanboard']),Format='jira',
+  if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard','zenkit']) then
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','deck','kanboard','zenkit']),Format='jira',
       MatchStr(Format,['gitlab','linear','openproject','asana']),(Format='openproject') or (Format='asana'),Format='asana');
   if Format='wrikeworkflow' then
   begin

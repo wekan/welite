@@ -913,6 +913,7 @@ import-export-format-audit.e2e.js: Trello JSON member mapping overrides a userna
 import-export-format-audit.e2e.js: Deck export separates same-named stacks and preserves completed cards
 import-export-format-audit.e2e.js: Deck export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Kanboard export preserves selected sprint names in card descriptions
+import-export-format-audit.e2e.js: Zenkit export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Trello HTTP import enforces the Admin Panel import switch and rejects invalid requests
 import-export-format-audit.e2e.js: GitLab export maps selected board planning to iterations and milestones
 gitlab-scrum-import.e2e.js: a GitLab iteration and milestone import as a sprint and a release, and export back

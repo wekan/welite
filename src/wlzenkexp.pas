@@ -10,8 +10,10 @@ function ZenkitExport(Board:TJSONObject):string;
 
 implementation
 
+uses wloutlineexp;
+
 function ZenkitExport(Board:TJSONObject):string;
-var Output, StagesById, UserNames, LabelNames, Definitions, Card, Task, Row, Fields, Definition, Settings:TJSONObject;
+var Output, StagesById, UserNames, LabelNames, Definitions, Card, Task, Row, Fields, Definition, Settings, SprintNames:TJSONObject;
   Stages, Tasks, Cards, Comments, Checks, Items, Tags, People, Notes, Checklists, Entries, Choices, Mapped:TJSONArray;
   Values, Value:TJSONData;
   I,J,K:Integer;
@@ -57,6 +59,7 @@ begin
   Output:=TJSONObject.Create(['title',Board.Get('title',''),'stages',Stages,'items',Tasks]);
   StagesById:=TJSONObject.Create; UserNames:=TJSONObject.Create;
   LabelNames:=TJSONObject.Create; Definitions:=TJSONObject.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     IndexNames('lists','title',StagesById); IndexNames('users','username',UserNames);
     IndexNames('labels','name',LabelNames); IndexNames('customFields','name',Definitions);
@@ -67,7 +70,7 @@ begin
       Card:=Cards.Objects[I]; Id:=Card.Get('_id',''); Key:=Card.Get('listId','');
       if Card.Get('archived',False) or (StagesById.Find(Key)=nil) then Continue;
       Tags:=TJSONArray.Create;
-      Task:=TJSONObject.Create(['id',Id,'title',Card.Get('title',''),'description',Card.Get('description',''),
+      Task:=TJSONObject.Create(['id',Id,'title',Card.Get('title',''),'description',AppendExportSprint(Card.Get('description',''),Card,SprintNames),
         'stage_name',StagesById.Get(Key,''),'tags',Tags]);
       Tasks.Add(Task);
       CopyText('dueAt','due'); CopyText('startAt','start'); CopyText('createdAt','created_at');
@@ -137,7 +140,7 @@ begin
     end;
     Result:=Output.AsJSON;
   finally
-    Definitions.Free; LabelNames.Free; UserNames.Free; StagesById.Free; Output.Free;
+    SprintNames.Free; Definitions.Free; LabelNames.Free; UserNames.Free; StagesById.Free; Output.Free;
   end;
 end;
 
