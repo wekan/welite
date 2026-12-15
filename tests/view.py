@@ -1337,6 +1337,12 @@ def http_checks(server, tmp, backend):
         assert b'minicard-dependencies' not in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsDependenciesOnMinicard': True}}])[0] == 200
         linked_requester_fixture("DELETE FROM card_dependencies WHERE cardId=? AND targetCardId='requester-source'", (card_id,))
+        card_set(parentId='requester-source')
+        for mode in ('prefix', 'subtext'):
+            assert method('/boards/update', [{'_id': board_id}, {'$set': {'presentParentTask': mode + '-with-parent'}}])[0] == 200
+            assert ('class="parent-%s" role="img" aria-label="Parent card: Source"' % mode).encode() in shown()
+        card_set(parentId=None)
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'presentParentTask': 'no-parent'}}])[0] == 200
         linked_requester_fixture("UPDATE cards SET assignedBy='Linked assigner',cardNumber=8 WHERE id='requester-source'")
         card_set(type='cardType-linkedCard', linkedId='requester-source', requestedBy='Stale requester', assignedBy='Stale assigner')
         page = shown()

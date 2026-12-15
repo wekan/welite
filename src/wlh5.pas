@@ -10199,7 +10199,8 @@ begin
           '</div>' +
           IfThen(Shows.LabelsAbove, LabelMarkup, '') + '<div class="minicard-title">' +
           IfThen((ParentPath <> '') and StartsStr('prefix-', Shows.ParentMode),
-            '<div class="parent-prefix">' + E(ParentPath) + '</div>', '') +
+            '<div class="parent-prefix" role="img" aria-label="' +
+              HtmlAttr(Words.Text('parent-card', 'Parent card') + ': ' + ParentPath) + '">' + E(ParentPath) + '</div>', '') +
           IfThen(Shows.Collapse and (S.UserId <> ''), '<a href="#" role="button" class="minicard-collapse-toggle js-collapse-minicard" data-card="' +
             HtmlAttr(Cards[k][0]) + '" data-collapsed="' + IfThen(MinicardFolded, 'true', '') +
             '" aria-expanded="' + IfThen(MinicardFolded, 'false', 'true') + '" aria-label="' +
@@ -10225,7 +10226,8 @@ begin
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
           [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup,FieldMarkup,MiniListTitle,Cards[k][31],Cards[k][32],Cards[k][33]) +
           IfThen((ParentPath <> '') and StartsStr('subtext-', Shows.ParentMode),
-            '<div class="parent-subtext">' + E(ParentPath) + '</div>', '') + '</div></div>';
+            '<div class="parent-subtext" role="img" aria-label="' +
+              HtmlAttr(Words.Text('parent-card', 'Parent card') + ': ' + ParentPath) + '">' + E(ParentPath) + '</div>', '') + '</div></div>';
       end;
       Canvas := Canvas + '</div>';
       if Writable then

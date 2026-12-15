@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicards expose the translated Parent card label and the displayed parent name or path to assistive technology. The linked SQLite HTTP suite verified both placements.
+
 - Minicard attachment names expose the translated Attachments label and filename to assistive technology. The linked SQLite HTTP suite verified the accessible name.
 
 - Nonempty minicard checklists display and announce 0% progress before any item is finished. The linked SQLite HTTP suite verified the accessible progress value.
