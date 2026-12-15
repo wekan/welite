@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verified that reloading Board Table preserves descending title order and its sort indicator on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ea4607b5639f4f16d4cdd6b149113351b8e7d344).
+
 - Table view restores the saved swimlane grouping when reopened from a plain board URL. The macOS WebKit test verified reopening after enabling and disabling grouping.
 
 - All four shared Board Table regressions passed together in macOS WebKit on Weddy and WeLite without retries. They cover label filtering, saved view selection, full-width title wrapping, sorting, and swimlane grouping.
