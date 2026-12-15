@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Both shared #6430 card drag tests passed in macOS WebKit without retries. They paused the move request and verified that a cross-list drop immediately fills the target and that reordering within a list shows the card only at its new position.
+
 - Both opened-card checklist reorder tests passed in macOS WebKit without retries. They verified that a third-position drop follows the placeholder and retains its saved order after reload, with desktop drag handles enabled and disabled. [Shared tests](https://github.com/wekan/weddy/commit/a2eb445f08ec44ad7d5c1d56543766f5db479582).
 
 - Both shared Board Settings reorder tests passed in macOS WebKit without retries. They verified dragging and arrow-key reordering in Card and Board View settings, including separate card and minicard order and the desktop drag-handle preference. [Shared tests](https://github.com/wekan/weddy/commit/6cece6ef061978e2faa567aa6ed6f60d9407da99).
