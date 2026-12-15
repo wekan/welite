@@ -1193,8 +1193,8 @@ begin
     '[ddd'+#13#10+'down/ddd'+#13#10+'down/]'+#10+'[//bbbbb'+#10+'right]');
   ExpectReplacement(StringOfChar('a',600)+'!',
     '^(?:(?<last>a{600})?){1200,10000}?!$','','[$<last>]','[]');
-  ExpectReplacement(StringReplace(StringOfChar('x',500),'x','a'+#13#10+'b'+#10,[rfReplaceAll]),
+  ExpectReplacement(StringReplace(StringOfChar('x',1400),'x','a'+#13#10+'b'+#10,[rfReplaceAll]),
     '^(?:(?<left>a\Rb)|(?<right>c\Rd))$','gm','[$<left>/$<right>]',
-    StringReplace(StringOfChar('x',500),'x','[a'+#13#10+'b/]'+#10,[rfReplaceAll]));
+    StringReplace(StringOfChar('x',1400),'x','[a'+#13#10+'b/]'+#10,[rfReplaceAll]));
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

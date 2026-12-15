@@ -1682,22 +1682,22 @@ var
         SearchBytes:=0;
         Start:=SearchByte;
         repeat
-          // Each pass can revisit the full subject when selecting an alternative.
-          Inc(SearchBytes,2*Length(Value));
+          // Return the original match and its replacement from one search.
+          Inc(SearchBytes,Length(Value));
           if SearchBytes>GlobalAlternativeSearchLimit then Exit;
-          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+'$&'+Marker,Candidate,Start,OuterNames,OuterCaptureInBranch) then Exit;
+          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+'$&'+Marker+Replacement+Marker,
+            Candidate,Start,OuterNames,OuterCaptureInBranch) then Exit;
           MatchAt:=Pos(Marker,Candidate);
           if MatchAt=0 then
           begin
             if Candidate<>Value then Exit;
             Break;
           end;
-          MatchEnd:=PosEx(Marker,Candidate,MatchAt+1)-1;
-          if MatchEnd<MatchAt then Exit;
-          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+Replacement+Marker,Candidate,Start,OuterNames,OuterCaptureInBranch) then Exit;
-          J:=Pos(Marker,Candidate);
+          J:=PosEx(Marker,Candidate,MatchAt+1);
+          if J=0 then Exit;
+          MatchEnd:=J-1;
           Closing:=PosEx(Marker,Candidate,J+1);
-          if (J=0) or (Closing=0) then Exit;
+          if Closing=0 then Exit;
           MatchedText:=Copy(Candidate,J+1,Closing-J-1);
           if (MatchAt-Cursor)+Length(MatchedText)>OutputLimit-Length(Output) then Exit;
           Output:=Output+Copy(Value,Cursor,MatchAt-Cursor)+MatchedText;
