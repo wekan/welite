@@ -3786,6 +3786,9 @@ def http_checks(server, tmp, backend):
         status, _, _, _ = request('POST', card_path + '/complete', {'complete': 'true'}, cookie=owner)
         assert status == 204 and card_db('SELECT dueComplete FROM cards WHERE id=?', card_id)[0] == 1
         assert ('data-card="%s" data-complete="false"' % card_id).encode() in mini()
+        assert b'class="badge minicard-complete-status">Completed</span>' in mini(worker)
+        assert b'minicard-complete-status' not in mini()
+
         # Negative: no non-member, and the assignees follow the board's setting.
         assert request('POST', card_path + '/complete', {'complete': 'false'}, cookie=stranger)[0] == 403
         assert card_db('SELECT dueComplete FROM cards WHERE id=?', card_id)[0] == 1

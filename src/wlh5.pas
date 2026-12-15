@@ -5693,7 +5693,7 @@ type
       BoardId: string;
       Samples: TCycleTimes;
     end;
-    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies, Blocked, ClassOfService, Moscow, WSJF: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, CompleteStatus, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies, Blocked, ClassOfService, Moscow, WSJF: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -5833,7 +5833,8 @@ begin
     Result.ChecklistTitle := Flag('allowsChecklistTitleOnMinicard', True);
     Result.ChecklistDue := Flag('allowsChecklistDueDateOnMinicard', False);
     Result.ChecklistCount := Flag('allowsChecklistCountBadgeOnMinicard', False);
-    Result.Complete := SetDates and Flag('allowsDueCompleteOnMinicard', False);
+    Result.CompleteStatus := Flag('allowsDueCompleteOnMinicard', False);
+    Result.Complete := SetDates and Result.CompleteStatus;
     Result.SwimlaneName := Flag('allowsSwimlaneNameOnMinicard', False);
     Result.SortingNumber := Flag('allowsCardSortingByNumber', True) and
       Flag('allowsCardSortingByNumberOnMinicard', False);
@@ -10214,6 +10215,8 @@ begin
             HtmlAttr(IfThen(Cards[k][8] = '1', Words.Text('card-mark-incomplete', 'Mark as incomplete'), Words.Text('card-mark-complete', 'Mark as complete'))) +
             '" aria-label="' + HtmlAttr(IfThen(Cards[k][8] = '1', Words.Text('card-mark-incomplete', 'Mark as incomplete'), Words.Text('card-mark-complete', 'Mark as complete'))) +
             '"><div class="materialCheckBox' + IfThen(Cards[k][8] = '1', ' is-checked', '') + '" aria-hidden="true"></div></a>', '') +
+          IfThen(Shows.CompleteStatus and not Shows.Complete and (Cards[k][8] = '1'),
+            '<span class="badge minicard-complete-status">' + E(Words.Text('completed', 'Completed')) + '</span>', '') +
           SourceLink +
           '<span class="minicard-title-text">' +
           IfThen(CardKey <> '', '<span class="card-number" role="img" aria-label="' +

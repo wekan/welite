@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Viewers who cannot edit card completion see a translated Completed badge when the board enables completion on minicards. The linked SQLite HTTP suite verified the status for a Worker.
+
 - When a card has one comment, its minicard comment count badge exposes the tooltip preview as an accessible description. The linked SQLite HTTP suite verified the preview and count.
 
 - The compact minicard description badge exposes its tooltip text as an accessible description. The linked SQLite HTTP suite verified the accessible name and description.
