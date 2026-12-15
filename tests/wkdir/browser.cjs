@@ -70,6 +70,10 @@ async function check() {
       await page.locator('a[href*="/wekan/board?"][href*="board=b1"]').first().click();
       const boardPicker = page.locator('form[action="/wekan/board"] select[name="lang"]');
       assert.equal(await boardPicker.inputValue(), 'ar');
+      const listHeading = page.locator('.wekan-kanban th[scope="col"][valign="top"]').first();
+      const headingAlignment = () => listHeading.evaluate(heading =>
+        getComputedStyle(heading).textAlign.replace(/^-webkit-/, ''));
+      assert.equal(await headingAlignment(), 'right');
       await boardPicker.selectOption('en');
       await Promise.all([
         page.waitForNavigation(),
@@ -77,6 +81,7 @@ async function check() {
       ]);
       assert.equal(await page.locator('html').getAttribute('lang'), 'en');
       assert.equal(new URL(page.url()).searchParams.get('board'), 'b1');
+      assert.equal(await headingAlignment(), 'left');
       await page.locator('a[href*="/wekan/card?"][href*="card=c1"]').first().click();
       const cardPicker = page.locator('form[action="/wekan/card"] select[name="lang"]');
       assert.equal(await cardPicker.inputValue(), 'en');
