@@ -6562,19 +6562,25 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     event.preventDefault();
     window.location.reload();
   });
-  up.on('click', '.js-welite-activity-cancel-old', function (event, button) {
-    var answer = window.prompt(button.dataset.prompt, '7');
-    if (answer === null || !answer.trim()) return;
-    var days = Number(answer);
-    if (!isFinite(days) || days < 0 || days > 3650) return;
+  up.on('click', '.js-welite-activity-cancel-old, .js-welite-activity-retry-all', function (event, button) {
+    var command;
+    if (button.dataset.prompt) {
+      var answer = window.prompt(button.dataset.prompt, '7');
+      if (answer === null || !answer.trim()) return;
+      var days = Number(answer);
+      if (!isFinite(days) || days < 0 || days > 3650) return;
+      command = ['cancelActivityNotificationsOlderThan', { days: days }];
+    } else {
+      command = ['retryAllActivityNotifications'];
+    }
     var selector = '#activity-notification-recovery';
     var panel = button.closest(selector);
     var error = panel.querySelector('.js-welite-activity-control-error');
     error.hidden = true;
     button.disabled = true;
-    callAsync('cancelActivityNotificationsOlderThan', { days: days }).then(function (result) {
+    callAsync.apply(null, command).then(function (result) {
       var index = 0;
-      var counts = [result.cancelled, 0, result.remaining];
+      var counts = [result.cancelled, result.completed || 0, result.remaining];
       var summary = button.dataset.result.replace(/%s/g, function () { return counts[index++]; });
       return up.render({ target: selector, url: window.location.href, history: false }).then(function () {
         document.querySelector(selector + ' .js-welite-activity-bulk-result').textContent = summary;

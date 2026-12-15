@@ -45,6 +45,7 @@ procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 function ControlEmailRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
 function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
+function RetryAllActivityRecovery(Db:TWLDb; const Actor:string; out Answer:string):Integer;
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
 function CancelOldActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer; const OtherSearch:string; OtherPage:Integer):string;
@@ -1058,6 +1059,38 @@ begin
   Result:=Done('completed');
 end;
 
+function RetryAllActivityRecovery(Db:TWLDb; const Actor:string; out Answer:string):Integer;
+var Raw,Tbl,Scope,Reply:string; Rows:TWLRows; Row:TWLRow; Args:TJSONObject;
+  Visited,Completed,Skipped,Failed,Busy,Cancelled,Remaining,Code:Integer;
+begin
+  Visited:=0; Completed:=0; Skipped:=0; Failed:=0; Busy:=0; Cancelled:=0; Remaining:=0;
+  if CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then
+  begin
+    Scope:=' FROM '+Tbl+' WHERE json_extract(_ferretdb_sjson,''$.state'')=''pending''';
+    Rows:=Db.Query('SELECT DISTINCT json_extract(_ferretdb_sjson,''$._id'')'+Scope+' ORDER BY 1 LIMIT 5000;');
+    for Row in Rows do
+    begin
+      Inc(Visited);
+      Args:=TJSONObject.Create(['intentId',Row[0]]);
+      try Code:=RetryActivityRecovery(Db,Actor,Args,Reply);
+      finally Args.Free;end;
+      if Code=403 then begin Answer:=Reply; Exit(Code);end;
+      if Reply='{"result":{"status":"completed"}}' then Inc(Completed)
+      else if (Code=200) or (Reply='{"error":"activity-recovery-paused"}') then Inc(Skipped)
+      else if Reply='{"error":"activity-recovery-busy"}' then Inc(Busy)
+      else if Reply='{"error":"activity-recovery-status-cancelled"}' then Inc(Cancelled)
+      else Inc(Failed);
+    end;
+    Rows:=Db.Query('SELECT count(*)'+Scope+';');
+    if Length(Rows)=1 then Remaining:=StrToIntDef(Rows[0][0],0);
+  end;
+  Args:=TJSONObject.Create(['visited',Visited,'completed',Completed,'skipped',Skipped,
+    'failed',Failed,'busy',Busy,'cancelled',Cancelled,'remaining',Remaining]);
+  try Answer:='{"result":'+Args.AsJSON+'}';
+  finally Args.Free;end;
+  Result:=200;
+end;
+
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
 var Search,Page:TJSONData; N:Integer; Report:TJSONObject;
 begin
@@ -1196,7 +1229,10 @@ begin
   if not SharedSettingOn(Db,'disableAllExport') then
     Result:=Result+'<a href="'+Link+'" data-dataset="'+Dataset+'" download>'+HtmlEncode(Words.Text('export-csv','Export CSV'))+'</a>';
   if not Email then
-    Result:=Result+'<button type="button" class="js-welite-activity-cancel-old" data-prompt="'+
+    Result:=Result+'<button type="button" class="js-welite-activity-retry-all" data-result="'+
+      HtmlAttr(Words.Text('activity-recovery-bulk-result','Cancelled %s, delivered %s, %s older still pending.'))+'">'+
+      HtmlEncode(Words.Text('activity-recovery-retry-all','Retry all'))+'</button> '+
+      '<button type="button" class="js-welite-activity-cancel-old" data-prompt="'+
       HtmlAttr(Words.Text('activity-recovery-cancel-older-prompt','Cancel activity delivery older than how many days?'))+
       '" data-result="'+HtmlAttr(Words.Text('activity-recovery-bulk-result','Cancelled %s, delivered %s, %s older still pending.'))+
       '">'+HtmlEncode(Words.Text('activity-recovery-cancel-older','Cancel older'))+

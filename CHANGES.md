@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery offers Retry all for eligible saved plans with zero recipients. The macOS WebKit test verified that it completes an eligible plan outside the report search and leaves a paused plan pending.
+
 - Activity Recovery offers Retry on eligible saved plans with zero recipients. The macOS WebKit test verified that clicking it completes the intent, compacts the saved plan and removes the row.
 
 - The Activity Recovery retry method can complete a saved plan with zero recipients and compact both records atomically. The FerretDB-format SQLite test verified administrator access, paused and busy handling, and an idempotent repeat. [Implementation and test](https://github.com/wekan/welite/commit/ecf812a1493d53bf77356a1a4176cc936e3dcbf3).

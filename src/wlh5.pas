@@ -16286,6 +16286,17 @@ begin
     finally Args.Free;end;
     Exit;
   end;
+  if Name='retryAllActivityNotifications' then
+  begin
+    if not IsSiteAdmin(T.Db,S.UserId) then
+      SendJsonAnswer(Response,403,'{"error":"not-authorized"}')
+    else
+    begin
+      Code:=RetryAllActivityRecovery(T.Db,S.UserId,Error);
+      SendJsonAnswer(Response,Code,Error);
+    end;
+    Exit;
+  end;
   if (Name='retryActivityNotification') or (Name='controlActivityNotificationRecovery') or (Name='cancelActivityNotificationRecovery') or
     (Name='cancelActivityNotificationsOlderThan') then
   begin
