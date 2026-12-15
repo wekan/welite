@@ -44,4 +44,12 @@ begin
   Check(ZoneWallTime(LordHowe,Future),Future+39600000,'southern summer in 2100');
   Check(ZoneWallTime(Eastern,Future),Future-18000000,'northern winter in 2100');
   WriteLn('PASS: recurring timezone rules in both hemispheres');
+  Eastern.DaylightStart.Kind:=zrJulian;
+  Eastern.DaylightStart.DayNumber:=60;
+  Future:=DateTimeToUnix(EncodeDateTime(2028,2,29,12,0,0,0))*1000;
+  Check(ZoneWallTime(Eastern,Future),Future-18000000,'Julian day 60 skips leap day');
+  Eastern.DaylightStart.Kind:=zrDayOfYear;
+  Eastern.DaylightStart.DayNumber:=59;
+  Check(ZoneWallTime(Eastern,Future),Future-14400000,'zero-based day 59 includes leap day');
+  WriteLn('PASS: recurring leap-year day rules');
 end.

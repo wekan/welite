@@ -305,7 +305,7 @@ Platform and browser claims require testing on those targets.
   index parity, existing-account migration, typed custom values and legacy
   relations, file-store compatibility, strict 8.3 verification beyond Linux and macOS, and full
   Meteor application workflows. See [the remaining interoperability work](docs/ferret.md#verified-workflows-and-remaining-interoperability-work).
-- [ ] Finish matching the interactive Recovery reports, including broader timezone transition verification, recurring Julian-day timezone rules beyond the host file’s explicit transitions, and full recipient selection parity for board activities when no saved plan exists. Verified reports, actions, and SMTP retry coverage with the shared worker are recorded in [CHANGES.md](CHANGES.md).
+- [ ] Finish matching the interactive Recovery reports, including broader timezone transition verification and full recipient selection parity for board activities when no saved plan exists. Verified reports, actions, and SMTP retry coverage with the shared worker are recorded in [CHANGES.md](CHANGES.md).
 - [ ] Complete language selection, translation rendering and RTL behavior.
   Translate remaining validation and error prose, longer instructions, and
   application labels and messages.

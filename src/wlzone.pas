@@ -3,7 +3,10 @@ unit wlzone;
 interface
 uses SysUtils;
 type
+  TWLZoneRuleKind = (zrMonthWeek,zrJulian,zrDayOfYear);
   TWLZoneRule = record
+    Kind:TWLZoneRuleKind;
+    DayNumber:Integer;
     Month,Week,Weekday,Seconds:Integer;
   end;
   TWLZone = record
@@ -69,7 +72,7 @@ begin
   Result:=True;
 end;
 
-function MonthRule(const Text:string; out Rule:TWLZoneRule):Boolean;
+function ParseRule(const Text:string; out Rule:TWLZoneRule):Boolean;
 var I,Sign,Hours,Minutes,Seconds:Integer;
   function Number(out Value:Integer):Boolean;
   var First:Integer;
@@ -86,9 +89,24 @@ var I,Sign,Hours,Minutes,Seconds:Integer;
 begin
   Result:=False;
   I:=1;
-  if not Take('M') or not Number(Rule.Month) or not Take('.') or
-    not Number(Rule.Week) or not Take('.') or not Number(Rule.Weekday) then Exit;
-  if (Rule.Month<1) or (Rule.Month>12) or (Rule.Week<1) or (Rule.Week>5) or (Rule.Weekday>6) then Exit;
+  Rule:=Default(TWLZoneRule);
+  if Take('M') then
+  begin
+    if not Number(Rule.Month) or not Take('.') or not Number(Rule.Week) or
+      not Take('.') or not Number(Rule.Weekday) then Exit;
+    if (Rule.Month<1) or (Rule.Month>12) or (Rule.Week<1) or
+      (Rule.Week>5) or (Rule.Weekday>6) then Exit;
+  end
+  else if Take('J') then
+  begin
+    Rule.Kind:=zrJulian;
+    if not Number(Rule.DayNumber) or (Rule.DayNumber<1) or (Rule.DayNumber>365) then Exit;
+  end
+  else
+  begin
+    Rule.Kind:=zrDayOfYear;
+    if not Number(Rule.DayNumber) or (Rule.DayNumber>365) then Exit;
+  end;
   Rule.Seconds:=7200;
   if Take('/') then
   begin
@@ -134,17 +152,30 @@ begin
   while (I<=Length(Footer)) and (Footer[I]<>',') do Inc(I);
   Comma:=I;
   if Comma>Length(Footer) then Exit;
-  Zone.HasDaylightTail:=MonthRule(Copy(Footer,Start,Comma-Start),Zone.DaylightStart) and
-    MonthRule(Copy(Footer,Comma+1,MaxInt),Zone.DaylightEnd);
+  Zone.HasDaylightTail:=ParseRule(Copy(Footer,Start,Comma-Start),Zone.DaylightStart) and
+    ParseRule(Copy(Footer,Comma+1,MaxInt),Zone.DaylightEnd);
 end;
 
 function RuleWallTime(Year:Word; const Rule:TWLZoneRule):Int64;
 var First:TDateTime; Day:Integer;
 begin
-  First:=EncodeDate(Year,Rule.Month,1);
-  Day:=1+(Rule.Weekday-(DayOfWeek(First)-1)+7) mod 7+(Rule.Week-1)*7;
-  if Day>DaysInAMonth(Year,Rule.Month) then Dec(Day,7);
-  Result:=(DateTimeToUnix(First)+Int64(Day-1)*86400+Rule.Seconds)*1000;
+  if Rule.Kind=zrMonthWeek then
+  begin
+    First:=EncodeDate(Year,Rule.Month,1);
+    Day:=(Rule.Weekday-(DayOfWeek(First)-1)+7) mod 7+(Rule.Week-1)*7;
+    if Day>=DaysInAMonth(Year,Rule.Month) then Dec(Day,7);
+  end
+  else
+  begin
+    First:=EncodeDate(Year,1,1);
+    Day:=Rule.DayNumber;
+    if Rule.Kind=zrJulian then
+    begin
+      Dec(Day);
+      if (Rule.DayNumber>=60) and IsLeapYear(Year) then Inc(Day);
+    end;
+  end;
+  Result:=(DateTimeToUnix(First)+Int64(Day)*86400+Rule.Seconds)*1000;
 end;
 
 function InFooter(const Zone:TWLZone; Stamp:Int64):Boolean;

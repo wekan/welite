@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery schedules support both Julian-day formats in recurring timezone rules. The macOS test verified that one-based Julian day 60 skips February 29 and zero-based day 59 includes it.
+
 - Recovery schedules honor recurring month-and-week daylight-saving rules after the final explicit timezone transition. The macOS test covered skipped and repeated local times and future offsets in both hemispheres.
 
 - Recovery schedules honor timezone files that specify a permanent offset after the last explicit transition. The macOS test verified both conversion directions for Asia/Kolkata in 2100.
