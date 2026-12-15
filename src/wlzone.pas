@@ -20,7 +20,7 @@ type
   end;
 function ReadZone(const Name:string; out Zone:TWLZone):Boolean;
 function ZoneWallTime(const Zone:TWLZone; Stamp:Int64):Int64;
-function ZoneUTC(const Zone:TWLZone; Wall:Int64):Int64;
+function ZoneUTC(const Zone:TWLZone; Wall:Int64; Earliest:Int64=Low(Int64)):Int64;
 implementation
 uses Classes,DateUtils;
 
@@ -276,7 +276,7 @@ begin
   Result:=Stamp+Int64(Zone.Offsets[Kind])*1000;
 end;
 
-function ZoneUTC(const Zone:TWLZone; Wall:Int64):Int64;
+function ZoneUTC(const Zone:TWLZone; Wall,Earliest:Int64):Int64;
 var Offset,BeforeOffset,AfterOffset:LongInt; I:Integer;
   Candidate,Transition,WallTransition:Int64; Found:Boolean; Year:Word;
 begin
@@ -285,7 +285,7 @@ begin
   for Offset in Zone.Offsets do
   begin
     Candidate:=Wall-Int64(Offset)*1000;
-    if (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then
+    if (Candidate>=Earliest) and (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then
     begin
       Found:=True;
       Result:=Candidate;
@@ -294,13 +294,13 @@ begin
   if Zone.HasDaylightTail then
   begin
     Candidate:=Wall-Int64(Zone.DaylightOffset)*1000;
-    if (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then
+    if (Candidate>=Earliest) and (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then
     begin Found:=True;Result:=Candidate;end;
   end;
   if Zone.HasFixedTail or Zone.HasDaylightTail then
   begin
     Candidate:=Wall-Int64(Zone.FixedTailOffset)*1000;
-    if (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then Exit(Candidate);
+    if (Candidate>=Earliest) and (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then Exit(Candidate);
   end;
   if Found or (Length(Zone.Offsets)=0) then Exit;
 
@@ -328,5 +328,6 @@ begin
       (Wall<Transition+Int64(AfterOffset)*1000) then Exit(Wall-Int64(BeforeOffset)*1000);
     BeforeOffset:=AfterOffset;
   end;
+  if Earliest<>Low(Int64) then Result:=ZoneUTC(Zone,Wall);
 end;
 end.

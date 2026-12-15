@@ -20,6 +20,8 @@ begin
   Check(ZoneUTC(Eastern,Stamp(3,8,2,30)),Stamp(3,8,7,30),'skipped local time');
   Check(ZoneUTC(Eastern,Stamp(11,1,1,30)),Stamp(11,1,5,30),'first occurrence of repeated time');
   Check(ZoneWallTime(Eastern,Stamp(11,1,6,30)),Stamp(11,1,1,30),'second occurrence of repeated time');
+  Check(ZoneUTC(Eastern,Stamp(11,1,1,30),Stamp(11,1,6,15)),Stamp(11,1,6,30),
+    'next delivery during the second occurrence of the hour');
   WriteLn('PASS: New York daylight-saving transitions');
   if not ReadZone('Australia/Lord_Howe',LordHowe) then Halt(1);
   Check(ZoneWallTime(LordHowe,Stamp(10,3,15,29)),Stamp(10,4,1,59),'before the half-hour gap');

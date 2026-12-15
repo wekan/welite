@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery email scheduling can choose the second occurrence of a repeated local time when the first has already passed. The macOS timezone regression verified a delivery scheduled during the repeated New York hour.
+
 - A macOS WebKit test verified that a rebuilt activity email due at 13:37 in Asia/Kolkata is queued for 14:00 local time when quiet hours end, with 08:30 UTC stored in the shared outbox.
 
 - Recovery schedules support both Julian-day formats in recurring timezone rules. The macOS test verified that one-based Julian day 60 skips February 29 and zero-based day 59 includes it.

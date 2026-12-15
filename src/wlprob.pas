@@ -1107,14 +1107,14 @@ begin
   begin
     Interval:=60000*StrToInt64Def(RecoveryEmailSetting(Db,UserId,BoardId,'intervalMinutes',
       ['5','10','15','30','60','120','240','480','720','1440']),60);
-    Due:=ZoneUTC(Zone,(Wall div Interval+1)*Interval);
+    Due:=ZoneUTC(Zone,(Wall div Interval+1)*Interval,Stamp);
   end
   else if Schedule='daily' then
   begin
     DailyTime:=RecoveryEmailSetting(Db,UserId,BoardId,'dailyTime',[]);
     if DailyTime='' then DailyTime:='08:00';
     Wall:=(Wall div 86400000)*86400000+RecoveryClockMinute(DailyTime)*60000;
-    Due:=ZoneUTC(Zone,Wall);
+    Due:=ZoneUTC(Zone,Wall,Stamp);
     if Due<Stamp then Due:=ZoneUTC(Zone,Wall+86400000);
   end;
   if (QuietStart>=0) and (QuietEnd>=0) and (QuietStart<>QuietEnd) then
@@ -1132,7 +1132,7 @@ begin
     begin
       Stamp:=(Wall div 86400000)*86400000+QuietEnd*60000;
       if Stamp<Wall then Inc(Stamp,86400000);
-      Due:=ZoneUTC(Zone,Stamp);
+      Due:=ZoneUTC(Zone,Stamp,Due);
     end;
   end;
   if Due>0 then Job.Add('deliverAt',Due);
