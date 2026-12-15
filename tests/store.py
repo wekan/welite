@@ -329,3 +329,34 @@ def run(request,db,session):
     observation,=transfer['dailyObservations']
     assert observation['capturedAt']==measurement['capturedAt'],observation
     print('PASS: native Scrum daily capture survives sprint closure and appears in the board export')
+
+    # Equal timestamps can make the undo stack select a checklist before its item.
+    with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,dateLastActivity,createdAt,modifiedAt) "
+                    "SELECT 'history-copy-target',boardId,swimlaneId,listId,'Copy target',userId,dateLastActivity,createdAt,modifiedAt FROM cards WHERE id='card'")
+        con.execute("INSERT INTO checklists(id,boardId,cardId,title,sort,createdAt,modifiedAt) "
+                    "VALUES('history-copy-list','protected','card','Copy checklist',0,'2026-01-02T00:00:00.000Z','now')")
+        con.execute("INSERT INTO checklist_items(id,checklistId,boardId,cardId,title,sort,createdAt,modifiedAt) "
+                    "VALUES('history-copy-item','history-copy-list','protected','card','Copy item',0,"
+                    "'2026-01-02T00:00:00.000Z','now')")
+    destination = 'history-copy-target'
+    reply = request('POST', '/b/protected/cards/card/checklists/history-copy-list/copy-to',
+                    dict(boardId='protected',cardId=destination), extra_headers=headers)
+    assert reply[0] in (200,303), reply
+    with sqlite3.connect(db) as con:
+        copied_checklist, = con.execute('SELECT id FROM checklists WHERE cardId=?', (destination,)).fetchone()
+        copied_item, = con.execute('SELECT id FROM checklist_items WHERE cardId=?', (destination,)).fetchone()
+        rows = con.execute("SELECT id,json_extract(document,'$.entityId'),json_extract(document,'$.createdAt') "
+                           "FROM _wl_change_history WHERE json_extract(document,'$.cardId')=? ORDER BY rowid",
+                           (destination,)).fetchall()
+        assert [row[1] for row in rows] == [copied_checklist,copied_item], rows
+        con.execute("UPDATE _wl_change_history SET document=json_set(document,'$.createdAt',?) WHERE id=?",
+                    (rows[0][2],rows[1][0]))
+
+    for entity_type, identity in [('checklistItem',copied_item),('checklist',copied_checklist)]:
+        result = replay('undoLast')
+        assert result['undone'] and result['entityType'] == entity_type and result['entityId'] == identity, result
+    with sqlite3.connect(db) as con:
+        assert con.execute('SELECT id FROM checklists WHERE cardId=?', (destination,)).fetchall() == []
+        assert con.execute('SELECT id FROM checklist_items WHERE cardId=?', (destination,)).fetchall() == []
+    print('PASS: native History undoes a copied checklist item before its checklist when timestamps tie')
