@@ -42,6 +42,7 @@ function PasswordChangeRequired(Db: TWLDb; const UserId: string): Boolean;
 procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 // The page: the minimum and its enforcement, and the report by Filter
 // (short, fixed or all) and Search, ten rows a page.
+function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
@@ -572,6 +573,83 @@ begin
       Optional('controlRevision','');
     end;
   end;
+end;
+
+function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
+var Intent,RequestId,Raw,Tbl,IntentTable,LeaseTable,UserTable,Previous,Scope,Guard,Sql:string;
+  Expected,Revision,Stamp:Int64; Paused:TJSONData; Rows:TWLRows; Doc:TJSONObject; C:Char;
+  function Fail(Code:Integer; const Reason:string):Integer;
+  begin
+    Answer:='{"error":"'+Reason+'"}';
+    Result:=Code;
+  end;
+  function Success:Integer;
+  begin
+    Answer:='{"result":{"revision":'+IntToStr(Expected+1)+',"paused":'+Paused.AsJSON+'}}';
+    Result:=200;
+  end;
+begin
+  Intent:=Args.Get('intentId','');
+  RequestId:=Args.Get('requestId','');
+  Paused:=Args.Find('paused');
+  if (Args.Count<>4) or not IsRecoveryDigest(Intent) or (Length(RequestId)<16) or
+    (Length(RequestId)>128) or not (Paused is TJSONBoolean) or
+    (Args.Find('expectedRevision')=nil) or (Args.Find('expectedRevision').JSONType<>jtNumber) or
+    not TryStrToInt64(Args.Find('expectedRevision').AsJSON,Expected) or
+    (Expected<0) or (Expected>=9007199254740991) then Exit(Fail(400,'Match.Error'));
+  for C in RequestId do
+    if not (C in ['a'..'z','A'..'Z','0'..'9','-','_']) then Exit(Fail(400,'Match.Error'));
+  if not CollectionTable(Db,'activityNotificationIntents',Raw,IntentTable) then
+    Exit(Fail(409,'activity-recovery-control-conflict'));
+  if not CollectionTable(Db,'users',Raw,UserTable) then Exit(Fail(403,'not-authorized'));
+  if not EnsureSharedCollection(Db,'activityNotificationControls') or
+    not CollectionTable(Db,'activityNotificationControls',Raw,Tbl) then
+    Exit(Fail(409,'activity-recovery-control-conflict'));
+  Scope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(Intent);
+  Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+  Guard:='EXISTS(SELECT 1 FROM '+UserTable+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Actor)+
+    ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')';
+  if CollectionTable(Db,'activityNotificationLeases',Previous,LeaseTable) then
+    Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+LeaseTable+' WHERE '+Scope+
+      ' AND json_extract(_ferretdb_sjson,''$.expiresAt'')>'+IntToStr(Stamp)+')';
+  Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Tbl+' WHERE '+Scope+' LIMIT 2;');
+  if Length(Rows)>1 then Exit(Fail(409,'activity-recovery-control-conflict'));
+  Previous:='';
+  Revision:=0;
+  if Length(Rows)=1 then
+  begin
+    Previous:=Rows[0][0];
+    Doc:=DocumentJson(Previous);
+    try
+      Revision:=Doc.Get('revision',Int64(-1));
+      if Doc.Get('cancelled',False) or (Revision<1) then Exit(Fail(409,'activity-recovery-control-conflict'));
+      if Doc.Get('requestId','')=RequestId then
+      begin
+        if (Revision=Expected+1) and (Doc.Get('actorId','')=Actor) and (Doc.Get('paused',not Paused.AsBoolean)=Paused.AsBoolean) then
+          Exit(Success);
+        Exit(Fail(409,'activity-recovery-control-conflict'));
+      end;
+    finally Doc.Free;end;
+  end;
+  if Revision<>Expected then Exit(Fail(409,'activity-recovery-control-conflict'));
+  Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+IntentTable+' WHERE '+Scope+
+    ' AND json_extract(_ferretdb_sjson,''$.state'')=''pending'')';
+  Doc:=TJSONObject.Create(['_id',Intent,'revision',Expected+1,'paused',Paused.AsBoolean,
+    'requestId',RequestId,'actorId',Actor,'changedAt',Stamp]);
+  try
+    Sql:=Literal(Raw,TypedDocument(Doc.AsJSON,'','{"changedAt":"date"}'));
+  finally Doc.Free;end;
+  if Previous='' then
+    Sql:='INSERT INTO '+Tbl+'(_ferretdb_sjson) SELECT '+Sql+' WHERE NOT EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+Scope+') AND '+Guard
+  else
+    Sql:='UPDATE '+Tbl+' SET _ferretdb_sjson='+Sql+' WHERE '+Scope+' AND json(_ferretdb_sjson)='+Q(Previous)+' AND '+Guard;
+  if not Db.Exec('BEGIN IMMEDIATE; '+Sql+
+    '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery control changed'') END; COMMIT;') then
+  begin
+    Db.Exec('ROLLBACK;');
+    Exit(Fail(409,'activity-recovery-control-conflict'));
+  end;
+  Result:=Success;
 end;
 
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
