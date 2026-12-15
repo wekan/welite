@@ -305,6 +305,11 @@ def make_tree(tmp, ferret):
                     if name.endswith('/attachments/a1.txt'):
                         payload = b'Preview boundary ' + b'x' * (size - len(b'Preview boundary '))
                     archive.writestr(name, payload)
+    with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
+        with zipfile.ZipFile(weddy / 'grain-invalid-utf8.zip', 'w') as archive:
+            for name in original.namelist():
+                payload = b'Invalid UTF-8: \xff' if name.endswith('/attachments/a1.txt') else original.read(name)
+                archive.writestr(name, payload)
     shutil.copyfile(weddy / 'grain-files.zip', weddy / 'Varmuuskopio sää.zip')
     with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
         with zipfile.ZipFile(weddy / 'grain-explicit-directories.zip', 'w') as archive:
@@ -634,6 +639,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             assert status == 200 and ((b'<pre>Preview boundary ' in sized_detail) == (size == 65536)), (backend, size)
             status, _, sized_download = request('GET', path)
             assert status == 200 and sized_download == b'Preview boundary ' + b'x' * (size - len(b'Preview boundary '))
+        invalid_text = '/wekan/file?' + grain_board.replace('grain-files.zip', 'grain-invalid-utf8.zip') + '&file=a1'
+        status, _, invalid_detail = request('GET', invalid_text + '&view=1')
+        assert status == 200 and b'<pre>' not in invalid_detail and b'>Download</a>' in invalid_detail
+        status, _, invalid_download = request('GET', invalid_text)
+        assert status == 200 and invalid_download == b'Invalid UTF-8: \xff'
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         status, _, image_detail = request('GET', '/wekan/file?' + grain_board + '&file=a2&view=1&lang=ar')
