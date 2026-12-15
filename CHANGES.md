@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared due-date filter test passed in macOS WebKit without retries. It verifies that Due today returns the card dated today, No due date includes both null and missing dates, and Overdue uses the current time. [Shared test](https://github.com/wekan/weddy/commit/658aedb0d044afe77751d17e62dc7b2b11325f99).
+
 - The shared Latin due-date filter test passed in macOS WebKit without retries and is enabled in the regular test selection. It verifies the labels for undated cards and cards due today, and that choosing one clears the other. [Shared test](https://github.com/wekan/weddy/commit/8c23614962e099b0c107bd7db7eba59260bc43f4).
 
 - The shared checklist copy test passed in macOS WebKit without retries and is enabled in the regular test selection. On a destination board with more than 500 cards, the picker shows only cards in the chosen list and copies the checklist once to the selected card. [Shared test](https://github.com/wekan/weddy/commit/f4d57068babb73e3c4820aa7e23d30e4f7416cb2).
