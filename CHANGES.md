@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS read-only data-folder suite verified a wrapped grain ZIP with deflated members. The card opened and both the attachment and avatar matched their original bytes with linked and CLI SQLite.
+
 - The macOS read-only data-folder suite verified a wrapped grain ZIP with explicit directory entries. The card opened and the attachment and avatar bytes matched the originals with linked and CLI SQLite.
 
 - The macOS read-only data-folder suite verified recovery of a wrapped grain backup with a short rollback journal and a matching super-journal that contains Windows paths. Both linked and CLI SQLite recovered the committed board title using FerretDB-written fixtures.
