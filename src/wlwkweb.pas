@@ -1482,7 +1482,9 @@ begin
     end;
     if Board = nil then
     begin
-      Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>', 404);
+      Body := Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>';
+      if Member = '' then Body := Body + DataLanguagePicker(P, aRequest, '/wekan/archive');
+      Send(aResponse, P, 'WeKan', Body, 404);
       Exit;
     end;
     if Member <> '' then

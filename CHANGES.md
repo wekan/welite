@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only archive error page offers a language picker when a requested archive is missing. The macOS WebKit suite switched the error from Arabic to English while preserving a Unicode filename with a plus sign and the HTTP 404 status.
+
 - The read-only board index keeps its language picker available when the selected domain has no readable database. The cookie-free macOS WebKit suite switched the error from Arabic to English, kept the same domain and verified HTTP 404 in both languages on linked and CLI SQLite.
 
 - The read-only avatar index now has a language picker. The cookie-free macOS WebKit suite switched the grain avatar index to Arabic, kept the same archive selected and downloaded a PNG avatar on both SQLite backends.

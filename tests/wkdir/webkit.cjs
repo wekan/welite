@@ -203,6 +203,20 @@ async function check() {
       assert.equal(new URL(page.url()).searchParams.get('domain'), 'nodb.example');
       assert.equal(await page.locator('html').getAttribute('lang'), 'en');
       assert.match(await page.locator('body').innerText(), /No readable WeKan database was found/);
+      const missingArchive = new URL(start);
+      missingArchive.pathname = '/wekan/archive';
+      missingArchive.searchParams.set('root', '0');
+      missingArchive.searchParams.set('archive', 'Missing + sää.zip');
+      assert.equal((await page.goto(missingArchive.href)).status(), 404);
+      const missingArchivePicker = page.locator('form[action="/wekan/archive"]').filter({ has: page.locator('select[name="lang"]') });
+      await missingArchivePicker.locator('select').selectOption('en');
+      const [archiveError] = await Promise.all([
+        page.waitForNavigation(),
+        missingArchivePicker.locator('input[type="submit"]').click(),
+      ]);
+      assert.equal(archiveError.status(), 404);
+      assert.equal(archiveError.headers()['content-language'], 'en');
+      assert.equal(new URL(page.url()).searchParams.get('archive'), 'Missing + sää.zip');
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {
