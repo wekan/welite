@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery includes previous swimlane watchers when rebuilding a missing notification plan. macOS WebKit verified that a tracking member receives the notification and a muted member does not. [Test](https://github.com/wekan/weddy/commit/4e860a03d60d88bf970d3092f567989cb7b4cf29).
+
 - Activity Recovery honors `BIGEVENTS_PATTERN` when rebuilding missing plans. macOS WebKit verified that a matching event reaches a tracking member, a nonmatching event leaves ordinary delivery in place, and the muted member stays excluded. [Test](https://github.com/wekan/weddy/commit/0b1cf63b29204d320081b8024cd25da9bda5a637).
 
 - Activity Recovery uses the assignee for direct assignment delivery and falls back to the member ID when the assignee field is empty. Three macOS WebKit cases verified ordinary tracking, direct delivery when a mention suppresses ordinary tracking, and the exact assignment opt-out. [Tests](https://github.com/wekan/weddy/commit/6b094faa5281f50cd7c028a258569f0c80288145).

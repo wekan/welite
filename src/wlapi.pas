@@ -599,7 +599,7 @@ function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string
 procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
 
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
-  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject=nil; const AssigneeId:string=''):TStringArray;
+  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject=nil; const AssigneeId:string=''; const OldSwimlaneId:string=''):TStringArray;
 
 implementation
 uses wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
@@ -23543,7 +23543,7 @@ end;
 // Nothing when Admin Panel turned notifications off (#5820), and only once
 // the activity is there: a statement that wrote none notifies nobody.
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
-  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject; const AssigneeId:string):TStringArray;
+  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject; const AssigneeId,OldSwimlaneId:string):TStringArray;
 var Participants,Watchers,Scoped,Watching,Tracking,Members,Names:TStringArray;R:TWLRows;i,j:Integer;
   WatchedListId,SnapshotField:string; Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
   EventPattern:string; EventRegex:TRegExpr;
@@ -23568,6 +23568,21 @@ begin
           for i:=0 to TJSONArray(Arr).Count-1 do
             if TJSONArray(Arr).Items[i].JSONType=jtString then
             begin AddId(Scoped,TJSONArray(Arr).Items[i].AsString);AddId(Watchers,TJSONArray(Arr).Items[i].AsString);end;
+      end;
+    finally Doc.Free;end;
+  end;
+  if (OldSwimlaneId<>'') and (Length(Db.Query('SELECT 1 FROM swimlanes WHERE id='+QuotedStr(OldSwimlaneId)+
+    ' AND boardId='+QuotedStr(BoardId)+';'))=1) then
+  begin
+    Doc:=nil;
+    try
+      try Doc:=GetJSON(SharedDocument(Db,'swimlanes',OldSwimlaneId));except Doc:=nil;end;
+      if Doc is TJSONObject then
+      begin
+        Arr:=TJSONObject(Doc).Find('watchers');
+        if Arr is TJSONArray then
+          for i:=0 to TJSONArray(Arr).Count-1 do
+            if TJSONArray(Arr).Items[i].JSONType=jtString then AddId(Watchers,TJSONArray(Arr).Items[i].AsString);
       end;
     finally Doc.Free;end;
   end;

@@ -1302,7 +1302,8 @@ begin
             EmailPreference:=RecoveryPreference(Db,Activity.Get('boardId',''),'Email');
           for RecipientId in ActivityTrayRecipients(Db,Dispatch,Activity.Get('boardId',''),
             Activity.Get('listId',''),Activity.Get('cardId',''),CommentText,
-            Activity.Get('activityType',''),Activity.Get('memberId',''),Activity.Get('oldListId',''),RemovedCard,Activity.Get('assigneeId','')) do
+            Activity.Get('activityType',''),Activity.Get('memberId',''),Activity.Get('oldListId',''),RemovedCard,
+            Activity.Get('assigneeId',''),Activity.Get('oldSwimlaneId','')) do
           begin
             if AssignedOnlyMember(Db,RecipientId,Activity.Get('boardId','')) and
               not CardAssignedTo(Db,RecipientId,Activity.Get('boardId',''),Activity.Get('cardId','')) then Continue;
