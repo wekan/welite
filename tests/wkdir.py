@@ -473,8 +473,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
                 status, headers, markup = request('GET', '/wekan/' + path + '?' + query + '&lang=' + language)
                 assert status == 200 and headers['Content-Language'] == language
                 opposite = 'left' if alignment == 'right' else 'right'
-                assert f'<th align="{alignment}"'.encode() in markup
-                assert f'<th align="{opposite}"'.encode() not in markup
+                assert f'<th scope="row" align="{alignment}"'.encode() in markup
+                assert f'<th scope="row" align="{opposite}"'.encode() not in markup
         grain_files = urlencode(dict(root='0', grain='grain-files.zip', sessionId=admin))
         grain_board = grain_files + '&board=b1&card=c1'
         status, _, card = request('GET', '/wekan/card?' + grain_board)
@@ -577,7 +577,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert '&lt;script&gt;alert(1)&lt;/script&gt;' in board and '<script' not in board.lower(), board
         heads = re.findall(r'<th valign="top">([^<]*)</th>', board)
         assert heads == ['To do (1)', 'Doing (1)', 'Lane two only (1)'], heads
-        lanes = re.findall(r'<tr><th align="left" valign="top">([^<]*)</th>', board)
+        lanes = re.findall(r'<tr><th scope="row" align="left" valign="top">([^<]*)</th>', board)
         assert lanes == ['Default', 'Second lane'], lanes
         for gone in ['Archived card', 'Archived list', 'Archived lane', 'Old card']:
             assert gone not in board, gone
@@ -587,17 +587,17 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert 'Attachments 4' in board and f'Attachments {3 if large_fixture else 2}' in board
         assert f'Cards: 4 &nbsp; Attachments: {7 if large_fixture else 6}' in board
         # Second-lane list only in its own lane: the first row has an empty cell under it.
-        first = board.split('<tr><th align="left" valign="top">Default</th>')[1].split('<tr><th align="left" valign="top">')[0]
+        first = board.split('<tr><th scope="row" align="left" valign="top">Default</th>')[1].split('<tr><th scope="row" align="left" valign="top">')[0]
         assert first.endswith('<td valign="top">&nbsp;</td></tr>') and 'Second lane card' not in first, first
 
         status, _, card = page('/wekan/card', root='0', domain='one.example', board='b1', card='c1')
         assert status == 200
         assert '<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>' in card and '<script' not in card.lower()
         assert 'Line one<br>&lt;b&gt;bold&lt;/b&gt; &amp; more' in card
-        assert '<th align="left">Notes</th><td>Text &lt;value&gt;</td>' in card
-        assert '<th align="left">Priority</th><td>High</td>' in card
-        assert '<th align="left">Deadline</th><td>2026-11-23 12:34 UTC</td>' in card
-        assert '<th align="left">Approved</th><td>[x] Yes</td>' in card
+        assert '<th scope="row" align="left">Notes</th><td>Text &lt;value&gt;</td>' in card
+        assert '<th scope="row" align="left">Priority</th><td>High</td>' in card
+        assert '<th scope="row" align="left">Deadline</th><td>2026-11-23 12:34 UTC</td>' in card
+        assert '<th scope="row" align="left">Approved</th><td>[x] Yes</td>' in card
         assert '<li>[x] Dig</li>' in card and '<li>[ ] Plant &lt;seeds&gt;</li>' in card
         assert '<b>bob</b>' in card and 'Looks &lt;i&gt;good&lt;/i&gt;' in card
         assert 'gone.txt' not in card and 'notes.txt' in card and 'photo.png' in card
