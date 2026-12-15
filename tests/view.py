@@ -4531,7 +4531,7 @@ end.
                 conn.execute(f'CREATE TABLE "{table}" (_ferretdb_sjson TEXT NOT NULL)')
                 conn.execute('INSERT INTO _ferretdb_collections(name,table_name,settings) VALUES(?,?,?)',
                              (collection, table, '{}'))
-            document['$s'] = recovery_schema(document)['$s']
+            document = dict(document, **{'$s': recovery_schema(document)['$s']})
             conn.execute(f'INSERT INTO "{table}" (_ferretdb_sjson) VALUES(?)', (json.dumps(document),))
     def report():
         return subprocess.check_output([str(out / ('recoverycheck.exe' if sys.platform == 'win32' else 'recoverycheck')), str(db_path)], text=True)
@@ -4542,6 +4542,13 @@ end.
                          WHERE json_extract(_ferretdb_sjson,'$._id')=?""", ('0' * 64, plan_id))
     assert json.loads(report())['rows'][0]['status'] == 'inconsistent'
     print('PASS: Activity Recovery detects a changed plan checksum')
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("""UPDATE test_recovery_activityNotificationIntents
+                        SET _ferretdb_sjson=json_set(_ferretdb_sjson,'$.activity.activityType','moveCard')""")
+    row = json.loads(report())['rows'][0]
+    assert row['status'] == 'invalid' and row['canControl'] is False
+    print('PASS: Activity Recovery detects a changed activity snapshot')
+
 
 
 def main():

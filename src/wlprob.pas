@@ -468,12 +468,12 @@ begin
       'AND (COALESCE(json_type(_ferretdb_sjson,''$.dispatchUserId''),''null'')=''null'' OR '+
       '(json_type(_ferretdb_sjson,''$.dispatchUserId'')=''text'' AND length(json_extract(_ferretdb_sjson,''$.dispatchUserId'')) BETWEEN 1 AND 1024)) '+
       'THEN 1 ELSE 0 END AS validMetadata,'+
-      'COALESCE(json_extract(_ferretdb_sjson,''$.activity.createdAt''),json_extract(_ferretdb_sjson,''$.createdAt'')) AS created FROM '+Tbl+') '+
+      'COALESCE(json_extract(_ferretdb_sjson,''$.activity.createdAt''),json_extract(_ferretdb_sjson,''$.createdAt'')) AS created,json(_ferretdb_sjson) AS doc FROM '+Tbl+') '+
       'SELECT i.uid,i.activity,i.board,i.card,strftime(''%Y-%m-%dT%H:%M:%fZ'',i.created/1000.0,''unixepoch''),'+
       'CASE WHEN i.state=''cancelled'' OR c.cancelled THEN ''cancelled'' '+
       'WHEN l.expires>CAST((julianday(''now'')-2440587.5)*86400000 AS INTEGER) THEN ''processing'' '+
       'WHEN NOT EXISTS(SELECT 1 FROM activities a WHERE a.uid=i.activity) THEN ''missing'' ELSE ''pending'' END,'+
-      'CASE WHEN c.paused OR c.cancelled OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1),i.validMetadata,CASE WHEN c.uid IS NULL THEN 0 ELSE c.revision END FROM intents i '+
+      'CASE WHEN c.paused OR c.cancelled OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1),i.validMetadata,CASE WHEN c.uid IS NULL THEN 0 ELSE c.revision END,i.doc FROM intents i '+
       'LEFT JOIN controls c ON c.uid=i.uid LEFT JOIN leases l ON l.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
       'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0) ORDER BY i.uid';
   end;
@@ -494,6 +494,10 @@ begin
     if (Row[5]<>'cancelled') and ((Row[10]<>'1') or (Row[1]='') or (Length(Row[1])>1024) or
       not IsRecoveryDigest(ActivityHash) or (Row[0]<>HistoryBoardKey('activity-notification-intent',Row[1]))) then
       Row[5]:='invalid';
+    if (Row[5]<>'cancelled') and (Row[5]<>'invalid') then
+      try
+        if CanonicalTypedDocumentHash(Row[12],'activity')<>ActivityHash then Row[5]:='invalid';
+      except Row[5]:='invalid';end;
     if not IsRecoveryDigest(Row[0]) then Row[0]:='';
     if Row[5]='pending' then
       try
