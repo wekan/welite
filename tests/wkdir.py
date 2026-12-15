@@ -179,6 +179,7 @@ def make_tree(tmp, ferret):
         connection.commit()
         assert b'Only in the backup WAL' not in database.read_bytes()
         source_wal = next(wal_fixture.glob('*wal'))
+        wal_bytes = source_wal.read_bytes()
         for database_name, filename in (
             ('wekan.sqlite', 'wekan.sqlite-wal'),
             ('wekan.sqlite', 'wekan.wal'),
@@ -226,6 +227,14 @@ def make_tree(tmp, ferret):
             archive.write(database, 'data/files/db/wekan.sqlite')
             archive.write(source_journal, 'data/files/db/wekan.sqlite-journal')
             archive.write(source_journal, 'data/files/db/wekan.nal')
+        for label, sidecars in (
+            ('wal-first', (('wekan.sqlite-wal', wal_bytes), ('wekan.sqlite-journal', source_journal.read_bytes()))),
+            ('journal-first', (('wekan.sqlite-journal', source_journal.read_bytes()), ('wekan.sqlite-wal', wal_bytes))),
+        ):
+            with zipfile.ZipFile(weddy / ('grain-mixed-' + label + '.zip'), 'w') as archive:
+                archive.write(database, 'data/files/db/wekan.sqlite')
+                for name, data in sidecars:
+                    archive.writestr('data/files/db/' + name, data)
         # SQLite rollback journals end with the super-journal path, its
         # length and checksum, then the same magic as the file header.
         journal = source_journal.read_bytes()
@@ -528,6 +537,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-bad-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-conflicting-journals.zip'))[0] == 404
+        for filename in ('grain-mixed-wal-first.zip', 'grain-mixed-journal-first.zip'):
+            assert request('GET', bad_grain.replace('grain-wal.zip', filename))[0] == 404, filename
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-mismatched-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-super-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-unrelated-super-journal.zip'))[0] == 404
