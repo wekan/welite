@@ -46,7 +46,7 @@ function ControlEmailRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; ou
 function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
 function CancelOldActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
-function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
+function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer; const OtherSearch:string; OtherPage:Integer):string;
 function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
 function PasswordLengthCSV(Db:TWLDb):string;
 function PasswordLengthContent(Db: TWLDb; Words: TWLTranslator; const Lang: string; Query: TStrings): string;
@@ -1024,17 +1024,18 @@ begin
   end;
 end;
 
-function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
+function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer; const OtherSearch:string; OtherPage:Integer):string;
 const PageSize=10;
-var Header,Dataset,Heading,Description,EmptyMessage,Prefix,Link,Value,Failure,LabelText:string; Rows:TWLRows; Columns:TStringArray; I,J,Sep:Integer; Total,LastPage:Int64;
+var Header,Dataset,Heading,Description,EmptyMessage,Prefix,OtherPrefix,Link,Value,Failure,LabelText:string; Rows:TWLRows; Columns:TStringArray; I,J,Sep:Integer; Total,LastPage:Int64;
   function PageLink(Target:Integer):string;
   begin
     Result:='/admin/problems/recovery?'+Prefix+'Search='+HTTPEncode(Search)+'&amp;'+Prefix+
-      'Page='+IntToStr(Target)+'#'+Dataset;
+      'Page='+IntToStr(Target)+'&amp;'+OtherPrefix+'Search='+HTTPEncode(OtherSearch)+
+      '&amp;'+OtherPrefix+'Page='+IntToStr(OtherPage)+'#'+Dataset;
   end;
 begin
-  if Email then begin Dataset:='email-recovery'; Prefix:='email'; end
-  else begin Dataset:='activity-notification-recovery'; Prefix:='activity'; end;
+  if Email then begin Dataset:='email-recovery'; Prefix:='email'; OtherPrefix:='activity'; end
+  else begin Dataset:='activity-notification-recovery'; Prefix:='activity'; OtherPrefix:='email'; end;
   if Email then
   begin
     Heading:=Words.Text('email-recovery-heading','Email delivery queue');
@@ -1055,6 +1056,8 @@ begin
   Result:='<section id="'+Dataset+'" class="'+Dataset+'-summary"><h2>'+HtmlEncode(Heading)+'</h2>'+
     '<p class="quiet">'+HtmlEncode(Description)+'</p>'+
     '<form method="get" action="/admin/problems/recovery#'+Dataset+'">'+
+    '<input type="hidden" name="'+OtherPrefix+'Search" value="'+HtmlAttr(OtherSearch)+'">'+
+    '<input type="hidden" name="'+OtherPrefix+'Page" value="'+IntToStr(OtherPage)+'">'+
     '<label>'+HtmlEncode(Words.Text('search','Search'))+' <input class="js-table-page-search" type="search" name="'+
     Prefix+'Search" maxlength="100" value="'+HtmlAttr(Search)+'"></label>'+
     '<button type="submit">'+HtmlEncode(Words.Text('search','Search'))+'</button></form>';

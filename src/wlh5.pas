@@ -1789,8 +1789,10 @@ begin
   finally Rows.Free; end;
   Result:=Result+'</tbody></table>';
   Result:=Result+
-    NotificationRecoveryPage(Db,Words,False,Query.Values['activitySearch'],StrToIntDef(Query.Values['activityPage'],1))+
-    NotificationRecoveryPage(Db,Words,True,Query.Values['emailSearch'],StrToIntDef(Query.Values['emailPage'],1))+'</main>';
+    NotificationRecoveryPage(Db,Words,False,Query.Values['activitySearch'],StrToIntDef(Query.Values['activityPage'],1),
+      Query.Values['emailSearch'],StrToIntDef(Query.Values['emailPage'],1))+
+    NotificationRecoveryPage(Db,Words,True,Query.Values['emailSearch'],StrToIntDef(Query.Values['emailPage'],1),
+      Query.Values['activitySearch'],StrToIntDef(Query.Values['activityPage'],1))+'</main>';
 end;
 
 function BoardZipImportPopup(Words: TWLTranslator; const BoardId: string): string;

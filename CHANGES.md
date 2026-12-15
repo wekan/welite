@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Searching or paging through the email or activity Recovery report preserves the other report’s filters and page. Both report navigation regressions passed in macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/6d5a09b44e556ebe9a22e55f81bce038340a9643).
+
 - Global String Template alternatives can match input containing every control character from 1 through 31 by using an unused ASCII letter as the internal match marker. Both Pascal harness modes verified that the input prefix and a literal trailing dollar are preserved.
 
 - Global String Template alternatives preserve support for long replacement templates when the internal match markers would exceed the template length limit. Both Pascal harness modes verified an replacement at the full 8,192-byte limit.
