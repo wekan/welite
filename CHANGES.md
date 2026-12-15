@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS timezone regression verifies that a local delivery time on Apia’s skipped date moves forward by 24 hours while preserving the local time of day.
+
 - Recovery email scheduling can choose the second occurrence of a repeated local time when the first has already passed. The macOS timezone regression verified a delivery scheduled during the repeated New York hour.
 
 - A macOS WebKit test verified that a rebuilt activity email due at 13:37 in Asia/Kolkata is queued for 14:00 local time when quiet hours end, with 08:30 UTC stored in the shared outbox.

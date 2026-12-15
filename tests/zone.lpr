@@ -12,7 +12,7 @@ begin
   if Actual<>Expected then raise Exception.Create(Name+': got '+IntToStr(Actual)+', expected '+IntToStr(Expected));
 end;
 
-var Eastern,LordHowe,Kolkata:TWLZone; Future:Int64;
+var Eastern,LordHowe,Kolkata,Apia:TWLZone; Future,SkippedDay:Int64;
 begin
   if not ReadZone('America/New_York',Eastern) then Halt(1);
   Check(ZoneWallTime(Eastern,Stamp(3,8,6,59)),Stamp(3,8,1,59),'before the spring transition');
@@ -54,4 +54,9 @@ begin
   Eastern.DaylightStart.DayNumber:=59;
   Check(ZoneWallTime(Eastern,Future),Future-14400000,'zero-based day 59 includes leap day');
   WriteLn('PASS: recurring leap-year day rules');
+  if not ReadZone('Pacific/Apia',Apia) then Halt(1);
+  SkippedDay:=DateTimeToUnix(EncodeDate(2011,12,30))*1000;
+  Check(ZoneWallTime(Apia,SkippedDay+10*3600000),SkippedDay+86400000,'first instant after the date-line change');
+  Check(ZoneUTC(Apia,SkippedDay+12*3600000),SkippedDay+22*3600000,'noon on the skipped day');
+  WriteLn('PASS: Apia date-line transition');
 end.
