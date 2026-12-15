@@ -699,7 +699,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and headers['Content-Language'] == 'ar', (backend, status)
         assert b'<th scope="row" align="right">' in detail and b'text/plain' in detail
         assert b'<th scope="row" align="left">' not in detail
-        assert b'<pre>Garden notes\nline two &amp; &lt;tags&gt;\n</pre>' in detail
+        assert b'<pre style="white-space:pre-wrap;word-wrap:break-word">Garden notes\nline two &amp; &lt;tags&gt;\n</pre>' in detail
         download = re.search(rb'<a href="([^"]*file=a1[^"]*)">', detail)
         assert download, backend
         download_url = html.unescape(download.group(1).decode())
@@ -720,12 +720,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         for size in (65536, 65537):
             path = '/wekan/file?' + grain_board.replace('grain-files.zip', f'grain-text-{size}.zip') + '&file=a1'
             status, _, sized_detail = request('GET', path + '&view=1')
-            assert status == 200 and ((b'<pre>Preview boundary ' in sized_detail) == (size == 65536)), (backend, size)
+            assert status == 200 and ((b'<pre style="white-space:pre-wrap;word-wrap:break-word">Preview boundary ' in sized_detail) == (size == 65536)), (backend, size)
             status, _, sized_download = request('GET', path)
             assert status == 200 and sized_download == b'Preview boundary ' + b'x' * (size - len(b'Preview boundary '))
         invalid_text = '/wekan/file?' + grain_board.replace('grain-files.zip', 'grain-invalid-utf8.zip') + '&file=a1'
         status, _, invalid_detail = request('GET', invalid_text + '&view=1')
-        assert status == 200 and b'<pre>' not in invalid_detail and b'>Download</a>' in invalid_detail
+        assert status == 200 and b'<pre' not in invalid_detail and b'>Download</a>' in invalid_detail
         status, _, invalid_download = request('GET', invalid_text)
         assert status == 200 and invalid_download == b'Invalid UTF-8: \xff'
         json_file = '/wekan/file?' + grain_board.replace('grain-files.zip', 'grain-json.zip') + '&file=a1'
@@ -740,7 +740,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
 
         empty_file = '/wekan/file?' + grain_board.replace('grain-files.zip', 'grain-empty-attachment.zip') + '&file=a1'
         status, _, empty_detail = request('GET', empty_file + '&view=1')
-        assert status == 200 and b'>Download</a>' in empty_detail and b'<pre>' not in empty_detail
+        assert status == 200 and b'>Download</a>' in empty_detail and b'<pre' not in empty_detail
         status, headers, empty_download = request('GET', empty_file)
         assert status == 200 and headers['Content-Length'] == '0' and empty_download == b''
         status, headers, empty_range = request('GET', empty_file, extra_headers={'Range': 'bytes=0-'})
@@ -1008,7 +1008,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and raw == wkfix.PNG and headers['Content-Type'] == 'image/png'
         assert headers['Content-Disposition'].startswith('inline;')
         status, _, raw = file('a1', view='1')
-        assert status == 200 and b'<pre>Garden notes\nline two &amp; &lt;tags&gt;\n</pre>' in raw, raw
+        assert status == 200 and b'<pre style="white-space:pre-wrap;word-wrap:break-word">Garden notes\nline two &amp; &lt;tags&gt;\n</pre>' in raw, raw
         status, _, raw = file('a2', view='1')
         assert status == 200 and b'<img src="/wekan/file?' in raw and b'preview=1' in raw
         status, _, raw = file('a6', card='c2', view='1')

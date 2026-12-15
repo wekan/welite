@@ -65,6 +65,14 @@ async function check() {
       assert.ok(await page.locator('th[scope="row"][align="left"]').count() > 0);
 
 
+      const longText = new URL(english);
+      longText.searchParams.set('grain', 'grain-text-65536.zip');
+      longText.searchParams.set('file', 'a1');
+      assert.equal((await page.goto(longText.href)).status(), 200);
+      const textPreview = page.locator('pre').first();
+      assert.match(await textPreview.textContent(), /^Preview boundary /);
+      const textBounds = await textPreview.boundingBox();
+      assert.ok(textBounds && textBounds.x >= 0 && textBounds.x + textBounds.width <= 320);
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {

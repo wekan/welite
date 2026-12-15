@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only attachment text previews wrap long lines while preserving whitespace. The cookie-free macOS WebKit suite displayed a 64 KiB grain text preview within a 320-pixel viewport with linked and CLI SQLite.
+
 - macOS WebKit at 320 by 480 followed the Arabic overview into a Unicode-named grain backup, opened its board and card, previewed a text attachment, downloaded the original bytes and loaded an inline PNG preview from a second attachment and verified that it fit within the 320-pixel viewport. Opening the same image detail with the English language parameter kept the grain filename and changed its row headers to left alignment. JavaScript was disabled, the browser held no cookies, and both SQLite backends passed. The data-folder suite can repeat this check when WELITE_WKDIR_PLAYWRIGHT points to a Playwright package with WebKit installed.
 
 - Read-only attachment downloads return HTTP 416 for a zero-length suffix range and report the full file size in Content-Range. The macOS grain suite verified an empty response body with linked and CLI SQLite.

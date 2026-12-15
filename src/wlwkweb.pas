@@ -1095,7 +1095,7 @@ begin
         if Found <> '' then Preview := TextPreview(Found)
         else if GrainFile(Data.Db, Doc, 'attachments', True, Grid, PREVIEW_BYTES) then Preview := TextPreview(Grid);
         if Preview <> '' then
-          Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><pre>' + HtmlEncode(Preview) + '</pre>';
+          Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><pre style="white-space:pre-wrap;word-wrap:break-word">' + HtmlEncode(Preview) + '</pre>';
       end;
       Send(aResponse, P, WKStr(Doc, 'name'), Body);
     except
