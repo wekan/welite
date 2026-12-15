@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The focused live custom-field lifecycle suite passed with macOS CLI SQLite. It verified that JSON null clears a stored value, definition deletion removes scoped values and activities while retaining siblings, and a failed deletion rolls back. Multi-board mutations require permission on every associated board.
+
 - The focused live relation-scope fixture passed with macOS CLI SQLite. It verified that selections distinguish typed keys from lookalikes, preserve null/default dependencies and BSON, reject duplicate shadows, and roll back relation epoch changes.
 
 - The macOS CLI SQLite snapshot regression passed against live FerretDB. An independent WAL writer committed between board and card reads. Clone and export each saw a consistent snapshot, and the original retained the writer’s update.
