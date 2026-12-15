@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS zoneinfo test also verified the skipped and repeated local times during Lord Howe’s half-hour daylight-saving transitions.
+
 - Rebuilt activity schedules shift skipped local times forward by the daylight-saving gap and use the first occurrence of a repeated local time. The macOS zoneinfo test verified both transitions in America/New_York.
 
 - WeLite uses the configured timezone from host zoneinfo for rebuilt activity email schedules, with UTC as the fallback. Five macOS WebKit tests passed, including daily delivery in Asia/Kolkata and overnight quiet hours in UTC.

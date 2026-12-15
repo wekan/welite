@@ -12,7 +12,7 @@ begin
   if Actual<>Expected then raise Exception.Create(Name+': got '+IntToStr(Actual)+', expected '+IntToStr(Expected));
 end;
 
-var Eastern:TWLZone;
+var Eastern,LordHowe:TWLZone;
 begin
   if not ReadZone('America/New_York',Eastern) then Halt(1);
   Check(ZoneWallTime(Eastern,Stamp(3,8,6,59)),Stamp(3,8,1,59),'before the spring transition');
@@ -21,4 +21,11 @@ begin
   Check(ZoneUTC(Eastern,Stamp(11,1,1,30)),Stamp(11,1,5,30),'first occurrence of repeated time');
   Check(ZoneWallTime(Eastern,Stamp(11,1,6,30)),Stamp(11,1,1,30),'second occurrence of repeated time');
   WriteLn('PASS: New York daylight-saving transitions');
+  if not ReadZone('Australia/Lord_Howe',LordHowe) then Halt(1);
+  Check(ZoneWallTime(LordHowe,Stamp(10,3,15,29)),Stamp(10,4,1,59),'before the half-hour gap');
+  Check(ZoneWallTime(LordHowe,Stamp(10,3,15,30)),Stamp(10,4,2,30),'after the half-hour gap');
+  Check(ZoneUTC(LordHowe,Stamp(10,4,2,15)),Stamp(10,3,15,45),'skipped half-hour local time');
+  Check(ZoneUTC(LordHowe,Stamp(4,5,1,45)),Stamp(4,4,14,45),'first occurrence of repeated half-hour time');
+  Check(ZoneWallTime(LordHowe,Stamp(4,4,15,15)),Stamp(4,5,1,45),'second occurrence of repeated half-hour time');
+  WriteLn('PASS: Lord Howe half-hour daylight-saving transitions');
 end.
