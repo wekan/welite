@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS read-only data-folder suite verified recovery of a wrapped grain backup with a short rollback journal and a matching super-journal that contains Windows paths. Both linked and CLI SQLite recovered the committed board title using FerretDB-written fixtures.
+
 - The read-only domain overview uses the same linked row header for readable and unavailable databases. The macOS HTTP suite verified right alignment for both cases in Arabic with linked and CLI SQLite.
 
 - Read-only card attachment tables use the linked filename as the row header for file type, size and download. The macOS HTTP suite verified English and Arabic header alignment with linked and CLI SQLite.
