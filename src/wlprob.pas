@@ -418,7 +418,7 @@ begin
         'THEN CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) END';
 end;
 
-function IsTrayRecoveryPlan(Recipients:TJSONArray):Boolean;
+function SupportedRecoveryPlan(Recipients:TJSONArray):Boolean;
 var I:Integer; Entry:TJSONData; Recipient:TJSONObject; Mail:TJSONData;
 begin
   for I:=0 to Recipients.Count-1 do
@@ -428,16 +428,16 @@ begin
     Recipient:=TJSONObject(Entry);
     Mail:=Recipient.Find('email');
     if not (Recipient.Find('userId') is TJSONString) or not (Recipient.Find('tray') is TJSONBoolean) or
-      ((Mail<>nil) and (Mail.JSONType<>jtNull)) then Exit(False);
+      ((Mail<>nil) and (Mail.JSONType<>jtNull) and not (Mail is TJSONObject)) then Exit(False);
   end;
   Result:=True;
 end;
 
-function ValidActivityRecoveryPlan(const Stored,ActivityId,ActivityHash,DispatchUser:string; out TrayPlan:Boolean):Boolean;
+function ValidActivityRecoveryPlan(const Stored,ActivityId,ActivityHash,DispatchUser:string; out SupportedPlan:Boolean):Boolean;
 var Plan,Body:TJSONObject; Version,Dispatcher:TJSONData; Checksum:string;
 begin
   Result:=False;
-  TrayPlan:=False;
+  SupportedPlan:=False;
   Plan:=DocumentJson(Stored);
   try
     Body:=Plan.Objects['plan'];
@@ -455,14 +455,14 @@ begin
     Result:=(Body.Get('activityId','')=ActivityId) and
       (Body.Get('activityHash','')=ActivityHash) and IsRecoveryDigest(Checksum) and
       (CanonicalTypedDocumentHash(Stored,'plan')=Checksum);
-    if Result then TrayPlan:=IsTrayRecoveryPlan(Body.Arrays['recipients']);
+    if Result then SupportedPlan:=SupportedRecoveryPlan(Body.Arrays['recipients']);
   finally Plan.Free;end;
 end;
 
 function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
   Offset, Limit:Integer; out Header:string; Total:PInt64=nil):TWLRows;
 var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable,PlanTable,ActivityTable,ActivityHash,DispatchUser:string;
-  Row:TWLRow; PlanRows,CountRows:TWLRows; I:Integer; TrayPlan:Boolean;
+  Row:TWLRow; PlanRows,CountRows:TWLRows; I:Integer; SupportedPlan:Boolean;
 begin
   Result:=nil;
   if Total<>nil then Total^:=0;
@@ -555,7 +555,7 @@ begin
   for I:=0 to High(Result) do
   begin
     Row:=Result[I];
-    TrayPlan:=False;
+    SupportedPlan:=False;
     ActivityHash:=Row[7];
     DispatchUser:=Row[8];
     if (Row[5]<>'cancelled') and ((Row[10]<>'1') or (Row[1]='') or (Length(Row[1])>1024) or
@@ -577,7 +577,7 @@ begin
               ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(HistoryBoardKey('activity-notification-plan',Row[1]))+' LIMIT 2;');
           if Length(PlanRows)=0 then Row[5]:='preparing'
           else if (Length(PlanRows)>1) or
-            not ValidActivityRecoveryPlan(PlanRows[0][0],Row[1],ActivityHash,DispatchUser,TrayPlan) then
+            not ValidActivityRecoveryPlan(PlanRows[0][0],Row[1],ActivityHash,DispatchUser,SupportedPlan) then
             Row[5]:='inconsistent';
         end;
       except Row[5]:='invalid';end;
@@ -585,7 +585,7 @@ begin
       (StrToInt64Def(Row[11],-1)<0) or (StrToInt64Def(Row[11],-1)>=9007199254740991) then Row[11]:='';
     Row[7]:=Row[11];
     SetLength(Row,9);
-    Row[8]:=IfThen((Row[5]='pending') and (Row[6]='no') and (Row[7]<>'') and TrayPlan,'yes','no');
+    Row[8]:=IfThen((Row[5]='pending') and (Row[6]='no') and (Row[7]<>'') and SupportedPlan,'yes','no');
     Result[I]:=Row;
   end;
 end;
@@ -980,9 +980,17 @@ begin
     ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')=1';
 end;
 
-function RecoveryTrayStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; out Sql:string):Boolean;
-var I:Integer; Entry:TJSONData; Recipient:TJSONObject; UserId,BoardId,CardId,ListId,ActivityId,
-  Guard,Profile,Raw,TableName,BoardPref,DefaultPref:string;
+function RecoveryDeliveryStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; out Sql:string):Boolean;
+var I:Integer; Recipient,Mail,Job:TJSONObject; Field:TJSONData;
+  UserId,BoardId,CardId,ListId,ActivityId,Guard,TrayGuard,MailGuard,Profile,Raw,TableName,
+  BoardPref,DefaultPref,Jobs,JobRaw,JobId,Key:string;
+  Stamp,Due,Delay:Int64;
+  function Allowed(const Service:string):string;
+  begin
+    Result:=Guard+' AND COALESCE(CASE json_type('+Profile+',''$.notifyOverride'+Service+
+      ''') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END,'+
+      StringReplace(BoardPref,'notifyOverrideTray','notifyOverride'+Service,[])+','+StringReplace(DefaultPref,'notifyDefaultTray','notifyDefault'+Service,[])+',1)=1';
+  end;
 begin
   Result:=False;
   Sql:='';
@@ -1001,13 +1009,10 @@ begin
       TableName+' LIMIT 1)';
   for I:=0 to Recipients.Count-1 do
   begin
-    Entry:=Recipients.Items[I];
-    Recipient:=TJSONObject(Entry);
+    Recipient:=Recipients.Objects[I];
     UserId:=Recipient.Get('userId','');
     if (UserId='') or (Pos(#0,UserId)>0) then Exit;
-    if not Recipient.Booleans['tray'] then Continue;
-    Guard:='id='+Q(UserId)+' AND COALESCE(loginDisabled,0)=0 AND COALESCE(CASE json_type('+Profile+
-      ',''$.notifyOverrideTray'') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END,'+BoardPref+','+DefaultPref+',1)=1';
+    Guard:='id='+Q(UserId)+' AND COALESCE(loginDisabled,0)=0';
     if BoardId<>'' then
       Guard:=Guard+' AND EXISTS(SELECT 1 FROM board_members m WHERE m.userId=users.id AND m.boardId='+Q(BoardId)+
         ' AND m.isActive=1 AND ((COALESCE(m.isReadAssignedOnly,0)=0 AND COALESCE(m.isNormalAssignedOnly,0)=0'+
@@ -1015,10 +1020,52 @@ begin
         ' WHERE a.userId=users.id AND c.id='+Q(CardId)+' AND c.boardId='+Q(BoardId)+')))'+
         ' AND NOT EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId IS NOT '+Q(BoardId)+')'+
         ' AND NOT EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId IS NOT '+Q(BoardId)+')';
-    Sql:=Sql+' SELECT CASE WHEN (SELECT count(*) FROM users WHERE '+Guard+')=1 THEN 1 ELSE json(''Recipient denied'') END;'+
-      ' UPDATE users SET profile_json=json_set('+Profile+',''$.notifications'',json_insert(COALESCE(json_extract('+Profile+
-      ',''$.notifications''),json(''[]'')),''$[#]'',json_object(''activity'','+Q(ActivityId)+',''read'',NULL))) WHERE '+Guard+
-      ' AND NOT EXISTS(SELECT 1 FROM json_each('+Profile+',''$.notifications'') n WHERE json_extract(n.value,''$.activity'')='+Q(ActivityId)+');';
+    if Recipient.Booleans['tray'] then
+    begin
+      TrayGuard:=Allowed('Tray');
+      Sql:=Sql+' SELECT CASE WHEN (SELECT count(*) FROM users WHERE '+TrayGuard+')=1 THEN 1 ELSE json(''Recipient denied'') END;'+
+        ' UPDATE users SET profile_json=json_set('+Profile+',''$.notifications'',json_insert(COALESCE(json_extract('+Profile+
+        ',''$.notifications''),json(''[]'')),''$[#]'',json_object(''activity'','+Q(ActivityId)+',''read'',NULL))) WHERE '+TrayGuard+
+        ' AND NOT EXISTS(SELECT 1 FROM json_each('+Profile+',''$.notifications'') n WHERE json_extract(n.value,''$.activity'')='+Q(ActivityId)+');';
+    end;
+    Field:=Recipient.Find('email');
+    if not (Field is TJSONObject) then Continue;
+    Mail:=TJSONObject(Field);
+    if (Mail.Get('userId','')<>UserId) or (Mail.Get('eventId','')<>ActivityId) or
+      (Mail.Get('boardId','')<>BoardId) or (Mail.Get('cardId','')<>CardId) or
+      (Mail.Get('language','')='') or (Length(Mail.Get('subject',''))>10000) or
+      (Pos(#10,Mail.Get('subject',''))>0) or (Pos(#13,Mail.Get('subject',''))>0) or
+      (Length(Mail.AsJSON)>15*1024*1024) then Exit;
+    if not EnsureSharedCollection(Db,'notificationEmailJobs') or
+      not CollectionTable(Db,'notificationEmailJobs',JobRaw,Jobs) then Exit;
+    MailGuard:=Allowed('Email');
+    Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+    Delay:=StrToInt64Def(GetEnvironmentVariable('EMAIL_NOTIFICATION_TIMEOUT'),30000);
+    if (Delay<=0) or (Delay>High(Int64)-Stamp) then Delay:=30000;
+    Due:=Stamp+Delay;
+    Field:=Mail.Find('deliverAt');
+    if (Field<>nil) and (Field.JSONType=jtNumber) then Due:=Max(Stamp,Field.AsInt64);
+    JobId:=HistoryBoardKey(UserId,ActivityId);
+    Job:=TJSONObject.Create(['_id',JobId,'userId',UserId,'eventId',ActivityId,
+      'subject',Mail.Get('subject',''),'html',Mail.Get('html',''),'language',Mail.Get('language',''),
+      'state','pending','attempts',0,'cycleAttempts',0,'createdAt',Stamp,'nextAttemptAt',Due]);
+    try
+      if BoardId='' then Job.Add('boardId',TJSONNull.Create) else Job.Add('boardId',BoardId);
+      if CardId='' then Job.Add('cardId',TJSONNull.Create) else Job.Add('cardId',CardId);
+      for Key in ['text','groupKey'] do
+      begin
+        Field:=Mail.Find(Key);
+        if Field is TJSONString then
+        begin
+          if (Key='groupKey') and ((Field.AsString='') or (Length(Field.AsString)>300)) then Exit;
+          Job.Add(Key,Field.Clone);
+        end;
+      end;
+      Sql:=Sql+' SELECT CASE WHEN (SELECT count(*) FROM users WHERE '+MailGuard+')=1 THEN 1 ELSE json(''Recipient denied'') END;'+
+        ' INSERT INTO '+Jobs+'(_ferretdb_sjson) SELECT '+Literal(JobRaw,TypedDocument(Job.AsJSON,'',
+        '{"createdAt":"date","nextAttemptAt":"date"}'))+' WHERE NOT EXISTS(SELECT 1 FROM '+Jobs+
+        ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(JobId)+');';
+    finally Job.Free;end;
   end;
   Result:=True;
 end;
@@ -1027,7 +1074,7 @@ function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; o
 var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Controls,Leases,Scope,Guard,
   ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt,DeliverySql:string;
   IntentRows,PlanRows,SourceRows:TWLRows;
-  Intent,Plan,Receipt:TJSONObject; Field:TJSONData; TrayPlan:Boolean;
+  Intent,Plan,Receipt:TJSONObject; Field:TJSONData; SupportedPlan:Boolean;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -1078,13 +1125,13 @@ begin
       PlanId:=HistoryBoardKey('activity-notification-plan',ActivityId);
       PlanScope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(PlanId);
       PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Plans+' WHERE '+PlanScope+' LIMIT 2;');
-      if (Length(PlanRows)<>1) or not ValidActivityRecoveryPlan(PlanRows[0][0],ActivityId,Hash,Dispatch,TrayPlan) or not TrayPlan then
+      if (Length(PlanRows)<>1) or not ValidActivityRecoveryPlan(PlanRows[0][0],ActivityId,Hash,Dispatch,SupportedPlan) or not SupportedPlan then
         Exit(Fail(409,'activity-recovery-failed'));
       Plan:=DocumentJson(PlanRows[0][0]);
       try
         if (Plan.Objects['plan'].Arrays['recipients'].Count>0) and SharedSettingOn(Db,'disableNotifications') then
           Exit(Fail(409,'activity-recovery-disabled'));
-        if not RecoveryTrayStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],DeliverySql) then
+        if not RecoveryDeliveryStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],DeliverySql) then
           Exit(Fail(409,'activity-recovery-failed'));
         Checksum:=Plan.Get('checksum','');
       finally Plan.Free;end;

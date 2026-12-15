@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery retries saved email plans by adding deduplicated jobs to the shared outbox in the same transaction as the completion receipts. Five macOS WebKit retry cases passed, including a check for the shared job ID and delivery timestamps.
+
 - A macOS WebKit regression verified that Activity Recovery keeps a tray plan pending and rolls back all deliveries when a recipient opts out. Retrying after the recipient opts back in delivers one notification to each recipient. [Browser test](https://github.com/wekan/weddy/commit/fb4621c0ffd615b705e45cf79fc52903c72bf49e).
 
 - Activity Recovery retries saved tray-only plans in the same SQLite transaction as the completion receipts. The macOS WebKit test verified delivery to a new recipient and preservation of one existing notification.
