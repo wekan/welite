@@ -6953,17 +6953,22 @@ begin
       Line := MinicardDuration(Hours);
       if Line <> '' then
         Result := Result + '<div class="date"><span class="card-time ' +
-          IfThen(Overtime = '1', 'card-label-red', 'card-label-green') + '" title="' +
-          HtmlAttr(Words.Text('time', 'Time')) + '"><i class="fa fa-clock-o"></i> ' + E(Line) + '</span></div>';
+          IfThen(Overtime = '1', 'card-label-red', 'card-label-green') + '" role="img" aria-label="' +
+          HtmlAttr(IfThen(Overtime = '1', Words.Text('overtime', 'Overtime'), Words.Text('time', 'Time')) + ': ' + Line) +
+          '" title="' + HtmlAttr(Words.Text('time', 'Time')) + '"><i class="fa fa-clock-o" aria-hidden="true"></i> ' + E(Line) + '</span></div>';
     end;
     Piece('spentTime');
   if Shows.Flowtime and (FlowCount <> '') then
-    Result := Result + '<div class="badge minicard-flowtime" title="' + HtmlAttr(Words.Text('flowtime', 'Flowtime')) +
+    Result := Result + '<div class="badge minicard-flowtime" role="img" aria-label="' +
+      HtmlAttr(Words.Text('flowtime', 'Flowtime') + ': ' + StringReplace(Words.Text('flow-interruptions', '%s interruptions'), '%s', FlowCount, [rfReplaceAll])) +
+      '" title="' + HtmlAttr(Words.Text('flowtime', 'Flowtime')) +
       '"><span class="badge-icon"><i class="fa fa-bolt" aria-hidden="true"></i></span><span class="badge-text">' +
       E(StringReplace(Words.Text('flow-interruptions', '%s interruptions'), '%s', FlowCount, [rfReplaceAll])) + '</span></div>';
   Piece('flowtime');
   if Shows.Pomodoro and (PomodoroCount <> '') then
-    Result := Result + '<div class="badge minicard-pomodoro" title="' + HtmlAttr(Words.Text('pomodoro', 'Pomodoro')) +
+    Result := Result + '<div class="badge minicard-pomodoro" role="img" aria-label="' +
+      HtmlAttr(Words.Text('pomodoro', 'Pomodoro') + ': ' + StringReplace(Words.Text('pomodoro-completed', '%s completed'), '%s', PomodoroCount, [rfReplaceAll])) +
+      '" title="' + HtmlAttr(Words.Text('pomodoro', 'Pomodoro')) +
       '"><span class="badge-icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span><span class="badge-text">' +
       E(StringReplace(Words.Text('pomodoro-completed', '%s completed'), '%s', PomodoroCount, [rfReplaceAll])) + '</span></div>';
   Piece('pomodoro');

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicard time badges expose time spent, overtime, Flowtime interruptions and completed Pomodoros to assistive technology. The linked SQLite view suite passed and verified the overtime label.
+
 - Minicards expose translated blocked reasons, class of service, MoSCoW priority and WSJF scores to assistive technology. The linked SQLite view suite passed.
 
 - The minicard completion action exposes the translated Mark as complete or Mark as incomplete label to assistive technology. The linked SQLite view suite passed.
