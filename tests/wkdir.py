@@ -470,6 +470,14 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert b'Export lane' in first_lane and b'Export card' in first_lane and b'Later card' not in first_lane
         assert b'Later lane' in second_lane and b'Later card' in second_lane and b'Export card' not in second_lane
         assert b'Archived export card' not in table and b'Archived export card' in archive
+        status, headers, arabic_archive = request('GET', archive_url + '&lang=ar')
+        assert status == 200 and headers['Content-Language'] == 'ar'
+        arabic_table = arabic_archive.split(b'<table class="wekan-kanban"', 1)[1].split(b'</table>', 1)[0]
+        assert b'<th scope="row" align="right" valign="top">Export lane</th>' in arabic_table
+        assert b'<th scope="row" align="right" valign="top">Later lane</th>' in arabic_table
+        assert b'<th scope="row" align="left"' not in arabic_table
+        assert b'<th scope="col">Export list</th>' in arabic_table
+
 
         assert b'member=Example.png' in archive
         assert b'card=export-card' in archive
