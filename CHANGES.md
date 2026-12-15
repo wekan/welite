@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Organization and team browser methods can now set shared templates and sign-in synchronization flags per record or in bulk. Three shared macOS WebKit cases passed. Board membership propagation remains open.
+
 - The shared macOS WebKit test verified that email Recovery retains a recorded pause even when its timestamp and administrator are absent. WeLite also displays the pause in the table. [Shared test](https://github.com/wekan/weddy/commit/cd2e6424b25a84fd67ae66d284df68923ff448d2).
 
 - Activity Recovery explains stale changes and refreshes the report so administrators can act on the current state. The shared macOS WebKit regression passed. [Shared test](https://github.com/wekan/weddy/commit/660a0aa9f6de38a891b76323a27b8e6c5a2abc38).

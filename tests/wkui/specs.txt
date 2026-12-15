@@ -1420,5 +1420,8 @@ public-csv-export-fields.e2e.js: CSV exports only the selected list, swimlane or
 copy-checklist-lazy-destination.e2e.js
 latin-filter-labels.e2e.js
 recovery-summary-export.e2e.js
+32-org-team-feature-toggles.e2e.js: select-all / unselect-all sets the flag on all orgs
+32-org-team-feature-toggles.e2e.js: team per-record toggle works
+32-org-team-feature-toggles.e2e.js: non-admin call does not change the flag
 # Live SMTP requires WEDDY_RECEIPT_BINARY to run the shared queue worker.
 email-recovery-controls.e2e.js: permanent SMTP rejection stays stopped until an administrator retries delivery

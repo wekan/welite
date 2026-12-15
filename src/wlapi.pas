@@ -46,6 +46,7 @@ procedure ApiDependencies(aRequest:TRequest;aResponse:TResponse);
 procedure ApiDeleteToken(aRequest:TRequest;aResponse:TResponse);
 procedure ApiMyCards(aRequest:TRequest;aResponse:TResponse);
 procedure ApiUser(aRequest: TRequest; aResponse: TResponse);
+function SetGroupFeature(Db:TWLDb; const Actor,Kind,Id,Field:string; Enabled:Boolean):Boolean;
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;
 procedure ApiOrgFeatures(aRequest:TRequest;aResponse:TResponse);
 procedure ApiTeamFeatures(aRequest:TRequest;aResponse:TResponse);
@@ -1764,6 +1765,30 @@ begin
   Rows:=Db.Query('SELECT r.table_name FROM _ferretdb_collections r JOIN sqlite_master m '+
     'ON m.name=r.table_name AND m.type=''table'' WHERE r.name='+QuotedStr(Kind)+';');
   if Length(Rows)=1 then Result:=Rows[0][0];
+end;
+
+function SetGroupFeature(Db:TWLDb; const Actor,Kind,Id,Field:string; Enabled:Boolean):Boolean;
+var Source,TableName,Scope,Guard,Expression,Sql:string;
+begin
+  Result:=False;
+  if ((Kind<>'org') and (Kind<>'team')) or
+    ((Field<>Kind+'SharedTemplates') and (Field<>Kind+'SyncMembersFromAuth')) then Exit;
+  Source:=GroupStorage(Db,Kind);
+  if Source='' then Exit(True);
+  TableName:='"'+StringReplace(Source,'"','""',[rfReplaceAll])+'"';
+  Scope:='json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+  if Id<>'' then Scope:=Scope+' AND json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id);
+  Guard:='EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Actor)+' AND isAdmin=1 AND loginDisabled=0)'+
+    ' AND (SELECT count(*) FROM _ferretdb_collections WHERE name='+QuotedStr(Kind)+
+    ' AND table_name='+QuotedStr(Source)+')=1';
+  Expression:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),'+
+    QuotedStr('$.'+Field)+',json('+QuotedStr(IfThen(Enabled,'true','false'))+')),json(_ferretdb_sjson),''{}'')';
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+AuthSourceCondition(Db)+' AND '+Guard+
+    ' THEN 1 ELSE json(''Feature scope changed'') END; UPDATE '+TableName+
+    ' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Source)+')=''blob'' THEN jsonb('+Expression+
+    ') ELSE '+Expression+' END WHERE '+Scope+'; COMMIT;';
+  Result:=Db.Exec(Sql);
+  if not Result then Db.Exec('ROLLBACK;');
 end;
 
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;

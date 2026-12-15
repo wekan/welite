@@ -15494,6 +15494,48 @@ begin
   SendJsonAnswer(Response, 400, '{"error":"Match.Error"}');
 end;
 
+procedure SetGroupFeatureMethod(Db:TWLDb; const Actor,Name:string; Request:TRequest; Response:TResponse);
+var Args:TJSONData; Selector:TJSONObject; Field,Kind,Id:string; Bulk:Boolean;
+begin
+  Args:=nil;
+  try
+    try Args:=GetJSON(Request.Content); except end;
+    Bulk:=(Name='setAllOrgsFeature') or (Name='setAllTeamsFeature');
+    if not (Args is TJSONArray) or (Args.Count<>2) or not (Args.Items[1] is TJSONBoolean) then
+    begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit;end;
+    Id:='';
+    if Bulk then
+    begin
+      if not (Args.Items[0] is TJSONString) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit;end;
+      if not IsSiteAdmin(Db,Actor) then
+      begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit;end;
+      if Name='setAllOrgsFeature' then Kind:='org' else Kind:='team';
+      Field:=Args.Items[0].AsString;
+      if (Field<>Kind+'SharedTemplates') and (Field<>Kind+'SyncMembersFromAuth') then
+      begin SendJsonAnswer(Response,400,'{"error":"invalid-field"}'); Exit;end;
+    end
+    else
+    begin
+      if not (Args.Items[0] is TJSONObject) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit;end;
+      if not IsSiteAdmin(Db,Actor) then
+      begin SendJsonAnswer(Response,200,'{"result":null}'); Exit;end;
+      Selector:=TJSONObject(Args.Items[0]);
+      if (Selector.Count<>1) or not (Selector.Find('_id') is TJSONString) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit;end;
+      Id:=Selector.Get('_id','');
+      if (Id='') or (Length(Id)>1024) or (Pos(#0,Id)>0) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit;end;
+      Field:=LowerCase(Name[4])+Copy(Name,5,MaxInt);
+      if Copy(Field,1,3)='org' then Kind:='org' else Kind:='team';
+    end;
+    if not SetGroupFeature(Db,Actor,Kind,Id,Field,Args.Items[1].AsBoolean) then
+    begin SendJsonAnswer(Response,500,'{"error":"group-feature-update-failed"}'); Exit;end;
+    SendJsonAnswer(Response,200,'{"result":null}');
+  finally Args.Free;end;
+end;
+
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc,CheckpointReply: TJSONObject;
     CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql:string;
@@ -16088,6 +16130,13 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
+  if (Name='setOrgSharedTemplates') or (Name='setOrgSyncMembersFromAuth') or
+    (Name='setTeamSharedTemplates') or (Name='setTeamSyncMembersFromAuth') or
+    (Name='setAllOrgsFeature') or (Name='setAllTeamsFeature') then
+  begin
+    SetGroupFeatureMethod(T.Db,S.UserId,Name,Request,Response);
+    Exit;
+  end;
   if Name='controlEmailRecovery' then
   begin
     Args:=nil;
