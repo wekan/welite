@@ -648,7 +648,19 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         named_location = named_headers['Location']
         assert parse_qs(urlsplit(named_location).query)['grain'] == [named_backup]
         status, _, named_boards = request('GET', named_location)
-        assert status == 200 and b'/wekan/board?' in named_boards, (backend, status)
+        assert status == 200, (backend, status)
+        named_board = re.search(rb'<a href="(/wekan/board[?][^"]+\bboard=b1(?:&amp;[^"]*)?)">', named_boards)
+        assert named_board, backend
+        named_board_url = html.unescape(named_board.group(1).decode())
+        assert parse_qs(urlsplit(named_board_url).query)['grain'] == [named_backup]
+        status, _, named_board_page = request('GET', named_board_url)
+        assert status == 200, (backend, status)
+        named_card = re.search(rb'<a href="(/wekan/card[?][^"]+\bcard=c1(?:&amp;[^"]*)?)">', named_board_page)
+        assert named_card, backend
+        named_card_url = html.unescape(named_card.group(1).decode())
+        assert parse_qs(urlsplit(named_card_url).query)['grain'] == [named_backup]
+        status, _, named_card_page = request('GET', named_card_url)
+        assert status == 200 and b'notes.txt' in named_card_page, (backend, status)
         named_file = '/wekan/file?' + urlencode(dict(root='0', grain=named_backup, sessionId=admin,
                                                     board='b1', card='c1', file='a1'))
         status, _, named_attachment = request('GET', named_file)
