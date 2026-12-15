@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The SJSON regression verifies that updating another field preserves negative-zero and NaN bits exactly, and rejects malformed or mismatched double metadata. The FerretDB oracle and linked and CLI SQLite tests passed.
+
 - The SJSON and live FerretDB root tests report an unsupported SQLite CLI before building fixtures. Both diagnosed macOS system SQLite’s disabled extension loading, and the SJSON suite passed with the extension-enabled CLI.
 
 - The complete live shared HTTP suite passed on macOS with linked SQLite. The clone fixture verifies that copied lists receive a fresh List Sync identity while preserving the original and the expected typed data, references and attachment bytes.

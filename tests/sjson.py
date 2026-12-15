@@ -67,6 +67,16 @@ with tempfile.TemporaryDirectory(prefix='wlsjson-',dir=os.environ['TMPDIR']) as 
             if key!='title':assert encoded['$s']['p'][key]==kind,(key,kind,encoded)
         assert {k:v for k,v in encoded.items() if k!='$s'}==plain
     assert oracle_decode(codec('{}'))=={'$s':{}}
+    for value,bits in [(0,'8000000000000000'),('NaN','7ff8000000000042')]:
+        schema={'t':'double','bits':bits}
+        source={'$s':{'$k':['x'],'p':{'x':schema}},'x':value}
+        encoded=codec(json.dumps({'x':value,'title':'Updated'}),json.dumps(source))
+        assert encoded['$s']['p']['x']==schema
+        assert oracle_bits(json.dumps(encoded))==oracle_bits(json.dumps(source))
+    for value,bits in [(1,'8000000000000000'),('NaN','7ff0000000000000'),
+                       (0,'800000000000000g'),(0,'800000000000000')]:
+        source={'$s':{'$k':['x'],'p':{'x':{'t':'double','bits':bits}}},'x':value}
+        assert codec(old=json.dumps(source),mode='plain')=={'error':'invalid'},source
     nested=json.loads(fixtures[1]);plain={k:v for k,v in nested.items() if k!='$s'}
     plain['profile']['language']='ar';plain['profile']['array'].reverse()
     changed=codec(json.dumps(plain,ensure_ascii=False),fixtures[1])
