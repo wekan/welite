@@ -245,7 +245,7 @@ so a WeKan link opens the same page in WeLite.
   alternation beyond the nested optional groups covered in CHANGES.md;
   the remaining minicard badges,
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
-  the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
+  enqueue mail from the Rules sendEmail action for delivery;
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore
   types and row summaries described above;
   notifications for the remaining activity types beyond HTML5 and REST changes to card dates, titles and descriptions, board import and ZIP import into an existing board, HTML5 and REST custom field creation, REST deletion, and REST and HTML5 value changes and clearing, REST and HTML5 multi-selection card moves within and across boards, card creation, archive and restore, REST card deletion for list and card watchers, attachment uploads and deletion, HTML5 and REST comment creation, edits and deletion, REST and HTML5 checklist and item creation, completion and removal, REST card assignment, HTML5 card member and label changes, board creation and membership changes, container creation, renaming, archive changes and deletion of lists and swimlanes, and remaining board views beyond those documented in CHANGES.md.
@@ -257,9 +257,8 @@ so a WeKan link opens the same page in WeLite.
   last three tests subscribe to the board with `Meteor.subscribe` and read
   Minimongo, which neither Weddy's nor WeLite's page has (Weddy passes only
   the first, as WeLite does); and 73-invitation-board-grant calls
-  `sendInvitation`, which mails the invitation - WeLite has no mail sender
-  yet, and a method that refuses a foreign board but cannot send to an
-  allowed one would answer differently from WeKan's.
+  `sendInvitation`. Implement board authorization and enqueue delivery for
+  allowed invitations.
   Each is Weddy's template ported to `src/wlh5.pas` over WeLite's data, each
   write through the REST API's own checks (as `CreateViewCard`), each Meteor
   method weddy.js calls answered at `/_methods/`. Add a spec line to
