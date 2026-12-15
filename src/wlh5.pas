@@ -6116,9 +6116,10 @@ begin
     if Length(Names) = 0 then Exit;
     Total := Names[0][0];
     if (Total <> '') and (Total <> '0') then
-      Result := '<div class="badge minicard-attachment-count" title="' +
+      Result := '<div class="badge minicard-attachment-count" role="img" aria-label="' +
+        HtmlAttr(Words.Text('attachment-count', 'Count of attachments') + ': ' + Total) + '" title="' +
         HtmlAttr(Words.Text('attachment-count', 'Attachment count')) +
-        '"><span class="badge-icon"><i class="fa fa-paperclip"></i></span><span class="badge-text">' +
+        '"><span class="badge-icon"><i class="fa fa-paperclip" aria-hidden="true"></i></span><span class="badge-text">' +
         E(Total) + '</span></div>';
     Exit;
   end;

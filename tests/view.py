@@ -2196,7 +2196,7 @@ def http_checks(server, tmp, backend):
         assert b'minicard-attachment-count' not in request('GET', route, cookie=owner)[2]
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsBadgeAttachmentOnMinicard': True}}])[0] == 200
         count_page = request('GET', route, cookie=owner)[2]
-        assert b'minicard-attachment-count' in count_page and b'class="badge-text">1</span>' in count_page
+        assert b'minicard-attachment-count" role="img" aria-label="Count of attachments: 1"' in count_page and b'class="badge-text">1</span>' in count_page
         assert b'minicard-attachment-name' not in count_page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsBadgeAttachmentOnMinicard': False}}])[0] == 200
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAttachmentListOnMinicard': True}}])[0] == 200
