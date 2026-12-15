@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A macOS WebKit test verified that a rebuilt email due at 23:30 UTC is queued for 06:00 UTC the following day when quiet hours run from 22:00 to 06:00.
+
 - WeLite scopes list watchers to the activity board when rebuilding notification plans. Two macOS WebKit tests verified that retry completes when the previous list belongs to another board and still reaches previous-list watchers on the activity board.
 
 - Rebuilt activity emails defer delivery until the end of a configured UTC quiet window. Three macOS WebKit scheduling tests passed, including a daily email moved from 13:37 to 14:00 UTC.
