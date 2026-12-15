@@ -73,6 +73,9 @@ with tempfile.TemporaryDirectory(prefix='wlsjson-',dir=os.environ['TMPDIR']) as 
         encoded=codec(json.dumps({'x':value,'title':'Updated'}),json.dumps(source))
         assert encoded['$s']['p']['x']==schema
         assert oracle_bits(json.dumps(encoded))==oracle_bits(json.dumps(source))
+        replaced=codec('{"x":42}',json.dumps(source))
+        assert replaced['$s']['p']['x']=={'t':'double'}
+        assert oracle_decode(replaced)==replaced
     for value,bits in [(1,'8000000000000000'),('NaN','7ff0000000000000'),
                        (0,'800000000000000g'),(0,'800000000000000')]:
         source={'$s':{'$k':['x'],'p':{'x':{'t':'double','bits':bits}}},'x':value}

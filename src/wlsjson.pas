@@ -317,6 +317,10 @@ begin
   end;
   if (Value.JSONType in [jtString,jtNumber,jtBoolean,jtNull]) and ScalarFits(Value,OldSchema) then
     Exit(TJSONObject(OldSchema.Clone));
+  // A finite replacement keeps the old double type without its special bits.
+  if (Kind(OldSchema)='double') and (Field(OldSchema,'bits')<>nil) and
+    (Value.JSONType=jtNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) then
+    Exit(TJSONObject.Create(['t','double']));
   case Value.JSONType of
     jtNull:Name:='null';jtBoolean:Name:='bool';jtString:Name:='string';
     jtNumber:if (TJSONNumber(Value).NumberType=ntFloat) and not

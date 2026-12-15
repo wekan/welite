@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Replacing a FerretDB negative zero or NaN with a finite number keeps its BSON double type and removes the old special bits. The SJSON suite passed against the FerretDB oracle and both SQLite backends.
+
 - The SJSON regression verifies that updating another field preserves negative-zero and NaN bits exactly, and rejects malformed or mismatched double metadata. The FerretDB oracle and linked and CLI SQLite tests passed.
 
 - The SJSON and live FerretDB root tests report an unsupported SQLite CLI before building fixtures. Both diagnosed macOS system SQLite’s disabled extension loading, and the SJSON suite passed with the extension-enabled CLI.
