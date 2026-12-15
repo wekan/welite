@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board Table rejects moves to a list belonging to another swimlane. Shared list headers keep lists selectable across swimlanes. The shared macOS WebKit test verified a valid cross-swimlane move and rejection of a mismatched destination without moving the card. [Shared test](https://github.com/wekan/weddy/commit/de1ab1b9871b3bfb04439088790b06526efff5c9).
+
 - The shared macOS WebKit test verified that moving a card to another list from Board Table updates its saved destination and preserves the current search. [Shared test](https://github.com/wekan/weddy/commit/5be32acf04e944c9884bd05015f6ff15676f97c5).
 
 - The shared macOS WebKit test verified that Board Table creates a card in the selected list and swimlane and preserves the current table search. [Shared test](https://github.com/wekan/weddy/commit/f422baa7d762928309e1b894463447514ce07f85).

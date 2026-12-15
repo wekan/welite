@@ -9490,7 +9490,8 @@ begin
     Scope+' ORDER BY '+Order+' LIMIT '+IntToStr(PageSize)+' OFFSET '+IntToStr((Int64(PageNumber)-1)*PageSize)+';');
   if Writable then
   begin
-    Lists:=Db.Query('SELECT id,title,COALESCE(swimlaneId,'''') FROM lists WHERE boardId='+QuotedStr(BoardId)+
+    Lists:=Db.Query('SELECT id,title,'+IfThen(BoardSettingFlag(Db,BoardId,'sharedListHeaders',False),
+      QuotedStr(''),'COALESCE(swimlaneId,'''')')+' FROM lists WHERE boardId='+QuotedStr(BoardId)+
       ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
     Swimlanes:=Db.Query('SELECT id,title FROM swimlanes WHERE boardId='+QuotedStr(BoardId)+
       ' AND archived=0 ORDER BY sort,id;');
@@ -19765,7 +19766,17 @@ begin
   else if Action = 'move-card' then
   begin
     DestinationBoard := Request.ContentFields.Values['boardId'];
-    if (DestinationBoard <> '') and (DestinationBoard <> BoardId) then
+    if (Request.ContentFields.Values['returnTable']='1') and
+      (((DestinationBoard <> '') and (DestinationBoard <> BoardId)) or
+       (Length(T.Db.Query('SELECT 1 FROM lists WHERE boardId='+QuotedStr(BoardId)+
+         ' AND id='+QuotedStr(Request.ContentFields.Values['listId'])+' AND archived=0 AND deletedAt IS NULL'+
+         IfThen(BoardSettingFlag(T.Db,BoardId,'sharedListHeaders',False),'',
+           ' AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId='+QuotedStr(Request.ContentFields.Values['swimlaneId'])+')')+';'))=0)) then
+    begin
+      Code := 400;
+      Error := 'Choose an active list in the selected swimlane';
+    end
+    else if (DestinationBoard <> '') and (DestinationBoard <> BoardId) then
       Code := MoveCardToAnotherBoard(T.Db, S.UserId, BoardId, CardId, DestinationBoard,
         Request.ContentFields.Values['swimlaneId'], Request.ContentFields.Values['listId'],
         Request.ContentFields.Values['reason'], Error)
