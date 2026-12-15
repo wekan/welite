@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The portable String Template matcher preserves enclosing and branch-specific named captures when nested alternatives share variable-width newline delimiters (`\R`). Both Pascal harness modes verified mixed LF and CRLF input and preservation of unmatched input.
+- The portable String Template matcher preserves enclosing and branch-specific named captures when nested alternatives share variable-width newline delimiters (`\R`). Both Pascal harness modes verified mixed LF and CRLF input and preservation of unmatched input. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/67c0de07d6f31fa784f1a8c692b0264f1f0de817).
 
 - Global multiline String Template replacements preserve both the enclosing named capture and each branch’s named capture when the group is surrounded by CRLF delimiters. The normal and portable Pascal harnesses passed. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/7c3683c206d9ad7b81af81dc59a694df2ebfecef).
 
