@@ -9417,10 +9417,10 @@ begin
 end;
 
 function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter,UserId:string; Query:TStrings; Writable:Boolean):string;
-const Keys:array[0..7] of string=('title','list','swimlane','card-start','card-due','members','assignees','labels');
-  Columns:array[0..7] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt','memberNames COLLATE NOCASE','assigneeNames COLLATE NOCASE','labelNames COLLATE NOCASE');
+const Keys:array[0..9] of string=('title','list','swimlane','card-start','card-due','members','assignees','labels','card-received','card-end');
+  Columns:array[0..9] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt','memberNames COLLATE NOCASE','assigneeNames COLLATE NOCASE','labelNames COLLATE NOCASE','c.receivedAt','c.endAt');
   PageSize=25;
-var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope,ReturnFields:string; Grouped,CanEditDates,AllowsStart,AllowsDue:Boolean;
+var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope,ReturnFields:string; Grouped,CanEditDates,AllowsStart,AllowsDue,AllowsReceived,AllowsEnd:Boolean;
   I,J,Column,PageNumber,TotalPages:Integer;
   function Param(const Name:string):string;
   begin
@@ -9460,6 +9460,8 @@ begin
   CanEditDates:=Writable and BoardCanEditCardText(Db,UserId,BoardId);
   AllowsStart:=BoardAllows(Db,BoardId,'allowsStartDate');
   AllowsDue:=BoardAllows(Db,BoardId,'allowsDueDate');
+  AllowsReceived:=BoardAllows(Db,BoardId,'allowsReceivedDate');
+  AllowsEnd:=BoardAllows(Db,BoardId,'allowsEndDate');
   Grouped:=Param('tableGroup')='1';
   Search:=Trim(Param('tableSearch'));
   Base:=Route+'?view=table';
@@ -9504,7 +9506,7 @@ begin
     'FROM card_assignees a JOIN users u ON u.id=a.userId WHERE a.cardId=c.id ORDER BY name,u.id)),'''') AS assigneeNames,'+
     'COALESCE((SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name '+
     'FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId '+
-    'WHERE cl.cardId=c.id ORDER BY name,bl.id)),'''') AS labelNames,sw.id,l.id '+
+    'WHERE cl.cardId=c.id ORDER BY name,bl.id)),'''') AS labelNames,sw.id,l.id,COALESCE(c.receivedAt,''''),COALESCE(c.endAt,'''') '+
     Scope+' ORDER BY '+Order+' LIMIT '+IntToStr(PageSize)+' OFFSET '+IntToStr((Int64(PageNumber)-1)*PageSize)+';');
   if Writable then
   begin
@@ -9550,7 +9552,7 @@ begin
     Lane:=Row[9];
     if Grouped and (Lane<>GroupKey) then
     begin
-      Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="'+IfThen(Writable,'9','8')+'">'+E(Row[3])+'</th></tr>';
+      Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="'+IfThen(Writable,'11','10')+'">'+E(Row[3])+'</th></tr>';
       GroupKey:=Lane;
     end;
     Result:=Result+'<tr><td class="table-view-cell-card-title" title="'+HtmlAttr(Row[1])+'"><a href="'+
@@ -9561,6 +9563,8 @@ begin
     Result:=Result+DateCell(Row[0],'start','editCardStartDatePopup-title','now',Row[4],AllowsStart)+
       DateCell(Row[0],'due','editCardDueDatePopup-title','17:00',Row[5],AllowsDue);
     for J:=6 to 8 do Result:=Result+'<td class="table-view-secondary-column">'+E(Row[J])+'</td>';
+    Result:=Result+DateCell(Row[0],'received','editCardReceivedDatePopup-title','now',Row[11],AllowsReceived)+
+      DateCell(Row[0],'end','editCardEndDatePopup-title','now',Row[12],AllowsEnd);
     if Writable then
       Result:=Result+'<td><details><summary>'+E(Words.Text('move','Move'))+'</summary>'+
         '<form class="js-table-view-move-card" method="post" action="/b/'+HtmlAttr(HTTPEncode(BoardId))+

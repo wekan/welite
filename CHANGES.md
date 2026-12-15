@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board Table has sortable Received and End columns with inline date pickers. Two shared macOS WebKit tests passed on both apps, verifying that all four date fields can be set and cleared without losing the search and that narrow screens hide the date columns. [Shared test](https://github.com/wekan/weddy/commit/0456ce29770169991016c7ec17943c7e6bde519a).
+
 - Board Table can set and clear Start and Due dates using the card date picker. The shared macOS WebKit test passed on both apps and verified that changes persist and the active search survives. [Shared test](https://github.com/wekan/weddy/commit/6cec7c2c4ef0984cd37c36aa10decd1dfc8ec7fe).
 
 - Board Table hides date, member, assignee, and label columns at widths up to 800 pixels. The shared macOS WebKit test passed on both apps and verified that title, list, swimlane, and move controls stay visible and that widening the viewport restores the columns without clearing title wrapping. [Shared test](https://github.com/wekan/weddy/commit/effddd814263406a99e8082ed873cbeff7844c06).
