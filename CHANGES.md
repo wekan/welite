@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared Linear CSV audit passed on macOS WebKit without retries. It verified that export retains the source cycle number, names the invalid start date in the import report, preserves the valid end date, and omits both dates for a reversed range. [Shared test](https://github.com/wekan/weddy/commit/28ecaf3502c1fd8c66499ea706e18e02b88a4828).
+
 - Two shared export-menu audits passed in macOS WebKit without retries. They verified that external formats export active-board content, reject unrelated users, and that Jira exports honor the selected issue fields. [Shared tests](https://github.com/wekan/weddy/commit/28d3f16123fca6f972eab9c6c019db52a776a7b9).
 
 - The shared macOS WebKit test verified that a Trello ZIP with two boards shows a link to each imported board and that each board exports only its own bytes for a same-named attachment. [Shared test](https://github.com/wekan/weddy/commit/b2dd1020b783026505db4ea7d92c106441479840).
