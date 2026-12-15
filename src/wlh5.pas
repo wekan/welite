@@ -5949,7 +5949,7 @@ begin
   if StartsStr('/cdn/storage/avatars/', Avatar) or StartsStr('/cfs/files/avatars/', Avatar) then
     Result := Result + '<img class="avatar avatar-image" src="' + HtmlAttr(Avatar) + '" alt="' + HtmlAttr(Name) + '">'
   else
-    Result := Result + '<span class="member-initials">' + E(PersonInitials(Initials, Name)) + '</span>';
+    Result := Result + '<span class="member-initials" role="img" aria-label="' + HtmlAttr(Name) + '">' + E(PersonInitials(Initials, Name)) + '</span>';
   Result := Result + '</span>';
 end;
 
@@ -6933,16 +6933,16 @@ begin
     begin
       Line := MinicardPeople(Db, PeopleBoard, RequesterIDs, 'requester');
       if (Line <> '') or (RequesterText <> '') then
-        Result := Result + '<div class="minicard-requested-by" title="' + HtmlAttr(Words.Text('requested-by', 'Requested By')) +
-          '"><i class="fa fa-shopping-cart"></i>' + Line + IfThen(RequesterText <> '', '<span>' + E(RequesterText) + '</span>', '') + '</div>';
+        Result := Result + '<div class="minicard-requested-by" role="group" aria-label="' + HtmlAttr(Words.Text('requested-by', 'Requested By')) +
+          '" title="' + HtmlAttr(Words.Text('requested-by', 'Requested By')) + '"><i class="fa fa-shopping-cart" aria-hidden="true"></i>' + Line + IfThen(RequesterText <> '', '<span>' + E(RequesterText) + '</span>', '') + '</div>';
     end;
     Piece('requestedBy');
     if Shows.AssignedBy then
     begin
       Line := MinicardPeople(Db, PeopleBoard, AssignerIDs, 'assigner');
       if (Line <> '') or (AssignerText <> '') then
-        Result := Result + '<div class="minicard-assigned-by" title="' + HtmlAttr(Words.Text('assigned-by', 'Assigned By')) +
-          '"><i class="fa fa-user-plus"></i>' + Line + IfThen(AssignerText <> '', '<span>' + E(AssignerText) + '</span>', '') + '</div>';
+        Result := Result + '<div class="minicard-assigned-by" role="group" aria-label="' + HtmlAttr(Words.Text('assigned-by', 'Assigned By')) +
+          '" title="' + HtmlAttr(Words.Text('assigned-by', 'Assigned By')) + '"><i class="fa fa-user-plus" aria-hidden="true"></i>' + Line + IfThen(AssignerText <> '', '<span>' + E(AssignerText) + '</span>', '') + '</div>';
     end;
     Piece('assignedBy');
     if Shows.Creator then

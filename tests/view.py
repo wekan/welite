@@ -1241,7 +1241,7 @@ def http_checks(server, tmp, backend):
         card_set(color='green', requestedBy='Requester <x>')
         page = shown()
         assert b'class="minicard minicard-green"' in page and b'card-details-header card-details-green' in opened()
-        assert b'class="minicard-requested-by"' in page and b'Requester &lt;x&gt;' in page and b'Requester <x>' not in page
+        assert b'class="minicard-requested-by" role="group" aria-label="Requested By"' in page and b'Requester &lt;x&gt;' in page and b'Requester <x>' not in page
         card_set(color='green" onmouseover="x')
         page = shown()
         assert b'onmouseover' not in page and b'minicard-green' not in page
@@ -1286,6 +1286,8 @@ def http_checks(server, tmp, backend):
         card_set(spentTime=0, isOvertime=0)
         card_set(assignedBy='Assignment <desk>', extra_json=json.dumps({'assigners': [login['id'], outsider_id]}))
         page = shown()
+        assert b'class="minicard-assigned-by" role="group" aria-label="Assigned By"' in page
+        assert b'class="member-initials" role="img" aria-label="owner"' in page
         assert b'Assignment &lt;desk&gt;' in page and page.count(b'class="member minicard-assigner"') == 1
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAssignedByOnMinicard': False}}])[0] == 200
         assert b'class="minicard-assigned-by"' not in shown()
@@ -3735,7 +3737,7 @@ def http_checks(server, tmp, backend):
         board_db("UPDATE boards SET settings_json=json_set(settings_json,'$.allowsCommentsOnMinicard',json('true'),"
                  "'$.allowsDueCompleteOnMinicard',json('true')) WHERE id=?", board_id)
         page = mini()
-        assert b'<div class="minicard-assignees js-minicard-assignees"><span class="member" title="Renamed &lt;Worker&gt;"><span class="member-initials">RW</span></span>' in page
+        assert b'<div class="minicard-assignees js-minicard-assignees"><span class="member" title="Renamed &lt;Worker&gt;"><span class="member-initials" role="img" aria-label="Renamed &lt;Worker&gt;">RW</span></span>' in page
         assert b'<span class="minicard-comment-text">Zebra quartz</span>' in page and page.count(b'class="minicard-comment"') >= 3
         toggle = ('class="minicard-complete-toggle js-toggle-card-complete" href="#" data-card="%s" data-complete="true"' % card_id).encode()
         assert toggle in page and toggle not in mini(worker), 'not for a Worker'
