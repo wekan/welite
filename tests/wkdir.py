@@ -583,6 +583,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         member_url = archive_url + '&member=Example.png'
         status, _, complete_member = request('GET', member_url)
         assert status == 200 and len(complete_member) > 5
+        status, headers, head = request('HEAD', member_url, extra_headers={'Range': 'bytes=0-1'})
+        assert status == 200 and head == b'' and headers['Content-Length'] == str(len(complete_member))
+        assert headers['Accept-Ranges'] == 'bytes' and 'Content-Range' not in headers
+
         status, headers, partial_member = request('GET', member_url, extra_headers={'Range': 'bytes=-5'})
         assert status == 206 and partial_member == complete_member[-5:]
         assert headers['Content-Range'] == (
@@ -707,7 +711,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         grain_download = '/wekan/file?' + grain_board + '&file=a1'
-        status, headers, head = request('HEAD', grain_download)
+        status, headers, head = request('HEAD', grain_download, extra_headers={'Range': 'bytes=0-1'})
         assert status == 200 and head == b'', (backend, status)
         assert headers['Content-Length'] == str(len(wkfix.TEXT))
         assert headers['Accept-Ranges'] == 'bytes'
@@ -788,6 +792,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, headers, partial_avatar = request('GET', nested_avatar, extra_headers={'Range': 'bytes=0-7'})
         assert status == 206 and partial_avatar == wkfix.PNG[:8]
         assert headers['Content-Range'] == f'bytes 0-7/{len(wkfix.PNG)}'
+        status, headers, head = request('HEAD', nested_avatar, extra_headers={'Range': 'bytes=0-1'})
+        assert status == 200 and head == b'' and headers['Content-Length'] == str(len(wkfix.PNG))
+        assert headers['Accept-Ranges'] == 'bytes' and 'Content-Range' not in headers
+
 
         for backup in ('grain-wrapped-files.zip', 'grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip', 'grain-streamed.zip', 'grain-zip64-members.zip', 'grain-zip64-directory.zip', 'grain-with-comment.zip', 'grain-long-comment.zip'):
             wrapped_avatars = grain_files.replace('grain-files.zip', backup)

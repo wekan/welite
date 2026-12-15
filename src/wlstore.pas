@@ -196,7 +196,8 @@ begin
   if Request <> nil then
   begin
     Response.SetCustomHeader('Accept-Ranges', 'bytes');
-    if Request.GetHeader(hhIfRange) = '' then RangeHeader := Request.GetHeader(hhRange);
+    if (Request.Method = 'GET') and (Request.GetHeader(hhIfRange) = '') then
+      RangeHeader := Request.GetHeader(hhRange);
   end;
   SendDownload(Response,Stream,Name,PreviewType,RangeHeader);
 end;
@@ -238,8 +239,8 @@ begin
   if Request<>nil then
   begin
     Response.SetCustomHeader('Accept-Ranges','bytes');
-    if (Request.GetHeader(hhIfRange)='') or
-       (Revalidate and (Request.GetHeader(hhIfRange)=Tag)) then
+    if (Request.Method='GET') and ((Request.GetHeader(hhIfRange)='') or
+       (Revalidate and (Request.GetHeader(hhIfRange)=Tag))) then
       RangeHeader:=Request.GetHeader(hhRange);
   end;
   SendDownload(Response,Stream,Name,PreviewType,RangeHeader);
