@@ -9562,6 +9562,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   ListCountLimit: Double;
   ParentUnused: Boolean;
   LabelBoard, LabelCard, MemberBoard, MemberCard: string;
+  Place: string; PlaceRows: TWLRows;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, CanEditLabels, ShowLabels, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, TableView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, DefaultWidth: Int64;
@@ -10348,6 +10349,18 @@ begin
         MinicardStickers(Db, S.UserId, BoardId, CardId, True, True), '') +
       IfThen(BoardSettingFlag(Db, BoardId, 'allowsDescriptionBadgeOnCard', False) and (Trim(Card[0][1]) <> ''),
         '<i class="fa fa-file-text-o card-details-description-badge" title="' + HtmlAttr(Words.Text('description', 'Description')) + '"></i>', '');
+    if (Card[0][14] = 'cardType-linkedCard') and BoardAllows(Db, BoardId, 'allowsLocation') and
+      ViewCardSource(Db, BoardId, CardId, MemberBoard, MemberCard) and
+      (BoardCanRead(Db, S.UserId, MemberBoard) or
+        (AssignedOnlyMember(Db, S.UserId, MemberBoard) and CardAssignedTo(Db, S.UserId, MemberBoard, MemberCard))) then
+    begin
+      PlaceRows := Db.Query('SELECT CASE WHEN json_valid(extra_json) THEN json_extract(extra_json,''$.locations'') END,' +
+        'COALESCE(NULLIF(locationName,''''),locationAddress,'''') FROM cards WHERE id=' + QuotedStr(MemberCard) +
+        ' AND boardId=' + QuotedStr(MemberBoard) + ';');
+      if Length(PlaceRows) > 0 then
+        for Place in LocationNames(PlaceRows[0][0], PlaceRows[0][1]) do
+          Details := Details + '<span class="card-location">' + E(Place) + '</span>';
+    end;
     // board.pug: the title's editor, opened by its leading part (weddy.js).
     if Writable then
       Details := Details + '<form class="js-card-details-title js-inlined-form is-hidden" method="post" action="/b/' +

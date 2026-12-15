@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Opened linked cards show locations from readable source cards when the board allows locations. The macOS WebKit reload runs verified the source location and sticker in both apps.
+
 - Opened linked cards render stickers from the readable source card when the board allows stickers. The macOS WebKit reload case found the source sticker on the opened card.
 
 - Opened linked cards show member avatars from the source card when the viewer can read it. Both apps passed the shared macOS WebKit regression.
