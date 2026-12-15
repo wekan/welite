@@ -1,5 +1,7 @@
 # ChangeLog
 
+- OpenProject imports can index top-level and embedded sprint and version records without an access violation. The macOS WebKit round trip verified card hierarchy, a single correctly directed blocking relation, and the fixture’s planning metadata. [Shared test](https://github.com/wekan/weddy/commit/764ec086bb3785ebf23dc221bbaff4f8de8dfd68).
+
 - The shared macOS WebKit regression verified that Jira status names matching JavaScript object properties appear as visible list titles and preserve their Scrum categories. It also checked that the valid issue dependency survives import and unmatched issue references are omitted. [Shared test fix](https://github.com/wekan/wekan/commit/eff52c6780f1b5b345afa4a1753501fdaed2769f).
 
 - All seven shared CSV export tests passed in macOS WebKit without retries. They verified public and private column selection across comma, semicolon, and tab delimiters, private-board access checks, and scoped rows from the export menu. [Shared spec](https://github.com/wekan/weddy/commit/199b589).

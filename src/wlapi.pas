@@ -8132,33 +8132,37 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
       AddField('sourceBacklogPosition','OpenProject backlog position','number',Data);
   end;
 
-  procedure IndexPlanningResources(const Kind:string; Resources:TJSONObject);
-  var Identity:TJSONData; EmbeddedRow:TJSONObject; K:Integer; RecordId:string;
-    procedure Keep(Row:TJSONObject);
-    begin
-      if Row=nil then Exit;
-      Identity:=Row.Find('id');
-      if (Identity=nil) or not (Identity.JSONType in [jtString,jtNumber]) then Exit;
-      RecordId:=Identity.AsString;
-      Resources.Delete(RecordId);
-      Resources.Add(RecordId,Row.Clone);
-    end;
-    procedure KeepRows(Collection:TJSONData);
-    var N:Integer;
-    begin
-      if Collection is TJSONObject then Collection:=TJSONObject(Collection).Find('elements');
-      if Collection is TJSONArray then
-        for N:=0 to Collection.Count-1 do
-          if Collection.Items[N] is TJSONObject then Keep(TJSONObject(Collection.Items[N]));
-    end;
+  procedure KeepPlanningResource(Resources,Row:TJSONObject);
+  var Identity:TJSONData; RecordId:string;
   begin
-    if RootEmbedded<>nil then KeepRows(RootEmbedded.Find(Kind+'s'));
+    if Row=nil then Exit;
+    Identity:=Row.Find('id');
+    if (Identity=nil) or not (Identity.JSONType in [jtString,jtNumber]) then Exit;
+    RecordId:=Identity.AsString;
+    Resources.Delete(RecordId);
+    Resources.Add(RecordId,Row.Clone);
+  end;
+
+  procedure KeepPlanningResources(Resources:TJSONObject; Collection:TJSONData);
+  var N:Integer;
+  begin
+    if Collection is TJSONObject then Collection:=TJSONObject(Collection).Find('elements');
+    if Collection is TJSONArray then
+      for N:=0 to Collection.Count-1 do
+        if Collection.Items[N] is TJSONObject then
+          KeepPlanningResource(Resources,TJSONObject(Collection.Items[N]));
+  end;
+
+  procedure IndexPlanningResources(const Kind:string; Resources:TJSONObject);
+  var EmbeddedRow:TJSONObject; K:Integer;
+  begin
+    if RootEmbedded<>nil then KeepPlanningResources(Resources,RootEmbedded.Find(Kind+'s'));
     for K:=0 to Packages.Count-1 do
     begin
       EmbeddedRow:=Obj(Packages.Items[K],'_embedded');
       if EmbeddedRow=nil then Continue;
-      Keep(Obj(EmbeddedRow,Kind));
-      if Kind='version' then KeepRows(EmbeddedRow.Find('targetVersions'));
+      KeepPlanningResource(Resources,Obj(EmbeddedRow,Kind));
+      if Kind='version' then KeepPlanningResources(Resources,EmbeddedRow.Find('targetVersions'));
     end;
   end;
 
