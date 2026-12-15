@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All four shared Recovery cases passed in macOS WebKit without retries on Weddy and WeLite. The added queue test verifies retry preserves lifetime attempts, resets cycle attempts, and records the retry request. Cancellation removes the queued payload, preserves newer mail, and can be replayed safely. [Shared test](https://github.com/wekan/weddy/commit/ba8759603df9247342afd576a90175f0ad096a0b).
+
 - The shared compact email cancellation regression passed without retries on Weddy and WeLite in macOS WebKit. It verifies successful replay, rejection of the same request ID for a different action, and preservation of newer queued mail. [Shared test](https://github.com/wekan/weddy/commit/b8cc5ae5362b0ace9fd62afdba837939948f6f76).
 
 - Email Recovery recognizes compact command receipts written by Weddy. A focused macOS WebKit test verified that replaying a completed compacted cancellation leaves newer mail queued and rejects using the same request ID for a different action.
