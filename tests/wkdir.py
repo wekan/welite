@@ -707,6 +707,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, headers, partial = request('GET', grain_download, extra_headers={'Range': 'bytes=2-6'})
         assert status == 206 and partial == wkfix.TEXT[2:7]
         assert headers['Accept-Ranges'] == 'bytes' and headers['Content-Range'] == f'bytes 2-6/{len(wkfix.TEXT)}'
+        offset = len(wkfix.TEXT) // 2
+        status, headers, remainder = request('GET', grain_download, extra_headers={'Range': f'bytes={offset}-'})
+        assert status == 206 and remainder == wkfix.TEXT[offset:]
+        assert headers['Content-Length'] == str(len(remainder))
+        assert headers['Content-Range'] == f'bytes {offset}-{len(wkfix.TEXT) - 1}/{len(wkfix.TEXT)}'
+
         status, headers, partial = request('GET', grain_download, extra_headers={'Range': 'bytes=999-'})
         assert status == 416 and headers['Content-Range'] == f'bytes */{len(wkfix.TEXT)}' and partial == b''
         status, _, full = request('GET', grain_download, extra_headers={'Range': 'bytes=2-6', 'If-Range': '"old"'})
