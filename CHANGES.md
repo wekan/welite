@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All 22 shared History field tests passed in macOS WebKit on Weddy and WeLite. The run included restoring the minicard list-title preference and checking that an invalid spent-time correction is rejected.
+
 - The strict 8.3 shared-storage HTTP suite passed on macOS with linked and CLI SQLite. Running FerretDB discovered a database provisioned by WeLite, and an API login survived WeLite restart. The suite also verified cookie-free sign-in, short WAL and SHM names, and preservation of an existing native database. The test used matching short-name builds for FerretDB, WeLite and Python SQLite.
 
 - Verified the read-only data-folder suite on macOS with live FerretDB v1 short-name WAL and SHM files and again after FerretDB shutdown. Both WeLite backends used SQLite 3.53.4 built with SQLITE_ENABLE_8_3_NAMES=2. The suite verified unchanged source files. [FerretDB build source](https://github.com/wekan/FerretDB/commit/2b232f17).
