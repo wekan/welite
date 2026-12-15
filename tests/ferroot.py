@@ -96,6 +96,18 @@ with tempfile.TemporaryDirectory(prefix='wlroots-',dir=os.environ['TMPDIR']) as 
                 assert isinstance(unknown['oid'],ObjectId) and isinstance(unknown['timestamp'],Timestamp) and isinstance(unknown['regex'],Regex)
                 assert struct.pack('<d',unknown['zero'])==struct.pack('<d',initial['unknown']['zero']) and unknown['null'] is None,(initial['unknown']['zero'],unknown['zero'])
                 assert board['members']==[{'userId':'member','isActive':True}]
+                nan_value=struct.unpack('<d',bytes.fromhex('420000000000f87f'))[0]
+                assert client.command({'insert':'boards','documents':[
+                    {'_id':'double-edit','title':'Double edit','spentTime':-0.0},
+                    {'_id':'nan-edit','title':'NaN edit','spentTime':nan_value},
+                ]})['n']==2
+                for identity in ('double-edit','nan-edit'):
+                    assert sql(f"UPDATE boards SET spentTime=42 WHERE id={q(identity)};",'exec')=='ok'
+                    updated=client.find('boards',identity)[0]['spentTime']
+                    assert type(updated) is float and updated==42.0,(backend,identity,updated)
+                assert client.command({'delete':'boards','deletes':[
+                    {'q':{'_id':{'$in':['double-edit','nan-edit']}},'limit':0},
+                ]})['n']==2
                 client.command({'update':'boards','updates':[{'q':{'_id':'board'},'u':{'$set':{'title':'FerretDB back'}}}]})
                 assert sql("SELECT title FROM boards WHERE id='board';")==[['FerretDB back']]
                 assert sql("UPDATE lists SET wip_enabled=1,wip_value=8 WHERE id='list';",'exec')=='ok'
