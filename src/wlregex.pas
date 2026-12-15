@@ -1141,6 +1141,8 @@ var
     if OpenAt=0 then Exit;
     repeat
       LeftText:=Copy(Inner,1,OpenAt-1);
+      if Copy(Inner,OpenAt,3)='(?:' then
+        LeftText:=StringReplace(LeftText,#92+'n',#10,[rfReplaceAll]);
       if not IsLiteral(LeftText) then Exit;
       Depth:=1; CloseAt:=OpenAt+1;
       while (CloseAt<=Length(Inner)) and (Depth>0) do

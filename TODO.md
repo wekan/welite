@@ -236,7 +236,7 @@ so a WeKan link opens the same page in WeLite.
   hosts without PCRE2. Extend global captured alternatives to nested
   variable-width branches with deeper internal alternation, and patterns
   beyond the current search budget.
-  Extend cross-line multiline alternatives beyond the nested variable-width branches with a shared newline suffix covered in CHANGES.md.
+  Extend cross-line multiline alternatives beyond the nested variable-width branches with shared newline prefixes and suffixes covered in CHANGES.md.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
   Extend repeat coverage beyond the current subject-length and memory budgets.
