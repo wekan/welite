@@ -1439,7 +1439,13 @@ var
     SkipThrough:=0;
     Marker:=#1;
     while (Marker<#31) and ((Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0)) do Inc(Marker);
-    if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then Exit;
+    if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then
+    begin
+      // ASCII uppercase letters are literal after a dollar in a replacement.
+      Marker:='A';
+      while (Marker<'Z') and ((Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0)) do Inc(Marker);
+      if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then Exit;
+    end;
     AllStartAnchored:=True;
     LineStartAnchored:=True;
     MultilineLines:=Pos('m',Flags)>0;

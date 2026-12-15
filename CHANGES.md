@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Global String Template alternatives can match input containing every control character from 1 through 31 by using an unused ASCII letter as the internal match marker. Both Pascal harness modes verified that the input prefix and a literal trailing dollar are preserved.
+
 - Global String Template alternatives preserve support for long replacement templates when the internal match markers would exceed the template length limit. Both Pascal harness modes verified an replacement at the full 8,192-byte limit.
 
 - The portable String Template matcher now collects the match and its replacement in one search for each global alternative match. Both Pascal harness modes and the shared macOS WebKit regression verified 1,400 multiline replacements. [Shared test](https://github.com/wekan/weddy/commit/417e58f7e74e3e41e8b874a2bb651c4ecf42f902).
