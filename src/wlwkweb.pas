@@ -476,7 +476,8 @@ begin
   if not Start(aRequest, aResponse, P) then Exit;
   if not OpenSite(aRequest, P, Site, DbName, Db) then
   begin
-    Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 404);
+    Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P) +
+      DataLanguagePicker(P, aRequest, '/wekan/boards'), 404);
     Exit;
   end;
   Boards := nil; Cards := TStringList.Create; Files := TStringList.Create;

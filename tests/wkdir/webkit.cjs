@@ -187,6 +187,22 @@ async function check() {
       assert.equal(exportQuery.get('card'), 'export-card');
       assert.equal(await page.locator('html').getAttribute('lang'), 'en');
       assert.match(await page.locator('h1').last().textContent(), /Export card/);
+      await page.goto(start.href);
+      const [missing] = await Promise.all([
+        page.waitForNavigation(),
+        page.locator('a[href*="/wekan/boards?"][href*="domain=nodb.example"]').click(),
+      ]);
+      assert.equal(missing.status(), 404);
+      const missingPicker = page.locator('form[action="/wekan/boards"]').filter({ has: page.locator('select[name="lang"]') });
+      await missingPicker.locator('select').selectOption('en');
+      const [missingEnglish] = await Promise.all([
+        page.waitForNavigation(),
+        missingPicker.locator('input[type="submit"]').click(),
+      ]);
+      assert.equal(missingEnglish.status(), 404);
+      assert.equal(new URL(page.url()).searchParams.get('domain'), 'nodb.example');
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert.match(await page.locator('body').innerText(), /No readable WeKan database was found/);
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only board index keeps its language picker available when the selected domain has no readable database. The cookie-free macOS WebKit suite switched the error from Arabic to English, kept the same domain and verified HTTP 404 in both languages on linked and CLI SQLite.
+
 - The read-only avatar index now has a language picker. The cookie-free macOS WebKit suite switched the grain avatar index to Arabic, kept the same archive selected and downloaded a PNG avatar on both SQLite backends.
 
 - Read-only board export previews and exported card details now offer the language picker. The cookie-free macOS WebKit suite switched an exported card to English and confirmed the same archive and card stayed open with both SQLite backends.
