@@ -309,6 +309,7 @@ Platform and browser claims require testing on those targets.
 - [ ] Complete language selection, translation rendering and RTL behavior.
   Translate remaining validation and error prose, longer instructions, and
   application labels and messages.
+  Verified Corsican and Southern Sotho search help is recorded in [CHANGES.md](CHANGES.md).
   Review the nine low-confidence Acehnese compatibility phrases retained in
   the catalog. They have no direct references in the current Pascal or
   JavaScript UI. Verify RTL behavior on retro browsers.
