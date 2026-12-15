@@ -38,6 +38,9 @@ async function check() {
       await page.goto(start.href);
       const overviewPicker = page.locator('form[action="/wekan"] select[name="lang"]');
       assert.equal(await overviewPicker.inputValue(), 'ar');
+      const overviewAlignments = () => page.locator('table').first().locator('th[scope="col"]')
+        .evaluateAll(cells => cells.map(cell => getComputedStyle(cell).textAlign.replace(/^-webkit-/, '')));
+      assert.deepEqual(await overviewAlignments(), Array(9).fill('right'));
       const pickerBounds = await overviewPicker.boundingBox();
       assert.ok(pickerBounds && pickerBounds.width > 0 && pickerBounds.x >= 0 &&
         pickerBounds.x + pickerBounds.width <= viewport.width, JSON.stringify(pickerBounds));
@@ -55,6 +58,7 @@ async function check() {
       ]);
       assert.equal(await page.locator('html').getAttribute('lang'), 'en');
 
+      assert.deepEqual(await overviewAlignments(), Array(9).fill('left'));
       await page.locator('a[href*="archive=Varmuuskopio"]').click();
       assert.equal(new URL(page.url()).searchParams.get('grain'), 'Varmuuskopio + sää.zip');
       const indexPicker = page.locator('form[action="/wekan/boards"] select[name="lang"]');
