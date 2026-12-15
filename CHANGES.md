@@ -1,6 +1,6 @@
 # ChangeLog
 
-- Missing avatars on read-only data pages offer a language picker that preserves the requested avatar and grain. The HTTP suite verified Arabic and English 404 responses on linked and CLI SQLite.
+- Missing avatars on read-only data pages offer a language picker that preserves the requested avatar and grain. The HTTP suite verified Arabic and English 404 responses on linked and CLI SQLite. macOS WebKit submitted the picker at 320 by 480 with JavaScript disabled and no cookies, keeping the same avatar, grain and 404 status.
 
 - Read-only exported-board previews align column headings to the right in Arabic and to the left in English. The HTTP suite verified the corner and list headings with both SQLite backends. macOS WebKit verified the rendered headings at 320 by 480 with JavaScript disabled and no cookies.
 

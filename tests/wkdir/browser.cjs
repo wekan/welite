@@ -196,6 +196,22 @@ async function check() {
       assert.equal(avatar.status(), 200);
       assert.deepEqual((await avatar.body()).subarray(0, 8), Buffer.from('89504e470d0a1a0a', 'hex'));
 
+      const missingAvatarURL = new URL(avatarLink, page.url());
+      missingAvatarURL.searchParams.set('avatar', 'a1');
+      missingAvatarURL.searchParams.set('lang', 'ar');
+      assert.equal((await page.goto(missingAvatarURL.href)).status(), 404);
+      const missingAvatarPicker = page.locator('form[action="/wekan/avatars"]');
+      await missingAvatarPicker.locator('select[name="lang"]').selectOption('en');
+      const [missingAvatarResponse] = await Promise.all([
+        page.waitForNavigation(),
+        missingAvatarPicker.locator('input[type="submit"]').click(),
+      ]);
+      assert.equal(missingAvatarResponse.status(), 404);
+      const missingAvatarQuery = new URL(page.url()).searchParams;
+      assert.equal(missingAvatarQuery.get('avatar'), 'a1');
+      assert.equal(missingAvatarQuery.get('grain'), missingAvatarURL.searchParams.get('grain'));
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+
       await page.goto(start.href);
       await page.locator('a[href*="archive=Example"][href*="board.zip"]').first().click();
       const arabicExport = await headingAlignments();
