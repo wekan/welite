@@ -808,6 +808,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         for _ in range(65):
             digest.update(b'x' * (1024 * 1024))
         assert actual == digest.digest()
+        status, headers, tail = request('GET', large_url + '&member=large.bin',
+                                        extra_headers={'Range': 'bytes=-16'})
+        assert status == 206 and tail == b'x' * 16
+        assert headers['Content-Length'] == '16'
+        assert headers['Content-Range'] == f'bytes {length - 16}-{length - 1}/{length}'
+
         bad_crc_url = '/wekan/archive?' + urlencode(dict(root='0', archive='bad-crc.zip', sessionId=admin))
         assert request('GET', bad_crc_url)[0] == 200
         assert request('GET', bad_crc_url + '&member=damaged.bin')[0] == 404
