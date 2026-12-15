@@ -895,7 +895,7 @@ end;
 function FocalboardBoard(Board:TJSONObject):string;
 var Output,Statuses,LabelOptions,UserNames,LabelNames,ListNames:TStringList;
   Cards,Comments,Items,Properties,Contents,Order,Ids,Picked:TJSONArray;
-  Card,Row,Fields,PropertyValues,DateRange,Header:TJSONObject;
+  Card,Row,Fields,PropertyValues,DateRange,Header,SprintNames:TJSONObject;
   BoardId,CardId,SourceId,Name,Key,Text,Author:string;
   NowMs,Created,Due,Start,CommentDate:Int64;
   I,J:Integer;
@@ -956,6 +956,7 @@ var StatusId,LabelsId,DueId:string;
 begin
   Output:=TStringList.Create; Statuses:=TStringList.Create; LabelOptions:=TStringList.Create;
   UserNames:=TStringList.Create; LabelNames:=TStringList.Create; ListNames:=TStringList.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     Output.LineBreak:=#10;
     Statuses.CaseSensitive:=True; LabelOptions.CaseSensitive:=True;
@@ -1038,7 +1039,7 @@ begin
       Fields:=TJSONObject.Create(['icon','','properties',PropertyValues,'contentOrder',Order,'isTemplate',False]);
       Contents:=TJSONArray.Create;
       try
-        Text:=Card.Get('description','');
+        Text:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
         if Text<>'' then AddContent(BlockId('a',CardId), 'text',Text,TJSONObject.Create);
         for J:=0 to Items.Count-1 do
         begin
@@ -1064,7 +1065,7 @@ begin
     end;
     Result:=Output.Text;
   finally
-    ListNames.Free; LabelNames.Free; UserNames.Free; LabelOptions.Free; Statuses.Free; Output.Free;
+    SprintNames.Free; ListNames.Free; LabelNames.Free; UserNames.Free; LabelOptions.Free; Statuses.Free; Output.Free;
   end;
 end;
 
