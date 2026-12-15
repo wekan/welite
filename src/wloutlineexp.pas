@@ -3643,10 +3643,10 @@ begin
 end;
 
 function OrgModeBoard(Board: TJSONObject): string;
-var Lines, ListNames, LabelNames, ListTitles: TStringList;
+var Lines, ListNames, LabelNames, ListTitles, ReleaseIds: TStringList;
   Spaces, ClosedList, PropertySeparators: TRegExpr;
   Lists, Cards, CardLabels, Checklists, Items, Fields, Values, Options: TJSONArray;
-  Card, Checklist, Item, Field, Entry, Settings, SprintNames: TJSONObject;
+  Card, Checklist, Item, Field, Entry, Settings, SprintNames, ReleaseNames: TJSONObject;
   Value: TJSONData;
   ListTitle, Title, Tag, Tags, Priority, State, Plan, Stamp, Repeater, Description, Line, Name, FieldText: string;
   I, J, K, N, L, FirstItem, PropertyStart: Integer;
@@ -3674,6 +3674,8 @@ begin
   ClosedList := TRegExpr.Create(TerminalList);
   PropertySeparators := TRegExpr.Create('(' + WhiteSpace + '|:)+');
   SprintNames := ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     ListNames.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
@@ -3789,7 +3791,7 @@ begin
           Lines.Insert(PropertyStart, '   :PROPERTIES:');
           Lines.Add('   :END:');
         end;
-        Description := AppendExportSprint(Card.Get('description',''),Card,SprintNames);
+        Description := Card.Get('description','');
         if Description <> '' then
         begin
           Description := StringReplace(Description, #13#10, #10, [rfReplaceAll]);
@@ -3797,6 +3799,7 @@ begin
           for Line in Description.Split([#10]) do
             if Line = '' then Lines.Add('') else Lines.Add('   ' + Line);
         end;
+        AddTextPlanning(Lines,Card,SprintNames,ReleaseNames,ReleaseIds,'   ');
         for K := 0 to Checklists.Count - 1 do
         begin
           Checklist := Checklists.Objects[K];
@@ -3818,7 +3821,7 @@ begin
     Lines.LineBreak := #10;
     Result := Lines.Text;
   finally
-    SprintNames.Free;
+    ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
     PropertySeparators.Free;
     ClosedList.Free;
     Spaces.Free;
