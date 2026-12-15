@@ -2758,7 +2758,7 @@ end;
 // - and each field of the card the user may see, with its cardCustomField-*
 // editor, whose fields are on the page only while it is open.
 function CustomFieldsSection(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, CardId: string;
-  Writable: Boolean; LinkedTemplateView: Boolean = False): string;
+  Writable: Boolean; LinkedReadOnlyView: Boolean = False): string;
 var R, Items: TWLRows; i, j: Integer; Id, Name, Kind, Value, Shown, Action, Editor, Body, Close, Copy_: string;
   Editable, Checked: Boolean; Parsed: TJSONData; Arr: TJSONArray;
   function ItemName(const ItemId: string): string;
@@ -2769,16 +2769,16 @@ var R, Items: TWLRows; i, j: Integer; Id, Name, Kind, Value, Shown, Action, Edit
   end;
 begin
   Result := '';
-  if not ((Writable or LinkedTemplateView) and BoardAllows(Db, BoardId, 'allowsCustomFields')) then Exit;
+  if not ((Writable or LinkedReadOnlyView) and BoardAllows(Db, BoardId, 'allowsCustomFields')) then Exit;
   R := Db.Query('SELECT f.id,f.name,f.type,COALESCE(v.value,''''),COALESCE(f.currencyCode,''''),' +
     'COALESCE(f.stringtemplateFormat,''%{value}''),COALESCE(f.stringtemplateSeparator,'' '') FROM card_custom_field_values v ' +
     'JOIN custom_fields f ON f.id=v.customFieldId JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
     QuotedStr(BoardId) + ' WHERE v.cardId=' + QuotedStr(CardId) + ' AND ' +
-    FieldCardKindExpression('f.id', 'v.cardId') + IfThen(LinkedTemplateView, ' AND f.type=''stringtemplate''', '') + ' ORDER BY f.sort IS NOT NULL,f.sort,f.createdAt,f.id;');
+    FieldCardKindExpression('f.id', 'v.cardId') + ' ORDER BY f.sort IS NOT NULL,f.sort,f.createdAt,f.id;');
   Result := '<div class="card-details-group card-details-group-custom-fields">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="customFields"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
     '<i class="fa fa-caret-down"></i><i class="fa fa-list-alt"></i> ' + E(Words.Text('custom-fields', 'Custom Fields')) +
-    '</button>' + IfThen(not LinkedTemplateView, '<a class="card-details-section-menu js-open-custom-fields-settings" href="#" title="' +
+    '</button>' + IfThen(not LinkedReadOnlyView, '<a class="card-details-section-menu js-open-custom-fields-settings" href="#" title="' +
     HtmlAttr(Words.Text('custom-fields', 'Custom Fields')) + '" aria-label="' + HtmlAttr(Words.Text('custom-fields', 'Custom Fields')) +
     '"><i class="fa fa-navicon"></i></a><button class="custom-fields-layout-toggle js-section-open-only" id="toggleCustomFieldsGridButton" ' +
     'type="button" title="' + HtmlAttr(Words.Text('change', 'Change') + ' ' + Words.Text('custom-fields', 'Custom Fields') + ' ' +
