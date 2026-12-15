@@ -370,11 +370,11 @@ begin
   for I := 0 to High(Roots) do
   begin
     Body := Body + '<h2>' + W(P, 'path', 'Path') + ': ' + HtmlEncode(Roots[I]) + '</h2>' +
-      '<table border="1" cellpadding="4" cellspacing="0"><tr><th>' + W(P, 'domain', 'Domain') + '</th><th>' +
-      W(P, 'continuous-backup-database', 'Database') + '</th><th>' + W(P, 'boards', 'Boards') + '</th><th>' +
-      W(P, 'cards', 'Cards') + '</th><th>' + W(P, 'attachments', 'Attachments') + '</th><th>' +
-      W(P, 'total-size', 'Total Size') + '</th><th>' + W(P, 'continuous-backup-database', 'Database') + ': ' +
-      W(P, 'size-bytes', 'Size (bytes)') + '</th><th>' + W(P, 'cloud-start-date', 'Start Date') + '</th><th>' +
+      '<table border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' + W(P, 'domain', 'Domain') + '</th><th scope="col">' +
+      W(P, 'continuous-backup-database', 'Database') + '</th><th scope="col">' + W(P, 'boards', 'Boards') + '</th><th scope="col">' +
+      W(P, 'cards', 'Cards') + '</th><th scope="col">' + W(P, 'attachments', 'Attachments') + '</th><th scope="col">' +
+      W(P, 'total-size', 'Total Size') + '</th><th scope="col">' + W(P, 'continuous-backup-database', 'Database') + ': ' +
+      W(P, 'size-bytes', 'Size (bytes)') + '</th><th scope="col">' + W(P, 'cloud-start-date', 'Start Date') + '</th><th scope="col">' +
       W(P, 'cloud-end-date', 'End Date') + '</th></tr>';
     Shown := False;
     for Site in Sites do
@@ -473,9 +473,9 @@ begin
           else Body := Body + ' ' + Link(P, '/wekan/boards', SiteQuery(Site, Name), Name);
         Body := Body + '</p>';
       end;
-      Body := Body + '<table border="1" cellpadding="4" cellspacing="0"><tr><th>' + W(P, 'board', 'Board') +
-        '</th><th>' + W(P, 'type', 'Type') + '</th><th>' + W(P, 'members', 'Members') + '</th><th>' +
-        W(P, 'cards', 'Cards') + '</th><th>' + W(P, 'attachments', 'Attachments') + '</th><th>' +
+      Body := Body + '<table border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' + W(P, 'board', 'Board') +
+        '</th><th scope="col">' + W(P, 'type', 'Type') + '</th><th scope="col">' + W(P, 'members', 'Members') + '</th><th scope="col">' +
+        W(P, 'cards', 'Cards') + '</th><th scope="col">' + W(P, 'attachments', 'Attachments') + '</th><th scope="col">' +
         W(P, 'total-size', 'Total Size') + '</th></tr>';
       for I := 0 to Boards.Count - 1 do
       begin

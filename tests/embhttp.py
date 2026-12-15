@@ -187,6 +187,8 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                     catalog = json.loads((root / 'i18n/data' / (language + '.jsn')).read_text())
                     assert (b'dir="rtl"' in body) == (direction == 'rtl'), language
                     assert catalog['wekan-data-no-database'].encode() in body
+                    domain_label = catalog['domain'].encode()
+                    assert b'<th scope="col">' + domain_label + b'</th>' in body
                     domain_url, = [url for url in links(body)
                                    if urlsplit(url).path == '/wekan/boards'
                                    and parse_qs(urlsplit(url).query).get('domain') == ['missing.example']]
