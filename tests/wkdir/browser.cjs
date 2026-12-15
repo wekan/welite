@@ -2,6 +2,10 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const playwright = require(process.env.WELITE_WKDIR_PLAYWRIGHT);
 const engine = process.env.WELITE_WKDIR_BROWSER || 'webkit';
+const dimensions = /^(\d+)x(\d+)$/.exec(process.env.WELITE_WKDIR_VIEWPORT || '320x480');
+assert.ok(dimensions, 'Viewport must be WIDTHxHEIGHT');
+const viewport = { width: Number(dimensions[1]), height: Number(dimensions[2]) };
+assert.ok(viewport.width > 0 && viewport.height > 0, 'Viewport dimensions must be positive');
 assert.ok(['webkit', 'chromium', 'firefox'].includes(engine), 'Unknown browser: ' + engine);
 
 async function check() {
@@ -26,7 +30,7 @@ async function check() {
     try {
       const context = await browser.newContext({
         javaScriptEnabled: false,
-        viewport: { width: 320, height: 480 },
+        viewport,
       });
       const page = await context.newPage();
       const start = new URL(upstream);
@@ -36,7 +40,7 @@ async function check() {
       assert.equal(await overviewPicker.inputValue(), 'ar');
       const pickerBounds = await overviewPicker.boundingBox();
       assert.ok(pickerBounds && pickerBounds.width > 0 && pickerBounds.x >= 0 &&
-        pickerBounds.x + pickerBounds.width <= 320, JSON.stringify(pickerBounds));
+        pickerBounds.x + pickerBounds.width <= viewport.width, JSON.stringify(pickerBounds));
       assert.equal(await overviewPicker.locator('option[value="en"]').getAttribute('lang'), 'en');
       assert.equal(await overviewPicker.locator('option[value="ar"]').getAttribute('lang'), 'ar');
       assert.equal(await overviewPicker.locator('option[value="ar"]').getAttribute('dir'), 'rtl');
@@ -103,7 +107,7 @@ async function check() {
       await preview.waitFor({ state: 'visible' });
       const bounds = await preview.boundingBox();
       assert.ok(bounds && bounds.width > 0 && bounds.height > 0);
-      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320, JSON.stringify(bounds));
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= viewport.width, JSON.stringify(bounds));
       const picker = page.locator('form[action="/wekan/file"]').filter({ has: page.locator('select[name="lang"]') });
       assert.equal(await picker.locator('select').inputValue(), 'ar');
       await picker.locator('select').selectOption('en');
@@ -141,7 +145,7 @@ async function check() {
       const { originalWidth, originalHeight, width, height, left, right } = wideDimensions;
       assert.equal(originalWidth, 1024);
       assert.equal(originalHeight, 8);
-      assert.ok(width > 0 && left >= 0 && right <= 320, JSON.stringify(wideDimensions));
+      assert.ok(width > 0 && left >= 0 && right <= viewport.width, JSON.stringify(wideDimensions));
       assert.ok(Math.abs(height - width * originalHeight / originalWidth) < 0.1, JSON.stringify(wideDimensions));
       const originalPNG = await (await wideResponse).body();
       const wideDownloadLink = page.locator('a[href*="file=a2"]:not([href*="preview=1"])');
@@ -160,7 +164,7 @@ async function check() {
         const textPreview = page.locator('pre').first();
         assert.match(await textPreview.textContent(), /^Preview boundary /);
         const textBounds = await textPreview.boundingBox();
-        assert.ok(textBounds && textBounds.x >= 0 && textBounds.x + textBounds.width <= 320);
+        assert.ok(textBounds && textBounds.x >= 0 && textBounds.x + textBounds.width <= viewport.width);
         const dimensions = await textPreview.evaluate(preview => ({
           visible: preview.clientWidth,
           content: preview.scrollWidth,
@@ -317,7 +321,7 @@ async function check() {
       }
       assert.match(await page.locator('pre').first().textContent(), /Garden notes/);
       assert.deepEqual(await context.cookies(), []);
-      console.log('PASS: ' + engine + ' grain navigation and download at 320 by 480');
+      console.log('PASS: ' + engine + ' grain navigation and download at ' + viewport.width + ' by ' + viewport.height);
     } finally {
       await browser.close();
     }

@@ -7,7 +7,8 @@ keeps running during the first half, so the reader is checked against a live WAL
 database as well as a stopped one. Nothing in the data folders may change.
 Set WELITE_WKDIR_PLAYWRIGHT to the absolute path of a Playwright package with
 a browser installed to run the no-JavaScript grain check. Set WELITE_WKDIR_BROWSER
-to chromium or firefox to select another engine (default: webkit).
+to chromium or firefox to select another engine (default: webkit). Set
+WELITE_WKDIR_VIEWPORT to WIDTHxHEIGHT to change the default 320x480 viewport.
 With FerretDB, WELITE_TEST_LARGE_GRID=1 tests a download above 64 MiB and
 WELITE_TEST_LARGE_GRID=wide tests a download above 2 GiB.
 WELITE_TEST_SHORT_SIDECARS=1 requires short-name FerretDB and both SQLite builds.
