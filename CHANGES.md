@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that Board Table creates exactly one card-creation activity with the correct author, list, and swimlane. [Shared test](https://github.com/wekan/weddy/commit/ed24ac2ace4695efd4953f6d3c2979c55087e2e5).
+
 - The shared macOS WebKit test verified that Board Table move forms record one History row per successful move. Undo and redo of a cross-swimlane move restore the exact list, swimlane, and sort position. [Shared test](https://github.com/wekan/weddy/commit/d8b63c3de49821f6504f6fafb473c0025d6fa4e1).
 
 - Board Table drag-and-drop records the card position before and after the move in one History entry. The shared macOS WebKit test passed on both apps and verified that undo and redo restore the exact list and saved order. [Shared test](https://github.com/wekan/weddy/commit/4353825cac74b7592c21edf800b1ccb6f26fc70b).
