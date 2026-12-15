@@ -1735,6 +1735,13 @@ legacy forms and broader clone lifecycle behavior are still unfinished.
 
 ## Verified workflows and remaining interoperability work
 
+On macOS, the live root and SJSON suites passed with linked SQLite and
+the extension-enabled SQLite CLI. They verified typed round trips, exact
+floating-point metadata, relation cascades, rollback and ownership-safe
+model reinstallation. The complete live shared HTTP suite also passed
+with linked SQLite. See [the changelog](../CHANGES.md) for the recorded
+verification and [test setup](../tests/README.md) for the CLI requirement.
+
 On Linux, the shared HTTP suite exercises the same database through WeLite and
 the FerretDB Mongo wire protocol. Both SQLite backends have verified two-way
 writes, permissions, restart and rollback. Both backends pass all 117
