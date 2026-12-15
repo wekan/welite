@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified explicit String Template UTF mode with named Unicode captures across a CRLF delimiter on minicards and opened cards. [Shared test](https://github.com/wekan/weddy/commit/267c8b6a6c7f0f346c06a8e1d7f920dc458f6d04).
+
 - Shared macOS WebKit tests verified that String Template newline directives limit matches to CR and LF and allow a later Unicode override on minicards and opened cards. [Shared test](https://github.com/wekan/weddy/commit/0ea60eecee205d9f1d4b6077fcda596cc1488275).
 
 - String Template regressions verify that `\R` matches after POSIX character classes and classes beginning with a literal closing bracket, and is rejected inside those classes. Both Pascal harness modes passed. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/6e0021a4f353b66a7c04f886f194797f50761e0e).
