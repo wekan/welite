@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rebuilt activity emails support a daily UTC delivery time. Both macOS WebKit scheduling tests passed and verified outbox timestamps for daily and interval delivery.
+
 - Rebuilt activity emails use configured interval scheduling in UTC. The macOS WebKit test verified that a 60-minute interval queues the email at the next UTC hour.
 
 - Rebuilt activity emails use recipient, board, and site grouping settings in that order. The macOS WebKit test verified the shared outbox key for card grouping.

@@ -1011,6 +1011,14 @@ end;
 function RecoveryEmailSetting(Db:TWLDb; const UserId,BoardId,Key:string;
   const Valid:array of string):string;
 var Path,Raw,Tbl:string; Rows:TWLRows;
+  function ValidValue(const Value:string):Boolean;
+  begin
+    if Key='dailyTime' then
+      Exit((Length(Value)=5) and (Value[3]=':') and
+        (Value[1] in ['0'..'2']) and (Value[2] in ['0'..'9']) and (Copy(Value,1,2)<='23') and
+        (Value[4] in ['0'..'5']) and (Value[5] in ['0'..'9']));
+    Result:=IndexStr(Value,Valid)>=0;
+  end;
   function SharedValue(const Collection,Filter:string):string;
   var Values:TWLRows;
   begin
@@ -1024,20 +1032,20 @@ begin
   Result:='';
   Rows:=Db.Query('SELECT json_extract(profile_json,'+Q(Path)+') FROM users WHERE id='+Q(UserId)+';');
   if Length(Rows)=1 then Result:=Rows[0][0];
-  if IndexStr(Result,Valid)>=0 then Exit;
+  if ValidValue(Result) then Exit;
   if BoardId<>'' then
   begin
     Result:=SharedValue('boards',' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(BoardId));
-    if IndexStr(Result,Valid)>=0 then Exit;
+    if ValidValue(Result) then Exit;
   end;
   Result:=SharedValue('settings','');
-  if IndexStr(Result,Valid)<0 then Result:='';
+  if not ValidValue(Result) then Result:='';
 end;
 
 function RecoveryEmailPlan(Db:TWLDb; Activity:TJSONObject; const UserId,Preference:string):TJSONData;
 var Rows:TWLRows; Words:TWLTranslator; Language:TWLLanguage;
-  BoardId,CardId,Subject,Body,GroupKey,Grouping,Schedule:string; Job:TJSONObject;
-  Interval,Stamp:Int64;
+  BoardId,CardId,Subject,Body,GroupKey,Grouping,Schedule,DailyTime:string; Job:TJSONObject;
+  Interval,Stamp,Due:Int64;
 begin
   BoardId:=Activity.Get('boardId','');
   CardId:=Activity.Get('cardId','');
@@ -1066,6 +1074,16 @@ begin
       ['5','10','15','30','60','120','240','480','720','1440']),60);
     Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
     Job.Add('deliverAt',(Stamp div Interval+1)*Interval);
+  end
+  else if Schedule='daily' then
+  begin
+    DailyTime:=RecoveryEmailSetting(Db,UserId,BoardId,'dailyTime',[]);
+    if DailyTime='' then DailyTime:='08:00';
+    Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+    Due:=(Stamp div 86400000)*86400000+
+      (StrToInt(Copy(DailyTime,1,2))*60+StrToInt(Copy(DailyTime,4,2)))*60000;
+    if Due<Stamp then Inc(Due,86400000);
+    Job.Add('deliverAt',Due);
   end;
   if GroupKey<>'' then Job.Add('groupKey',GroupKey);
   Result:=Job;
