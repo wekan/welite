@@ -11710,7 +11710,7 @@ begin
   except Result.Free; raise; end;
 end;
 
-function MarkdownBoardImport(const Source: TJSONData; Obsidian: Boolean = False): TJSONObject;
+function MarkdownBoardImport(const Source: TJSONData; Obsidian: Boolean = False; IncludeScrum: Boolean = True): TJSONObject;
 var Lines: TStringList; Board, Card, ListRow: TJSONObject; Lists, Cards, Labels, Tags, Sprints, Releases, CardReleases: TJSONArray;
   Line, Title, ListId, Name, Word, CardTitle, Due: string; I, P, Limit: Integer; Done, CompleteLane, FrontMatter: Boolean;
   procedure AddLabel(const Name: string);
@@ -11808,8 +11808,11 @@ begin
             Name:=Copy(Line,9,Length(Line)-8-Length(' <!-- wekan:sprint -->'));
             if Name<>'' then
             begin
-              Card.Strings['todotxtSprint']:=Name;
-              RegisterPlanning(Sprints,Name);
+              if IncludeScrum then
+              begin
+                Card.Strings['todotxtSprint']:=Name;
+                RegisterPlanning(Sprints,Name);
+              end;
               Continue;
             end;
           end;
@@ -11818,6 +11821,7 @@ begin
             Name:=Copy(Line,10,Length(Line)-9-Length(' <!-- wekan:release -->'));
             if Name<>'' then
             begin
+              if not IncludeScrum then Continue;
               CardReleases:=Card.Get('todotxtReleases',TJSONArray(nil));
               if CardReleases=nil then
               begin CardReleases:=TJSONArray.Create; Card.Add('todotxtReleases',CardReleases); end;
@@ -20715,7 +20719,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['asana','pivotal','taiga','linear','gitlab','todotxt']) and (Args.Count=3) and
+  if MatchStr(Args.Items[2].AsString,['asana','pivotal','taiga','linear','gitlab','todotxt','markdown']) and (Args.Count=3) and
     (TJSONObject(Args.Items[1]).Find('importFields')<>nil) then
   begin
     try
@@ -20726,6 +20730,7 @@ begin
         'gitlab': Doc:=IssueImport(Args.Items[0],'gitlab',OpenProjectFieldSelected(Options,'scrum'));
         'linear': Doc:=TaskExportCsvImport(Args.Items[0],'linear',OpenProjectFieldSelected(Options,'scrum'));
         'todotxt': Doc:=TodoTxtImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
+        'markdown': Doc:=MarkdownBoardImport(Args.Items[0],False,OpenProjectFieldSelected(Options,'scrum'));
         else Doc:=AsanaImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
       end;
     except
@@ -20846,14 +20851,15 @@ begin
       end;
     end;
   end;
-  if (Args.Items[2].AsString='todotxt') and (Args.Count=4) and (Args.Items[3] is TJSONObject) then
+  if MatchStr(Args.Items[2].AsString,['todotxt','markdown']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) then
   begin
     try
-      Doc:=TodoTxtImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True));
+      if Args.Items[2].AsString='markdown' then Doc:=MarkdownBoardImport(Args.Items[0],False,TJSONObject(Args.Items[3]).Get('scrum',True))
+      else Doc:=TodoTxtImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True));
     except
       on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end;
     end;
-    try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','todotxt',nil,nil,False,Doc);
+    try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'',Args.Items[2].AsString,nil,nil,False,Doc);
     finally Doc.Free; end;
     Exit;
   end;
