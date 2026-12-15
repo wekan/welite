@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Taskwarrior exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Four selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/47af6a719f50862181a706c90643e409f1b8b0c4). [Tests](https://github.com/wekan/weddy/commit/392fc22312755ab967335aa6134246a38c40a246).
+
 - Kanri exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Seven selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/0b7773fb8cf2703096f2cf37f5cd137f17228585). [Tests](https://github.com/wekan/weddy/commit/e625480a5504e070a9e5a74583d75e9ea78dc9c3).
 
 - Nullboard exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/57479b16f3b259f16c979cd7ffc2c5003fcf8026). [Tests](https://github.com/wekan/weddy/commit/d9e4c247d639423b50415139ed634bae781c8c9d).
