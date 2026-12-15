@@ -1922,7 +1922,7 @@ const ReservedNames='status,progress,stage,state,bucket,board column,title,name,
   'assigned to,owner,assignee,assigned,created by,start date,start,due date,date due,end date,target date,due,created,'+
   'completed date,date completed,completed on,tags,category,categories,labels,id';
 var Lines,ListNames,Labels,Users,Columns,Sources,Reserved,People,Tags:TStringList;
-  Cards,Definitions:TJSONArray; Card,Fields:TJSONObject; Values:TJSONData;
+  Cards,Definitions:TJSONArray; Card,Fields,SprintNames:TJSONObject; Values:TJSONData;
   CleanHeader:TRegExpr; I,J:Integer; Name,Key,Text:string; Cells:TStringArray;
   function Day(const Field:string):string;
   var At:TDateTime;
@@ -1945,6 +1945,7 @@ begin
   Columns:=TStringList.Create; Sources:=TStringList.Create; Reserved:=TStringList.Create;
   People:=TStringList.Create; Tags:=TStringList.Create;
   CleanHeader:=TRegExpr.Create('[~"#%&*:<>?/\\{|}\s]+');
+  SprintNames:=ExportSprintNames(Board);
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True; Users.CaseSensitive:=True;
@@ -1992,7 +1993,7 @@ begin
         if Text<>'' then Tags.Add(Text);
       end;
       Cells[0]:=Name; Cells[1]:=Trim(ListNames.Values[Card.Get('listId','')]); Cells[2]:=Joined(People);
-      Cells[3]:=Day('startAt'); Cells[4]:=Day('dueAt'); Cells[5]:=Joined(Tags); Cells[6]:=Card.Get('description','');
+      Cells[3]:=Day('startAt'); Cells[4]:=Day('dueAt'); Cells[5]:=Joined(Tags); Cells[6]:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
       Fields:=ExportCardFields(Card,Definitions,ectUppercase);
       try
         for J:=0 to Sources.Count-1 do Cells[J+7]:=Fields.Get(Sources[J],'');
@@ -2000,7 +2001,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=#$EF#$BB#$BF+Lines.Text;
-  finally
+  finally SprintNames.Free;
     CleanHeader.Free; Tags.Free; People.Free; Reserved.Free; Sources.Free; Columns.Free;
     Users.Free; Labels.Free; ListNames.Free; Lines.Free;
   end;
@@ -2015,7 +2016,7 @@ const ExtraFields:array[0..10] of string=('Priority','Story Points','Effort','Se
     'In Progress','Approved','Committed','Proposed');
 var Lines,ListNames,LabelNames,Users,Tags,Columns:TStringList;
   Cards,Definitions,Checks,Items:TJSONArray;
-  Card,Fields:TJSONObject; Values:TJSONData; Cells:TStringArray;
+  Card,Fields,SprintNames:TJSONObject; Values:TJSONData; Cells:TStringArray;
   I,J:Integer; Key,Kind,State,ListName,Owner,Title,Tag,Description,JoinedTags:string;
 
   function Match(const Value:string; const Choices:array of string):string;
@@ -2078,6 +2079,7 @@ var Lines,ListNames,LabelNames,Users,Tags,Columns:TStringList;
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; LabelNames:=TStringList.Create;
   Users:=TStringList.Create; Tags:=TStringList.Create; Columns:=TStringList.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     Lines.LineBreak:=#13#10; ListNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
     Users.CaseSensitive:=True; Tags.CaseSensitive:=True;
@@ -2139,7 +2141,7 @@ begin
         if Owner<>'' then Break;
       end;
       Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
-      Description:=CardHtml(Card.Get('description',''),Card.Get('_id',''));
+      Description:=CardHtml(AppendExportSprint(Card.Get('description',''),Card,SprintNames),Card.Get('_id',''));
       Cells[0]:=''; Cells[1]:=Kind; Cells[2]:=Title; Cells[3]:=Owner;
       Cells[4]:=State; Cells[5]:=JoinedTags; Cells[6]:=Description;
       Fields:=ExportCardFields(Card,Definitions);
@@ -2149,7 +2151,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=#$EF#$BB#$BF+Lines.Text;
-  finally Columns.Free; Tags.Free; Users.Free; LabelNames.Free; ListNames.Free; Lines.Free; end;
+  finally SprintNames.Free; Columns.Free; Tags.Free; Users.Free; LabelNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function ClickUpBoard(Board:TJSONObject):string;
