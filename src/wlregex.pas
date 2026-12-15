@@ -1062,7 +1062,7 @@ var
     OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches,NameEnd,J,MatchEnd,BranchStart,BranchDepth:SizeInt;
     Captures:array of TCaptureSpan;
     Names:TStringArray;
-    HasNames,Escaped:Boolean;
+    HasNames,Escaped,VariableLineBreak:Boolean;
 
     function ExpandedBranch(const Branch:string):string;
     var N,PrefixSize,SuffixSize:SizeInt;
@@ -1126,16 +1126,27 @@ var
     end;
 
     function IsLiteral(const Segment:string):Boolean;
-    var C:Char;
+    var I:SizeInt;
     begin
-      for C in Segment do
-        if C in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit(False);
+      I:=1;
+      while I<=Length(Segment) do
+      begin
+        if Copy(Segment,I,2)=#92+'R' then
+        begin
+          VariableLineBreak:=True;
+          Inc(I,2);
+          Continue;
+        end;
+        if Segment[I] in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit(False);
+        Inc(I);
+      end;
       Result:=True;
     end;
   begin
     Result:=False;
     Inner:=Pattern;
     HasNames:=False;
+    VariableLineBreak:=False;
     Prefix:=''; Suffix:=''; LeadingAnchor:=''; TrailingAnchor:='';
     if Copy(Inner,1,1)='^' then LeadingAnchor:='^'
     else if Copy(Inner,1,2)=#92+'A' then LeadingAnchor:=#92+'A';
@@ -1219,6 +1230,7 @@ var
           Exit(ReplaceFrom(Value,Expanded+ExpandedBranch(Copy(BranchText,BranchStart,MaxInt)),
             Flags,Replacement,Output,SearchByte,Names,Length(Captures)>0));
       end;
+      if VariableLineBreak then Exit;
       Inner:=Copy(Inner,First,CloseAt-First-1);
       if (Prefix='') and (Suffix='') and (Pos('|',Inner)>0) and
         (Pos('[',Inner)=0) and (Pos(#92+'Q',Inner)=0) and (Pos(#92+'c',Inner)=0) then
