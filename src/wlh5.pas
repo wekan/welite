@@ -7952,8 +7952,9 @@ begin
           'test','testcase','qa': begin Icon:='fa-flask'; Tone:='orange'; end;
           else begin Icon:='fa-circle-o'; Tone:='grey'; end;
         end;
-        Badge:='<div class="badge minicard-issue-type issue-type-'+Tone+'" title="'+HtmlAttr(Issue)+
-          '"><span class="badge-icon"><i class="fa '+Icon+'"></i></span><span class="badge-text">'+E(Issue)+'</span></div>';
+        Badge:='<div class="badge minicard-issue-type issue-type-'+Tone+'" role="img" aria-label="'+
+          HtmlAttr(Words.Text('scrum-issue-type', 'Work item type') + ': ' + Issue)+'" title="'+HtmlAttr(Issue)+
+          '"><span class="badge-icon"><i class="fa '+Icon+'" aria-hidden="true"></i></span><span class="badge-text">'+E(Issue)+'</span></div>';
       end;
     end;
     for I:=Low(Fields) to High(Fields) do

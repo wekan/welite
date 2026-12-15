@@ -1238,6 +1238,12 @@ def http_checks(server, tmp, backend):
                             con.execute('UPDATE cards SET %s=? WHERE id=?' % column, (value, card_id))
         def opened():
             return request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        card_set(extra_json=json.dumps({'scrum': {'issueType': 'Review <ready>'}}))
+        assert b'aria-label="Work item type: Review &lt;ready&gt;"' in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsIssueTypeOnMinicard': False}}])[0] == 200
+        assert b'minicard-issue-type' not in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsIssueTypeOnMinicard': True}}])[0] == 200
+        card_set(extra_json='{}')
         card_set(color='green', requestedBy='Requester <x>')
         page = shown()
         assert b'class="minicard minicard-green"' in page and b'card-details-header card-details-green' in opened()

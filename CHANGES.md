@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The minicard work item type badge exposes its translated label and displayed value to assistive technology. The linked SQLite HTTP suite verified the label and the board visibility setting.
+
 - Minicards expose translated labels for card numbers and sorting numbers to assistive technology. The linked SQLite HTTP suite passed.
 
 - Minicard requester and assigner badges expose translated group labels. Initials-only avatars expose the person’s name to assistive technology. The linked SQLite HTTP suite passed.
