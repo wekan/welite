@@ -10559,6 +10559,7 @@ begin
       E(Words.Text('add-card-to-top-of-list', 'Add card to top of list')) + '</a></li>' +
       '<li><a class="js-add-card list-header-plus-bottom" href="#">&darr; ' +
       E(Words.Text('add-card-to-bottom-of-list', 'Add card to bottom of list')) + '</a></li>' +
+      '<li><a class="js-close-list" href="#">' + E(Words.Text('archive-list','Move List to Archive')) + '</a></li>' +
       '<li><a class="js-set-list-width" href="#">' + E(Words.Text('set-list-width','Set width')) + '</a></li>' +
       '<li><a class="js-select-cards" href="#">' + E(Words.Text('list-select-cards', 'Select all cards in this list')) + '</a></li>' +
       IfThen(not SharedSettingOn(Db,'disableAllImport'), '<li><a class="js-import-list" href="#">' +
@@ -10568,6 +10569,13 @@ begin
       IfThen(S.UserId<>'', '<li><a class="js-open-list-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/history" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +
         E(Words.Text('history', 'History')) + '</a></li>', '') + '</ul></template>';
+  if Writable then
+    Details := Details + '<template class="js-pop-over-template" data-pop="list-archive" data-popup="listArchivePopup" data-title="' +
+      HtmlAttr(Words.Text('listArchivePopup-title','Archive List?')) + '"><form class="js-list-archive-form" method="post" action="/b/' +
+      HtmlAttr(HTTPEncode(BoardId)) + '/lists/archive"><input type="hidden" name="list"><p>' +
+      E(Words.Text('list-archive-pop','Archive this list?')) + '</p><button class="js-confirm" type="submit">' +
+      E(Words.Text('archive','Archive')) + '</button><p class="js-list-archive-error" role="alert" hidden>' +
+      E(Words.Text('error','Error')) + '</p></form></template>';
   if Writable then
     Details := Details + '<template class="js-pop-over-template" data-pop="list-width" data-title="' +
       HtmlAttr(Words.Text('set-list-width','Set width')) + '"><div id="js-list-width-edit">' +
@@ -19508,10 +19516,11 @@ begin
   P := PathParts(Path);
   n := Length(P);
   if (n < 3) or (P[0] <> 'b') or (P[1] = '') or
-    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and (P[3] = 'title')) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
+    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and ((P[3] = 'title') or (P[3] = 'archive'))) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
   BoardId := P[1]; CardId := ''; ChecklistId := ''; ItemId := '';
   Title := Request.ContentFields.Values['title'];
   if (n = 3) and (P[2] = 'lists') then Action := 'add-list'
+  else if (n = 4) and (P[2] = 'lists') and (P[3] = 'archive') then Action := 'archive-list'
   else if (n = 4) and (P[2] = 'lists') then Action := 'title-list'
   else if (n = 3) and (P[2] = 'labels') then Action := 'add-label'
   else if (n = 3) and (P[2] = 'title') then Action := 'rename-board'
@@ -19675,6 +19684,11 @@ begin
     else if WriteBoardAnnouncement(T.Db, BoardId, Request.ContentFields.Values['enabled'] = 'true', Request.ContentFields.Values['body']) then
     begin Code := 200; AnnounceToAll; end
     else begin Code := 500; Error := 'Could not save'; end;
+  end
+  else if Action = 'archive-list' then
+  begin
+    ListArchive(T,S.UserId,BoardId,Request.ContentFields.Values['list'],True,Response);
+    Exit(True);
   end
   else if Action = 'title-list' then
     Code := SetViewListTitle(T, S.UserId, BoardId, Request.ContentFields.Values['list'], Title, Error)

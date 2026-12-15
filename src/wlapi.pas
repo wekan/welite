@@ -227,6 +227,7 @@ procedure ApiList(aRequest: TRequest; aResponse: TResponse);
 procedure ApiListMove(aRequest:TRequest;aResponse:TResponse);
 procedure ApiListEdit(aRequest:TRequest;aResponse:TResponse);
 procedure ApiListArchive(aRequest: TRequest; aResponse: TResponse);
+procedure ListArchive(const T:TWLTenant;const UserId,BoardId,ListId:string; Archive:Boolean; aResponse:TResponse);
 procedure ApiCopyList(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCopySwimlane(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCopyCard(aRequest:TRequest;aResponse:TResponse);
@@ -22592,16 +22593,13 @@ begin
   finally Policy.Free;Body.Free;end;
 end;
 
-procedure ApiListArchive(aRequest:TRequest;aResponse:TResponse);
+procedure ListArchive(const T:TWLTenant;const UserId,BoardId,ListId:string; Archive:Boolean; aResponse:TResponse);
 const NotFound='{"error":"List not found"}';
-var T:TWLTenant;UserId,BoardId,BoardKey,ListId,Scope,Predicate,Stamp,CardArchivedAt,Sql,CardScope,CardIdQuery:string;
-  Archive:Boolean;Target:string;Rows,CardIds:TWLRows;Reply:TJSONObject;ChangedCards:TJSONData;I:Integer;
+var BoardKey,Scope,Predicate,Stamp,CardArchivedAt,Sql,CardScope,CardIdQuery:string;
+  Target:string;Rows,CardIds:TWLRows;Reply:TJSONObject;ChangedCards:TJSONData;I:Integer;
 begin
-  if not ApiTenant(aRequest,aResponse,T) then Exit;
-  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound) then Exit;
-  BoardId:=aRequest.RouteParams['boardId'];BoardKey:=QuotedStr(BoardId);ListId:=aRequest.RouteParams['listId'];
-  Archive:=Copy(aRequest.PathInfo,Length(aRequest.PathInfo)-9,10)<>'/unarchive';
+  if not ApiAuthBoard(T,aResponse,UserId,BoardId,True) then Exit;
+  BoardKey:=QuotedStr(BoardId);
   Target:=IntToStr(Ord(Archive));
   Scope:='id='+QuotedStr(ListId)+' AND boardId='+BoardKey+' AND deletedAt IS NULL';
   Predicate:=Scope+' AND archived='+IntToStr(Ord(not Archive));
@@ -22644,6 +22642,14 @@ begin
   finally ChangedCards.Free;end;
   Reply:=TJSONObject.Create(['_id',ListId,'archived',Archive]);
   try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
+end;
+
+procedure ApiListArchive(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; UserId:string;
+begin
+  if not ApiTenant(aRequest,aResponse,T) or not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  ListArchive(T,UserId,aRequest.RouteParams['boardId'],aRequest.RouteParams['listId'],
+    not AnsiEndsStr('/unarchive',aRequest.PathInfo),aResponse);
 end;
 
 function CardCreateSql(Db:TWLDb;const BoardId,ListId,Lane,CardId,Author,Title,Descr,Parent,Sort:string;const LinkedId:string='';const TitleExpression:string='';const LinkedType:string='cardType-linkedCard'):string;
