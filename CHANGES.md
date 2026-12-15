@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only domain overview uses the same linked row header for readable and unavailable databases. The macOS HTTP suite verified right alignment for both cases in Arabic with linked and CLI SQLite.
+
 - Read-only card attachment tables use the linked filename as the row header for file type, size and download. The macOS HTTP suite verified English and Arabic header alignment with linked and CLI SQLite.
 
 - The read-only domain and board indexes use domain and board names as HTML4 row headers. The macOS HTTP suite verified the domain header and the English and Arabic grain board headers with linked and CLI SQLite.

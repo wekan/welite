@@ -386,21 +386,21 @@ begin
       if DbName <> '' then Db := WKOpen(Site, DbName);
       Row := '<tr><th scope="row" align="' + HeaderAlignment(P) + '">' +
           Link(P, '/wekan/boards', SiteQuery(Site, DbName), SiteName(Site)) + '</th>';
+      Body := Body + Row;
       try
         if Db = nil then
-          Row := Row + '<td colspan="6">' + W(P, 'wekan-data-no-database', 'No readable WeKan database was found.') + '</td>'
+          Row := '<td colspan="6">' + W(P, 'wekan-data-no-database', 'No readable WeKan database was found.') + '</td>'
         else
         begin
           AttachmentTotals(Db, Count, Total);
           DbFile := WKDatabaseFile(Site, DbName);
           WKFolderBytes(IncludeTrailingPathDelimiter(Site.FilesDir) + 'attachments', Files, FolderBytes);
-          Row := Row + '<td>' + HtmlEncode(DbName) + '</td><td>' + IntToStr(Db.Count('boards', '')) + '</td><td>' +
+          Row := '<td>' + HtmlEncode(DbName) + '</td><td>' + IntToStr(Db.Count('boards', '')) + '</td><td>' +
             IntToStr(Db.Count('cards', '')) + '</td><td>' + IntToStr(Count) + '</td><td>' + Bytes(Total) + '</td><td>' +
             Bytes(WKDatabaseBytes(DbFile)) + '</td>';
         end;
       except
-        Row := '<tr><th scope="row" align="' + HeaderAlignment(P) + '">' +
-          Link(P, '/wekan/boards', SiteQuery(Site, DbName), SiteName(Site)) + '</th><td colspan="6">' +
+        Row := '<td colspan="6">' +
           W(P, 'wekan-data-no-database', 'No readable WeKan database was found.') + '</td>';
       end;
       Db.Free;

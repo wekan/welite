@@ -617,6 +617,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert request('GET', '/wekan/archive?root=0&archive=Example+board.zip&sessionId=' + local,
                        host='localhost')[0] == 403
 
+        status, _, arabic_overview = page('/wekan', lang='ar')
+        assert status == 200
+        for domain in ('one.example', 'broken.example'):
+            assert re.search(r'<tr><th scope="row" align="right"><a [^>]+>' +
+                             re.escape(domain) + r'</a></th><td', arabic_overview), domain
         row = re.search(r'<tr><th scope="row" align="left"><a [^>]*>one\.example</a></th>(.*?)</tr>', body).group(1)
         cells = re.findall(r'<td[^>]*>(.*?)</td>', row)
         sizes = len(wkfix.TEXT) + len(wkfix.PNG) + 7 + 7 + 7 + 11 + 3
