@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only domain and board overviews mark their table column headers explicitly in HTML4. The macOS embedded HTTP suite verified the translated domain header in Arabic and Finnish with linked and CLI SQLite. [Change](https://github.com/wekan/welite/commit/ecaba3048e913c172b980570d0350e82c54288aa).
+
 - The embedded HTTP suite passed on macOS with linked and CLI SQLite from directories containing only the server executable. It verified clean shutdown, admin and Designer bootstrap, translated sign-in, exact embedded asset bytes, and HTML4 board and attachment pages. Both embedded backends also rendered the read-only data-folder page in Arabic with right-to-left direction and the localized missing-database message. [Regression](https://github.com/wekan/welite/commit/acfda8cb977123b68182a8b8d0053efcc3758012). A follow-up check verified the Finnish left-to-right rendering and translated missing-database message in both builds. [Finnish regression](https://github.com/wekan/welite/commit/d6bb0c347aa8b0bf128b012eb148df0826efd093). Both builds also preserved Finnish and Arabic when following a domain link to its localized missing-database page. [Navigation regression](https://github.com/wekan/welite/commit/5b5f86349a159b386b96c2d9b5b2e3e4bb994998).
 
 - The macOS shutdown suite passed with linked and CLI SQLite. SIGTERM and SIGINT exited cleanly with idle, busy and partial HTTP connections. The suite also verified immediate restart and database integrity.
