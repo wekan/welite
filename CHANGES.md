@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All eight shared Board Table cases passed together in macOS WebKit on Weddy and WeLite without retries. The suite covers filtering, responsive columns, sorting, search and pagination, card creation and moves, date settings, swimlane grouping, and History undo and redo for date edits and moves.
+
 - Board Table hides date columns disabled in both card and minicard settings and displays minicard-only dates without an editor. Verified in macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/ab698cf91e33378231b0f60d54b0ac6faaa00dc1).
 
 - The shared macOS WebKit test verified that Board Table creates exactly one card-creation activity with the correct author, list, and swimlane. [Shared test](https://github.com/wekan/weddy/commit/ed24ac2ace4695efd4953f6d3c2979c55087e2e5).
