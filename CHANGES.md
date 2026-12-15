@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only board export member downloads now support HTTP byte ranges. The macOS HTTP suite verified that a suffix request returned the last five bytes and the correct Content-Range with linked and CLI SQLite.
+
 - Read-only attachment downloads from grain archives now support HTTP byte ranges. The macOS HTTP suite verified partial content, an out-of-range response and a full download when If-Range cannot be validated, with linked and CLI SQLite.
 
 - The macOS read-only data-folder suite verified a wrapped grain archive with a Unicode ZIP comment and another with a 65,535-byte comment. The card opened and both attachment and avatar bytes matched with linked and CLI SQLite.

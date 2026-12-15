@@ -580,6 +580,14 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
 
 
         assert b'member=Example.png' in archive
+        member_url = archive_url + '&member=Example.png'
+        status, _, complete_member = request('GET', member_url)
+        assert status == 200 and len(complete_member) > 5
+        status, headers, partial_member = request('GET', member_url, extra_headers={'Range': 'bytes=-5'})
+        assert status == 206 and partial_member == complete_member[-5:]
+        assert headers['Content-Range'] == (
+            f'bytes {len(complete_member) - 5}-{len(complete_member) - 1}/{len(complete_member)}')
+
         assert b'card=export-card' in archive
         status, _, card_detail = request('GET', archive_url + '&card=export-card')
         assert status == 200 and all(text in card_detail for text in (

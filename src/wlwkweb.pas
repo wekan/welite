@@ -1463,7 +1463,7 @@ begin
     end;
     if Member <> '' then
     begin
-      SendStoredStream(aResponse, Output, Member, '');
+      SendStoredStream(aResponse, Output, Member, '', aRequest);
       Exit;
     end;
     Title := WKStr(Board, 'title');
