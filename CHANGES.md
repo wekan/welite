@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only data-folder suite verifies a grain with a wekan.db database inside a three-level wrapper. Both SQLite backends open the card and return the expected attachment and avatar bytes without modifying the data folders.
+
 - The repeatable read-only data-folder browser check accepts WELITE_WKDIR_BROWSER. macOS Chromium passed at 320 by 480 and 640 by 480 with JavaScript disabled and no cookies, covering grain navigation, language switching, text and image previews, downloads and localized error pages on both SQLite backends.
 
 - Read-only language picker options now identify the language and reading direction of each language name. The HTTP and macOS WebKit suites verified the Arabic and English option markup on both SQLite backends.

@@ -173,6 +173,11 @@ def make_tree(tmp, ferret):
         archive.writestr('data/files/attachments/a2-original-photo.png', wkfix.PNG)
         archive.writestr('data/files/avatars/a2-original-photo.png', wkfix.PNG)
         archive.writestr('data/files/avatars/../avatars/a1.txt', b'unrelated')
+    with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
+        with zipfile.ZipFile(weddy / 'grain-nested-db.zip', 'w') as archive:
+            for name in original.namelist():
+                member = 'data/files/db/wekan.db' if name == 'data/files/db/wekan.sqlite' else name
+                archive.writestr('backups/weekly/saved-grain/' + member, original.read(name))
     wal_fixture = tmp / 'grain-wal-fixture'
     wkfix.write_from_dump('two', wal_fixture)
     database = wal_fixture / 'wekan.sqlite'
@@ -866,7 +871,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, wrapped = request('GET', '/wekan/file?' +
                                      grain_board.replace('grain-files.zip', 'grain-wrapped-files.zip') + '&file=a1')
         assert status == 200 and wrapped == request('GET', '/wekan/file?' + grain_board + '&file=a1')[2]
-        for backup in ('grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip', 'grain-streamed.zip', 'grain-zip64-members.zip', 'grain-zip64-directory.zip', 'grain-with-comment.zip', 'grain-long-comment.zip'):
+        for backup in ('grain-nested.zip', 'grain-nested-db.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip', 'grain-streamed.zip', 'grain-zip64-members.zip', 'grain-zip64-directory.zip', 'grain-with-comment.zip', 'grain-long-comment.zip'):
             query = grain_board.replace('grain-files.zip', backup)
             status, _, card = request('GET', '/wekan/card?' + query)
             assert status == 200 and b'file=a1' in card, (backend, backup)
@@ -892,7 +897,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert headers['Accept-Ranges'] == 'bytes' and 'Content-Range' not in headers
 
 
-        for backup in ('grain-wrapped-files.zip', 'grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip', 'grain-streamed.zip', 'grain-zip64-members.zip', 'grain-zip64-directory.zip', 'grain-with-comment.zip', 'grain-long-comment.zip'):
+        for backup in ('grain-wrapped-files.zip', 'grain-nested.zip', 'grain-nested-db.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip', 'grain-streamed.zip', 'grain-zip64-members.zip', 'grain-zip64-directory.zip', 'grain-with-comment.zip', 'grain-long-comment.zip'):
             wrapped_avatars = grain_files.replace('grain-files.zip', backup)
             status, _, payload = request('GET', '/wekan/avatars?' + wrapped_avatars + '&avatar=a2')
             assert status == 200 and payload == wkfix.PNG, backup
