@@ -85,20 +85,33 @@ begin
 end;
 
 function ZoneUTC(const Zone:TWLZone; Wall:Int64):Int64;
-var Offset:LongInt; Candidate,Actual,Gap,BestGap:Int64;
+var Offset,BeforeOffset,AfterOffset:LongInt; I:Integer;
+  Candidate,Transition:Int64; Found:Boolean;
 begin
   Result:=Wall;
-  BestGap:=High(Int64);
+  Found:=False;
   for Offset in Zone.Offsets do
   begin
     Candidate:=Wall-Int64(Offset)*1000;
-    Actual:=ZoneWallTime(Zone,Candidate);
-    Gap:=Actual-Wall;
-    if (Gap>=0) and ((Gap<BestGap) or ((Gap=BestGap) and (Candidate<Result))) then
+    if (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then
     begin
-      BestGap:=Gap;
+      Found:=True;
       Result:=Candidate;
     end;
+  end;
+  if Found or (Length(Zone.Offsets)=0) then Exit;
+
+  // For a skipped time, shift forward by the size of the clock change.
+  BeforeOffset:=Zone.Offsets[0];
+  for I:=0 to High(Zone.Changes) do
+  begin
+    AfterOffset:=Zone.Offsets[Zone.Types[I]];
+    if (Zone.Changes[I]<Low(Int64) div 2000) or (Zone.Changes[I]>High(Int64) div 2000) then
+    begin BeforeOffset:=AfterOffset;Continue;end;
+    Transition:=Zone.Changes[I]*1000;
+    if (AfterOffset>BeforeOffset) and (Wall>=Transition+Int64(BeforeOffset)*1000) and
+      (Wall<Transition+Int64(AfterOffset)*1000) then Exit(Wall-Int64(BeforeOffset)*1000);
+    BeforeOffset:=AfterOffset;
   end;
 end;
 end.
