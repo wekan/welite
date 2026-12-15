@@ -714,6 +714,9 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and headers['Content-Language'] == 'en' and b'notes.txt' in english_card
         english_document = re.search(rb'<html\b[^>]*>', english_card)
         assert english_document and b'dir="rtl"' not in english_document[0]
+        for card_page, alignment in ((named_card_page, b'right'), (english_card, b'left')):
+            headers = re.findall(rb'<th scope="row" align="([^"]+)">', card_page)
+            assert len(headers) >= 2 and set(headers) == {alignment}, (backend, headers)
         assert b'<option value="ar" lang="ar" dir="rtl">' in english_card
         assert b'<option value="en" lang="en" dir="ltr" selected="selected">' in english_card
         special_name = 'Board & notes.zip'
