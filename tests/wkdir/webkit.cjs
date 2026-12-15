@@ -50,6 +50,16 @@ async function check() {
       assert.equal(image.headers()['content-type'], 'image/png');
       assert.deepEqual((await image.body()).subarray(0, 8), Buffer.from('89504e470d0a1a0a', 'hex'));
       assert.equal(await page.locator('img[src*="file=a2"][src*="preview=1"]').count(), 1);
+      const english = new URL(page.url());
+      english.searchParams.set('lang', 'en');
+      const localized = await page.goto(english.href);
+      assert.equal(localized.status(), 200);
+      assert.equal(localized.headers()['content-language'], 'en');
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert.equal(new URL(page.url()).searchParams.get('grain'), 'Varmuuskopio + sää.zip');
+      assert.equal(await page.locator('th[scope="row"][align="right"]').count(), 0);
+      assert.ok(await page.locator('th[scope="row"][align="left"]').count() > 0);
+
 
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
