@@ -19638,6 +19638,18 @@ begin
   end;
   if Action = 'add-list' then
     Code := CreateViewList(T, S.UserId, BoardId, Request.ContentFields.Values['swimlaneId'], '', Title, NewId, Error)
+  else if ((Action = 'add-card') or (Action = 'move-card')) and
+    (Request.ContentFields.Values['returnTable']='1') and
+    (((Request.ContentFields.Values['boardId']<>'') and (Request.ContentFields.Values['boardId']<>BoardId)) or
+     (Length(T.Db.Query('SELECT 1 FROM lists l JOIN swimlanes sw ON sw.boardId=l.boardId WHERE l.boardId='+QuotedStr(BoardId)+
+       ' AND l.id='+QuotedStr(Request.ContentFields.Values['listId'])+' AND l.archived=0 AND l.deletedAt IS NULL'+
+       ' AND sw.id='+QuotedStr(Request.ContentFields.Values['swimlaneId'])+' AND sw.archived=0'+
+       IfThen(BoardSettingFlag(T.Db,BoardId,'sharedListHeaders',False),'',
+         ' AND (COALESCE(l.swimlaneId,'''')='''' OR l.swimlaneId=sw.id)')+';'))=0)) then
+  begin
+    Code := 400;
+    Error := 'Choose an active list in the selected swimlane';
+  end
   else if Action = 'add-card' then
     Code := CreateViewCards(T, S.UserId, BoardId, Request.ContentFields.Values['listId'],
       Request.ContentFields.Values['swimlaneId'], Title, Request.ContentFields.Values['position'],
@@ -19766,17 +19778,7 @@ begin
   else if Action = 'move-card' then
   begin
     DestinationBoard := Request.ContentFields.Values['boardId'];
-    if (Request.ContentFields.Values['returnTable']='1') and
-      (((DestinationBoard <> '') and (DestinationBoard <> BoardId)) or
-       (Length(T.Db.Query('SELECT 1 FROM lists WHERE boardId='+QuotedStr(BoardId)+
-         ' AND id='+QuotedStr(Request.ContentFields.Values['listId'])+' AND archived=0 AND deletedAt IS NULL'+
-         IfThen(BoardSettingFlag(T.Db,BoardId,'sharedListHeaders',False),'',
-           ' AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId='+QuotedStr(Request.ContentFields.Values['swimlaneId'])+')')+';'))=0)) then
-    begin
-      Code := 400;
-      Error := 'Choose an active list in the selected swimlane';
-    end
-    else if (DestinationBoard <> '') and (DestinationBoard <> BoardId) then
+    if (DestinationBoard <> '') and (DestinationBoard <> BoardId) then
       Code := MoveCardToAnotherBoard(T.Db, S.UserId, BoardId, CardId, DestinationBoard,
         Request.ContentFields.Values['swimlaneId'], Request.ContentFields.Values['listId'],
         Request.ContentFields.Values['reason'], Error)
