@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared linked-board composer test passed in macOS WebKit without retries. Both submit controls leave exactly one linked-board card in the destination list and swimlane. [Shared test](https://github.com/wekan/weddy/commit/0229116936682ec865cbce08f67581d25bc13b53).
+
 - All four shared REST smoke tests passed without retries. They verified sign-in, listing boards, lists and cards, card creation, editing and deletion using the current revision, and rejection of missing, invalid and unrelated credentials. [Shared tests](https://github.com/wekan/weddy/commit/f682a453b03825e823f025ea665c7a3cd8404bb3).
 
 - The shared external export-menu audit passed in macOS WebKit without retries. It checked the offered downloads and rejection of an unrelated user, including opening the Trello ZIP and verifying the card in its board JSON. [Shared test](https://github.com/wekan/weddy/commit/ffac3f0bb6517b355072f8b9848029aada50b58d).
