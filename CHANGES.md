@@ -1,5 +1,7 @@
 # ChangeLog
 
+- macOS WebKit at 320 by 480 followed the Arabic overview into a Unicode-named grain backup, opened its board and card, previewed a text attachment and downloaded the original bytes. JavaScript was disabled, the browser held no cookies, and both SQLite backends passed.
+
 - Read-only attachment downloads return HTTP 416 for a zero-length suffix range and report the full file size in Content-Range. The macOS grain suite verified an empty response body with linked and CLI SQLite.
 
 - Read-only board export members and avatars accept HEAD requests. The macOS HTTP suite verified that HEAD returns the full file size and ignores Range for grain attachments, nested grain avatars and board export members with linked and CLI SQLite.

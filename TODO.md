@@ -316,7 +316,7 @@ Platform and browser claims require testing on those targets.
 - [ ] Extend the read-only WeKan data folder pages.
   Verify additional grain layouts beyond the root, wrapped, and nested-directory cases in CHANGES.md.
   Verify Windows runtime, other target builds, and retro browsers beyond the
-  Linux Dillo and NetSurf cases documented in the changelog.
+  Linux Dillo and NetSurf and macOS WebKit cases documented in the changelog.
 - [ ] Verify embedded assets and builds on the remaining platforms.
   Verify ARM runtime and ELF metadata (FPC 40374 and Debian 1114725), Windows
   runtime/DLL/entropy/shutdown, physical amd64 hardware, Amiga-family SQLite
