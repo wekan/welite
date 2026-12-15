@@ -7093,8 +7093,9 @@ begin
       ' AND json_extract(_ferretdb_sjson,''$.cardId'')=' + QuotedStr(CardId) +
       ' AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL;');
     if (Length(R) = 1) and (R[0][0] <> '0') then
-      Result := Result + '<div class="badge minicard-text-notes" title="' + HtmlAttr(Words.Text('text-notes', 'Text notes')) +
-        '"><span class="badge-icon"><i class="fa fa-file-text-o"></i></span><span class="badge-text">' +
+      Result := Result + '<div class="badge minicard-text-notes" role="img" aria-label="' +
+        HtmlAttr(Words.Text('text-notes', 'Text Notes') + ': ' + R[0][0]) + '" title="' + HtmlAttr(Words.Text('text-notes', 'Text notes')) +
+        '"><span class="badge-icon"><i class="fa fa-file-text-o" aria-hidden="true"></i></span><span class="badge-text">' +
         E(R[0][0]) + '</span></div>';
   end;
   Piece('textNotes');

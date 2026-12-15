@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The minicard text note badge exposes its translated name and count to assistive technology. The macOS WebKit regression passed.
+
 - The linked SQLite view suite verifies the accessible labels for Flowtime interruptions and completed Pomodoros.
 
 - Minicard time badges expose time spent, overtime, Flowtime interruptions and completed Pomodoros to assistive technology. The linked SQLite view suite passed and verified the overtime label.
