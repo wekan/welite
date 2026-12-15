@@ -1416,3 +1416,4 @@ weddy-specs/minicard-issue-type.e2e.js
 weddy-specs/minicard-people.e2e.js
 weddy-specs/minicard-attachments.e2e.js
 public-csv-export-fields.e2e.js: CSV exports only the selected list, swimlane or card
+34-checklist-text-selection.e2e.js
