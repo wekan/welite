@@ -297,6 +297,7 @@ def make_tree(tmp, ferret):
             if target == 'grain-wrapped-journal.zip':
                 archive.writestr('data/files/db/wekan.sqlite-journal', b'wrong rollback directory')
                 archive.writestr('data/files/db/other-db-mj003', b'wrong super-journal directory')
+    shutil.copyfile(weddy / 'grain-files.zip', weddy / 'Varmuuskopio sää.zip')
     with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
         with zipfile.ZipFile(weddy / 'grain-explicit-directories.zip', 'w') as archive:
             prefix = 'saved-grain/'
@@ -577,6 +578,18 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
                 opposite = 'left' if alignment == 'right' else 'right'
                 assert f'<th scope="row" align="{alignment}"'.encode() in markup
                 assert f'<th scope="row" align="{opposite}"'.encode() not in markup
+        named_backup = 'Varmuuskopio sää.zip'
+        named_url = '/wekan/archive?' + urlencode(dict(root='0', archive=named_backup, sessionId=admin))
+        status, named_headers, _ = request('GET', named_url)
+        assert status == 303, (backend, status)
+        named_location = named_headers['Location']
+        assert parse_qs(urlsplit(named_location).query)['grain'] == [named_backup]
+        status, _, named_boards = request('GET', named_location)
+        assert status == 200 and b'/wekan/board?' in named_boards, (backend, status)
+        named_file = '/wekan/file?' + urlencode(dict(root='0', grain=named_backup, sessionId=admin,
+                                                    board='b1', card='c1', file='a1'))
+        status, _, named_attachment = request('GET', named_file)
+        assert status == 200 and named_attachment == wkfix.TEXT, (backend, status)
         grain_files = urlencode(dict(root='0', grain='grain-files.zip', sessionId=admin))
         grain_board = grain_files + '&board=b1&card=c1'
         status, _, card = request('GET', '/wekan/card?' + grain_board)
