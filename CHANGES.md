@@ -2,7 +2,7 @@
 
 - PDF attachment indexing tries the next extractor when command-line output contains only Unicode whitespace. The extractor harness verified fallback from Poppler to MuPDF for nonbreaking and ideographic spaces.
 
-- Native macOS PDF attachment indexing skips whitespace-only pages, including pages containing only nonbreaking spaces, so they do not consume the text budget. The PDF extractor harness passed, including UTF-8 page order and the exact byte limit.
+- Native macOS PDF attachment indexing skips whitespace-only pages, including pages containing only nonbreaking spaces, so they do not consume the text budget. The PDF extractor harness passed, including UTF-8 page order and the exact byte limit. The PDFKit-only HTTP tests passed with linked and CLI SQLite, covering search across a whitespace-only PDF page, download of the original bytes and search cleanup after deletion.
 
 - All 10 shared Recovery summary and export browser tests passed in macOS WebKit on both apps, including report navigation, cancellation receipts and email queue controls. [Shared suite](https://github.com/wekan/weddy/blob/2a475c0/tests/wekan/tests/playwright/specs/recovery-summary-export.e2e.js).
 
