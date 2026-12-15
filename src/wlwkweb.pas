@@ -728,7 +728,7 @@ begin
         Body := Body + '<p>' + W(P, 'no-results', 'No results') + '</p>'
       else
       begin
-        Body := Body + '<table class="wekan-kanban" border="1" cellpadding="4" cellspacing="0"><tr><th>' +
+        Body := Body + '<table class="wekan-kanban" border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' +
           W(P, 'swimlanes', 'Swimlanes') + ' / ' + W(P, 'lists', 'Lists') + '</th>';
         for L := 0 to Lists.Count - 1 do
         begin
@@ -736,7 +736,7 @@ begin
           for C := 0 to Cards.Count - 1 do
             if not WKBool(Cards.Objects[C], 'archived') and (WKStr(Cards.Objects[C], 'listId') = ListIds[L]) then
               Inc(CardCount);
-          Body := Body + '<th valign="top">' + HtmlEncode(WKStr(Lists.Objects[L], 'title')) + ' (' + IntToStr(CardCount) + ')</th>';
+          Body := Body + '<th scope="col" valign="top">' + HtmlEncode(WKStr(Lists.Objects[L], 'title')) + ' (' + IntToStr(CardCount) + ')</th>';
         end;
         Body := Body + '</tr>';
         // A board without swimlanes still shows its cards in one row.
@@ -949,9 +949,9 @@ begin
       end;
       Files := Data.Db.Docs('attachments', WKField('meta.cardId') + '=' + CardLit + ' AND ' + WKNotDeleted, WKField('_id'));
       if Files.Count > 0 then
-        Body := Body + '<h2>' + W(P, 'attachments', 'Attachments') + '</h2><table border="1" cellpadding="4" cellspacing="0"><tr><th>' +
-          W(P, 'name', 'Name') + '</th><th>' + W(P, 'type', 'Type') + '</th><th>' + W(P, 'size-bytes', 'Size (bytes)') +
-          '</th><th>' + W(P, 'file', 'File') + '</th></tr>' + AttachmentRows(P, Data, CardId, Files) + '</table>';
+        Body := Body + '<h2>' + W(P, 'attachments', 'Attachments') + '</h2><table border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' +
+          W(P, 'name', 'Name') + '</th><th scope="col">' + W(P, 'type', 'Type') + '</th><th scope="col">' + W(P, 'size-bytes', 'Size (bytes)') +
+          '</th><th scope="col">' + W(P, 'file', 'File') + '</th></tr>' + AttachmentRows(P, Data, CardId, Files) + '</table>';
       Send(aResponse, P, Title, Body);
     except
       if P.Words <> nil then Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 500);
@@ -1365,10 +1365,10 @@ begin
       Cells[Offset] := Cells[Offset] + Markup;
     end;
 
-    Result := '<table class="wekan-kanban" border="1" cellpadding="4" cellspacing="0"><tr><th>' +
+    Result := '<table class="wekan-kanban" border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' +
       W(P, 'swimlanes', 'Swimlanes') + ' / ' + W(P, 'lists', 'Lists') + '</th>';
     for Column := 0 to ListIds.Count - 1 do
-      Result := Result + '<th>' + HtmlEncode(WKStr(TJSONObject(ListIds.Objects[Column]), 'title')) + '</th>';
+      Result := Result + '<th scope="col">' + HtmlEncode(WKStr(TJSONObject(ListIds.Objects[Column]), 'title')) + '</th>';
     Result := Result + '</tr>';
     for Row := 0 to RowCount - 1 do
     begin

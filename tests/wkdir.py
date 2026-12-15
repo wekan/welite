@@ -502,6 +502,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         grain_query = urlencode(dict(root='0', grain='grain.zip', board='tb', sessionId=admin))
         status, _, grain_board = request('GET', '/wekan/board?' + grain_query)
         assert status == 200 and b'Only card in two' in grain_board and b'grain=grain.zip' in grain_board
+        assert re.search(rb'<th scope="col" valign="top">[^<]+ [(]1[)]</th>', grain_board)
         status, _, grain_card = request('GET', '/wekan/card?' + grain_query + '&card=tc')
         assert status == 200 and b'Only card in two' in grain_card
         for language, alignment in [('ar', 'right'), ('en', 'left')]:
@@ -515,6 +516,9 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         grain_board = grain_files + '&board=b1&card=c1'
         status, _, card = request('GET', '/wekan/card?' + grain_board)
         assert status == 200 and b'file=a1' in card and b'>Download</a>' in card
+        assert re.search(rb'<h2>Attachments</h2><table[^>]*><tr>'
+                         rb'<th scope="col">Name</th><th scope="col">Type</th>'
+                         rb'<th scope="col">Size \(bytes\)</th><th scope="col">File</th>', card)
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         status, headers, payload = request('GET', '/wekan/file?' + grain_board + '&file=a2&preview=1')
@@ -617,7 +621,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, board = page('/wekan/board', root='0', domain='one.example', board='b1')
         assert status == 200
         assert '&lt;script&gt;alert(1)&lt;/script&gt;' in board and '<script' not in board.lower(), board
-        heads = re.findall(r'<th valign="top">([^<]*)</th>', board)
+        heads = re.findall(r'<th scope="col" valign="top">([^<]*)</th>', board)
         assert heads == ['To do (1)', 'Doing (1)', 'Lane two only (1)'], heads
         lanes = re.findall(r'<tr><th scope="row" align="left" valign="top">([^<]*)</th>', board)
         assert lanes == ['Default', 'Second lane'], lanes

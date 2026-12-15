@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only HTML4 board, minimap and attachment tables identify column headers with scope="col". The macOS data-folder suite checked board and attachment markup with linked and CLI SQLite using FerretDB-written fixtures.
+
 - The macOS read-only data-folder suite verified that a grain backup with an empty WAL or rollback journal still displays the board from its SQLite database. The check passed with linked and CLI SQLite using FerretDB-written fixtures.
 
 - The macOS read-only data-folder suite verified grain backups pairing wekan.db with the short wekan.wal or wekan.nal sidecar. Linked and CLI SQLite both showed the committed board title and left the source files unchanged. The suite used FerretDB-written fixtures.
