@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit SMTP test passed on both apps. It verified that pause holds new mail, resume delivers it, repeated cancellation preserves later jobs, and a busy control can be retried after the delivery lease clears. [Shared test](https://github.com/wekan/weddy/commit/d6db0dc85972da4b6aa15955343d08629fc3bb6b).
+
 - The shared macOS WebKit test passed on both apps. It verified that Email Recovery groups and paginates recipient jobs, includes paused recipients with empty queues, exports aggregate counts, and denies access to non-admins. [Shared test](https://github.com/wekan/weddy/commit/0c729939873f1023826a993aef0cf2e286bdc190).
 
 - Two shared board-loading tests passed on Weddy and WeLite in macOS WebKit without retries. They verify that the board loads within ten seconds and renders all three seeded lists.
