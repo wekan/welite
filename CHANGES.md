@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The test manifest now runs the full card opening and view-mode suite. All 10 cases passed in macOS WebKit on both apps, including mobile Search navigation, full-screen card links and Markdown links in minicard titles.
+
 - PDF attachment indexing tries the next extractor when command-line output contains only Unicode whitespace. The extractor harness verified fallback from Poppler to MuPDF for nonbreaking and ideographic spaces. The linked SQLite HTTP test also verified attachment search and deletion using simulated output from both tools.
 
 - Native macOS PDF attachment indexing skips whitespace-only pages, including pages containing only nonbreaking spaces, so they do not consume the text budget. The PDF extractor harness passed, including UTF-8 page order and the exact byte limit. The PDFKit-only HTTP tests passed with linked and CLI SQLite, covering search across a whitespace-only PDF page, download of the original bytes and search cleanup after deletion.
