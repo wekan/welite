@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The portable String Template matcher now preserves enclosing and branch-specific captures across nested alternatives with their own variable-width newline delimiters. Both Pascal harness modes and all 30 shared macOS WebKit cases passed. [Shared test](https://github.com/wekan/weddy/commit/17276d8e5d9722e3915a78bd94ee9a616c6a7333).
+
 - The shared macOS WebKit test verified that named captures retain their values when alternatives use different bounded repeats followed by a variable newline or a literal LF, on minicards and opened cards in both apps. Both Pascal harness modes also passed. [Shared test](https://github.com/wekan/weddy/commit/d8db8f28ab4cc26ad46b7dcf3c998ae1773c2f40).
 
 - The shared macOS WebKit test verified branch-local captures across a variable newline in one String Template alternative and a literal LF in another, on minicards and opened cards. Both Pascal harness modes also passed. [Shared test](https://github.com/wekan/weddy/commit/454bc333b94c1bf69dd9103705ad69c145ab7c59).

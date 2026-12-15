@@ -1180,5 +1180,11 @@ begin
   ExpectReplacement('aaa'+#13+#10+'left'+#10+'bbbbb'+#10+'right',
     '^(?:(?<left>a{2,4}\Rleft)|(?<right>b{3,5}\nright))$','gm','[$<left>/$<right>]',
     '[aaa'+#13+#10+'left/]'+#10+'[/bbbbb'+#10+'right]');
+  ExpectReplacement('aaa'+#13#10+'left'+#10+'ccc'+#10+'center'+#10+
+    'bbbbb'+#10+'right'+#10+'dddd'+#13#10+'down',
+    '^(?<outer>(?<left>(?:a{2,4}\Rleft|c{2,4}\Rcenter))|(?<right>(?:b{3,5}\Rright|d{3,5}\Rdown)))$',
+    'gm','[$<outer>/$<left>/$<right>]',
+    '[aaa'+#13#10+'left/aaa'+#13#10+'left/]'+#10+'[ccc'+#10+'center/ccc'+#10+'center/]'+#10+
+    '[bbbbb'+#10+'right//bbbbb'+#10+'right]'+#10+'[dddd'+#13#10+'down//dddd'+#13#10+'down]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

@@ -1628,8 +1628,8 @@ var
           '^','}',',','|': ;
           else BranchHasAtom:=True;
         end;
-        if (Pattern[I]<>'|') then Continue;
-        if Depth<>0 then Exit;
+        // Nested alternatives belong to the branch that ReplaceFrom validates below.
+        if (Pattern[I]<>'|') or (Depth<>0) then Continue;
       end;
       if (Depth<>0) or InClass or Escaped then Exit;
       Candidate:=Copy(Pattern,Start,I-Start);
