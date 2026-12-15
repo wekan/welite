@@ -1514,6 +1514,7 @@ def http_checks(server, tmp, backend):
             assert request('POST', '%s/%s/items' % (base, cl['_id']), {'title': title}, cookie=owner)[0] == 200
         cl = [c for c in checklists() if c['_id'] == cl['_id']][0]
         assert [i['title'] for i in cl['items']] == ['**First**', 'Second'], cl
+        assert b'aria-valuenow="0" aria-label="**Steps**"' in shown()
         assert b'<strong>First</strong>' in opened()
         assert [match['id'] for match in search_cards('**first**')[1]] == [card_id]
         assert [match['id'] for match in search_cards('**steps**')[1]] == [card_id]

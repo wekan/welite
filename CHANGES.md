@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Nonempty minicard checklists display and announce 0% progress before any item is finished. The linked SQLite HTTP suite verified the accessible progress value.
+
 - Minicard checklist due dates expose the translated Due label and displayed date to assistive technology. The linked SQLite HTTP suite verified the accessible label and board visibility setting.
 
 - Minicard checklist fold controls include the checklist title in their accessible name. The linked SQLite HTTP suite verified the Expand and Collapse labels.

@@ -6017,14 +6017,11 @@ begin
       if Total > 0 then
       begin
         Percent := (Done * 100 + Total div 2) div Total;
-        if Percent > 0 then
-        begin
-          PercentText := IntToStr(Percent);
-          Result := Result + '<div class="checklist-progress-bar-container"><div class="checklist-progress-text">' +
-            PercentText + '%</div><div class="checklist-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
-            PercentText + '" aria-label="' + HtmlAttr(Row[1]) + '"><div class="checklist-progress" style="width:' +
-            PercentText + '%"></div></div></div>';
-        end;
+        PercentText := IntToStr(Percent);
+        Result := Result + '<div class="checklist-progress-bar-container"><div class="checklist-progress-text">' +
+          PercentText + '%</div><div class="checklist-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+          PercentText + '" aria-label="' + HtmlAttr(Row[1]) + '"><div class="checklist-progress" style="width:' +
+          PercentText + '%"></div></div></div>';
       end;
       Sortable := DragEnabled and (Row[8] <> '1') and (Row[9] <> '1');
       if not Folded then
