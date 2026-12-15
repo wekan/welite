@@ -435,7 +435,8 @@ begin
       Body := Body + '<p>' + Link(P, '/wekan/archive', 'root=' + IntToStr(I) +
         '&archive=' + HTTPEncode(ArchiveName), ArchiveName) + '</p>';
   end;
-  Send(aResponse, P, 'WeKan: ' + P.Words.Text('domains', 'Domains'), Body);
+  Send(aResponse, P, 'WeKan: ' + P.Words.Text('domains', 'Domains'),
+    Body + DataLanguagePicker(P, aRequest, '/wekan'));
 end;
 
 { ---------------------------------------------------------------- /wekan/boards }
@@ -519,7 +520,7 @@ begin
       end;
       if Boards.Count = 0 then Body := Body + '<tr><td colspan="6">' + W(P, 'no-results', 'No results') + '</td></tr>';
       Body := Body + '</table>';
-      Send(aResponse, P, SiteName(Site), Body);
+      Send(aResponse, P, SiteName(Site), Body + DataLanguagePicker(P, aRequest, '/wekan/boards'));
     except
       Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 500);
     end;

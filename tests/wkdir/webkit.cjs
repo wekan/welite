@@ -30,8 +30,27 @@ async function check() {
       const start = new URL(upstream);
       start.port = proxy.address().port;
       await page.goto(start.href);
+      const overviewPicker = page.locator('form[action="/wekan"] select[name="lang"]');
+      assert.equal(await overviewPicker.inputValue(), 'ar');
+      await overviewPicker.selectOption('en');
+      await Promise.all([
+        page.waitForNavigation(),
+        page.locator('form[action="/wekan"]:has(select[name="lang"]) input[type="submit"]').click(),
+      ]);
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+
       await page.locator('a[href*="archive=Varmuuskopio"]').click();
       assert.equal(new URL(page.url()).searchParams.get('grain'), 'Varmuuskopio + sää.zip');
+      const indexPicker = page.locator('form[action="/wekan/boards"] select[name="lang"]');
+      assert.equal(await indexPicker.inputValue(), 'en');
+      await indexPicker.selectOption('ar');
+      await Promise.all([
+        page.waitForNavigation(),
+        page.locator('form[action="/wekan/boards"] input[type="submit"]').click(),
+      ]);
+      assert.equal(await page.locator('html').getAttribute('lang'), 'ar');
+      assert.equal(new URL(page.url()).searchParams.get('grain'), 'Varmuuskopio + sää.zip');
+
       await page.locator('a[href*="/wekan/board?"][href*="board=b1"]').first().click();
       const boardPicker = page.locator('form[action="/wekan/board"] select[name="lang"]');
       assert.equal(await boardPicker.inputValue(), 'ar');
