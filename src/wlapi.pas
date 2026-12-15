@@ -4573,10 +4573,18 @@ begin
 end;
 
 procedure ApiBoardCsv(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; BoardId, UserId, Separator: string; Payload: TJSONObject; Output: TMemoryStream; Anonymize:Boolean;
+var T: TWLTenant; BoardId, UserId, Separator, LaneId, ListId, CardId: string; Payload: TJSONObject; Output: TMemoryStream; Anonymize:Boolean;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
+  LaneId := DownloadScopeId(aRequest, 'swimlaneId');
+  ListId := DownloadScopeId(aRequest, 'listId');
+  CardId := DownloadScopeId(aRequest, 'cardId');
+  if (aRequest.QueryFields.IndexOfName('checklistId') >= 0) or
+    ((aRequest.QueryFields.IndexOfName('swimlaneId') >= 0) and (LaneId = '')) or
+    ((aRequest.QueryFields.IndexOfName('listId') >= 0) and (ListId = '')) or
+    ((aRequest.QueryFields.IndexOfName('cardId') >= 0) and (CardId = '')) then
+  begin SendError(aResponse, 400, 'Invalid export scope'); Exit; end;
   try
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;
@@ -4586,6 +4594,8 @@ begin
     Separator := aRequest.QueryFields.Values['delimiter'];
     if (Length(Separator) <> 1) or (Separator[1] in [#0,#10,#13,'"']) then Separator := ',';
     try
+      if (LaneId <> '') or (ListId <> '') or (CardId <> '') then
+        ScopeBoardExport(Payload, LaneId, ListId, CardId, '', True);
       if Anonymize then AnonymizeBoardUsers(Payload);
       WriteBoardCsv(Output, Payload, aRequest.QueryFields.Values['fields'], Separator);
     except SendError(aResponse, 500, 'Could not export board'); Exit; end;

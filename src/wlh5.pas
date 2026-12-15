@@ -4567,6 +4567,9 @@ begin
   if Scoped then
     Result := Result + '<li><a class="js-export-fields js-scope-link" data-path="export" data-query="download=1" download href="#">WeKan JSON</a></li>' +
       '<li><a class="js-export-fields js-scope-link" data-path="exportZip" download href="#">WeKan ZIP</a></li>' +
+      '<li><a class="js-export-fields js-scope-link" data-path="export" data-format="csv" data-query="delimiter=%2C" download href="#">CSV (,)</a></li>' +
+      '<li><a class="js-export-fields js-scope-link" data-path="export" data-format="csv" data-query="delimiter=%3B" download href="#">CSV (;)</a></li>' +
+      '<li><a class="js-export-fields js-scope-link" data-path="export" data-format="csv" data-query="delimiter=%09" download href="#">TSV</a></li>' +
       '<li><a class="js-export-fields js-scope-link" data-path="exportExcel" download href="#">Excel (.xlsx)</a></li>' +
       '<li><a class="js-export-fields js-scope-link" data-path="exportPDF" download href="#">PDF (.pdf)</a></li>';
   if Scoped then
