@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only language picker options use hyphenated HTML language tags while retaining their catalog IDs for form submissions. The HTTP suite verified Afrikaans for South Africa on linked and CLI SQLite.
+
 - The read-only board index regression verifies the Acehnese missing-database message, HTTP 404 status and selected left-to-right language option on linked and CLI SQLite.
 
 - The macOS embedded HTTP suite verified the Acehnese catalog bytes, sign-in label, page direction and four localized 404 routes on linked and CLI SQLite.

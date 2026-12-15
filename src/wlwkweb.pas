@@ -278,7 +278,7 @@ begin
   begin
     Language := LanguageAt(I);
     Result := Result + '<option value="' + HtmlAttr(Language.Tag) +
-      '" lang="' + HtmlAttr(Language.Tag) + '"';
+      '" lang="' + HtmlAttr(StringReplace(Language.Tag, '_', '-', [rfReplaceAll])) + '"';
     if Language.Rtl then Result := Result + ' dir="rtl"' else Result := Result + ' dir="ltr"';
     if Language.Tag = P.Language.Tag then Result := Result + ' selected="selected"';
     Result := Result + '>' + HtmlEncode(Language.Name) + '</option>';

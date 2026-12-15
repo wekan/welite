@@ -1020,6 +1020,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 404 and headers['Content-Language'] == 'ace'
         assert acehnese_message.encode() in acehnese
         assert b'<option value="ace" lang="ace" dir="ltr" selected="selected">' in acehnese
+        status, headers, regional = request('GET', '/wekan/boards?' + urlencode(dict(
+            root='0', domain='nodb.example', sessionId=admin, lang='af_ZA')))
+        assert status == 404 and headers['Content-Language'] == 'af-ZA'
+        assert b'<option value="af_ZA" lang="af-ZA" dir="ltr" selected="selected">' in regional
 
         status, _, body = page('/wekan/boards', root='0', domain='one.example')
         assert status == 200
