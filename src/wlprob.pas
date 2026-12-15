@@ -45,6 +45,7 @@ procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 function ControlEmailRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
+function CancelOldActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
 function PasswordLengthCSV(Db:TWLDb):string;
@@ -63,7 +64,7 @@ function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): B
 
 implementation
 
-uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt;
+uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt, wlpasswd;
 
 {$I tpl/securityreport.inc}
 {$I tpl/passwordlength.inc}
@@ -928,6 +929,46 @@ begin
   end;
 end;
 
+function CancelOldActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
+var Field:TJSONData; Days:Double; Raw,Tbl,Controls,Id,Filter,Reply:string;
+  Cutoff,Remaining,Cancelled:Int64; Rows:TWLRows; Row:TWLRow; Command:TJSONObject;
+begin
+  Field:=Args.Find('days');
+  Answer:='{"error":"Match.Error"}';
+  Result:=400;
+  if (Args.Count<>1) or (Field=nil) or (Field.JSONType<>jtNumber) then Exit;
+  Days:=Field.AsFloat;
+  Answer:='{"error":"activity-recovery-invalid-request"}';
+  if IsNan(Days) or (Days<0) or (Days>3650) then Exit;
+  Cutoff:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now)-Trunc(Days*86400000);
+  Remaining:=0;
+  Cancelled:=0;
+  if CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then
+  begin
+    Id:='json_extract(i._ferretdb_sjson,''$._id'')';
+    Filter:=' WHERE json_extract(i._ferretdb_sjson,''$.state'')=''pending'''+
+      ' AND json_type(i._ferretdb_sjson,''$.activity.createdAt'')=''integer'''+
+      ' AND json_extract(i._ferretdb_sjson,''$.activity.createdAt'')<'+IntToStr(Cutoff);
+    if CollectionTable(Db,'activityNotificationControls',Raw,Controls) then
+      Controls:='COALESCE((SELECT json_extract(c._ferretdb_sjson,''$.revision'') FROM '+Controls+
+        ' c WHERE json_extract(c._ferretdb_sjson,''$._id'')='+Id+'),0)'
+    else Controls:='0';
+    Rows:=Db.Query('SELECT '+Id+','+Controls+' FROM '+Tbl+' i'+Filter+' ORDER BY '+Id+' LIMIT 5000;');
+    for Row in Rows do
+    begin
+      Command:=TJSONObject.Create(['intentId',Row[0],'expectedRevision',StrToInt64Def(Row[1],-1),
+        'requestId',NewAuthToken]);
+      try
+        if ControlActivityRecovery(Db,Actor,Command,True,Reply)=200 then Inc(Cancelled);
+      finally Command.Free;end;
+    end;
+    Rows:=Db.Query('SELECT count(*) FROM '+Tbl+' i'+Filter+';');
+    Remaining:=StrToInt64(Rows[0][0]);
+  end;
+  Answer:='{"result":{"cancelled":'+IntToStr(Cancelled)+',"remaining":'+IntToStr(Remaining)+'}}';
+  Result:=200;
+end;
+
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 const PageSize=10;
 var Header,Dataset,Heading,Prefix,Link,Value:string; Rows:TWLRows; Columns:TStringArray; I,J:Integer;
@@ -951,6 +992,12 @@ begin
     '<button type="submit">'+HtmlEncode(Words.Text('search','Search'))+'</button></form>';
   if not SharedSettingOn(Db,'disableAllExport') then
     Result:=Result+'<a href="'+Link+'" data-dataset="'+Dataset+'" download>'+HtmlEncode(Words.Text('export-csv','Export CSV'))+'</a>';
+  if not Email then
+    Result:=Result+'<button type="button" class="js-welite-activity-cancel-old" data-prompt="'+
+      HtmlAttr(Words.Text('activity-recovery-cancel-older-prompt','Cancel activity delivery older than how many days?'))+
+      '" data-result="'+HtmlAttr(Words.Text('activity-recovery-bulk-result','Cancelled %s, delivered %s, %s older still pending.'))+
+      '">'+HtmlEncode(Words.Text('activity-recovery-cancel-older','Cancel older'))+
+      '</button><p class="js-welite-activity-bulk-result" role="status"></p>';
   Columns:=Header.Split([',']);
   Result:=Result+'<table><thead><tr>';
   for I:=0 to High(Columns) do Result:=Result+'<th scope="col">'+HtmlEncode(Columns[I])+'</th>';

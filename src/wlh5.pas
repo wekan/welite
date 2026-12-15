@@ -16102,7 +16102,8 @@ begin
     finally Args.Free;end;
     Exit;
   end;
-  if (Name='controlActivityNotificationRecovery') or (Name='cancelActivityNotificationRecovery') then
+  if (Name='controlActivityNotificationRecovery') or (Name='cancelActivityNotificationRecovery') or
+    (Name='cancelActivityNotificationsOlderThan') then
   begin
     Args:=nil;
     try
@@ -16111,7 +16112,9 @@ begin
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
       if not IsSiteAdmin(T.Db,S.UserId) then
       begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
-      Code:=ControlActivityRecovery(T.Db,S.UserId,TJSONArray(Args).Objects[0],Name='cancelActivityNotificationRecovery',Error);
+      if Name='cancelActivityNotificationsOlderThan' then
+        Code:=CancelOldActivityRecovery(T.Db,S.UserId,TJSONArray(Args).Objects[0],Error)
+      else Code:=ControlActivityRecovery(T.Db,S.UserId,TJSONArray(Args).Objects[0],Name='cancelActivityNotificationRecovery',Error);
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free;end;
     Exit;
