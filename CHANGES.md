@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that Board Table move forms record one History row per successful move. Undo and redo of a cross-swimlane move restore the exact list, swimlane, and sort position. [Shared test](https://github.com/wekan/weddy/commit/d8b63c3de49821f6504f6fafb473c0025d6fa4e1).
+
 - Board Table drag-and-drop records the card position before and after the move in one History entry. The shared macOS WebKit test passed on both apps and verified that undo and redo restore the exact list and saved order. [Shared test](https://github.com/wekan/weddy/commit/4353825cac74b7592c21edf800b1ccb6f26fc70b).
 
 - The shared macOS WebKit test verified that setting and clearing Received, Start, Due, and End dates from Board Table records the exact timestamps in History. Undo restores the original timestamp after clearing it, and redo clears it again. [Shared test](https://github.com/wekan/weddy/commit/6e2f38356d5e4eb10b8881431fdbb4fe8800cd01).
