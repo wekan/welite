@@ -755,8 +755,9 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             rb'<th scope="row" align="right"><a [^>]+>notes[.]txt</a></th><td>text/plain</td>', arabic_card)
 
         assert re.search(rb'<h2>Attachments</h2><table[^>]*><tr>'
-                         rb'<th scope="col">Name</th><th scope="col">Type</th>'
-                         rb'<th scope="col">Size \(bytes\)</th><th scope="col">File</th>', card)
+                         rb'<th scope="col" align="left">Name</th><th scope="col" align="left">Type</th>'
+                         rb'<th scope="col" align="left">Size \(bytes\)</th><th scope="col" align="left">File</th>', card)
+        assert re.findall(rb'<th scope="col" align="([^"]+)">', arabic_card) == [b'right'] * 4
         attachment = re.search(rb'<a href="([^"]+)">notes[.]txt</a>', arabic_card)
         assert attachment, backend
         attachment_url = html.unescape(attachment.group(1).decode())

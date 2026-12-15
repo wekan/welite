@@ -887,7 +887,7 @@ end;
 
 procedure WeKanCardEndpoint(aRequest: TRequest; aResponse: TResponse);
 var P: TPage; Data: TBoardData; Cards, Lanes, Lists, Fields, Checklists, ChecklistItems, Comments, Files: TJSONArray;
-  Card, Definition, Item: TJSONObject; CardId, Body, CardLit, Title, Text: string; Values: TJSONArray;
+  Card, Definition, Item: TJSONObject; CardId, Body, CardLit, Title, Text, Heading: string; Values: TJSONArray;
   I, J: Integer; Lane, List: string;
 begin
   if not Start(aRequest, aResponse, P) then Exit;
@@ -985,9 +985,12 @@ begin
       end;
       Files := Data.Db.Docs('attachments', WKField('meta.cardId') + '=' + CardLit + ' AND ' + WKNotDeleted, WKField('_id'));
       if Files.Count > 0 then
-        Body := Body + '<h2>' + W(P, 'attachments', 'Attachments') + '</h2><table border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' +
-          W(P, 'name', 'Name') + '</th><th scope="col">' + W(P, 'type', 'Type') + '</th><th scope="col">' + W(P, 'size-bytes', 'Size (bytes)') +
-          '</th><th scope="col">' + W(P, 'file', 'File') + '</th></tr>' + AttachmentRows(P, Data, CardId, Files) + '</table>';
+      begin
+        Heading := '<th scope="col" align="' + HeaderAlignment(P) + '">';
+        Body := Body + '<h2>' + W(P, 'attachments', 'Attachments') + '</h2><table border="1" cellpadding="4" cellspacing="0"><tr>' + Heading +
+          W(P, 'name', 'Name') + '</th>' + Heading + W(P, 'type', 'Type') + '</th>' + Heading + W(P, 'size-bytes', 'Size (bytes)') +
+          '</th>' + Heading + W(P, 'file', 'File') + '</th></tr>' + AttachmentRows(P, Data, CardId, Files) + '</table>';
+      end;
       Send(aResponse, P, Title, Body + DataLanguagePicker(P, aRequest, '/wekan/card'));
     except
       if P.Words <> nil then Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 500);
