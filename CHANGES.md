@@ -1,6 +1,6 @@
 # ChangeLog
 
-- Read-only attachment image previews scale to fit the available width. The cookie-free macOS WebKit suite displayed a 1,024-pixel grain PNG within a 320-pixel viewport with linked and CLI SQLite. The download returned the same full-resolution PNG bytes as the preview response.
+- Read-only attachment image previews scale to fit the available width. The cookie-free macOS WebKit suite displayed a 1,024-pixel grain PNG within a 320-pixel viewport while preserving its aspect ratio with linked and CLI SQLite. The download returned the same full-resolution PNG bytes as the preview response.
 
 - Read-only attachment text previews wrap long lines while preserving whitespace. The cookie-free macOS WebKit suite displayed a 64 KiB grain text preview within a 320-pixel viewport without horizontal overflow with linked and CLI SQLite.
 

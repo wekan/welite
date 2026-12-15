@@ -72,12 +72,22 @@ async function check() {
       assert.equal((await page.goto(wideImage.href)).status(), 200);
       const widePreview = page.locator('img[src*="file=a2"][src*="preview=1"]');
       await widePreview.waitFor({ state: 'visible' });
-      const wideDimensions = await widePreview.evaluate(image => ({
-        original: image.naturalWidth,
-        rendered: image.getBoundingClientRect().width,
-      }));
-      assert.equal(wideDimensions.original, 1024);
-      assert.ok(wideDimensions.rendered > 0 && wideDimensions.rendered <= 320, JSON.stringify(wideDimensions));
+      const wideDimensions = await widePreview.evaluate(image => {
+        const bounds = image.getBoundingClientRect();
+        return {
+          originalWidth: image.naturalWidth,
+          originalHeight: image.naturalHeight,
+          width: bounds.width,
+          height: bounds.height,
+          left: bounds.left,
+          right: bounds.right,
+        };
+      });
+      const { originalWidth, originalHeight, width, height, left, right } = wideDimensions;
+      assert.equal(originalWidth, 1024);
+      assert.equal(originalHeight, 8);
+      assert.ok(width > 0 && left >= 0 && right <= 320, JSON.stringify(wideDimensions));
+      assert.ok(Math.abs(height - width * originalHeight / originalWidth) < 0.1, JSON.stringify(wideDimensions));
       const originalPNG = await (await wideResponse).body();
       const wideDownloadLink = page.locator('a[href*="file=a2"]:not([href*="preview=1"])');
       const original = await context.request.get(new URL(await wideDownloadLink.getAttribute('href'), page.url()).href);
