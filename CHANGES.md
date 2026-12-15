@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card History search finds the previous comment text despite different casing and surrounding spaces. The shared macOS WebKit tests applied the Comments filter, verified that only the matching row remained, and restored the earlier text after edits from both the card and REST. Both cases passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/885ea802f35d4f8b343808e603e636d91d98bcfd).
+
 - Shared search help tests passed in macOS WebKit on Weddy and WeLite. They verified that Corsican help explains missing due dates, descending sort and case-insensitive text, and that Southern Sotho help explains positive and negative integer values. [Shared test selection](https://github.com/wekan/welite/commit/f2113107396ec95ea13d4c9012f6606bfbeb6bbb).
 
 - The HTML5 card menu accepts custom hex colors. The macOS WebKit regression verified saving a custom color, rendering it on the opened card, reopening the picker with the saved value, and removing it.
