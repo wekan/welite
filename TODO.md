@@ -295,8 +295,8 @@ Platform and browser claims require testing on those targets.
   Remaining compatibility work includes explicit type changes, normalized
   typed migration and validation, and settings API parity beyond the
   supported settings and OpenProject dropdown metadata,
-  legacy-root normalization, full adminOnly/readOnly parity, and broader
-  automatic-card policies.
+  legacy-root normalization, adminOnly/readOnly parity beyond the shared API
+  cases verified in [CHANGES.md](CHANGES.md), and broader automatic-card policies.
   Remaining selection
   work includes legacy relation forms, relation paths outside copy operations,
   file-byte stability, authorization through later mutations, typed identifiers

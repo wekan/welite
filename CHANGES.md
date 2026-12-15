@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared FerretDB HTTP field-policy tests passed on macOS with linked and CLI SQLite. They verified API card-response redaction, null and missing value positions, editor, read-only, inactive and global-admin boundaries, and rollback when policy, membership or source changes during a write. The fixtures also checked fail-closed handling of malformed BSON flags and position preservation across 70 fields. The focused CLI run bypasses the snapshot fixture used by the full suite.
+
 - Excel table exports include the selected custom-field columns and values. All five shared macOS WebKit tests passed without retries, including field exclusion, private-board access, and deleted-board handling. [Shared tests](https://github.com/wekan/weddy/commit/f09e3eea14ebdec65c385231257301f4aec0a5b4).
 
 - The shared board menu Excel test passed in macOS WebKit without retries. It verifies an XLSX attachment and a plain-text 404 without a download header after the board is deleted. [Shared test](https://github.com/wekan/weddy/commit/80772c28a6c6d5b84dd8ab74fc08582b9c580522).
