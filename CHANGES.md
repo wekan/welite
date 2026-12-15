@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All six shared Board Table cases passed together in macOS WebKit on Weddy and WeLite without retries. They cover label filtering, title wrapping, sorting, search and pagination, card navigation, creation and moves, invalid destinations, and swimlane grouping.
+
 - Board Table validates active lists and swimlanes for both card creation and moves. The shared macOS WebKit test verified that a mismatched destination creates no card and a valid destination succeeds. [Shared test](https://github.com/wekan/weddy/commit/bbc1875f474d6ca2343d2dda4764a310996904b0).
 
 - Board Table rejects moves to a list belonging to another swimlane. Shared list headers keep lists selectable across swimlanes. The shared macOS WebKit test verified a valid cross-swimlane move and rejection of a mismatched destination without moving the card. [Shared test](https://github.com/wekan/weddy/commit/de1ab1b9871b3bfb04439088790b06526efff5c9).
