@@ -2121,6 +2121,21 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
                         'u':{'$unset':{group_list:''}}}]})
                 print('PASS: individual and bulk REST propagation add grants without duplicating or removing memberships')
+                for group in ['org','team']:
+                    def create_group(display_name,short_name):
+                        parser=Forms()
+                        parser.feed(request('GET',people_url)[2].decode())
+                        payload=next(data for path,data in parser.forms if path=='/admin/people' and
+                                     data.get('action')=='group-create' and data.get('groupKind')==group)
+                        return request('POST','/admin/people',urlencode(dict(payload,displayName=display_name,
+                                                                              shortName=short_name)))[0]
+                    assert create_group('','new-short')==400
+                    assert create_group('New Group','new-short')==303
+                    assert create_group('Different Group','new-short')==400
+                    groups=json.loads(request('GET','/api/admin/'+group+'s',token=admin_token)[2])
+                    added=[row for row in groups if row.get(group+'ShortName')=='new-short']
+                    assert len(added)==1 and added[0][group+'DisplayName']=='New Group'
+                print('PASS: People forms create organizations and teams and reject duplicate short names')
                 print('PASS: native People forms save individual and bulk organization and team feature flags')
                 if os.environ.get('WELITE_UI')=='1':
                     subprocess.run([os.environ.get('NODE','node'),str(root/'tests/people.js'),

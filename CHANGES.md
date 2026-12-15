@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site administrators can create organizations and teams from the People panel without JavaScript. The linked SQLite HTTP suite verified creation through both forms, rejection of empty names and duplicate short names, and listing the new records.
+
 - The shared macOS WebKit regression verified that syncing a team preserves a newly synced user’s direct read-only board membership. [Shared test](https://github.com/wekan/weddy/commit/0a225808a7be56af5b9740a123e237f94e08b6f5).
 
 - Repeating a sync for an existing team membership preserves board grants that were removed after the first sync. The shared regression passed on Weddy and WeLite in macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/e65d3b37448da240c22821ee513a9a0f61dac479).

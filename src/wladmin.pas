@@ -278,8 +278,15 @@ begin
   Result:='';
   Groups:=ReadGroupFeatures(Db,Kind);
   try
+    Result:='<h2>'+HtmlEncode(Title)+'</h2><form method="POST" action="/admin/people">'+
+      AuthHiddenFields(S,'admin:people:create-group:'+Kind)+
+      '<input type="hidden" name="action" value="group-create">'+
+      '<input type="hidden" name="groupKind" value="'+HtmlAttr(Kind)+'">'+
+      '<label>'+HtmlEncode(Words.Text('name','Name'))+' <input name="displayName" required maxlength="1024"></label> '+
+      '<label>'+HtmlEncode(Words.Text('shortName','Short Name'))+' <input name="shortName" required maxlength="1024"></label> '+
+      '<button type="submit">'+HtmlEncode(Words.Text('create','Create'))+'</button></form>';
     if Groups.Count=0 then Exit;
-    Result:='<h2>'+HtmlEncode(Title)+'</h2><table border="1" cellpadding="4" cellspacing="0">'+
+    Result:=Result+'<table border="1" cellpadding="4" cellspacing="0">'+
       '<tr><th>'+HtmlEncode(Words.Text('name','Name'))+'</th><th>'+
       HtmlEncode(Words.Text('shortName','Short Name'))+'</th><th>'+
       HtmlEncode(Words.Text('shared-templates','Shared templates'))+BulkFeature(Kind+'SharedTemplates')+'</th><th>'+
@@ -486,6 +493,20 @@ begin
   aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
   Action:=aRequest.ContentFields.Values['action'];
   Uid:=aRequest.ContentFields.Values['userId'];
+  if (aRequest.Method='POST') and (Action='group-create') then
+  begin
+    Kind:=aRequest.ContentFields.Values['groupKind'];
+    if ((Kind<>'org') and (Kind<>'team')) or
+      not VerifyActionToken(aRequest,S,'admin:people:create-group:'+Kind) then
+    begin AdminError(aRequest,aResponse,T.Db,S,403,'Bad token');Exit;end;
+    if not CreateAdminGroup(T.Db,S.UserId,Kind,Trim(aRequest.ContentFields.Values['displayName']),
+      Trim(aRequest.ContentFields.Values['shortName'])) then
+    begin AdminError(aRequest,aResponse,T.Db,S,400,'Could not create group');Exit;end;
+    aResponse.Code:=303;
+    aResponse.SetCustomHeader('Location',SessionUrl('/admin/people',S));
+    aResponse.SendContent;
+    Exit;
+  end;
   if (aRequest.Method='POST') and ((Action='group-feature') or (Action='group-feature-bulk')) then
   begin
     Kind:=aRequest.ContentFields.Values['groupKind'];

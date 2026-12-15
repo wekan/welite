@@ -46,6 +46,7 @@ procedure ApiDependencies(aRequest:TRequest;aResponse:TResponse);
 procedure ApiDeleteToken(aRequest:TRequest;aResponse:TResponse);
 procedure ApiMyCards(aRequest:TRequest;aResponse:TResponse);
 procedure ApiUser(aRequest: TRequest; aResponse: TResponse);
+function CreateAdminGroup(Db:TWLDb; const Actor,Kind,DisplayName,ShortName:string):Boolean;
 function SetGroupFeature(Db:TWLDb; const Actor,Kind,Id,Field:string; Enabled:Boolean):Boolean;
 function SyncUserGroups(Db:TWLDb; const Actor,UserId,Kind:string; Names:TJSONArray):Boolean;
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;
@@ -1766,6 +1767,33 @@ begin
   Rows:=Db.Query('SELECT r.table_name FROM _ferretdb_collections r JOIN sqlite_master m '+
     'ON m.name=r.table_name AND m.type=''table'' WHERE r.name='+QuotedStr(Kind)+';');
   if Length(Rows)=1 then Result:=Rows[0][0];
+end;
+
+function CreateAdminGroup(Db:TWLDb; const Actor,Kind,DisplayName,ShortName:string):Boolean;
+var Storage,TableName,Guard,Encoded,Sql:string; Doc:TJSONObject;
+begin
+  Result:=False;
+  if ((Kind<>'org') and (Kind<>'team')) or (DisplayName='') or (ShortName='') or
+    (Length(DisplayName)>1024) or (Length(ShortName)>1024) or
+    (Pos(#0,DisplayName)>0) or (Pos(#0,ShortName)>0) then Exit;
+  if not EnsureSharedCollection(Db,Kind) then Exit;
+  Storage:=GroupStorage(Db,Kind);
+  if Storage='' then Exit;
+  TableName:='"'+StringReplace(Storage,'"','""',[rfReplaceAll])+'"';
+  Guard:='EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Actor)+' AND isAdmin=1 AND loginDisabled=0)'+
+    ' AND (SELECT count(*) FROM _ferretdb_collections WHERE name='+QuotedStr(Kind)+
+    ' AND table_name='+QuotedStr(Storage)+')=1';
+  Doc:=TJSONObject.Create(['_id',NewId,Kind+'DisplayName',DisplayName,Kind+'ShortName',ShortName,
+    Kind+'IsActive',True,'createdAt',DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now)]);
+  try Encoded:=QuotedStr(TypedDocument(Doc.AsJSON,'','{"createdAt":"date"}'));finally Doc.Free;end;
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+AuthSourceCondition(Db)+' AND '+Guard+
+    ' AND NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,'+
+    QuotedStr('$.'+Kind+'DisplayName')+')='+QuotedStr(DisplayName)+' OR json_extract(_ferretdb_sjson,'+
+    QuotedStr('$.'+Kind+'ShortName')+')='+QuotedStr(ShortName)+') THEN 1 ELSE json(''Group creation conflict'') END;'+
+    ' INSERT INTO '+TableName+'(_ferretdb_sjson) VALUES(CASE WHEN wl_storage('+QuotedStr(Storage)+
+    ')=''blob'' THEN jsonb('+Encoded+') ELSE '+Encoded+' END); COMMIT;';
+  Result:=Db.Exec(Sql);
+  if not Result then Db.Exec('ROLLBACK;');
 end;
 
 function GroupPropagationSql(Db:TWLDb; const GroupTable,Scope,Kind:string; const OnlyUser:string=''):string;
