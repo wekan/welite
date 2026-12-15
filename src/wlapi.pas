@@ -1977,7 +1977,7 @@ begin
         QuotedStr(Kind+'DisplayName')+','+QuotedStr(Name)+'))),json(_ferretdb_sjson),''{}'')';
       Sql:=Sql+' UPDATE '+UserTable+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Users)+
         ')=''blob'' THEN jsonb('+Expression+') ELSE '+Expression+' END WHERE '+UserScope+
-        ' AND NOT EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,'+Path+') WHERE json_extract(value,'+
+        ' AND NOT EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,'+Path+') WHERE json_extract(CASE WHEN type=''object'' THEN value ELSE ''{}'' END,'+
         QuotedStr('$.'+Kind+'Id')+')='+QuotedStr(Id)+');';
       if Kind='team' then Sql:=Sql+GroupPropagationSql(Db,GroupTable,Scope+' AND changes()=1',Kind,UserId);
     end;
