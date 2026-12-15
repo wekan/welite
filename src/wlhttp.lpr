@@ -884,6 +884,7 @@ begin
   HTTPRouter.RegisterRoute('/wekan/archive', rmGet, @WeKanArchiveEndpoint);
   HTTPRouter.RegisterRoute('/wekan/avatars', rmGet, @WeKanAvatarsEndpoint);
   HTTPRouter.RegisterRoute('/wekan/file', rmGet, @WeKanFileEndpoint);
+  HTTPRouter.RegisterRoute('/wekan/file', rmHead, @WeKanFileEndpoint);
 
   // Designer (Domain Global Admin; no-JS/no-cookie) — see docs/designer.md
   HTTPRouter.RegisterRoute('/designer', rmGet, @DesignerIndex);

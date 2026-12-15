@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only attachment endpoint accepts HEAD requests. The macOS HTTP suite verified the full attachment size and byte-range capability headers for a grain download with linked and CLI SQLite.
+
 - Read-only avatar streams now support HTTP byte ranges. The macOS HTTP suite verified that a range request on a nested grain avatar returned the PNG signature and correct Content-Range with linked and CLI SQLite.
 
 - Read-only board export member downloads now support HTTP byte ranges. The macOS HTTP suite verified that a suffix request returned the last five bytes and the correct Content-Range with linked and CLI SQLite. The suite also verified a 16-byte suffix of a 65 MiB member, with the full member size in Content-Range and only 16 bytes in the response.

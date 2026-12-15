@@ -707,6 +707,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         grain_download = '/wekan/file?' + grain_board + '&file=a1'
+        status, headers, head = request('HEAD', grain_download)
+        assert status == 200 and head == b'', (backend, status)
+        assert headers['Content-Length'] == str(len(wkfix.TEXT))
+        assert headers['Accept-Ranges'] == 'bytes'
+
         status, headers, partial = request('GET', grain_download, extra_headers={'Range': 'bytes=2-6'})
         assert status == 206 and partial == wkfix.TEXT[2:7]
         assert headers['Accept-Ranges'] == 'bytes' and headers['Content-Range'] == f'bytes 2-6/{len(wkfix.TEXT)}'
