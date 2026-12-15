@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery counts each intent once when saved delivery reservations overlap. The FerretDB-format SQLite test verified that an active reservation blocks row controls and that an expired reservation alone leaves them available. [Fix and regression](https://github.com/wekan/welite/commit/5218fed3b4e528ebfa192efdb101939918406106).
+
 - Activity Recovery reports one invalid row when an intent has duplicate delivery controls. The FerretDB-format SQLite regression verified that the report exposes no controls and counts the intent only once. [Fix and regression](https://github.com/wekan/welite/commit/8d089289e216da6910d1dac8c6fa6a1f99337a51).
 
 - Activity Recovery refreshes the report while a delivery reservation is active and restores row controls when it clears. Shared macOS WebKit tests passed on both apps and confirmed that idle reports make no repeat requests. [Shared tests](https://github.com/wekan/weddy/commit/e85dec35e48fda746454ae435032aef1bbc3a53a).
