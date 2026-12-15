@@ -10203,7 +10203,7 @@ begin
             HtmlAttr(Cards[k][0]) + '" data-collapsed="' + IfThen(MinicardFolded, 'true', '') +
             '" aria-expanded="' + IfThen(MinicardFolded, 'false', 'true') + '" aria-label="' +
             HtmlAttr(IfThen(MinicardFolded, Words.Text('uncollapse', 'Uncollapse'), Words.Text('collapse', 'Collapse'))) +
-            '"><i class="fa ' + IfThen(MinicardFolded, 'fa-caret-right', 'fa-caret-down') + '"></i></a>', '') +
+            '"><i class="fa ' + IfThen(MinicardFolded, 'fa-caret-right', 'fa-caret-down') + '" aria-hidden="true"></i></a>', '') +
           // WeKan's "Mark as complete" on the minicard, when Card Settings shows it there.
           IfThen(Shows.Complete, '<a class="minicard-complete-toggle js-toggle-card-complete" href="#" data-card="' + HtmlAttr(Cards[k][0]) +
             '" data-complete="' + IfThen(Cards[k][8] = '1', 'false', 'true') + '" title="' +

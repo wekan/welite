@@ -3699,7 +3699,9 @@ def http_checks(server, tmp, backend):
         assert b'js-open-minicard-details-menu' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMinicardMenu': True}}])[0] == 200
         assert method('setCardCollapsedState', [board_id, card_id, True])[0] == 200
-        assert b'minicard-collapsed' in mini()
+        page = mini()
+        assert b'minicard-collapsed' in page
+        assert b'aria-expanded="false" aria-label="Uncollapse"><i class="fa fa-caret-right" aria-hidden="true"' in page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMinicardCollapse': False}}])[0] == 200
         assert b'minicard-collapsed' not in mini() and b'js-collapse-minicard' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMinicardCollapse': True}}])[0] == 200
