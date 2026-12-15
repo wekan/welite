@@ -1553,12 +1553,53 @@ begin
   end;
 end;
 
+procedure AddTextPlanning(Lines:TStrings; Card,SprintNames,ReleaseNames:TJSONObject;
+  ReleaseIds:TStringList; const Indent:string);
+var Planning:TJSONObject; AssignedReleases:TJSONArray; ReleaseName,ReleaseId:string; J:Integer;
+begin
+  Planning:=Card.Get('scrum',TJSONObject(nil));
+  if Planning<>nil then
+  begin
+    ReleaseName:=SprintNames.Get(Planning.Get('sprintId',''),'');
+    if ReleaseName<>'' then
+      Lines.Add(Indent+'Sprint: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:sprint -->');
+    ReleaseIds.Clear;
+    ReleaseId:=Planning.Get('releaseId','');
+    if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
+    AssignedReleases:=Planning.Get('releaseIds',TJSONArray(nil));
+    if AssignedReleases<>nil then
+      for J:=0 to AssignedReleases.Count-1 do
+        if (AssignedReleases.Items[J] is TJSONString) and
+           (ReleaseIds.IndexOf(AssignedReleases.Strings[J])<0) then
+          ReleaseIds.Add(AssignedReleases.Strings[J]);
+    for ReleaseId in ReleaseIds do
+    begin
+      ReleaseName:=ReleaseNames.Get(ReleaseId,'');
+      if ReleaseName<>'' then
+        Lines.Add(Indent+'Release: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:release -->');
+    end;
+  end;
+end;
+
+function ExportTextReleaseNames(Board:TJSONObject):TJSONObject;
+var Releases:TJSONArray; Release:TJSONObject; I:Integer;
+begin
+  Result:=TJSONObject.Create;
+  Releases:=Board.Get('scrumReleases',TJSONArray(nil));
+  if Releases<>nil then
+    for I:=0 to Releases.Count-1 do
+    begin
+      Release:=Releases.Objects[I];
+      if Release.Get('_id','')<>'' then Result.Add(Release.Get('_id',''),Release.Get('name',''));
+    end;
+end;
+
 function ObsidianBoard(Board:TJSONObject):string;
-var Lines,Body,Names:TStringList; Space:TRegExpr;
+var Lines,Body,Names,ReleaseIds:TStringList; Space:TRegExpr;
   Lists,Cards,Labels,Ids,Items:TJSONArray;
-  Lane,Card,Limit,Item,SprintNames:TJSONObject;
+  Lane,Card,Limit,Item,SprintNames,ReleaseNames:TJSONObject;
   I,J,K:Integer;
-  ListId,CardId,Title,Tag,Details,Line,Due,Start,Finished,Clock:string;
+  ListId,CardId,Title,Tag,Line,Due,Start,Finished,Clock:string;
   Done:Boolean;
 
   function Stamp(const Key,Pattern:string):string;
@@ -1573,6 +1614,8 @@ begin
   Lines:=TStringList.Create; Body:=TStringList.Create; Names:=TStringList.Create;
   Space:=TRegExpr.Create('('+WhiteSpace+')+');
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lines.LineBreak:=#10;
     Lists:=Board.Arrays['lists']; Cards:=Board.Arrays['cards'];
@@ -1618,9 +1661,9 @@ begin
         if Start<>'' then Title:=Title+' 🛫 '+Start;
         if Finished<>'' then Title:=Title+' ✅ '+Finished;
         Lines.Add(IfThen(Done,'- [x] ','- [ ] ')+Title);
-        Details:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
-        Body.Text:=Details;
+        Body.Text:=Card.Get('description','');
         for Line in Body do Lines.Add('    '+Line);
+        AddTextPlanning(Lines,Card,SprintNames,ReleaseNames,ReleaseIds,'    ');
         if Items<>nil then
           for K:=0 to Items.Count-1 do
           begin
@@ -1636,7 +1679,7 @@ begin
     Lines.Add('{"kanban-plugin":"board"}'); Lines.Add('```'); Lines.Add('%%');
     Result:=Lines.Text;
   finally
-    SprintNames.Free; Space.Free; Names.Free; Body.Free; Lines.Free;
+    ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free; Space.Free; Names.Free; Body.Free; Lines.Free;
   end;
 end;
 
@@ -3223,9 +3266,8 @@ begin
 end;
 
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
-var SprintNames,ReleaseNames,Planning,Release:TJSONObject;
-  Releases,AssignedReleases:TJSONArray;
-  ReleaseIds:TStringList; ReleaseId,ReleaseName:string;
+var SprintNames,ReleaseNames:TJSONObject;
+  ReleaseIds:TStringList;
   Lines, ListTitles, ListNames, LabelNames: TStringList;
   Spaces, TagSeparators, ChecklistText, ClosedList: TRegExpr;
   Lists, Cards, Labels, Checklists, Items, CardLabels, Definitions: TJSONArray;
@@ -3255,15 +3297,8 @@ begin
   ChecklistText := TRegExpr.Create('^((' + WhiteSpace + ')*)([-*+](' + WhiteSpace + ')+\[)');
   ClosedList := TRegExpr.Create(TerminalList);
   SprintNames:=ExportSprintNames(Board);
-  ReleaseNames:=TJSONObject.Create;
+  ReleaseNames:=ExportTextReleaseNames(Board);
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
-  Releases:=Board.Get('scrumReleases',TJSONArray(nil));
-  if Releases<>nil then
-    for I:=0 to Releases.Count-1 do
-    begin
-      Release:=Releases.Objects[I];
-      if Release.Get('_id','')<>'' then ReleaseNames.Add(Release.Get('_id',''),Release.Get('name',''));
-    end;
   try
     ListTitles.CaseSensitive := True;
     ListNames.CaseSensitive := True;
@@ -3375,28 +3410,7 @@ begin
                 Insert('\', DescriptionLine, Length(ChecklistText.Match[1]) + 1);
               Lines.Add('  ' + DescriptionLine);
             end;
-          Planning:=Card.Get('scrum',TJSONObject(nil));
-          if Planning<>nil then
-          begin
-            ReleaseName:=SprintNames.Get(Planning.Get('sprintId',''),'');
-            if ReleaseName<>'' then
-              Lines.Add('  Sprint: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:sprint -->');
-            ReleaseIds.Clear;
-            ReleaseId:=Planning.Get('releaseId','');
-            if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
-            AssignedReleases:=Planning.Get('releaseIds',TJSONArray(nil));
-            if AssignedReleases<>nil then
-              for J:=0 to AssignedReleases.Count-1 do
-                if (AssignedReleases.Items[J] is TJSONString) and
-                   (ReleaseIds.IndexOf(AssignedReleases.Strings[J])<0) then
-                  ReleaseIds.Add(AssignedReleases.Strings[J]);
-            for ReleaseId in ReleaseIds do
-            begin
-              ReleaseName:=ReleaseNames.Get(ReleaseId,'');
-              if ReleaseName<>'' then
-                Lines.Add('  Release: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:release -->');
-            end;
-          end;
+          AddTextPlanning(Lines,Card,SprintNames,ReleaseNames,ReleaseIds,'  ');
         end;
         for K := 0 to Checklists.Count - 1 do
         begin
