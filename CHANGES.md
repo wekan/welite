@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared board menu Excel test passed in macOS WebKit without retries. It verifies an XLSX attachment and a plain-text 404 without a download header after the board is deleted. [Shared test](https://github.com/wekan/weddy/commit/80772c28a6c6d5b84dd8ab74fc08582b9c580522).
+
 - The same-board mirror label test passed three consecutive times without retries in macOS WebKit. It adds a label through the source card editor, verifies it appears on the mirror, and removes it through the mirror editor. [Shared test](https://github.com/wekan/weddy/commit/01fbc50c331d3b160f96a7bf8bd596eb2f120fcd).
 
 - All three shared Office attachment tests passed without retries in macOS WebKit with the viewer assets staged. Uploaded DOCX, XLSX, and PPTX files opened in the Office overlay.
