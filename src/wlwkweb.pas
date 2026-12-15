@@ -262,6 +262,28 @@ begin
   Result := '<a href="' + HtmlAttr(Url(P, Path, Query)) + '">' + HtmlEncode(Caption) + '</a>';
 end;
 
+function DataLanguagePicker(const P: TPage; Request: TRequest; const Path: string): string;
+const Keys: array[0..8] of string = ('root', 'grain', 'domain', 'db', 'board', 'card', 'file', 'view', 'archived');
+var Key: string; I: Integer; Language: TWLLanguage;
+begin
+  Result := '<form method="get" action="' + HtmlAttr(Path) + '">' +
+    '<input type="hidden" name="sessionId" value="' + HtmlAttr(P.S.SessionId) + '">';
+  for Key in Keys do
+    if Param(Request, Key) <> '' then
+      Result := Result + '<input type="hidden" name="' + Key + '" value="' +
+      HtmlAttr(Param(Request, Key)) + '">';
+  Result := Result + '<label>' + W(P, 'language', 'Language') + ' <select name="lang">';
+  for I := 0 to LanguageCount - 1 do
+  begin
+    Language := LanguageAt(I);
+    Result := Result + '<option value="' + HtmlAttr(Language.Tag) + '"';
+    if Language.Tag = P.Language.Tag then Result := Result + ' selected="selected"';
+    Result := Result + '>' + HtmlEncode(Language.Name) + '</option>';
+  end;
+  Result := Result + '</select></label> <input type="submit" value="' +
+    HtmlAttr(P.Words.Text('apply', 'Apply')) + '"></form>';
+end;
+
 function SiteQuery(const Site: TWKSite; const DbName: string): string;
 begin
   if Site.Grain <> '' then Exit('root=' + IntToStr(Site.Root) + '&grain=' + HTTPEncode(Site.Grain));
@@ -796,7 +818,7 @@ begin
         end;
         Body := Body + '</table>';
       end;
-      Send(aResponse, P, WKStr(Data.Board, 'title'), Body);
+      Send(aResponse, P, WKStr(Data.Board, 'title'), Body + DataLanguagePicker(P, aRequest, '/wekan/board'));
     except
       if P.Words <> nil then Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 500);
     end;
@@ -956,7 +978,7 @@ begin
         Body := Body + '<h2>' + W(P, 'attachments', 'Attachments') + '</h2><table border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' +
           W(P, 'name', 'Name') + '</th><th scope="col">' + W(P, 'type', 'Type') + '</th><th scope="col">' + W(P, 'size-bytes', 'Size (bytes)') +
           '</th><th scope="col">' + W(P, 'file', 'File') + '</th></tr>' + AttachmentRows(P, Data, CardId, Files) + '</table>';
-      Send(aResponse, P, Title, Body);
+      Send(aResponse, P, Title, Body + DataLanguagePicker(P, aRequest, '/wekan/card'));
     except
       if P.Words <> nil then Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 500);
     end;
@@ -967,27 +989,6 @@ begin
 end;
 
 { ---------------------------------------------------------------- /wekan/file }
-
-function FileLanguagePicker(const P: TPage; Request: TRequest): string;
-const Keys: array[0..6] of string = ('root', 'grain', 'domain', 'db', 'board', 'card', 'file');
-var Key: string; I: Integer; Language: TWLLanguage;
-begin
-  Result := '<form method="get" action="/wekan/file">' + '<input type="hidden" name="sessionId" value="' + HtmlAttr(P.S.SessionId) + '">' +
-    '<input type="hidden" name="view" value="1">';
-  for Key in Keys do
-    Result := Result + '<input type="hidden" name="' + Key + '" value="' +
-      HtmlAttr(Param(Request, Key)) + '">';
-  Result := Result + '<label>' + W(P, 'language', 'Language') + ' <select name="lang">';
-  for I := 0 to LanguageCount - 1 do
-  begin
-    Language := LanguageAt(I);
-    Result := Result + '<option value="' + HtmlAttr(Language.Tag) + '"';
-    if Language.Tag = P.Language.Tag then Result := Result + ' selected="selected"';
-    Result := Result + '>' + HtmlEncode(Language.Name) + '</option>';
-  end;
-  Result := Result + '</select></label> <input type="submit" value="' +
-    HtmlAttr(P.Words.Text('apply', 'Apply')) + '"></form>';
-end;
 
 function TextPreview(Stream: TStream): string; overload;
 var Count: Integer;
@@ -1118,7 +1119,7 @@ begin
         if Preview <> '' then
           Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><pre style="white-space:pre-wrap;word-wrap:break-word">' + HtmlEncode(Preview) + '</pre>';
       end;
-      Send(aResponse, P, WKStr(Doc, 'name'), Body + FileLanguagePicker(P, aRequest));
+      Send(aResponse, P, WKStr(Doc, 'name'), Body + DataLanguagePicker(P, aRequest, '/wekan/file'));
     except
       if P.Words <> nil then Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 500);
     end;

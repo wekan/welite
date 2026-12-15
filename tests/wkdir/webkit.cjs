@@ -33,7 +33,26 @@ async function check() {
       await page.locator('a[href*="archive=Varmuuskopio"]').click();
       assert.equal(new URL(page.url()).searchParams.get('grain'), 'Varmuuskopio + sää.zip');
       await page.locator('a[href*="/wekan/board?"][href*="board=b1"]').first().click();
+      const boardPicker = page.locator('form[action="/wekan/board"] select[name="lang"]');
+      assert.equal(await boardPicker.inputValue(), 'ar');
+      await boardPicker.selectOption('en');
+      await Promise.all([
+        page.waitForNavigation(),
+        page.locator('form[action="/wekan/board"] input[type="submit"]').click(),
+      ]);
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert.equal(new URL(page.url()).searchParams.get('board'), 'b1');
       await page.locator('a[href*="/wekan/card?"][href*="card=c1"]').first().click();
+      const cardPicker = page.locator('form[action="/wekan/card"] select[name="lang"]');
+      assert.equal(await cardPicker.inputValue(), 'en');
+      await cardPicker.selectOption('ar');
+      await Promise.all([
+        page.waitForNavigation(),
+        page.locator('form[action="/wekan/card"] input[type="submit"]').click(),
+      ]);
+      assert.equal(await page.locator('html').getAttribute('lang'), 'ar');
+      assert.equal(new URL(page.url()).searchParams.get('card'), 'c1');
+
       await page.locator('a[href*="file=a1"][href*="view=1"]').first().click();
       assert.equal(await page.locator('html').getAttribute('lang'), 'ar');
       assert.match(await page.locator('pre').first().textContent(), /Garden notes/);
