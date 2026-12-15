@@ -3208,8 +3208,7 @@ begin
   Result := Result + '</div></div>';
 end;
 
-// board.pug's cardAttachmentsPopup (a file from the computer) and
-// attachmentViewer, hidden until a tile is opened.
+// board.pug's cardAttachmentsPopup (a file from the computer).
 function AttachmentsPopups(Words: TWLTranslator; const BoardId, CardId: string; Writable: Boolean): string;
 begin
   Result := '';
@@ -3220,7 +3219,11 @@ begin
       'up-submit up-target=".board-wrapper"><ul class="pop-over-list"><li><input class="js-attach-file hide" type="file" name="file" aria-label="' +
       HtmlAttr(Words.Text('add-attachment', 'Add Attachment')) + '" required><a class="js-computer-upload" href="#">' +
       E(Words.Text('computer', 'Computer')) + '</a></li></ul></form></template>';
-  Result := Result + '<div class="hidden" id="viewer-overlay" role="dialog" aria-modal="true" aria-labelledby="attachment-name">' +
+end;
+
+function AttachmentViewer(Words: TWLTranslator): string;
+begin
+  Result := '<div class="hidden" id="viewer-overlay" role="dialog" aria-modal="true" aria-labelledby="attachment-name">' +
     '<div id="viewer-top-bar"><span id="attachment-name"></span><button id="viewer-close" type="button" aria-label="' +
     HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-times-thin"></i></button></div><div id="viewer-container">' +
     '<button class="fa fa-caret-left" id="prev-attachment" type="button" aria-label="' +
@@ -10567,7 +10570,7 @@ begin
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +
-    '<div class="board-canvas' + IfThen(SharedRow, ' shared-list-headers', '') + '" id="board-canvas" data-search-reveal="' + HtmlAttr(RevealId) + '">' + Canvas + '</div>' + Details + '</div>';
+    '<div class="board-canvas' + IfThen(SharedRow, ' shared-list-headers', '') + '" id="board-canvas" data-search-reveal="' + HtmlAttr(RevealId) + '">' + Canvas + '</div>' + Details + AttachmentViewer(Words) + '</div>';
   Found := True;
 end;
 
