@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Email Recovery displays translated delivery failure labels beside their counts. The shared WebKit test verified the permanent rejection label and successful delivery after an admin retry. [Shared test](https://github.com/wekan/weddy/commit/8352a83208faaa9f8dfb72e07e6968faeb480db7).
+
 - Email and activity Recovery reports show translated descriptions and explain when a search has no results. Both shared search and pagination cases passed in macOS WebKit. [Shared tests](https://github.com/wekan/weddy/commit/96cd4e5427391bb19d3e829f7b6bb2c4fcbcea82).
 
 - Email and activity Recovery report links past the end of the filtered results now open the last available page. All eight Recovery cases passed in macOS WebKit. [Shared tests](https://github.com/wekan/weddy/commit/27e1a2fbe657f1b12026040d2f998c979bc3a9f0).

@@ -975,9 +975,25 @@ begin
   Result:=200;
 end;
 
+function EmailRecoveryFailureLabel(Words:TWLTranslator; const Reason:string):string;
+begin
+  case Reason of
+    'smtp-temporary': Result:=Words.Text('email-failure-smtp-temporary','Temporary SMTP rejection');
+    'smtp-rejected': Result:=Words.Text('email-failure-smtp-rejected','Permanent SMTP rejection');
+    'smtp-authentication': Result:=Words.Text('email-failure-smtp-authentication','Mail authentication needs attention');
+    'smtp-configuration': Result:=Words.Text('email-failure-smtp-configuration','Mail configuration needs attention');
+    'recipient-unavailable': Result:=Words.Text('email-failure-recipient-unavailable','Recipient unavailable or account disabled');
+    'delivery-unconfirmed': Result:=Words.Text('email-failure-delivery-unconfirmed','Delivery could not be confirmed; review before retrying');
+    'acknowledgement-failed': Result:=Words.Text('email-failure-acknowledgement-failed','Delivery receipt could not be saved');
+    'delivery-failed': Result:=Words.Text('email-failure-delivery-failed','Delivery or preparation failed');
+    'retry-limit': Result:=Words.Text('email-failure-retry-limit','Automatic attempt limit reached');
+    else Result:=Reason;
+  end;
+end;
+
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 const PageSize=10;
-var Header,Dataset,Heading,Description,EmptyMessage,Prefix,Link,Value:string; Rows:TWLRows; Columns:TStringArray; I,J:Integer; Total,LastPage:Int64;
+var Header,Dataset,Heading,Description,EmptyMessage,Prefix,Link,Value,Failure,LabelText:string; Rows:TWLRows; Columns:TStringArray; I,J,Sep:Integer; Total,LastPage:Int64;
   function PageLink(Target:Integer):string;
   begin
     Result:='/admin/problems/recovery?'+Prefix+'Search='+HTTPEncode(Search)+'&amp;'+Prefix+
@@ -1029,6 +1045,19 @@ begin
     begin
       Value:=Rows[I][J];
       if Email and (J=2) then Value:=Words.Text(Value,IfThen(Value='yes','Yes','No'));
+      if Email and (J=7) then
+      begin
+        LabelText:='';
+        for Failure in Value.Split(['; ']) do
+        begin
+          Sep:=Pos(': ',Failure);
+          if Sep=0 then Continue;
+          if LabelText<>'' then LabelText:=LabelText+'; ';
+          LabelText:=LabelText+EmailRecoveryFailureLabel(Words,Copy(Failure,1,Sep-1))+
+            Copy(Failure,Sep,MaxInt);
+        end;
+        Value:=LabelText;
+      end;
       if (not Email) and (J=5) then
         case Value of
           'changed': Value:=Words.Text('activity-recovery-status-changed','Original activity has changed');
