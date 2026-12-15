@@ -580,8 +580,8 @@ begin
 end;
 
 function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
-var Intent,RequestId,Raw,Tbl,IntentTable,LeaseTable,UserTable,Previous,Scope,Guard,Sql,CompactSql,IntentRaw,Receipt,ActivityId,Key:string;
-  Expected,Revision,Stamp:Int64; PauseField:TJSONData; Paused:Boolean; Rows:TWLRows; Doc,IntentDoc,Activity:TJSONObject; Field:TJSONData; C:Char;
+var Intent,RequestId,Raw,Tbl,IntentTable,LeaseTable,UserTable,Previous,Scope,Guard,Sql,CompactSql,IntentRaw,Receipt,ActivityId,Key,ActivityHash,PlanRaw,PlanTbl,PlanId,PlanScope,Checksum,PlanReceipt:string;
+  Expected,Revision,Stamp:Int64; PauseField:TJSONData; Paused:Boolean; Rows,Plans:TWLRows; Doc,IntentDoc,Activity,Plan,Body:TJSONObject; Field:TJSONData; C:Char;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -660,6 +660,7 @@ begin
       try
         Activity:=IntentDoc.Objects['activity'];
         ActivityId:=Activity.Get('_id','');
+        ActivityHash:=IntentDoc.Get('activityHash','');
         if (ActivityId='') or (HistoryBoardKey('activity-notification-intent',ActivityId)<>Intent) or
           not IsRecoveryDigest(IntentDoc.Get('activityHash','')) then
           Exit(Fail(409,'activity-recovery-control-conflict'));
@@ -685,6 +686,45 @@ begin
     CompactSql:=' UPDATE '+IntentTable+' SET _ferretdb_sjson='+Receipt+' WHERE '+Scope+
       ' AND json(_ferretdb_sjson)='+Q(Rows[0][0])+
       '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery intent changed'') END;';
+    if not EnsureSharedCollection(Db,'activityNotificationPlans') or
+      not CollectionTable(Db,'activityNotificationPlans',PlanRaw,PlanTbl) then
+      Exit(Fail(409,'activity-recovery-control-conflict'));
+    PlanId:=HistoryBoardKey('activity-notification-plan',ActivityId);
+    PlanScope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(PlanId);
+    Plans:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+PlanTbl+' WHERE '+PlanScope+' LIMIT 2;');
+    if Length(Plans)>1 then Exit(Fail(409,'activity-recovery-control-conflict'));
+    Checksum:='';
+    if Length(Plans)=1 then
+      try
+        Plan:=DocumentJson(Plans[0][0]);
+        try
+          Checksum:=Plan.Get('checksum','');
+          if Plan.Get('cancelled',False) then
+          begin
+            if (Plan.Get('compactReceiptVersion',0)<>1) or (Plan.Find('plan')<>nil) or
+              (Plan.Get('activityHash','')<>ActivityHash) then Exit(Fail(409,'activity-recovery-control-conflict'));
+          end
+          else
+          begin
+            Body:=Plan.Objects['plan'];
+            if (Body.Get('activityId','')<>ActivityId) or (Body.Get('activityHash','')<>ActivityHash) or
+              not IsRecoveryDigest(Checksum) or (CanonicalTypedDocumentHash(Plans[0][0],'plan')<>Checksum) then
+              Exit(Fail(409,'activity-recovery-control-conflict'));
+          end;
+        finally Plan.Free;end;
+      except Exit(Fail(409,'activity-recovery-control-conflict'));end;
+    Doc:=TJSONObject.Create(['_id',PlanId,'activityHash',ActivityHash,'compactReceiptVersion',1,'cancelled',True]);
+    try
+      if Checksum='' then Doc.Add('checksum',TJSONNull.Create) else Doc.Add('checksum',Checksum);
+      PlanReceipt:=Literal(PlanRaw,TypedDocument(Doc.AsJSON,'','{}'));
+    finally Doc.Free;end;
+    if Length(Plans)=0 then
+      CompactSql:=CompactSql+' INSERT INTO '+PlanTbl+'(_ferretdb_sjson) SELECT '+PlanReceipt+
+        ' WHERE NOT EXISTS(SELECT 1 FROM '+PlanTbl+' WHERE '+PlanScope+');'
+    else
+      CompactSql:=CompactSql+' UPDATE '+PlanTbl+' SET _ferretdb_sjson='+PlanReceipt+
+        ' WHERE '+PlanScope+' AND json(_ferretdb_sjson)='+Q(Plans[0][0])+';';
+    CompactSql:=CompactSql+' SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery plan changed'') END;';
   end;
   if not Db.Exec('BEGIN IMMEDIATE; '+Sql+
     '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery control changed'') END;'+CompactSql+' COMMIT;') then

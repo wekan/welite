@@ -9,7 +9,7 @@ function HistoryBoardKey(const Prefix,BoardId:string):string;
 // WeKan's canonical() of a history value (models/lib/changeHistoryIntegrity.js):
 // keys sorted, arrays in order, numbers as JSON.stringify writes them. Two
 // rule snapshots are the same when their canonical texts are.
-function CanonicalTypedDocumentHash(const Document:string):string;
+function CanonicalTypedDocumentHash(const Document:string; const FieldName:string=''):string;
 function CanonicalHistoryValue(Value:TJSONData):string;
 // hashHistoryRow of any row: its protected keys, canonical, SHA-256.
 function ScrumCompletionPlanHash(const PendingDocument:string):string;
@@ -701,13 +701,14 @@ begin
   finally Row.Free;end;
 end;
 
-function CanonicalTypedDocumentHash(const Document:string):string;
+function CanonicalTypedDocumentHash(const Document:string; const FieldName:string):string;
 var Typed:TJSONObject;
 begin
   PlainDocument(Document);
   Typed:=ExactObject(Document);
   try
-    Result:=Sha256Hex(ReservationObject(Typed,Typed.Objects['$s'].Objects['p']));
+    if FieldName='' then Result:=Sha256Hex(ReservationObject(Typed,Typed.Objects['$s'].Objects['p']))
+    else Result:=Sha256Hex(ReservationValue(Typed.Find(FieldName),Typed.Objects['$s'].Objects['p'].Find(FieldName)));
   finally Typed.Free;end;
 end;
 

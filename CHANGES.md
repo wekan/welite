@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery cancellation compacts a stored recipient plan into a receipt in the same transaction as the activity intent and control updates. When no plan exists, it writes a cancellation receipt. Both focused macOS WebKit cases passed, covering payload removal, checksum preservation, and safe replay.
+
 - Activity Recovery cancellation replaces the pending intent payload with a compact receipt in the same transaction as the control update. A focused macOS WebKit test verified preserved identifiers and timestamp, removal of private activity text, and idempotent replay.
 
 - Site admins can confirm activity cancellation from the HTML5 Recovery page. The focused macOS WebKit test verified that dismissing the prompt preserves the intent, confirming it records cancellation, replay returns the same revision, and later resume is rejected.
