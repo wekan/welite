@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The HTML5 activity notification and email Recovery report methods return paginated summaries to site admins. A focused macOS WebKit test verified literal search, final-page clamping, invalid page rejection, ordinary-user denial, and omission of message content.
+
 - Activity notification Recovery checks the stored activity digest and compares plan metadata to the pending intent. A focused macOS WebKit test passed for changed activities, inconsistent plans, and activities waiting for a plan. The matching CSV statuses omit checksums.
 
 - Activity notification Recovery distinguishes missing source activities from active delivery reservations. The focused macOS WebKit test passed for both status labels and matching CSV values.

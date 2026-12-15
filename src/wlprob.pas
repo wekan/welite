@@ -42,6 +42,7 @@ function PasswordChangeRequired(Db: TWLDb; const UserId: string): Boolean;
 procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 // The page: the minimum and its enforcement, and the report by Filter
 // (short, fixed or all) and Search, ten rows a page.
+function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
 function PasswordLengthCSV(Db:TWLDb):string;
@@ -393,11 +394,12 @@ begin
 end;
 
 function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
-  Offset, Limit:Integer; out Header:string):TWLRows;
+  Offset, Limit:Integer; out Header:string; Total:PInt64=nil):TWLRows;
 var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable,PlanTable,ActivityTable,ActivityHash,DispatchUser:string;
-  Row:TWLRow; PlanRows:TWLRows; Plan,Body:TJSONObject; I:Integer;
+  Row:TWLRow; PlanRows,CountRows:TWLRows; Plan,Body:TJSONObject; I:Integer;
 begin
   Result:=nil;
+  if Total<>nil then Total^:=0;
   Filter:=Q(UTF8Lower(Copy(Search,1,100)));
   if Email then
   begin
@@ -458,6 +460,12 @@ begin
       'LEFT JOIN controls c ON c.uid=i.uid LEFT JOIN leases l ON l.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
       'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0) ORDER BY i.uid';
   end;
+  if Total<>nil then
+  begin
+    CountRows:=Db.Query('SELECT count(*) FROM ('+Sql+');');
+    if Length(CountRows)=1 then Total^:=StrToInt64(CountRows[0][0]);
+    Offset:=Min(Int64(Offset),Max(Int64(0),(Total^-1) div Limit)*Limit);
+  end;
   Result:=Db.Query(Sql+' LIMIT '+IntToStr(Limit)+' OFFSET '+IntToStr(Offset)+';');
   if Email then Exit;
   if not CollectionTable(Db,'activityNotificationPlans',Raw,PlanTable) then PlanTable:='';
@@ -493,6 +501,72 @@ begin
     SetLength(Row,7);
     Result[I]:=Row;
   end;
+end;
+
+function NotificationRecoveryReport(Db:TWLDb; Email:Boolean; const Search:string; Page:Integer):TJSONObject;
+const PageSize=10;
+  EmailDates:array[8..11] of string=('oldest','nextAttemptAt','changedAt','changedBy');
+var Header,Failure:string; Total:Int64; Rows:TWLRows; Row:TWLRow;
+  Items,Failures:TJSONArray; Item:TJSONObject; I,Sep:Integer;
+  procedure Optional(const Key,Value:string);
+  begin
+    if Value='' then Item.Add(Key,TJSONNull.Create) else Item.Add(Key,Value);
+  end;
+begin
+  Rows:=NotificationRecoveryRows(Db,Email,Search,(Page-1)*PageSize,PageSize,Header,@Total);
+  Items:=TJSONArray.Create;
+  Result:=TJSONObject.Create(['total',Total,'page',Min(Int64(Page),Max(Int64(1),(Total+PageSize-1) div PageSize))]);
+  Result.Add('rows',Items);
+  for Row in Rows do
+  begin
+    Item:=TJSONObject.Create;
+    Items.Add(Item);
+    if Email then
+    begin
+      Item.Add('userId',Row[0]);
+      Item.Add('username',Row[1]);
+      Item.Add('paused',Row[2]='yes');
+      Item.Add('queued',StrToInt64Def(Row[3],0));
+      Item.Add('retrying',StrToInt64Def(Row[4],0));
+      Item.Add('failed',StrToInt64Def(Row[5],0));
+      Item.Add('attempts',StrToInt64Def(Row[6],0));
+      Failures:=TJSONArray.Create;
+      Item.Add('failures',Failures);
+      for Failure in Row[7].Split(['; ']) do
+      begin
+        Sep:=Pos(': ',Failure);
+        if Sep>0 then Failures.Add(TJSONObject.Create(['reason',Copy(Failure,1,Sep-1),
+          'count',StrToInt64Def(Copy(Failure,Sep+2,MaxInt),0)]));
+      end;
+      for I:=Low(EmailDates) to High(EmailDates) do Optional(EmailDates[I],Row[I]);
+      Optional('lastAction','');
+    end
+    else
+    begin
+      Item.Add('intentId',Row[0]);
+      Item.Add('activityId',Row[1]);
+      Item.Add('boardId',Row[2]);
+      Item.Add('cardId',Row[3]);
+      Optional('createdAt',Row[4]);
+      Item.Add('status',Row[5]);
+      Item.Add('paused',Row[6]='yes');
+      Item.Add('canRetry',False);
+      Item.Add('canControl',False);
+      Optional('controlRevision','');
+    end;
+  end;
+end;
+
+function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
+var Search,Page:TJSONData; N:Integer; Report:TJSONObject;
+begin
+  Result:='';
+  Search:=Args.Find('search');
+  Page:=Args.Find('page');
+  if (Args.Count<>2) or not (Search is TJSONString) or (Length(Search.AsString)>100) or
+    (Page=nil) or (Page.JSONType<>jtNumber) or not TryStrToInt(Page.AsJSON,N) or (N<1) or (N>100000) then Exit;
+  Report:=NotificationRecoveryReport(Db,Email,Search.AsString,N);
+  try Result:=Report.AsJSON;finally Report.Free;end;
 end;
 
 function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;

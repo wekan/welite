@@ -16088,6 +16088,23 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
+  if (Name='emailRecoveryReport') or (Name='activityNotificationRecoveryReport') then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<>1) or not (Args.Items[0] is TJSONObject) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+      if not IsSiteAdmin(T.Db,S.UserId) then
+      begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
+      Error:=ReadNotificationRecoveryRequest(T.Db,Name='emailRecoveryReport',TJSONArray(Args).Objects[0]);
+      if not IsSiteAdmin(T.Db,S.UserId) then
+        SendJsonAnswer(Response,403,'{"error":"not-authorized"}')
+      else if Error='' then SendJsonAnswer(Response,400,'{"error":"Match.Error"}')
+      else SendJsonAnswer(Response,200,'{"result":'+Error+'}');
+    finally Args.Free;end;
+    Exit;
+  end;
   if Name='scrum.importIntoBoard' then
   begin
     Args:=nil;
