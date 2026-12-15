@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery scans bulk retries in batches of 100 intents. The macOS WebKit test verified that it continues past a full batch of invalid intents, completes an eligible plan, and leaves a paused plan pending.
+
 - A macOS WebKit test verified that a rebuilt daily activity email uses the board’s Asia/Kolkata timezone when the recipient’s saved timezone is invalid.
 
 - The macOS timezone regression verifies that a local delivery time on Apia’s skipped date moves forward by 24 hours while preserving the local time of day.

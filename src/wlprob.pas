@@ -1380,8 +1380,10 @@ begin
 end;
 
 function RetryAllActivityRecovery(Db:TWLDb; const Actor:string; out Answer:string):Integer;
-var Raw,Tbl,Scope,Reply:string; Rows:TWLRows; Row:TWLRow; Args:TJSONObject;
-  Visited,Completed,Skipped,Failed,Busy,Cancelled,Remaining,Code:Integer;
+const BatchSize=100; MaxBatches=50;
+  IntentKey='CAST(COALESCE(json_extract(_ferretdb_sjson,''$._id''),'''') AS TEXT)';
+var Raw,Tbl,Scope,Reply,Cursor,AfterCursor:string; Rows:TWLRows; Row:TWLRow; Args:TJSONObject;
+  Visited,Completed,Skipped,Failed,Busy,Cancelled,Remaining,Code,Batch:Integer;
 begin
   if Length(Db.Query('SELECT 1 WHERE '+ActivityRecoveryAdminGuard(Db,Actor)+';'))<>1 then
   begin
@@ -1392,19 +1394,27 @@ begin
   if CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then
   begin
     Scope:=' FROM '+Tbl+' WHERE json_extract(_ferretdb_sjson,''$.state'')=''pending''';
-    Rows:=Db.Query('SELECT DISTINCT json_extract(_ferretdb_sjson,''$._id'')'+Scope+' ORDER BY 1 LIMIT 5000;');
-    for Row in Rows do
+    AfterCursor:='';
+    for Batch:=1 to MaxBatches do
     begin
-      Inc(Visited);
-      Args:=TJSONObject.Create(['intentId',Row[0]]);
-      try Code:=RetryActivityRecovery(Db,Actor,Args,Reply);
-      finally Args.Free;end;
-      if Code=403 then begin Answer:=Reply; Exit(Code);end;
-      if Reply='{"result":{"status":"completed"}}' then Inc(Completed)
-      else if (Code=200) or (Reply='{"error":"activity-recovery-paused"}') then Inc(Skipped)
-      else if Reply='{"error":"activity-recovery-busy"}' then Inc(Busy)
-      else if Reply='{"error":"activity-recovery-status-cancelled"}' then Inc(Cancelled)
-      else Inc(Failed);
+      Rows:=Db.Query('SELECT DISTINCT '+IntentKey+Scope+AfterCursor+' ORDER BY 1 LIMIT '+IntToStr(BatchSize)+';');
+      if Length(Rows)=0 then Break;
+      for Row in Rows do
+      begin
+        Inc(Visited);
+        Args:=TJSONObject.Create(['intentId',Row[0]]);
+        try Code:=RetryActivityRecovery(Db,Actor,Args,Reply);
+        finally Args.Free;end;
+        if Code=403 then begin Answer:=Reply; Exit(Code);end;
+        if Reply='{"result":{"status":"completed"}}' then Inc(Completed)
+        else if (Code=200) or (Reply='{"error":"activity-recovery-paused"}') then Inc(Skipped)
+        else if Reply='{"error":"activity-recovery-busy"}' then Inc(Busy)
+        else if Reply='{"error":"activity-recovery-status-cancelled"}' then Inc(Cancelled)
+        else Inc(Failed);
+      end;
+      if Length(Rows)<BatchSize then Break;
+      Cursor:=Rows[High(Rows)][0];
+      AfterCursor:=' AND '+IntentKey+'>'+Q(Cursor);
     end;
     Rows:=Db.Query('SELECT count(*)'+Scope+';');
     if Length(Rows)=1 then Remaining:=StrToIntDef(Rows[0][0],0);
