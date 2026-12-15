@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS read-only data-folder suite verified a wrapped grain archive with a Unicode ZIP comment. The card opened and both attachment and avatar bytes matched with linked and CLI SQLite.
+
 - Read-only grain attachment details show escaped UTF-8 previews for text and JSON members up to 64 KiB. The macOS HTTP suite verified the escaped text and original download bytes with linked and CLI SQLite. It also verified that a 65,536-byte ZIP member is previewed, a 65,537-byte member is download-only, and both downloads are complete. A text member containing invalid UTF-8 also remained downloadable byte for byte without an inline preview. A JSON attachment rendered its markup characters as escaped text and kept the original download bytes. An empty text member showed a download link with a zero-length response and no inline preview.
 
 - Read-only grain attachment detail pages now display inline previews for raster images stored in the archive. The macOS HTTP suite followed the Arabic detail page’s image URL and verified the original PNG bytes with linked and CLI SQLite. A missing raster member produced no image or download link on the detail page and returned HTTP 404 for direct download and preview.
