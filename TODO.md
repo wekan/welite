@@ -233,8 +233,8 @@ so a WeKan link opens the same page in WeLite.
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in String Template fields on
-  hosts without PCRE2. Extend global captured alternatives to nested
-  variable-width branches with deeper internal alternation, and patterns
+  hosts without PCRE2. Extend global captured alternatives beyond the
+  verified nested multiline cases in CHANGES.md, including patterns
   beyond the current search budget.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.

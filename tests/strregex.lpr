@@ -1186,5 +1186,10 @@ begin
     'gm','[$<outer>/$<left>/$<right>]',
     '[aaa'+#13#10+'left/aaa'+#13#10+'left/]'+#10+'[ccc'+#10+'center/ccc'+#10+'center/]'+#10+
     '[bbbbb'+#10+'right//bbbbb'+#10+'right]'+#10+'[dddd'+#13#10+'down//dddd'+#13#10+'down]');
+  ExpectReplacement('ccc'+#13#10+'center'+#10+'aaa'+#10+'left'+#10+'ddd'+#13#10+'down'+#10+'bbbbb'+#10+'right',
+    '^(?<outer>(?<left>a{2,4}\Rleft|(?<inner>c{2,4}\Rcenter|d{2,4}\Rdown))|(?<right>b{3,5}\Rright))$',
+    'gm','[$<left>/$<inner>/$<right>]',
+    '[ccc'+#13#10+'center/ccc'+#13#10+'center/]'+#10+'[aaa'+#10+'left//]'+#10+
+    '[ddd'+#13#10+'down/ddd'+#13#10+'down/]'+#10+'[//bbbbb'+#10+'right]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
