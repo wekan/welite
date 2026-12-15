@@ -443,9 +443,9 @@ begin
   begin
     Header:='intent id,activity id,board id,card id,created at,status,paused';
     if not CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then Exit;
-    Controls:='SELECT NULL AS uid,0 AS paused WHERE 0';
+    Controls:='SELECT NULL AS uid,0 AS paused,NULL AS revision WHERE 0';
     if CollectionTable(Db,'activityNotificationControls',Raw,Jobs) then
-      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused FROM '+Jobs;
+      Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused,json_extract(_ferretdb_sjson,''$.revision'') AS revision FROM '+Jobs;
     Jobs:='SELECT NULL AS uid,NULL AS expires WHERE 0';
     if CollectionTable(Db,'activityNotificationLeases',Raw,CellTable) then
       Jobs:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,'+
@@ -470,7 +470,7 @@ begin
       'CASE WHEN i.state=''cancelled'' THEN ''cancelled'' '+
       'WHEN l.expires>CAST((julianday(''now'')-2440587.5)*86400000 AS INTEGER) THEN ''processing'' '+
       'WHEN NOT EXISTS(SELECT 1 FROM activities a WHERE a.uid=i.activity) THEN ''missing'' ELSE ''pending'' END,'+
-      'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1),i.validMetadata FROM intents i '+
+      'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END,i.activityHash,i.dispatchUser,(SELECT a.doc FROM activities a WHERE a.uid=i.activity LIMIT 1),i.validMetadata,CASE WHEN c.uid IS NULL THEN 0 ELSE c.revision END FROM intents i '+
       'LEFT JOIN controls c ON c.uid=i.uid LEFT JOIN leases l ON l.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
       'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0) ORDER BY i.uid';
   end;
@@ -516,7 +516,10 @@ begin
           end;
         end;
       except Row[5]:='invalid';end;
-    SetLength(Row,7);
+    if (Row[0]='') or (Row[5]='invalid') or (Row[5]='processing') or (Row[5]='cancelled') or
+      (StrToInt64Def(Row[11],-1)<0) or (StrToInt64Def(Row[11],-1)>=9007199254740991) then Row[11]:='';
+    Row[7]:=Row[11];
+    SetLength(Row,8);
     Result[I]:=Row;
   end;
 end;
@@ -569,8 +572,9 @@ begin
       Item.Add('status',Row[5]);
       Item.Add('paused',Row[6]='yes');
       Item.Add('canRetry',False);
-      Item.Add('canControl',False);
-      Optional('controlRevision','');
+      Item.Add('canControl',Row[7]<>'');
+      if Row[7]='' then Optional('controlRevision','')
+      else Item.Add('controlRevision',StrToInt64(Row[7]));
     end;
   end;
 end;
@@ -671,7 +675,7 @@ begin
   Result:=Header+#13#10;
   for Row in Rows do
   begin
-    for I:=0 to High(Row) do
+    for I:=0 to IfThen(Email,High(Row),6) do
     begin
       if I>0 then Result:=Result+',';
       Cell:=Row[I];
@@ -710,11 +714,12 @@ begin
   Columns:=Header.Split([',']);
   Result:=Result+'<table><thead><tr>';
   for I:=0 to High(Columns) do Result:=Result+'<th scope="col">'+HtmlEncode(Columns[I])+'</th>';
+  if not Email then Result:=Result+'<th scope="col">'+HtmlEncode(Words.Text('actions','Actions'))+'</th>';
   Result:=Result+'</tr></thead><tbody>';
   for I:=0 to Min(High(Rows),PageSize-1) do
   begin
     Result:=Result+'<tr>';
-    for J:=0 to High(Rows[I]) do
+    for J:=0 to High(Columns) do
     begin
       Value:=Rows[I][J];
       if (not Email) and (J=5) then
@@ -730,11 +735,25 @@ begin
         end;
       Result:=Result+'<td>'+HtmlEncode(Value)+'</td>';
     end;
+    if not Email then
+    begin
+      Result:=Result+'<td>';
+      if Rows[I][7]<>'' then
+      begin
+        if Rows[I][6]='yes' then Value:=Words.Text('activity-recovery-resume','Resume delivery')
+        else Value:=Words.Text('activity-recovery-pause','Pause delivery');
+        Result:=Result+'<button type="button" class="js-welite-activity-control" data-intent="'+HtmlAttr(Rows[I][0])+
+          '" data-revision="'+HtmlAttr(Rows[I][7])+'" data-paused="'+Rows[I][6]+'">'+HtmlEncode(Value)+'</button>';
+      end;
+      Result:=Result+'</td>';
+    end;
     Result:=Result+'</tr>';
   end;
   Result:=Result+'</tbody></table>';
   if Page>1 then Result:=Result+'<a class="js-table-page-prev" href="'+PageLink(Page-1)+'">'+HtmlEncode(Words.Text('previous','Previous'))+'</a>';
   if Length(Rows)>PageSize then Result:=Result+'<a class="js-table-page-next" href="'+PageLink(Page+1)+'">'+HtmlEncode(Words.Text('next','Next'))+'</a>';
+  if not Email then Result:=Result+'<p class="js-welite-activity-control-error" role="alert" hidden data-message="'+
+    HtmlAttr(Words.Text('activity-recovery-control-failed','Could not update delivery. Refresh and try again.'))+'"></p>';
   Result:=Result+'</section>';
 end;
 
