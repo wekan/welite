@@ -44,6 +44,7 @@ procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 // (short, fixed or all) and Search, ten rows a page.
 function ControlEmailRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
+function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
 function CancelOldActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer; const OtherSearch:string; OtherPage:Integer):string;
@@ -949,6 +950,109 @@ begin
     Exit(Fail(409,'activity-recovery-control-conflict'));
   end;
   Result:=Success;
+end;
+
+function RetryActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
+var Id,Raw,IntentRaw,Intents,PlanRaw,Plans,Activities,Users,Controls,Leases,Scope,Guard,
+  ActivityId,Hash,Dispatch,PlanId,PlanScope,Checksum,IntentReceipt,PlanReceipt:string;
+  IntentRows,PlanRows,SourceRows:TWLRows;
+  Intent,Plan,Receipt:TJSONObject; Field:TJSONData;
+  function Fail(Code:Integer; const Reason:string):Integer;
+  begin
+    Answer:='{"error":"'+Reason+'"}';
+    Result:=Code;
+  end;
+  function Done(const Status:string):Integer;
+  begin
+    Answer:='{"result":{"status":"'+Status+'"}}';
+    Result:=200;
+  end;
+begin
+  Field:=Args.Find('intentId');
+  if (Args.Count<>1) or not (Field is TJSONString) or not IsRecoveryDigest(Field.AsString) then
+    Exit(Fail(400,'activity-recovery-invalid-request'));
+  Id:=Field.AsString;
+  if not CollectionTable(Db,'users',Raw,Users) then Exit(Fail(403,'not-authorized'));
+  Guard:='EXISTS(SELECT 1 FROM '+Users+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Actor)+
+    ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')';
+  if Length(Db.Query('SELECT 1 WHERE '+Guard+';'))<>1 then Exit(Fail(403,'not-authorized'));
+  if not CollectionTable(Db,'activityNotificationIntents',IntentRaw,Intents) then Exit(Done('skipped'));
+  Scope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(Id);
+  IntentRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Intents+' WHERE '+Scope+' LIMIT 2;');
+  if Length(IntentRows)=0 then Exit(Done('skipped'));
+  if Length(IntentRows)<>1 then Exit(Fail(409,'activity-recovery-failed'));
+  try
+    Intent:=DocumentJson(IntentRows[0][0]);
+    try
+      if Intent.Get('state','')='cancelled' then Exit(Fail(409,'activity-recovery-status-cancelled'));
+      if Intent.Get('state','')<>'pending' then Exit(Done('skipped'));
+      Field:=Intent.Find('version');
+      if (Field=nil) or (Field.JSONType<>jtNumber) or (Field.AsFloat<>1) or
+        not (Intent.Find('writerId') is TJSONString) or (Length(Intent.Get('writerId',''))=0) or (Length(Intent.Get('writerId',''))>1024) then
+        Exit(Fail(409,'activity-recovery-failed'));
+      if Intent.Objects['activity']=nil then Exit(Fail(409,'activity-recovery-source-unavailable'));
+      ActivityId:=Intent.Objects['activity'].Get('_id','');
+      Hash:=Intent.Get('activityHash','');
+      Field:=Intent.Find('dispatchUserId');
+      Dispatch:='';
+      if Field is TJSONString then Dispatch:=Field.AsString
+      else if (Field<>nil) and (Field.JSONType<>jtNull) then Exit(Fail(409,'activity-recovery-failed'));
+      if (ActivityId='') or (HistoryBoardKey('activity-notification-intent',ActivityId)<>Id) or
+        not IsRecoveryDigest(Hash) or (CanonicalTypedDocumentHash(IntentRows[0][0],'activity')<>Hash) then
+        Exit(Fail(409,'activity-recovery-source-unavailable'));
+      if not CollectionTable(Db,'activities',Raw,Activities) then Exit(Fail(409,'activity-recovery-source-unavailable'));
+      Activities:=' FROM '+Activities+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(ActivityId);
+      SourceRows:=Db.Query('SELECT json(_ferretdb_sjson)'+Activities+' LIMIT 2;');
+      if (Length(SourceRows)<>1) or (CanonicalTypedDocumentHash(SourceRows[0][0])<>Hash) then
+        Exit(Fail(409,'activity-recovery-source-unavailable'));
+      if not CollectionTable(Db,'activityNotificationPlans',PlanRaw,Plans) then Exit(Fail(409,'activity-recovery-failed'));
+      PlanId:=HistoryBoardKey('activity-notification-plan',ActivityId);
+      PlanScope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(PlanId);
+      PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Plans+' WHERE '+PlanScope+' LIMIT 2;');
+      if (Length(PlanRows)<>1) or not ValidActivityRecoveryPlan(PlanRows[0][0],ActivityId,Hash,Dispatch) then
+        Exit(Fail(409,'activity-recovery-failed'));
+      Plan:=DocumentJson(PlanRows[0][0]);
+      try
+        if Plan.Objects['plan'].Arrays['recipients'].Count<>0 then Exit(Fail(409,'activity-recovery-failed'));
+        Checksum:=Plan.Get('checksum','');
+      finally Plan.Free;end;
+      Receipt:=TJSONObject.Create(['_id',Id,'version',1,'state','completed',
+        'activityHash',Hash,'writerId',Intent.Get('writerId','')]);
+      try
+        if Field=nil then Receipt.Add('dispatchUserId',TJSONNull.Create)
+        else Receipt.Add('dispatchUserId',Field.Clone);
+        IntentReceipt:=Literal(IntentRaw,TypedDocument(Receipt.AsJSON,'','{}'));
+      finally Receipt.Free;end;
+    finally Intent.Free;end;
+  except Exit(Fail(409,'activity-recovery-failed'));end;
+  Receipt:=TJSONObject.Create(['_id',PlanId,'activityHash',Hash,'checksum',Checksum,'compactReceiptVersion',1]);
+  try PlanReceipt:=Literal(PlanRaw,TypedDocument(Receipt.AsJSON,'','{}'));
+  finally Receipt.Free;end;
+  if not EnsureSharedCollection(Db,'activityNotificationControls') or
+    not CollectionTable(Db,'activityNotificationControls',Raw,Controls) or
+    not EnsureSharedCollection(Db,'activityNotificationLeases') or
+    not CollectionTable(Db,'activityNotificationLeases',Raw,Leases) then Exit(Fail(409,'activity-recovery-failed'));
+  Guard:=Guard+' AND (SELECT count(*) FROM '+Controls+' WHERE '+Scope+')<=1';
+  Controls:='SELECT 1 FROM '+Controls+' WHERE '+Scope+' AND (('+ActivityControlRevisionSQL+
+    ') IS NULL OR json_type(_ferretdb_sjson,''$.paused'')=''true'')';
+  Leases:='SELECT 1 FROM '+Leases+' WHERE '+Scope+
+    ' AND json_extract(_ferretdb_sjson,''$.expiresAt'')>CAST((julianday(''now'')-2440587.5)*86400000 AS INTEGER)';
+  if not Db.Exec('BEGIN IMMEDIATE; UPDATE '+Intents+' SET _ferretdb_sjson='+IntentReceipt+
+    ' WHERE '+Scope+' AND json(_ferretdb_sjson)='+Q(IntentRows[0][0])+' AND '+Guard+
+    ' AND NOT EXISTS('+Controls+') AND NOT EXISTS('+Leases+') AND (SELECT count(*)'+Activities+
+    ')=1 AND EXISTS(SELECT 1'+Activities+' AND json(_ferretdb_sjson)='+Q(SourceRows[0][0])+');'+
+    ' SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery intent changed'') END;'+
+    ' UPDATE '+Plans+' SET _ferretdb_sjson='+PlanReceipt+' WHERE '+PlanScope+
+    ' AND (SELECT count(*) FROM '+Plans+' WHERE '+PlanScope+')=1'+
+    ' AND json(_ferretdb_sjson)='+Q(PlanRows[0][0])+';'+
+    ' SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery plan changed'') END; COMMIT;') then
+  begin
+    Db.Exec('ROLLBACK;');
+    if Length(Db.Query(Leases+' LIMIT 1;'))>0 then Exit(Fail(409,'activity-recovery-busy'));
+    if Length(Db.Query(Controls+' LIMIT 1;'))>0 then Exit(Fail(409,'activity-recovery-paused'));
+    Exit(Fail(409,'activity-recovery-failed'));
+  end;
+  Result:=Done('completed');
 end;
 
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;

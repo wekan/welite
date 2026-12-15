@@ -4527,7 +4527,14 @@ begin
   db := WLDbOpen(ParamStr(1));
   args := TJSONObject.Create(['search', 'recovery-plan-checksum', 'page', 1]);
   try
-    if ParamCount=2 then
+    if ParamCount=3 then
+    begin
+      args.Free;
+      args := TJSONObject.Create(['intentId',ParamStr(2)]);
+      code:=RetryActivityRecovery(db,ParamStr(3),args,answer);
+      WriteLn(code,' ',answer);
+    end
+    else if ParamCount=2 then
     begin
       args.Free;
       args := TJSONObject.Create(['intentId',ParamStr(2),'expectedRevision',1,
@@ -4667,6 +4674,40 @@ end.
     row = json.loads(report())['rows'][0]
     assert row['status'] == 'invalid' and row['canControl'] is False
     print('PASS: Activity Recovery detects a changed activity snapshot')
+
+    def retry(actor='test-admin'):
+        exe = out / ('recoverycheck.exe' if sys.platform == 'win32' else 'recoverycheck')
+        return subprocess.check_output([str(exe), str(db_path), intent['_id'], actor], text=True).strip()
+
+    plan['recipients'] = []
+    saved_plan = dict(_id=plan_id, checksum=recovery_digest(plan), plan=plan)
+    saved_plan['$s'] = recovery_schema(saved_plan)['$s']
+    saved_intent = dict(intent, **{'$s': recovery_schema(intent)['$s']})
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(f'UPDATE "{table}" SET _ferretdb_sjson=?', (json.dumps(saved_plan),))
+        conn.execute('UPDATE test_recovery_activityNotificationIntents SET _ferretdb_sjson=?',
+                     (json.dumps(saved_intent),))
+    assert retry('ordinary-user').startswith('403 ')
+    with sqlite3.connect(db_path) as conn:
+        conn.execute('INSERT INTO test_recovery_controls VALUES(?)',
+                     (json.dumps(dict(_id=intent['_id'], revision=1, paused=True)),))
+        conn.commit()
+        assert retry() == '409 {"error":"activity-recovery-paused"}'
+        conn.execute('DELETE FROM test_recovery_controls')
+        conn.execute('INSERT INTO test_recovery_leases VALUES(?)',
+                     (json.dumps(dict(_id=intent['_id'], expiresAt=int((time.time() + 60) * 1000))),))
+        conn.commit()
+        assert retry() == '409 {"error":"activity-recovery-busy"}'
+        conn.execute('DELETE FROM test_recovery_leases')
+    assert retry() == '200 {"result":{"status":"completed"}}'
+    assert retry() == '200 {"result":{"status":"skipped"}}'
+    with sqlite3.connect(db_path) as conn:
+        receipt = json.loads(conn.execute('SELECT _ferretdb_sjson FROM test_recovery_activityNotificationIntents').fetchone()[0])
+        assert receipt['state'] == 'completed' and 'activity' not in receipt
+        receipt = json.loads(conn.execute(f'SELECT _ferretdb_sjson FROM "{table}"').fetchone()[0])
+        assert receipt['compactReceiptVersion'] == 1 and 'plan' not in receipt
+    print('PASS: Activity Recovery completes an empty plan exactly once')
+
 
 
 
