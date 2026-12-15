@@ -50,13 +50,13 @@ begin
         if Page = nil then Continue;
         Text := Page.string_;
         if Text = nil then Continue;
+        if Text.stringByTrimmingCharactersInSet(NSCharacterSet.whitespaceAndNewlineCharacterSet).length = 0 then Continue;
         Bytes := Text.lengthOfBytesUsingEncoding(NSUTF8StringEncoding);
         if Bytes = 0 then Continue;
+        if Bytes + Ord(Result <> '') > NSUInteger(Limit - Length(Result)) then Exit('');
         Utf8 := Text.UTF8String;
         if Utf8 = nil then Exit('');
         SetString(Chunk, Utf8, Bytes);
-        if Trim(Chunk) = '' then Continue;
-        if Bytes + Ord(Result <> '') > NSUInteger(Limit - Length(Result)) then Exit('');
         if Result <> '' then Result := Result + #10;
         Result := Result + Chunk;
       end;
