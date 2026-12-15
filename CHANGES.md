@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The HTML5 email Recovery method supports pausing and resuming a recipient queue with transactional command receipts. A focused macOS WebKit test using CLI SQLite verified replay, rejection of request ID reuse with a different action, rescheduling pending mail on resume, and denial for ordinary users.
+
 - Activity Recovery verifies the captured activity digest before writing cancellation receipts. The focused macOS WebKit test rejected a changed snapshot without writing a control or plan receipt, then verified successful cancellation after restoring the snapshot.
 
 - Activity Recovery cancellation compacts a stored recipient plan into a receipt in the same transaction as the activity intent and control updates. When no plan exists, it writes a cancellation receipt. Both focused macOS WebKit cases passed, covering payload removal, checksum preservation, and safe replay.

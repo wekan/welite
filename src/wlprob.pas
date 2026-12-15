@@ -42,6 +42,7 @@ function PasswordChangeRequired(Db: TWLDb; const UserId: string): Boolean;
 procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 // The page: the minimum and its enforcement, and the report by Filter
 // (short, fixed or all) and Search, ten rows a page.
+function ControlEmailRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
 function ReadNotificationRecoveryRequest(Db:TWLDb; Email:Boolean; Args:TJSONObject):string;
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
@@ -577,6 +578,109 @@ begin
       else Item.Add('controlRevision',StrToInt64(Row[7]));
     end;
   end;
+end;
+
+function ControlEmailRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
+var Recipient,Action,RequestId,Raw,UserTbl,ControlRaw,ControlTbl,CommandRaw,CommandTbl,
+  LeaseTbl,JobTbl,Scope,Guard,Previous,CommandScope,Sql,Value,StampText:string;
+  Rows:TWLRows; Doc:TJSONObject; Stamp,Generation:Int64; C:Char;
+  function Fail(Code:Integer; const Reason:string):Integer;
+  begin
+    Answer:='{"error":"'+Reason+'"}';
+    Result:=Code;
+  end;
+  function Success(const Status:string):Integer;
+  begin
+    Answer:='{"result":{"status":"'+Status+'"}}';
+    Result:=200;
+  end;
+begin
+  Recipient:=Args.Get('userId','');
+  Action:=Args.Get('action','');
+  RequestId:=Args.Get('requestId','');
+  if (Args.Count<>3) or not (Args.Find('userId') is TJSONString) or
+    not (Args.Find('action') is TJSONString) or not (Args.Find('requestId') is TJSONString) or
+    (Recipient='') or (Length(Recipient)>200) or (Pos(#0,Recipient)>0) or
+    ((Action<>'pause') and (Action<>'resume')) or (Length(RequestId)<20) or (Length(RequestId)>64) then
+    Exit(Fail(400,'email-recovery-failed'));
+  for C in RequestId do
+    if not (C in ['a'..'z','A'..'Z','0'..'9','-','_']) then Exit(Fail(400,'email-recovery-failed'));
+  if not CollectionTable(Db,'users',Raw,UserTbl) then Exit(Fail(403,'not-authorized'));
+  if not EnsureSharedCollection(Db,'notificationEmailControls') or not EnsureSharedCollection(Db,'notificationEmailCommands') or
+    not CollectionTable(Db,'notificationEmailControls',ControlRaw,ControlTbl) or
+    not CollectionTable(Db,'notificationEmailCommands',CommandRaw,CommandTbl) then
+    Exit(Fail(409,'email-recovery-failed'));
+  Scope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(Recipient);
+  CommandScope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(RequestId);
+  Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+CommandTbl+' WHERE '+CommandScope+' LIMIT 2;');
+  if Length(Rows)>1 then Exit(Fail(409,'email-recovery-failed'));
+  if Length(Rows)=1 then
+  begin
+    Doc:=DocumentJson(Rows[0][0]);
+    try
+      Value:=Doc.Get('status','');
+      if (Doc.Get('userId','')=Recipient) and (Doc.Get('action','')=Action) and
+        (Doc.Get('actorId','')=Actor) and ((Value='completed') or (Value='superseded')) then Exit(Success(Value));
+    finally Doc.Free;end;
+    Exit(Fail(409,'email-recovery-failed'));
+  end;
+  Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+  StampText:=IntToStr(Stamp);
+  Guard:='EXISTS(SELECT 1 FROM '+UserTbl+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Actor)+
+    ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')'+
+    ' AND NOT EXISTS(SELECT 1 FROM '+CommandTbl+' WHERE '+CommandScope+')';
+  if CollectionTable(Db,'notificationEmailLeases',Raw,LeaseTbl) then
+    Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+LeaseTbl+' WHERE '+Scope+
+      ' AND json_extract(_ferretdb_sjson,''$.expiresAt'')>'+StampText+')';
+  Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+ControlTbl+' WHERE '+Scope+' LIMIT 2;');
+  if Length(Rows)>1 then Exit(Fail(409,'email-recovery-failed'));
+  Previous:='';
+  if Length(Rows)=1 then Previous:=Rows[0][0];
+  if Previous='' then Doc:=TJSONObject.Create(['_id',Recipient])
+  else Doc:=ExactObject(PlainDocument(Previous));
+  try
+    Generation:=Doc.Get('generation',Int64(0));
+    if (Generation<0) or (Generation>=9007199254740991) then Exit(Fail(409,'email-recovery-failed'));
+    Inc(Generation);
+    for Value in ['generation','lastRequestId','lastAction','changedAt','changedBy','paused'] do
+      if Doc.Find(Value)<>nil then Doc.Delete(Value);
+    Doc.Add('generation',Generation);
+    Doc.Add('lastRequestId',RequestId);
+    Doc.Add('lastAction',Action);
+    Doc.Add('changedAt',Stamp);
+    Doc.Add('changedBy',Actor);
+    Doc.Add('paused',Action='pause');
+    Generation:=Doc.Get(Action+'Count',Int64(0));
+    if Doc.Find(Action+'Count')<>nil then Doc.Delete(Action+'Count');
+    Doc.Add(Action+'Count',Generation+1);
+    Value:=Literal(ControlRaw,TypedDocument(Doc.AsJSON,Previous,'{"changedAt":"date"}'));
+    Generation:=Doc.Get('generation',Int64(0));
+  finally Doc.Free;end;
+  if Previous='' then
+    Sql:='INSERT INTO '+ControlTbl+'(_ferretdb_sjson) SELECT '+Value+
+      ' WHERE NOT EXISTS(SELECT 1 FROM '+ControlTbl+' WHERE '+Scope+') AND '+Guard
+  else
+    Sql:='UPDATE '+ControlTbl+' SET _ferretdb_sjson='+Value+
+      ' WHERE '+Scope+' AND json(_ferretdb_sjson)='+Q(Previous)+' AND '+Guard;
+  Sql:=Sql+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Email control changed'') END;';
+  if (Action='resume') and CollectionTable(Db,'notificationEmailJobs',Raw,JobTbl) then
+    Sql:=Sql+' UPDATE '+JobTbl+' SET _ferretdb_sjson=CASE WHEN wl_storage('+Q(Raw)+')=''blob'' THEN '+
+      'jsonb_set(_ferretdb_sjson,''$.nextAttemptAt'','+StampText+',''$."$s".p.nextAttemptAt'',json(''{"t":"date"}'')) '+
+      'ELSE json_set(_ferretdb_sjson,''$.nextAttemptAt'','+StampText+',''$."$s".p.nextAttemptAt'',json(''{"t":"date"}'')) END '+
+      'WHERE json_extract(_ferretdb_sjson,''$.userId'')='+Q(Recipient)+
+      ' AND json_extract(_ferretdb_sjson,''$.state'')=''pending'' AND json_extract(_ferretdb_sjson,''$.createdAt'')<='+StampText+';';
+  Doc:=TJSONObject.Create(['_id',RequestId,'userId',Recipient,'action',Action,'actorId',Actor,
+    'cutoff',Stamp,'finishedAt',Stamp,'generation',Generation,'status','completed']);
+  try
+    Sql:=Sql+' INSERT INTO '+CommandTbl+'(_ferretdb_sjson) VALUES('+
+      Literal(CommandRaw,TypedDocument(Doc.AsJSON,'','{"cutoff":"date","finishedAt":"date"}'))+');';
+  finally Doc.Free;end;
+  if not Db.Exec('BEGIN IMMEDIATE; '+Sql+' COMMIT;') then
+  begin
+    Db.Exec('ROLLBACK;');
+    Exit(Fail(409,'email-recovery-failed'));
+  end;
+  Result:=Success('completed');
 end;
 
 function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
