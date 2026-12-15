@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Choosing Table view saves it as the personal view for that board. The shared macOS WebKit test passed on Weddy and WeLite and verified that Table view stays visible after reopening the board and while opening and closing a card. [Shared test](https://github.com/wekan/weddy/commit/749472e508e40618c20e989495ec7f8966d201ff).
+
 - The macOS WebKit regression verified that the Board Table view shows only cards matching the selected label and restores hidden rows when the filter is cleared.
 
 - The shared macOS WebKit test verified that board label filtering keeps the selected label checked and shows only matching cards on Weddy and WeLite. Clearing the filter restores the hidden cards. [Shared test](https://github.com/wekan/weddy/commit/1a8d86b6c318d83b8afd039f28691008bcbb8152).
