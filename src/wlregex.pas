@@ -9,7 +9,10 @@ type
   TOffsets=array[0..199] of SizeUInt;
   POffsets=^TOffsets;
 
-function ReplaceFrom(const Value,Pattern,Flags,Replacement:string;out Output:string; SearchByte:SizeInt; OuterNames:TStringArray=nil; OuterCaptureInBranch:Boolean=False):Boolean;
+const ReplacementLimit=8192;
+
+function ReplaceFrom(const Value,Pattern,Flags,Replacement:string;out Output:string; SearchByte:SizeInt; OuterNames:TStringArray=nil; OuterCaptureInBranch:Boolean=False;
+  InternalMarkerBytes:SizeInt=0):Boolean;
 const
   Caseless=$00000008; DollarEndOnly=$00000010; DotAll=$00000020; Multiline=$00000400; Utf=$00080000;
   NoMatch=-1; OutputLimit=1024*1024;
@@ -1682,7 +1685,7 @@ var
         SearchBytes:=0;
         Start:=SearchByte;
         // Leave room for the markers and match token in the internal template.
-        SeparateReplacement:=Length(Replacement)>8187;
+        SeparateReplacement:=Length(Replacement)>ReplacementLimit-5;
         BranchReplacement:=Marker+'$&'+Marker;
         if not SeparateReplacement then BranchReplacement:=BranchReplacement+Replacement+Marker;
         repeat
@@ -1702,7 +1705,7 @@ var
           if SeparateReplacement then
           begin
             if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+Replacement+Marker,
-              Candidate,Start,OuterNames,OuterCaptureInBranch) then Exit;
+              Candidate,Start,OuterNames,OuterCaptureInBranch,2) then Exit;
             J:=Pos(Marker,Candidate);
             if J=0 then Exit;
           end;
@@ -1915,7 +1918,8 @@ var
         Inc(J);
       end;
     end;
-    Result:=ReplaceFrom(Value,Parts[Branch],Flags,BranchReplacement,Output,SearchByte);
+    Result:=ReplaceFrom(Value,Parts[Branch],Flags,BranchReplacement,Output,SearchByte,
+      nil,False,InternalMarkerBytes);
   end;
 
   function ParseFixedCaptureSequence(const Pattern:string; out Encoded:string;
@@ -3774,7 +3778,7 @@ var
 begin
   Result:=False; Output:='';
   if (Length(Pattern)>800) or (Length(UTF8Decode(Pattern))>200) or
-    (Length(Value)>40000) or (Length(UTF8Decode(Value))>10000) or (Length(Replacement)>8192) then Exit;
+    (Length(Value)>40000) or (Length(UTF8Decode(Value))>10000) or (Length(Replacement)>ReplacementLimit+InternalMarkerBytes) then Exit;
   Options:=Utf or DollarEndOnly; Global:=False;
   for Flag in Flags do
     case Flag of
