@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Markdown exports include release names in card notes in assignment order when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled releases, and sprint placement in the Markdown, Org mode and Obsidian exports. [Tests](https://github.com/wekan/weddy/commit/c5282c05952434ff1d2ce0b49a332e1f63270a6f).
+
 - The shared macOS WebKit tests verified that both the todo.txt form and the importBoard method can omit Scrum records while preserving task titles and due dates. [Tests](https://github.com/wekan/weddy/commit/d051b45d1596584b423d4cc58de380ced8eed7b1).
 
 - The todo.txt import form lets users omit Scrum assignments. The shared macOS WebKit tests passed on both apps and verified that deselecting Scrum preserves the task and due date while omitting sprint and release assignments and their records. [Tests](https://github.com/wekan/weddy/commit/c11b3e20b60d508f7153193350125ab0dd674171).

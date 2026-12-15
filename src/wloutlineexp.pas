@@ -3223,7 +3223,9 @@ begin
 end;
 
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
-var SprintNames:TJSONObject;
+var SprintNames,ReleaseNames,Planning,Release:TJSONObject;
+  Releases,AssignedReleases:TJSONArray;
+  ReleaseIds:TStringList; ReleaseId,ReleaseName:string;
   Lines, ListTitles, ListNames, LabelNames: TStringList;
   Spaces, TagSeparators, ChecklistText, ClosedList: TRegExpr;
   Lists, Cards, Labels, Checklists, Items, CardLabels, Definitions: TJSONArray;
@@ -3253,6 +3255,15 @@ begin
   ChecklistText := TRegExpr.Create('^((' + WhiteSpace + ')*)([-*+](' + WhiteSpace + ')+\[)');
   ClosedList := TRegExpr.Create(TerminalList);
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=TJSONObject.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
+  Releases:=Board.Get('scrumReleases',TJSONArray(nil));
+  if Releases<>nil then
+    for I:=0 to Releases.Count-1 do
+    begin
+      Release:=Releases.Objects[I];
+      if Release.Get('_id','')<>'' then ReleaseNames.Add(Release.Get('_id',''),Release.Get('name',''));
+    end;
   try
     ListTitles.CaseSensitive := True;
     ListNames.CaseSensitive := True;
@@ -3356,6 +3367,26 @@ begin
           end;
           Lines.Add(Task);
           Description := AppendExportSprint(OutlineCardBody(Card, Definitions),Card,SprintNames);
+          Planning:=Card.Get('scrum',TJSONObject(nil));
+          if Planning<>nil then
+          begin
+            ReleaseIds.Clear;
+            ReleaseId:=Planning.Get('releaseId','');
+            if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
+            AssignedReleases:=Planning.Get('releaseIds',TJSONArray(nil));
+            if AssignedReleases<>nil then
+              for J:=0 to AssignedReleases.Count-1 do
+                if (AssignedReleases.Items[J] is TJSONString) and
+                   (ReleaseIds.IndexOf(AssignedReleases.Strings[J])<0) then
+                  ReleaseIds.Add(AssignedReleases.Strings[J]);
+            for ReleaseId in ReleaseIds do
+            begin
+              ReleaseName:=ReleaseNames.Get(ReleaseId,'');
+              if ReleaseName='' then Continue;
+              if Description<>'' then Description:=Description+#10;
+              Description:=Description+'Release: '+ReleaseName;
+            end;
+          end;
           for RawLine in Description.Split([#10]) do
             if RawLine <> '' then
             begin
@@ -3405,7 +3436,7 @@ begin
     Result := Lines.Text;
     Delete(Result, Length(Result), 1);
   finally
-    SprintNames.Free;
+    ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
     ClosedList.Free;
     ChecklistText.Free;
     TagSeparators.Free;
