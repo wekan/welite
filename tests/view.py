@@ -3702,7 +3702,7 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembers': False}}])[0] == 200
         assert b'minicard-members' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembersOnMinicard': True}}])[0] == 200
-        assert b'minicard-members' in mini()
+        assert b'class="minicard-members js-minicard-members" role="group" aria-label="Members"' in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembers': True, 'allowsMembersOnMinicard': False}}])[0] == 200
         assert b'minicard-members' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembersOnMinicard': True}}])[0] == 200

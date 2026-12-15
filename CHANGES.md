@@ -6,7 +6,7 @@
 
 - The compact minicard description badge exposes its tooltip text as an accessible description. The linked SQLite HTTP suite verified the accessible name and description.
 
-- Minicard avatars appear in groups with translated Members and Assignees labels for assistive technology. The linked SQLite HTTP suite verified the assignee group label.
+- Minicard avatars appear in groups with translated Members and Assignees labels for assistive technology. The linked SQLite HTTP suite verified both group labels and their board visibility settings.
 
 - Minicard creator avatars are grouped under the translated Creator label for assistive technology. The linked SQLite HTTP suite verified the accessible label.
 
