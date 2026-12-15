@@ -6,7 +6,8 @@ FerretDB-written dumps in tests/wkdir/ are loaded instead. One domain's FerretDB
 keeps running during the first half, so the reader is checked against a live WAL
 database as well as a stopped one. Nothing in the data folders may change.
 Set WELITE_WKDIR_PLAYWRIGHT to the absolute path of a Playwright package with
-WebKit installed to also run the no-JavaScript grain browser check.
+a browser installed to run the no-JavaScript grain check. Set WELITE_WKDIR_BROWSER
+to chromium or firefox to select another engine (default: webkit).
 With FerretDB, WELITE_TEST_LARGE_GRID=1 tests a download above 64 MiB and
 WELITE_TEST_LARGE_GRID=wide tests a download above 2 GiB.
 WELITE_TEST_SHORT_SIDECARS=1 requires short-name FerretDB and both SQLite builds.
@@ -1110,7 +1111,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
                 check_data_pages(base, first_path, routes, 'NetSurf')
         if os.environ.get('WELITE_WKDIR_PLAYWRIGHT'):
             browser_path = '/wekan?' + urlencode(dict(sessionId=admin, lang='ar'))
-            subprocess.run(['node', str(ROOT / 'tests/wkdir/webkit.cjs'),
+            subprocess.run(['node', str(ROOT / 'tests/wkdir/browser.cjs'),
                             f'http://127.0.0.1:{listen}' + browser_path], check=True)
         print('PASS: WeKan data pages over HTTP (%s SQLite)' % backend)
     finally:

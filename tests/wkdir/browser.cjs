@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const { webkit } = require(process.env.WELITE_WKDIR_PLAYWRIGHT);
+const playwright = require(process.env.WELITE_WKDIR_PLAYWRIGHT);
+const engine = process.env.WELITE_WKDIR_BROWSER || 'webkit';
+assert.ok(['webkit', 'chromium', 'firefox'].includes(engine), 'Unknown browser: ' + engine);
 
 async function check() {
   const upstream = new URL(process.argv[2]);
@@ -20,7 +22,7 @@ async function check() {
   });
   await new Promise(resolve => proxy.listen(0, '127.0.0.1', resolve));
   try {
-    const browser = await webkit.launch();
+    const browser = await playwright[engine].launch();
     try {
       const context = await browser.newContext({
         javaScriptEnabled: false,
@@ -40,7 +42,7 @@ async function check() {
       assert.equal(await overviewPicker.locator('option[value="ar"]').getAttribute('dir'), 'rtl');
       await overviewPicker.selectOption('en');
       await overviewPicker.focus();
-      await page.keyboard.press('Alt+Tab');
+      await page.keyboard.press(engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
       const applyLanguage = page.locator('form[action="/wekan"]:has(select[name="lang"]) input[type="submit"]');
       assert.equal(await applyLanguage.evaluate(button => button === document.activeElement), true);
       await Promise.all([
@@ -315,7 +317,7 @@ async function check() {
       }
       assert.match(await page.locator('pre').first().textContent(), /Garden notes/);
       assert.deepEqual(await context.cookies(), []);
-      console.log('PASS: WebKit grain navigation and download at 320 by 480');
+      console.log('PASS: ' + engine + ' grain navigation and download at 320 by 480');
     } finally {
       await browser.close();
     }
