@@ -7075,7 +7075,9 @@ begin
       if Vote.Present then
         Result := Result + '<div class="badge badge-state-image-only minicard-vote" role="img" aria-label="' +
           HtmlAttr(Vote.Question + ': ' + IntToStr(Vote.Positive) + ' ' + Words.Text('vote-for-it', 'for it') +
-            ', ' + IntToStr(Vote.Negative) + ' ' + Words.Text('vote-against', 'against')) + '" title="' + HtmlAttr(Vote.Question) +
+            IfThen(Vote.ForIt, ' (' + Words.Text('dueCardsViewChange-choice-me', 'Me') + ')', '') +
+            ', ' + IntToStr(Vote.Negative) + ' ' + Words.Text('vote-against', 'against') +
+            IfThen(Vote.Against, ' (' + Words.Text('dueCardsViewChange-choice-me', 'Me') + ')', '')) + '" title="' + HtmlAttr(Vote.Question) +
           '"><span class="badge-icon' + IfThen(Vote.ForIt, ' text-green', '') + '"><i class="fa fa-thumbs-up" aria-hidden="true"></i></span>' +
           '<span class="badge-text">' + IntToStr(Vote.Positive) + '</span><span class="badge-icon' +
           IfThen(Vote.Against, ' text-red', '') + '"><i class="fa fa-thumbs-down" aria-hidden="true"></i></span>' +

@@ -243,7 +243,7 @@ so a WeKan link opens the same page in WeLite.
   Remaining cases include lazy ranges with more general nullable bodies whose required iterations still exceed
   the expansion budget and nullable bodies with deeper capture layouts or
   alternation beyond the nested optional groups covered in CHANGES.md;
-  minicard badge states that still rely on color, including the viewer’s vote and Planning Poker participation;
+  minicard badge states that still rely on color, including Planning Poker participation;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   enqueue mail from the Rules sendEmail action for delivery;
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore
