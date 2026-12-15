@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The portable String Template matcher gives global alternatives a separate search budget from the output limit. Both Pascal harness modes verified 500 replacements with named captures across CRLF delimiters.
+- The portable String Template matcher gives global alternatives a separate search budget from the output limit. Both Pascal harness modes verified 500 replacements with named captures across CRLF delimiters. The shared macOS WebKit test verified all 500 replacements across alternating branches on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/51eab4938f2a3efeb6e2b593944e74820434daaf).
 
 - The portable String Template matcher handles lazy ranges whose required count exceeds the expansion budget for optional fixed-width captures. It bounds expansion by the subject length and preserves the empty capture from the final required iteration. Both Pascal harness modes passed. The shared macOS WebKit regression passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/4c74333e5278b3f00aadf3e010b6a9cb72647969).
 
