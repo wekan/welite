@@ -190,7 +190,10 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                     assert (b'dir="rtl"' in html_tag[0]) == (direction == 'rtl'), language
                     assert catalog['wekan-data-no-database'].encode() in body
                     domain_label = catalog['domain'].encode()
-                    assert b'<th scope="col">' + domain_label + b'</th>' in body
+                    alignment = b'right' if direction == 'rtl' else b'left'
+                    heading = b'<th scope="col" align="' + alignment + b'">'
+                    assert heading + domain_label + b'</th>' in body
+                    assert re.findall(rb'<th scope="col" align="([^"]+)">', body) == [alignment] * 9
                     domain_url, = [url for url in links(body)
                                    if urlsplit(url).path == '/wekan/boards'
                                    and parse_qs(urlsplit(url).query).get('domain') == ['missing.example']]

@@ -384,22 +384,23 @@ end;
 
 procedure WeKanDataEndpoint(aRequest: TRequest; aResponse: TResponse);
 var P: TPage; Roots: TStringArray; Sites: TWKSites; Site: TWKSite; Db: TWKDb;
-  Body, DbName, DbFile, Row, ArchiveName: string; I, Files: Integer; Count, Total, FolderBytes: Int64;
+  Body, DbName, DbFile, Row, ArchiveName, Heading: string; I, Files: Integer; Count, Total, FolderBytes: Int64;
   Shown: Boolean;
 begin
   if not Start(aRequest, aResponse, P) then Exit;
   Body := Crumbs(P, []) + '<h1>WeKan: ' + W(P, 'domains', 'Domains') + '</h1>';
+  Heading := '<th scope="col" align="' + HeaderAlignment(P) + '">';
   Roots := WKRoots;
   Sites := WKSites;
   if Length(Roots) = 0 then Body := Body + '<p>' + W(P, 'no-results', 'No results') + '</p>';
   for I := 0 to High(Roots) do
   begin
     Body := Body + '<h2>' + W(P, 'path', 'Path') + ': ' + HtmlEncode(Roots[I]) + '</h2>' +
-      '<table border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' + W(P, 'domain', 'Domain') + '</th><th scope="col">' +
-      W(P, 'continuous-backup-database', 'Database') + '</th><th scope="col">' + W(P, 'boards', 'Boards') + '</th><th scope="col">' +
-      W(P, 'cards', 'Cards') + '</th><th scope="col">' + W(P, 'attachments', 'Attachments') + '</th><th scope="col">' +
-      W(P, 'total-size', 'Total Size') + '</th><th scope="col">' + W(P, 'continuous-backup-database', 'Database') + ': ' +
-      W(P, 'size-bytes', 'Size (bytes)') + '</th><th scope="col">' + W(P, 'cloud-start-date', 'Start Date') + '</th><th scope="col">' +
+      '<table border="1" cellpadding="4" cellspacing="0"><tr>' + Heading + W(P, 'domain', 'Domain') + '</th>' + Heading +
+      W(P, 'continuous-backup-database', 'Database') + '</th>' + Heading + W(P, 'boards', 'Boards') + '</th>' + Heading +
+      W(P, 'cards', 'Cards') + '</th>' + Heading + W(P, 'attachments', 'Attachments') + '</th>' + Heading +
+      W(P, 'total-size', 'Total Size') + '</th>' + Heading + W(P, 'continuous-backup-database', 'Database') + ': ' +
+      W(P, 'size-bytes', 'Size (bytes)') + '</th>' + Heading + W(P, 'cloud-start-date', 'Start Date') + '</th>' + Heading +
       W(P, 'cloud-end-date', 'End Date') + '</th></tr>';
     Shown := False;
     for Site in Sites do
