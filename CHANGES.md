@@ -1,5 +1,7 @@
 # ChangeLog
 
+- When Activity Recovery builds a missing plan, it resolves each watcher’s tray preference before retrying. Two macOS WebKit tests passed, including delivery to an opted-in watcher alongside an opted-out watcher and rollback when a saved plan’s recipient later opts out.
+
 - Activity Recovery uses WeLite’s board tray recipient selection when an activity has no saved plan. A macOS WebKit test verified delivery to a board watcher and completion of the intent.
 
 - Activity Recovery retries an activity without a board when it has no saved plan. The macOS WebKit test verified that it completes the intent and writes a compact receipt with the same checksum as the shared planner’s empty plan.
