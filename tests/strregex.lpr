@@ -1196,5 +1196,7 @@ begin
   ExpectReplacement(StringReplace(StringOfChar('x',1400),'x','a'+#13#10+'b'+#10,[rfReplaceAll]),
     '^(?:(?<left>a\Rb)|(?<right>c\Rd))$','gm','[$<left>/$<right>]',
     StringReplace(StringOfChar('x',1400),'x','[a'+#13#10+'b/]'+#10,[rfReplaceAll]));
+  ExpectReplacement('a'+#13#10+'b',
+    '^(?:(?<left>a\Rb)|(?<right>c\Rd))$','gm',StringOfChar('x',8190),StringOfChar('x',8190));
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

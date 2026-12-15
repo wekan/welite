@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Global String Template alternatives preserve support for long replacement templates when the internal match markers would exceed the template length limit. Both Pascal harness modes verified an 8,190-byte replacement.
+
 - The portable String Template matcher now collects the match and its replacement in one search for each global alternative match. Both Pascal harness modes and the shared macOS WebKit regression verified 1,400 multiline replacements. [Shared test](https://github.com/wekan/weddy/commit/417e58f7e74e3e41e8b874a2bb651c4ecf42f902).
 
 - The portable String Template matcher gives global alternatives a separate search budget from the output limit. Both Pascal harness modes verified 500 replacements with named captures across CRLF delimiters. The shared macOS WebKit test verified all 500 replacements across alternating branches on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/51eab4938f2a3efeb6e2b593944e74820434daaf).

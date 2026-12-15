@@ -1346,7 +1346,7 @@ var
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
     Negated,ContainsLineBreak,ConsumingMatch:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode,AnyNewlineMode:Boolean;
+    SeparateReplacement,Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode,AnyNewlineMode:Boolean;
     AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
     function IsSeparator(Scalar:Integer):Boolean;
     begin
@@ -1681,11 +1681,14 @@ var
         Cursor:=1;
         SearchBytes:=0;
         Start:=SearchByte;
+        // Leave room for the markers and match token in the internal template.
+        SeparateReplacement:=Length(Replacement)>8187;
+        BranchReplacement:=Marker+'$&'+Marker;
+        if not SeparateReplacement then BranchReplacement:=BranchReplacement+Replacement+Marker;
         repeat
-          // Return the original match and its replacement from one search.
-          Inc(SearchBytes,Length(Value));
+          Inc(SearchBytes,Length(Value)*(1+Ord(SeparateReplacement)));
           if SearchBytes>GlobalAlternativeSearchLimit then Exit;
-          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+'$&'+Marker+Replacement+Marker,
+          if not ReplaceFrom(Value,LinePattern,LineFlags,BranchReplacement,
             Candidate,Start,OuterNames,OuterCaptureInBranch) then Exit;
           MatchAt:=Pos(Marker,Candidate);
           if MatchAt=0 then
@@ -1696,6 +1699,13 @@ var
           J:=PosEx(Marker,Candidate,MatchAt+1);
           if J=0 then Exit;
           MatchEnd:=J-1;
+          if SeparateReplacement then
+          begin
+            if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+Replacement+Marker,
+              Candidate,Start,OuterNames,OuterCaptureInBranch) then Exit;
+            J:=Pos(Marker,Candidate);
+            if J=0 then Exit;
+          end;
           Closing:=PosEx(Marker,Candidate,J+1);
           if Closing=0 then Exit;
           MatchedText:=Copy(Candidate,J+1,Closing-J-1);
