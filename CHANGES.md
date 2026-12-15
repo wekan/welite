@@ -1,5 +1,7 @@
 # ChangeLog
 
+- OPML and Leo exports include assigned sprint names in card notes when Scrum is selected. Four shared macOS WebKit cases passed on each app, covering independent field selection, omission of cancelled and other-board sprints, and existing outline metadata. [Tests](https://github.com/wekan/weddy/commit/7580759bd64cdb4273de841764ce9f81704035b6).
+
 - Markdown exports include the assigned sprint name in card notes when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and existing Markdown task details. [Tests](https://github.com/wekan/weddy/commit/3a8fbe5cb6d91cf722a3c2f11a98d856a214a022).
 
 - GitHub, Gitea and Forgejo issue exports preserve the assigned sprint name in the issue body when Scrum is selected. Shared macOS WebKit tests passed on both apps for these formats and GitLab's native iteration and milestone export. [Tests](https://github.com/wekan/weddy/commit/41527fd5ebe66c7a536649d03c3fec0df9789efc).

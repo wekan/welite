@@ -120,7 +120,7 @@ begin
 end;
 
 function LeoBoard(Board:TJSONObject):string;
-var Lines,Bodies,Titles:TStringList; ListNames:TJSONObject;
+var Lines,Bodies,Titles:TStringList; ListNames,SprintNames:TJSONObject;
   Lists,Cards,Checks,Items,Definitions:TJSONArray;
   Entry,Card,Check,Item:TJSONObject;
   ClosedList:TRegExpr;
@@ -139,6 +139,7 @@ var Lines,Bodies,Titles:TStringList; ListNames:TJSONObject;
 begin
   Lines:=TStringList.Create; Bodies:=TStringList.Create; Titles:=TStringList.Create;
   ListNames:=TJSONObject.Create;
+  SprintNames:=ExportSprintNames(Board);
   ClosedList:=TRegExpr.Create(TerminalList);
   try
     Lines.LineBreak:=#10; Bodies.LineBreak:=#10; Titles.CaseSensitive:=True;
@@ -169,7 +170,7 @@ begin
         CardId:=Card.Get('_id',''); Stamp:='1';
         if TryISO8601ToDate(Card.Get('createdAt',''),At,True) then Stamp:=FormatDateTime('yyyymmddhhnnss',At);
         NodeId:=OpenNode('  ',Card.Get('title',''),Stamp,ClosedList.Exec(Title));
-        Description:=OutlineCardBody(Card,Definitions);
+        Description:=AppendExportSprint(OutlineCardBody(Card,Definitions),Card,SprintNames);
         if Description<>'' then Bodies.Add('<t tx="'+NodeId+'">'+XmlText(Description,True)+'</t>');
         for K:=0 to Checks.Count-1 do
         begin
@@ -197,7 +198,7 @@ begin
     Lines.Add('</leo_file>');
     Result:=Lines.Text;
   finally
-    ClosedList.Free; ListNames.Free; Titles.Free; Bodies.Free; Lines.Free;
+    ClosedList.Free; SprintNames.Free; ListNames.Free; Titles.Free; Bodies.Free; Lines.Free;
   end;
 end;
 
@@ -3316,7 +3317,7 @@ begin
         if Opml then
         begin
           Task := '      <outline text="' + XmlText(Card.Get('title', '')) + '"';
-          Description := OutlineCardBody(Card, Definitions);
+          Description := AppendExportSprint(OutlineCardBody(Card, Definitions),Card,SprintNames);
           if Description <> '' then Task := Task + ' _note="' + XmlText(Description) + '"';
           if Box = 'x' then Task := Task + ' _complete="true"';
           Created := RfcDate(Card.Get('createdAt', ''));
