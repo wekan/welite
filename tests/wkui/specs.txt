@@ -765,6 +765,7 @@ weddy-specs/container-creation-notifications.e2e.js
 03-cards-operations.e2e.js: #6694 multi-selection adds labels and members to a mixed selection
 03-cards-operations.e2e.js: #2494 cross-board moves receive a unique finite position and stay visible
 03-cards-operations.e2e.js: #1946/#6613 linked source fields and member avatars survive reload
+03-cards-operations.e2e.js: Tamazight translates the default swimlane title
 export-access.e2e.js
 import-export-format-audit.e2e.js: kanboard: import adapter fixture text through the UI
 import-export-format-audit.e2e.js: kanboard: comments, checklists and card fields survive a UI import
