@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery reports a saved plan without a recipient list as inconsistent, even when its checksum matches. The FerretDB-format regression and linked SQLite HTTP view suite passed.
+
 - Activity Recovery marks a pending intent invalid and hides its controls if the saved activity snapshot no longer matches its digest. The FerretDB-format regression and linked SQLite HTTP view suite passed.
 
 - Activity Recovery checks the saved recipient plan checksum before reporting an intent as pending delivery. A FerretDB-format regression verified that a valid plan is pending and that a checksum mismatch is reported as inconsistent. The linked SQLite HTTP view suite also passed.

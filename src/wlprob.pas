@@ -515,7 +515,8 @@ begin
             Plan:=DocumentJson(PlanRows[0][0]);
             try
               Body:=Plan.Objects['plan'];
-              if (Plan.Find('compactReceiptVersion')<>nil) or not IsRecoveryDigest(Plan.Get('checksum','')) or
+              if (Body=nil) or (not (Body.Find('recipients') is TJSONArray)) or
+                (Plan.Find('compactReceiptVersion')<>nil) or not IsRecoveryDigest(Plan.Get('checksum','')) or
                 (CanonicalTypedDocumentHash(PlanRows[0][0],'plan')<>Plan.Get('checksum','')) or
                 (Body.Get('version',0)<>1) or (Body.Get('activityId','')<>Row[1]) or
                 (Body.Get('activityHash','')<>ActivityHash) or (Body.Get('dispatchUserId','')<>DispatchUser) then

@@ -4542,6 +4542,14 @@ end.
                          WHERE json_extract(_ferretdb_sjson,'$._id')=?""", ('0' * 64, plan_id))
     assert json.loads(report())['rows'][0]['status'] == 'inconsistent'
     print('PASS: Activity Recovery detects a changed plan checksum')
+    del plan['recipients']
+    malformed = dict(_id=plan_id, checksum=recovery_digest(plan), plan=plan)
+    malformed['$s'] = recovery_schema(malformed)['$s']
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(f'UPDATE "{table}" SET _ferretdb_sjson=?', (json.dumps(malformed),))
+    assert json.loads(report())['rows'][0]['status'] == 'inconsistent'
+    print('PASS: Activity Recovery detects a missing recipient list')
+
     with sqlite3.connect(db_path) as conn:
         conn.execute("""UPDATE test_recovery_activityNotificationIntents
                         SET _ferretdb_sjson=json_set(_ferretdb_sjson,'$.activity.activityType','moveCard')""")
