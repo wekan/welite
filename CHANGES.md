@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared sign-in audit passed in macOS WebKit. Option-Tab reaches the password visibility button, and Enter and Space toggle visibility without submitting or clearing the password. [Shared test fix](https://github.com/wekan/wekan/commit/e7b885ffa039d476f8975ff035be6c0f54461be0).
+
 - WeLite’s HTML5 attachment viewer opens the original PDF from its gallery tile. The shared macOS WebKit regression on linked SQLite verified previous and next navigation, replacement of the native PDF object, and reopening after close.
 
 - WeLite’s HTML5 attachment overlay creates the native PDF viewer on demand and removes it when the overlay closes. The shared macOS WebKit test passed on linked SQLite.
