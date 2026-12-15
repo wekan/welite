@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Both shared read-only Recovery summary cases passed in macOS WebKit without retries on Weddy and WeLite. The regular manifests now cover literal search, final-page clamping, CSV downloads, omission of message content, and rejection of ordinary users. [Shared tests](https://github.com/wekan/weddy/commit/e09fb3f3f02a44e0c5de2ca58c0102e11b60897b).
+
 - The HTML5 activity notification and email Recovery report methods return paginated summaries to site admins. A focused macOS WebKit test verified literal search, final-page clamping, invalid page rejection, ordinary-user denial, and omission of message content.
 
 - Activity notification Recovery checks the stored activity digest and compares plan metadata to the pending intent. A focused macOS WebKit test passed for changed activities, inconsistent plans, and activities waiting for a plan. The matching CSV statuses omit checksums.

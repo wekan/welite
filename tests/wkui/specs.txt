@@ -1419,3 +1419,4 @@ public-csv-export-fields.e2e.js: CSV exports only the selected list, swimlane or
 34-checklist-text-selection.e2e.js
 copy-checklist-lazy-destination.e2e.js
 latin-filter-labels.e2e.js
+recovery-summary-export.e2e.js
