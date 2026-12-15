@@ -758,7 +758,8 @@ begin
         Body := Body + '<p>' + W(P, 'no-results', 'No results') + '</p>'
       else
       begin
-        Body := Body + '<table class="wekan-kanban" border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' +
+        Body := Body + '<table class="wekan-kanban" border="1" cellpadding="4" cellspacing="0"><tr><th scope="col" align="' +
+          HeaderAlignment(P) + '" valign="top">' +
           W(P, 'swimlanes', 'Swimlanes') + ' / ' + W(P, 'lists', 'Lists') + '</th>';
         for L := 0 to Lists.Count - 1 do
         begin

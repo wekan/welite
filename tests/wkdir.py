@@ -1002,7 +1002,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200
         assert '&lt;script&gt;alert(1)&lt;/script&gt;' in board and '<script' not in board.lower(), board
         heads = re.findall(r'<th scope="col" align="left" valign="top">([^<]*)</th>', board)
-        assert heads == ['To do (1)', 'Doing (1)', 'Lane two only (1)'], heads
+        assert heads == ['Swimlanes / Lists', 'To do (1)', 'Doing (1)', 'Lane two only (1)'], heads
         lanes = re.findall(r'<tr><th scope="row" align="left" valign="top">([^<]*)</th>', board)
         assert lanes == ['Default', 'Second lane'], lanes
         for gone in ['Archived card', 'Archived list', 'Archived lane', 'Old card']:
