@@ -185,7 +185,9 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                     status, headers, body = request('GET', '/wekan?' + query, host='admin')
                     assert status == 200 and headers['Content-Language'] == language, (status, body)
                     catalog = json.loads((root / 'i18n/data' / (language + '.jsn')).read_text())
-                    assert (b'dir="rtl"' in body) == (direction == 'rtl'), language
+                    html_tag = re.search(rb'<html\b[^>]*>', body)
+                    assert html_tag, language
+                    assert (b'dir="rtl"' in html_tag[0]) == (direction == 'rtl'), language
                     assert catalog['wekan-data-no-database'].encode() in body
                     domain_label = catalog['domain'].encode()
                     assert b'<th scope="col">' + domain_label + b'</th>' in body
@@ -195,7 +197,9 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                     assert parse_qs(urlsplit(domain_url).query)['lang'] == [language]
                     status, headers, body = request('GET', domain_url, host='admin')
                     assert status == 404 and headers['Content-Language'] == language
-                    assert (b'dir="rtl"' in body) == (direction == 'rtl'), language
+                    html_tag = re.search(rb'<html\b[^>]*>', body)
+                    assert html_tag, language
+                    assert (b'dir="rtl"' in html_tag[0]) == (direction == 'rtl'), language
                     assert catalog['wekan-data-no-database'].encode() in body
                 for name in ['public','i18n','src','schema.sql','designer.sql','absent-public','absent-i18n']:assert not (work/name).exists(),name
                 with sqlite3.connect(work/'data/local/files/db/wekan.db') as con:
