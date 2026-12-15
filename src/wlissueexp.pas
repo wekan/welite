@@ -1947,7 +1947,7 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   Slash:SizeInt;
   TaskDone,TaskCount:Int64;
   Decimal:TFormatSettings;
-  SprintExports,ReleaseExports:TJSONObject;
+  SprintExports,ReleaseExports,SprintNames:TJSONObject;
 
   function SourcePlanningID(RecordData:TJSONObject):Int64;
   var Source:TJSONObject;
@@ -2047,6 +2047,8 @@ begin
   ListNames:=TJSONObject.Create;
   SprintExports:=TJSONObject.Create;
   ReleaseExports:=TJSONObject.Create;
+  SprintNames:=nil;
+  if not GitLab then SprintNames:=ExportSprintNames(Board);
   ClosedList:=TRegExpr.Create('(?i)done|closed|complete|archiv|finished');
   try
     if GitLab then
@@ -2078,7 +2080,9 @@ begin
       if Card.Get('archived',False) or (ListNames.Find(Key)=nil) then Continue;
       Closed:=ClosedList.Exec(ListNames.Get(Key,''));
       Tags:=TJSONArray.Create;
-      Issue:=TJSONObject.Create(['title',Card.Get('title',''),IfThen(GitLab,'description','body'),Card.Get('description',''),'labels',Tags,'due_date',Card.Get('dueAt','')]);
+      Text:=Card.Get('description','');
+      if not GitLab then Text:=AppendExportSprint(Text,Card,SprintNames);
+      Issue:=TJSONObject.Create(['title',Card.Get('title',''),IfThen(GitLab,'description','body'),Text,'labels',Tags,'due_date',Card.Get('dueAt','')]);
       Issues.Add(Issue);
       if Closed then Issue.Add('state','closed') else Issue.Add('state',IfThen(GitLab,'opened','open'));
       Values:=Card.Find('labelIds');
@@ -2204,7 +2208,7 @@ begin
     end;
     Result:=Issues.AsJSON;
   finally
-    ReleaseExports.Free; SprintExports.Free; ClosedList.Free; ListNames.Free; UserNames.Free; LabelNames.Free; Issues.Free;
+    SprintNames.Free; ReleaseExports.Free; SprintExports.Free; ClosedList.Free; ListNames.Free; UserNames.Free; LabelNames.Free; Issues.Free;
   end;
 end;
 
