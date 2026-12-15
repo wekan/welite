@@ -641,6 +641,15 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             target = '/wekan/archive?' + urlencode(dict(root='0', archive=name, sessionId=admin))
             assert request('GET', target)[0] == 404
         assert request('GET', archive_url + '&member=../Example.png')[0] == 404
+        missing_member = 'Missing & notes.txt'
+        for language in ('ar', 'en'):
+            status, headers, error_page = request('GET', archive_url + '&' + urlencode(dict(
+                card='export-card', member=missing_member, lang=language)))
+            assert status == 404 and headers['Content-Language'] == language
+            assert b'<form method="get" action="/wekan/archive">' in error_page
+            assert b'name="card" value="export-card"' in error_page
+            assert b'name="member" value="Missing &amp; notes.txt"' in error_page
+            assert b'name="archive" value="Example board.zip"' in error_page
         grain_url = '/wekan/archive?' + urlencode(dict(root='0', archive='grain.zip', sessionId=admin))
         status, headers, _ = request('GET', grain_url)
         assert status == 303 and 'grain=grain.zip' in headers['Location']
