@@ -701,6 +701,9 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and b'>Download</a>' in empty_detail and b'<pre>' not in empty_detail
         status, headers, empty_download = request('GET', empty_file)
         assert status == 200 and headers['Content-Length'] == '0' and empty_download == b''
+        status, headers, empty_range = request('GET', empty_file, extra_headers={'Range': 'bytes=0-'})
+        assert status == 416 and headers['Content-Range'] == 'bytes */0' and empty_range == b''
+
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         grain_download = '/wekan/file?' + grain_board + '&file=a1'
