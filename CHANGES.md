@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery cancellation replaces the pending intent payload with a compact receipt in the same transaction as the control update. A focused macOS WebKit test verified preserved identifiers and timestamp, removal of private activity text, and idempotent replay.
+
 - Site admins can confirm activity cancellation from the HTML5 Recovery page. The focused macOS WebKit test verified that dismissing the prompt preserves the intent, confirming it records cancellation, replay returns the same revision, and later resume is rejected.
 
 - Site admins can pause and resume activity notification delivery from the HTML5 Recovery page. The focused macOS WebKit test verified that the row switches between Pause delivery and Resume delivery and that both clicks persist the next control revision.

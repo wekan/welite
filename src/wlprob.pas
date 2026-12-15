@@ -580,8 +580,8 @@ begin
 end;
 
 function ControlActivityRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; Cancel:Boolean; out Answer:string):Integer;
-var Intent,RequestId,Raw,Tbl,IntentTable,LeaseTable,UserTable,Previous,Scope,Guard,Sql:string;
-  Expected,Revision,Stamp:Int64; PauseField:TJSONData; Paused:Boolean; Rows:TWLRows; Doc:TJSONObject; C:Char;
+var Intent,RequestId,Raw,Tbl,IntentTable,LeaseTable,UserTable,Previous,Scope,Guard,Sql,CompactSql,IntentRaw,Receipt,ActivityId,Key:string;
+  Expected,Revision,Stamp:Int64; PauseField:TJSONData; Paused:Boolean; Rows:TWLRows; Doc,IntentDoc,Activity:TJSONObject; Field:TJSONData; C:Char;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
     Answer:='{"error":"'+Reason+'"}';
@@ -604,7 +604,7 @@ begin
     (Expected<0) or (Expected>=9007199254740991) then Exit(Fail(400,'Match.Error'));
   for C in RequestId do
     if not (C in ['a'..'z','A'..'Z','0'..'9','-','_']) then Exit(Fail(400,'Match.Error'));
-  if not CollectionTable(Db,'activityNotificationIntents',Raw,IntentTable) then
+  if not CollectionTable(Db,'activityNotificationIntents',IntentRaw,IntentTable) then
     Exit(Fail(409,'activity-recovery-control-conflict'));
   if not CollectionTable(Db,'users',Raw,UserTable) then Exit(Fail(403,'not-authorized'));
   if not EnsureSharedCollection(Db,'activityNotificationControls') or
@@ -650,8 +650,44 @@ begin
     Sql:='INSERT INTO '+Tbl+'(_ferretdb_sjson) SELECT '+Sql+' WHERE NOT EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+Scope+') AND '+Guard
   else
     Sql:='UPDATE '+Tbl+' SET _ferretdb_sjson='+Sql+' WHERE '+Scope+' AND json(_ferretdb_sjson)='+Q(Previous)+' AND '+Guard;
+  CompactSql:='';
+  if Cancel then
+  begin
+    Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+IntentTable+' WHERE '+Scope+' LIMIT 2;');
+    if Length(Rows)<>1 then Exit(Fail(409,'activity-recovery-control-conflict'));
+    try
+      IntentDoc:=ExactObject(PlainDocument(Rows[0][0]));
+      try
+        Activity:=IntentDoc.Objects['activity'];
+        ActivityId:=Activity.Get('_id','');
+        if (ActivityId='') or (HistoryBoardKey('activity-notification-intent',ActivityId)<>Intent) or
+          not IsRecoveryDigest(IntentDoc.Get('activityHash','')) then
+          Exit(Fail(409,'activity-recovery-control-conflict'));
+        Field:=Activity.Find('createdAt');
+        if (Field=nil) or (Field.JSONType<>jtNumber) then Exit(Fail(409,'activity-recovery-control-conflict'));
+        Doc:=TJSONObject.Create(['_id',Intent,'activityId',ActivityId,'activityHash',IntentDoc.Get('activityHash',''),
+          'state','cancelled','version',1,'writerId',IntentDoc.Get('writerId','')]);
+        try
+          Doc.Add('createdAt',Field.Clone);
+          for Key in ['boardId','cardId'] do
+          begin
+            Field:=Activity.Find(Key);
+            if (Field is TJSONString) and (Length(Field.AsString)<=1024) then Doc.Add(Key,Field.Clone)
+            else Doc.Add(Key,TJSONNull.Create);
+          end;
+          Field:=IntentDoc.Find('dispatchUserId');
+          if Field is TJSONString then Doc.Add('dispatchUserId',Field.Clone)
+          else Doc.Add('dispatchUserId',TJSONNull.Create);
+          Receipt:=Literal(IntentRaw,TypedDocument(Doc.AsJSON,'','{"createdAt":"date"}'));
+        finally Doc.Free;end;
+      finally IntentDoc.Free;end;
+    except Exit(Fail(409,'activity-recovery-control-conflict'));end;
+    CompactSql:=' UPDATE '+IntentTable+' SET _ferretdb_sjson='+Receipt+' WHERE '+Scope+
+      ' AND json(_ferretdb_sjson)='+Q(Rows[0][0])+
+      '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery intent changed'') END;';
+  end;
   if not Db.Exec('BEGIN IMMEDIATE; '+Sql+
-    '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery control changed'') END; COMMIT;') then
+    '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Recovery control changed'') END;'+CompactSql+' COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
     Exit(Fail(409,'activity-recovery-control-conflict'));
