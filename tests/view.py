@@ -3327,7 +3327,10 @@ def http_checks(server, tmp, backend):
         # Planning Poker (cardDetails.jade, WeKan's cards.pokerVote), on a board
         # that allows it: the user's card is one card, and no other.
         poker_of = lambda: json.loads(card_db("SELECT COALESCE(json_extract(extra_json,'$.poker'),'{}') FROM cards WHERE id=?", card_id)[0])
-        assert b'card-details-group-poker' not in card_page()
+        no_poker = card_page()
+        assert b'card-details-group-poker' in no_poker, 'an admin can set up Planning Poker'
+        assert b'js-poker-vote-five' not in no_poker, 'no round, no ballot controls'
+        assert b'card-details-group-poker' not in card_page(worker)
         assert request('POST', card_path + '/poker', {'state': 'five'}, cookie=owner)[0] == 403, 'no Planning Poker'
         card_db("UPDATE cards SET extra_json=json_set(extra_json,'$.poker',json(?)) WHERE id=?",
                 json.dumps({'question': 'Size <it>', 'estimation': 13, 'end': {'$date': '2999-01-01T00:00:00.000Z'}}), card_id)
