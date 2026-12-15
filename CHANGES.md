@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that a Trello ZIP with two boards shows a link to each imported board and that each board exports only its own bytes for a same-named attachment. [Shared test](https://github.com/wekan/weddy/commit/b2dd1020b783026505db4ea7d92c106441479840).
+
 - The shared Jira and OpenProject UI import audits passed in macOS WebKit without retries. They verified imported comments, Jira checklist items and creator metadata, and OpenProject custom-field values including the selected dropdown label. [Shared test](https://github.com/wekan/weddy/commit/091e8db58a0976b8c4cb177f40e9e9a6b24fba86).
 
 - OpenProject imports can index top-level and embedded sprint and version records without an access violation. The macOS WebKit round trip verified card hierarchy, a single correctly directed blocking relation, and the fixture’s planning metadata. [Shared test](https://github.com/wekan/weddy/commit/764ec086bb3785ebf23dc221bbaff4f8de8dfd68).
