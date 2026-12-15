@@ -660,6 +660,9 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and re.search(
             rb'<th scope="row" align="right"><a [^>]+>Second domain board</a></th>', arabic_boards)
 
+        for index_page, alignment in ((grain_boards, b'left'), (arabic_boards, b'right')):
+            assert re.findall(rb'<th scope="col" align="([^"]+)">', index_page) == [alignment] * 6
+
         for sidecar in ('wal', 'journal'):
             status, _, empty_sidecar = request('GET', headers['Location'].replace(
                 'grain.zip', 'grain-empty-' + sidecar + '.zip'))

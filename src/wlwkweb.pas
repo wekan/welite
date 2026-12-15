@@ -474,7 +474,7 @@ begin
 end;
 
 procedure WeKanBoardsEndpoint(aRequest: TRequest; aResponse: TResponse);
-var P: TPage; Site: TWKSite; Db: TWKDb; DbName, Body, Id, Query, Mark: string; Boards: TJSONArray;
+var P: TPage; Site: TWKSite; Db: TWKDb; DbName, Body, Id, Query, Mark, Heading: string; Boards: TJSONArray;
   Cards, Files: TStringList; Names: TStringArray; Name: string; I: Integer; Board: TJSONObject;
 begin
   if not Start(aRequest, aResponse, P) then Exit;
@@ -503,9 +503,10 @@ begin
           else Body := Body + ' ' + Link(P, '/wekan/boards', SiteQuery(Site, Name), Name);
         Body := Body + '</p>';
       end;
-      Body := Body + '<table border="1" cellpadding="4" cellspacing="0"><tr><th scope="col">' + W(P, 'board', 'Board') +
-        '</th><th scope="col">' + W(P, 'type', 'Type') + '</th><th scope="col">' + W(P, 'members', 'Members') + '</th><th scope="col">' +
-        W(P, 'cards', 'Cards') + '</th><th scope="col">' + W(P, 'attachments', 'Attachments') + '</th><th scope="col">' +
+      Heading := '<th scope="col" align="' + HeaderAlignment(P) + '">';
+      Body := Body + '<table border="1" cellpadding="4" cellspacing="0"><tr>' + Heading + W(P, 'board', 'Board') +
+        '</th>' + Heading + W(P, 'type', 'Type') + '</th>' + Heading + W(P, 'members', 'Members') + '</th>' + Heading +
+        W(P, 'cards', 'Cards') + '</th>' + Heading + W(P, 'attachments', 'Attachments') + '</th>' + Heading +
         W(P, 'total-size', 'Total Size') + '</th></tr>';
       for I := 0 to Boards.Count - 1 do
       begin

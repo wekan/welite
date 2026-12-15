@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only board index aligns all six column headings with the page language. The HTTP suite verified right alignment in Arabic and left alignment in English with both SQLite backends.
+
 - The read-only domain overview aligns all nine column headings with the page language. The macOS embedded HTTP suite verified right alignment in Arabic and left alignment in Finnish on linked and CLI SQLite.
 
 - Missing read-only file previews and downloads offer a language picker. The HTTP suite verified that Arabic and English 404 previews preserve the file selection and preview mode on both SQLite backends. macOS WebKit submitted the picker at 320 by 480 with JavaScript disabled and no cookies.
