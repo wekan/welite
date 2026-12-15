@@ -1,0 +1,57 @@
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const { webkit } = require(process.env.WELITE_WKDIR_PLAYWRIGHT);
+
+async function check() {
+  const upstream = new URL(process.argv[2]);
+  const proxy = http.createServer((request, response) => {
+    // Match the fixture's admin host and session user agent without forwarding cookies.
+    http.get(new URL(request.url, upstream), {
+      headers: { Host: 'admin', 'User-Agent': 'Welite-test' },
+    }, result => {
+      const headers = { ...result.headers };
+      delete headers['set-cookie'];
+      response.writeHead(result.statusCode, headers);
+      result.pipe(response);
+    }).on('error', () => {
+      response.writeHead(502);
+      response.end();
+    });
+  });
+  await new Promise(resolve => proxy.listen(0, '127.0.0.1', resolve));
+  try {
+    const browser = await webkit.launch();
+    try {
+      const context = await browser.newContext({
+        javaScriptEnabled: false,
+        viewport: { width: 320, height: 480 },
+      });
+      const page = await context.newPage();
+      const start = new URL(upstream);
+      start.port = proxy.address().port;
+      await page.goto(start.href);
+      await page.locator('a[href*="archive=Varmuuskopio"]').click();
+      assert.equal(new URL(page.url()).searchParams.get('grain'), 'Varmuuskopio + sää.zip');
+      await page.locator('a[href*="/wekan/board?"][href*="board=b1"]').first().click();
+      await page.locator('a[href*="/wekan/card?"][href*="card=c1"]').first().click();
+      await page.locator('a[href*="file=a1"][href*="view=1"]').first().click();
+      assert.equal(await page.locator('html').getAttribute('lang'), 'ar');
+      assert.match(await page.locator('pre').first().textContent(), /Garden notes/);
+      const href = await page.locator('a[href*="file=a1"]:not([href*="view=1"])').first().getAttribute('href');
+      const download = await context.request.get(new URL(href, page.url()).href);
+      assert.equal(download.status(), 200);
+      assert.equal(await download.text(), 'Garden notes\nline two & <tags>\n');
+      assert.deepEqual(await context.cookies(), []);
+      console.log('PASS: WebKit grain navigation and download at 320 by 480');
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    proxy.close();
+  }
+}
+
+check().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
