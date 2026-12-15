@@ -1307,7 +1307,7 @@ begin
             EmailPreference:=RecoveryPreference(Db,Activity.Get('boardId',''),'Email');
           for RecipientId in ActivityTrayRecipients(Db,Dispatch,Activity.Get('boardId',''),
             Activity.Get('listId',''),Activity.Get('cardId',''),CommentText,
-            Activity.Get('activityType',''),Activity.Get('memberId',Activity.Get('assigneeId','')),Activity.Get('oldListId',''),RemovedCard) do
+            Activity.Get('activityType',''),Activity.Get('memberId',''),Activity.Get('oldListId',''),RemovedCard,Activity.Get('assigneeId','')) do
           begin
             if EmailPreference='' then Mail:=TJSONNull.Create
             else Mail:=RecoveryEmailPlan(Db,Activity,RecipientId,EmailPreference);

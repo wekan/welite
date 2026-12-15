@@ -1,5 +1,7 @@
 # ChangeLog
 
+- WeLite preserves both the member and the assignee when rebuilding an assignment notification plan. The macOS WebKit test verified that both tracking board members receive a tray notification.
+
 - Activity Recovery scans bulk retries in batches of 100 intents. The macOS WebKit test verified that it continues past a full batch of invalid intents, completes an eligible plan, and leaves a paused plan pending.
 
 - A macOS WebKit test verified that a rebuilt daily activity email uses the board’s Asia/Kolkata timezone when the recipient’s saved timezone is invalid.

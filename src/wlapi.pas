@@ -599,7 +599,7 @@ function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string
 procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
 
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
-  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject=nil):TStringArray;
+  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject=nil; const AssigneeId:string=''):TStringArray;
 
 implementation
 uses wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
@@ -23543,7 +23543,7 @@ end;
 // Nothing when Admin Panel turned notifications off (#5820), and only once
 // the activity is there: a statement that wrote none notifies nobody.
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
-  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject):TStringArray;
+  const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject; const AssigneeId:string):TStringArray;
 var Participants,Watchers,Scoped,Watching,Tracking,Members,Names:TStringArray;R:TWLRows;i,j:Integer;
   WatchedListId,SnapshotField:string; Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
 begin
@@ -23636,8 +23636,12 @@ begin
     for i:=0 to High(Watching) do AddId(Watchers,Watching[i]);
     for i:=0 to High(Participants) do if HasId(Tracking,Participants[i]) then AddId(Watchers,Participants[i]);
   end;
-  if (MemberId<>'') and ((ActivityType='joinMember') or (ActivityType='joinAssignee')) and
-    (LowerCase(GetEnvironmentVariable('NOTIFY_ON_ASSIGN'))<>'false') then AddId(Watchers,MemberId);
+  if ((ActivityType='joinMember') or (ActivityType='joinAssignee')) and
+    (LowerCase(GetEnvironmentVariable('NOTIFY_ON_ASSIGN'))<>'false') then
+  begin
+    AddId(Watchers,MemberId);
+    AddId(Watchers,AssigneeId);
+  end;
   for i:=0 to High(Watchers) do
     if HasId(Members,Watchers[i]) and (HasId(Watching,Watchers[i]) or HasId(Tracking,Watchers[i]) or HasId(Scoped,Watchers[i])) and
       ((Watchers[i]<>ActorId) or SelfMention) then
