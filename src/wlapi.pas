@@ -9661,7 +9661,7 @@ begin
   if Field<>nil then Result.Add('issueTypeScreenScheme',Field);
 end;
 
-function JiraImport(const Source: TJSONData; ComponentMapping:TJSONObject=nil; Scoped:Boolean=False): TJSONObject;
+function JiraImport(const Source: TJSONData; ComponentMapping:TJSONObject=nil): TJSONObject;
 var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints, Watchers:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
@@ -10814,7 +10814,7 @@ begin
       Name:=Str(JiraFields,'summary');
       Key:=Str(Issue,'key');
       if (Key<>'') and not ((Source is TJSONObject) and
-        (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and ExecRegExpr('^WEKAN-[1-9][0-9]*$',Key) and not Scoped) then
+        (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and ExecRegExpr('^WEKAN-[1-9][0-9]*$',Key)) then
         Name:='['+Key+'] '+Name;
       Card:=TJSONObject.Create(['_id',Id,'title',Name,'listId',ListId,'sort',I,
         'description',RichText(JiraFields.Find('description'),0),
@@ -19957,7 +19957,7 @@ begin
           finally People.Free; end;
           Exit;
         end;
-        Prepared:=JiraImport(Document,Mapping,True);
+        Prepared:=JiraImport(Document,Mapping);
       end
       else
         Prepared:=TJSONObject.Create(['board',Document.Clone]);
