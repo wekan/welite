@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Excel table exports include the selected custom-field columns and values. All five shared macOS WebKit tests passed without retries, including field exclusion, private-board access, and deleted-board handling. [Shared tests](https://github.com/wekan/weddy/commit/f09e3eea14ebdec65c385231257301f4aec0a5b4).
+
 - The shared board menu Excel test passed in macOS WebKit without retries. It verifies an XLSX attachment and a plain-text 404 without a download header after the board is deleted. [Shared test](https://github.com/wekan/weddy/commit/80772c28a6c6d5b84dd8ab74fc08582b9c580522).
 
 - The same-board mirror label test passed three consecutive times without retries in macOS WebKit. It adds a label through the source card editor, verifies it appears on the mirror, and removes it through the mirror editor. [Shared test](https://github.com/wekan/weddy/commit/01fbc50c331d3b160f96a7bf8bd596eb2f120fcd).
