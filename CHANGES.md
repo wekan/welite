@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Two macOS WebKit tests verified that rebuilding a missing Activity Recovery plan respects a muted board for direct assignments and still delivers to the assignee when they explicitly watch the card. [Tests](https://github.com/wekan/weddy/commit/dd8c354a0a5cffb8353be39c05d57a7d5a762bc6).
+
 - Activity Recovery reads comment mentions only from the activity’s board and card when rebuilding a plan. Three macOS WebKit cases passed, including a matching mention and a different-card comment that leaves ordinary watcher delivery intact. [Test](https://github.com/wekan/weddy/commit/17acd7340f311a4e7061483af2d57dcf4fd3872f).
 
 - Activity Recovery honors the exact assignment notification opt-out used by WeKan and Weddy. The macOS WebKit test verified that lowercase `false` suppresses the direct notification and uppercase `FALSE` preserves it when rebuilding a missing plan. [Test](https://github.com/wekan/weddy/commit/17238e5b76d312ec37d5f30da0abe52c1766e164).
