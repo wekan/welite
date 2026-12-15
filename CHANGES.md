@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Global search exposes the shared Next and Previous controls. The macOS WebKit test verified paging forward and back for both a title predicate and a text query with explicit due-date sorting.
+
 - The shared Haitian Creole attachment search test passed in macOS WebKit on Weddy and WeLite. It verified the translated help, attachment predicate, and negation.
 
 - Activity Recovery’s Retry all action shows localized completed and pending totals. The macOS WebKit test verified the displayed counts after retrying a queue with invalid and paused intents.

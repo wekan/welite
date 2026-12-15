@@ -18709,11 +18709,11 @@ begin
   if Results <> '' then Result := Result + '<div class="global-search-results-list-wrapper">' + Results + '</div>'
   else if Text <> '' then Result := Result + '<p class="global-search-help">' + E(Words.Text('no-results', 'No results')) + '</p>';
   if PageNumber > 1 then
-    Result := Result + '<a href="' + HtmlAttr(PageUrl(PageNumber - 1)) + '">' + E(Words.Text('previous', 'Previous')) + '</a> ';
+    Result := Result + '<a class="js-previous-page" href="' + HtmlAttr(PageUrl(PageNumber - 1)) + '">' + E(Words.Text('previous-page', 'Previous page')) + '</a> ';
   if HasNext then
   begin
     NextUrl := PageUrl(PageNumber + 1);
-    Result := Result + '<a href="' + HtmlAttr(NextUrl) + '">' + E(Words.Text('next', 'Next')) + '</a>';
+    Result := Result + '<a class="js-next-page" href="' + HtmlAttr(NextUrl) + '">' + E(Words.Text('next-page', 'Next page')) + '</a>';
   end;
   Result := Result + '</section>';
 end;
