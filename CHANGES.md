@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared Recovery report test passed on both apps in macOS WebKit without retries. It verifies that a pending intent with an unsupported version is marked invalid, valid orphan intents report missing source activity, and neither can be retried. [Shared test](https://github.com/wekan/weddy/commit/35683873fa10622923425615bdf9bc1759894664).
+
 - Activity Recovery checks pending intent identity, version, writer metadata, and digest format before classifying a row. The shared macOS WebKit suite passed both report cases, including correct missing-activity status for valid pending intents.
 
 - Both shared read-only Recovery summary cases passed in macOS WebKit without retries on Weddy and WeLite. The regular manifests now cover literal search, final-page clamping, CSV downloads, omission of message content, and rejection of ordinary users. [Shared tests](https://github.com/wekan/weddy/commit/e09fb3f3f02a44e0c5de2ca58c0102e11b60897b).
