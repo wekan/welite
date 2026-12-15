@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board Table hides date, member, assignee, and label columns at widths up to 800 pixels. The shared macOS WebKit test passed on both apps and verified that title, list, swimlane, and move controls stay visible and that widening the viewport restores the columns without clearing title wrapping. [Shared test](https://github.com/wekan/weddy/commit/effddd814263406a99e8082ed873cbeff7844c06).
+
 - All six shared Board Table cases passed together in macOS WebKit on Weddy and WeLite without retries. They cover label filtering, title wrapping, sorting, search and pagination, card navigation, creation and moves, invalid destinations, and swimlane grouping.
 
 - Board Table validates active lists and swimlanes for both card creation and moves. The shared macOS WebKit test verified that a mismatched destination creates no card and a valid destination succeeds. [Shared test](https://github.com/wekan/weddy/commit/bbc1875f474d6ca2343d2dda4764a310996904b0).

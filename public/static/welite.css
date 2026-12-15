@@ -288,6 +288,11 @@ body.has-hide-focus-outline :is(a, button, input, select, textarea, summary, [ta
 
 
 .table-view-table { width: 100%; }
+@media (max-width: 800px) {
+  .table-view-table .table-view-secondary-column { display: none; }
+  .table-view-table td { overflow-wrap: anywhere; }
+  .table-view-table select { max-width: 100%; }
+}
 .table-view-cell-card-title a {
   display: block;
   max-width: 32rem;

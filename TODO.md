@@ -219,7 +219,7 @@ so a WeKan link opens the same page in WeLite.
   same piece of work, so WeKan's own Web UI and REST API specs pass against
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
-  Finish Board Table parity for row drag and drop, inline date controls, and responsive columns.
+  Finish Board Table parity for row drag and drop and inline date controls.
   Add remaining test cases to both manifests once verified.
   Implement the List Sync settings popup and `setListSyncSource` method,
   target configuration, and execution in both apps. The existing shared

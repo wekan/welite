@@ -9518,7 +9518,7 @@ begin
   begin
     Aria:='';
     if I=Column then Aria:=' aria-sort="'+IfThen(Direction='desc','descending','ascending')+'"';
-    Result:=Result+'<th scope="col"'+Aria+'><a href="'+HtmlAttr(Base+'&tableSort='+IntToStr(I)+
+    Result:=Result+'<th scope="col"'+IfThen(I>=3,' class="table-view-secondary-column"','')+Aria+'><a href="'+HtmlAttr(Base+'&tableSort='+IntToStr(I)+
       '&tableDirection='+IfThen((I=Column) and (Direction='asc'),'desc','asc'))+
       '">'+E(Words.Text(Keys[I],Keys[I]))+'</a></th>';
   end;
@@ -9539,7 +9539,7 @@ begin
       HtmlAttr(Route+'/'+HTTPEncode(Row[0])+Copy(Base,Length(Route)+1,MaxInt)+
         '&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+'&tablePage='+IntToStr(PageNumber))+
       '">'+E(Row[1])+'</a></td>';
-    for J:=2 to 8 do Result:=Result+'<td>'+E(Row[J])+'</td>';
+    for J:=2 to 8 do Result:=Result+'<td'+IfThen(J>=4,' class="table-view-secondary-column"','')+'>'+E(Row[J])+'</td>';
     if Writable then
       Result:=Result+'<td><details><summary>'+E(Words.Text('move','Move'))+'</summary>'+
         '<form class="js-table-view-move-card" method="post" action="/b/'+HtmlAttr(HTTPEncode(BoardId))+
