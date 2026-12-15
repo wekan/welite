@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery retains the author when rebuilding a plan for a board mention that selects them. macOS WebKit verified that an ordinary comment is suppressed for its author and a comment mentioning the board members reaches the eligible author. [Test](https://github.com/wekan/weddy/commit/08d4165f6cd7fe26c15322f06c56d5be69231bda).
+
 - Activity Recovery includes previous swimlane watchers when rebuilding a missing notification plan. macOS WebKit verified that a tracking member receives the notification and a muted member does not. [Test](https://github.com/wekan/weddy/commit/4e860a03d60d88bf970d3092f567989cb7b4cf29).
 
 - Activity Recovery honors `BIGEVENTS_PATTERN` when rebuilding missing plans. macOS WebKit verified that a matching event reaches a tracking member, a nonmatching event leaves ordinary delivery in place, and the muted member stays excluded. [Test](https://github.com/wekan/weddy/commit/0b1cf63b29204d320081b8024cd25da9bda5a637).

@@ -23545,7 +23545,7 @@ end;
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
   const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject; const AssigneeId,OldSwimlaneId:string):TStringArray;
 var Participants,Watchers,Scoped,Watching,Tracking,Members,Names:TStringArray;R:TWLRows;i,j:Integer;
-  WatchedListId,SnapshotField:string; Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
+  WatchedListId,SnapshotField:string; Mentioned:Boolean;Doc:TJSONData;Arr:TJSONData;
   EventPattern:string; EventRegex:TRegExpr;
 begin
   Result:=nil;Participants:=nil;Watchers:=nil;Scoped:=nil;Watching:=nil;Tracking:=nil;Members:=nil;
@@ -23615,7 +23615,7 @@ begin
       'WHERE cards.id='+QuotedStr(CardId)+';');
     AddRows(Scoped,R);AddRows(Watchers,R);
   end;
-  Mentioned:=False;SelfMention:=False;
+  Mentioned:=False;
   Names:=CommentMentions(CommentText);
   for i:=0 to High(Names) do
   begin
@@ -23640,7 +23640,6 @@ begin
       R:=Db.Query('SELECT id FROM users WHERE username='+QuotedStr(Names[i])+';');
       if (Length(R)<>1) or not HasId(Members,R[0][0]) then Continue;
       AddId(Watchers,R[0][0]);
-      if R[0][0]=ActorId then SelfMention:=True;
     end;
     Mentioned:=True;
   end;
@@ -23676,7 +23675,7 @@ begin
   end;
   for i:=0 to High(Watchers) do
     if HasId(Members,Watchers[i]) and (HasId(Watching,Watchers[i]) or HasId(Tracking,Watchers[i]) or HasId(Scoped,Watchers[i])) and
-      ((Watchers[i]<>ActorId) or SelfMention) then
+      ((Watchers[i]<>ActorId) or Mentioned) then
       AddId(Result,Watchers[i]);
 end;
 
