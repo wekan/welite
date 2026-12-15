@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS WebKit baseline failure for closed GitLab iterations is resolved. The shared test accepts both report phrasings and verifies that the report explains the missing commitment and close snapshots, no sprint is created, and the supported milestone still imports. All eight GitLab Scrum cases passed without retries on both apps. [Shared test](https://github.com/wekan/weddy/commit/49b90cc).
+
 - Four shared Jira and OpenProject import/export cases passed in macOS WebKit without retries on both apps. They verified board JSON round trips, selected work-package fields, and separate same-name date and datetime fields. Weddy now excludes source author paths when People is deselected and imports scoped update timestamps only with Dates selected.
 
 - The shared date-format cascade passed in macOS WebKit on Weddy and WeLite without retries. The test verifies global, board and member overrides through their settings controls, rejection of unauthorized and invalid changes, and preservation of the stored due date. It also checks alignment of the member override status in both states. [Shared test](https://github.com/wekan/weddy/commit/a01de28).
