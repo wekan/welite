@@ -9421,7 +9421,8 @@ const Keys:array[0..9] of string=('title','list','swimlane','card-start','card-d
   Columns:array[0..9] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt','memberNames COLLATE NOCASE','assigneeNames COLLATE NOCASE','labelNames COLLATE NOCASE','c.receivedAt','c.endAt');
   PageSize=25;
 var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope,ReturnFields:string; Grouped,CanEditDates,AllowsStart,AllowsDue,AllowsReceived,AllowsEnd:Boolean;
-  I,J,Column,PageNumber,TotalPages:Integer;
+  I,J,Column,PageNumber,TotalPages,ColumnCount:Integer;
+  Visible:array[0..9] of Boolean;
   function Param(const Name:string):string;
   begin
     Result:='';
@@ -9462,6 +9463,14 @@ begin
   AllowsDue:=BoardAllows(Db,BoardId,'allowsDueDate');
   AllowsReceived:=BoardAllows(Db,BoardId,'allowsReceivedDate');
   AllowsEnd:=BoardAllows(Db,BoardId,'allowsEndDate');
+  for I:=Low(Visible) to High(Visible) do Visible[I]:=True;
+  Visible[3]:=AllowsStart or BoardSettingFlag(Db,BoardId,'allowsStartDateOnMinicard',False);
+  Visible[4]:=AllowsDue or BoardSettingFlag(Db,BoardId,'allowsDueDateOnMinicard',False);
+  Visible[8]:=AllowsReceived or BoardSettingFlag(Db,BoardId,'allowsReceivedDateOnMinicard',False);
+  Visible[9]:=AllowsEnd or BoardSettingFlag(Db,BoardId,'allowsEndDateOnMinicard',False);
+  ColumnCount:=Ord(Writable);
+  for I:=Low(Visible) to High(Visible) do
+    if Visible[I] then Inc(ColumnCount);
   Grouped:=Param('tableGroup')='1';
   Search:=Trim(Param('tableSearch'));
   Base:=Route+'?view=table';
@@ -9481,7 +9490,7 @@ begin
   Direction:='asc';
   if Param('tableDirection')='desc' then Direction:='desc';
   Order:='sw.sort,l.sort,c.sort,c.id';
-  if (Column>=Low(Columns)) and (Column<=High(Columns)) then Order:=Columns[Column]+' '+Direction+','+Order;
+  if (Column>=Low(Columns)) and (Column<=High(Columns)) and Visible[Column] then Order:=Columns[Column]+' '+Direction+','+Order;
   if Grouped then Order:='sw.sort,sw.id,'+Order;
   Needle:='';
   if Search<>'' then
@@ -9537,6 +9546,7 @@ begin
     '<input type="hidden" name="tablePage" value="'+IntToStr(PageNumber)+'">';
   for I:=Low(Keys) to High(Keys) do
   begin
+    if not Visible[I] then Continue;
     Aria:='';
     if I=Column then Aria:=' aria-sort="'+IfThen(Direction='desc','descending','ascending')+'"';
     Result:=Result+'<th scope="col"'+IfThen(I>=3,' class="table-view-secondary-column"','')+Aria+'><a href="'+HtmlAttr(Base+'&tableSort='+IntToStr(I)+
@@ -9553,7 +9563,7 @@ begin
     Lane:=Row[9];
     if Grouped and (Lane<>GroupKey) then
     begin
-      Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="'+IfThen(Writable,'11','10')+'">'+E(Row[3])+'</th></tr>';
+      Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="'+IntToStr(ColumnCount)+'">'+E(Row[3])+'</th></tr>';
       GroupKey:=Lane;
     end;
     Result:=Result+'<tr class="js-table-view-row" data-card-id="'+HtmlAttr(Row[0])+
@@ -9563,11 +9573,11 @@ begin
         '&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+'&tablePage='+IntToStr(PageNumber))+
       '">'+E(Row[1])+'</a></td>';
     for J:=2 to 3 do Result:=Result+'<td>'+E(Row[J])+'</td>';
-    Result:=Result+DateCell(Row[0],'start','editCardStartDatePopup-title','now',Row[4],AllowsStart)+
-      DateCell(Row[0],'due','editCardDueDatePopup-title','17:00',Row[5],AllowsDue);
+    if Visible[3] then Result:=Result+DateCell(Row[0],'start','editCardStartDatePopup-title','now',Row[4],AllowsStart);
+    if Visible[4] then Result:=Result+DateCell(Row[0],'due','editCardDueDatePopup-title','17:00',Row[5],AllowsDue);
     for J:=6 to 8 do Result:=Result+'<td class="table-view-secondary-column">'+E(Row[J])+'</td>';
-    Result:=Result+DateCell(Row[0],'received','editCardReceivedDatePopup-title','now',Row[11],AllowsReceived)+
-      DateCell(Row[0],'end','editCardEndDatePopup-title','now',Row[12],AllowsEnd);
+    if Visible[8] then Result:=Result+DateCell(Row[0],'received','editCardReceivedDatePopup-title','now',Row[11],AllowsReceived);
+    if Visible[9] then Result:=Result+DateCell(Row[0],'end','editCardEndDatePopup-title','now',Row[12],AllowsEnd);
     if Writable then
       Result:=Result+'<td><details><summary>'+E(Words.Text('move','Move'))+'</summary>'+
         '<form class="js-table-view-move-card" method="post" action="/b/'+HtmlAttr(HTTPEncode(BoardId))+
