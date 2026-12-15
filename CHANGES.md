@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All four shared sign-in group method tests passed on macOS WebKit. The new case verifies that syncing an existing team grants board access only to the selected user, preserves existing board members and creates no duplicate grant. [Shared test](https://github.com/wekan/weddy/commit/a4e0509a40947555e6085588fb18ec6f681a70a9).
+
 - WeLite supports the administrator browser method for syncing supplied sign-in groups into organizations and teams. All three shared macOS WebKit tests passed, including idempotent team assignment and rejection of non-admin requests.
 
 - Organization and team REST feature updates now apply board membership grants in the same transaction when propagation is enabled. The linked SQLite HTTP suite verified individual organization updates and bulk team updates, including repeated enabling and preservation of grants after disabling.
