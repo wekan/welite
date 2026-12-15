@@ -11,7 +11,7 @@ function ZipAttachmentName(const Value: string; Used: TStringList): string;
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;
 function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath, GrainPrefix: string; out RollbackJournal: Boolean): Boolean;
 function GrainStoredFile(Input: TStream; const GrainPrefix, Folder: string; Leaves: TStrings; Extract: Boolean;
-  out Output: TStream): Boolean;
+  out Output: TStream; MaxSize: Int64 = High(Int64)): Boolean;
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
 function ReadWorkbookRows(const Bytes: RawByteString; SheetNames: TStrings = nil; Date1904: PBoolean = nil): TJSONArray;
 function ReadZipMember(const Bytes:RawByteString; const Name:string; out Content:RawByteString):Boolean;
@@ -966,7 +966,7 @@ begin
 end;
 
 function GrainStoredFile(Input: TStream; const GrainPrefix, Folder: string; Leaves: TStrings; Extract: Boolean;
-  out Output: TStream): Boolean;
+  out Output: TStream; MaxSize: Int64): Boolean;
 var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Selected: TFullZipFileEntry;
   Prefix, Name: string; I, Rank, Best: Integer; Duplicate: Boolean;
 begin
@@ -1002,7 +1002,7 @@ begin
       Best := Rank;
       Duplicate := False;
     end;
-    if (Selected = nil) or Duplicate or Selected.IsLink or Selected.IsDirectory or (Selected.Size < 0) then Exit;
+    if (Selected = nil) or Duplicate or Selected.IsLink or Selected.IsDirectory or (Selected.Size < 0) or (Selected.Size > MaxSize) then Exit;
     if Extract then Output := Reader.Extract(Archive, Selected);
     Result := True;
   finally

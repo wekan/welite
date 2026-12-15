@@ -609,6 +609,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and headers['Content-Language'] == 'ar', (backend, status)
         assert b'<th scope="row" align="right">' in detail and b'text/plain' in detail
         assert b'<th scope="row" align="left">' not in detail
+        assert b'<pre>Garden notes\nline two &amp; &lt;tags&gt;\n</pre>' in detail
         download = re.search(rb'<a href="([^"]*file=a1[^"]*)">', detail)
         assert download, backend
         status, _, downloaded = request('GET', html.unescape(download.group(1).decode()))

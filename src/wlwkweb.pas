@@ -92,7 +92,7 @@ begin
   try Result := GrainDatabase(Input, Extract, DatabasePath, SidecarPath, GrainPrefix, RollbackJournal); finally Input.Free; end;
 end;
 
-function GrainFile(Db: TWKDb; Doc: TJSONObject; const Folder: string; Extract: Boolean; out Stream: TStream): Boolean;
+function GrainFile(Db: TWKDb; Doc: TJSONObject; const Folder: string; Extract: Boolean; out Stream: TStream; MaxSize: Int64 = High(Int64)): Boolean;
 var Leaves: TStringList; Storage: string;
 begin
   Result := False;
@@ -106,7 +106,7 @@ begin
     WKStoredLeaves(Doc, Leaves);
     if Leaves.Count = 0 then Exit;
     try
-      Result := GrainStoredFile(TGrainDb(Db).FArchiveInput, TGrainDb(Db).FGrainPrefix, Folder, Leaves, Extract, Stream);
+      Result := GrainStoredFile(TGrainDb(Db).FArchiveInput, TGrainDb(Db).FGrainPrefix, Folder, Leaves, Extract, Stream, MaxSize);
     except
       FreeAndNil(Stream);
     end;
@@ -968,21 +968,32 @@ end;
 
 { ---------------------------------------------------------------- /wekan/file }
 
-function TextPreview(const FileName: string): string;
-var Stream: TFileStream; Count: Integer;
+function TextPreview(Stream: TStream): string; overload;
+var Count: Integer;
+begin
+  Result := '';
+  try
+    Count := PREVIEW_BYTES;
+    if Stream.Size < Count then Count := Stream.Size;
+    SetLength(Result, Count);
+    if Count > 0 then Stream.ReadBuffer(Result[1], Count);
+    CheckUtf8(Result);
+  except
+    // A cut multibyte character or binary data: no preview, the download stays.
+    Result := '';
+  end;
+end;
+
+function TextPreview(const FileName: string): string; overload;
+var Stream: TFileStream;
 begin
   Result := '';
   try
     Stream := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
     try
-      Count := Stream.Size;
-      if Count > PREVIEW_BYTES then Count := PREVIEW_BYTES;
-      SetLength(Result, Count);
-      if Count > 0 then Stream.ReadBuffer(Result[1], Count);
+      Result := TextPreview(Stream);
     finally Stream.Free; end;
-    CheckUtf8(Result);
   except
-    // A cut multibyte character or binary data: no preview, the download stays.
     Result := '';
   end;
 end;
@@ -1078,9 +1089,11 @@ begin
          ((Found <> '') or GrainFile(Data.Db, Doc, 'attachments', False, Grid)) then
         Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><p><img src="' +
           HtmlAttr(Url(P, '/wekan/file', Query + '&preview=1')) + '" alt="' + HtmlAttr(WKStr(Doc, 'name')) + '"></p>'
-      else if (Found <> '') and ((Copy(Kind, 1, 5) = 'text/') or (Kind = 'application/json')) then
+      else if (Copy(Kind, 1, 5) = 'text/') or (Kind = 'application/json') then
       begin
-        Preview := TextPreview(Found);
+        Preview := '';
+        if Found <> '' then Preview := TextPreview(Found)
+        else if GrainFile(Data.Db, Doc, 'attachments', True, Grid, PREVIEW_BYTES) then Preview := TextPreview(Grid);
         if Preview <> '' then
           Body := Body + '<h2>' + W(P, 'preview', 'Preview') + '</h2><pre>' + HtmlEncode(Preview) + '</pre>';
       end;
