@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The People panel now has Select all and Unselect all controls for shared templates and sign-in synchronization. The linked SQLite HTTP suite verified setting and clearing flags across organizations and teams independently.
+
 - Site administrators can save shared-template and sign-in synchronization flags for individual organizations and teams in the People panel without JavaScript. The linked SQLite HTTP suite verified setting and clearing flags through the forms and reading the stored values back.
 
 - Organization and team browser methods can now set shared templates and sign-in synchronization flags per record or in bulk. Three shared macOS WebKit cases passed. Board membership propagation remains open.

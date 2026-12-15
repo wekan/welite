@@ -2087,7 +2087,19 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         assert status==303 and headers['Location'].startswith('/admin/people?'),(status,headers)
                         check_people_flag(group,enabled)
                         assert client.find(group,'group')[0][flag] is enabled
-                print('PASS: native People forms save organization and team feature flags')
+                for group,other_group in [('org','team'),('team','org')]:
+                    flag=group+'SyncMembersFromAuth'
+                    for enabled in [True,False]:
+                        parser=Forms()
+                        parser.feed(request('GET',people_url)[2].decode())
+                        payload=next(data for path,data in parser.forms if path=='/admin/people' and
+                                     data.get('action')=='group-feature-bulk' and data.get('feature')==flag)
+                        payload['enabled']='1' if enabled else '0'
+                        assert request('POST','/admin/people',urlencode(payload))[0]==303
+                        assert client.find(group,'group')[0][flag] is enabled
+                        assert client.find(group,'other')[0][flag] is enabled
+                        assert client.find(other_group,'group')[0][other_group+'SyncMembersFromAuth'] is False
+                print('PASS: native People forms save individual and bulk organization and team feature flags')
                 if os.environ.get('WELITE_UI')=='1':
                     subprocess.run([os.environ.get('NODE','node'),str(root/'tests/people.js'),
                                     f'http://localhost:{http_port}'+people_url],input=admin_token,text=True,check=True)

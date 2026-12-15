@@ -264,6 +264,16 @@ end;
 function GroupFeatureTable(Db:TWLDb;const S:TWLSession;const Kind,Title:string;Words:TWLTranslator):string;
 const Suffixes:array[0..2] of string=('SharedTemplates','PropagateMembersToBoards','SyncMembersFromAuth');
 var Groups:TJSONArray;Entry:TJSONObject;I,J:Integer;Flag,Checked,Id:string;
+  function BulkFeature(const Field:string):string;
+  begin
+    Result:='<form method="POST" action="/admin/people">'+
+      AuthHiddenFields(S,GroupFeatureToken(Kind,'',Field))+
+      '<input type="hidden" name="action" value="group-feature-bulk">'+
+      '<input type="hidden" name="groupKind" value="'+HtmlAttr(Kind)+'">'+
+      '<input type="hidden" name="feature" value="'+HtmlAttr(Field)+'">'+
+      '<button type="submit" name="enabled" value="1">'+HtmlEncode(Words.Text('select-all','Select all'))+'</button> '+
+      '<button type="submit" name="enabled" value="0">'+HtmlEncode(Words.Text('unselect-all','Unselect all'))+'</button></form>';
+  end;
 begin
   Result:='';
   Groups:=ReadGroupFeatures(Db,Kind);
@@ -272,9 +282,9 @@ begin
     Result:='<h2>'+HtmlEncode(Title)+'</h2><table border="1" cellpadding="4" cellspacing="0">'+
       '<tr><th>'+HtmlEncode(Words.Text('name','Name'))+'</th><th>'+
       HtmlEncode(Words.Text('shortName','Short Name'))+'</th><th>'+
-      HtmlEncode(Words.Text('shared-templates','Shared templates'))+'</th><th>'+
+      HtmlEncode(Words.Text('shared-templates','Shared templates'))+BulkFeature(Kind+'SharedTemplates')+'</th><th>'+
       HtmlEncode(Words.Text(Kind+'-propagate-members-to-boards','Propagate members to boards'))+'</th><th>'+
-      HtmlEncode(Words.Text(Kind+'-sync-members-from-auth','Sync members from auth provider'))+'</th></tr>';
+      HtmlEncode(Words.Text(Kind+'-sync-members-from-auth','Sync members from auth provider'))+BulkFeature(Kind+'SyncMembersFromAuth')+'</th></tr>';
     for I:=0 to Groups.Count-1 do
     begin
       Entry:=Groups.Objects[I];
@@ -479,12 +489,12 @@ begin
   aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
   Action:=aRequest.ContentFields.Values['action'];
   Uid:=aRequest.ContentFields.Values['userId'];
-  if (aRequest.Method='POST') and (Action='group-feature') then
+  if (aRequest.Method='POST') and ((Action='group-feature') or (Action='group-feature-bulk')) then
   begin
     Kind:=aRequest.ContentFields.Values['groupKind'];
     GroupId:=aRequest.ContentFields.Values['groupId'];
     Feature:=aRequest.ContentFields.Values['feature'];
-    if (GroupId='') or (Length(GroupId)>1024) or (Pos(#0,GroupId)>0) or
+    if ((GroupId='')<>(Action='group-feature-bulk')) or (Length(GroupId)>1024) or (Pos(#0,GroupId)>0) or
       not VerifyActionToken(aRequest,S,GroupFeatureToken(Kind,GroupId,Feature)) then
     begin AdminError(aRequest,aResponse,T.Db,S,403,'Bad token');Exit;end;
     if not SetGroupFeature(T.Db,S.UserId,Kind,GroupId,Feature,aRequest.ContentFields.Values['enabled']='1') then
