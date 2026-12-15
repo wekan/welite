@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site admins can pause and resume recipient queues from the HTML5 Recovery page. The focused macOS WebKit test with linked SQLite verified that each button updates to reflect the saved state and resuming brings forward the next delivery attempt.
+
 - The HTML5 email Recovery method supports pausing and resuming a recipient queue with transactional command receipts. A focused macOS WebKit test using CLI SQLite verified replay, rejection of request ID reuse with a different action, rescheduling pending mail on resume, and denial for ordinary users.
 
 - Activity Recovery verifies the captured activity digest before writing cancellation receipts. The focused macOS WebKit test rejected a changed snapshot without writing a control or plan receipt, then verified successful cancellation after restoring the snapshot.

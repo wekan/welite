@@ -898,7 +898,7 @@ begin
   Columns:=Header.Split([',']);
   Result:=Result+'<table><thead><tr>';
   for I:=0 to High(Columns) do Result:=Result+'<th scope="col">'+HtmlEncode(Columns[I])+'</th>';
-  if not Email then Result:=Result+'<th scope="col">'+HtmlEncode(Words.Text('actions','Actions'))+'</th>';
+  Result:=Result+'<th scope="col">'+HtmlEncode(Words.Text('actions','Actions'))+'</th>';
   Result:=Result+'</tr></thead><tbody>';
   for I:=0 to Min(High(Rows),PageSize-1) do
   begin
@@ -906,6 +906,7 @@ begin
     for J:=0 to High(Columns) do
     begin
       Value:=Rows[I][J];
+      if Email and (J=2) then Value:=Words.Text(Value,IfThen(Value='yes','Yes','No'));
       if (not Email) and (J=5) then
         case Value of
           'changed': Value:=Words.Text('activity-recovery-status-changed','Original activity has changed');
@@ -919,7 +920,15 @@ begin
         end;
       Result:=Result+'<td>'+HtmlEncode(Value)+'</td>';
     end;
-    if not Email then
+    if Email then
+    begin
+      if Rows[I][2]='yes' then Value:=Words.Text('email-recovery-resume','Resume delivery')
+      else Value:=Words.Text('email-recovery-pause','Pause delivery');
+      Result:=Result+'<td><button type="button" class="js-welite-email-control" data-recipient="'+
+        HtmlAttr(Rows[I][0])+'" data-action="'+IfThen(Rows[I][2]='yes','resume','pause')+'">'+
+        HtmlEncode(Value)+'</button></td>';
+    end
+    else
     begin
       Result:=Result+'<td>';
       if Rows[I][7]<>'' then
@@ -940,7 +949,9 @@ begin
   Result:=Result+'</tbody></table>';
   if Page>1 then Result:=Result+'<a class="js-table-page-prev" href="'+PageLink(Page-1)+'">'+HtmlEncode(Words.Text('previous','Previous'))+'</a>';
   if Length(Rows)>PageSize then Result:=Result+'<a class="js-table-page-next" href="'+PageLink(Page+1)+'">'+HtmlEncode(Words.Text('next','Next'))+'</a>';
-  if not Email then Result:=Result+'<p class="js-welite-activity-control-error" role="alert" hidden data-message="'+
+  if Email then Result:=Result+'<p class="js-welite-email-control-error" role="alert" hidden data-message="'+
+    HtmlAttr(Words.Text('email-recovery-failed','The operation could not be confirmed. Refresh the queue and retry the same action if needed.'))+'"></p>'
+  else Result:=Result+'<p class="js-welite-activity-control-error" role="alert" hidden data-message="'+
     HtmlAttr(Words.Text('activity-recovery-control-failed','Could not update delivery. Refresh and try again.'))+'"></p>';
   Result:=Result+'</section>';
 end;
