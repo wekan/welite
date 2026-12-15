@@ -9420,7 +9420,7 @@ function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter,Us
 const Keys:array[0..9] of string=('title','list','swimlane','card-start','card-due','members','assignees','labels','card-received','card-end');
   Columns:array[0..9] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt','memberNames COLLATE NOCASE','assigneeNames COLLATE NOCASE','labelNames COLLATE NOCASE','c.receivedAt','c.endAt');
   PageSize=25;
-var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope,ReturnFields:string; Grouped,CanEditDates,AllowsStart,AllowsDue,AllowsReceived,AllowsEnd:Boolean;
+var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope,ReturnFields:string; Grouped,CanEditDates,AllowsStart,AllowsDue,AllowsReceived,AllowsEnd,CanDrag:Boolean;
   I,J,Column,PageNumber,TotalPages,ColumnCount:Integer;
   Visible:array[0..9] of Boolean;
   function Param(const Name:string):string;
@@ -9458,6 +9458,7 @@ var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needl
       '&tablePage='+IntToStr(Number))+'">'+E(Caption)+'</a>';
   end;
 begin
+  CanDrag:=Writable and BoardAllows(Db,BoardId,'allowsCardDragging');
   CanEditDates:=Writable and BoardCanEditCardText(Db,UserId,BoardId);
   AllowsStart:=BoardAllows(Db,BoardId,'allowsStartDate');
   AllowsDue:=BoardAllows(Db,BoardId,'allowsDueDate');
@@ -9568,7 +9569,7 @@ begin
     end;
     Result:=Result+'<tr class="js-table-view-row" data-card-id="'+HtmlAttr(Row[0])+
       '" data-list-id="'+HtmlAttr(Row[10])+'" data-swimlane-id="'+HtmlAttr(Row[9])+
-      '" draggable="'+IfThen(Writable,'true','false')+'"><td class="table-view-cell-card-title" title="'+HtmlAttr(Row[1])+'"><a href="'+
+      '" draggable="'+IfThen(CanDrag,'true','false')+'"><td class="table-view-cell-card-title" title="'+HtmlAttr(Row[1])+'"><a href="'+
       HtmlAttr(Route+'/'+HTTPEncode(Row[0])+Copy(Base,Length(Route)+1,MaxInt)+
         '&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+'&tablePage='+IntToStr(PageNumber))+
       '">'+E(Row[1])+'</a></td>';

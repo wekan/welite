@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board Table respects the board’s card dragging setting. The shared macOS WebKit test passed on both apps and verified that turning off dragging leaves the Move form available. [Shared test](https://github.com/wekan/weddy/commit/5b8d204d242917c4656d869e59fec6b53d82115d).
+
 - All eight shared Board Table cases passed together in macOS WebKit on Weddy and WeLite without retries. The suite covers filtering, responsive columns, sorting, search and pagination, card creation and moves, date settings, swimlane grouping, and History undo and redo for date edits and moves.
 
 - Board Table hides date columns disabled in both card and minicard settings and displays minicard-only dates without an editor. Verified in macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/ab698cf91e33378231b0f60d54b0ac6faaa00dc1).
