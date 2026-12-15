@@ -718,6 +718,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
 
         status, headers, partial = request('GET', grain_download, extra_headers={'Range': 'bytes=999-'})
         assert status == 416 and headers['Content-Range'] == f'bytes */{len(wkfix.TEXT)}' and partial == b''
+        for archive in ('grain-deflated.zip', 'grain-streamed.zip'):
+            compressed = grain_download.replace('grain-files.zip', archive)
+            status, headers, partial = request('GET', compressed, extra_headers={'Range': 'bytes=2-6'})
+            assert status == 206 and partial == wkfix.TEXT[2:7], (backend, archive, status)
+            assert headers['Content-Length'] == '5'
+            assert headers['Content-Range'] == f'bytes 2-6/{len(wkfix.TEXT)}'
         status, _, full = request('GET', grain_download, extra_headers={'Range': 'bytes=2-6', 'If-Range': '"old"'})
         assert status == 200 and full == wkfix.TEXT
 
