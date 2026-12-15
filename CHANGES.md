@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that opening the second page of global search directly preserves the query and results on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/dbeee929707ec6131a67002012b724a0a3a9e648).
+
 - The shared macOS WebKit regression verified stable global search pagination on Weddy and WeLite when all results have the same due date. Cards keep their ID order across page changes. [Shared test](https://github.com/wekan/weddy/commit/d9d8c7cf99d1dd27a5f48bc09a4900b79ec17fc1).
 
 - Global search exposes the shared Next and Previous controls. The macOS WebKit test verified paging forward and back for both a title predicate and a text query with explicit due-date sorting.
