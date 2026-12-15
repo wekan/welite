@@ -1474,7 +1474,7 @@ begin
 end;
 
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;
-var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer;
+var Doc: TJSONData; Id, Format: string; DateOn, Logo, CardAvatarNames, MinicardAvatarNames, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer;
   function Flag(const Name: string): Boolean;
   var V: TJSONData;
   begin
@@ -1495,7 +1495,7 @@ var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardColl
   end;
 begin
   MinicardMenu := True; MinicardCollapse := True; ListTitle := True; Forecast := True;
-  Id := ''; Format := ''; DateOn := False; Logo := False;
+  Id := ''; Format := ''; DateOn := False; Logo := False; CardAvatarNames := False; MinicardAvatarNames := False;
   Doc := nil;
   try
     try
@@ -1509,6 +1509,8 @@ begin
       Format := TJSONObject(Doc).Get('globalDateFormat', '');
       DateOn := Flag('hideDateFormat');
       Logo := Flag('hideLogo');
+      CardAvatarNames := Flag('showCardAvatarFullNames');
+      MinicardAvatarNames := Flag('showMinicardAvatarFullNames');
       MinicardMenu := Shown('cardFieldStates.minicardMenu');
       MinicardCollapse := Shown('cardFieldStates.collapse');
       ListTitle := Shown('cardFieldStates.listTitle');
@@ -1522,6 +1524,13 @@ begin
     E(Words.Text('admin-panel', 'Admin Panel')) + ': ' + E(Words.Text('layout', 'Layout')) + '</h1><ul class="admin-pane-list">' +
     '<li><a href="/admin/settings/features">'+E(Words.Text('features','Features'))+'</a></li>' +
     '<li><a href="/admin/settings/security">'+E(Words.Text('disable-all-import','Disable all import'))+'</a></li>' +
+    '<li class="admin-avatar-names" data-setting="' + HtmlAttr(Id) + '"><h2>' +
+    E(Words.Text('avatars', 'Avatars')) + ' — ' + E(Words.Text('fullname', 'Full Name')) + '</h2>' +
+    '<label><input class="js-admin-avatar-full-names" type="checkbox" data-side="minicard"' +
+    IfThen(MinicardAvatarNames, ' checked', '') + '> ' + E(Words.Text('show-on-minicard', 'Show on Minicard')) + '</label>' +
+    '<label><input class="js-admin-avatar-full-names" type="checkbox" data-side="card"' +
+    IfThen(CardAvatarNames, ' checked', '') + '> ' + E(Words.Text('show-on-card', 'Show on Card')) + '</label>' +
+    '<p class="js-admin-avatar-names-error" role="alert" hidden></p></li>' +
     '<li class="tableVisibilityMode-form"><a class="flex js-toggle-hide-logo" href="#"><div class="materialCheckBox' +
     IfThen(Logo, ' is-checked', '') + '" id="hide-logo"></div><span>' + E(Words.Text('hide-logo', 'Hide Logo')) + '</span></a></li>' +
     '<li class="admin-pane-group-separator"><hr></li><li><h2 class="admin-pane-group-title">' + E(Words.Text('date', 'Date')) + '</h2></li>' +
@@ -1712,6 +1721,7 @@ begin
       begin
         Name := TJSONObject(Part).Names[k];
         if (Name <> 'hideDateFormat') and (Name <> 'globalDateFormat') and (Name <> 'hideLogo') and (Name <> 'disableAllImport') and
+          (Name <> 'showCardAvatarFullNames') and (Name <> 'showMinicardAvatarFullNames') and
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'cardFieldStates.blocked') and (Name <> 'cardFieldStates.classOfService') and
@@ -5346,16 +5356,18 @@ end;
 
 // _cardsec_members.pug: the card's members, and the "+" that opens the
 // card-members pop-over (cardMembersPopup) for whoever may change the card.
-function MembersSection(Db: TWLDb; Words: TWLTranslator; const CardId: string; Writable: Boolean): string;
-var R: TWLRows; i: Integer;
+function MembersSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Writable: Boolean): string;
+var R: TWLRows; i: Integer; ShowNames:Boolean;
 begin
-  R := Db.Query('SELECT u.id,u.username FROM card_members c JOIN users u ON u.id=c.userId WHERE c.cardId=' +
+  ShowNames:=BoardAvatarNames(Db,BoardId,'card');
+  R := Db.Query('SELECT u.id,u.username,CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END FROM card_members c JOIN users u ON u.id=c.userId WHERE c.cardId=' +
     QuotedStr(CardId) + ' ORDER BY u.username;');
   Result := '<div class="card-details-item card-details-item-members"><h3 class="card-details-item-title">' +
     E(Words.Text('members', 'Members')) + '</h3>';
   for i := 0 to High(R) do
     Result := Result + '<span class="card-member js-member member" data-user="' + HtmlAttr(R[i][0]) + '">' +
-      E(R[i][1]) + '</span>';
+      E(R[i][1]) + '</span>' +
+      IfThen(ShowNames and (Trim(R[i][2])<>''), '<span class="card-avatar-full-name">'+E(Trim(R[i][2]))+'</span>', '');
   if Writable then
     Result := Result + '<a class="card-details-item-add-button js-add-members" href="#" title="' +
       HtmlAttr(Words.Text('add-members', 'Add Members')) + '" aria-label="' +
@@ -6819,7 +6831,11 @@ begin
     begin
       Result := Result + '<div class="minicard-members js-minicard-members">';
       for i := 0 to High(R) do
-        Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member');
+        begin
+          Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member');
+          if BoardAvatarNames(Db,BoardId,'minicard') and (Trim(R[i][0])<>'') then
+            Result := Result + '<span class="card-avatar-full-name">'+E(Trim(R[i][0]))+'</span>';
+        end;
       Result := Result + '</div>';
     end;
   end;
@@ -10347,7 +10363,7 @@ begin
     if ShowLabels then
       PutSection(Sections, 'labels', LabelsSection(Db, Words, LabelBoard, LabelCard, CanEditLabels));
     if BoardAllows(Db, BoardId, 'allowsMembers') then
-      PutSection(Sections, 'members', MembersSection(Db, Words, CardId, Writable));
+      PutSection(Sections, 'members', MembersSection(Db, Words, BoardId, CardId, Writable));
     PutSection(Sections, 'members', PeopleSection(Db, Words, S.UserId, BoardId, CardId, Card[0][2], Card[0][3], TextEditor));
     PutSection(Sections, 'date', DatesSection(Db, Words, BoardId, CardId, [Card[0][4], Card[0][5], Card[0][6], Card[0][7]], TextEditor,
       CardForecastRow(Db, Words, S.UserId, BoardId, CardId, Shows),
@@ -17742,6 +17758,10 @@ begin
     try
       Fields := Site.FindPath('cardFieldStates');
       if Fields <> nil then Result := Fields.AsJSON;
+      Fields:=Site.FindPath('showCardAvatarFullNames');
+      if Fields<>nil then Result:=Result+'|card:'+Fields.AsJSON;
+      Fields:=Site.FindPath('showMinicardAvatarFullNames');
+      if Fields<>nil then Result:=Result+'|minicard:'+Fields.AsJSON;
     finally Site.Free; end;
   end;
 end;

@@ -35,6 +35,7 @@ function CardSettingsSectionOrder(Stored: TJSONData; const Side: string): TStrin
 function LayoutApply(const Side: string; const Stored: array of string): TStringArray;
 // A board's stored field order of the side (cardFieldOrder,
 // minicardFieldOrder), canonical.
+function BoardAvatarNames(Db:TWLDb; const BoardId, Side:string):Boolean;
 function BoardFieldOrder(Db: TWLDb; const BoardId, Side: string): TStringArray;
 // The parsed settings document, owned by the caller.
 function BoardSettings(Db: TWLDb; const BoardId: string): TJSONObject;
@@ -55,7 +56,7 @@ function CardSettingsBoardWrite(SetObj: TJSONObject; out Clean: TJSONObject): Bo
 
 implementation
 
-uses StrUtils, Math, wlhtml, wlaccess;
+uses StrUtils, Math, wlhtml, wlaccess, wlshared;
 
 {$I tpl/cardset.inc}
 
@@ -259,6 +260,22 @@ begin
     Exit;
   end;
   if D is TJSONObject then Result := TJSONObject(D) else D.Free;
+end;
+
+function BoardAvatarNames(Db:TWLDb; const BoardId, Side:string):Boolean;
+var Board:TJSONObject; Value:TJSONData; FieldName:string;
+begin
+  if Side='minicard' then FieldName:='showMinicardAvatarFullNames'
+  else FieldName:='showCardAvatarFullNames';
+  Board:=BoardSettings(Db,BoardId);
+  try
+    if Board<>nil then
+    begin
+      Value:=Board.Find(FieldName);
+      if (Value<>nil) and (Value.JSONType=jtBoolean) then Exit(Value.AsBoolean);
+    end;
+  finally Board.Free;end;
+  Result:=SharedSettingOn(Db,FieldName);
 end;
 
 // The side's field order of an already read board document (nil: none).
@@ -582,7 +599,9 @@ begin
         '<a class="card-settings-pane-collapse js-toggle-card-settings-pane" href="#" role="button" aria-expanded="true" title="' +
         E(T('collapse')) + '" aria-label="' + E(T('collapse')) + '"><i class="fa fa-caret-down" aria-hidden="true"></i></a>' +
         '<h3 class="card-settings-pane-title">' + E(T('show-on-' + Side)) + '</h3></div>' +
-        '<div class="card-settings-pane-body js-card-settings-pane-body"><div class="card-settings-inline-sections ' +
+        '<div class="card-settings-pane-body js-card-settings-pane-body"><label><input class="js-board-avatar-full-names" type="checkbox"' +
+        IfThen(BoardAvatarNames(Db, BoardId, Side), ' checked', '') + IfThen(Admin, '', ' disabled') + '> ' +
+        E(T('fullname')) + '</label><div class="card-settings-inline-sections ' +
         'js-card-settings-sections-sortable" data-side="' + Side + '">';
       Hidden := nil;
       if (B <> nil) and (Side = 'minicard') then Hidden := StringsOf(B.Find('cardSettingsHiddenOnMinicard'))
@@ -794,7 +813,7 @@ begin
   begin
     Path := SetObj.Names[i];
     V := SetObj.Items[i];
-    if BoardFields.IndexOf(Path) >= 0 then
+    if (BoardFields.IndexOf(Path) >= 0) or (Path='showCardAvatarFullNames') or (Path='showMinicardAvatarFullNames') then
     begin
       if V.JSONType <> jtBoolean then Exit;
       Clean.Add(Path, V.AsBoolean);
