@@ -420,10 +420,11 @@ begin
       Jobs:='SELECT json_extract(_ferretdb_sjson,''$.userId'') AS uid,json_extract(_ferretdb_sjson,''$.state'') AS state,'+
         'CAST(COALESCE(json_extract(_ferretdb_sjson,''$.attempts''),0) AS INTEGER) AS attempts,'+
         'json_extract(_ferretdb_sjson,''$.createdAt'') AS created,json_extract(_ferretdb_sjson,''$.nextAttemptAt'') AS nextAt,json_extract(_ferretdb_sjson,''$.lastFailure'') AS reason FROM '+Tbl;
-    Controls:='SELECT NULL AS uid,0 AS paused,NULL AS changed,NULL AS actor WHERE 0';
+    Controls:='SELECT NULL AS uid,0 AS paused,NULL AS changed,NULL AS actor,NULL AS action WHERE 0';
     if CollectionTable(Db,'notificationEmailControls',Raw,Tbl) then
       Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused,'+
-        'json_extract(_ferretdb_sjson,''$.changedAt'') AS changed,json_extract(_ferretdb_sjson,''$.changedBy'') AS actor FROM '+Tbl;
+        'json_extract(_ferretdb_sjson,''$.changedAt'') AS changed,json_extract(_ferretdb_sjson,''$.changedBy'') AS actor,'+
+        'json_extract(_ferretdb_sjson,''$.lastAction'') AS action FROM '+Tbl;
     Sql:='WITH jobs AS ('+Jobs+'), controls AS ('+Controls+'), queued AS ('+
       'SELECT uid,count(*) AS total,sum(state=''pending'' AND attempts>0) AS retrying,sum(state=''failed'') AS failed,'+
       'max(attempts) AS attempts,min(created) AS oldest,min(nextAt) AS nextAt FROM jobs '+
@@ -437,7 +438,7 @@ begin
       'COALESCE(q.total,0),COALESCE(q.retrying,0),COALESCE(q.failed,0),COALESCE(q.attempts,0),f.counts,'+
       'strftime(''%Y-%m-%dT%H:%M:%fZ'',q.oldest/1000.0,''unixepoch''),'+
       'CASE WHEN NOT COALESCE(c.paused,0) THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',q.nextAt/1000.0,''unixepoch'') END,'+
-      'strftime(''%Y-%m-%dT%H:%M:%fZ'',c.changed/1000.0,''unixepoch''),c.actor '+
+      'strftime(''%Y-%m-%dT%H:%M:%fZ'',c.changed/1000.0,''unixepoch''),c.actor,CASE WHEN c.action IN (''pause'',''resume'',''retry'',''cancel'') THEN c.action END '+
       'FROM recipients r LEFT JOIN queued q ON q.uid=r.uid LEFT JOIN controls c ON c.uid=r.uid '+
       'LEFT JOIN failures f ON f.uid=r.uid LEFT JOIN users u ON u.id=r.uid WHERE instr(lower(r.uid),'+Filter+')>0 ORDER BY r.uid';
   end
@@ -562,7 +563,7 @@ begin
           'count',StrToInt64Def(Copy(Failure,Sep+2,MaxInt),0)]));
       end;
       for I:=Low(EmailDates) to High(EmailDates) do Optional(EmailDates[I],Row[I]);
-      Optional('lastAction','');
+      Optional('lastAction',Row[12]);
     end
     else
     begin
@@ -916,7 +917,7 @@ begin
   Result:=Header+#13#10;
   for Row in Rows do
   begin
-    for I:=0 to IfThen(Email,High(Row),6) do
+    for I:=0 to IfThen(Email,11,6) do
     begin
       if I>0 then Result:=Result+',';
       Cell:=Row[I];

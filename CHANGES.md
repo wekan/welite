@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The administrator email Recovery method now returns the last recorded queue action alongside the administrator ID and timestamp. All eight Recovery tests passed on macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/23350cc9541df6bfa281a214185d4497dd015981).
+
 - Email Recovery displays translated delivery failure labels beside their counts. The shared WebKit test verified the permanent rejection label and successful delivery after an admin retry. [Shared test](https://github.com/wekan/weddy/commit/8352a83208faaa9f8dfb72e07e6968faeb480db7).
 
 - Email and activity Recovery reports show translated descriptions and explain when a search has no results. Both shared search and pagination cases passed in macOS WebKit. [Shared tests](https://github.com/wekan/weddy/commit/96cd4e5427391bb19d3e829f7b6bb2c4fcbcea82).
