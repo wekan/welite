@@ -596,6 +596,16 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and headers['Content-Language'] == 'ar', (backend, status)
         assert b'<th scope="row" align="right">' in detail and b'text/plain' in detail
         assert b'<th scope="row" align="left">' not in detail
+        download = re.search(rb'<a href="([^"]*file=a1[^"]*)">', detail)
+        assert download, backend
+        status, _, downloaded = request('GET', html.unescape(download.group(1).decode()))
+        assert status == 200 and downloaded == wkfix.TEXT, (backend, status)
+        back = re.search(rb'<a href="([^"]*/wekan/card[?][^"]+)">', detail)
+        assert back, backend
+        status, headers, returned_card = request('GET', html.unescape(back.group(1).decode()))
+        assert status == 200 and headers['Content-Language'] == 'ar', (backend, status)
+        assert b'notes.txt' in returned_card and b'grain=grain-files.zip' in returned_card
+
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
         status, headers, payload = request('GET', '/wekan/file?' + grain_board + '&file=a2&preview=1')
