@@ -2159,7 +2159,7 @@ const Headers:array[0..31] of string=('Task ID','Task Link','Task Type','Task Cu
   'Time Estimated Text','Checklists','Comments','Assigned Comments','Time Spent','Time Spent Text','Rolled Up Time',
   'Rolled Up Time Text','Checklist');
 var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,Tokens:TStringList;
-  Cards,Items,Definitions:TJSONArray; Card,Entry,Fields,Ids,Children:TJSONObject; Values,Value:TJSONData;
+  Cards,Items,Definitions:TJSONArray; Card,Entry,Fields,Ids,Children,SprintNames:TJSONObject; Values,Value:TJSONData;
   Rows:array of TJSONObject; Cells:TStringArray; Decimal:TFormatSettings;
   I,J,Count:Integer; Key,Name,Title:string;
 
@@ -2209,6 +2209,7 @@ begin
   UserNames:=TStringList.Create; LabelNames:=TStringList.Create;
   Columns:=TStringList.Create; Reserved:=TStringList.Create; Tokens:=TStringList.Create;
   Ids:=TJSONObject.Create; Children:=TJSONObject.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; UserNames.CaseSensitive:=True;
@@ -2253,7 +2254,7 @@ begin
         for J:=0 to High(Cells) do Cells[J]:='';
         Cells[0]:=Card.Get('_id',''); Cells[2]:=Fields.Get('Task Type','Task'); Cells[3]:=Fields.Get('Custom ID','');
         Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
-        Cells[4]:=Title; Cells[5]:=Card.Get('description',''); Cells[6]:=ListNames.Values[Card.Get('listId','')];
+        Cells[4]:=Title; Cells[5]:=AppendExportSprint(Card.Get('description',''),Card,SprintNames); Cells[6]:=ListNames.Values[Card.Get('listId','')];
         if Cells[6]='' then Cells[6]:='No status';
         WriteDate('createdAt',7); WriteDate('dueAt',9); WriteDate('startAt',11);
         Key:=Card.Get('parentId',''); if Ids.Find(Key)<>nil then Cells[13]:=Key;
@@ -2294,7 +2295,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;
-  finally Children.Free; Ids.Free; Tokens.Free; Reserved.Free; Columns.Free;
+  finally SprintNames.Free; Children.Free; Ids.Free; Tokens.Free; Reserved.Free; Columns.Free;
     LabelNames.Free; UserNames.Free; LaneNames.Free; ListNames.Free; Lines.Free;
   end;
 end;
