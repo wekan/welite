@@ -1013,6 +1013,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         fi = json.loads((ROOT / 'i18n/data/fi.jsn').read_text())['wekan-data-no-database']
         status, _, finnish = page('/wekan', lang='fi')
         assert status == 200 and finnish.count(fi) == 4 and 'lang="fi"' in finnish, fi
+        acehnese_message = json.loads((ROOT / 'i18n/data/ace.jsn').read_text())['wekan-data-no-database']
+        assert acehnese_message != 'No readable WeKan database was found.'
+        status, headers, acehnese = request('GET', '/wekan/boards?' + urlencode(dict(
+            root='0', domain='nodb.example', sessionId=admin, lang='ace')))
+        assert status == 404 and headers['Content-Language'] == 'ace'
+        assert acehnese_message.encode() in acehnese
+        assert b'<option value="ace" lang="ace" dir="ltr" selected="selected">' in acehnese
 
         status, _, body = page('/wekan/boards', root='0', domain='one.example')
         assert status == 200

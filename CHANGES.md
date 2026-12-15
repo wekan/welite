@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only board index regression verifies the Acehnese missing-database message, HTTP 404 status and selected left-to-right language option on linked and CLI SQLite.
+
 - The macOS embedded HTTP suite verified the Acehnese catalog bytes, sign-in label, page direction and four localized 404 routes on linked and CLI SQLite.
 
 - Verified that all 3,202 shared Acehnese strings match WeKan’s catalog. The Acehnese regression now checks all nine legacy prose keys for English fallback and continues to verify placeholders across the catalog.
