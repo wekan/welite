@@ -1008,9 +1008,36 @@ begin
       ' WHERE length(json_extract(_ferretdb_sjson,''$.mailServer.host''))>0 LIMIT 1;'))=1);
 end;
 
+function RecoveryEmailGroup(Db:TWLDb; const UserId,BoardId,CardId,ActivityId:string):string;
+const Path='$.notificationDelivery.email.grouping';
+var Raw,Tbl,Scope,Grouping:string; Rows:TWLRows;
+  function SharedGroup(const Collection,Filter:string):string;
+  var Values:TWLRows;
+  begin
+    Result:='';
+    if not CollectionTable(Db,Collection,Raw,Tbl) then Exit;
+    Values:=Db.Query('SELECT json_extract(_ferretdb_sjson,'+Q(Path)+') FROM '+Tbl+Filter+' LIMIT 1;');
+    if Length(Values)=1 then Result:=Values[0][0];
+  end;
+begin
+  Grouping:='';
+  Rows:=Db.Query('SELECT json_extract(profile_json,'+Q(Path)+') FROM users WHERE id='+Q(UserId)+';');
+  if Length(Rows)=1 then Grouping:=Rows[0][0];
+  if (IndexStr(Grouping,['all','board','card','none'])<0) and (BoardId<>'') then
+  begin
+    Scope:=' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(BoardId);
+    Grouping:=SharedGroup('boards',Scope);
+  end;
+  if IndexStr(Grouping,['all','board','card','none'])<0 then Grouping:=SharedGroup('settings','');
+  Result:='';
+  if Grouping='none' then Result:='single:'+ActivityId
+  else if (Grouping='card') and (CardId<>'') then Result:='card:'+CardId
+  else if (Grouping='board') or (Grouping='card') then Result:='board:'+IfThen(BoardId<>'',BoardId,'-');
+end;
+
 function RecoveryEmailPlan(Db:TWLDb; Activity:TJSONObject; const UserId,Preference:string):TJSONData;
 var Rows:TWLRows; Words:TWLTranslator; Language:TWLLanguage;
-  BoardId,CardId,Subject,Body:string; Job:TJSONObject;
+  BoardId,CardId,Subject,Body,GroupKey:string; Job:TJSONObject;
 begin
   BoardId:=Activity.Get('boardId','');
   CardId:=Activity.Get('cardId','');
@@ -1027,6 +1054,8 @@ begin
   Job:=TJSONObject.Create(['userId',UserId,'eventId',Activity.Get('_id',''),
     'boardId',BoardId,'cardId',CardId,'language',Language.Tag,'subject',Subject,
     'text',Body,'html','<p>'+HtmlEncode(Body)+'</p>']);
+  GroupKey:=RecoveryEmailGroup(Db,UserId,BoardId,CardId,Activity.Get('_id',''));
+  if GroupKey<>'' then Job.Add('groupKey',GroupKey);
   Result:=Job;
 end;
 
