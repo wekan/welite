@@ -1008,10 +1008,10 @@ begin
       ' WHERE length(json_extract(_ferretdb_sjson,''$.mailServer.host''))>0 LIMIT 1;'))=1);
 end;
 
-function RecoveryEmailGroup(Db:TWLDb; const UserId,BoardId,CardId,ActivityId:string):string;
-const Path='$.notificationDelivery.email.grouping';
-var Raw,Tbl,Scope,Grouping:string; Rows:TWLRows;
-  function SharedGroup(const Collection,Filter:string):string;
+function RecoveryEmailSetting(Db:TWLDb; const UserId,BoardId,Key:string;
+  const Valid:array of string):string;
+var Path,Raw,Tbl:string; Rows:TWLRows;
+  function SharedValue(const Collection,Filter:string):string;
   var Values:TWLRows;
   begin
     Result:='';
@@ -1020,24 +1020,24 @@ var Raw,Tbl,Scope,Grouping:string; Rows:TWLRows;
     if Length(Values)=1 then Result:=Values[0][0];
   end;
 begin
-  Grouping:='';
-  Rows:=Db.Query('SELECT json_extract(profile_json,'+Q(Path)+') FROM users WHERE id='+Q(UserId)+';');
-  if Length(Rows)=1 then Grouping:=Rows[0][0];
-  if (IndexStr(Grouping,['all','board','card','none'])<0) and (BoardId<>'') then
-  begin
-    Scope:=' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(BoardId);
-    Grouping:=SharedGroup('boards',Scope);
-  end;
-  if IndexStr(Grouping,['all','board','card','none'])<0 then Grouping:=SharedGroup('settings','');
+  Path:='$.notificationDelivery.email.'+Key;
   Result:='';
-  if Grouping='none' then Result:='single:'+ActivityId
-  else if (Grouping='card') and (CardId<>'') then Result:='card:'+CardId
-  else if (Grouping='board') or (Grouping='card') then Result:='board:'+IfThen(BoardId<>'',BoardId,'-');
+  Rows:=Db.Query('SELECT json_extract(profile_json,'+Q(Path)+') FROM users WHERE id='+Q(UserId)+';');
+  if Length(Rows)=1 then Result:=Rows[0][0];
+  if IndexStr(Result,Valid)>=0 then Exit;
+  if BoardId<>'' then
+  begin
+    Result:=SharedValue('boards',' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(BoardId));
+    if IndexStr(Result,Valid)>=0 then Exit;
+  end;
+  Result:=SharedValue('settings','');
+  if IndexStr(Result,Valid)<0 then Result:='';
 end;
 
 function RecoveryEmailPlan(Db:TWLDb; Activity:TJSONObject; const UserId,Preference:string):TJSONData;
 var Rows:TWLRows; Words:TWLTranslator; Language:TWLLanguage;
-  BoardId,CardId,Subject,Body,GroupKey:string; Job:TJSONObject;
+  BoardId,CardId,Subject,Body,GroupKey,Grouping,Schedule:string; Job:TJSONObject;
+  Interval,Stamp:Int64;
 begin
   BoardId:=Activity.Get('boardId','');
   CardId:=Activity.Get('cardId','');
@@ -1054,7 +1054,19 @@ begin
   Job:=TJSONObject.Create(['userId',UserId,'eventId',Activity.Get('_id',''),
     'boardId',BoardId,'cardId',CardId,'language',Language.Tag,'subject',Subject,
     'text',Body,'html','<p>'+HtmlEncode(Body)+'</p>']);
-  GroupKey:=RecoveryEmailGroup(Db,UserId,BoardId,CardId,Activity.Get('_id',''));
+  Grouping:=RecoveryEmailSetting(Db,UserId,BoardId,'grouping',['all','board','card','none']);
+  GroupKey:='';
+  if Grouping='none' then GroupKey:='single:'+Activity.Get('_id','')
+  else if (Grouping='card') and (CardId<>'') then GroupKey:='card:'+CardId
+  else if (Grouping='board') or (Grouping='card') then GroupKey:='board:'+BoardId;
+  Schedule:=RecoveryEmailSetting(Db,UserId,BoardId,'schedule',['immediate','interval','daily']);
+  if Schedule='interval' then
+  begin
+    Interval:=60000*StrToInt64Def(RecoveryEmailSetting(Db,UserId,BoardId,'intervalMinutes',
+      ['5','10','15','30','60','120','240','480','720','1440']),60);
+    Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+    Job.Add('deliverAt',(Stamp div Interval+1)*Interval);
+  end;
   if GroupKey<>'' then Job.Add('groupKey',GroupKey);
   Result:=Job;
 end;
