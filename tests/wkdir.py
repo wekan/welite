@@ -353,6 +353,7 @@ def make_tree(tmp, ferret):
                 payload = wide_png if name.endswith('/attachments/a2-original-photo.png') else original.read(name)
                 archive.writestr(name, payload)
     shutil.copyfile(weddy / 'grain-files.zip', weddy / 'Varmuuskopio + sää.zip')
+    shutil.copyfile(weddy / 'grain-files.zip', weddy / 'Board & notes.zip')
     with zipfile.ZipFile(weddy / 'grain-files.zip') as original:
         with zipfile.ZipFile(weddy / 'grain-explicit-directories.zip', 'w') as archive:
             prefix = 'saved-grain/'
@@ -697,6 +698,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert b'<option value="en" selected="selected">' not in fields
         archive_field = re.search(rb'<input type="hidden" name="grain" value="([^"]*)">', fields)
         assert archive_field and html.unescape(archive_field.group(1).decode()) == named_backup
+        special_name = 'Board & notes.zip'
+        status, _, special_page = request('GET', '/wekan/card?' + urlencode(dict(
+            root='0', grain=special_name, board='b1', card='c1', sessionId=admin, lang='ar')))
+        assert status == 200 and b'notes.txt' in special_page
+        assert b'name="grain" value="Board &amp; notes.zip"' in special_page
+        assert b'name="grain" value="Board & notes.zip"' not in special_page
+
 
         named_file = '/wekan/file?' + urlencode(dict(root='0', grain=named_backup, sessionId=admin,
                                                     board='b1', card='c1', file='a1'))
