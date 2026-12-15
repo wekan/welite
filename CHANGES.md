@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The read-only HTTP suite verifies that switching a Unicode-named grain card from Arabic to English changes the document direction and preserves its attachment, while the picker still marks the Arabic option as RTL. Both SQLite backends passed.
+
 - The embedded read-only HTTP tests now verify Arabic and Finnish direction on the document itself. An RTL language-picker option can appear inside a Finnish page. Both embedded SQLite builds passed the full macOS HTTP suite.
 
 - Fixed the swimlane archive fixture to read the board ID returned by native WeKan import. The complete HTML4 and HTML5 HTTP suite passed on macOS with both linked and CLI SQLite, including atomic archive and restore.

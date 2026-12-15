@@ -707,6 +707,15 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert b'<option value="en" lang="en" dir="ltr" selected="selected">' not in fields
         archive_field = re.search(rb'<input type="hidden" name="grain" value="([^"]*)">', fields)
         assert archive_field and html.unescape(archive_field.group(1).decode()) == named_backup
+        assert re.search(rb'<html\b[^>]* dir="rtl"', named_card_page)
+        english_url = '/wekan/card?' + urlencode(dict(
+            root='0', grain=named_backup, board='b1', card='c1', sessionId=admin, lang='en'))
+        status, headers, english_card = request('GET', english_url)
+        assert status == 200 and headers['Content-Language'] == 'en' and b'notes.txt' in english_card
+        english_document = re.search(rb'<html\b[^>]*>', english_card)
+        assert english_document and b'dir="rtl"' not in english_document[0]
+        assert b'<option value="ar" lang="ar" dir="rtl">' in english_card
+        assert b'<option value="en" lang="en" dir="ltr" selected="selected">' in english_card
         special_name = 'Board & notes.zip'
         status, _, special_page = request('GET', '/wekan/card?' + urlencode(dict(
             root='0', grain=special_name, board='b1', card='c1', sessionId=admin, lang='ar')))
