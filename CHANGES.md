@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Quire CSV exports include assigned sprint names in task descriptions when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/351ec8f2a74c49b87775ded2815c5bafb432220f).
+
 - ClickUp CSV exports include assigned sprint names in Task Content when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/24291a0fee3886bda2a1be84fd20ff2db7fd0e3b).
 
 - Focalboard exports include assigned sprint names in card text blocks when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/5441858cc866777630d18095c4c6296852fef1a5).

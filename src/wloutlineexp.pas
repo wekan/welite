@@ -2620,7 +2620,7 @@ end;
 function QuireBoard(Board:TJSONObject):string;
 const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
 var Lines,ListNames,UserNames,LabelNames,Who,Tags:TStringList;
-  Cards,Definitions:TJSONArray; Card,Numbers,Fields:TJSONObject;
+  Cards,Definitions:TJSONArray; Card,Numbers,Fields,SprintNames:TJSONObject;
   Rows:array of TJSONObject; Cells:TStringArray;
   I,J,CardCount,MaxWho,MaxTags,Width:Integer; Id,Name,Status,Creator,Priority:string;
 
@@ -2658,6 +2658,7 @@ begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; UserNames:=TStringList.Create;
   LabelNames:=TStringList.Create; Who:=TStringList.Create;
   Tags:=TStringList.Create; Numbers:=TJSONObject.Create;
+  SprintNames:=ExportSprintNames(Board);
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
@@ -2710,11 +2711,11 @@ begin
         if J<Who.Count then Cells[8+J]:=Who[J] else Cells[8+J]:='';
       for J:=0 to MaxTags-1 do
         if J<Tags.Count then Cells[8+MaxWho+J]:=Tags[J] else Cells[8+MaxWho+J]:='';
-      Cells[Width-3]:=DateText('createdAt'); Cells[Width-2]:=Creator; Cells[Width-1]:=Card.Get('description','');
+      Cells[Width-3]:=DateText('createdAt'); Cells[Width-2]:=Creator; Cells[Width-1]:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
       AddCsvRow(Lines,Cells,Width,'+-=@');
     end;
     Result:=Lines.Text;
-  finally Numbers.Free; Tags.Free; Who.Free; LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free; end;
+  finally SprintNames.Free; Numbers.Free; Tags.Free; Who.Free; LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function LinearBoard(Board:TJSONObject; IncludeArchived,IncludeDates:Boolean):string;
