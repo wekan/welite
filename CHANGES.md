@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Trello ZIP exports preserve the assigned sprint name in card descriptions inside `board.json` when Scrum is selected. Shared macOS WebKit tests passed for Trello JSON and ZIP on both apps, verifying independent field selection and excluding cancelled sprints and sprints from other boards. [Tests](https://github.com/wekan/weddy/commit/ac99c3b50992ed7c1c6a4c1a7733077e8f901c2d).
+
 - Trello JSON preserves the assigned sprint name in card descriptions when Scrum is selected. Shared macOS WebKit tests passed for Trello, Zenkit, Kanboard and Deck on both apps, verifying independent field selection and excluding cancelled sprints and sprints from other boards. [Tests](https://github.com/wekan/weddy/commit/687ce2881d2b1fa78dd6fc3f7dacdc21766d5797).
 
 - Zenkit JSON preserves the assigned sprint name when Scrum is selected. Shared macOS WebKit tests passed for Zenkit, Kanboard and Deck on both apps, verifying independent field selection and excluding cancelled sprints and sprints from other boards. [Tests](https://github.com/wekan/weddy/commit/5f43148318b880fe2b69a879b0bf669be0dbc217).

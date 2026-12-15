@@ -6441,6 +6441,8 @@ begin
     begin
       if ExcludeArchive then ExcludeBoardArchive(Payload);
       ScopeBoardExport(Payload,LaneId,ListId,CardId,ChecklistId);
+      if (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
+        LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
       FilterBoardExportFields(Payload,Fields);
     end
     else PrepareNativeBoardExport(T.Db,Payload,BoardId,LaneId,ListId,CardId,ChecklistId,Fields,ExcludeArchive);
