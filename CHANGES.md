@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Opened linked cards show member avatars from the source card when the viewer can read it. Both apps passed the shared macOS WebKit regression.
+
 - Opened cards show stored member avatars alongside usernames in the HTML5 view. The macOS WebKit regression verified the rendered avatar URL. [Shared test](https://github.com/wekan/weddy/commit/2e093edf6c8185525df49d4dd2867aee4d6ab1d8).
 
 - The shared macOS WebKit regression for cross-board card moves is enabled in the test manifest. Both apps verified that moved cards receive a unique finite position and stay visible.

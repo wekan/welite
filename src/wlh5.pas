@@ -9561,7 +9561,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond, ListCountBadge: string;
   ListCountLimit: Double;
   ParentUnused: Boolean;
-  LabelBoard, LabelCard: string;
+  LabelBoard, LabelCard, MemberBoard, MemberCard: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, CanEditLabels, ShowLabels, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, TableView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, DefaultWidth: Int64;
@@ -10424,7 +10424,14 @@ begin
     if ShowLabels then
       PutSection(Sections, 'labels', LabelsSection(Db, Words, LabelBoard, LabelCard, CanEditLabels));
     if BoardAllows(Db, BoardId, 'allowsMembers') then
-      PutSection(Sections, 'members', MembersSection(Db, Words, BoardId, CardId, Writable));
+    begin
+      if (Card[0][14] = 'cardType-linkedCard') and ViewCardSource(Db, BoardId, CardId, MemberBoard, MemberCard) and
+        (BoardCanRead(Db, S.UserId, MemberBoard) or
+          (AssignedOnlyMember(Db, S.UserId, MemberBoard) and CardAssignedTo(Db, S.UserId, MemberBoard, MemberCard))) then
+        PutSection(Sections, 'members', MembersSection(Db, Words, MemberBoard, MemberCard, False))
+      else
+        PutSection(Sections, 'members', MembersSection(Db, Words, BoardId, CardId, Writable));
+    end;
     PutSection(Sections, 'members', PeopleSection(Db, Words, S.UserId, BoardId, CardId, Card[0][2], Card[0][3], TextEditor));
     PutSection(Sections, 'date', DatesSection(Db, Words, BoardId, CardId, [Card[0][4], Card[0][5], Card[0][6], Card[0][7]], TextEditor,
       CardForecastRow(Db, Words, S.UserId, BoardId, CardId, Shows),
