@@ -1,5 +1,7 @@
 # ChangeLog
 
+- OPML exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/fd2cd0202f40874873df7a0162e7bdefb64da533). [Tests](https://github.com/wekan/weddy/commit/541f1b9311636503153cdcea5855ea2554cce7ea).
+
 - Org mode exports mark sprint and release assignments so that importing the board restores them in order and preserves ordinary card notes. The import form can omit Scrum. Ten selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/65fca75f4ef3bb9b33e79bbe8ccdca03211aecc2). [Tests](https://github.com/wekan/weddy/commit/5187ce97ac9f10a502625d306e5b1f99982ebc06).
 
 - Obsidian Kanban exports mark sprint and release assignments so that importing the board restores them in order and preserves ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/012fd31f21e4f934cfad982b3dc8170274bd14c8). [Tests](https://github.com/wekan/weddy/commit/16010c97ad61e270c3539d4124be3db0007cac58).
