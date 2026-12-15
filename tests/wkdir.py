@@ -682,7 +682,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert parse_qs(urlsplit(named_board_url).query)['lang'] == ['ar']
         status, headers, named_board_page = request('GET', named_board_url)
         assert headers['Content-Language'] == 'ar'
-        assert status == 200, (backend, status)
+        assert status == 200, (backend, named_backup, status, named_board_page[-1000:])
         named_card = re.search(rb'<a href="(/wekan/card[?][^"]+\bcard=c1(?:&amp;[^"]*)?)">', named_board_page)
         assert named_card, backend
         named_card_url = html.unescape(named_card.group(1).decode())
