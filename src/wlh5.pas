@@ -6581,8 +6581,9 @@ begin
       if Row[2] = '1' then Inc(Done);
     end;
   if Total > 0 then
-    Result := '<div class="badge minicard-subtask-progress" title="' + HtmlAttr(Words.Text('subtasks', 'Subtasks')) +
-      '"><span class="badge-icon"><i class="fa fa-globe"></i></span><span class="badge-text check-list-text">' +
+    Result := '<div class="badge minicard-subtask-progress" role="img" aria-label="' +
+      HtmlAttr(Words.Text('subtasks', 'Subtasks') + ': ' + IntToStr(Done) + '/' + IntToStr(Total)) + '" title="' + HtmlAttr(Words.Text('subtasks', 'Subtasks')) +
+      '"><span class="badge-icon"><i class="fa fa-globe" aria-hidden="true"></i></span><span class="badge-text check-list-text">' +
       IntToStr(Done) + '/' + IntToStr(Total) + '</span></div>';
 end;
 

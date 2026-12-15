@@ -1399,6 +1399,12 @@ def http_checks(server, tmp, backend):
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='boards'").fetchone():
                     assert con.execute('SELECT subtasksDefaultBoardId,subtasksDefaultListId FROM boards WHERE id=?', (board_id,)).fetchone() == (board_id, list_id)
                     assert json.loads(con.execute('SELECT settings_json FROM boards WHERE id=?', (board_id,)).fetchone()[0])['allowsCardDragging'] is True
+        status, subtask_response = method('addSubtaskCard', [card_id, 'Progress label fixture', False])
+        assert status == 200, subtask_response
+        subtask_id = subtask_response['result']
+        assert method('setSubtaskDone', [card_id, subtask_id, True])[0] == 200
+        assert b'minicard-subtask-progress" role="img" aria-label="Subtasks: 1/1"' in shown()
+        linked_requester_fixture("DELETE FROM cards WHERE id=?", (subtask_id,))
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'subtasksDefaultBoardId': None}}])[0] == 200
         # The Rules need the shared store: here they say so, and write nothing.
         status, _, body, _ = request('POST', '/_methods/rules.createRule',

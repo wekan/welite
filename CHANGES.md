@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The minicard subtask badge exposes its translated name and completed and total counts to assistive technology. The linked SQLite view suite passed.
+
 - The minicard checklist badge exposes its translated name and completed and total counts to assistive technology. The linked SQLite view suite passed.
 
 - The minicard attachment badge exposes its translated name and count to assistive technology. The linked SQLite view suite passed.
