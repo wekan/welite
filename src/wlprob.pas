@@ -42,6 +42,7 @@ function PasswordChangeRequired(Db: TWLDb; const UserId: string): Boolean;
 procedure EndPasswordChangeRequirement(Db: TWLDb; const UserId: string);
 // The page: the minimum and its enforcement, and the report by Filter
 // (short, fixed or all) and Search, ten rows a page.
+function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
 function PasswordLengthCSV(Db:TWLDb):string;
 function PasswordLengthContent(Db: TWLDb; Words: TWLTranslator; const Lang: string; Query: TStrings): string;
@@ -391,12 +392,15 @@ begin
   if (V <> nil) and (V.JSONType = jtString) then Result := StringReplace(Copy(V.AsString, 1, 16), 'T', ' ', []);
 end;
 
-function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
-var Raw,Tbl,Controls,Jobs,Sql,Cell:string; Rows:TWLRows; Row:TWLRow; I:Integer;
+function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
+  Offset, Limit:Integer; out Header:string):TWLRows;
+var Raw,Tbl,Controls,Jobs,Sql,Filter:string;
 begin
+  Result:=nil;
+  Filter:=Q(UTF8Lower(Copy(Search,1,100)));
   if Email then
   begin
-    Result:='user id,username,paused,queued,retrying,failed,attempts,failure counts,oldest at,next attempt at,changed at,changed by'+#13#10;
+    Header:='user id,username,paused,queued,retrying,failed,attempts,failure counts,oldest at,next attempt at,changed at,changed by';
     Jobs:='SELECT NULL AS uid,NULL AS state,0 AS attempts,NULL AS created,NULL AS nextAt,NULL AS reason WHERE 0';
     if CollectionTable(Db,'notificationEmailJobs',Raw,Tbl) then
       Jobs:='SELECT json_extract(_ferretdb_sjson,''$.userId'') AS uid,json_extract(_ferretdb_sjson,''$.state'') AS state,'+
@@ -421,11 +425,11 @@ begin
       'CASE WHEN NOT COALESCE(c.paused,0) THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',q.nextAt/1000.0,''unixepoch'') END,'+
       'strftime(''%Y-%m-%dT%H:%M:%fZ'',c.changed/1000.0,''unixepoch''),c.actor '+
       'FROM recipients r LEFT JOIN queued q ON q.uid=r.uid LEFT JOIN controls c ON c.uid=r.uid '+
-      'LEFT JOIN failures f ON f.uid=r.uid LEFT JOIN users u ON u.id=r.uid ORDER BY r.uid LIMIT 200000;';
+      'LEFT JOIN failures f ON f.uid=r.uid LEFT JOIN users u ON u.id=r.uid WHERE instr(lower(r.uid),'+Filter+')>0 ORDER BY r.uid';
   end
   else
   begin
-    Result:='intent id,activity id,board id,card id,created at,status,paused'+#13#10;
+    Header:='intent id,activity id,board id,card id,created at,status,paused';
     if not CollectionTable(Db,'activityNotificationIntents',Raw,Tbl) then Exit;
     Controls:='SELECT NULL AS uid,0 AS paused WHERE 0';
     if CollectionTable(Db,'activityNotificationControls',Raw,Jobs) then
@@ -439,9 +443,17 @@ begin
       'SELECT i.uid,i.activity,i.board,i.card,strftime(''%Y-%m-%dT%H:%M:%fZ'',i.created/1000.0,''unixepoch''),'+
       'CASE WHEN i.state=''cancelled'' THEN ''cancelled'' WHEN c.paused THEN ''paused'' ELSE ''pending'' END,'+
       'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END FROM intents i '+
-      'LEFT JOIN controls c ON c.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') ORDER BY i.uid LIMIT 200000;';
+      'LEFT JOIN controls c ON c.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
+      'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0) ORDER BY i.uid';
   end;
-  Rows:=Db.Query(Sql);
+  Result:=Db.Query(Sql+' LIMIT '+IntToStr(Limit)+' OFFSET '+IntToStr(Offset)+';');
+end;
+
+function NotificationRecoveryCSV(Db:TWLDb; Email:Boolean):string;
+var Header,Cell:string; Rows:TWLRows; Row:TWLRow; I:Integer;
+begin
+  Rows:=NotificationRecoveryRows(Db,Email,'',0,200000,Header);
+  Result:=Header+#13#10;
   for Row in Rows do
   begin
     for I:=0 to High(Row) do
@@ -455,6 +467,45 @@ begin
     end;
     Result:=Result+#13#10;
   end;
+end;
+
+function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
+const PageSize=10;
+var Header,Dataset,Heading,Prefix,Link:string; Rows:TWLRows; Columns:TStringArray; I,J:Integer;
+  function PageLink(Target:Integer):string;
+  begin
+    Result:='/admin/problems/recovery?'+Prefix+'Search='+HTTPEncode(Search)+'&amp;'+Prefix+
+      'Page='+IntToStr(Target)+'#'+Dataset;
+  end;
+begin
+  if Email then begin Dataset:='email-recovery'; Prefix:='email'; end
+  else begin Dataset:='activity-notification-recovery'; Prefix:='activity'; end;
+  if Email then Heading:=Words.Text('email-recovery-heading','Email delivery queue')
+  else Heading:=Words.Text('activity-recovery-heading','Pending activity notifications');
+  Page:=Min(Max(Page,1),20000);
+  Rows:=NotificationRecoveryRows(Db,Email,Search,(Page-1)*PageSize,PageSize+1,Header);
+  Link:='/api/admin/export/'+Dataset+'.csv';
+  Result:='<section id="'+Dataset+'" class="'+Dataset+'-summary"><h2>'+HtmlEncode(Heading)+'</h2>'+
+    '<form method="get" action="/admin/problems/recovery#'+Dataset+'">'+
+    '<label>'+HtmlEncode(Words.Text('search','Search'))+' <input class="js-table-page-search" type="search" name="'+
+    Prefix+'Search" maxlength="100" value="'+HtmlAttr(Search)+'"></label>'+
+    '<button type="submit">'+HtmlEncode(Words.Text('search','Search'))+'</button></form>';
+  if not SharedSettingOn(Db,'disableAllExport') then
+    Result:=Result+'<a href="'+Link+'" data-dataset="'+Dataset+'" download>'+HtmlEncode(Words.Text('export-csv','Export CSV'))+'</a>';
+  Columns:=Header.Split([',']);
+  Result:=Result+'<table><thead><tr>';
+  for I:=0 to High(Columns) do Result:=Result+'<th scope="col">'+HtmlEncode(Columns[I])+'</th>';
+  Result:=Result+'</tr></thead><tbody>';
+  for I:=0 to Min(High(Rows),PageSize-1) do
+  begin
+    Result:=Result+'<tr>';
+    for J:=0 to High(Rows[I]) do Result:=Result+'<td>'+HtmlEncode(Rows[I][J])+'</td>';
+    Result:=Result+'</tr>';
+  end;
+  Result:=Result+'</tbody></table>';
+  if Page>1 then Result:=Result+'<a class="js-table-page-prev" href="'+PageLink(Page-1)+'">'+HtmlEncode(Words.Text('previous','Previous'))+'</a>';
+  if Length(Rows)>PageSize then Result:=Result+'<a class="js-table-page-next" href="'+PageLink(Page+1)+'">'+HtmlEncode(Words.Text('next','Next'))+'</a>';
+  Result:=Result+'</section>';
 end;
 
 function PasswordLengthCSV(Db:TWLDb):string;

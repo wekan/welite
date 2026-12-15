@@ -1774,7 +1774,7 @@ function MovementHistorySignature(Db: TWLDb; const BoardId: string): string; for
 // WeKan's changeAvatarPopup (below, with the avatar upload).
 function ChangeAvatarPopup(Db: TWLDb; Words: TWLTranslator; const UserId, Error: string): string; forward;
 
-function ImportRecoveryContent(Db: TWLDb; Words: TWLTranslator): string;
+function ImportRecoveryContent(Db: TWLDb; Words: TWLTranslator; Query:TStrings): string;
 var Rows: TJSONArray; Row: TJSONObject; I: Integer;
 begin
   Result:='<main><h1>'+E(Words.Text('recoveryReportTitle','Recovery'))+'</h1><table><tbody>';
@@ -1788,12 +1788,9 @@ begin
     end;
   finally Rows.Free; end;
   Result:=Result+'</tbody></table>';
-  if not SharedSettingOn(Db,'disableAllExport') then
-    Result:=Result+'<section><h2>'+E(Words.Text('activity-recovery-heading','Pending activity notifications'))+'</h2>'+
-      '<a href="/api/admin/export/activity-notification-recovery.csv" download>'+E(Words.Text('export-csv','Export CSV'))+'</a></section>'+
-      '<section><h2>'+E(Words.Text('email-recovery-heading','Email delivery queue'))+'</h2>'+
-      '<a href="/api/admin/export/email-recovery.csv" download>'+E(Words.Text('export-csv','Export CSV'))+'</a></section>';
-  Result:=Result+'</main>';
+  Result:=Result+
+    NotificationRecoveryPage(Db,Words,False,Query.Values['activitySearch'],StrToIntDef(Query.Values['activityPage'],1))+
+    NotificationRecoveryPage(Db,Words,True,Query.Values['emailSearch'],StrToIntDef(Query.Values['emailPage'],1))+'</main>';
 end;
 
 function BoardZipImportPopup(Words: TWLTranslator; const BoardId: string): string;
@@ -21045,7 +21042,7 @@ begin
           '<div class="big-message quiet"><h1>' + E(Title) + '</h1></div>'));
       end
       else Send(200, Page(Request, Language, Words, S, Words.Text('recoveryReportTitle', 'Recovery'), '',
-        ImportRecoveryContent(T.Db, Words), AdminQuickAccess(Words, Words.Text('problems', 'Problems'), Words.Text('recoveryReportTitle', 'Recovery'))));
+        ImportRecoveryContent(T.Db, Words, Request.QueryFields), AdminQuickAccess(Words, Words.Text('problems', 'Problems'), Words.Text('recoveryReportTitle', 'Recovery'))));
       Exit;
     end;
     if Path = '/admin/problems/security-report' then

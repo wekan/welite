@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery shows searchable and paginated summaries for email recipients and pending activity notifications, using the same rows as the CSV downloads. A focused macOS WebKit check verified literal email recipient search, forward and back pagination across 14 recipients, and admin-only CSV access.
+
 - Site admins can download activity notification and email queue CSV summaries from Recovery. Both exports omit message content and respect the global export switch. Two focused macOS WebKit checks passed for summary fields, queued and paused recipients, safe failure counts and rejection of ordinary users. Interactive queue controls and detailed activity recovery statuses remain open.
 
 - Scrum planning transfers honor the global import switch for previews and imports into an existing board. The English macOS WebKit regression passed on both apps without retries. It verifies no sprint or release is written while imports are disabled, and reimporting the same planning data after enabling imports creates each record once.
