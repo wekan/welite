@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site administrators can save shared-template and sign-in synchronization flags for individual organizations and teams in the People panel without JavaScript. The linked SQLite HTTP suite verified setting and clearing flags through the forms and reading the stored values back.
+
 - Organization and team browser methods can now set shared templates and sign-in synchronization flags per record or in bulk. Three shared macOS WebKit cases passed. Board membership propagation remains open.
 
 - The shared macOS WebKit test verified that email Recovery retains a recorded pause even when its timestamp and administrator are absent. WeLite also displays the pause in the table. [Shared test](https://github.com/wekan/weddy/commit/cd2e6424b25a84fd67ae66d284df68923ff448d2).

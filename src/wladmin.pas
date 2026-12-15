@@ -256,9 +256,14 @@ begin
   SendHtml(aResponse, AdminLayout(T,S,aRequest,aResponse, 'Domains', Body));
 end;
 
-function GroupFeatureTable(Db:TWLDb;const Kind,Title:string;Words:TWLTranslator):string;
+function GroupFeatureToken(const Kind,Id,Flag:string):string;
+begin
+  Result:='admin:people:group-feature:'+Kind+':'+Id+':'+Flag;
+end;
+
+function GroupFeatureTable(Db:TWLDb;const S:TWLSession;const Kind,Title:string;Words:TWLTranslator):string;
 const Suffixes:array[0..2] of string=('SharedTemplates','PropagateMembersToBoards','SyncMembersFromAuth');
-var Groups:TJSONArray;Entry:TJSONObject;I,J:Integer;Flag,Checked:string;
+var Groups:TJSONArray;Entry:TJSONObject;I,J:Integer;Flag,Checked,Id:string;
 begin
   Result:='';
   Groups:=ReadGroupFeatures(Db,Kind);
@@ -273,6 +278,7 @@ begin
     for I:=0 to Groups.Count-1 do
     begin
       Entry:=Groups.Objects[I];
+      Id:=Entry.Get('_id','');
       Result:=Result+'<tr data-group-id="'+HtmlAttr(Entry.Get('_id',''))+'"><td>'+
         HtmlEncode(Entry.Get(Kind+'DisplayName',''))+'</td><td>'+
         HtmlEncode(Entry.Get(Kind+'ShortName',''))+'</td>';
@@ -281,7 +287,17 @@ begin
         Flag:=Kind+Suffixes[J];
         Checked:='';
         if Entry.Get(Flag,False) then Checked:=' checked';
-        Result:=Result+'<td><input type="checkbox" data-feature="'+HtmlAttr(Flag)+'" disabled'+Checked+'></td>';
+        if Suffixes[J]='PropagateMembersToBoards' then
+          Result:=Result+'<td><input type="checkbox" data-feature="'+HtmlAttr(Flag)+'" disabled'+Checked+'></td>'
+        else
+          Result:=Result+'<td><form method="POST" action="/admin/people">'+
+            AuthHiddenFields(S,GroupFeatureToken(Kind,Id,Flag))+
+            '<input type="hidden" name="action" value="group-feature">'+
+            '<input type="hidden" name="groupKind" value="'+HtmlAttr(Kind)+'">'+
+            '<input type="hidden" name="groupId" value="'+HtmlAttr(Id)+'">'+
+            '<input type="hidden" name="feature" value="'+HtmlAttr(Flag)+'">'+
+            '<input type="checkbox" name="enabled" value="1" data-feature="'+HtmlAttr(Flag)+'"'+Checked+'>'+
+            '<input type="submit" value="'+HtmlAttr(Words.Text('save','Save'))+'"></form></td>';
       end;
       Result:=Result+'</tr>';
     end;
@@ -453,7 +469,7 @@ procedure AdminPeople(aRequest: TRequest; aResponse: TResponse);
 var
   T: TWLTenant; S: TWLSession;
   Rows: TWLRows;
-  Body, Action, Uid, Uname, IsAdm, Disabled, SetClause: string;
+  Body, Action, Uid, Uname, IsAdm, Disabled, SetClause, Kind, GroupId, Feature: string;
   i: Integer;
   SelfTarget: Boolean;
   Words:TWLTranslator;
@@ -463,6 +479,21 @@ begin
   aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
   Action:=aRequest.ContentFields.Values['action'];
   Uid:=aRequest.ContentFields.Values['userId'];
+  if (aRequest.Method='POST') and (Action='group-feature') then
+  begin
+    Kind:=aRequest.ContentFields.Values['groupKind'];
+    GroupId:=aRequest.ContentFields.Values['groupId'];
+    Feature:=aRequest.ContentFields.Values['feature'];
+    if (GroupId='') or (Length(GroupId)>1024) or (Pos(#0,GroupId)>0) or
+      not VerifyActionToken(aRequest,S,GroupFeatureToken(Kind,GroupId,Feature)) then
+    begin AdminError(aRequest,aResponse,T.Db,S,403,'Bad token');Exit;end;
+    if not SetGroupFeature(T.Db,S.UserId,Kind,GroupId,Feature,aRequest.ContentFields.Values['enabled']='1') then
+    begin AdminError(aRequest,aResponse,T.Db,S,400,'Could not update group feature');Exit;end;
+    aResponse.Code:=303;
+    aResponse.SetCustomHeader('Location',SessionUrl('/admin/people',S));
+    aResponse.SendContent;
+    Exit;
+  end;
   if (aRequest.Method='POST') and IsPeopleEdit(Action) then
   begin
     if EditPerson(T,S,aRequest,aResponse,Action,Uid) then Exit;
@@ -560,8 +591,8 @@ begin
     '<p><small>New sign-ups are Normal users after the first tenant administrator. ' +
     'You cannot demote or disable your own account.</small></p>';
     try
-      Body:=Body+GroupFeatureTable(T.Db,'org',Words.Text('organizations','Organizations'),Words)+
-        GroupFeatureTable(T.Db,'team',Words.Text('teams','Teams'),Words);
+      Body:=Body+GroupFeatureTable(T.Db,S,'org',Words.Text('organizations','Organizations'),Words)+
+        GroupFeatureTable(T.Db,S,'team',Words.Text('teams','Teams'),Words);
     except
       Body:=Body+'<p>'+HtmlEncode(Words.Text('error','Error'))+'</p>';
     end;

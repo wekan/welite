@@ -2044,7 +2044,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert status==200 and 'Set-Cookie' not in headers
                     assert b'unknown private fixture field' not in page
                     flag=(kind+'SyncMembersFromAuth').encode()
-                    marker=b'data-feature="'+flag+b'" disabled'
+                    marker=b'data-feature="'+flag+b'"'
                     assert marker+(b' checked' if expected else b'')+b'>' in page
                 assert request('GET','/admin/people')[0]==302
                 for group in ['org','team']:
@@ -2077,6 +2077,17 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         other=client.find(group,'other')[0]
                         assert other[flag] is enabled and isinstance(other['counter'],Long)
                         check_people_flag(group,enabled)
+                    for enabled in [True,False]:
+                        parser=Forms()
+                        parser.feed(request('GET',people_url)[2].decode())
+                        payload=next(data for path,data in parser.forms if path=='/admin/people' and
+                                     data.get('groupId')=='group' and data.get('feature')==flag)
+                        if enabled: payload['enabled']='1'
+                        status,headers,_=request('POST','/admin/people',urlencode(payload))
+                        assert status==303 and headers['Location'].startswith('/admin/people?'),(status,headers)
+                        check_people_flag(group,enabled)
+                        assert client.find(group,'group')[0][flag] is enabled
+                print('PASS: native People forms save organization and team feature flags')
                 if os.environ.get('WELITE_UI')=='1':
                     subprocess.run([os.environ.get('NODE','node'),str(root/'tests/people.js'),
                                     f'http://localhost:{http_port}'+people_url],input=admin_token,text=True,check=True)
