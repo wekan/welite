@@ -462,7 +462,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert b'Export lane' in archive and b'Export list' in archive and b'Export card' in archive
         table = archive.split(b'<table class="wekan-kanban"', 1)[1].split(b'</table>', 1)[0]
         columns, first_lane, second_lane = table.split(b'</tr>')[:3]
-        assert columns.index(b'Export list') < columns.index(b'Later list')
+        assert re.findall(rb'<th scope="col">([^<]+)</th>', columns) == [
+            b'Swimlanes / Lists', b'Export list', b'Later list',
+        ], (backend, columns)
+        assert b'<th scope="row" align="left" valign="top">Export lane</th>' in first_lane
+        assert b'<th scope="row" align="left" valign="top">Later lane</th>' in second_lane
         assert b'Export lane' in first_lane and b'Export card' in first_lane and b'Later card' not in first_lane
         assert b'Later lane' in second_lane and b'Later card' in second_lane and b'Export card' not in second_lane
         assert b'Archived export card' not in table and b'Archived export card' in archive

@@ -1,6 +1,6 @@
 # ChangeLog
 
-- Read-only HTML4 board, minimap and attachment tables identify column headers with scope="col". The macOS data-folder suite checked board and attachment markup with linked and CLI SQLite using FerretDB-written fixtures.
+- Read-only HTML4 board, minimap and attachment tables identify column headers with scope="col". The macOS data-folder suite checked board and attachment markup with linked and CLI SQLite using FerretDB-written fixtures. The archive minimap regression also checked list and swimlane header scope and preserved list order on both backends.
 
 - The macOS read-only data-folder suite verified that a grain backup with an empty WAL or rollback journal still displays the board from its SQLite database. The check passed with linked and CLI SQLite using FerretDB-written fixtures.
 
