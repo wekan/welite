@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The focused live custom-field definition suite passed on macOS with CLI SQLite and FerretDB. It verified settings creation through JSON and form requests, atomic definition updates, Jira and UTF-16 validation, dropdown order and BSON preservation, and export and reimport with OpenProject metadata. It also checked rollback after write failures and permission revocation.
+
 - The focused live custom-field lifecycle suite passed with macOS CLI SQLite. It verified that JSON null clears a stored value, definition deletion removes scoped values and activities while retaining siblings, and a failed deletion rolls back. Multi-board mutations require permission on every associated board.
 
 - The focused live relation-scope fixture passed with macOS CLI SQLite. It verified that selections distinguish typed keys from lookalikes, preserve null/default dependencies and BSON, reject duplicate shadows, and roll back relation epoch changes.
