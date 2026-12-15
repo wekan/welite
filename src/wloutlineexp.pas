@@ -3380,7 +3380,7 @@ begin
           begin
             ReleaseName:=SprintNames.Get(Planning.Get('sprintId',''),'');
             if ReleaseName<>'' then
-              Lines.Add('  Sprint: '+StringReplace(StringReplace(ReleaseName,#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:sprint -->');
+              Lines.Add('  Sprint: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:sprint -->');
             ReleaseIds.Clear;
             ReleaseId:=Planning.Get('releaseId','');
             if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
@@ -3394,7 +3394,7 @@ begin
             begin
               ReleaseName:=ReleaseNames.Get(ReleaseId,'');
               if ReleaseName<>'' then
-                Lines.Add('  Release: '+StringReplace(StringReplace(ReleaseName,#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:release -->');
+                Lines.Add('  Release: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:release -->');
             end;
           end;
         end;

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Markdown planning names preserve repeated spaces and replace a CRLF line break with one space. The macOS WebKit round-trip test passed for names with repeated spaces. [Test](https://github.com/wekan/weddy/commit/737faf6c986773f6e73f1da0a16c8a2e020892ae).
+
 - The shared macOS WebKit test passed on both apps for exporting a Markdown board and importing the downloaded file into a fresh board. It verified that ordinary card notes, a shared sprint and the order of multiple release assignments survive the round trip. [Test](https://github.com/wekan/weddy/commit/d0b89006d2a900302028dad219cc56d19c4a06e1).
 
 - The Markdown import form lets users omit Scrum assignments. The shared macOS WebKit tests passed on both apps and verified that deselecting Scrum preserves ordinary notes while omitting sprint and release records. Leaving Scrum selected restores the marked assignments. [Tests](https://github.com/wekan/weddy/commit/db901fbd338dc1554c58e410226ee604629e063e).
