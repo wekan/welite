@@ -394,7 +394,7 @@ end;
 
 function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
   Offset, Limit:Integer; out Header:string):TWLRows;
-var Raw,Tbl,Controls,Jobs,Sql,Filter:string;
+var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable:string;
 begin
   Result:=nil;
   Filter:=Q(UTF8Lower(Copy(Search,1,100)));
@@ -434,16 +434,25 @@ begin
     Controls:='SELECT NULL AS uid,0 AS paused WHERE 0';
     if CollectionTable(Db,'activityNotificationControls',Raw,Jobs) then
       Controls:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_type(_ferretdb_sjson,''$.paused'')=''true'' AS paused FROM '+Jobs;
-    Sql:='WITH controls AS ('+Controls+'), intents AS ('+
+    Jobs:='SELECT NULL AS uid,NULL AS expires WHERE 0';
+    if CollectionTable(Db,'activityNotificationLeases',Raw,CellTable) then
+      Jobs:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,'+
+        'json_extract(_ferretdb_sjson,''$.expiresAt'') AS expires FROM '+CellTable;
+    Activities:='SELECT NULL AS uid WHERE 0';
+    if CollectionTable(Db,'activities',Raw,CellTable) then
+      Activities:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid FROM '+CellTable;
+    Sql:='WITH controls AS ('+Controls+'), leases AS ('+Jobs+'), activities AS ('+Activities+'), intents AS ('+
       'SELECT json_extract(_ferretdb_sjson,''$._id'') AS uid,json_extract(_ferretdb_sjson,''$.state'') AS state,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity._id''),json_extract(_ferretdb_sjson,''$.activityId'')) AS activity,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.boardId''),json_extract(_ferretdb_sjson,''$.boardId'')) AS board,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.cardId''),json_extract(_ferretdb_sjson,''$.cardId'')) AS card,'+
       'COALESCE(json_extract(_ferretdb_sjson,''$.activity.createdAt''),json_extract(_ferretdb_sjson,''$.createdAt'')) AS created FROM '+Tbl+') '+
       'SELECT i.uid,i.activity,i.board,i.card,strftime(''%Y-%m-%dT%H:%M:%fZ'',i.created/1000.0,''unixepoch''),'+
-      'CASE WHEN i.state=''cancelled'' THEN ''cancelled'' WHEN c.paused THEN ''paused'' ELSE ''pending'' END,'+
+      'CASE WHEN i.state=''cancelled'' THEN ''cancelled'' '+
+      'WHEN l.expires>CAST((julianday(''now'')-2440587.5)*86400000 AS INTEGER) THEN ''processing'' '+
+      'WHEN NOT EXISTS(SELECT 1 FROM activities a WHERE a.uid=i.activity) THEN ''missing'' ELSE ''pending'' END,'+
       'CASE WHEN c.paused OR i.state=''cancelled'' THEN ''yes'' ELSE ''no'' END FROM intents i '+
-      'LEFT JOIN controls c ON c.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
+      'LEFT JOIN controls c ON c.uid=i.uid LEFT JOIN leases l ON l.uid=i.uid WHERE i.state IN (''pending'',''cancelled'') AND (instr(lower(i.uid),'+Filter+')>0 OR instr(lower(i.activity),'+Filter+')>0 OR '+
       'instr(lower(i.board),'+Filter+')>0 OR instr(lower(i.card),'+Filter+')>0) ORDER BY i.uid';
   end;
   Result:=Db.Query(Sql+' LIMIT '+IntToStr(Limit)+' OFFSET '+IntToStr(Offset)+';');
@@ -471,7 +480,7 @@ end;
 
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 const PageSize=10;
-var Header,Dataset,Heading,Prefix,Link:string; Rows:TWLRows; Columns:TStringArray; I,J:Integer;
+var Header,Dataset,Heading,Prefix,Link,Value:string; Rows:TWLRows; Columns:TStringArray; I,J:Integer;
   function PageLink(Target:Integer):string;
   begin
     Result:='/admin/problems/recovery?'+Prefix+'Search='+HTTPEncode(Search)+'&amp;'+Prefix+
@@ -499,7 +508,18 @@ begin
   for I:=0 to Min(High(Rows),PageSize-1) do
   begin
     Result:=Result+'<tr>';
-    for J:=0 to High(Rows[I]) do Result:=Result+'<td>'+HtmlEncode(Rows[I][J])+'</td>';
+    for J:=0 to High(Rows[I]) do
+    begin
+      Value:=Rows[I][J];
+      if (not Email) and (J=5) then
+        case Value of
+          'missing': Value:=Words.Text('activity-recovery-status-missing','Original activity is missing');
+          'processing': Value:=Words.Text('activity-recovery-status-processing','Delivery reservation active');
+          'pending': Value:=Words.Text('activity-recovery-status-pending','Pending delivery');
+          'cancelled': Value:=Words.Text('activity-recovery-status-cancelled','Activity notification delivery is cancelled.');
+        end;
+      Result:=Result+'<td>'+HtmlEncode(Value)+'</td>';
+    end;
     Result:=Result+'</tr>';
   end;
   Result:=Result+'</tbody></table>';
