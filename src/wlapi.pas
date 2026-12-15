@@ -23604,8 +23604,18 @@ begin
     if Names[i]='board_members' then for j:=0 to High(Members) do AddId(Watchers,Members[j])
     else if Names[i]='board_assignees' then
       AddRows(Watchers,Db.Query('SELECT DISTINCT a.userId FROM card_assignees a JOIN cards c ON c.id=a.cardId WHERE c.boardId='+QuotedStr(BoardId)+';'))
-    else if Names[i]='card_members' then AddRows(Watchers,Db.Query('SELECT userId FROM card_members WHERE cardId='+QuotedStr(CardId)+';'))
-    else if Names[i]='card_assignees' then AddRows(Watchers,Db.Query('SELECT userId FROM card_assignees WHERE cardId='+QuotedStr(CardId)+';'))
+    else if (Names[i]='card_members') or (Names[i]='card_assignees') then
+    begin
+      if RemovedCard=nil then
+        AddRows(Watchers,Db.Query('SELECT userId FROM '+Names[i]+' WHERE cardId='+QuotedStr(CardId)+';'))
+      else
+      begin
+        Arr:=RemovedCard.Find(Copy(Names[i],6,Length(Names[i])));
+        if Arr is TJSONArray then
+          for j:=0 to TJSONArray(Arr).Count-1 do
+            if TJSONArray(Arr).Items[j] is TJSONString then AddId(Watchers,TJSONArray(Arr).Items[j].AsString);
+      end;
+    end
     else
     begin
       R:=Db.Query('SELECT id FROM users WHERE username='+QuotedStr(Names[i])+';');
