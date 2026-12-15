@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The same-board mirror label test passed three consecutive times without retries in macOS WebKit. It adds a label through the source card editor, verifies it appears on the mirror, and removes it through the mirror editor. [Shared test](https://github.com/wekan/weddy/commit/01fbc50c331d3b160f96a7bf8bd596eb2f120fcd).
+
 - All three shared Office attachment tests passed without retries in macOS WebKit with the viewer assets staged. Uploaded DOCX, XLSX, and PPTX files opened in the Office overlay.
 
 - The global search and board import icons render in the board header. All 12 shared Chromium viewport cases passed without retries, checking header visibility and horizontal overflow from phone to large touchscreen layouts.
