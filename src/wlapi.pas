@@ -16490,7 +16490,7 @@ begin
   end;
 end;
 
-function TodoTxtImport(const Source:TJSONData):TJSONObject;
+function TodoTxtImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
 var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases:TJSONArray;
   Lines,Words:TStringArray;
   Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint:string;
@@ -16608,6 +16608,7 @@ begin
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
           if (Key='release') and (Value<>'') and (Pos(':',Value)=0) then
           begin
+            if not IncludeScrum then Continue;
             Sprint:=PlanningName(Value);
             if Sprint<>'' then
             begin
@@ -16636,7 +16637,7 @@ begin
         if Priority<>'' then AddLabel('priority:'+Priority);
         Card.Add('title',Title); Card.Add('listId',Stage);
         Sprint:=PlanningName(Seen.Values['sprint']);
-        if Sprint<>'' then
+        if IncludeScrum and (Sprint<>'') then
         begin
           Card.Add('todotxtSprint',Sprint);
           AddRecord(Sprints,Sprint);
@@ -20679,7 +20680,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['asana','pivotal','taiga','linear','gitlab']) and (Args.Count=3) and
+  if MatchStr(Args.Items[2].AsString,['asana','pivotal','taiga','linear','gitlab','todotxt']) and (Args.Count=3) and
     (TJSONObject(Args.Items[1]).Find('importFields')<>nil) then
   begin
     try
@@ -20689,6 +20690,7 @@ begin
         'taiga': Doc:=TaigaImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
         'gitlab': Doc:=IssueImport(Args.Items[0],'gitlab',OpenProjectFieldSelected(Options,'scrum'));
         'linear': Doc:=TaskExportCsvImport(Args.Items[0],'linear',OpenProjectFieldSelected(Options,'scrum'));
+        'todotxt': Doc:=TodoTxtImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
         else Doc:=AsanaImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
       end;
     except
@@ -20808,6 +20810,17 @@ begin
         Exit;
       end;
     end;
+  end;
+  if (Args.Items[2].AsString='todotxt') and (Args.Count=4) and (Args.Items[3] is TJSONObject) then
+  begin
+    try
+      Doc:=TodoTxtImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True));
+    except
+      on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end;
+    end;
+    try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','todotxt',nil,nil,False,Doc);
+    finally Doc.Free; end;
+    Exit;
   end;
   if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then

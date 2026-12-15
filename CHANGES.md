@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The todo.txt import form lets users omit Scrum assignments. The shared macOS WebKit tests passed on both apps and verified that deselecting Scrum preserves the task and due date while omitting sprint and release assignments and their records. [Tests](https://github.com/wekan/weddy/commit/c11b3e20b60d508f7153193350125ab0dd674171).
+
 - The shared macOS WebKit todo.txt test passed on both apps and verified that deselecting Scrum removes sprint and release tokens, and that cancelled releases and releases from other boards are omitted without changing the order of eligible releases. [Test](https://github.com/wekan/weddy/commit/4ce1fb467f1b83d0f82586553acef97040970a4a).
 
 - todo.txt imports and exports preserve multiple release assignments in order using repeated `release:<name>` tokens. The shared macOS WebKit round-trip test passed on both apps and verified that repeated names are deduplicated and the first release remains primary. [Test](https://github.com/wekan/weddy/commit/16f8bbbdeaa9353ed7d29392b21fc06d2957cfdc).
