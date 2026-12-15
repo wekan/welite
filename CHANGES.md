@@ -1,6 +1,6 @@
 # ChangeLog
 
-- Read-only exported-board previews align column headings to the right in Arabic and to the left in English. The HTTP suite verified the corner and list headings with both SQLite backends.
+- Read-only exported-board previews align column headings to the right in Arabic and to the left in English. The HTTP suite verified the corner and list headings with both SQLite backends. macOS WebKit verified the rendered headings at 320 by 480 with JavaScript disabled and no cookies.
 
 - The read-only grain board corner heading now follows the page direction along with the list headings. macOS WebKit verified all column headings in Arabic and English at 320 by 480 on both SQLite backends.
 

@@ -198,6 +198,15 @@ async function check() {
 
       await page.goto(start.href);
       await page.locator('a[href*="archive=Example"][href*="board.zip"]').first().click();
+      const arabicExport = await headingAlignments();
+      assert.equal(arabicExport.length, 3);
+      assert.deepEqual(arabicExport, ['right', 'right', 'right']);
+      const exportBoardURL = new URL(page.url());
+      exportBoardURL.searchParams.set('lang', 'en');
+      await page.goto(exportBoardURL.href);
+      assert.deepEqual(await headingAlignments(), ['left', 'left', 'left']);
+      exportBoardURL.searchParams.set('lang', 'ar');
+      await page.goto(exportBoardURL.href);
       await page.locator('a[href*="card=export-card"]').first().click();
       const exportPicker = page.locator('form[action="/wekan/archive"]').filter({ has: page.locator('select[name="lang"]') });
       await exportPicker.locator('select').selectOption('en');
