@@ -235,6 +235,22 @@ async function check() {
       assert.equal(exportQuery.get('card'), 'export-card');
       assert.equal(await page.locator('html').getAttribute('lang'), 'en');
       assert.match(await page.locator('h1').last().textContent(), /Export card/);
+
+      const missingMemberURL = new URL(page.url());
+      missingMemberURL.searchParams.set('member', 'Missing & notes.txt');
+      missingMemberURL.searchParams.set('lang', 'ar');
+      assert.equal((await page.goto(missingMemberURL.href)).status(), 404);
+      await exportPicker.locator('select').selectOption('en');
+      const [missingMemberResponse] = await Promise.all([
+        page.waitForNavigation(),
+        exportPicker.locator('input[type="submit"]').click(),
+      ]);
+      assert.equal(missingMemberResponse.status(), 404);
+      const missingMemberQuery = new URL(page.url()).searchParams;
+      for (const key of ['archive', 'card', 'member']) {
+        assert.equal(missingMemberQuery.get(key), missingMemberURL.searchParams.get(key));
+      }
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
       await page.goto(start.href);
       const [missing] = await Promise.all([
         page.waitForNavigation(),
