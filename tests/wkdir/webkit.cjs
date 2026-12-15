@@ -73,6 +73,12 @@ async function check() {
       assert.match(await textPreview.textContent(), /^Preview boundary /);
       const textBounds = await textPreview.boundingBox();
       assert.ok(textBounds && textBounds.x >= 0 && textBounds.x + textBounds.width <= 320);
+      const dimensions = await textPreview.evaluate(preview => ({
+        visible: preview.clientWidth,
+        content: preview.scrollWidth,
+      }));
+      assert.ok(dimensions.visible > 0 && dimensions.content <= dimensions.visible, JSON.stringify(dimensions));
+
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {
