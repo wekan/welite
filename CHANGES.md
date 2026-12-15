@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that moving a card to another list from Board Table updates its saved destination and preserves the current search. [Shared test](https://github.com/wekan/weddy/commit/5be32acf04e944c9884bd05015f6ff15676f97c5).
+
 - The shared macOS WebKit test verified that Board Table creates a card in the selected list and swimlane and preserves the current table search. [Shared test](https://github.com/wekan/weddy/commit/f422baa7d762928309e1b894463447514ce07f85).
 
 - The shared macOS WebKit test verified that Board Table preserves the selected label filter and title sort while opening and closing a card, and restores hidden rows when the filter is cleared. [Shared test](https://github.com/wekan/weddy/commit/0358bbeef2a463a4cf7f4b691b30dead5d19cf86).
