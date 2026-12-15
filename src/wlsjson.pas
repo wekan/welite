@@ -175,7 +175,7 @@ begin
   Result:=True;
 end;
 function ScalarFits(Value,Schema:TJSONData):Boolean;
-var Name,Text:string;Number:Int64;i:Integer;Extra:TJSONData;
+var Name,Text:string;Number:Int64;Bits:QWord;i:Integer;Extra:TJSONData;
 begin
   Result:=False;if Value=nil then Exit;Name:=Kind(Schema);
   case Name of
@@ -183,8 +183,25 @@ begin
     'bool':Result:=Value.JSONType=jtBoolean;
     'string':Result:=Value.JSONType=jtString;
     'double':
-      if Value.JSONType=jtNumber then Result:=not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat)
-      else if Value.JSONType=jtString then Result:=(Value.AsString='NaN') or (Value.AsString='Infinity') or (Value.AsString='-Infinity');
+      begin
+        Extra:=Field(Schema,'bits');
+        if Extra<>nil then
+        begin
+          if not (Extra is TJSONString) then Exit;
+          Text:=Extra.AsString;
+          if (Length(Text)<>16) then Exit;
+          for i:=1 to Length(Text) do
+            if not (Text[i] in ['0'..'9','a'..'f','A'..'F']) then Exit;
+          if not TryStrToQWord('$'+Text,Bits) then Exit;
+          if Bits=(QWord(1) shl 63) then
+            Result:=(Value.JSONType=jtNumber) and (Value.AsFloat=0)
+          else
+            Result:=((Bits and QWord($7fffffffffffffff))>QWord($7ff0000000000000)) and
+              (Value.JSONType=jtString) and (Value.AsString='NaN');
+        end
+        else if Value.JSONType=jtNumber then Result:=not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat)
+        else if Value.JSONType=jtString then Result:=(Value.AsString='NaN') or (Value.AsString='Infinity') or (Value.AsString='-Infinity');
+      end;
     'date','long':Result:=SignedInteger(Value,Number);
     'int':Result:=SignedInteger(Value,Number) and (Number>=Low(LongInt)) and (Number<=High(LongInt));
     'timestamp':Result:=UnsignedInteger(Value);
@@ -237,7 +254,8 @@ begin
     if TJSONObject(Schema).Names[i]<>'t' then
     begin
       if (TJSONObject(Schema).Names[i]<>'$s') and (TJSONObject(Schema).Names[i]<>'i') and
-        (TJSONObject(Schema).Names[i]<>'o') and (TJSONObject(Schema).Names[i]<>'s') then Invalid;
+        (TJSONObject(Schema).Names[i]<>'o') and (TJSONObject(Schema).Names[i]<>'s') and
+        not ((Name='double') and (TJSONObject(Schema).Names[i]='bits')) then Invalid;
     end;
   if Name='object' then
   begin

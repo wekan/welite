@@ -1,5 +1,7 @@
 # ChangeLog
 
+- WeLite accepts FerretDB double metadata for negative zero and NaN payloads when the bits match the stored value. The FerretDB oracle and linked SQLite tests passed, and the live root suite passed the board update that previously failed before reaching a separate String Template storage mismatch.
+
 - The HTML4 sign-in and registration language picker caps its width at the available space. The macOS embedded HTTP suite verified the width rule on linked and CLI SQLite. macOS WebKit verified that the sign-in and local registration pickers fit at 320 by 480 and switch from Arabic to Finnish with JavaScript disabled and no cookies on both backends.
 
 - HTML5 language menu labels identify their own language and reading direction. The macOS embedded suite verified Afrikaans and Arabic labels on linked and CLI SQLite. The [shared browser tests](https://github.com/wekan/weddy/commit/55e5f2dd15a14284fceaf0a7da7eb07ff37a1b1f) verified Brazilian English, Hebrew and Afrikaans labels in both menu directions in macOS WebKit and Chromium.
