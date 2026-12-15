@@ -12,11 +12,13 @@ async function check() {
   const upstream = new URL(process.argv[2]);
   const proxy = http.createServer((request, response) => {
     // Match the fixture's admin host and session user agent without forwarding cookies.
-    const headers = { host: 'admin', 'user-agent': 'Welite-test' };
+    const target = new URL(request.url, upstream);
+    const host = target.pathname === '/sign-up' ? 'localhost' : 'admin';
+    const headers = { host, 'user-agent': 'Welite-test' };
     for (const name of ['content-type', 'content-length']) {
       if (request.headers[name]) headers[name] = request.headers[name];
     }
-    const upstreamRequest = http.request(new URL(request.url, upstream), {
+    const upstreamRequest = http.request(target, {
       method: request.method, headers,
     }, result => {
       const headers = { ...result.headers };
@@ -40,19 +42,21 @@ async function check() {
       const page = await context.newPage();
       const start = new URL(upstream);
       start.port = proxy.address().port;
-      await page.goto(new URL('/sign-in?ui=html4&lang=ar', start).href);
-      const authPicker = page.locator('form[action="/sign-in"]').filter({ has: page.locator('select[name="lang"]') });
-      const languageSelect = authPicker.locator('select');
-      assert.equal(await languageSelect.inputValue(), 'ar');
-      const authBounds = await languageSelect.boundingBox();
-      assert.ok(authBounds && authBounds.x >= 0 && authBounds.width > 0 && authBounds.x + authBounds.width <= viewport.width);
-      await languageSelect.selectOption('fi');
-      await Promise.all([
-        page.waitForNavigation(),
-        authPicker.locator('input[type="submit"]').click(),
-      ]);
-      assert.equal(await page.locator('html').getAttribute('lang'), 'fi');
-      assert.equal(await languageSelect.inputValue(), 'fi');
+      for (const route of ['/sign-in', '/sign-up']) {
+        await page.goto(new URL(route + '?ui=html4&lang=ar', start).href);
+        const authPicker = page.locator('form[action="' + route + '"]').filter({ has: page.locator('select[name="lang"]') });
+        const languageSelect = authPicker.locator('select');
+        assert.equal(await languageSelect.inputValue(), 'ar');
+        const authBounds = await languageSelect.boundingBox();
+        assert.ok(authBounds && authBounds.x >= 0 && authBounds.width > 0 && authBounds.x + authBounds.width <= viewport.width);
+        await languageSelect.selectOption('fi');
+        await Promise.all([
+          page.waitForNavigation(),
+          authPicker.locator('input[type="submit"]').click(),
+        ]);
+        assert.equal(await page.locator('html').getAttribute('lang'), 'fi');
+        assert.equal(await languageSelect.inputValue(), 'fi');
+      }
       await page.goto(start.href);
       const overviewPicker = page.locator('form[action="/wekan"] select[name="lang"]');
       assert.equal(await overviewPicker.inputValue(), 'ar');
