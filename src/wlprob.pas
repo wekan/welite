@@ -1169,7 +1169,7 @@ begin
       Guard:=Guard+' AND EXISTS(SELECT 1 FROM board_members m WHERE m.userId=users.id AND m.boardId='+Q(BoardId)+
         ' AND m.isActive=1 AND ((COALESCE(m.isReadAssignedOnly,0)=0 AND COALESCE(m.isNormalAssignedOnly,0)=0'+
         ' AND COALESCE(m.isCommentAssignedOnly,0)=0) OR EXISTS(SELECT 1 FROM card_assignees a JOIN cards c ON c.id=a.cardId'+
-        ' WHERE a.userId=users.id AND c.id='+Q(CardId)+' AND c.boardId='+Q(BoardId)+')))'+
+        ' WHERE a.userId=users.id AND c.id='+Q(CardId)+' AND c.boardId='+Q(BoardId)+' AND c.deletedAt IS NULL)))'+
         ' AND NOT EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId IS NOT '+Q(BoardId)+')'+
         ' AND NOT EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId IS NOT '+Q(BoardId)+')';
     if Recipient.Booleans['tray'] then
