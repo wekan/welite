@@ -1,5 +1,7 @@
 # ChangeLog
 
+- WeLite passed all 70 shared board drag-settings tests in macOS WebKit on linked SQLite, without retries. The suite covered 67 locales, board permissions, and checklist dragging with desktop handles enabled and disabled. [Shared spec](https://github.com/wekan/weddy/commit/c5b3020).
+
 - The shared macOS WebKit tests verified that disabled checklist items stay in order on minicards and opened cards, with desktop drag handles enabled or disabled. Re-enabling dragging restored reordering in the opened card. [Shared test](https://github.com/wekan/weddy/commit/c5b3020).
 
 - The shared macOS WebKit tests in English and Kurdish verified that board drag settings persist independently after reload and that disabling card dragging is reflected in the rendered board. [Shared test fix](https://github.com/wekan/wekan/commit/b0169025ff8161543c5c8189687b8e8760169c4b).
