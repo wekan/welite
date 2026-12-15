@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only avatar streams now support HTTP byte ranges. The macOS HTTP suite verified that a range request on a nested grain avatar returned the PNG signature and correct Content-Range with linked and CLI SQLite.
+
 - Read-only board export member downloads now support HTTP byte ranges. The macOS HTTP suite verified that a suffix request returned the last five bytes and the correct Content-Range with linked and CLI SQLite.
 
 - Read-only attachment downloads from grain archives now support HTTP byte ranges. The macOS HTTP suite verified partial content, an out-of-range response and a full download when If-Range cannot be validated, with linked and CLI SQLite.

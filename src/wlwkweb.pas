@@ -1557,7 +1557,7 @@ begin
       if Grid <> nil then
       begin
         FreeAndNil(P.Words);
-        SendStoredStream(aResponse, Grid, WKStr(Doc, 'name'), '');
+        SendStoredStream(aResponse, Grid, WKStr(Doc, 'name'), '', aRequest);
         Exit;
       end;
       if Found = '' then

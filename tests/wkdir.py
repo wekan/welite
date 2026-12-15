@@ -758,6 +758,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
         assert status == 200 and payload == wkfix.PNG
         assert request('GET', '/wekan/avatars?' + grain_files + '&avatar=a1')[0] == 404
+        nested_avatar = '/wekan/avatars?' + grain_files.replace('grain-files.zip', 'grain-nested.zip') + '&avatar=a2'
+        status, headers, partial_avatar = request('GET', nested_avatar, extra_headers={'Range': 'bytes=0-7'})
+        assert status == 206 and partial_avatar == wkfix.PNG[:8]
+        assert headers['Content-Range'] == f'bytes 0-7/{len(wkfix.PNG)}'
+
         for backup in ('grain-wrapped-files.zip', 'grain-nested.zip', 'grain-unicode.zip', 'grain-explicit-directories.zip', 'grain-deflated.zip', 'grain-streamed.zip', 'grain-zip64-members.zip', 'grain-zip64-directory.zip', 'grain-with-comment.zip', 'grain-long-comment.zip'):
             wrapped_avatars = grain_files.replace('grain-files.zip', backup)
             status, _, payload = request('GET', '/wekan/avatars?' + wrapped_avatars + '&avatar=a2')
