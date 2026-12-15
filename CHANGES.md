@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared rename notification test passed in macOS WebKit without retries. Renaming a board, list, or swimlane notified the board watcher once, and submitting the same title again sent no duplicate notification. [Shared test](https://github.com/wekan/weddy/commit/1282f428fcb0144ec82742e6cad08a848a3f2cd3).
+
 - Both shared custom-field notification tests passed in macOS WebKit without retries. They verified that setting and clearing a value through HTML5 or REST notifies the watcher once per change, and that REST rejects an unauthorized write to an admin-only field. [Shared tests](https://github.com/wekan/weddy/commit/1aec2ab9c8e74eb0010234d79a5d418b2daa09ad).
 
 - Eight shared REST notification tests passed in macOS WebKit without retries. They verified notifications for moves within and across boards and for title, description, received, start, due, and end date changes. [Shared tests](https://github.com/wekan/weddy/commit/63ceb0ba32cea38c17df86eb379274c5cb21a151).
