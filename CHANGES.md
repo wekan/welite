@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The HTML4 sign-in and registration language picker caps its width at the available space. The macOS embedded HTTP suite verified the width rule on linked and CLI SQLite.
+- The HTML4 sign-in and registration language picker caps its width at the available space. The macOS embedded HTTP suite verified the width rule on linked and CLI SQLite. macOS WebKit verified that the sign-in picker fits at 320 by 480 and switches from Arabic to Finnish with JavaScript disabled and no cookies on both backends.
 
 - HTML5 language menu labels identify their own language and reading direction. The macOS embedded suite verified Afrikaans and Arabic labels on linked and CLI SQLite. The [shared browser tests](https://github.com/wekan/weddy/commit/55e5f2dd15a14284fceaf0a7da7eb07ff37a1b1f) verified Brazilian English, Hebrew and Afrikaans labels in both menu directions in macOS WebKit and Chromium.
 
