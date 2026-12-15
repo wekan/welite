@@ -1113,9 +1113,7 @@ begin
   begin
     DailyTime:=RecoveryEmailSetting(Db,UserId,BoardId,'dailyTime',[]);
     if DailyTime='' then DailyTime:='08:00';
-    Wall:=(Wall div 86400000)*86400000+RecoveryClockMinute(DailyTime)*60000;
-    Due:=ZoneUTC(Zone,Wall,Stamp);
-    if Due<Stamp then Due:=ZoneUTC(Zone,Wall+86400000);
+    Due:=ZoneNextDaily(Zone,Stamp,RecoveryClockMinute(DailyTime));
   end;
   if (QuietStart>=0) and (QuietEnd>=0) and (QuietStart<>QuietEnd) then
   begin

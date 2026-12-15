@@ -22,6 +22,10 @@ begin
   Check(ZoneWallTime(Eastern,Stamp(11,1,6,30)),Stamp(11,1,1,30),'second occurrence of repeated time');
   Check(ZoneUTC(Eastern,Stamp(11,1,1,30),Stamp(11,1,6,15)),Stamp(11,1,6,30),
     'next delivery during the second occurrence of the hour');
+  Check(ZoneNextDaily(Eastern,Stamp(3,8,6,59),150),Stamp(3,8,7,30),'daily delivery during spring gap');
+  Check(ZoneNextDaily(Eastern,Stamp(3,8,7,31),150),Stamp(3,9,6,30),'daily delivery after spring gap');
+  Check(ZoneNextDaily(Eastern,Stamp(11,1,6,15),90),Stamp(11,1,6,30),'daily delivery during autumn overlap');
+  Check(ZoneNextDaily(Eastern,Stamp(11,1,6,31),90),Stamp(11,2,6,30),'daily delivery after autumn overlap');
   WriteLn('PASS: New York daylight-saving transitions');
   if not ReadZone('Australia/Lord_Howe',LordHowe) then Halt(1);
   Check(ZoneWallTime(LordHowe,Stamp(10,3,15,29)),Stamp(10,4,1,59),'before the half-hour gap');

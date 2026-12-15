@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The timezone suite now exercises the daily scheduler used by Activity Recovery at the New York spring gap and autumn overlap. It verifies the next deadline before and after each transition. The macOS Free Pascal suite passed.
+
 - All five shared Activity Recovery cases passed together in macOS WebKit without retries, with Weddy’s shared worker. They cover localized reports, pagination, aggregate export, administrator access, recipient denial, pause and retry, and confirmed cancellation.
 
 - WeLite now includes the full shared Activity Recovery spec. The manual retry case passed in macOS WebKit with the shared worker. The report shows when delivery is paused, identifies rejected recipients, and verifies that a stored plan queues mail once after recipient access is restored.
