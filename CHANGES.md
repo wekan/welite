@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verified that Jira status names matching JavaScript object properties appear as visible list titles and preserve their Scrum categories. It also checked that the valid issue dependency survives import and unmatched issue references are omitted. [Shared test fix](https://github.com/wekan/wekan/commit/eff52c6780f1b5b345afa4a1753501fdaed2769f).
+
 - All seven shared CSV export tests passed in macOS WebKit without retries. They verified public and private column selection across comma, semicolon, and tab delimiters, private-board access checks, and scoped rows from the export menu. [Shared spec](https://github.com/wekan/weddy/commit/199b589).
 
 - CSV exports can target a list, swimlane, or card. The shared macOS WebKit test verified the selected rows, rejection of an empty scope, the intersection of card and list filters, and the CSV returned by the list export menu. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/ae25e45cda16bfc0b59b1008523d56d672ab6220).
