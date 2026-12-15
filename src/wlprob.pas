@@ -66,7 +66,7 @@ function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): B
 
 implementation
 
-uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt, wlpasswd, wlapi, wlh5;
+uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt, wlpasswd, wlapi, wlh5, wlzone;
 
 {$I tpl/securityreport.inc}
 {$I tpl/passwordlength.inc}
@@ -1019,9 +1019,10 @@ end;
 
 function RecoveryEmailSetting(Db:TWLDb; const UserId,BoardId,Key:string;
   const Valid:array of string):string;
-var Path,Raw,Tbl:string; Rows:TWLRows;
+var Path,Raw,Tbl:string; Rows:TWLRows; Zone:TWLZone;
   function ValidValue(const Value:string):Boolean;
   begin
+    if Key='timezone' then Exit(ReadZone(Value,Zone));
     if Key='dailyTime' then Exit(RecoveryClockMinute(Value)>=0);
     Result:=IndexStr(Value,Valid)>=0;
   end;
@@ -1074,7 +1075,7 @@ end;
 function RecoveryEmailPlan(Db:TWLDb; Activity:TJSONObject; const UserId,Preference:string):TJSONData;
 var Rows:TWLRows; Words:TWLTranslator; Language:TWLLanguage;
   BoardId,CardId,Subject,Body,GroupKey,Grouping,Schedule,DailyTime:string; Job:TJSONObject;
-  Interval,Stamp,Due,Delay:Int64; QuietStart,QuietEnd,Minute:Integer;
+  Interval,Stamp,Due,Delay,Wall:Int64; Zone:TWLZone; QuietStart,QuietEnd,Minute:Integer;
 begin
   BoardId:=Activity.Get('boardId','');
   CardId:=Activity.Get('cardId','');
@@ -1099,19 +1100,22 @@ begin
   Schedule:=RecoveryEmailSetting(Db,UserId,BoardId,'schedule',['immediate','interval','daily']);
   Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
   RecoveryQuietHours(Db,UserId,BoardId,QuietStart,QuietEnd);
+  ReadZone(RecoveryEmailSetting(Db,UserId,BoardId,'timezone',[]),Zone);
+  Wall:=ZoneWallTime(Zone,Stamp);
   Due:=0;
   if Schedule='interval' then
   begin
     Interval:=60000*StrToInt64Def(RecoveryEmailSetting(Db,UserId,BoardId,'intervalMinutes',
       ['5','10','15','30','60','120','240','480','720','1440']),60);
-    Due:=(Stamp div Interval+1)*Interval;
+    Due:=ZoneUTC(Zone,(Wall div Interval+1)*Interval);
   end
   else if Schedule='daily' then
   begin
     DailyTime:=RecoveryEmailSetting(Db,UserId,BoardId,'dailyTime',[]);
     if DailyTime='' then DailyTime:='08:00';
-    Due:=(Stamp div 86400000)*86400000+RecoveryClockMinute(DailyTime)*60000;
-    if Due<Stamp then Inc(Due,86400000);
+    Wall:=(Wall div 86400000)*86400000+RecoveryClockMinute(DailyTime)*60000;
+    Due:=ZoneUTC(Zone,Wall);
+    if Due<Stamp then Due:=ZoneUTC(Zone,Wall+86400000);
   end;
   if (QuietStart>=0) and (QuietEnd>=0) and (QuietStart<>QuietEnd) then
   begin
@@ -1121,13 +1125,14 @@ begin
       if (Delay<=0) or (Delay>High(Int64)-Stamp) then Delay:=30000;
       Due:=Stamp+Delay;
     end;
-    Minute:=(Due mod 86400000) div 60000;
+    Wall:=ZoneWallTime(Zone,Due);
+    Minute:=(Wall mod 86400000) div 60000;
     if ((QuietStart<QuietEnd) and (Minute>=QuietStart) and (Minute<QuietEnd)) or
       ((QuietStart>QuietEnd) and ((Minute>=QuietStart) or (Minute<QuietEnd))) then
     begin
-      Stamp:=(Due div 86400000)*86400000+QuietEnd*60000;
-      if Stamp<Due then Inc(Stamp,86400000);
-      Due:=Stamp;
+      Stamp:=(Wall div 86400000)*86400000+QuietEnd*60000;
+      if Stamp<Wall then Inc(Stamp,86400000);
+      Due:=ZoneUTC(Zone,Stamp);
     end;
   end;
   if Due>0 then Job.Add('deliverAt',Due);

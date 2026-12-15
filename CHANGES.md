@@ -1,5 +1,7 @@
 # ChangeLog
 
+- WeLite uses the configured timezone from host zoneinfo for rebuilt activity email schedules, with UTC as the fallback. Five macOS WebKit tests passed, including daily delivery in Asia/Kolkata and overnight quiet hours in UTC.
+
 - A macOS WebKit test verified that a rebuilt email due at 23:30 UTC is queued for 06:00 UTC the following day when quiet hours run from 22:00 to 06:00.
 
 - WeLite scopes list watchers to the activity board when rebuilding notification plans. Two macOS WebKit tests verified that retry completes when the previous list belongs to another board and still reaches previous-list watchers on the activity board.
