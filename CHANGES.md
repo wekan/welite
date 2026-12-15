@@ -1,5 +1,7 @@
 # ChangeLog
 
+- WeLite now includes the full shared Email Recovery controls spec. The compacted cancellation case passed in macOS WebKit with the shared worker and receipt sweeper enabled. Replaying a compacted cancellation preserves jobs queued later, does not increase the cancellation count, and is denied to ordinary users.
+
 - Five shared Email Recovery cases passed in macOS WebKit with Weddy processing the shared queue. They verified that a slow recipient does not block another recipient, a full SMTP worker pool does not consume retry attempts, and greeting, idle, and total timeouts close their sockets and retain mail for retry. The timeout cases use the worker settings specified by the shared tests.
 
 - The shared macOS WebKit SMTP test passed on both apps. It verified that pause holds new mail, resume delivers it, repeated cancellation preserves later jobs, and a busy control can be retried after the delivery lease clears. [Shared test](https://github.com/wekan/weddy/commit/d6db0dc85972da4b6aa15955343d08629fc3bb6b).
