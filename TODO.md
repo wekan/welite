@@ -239,8 +239,8 @@ so a WeKan link opens the same page in WeLite.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
   Extend repeat coverage beyond the current subject-length and memory budgets.
-  Remaining cases include lazy ranges with more general nullable bodies whose required iterations still exceed
-  the expansion budget and nullable bodies with deeper capture layouts or
+  Extend lazy ranges past the required-iteration expansion budget for nullable
+  sequences beyond the optional fixed-width cases in CHANGES.md. Cover deeper capture layouts or
   alternation beyond the nested optional groups covered in CHANGES.md;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   enqueue mail from the Rules sendEmail action for delivery;

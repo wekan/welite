@@ -1191,5 +1191,7 @@ begin
     'gm','[$<left>/$<inner>/$<right>]',
     '[ccc'+#13#10+'center/ccc'+#13#10+'center/]'+#10+'[aaa'+#10+'left//]'+#10+
     '[ddd'+#13#10+'down/ddd'+#13#10+'down/]'+#10+'[//bbbbb'+#10+'right]');
+  ExpectReplacement(StringOfChar('a',600)+'!',
+    '^(?:(?<last>a{600})?){1200,10000}?!$','','[$<last>]','[]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

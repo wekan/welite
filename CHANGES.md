@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The portable String Template matcher handles lazy ranges whose required count exceeds the expansion budget for optional fixed-width captures. It bounds expansion by the subject length and preserves the empty capture from the final required iteration. Both Pascal harness modes passed.
+
 - The shared macOS WebKit test verified that deeper String Template alternatives clear inactive named captures between global matches across mixed LF and CRLF, on minicards and opened cards in both apps. Both Pascal harness modes passed. [Shared test](https://github.com/wekan/weddy/commit/0001c1fdef3a003c490288695a138c425c273c3a).
 
 - The portable String Template matcher now preserves enclosing and branch-specific captures across nested alternatives with their own variable-width newline delimiters. Both Pascal harness modes and all 30 shared macOS WebKit cases passed. [Shared test](https://github.com/wekan/weddy/commit/17276d8e5d9722e3915a78bd94ee9a616c6a7333).
