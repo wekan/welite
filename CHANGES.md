@@ -1,5 +1,7 @@
 # ChangeLog
 
+- When a card has one comment, its minicard comment count badge exposes the tooltip preview as an accessible description. The linked SQLite HTTP suite verified the preview and count.
+
 - The compact minicard description badge exposes its tooltip text as an accessible description. The linked SQLite HTTP suite verified the accessible name and description.
 
 - Minicard avatars appear in groups with translated Members and Assignees labels for assistive technology. The linked SQLite HTTP suite verified the assignee group label.

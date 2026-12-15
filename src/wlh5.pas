@@ -7056,7 +7056,8 @@ begin
         Shown := StringReplace(Words.Text('card-comments-title', 'This card has %s comment.'), '%s', R[0][0], []);
       Result := Result + '<div class="badge minicard-comment-count" role="img" aria-label="' +
         HtmlAttr(Words.Text('comments', 'Comments') + ': ' + R[0][0]) + '" title="' +
-        HtmlAttr(Shown) + '"><span class="badge-icon badge-comment badge-text">' +
+        HtmlAttr(Shown) + '"' + IfThen(R[0][0] = '1', ' aria-description="' + HtmlAttr(Shown) + '"', '') +
+        '><span class="badge-icon badge-comment badge-text">' +
         '<i class="fa fa-comment-o" aria-hidden="true"></i> ' + E(R[0][0]) + '</span></div>';
     end;
   end;

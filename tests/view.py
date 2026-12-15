@@ -3762,6 +3762,14 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardSortingByNumber': False}}])[0] == 200
         assert b'check-list-sort' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardSortingByNumber': True, 'allowsCardSortingByNumberOnMinicard': False}}])[0] == 200
+        with sqlite3.connect(database_paths[0]) as conn:
+            conn.execute('BEGIN')
+            try:
+                conn.execute("UPDATE card_comments SET boardId='preview-fixture-board' WHERE cardId=? AND boardId=? AND text<>'Zebra quartz'", (card_id, board_id))
+                conn.commit()
+                assert b'aria-label="Comments: 1" title="Zebra quartz" aria-description="Zebra quartz"' in mini()
+            finally:
+                conn.execute("UPDATE card_comments SET boardId=? WHERE cardId=? AND boardId='preview-fixture-board'", (board_id, card_id))
         assert re.search(rb'minicard-comment-count" role="img" aria-label="Comments: [1-9][0-9]*"', mini())
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCommentCountOnMinicard': False}}])[0] == 200
         assert b'minicard-comment-count' not in mini()
