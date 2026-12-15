@@ -584,7 +584,7 @@ end;
 
 function ControlEmailRecovery(Db:TWLDb; const Actor:string; Args:TJSONObject; out Answer:string):Integer;
 var Recipient,Action,RequestId,Raw,UserTbl,ControlRaw,ControlTbl,CommandRaw,CommandTbl,
-  LeaseTbl,JobTbl,Scope,Guard,Previous,CommandScope,Sql,Value,StampText,JobValue,JobState,JobScope,Hints:string;
+  LeaseTbl,LeaseQuery,JobTbl,Scope,Guard,Previous,CommandScope,Sql,Value,StampText,JobValue,JobState,JobScope,Hints:string;
   Rows,Jobs:TWLRows; Job:TWLRow; Doc:TJSONObject; Identity:TJSONArray; IdentityHash:string; Stamp,Generation:Int64; C:Char;
   function Fail(Code:Integer; const Reason:string):Integer;
   begin
@@ -641,9 +641,13 @@ begin
   Guard:='EXISTS(SELECT 1 FROM '+UserTbl+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(Actor)+
     ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')'+
     ' AND NOT EXISTS(SELECT 1 FROM '+CommandTbl+' WHERE '+CommandScope+')';
+  LeaseQuery:='';
   if CollectionTable(Db,'notificationEmailLeases',Raw,LeaseTbl) then
-    Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+LeaseTbl+' WHERE '+Scope+
-      ' AND json_extract(_ferretdb_sjson,''$.expiresAt'')>'+StampText+')';
+  begin
+    LeaseQuery:='SELECT 1 FROM '+LeaseTbl+' WHERE '+Scope+
+      ' AND json_extract(_ferretdb_sjson,''$.expiresAt'')>'+StampText;
+    Guard:=Guard+' AND NOT EXISTS('+LeaseQuery+')';
+  end;
   Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+ControlTbl+' WHERE '+Scope+' LIMIT 2;');
   if Length(Rows)>1 then Exit(Fail(409,'email-recovery-failed'));
   Previous:='';
@@ -736,6 +740,8 @@ begin
   if not Db.Exec('BEGIN IMMEDIATE; '+Sql+' COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
+    if (LeaseQuery<>'') and (Length(Db.Query(LeaseQuery+' LIMIT 1;'))>0) then
+      Exit(Fail(409,'email-recovery-busy'));
     Exit(Fail(409,'email-recovery-failed'));
   end;
   Result:=Success('completed');
@@ -1128,7 +1134,8 @@ begin
   if Page>1 then Result:=Result+'<a class="js-table-page-prev" href="'+PageLink(Page-1)+'">'+HtmlEncode(Words.Text('previous','Previous'))+'</a>';
   if Page<LastPage then Result:=Result+'<a class="js-table-page-next" href="'+PageLink(Page+1)+'">'+HtmlEncode(Words.Text('next','Next'))+'</a>';
   if Email then Result:=Result+'<p class="js-welite-email-control-error" role="alert" hidden data-message="'+
-    HtmlAttr(Words.Text('email-recovery-failed','The operation could not be confirmed. Refresh the queue and retry the same action if needed.'))+'"></p>'
+    HtmlAttr(Words.Text('email-recovery-failed','The operation could not be confirmed. Refresh the queue and retry the same action if needed.'))+'" data-busy="'+
+    HtmlAttr(Words.Text('email-recovery-busy','A delivery or another queue operation is in progress. Refresh and retry shortly.'))+'"></p>'
   else Result:=Result+'<p class="js-welite-activity-control-error" role="alert" hidden data-message="'+
     HtmlAttr(Words.Text('activity-recovery-control-failed','Could not update delivery. Refresh and try again.'))+'"></p>';
   Result:=Result+'</section>';

@@ -6512,8 +6512,8 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       requestId: button.dataset.requestId
     }).then(function () {
       window.location.reload();
-    }, function () {
-      error.textContent = error.dataset.message;
+    }, function (failure) {
+      error.textContent = failure && failure.error === 'email-recovery-busy' ? error.dataset.busy : error.dataset.message;
       error.hidden = false;
       button.disabled = false;
     });

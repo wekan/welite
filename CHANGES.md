@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Email Recovery explains when an active delivery lease blocks a queue action. The shared WebKit regression verified that an administrator can retry the same resume action after the worker releases the lease. [Shared test](https://github.com/wekan/weddy/commit/c7dd7b5f5e751f0da19fe279546c5b5e3ce727c3).
+
 - Shared macOS WebKit coverage verified that an administrator can resume delivery for a paused recipient with an empty email queue. The row disappears after resuming and the action creates no email job. [Shared test](https://github.com/wekan/weddy/commit/1eb3dca543ff0030eb6cb32f074c10d6157b6bc5).
 
 - Email Recovery shows the last recorded pause, resume, retry or cancellation beside its timestamp. The macOS WebKit regression verified the cancellation label. [Shared test](https://github.com/wekan/weddy/commit/a8e322f11d71db46af5f52e663168a71c683f209).
