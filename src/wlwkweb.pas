@@ -272,7 +272,7 @@ begin
     if Param(Request, Key) <> '' then
       Result := Result + '<input type="hidden" name="' + Key + '" value="' +
       HtmlAttr(Param(Request, Key)) + '">';
-  Result := Result + '<label>' + W(P, 'language', 'Language') + ' <select name="lang">';
+  Result := Result + '<label>' + W(P, 'language', 'Language') + ' <select name="lang" style="max-width:100%">';
   for I := 0 to LanguageCount - 1 do
   begin
     Language := LanguageAt(I);

@@ -32,6 +32,9 @@ async function check() {
       await page.goto(start.href);
       const overviewPicker = page.locator('form[action="/wekan"] select[name="lang"]');
       assert.equal(await overviewPicker.inputValue(), 'ar');
+      const pickerBounds = await overviewPicker.boundingBox();
+      assert.ok(pickerBounds && pickerBounds.width > 0 && pickerBounds.x >= 0 &&
+        pickerBounds.x + pickerBounds.width <= 320, JSON.stringify(pickerBounds));
       await overviewPicker.selectOption('en');
       await Promise.all([
         page.waitForNavigation(),
