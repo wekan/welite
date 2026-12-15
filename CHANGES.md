@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All three shared Office attachment tests passed without retries in macOS WebKit with the viewer assets staged. Uploaded DOCX, XLSX, and PPTX files opened in the Office overlay.
+
 - The global search and board import icons render in the board header. All 12 shared Chromium viewport cases passed without retries, checking header visibility and horizontal overflow from phone to large touchscreen layouts.
 
 - With desktop drag handles disabled, the open-card caret supports mouse and touch dragging while a tap still collapses the card. All three shared Chromium window-drag tests passed without retries, including handle mode and popup dragging. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/b7359601a37bbbedc2ec9ec37672fe96f8501168).
