@@ -6797,11 +6797,13 @@ begin
       end;
     end;
     if Line <> '' then Result := Result +
-      '<div class="minicard-swimlane-name"><i class="fa fa-list-alt"></i> ' + E(Line) + '</div>';
+      '<div class="minicard-swimlane-name" role="img" aria-label="' +
+      HtmlAttr(Words.Text('swimlane', 'Swimlane') + ': ' + Line) + '"><i class="fa fa-list-alt" aria-hidden="true"></i> ' + E(Line) + '</div>';
   end;
   Piece('swimlaneName');
   if ListTitle <> '' then
-    Result := Result + '<div class="minicard-list-name"><i class="fa fa-list"></i> ' + E(ListTitle) + '</div>';
+    Result := Result + '<div class="minicard-list-name" role="img" aria-label="' +
+      HtmlAttr(Words.Text('list', 'List') + ': ' + ListTitle) + '"><i class="fa fa-list" aria-hidden="true"></i> ' + E(ListTitle) + '</div>';
   Piece('showLists');
   Line := '';
   for n := 0 to High(Shows.DateOrder) do

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicard list and swimlane names expose their translated context to assistive technology. The linked SQLite view suite passed.
+
 - Minicard locations and last activity expose their translated names and displayed values to assistive technology. The linked SQLite view suite passed.
 
 - Minicard dates expose the translated field name and displayed date to assistive technology. The linked SQLite view suite verified editable and read-only due dates.

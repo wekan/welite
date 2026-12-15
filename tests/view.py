@@ -3716,7 +3716,10 @@ def http_checks(server, tmp, backend):
         board_db('DELETE FROM board_labels WHERE boardId=? AND id=?', board_id, 'ltest1')
         assert b'minicard-swimlane-name' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsSwimlaneNameOnMinicard': True}}])[0] == 200
-        assert b'minicard-swimlane-name' in mini()
+        assert b'aria-label="Swimlane: ' in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsShowListsOnMinicard': True}}])[0] == 200
+        assert b'aria-label="List: ' in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsShowListsOnMinicard': False}}])[0] == 200
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsSwimlaneNameOnMinicard': False}}])[0] == 200
         assert b'check-list-sort' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardSortingByNumberOnMinicard': True}}])[0] == 200
