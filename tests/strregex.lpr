@@ -1171,5 +1171,11 @@ begin
   ExpectReplacement('start'+#13#10+'aaa'+#10+'missing',
     '^start\R(?<outer>(?<left>a{2,4})|(?<right>b{3,5}))\Rend$','gm','[$<outer>/$<left>/$<right>]',
     'start'+#13#10+'aaa'+#10+'missing');
+  ExpectReplacement('A'+#10,'^[[:alpha:]x]\R$','','matched','matched');
+  ExpectReplacement(']'+#13+#10,'^[]x]\R$','','matched','matched');
+  ExpectReplacement('A'+#10,'^[^]x]\R$','','matched','matched');
+  ExpectFallback('R','[[:alpha:]\R]','','matched');
+  ExpectFallback('R','[]\R]','','matched');
+  ExpectFallback('R','[^]\R]','','matched');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

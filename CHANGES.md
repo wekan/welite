@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template regressions verify that `\R` matches after POSIX character classes and classes beginning with a literal closing bracket, and is rejected inside those classes. Both Pascal harness modes passed.
+
 - The shared macOS WebKit test verified a 1,200-character String Template capture between mixed CRLF and LF delimiters on minicards and opened cards. [Shared test](https://github.com/wekan/weddy/commit/931eaaebb8cd98494b52312b151a7107a19cf8ec).
 
 - The portable String Template matcher preserves enclosing and branch-specific named captures when nested alternatives share variable-width newline delimiters (`\R`). Both Pascal harness modes verified mixed LF and CRLF input and preservation of unmatched input. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/67c0de07d6f31fa784f1a8c692b0264f1f0de817).
