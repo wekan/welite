@@ -119,13 +119,54 @@ begin
   finally Fields.Free; end;
 end;
 
+procedure AddTextPlanning(Lines:TStrings; Card,SprintNames,ReleaseNames:TJSONObject;
+  ReleaseIds:TStringList; const Indent:string);
+var Planning:TJSONObject; AssignedReleases:TJSONArray; ReleaseName,ReleaseId:string; J:Integer;
+begin
+  Planning:=Card.Get('scrum',TJSONObject(nil));
+  if Planning<>nil then
+  begin
+    ReleaseName:=SprintNames.Get(Planning.Get('sprintId',''),'');
+    if ReleaseName<>'' then
+      Lines.Add(Indent+'Sprint: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:sprint -->');
+    ReleaseIds.Clear;
+    ReleaseId:=Planning.Get('releaseId','');
+    if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
+    AssignedReleases:=Planning.Get('releaseIds',TJSONArray(nil));
+    if AssignedReleases<>nil then
+      for J:=0 to AssignedReleases.Count-1 do
+        if (AssignedReleases.Items[J] is TJSONString) and
+           (ReleaseIds.IndexOf(AssignedReleases.Strings[J])<0) then
+          ReleaseIds.Add(AssignedReleases.Strings[J]);
+    for ReleaseId in ReleaseIds do
+    begin
+      ReleaseName:=ReleaseNames.Get(ReleaseId,'');
+      if ReleaseName<>'' then
+        Lines.Add(Indent+'Release: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:release -->');
+    end;
+  end;
+end;
+
+function ExportTextReleaseNames(Board:TJSONObject):TJSONObject;
+var Releases:TJSONArray; Release:TJSONObject; I:Integer;
+begin
+  Result:=TJSONObject.Create;
+  Releases:=Board.Get('scrumReleases',TJSONArray(nil));
+  if Releases<>nil then
+    for I:=0 to Releases.Count-1 do
+    begin
+      Release:=Releases.Objects[I];
+      if Release.Get('_id','')<>'' then Result.Add(Release.Get('_id',''),Release.Get('name',''));
+    end;
+end;
+
 function LeoBoard(Board:TJSONObject):string;
-var Lines,Bodies,Titles:TStringList; ListNames,SprintNames:TJSONObject;
+var Lines,Bodies,Titles,PlanningLines,ReleaseIds:TStringList; ListNames,SprintNames,ReleaseNames:TJSONObject;
   Lists,Cards,Checks,Items,Definitions:TJSONArray;
   Entry,Card,Check,Item:TJSONObject;
   ClosedList:TRegExpr;
   Sequence,I,J,K,N:Integer;
-  Title,ListId,CardId,CheckId,Stamp,NodeId,Description:string;
+  Title,ListId,CardId,CheckId,Stamp,NodeId,Description,Line:string;
   At:TDateTime;
 
   function OpenNode(const Indent, Headline, Timestamp:string; Marked:Boolean):string;
@@ -140,6 +181,9 @@ begin
   Lines:=TStringList.Create; Bodies:=TStringList.Create; Titles:=TStringList.Create;
   ListNames:=TJSONObject.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   ClosedList:=TRegExpr.Create(TerminalList);
   try
     Lines.LineBreak:=#10; Bodies.LineBreak:=#10; Titles.CaseSensitive:=True;
@@ -170,7 +214,14 @@ begin
         CardId:=Card.Get('_id',''); Stamp:='1';
         if TryISO8601ToDate(Card.Get('createdAt',''),At,True) then Stamp:=FormatDateTime('yyyymmddhhnnss',At);
         NodeId:=OpenNode('  ',Card.Get('title',''),Stamp,ClosedList.Exec(Title));
-        Description:=AppendExportSprint(OutlineCardBody(Card,Definitions),Card,SprintNames);
+        Description:=OutlineCardBody(Card,Definitions);
+        PlanningLines.Clear;
+        AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+        for Line in PlanningLines do
+        begin
+          if Description<>'' then Description:=Description+#10;
+          Description:=Description+Line;
+        end;
         if Description<>'' then Bodies.Add('<t tx="'+NodeId+'">'+XmlText(Description,True)+'</t>');
         for K:=0 to Checks.Count-1 do
         begin
@@ -198,7 +249,8 @@ begin
     Lines.Add('</leo_file>');
     Result:=Lines.Text;
   finally
-    ClosedList.Free; SprintNames.Free; ListNames.Free; Titles.Free; Bodies.Free; Lines.Free;
+    ClosedList.Free; PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free;
+    SprintNames.Free; ListNames.Free; Titles.Free; Bodies.Free; Lines.Free;
   end;
 end;
 
@@ -1551,47 +1603,6 @@ begin
     SprintNames.Free;
     TagNames.Free; CardLists.Free; Labels.Free; Lists.Free; Backup.Free;
   end;
-end;
-
-procedure AddTextPlanning(Lines:TStrings; Card,SprintNames,ReleaseNames:TJSONObject;
-  ReleaseIds:TStringList; const Indent:string);
-var Planning:TJSONObject; AssignedReleases:TJSONArray; ReleaseName,ReleaseId:string; J:Integer;
-begin
-  Planning:=Card.Get('scrum',TJSONObject(nil));
-  if Planning<>nil then
-  begin
-    ReleaseName:=SprintNames.Get(Planning.Get('sprintId',''),'');
-    if ReleaseName<>'' then
-      Lines.Add(Indent+'Sprint: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:sprint -->');
-    ReleaseIds.Clear;
-    ReleaseId:=Planning.Get('releaseId','');
-    if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
-    AssignedReleases:=Planning.Get('releaseIds',TJSONArray(nil));
-    if AssignedReleases<>nil then
-      for J:=0 to AssignedReleases.Count-1 do
-        if (AssignedReleases.Items[J] is TJSONString) and
-           (ReleaseIds.IndexOf(AssignedReleases.Strings[J])<0) then
-          ReleaseIds.Add(AssignedReleases.Strings[J]);
-    for ReleaseId in ReleaseIds do
-    begin
-      ReleaseName:=ReleaseNames.Get(ReleaseId,'');
-      if ReleaseName<>'' then
-        Lines.Add(Indent+'Release: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:release -->');
-    end;
-  end;
-end;
-
-function ExportTextReleaseNames(Board:TJSONObject):TJSONObject;
-var Releases:TJSONArray; Release:TJSONObject; I:Integer;
-begin
-  Result:=TJSONObject.Create;
-  Releases:=Board.Get('scrumReleases',TJSONArray(nil));
-  if Releases<>nil then
-    for I:=0 to Releases.Count-1 do
-    begin
-      Release:=Releases.Objects[I];
-      if Release.Get('_id','')<>'' then Result.Add(Release.Get('_id',''),Release.Get('name',''));
-    end;
 end;
 
 function ObsidianBoard(Board:TJSONObject):string;
