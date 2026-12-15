@@ -23,6 +23,14 @@ from custval import run as check_custom_values
 from custins import run as check_custom_inserts
 from custnull import run as check_custom_nulls
 from cfset import run as check_custom_settings
+sqlite_cli=shutil.which('sqlite3')
+if sqlite_cli is None:
+    raise SystemExit('The CLI tests require sqlite3 on PATH')
+extension_omitted=subprocess.check_output(
+    [sqlite_cli,'-batch','-noheader',':memory:',"SELECT sqlite_compileoption_used('OMIT_LOAD_EXTENSION');"],
+    text=True).strip()
+if extension_omitted=='1':
+    raise SystemExit(f'{sqlite_cli} omits SQLite extension loading. Put a sqlite3 with extension support on PATH.')
 root=Path(__file__).resolve().parents[1]
 tools=root.parents[1]
 # Never mix short-sidecar and normal-sidecar libraries on a live shared database.

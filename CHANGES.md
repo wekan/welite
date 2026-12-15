@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The SJSON and live FerretDB root tests report an unsupported SQLite CLI before building fixtures. Both diagnosed macOS system SQLite’s disabled extension loading, and the SJSON suite passed with the extension-enabled CLI.
+
 - The complete live shared HTTP suite passed on macOS with linked SQLite. The clone fixture verifies that copied lists receive a fresh List Sync identity while preserving the original and the expected typed data, references and attachment bytes.
 
 - Live shared HTTP tests verify board label creation and bulk label edits, revision-aware custom field updates, rejection of unattached fields and rollback after a failed write. The linked SQLite run also passed escaped custom field path and typed export checks.

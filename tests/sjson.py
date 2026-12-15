@@ -7,6 +7,14 @@ import re
 import shutil
 import subprocess
 import tempfile
+sqlite_cli=shutil.which('sqlite3')
+if sqlite_cli is None:
+    raise SystemExit('The CLI tests require sqlite3 on PATH')
+extension_omitted=subprocess.check_output(
+    [sqlite_cli,'-batch','-noheader',':memory:',"SELECT sqlite_compileoption_used('OMIT_LOAD_EXTENSION');"],
+    text=True).strip()
+if extension_omitted=='1':
+    raise SystemExit(f'{sqlite_cli} omits SQLite extension loading. Put a sqlite3 with extension support on PATH.')
 root=Path(__file__).resolve().parents[1]
 tools=root.parents[1]
 ferret=Path(os.environ.get('FERRET_SRC',str(root.parent/'FerretDB')))
