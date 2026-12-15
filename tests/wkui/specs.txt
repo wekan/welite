@@ -14,6 +14,7 @@
 04-search.e2e.js: filter sidebar filters cards by title fragment
 04-search.e2e.js: filter sidebar filters cards by member
 04-search.e2e.js: filter sidebar filters cards by label and keeps selected label active
+04-search.e2e.js: #6629: Board Table view applies the active label filter
 weddy-specs/global-search-move.e2e.js
 weddy-specs/global-search-places.e2e.js
 weddy-specs/global-search-card-properties.e2e.js

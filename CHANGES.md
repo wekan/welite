@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS WebKit regression verified that the Board Table view shows only cards matching the selected label and restores hidden rows when the filter is cleared.
+
 - The shared macOS WebKit test verified that board label filtering keeps the selected label checked and shows only matching cards on Weddy and WeLite. Clearing the filter restores the hidden cards. [Shared test](https://github.com/wekan/weddy/commit/1a8d86b6c318d83b8afd039f28691008bcbb8152).
 
 - The shared macOS WebKit test verified that selecting a member in the board filter sidebar keeps matching cards visible, hides other cards, and restores them on reset in Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9908a0ce6a9b73a04f4c3674f76d1d2f245f0a38).
