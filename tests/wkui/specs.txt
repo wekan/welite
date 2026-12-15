@@ -927,6 +927,8 @@ import-export-format-audit.e2e.js: Obsidian import restores marked planning and 
 import-export-format-audit.e2e.js: Obsidian import can omit Scrum assignments
 import-export-format-audit.e2e.js: Org mode import restores marked planning and preserves ordinary notes
 import-export-format-audit.e2e.js: Org mode import can omit Scrum assignments
+import-export-format-audit.e2e.js: OPML import restores marked planning and preserves ordinary notes
+import-export-format-audit.e2e.js: OPML import can omit Scrum assignments
 import-export-format-audit.e2e.js: OPML export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Leo export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Todoist export preserves selected sprint names in card descriptions

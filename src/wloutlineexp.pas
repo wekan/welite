@@ -3267,7 +3267,7 @@ end;
 
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 var SprintNames,ReleaseNames:TJSONObject;
-  ReleaseIds:TStringList;
+  ReleaseIds, PlanningLines:TStringList;
   Lines, ListTitles, ListNames, LabelNames: TStringList;
   Spaces, TagSeparators, ChecklistText, ClosedList: TRegExpr;
   Lists, Cards, Labels, Checklists, Items, CardLabels, Definitions: TJSONArray;
@@ -3298,6 +3298,7 @@ begin
   ClosedList := TRegExpr.Create(TerminalList);
   SprintNames:=ExportSprintNames(Board);
   ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     ListTitles.CaseSensitive := True;
@@ -3385,7 +3386,14 @@ begin
         if Opml then
         begin
           Task := '      <outline text="' + XmlText(Card.Get('title', '')) + '"';
-          Description := AppendExportSprint(OutlineCardBody(Card, Definitions),Card,SprintNames);
+          Description := OutlineCardBody(Card, Definitions);
+          PlanningLines.Clear;
+          AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+          for RawLine in PlanningLines do
+          begin
+            if Description<>'' then Description:=Description+#10;
+            Description:=Description+RawLine;
+          end;
           if Description <> '' then Task := Task + ' _note="' + XmlText(Description) + '"';
           if Box = 'x' then Task := Task + ' _complete="true"';
           Created := RfcDate(Card.Get('createdAt', ''));
@@ -3452,7 +3460,7 @@ begin
     Result := Lines.Text;
     Delete(Result, Length(Result), 1);
   finally
-    ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
+    PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
     ClosedList.Free;
     ChecklistText.Free;
     TagSeparators.Free;
