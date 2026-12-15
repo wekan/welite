@@ -1,5 +1,7 @@
 # ChangeLog
 
+- HTML5 language menu labels identify their own language and reading direction. The macOS embedded suite verified Afrikaans and Arabic labels on linked and CLI SQLite.
+
 - HTML4 authentication language picker options identify the language and reading direction of each label. The macOS embedded suite verified Afrikaans, Arabic and Finnish option markup and document direction on both SQLite backends.
 
 - Read-only language picker options use hyphenated HTML language tags while retaining their catalog IDs for form submissions. The HTTP suite verified Afrikaans for South Africa on linked and CLI SQLite.

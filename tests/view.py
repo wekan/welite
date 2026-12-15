@@ -4144,7 +4144,7 @@ def http_checks(server, tmp, backend):
         assert popup.startswith('<template class="js-pop-over-template" data-pop="change-language" data-popup="changeLanguagePopup"')
         assert '<li class="active"><a class="js-set-language" href="#" dir="ltr" data-language="en">' in popup
         assert popup.count('fa-check') == 1 and popup.count('(RTL)') >= 5
-        assert '<bdi class="language-name">English</bdi>' in popup and '&nbsp;<bdi>Brazil</bdi>' in popup
+        assert '<bdi class="language-name" lang="en" dir="ltr">English</bdi>' in popup and '&nbsp;<bdi>Brazil</bdi>' in popup
         assert request('GET', '/language/popup')[1].get('Location') == '/sign-in', 'signed-in only'
 
         # Member Settings' Change Password (changePasswordPopup): the password

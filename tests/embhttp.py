@@ -124,6 +124,10 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                 status,headers,body=request('GET','/?ui=html5',cookie=login_cookie)
                 assert status==200 and body.startswith(b'<!DOCTYPE html>')
                 assert 'welite-ui=html5' in headers['Set-Cookie']
+                status, _, popup = request('GET', '/language/popup', cookie=login_cookie+'; welite-ui=html5')
+                assert status == 200
+                assert b'<bdi class="language-name" lang="af-ZA" dir="ltr">' in popup
+                assert b'<bdi class="language-name" lang="ar" dir="rtl">' in popup
                 status,_,body=request('GET','/',cookie=login_cookie+'; welite-ui=html5')
                 assert status==200 and body.startswith(b'<!DOCTYPE html>')
                 status,_,body=request('GET','/',cookie=login_cookie)

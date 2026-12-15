@@ -395,7 +395,8 @@ begin
     LanguageLabelParts(L.Name, Country, Name, Region);
     Result := Result + '<li' + IfThen(L.Tag = Current.Tag, ' class="active"', '') + '><a class="js-set-language" href="#" dir="' + Dir +
       '" data-language="' + E(L.Tag) + '"><span class="language-label"><span class="language-main-line">' +
-      '<span class="emoji-icon language-flags" dir="ltr" aria-hidden="true">' + Flag + '</span><bdi class="language-name">' + E(Name) +
+      '<span class="emoji-icon language-flags" dir="ltr" aria-hidden="true">' + Flag + '</span><bdi class="language-name" lang="' +
+      E(StringReplace(L.Tag, '_', '-', [rfReplaceAll])) + '" dir="' + IfThen(L.Rtl, 'rtl', 'ltr') + '">' + E(Name) +
       '</bdi>' + IfThen(L.Rtl, '<span class="language-rtl" dir="ltr">(RTL)</span>', '') + '</span>';
     if Country <> '' then
       Result := Result + '<span class="language-region">(<span class="emoji-icon language-country-flag" dir="ltr" aria-hidden="true">' +
