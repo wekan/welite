@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Global multiline String Template replacements preserve both the enclosing named capture and each branch’s named capture when the group is surrounded by CRLF delimiters. The normal and portable Pascal harnesses passed.
+
 - Global multiline String Template replacements retain branch-specific named captures when nested variable-width alternatives have shared CRLF prefixes and suffixes. The normal and portable Pascal harnesses passed. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/b63bdda40723117dbe8b289630659d67677453e6).
 
 - Global multiline String Template replacements retain branch-specific named captures when nested variable-width alternatives follow a shared literal newline prefix. The normal and portable Pascal harnesses passed. The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/a5cd3a12027050a5f6ca16dfbcf93ae2ae3f5c20).

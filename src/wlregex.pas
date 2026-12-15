@@ -1146,9 +1146,7 @@ var
     OpenAt:=Pos('(',Inner);
     if OpenAt=0 then Exit;
     repeat
-      LeftText:=Copy(Inner,1,OpenAt-1);
-      if Copy(Inner,OpenAt,3)='(?:' then
-        LeftText:=DecodeLineBreaks(LeftText);
+      LeftText:=DecodeLineBreaks(Copy(Inner,1,OpenAt-1));
       if not IsLiteral(LeftText) then Exit;
       Depth:=1; CloseAt:=OpenAt+1;
       while (CloseAt<=Length(Inner)) and (Depth>0) do
@@ -1161,13 +1159,7 @@ var
         Inc(CloseAt);
       end;
       if Depth<>0 then Exit;
-      RightText:=Copy(Inner,CloseAt,MaxInt);
-      if Copy(Inner,OpenAt,3)='(?:' then
-      begin
-        // Only a noncapturing wrapper can expand an escaped line break
-        // without changing byte offsets for a surrounding capture.
-        RightText:=DecodeLineBreaks(RightText);
-      end;
+      RightText:=DecodeLineBreaks(Copy(Inner,CloseAt,MaxInt));
       if not IsLiteral(RightText) then Exit;
       Prefix:=Prefix+LeftText;
       Suffix:=RightText+Suffix;

@@ -1162,5 +1162,8 @@ begin
   ExpectReplacement('start'+#13#10+'aaa'+#13#10+'end'+#10+'start'+#13#10+'bbbbb'+#13#10+'end',
     '^start\r\n(?:(?<left>a{2,4})|(?<right>b{3,5}))\r\nend$','gm','[$<left>/$<right>]',
     '[aaa/]'+#10+'[/bbbbb]');
+  ExpectReplacement('start'+#13#10+'aaa'+#13#10+'end'+#10+'start'+#13#10+'bbbbb'+#13#10+'end',
+    '^start\r\n(?<outer>(?<left>a{2,4})|(?<right>b{3,5}))\r\nend$','gm','[$<outer>/$<left>/$<right>]',
+    '[aaa/aaa/]'+#10+'[bbbbb//bbbbb]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
