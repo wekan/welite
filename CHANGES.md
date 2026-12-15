@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery schedules honor recurring month-and-week daylight-saving rules after the final explicit timezone transition. The macOS test covered skipped and repeated local times and future offsets in both hemispheres.
+
 - Recovery schedules honor timezone files that specify a permanent offset after the last explicit transition. The macOS test verified both conversion directions for Asia/Kolkata in 2100.
 
 - The macOS zoneinfo test also verified the skipped and repeated local times during Lord Howe’s half-hour daylight-saving transitions.

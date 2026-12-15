@@ -3,22 +3,27 @@ unit wlzone;
 interface
 uses SysUtils;
 type
+  TWLZoneRule = record
+    Month,Week,Weekday,Seconds:Integer;
+  end;
   TWLZone = record
     Changes: array of Int64;
     Types: TBytes;
     Offsets: array of LongInt;
     HasFixedTail:Boolean;
-    FixedTailOffset:LongInt;
+    FixedTailOffset,DaylightOffset:LongInt;
+    HasDaylightTail:Boolean;
+    DaylightStart,DaylightEnd:TWLZoneRule;
   end;
 function ReadZone(const Name:string; out Zone:TWLZone):Boolean;
 function ZoneWallTime(const Zone:TWLZone; Stamp:Int64):Int64;
 function ZoneUTC(const Zone:TWLZone; Wall:Int64):Int64;
 implementation
-uses Classes;
+uses Classes,DateUtils;
 
 // A POSIX TZ footer can specify a permanent standard offset, without DST.
-function FixedFooterOffset(const Footer:string; out Offset:LongInt):Boolean;
-var I,First,Sign,Hour,Minute,Second:Integer;
+function FooterOffset(const Footer:string; var I:Integer; out Offset:LongInt):Boolean;
+var First,Sign,Hour,Minute,Second:Integer;
   function Digits(out Value:Integer):Boolean;
   var Start:Integer;
   begin
@@ -28,17 +33,18 @@ var I,First,Sign,Hour,Minute,Second:Integer;
   end;
 begin
   Result:=False;
-  I:=1;
-  if (Footer<>'') and (Footer[1]='<') then
+  if (I<=Length(Footer)) and (Footer[I]='<') then
   begin
-    I:=Pos('>',Footer);
-    if I<5 then Exit;
+    First:=I;
+    while (I<=Length(Footer)) and (Footer[I]<>'>') do Inc(I);
+    if (I>Length(Footer)) or (I-First<4) then Exit;
     Inc(I);
   end
   else
   begin
+    First:=I;
     while (I<=Length(Footer)) and (Footer[I] in ['A'..'Z','a'..'z']) do Inc(I);
-    if I<4 then Exit;
+    if I-First<3 then Exit;
   end;
   Sign:=-1;
   if (I<=Length(Footer)) and (Footer[I] in ['-','+']) then
@@ -59,9 +65,91 @@ begin
       end
       else if not Digits(Second) or (Second>59) then Exit;
     end;
-  if I<=Length(Footer) then Exit;
   Offset:=Sign*(Hour*3600+Minute*60+Second);
   Result:=True;
+end;
+
+function MonthRule(const Text:string; out Rule:TWLZoneRule):Boolean;
+var I,Sign,Hours,Minutes,Seconds:Integer;
+  function Number(out Value:Integer):Boolean;
+  var First:Integer;
+  begin
+    First:=I;
+    while (I<=Length(Text)) and (Text[I] in ['0'..'9']) do Inc(I);
+    Result:=(I>First) and TryStrToInt(Copy(Text,First,I-First),Value);
+  end;
+  function Take(C:Char):Boolean;
+  begin
+    Result:=(I<=Length(Text)) and (Text[I]=C);
+    if Result then Inc(I);
+  end;
+begin
+  Result:=False;
+  I:=1;
+  if not Take('M') or not Number(Rule.Month) or not Take('.') or
+    not Number(Rule.Week) or not Take('.') or not Number(Rule.Weekday) then Exit;
+  if (Rule.Month<1) or (Rule.Month>12) or (Rule.Week<1) or (Rule.Week>5) or (Rule.Weekday>6) then Exit;
+  Rule.Seconds:=7200;
+  if Take('/') then
+  begin
+    Sign:=1;
+    if Take('-') then Sign:=-1 else Take('+');
+    Minutes:=0;
+    Seconds:=0;
+    if not Number(Hours) or (Hours>167) then Exit;
+    if Take(':') and (not Number(Minutes) or (Minutes>59)) then Exit;
+    if Take(':') and (not Number(Seconds) or (Seconds>59)) then Exit;
+    Rule.Seconds:=Sign*(Hours*3600+Minutes*60+Seconds);
+  end;
+  Result:=I>Length(Text);
+end;
+
+procedure ReadFooter(const Footer:string; var Zone:TWLZone);
+var I,Start,Comma:Integer; DaylightName:string;
+begin
+  I:=1;
+  if not FooterOffset(Footer,I,Zone.FixedTailOffset) then Exit;
+  if I>Length(Footer) then
+  begin Zone.HasFixedTail:=True;Exit;end;
+  Start:=I;
+  if Footer[I]='<' then
+  begin
+    Inc(I);
+    while (I<=Length(Footer)) and (Footer[I]<>'>') do Inc(I);
+    if I>Length(Footer) then Exit;
+    Inc(I);
+  end
+  else while (I<=Length(Footer)) and (Footer[I] in ['A'..'Z','a'..'z']) do Inc(I);
+  if I-Start<3 then Exit;
+  DaylightName:=Copy(Footer,Start,I-Start);
+  if (I<=Length(Footer)) and (Footer[I]=',') then Zone.DaylightOffset:=Zone.FixedTailOffset+3600
+  else
+  begin
+    Dec(I,Length(DaylightName));
+    if not FooterOffset(Footer,I,Zone.DaylightOffset) then Exit;
+  end;
+  if (I>Length(Footer)) or (Footer[I]<>',') then Exit;
+  Start:=I+1;
+  I:=Start;
+  while (I<=Length(Footer)) and (Footer[I]<>',') do Inc(I);
+  Comma:=I;
+  if Comma>Length(Footer) then Exit;
+  Zone.HasDaylightTail:=MonthRule(Copy(Footer,Start,Comma-Start),Zone.DaylightStart) and
+    MonthRule(Copy(Footer,Comma+1,MaxInt),Zone.DaylightEnd);
+end;
+
+function RuleWallTime(Year:Word; const Rule:TWLZoneRule):Int64;
+var First:TDateTime; Day:Integer;
+begin
+  First:=EncodeDate(Year,Rule.Month,1);
+  Day:=1+(Rule.Weekday-(DayOfWeek(First)-1)+7) mod 7+(Rule.Week-1)*7;
+  if Day>DaysInAMonth(Year,Rule.Month) then Dec(Day,7);
+  Result:=(DateTimeToUnix(First)+Int64(Day-1)*86400+Rule.Seconds)*1000;
+end;
+
+function InFooter(const Zone:TWLZone; Stamp:Int64):Boolean;
+begin
+  Result:=(Length(Zone.Changes)=0) or (Stamp div 1000>Zone.Changes[High(Zone.Changes)]);
 end;
 
 function ReadZone(const Name:string; out Zone:TWLZone):Boolean;
@@ -127,17 +215,28 @@ begin
       (Bytes[High(Bytes)]=10) then
     begin
       SetString(Footer,PAnsiChar(@Bytes[Next+1]),Length(Bytes)-Next-2);
-      Zone.HasFixedTail:=FixedFooterOffset(Footer,Zone.FixedTailOffset);
+      ReadFooter(Footer,Zone);
     end;
   end;
   Result:=True;
 end;
 
 function ZoneWallTime(const Zone:TWLZone; Stamp:Int64):Int64;
-var I,Kind:Integer;
+var I,Kind:Integer; Year:Word; Start,Finish:Int64;
 begin
-  if Zone.HasFixedTail and ((Length(Zone.Changes)=0) or (Stamp div 1000>Zone.Changes[High(Zone.Changes)])) then
+  if (Zone.HasFixedTail or Zone.HasDaylightTail) and InFooter(Zone,Stamp) then
+  begin
+    if Zone.HasDaylightTail then
+    begin
+      Year:=YearOf(UnixToDateTime(Stamp div 1000+Zone.FixedTailOffset));
+      Start:=RuleWallTime(Year,Zone.DaylightStart)-Int64(Zone.FixedTailOffset)*1000;
+      Finish:=RuleWallTime(Year,Zone.DaylightEnd)-Int64(Zone.DaylightOffset)*1000;
+      if ((Start<Finish) and (Stamp>=Start) and (Stamp<Finish)) or
+        ((Start>Finish) and ((Stamp>=Start) or (Stamp<Finish))) then
+        Exit(Stamp+Int64(Zone.DaylightOffset)*1000);
+    end;
     Exit(Stamp+Int64(Zone.FixedTailOffset)*1000);
+  end;
   if Length(Zone.Offsets)=0 then Exit(Stamp);
   Kind:=0;
   for I:=High(Zone.Changes) downto 0 do
@@ -148,7 +247,7 @@ end;
 
 function ZoneUTC(const Zone:TWLZone; Wall:Int64):Int64;
 var Offset,BeforeOffset,AfterOffset:LongInt; I:Integer;
-  Candidate,Transition:Int64; Found:Boolean;
+  Candidate,Transition,WallTransition:Int64; Found:Boolean; Year:Word;
 begin
   Result:=Wall;
   Found:=False;
@@ -161,13 +260,31 @@ begin
       Result:=Candidate;
     end;
   end;
-  if Zone.HasFixedTail then
+  if Zone.HasDaylightTail then
+  begin
+    Candidate:=Wall-Int64(Zone.DaylightOffset)*1000;
+    if (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then
+    begin Found:=True;Result:=Candidate;end;
+  end;
+  if Zone.HasFixedTail or Zone.HasDaylightTail then
   begin
     Candidate:=Wall-Int64(Zone.FixedTailOffset)*1000;
     if (ZoneWallTime(Zone,Candidate)=Wall) and (not Found or (Candidate<Result)) then Exit(Candidate);
   end;
   if Found or (Length(Zone.Offsets)=0) then Exit;
 
+  if Zone.HasDaylightTail then
+  begin
+    Year:=YearOf(UnixToDateTime(Wall div 1000));
+    WallTransition:=RuleWallTime(Year,Zone.DaylightStart);
+    Candidate:=Wall-Int64(Zone.FixedTailOffset)*1000;
+    if InFooter(Zone,Candidate) and (Wall>=WallTransition) and
+      (Wall<WallTransition+Int64(Zone.DaylightOffset-Zone.FixedTailOffset)*1000) then Exit(Candidate);
+    WallTransition:=RuleWallTime(Year,Zone.DaylightEnd);
+    Candidate:=Wall-Int64(Zone.DaylightOffset)*1000;
+    if InFooter(Zone,Candidate) and (Wall>=WallTransition) and
+      (Wall<WallTransition+Int64(Zone.FixedTailOffset-Zone.DaylightOffset)*1000) then Exit(Candidate);
+  end;
   // For a skipped time, shift forward by the size of the clock change.
   BeforeOffset:=Zone.Offsets[0];
   for I:=0 to High(Zone.Changes) do

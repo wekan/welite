@@ -33,4 +33,15 @@ begin
   Check(ZoneWallTime(Kolkata,Future),Future+19800000,'fixed footer offset');
   Check(ZoneUTC(Kolkata,Future+19800000),Future,'fixed footer inverse');
   WriteLn('PASS: fixed timezone footer in Asia/Kolkata');
+  if not Eastern.HasDaylightTail or not LordHowe.HasDaylightTail then Halt(1);
+  // Force the footer path even on hosts that precompute future transitions.
+  SetLength(Eastern.Changes,0);
+  SetLength(LordHowe.Changes,0);
+  Check(ZoneUTC(Eastern,Stamp(3,8,2,30)),Stamp(3,8,7,30),'recurring spring gap');
+  Check(ZoneUTC(Eastern,Stamp(11,1,1,30)),Stamp(11,1,5,30),'recurring autumn overlap');
+  Check(ZoneUTC(LordHowe,Stamp(10,4,2,15)),Stamp(10,3,15,45),'recurring half-hour gap');
+  Check(ZoneUTC(LordHowe,Stamp(4,5,1,45)),Stamp(4,4,14,45),'recurring half-hour overlap');
+  Check(ZoneWallTime(LordHowe,Future),Future+39600000,'southern summer in 2100');
+  Check(ZoneWallTime(Eastern,Future),Future-18000000,'northern winter in 2100');
+  WriteLn('PASS: recurring timezone rules in both hemispheres');
 end.
