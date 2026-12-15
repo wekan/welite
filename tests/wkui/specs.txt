@@ -932,6 +932,7 @@ import-export-format-audit.e2e.js: Leo export preserves the outline, marks and l
 leo-outline-import.e2e.js: a Leo outline imports lists, cards, bodies and checklists (en)
 leo-outline-import.e2e.js: text that is not a Leo outline is refused without creating a board
 
+weddy-specs/17-export-tools.e2e.js: every other-tool export in the Export pop-over answers its file and refuses a stranger
 weddy-specs/17-export-tools.e2e.js: All-board export reports a skipped multiline board title on one line
 weddy-specs/17-export-tools.e2e.js: All-board export gives colliding board titles distinct ZIP filenames
 weddy-specs/17-export-tools.e2e.js: All-board Excel uses valid names for reserved and truncated titles
