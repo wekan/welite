@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that setting and clearing Received, Start, Due, and End dates from Board Table records the exact timestamps in History. Undo restores the original timestamp after clearing it, and redo clears it again. [Shared test](https://github.com/wekan/weddy/commit/6e2f38356d5e4eb10b8881431fdbb4fe8800cd01).
+
 - Dragging a Board Table row onto another card moves it immediately before the target in its list and swimlane. The shared macOS WebKit test passed on both apps, verifying destination, card order, and search retention. [Shared test](https://github.com/wekan/weddy/commit/70f7f8624a99c4492df2dd27671534e36ba3edce).
 
 - Board Table has sortable Received and End columns with inline date pickers. Two shared macOS WebKit tests passed on both apps, verifying that all four date fields can be set and cleared without losing the search and that narrow screens hide the date columns. [Shared test](https://github.com/wekan/weddy/commit/0456ce29770169991016c7ec17943c7e6bde519a).
