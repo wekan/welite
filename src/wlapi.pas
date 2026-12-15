@@ -50,6 +50,7 @@ function SaveAdminGroupNames(Db:TWLDb; const Actor,Kind,Id,DisplayName,ShortName
 function SetGroupFeature(Db:TWLDb; const Actor,Kind,Id,Field:string; Enabled:Boolean):Boolean;
 function AddAdminGroupMember(Db:TWLDb; const Actor,Kind,Id,Username:string):Boolean;
 function SyncUserGroups(Db:TWLDb; const Actor,UserId,Kind:string; Names:TJSONArray):Boolean;
+function ReadGroupMembers(Db:TWLDb; const Kind:string):TWLRows;
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;
 procedure ApiOrgFeatures(aRequest:TRequest;aResponse:TResponse);
 procedure ApiTeamFeatures(aRequest:TRequest;aResponse:TResponse);
@@ -1982,6 +1983,21 @@ begin
   finally Seen.Free;end;
   Result:=Db.Exec(Sql+' COMMIT;');
   if not Result then Db.Exec('ROLLBACK;');
+end;
+
+function ReadGroupMembers(Db:TWLDb; const Kind:string):TWLRows;
+var Storage,GroupId:string;
+begin
+  Result:=nil;
+  if (Kind<>'org') and (Kind<>'team') then Exit;
+  Storage:=GroupStorage(Db,'users');
+  if Storage='' then Exit;
+  GroupId:='json_extract(CASE WHEN m.type=''object'' THEN m.value ELSE ''{}'' END,'+
+    QuotedStr('$.'+Kind+'Id')+')';
+  Result:=Db.Query('SELECT DISTINCT '+GroupId+' AS group_id,json_extract(u._ferretdb_sjson,''$.username'') AS username '+
+    'FROM "'+StringReplace(Storage,'"','""',[rfReplaceAll])+'" u JOIN json_each(u._ferretdb_sjson,'+
+    QuotedStr('$.'+Kind+'s')+') m WHERE '+GroupId+'<>'''' '+
+    'AND json_type(u._ferretdb_sjson,''$.username'')=''text'' ORDER BY group_id,username;');
 end;
 
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;

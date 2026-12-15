@@ -2160,6 +2160,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         assert add_group_member('fixture-admin')==303
                     linked=client.find('users','fixture-admin')[0][group+'s']
                     assert linked==[{group+'Id':group_id,group+'DisplayName':'Renamed Group'}],linked
+                    page=request('GET',people_url)[2]
+                    assert b'<ul class="group-members"><li>fixture-admin</li></ul>' in page
                     client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
                         'u':{'$unset':{group+'s':''}}}]})
                 print('PASS: People forms assign existing users to organizations and teams without duplicates')

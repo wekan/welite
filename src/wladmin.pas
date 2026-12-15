@@ -263,7 +263,7 @@ end;
 
 function GroupFeatureTable(Db:TWLDb;const S:TWLSession;const Kind,Title:string;Words:TWLTranslator):string;
 const Suffixes:array[0..2] of string=('SharedTemplates','PropagateMembersToBoards','SyncMembersFromAuth');
-var Groups:TJSONArray;Entry:TJSONObject;I,J:Integer;Flag,Checked,Id:string;
+var Groups:TJSONArray;Entry:TJSONObject;I,J,MemberIndex:Integer;Members:TWLRows;Flag,Checked,Id:string;
   function BulkFeature(const Field:string):string;
   begin
     Result:='<form method="POST" action="/admin/people">'+
@@ -286,6 +286,8 @@ begin
       '<label>'+HtmlEncode(Words.Text('shortName','Short Name'))+' <input name="shortName" required maxlength="1024"></label> '+
       '<button type="submit">'+HtmlEncode(Words.Text('create','Create'))+'</button></form>';
     if Groups.Count=0 then Exit;
+    Members:=ReadGroupMembers(Db,Kind);
+    MemberIndex:=0;
     Result:=Result+'<table border="1" cellpadding="4" cellspacing="0">'+
       '<tr><th>'+HtmlEncode(Words.Text('name','Name'))+'</th><th>'+
       HtmlEncode(Words.Text('shortName','Short Name'))+'</th><th>'+
@@ -321,7 +323,19 @@ begin
             '<input type="checkbox" name="enabled" value="1" data-feature="'+HtmlAttr(Flag)+'"'+Checked+'>'+
             '<input type="submit" value="'+HtmlAttr(Words.Text('save','Save'))+'"></form></td>';
       end;
-      Result:=Result+'<td><form method="POST" action="/admin/people">'+
+      Result:=Result+'<td>';
+      while (MemberIndex<Length(Members)) and (CompareStr(Members[MemberIndex][0],Id)<0) do Inc(MemberIndex);
+      if (MemberIndex<Length(Members)) and (Members[MemberIndex][0]=Id) then
+      begin
+        Result:=Result+'<ul class="group-members">';
+        while (MemberIndex<Length(Members)) and (Members[MemberIndex][0]=Id) do
+        begin
+          Result:=Result+'<li>'+HtmlEncode(Members[MemberIndex][1])+'</li>';
+          Inc(MemberIndex);
+        end;
+        Result:=Result+'</ul>';
+      end;
+      Result:=Result+'<form method="POST" action="/admin/people">'+
         AuthHiddenFields(S,'admin:people:group-member-add:'+Kind+':'+Id)+
         '<input type="hidden" name="action" value="group-member-add">'+
         '<input type="hidden" name="groupKind" value="'+HtmlAttr(Kind)+'">'+
