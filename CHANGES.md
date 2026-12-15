@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The minicard Planning Poker badge identifies the viewer’s participation in its accessible label while keeping the ballot value private. The linked SQLite HTTP suite verified the cue in active and closed rounds.
+
 - Minicard vote badges identify the viewer’s own vote in their accessible label using the translated Me label. The linked SQLite HTTP suite verified both voting directions.
 
 - Viewers who cannot edit card completion see a translated Completed badge when the board enables completion on minicards. The linked SQLite HTTP suite verified the status for a Worker.

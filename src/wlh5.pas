@@ -7099,7 +7099,9 @@ begin
       if Poker.Present then
         Result := Result + '<div class="badge badge-state-image-only minicard-poker" role="img" aria-label="' +
           HtmlAttr(Words.Text('poker-question', 'Planning Poker') + IfThen(Poker.Question <> '', ': ' + Poker.Question, '') +
-            IfThen(Poker.EndedEstimate <> '', ': ' + Poker.EndedEstimate, '')) +
+            IfThen(Poker.EndedEstimate <> '', ': ' + Poker.EndedEstimate, '') +
+            IfThen(Poker.Voted <> '', ' (' + Words.Text('poker-result-votes', 'Votes') + ': ' +
+              Words.Text('dueCardsViewChange-choice-me', 'Me') + ')', '')) +
           '" title="' + HtmlAttr(IfThen(Poker.Enabled, Words.Text('poker-question', 'Planning Poker'), Poker.Question)) +
           '"><span class="badge-icon' + IfThen(Poker.Voted <> '', ' text-green', '') + '"><i class="fa fa-check-square" aria-hidden="true"></i></span>' +
           IfThen(Poker.EndedEstimate <> '', '<span class="badge-text">' + E(Poker.EndedEstimate) + '</span>', '') + '</div>';
