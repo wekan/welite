@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The embedded HTTP suite passed on macOS with linked and CLI SQLite from directories containing only the server executable. It verified clean shutdown, admin and Designer bootstrap, translated sign-in, exact embedded asset bytes, and HTML4 board and attachment pages.
+- The embedded HTTP suite passed on macOS with linked and CLI SQLite from directories containing only the server executable. It verified clean shutdown, admin and Designer bootstrap, translated sign-in, exact embedded asset bytes, and HTML4 board and attachment pages. Both embedded backends also rendered the read-only data-folder page in Arabic with right-to-left direction and the localized missing-database message. [Regression](https://github.com/wekan/welite/commit/acfda8cb977123b68182a8b8d0053efcc3758012).
 
 - The macOS shutdown suite passed with linked and CLI SQLite. SIGTERM and SIGINT exited cleanly with idle, busy and partial HTTP connections. The suite also verified immediate restart and database integrity.
 
