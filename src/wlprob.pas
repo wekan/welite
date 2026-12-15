@@ -977,7 +977,7 @@ end;
 
 function NotificationRecoveryPage(Db:TWLDb; Words:TWLTranslator; Email:Boolean; const Search:string; Page:Integer):string;
 const PageSize=10;
-var Header,Dataset,Heading,Prefix,Link,Value:string; Rows:TWLRows; Columns:TStringArray; I,J:Integer; Total,LastPage:Int64;
+var Header,Dataset,Heading,Description,EmptyMessage,Prefix,Link,Value:string; Rows:TWLRows; Columns:TStringArray; I,J:Integer; Total,LastPage:Int64;
   function PageLink(Target:Integer):string;
   begin
     Result:='/admin/problems/recovery?'+Prefix+'Search='+HTTPEncode(Search)+'&amp;'+Prefix+
@@ -986,14 +986,25 @@ var Header,Dataset,Heading,Prefix,Link,Value:string; Rows:TWLRows; Columns:TStri
 begin
   if Email then begin Dataset:='email-recovery'; Prefix:='email'; end
   else begin Dataset:='activity-notification-recovery'; Prefix:='activity'; end;
-  if Email then Heading:=Words.Text('email-recovery-heading','Email delivery queue')
-  else Heading:=Words.Text('activity-recovery-heading','Pending activity notifications');
+  if Email then
+  begin
+    Heading:=Words.Text('email-recovery-heading','Email delivery queue');
+    Description:=Words.Text('email-recovery-description','Search by user ID to review and control queued email.');
+    EmptyMessage:=Words.Text('email-recovery-empty','No queued messages or paused recipients.');
+  end
+  else
+  begin
+    Heading:=Words.Text('activity-recovery-heading','Pending activity notifications');
+    Description:=Words.Text('activity-recovery-description','Review missing or changed activities before retrying.');
+    EmptyMessage:=Words.Text('activity-recovery-empty','No pending activity notifications.');
+  end;
   Page:=Min(Max(Page,1),20000);
   Rows:=NotificationRecoveryRows(Db,Email,Search,(Page-1)*PageSize,PageSize,Header,@Total);
   LastPage:=Max(Int64(1),(Total+PageSize-1) div PageSize);
   Page:=Min(Int64(Page),LastPage);
   Link:='/api/admin/export/'+Dataset+'.csv';
   Result:='<section id="'+Dataset+'" class="'+Dataset+'-summary"><h2>'+HtmlEncode(Heading)+'</h2>'+
+    '<p class="quiet">'+HtmlEncode(Description)+'</p>'+
     '<form method="get" action="/admin/problems/recovery#'+Dataset+'">'+
     '<label>'+HtmlEncode(Words.Text('search','Search'))+' <input class="js-table-page-search" type="search" name="'+
     Prefix+'Search" maxlength="100" value="'+HtmlAttr(Search)+'"></label>'+
@@ -1068,6 +1079,7 @@ begin
     Result:=Result+'</tr>';
   end;
   Result:=Result+'</tbody></table>';
+  if Total=0 then Result:=Result+'<p class="quiet table-page-empty">'+HtmlEncode(EmptyMessage)+'</p>';
   if Page>1 then Result:=Result+'<a class="js-table-page-prev" href="'+PageLink(Page-1)+'">'+HtmlEncode(Words.Text('previous','Previous'))+'</a>';
   if Page<LastPage then Result:=Result+'<a class="js-table-page-next" href="'+PageLink(Page+1)+'">'+HtmlEncode(Words.Text('next','Next'))+'</a>';
   if Email then Result:=Result+'<p class="js-welite-email-control-error" role="alert" hidden data-message="'+

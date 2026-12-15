@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Email and activity Recovery reports show translated descriptions and explain when a search has no results. Both shared search and pagination cases passed in macOS WebKit. [Shared tests](https://github.com/wekan/weddy/commit/96cd4e5427391bb19d3e829f7b6bb2c4fcbcea82).
+
 - Email and activity Recovery report links past the end of the filtered results now open the last available page. All eight Recovery cases passed in macOS WebKit. [Shared tests](https://github.com/wekan/weddy/commit/27e1a2fbe657f1b12026040d2f998c979bc3a9f0).
 
 - Bulk cancellation skips intents with active delivery leases before applying the batch limit. The shared WebKit regression verified that these intents stay pending and count toward the remaining total. [Shared test](https://github.com/wekan/weddy/commit/0986d974304d05585131f6a8a94ec45433a1c47e).
