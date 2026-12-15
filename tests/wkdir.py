@@ -734,6 +734,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, headers, first_part = request('GET', grain_download, extra_headers={'Range': f'bytes=0-{offset - 1}'})
         assert status == 206 and headers['Content-Range'] == f'bytes 0-{offset - 1}/{len(wkfix.TEXT)}'
         assert first_part + remainder == wkfix.TEXT
+        last_byte = len(wkfix.TEXT) - 1
+        status, headers, clipped = request('GET', grain_download,
+                                           extra_headers={'Range': f'bytes={last_byte}-999'})
+        assert status == 206 and clipped == wkfix.TEXT[-1:]
+        assert headers['Content-Length'] == '1'
+        assert headers['Content-Range'] == f'bytes {last_byte}-{last_byte}/{len(wkfix.TEXT)}'
+
 
 
         status, headers, partial = request('GET', grain_download, extra_headers={'Range': 'bytes=999-'})
