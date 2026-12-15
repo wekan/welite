@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Recovery marks saved plans with an incorrectly typed version or dispatcher as inconsistent. The FerretDB-format SQLite test verified that a matching checksum does not make either plan valid. [Fix and regression](https://github.com/wekan/welite/commit/a2e8e07d8d9f3f9aff9890a82ebdd7f5188e303f).
+
 - Activity Recovery counts each intent once when saved delivery reservations overlap. The FerretDB-format SQLite test verified that an active reservation blocks row controls and that an expired reservation alone leaves them available. [Fix and regression](https://github.com/wekan/welite/commit/5218fed3b4e528ebfa192efdb101939918406106).
 
 - Activity Recovery reports one invalid row when an intent has duplicate delivery controls. The FerretDB-format SQLite regression verified that the report exposes no controls and counts the intent only once. [Fix and regression](https://github.com/wekan/welite/commit/8d089289e216da6910d1dac8c6fa6a1f99337a51).
