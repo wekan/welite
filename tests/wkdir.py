@@ -318,9 +318,9 @@ def make_tree(tmp, ferret):
             table, = connection.execute(
                 "SELECT table_name FROM _ferretdb_collections WHERE name='attachments'").fetchone()
             connection.execute(
-                f'UPDATE "{table}" SET _ferretdb_sjson=jsonb_set(_ferretdb_sjson, ?, ?) '
+                f'UPDATE "{table}" SET _ferretdb_sjson=jsonb_set(_ferretdb_sjson, ?, ?, ?, ?) '
                 "WHERE json_extract(_ferretdb_sjson, '$._id') = 'a1'",
-                ('$.type', 'application/json'))
+                ('$.type', 'application/json', '$.name', 'Sää raportti.json'))
         with zipfile.ZipFile(weddy / 'grain-json.zip', 'w') as archive:
             for name in original.namelist():
                 if name.endswith('/wekan.sqlite'):
@@ -707,6 +707,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert b'&lt;garden&gt; &amp; notes' in json_detail and b'<garden>' not in json_detail
         status, _, json_download = request('GET', json_file)
         assert status == 200 and json_download == b'{"value":"<garden> & notes"}'
+        status, headers, json_suffix = request('GET', json_file, extra_headers={'Range': 'bytes=-6'})
+        assert status == 206 and json_suffix == json_download[-6:]
+        assert "filename*=UTF-8''S%C3%A4%C3%A4%20raportti.json" in headers['Content-Disposition']
+
         empty_file = '/wekan/file?' + grain_board.replace('grain-files.zip', 'grain-empty-attachment.zip') + '&file=a1'
         status, _, empty_detail = request('GET', empty_file + '&view=1')
         assert status == 200 and b'>Download</a>' in empty_detail and b'<pre>' not in empty_detail
