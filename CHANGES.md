@@ -1,5 +1,7 @@
 # ChangeLog
 
+- WeLite’s HTML5 attachment viewer opens the original PDF from its gallery tile. The shared macOS WebKit regression on linked SQLite verified previous and next navigation, replacement of the native PDF object, and reopening after close.
+
 - WeLite’s HTML5 attachment overlay creates the native PDF viewer on demand and removes it when the overlay closes. The shared macOS WebKit test passed on linked SQLite.
 
 - WeLite's HTML5 sign-up test passed on macOS WebKit with linked SQLite. It verified that Option-Tab reaches both password visibility buttons, Space and Enter toggle visibility without submitting, and Enter in the confirmation field creates the account. [Shared test fix](https://github.com/wekan/wekan/commit/240975a427305c18fb1ad0670f761ec7d2988e8e).

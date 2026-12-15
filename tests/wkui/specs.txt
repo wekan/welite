@@ -65,6 +65,7 @@ weddy-specs/global-search-help.e2e.js
 07-attachments-links.e2e.js: attachment panel button opens from card details
 07-attachments-links.e2e.js: file input for attachments is present in the DOM
 07-attachments-links.e2e.js: the attachment overlay provides native PDF and isolated Office previews
+07-attachments-links.e2e.js: PDF previews are replaced when navigating or reopening the viewer
 weddy-specs/22-attachment-gallery.e2e.js
 weddy-specs/office-attachment.e2e.js
 07-attachments-links.e2e.js: paste image listener is attached to the card description editor

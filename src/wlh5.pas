@@ -3143,11 +3143,13 @@ begin
   ShowPDFThumbnails := BoardSettingFlag(Db, BoardId, 'allowsAttachmentPreviewsOnCard', True);
   for i := 0 to High(R) do
   begin
-    Id := R[i][0]; Name := R[i][1]; Kind := AttachmentPreviewKind(R[i][2]);
+    Id := R[i][0]; Name := R[i][1];
+    if IsPdfAttachment(Name, R[i][2]) then Kind := 'pdf'
+    else Kind := AttachmentPreviewKind(R[i][2]);
     Src := '/cdn/storage/attachments/' + HTTPEncode(Id) + '/original/' + HTTPEncode(Name);
     ThumbnailOnly := SupportsAttachmentThumbnail(R[i][2]) and not RasterAttachment(R[i][2]);
     PreviewSrc := Src;
-    if ThumbnailOnly then PreviewSrc := '/cdn/storage/attachments/' + HTTPEncode(Id) + '/thumbnail';
+    if ThumbnailOnly and (Kind <> 'pdf') then PreviewSrc := '/cdn/storage/attachments/' + HTTPEncode(Id) + '/thumbnail';
     Ext := LowerCase(ExtractFileExt(Name));
     if Ext <> '' then Delete(Ext, 1, 1);
     Result := Result + '<div class="attachment-item js-attachment" data-attachment="' + HtmlAttr(Id) + '">' +
@@ -3221,12 +3223,14 @@ begin
   Result := Result + '<div class="hidden" id="viewer-overlay" role="dialog" aria-modal="true" aria-labelledby="attachment-name">' +
     '<div id="viewer-top-bar"><span id="attachment-name"></span><button id="viewer-close" type="button" aria-label="' +
     HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-times-thin"></i></button></div><div id="viewer-container">' +
-    '<div id="viewer-content"><img class="hidden" id="image-viewer" alt="' + HtmlAttr(Words.Text('preview', 'Preview')) + '">' +
+    '<button class="fa fa-caret-left" id="prev-attachment" type="button" aria-label="' +
+    HtmlAttr(Words.Text('previous', 'Previous')) + '"></button><div id="viewer-content"><img class="hidden" id="image-viewer" alt="' + HtmlAttr(Words.Text('preview', 'Preview')) + '">' +
     '<video class="hidden" id="video-viewer" controls></video><audio class="hidden" id="audio-viewer" controls></audio>' +
     '<div class="hidden" id="pdf-viewer-slot" data-fallback="' +
     HtmlAttr(Words.Text('preview-pdf-not-supported', 'Your device does not support previewing PDF. Try downloading instead.')) +
     '"></div><object class="hidden" id="txt-viewer" type="text/plain"></object><div class="hidden" id="office-viewer"></div>' +
-    '</div></div></div>';
+    '</div><button class="fa fa-caret-right" id="next-attachment" type="button" aria-label="' +
+    HtmlAttr(Words.Text('next', 'Next')) + '"></button></div></div>';
 end;
 
 function BoardTitleOf(Db: TWLDb; const BoardId: string): string;
