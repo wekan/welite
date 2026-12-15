@@ -15,7 +15,7 @@ function ReadPdfSearchText(Input: TStream; Limit: Integer): string;
 implementation
 
 {$IF DEFINED(UNIX) OR DEFINED(WINDOWS)}
-uses SysUtils, Process, Pipes, wltmp, wlsjson {$IFDEF UNIX}, BaseUnix{$ENDIF}
+uses SysUtils, Character, Process, Pipes, wltmp, wlsjson {$IFDEF UNIX}, BaseUnix{$ENDIF}
   {$IFDEF DARWIN}, CocoaAll, PDFKit{$ENDIF};
 
 const
@@ -120,7 +120,8 @@ var Source: TPrivateTempStream;
 
   function Extract(const Executable: string; Engine: TPdfExtractor; Deadline: QWord): string;
   var Child: TProcess; Text: TMemoryStream;
-    Active: Boolean; OutBytes, ErrBytes: Integer;
+    Active: Boolean; OutBytes, ErrBytes, Index: Integer;
+    UnicodeText: UnicodeString;
   begin
     Result := '';
     if (Executable = '') or (GetTickCount64 >= Deadline) then Exit;
@@ -177,8 +178,12 @@ var Source: TPrivateTempStream;
         if (Child.ExitStatus = 0) and (Text.Size > 0) then
         begin
           SetString(Result, PChar(Text.Memory), Text.Size);
-          if (Pos(#0, Result) > 0) or (Trim(Result) = '') then Result := ''
-          else CheckUtf8(Result);
+          if Pos(#0, Result) > 0 then Exit('');
+          CheckUtf8(Result);
+          UnicodeText := UTF8Decode(Result);
+          for Index := 1 to Length(UnicodeText) do
+            if not TCharacter.IsWhiteSpace(UnicodeText[Index]) then Exit;
+          Result := '';
         end;
       except
         on E: Exception do Result := '';

@@ -78,6 +78,8 @@ printf 'preferred\n'
     extractor('mutool', "printf 'fallback\n'")
     extractor('pdftotext', "printf ' \t\n\f'\n")
     subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
+    extractor('pdftotext', r"printf '\302\240\343\200\200\n'")
+    subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
     for invalid in (r'abc\000def', r'abc\377def'):
         extractor('pdftotext', "printf '" + invalid + "'\n")
         subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
