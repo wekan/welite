@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test passed on both apps for exporting a Markdown board and importing the downloaded file into a fresh board. It verified that ordinary card notes, a shared sprint and the order of multiple release assignments survive the round trip. [Test](https://github.com/wekan/weddy/commit/d0b89006d2a900302028dad219cc56d19c4a06e1).
+
 - The Markdown import form lets users omit Scrum assignments. The shared macOS WebKit tests passed on both apps and verified that deselecting Scrum preserves ordinary notes while omitting sprint and release records. Leaving Scrum selected restores the marked assignments. [Tests](https://github.com/wekan/weddy/commit/db901fbd338dc1554c58e410226ee604629e063e).
 
 - Markdown exports mark sprint and release notes so that Markdown imports can restore planned Scrum assignments while preserving ordinary card notes. Three shared macOS WebKit tests passed on each app for export selection, release order, and import of marked assignments. [Tests](https://github.com/wekan/weddy/commit/19aacd43d16c39108db886f8b07b9e17dfd8da76).
