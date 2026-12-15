@@ -6818,12 +6818,13 @@ begin
       Cls := 'badge card-date minicard-date minicard-date-' + Kinds[i] + ' date ' + Kinds[i] + '-date';
       if Shows.SetDates then
         Line := Line + '<a class="' + Cls + ' js-edit-date js-' + Kinds[i] + '-date" href="#" title="' + HtmlAttr(Label_) +
-          '" data-url="' + HtmlAttr('/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId) + '/dates/' + Kinds[i]) +
+          '" aria-label="' + HtmlAttr(Label_ + ': ' + Shown) + '" data-url="' + HtmlAttr('/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId) + '/dates/' + Kinds[i]) +
           '" data-date="' + HtmlAttr(Dates[i]) + '" data-default-time="' + Defaults[i] + '" data-title="' +
           HtmlAttr(Words.Text(Titles[i], TitleCaptions[i])) + '">'
       else
-        Line := Line + '<span class="' + Cls + '" title="' + HtmlAttr(Label_) + '">';
-      Line := Line + '<i class="fa ' + Icons[i] + '"></i> <time datetime="' + HtmlAttr(Dates[i]) + '">' + E(Shown) + '</time>' + IsoWeekBadge(Dates[i]) +
+        Line := Line + '<span class="' + Cls + '" role="img" aria-label="' + HtmlAttr(Label_ + ': ' + Shown) +
+          '" title="' + HtmlAttr(Label_) + '">';
+      Line := Line + '<i class="fa ' + Icons[i] + '" aria-hidden="true"></i> <time datetime="' + HtmlAttr(Dates[i]) + '">' + E(Shown) + '</time>' + IsoWeekBadge(Dates[i]) +
         IfThen(Shows.SetDates, '</a>', '</span>');
     end;
   end;

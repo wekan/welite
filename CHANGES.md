@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Minicard dates expose the translated field name and displayed date to assistive technology. The linked SQLite view suite verified editable and read-only due dates.
+
 - The minicard text note badge exposes its translated name and count to assistive technology. The macOS WebKit regression passed.
 
 - The linked SQLite view suite verifies the accessible labels for Flowtime interruptions and completed Pomodoros.
