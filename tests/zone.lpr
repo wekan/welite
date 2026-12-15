@@ -29,6 +29,9 @@ begin
   Check(ZoneNextInterval(Eastern,Stamp(11,1,5,15),1800000),Stamp(11,1,5,30),'interval in first repeated hour');
   Check(ZoneNextInterval(Eastern,Stamp(11,1,6,15),1800000),Stamp(11,1,6,30),'interval in second repeated hour');
   Check(ZoneNextInterval(Eastern,Stamp(3,8,6,55),1800000),Stamp(3,8,7,0),'interval across spring gap');
+  Check(ZoneAfterQuietHours(Eastern,Stamp(3,8,4,0),1320,150),Stamp(3,8,7,30),'overnight quiet hours end during spring gap');
+  Check(ZoneAfterQuietHours(Eastern,Stamp(11,1,6,15),60,90),Stamp(11,1,6,30),'quiet hours end in second repeated hour');
+  Check(ZoneAfterQuietHours(Eastern,Stamp(11,1,6,30),60,90),Stamp(11,1,6,30),'quiet hours end is exclusive');
   WriteLn('PASS: New York daylight-saving transitions');
   if not ReadZone('Australia/Lord_Howe',LordHowe) then Halt(1);
   Check(ZoneWallTime(LordHowe,Stamp(10,3,15,29)),Stamp(10,4,1,59),'before the half-hour gap');

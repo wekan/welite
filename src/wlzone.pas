@@ -23,6 +23,7 @@ function ZoneWallTime(const Zone:TWLZone; Stamp:Int64):Int64;
 function ZoneUTC(const Zone:TWLZone; Wall:Int64; Earliest:Int64=Low(Int64)):Int64;
 function ZoneNextDaily(const Zone:TWLZone; Stamp:Int64; Minute:Integer):Int64;
 function ZoneNextInterval(const Zone:TWLZone; Stamp,Interval:Int64):Int64;
+function ZoneAfterQuietHours(const Zone:TWLZone; Stamp:Int64; StartMinute,EndMinute:Integer):Int64;
 implementation
 uses Classes,DateUtils;
 
@@ -344,6 +345,22 @@ end;
 function ZoneNextInterval(const Zone:TWLZone; Stamp,Interval:Int64):Int64;
 begin
   Result:=ZoneUTC(Zone,(ZoneWallTime(Zone,Stamp) div Interval+1)*Interval,Stamp);
+end;
+
+function ZoneAfterQuietHours(const Zone:TWLZone; Stamp:Int64; StartMinute,EndMinute:Integer):Int64;
+var Wall,EndWall:Int64; Minute:Integer;
+begin
+  Result:=Stamp;
+  if (StartMinute<0) or (EndMinute<0) or (StartMinute=EndMinute) then Exit;
+  Wall:=ZoneWallTime(Zone,Stamp);
+  Minute:=(Wall mod 86400000) div 60000;
+  if ((StartMinute<EndMinute) and (Minute>=StartMinute) and (Minute<EndMinute)) or
+    ((StartMinute>EndMinute) and ((Minute>=StartMinute) or (Minute<EndMinute))) then
+  begin
+    EndWall:=(Wall div 86400000)*86400000+Int64(EndMinute)*60000;
+    if EndWall<Wall then Inc(EndWall,86400000);
+    Result:=ZoneUTC(Zone,EndWall,Stamp);
+  end;
 end;
 
 end.

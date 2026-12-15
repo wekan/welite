@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS Free Pascal timezone suite verified Activity Recovery quiet hours that end during New York’s spring gap or repeated autumn hour, including delivery at the exact end of quiet hours.
+
 - The macOS Free Pascal timezone suite verified Activity Recovery interval deadlines across New York’s spring gap and within both occurrences of the autumn repeated hour.
 
 - The macOS Free Pascal timezone suite verified Activity Recovery’s daily deadlines during and after Lord Howe’s half-hour spring gap and autumn overlap.

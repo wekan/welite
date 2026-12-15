@@ -1075,7 +1075,7 @@ end;
 function RecoveryEmailPlan(Db:TWLDb; Activity:TJSONObject; const UserId,Preference:string):TJSONData;
 var Rows:TWLRows; Words:TWLTranslator; Language:TWLLanguage;
   BoardId,CardId,Subject,Body,GroupKey,Grouping,Schedule,DailyTime:string; Job:TJSONObject;
-  Interval,Stamp,Due,Delay,Wall:Int64; Zone:TWLZone; QuietStart,QuietEnd,Minute:Integer;
+  Interval,Stamp,Due,Delay:Int64; Zone:TWLZone; QuietStart,QuietEnd:Integer;
 begin
   BoardId:=Activity.Get('boardId','');
   CardId:=Activity.Get('cardId','');
@@ -1122,15 +1122,7 @@ begin
       if (Delay<=0) or (Delay>High(Int64)-Stamp) then Delay:=30000;
       Due:=Stamp+Delay;
     end;
-    Wall:=ZoneWallTime(Zone,Due);
-    Minute:=(Wall mod 86400000) div 60000;
-    if ((QuietStart<QuietEnd) and (Minute>=QuietStart) and (Minute<QuietEnd)) or
-      ((QuietStart>QuietEnd) and ((Minute>=QuietStart) or (Minute<QuietEnd))) then
-    begin
-      Stamp:=(Wall div 86400000)*86400000+QuietEnd*60000;
-      if Stamp<Wall then Inc(Stamp,86400000);
-      Due:=ZoneUTC(Zone,Stamp,Due);
-    end;
+    Due:=ZoneAfterQuietHours(Zone,Due,QuietStart,QuietEnd);
   end;
   if Due>0 then Job.Add('deliverAt',Due);
   if GroupKey<>'' then Job.Add('groupKey',GroupKey);
