@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The linked SQLite HTTP suite verifies that adding a member from People to an organization or team with propagation enabled grants board access once. The same suite verifies that removing the member revokes the selected group grant.
+
 - All four shared group-sync cases passed in macOS WebKit. Repeated team sync preserves legacy scalar entries alongside manually assigned memberships. [Shared test](https://github.com/wekan/weddy/commit/030f2457478e1953ae27449621ed3b98a988b99d).
 
 - Board membership propagation tolerates older organization and team links containing scalar entries. The linked SQLite HTTP suite verified that valid memberships still grant access and that propagation preserves the original links on boards and users.

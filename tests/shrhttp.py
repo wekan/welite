@@ -2157,13 +2157,19 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         payload=next(data for path,data in parser.forms if path=='/admin/people' and
                                      data.get('action')=='group-member-add' and data.get('groupId')==group_id)
                         return request('POST','/admin/people',urlencode(dict(payload,username=username)))[0]
+                    board_before=client.find('boards','b')[0]['members']
+                    grant=group+':'+group_id
+                    client.command({'update':group,'updates':[{'q':{'_id':group_id},
+                        'u':{'$set':{group+'PropagateMembersToBoards':True}}}]})
+                    client.command({'update':'boards','updates':[{'q':{'_id':'b'},
+                        'u':{'$set':{'type':'board',group+'s':[{group+'Id':group_id,'isActive':True}]}}}]})
                     assert add_group_member('missing-group-user')==400
                     for attempt in range(2):
                         assert add_group_member('fixture-admin')==303
                     linked=client.find('users','fixture-admin')[0][group+'s']
                     assert linked==[{group+'Id':group_id,group+'DisplayName':'Renamed Group'}],linked
-                    board_before=client.find('boards','b')[0]['members']
-                    grant=group+':'+group_id
+                    propagated=client.find('boards','b')[0]['members']
+                    assert propagated==board_before+[dict(userId='fixture-admin',isActive=True,grantedBy=[grant])],propagated
                     legacy_memberships=['legacy group label',False,None,
                                         {group+'Id':'legacy-group','counter':Long(9007199254740993)}]
                     direct=dict(userId='fixture-admin',isActive=True,isReadOnly=True)
@@ -2188,7 +2194,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         assert isinstance(remaining[-1]['counter'],Long)
                         assert client.find('boards','b')[0]['members']==board_before+after
                     client.command({'update':'boards','updates':[{'q':{'_id':'b'},
-                        'u':{'$set':{'members':board_before}}}]})
+                        'u':{'$set':{'members':board_before},'$unset':{group+'s':''}}}]})
                     client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
                         'u':{'$unset':{group+'s':''}}}]})
                 print('PASS: People member removal revokes the sole grant and preserves direct or other group access')
