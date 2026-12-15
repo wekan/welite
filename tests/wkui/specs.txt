@@ -16,6 +16,7 @@
 04-search.e2e.js: filter sidebar filters cards by label and keeps selected label active
 04-search.e2e.js: #6629: Board Table view applies the active label filter
 04-search.e2e.js: #6633: Table view headers toggle ascending and descending sorting
+04-search.e2e.js: #6634: Table view optionally groups cards by swimlane and remembers it
 weddy-specs/global-search-move.e2e.js
 weddy-specs/global-search-places.e2e.js
 weddy-specs/global-search-card-properties.e2e.js
