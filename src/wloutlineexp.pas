@@ -3053,7 +3053,7 @@ end;
 
 function TaskwarriorBoard(Board:TJSONObject):string;
 var ListNames,LabelNames,People:TStringList;
-  Offsets,Card,Task,Item,Annotation,Fields:TJSONObject;
+  Offsets,Card,Task,Item,Annotation,Fields,SprintNames:TJSONObject;
   Cards,Tasks,Comments,Tags,Annotations,Dependencies,Definitions:TJSONArray;
   Values:TJSONData; Spaces,ClosedList:TRegExpr;
   I,J,Offset:Integer; Id,Title,ListTitle,Name,Key,Text,DateValue,FieldValue,Priority:string; Done:Boolean;
@@ -3094,6 +3094,7 @@ begin
   Offsets:=TJSONObject.Create; Tasks:=TJSONArray.Create;
   Spaces:=TRegExpr.Create('(?:'+WhiteSpace+')+');
   ClosedList:=TRegExpr.Create(TerminalList);
+  SprintNames:=ExportSprintNames(Board);
   try
     ListNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True; People.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title');
@@ -3185,6 +3186,7 @@ begin
           end;
         finally Fields.Free; end;
       end;
+      Text:=AppendExportSprint(Text,Card,SprintNames);
       if Text<>'' then Task.Add('wekandescription',Text);
     end;
     for I:=0 to Cards.Count-1 do
@@ -3204,7 +3206,7 @@ begin
     end;
     Result:=Tasks.FormatJSON([],2)+#10;
   finally
-    Tasks.Free; Offsets.Free; ClosedList.Free; Spaces.Free; People.Free; LabelNames.Free; ListNames.Free;
+    SprintNames.Free; Tasks.Free; Offsets.Free; ClosedList.Free; Spaces.Free; People.Free; LabelNames.Free; ListNames.Free;
   end;
 end;
 
