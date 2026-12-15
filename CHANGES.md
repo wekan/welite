@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit tests held the card move request open and verified that the card appeared exactly once in its destination, both across lists and when reordering within a list. The tests also verified the saved order after releasing the request. [Shared test](https://github.com/wekan/wekan/commit/9d9761dd499cbc2297ceea3abac477857cb60ba3).
+
 - Dragging a card to the visible edge of a long board scrolls the active container. The shared macOS WebKit regression verified scrolling and a saved card reorder.
 
 - WeLite renders one hidden attachment viewer per board, with named native controls for closing the viewer and moving between attachments. The shared viewer audit and PDF navigation regression passed in macOS WebKit on linked SQLite.
