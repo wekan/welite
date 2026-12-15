@@ -23539,12 +23539,12 @@ end;
 // unless NOTIFY_ON_ASSIGN=false) - still only when watching or tracking.
 // Nothing when Admin Panel turned notifications off (#5820), and only once
 // the activity is there: a statement that wrote none notifies nobody.
-function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText,ActivityId:string;
-  const ActivityType:string;const MemberId:string):string;
+function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
+  const ActivityType:string;const MemberId:string):TStringArray;
 var Participants,Watchers,Scoped,Watching,Tracking,Members,Names:TStringArray;R:TWLRows;i,j:Integer;
   Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
 begin
-  Result:='';Participants:=nil;Watchers:=nil;Scoped:=nil;Watching:=nil;Tracking:=nil;Members:=nil;
+  Result:=nil;Participants:=nil;Watchers:=nil;Scoped:=nil;Watching:=nil;Tracking:=nil;Members:=nil;
   if (BoardId='') or SharedSettingOn(Db,'disableNotifications') then Exit;
   if MemberId<>'' then AddId(Participants,MemberId);
   AddRows(Members,Db.Query('SELECT m.userId FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId='+QuotedStr(BoardId)+
@@ -23607,9 +23607,18 @@ begin
   for i:=0 to High(Watchers) do
     if HasId(Members,Watchers[i]) and (HasId(Watching,Watchers[i]) or HasId(Tracking,Watchers[i]) or HasId(Scoped,Watchers[i])) and
       ((Watchers[i]<>ActorId) or SelfMention) then
+      AddId(Result,Watchers[i]);
+end;
+
+function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText,ActivityId:string;
+  const ActivityType:string;const MemberId:string):string;
+var Recipient:string;
+begin
+  Result:='';
+  for Recipient in ActivityTrayRecipients(Db,ActorId,BoardId,ListId,CardId,CommentText,ActivityType,MemberId) do
       Result:=Result+'UPDATE users SET profile_json=json_set(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,'+
         '''$.notifications'',json_insert(COALESCE(json_extract(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,''$.notifications''),json(''[]'')),'+
-        '''$[#]'',json_object(''activity'','+QuotedStr(ActivityId)+',''read'',json(''null'')))) WHERE id='+QuotedStr(Watchers[i])+
+        '''$[#]'',json_object(''activity'','+QuotedStr(ActivityId)+',''read'',json(''null'')))) WHERE id='+QuotedStr(Recipient)+
         ' AND NOT EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,''$.notifications'') n '+
         'WHERE json_extract(n.value,''$.activity'')='+QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM activities WHERE id='+
         QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM board_members m WHERE m.boardId='+QuotedStr(BoardId)+
