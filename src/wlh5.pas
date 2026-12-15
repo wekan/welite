@@ -5362,17 +5362,22 @@ end;
 // _cardsec_members.pug: the card's members, and the "+" that opens the
 // card-members pop-over (cardMembersPopup) for whoever may change the card.
 function MembersSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Writable: Boolean): string;
-var R: TWLRows; i: Integer; ShowNames:Boolean;
+var R: TWLRows; i: Integer; ShowNames:Boolean; Avatar:string;
 begin
   ShowNames:=BoardAvatarNames(Db,BoardId,'card');
-  R := Db.Query('SELECT u.id,u.username,CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END FROM card_members c JOIN users u ON u.id=c.userId WHERE c.cardId=' +
+  R := Db.Query('SELECT u.id,u.username,CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.avatarUrl'') END FROM card_members c JOIN users u ON u.id=c.userId WHERE c.cardId=' +
     QuotedStr(CardId) + ' ORDER BY u.username;');
   Result := '<div class="card-details-item card-details-item-members"><h3 class="card-details-item-title">' +
     E(Words.Text('members', 'Members')) + '</h3>';
   for i := 0 to High(R) do
+  begin
+    Avatar := AvatarDisplayUrl(R[i][3], '');
     Result := Result + '<span class="card-member js-member member" data-user="' + HtmlAttr(R[i][0]) + '">' +
+      IfThen(StartsStr('/cdn/storage/avatars/', Avatar) or StartsStr('/cfs/files/avatars/', Avatar),
+        '<img class="avatar avatar-image" src="'+HtmlAttr(Avatar)+'" alt="">', '')+
       E(R[i][1]) + '</span>' +
       IfThen(ShowNames and (Trim(R[i][2])<>''), '<span class="card-avatar-full-name">'+E(Trim(R[i][2]))+'</span>', '');
+  end;
   if Writable then
     Result := Result + '<a class="card-details-item-add-button js-add-members" href="#" title="' +
       HtmlAttr(Words.Text('add-members', 'Add Members')) + '" aria-label="' +
