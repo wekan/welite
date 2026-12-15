@@ -19,6 +19,7 @@ weddy-specs/global-search-help.e2e.js
 04-search.e2e.js: Corsican overdue search uses the translated predicate and excludes future cards
 04-search.e2e.js: Corsican search help explains absence, sorting and case-insensitive text
 04-search.e2e.js: Southern Sotho search help explains positive and negative integer values
+04-search.e2e.js: Haitian attachment search accepts the corrected predicate and negation
 02-cards-open-view.e2e.js
 03-cards-operations.e2e.js: add-to-top places the card first in the list
 03-cards-operations.e2e.js: add-to-bottom places the card last in the list
