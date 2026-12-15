@@ -501,9 +501,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
         assert status == 200 and payload == wkfix.PNG
         assert request('GET', '/wekan/avatars?' + grain_files + '&avatar=a1')[0] == 404
-        wrapped_avatars = grain_files.replace('grain-files.zip', 'grain-wrapped-files.zip')
-        status, _, payload = request('GET', '/wekan/avatars?' + wrapped_avatars + '&avatar=a2')
-        assert status == 200 and payload == wkfix.PNG
+        for backup in ('grain-wrapped-files.zip', 'grain-nested.zip'):
+            wrapped_avatars = grain_files.replace('grain-files.zip', backup)
+            status, _, payload = request('GET', '/wekan/avatars?' + wrapped_avatars + '&avatar=a2')
+            assert status == 200 and payload == wkfix.PNG, backup
 
         bad_grain = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-wal.zip', sessionId=admin))
         assert request('GET', bad_grain)[0] == 404
