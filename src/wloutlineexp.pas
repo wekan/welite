@@ -219,7 +219,7 @@ end;
 function NoteBoard(Board: TJSONObject; Evernote, IncludeArchived: Boolean): string;
 const Sender = 'wekan@wekan.invalid';
 var Output, Body, Tags: TStringList; Cards, Comments, Checks, Items, Labels, LabelIds, Lists: TJSONArray;
-  Card, Check, Item, Comment, Entry: TJSONObject;
+  Card, Check, Item, Comment, Entry, SprintNames: TJSONObject;
   I, J, K: Integer;
   Id, Title, Created, Due, Finished, Content, Line, MessageId: string;
 
@@ -277,6 +277,7 @@ begin
   Output := TStringList.Create;
   Body := TStringList.Create;
   Tags := TStringList.Create;
+  SprintNames := ExportSprintNames(Board);
   try
     Output.LineBreak := #10;
     Cards := Board.Arrays['cards'];
@@ -321,7 +322,7 @@ begin
         end;
         Content := '<?xml version="1.0" encoding="UTF-8" standalone="no"?>'+
           '<!DOCTYPE en-note SYSTEM "http://xml.evernote.com/pub/enml2.dtd"><en-note>';
-        Body.Text := OutlineCardBody(Card, Board.Get('customFields', TJSONArray(nil)));
+        Body.Text := AppendExportSprint(OutlineCardBody(Card, Board.Get('customFields', TJSONArray(nil))),Card,SprintNames);
         for Line in Body do
           if Line = '' then Content := Content + '<div><br/></div>'
           else Content := Content + '<div>'+NoteXml(Line)+'</div>';
@@ -367,7 +368,7 @@ begin
       else
       begin
         MessageId := Id+'@wekan.invalid';
-        AddMessage(Title,OutlineCardBody(Card, Board.Get('customFields', TJSONArray(nil))),Created,MessageId,'');
+        AddMessage(Title,AppendExportSprint(OutlineCardBody(Card, Board.Get('customFields', TJSONArray(nil))),Card,SprintNames),Created,MessageId,'');
         for J := 0 to Comments.Count-1 do
         begin
           Comment := Comments.Objects[J];
@@ -380,6 +381,7 @@ begin
     if Evernote then Output.Add('</en-export>');
     Result := Output.Text;
   finally
+    SprintNames.Free;
     Tags.Free;
     Body.Free;
     Output.Free;
