@@ -6,7 +6,7 @@ uses SysUtils,Classes,HTTPDefs,HTTPProtocol,fpsha256,wlcrypt,wlsvg;
 // case-sensitive database IDs remain distinct on case-insensitive filesystems.
 function StoreFilePath(const FilesDir,Kind,Id:string):string;
 function SendStoredDownload(Response:TResponse;const Path:string;const Name:string='';const PreviewType:string='';Request:TRequest=nil; Revalidate:Boolean=False):Boolean;
-procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
+procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string; Request:TRequest=nil);
 function RasterAttachment(const FileType:string):Boolean;
 function AttachmentTagMatches(const Header,Tag:string):Boolean;
 // An SVG attachment as an image (server/lib/svgResponse.js): the whole file
@@ -189,9 +189,16 @@ end;
 
 procedure SendDownload(Response:TResponse;var Stream:TStream;const Name,PreviewType,RangeHeader:string); forward;
 
-procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
+procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string; Request:TRequest);
+var RangeHeader: string;
 begin
-  SendDownload(Response,Stream,Name,PreviewType,'');
+  RangeHeader := '';
+  if Request <> nil then
+  begin
+    Response.SetCustomHeader('Accept-Ranges', 'bytes');
+    if Request.GetHeader(hhIfRange) = '' then RangeHeader := Request.GetHeader(hhRange);
+  end;
+  SendDownload(Response,Stream,Name,PreviewType,RangeHeader);
 end;
 
 function SendStoredDownload(Response:TResponse;const Path,Name,PreviewType:string;Request:TRequest; Revalidate:Boolean):Boolean;

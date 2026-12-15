@@ -490,9 +490,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
     log = (tmp / ('server-' + backend + '.log')).open('w+')
     proc = subprocess.Popen(command(server_bin), cwd=tmp, env=env, stdout=log, stderr=log)
 
-    def request(method, path, data=None, host='admin', hash_body=False):
+    def request(method, path, data=None, host='admin', hash_body=False, extra_headers=None):
         conn = http.client.HTTPConnection('127.0.0.1', listen, timeout=180 if hash_body and wkfix.WIDE_GRID else 20)
         headers = {'Host': host, 'User-Agent': 'Welite-test'}
+        headers.update(extra_headers or {})
         body = None
         if data is not None:
             headers['Content-Type'] = 'application/x-www-form-urlencoded'
@@ -694,6 +695,15 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and headers['Content-Length'] == '0' and empty_download == b''
         status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
         assert status == 200 and payload == wkfix.TEXT
+        grain_download = '/wekan/file?' + grain_board + '&file=a1'
+        status, headers, partial = request('GET', grain_download, extra_headers={'Range': 'bytes=2-6'})
+        assert status == 206 and partial == wkfix.TEXT[2:7]
+        assert headers['Accept-Ranges'] == 'bytes' and headers['Content-Range'] == f'bytes 2-6/{len(wkfix.TEXT)}'
+        status, headers, partial = request('GET', grain_download, extra_headers={'Range': 'bytes=999-'})
+        assert status == 416 and headers['Content-Range'] == f'bytes */{len(wkfix.TEXT)}' and partial == b''
+        status, _, full = request('GET', grain_download, extra_headers={'Range': 'bytes=2-6', 'If-Range': '"old"'})
+        assert status == 200 and full == wkfix.TEXT
+
         status, _, image_detail = request('GET', '/wekan/file?' + grain_board + '&file=a2&view=1&lang=ar')
         assert status == 200
         image = re.search(rb'<img src="([^"]+)"', image_detail)

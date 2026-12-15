@@ -1042,7 +1042,7 @@ begin
           begin
             if Param(aRequest, 'preview') <> '1' then Kind := '';
             FreeAndNil(P.Words);
-            SendStoredStream(aResponse, Grid, WKStr(Doc, 'name'), Kind);
+            SendStoredStream(aResponse, Grid, WKStr(Doc, 'name'), Kind, aRequest);
             Exit;
           end;
         end;

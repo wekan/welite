@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Read-only attachment downloads from grain archives now support HTTP byte ranges. The macOS HTTP suite verified partial content, an out-of-range response and a full download when If-Range cannot be validated, with linked and CLI SQLite.
+
 - The macOS read-only data-folder suite verified a wrapped grain archive with a Unicode ZIP comment and another with a 65,535-byte comment. The card opened and both attachment and avatar bytes matched with linked and CLI SQLite.
 
 - Read-only grain attachment details show escaped UTF-8 previews for text and JSON members up to 64 KiB. The macOS HTTP suite verified the escaped text and original download bytes with linked and CLI SQLite. It also verified that a 65,536-byte ZIP member is previewed, a 65,537-byte member is download-only, and both downloads are complete. A text member containing invalid UTF-8 also remained downloadable byte for byte without an inline preview. A JSON attachment rendered its markup characters as escaped text and kept the original download bytes. An empty text member showed a download link with a zero-length response and no inline preview.
