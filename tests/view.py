@@ -3721,6 +3721,7 @@ def http_checks(server, tmp, backend):
         assert b'<span class="minicard-comment-text">Zebra quartz</span>' in page and page.count(b'class="minicard-comment"') >= 3
         toggle = ('class="minicard-complete-toggle js-toggle-card-complete" href="#" data-card="%s" data-complete="true"' % card_id).encode()
         assert toggle in page and toggle not in mini(worker), 'not for a Worker'
+        assert toggle + b' title="Mark as complete" aria-label="Mark as complete"' in page
         status, _, _, _ = request('POST', card_path + '/complete', {'complete': 'true'}, cookie=owner)
         assert status == 204 and card_db('SELECT dueComplete FROM cards WHERE id=?', card_id)[0] == 1
         assert ('data-card="%s" data-complete="false"' % card_id).encode() in mini()

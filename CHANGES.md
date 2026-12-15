@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The minicard completion action exposes the translated Mark as complete or Mark as incomplete label to assistive technology. The linked SQLite view suite passed.
+
 - The minicard forecast badge exposes the forecast probabilities and dates to assistive technology. The linked SQLite view suite passed.
 
 - The minicard At risk badge exposes its translated label and reason to assistive technology. The linked SQLite view suite passed.

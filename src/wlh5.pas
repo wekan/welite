@@ -10183,7 +10183,8 @@ begin
           IfThen(Shows.Complete, '<a class="minicard-complete-toggle js-toggle-card-complete" href="#" data-card="' + HtmlAttr(Cards[k][0]) +
             '" data-complete="' + IfThen(Cards[k][8] = '1', 'false', 'true') + '" title="' +
             HtmlAttr(IfThen(Cards[k][8] = '1', Words.Text('card-mark-incomplete', 'Mark as incomplete'), Words.Text('card-mark-complete', 'Mark as complete'))) +
-            '"><div class="materialCheckBox' + IfThen(Cards[k][8] = '1', ' is-checked', '') + '"></div></a>', '') +
+            '" aria-label="' + HtmlAttr(IfThen(Cards[k][8] = '1', Words.Text('card-mark-incomplete', 'Mark as incomplete'), Words.Text('card-mark-complete', 'Mark as complete'))) +
+            '"><div class="materialCheckBox' + IfThen(Cards[k][8] = '1', ' is-checked', '') + '" aria-hidden="true"></div></a>', '') +
           SourceLink +
           '<span class="minicard-title-text">' +
           IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + ' &nbsp;</span>', '') +
