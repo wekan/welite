@@ -4645,6 +4645,14 @@ end.
                          WHERE json_extract(_ferretdb_sjson,'$._id')=?""", ('0' * 64, plan_id))
     assert json.loads(report())['rows'][0]['status'] == 'inconsistent'
     print('PASS: Activity Recovery detects a changed plan checksum')
+    for field, value in (('version', '1'), ('dispatchUserId', '')):
+        invalid_plan = dict(plan, **{field: value})
+        document = dict(_id=plan_id, checksum=recovery_digest(invalid_plan), plan=invalid_plan)
+        document['$s'] = recovery_schema(document)['$s']
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(f'UPDATE "{table}" SET _ferretdb_sjson=?', (json.dumps(document),))
+        assert json.loads(report())['rows'][0]['status'] == 'inconsistent', field
+    print('PASS: Activity Recovery rejects incorrectly typed plan metadata')
     del plan['recipients']
     malformed = dict(_id=plan_id, checksum=recovery_digest(plan), plan=plan)
     malformed['$s'] = recovery_schema(malformed)['$s']

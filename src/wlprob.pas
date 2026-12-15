@@ -416,10 +416,34 @@ begin
         'THEN CAST(json_extract(_ferretdb_sjson,''$.revision'') AS INTEGER) END';
 end;
 
+function ValidActivityRecoveryPlan(const Stored,ActivityId,ActivityHash,DispatchUser:string):Boolean;
+var Plan,Body:TJSONObject; Version,Dispatcher:TJSONData; Checksum:string;
+begin
+  Result:=False;
+  Plan:=DocumentJson(Stored);
+  try
+    Body:=Plan.Objects['plan'];
+    if (Body=nil) or (not (Body.Find('recipients') is TJSONArray)) or
+      (Plan.Find('compactReceiptVersion')<>nil) then Exit;
+    Version:=Body.Find('version');
+    if (Version=nil) or (Version.JSONType<>jtNumber) or (Version.AsFloat<>1) then Exit;
+    Dispatcher:=Body.Find('dispatchUserId');
+    if DispatchUser='' then
+    begin
+      if (Dispatcher<>nil) and (Dispatcher.JSONType<>jtNull) then Exit;
+    end
+    else if (not (Dispatcher is TJSONString)) or (Dispatcher.AsString<>DispatchUser) then Exit;
+    Checksum:=Plan.Get('checksum','');
+    Result:=(Body.Get('activityId','')=ActivityId) and
+      (Body.Get('activityHash','')=ActivityHash) and IsRecoveryDigest(Checksum) and
+      (CanonicalTypedDocumentHash(Stored,'plan')=Checksum);
+  finally Plan.Free;end;
+end;
+
 function NotificationRecoveryRows(Db:TWLDb; Email:Boolean; const Search:string;
   Offset, Limit:Integer; out Header:string; Total:PInt64=nil):TWLRows;
 var Raw,Tbl,Controls,Jobs,Sql,Filter,Activities,CellTable,PlanTable,ActivityTable,ActivityHash,DispatchUser:string;
-  Row:TWLRow; PlanRows,CountRows:TWLRows; Plan,Body:TJSONObject; I:Integer;
+  Row:TWLRow; PlanRows,CountRows:TWLRows; I:Integer;
 begin
   Result:=nil;
   if Total<>nil then Total^:=0;
@@ -532,20 +556,9 @@ begin
             PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+PlanTable+
               ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(HistoryBoardKey('activity-notification-plan',Row[1]))+' LIMIT 2;');
           if Length(PlanRows)=0 then Row[5]:='preparing'
-          else if Length(PlanRows)>1 then Row[5]:='inconsistent'
-          else
-          begin
-            Plan:=DocumentJson(PlanRows[0][0]);
-            try
-              Body:=Plan.Objects['plan'];
-              if (Body=nil) or (not (Body.Find('recipients') is TJSONArray)) or
-                (Plan.Find('compactReceiptVersion')<>nil) or not IsRecoveryDigest(Plan.Get('checksum','')) or
-                (CanonicalTypedDocumentHash(PlanRows[0][0],'plan')<>Plan.Get('checksum','')) or
-                (Body.Get('version',0)<>1) or (Body.Get('activityId','')<>Row[1]) or
-                (Body.Get('activityHash','')<>ActivityHash) or (Body.Get('dispatchUserId','')<>DispatchUser) then
-                Row[5]:='inconsistent';
-            finally Plan.Free;end;
-          end;
+          else if (Length(PlanRows)>1) or
+            not ValidActivityRecoveryPlan(PlanRows[0][0],Row[1],ActivityHash,DispatchUser) then
+            Row[5]:='inconsistent';
         end;
       except Row[5]:='invalid';end;
     if (Row[0]='') or (Row[5]='invalid') or (Row[5]='processing') or (Row[5]='cancelled') or
