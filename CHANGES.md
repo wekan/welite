@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS read-only data-folder suite verified that a grain backup containing both the long and 8.3 rollback journal names for the same database returns HTTP 404. The check passed with linked and CLI SQLite using FerretDB-written fixtures.
+
 - The macOS read-only data-folder suite verified that wrapped and nested grain backups recover the committed board title even when another directory contains conflicting rollback and super-journal files. The check passed with linked and CLI SQLite using FerretDB-written fixtures.
 
 - Read-only WeKan detail tables mark swimlane and field labels as HTML4 row headers. The macOS data-folder suite verified row scope and Arabic and English alignment with linked and CLI SQLite. [Change](https://github.com/wekan/welite/commit/ee9ea19d4c565a9ef618e19d3403b6c27b7a0fb9).

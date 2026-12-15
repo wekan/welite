@@ -222,6 +222,10 @@ def make_tree(tmp, ferret):
         with zipfile.ZipFile(weddy / 'grain-bad-journal.zip', 'w') as archive:
             archive.write(database, 'data/files/db/wekan.sqlite')
             archive.writestr('data/files/db/wekan.nal', bytes(4096))
+        with zipfile.ZipFile(weddy / 'grain-conflicting-journals.zip', 'w') as archive:
+            archive.write(database, 'data/files/db/wekan.sqlite')
+            archive.write(source_journal, 'data/files/db/wekan.sqlite-journal')
+            archive.write(source_journal, 'data/files/db/wekan.nal')
         # SQLite rollback journals end with the super-journal path, its
         # length and checksum, then the same magic as the file header.
         journal = source_journal.read_bytes()
@@ -523,6 +527,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             status, _, recovered = request('GET', grain_journal_url)
             assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-bad-journal.zip'))[0] == 404
+        assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-conflicting-journals.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-mismatched-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-super-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-unrelated-super-journal.zip'))[0] == 404
