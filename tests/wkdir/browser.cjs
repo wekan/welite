@@ -87,6 +87,9 @@ async function check() {
       await page.locator('a[href*="/wekan/card?"][href*="card=c1"]').first().click();
       const cardPicker = page.locator('form[action="/wekan/card"] select[name="lang"]');
       assert.equal(await cardPicker.inputValue(), 'en');
+      const attachmentAlignments = () => page.locator('th[scope="col"]').evaluateAll(cells =>
+        cells.map(cell => getComputedStyle(cell).textAlign.replace(/^-webkit-/, '')));
+      assert.deepEqual(await attachmentAlignments(), Array(4).fill('left'));
       await cardPicker.selectOption('ar');
       await Promise.all([
         page.waitForNavigation(),
@@ -94,6 +97,7 @@ async function check() {
       ]);
       assert.equal(await page.locator('html').getAttribute('lang'), 'ar');
       assert.equal(new URL(page.url()).searchParams.get('card'), 'c1');
+      assert.deepEqual(await attachmentAlignments(), Array(4).fill('right'));
 
       await page.locator('a[href*="file=a1"][href*="view=1"]').first().click();
       assert.equal(await page.locator('html').getAttribute('lang'), 'ar');
