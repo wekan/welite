@@ -99,17 +99,20 @@ async function check() {
       const longText = new URL(english);
       longText.searchParams.set('grain', 'grain-text-65536.zip');
       longText.searchParams.set('file', 'a1');
-      assert.equal((await page.goto(longText.href)).status(), 200);
-      const textPreview = page.locator('pre').first();
-      assert.match(await textPreview.textContent(), /^Preview boundary /);
-      const textBounds = await textPreview.boundingBox();
-      assert.ok(textBounds && textBounds.x >= 0 && textBounds.x + textBounds.width <= 320);
-      const dimensions = await textPreview.evaluate(preview => ({
-        visible: preview.clientWidth,
-        content: preview.scrollWidth,
-      }));
-      assert.ok(dimensions.visible > 0 && dimensions.content <= dimensions.visible, JSON.stringify(dimensions));
-
+      for (const language of ['en', 'ar']) {
+        longText.searchParams.set('lang', language);
+        assert.equal((await page.goto(longText.href)).status(), 200);
+        const textPreview = page.locator('pre').first();
+        assert.match(await textPreview.textContent(), /^Preview boundary /);
+        const textBounds = await textPreview.boundingBox();
+        assert.ok(textBounds && textBounds.x >= 0 && textBounds.x + textBounds.width <= 320);
+        const dimensions = await textPreview.evaluate(preview => ({
+          visible: preview.clientWidth,
+          content: preview.scrollWidth,
+        }));
+        assert.ok(dimensions.visible > 0 && dimensions.content <= dimensions.visible, JSON.stringify(dimensions));
+        assert.equal(await page.locator('html').getAttribute('lang'), language);
+      }
       assert.deepEqual(await context.cookies(), []);
       console.log('PASS: WebKit grain navigation and download at 320 by 480');
     } finally {
