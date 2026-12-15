@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared Card Settings section parity case passed in macOS WebKit without retries. With all fields enabled, it verifies that the rendered card includes Scrum and follows the Card Settings pane's section order.
+
 - The shared due-date filter test passed in macOS WebKit without retries. It verifies that Due today returns the card dated today, No due date includes both null and missing dates, and Overdue uses the current time. [Shared test](https://github.com/wekan/weddy/commit/658aedb0d044afe77751d17e62dc7b2b11325f99).
 
 - The shared Latin due-date filter test passed in macOS WebKit without retries and is enabled in the regular test selection. It verifies the labels for undated cards and cards due today, and that choosing one clears the other. [Shared test](https://github.com/wekan/weddy/commit/8c23614962e099b0c107bd7db7eba59260bc43f4).
