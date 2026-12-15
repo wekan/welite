@@ -296,9 +296,16 @@ begin
     begin
       Entry:=Groups.Objects[I];
       Id:=Entry.Get('_id','');
-      Result:=Result+'<tr data-group-id="'+HtmlAttr(Entry.Get('_id',''))+'"><td>'+
-        HtmlEncode(Entry.Get(Kind+'DisplayName',''))+'</td><td>'+
-        HtmlEncode(Entry.Get(Kind+'ShortName',''))+'</td>';
+      Result:=Result+'<tr data-group-id="'+HtmlAttr(Id)+'"><td colspan="2"><form method="POST" action="/admin/people">'+
+        AuthHiddenFields(S,'admin:people:group-names:'+Kind+':'+Id)+
+        '<input type="hidden" name="action" value="group-rename">'+
+        '<input type="hidden" name="groupKind" value="'+HtmlAttr(Kind)+'">'+
+        '<input type="hidden" name="groupId" value="'+HtmlAttr(Id)+'">'+
+        '<label>'+HtmlEncode(Words.Text('name','Name'))+' <input name="displayName" required maxlength="1024" value="'+
+        HtmlAttr(Entry.Get(Kind+'DisplayName',''))+'"></label> '+
+        '<label>'+HtmlEncode(Words.Text('shortName','Short Name'))+' <input name="shortName" required maxlength="1024" value="'+
+        HtmlAttr(Entry.Get(Kind+'ShortName',''))+'"></label> '+
+        '<button type="submit">'+HtmlEncode(Words.Text('save','Save'))+'</button></form></td>';
       for J:=Low(Suffixes) to High(Suffixes) do
       begin
         Flag:=Kind+Suffixes[J];
@@ -493,15 +500,17 @@ begin
   aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
   Action:=aRequest.ContentFields.Values['action'];
   Uid:=aRequest.ContentFields.Values['userId'];
-  if (aRequest.Method='POST') and (Action='group-create') then
+  if (aRequest.Method='POST') and ((Action='group-create') or (Action='group-rename')) then
   begin
     Kind:=aRequest.ContentFields.Values['groupKind'];
-    if ((Kind<>'org') and (Kind<>'team')) or
-      not VerifyActionToken(aRequest,S,'admin:people:create-group:'+Kind) then
+    GroupId:=aRequest.ContentFields.Values['groupId'];
+    if ((Kind<>'org') and (Kind<>'team')) or ((GroupId='')<>(Action='group-create')) or
+      (Length(GroupId)>1024) or (Pos(#0,GroupId)>0) or not VerifyActionToken(aRequest,S,
+      IfThen(Action='group-create','admin:people:create-group:'+Kind,'admin:people:group-names:'+Kind+':'+GroupId)) then
     begin AdminError(aRequest,aResponse,T.Db,S,403,'Bad token');Exit;end;
-    if not CreateAdminGroup(T.Db,S.UserId,Kind,Trim(aRequest.ContentFields.Values['displayName']),
+    if not SaveAdminGroupNames(T.Db,S.UserId,Kind,GroupId,Trim(aRequest.ContentFields.Values['displayName']),
       Trim(aRequest.ContentFields.Values['shortName'])) then
-    begin AdminError(aRequest,aResponse,T.Db,S,400,'Could not create group');Exit;end;
+    begin AdminError(aRequest,aResponse,T.Db,S,400,'Could not save group names');Exit;end;
     aResponse.Code:=303;
     aResponse.SetCustomHeader('Location',SessionUrl('/admin/people',S));
     aResponse.SendContent;

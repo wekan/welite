@@ -46,7 +46,7 @@ procedure ApiDependencies(aRequest:TRequest;aResponse:TResponse);
 procedure ApiDeleteToken(aRequest:TRequest;aResponse:TResponse);
 procedure ApiMyCards(aRequest:TRequest;aResponse:TResponse);
 procedure ApiUser(aRequest: TRequest; aResponse: TResponse);
-function CreateAdminGroup(Db:TWLDb; const Actor,Kind,DisplayName,ShortName:string):Boolean;
+function SaveAdminGroupNames(Db:TWLDb; const Actor,Kind,Id,DisplayName,ShortName:string):Boolean;
 function SetGroupFeature(Db:TWLDb; const Actor,Kind,Id,Field:string; Enabled:Boolean):Boolean;
 function SyncUserGroups(Db:TWLDb; const Actor,UserId,Kind:string; Names:TJSONArray):Boolean;
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;
@@ -1769,29 +1769,45 @@ begin
   if Length(Rows)=1 then Result:=Rows[0][0];
 end;
 
-function CreateAdminGroup(Db:TWLDb; const Actor,Kind,DisplayName,ShortName:string):Boolean;
-var Storage,TableName,Guard,Encoded,Sql:string; Doc:TJSONObject;
+function SaveAdminGroupNames(Db:TWLDb; const Actor,Kind,Id,DisplayName,ShortName:string):Boolean;
+var Storage,TableName,Guard,Encoded,Sql,Scope,Names,Mutation:string; Doc:TJSONObject;
 begin
   Result:=False;
   if ((Kind<>'org') and (Kind<>'team')) or (DisplayName='') or (ShortName='') or
     (Length(DisplayName)>1024) or (Length(ShortName)>1024) or
     (Pos(#0,DisplayName)>0) or (Pos(#0,ShortName)>0) then Exit;
-  if not EnsureSharedCollection(Db,Kind) then Exit;
+  if (Id='') and not EnsureSharedCollection(Db,Kind) then Exit;
   Storage:=GroupStorage(Db,Kind);
   if Storage='' then Exit;
   TableName:='"'+StringReplace(Storage,'"','""',[rfReplaceAll])+'"';
   Guard:='EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Actor)+' AND isAdmin=1 AND loginDisabled=0)'+
     ' AND (SELECT count(*) FROM _ferretdb_collections WHERE name='+QuotedStr(Kind)+
     ' AND table_name='+QuotedStr(Storage)+')=1';
-  Doc:=TJSONObject.Create(['_id',NewId,Kind+'DisplayName',DisplayName,Kind+'ShortName',ShortName,
-    Kind+'IsActive',True,'createdAt',DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now)]);
-  try Encoded:=QuotedStr(TypedDocument(Doc.AsJSON,'','{"createdAt":"date"}'));finally Doc.Free;end;
+  Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+
+    ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+  Names:='(json_extract(_ferretdb_sjson,'+QuotedStr('$.'+Kind+'DisplayName')+')='+QuotedStr(DisplayName)+
+    ' OR json_extract(_ferretdb_sjson,'+QuotedStr('$.'+Kind+'ShortName')+')='+QuotedStr(ShortName)+')';
+  if Id='' then
+  begin
+    Doc:=TJSONObject.Create(['_id',NewId,Kind+'DisplayName',DisplayName,Kind+'ShortName',ShortName,
+      Kind+'IsActive',True,'createdAt',DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now)]);
+    try Encoded:=QuotedStr(TypedDocument(Doc.AsJSON,'','{"createdAt":"date"}'));finally Doc.Free;end;
+    Mutation:=' INSERT INTO '+TableName+'(_ferretdb_sjson) VALUES(CASE WHEN wl_storage('+QuotedStr(Storage)+
+      ')=''blob'' THEN jsonb('+Encoded+') ELSE '+Encoded+' END);';
+  end
+  else
+  begin
+    Guard:=Guard+' AND (SELECT count(*) FROM '+TableName+' WHERE '+Scope+')=1';
+    Names:=Names+' AND NOT ('+Scope+')';
+    Encoded:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),'+
+      QuotedStr('$.'+Kind+'DisplayName')+','+QuotedStr(DisplayName)+','+
+      QuotedStr('$.'+Kind+'ShortName')+','+QuotedStr(ShortName)+'),json(_ferretdb_sjson),''{}'')';
+    Mutation:=' UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Storage)+
+      ')=''blob'' THEN jsonb('+Encoded+') ELSE '+Encoded+' END WHERE '+Scope+';';
+  end;
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+AuthSourceCondition(Db)+' AND '+Guard+
-    ' AND NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,'+
-    QuotedStr('$.'+Kind+'DisplayName')+')='+QuotedStr(DisplayName)+' OR json_extract(_ferretdb_sjson,'+
-    QuotedStr('$.'+Kind+'ShortName')+')='+QuotedStr(ShortName)+') THEN 1 ELSE json(''Group creation conflict'') END;'+
-    ' INSERT INTO '+TableName+'(_ferretdb_sjson) VALUES(CASE WHEN wl_storage('+QuotedStr(Storage)+
-    ')=''blob'' THEN jsonb('+Encoded+') ELSE '+Encoded+' END); COMMIT;';
+    ' AND NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Names+
+    ') THEN 1 ELSE json(''Group name conflict'') END;'+Mutation+' COMMIT;';
   Result:=Db.Exec(Sql);
   if not Result then Db.Exec('ROLLBACK;');
 end;

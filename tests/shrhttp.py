@@ -2135,7 +2135,21 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     groups=json.loads(request('GET','/api/admin/'+group+'s',token=admin_token)[2])
                     added=[row for row in groups if row.get(group+'ShortName')=='new-short']
                     assert len(added)==1 and added[0][group+'DisplayName']=='New Group'
-                print('PASS: People forms create organizations and teams and reject duplicate short names')
+                    group_id=added[0]['_id']
+                    def rename_group(display_name,short_name):
+                        parser=Forms()
+                        parser.feed(request('GET',people_url)[2].decode())
+                        payload=next(data for path,data in parser.forms if path=='/admin/people' and
+                                     data.get('action')=='group-rename' and data.get('groupId')==group_id)
+                        return request('POST','/admin/people',urlencode(dict(payload,displayName=display_name,
+                                                                              shortName=short_name)))[0]
+                    before=client.find(group,group_id)[0]
+                    assert rename_group('Renamed Group','example')==400
+                    assert client.find(group,group_id)[0]==before
+                    assert rename_group('Renamed Group','renamed-short')==303
+                    assert client.find(group,group_id)[0]==dict(before,**{
+                        group+'DisplayName':'Renamed Group',group+'ShortName':'renamed-short'})
+                print('PASS: People forms create and rename organizations and teams and reject duplicate short names')
                 print('PASS: native People forms save individual and bulk organization and team feature flags')
                 if os.environ.get('WELITE_UI')=='1':
                     subprocess.run([os.environ.get('NODE','node'),str(root/'tests/people.js'),

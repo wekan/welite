@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site administrators can edit organization and team display and short names in the People panel without JavaScript. The linked SQLite HTTP suite verified both renames, preservation of the rest of the group record, and rejection of duplicate short names.
+
 - Site administrators can create organizations and teams from the People panel without JavaScript. The linked SQLite HTTP suite verified creation through both forms, rejection of empty names and duplicate short names, and listing the new records.
 
 - The shared macOS WebKit regression verified that syncing a team preserves a newly synced user’s direct read-only board membership. [Shared test](https://github.com/wekan/weddy/commit/0a225808a7be56af5b9740a123e237f94e08b6f5).
