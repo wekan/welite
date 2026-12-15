@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Org mode exports mark sprint and release assignments so that importing the board restores them in order and preserves ordinary card notes. The import form can omit Scrum. Ten selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/65fca75f4ef3bb9b33e79bbe8ccdca03211aecc2). [Tests](https://github.com/wekan/weddy/commit/5187ce97ac9f10a502625d306e5b1f99982ebc06).
+
 - Obsidian Kanban exports mark sprint and release assignments so that importing the board restores them in order and preserves ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/welite/commit/012fd31f21e4f934cfad982b3dc8170274bd14c8). [Tests](https://github.com/wekan/weddy/commit/16010c97ad61e270c3539d4124be3db0007cac58).
 
 - Markdown planning names preserve repeated spaces and replace a CRLF line break with one space. The macOS WebKit round-trip test passed for names with repeated spaces. [Test](https://github.com/wekan/weddy/commit/737faf6c986773f6e73f1da0a16c8a2e020892ae).
