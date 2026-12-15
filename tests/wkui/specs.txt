@@ -21,6 +21,7 @@
 04-search.e2e.js: Board Table searches and pages matching cards
 04-search.e2e.js: Board Table adds a card and keeps the current search
 04-search.e2e.js: Board Table edits and clears dates without leaving the search
+04-search.e2e.js: Board Table drops a card immediately before the target row
 weddy-specs/global-search-move.e2e.js
 weddy-specs/global-search-places.e2e.js
 weddy-specs/global-search-card-properties.e2e.js

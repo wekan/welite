@@ -9528,6 +9528,7 @@ begin
       StringReplace(Base,'&tableGroup=1','',[rfReplaceAll])+'&tableGroup='+IfThen(Grouped,'0','1')+'&tableSort='+IntToStr(Column)+'&tableDirection='+Direction)+
     '" aria-current="'+IfThen(Grouped,'true','false')+'">'+
     E(Words.Text('board-table-group-by-swimlane-'+IfThen(Grouped,'on','off'),'Group by swimlane'))+'</a>'+
+    '<p class="js-table-view-move-error" role="alert" hidden></p>'+
     '<table class="my-cards-board-table table-view-table"><thead><tr>';
   ReturnFields:='<input type="hidden" name="returnTable" value="1">'+Hidden+
     '<input type="hidden" name="tableSearch" value="'+HtmlAttr(Search)+'">'+
@@ -9555,7 +9556,9 @@ begin
       Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="'+IfThen(Writable,'11','10')+'">'+E(Row[3])+'</th></tr>';
       GroupKey:=Lane;
     end;
-    Result:=Result+'<tr><td class="table-view-cell-card-title" title="'+HtmlAttr(Row[1])+'"><a href="'+
+    Result:=Result+'<tr class="js-table-view-row" data-card-id="'+HtmlAttr(Row[0])+
+      '" data-list-id="'+HtmlAttr(Row[10])+'" data-swimlane-id="'+HtmlAttr(Row[9])+
+      '" draggable="'+IfThen(Writable,'true','false')+'"><td class="table-view-cell-card-title" title="'+HtmlAttr(Row[1])+'"><a href="'+
       HtmlAttr(Route+'/'+HTTPEncode(Row[0])+Copy(Base,Length(Route)+1,MaxInt)+
         '&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+'&tablePage='+IntToStr(PageNumber))+
       '">'+E(Row[1])+'</a></td>';
