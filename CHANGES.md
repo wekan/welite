@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The minicard At risk badge exposes its translated label and reason to assistive technology. The linked SQLite view suite passed.
+
 - The minicard subtask badge exposes its translated name and completed and total counts to assistive technology. The linked SQLite view suite passed.
 
 - The minicard checklist badge exposes its translated name and completed and total counts to assistive technology. The linked SQLite view suite passed.

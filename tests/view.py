@@ -374,7 +374,7 @@ def http_checks(server, tmp, backend):
             details_path = route + '/' + card_id
             details = request('GET', details_path, cookie=owner)[2]
             assert b'js-card-at-risk' in details and b'moved back 2 times' in details
-            assert b'js-minicard-at-risk" title="overdue"' in request('GET', route, cookie=owner)[2]
+            assert b'js-minicard-at-risk" role="img" aria-label="At risk: overdue" title="overdue"' in request('GET', route, cookie=owner)[2]
             with sqlite3.connect(risk_db) as conn:
                 conn.execute('UPDATE cards SET dueComplete=1 WHERE id=?', (card_id,))
             assert b'js-minicard-at-risk' not in request('GET', route, cookie=owner)[2]

@@ -6668,8 +6668,8 @@ begin
     Result := '<div class="card-details-at-risk js-card-at-risk"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> ' +
       E(Words.Text('at-risk', 'At risk') + ': ' + Caption) + '</div>'
   else
-    Result := '<div class="badge badge-state-image-only minicard-at-risk js-minicard-at-risk" title="' +
-      HtmlAttr(Caption) + '"><span class="badge-icon"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span></div>';
+    Result := '<div class="badge badge-state-image-only minicard-at-risk js-minicard-at-risk" role="img" aria-label="' +
+      HtmlAttr(Words.Text('at-risk', 'At risk') + ': ' + Caption) + '" title="' + HtmlAttr(Caption) + '"><span class="badge-icon"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span></div>';
 end;
 
 function ViewForecast(Db: TWLDb; const UserId, BoardId, CardId: string; var Shows: TMinicardShows;
