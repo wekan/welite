@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board membership propagation tolerates older organization and team links containing scalar entries. The linked SQLite HTTP suite verified that valid memberships still grant access and that propagation preserves the original links on boards and users.
+
 - People panel membership changes handle older organization and team arrays containing scalar values alongside membership objects. The linked SQLite HTTP suite verified that removing the chosen group preserves legacy entries and exact BSON integer values.
 
 - The linked SQLite HTTP suite verifies that removing an organization or team member drops board membership when that group supplied the only grant, and preserves direct read-only membership and grants through other groups.

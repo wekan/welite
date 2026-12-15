@@ -1827,10 +1827,10 @@ begin
   Plain:='wl_plain(json(b._ferretdb_sjson))';
   Membership:='SELECT json_extract(u._ferretdb_sjson,''$._id'') AS uid,'+QuotedStr(Kind+':')+
     '||g.id AS grant FROM selected_groups g JOIN json_each('+Plain+','+GroupPath+') bg '+
-    'ON json_extract(bg.value,'+IdPath+')=g.id '+
+    'ON json_extract(CASE WHEN bg.type=''object'' THEN bg.value ELSE ''{}'' END,'+IdPath+')=g.id '+
     'JOIN "'+StringReplace(Users,'"','""',[rfReplaceAll])+'" u '+
-    'JOIN json_each(u._ferretdb_sjson,'+GroupPath+') ug ON json_extract(ug.value,'+IdPath+')=g.id '+
-    'WHERE json_type(bg.value,''$.isActive'')=''true'' AND json_type(u._ferretdb_sjson,''$._id'')=''text'' '+
+    'JOIN json_each(u._ferretdb_sjson,'+GroupPath+') ug ON json_extract(CASE WHEN ug.type=''object'' THEN ug.value ELSE ''{}'' END,'+IdPath+')=g.id '+
+    'WHERE json_type(CASE WHEN bg.type=''object'' THEN bg.value ELSE ''{}'' END,''$.isActive'')=''true'' AND json_type(u._ferretdb_sjson,''$._id'')=''text'' '+
     IfThen(OnlyUser<>'','AND json_extract(u._ferretdb_sjson,''$._id'')='+QuotedStr(OnlyUser)+' ','')+
     'GROUP BY uid,grant';
   Existing:='SELECT CASE WHEN m.type=''object'' AND json_type(m.value,''$.grantedBy'') IS NOT NULL '+

@@ -2102,7 +2102,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 original_board=client.find('boards','b')[0]
                 for group,bulk in [('org',False),('team',True)]:
                     group_list=group+'s'
-                    group_links=[{group+'Id':'group','isActive':True}]
+                    group_links=['legacy group label',False,None,{group+'Id':'group','isActive':True}]
                     flag=group+'PropagateMembersToBoards'
                     client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
                         'u':{'$set':{group_list:group_links}}}]})
@@ -2116,6 +2116,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         grants=[m for m in members if m['userId']=='fixture-admin']
                         assert len(grants)==1 and grants[0]['grantedBy']==[group+':group'],grants
                         assert all(m in members for m in original_board['members'])
+                        assert client.find('boards','b')[0][group_list]==group_links
+                        assert client.find('users','fixture-admin')[0][group_list]==group_links
                     client.command({'update':'boards','updates':[{'q':{'_id':'b'},
                         'u':{'$set':{'members':original_board['members']},'$unset':{group_list:''}}}]})
                     client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
