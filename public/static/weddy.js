@@ -6546,6 +6546,18 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       button.disabled = false;
     });
   });
+  up.compiler('#activity-notification-recovery', function (panel) {
+    if (!panel.querySelector('[data-activity-processing]')) return;
+    var timer;
+    function schedule() {
+      if (!panel.isConnected) return;
+      timer = setTimeout(function () {
+        up.reload(panel, { cache: false, history: false, background: true }).catch(schedule);
+      }, 2000);
+    }
+    schedule();
+    return function () { clearTimeout(timer); };
+  });
   up.on('click', '.js-welite-recovery-refresh', function (event) {
     event.preventDefault();
     window.location.reload();

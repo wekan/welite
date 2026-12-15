@@ -1087,7 +1087,9 @@ begin
   Result:=Result+'</tr></thead><tbody>';
   for I:=0 to Min(High(Rows),PageSize-1) do
   begin
-    Result:=Result+'<tr>';
+    if (not Email) and (Rows[I][5]='processing') then
+      Result:=Result+'<tr data-activity-processing>'
+    else Result:=Result+'<tr>';
     for J:=0 to High(Columns) do
     begin
       Value:=Rows[I][J];
