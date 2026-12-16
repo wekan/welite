@@ -12291,7 +12291,10 @@ begin
         'pattern="[1-9][0-9]{0,15}" placeholder="' + HtmlAttr(Words.Text('predicate-all','All')) + '"></label>' +
         '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
         '</label><button class="primary" type="submit">' + E(Words.Text('save','Save')) +
-        '</button><p role="alert" hidden>' + E(Words.Text('error','Error')) + '</p></form>', '') + '</template>';
+        '</button><input class="js-github-preview" type="button" value="' + HtmlAttr(Words.Text('preview','Preview')) +
+        '"><div class="js-github-results" role="status" data-empty="' + HtmlAttr(Words.Text('no-results','No results')) +
+        '" data-loading="' + HtmlAttr(Words.Text('loading','Loading, please wait.')) + '"></div>' +
+        '<p role="alert" hidden>' + E(Words.Text('error','Error')) + '</p></form>', '') + '</template>';
   if Writable then
     Details := Details + '<template class="js-pop-over-template" data-pop="list-archive" data-popup="listArchivePopup" data-title="' +
       HtmlAttr(Words.Text('listArchivePopup-title','Archive List?')) + '"><form class="js-list-archive-form" method="post" action="/b/' +
