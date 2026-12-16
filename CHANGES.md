@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Monte Carlo Forecasts uses seeded sampling of daily throughput and includes PDF and Excel downloads. The shared macOS WebKit test verified the report, daily throughput, and both download formats. [Change](https://github.com/wekan/welite/commit/845c88794c7fdfcca42db768adf4066835365f88). [Shared test](https://github.com/wekan/weddy/commit/9ca454ffa61fa6cfd721178f011ba2a60d40157c).
+
 - The shared macOS WebKit test verified that a dependency without a recorded start appears as an open episode with unknown duration and contributes zero to known blocked card-days. [Shared test](https://github.com/wekan/weddy/commit/8cfcb5619eb3836c9b7f9af7df9cd975f3529728).
 
 - The shared macOS WebKit test verified that completing a blocking card ends its episode and reopening it starts a new one. [Shared test](https://github.com/wekan/weddy/commit/473958bf47aecf78e24885c3d02a6143d6c48e36).
