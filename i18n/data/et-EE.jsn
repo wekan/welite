@@ -3238,5 +3238,7 @@
   "report-late": "Hilinenud",
   "report-no-due-date": "Tähtaeg puudub",
   "report-average-days-late": "Keskmine hilinemine (päevad)",
+  "board-view-average-age": "Keskmine vanus",
+  "report-average-age": "Keskmine vanus (päevad)",
   "report-share": "Osakaal %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Ulahi",
   "report-no-due-date": "Waray takdang petsa",
   "report-average-days-late": "Kasagaran nga adlaw han pagkaulahi",
+  "board-view-average-age": "Kasagaran nga edad",
+  "report-average-age": "Kasagaran nga edad (adlaw)",
   "report-share": "Bahin %"
 }

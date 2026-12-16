@@ -3238,5 +3238,7 @@
   "report-late": "Kephuzile",
   "report-no-due-date": "Akulalanga lokucina",
   "report-average-days-late": "Izinsuku zokuphuza ezilinganisiweyo",
+  "board-view-average-age": "Ubudala obulinganisiweyo",
+  "report-average-age": "Ubudala obulinganisiweyo (izinsuku)",
   "report-share": "Isabelo %"
 }

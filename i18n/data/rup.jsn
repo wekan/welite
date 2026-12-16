@@ -3238,5 +3238,7 @@
   "report-late": "Amãnat",
   "report-no-due-date": "Fãrã datã di scadentsã",
   "report-average-days-late": "Dzãli di amãnari di mesi",
+  "board-view-average-age": "Etã di mesi",
+  "report-average-age": "Etã di mesi (dzãli)",
   "report-share": "Parti %"
 }

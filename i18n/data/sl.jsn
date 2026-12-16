@@ -3238,5 +3238,7 @@
   "report-late": "Zamuda",
   "report-no-due-date": "Brez roka",
   "report-average-days-late": "Povprečna zamuda (dnevi)",
+  "board-view-average-age": "Povprečna starost",
+  "report-average-age": "Povprečna starost (dnevi)",
   "report-share": "Delež %"
 }

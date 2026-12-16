@@ -3238,5 +3238,7 @@
   "report-late": "In ritart",
   "report-no-due-date": "Cence date di scjadence",
   "report-average-days-late": "Dîs di ritart in medie",
+  "board-view-average-age": "Etât medie",
+  "report-average-age": "Etât medie (dîs)",
   "report-share": "Part %"
 }

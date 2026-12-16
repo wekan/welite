@@ -3238,5 +3238,7 @@
   "report-late": "Seint",
   "report-no-due-date": "Enginn skiladagur",
   "report-average-days-late": "Meðaldagar of seint",
+  "board-view-average-age": "Meðalaldur",
+  "report-average-age": "Meðalaldur (dagar)",
   "report-share": "Hlutdeild %"
 }

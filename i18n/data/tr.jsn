@@ -3238,5 +3238,7 @@
   "report-late": "Gecikmiş",
   "report-no-due-date": "Bitiş tarihi yok",
   "report-average-days-late": "Ortalama gecikme (gün)",
+  "board-view-average-age": "Ortalama Yaş",
+  "report-average-age": "Ortalama yaş (gün)",
   "report-share": "Pay %"
 }

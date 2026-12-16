@@ -3238,5 +3238,7 @@
   "report-late": "Kechikkan",
   "report-no-due-date": "Muddatsiz",
   "report-average-days-late": "Oʻrtacha kechikish (kunlar)",
+  "board-view-average-age": "Oʻrtacha yosh",
+  "report-average-age": "Oʻrtacha yosh (kunlar)",
   "report-share": "Ulush %"
 }

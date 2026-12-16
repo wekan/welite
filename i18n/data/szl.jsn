@@ -3238,5 +3238,7 @@
   "report-late": "Spōźniōne",
   "report-no-due-date": "Bez terminu",
   "report-average-days-late": "Postrzednie spōźniynie (dni)",
+  "board-view-average-age": "Postrzedni wiek",
+  "report-average-age": "Postrzedni wiek (dni)",
   "report-share": "Tajla %"
 }

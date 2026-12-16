@@ -3238,5 +3238,7 @@
   "report-late": "Mochedwa",
   "report-no-due-date": "Palibe tsiku lomaliza",
   "report-average-days-late": "Masiku ochedwa apakati",
+  "board-view-average-age": "Zaka zapakati",
+  "report-average-age": "Zaka zapakati (masiku)",
   "report-share": "Gawo %"
 }

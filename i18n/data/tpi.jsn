@@ -3238,5 +3238,7 @@
   "report-late": "Lusim taim",
   "report-no-due-date": "Nogat de bilong pinisim",
   "report-average-days-late": "Avaris de bilong lusim taim",
+  "board-view-average-age": "Avaris krismas",
+  "report-average-age": "Avaris krismas (de)",
   "report-share": "Hap %"
 }

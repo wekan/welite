@@ -3238,5 +3238,7 @@
   "report-late": "Huehcahua",
   "report-no-due-date": "Ahmo tlamiliztonalli",
   "report-average-days-late": "Tonaltin huehcahua tlanepantla",
+  "board-view-average-age": "Huehueyiliztli tlanepantla",
+  "report-average-age": "Huehueyiliztli tlanepantla (tonaltin)",
   "report-share": "Itlahco %"
 }

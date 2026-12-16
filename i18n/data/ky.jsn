@@ -3238,5 +3238,7 @@
   "report-late": "Кечиккен",
   "report-no-due-date": "Мөөнөтү жок",
   "report-average-days-late": "Орточо кечигүү күндөрү",
+  "board-view-average-age": "Орточо курак",
+  "report-average-age": "Орточо курак (күн)",
   "report-share": "Үлүш %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Qhipa",
   "report-no-due-date": "Mana tukuy pachayuq",
   "report-average-days-late": "Chawpi qhipa p'unchawkuna",
+  "board-view-average-age": "Chawpi watan",
+  "report-average-age": "Chawpi watan (p'unchawkuna)",
   "report-share": "Rak'i %"
 }

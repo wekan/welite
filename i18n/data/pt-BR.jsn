@@ -3238,5 +3238,7 @@
   "report-late": "Atrasado",
   "report-no-due-date": "Sem prazo final",
   "report-average-days-late": "Média de dias de atraso",
+  "board-view-average-age": "Idade média",
+  "report-average-age": "Idade média (dias)",
   "report-share": "Participação %"
 }

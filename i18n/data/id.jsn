@@ -3238,5 +3238,7 @@
   "report-late": "Terlambat",
   "report-no-due-date": "Tanpa tanggal jatuh tempo",
   "report-average-days-late": "Rata-rata hari terlambat",
+  "board-view-average-age": "Usia Rata-rata",
+  "report-average-age": "Usia rata-rata (hari)",
   "report-share": "Porsi %"
 }

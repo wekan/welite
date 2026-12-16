@@ -3238,5 +3238,7 @@
   "report-late": "Diwedhes",
   "report-no-due-date": "Heb dedhyas termyn",
   "report-average-days-late": "Dydhyow diwedhes kres",
+  "board-view-average-age": "Oos kres",
+  "report-average-age": "Oos kres (dydhyow)",
   "report-share": "Rann %"
 }

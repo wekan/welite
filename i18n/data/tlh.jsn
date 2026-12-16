@@ -3238,5 +3238,7 @@
   "report-late": "tlhoy' 'eb",
   "report-no-due-date": "qaSmeH jaj Hutlh",
   "report-average-days-late": "motlh jajmey tlhoy' 'eb",
+  "board-view-average-age": "ben motlh",
+  "report-average-age": "ben motlh (jajmey)",
   "report-share": "'ay' %"
 }

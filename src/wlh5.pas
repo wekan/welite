@@ -1122,9 +1122,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..16] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..17] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8061,7 +8061,11 @@ var Value, Tail:string;
 begin
   Value:='SUM(created-resolved) OVER (ORDER BY week)+initial';
   if Chart='netFlow' then Value:='resolved-created';
-  if Chart='dueDatePerformance' then
+  if Chart='averageAge' then
+    Tail:=', snapshots AS (SELECT week,min(julianday(week,''+7 days''),julianday(''now'')) AS at FROM weeks) '+
+      'SELECT week,count(createdAt),COALESCE(round(avg(at-createdAt),1),0) '+
+      'FROM snapshots LEFT JOIN cards_in_board ON createdAt<=at AND (done IS NULL OR done>at) GROUP BY week ORDER BY week;'
+  else if Chart='dueDatePerformance' then
     Tail:=', performance AS (SELECT date(done,''weekday 0'',''-6 days'') AS week,'+
       'SUM(CASE WHEN due IS NOT NULL AND done<=due THEN 1 ELSE 0 END) AS onTime,'+
       'SUM(CASE WHEN done>due THEN 1 ELSE 0 END) AS late,'+
@@ -8079,7 +8083,7 @@ begin
     Tail:=', opening AS (SELECT count(*) AS initial FROM cards_in_board,bounds WHERE created<first AND (done IS NULL OR done>=julianday(first))) '+
       'SELECT week,created,resolved,'+Value+' FROM counts,opening ORDER BY week;';
   Result:=Db.Query('WITH RECURSIVE cards_in_board AS ('+
-    'SELECT date(createdAt) AS created,COALESCE(julianday(endAt),julianday(archivedAt)) AS done,julianday(dueAt) AS due '+
+    'SELECT date(createdAt) AS created,julianday(createdAt) AS createdAt,COALESCE(julianday(endAt),julianday(archivedAt)) AS done,julianday(dueAt) AS due '+
     'FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+'), '+
     'bounds AS (SELECT date(''now'',''weekday 0'',''-6 days'') AS last,'+
     'max(date(''now'',''weekday 0'',''-370 days''),date(min(COALESCE(min(created),date(''now'')),date(''now'')),''weekday 0'',''-6 days'')) AS first FROM cards_in_board), '+
@@ -8092,7 +8096,8 @@ end;
 
 function BoardFlowHeaders(const Chart:string):TWLRow;
 begin
-  if Chart='dueDatePerformance' then Result:=TWLRow.Create('week','report-on-time','report-late','report-no-due-date','report-average-days-late')
+  if Chart='averageAge' then Result:=TWLRow.Create('week','open','report-average-age')
+  else if Chart='dueDatePerformance' then Result:=TWLRow.Create('week','report-on-time','report-late','report-no-due-date','report-average-days-late')
   else if Chart='throughputRun' then Result:=TWLRow.Create('week','done','report-median')
   else if Chart='netFlow' then Result:=TWLRow.Create('week','report-arrivals','report-departures','report-net')
   else Result:=TWLRow.Create('week','report-created','resolved','open');
@@ -8112,7 +8117,7 @@ begin
 end;
 
 function BoardFlowView(Db:TWLDb; Words:TWLTranslator; const BoardId, View:string):string;
-var Rows:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Scale,Index,First,Column,Value,OnTime,Total:Integer; Bar:string; Fmt:TFormatSettings;
+var Rows:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Column,OnTime,Total:Integer; Scale,Value:Double; Bar:string; Fmt:TFormatSettings;
 begin
   Column:=1;
   First:=0;
@@ -8129,10 +8134,12 @@ begin
     Title:=Words.Text('board-view-'+View,View);
     if View='throughput-run' then Chart:='throughputRun';
     if View='due-date-performance' then Chart:='dueDatePerformance';
+    if View='average-age' then Chart:='averageAge';
     Columns:=BoardFlowHeaders(Chart);
     Rows:=BoardFlowRows(Db,BoardId,Chart);
     First:=Max(0,Length(Rows)-24);
-    if not MatchStr(Chart,['throughputRun','dueDatePerformance']) then Column:=3;
+    if Chart='averageAge' then Column:=2
+    else if not MatchStr(Chart,['throughputRun','dueDatePerformance']) then Column:=3;
   end;
   Popup:=Chart+'-export';
   Result:='<section class="weekly-flow-view"><h2>'+E(Title)+'</h2>';
@@ -8144,25 +8151,27 @@ begin
   if Length(Rows)>0 then
   begin
     Scale:=1;
-    for Index:=First to Min(High(Rows),First+23) do
-      Scale:=Max(Scale,Abs(StrToIntDef(Rows[Index][Column],0)));
-    if Chart='dueDatePerformance' then Scale:=100;
     Fmt:=DefaultFormatSettings;
     Fmt.DecimalSeparator:='.';
+    if Chart='dueDatePerformance' then Scale:=100
+    else
+      for Index:=First to Min(High(Rows),First+23) do
+        Scale:=Max(Scale,Abs(StrToFloatDef(Rows[Index][Column],0,Fmt)));
     Result:=Result+'<ul class="weekly-flow-bars">';
     for Index:=First to Min(High(Rows),First+23) do
     begin
       Row:=Rows[Index];
-      Value:=Abs(StrToIntDef(Row[Column],0));
+      Value:=Abs(StrToFloatDef(Row[Column],0,Fmt));
       Bar:=Row[Column];
       if Chart='dueDatePerformance' then
       begin
         OnTime:=StrToIntDef(Row[1],0);
         Total:=OnTime+StrToIntDef(Row[2],0);
-        Bar:=FormatFloat('0.#',Round(1000.0*OnTime/Max(1,Total))/10,Fmt);
+        Value:=Round(1000.0*OnTime/Max(1,Total))/10;
+        Bar:=FormatFloat('0.#',Value,Fmt);
       end;
-      Result:=Result+'<li><span>'+E(Row[0]+' '+Bar+IfThen(Chart='dueDatePerformance','%',''))+'</span><meter min="0" max="'+IntToStr(Scale)+
-        '" value="'+IfThen(Chart='dueDatePerformance',Bar,IntToStr(Value))+'" aria-hidden="true"></meter></li>';
+      Result:=Result+'<li><span>'+E(Row[0]+' '+Bar+IfThen(Chart='dueDatePerformance','%',''))+'</span><meter min="0" max="'+FormatFloat('0.#',Scale,Fmt)+
+        '" value="'+FormatFloat('0.#',Value,Fmt)+'" aria-hidden="true"></meter></li>';
     end;
     Result:=Result+'</ul>';
   end;
@@ -10194,7 +10203,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..16] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3,3);
+  const GroupOf:array[0..17] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3,3,3);
     GroupKeys:array[0..3] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum','board-view-group-overview');
     GroupLabels:array[0..3] of string=('Board','Calendar and time','Scrum','Overview');
   var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries:string; I,Group:Integer;
@@ -10328,7 +10337,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11150,7 +11159,10 @@ begin
       IfThen(FlowView and (SelectedView='throughput-run'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-due-date-performance-view" href="'+ViewLink('due-date-performance')+
       '"><i class="fa fa-calendar-check-o"></i> '+E(Words.Text('board-view-due-date-performance','Due Date Performance'))+
-      IfThen(FlowView and (SelectedView='due-date-performance'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='due-date-performance'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-average-age-view" href="'+ViewLink('average-age')+
+      '"><i class="fa fa-birthday-cake"></i> '+E(Words.Text('board-view-average-age','Average Age'))+
+      IfThen(FlowView and (SelectedView='average-age'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

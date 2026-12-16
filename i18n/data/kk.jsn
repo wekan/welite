@@ -3238,5 +3238,7 @@
   "report-late": "Кешіккен",
   "report-no-due-date": "Мерзімі жоқ",
   "report-average-days-late": "Орташа кешігу күндері",
+  "board-view-average-age": "Орташа жас",
+  "report-average-age": "Орташа жас (күн)",
   "report-share": "Үлес %"
 }

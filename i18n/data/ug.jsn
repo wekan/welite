@@ -3238,5 +3238,7 @@
   "report-late": "كېچىككەن",
   "report-no-due-date": "قەرەل يوق",
   "report-average-days-late": "ئوتتۇرىچە كېچىكىش كۈنى",
+  "board-view-average-age": "ئوتتۇرىچە ياش",
+  "report-average-age": "ئوتتۇرىچە ياش (كۈن)",
   "report-share": "ئۈلۈش %"
 }

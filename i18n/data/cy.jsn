@@ -3238,5 +3238,7 @@
   "report-late": "Hwyr",
   "report-no-due-date": "Dim dyddiad cwblhau",
   "report-average-days-late": "Dyddiau hwyr ar gyfartaledd",
+  "board-view-average-age": "Oed cyfartalog",
+  "report-average-age": "Oed cyfartalog (dyddiau)",
   "report-share": "Cyfran %"
 }

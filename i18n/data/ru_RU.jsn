@@ -3238,5 +3238,7 @@
   "report-late": "С опозданием",
   "report-no-due-date": "Без срока",
   "report-average-days-late": "Среднее опоздание (дней)",
+  "board-view-average-age": "Средний возраст",
+  "report-average-age": "Средний возраст (дней)",
   "report-share": "Доля, %"
 }

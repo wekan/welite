@@ -3238,5 +3238,7 @@
   "report-late": "ತಡವಾಗಿ",
   "report-no-due-date": "ಗಡುವು ದಿನಾಂಕವಿಲ್ಲ",
   "report-average-days-late": "ಸರಾಸರಿ ತಡವಾದ ದಿನಗಳು",
+  "board-view-average-age": "ಸರಾಸರಿ ವಯಸ್ಸು",
+  "report-average-age": "ಸರಾಸರಿ ವಯಸ್ಸು (ದಿನಗಳು)",
   "report-share": "ಪಾಲು %"
 }

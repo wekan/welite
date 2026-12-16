@@ -3238,5 +3238,7 @@
   "report-late": "পলম",
   "report-no-due-date": "শেষ তাৰিখ নাই",
   "report-average-days-late": "গড় পলম দিন",
+  "board-view-average-age": "গড় বয়স",
+  "report-average-age": "গড় বয়স (দিন)",
   "report-share": "অংশ %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Verspätet",
   "report-no-due-date": "Kein Fälligkeitsdatum",
   "report-average-days-late": "Durchschnittliche Verspätung (Tage)",
+  "board-view-average-age": "Durchschnittsalter",
+  "report-average-age": "Durchschnittsalter (Tage)",
   "report-share": "Anteil %"
 }

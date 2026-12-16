@@ -3238,5 +3238,7 @@
   "report-late": "Gam'iis",
   "report-no-due-date": "Wurssetta gallassi baawa",
   "report-average-days-late": "Gam'ida gallassata giddu",
+  "board-view-average-age": "Giddu laytta",
+  "report-average-age": "Giddu laytta (gallassata)",
   "report-share": "Shaahuwaa %"
 }

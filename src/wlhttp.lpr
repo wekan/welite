@@ -1028,6 +1028,8 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burnup/exportExcel', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/createdResolved/exportPDF', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/createdResolved/exportExcel', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/averageAge/exportPDF', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/averageAge/exportExcel', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/dueDatePerformance/exportPDF', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/dueDatePerformance/exportExcel', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/throughputRun/exportPDF', rmGet, @ApiBoardSeriesReport);

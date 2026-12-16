@@ -3238,5 +3238,7 @@
   "report-late": "逾期",
   "report-no-due-date": "無到期日",
   "report-average-days-late": "平均逾期天數",
+  "board-view-average-age": "平均存在時間",
+  "report-average-age": "平均存在時間（天）",
   "report-share": "佔比 %"
 }

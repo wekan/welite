@@ -3238,5 +3238,7 @@
   "report-late": "Lewat",
   "report-no-due-date": "Tiada tarikh akhir",
   "report-average-days-late": "Purata hari lewat",
+  "board-view-average-age": "Umur Purata",
+  "report-average-age": "Umur purata (hari)",
   "report-share": "Bahagian %"
 }

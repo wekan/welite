@@ -3238,5 +3238,7 @@
   "report-late": "Möhäine",
   "report-no-due-date": "Ei ole märaigan päivmärad",
   "report-average-days-late": "Keskmäine möhästumine (päiväd)",
+  "board-view-average-age": "Keskmäine igä",
+  "report-average-age": "Keskmäine igä (päiväd)",
   "report-share": "Pala %"
 }

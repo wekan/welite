@@ -3238,5 +3238,7 @@
   "report-late": "Myöhässä",
   "report-no-due-date": "Ei eräpäivää",
   "report-average-days-late": "Keskimäärin päiviä myöhässä",
+  "board-view-average-age": "Keski-ikä",
+  "report-average-age": "Keski-ikä (päivää)",
   "report-share": "Osuus %"
 }

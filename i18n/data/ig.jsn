@@ -3238,5 +3238,7 @@
   "report-late": "Egbu oge",
   "report-no-due-date": "Enweghị oge ngwụcha",
   "report-average-days-late": "Nkezi ụbọchị egbu oge",
+  "board-view-average-age": "Afọ nkezi",
+  "report-average-age": "Afọ nkezi (ụbọchị)",
   "report-share": "Òkè %"
 }

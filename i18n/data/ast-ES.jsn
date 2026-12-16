@@ -3238,5 +3238,7 @@
   "report-late": "Tarde",
   "report-no-due-date": "Ensin fecha de vencimientu",
   "report-average-days-late": "Media de díes de retrasu",
+  "board-view-average-age": "Edá media",
+  "report-average-age": "Edá media (díes)",
   "report-share": "Parte %"
 }

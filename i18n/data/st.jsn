@@ -3261,5 +3261,7 @@
   "report-late": "E diehile",
   "report-no-due-date": "Ha ho letsatsi la ho qetela",
   "report-average-days-late": "Karolelano ya matsatsi a ho dieha",
+  "board-view-average-age": "Dilemo tsa karolelano",
+  "report-average-age": "Dilemo tsa karolelano (matsatsi)",
   "report-share": "Karolo %"
 }

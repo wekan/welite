@@ -3238,5 +3238,7 @@
   "report-late": "En retard",
   "report-no-due-date": "Sans date d'échéance",
   "report-average-days-late": "Retard moyen (jours)",
+  "board-view-average-age": "Âge moyen",
+  "report-average-age": "Âge moyen (jours)",
   "report-share": "Part %"
 }

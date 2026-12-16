@@ -3238,5 +3238,7 @@
   "report-late": "In ritardo",
   "report-no-due-date": "Sensa data de scadensa",
   "report-average-days-late": "Zorni de ritardo medi",
+  "board-view-average-age": "Età media",
+  "report-average-age": "Età media (zorni)",
   "report-share": "Parte %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Imechelewa",
   "report-no-due-date": "Hakuna tarehe ya mwisho",
   "report-average-days-late": "Wastani wa siku za kuchelewa",
+  "board-view-average-age": "Umri wa wastani",
+  "report-average-age": "Umri wa wastani (siku)",
   "report-share": "Sehemu %"
 }

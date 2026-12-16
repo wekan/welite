@@ -3238,5 +3238,7 @@
   "report-late": "An makara",
   "report-no-due-date": "Babu ranar ƙarshe",
   "report-average-days-late": "Matsakaicin kwanakin jinkiri",
+  "board-view-average-age": "Matsakaicin shekaru",
+  "report-average-age": "Matsakaicin shekaru (kwanaki)",
   "report-share": "Kaso %"
 }

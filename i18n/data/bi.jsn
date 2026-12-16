@@ -3238,5 +3238,7 @@
   "report-late": "Leit",
   "report-no-due-date": "I no gat dedlaen",
   "report-average-days-late": "Avrej dei we i leit",
+  "board-view-average-age": "Avrej yia",
+  "report-average-age": "Avrej yia (dei)",
   "report-share": "Sea %"
 }

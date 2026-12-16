@@ -3238,5 +3238,7 @@
   "report-late": "Akyɛ",
   "report-no-due-date": "Da a ɛtwa toɔ biara nni hɔ",
   "report-average-days-late": "Nna dodow a akyɛ mfinimfini",
+  "board-view-average-age": "Mfeɛ dodow mfinimfini",
+  "report-average-age": "Mfeɛ dodow mfinimfini (nna)",
   "report-share": "Kyɛfa %"
 }

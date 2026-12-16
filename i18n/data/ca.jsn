@@ -3238,5 +3238,7 @@
   "report-late": "Amb retard",
   "report-no-due-date": "Sense data de venciment",
   "report-average-days-late": "Mitjana de dies de retard",
+  "board-view-average-age": "Edat mitjana",
+  "report-average-age": "Edat mitjana (dies)",
   "report-share": "Proporció %"
 }

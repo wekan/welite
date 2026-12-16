@@ -3238,5 +3238,7 @@
   "report-late": "Καθυστερημένες",
   "report-no-due-date": "Χωρίς προθεσμία",
   "report-average-days-late": "Μέσες ημέρες καθυστέρησης",
+  "board-view-average-age": "Μέση ηλικία",
+  "report-average-age": "Μέση ηλικία (ημέρες)",
   "report-share": "Μερίδιο %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "E rtård",
   "report-no-due-date": "Nole date d' echeyance",
   "report-average-days-late": "Djoûs di rtåd moyén",
+  "board-view-average-age": "Adje moyén",
+  "report-average-age": "Adje moyén (djoûs)",
   "report-share": "Pårt %"
 }

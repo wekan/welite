@@ -3238,5 +3238,7 @@
   "report-late": "Касни",
   "report-no-due-date": "Без крајњег рока",
   "report-average-days-late": "Просечно кашњење (дана)",
+  "board-view-average-age": "Просечна старост",
+  "report-average-age": "Просечна старост (дана)",
   "report-share": "Удео %"
 }

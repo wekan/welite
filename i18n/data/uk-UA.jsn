@@ -3238,5 +3238,7 @@
   "report-late": "Із запізненням",
   "report-no-due-date": "Без терміну",
   "report-average-days-late": "Середнє запізнення (днів)",
+  "board-view-average-age": "Середній вік",
+  "report-average-age": "Середній вік (днів)",
   "report-share": "Частка %"
 }

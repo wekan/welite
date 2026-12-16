@@ -3238,5 +3238,7 @@
   "report-late": "Хожомдоһон",
   "report-no-due-date": "Дүүргэхэ үдэр үгы",
   "report-average-days-late": "Дунда хожомдолгын үдэр",
+  "board-view-average-age": "Дунда наһан",
+  "report-average-age": "Дунда наһан (үдэр)",
   "report-share": "Хуби %"
 }

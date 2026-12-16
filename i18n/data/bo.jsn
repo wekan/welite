@@ -3238,5 +3238,7 @@
   "report-late": "འགོར་བ།",
   "report-no-due-date": "དུས་བཀག་ཚེས་གྲངས་མེད།",
   "report-average-days-late": "ཆ་སྙོམས་འགོར་བའི་ཉིན་གྲངས།",
+  "board-view-average-age": "ཆ་སྙོམས་ལོ་ཚད།",
+  "report-average-age": "ཆ་སྙོམས་ལོ་ཚད། (ཉིན་གྲངས)",
   "report-share": "ཐོབ་ཆ། %"
 }

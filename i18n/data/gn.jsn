@@ -3238,5 +3238,7 @@
   "report-late": "Ojepyta",
   "report-no-due-date": "Ndaipóri ára paha",
   "report-average-days-late": "Ára ojepytáva mbytépe",
+  "board-view-average-age": "Ituja mbytépe",
+  "report-average-age": "Ituja mbytépe (ára)",
   "report-share": "Pehẽ %"
 }

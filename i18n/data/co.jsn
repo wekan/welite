@@ -3238,5 +3238,7 @@
   "report-late": "In ritardu",
   "report-no-due-date": "Senza data di scadenza",
   "report-average-days-late": "Ghjorni di ritardu in media",
+  "board-view-average-age": "Età media",
+  "report-average-age": "Età media (ghjorni)",
   "report-share": "Parte %"
 }

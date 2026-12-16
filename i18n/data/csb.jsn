@@ -3238,5 +3238,7 @@
   "report-late": "Spóznioné",
   "report-no-due-date": "Bez terminu",
   "report-average-days-late": "Westrzédno dni spóznieniô",
+  "board-view-average-age": "Westrzédny wiek",
+  "report-average-age": "Westrzédny wiek (dni)",
   "report-share": "Dzél %"
 }

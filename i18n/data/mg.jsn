@@ -3238,5 +3238,7 @@
   "report-late": "Tara",
   "report-no-due-date": "Tsy misy daty farany",
   "report-average-days-late": "Andro tara antonony",
+  "board-view-average-age": "Taona antonony",
+  "report-average-age": "Taona antonony (andro)",
   "report-share": "Anjara %"
 }

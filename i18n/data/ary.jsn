@@ -3238,5 +3238,7 @@
   "report-late": "معطل",
   "report-no-due-date": "بلا تاريخ الاستحقاق",
   "report-average-days-late": "المتوسط ديال أيام التعطال",
+  "board-view-average-age": "العمر المتوسط",
+  "report-average-age": "العمر المتوسط (أيام)",
   "report-share": "الحصة %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "کیچیککن",
   "report-no-due-date": "مدتسیز",
   "report-average-days-late": "اورته‌چه کیچیکیش (کونلر)",
+  "board-view-average-age": "اورته‌چه یاش",
+  "report-average-age": "اورته‌چه یاش (کونلر)",
   "report-share": "اولوش %"
 }

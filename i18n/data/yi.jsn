@@ -3238,5 +3238,7 @@
   "report-late": "שפּעט",
   "report-no-due-date": "קיין פֿעליק טאָג",
   "report-average-days-late": "דורכשניטלעכע טעג שפּעט",
+  "board-view-average-age": "דורכשניטלעכער עלטער",
+  "report-average-age": "דורכשניטלעכער עלטער (טעג)",
   "report-share": "חלק %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Закъснели",
   "report-no-due-date": "Без краен срок",
   "report-average-days-late": "Средно дни закъснение",
+  "board-view-average-age": "Средна възраст",
+  "report-average-age": "Средна възраст (дни)",
   "report-share": "Дял %"
 }

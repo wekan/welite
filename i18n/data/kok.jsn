@@ -3238,5 +3238,7 @@
   "report-late": "उशीर",
   "report-no-due-date": "निमाणी तारीख ना",
   "report-average-days-late": "सरासरी उशिराचे दीस",
+  "board-view-average-age": "सरासरी पिराय",
+  "report-average-age": "सरासरी पिराय (दीस)",
   "report-share": "वांटो %"
 }

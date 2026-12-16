@@ -3238,5 +3238,7 @@
   "report-late": "متأخرة",
   "report-no-due-date": "بلا تاريخ استحقاق",
   "report-average-days-late": "متوسط أيام التأخير",
+  "board-view-average-age": "متوسط العمر",
+  "report-average-age": "متوسط العمر (أيام)",
   "report-share": "الحصة %"
 }

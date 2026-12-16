@@ -3238,5 +3238,7 @@
   "report-late": "Seint",
   "report-no-due-date": "Eingin freist",
   "report-average-days-late": "Miðal dagar seint",
+  "board-view-average-age": "Miðalaldur",
+  "report-average-age": "Miðalaldur (dagar)",
   "report-share": "Partur %"
 }

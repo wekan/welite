@@ -3238,5 +3238,7 @@
   "report-late": "ዝደንጎየ",
   "report-no-due-date": "መወዳእታ ዕለት የብሉን",
   "report-average-days-late": "ማእከላይ መዓልታት ምድንጓይ",
+  "board-view-average-age": "ማእከላይ ዕድመ",
+  "report-average-age": "ማእከላይ ዕድመ (መዓልታት)",
   "report-share": "ብጽሒት %"
 }

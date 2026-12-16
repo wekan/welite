@@ -3238,5 +3238,7 @@
   "report-late": "Malfrue",
   "report-no-due-date": "Sen limdato",
   "report-average-days-late": "Mezaj tagoj de malfruo",
+  "board-view-average-age": "Meza aĝo",
+  "report-average-age": "Meza aĝo (tagoj)",
   "report-share": "Parto %"
 }

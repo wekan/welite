@@ -3238,5 +3238,7 @@
   "report-late": "Kwephuzile",
   "report-no-due-date": "Kute lusuku lekugcina",
   "report-average-days-late": "Emalanga lamaphakatsi ekwephuta",
+  "board-view-average-age": "Budzala lobuphakatsi",
+  "report-average-age": "Budzala lobuphakatsi (emalanga)",
   "report-share": "Sabelo %"
 }

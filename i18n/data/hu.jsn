@@ -3238,5 +3238,7 @@
   "report-late": "Késve",
   "report-no-due-date": "Nincs határidő",
   "report-average-days-late": "Átlagos késés (nap)",
+  "board-view-average-age": "Átlagéletkor",
+  "report-average-age": "Átlagéletkor (nap)",
   "report-share": "Arány %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Trễ hạn",
   "report-no-due-date": "Không có ngày đến hạn",
   "report-average-days-late": "Số ngày trễ trung bình",
+  "board-view-average-age": "Tuổi trung bình",
+  "report-average-age": "Tuổi trung bình (ngày)",
   "report-share": "Tỷ lệ %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Late",
   "report-no-due-date": "No due date",
   "report-average-days-late": "Average days late",
+  "board-view-average-age": "Average Age",
+  "report-average-age": "Average age (days)",
   "report-share": "Share %"
 }

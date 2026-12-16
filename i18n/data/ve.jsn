@@ -3238,5 +3238,7 @@
   "report-late": "Zwo lenga",
   "report-no-due-date": "A hu na ḓuvha ḽa u fhedza",
   "report-average-days-late": "Maḓuvha a u lenga a vhukati",
+  "board-view-average-age": "Vhukale ha vhukati",
+  "report-average-age": "Vhukale ha vhukati (maḓuvha)",
   "report-share": "Tshipiḓa %"
 }

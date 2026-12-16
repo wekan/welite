@@ -3238,5 +3238,7 @@
   "report-late": "Te let",
   "report-no-due-date": "Gjin ferfaldatum",
   "report-average-days-late": "Gemiddeld oantal dagen te let",
+  "board-view-average-age": "Gemiddelde âldens",
+  "report-average-age": "Gemiddelde âldens (dagen)",
   "report-share": "Oandiel %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Försenad",
   "report-no-due-date": "Inget förfallodatum",
   "report-average-days-late": "Genomsnittlig försening (dagar)",
+  "board-view-average-age": "Genomsnittlig ålder",
+  "report-average-age": "Genomsnittlig ålder (dagar)",
   "report-share": "Andel %"
 }

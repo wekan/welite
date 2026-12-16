@@ -3238,5 +3238,7 @@
   "report-late": "Zvanonoka",
   "report-no-due-date": "Hapana zuva rekupedzisira",
   "report-average-days-late": "Avhareji yemazuva ekunonoka",
+  "board-view-average-age": "Zera repakati",
+  "report-average-age": "Zera repakati (mazuva)",
   "report-share": "Chikamu %"
 }

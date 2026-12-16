@@ -3238,5 +3238,7 @@
   "report-late": "E diegile",
   "report-no-due-date": "Ga go na letlha la bofelo",
   "report-average-days-late": "Palogare ya malatsi a go diega",
+  "board-view-average-age": "Bogolo jwa palogare",
+  "report-average-age": "Bogolo jwa palogare (malatsi)",
   "report-share": "Seabe %"
 }

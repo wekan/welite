@@ -3238,5 +3238,7 @@
   "report-late": "遲咗",
   "report-no-due-date": "冇到期日",
   "report-average-days-late": "平均遲咗日數",
+  "board-view-average-age": "平均年齡",
+  "report-average-age": "平均年齡（天）",
   "report-share": "佔比 %"
 }

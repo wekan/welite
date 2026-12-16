@@ -3238,5 +3238,7 @@
   "report-late": "उशिरा",
   "report-no-due-date": "अंतिम दिनांक नाही",
   "report-average-days-late": "सरासरी उशिराचे दिवस",
+  "board-view-average-age": "सरासरी वय",
+  "report-average-age": "सरासरी वय (दिवस)",
   "report-share": "वाटा %"
 }

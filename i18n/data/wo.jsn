@@ -3238,5 +3238,7 @@
   "report-late": "Yeex",
   "report-no-due-date": "Amul bis bu ñu war a jeexal",
   "report-average-days-late": "Fan yu yeex yu yam",
+  "board-view-average-age": "Mag gu yam",
+  "report-average-age": "Mag gu yam (fan)",
   "report-share": "Wàll %"
 }

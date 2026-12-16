@@ -3238,5 +3238,7 @@
   "report-late": "Һуңлаған",
   "report-no-due-date": "Тамамлау көнө юҡ",
   "report-average-days-late": "Уртаса һуңлау көнө",
+  "board-view-average-age": "Уртаса йәш",
+  "report-average-age": "Уртаса йәш (көн)",
   "report-share": "Өлөш %"
 }

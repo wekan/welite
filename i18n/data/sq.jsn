@@ -3238,5 +3238,7 @@
   "report-late": "Me vonesë",
   "report-no-due-date": "Pa afat",
   "report-average-days-late": "Vonesa mesatare (ditë)",
+  "board-view-average-age": "Mosha mesatare",
+  "report-average-age": "Mosha mesatare (ditë)",
   "report-share": "Pjesa %"
 }

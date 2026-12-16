@@ -3238,5 +3238,7 @@
   "report-late": "Morago ga nako",
   "report-no-due-date": "Ga go na letšatši la mafelelo",
   "report-average-days-late": "Matšatši a go diega a magareng",
+  "board-view-average-age": "Bogolo bja magareng",
+  "report-average-age": "Bogolo bja magareng (matšatši)",
   "report-share": "Seabe %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "'N ritardo",
   "report-no-due-date": "Nisciuna scadenza",
   "report-average-days-late": "Mmedia 'e juorne 'e ritardo",
+  "board-view-average-age": "Età mmedia",
+  "report-average-age": "Età mmedia (juorne)",
   "report-share": "Quota %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Kingusinaartoq",
   "report-no-due-date": "Killiliussaq ulloqanngitsoq",
   "report-average-days-late": "Ullut kingusinaarfiit agguaqatigiissitat",
+  "board-view-average-age": "Utoqqaassuseq agguaqatigiissitaq",
+  "report-average-age": "Utoqqaassuseq agguaqatigiissitaq (ullut)",
   "report-share": "Ilaa %"
 }

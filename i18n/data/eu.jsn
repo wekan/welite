@@ -3238,5 +3238,7 @@
   "report-late": "Berandu",
   "report-no-due-date": "Epemugarik ez",
   "report-average-days-late": "Batez besteko atzerapen egunak",
+  "board-view-average-age": "Batez besteko adina",
+  "report-average-age": "Batez besteko adina (egunak)",
   "report-share": "Zatia %"
 }

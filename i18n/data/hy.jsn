@@ -3238,5 +3238,7 @@
   "report-late": "Ուշացած",
   "report-no-due-date": "Վերջնաժամկետ չկա",
   "report-average-days-late": "Ուշացման միջին օրեր",
+  "board-view-average-age": "Միջին տարիք",
+  "report-average-age": "Միջին տարիք (օր)",
   "report-share": "Բաժին %"
 }

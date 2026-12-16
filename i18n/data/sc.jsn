@@ -3238,5 +3238,7 @@
   "report-late": "In ritardu",
   "report-no-due-date": "Chena data de iscadèntzia",
   "report-average-days-late": "Dies de ritardu mèdios",
+  "board-view-average-age": "Edade mèdia",
+  "report-average-age": "Edade mèdia (dies)",
   "report-share": "Cuota %"
 }

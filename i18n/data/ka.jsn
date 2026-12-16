@@ -3238,5 +3238,7 @@
   "report-late": "დაგვიანებული",
   "report-no-due-date": "ვადის გარეშე",
   "report-average-days-late": "დაგვიანების საშუალო დღეები",
+  "board-view-average-age": "საშუალო ასაკი",
+  "report-average-age": "საშუალო ასაკი (დღე)",
   "report-share": "წილი %"
 }

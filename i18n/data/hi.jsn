@@ -3238,5 +3238,7 @@
   "report-late": "देर से",
   "report-no-due-date": "कोई नियत तिथि नहीं",
   "report-average-days-late": "औसत देरी के दिन",
+  "board-view-average-age": "औसत आयु",
+  "report-average-age": "औसत आयु (दिन)",
   "report-share": "हिस्सा %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Dereng",
   "report-no-due-date": "Dîroka dawî tune",
   "report-average-days-late": "Rojên derengiyê yên navîn",
+  "board-view-average-age": "Temenê navîn",
+  "report-average-age": "Temenê navîn (roj)",
   "report-share": "Par %"
 }

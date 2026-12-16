@@ -3238,5 +3238,7 @@
   "report-late": "Vyatinze",
   "report-no-due-date": "Nta tariki ntarengwa",
   "report-average-days-late": "Iminsi mpuzandengo yo gutinda",
+  "board-view-average-age": "Imyaka mpuzandengo",
+  "report-average-age": "Imyaka mpuzandengo (iminsi)",
   "report-share": "Umugabane %"
 }

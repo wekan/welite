@@ -3238,5 +3238,7 @@
   "report-late": "મોડું",
   "report-no-due-date": "કોઈ નિયત તારીખ નથી",
   "report-average-days-late": "સરેરાશ મોડા દિવસો",
+  "board-view-average-age": "સરેરાશ ઉંમર",
+  "report-average-age": "સરેરાશ ઉંમર (દિવસ)",
   "report-share": "હિસ્સો %"
 }

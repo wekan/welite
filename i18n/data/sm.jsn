@@ -3238,5 +3238,7 @@
   "report-late": "Tuai",
   "report-no-due-date": "Leai se aso e tatau ai",
   "report-average-days-late": "Aso tuai averesi",
+  "board-view-average-age": "Matua averesi",
+  "report-average-age": "Matua averesi (aso)",
   "report-share": "Vaega %"
 }

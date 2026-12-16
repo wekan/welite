@@ -3238,5 +3238,7 @@
   "report-late": "En retard",
   "report-no-due-date": "Nia de data de scadënza",
   "report-average-days-late": "Dis de retard en media",
+  "board-view-average-age": "Etè mesana",
+  "report-average-age": "Etè mesana (dis)",
   "report-share": "Pert %"
 }

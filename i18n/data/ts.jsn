@@ -3238,5 +3238,7 @@
   "report-late": "Swi hlwerile",
   "report-no-due-date": "Ku hava siku ro hetelela",
   "report-average-days-late": "Avhareji ya masiku yo hlwela",
+  "board-view-average-age": "Malembe ya xiviri",
+  "report-average-age": "Malembe ya xiviri (masiku)",
   "report-share": "Xiphemu %"
 }

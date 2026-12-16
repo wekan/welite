@@ -3238,5 +3238,7 @@
   "report-late": "지연",
   "report-no-due-date": "마감 일자 없음",
   "report-average-days-late": "평균 지연 일수",
+  "board-view-average-age": "평균 경과 기간",
+  "report-average-age": "평균 경과 기간(일)",
   "report-share": "비율 %"
 }

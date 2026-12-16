@@ -3238,5 +3238,7 @@
   "report-late": "دواکەوتوو",
   "report-no-due-date": "بەرواری کۆتایی نییە",
   "report-average-days-late": "مامناوەندی ڕۆژانی دواکەوتن",
+  "board-view-average-age": "تەمەنی مامناوەند",
+  "report-average-age": "تەمەنی مامناوەند (ڕۆژ)",
   "report-share": "بەش %"
 }

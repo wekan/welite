@@ -3238,5 +3238,7 @@
   "report-late": "Maŋŋonan",
   "report-no-due-date": "Ii áigemearri",
   "report-average-days-late": "Gaskamearálaš maŋŋoneapmi (beaivvit)",
+  "board-view-average-age": "Gaskamearálaš ahki",
+  "report-average-age": "Gaskamearálaš ahki (beaivvit)",
   "report-share": "Oassi %"
 }

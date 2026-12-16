@@ -3238,5 +3238,7 @@
   "report-late": "Byatinze",
   "report-no-due-date": "Nta tariki ntarengwa",
   "report-average-days-late": "Iminsi y'ubukererwe ugereranyije",
+  "board-view-average-age": "Imyaka ugereranyije",
+  "report-average-age": "Imyaka ugereranyije (iminsi)",
   "report-share": "Umugabane %"
 }

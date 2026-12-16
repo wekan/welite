@@ -3238,5 +3238,7 @@
   "report-late": "遅延",
   "report-no-due-date": "期限日なし",
   "report-average-days-late": "平均遅延日数",
+  "board-view-average-age": "平均経過日数",
+  "report-average-age": "平均経過日数（日）",
   "report-share": "割合 %"
 }

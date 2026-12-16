@@ -3238,5 +3238,7 @@
   "report-late": "Vėluoja",
   "report-no-due-date": "Be termino",
   "report-average-days-late": "Vidutiniškai dienų vėlavimo",
+  "board-view-average-age": "Vidutinis amžius",
+  "report-average-age": "Vidutinis amžius (dienos)",
   "report-share": "Dalis %"
 }

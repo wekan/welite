@@ -3238,5 +3238,7 @@
   "report-late": "En retard",
   "report-no-due-date": "Pas cap de data de fin",
   "report-average-days-late": "Jorns de retard en mejana",
+  "board-view-average-age": "Atge mejan",
+  "report-average-age": "Atge mejan (jorns)",
   "report-share": "Part %"
 }

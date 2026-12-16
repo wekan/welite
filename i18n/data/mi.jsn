@@ -3238,5 +3238,7 @@
   "report-late": "Tōmuri",
   "report-no-due-date": "Kāore he rā tika",
   "report-average-days-late": "Rā tōmuri toharite",
+  "board-view-average-age": "Pakeke toharite",
+  "report-average-age": "Pakeke toharite (rā)",
   "report-share": "Wāhanga %"
 }

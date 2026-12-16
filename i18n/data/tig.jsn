@@ -3238,5 +3238,7 @@
   "report-late": "ደንጒዩ",
   "report-no-due-date": "አምዐል መዋዕድ የብሉ",
   "report-average-days-late": "ማእከላይ አምዕል ምድንጓይ",
+  "board-view-average-age": "ማእከላይ እድሜ",
+  "report-average-age": "ማእከላይ እድሜ (አምዕል)",
   "report-share": "ብጽሒት %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Gijä galan",
   "report-no-due-date": "Möhletsiz",
   "report-average-days-late": "Ortaça gijikme (günler)",
+  "board-view-average-age": "Ortaça ýaş",
+  "report-average-age": "Ortaça ýaş (günler)",
   "report-share": "Paý %"
 }

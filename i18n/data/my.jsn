@@ -3238,5 +3238,7 @@
   "report-late": "နောက်ကျ",
   "report-no-due-date": "သတ်မှတ်ရက် မရှိ",
   "report-average-days-late": "ပျမ်းမျှ နောက်ကျရက်",
+  "board-view-average-age": "ပျမ်းမျှ သက်တမ်း",
+  "report-average-age": "ပျမ်းမျှ သက်တမ်း (ရက်)",
   "report-share": "ဝေစု %"
 }

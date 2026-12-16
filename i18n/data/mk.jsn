@@ -3238,5 +3238,7 @@
   "report-late": "Доцни",
   "report-no-due-date": "Без краен рок",
   "report-average-days-late": "Просечни денови доцнење",
+  "board-view-average-age": "Просечна старост",
+  "report-average-age": "Просечна старост (денови)",
   "report-share": "Удел %"
 }

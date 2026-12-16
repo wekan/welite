@@ -3238,5 +3238,7 @@
   "report-late": "Zapozdźene",
   "report-no-due-date": "Žadyn termin dospěća",
   "report-average-days-late": "Přerězne dny zapozdźenja",
+  "board-view-average-age": "Přerězna starosć",
+  "report-average-age": "Přerězna starosć (dny)",
   "report-share": "Podźěl %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Bera",
   "report-no-due-date": "Sega na siga ni iotioti",
   "report-average-days-late": "Siga bera ni loma",
+  "board-view-average-age": "Yabaki ni loma",
+  "report-average-age": "Yabaki ni loma (siga)",
   "report-share": "Tiki %"
 }

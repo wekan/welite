@@ -3238,5 +3238,7 @@
   "report-late": "Kasni",
   "report-no-due-date": "Bez roka",
   "report-average-days-late": "Prosječno dana kašnjenja",
+  "board-view-average-age": "Prosječna starost",
+  "report-average-age": "Prosječna starost (dani)",
   "report-share": "Udio %"
 }

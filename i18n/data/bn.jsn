@@ -3238,5 +3238,7 @@
   "report-late": "বিলম্বিত",
   "report-no-due-date": "নির্ধারিত তারিখ নেই",
   "report-average-days-late": "গড় বিলম্বের দিন",
+  "board-view-average-age": "গড় বয়স",
+  "report-average-age": "গড় বয়স (দিন)",
   "report-share": "অংশ %"
 }

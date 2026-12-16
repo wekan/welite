@@ -3238,5 +3238,7 @@
   "report-late": "Pozdě",
   "report-no-due-date": "Bez termínu",
   "report-average-days-late": "Průměrné dny zpoždění",
+  "board-view-average-age": "Průměrné stáří",
+  "report-average-age": "Průměrné stáří (dny)",
   "report-share": "Podíl %"
 }

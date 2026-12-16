@@ -3238,5 +3238,7 @@
   "report-late": "באיחור",
   "report-no-due-date": "ללא מועד סיום",
   "report-average-days-late": "ממוצע ימי איחור",
+  "board-view-average-age": "גיל ממוצע",
+  "report-average-age": "גיל ממוצע (ימים)",
   "report-share": "נתח %"
 }

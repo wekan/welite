@@ -3238,5 +3238,7 @@
   "report-late": "Кая юлнӑ",
   "report-no-due-date": "Вӗҫлев кунӗ ҫук",
   "report-average-days-late": "Вӑтам кая юлнӑ кунсем",
+  "board-view-average-age": "Вӑтам ӳсӗм",
+  "report-average-age": "Вӑтам ӳсӗм (кун)",
   "report-share": "Пай %"
 }

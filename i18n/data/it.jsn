@@ -3238,5 +3238,7 @@
   "report-late": "In ritardo",
   "report-no-due-date": "Nessuna scadenza",
   "report-average-days-late": "Media giorni di ritardo",
+  "board-view-average-age": "Età media",
+  "report-average-age": "Età media (giorni)",
   "report-share": "Quota %"
 }

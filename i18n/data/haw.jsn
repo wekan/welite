@@ -3261,5 +3261,7 @@
   "report-late": "Lohi",
   "report-no-due-date": "ʻAʻohe lā palena",
   "report-average-days-late": "Awelika lā lohi",
+  "board-view-average-age": "Makahiki awelika",
+  "report-average-age": "Makahiki awelika (lā)",
   "report-share": "Māhele %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "Huli",
   "report-no-due-date": "Walang takdang petsa",
   "report-average-days-late": "Karaniwang araw ng pagkahuli",
+  "board-view-average-age": "Karaniwang Edad",
+  "report-average-age": "Karaniwang edad (mga araw)",
   "report-share": "Bahagi %"
 }

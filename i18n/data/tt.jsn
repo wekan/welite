@@ -3238,5 +3238,7 @@
   "report-late": "Соңга калган",
   "report-no-due-date": "Соңгы вакыт юк",
   "report-average-days-late": "Уртача соңгару (көннәр)",
+  "board-view-average-age": "Уртача яшь",
+  "report-average-age": "Уртача яшь (көннәр)",
   "report-share": "Өлеш %"
 }

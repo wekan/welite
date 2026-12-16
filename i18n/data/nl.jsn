@@ -3238,5 +3238,7 @@
   "report-late": "Te laat",
   "report-no-due-date": "Geen vervaldatum",
   "report-average-days-late": "Gemiddeld aantal dagen te laat",
+  "board-view-average-age": "Gemiddelde leeftijd",
+  "report-average-age": "Gemiddelde leeftijd (dagen)",
   "report-share": "Aandeel %"
 }

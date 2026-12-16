@@ -3238,5 +3238,7 @@
   "report-late": "Latik",
   "report-no-due-date": "Tüp nonik",
   "report-average-days-late": "Dels latik zäneddik",
+  "board-view-average-age": "Bäldot zäneddik",
+  "report-average-age": "Bäldot zäneddik (Dels)",
   "report-share": "Dil %"
 }

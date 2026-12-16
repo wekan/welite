@@ -3238,5 +3238,7 @@
   "report-late": "تاخیر سے",
   "report-no-due-date": "کوئی مقررہ تاریخ نہیں",
   "report-average-days-late": "تاخیر کے اوسط دن",
+  "board-view-average-age": "اوسط عمر",
+  "report-average-age": "اوسط عمر (دن)",
   "report-share": "حصہ %"
 }

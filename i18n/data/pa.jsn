@@ -3238,5 +3238,7 @@
   "report-late": "ਦੇਰੀ ਨਾਲ",
   "report-no-due-date": "ਕੋਈ ਅਦਾਇਗੀ ਤਾਰੀਖ ਨਹੀਂ",
   "report-average-days-late": "ਔਸਤ ਦੇਰੀ ਦੇ ਦਿਨ",
+  "board-view-average-age": "ਔਸਤ ਉਮਰ",
+  "report-average-age": "ਔਸਤ ਉਮਰ (ਦਿਨ)",
   "report-share": "ਹਿੱਸਾ %"
 }

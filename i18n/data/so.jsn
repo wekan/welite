@@ -3238,5 +3238,7 @@
   "report-late": "Daahay",
   "report-no-due-date": "Taariikh ugu dambeysa ma leh",
   "report-average-days-late": "Celceliska maalmaha daahitaanka",
+  "board-view-average-age": "Da'da celceliska",
+  "report-average-age": "Da'da celceliska (maalmood)",
   "report-share": "Saami %"
 }

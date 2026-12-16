@@ -3238,5 +3238,7 @@
   "report-late": "An reta",
   "report-no-due-date": "Pa gen dat limit",
   "report-average-days-late": "Mwayèn jou an reta",
+  "board-view-average-age": "Laj mwayèn",
+  "report-average-age": "Laj mwayèn (jou)",
   "report-share": "Pòsyon %"
 }

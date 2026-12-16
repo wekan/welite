@@ -3238,5 +3238,7 @@
   "report-late": "Leeltii",
   "report-no-due-date": "Alaa ñalnde sakket",
   "report-average-days-late": "Ñalɗi leeltagol hakkunde",
+  "board-view-average-age": "Duuɓi hakkunde",
+  "report-average-age": "Duuɓi hakkunde (ñalɗi)",
   "report-share": "Geɗal %"
 }

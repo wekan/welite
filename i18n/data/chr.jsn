@@ -3238,5 +3238,7 @@
   "report-late": "ᎣᏂ ᎤᎷᏨ",
   "report-no-due-date": "ᎥᏝ ᎠᎵᏍᏆᏗᏍᎬ ᎢᎦ",
   "report-average-days-late": "ᎠᏰᎵ ᏧᏒᎯᏛ ᎣᏂ ᎤᎷᏨ",
+  "board-view-average-age": "ᎠᏰᎵ ᏧᏕᏘᏴᏓ",
+  "report-average-age": "ᎠᏰᎵ ᏧᏕᏘᏴᏓ (ᏧᏒᎯᏛ)",
   "report-share": "ᎤᏓᏗᏍᏗ %"
 }

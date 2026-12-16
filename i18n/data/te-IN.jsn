@@ -3225,5 +3225,7 @@
   "report-late": "ఆలస్యం",
   "report-no-due-date": "గడువు తేదీ లేదు",
   "report-average-days-late": "సగటు ఆలస్య రోజులు",
+  "board-view-average-age": "సగటు వయస్సు",
+  "report-average-age": "సగటు వయస్సు (రోజులు)",
   "report-share": "వాటా %"
 }

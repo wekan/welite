@@ -3238,5 +3238,7 @@
   "report-late": "Kikeerezi",
   "report-no-due-date": "Tewali lunaku lusembayo",
   "report-average-days-late": "Ennaku z'okukeerewa eza wakati",
+  "board-view-average-age": "Emyaka egya wakati",
+  "report-average-age": "Emyaka egya wakati (ennaku)",
   "report-share": "Omugabo %"
 }

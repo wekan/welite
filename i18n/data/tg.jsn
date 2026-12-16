@@ -3238,5 +3238,7 @@
   "report-late": "Дер",
   "report-no-due-date": "Бе мӯҳлат",
   "report-average-days-late": "Дерии миёна (рӯз)",
+  "board-view-average-age": "Синни миёна",
+  "report-average-age": "Синни миёна (рӯз)",
   "report-share": "Ҳисса %"
 }

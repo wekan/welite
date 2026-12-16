@@ -3238,5 +3238,7 @@
   "report-late": "យឺត",
   "report-no-due-date": "គ្មានកាលបរិច្ឆេទផុតកំណត់",
   "report-average-days-late": "ចំនួនថ្ងៃយឺតជាមធ្យម",
+  "board-view-average-age": "អាយុមធ្យម",
+  "report-average-age": "អាយុមធ្យម (ថ្ងៃ)",
   "report-share": "ចំណែក %"
 }

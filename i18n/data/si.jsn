@@ -3238,5 +3238,7 @@
   "report-late": "ප්‍රමාද",
   "report-no-due-date": "නියමිත දිනයක් නැත",
   "report-average-days-late": "සාමාන්‍ය ප්‍රමාද දින",
+  "board-view-average-age": "සාමාන්‍ය වයස",
+  "report-average-age": "සාමාන්‍ය වයස (දින)",
   "report-share": "කොටස %"
 }

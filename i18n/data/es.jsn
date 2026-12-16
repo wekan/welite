@@ -3238,5 +3238,7 @@
   "report-late": "Con retraso",
   "report-no-due-date": "Sin fecha de vencimiento",
   "report-average-days-late": "Promedio de días de retraso",
+  "board-view-average-age": "Edad media",
+  "report-average-age": "Edad media (días)",
   "report-share": "Proporción %"
 }

@@ -3238,5 +3238,7 @@
   "report-late": "ବିଳମ୍ବ",
   "report-no-due-date": "କୌଣସି ଧାର୍ଯ୍ୟ ତାରିଖ ନାହିଁ",
   "report-average-days-late": "ହାରାହାରି ବିଳମ୍ବ ଦିନ",
+  "board-view-average-age": "ହାରାହାରି ବୟସ",
+  "report-average-age": "ହାରାହାରି ବୟସ (ଦିନ)",
   "report-share": "ଅଂଶ %"
 }

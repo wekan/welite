@@ -3238,5 +3238,7 @@
   "report-late": "Хойутаабыт",
   "report-no-due-date": "Болдьоҕо суох",
   "report-average-days-late": "Орто хойутааһын (хонук)",
+  "board-view-average-age": "Орто саас",
+  "report-average-age": "Орто саас (хонук)",
   "report-share": "Өлүүтэ %"
 }

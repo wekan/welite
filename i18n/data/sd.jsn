@@ -3238,5 +3238,7 @@
   "report-late": "دير سان",
   "report-no-due-date": "آخري تاريخ ناهي",
   "report-average-days-late": "سراسري دير جا ڏينهن",
+  "board-view-average-age": "سراسري عمر",
+  "report-average-age": "سراسري عمر (ڏينهن)",
   "report-share": "حصو %"
 }
