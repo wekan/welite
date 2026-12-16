@@ -20193,7 +20193,8 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
       Result := '';
       if Snapshot = nil then Exit;
       Data := Snapshot.Find(Field);
-      if MatchStr(Field, ['startsAt', 'releasedAt']) then Exit(HistoryDate(Data, DateFormat));
+      if MatchStr(Field, ['startsAt', 'releasedAt', 'startedAt', 'completedAt', 'cancelledAt']) then
+        Exit(HistoryDate(Data, DateFormat));
       if MatchStr(Field, ['plannedStart', 'plannedEnd']) then
       begin
         Result := HistoryDate(Data, DateFormat);
@@ -20265,6 +20266,9 @@ begin
             AppendText('capacity', Words.Text('scrum-capacity', 'Capacity'));
             AppendText('capacityUnit', Words.Text('scrum-estimate-unit', 'Estimate unit'));
             AppendText('cancellationReason', Words.Text('scrum-cancel-reason', 'Cancellation reason'));
+            AppendText('startedAt', Words.Text('scrum-state-active', 'Active'));
+            AppendText('completedAt', Words.Text('scrum-state-closed', 'Closed'));
+            AppendText('cancelledAt', Words.Text('scrum-state-cancelled', 'Cancelled'));
           end;
         'scrum-release':
           begin
