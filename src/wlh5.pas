@@ -20193,7 +20193,13 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
       Result := '';
       if Snapshot = nil then Exit;
       Data := Snapshot.Find(Field);
-      if Field = 'startsAt' then Exit(HistoryDate(Data, DateFormat));
+      if MatchStr(Field, ['startsAt', 'releasedAt']) then Exit(HistoryDate(Data, DateFormat));
+      if MatchStr(Field, ['plannedStart', 'plannedEnd']) then
+      begin
+        Result := HistoryDate(Data, DateFormat);
+        if Pos(' ', Result) > 0 then SetLength(Result, Pos(' ', Result) - 1);
+        Exit;
+      end;
       if (Data is TJSONString) or (Data is TJSONNumber) then Result := Data.AsString;
     end;
   begin
@@ -20241,6 +20247,11 @@ begin
             Words.Text('scrum-state-' + State, State))
         else AddDetail(Words.Text('scrum-state-' + State, State));
       end;
+      if MatchStr(TJSONObject(Entry).Get('type', ''), ['scrum-sprint', 'scrum-release']) then
+      begin
+        AppendText('plannedStart', Words.Text('start', 'Start'));
+        AppendText('plannedEnd', Words.Text('card-end', 'End'));
+      end;
       case TJSONObject(Entry).Get('type', '') of
         'scrum-sprint':
           begin
@@ -20250,6 +20261,7 @@ begin
         'scrum-release':
           begin
             AppendText('goal', Words.Text('scrum-product-goal', 'Product Goal'));
+            AppendText('releasedAt', Words.Text('scrum-released-at', 'Released at'));
             AppendText('notes', Words.Text('scrum-notes', 'Notes and outcomes'));
           end;
         'scrum-event':
