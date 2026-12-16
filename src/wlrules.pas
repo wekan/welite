@@ -2680,6 +2680,20 @@ begin
   Result:=True;
 end;
 
+function RuleMailSubject(const Text:string):string;
+var Ch:Char; SpacePending:Boolean;
+begin
+  Result:=''; SpacePending:=False;
+  for Ch in Text do
+    if Ch in [#9..#13,' '] then SpacePending:=Result<>''
+    else
+    begin
+      if SpacePending then Result:=Result+' ';
+      Result:=Result+Ch;
+      SpacePending:=False;
+    end;
+end;
+
 procedure QueueRuleEmail(const T:TWLTenant; const Trigger:TActivity; Act:TJSONObject);
 var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations,FieldPolicy,LocalFieldPolicy,LocalRelations,SourcePlanning,LocalPlanning:string;
   Job:TJSONObject; Stamp:Int64; DetailsAdmin,LocalAdmin,HasLocalFields,HasLocalDetails:Boolean;
@@ -2721,7 +2735,7 @@ begin
     if (Root<>'') and (Root[Length(Root)]='/') then Delete(Root,Length(Root),1);
     Link:=Root+'/b/'+A.BoardId+'/'+Slug+'/'+A.CardId;
     Vars.Values['cardlink']:=Link;
-    Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
+    Subject:=RuleMailSubject(SubstituteVars(Str(Act,'emailSubject'),Vars));
     Body:=SubstituteVars(Str(Act,'emailMsg'),Vars);
     if Body<>'' then Body:=Body+#10#10;
     Body:=Body+'-- '+#10;
