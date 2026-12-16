@@ -23023,19 +23023,26 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
     if Item <> '' then Item := Item + ' '#$E2#$80#$94' ';
     Item := Item + Text;
   end;
-  procedure AppendText(const Field, LabelText: string; CardMetadata: Boolean = False);
+  procedure AppendText(const Field, LabelText: string; ScrumMetadata: Boolean = False);
   var Value, OldValue: string;
     function FieldValue(Snapshot: TJSONObject): string;
     var Data: TJSONData; Fmt: TFormatSettings; K: Integer; Legacy, Id: string;
     begin
       Result := '';
       if Snapshot = nil then Exit;
-      if CardMetadata then
+      if ScrumMetadata then
       begin
         if not (Snapshot.Find('scrum') is TJSONObject) then Exit;
         Snapshot := Snapshot.Objects['scrum'];
       end;
       Data := Snapshot.Find(Field);
+      if (Field = 'category') and (Data is TJSONString) then
+        case Data.AsString of
+          'backlog': Exit(Words.Text('scrum-category-backlog', 'Backlog'));
+          'todo': Exit(Words.Text('scrum-category-todo', 'To do'));
+          'doing': Exit(Words.Text('scrum-category-doing', 'In progress'));
+          'done': Exit(Words.Text('scrum-category-done', 'Done'));
+        end;
       if MatchStr(Field, ['releaseIds', 'pastSprintIds']) then
       begin
         Legacy := '';
@@ -23171,7 +23178,15 @@ begin
             AppendFollowUpChanges;
           end;
       end;
-      if TJSONObject(Entry).Get('type', '') = 'card' then
+      if TJSONObject(Entry).Get('type', '') = 'list' then
+        AppendText('category', Words.Text('scrum-list-category', 'Scrum workflow category'), True)
+      else if TJSONObject(Entry).Get('type', '') = 'swimlane' then
+      begin
+        AppendText('purpose', Words.Text('scrum-swimlane-purpose', 'Scrum swimlane purpose'), True);
+        AppendText('sprintId', Words.Text('scrum-sprint', 'Sprint'), True);
+        AppendText('releaseId', Words.Text('scrum-release', 'Release'), True);
+      end
+      else if TJSONObject(Entry).Get('type', '') = 'card' then
       begin
         AppendText('sprintId', Words.Text('scrum-sprint', 'Sprint'), True);
         AppendText('pastSprintIds', Words.Text('scrum-past-sprints', 'Past sprints'), True);
