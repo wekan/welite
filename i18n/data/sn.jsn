@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mepu",
+  "map-view-empty": "Bhodhi iri harisati rine mufananidzo wemepu. Mutarisiri webhodhi anogona kukwidza mumwe - purani yepasi pechivako, mepu yenzvimbo kana mufananidzo wakadhirowewa - uye makadhi anogona kuzoiswa pairi.",
   "filter-preset-choose": "Sarudza masefa akachengetwa",
   "filter-preset-name": "Zita resefa",
   "filter-preset-save": "Chengeta masefa azvino",

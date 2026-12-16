@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Maapu",
+  "map-view-empty": "Olubaawo luno terunnaba na kifaananyi kya maapu. Omuddukanya w'olubaawo asobola okutikka ekifaananyi — pulaani eraga ebisenge by'ekizimbe, maapu y'ekifo oba ekifaananyi ekikubiddwa — oluvannyuma kaadi ne ziteekebwa ku kyo.",
   "filter-preset-choose": "Londa obusengejja obuterekeddwa",
   "filter-preset-name": "Erinnya ly'akasengejja",
   "filter-preset-save": "Tereka obusengejja obuliwo kati",

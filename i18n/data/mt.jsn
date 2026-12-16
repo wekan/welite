@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mappa",
+  "map-view-empty": "Dan il-bord għad m’għandux immaġni ta’ mappa. Amministratur tal-bord jista’ jtella’ waħda — pjanta ta’ sular, mappa ta’ sit jew tpinġija — u mbagħad il-karti jistgħu jitqiegħdu fuqha.",
   "filter-preset-choose": "Agħżel filtri ssejvjati",
   "filter-preset-name": "Isem tal-filtru",
   "filter-preset-save": "Issejvja l-filtri attwali",

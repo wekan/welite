@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Este tablero aún no tiene una imagen de mapa. Un administrador del tablero puede subir un plano de planta, un mapa del lugar o un dibujo, y después se pueden colocar las tarjetas sobre él.",
   "filter-preset-choose": "Elegir filtros guardados",
   "filter-preset-name": "Nombre del filtro",
   "filter-preset-save": "Guardar los filtros actuales",

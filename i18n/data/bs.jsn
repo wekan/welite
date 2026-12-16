@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Ova tabla još nema sliku mape. Administrator table može učitati tlocrt, plan lokacije ili crtež, a zatim se na njega mogu postaviti kartice.",
   "filter-preset-choose": "Odaberite sačuvane filtere",
   "filter-preset-name": "Naziv filtera",
   "filter-preset-save": "Sačuvaj trenutne filtere",

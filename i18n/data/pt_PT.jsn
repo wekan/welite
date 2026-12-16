@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Este quadro ainda não tem uma imagem de mapa. Um administrador do quadro pode carregar uma planta, um mapa do local ou um desenho, sobre o qual se podem depois colocar os cartões.",
   "filter-preset-choose": "Escolher filtros guardados",
   "filter-preset-name": "Nome do filtro",
   "filter-preset-save": "Guardar os filtros atuais",

@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Ikarita y'ahantu",
+  "map-view-empty": "Iki kibaho ntikiragira ishusho y'ikarita y'ahantu. Umuyobozi w'ikibaho ashobora gushyiraho ishusho — igishushanyo cy'igorofa, ikarita y'ahantu cyangwa igishushanyo — hanyuma amakarita y'imirimo akayishyirwaho.",
   "filter-preset-choose": "Hitamo muyunguruzi zabitswe",
   "filter-preset-name": "Izina rya muyunguruzi",
   "filter-preset-save": "Bika muyunguruzi zikoreshwa ubu",

@@ -1,4 +1,6 @@
 {
+  "board-view-map": "地圖",
+  "map-view-empty": "呢個看板仲未有地圖圖片。看板管理員可以上載一張平面圖、場地圖或者繪圖，之後就可以將卡片放上去。",
   "filter-preset-choose": "選擇已儲存嘅篩選",
   "filter-preset-name": "篩選名稱",
   "filter-preset-save": "儲存目前篩選",

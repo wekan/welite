@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Kaart",
+  "map-view-empty": "Sellel tahvlil pole veel kaardipilti. Tahvli haldur saab üles laadida plaani, asendiskeemi või joonise ning seejärel saab sellele kaarte paigutada.",
   "filter-preset-choose": "Vali salvestatud filtrid",
   "filter-preset-name": "Filtri nimi",
   "filter-preset-save": "Salvesta praegused filtrid",

@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Žemėlapis",
+  "map-view-empty": "Ši lenta dar neturi žemėlapio paveikslėlio. Lentos administratorius gali įkelti aukšto planą, vietovės žemėlapį arba piešinį, ant kurio bus galima išdėstyti korteles.",
   "filter-preset-choose": "Pasirinkti išsaugotus filtrus",
   "filter-preset-name": "Filtro pavadinimas",
   "filter-preset-save": "Išsaugoti dabartinius filtrus",

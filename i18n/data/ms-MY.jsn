@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Peta",
+  "map-view-empty": "Papan ini belum mempunyai imej peta. Pentadbir papan boleh memuat naik pelan lantai, peta tapak atau lukisan, kemudian kad boleh diletakkan padanya.",
   "filter-preset-choose": "Pilih penapis tersimpan",
   "filter-preset-name": "Nama penapis",
   "filter-preset-save": "Simpan penapis semasa",

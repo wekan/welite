@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mappa",
+  "map-view-empty": "Sta tavula ùn hà ancu un’imagine di mappa. Un amministratore di a tavula pò caricà ne una — un pianu internu d’un bastimentu, una mappa di situ o un disegnu — è e carte ponu tandu esse piazzate nant’à ella.",
   "filter-preset-choose": "Sceglie filtri salvati",
   "filter-preset-name": "Nome di u filtru",
   "filter-preset-save": "Salvà i filtri attuali",

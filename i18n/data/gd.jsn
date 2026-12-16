@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Chan eil dealbh mapa aig a' bhòrd seo fhathast. Faodaidh rianaire a' bhùird fear a luchdadh suas — plana làir, mapa làraich no dealbh — agus faodar na cairtean a chur air an uair sin.",
   "filter-preset-choose": "Tagh criathragan sàbhailte",
   "filter-preset-name": "Ainm na criathraige",
   "filter-preset-save": "Sàbhail na criathragan làithreach",

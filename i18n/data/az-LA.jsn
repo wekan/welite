@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Xəritə",
+  "map-view-empty": "Bu lövhənin hələ xəritə şəkli yoxdur. Lövhə administratoru mərtəbə planı, ərazi xəritəsi və ya rəsm yükləyə bilər; sonra kartları onun üzərinə yerləşdirmək olar.",
   "filter-preset-choose": "Saxlanılmış filtrləri seçin",
   "filter-preset-name": "Filtrin adı",
   "filter-preset-save": "Cari filtrləri saxla",

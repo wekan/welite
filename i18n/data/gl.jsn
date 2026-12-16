@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Este taboleiro aínda non ten unha imaxe de mapa. Un administrador do taboleiro pode cargar un plano de planta, un mapa do lugar ou un debuxo, e despois pódense colocar as tarxetas sobre el.",
   "filter-preset-choose": "Escoller filtros gardados",
   "filter-preset-name": "Nome do filtro",
   "filter-preset-save": "Gardar os filtros actuais",

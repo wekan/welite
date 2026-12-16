@@ -7656,6 +7656,37 @@ begin
   end;
 end;
 
+function BoardMap(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,FilterCond:string):string;
+var Rows:TWLRows; Row:TWLRow; ImageId,X,Y:string; Format:TFormatSettings;
+  function Coordinate(const Value:string;out Css:string):Boolean;
+  var N:Double;
+  begin
+    Result:=TryStrToFloat(Value,N,Format) and not IsNan(N) and not IsInfinite(N);
+    if Result then Css:=FloatToStr(Max(0.0,Min(100.0,N)),Format);
+  end;
+begin
+  Result:='<div class="map-view js-map-view nodragscroll">';
+  Rows:=Db.Query('SELECT json_extract(settings_json,''$.mapImageAttachmentId'') FROM boards WHERE id='+QuotedStr(BoardId)+';');
+  if (Length(Rows)=0) or (Rows[0][0]='') then
+    Exit(Result+'<div class="map-view-empty"><p>'+E(Words.Text('map-view-empty','This board has no map image yet. A board admin can upload one - a floor plan, a site map or a drawing - and the cards can then be placed on it.'))+'</p></div></div>');
+  ImageId:=Rows[0][0];
+  Result:=Result+'<div class="map-view-canvas" style="position:relative;width:fit-content;max-width:100%">'+
+    '<img class="map-view-image" draggable="false" style="display:block;max-width:100%" src="/cdn/storage/attachments/'+
+    HtmlAttr(HTTPEncode(ImageId))+'" alt="'+HtmlAttr(Words.Text('board-view-map','Map'))+'">';
+  Format:=DefaultFormatSettings;
+  Format.DecimalSeparator:='.';
+  Rows:=Db.Query('SELECT c.id,c.title,json_extract(c.extra_json,''$.mapX''),json_extract(c.extra_json,''$.mapY'') FROM cards c '+
+    'JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId AND l.archived=0 AND l.deletedAt IS NULL '+
+    'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId AND sw.archived=0 WHERE c.boardId='+
+    QuotedStr(BoardId)+' AND c.archived=0 AND c.deletedAt IS NULL'+FilterCond+' ORDER BY c.sort,c.id;');
+  for Row in Rows do
+    if Coordinate(Row[2],X) and Coordinate(Row[3],Y) then
+      Result:=Result+'<a class="map-view-marker js-map-marker" draggable="false" data-card-id="'+HtmlAttr(Row[0])+
+        '" href="'+HtmlAttr(Route+'/'+HTTPEncode(Row[0]))+'" style="position:absolute;left:'+X+'%;top:'+Y+
+        '%;transform:translate(-50%,-50%)">'+E(Row[1])+'</a>';
+  Result:=Result+'</div></div>';
+end;
+
 function BoardCalendarMode(Db: TWLDb; Words: TWLTranslator; const BoardId, Slug, FilterCond: string): string;
 var Cards: TJSONArray; Item: TJSONObject; Rows: TWLRows; Row: TWLRow; DueAt: TDateTime; NumberFormat: TFormatSettings;
   function Button(const Classes, Key, Attributes: string): string;
@@ -9740,7 +9771,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   LabelBoard, LabelCard, MemberBoard, MemberCard: string;
   Place: string; PlaceRows: TWLRows;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, CanEditLabels, ShowLabels, BoardDates, Folded, ListFolded: Boolean;
-  SharedRow, FirstLane, TableView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
+  SharedRow, FirstLane, TableView, MapView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, DefaultWidth: Int64;
   SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
@@ -10066,6 +10097,7 @@ begin
     end;
   end;
   TableView := SelectedView = 'table';
+  MapView := SelectedView = 'map';
   CalendarMode := SelectedView = 'calendar-mode';
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
@@ -10094,6 +10126,7 @@ begin
   Canvas := '';
   if Velocity or ProductBacklog then SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,S.UserId,SettingsAttr);
   if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond,S.UserId,Query,Writable)
+  else if MapView then Canvas:=BoardMap(Db,Words,BoardId,Route,FilterCond)
   else if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
@@ -10111,7 +10144,7 @@ begin
     BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
   else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit);
   ShowNumericTotals := False;
-  if not (TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  if not (TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   begin
     SummaryFieldScope := ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId=' +
       QuotedStr(BoardId) + ' AND f.showSumAtTopOfList=1';
@@ -10126,9 +10159,9 @@ begin
   FirstLane := True;
   Lanes := Db.Query('SELECT id,title,color,COALESCE(type,'''') FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
     ' AND archived=0 ORDER BY sort,id;');
-  if not (TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  if not (TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
     WipCounts := BoardWipGroupCounts(Db, BoardId, ViewAssignedOnly);
-  if not (TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  if not (TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   CanExport := not AssignedOnlyMember(Db, S.UserId, BoardId) and BoardCanRead(Db, S.UserId, BoardId) and
     not SharedSettingOn(Db, 'disableAllExport');
   WidthLocked := BoardSettingFlag(Db, BoardId, 'listWidthResizeLocked', False);
@@ -10161,7 +10194,7 @@ begin
     if (Length(R) = 1) and (StrToFloatDef(R[0][0], -1) >= 200) and (StrToFloatDef(R[0][0], -1) <= 1000) then
       SharedWidth := Round(StrToFloatDef(R[0][0], 220));
   end;
-  if not (TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  if not (TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   ListCountLimit := -1;
   if S.UserId <> '' then ListCountLimit := StrToFloatDef(ProfileField(Db, S.UserId, 'showCardsCountAt'), -1, DefaultFormatSettings);
   for i := 0 to High(Lanes) do
@@ -10841,7 +10874,7 @@ begin
       'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list">' + OrderedViewLinks([
       '<li>'+
       '<a class="js-board-view-entry js-open-swimlanes-view" href="' + ViewLink('swimlanes') + '"><i class="fa fa-th-large"></i> ' +
-      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning, '', ' <i class="fa fa-check"></i>') + '</a></li>', '<li>'+
+      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning, '', ' <i class="fa fa-check"></i>') + '</a></li>', '<li>'+
       '<a class="js-board-view-entry js-open-table-view" href="'+ViewLink('table')+'"><i class="fa fa-table"></i> '+
       E(Words.Text('board-view-table','Table'))+IfThen(TableView,' <i class="fa fa-check"></i>','')+'</a></li>', '<li>'+
       '<a class="js-board-view-entry js-open-cal-view" href="' + ViewLink('calendar') + '"><i class="fa fa-calendar"></i> ' +
@@ -10865,7 +10898,9 @@ begin
       IfThen(Velocity,' <i class="fa fa-check"></i>','')+'</a></li>',
       IfThen(S.UserId <> '', '<li><a class="js-board-view-entry js-open-multiboard-cal-view" href="' + ViewLink('multiboard-calendar') +
         '"><i class="fa fa-calendar"></i> ' + E(Words.Text('board-view-multiboard-cal', 'Multi Board Calendar')) +
-        IfThen(MultiCalendar, ' <i class="fa fa-check"></i>', '') + '</a></li>', '')]) + '</ul></div></template>' +
+        IfThen(MultiCalendar, ' <i class="fa fa-check"></i>', '') + '</a></li>', '')]) +
+      '<li><a class="js-board-view-entry js-open-map-view" href="'+ViewLink('map')+'"><i class="fa fa-map"></i> '+
+      E(Words.Text('board-view-map','Map'))+IfThen(MapView,' <i class="fa fa-check"></i>','')+'</a></li>' + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

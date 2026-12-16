@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Karta",
+  "map-view-empty": "Den här tavlan har ingen kartbild ännu. En taveladministratör kan ladda upp en planritning, en områdeskarta eller en teckning, och sedan kan korten placeras på den.",
   "filter-preset-choose": "Välj sparade filter",
   "filter-preset-name": "Filternamn",
   "filter-preset-save": "Spara nuvarande filter",

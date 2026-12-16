@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Karta",
+  "map-view-empty": "Bu geňeşde entek kartanyň suraty ýok. Geňeşiň dolandyryjysy surat — gatyň meýilnamasyny, meýdançanyň kartasyny ýa-da çyzgyny — ýükläp biler, soňra kartlary onuň üstünde ýerleşdirip bolýar.",
   "filter-preset-choose": "Saklanan süzgüçleri saýlaň",
   "filter-preset-name": "Süzgüjiň ady",
   "filter-preset-save": "Häzirki süzgüçleri saklaň",

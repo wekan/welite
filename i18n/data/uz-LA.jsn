@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Xarita",
+  "map-view-empty": "Bu taxtada hali xarita rasmi yoʻq. Taxta administratori qavat rejasi, hudud xaritasi yoki chizmani yuklashi mumkin, soʻng kartalarni unga joylashtirish mumkin.",
   "filter-preset-choose": "Saqlangan filtrlarni tanlash",
   "filter-preset-name": "Filtr nomi",
   "filter-preset-save": "Joriy filtrlarni saqlash",

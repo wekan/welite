@@ -1,4 +1,6 @@
 {
+  "board-view-map": "地圖",
+  "map-view-empty": "此看板尚無地圖圖片。看板管理員可以上傳樓層平面圖、場地圖或繪圖，之後即可將卡片放置在圖上。",
   "filter-preset-choose": "選擇已儲存的篩選條件",
   "filter-preset-name": "篩選條件名稱",
   "filter-preset-save": "儲存目前的篩選條件",

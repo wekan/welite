@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Lânkaart",
+  "map-view-empty": "Dit boerd hat noch gjin kaartôfbylding. In boerdbehearder kin ien oplade – in plattegrûn, in terreinkaart of in tekening – en dêrnei kinne de kaarten derop pleatst wurde.",
   "filter-preset-choose": "Kies opsleine filters",
   "filter-preset-name": "Filternamme",
   "filter-preset-save": "Sla de hjoeddeistige filters op",

@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Kort",
+  "map-view-empty": "Denne tavle har endnu ikke et kortbillede. En tavleadministrator kan uploade en plantegning, et områdekort eller en tegning, hvorefter kortene kan placeres på billedet.",
   "filter-preset-choose": "Vælg gemte filtre",
   "filter-preset-name": "Filternavn",
   "filter-preset-save": "Gem nuværende filtre",

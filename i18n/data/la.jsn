@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mappa",
+  "map-view-empty": "Haec tabula nondum imaginem mappae habet. Administrator tabulae eam onerare potest — ichnographiam aedificii, mappam loci vel delineationem — et chartae deinde in ea poni possunt.",
   "filter-preset-choose": "Cribra servata elige",
   "filter-preset-name": "Nomen cribri",
   "filter-preset-save": "Cribra praesentia serva",

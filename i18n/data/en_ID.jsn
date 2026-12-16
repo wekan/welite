@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Map",
+  "map-view-empty": "This board has no map image yet. A board admin can upload one - a floor plan, a site map or a drawing - and the cards can then be placed on it.",
   "filter-preset-choose": "Choose saved filters",
   "filter-preset-name": "Filter name",
   "filter-preset-save": "Save current filters",

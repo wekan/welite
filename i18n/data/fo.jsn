@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Landakort",
+  "map-view-empty": "Henda talvan hevur onga landakortsmynd enn. Ein talvuumsitari kann leggja eina upp – eina hæddarætlan, eitt økiskort ella eina tekning – og síðani kunnu kortini setast á hana.",
   "filter-preset-choose": "Vel goymd sáld",
   "filter-preset-name": "Navn á sáldi",
   "filter-preset-save": "Goym verandi sáld",

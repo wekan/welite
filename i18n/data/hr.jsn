@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Karta",
+  "map-view-empty": "Ova ploča još nema sliku karte. Administrator ploče može prenijeti tlocrt, plan lokacije ili crtež, a zatim se na njega mogu postaviti kartice.",
   "filter-preset-choose": "Odaberite spremljene filtre",
   "filter-preset-name": "Naziv filtra",
   "filter-preset-save": "Spremi trenutačne filtre",

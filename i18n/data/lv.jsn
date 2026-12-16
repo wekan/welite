@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Karte",
+  "map-view-empty": "Šim dēlim vēl nav kartes attēla. Dēļa administrators var augšupielādēt stāva plānu, teritorijas karti vai zīmējumu, uz kura pēc tam var izvietot kartiņas.",
   "filter-preset-choose": "Izvēlēties saglabātos filtrus",
   "filter-preset-name": "Filtra nosaukums",
   "filter-preset-save": "Saglabāt pašreizējos filtrus",

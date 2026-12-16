@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Léarscáil",
+  "map-view-empty": "Níl íomhá léarscáile ag an gclár seo fós. Is féidir le riarthóir cláir ceann a uaslódáil - plean urláir, léarscáil láithreáin nó líníocht - agus is féidir na cártaí a chur uirthi ansin.",
   "filter-preset-choose": "Roghnaigh scagairí sábháilte",
   "filter-preset-name": "Ainm an scagaire",
   "filter-preset-save": "Sábháil na scagairí reatha",

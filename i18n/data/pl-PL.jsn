@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Ta tablica nie ma jeszcze obrazu mapy. Administrator tablicy może przesłać plan piętra, plan terenu lub rysunek, na którym można następnie umieszczać karty.",
   "filter-preset-choose": "Wybierz zapisane filtry",
   "filter-preset-name": "Nazwa filtra",
   "filter-preset-save": "Zapisz bieżące filtry",

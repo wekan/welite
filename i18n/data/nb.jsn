@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Kart",
+  "map-view-empty": "Denne tavlen har ikke noe kartbilde ennå. En tavleadministrator kan laste opp en plantegning, et områdekart eller en tegning, og deretter kan kortene plasseres på bildet.",
   "filter-preset-choose": "Velg lagrede filtre",
   "filter-preset-name": "Filternavn",
   "filter-preset-save": "Lagre gjeldende filtre",

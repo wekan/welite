@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Aquest tauler encara no té cap imatge de mapa. Un administrador del tauler pot pujar-ne una — un plànol, un mapa del lloc o un dibuix — i després s'hi poden col·locar les fitxes.",
   "filter-preset-choose": "Tria filtres desats",
   "filter-preset-name": "Nom del filtre",
   "filter-preset-save": "Desa els filtres actuals",

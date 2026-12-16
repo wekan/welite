@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Kort",
+  "map-view-empty": "Þessi tafla hefur enga kortamynd enn. Stjórnandi töflunnar getur hlaðið upp grunnmynd, svæðiskorti eða teikningu og síðan er hægt að staðsetja spjöld á henni.",
   "filter-preset-choose": "Velja vistaðar síur",
   "filter-preset-name": "Heiti síu",
   "filter-preset-save": "Vista núverandi síur",

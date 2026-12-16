@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Esti tableru entá nun tien una imaxe de mapa. Un alministrador del tableru pue xubir una —un planu, un mapa del llugar o un dibuxu— y dempués puen asitiase les tarxetes enriba.",
   "filter-preset-choose": "Escoyer filtros guardaos",
   "filter-preset-name": "Nome del filtru",
   "filter-preset-save": "Guardar los filtros actuales",

@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Hartë",
+  "map-view-empty": "Kjo tabelë nuk ka ende imazh harte. Një administrator i tabelës mund të ngarkojë një të tillë — plan kati, hartë vendi ose vizatim — dhe më pas kartat mund të vendosen mbi të.",
   "filter-preset-choose": "Zgjidh filtra të ruajtur",
   "filter-preset-name": "Emri i filtrit",
   "filter-preset-save": "Ruaj filtrat aktualë",

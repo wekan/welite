@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Aqueste tablèu a pas encara d'imatge de mapa. Un administrator del tablèu ne pòt cargar un — un plan, una mapa del luòc o un dessenh — e las cartas i pòdon puèi èsser plaçadas.",
   "filter-preset-choose": "Causir de filtres salvats",
   "filter-preset-name": "Nom del filtre",
   "filter-preset-save": "Salvar los filtres actuals",

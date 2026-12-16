@@ -1,4 +1,6 @@
 {
+  "board-view-map": "地图",
+  "map-view-empty": "此看板尚无地图图片。看板管理员可以上传楼层平面图、场地图或绘图，之后即可将卡片放置在图上。",
   "filter-preset-choose": "选择已保存的筛选条件",
   "filter-preset-name": "筛选条件名称",
   "filter-preset-save": "保存当前筛选条件",

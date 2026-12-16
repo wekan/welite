@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Térkép",
+  "map-view-empty": "Ehhez a táblához még nincs térképkép. A tábla adminisztrátora feltölthet egy alaprajzot, helyszínrajzot vagy rajzot, amelyen aztán elhelyezhetők a kártyák.",
   "filter-preset-choose": "Mentett szűrők kiválasztása",
   "filter-preset-name": "Szűrő neve",
   "filter-preset-save": "Aktuális szűrők mentése",

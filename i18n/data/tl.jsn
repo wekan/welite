@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Wala pang larawan ng mapa ang pisarang ito. Maaaring mag-upload ang tagapangasiwa ng pisara ng isang plano ng palapag, mapa ng lugar o guhit, at pagkatapos ay mailalagay rito ang mga kard.",
   "filter-preset-choose": "Pumili ng mga naka-save na salaan",
   "filter-preset-name": "Pangalan ng salaan",
   "filter-preset-save": "I-save ang kasalukuyang mga salaan",

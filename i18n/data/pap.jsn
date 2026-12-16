@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "E tabla aki no tin un imágen di mapa ainda. Un administrador di e tabla por karga un imágen — un plano di piso, un mapa di tereno òf un dibuho — i despues por pone e karchinan riba dje.",
   "filter-preset-choose": "Skohe filtronan wardá",
   "filter-preset-name": "Nòmber di filtro",
   "filter-preset-save": "Warda e filtronan aktual",

@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Landkaart",
+  "map-view-empty": "Hierdie bord het nog geen landkaartprent nie. 'n Bordadministrateur kan een oplaai — 'n vloerplan, 'n terreinkaart of 'n tekening — waarna kaarte daarop geplaas kan word.",
   "filter-preset-choose": "Kies gestoorde filters",
   "filter-preset-name": "Filternaam",
   "filter-preset-save": "Stoor huidige filters",

@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapo",
+  "map-view-empty": "Ĉi tiu tabulo ankoraŭ ne havas mapbildon. Tabula administranto povas alŝuti bildon — etaĝoplanon, lokmapon aŭ desegnon — kaj poste la kartoj povas esti metitaj sur ĝin.",
   "filter-preset-choose": "Elekti konservitajn filtrilojn",
   "filter-preset-name": "Filtrila nomo",
   "filter-preset-save": "Konservi la nunajn filtrilojn",

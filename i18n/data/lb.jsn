@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Kaartesiicht",
+  "map-view-empty": "Dës Tafel huet nach kee Kaartebild. En Tafeladministrateur kann eent eroplueden – e Grondrëss, e Lageplang oder eng Zeechnung – an d’Kaarte kënnen duerno drop placéiert ginn.",
   "filter-preset-choose": "Gespäichert Filteren auswielen",
   "filter-preset-name": "Filternumm",
   "filter-preset-save": "Aktuell Filtere späicheren",

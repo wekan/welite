@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Na tôfla ni mô jesz òbrôzka mapë. Administrator tôflë mòże wgrac òbrôzk — plan piãtra, plan placu abò rësënk — a téj mòżna na nim ùmiescëc kôrtë.",
   "filter-preset-choose": "Wëbierzë zapisóné filtrë",
   "filter-preset-name": "Miono filtra",
   "filter-preset-save": "Zapiszë terôczasné filtrë",

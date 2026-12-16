@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Táto tabuľa zatiaľ nemá obrázok mapy. Správca tabule môže nahrať pôdorys, plán areálu alebo kresbu, na ktoré potom možno umiestniť karty.",
   "filter-preset-choose": "Vybrať uložené filtre",
   "filter-preset-name": "Názov filtra",
   "filter-preset-save": "Uložiť aktuálne filtre",

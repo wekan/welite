@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Tuta tafla hišće žadyn wobraz mapy nima. Administrator tafle móže tajki nahrać — plan twarjenja, plan městna abo rysowanku — a kartki so potom na nim placěrować dadźa.",
   "filter-preset-choose": "Składowane filtry wubrać",
   "filter-preset-name": "Mjeno filtra",
   "filter-preset-save": "Aktualne filtry składować",

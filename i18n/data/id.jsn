@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Peta",
+  "map-view-empty": "Papan ini belum memiliki gambar peta. Administrator papan dapat mengunggah denah lantai, peta lokasi, atau gambar, lalu kartu dapat ditempatkan di atasnya.",
   "filter-preset-choose": "Pilih filter tersimpan",
   "filter-preset-name": "Nama filter",
   "filter-preset-save": "Simpan filter saat ini",

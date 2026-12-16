@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Plattegrond",
+  "map-view-empty": "Dit bord heeft nog geen afbeelding als plattegrond. Een bordbeheerder kan een bouwtekening, terreinplattegrond of tekening uploaden, waarna de kaarten erop kunnen worden geplaatst.",
   "filter-preset-choose": "Opgeslagen filters kiezen",
   "filter-preset-name": "Filternaam",
   "filter-preset-save": "Huidige filters opslaan",

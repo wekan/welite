@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Sta bacheca no ga ancora na imàjine de mapa. Un aministrador de la bacheca el pol cargar na imàjine — na pianta de un piano, na mapa de un posto o un disegno — e dopo se pol métarghe sora le schede.",
   "filter-preset-choose": "Sieli i filtri salvai",
   "filter-preset-name": "Nome del filtro",
   "filter-preset-save": "Salva i filtri de desso",

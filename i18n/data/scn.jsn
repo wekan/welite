@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mappa giugràfica",
+  "map-view-empty": "Sta tavula nun avi ancora n'immàggini di mappa. Un amministraturi di la tavula ni pò caricari una - na pianta d'un pianu, na mappa d'un locu o un disegnu - e li carti si ponnu poi pusizziunari supra.",
   "filter-preset-choose": "Scegghi filtri sarvati",
   "filter-preset-name": "Nomu di lu filtru",
   "filter-preset-save": "Sarva li filtri attuali",

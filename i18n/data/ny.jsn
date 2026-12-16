@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapu",
+  "map-view-empty": "Bolodi ili lilibe chithunzi cha mapu panopa. Woyang'anira bolodi angakweze chithunzi — pulani yosonyeza zipinda za nyumba, mapu a malo kapena chojambula — ndipo makhadi angayikidwe pamwamba pake.",
   "filter-preset-choose": "Sankhani zosefera zosungidwa",
   "filter-preset-name": "Dzina la chosefera",
   "filter-preset-save": "Sungani zosefera zapano",

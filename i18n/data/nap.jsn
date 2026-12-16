@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mappa",
+  "map-view-empty": "Sta tavula nun tene ancora n'immaggine 'e mappa. N'amministratore d'a tavula ne pò caricà una — na pianta, na mappa d''o posto o nu disegno — e doppo 'e carte se ponno mettere ncoppa.",
   "filter-preset-choose": "Sceglie filtre sarvate",
   "filter-preset-name": "Nomme d''o filtro",
   "filter-preset-save": "Sarva 'e filtre attuale",

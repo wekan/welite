@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Karte",
+  "map-view-empty": "Dieses Board hat noch kein Kartenbild. Ein Board-Administrator kann einen Grundriss, einen Lageplan oder eine Zeichnung hochladen, auf dem sich anschliessend die Karten platzieren lassen.",
   "filter-preset-choose": "Gespeicherte Filter auswählen",
   "filter-preset-name": "Filtername",
   "filter-preset-save": "Aktuelle Filter speichern",

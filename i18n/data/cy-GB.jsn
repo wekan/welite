@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Map lleoli",
+  "map-view-empty": "Nid oes delwedd map ar y bwrdd hwn eto. Gall gweinyddwr y bwrdd uwchlwytho un — cynllun llawr, map safle neu lun — ac yna gellir gosod y cardiau arno.",
   "filter-preset-choose": "Dewis hidlyddion wedi'u cadw",
   "filter-preset-name": "Enw'r hidlydd",
   "filter-preset-save": "Cadw'r hidlyddion cyfredol",

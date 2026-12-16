@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mankart",
+  "map-view-empty": "Täl laudal ei ole völ mankartan kuva. Laudan valičei voib ladida kuvan — kerroksen planan, paikan mankartan vai pirustusen — da jälghe kartad voib panda sen päle.",
   "filter-preset-choose": "Valiče kaičtud puhtastimed",
   "filter-preset-name": "Puhtastimen nimi",
   "filter-preset-save": "Kaiče nügüdläižed puhtastimed",

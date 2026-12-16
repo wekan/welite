@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Ta tabula niy mŏ jeszcze ôbrŏzka mapy. Administratōr tabule może wgrać ôbrŏzek — plan piyńtra, mapa terenu abo rysōnek — a potym idzie na nim rozmieścić karty.",
   "filter-preset-choose": "Ôbier zapisane filtry",
   "filter-preset-name": "Miano filtra",
   "filter-preset-save": "Zapisz teroźne filtry",

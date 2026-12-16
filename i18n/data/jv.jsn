@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Peta",
+  "map-view-empty": "Papan iki durung duwe gambar peta. Admin papan bisa ngunggah gambar — denah lantai, peta papan panggonan utawa gambar liyane — banjur kertu bisa diselehake ing kono.",
   "filter-preset-choose": "Pilih saringan sing disimpen",
   "filter-preset-name": "Jeneng saringan",
   "filter-preset-save": "Simpen saringan saiki",

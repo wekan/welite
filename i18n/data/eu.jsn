@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mapa",
+  "map-view-empty": "Arbel honek ez du oraindik maparen irudirik. Arbelaren administratzaile batek bat igo dezake — solairu-planoa, kokapen-mapa edo marrazkia — eta gero txartelak bertan kokatu daitezke.",
   "filter-preset-choose": "Aukeratu gordetako iragazkiak",
   "filter-preset-name": "Iragazkiaren izena",
   "filter-preset-save": "Gorde uneko iragazkiak",

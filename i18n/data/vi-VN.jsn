@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Bản đồ",
+  "map-view-empty": "Bảng này chưa có ảnh bản đồ. Quản trị viên bảng có thể tải lên một ảnh — sơ đồ mặt bằng, bản đồ khu vực hoặc bản vẽ — rồi đặt các thẻ lên đó.",
   "filter-preset-choose": "Chọn bộ lọc đã lưu",
   "filter-preset-name": "Tên bộ lọc",
   "filter-preset-save": "Lưu bộ lọc hiện tại",

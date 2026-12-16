@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Kartta",
+  "map-view-empty": "Tällä taululla ei vielä ole karttakuvaa. Taulun ylläpitäjä voi ladata pohjapiirroksen, aluekartan tai piirroksen, jonka päälle kortit voidaan sijoittaa.",
   "filter-preset-choose": "Valitse tallennetut suodattimet",
   "filter-preset-name": "Suodattimen nimi",
   "filter-preset-save": "Tallenna nykyiset suodattimet",

@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Zemljevid",
+  "map-view-empty": "Ta tabla še nima slike zemljevida. Skrbnik table lahko naloži tloris, načrt območja ali risbo, nato pa je nanjo mogoče postaviti kartice.",
   "filter-preset-choose": "Izberite shranjene filtre",
   "filter-preset-name": "Ime filtra",
   "filter-preset-save": "Shrani trenutne filtre",

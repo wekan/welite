@@ -1,4 +1,6 @@
 {
+  "board-view-map": "マップ",
+  "map-view-empty": "このボードにはまだマップ画像がありません。ボード管理者が間取り図、敷地図、または図面をアップロードすると、その上にカードを配置できます。",
   "filter-preset-choose": "保存済みフィルターを選択",
   "filter-preset-name": "フィルター名",
   "filter-preset-save": "現在のフィルターを保存",

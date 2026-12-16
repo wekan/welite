@@ -1,4 +1,6 @@
 {
+  "board-view-map": "Mape",
+  "map-view-empty": "ʻOku teʻeki ai ha fakatātā ʻo ha mape ʻi he papa ni. ʻE lava ʻe ha pule ʻo e papa ʻo feʻaveaki hake ha fakatātā — ko ha palani ʻo e faliki, ha mape ʻo ha feituʻu pe ha tā fakatātā — pea toki lava ke fokotuʻu ʻa e ngaahi kaati ki ai.",
   "filter-preset-choose": "Fili ʻa e ngaahi meʻasivi kuo tauhi",
   "filter-preset-name": "Hingoa ʻo e meʻasivi",
   "filter-preset-save": "Tauhi ʻa e ngaahi meʻasivi lolotonga",
