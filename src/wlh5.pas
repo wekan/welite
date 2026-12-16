@@ -20141,6 +20141,19 @@ end;
 function HistoryScrumSummary(Row, Values: TJSONObject; Words: TWLTranslator): string;
 var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document: TJSONObject;
   I: Integer; Item, Name: string;
+  function RecordName(const RecordEntry, Snapshot: TJSONObject): string;
+  var Kind: string;
+  begin
+    Result := Snapshot.Get('name', '');
+    if (Result <> '') or (RecordEntry.Get('type', '') <> 'scrum-event') then Exit;
+    Kind := Snapshot.Get('kind', '');
+    case Kind of
+      'planning': Result := Words.Text('scrum-event-planning', 'Sprint Planning');
+      'daily': Result := Words.Text('scrum-event-daily', 'Daily Scrum');
+      'review': Result := Words.Text('scrum-event-review', 'Sprint Review');
+      'retrospective': Result := Words.Text('scrum-event-retrospective', 'Sprint Retrospective');
+    end;
+  end;
   function PreviousName(const Removed:TJSONObject):string;
   var Previous, History, Candidate, Snapshot:TJSONData; J:Integer; EntryId,EntryType:string;
   begin
@@ -20158,7 +20171,11 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document: TJSONObject;
       if not (Candidate is TJSONObject) or (TJSONObject(Candidate).Get('id','')<>EntryId) or
         (TJSONObject(Candidate).Get('type','')<>EntryType) then Continue;
       Snapshot:=TJSONObject(Candidate).Find('document');
-      if Snapshot is TJSONObject then Result:=TJSONObject(Snapshot).Get('name',EntryId);
+      if Snapshot is TJSONObject then
+      begin
+        Result:=RecordName(TJSONObject(Candidate),TJSONObject(Snapshot));
+        if Result='' then Result:=EntryId;
+      end;
       Exit;
     end;
   end;
@@ -20183,7 +20200,7 @@ begin
     if Data is TJSONObject then
     begin
       Document := TJSONObject(Data);
-      Name := Document.Get('name', '');
+      Name := RecordName(TJSONObject(Entry), Document);
       if Name = '' then Name := Document.Get('_id', '');
       AddDetail(Name);
       AddDetail(Document.Get('state', ''));
