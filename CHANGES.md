@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields now handle lazy ranges with large required counts over sequences of greedy optional terms. A final required empty iteration clears earlier captures as in JavaScript. Tests cover 1,200 required iterations in bounded and open ranges. [Change](https://github.com/wekan/welite/commit/40ace1403239c5c8b1c69d42518467ca273bf563). [Tests](https://github.com/wekan/weddy/commit/2d932ffed93821c257fa6f0258dcdac9889c1ece).
+
 - Set `syncComments: true` in `setListSyncSource` to include comments in manual imports from authenticated repositories. Only the administrator who saved the credential can fetch comments. GitLab internal, confidential and system note contents stay out of the browser. [Change](https://github.com/wekan/welite/commit/b32f4b83df22346d9c00cfdc96bcab3e3e71a01e). [Tests](https://github.com/wekan/weddy/commit/5a90cd6b3b0cd745f012cdc6f595bcbe08ea7444).
 
 - Enable Comments in public repository List Sync to import issue discussions with author names and dates. Repeated imports update edited comments by tracker ID and preserve local discussion. GitLab internal, confidential and system notes are skipped. [Change](https://github.com/wekan/welite/commit/23357e4506c8f4f6dcfbde171cb64f78a981996b). [Tests](https://github.com/wekan/weddy/commit/bb473d320b0c179440e4f31a3e836d56572b0c26).
