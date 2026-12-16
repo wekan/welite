@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board admins can choose Stop syncing for a list with a saved configuration revision. This removes its source and detaches the credential while keeping its cards. Shared WebKit tests verified that a stale popup or a user who lost admin rights cannot disconnect the source. [Change](https://github.com/wekan/welite/commit/cc116fa04b079871bd1e11836484cc7720d6ddda). [Tests](https://github.com/wekan/weddy/commit/b57290cd89c96592d69e71a59d42c67a71d9f93b).
+
 - Open Sync in a list menu to see the saved source, project key and whether sync is enabled. The read-only popup identifies unsynced lists. A shared WebKit test checked both states, escaped project names and verified that the token stays out of the page. [Change](https://github.com/wekan/welite/commit/151d6799a0f156ba01b9ba9a0d78e67ce1fcd153). [Test](https://github.com/wekan/weddy/commit/16b6e17bdce112909dc9b026fa440f7099cef46c).
 
 - The shared copy and import suite checks that saved List Sync settings stay with the original list. [Regression tests](https://github.com/wekan/weddy/blob/ad1bfa95/tests/wekan/weddy-specs/list-sync-card-copy.e2e.js).

@@ -220,7 +220,7 @@ so a WeKan link opens the same page in WeLite.
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
   Add remaining test cases to both manifests once verified.
-  Implement editing in the List Sync popup and the `setListSyncSource` method,
+  Implement source creation and updates in the List Sync popup and the `setListSyncSource` method,
   target configuration, and execution in both apps.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond
