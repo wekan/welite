@@ -1,5 +1,7 @@
 # ChangeLog
 
+- `setListSyncSource` stores repository tokens and usernames in versioned listSyncCredentials records for the four supported hosts. A matching repository can retain its token across milestone edits. Changing projects never transfers a saved token. Credentialed sources stay out of public browser imports. [Change](https://github.com/wekan/welite/commit/37b2630dac6caaf71d4a38c41cf2e7db45d75299). [Tests](https://github.com/wekan/weddy/commit/986b6593d249fe532fe0042a9d2f07bd994a3d22).
+
 - Board administrators can check `hasListSyncCredential` for supported repository hosts. The boolean result checks list identity, source key, revision and incarnation, including legacy records. Gitea.com and Codeberg accept `owner/repo@milestone` and owner names containing dots or underscores. [Change](https://github.com/wekan/welite/commit/6073e8e66512346c1aab9cf211ff3ccfabefc8a8). [Tests](https://github.com/wekan/weddy/commit/28781823463e06ea26bedc77d78f1fff76159331).
 
 - Reopening a public repository issue restores its original card on the next manual import when its archive timestamp still matches the one List Sync recorded. A later manual archive or an archive without a matching source timestamp stays in place. [Change](https://github.com/wekan/welite/commit/59ec8a159bc2a775b21916a330c42d32c1e825a3). [Tests](https://github.com/wekan/weddy/commit/047cd928c26014a3abcbd3bdc7fe755a38f613c7).
