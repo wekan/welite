@@ -25315,11 +25315,10 @@ begin
         Input:=Body.Find(FieldName);
         if Input=nil then Continue;
         HasDate:=True;
-        if CardDateSql(Input,Literal) then
-        begin
-          DateWrites[DateIndex]:=Literal;
-          FieldSets:=FieldSets+','+FieldName+'='+Literal;
-        end;
+        if not CardDateSql(Input,Literal) then
+        begin SendError(aResponse,400,'Invalid '+FieldName); Exit; end;
+        DateWrites[DateIndex]:=Literal;
+        FieldSets:=FieldSets+','+FieldName+'='+Literal;
       end;
       Input:=Body.Find('sort');HasSort:=Input<>nil;
       if HasSort then
