@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include the source card’s Requested by and Assigned by text. The shared macOS WebKit SMTP test delivered through Weddy SMTP and inspected in the WeLite queue verified that Rules email combines requester and assigner labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/375b90228227aeb2cdbd11f914020f11322056c1). [Change](https://github.com/wekan/welite/commit/0a99c26358063a03b0c904e2ca5ce3c754ba7b72).
+
 - Rules email details include the source card’s GridFS attachments. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines GridFS attachment labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/c6265ee7707ce08e3a3259e29dd49d6638102826). [Change](https://github.com/wekan/welite/commit/c96ba1b8c2f277d95077d355e4eb3470b1e2571c).
 
 - Rules email revalidates the attachment list and its metadata inside the queue transaction. The SQLite check rejected renames, cover changes, deletions and additions after the initial read, and the shared WebKit SMTP test delivered an unchanged file. [Change](https://github.com/wekan/welite/commit/ce87862fb42fe1df53881fde7f5c7fe378a1f0df).
