@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Lists view no longer exposes swimlane controls or applies a swimlane height. The upstream #6659 and #6660 test passed in macOS WebKit on both apps and now runs in both default suites. [Change](https://github.com/wekan/welite/commit/99d2b70ff5b1ed8ba4aa1692f83eb1d79949f1df).
+
 - The upstream Lists view test verifies that saved list order survives reloads. It passed in macOS WebKit on both apps and runs in both default suites. [Test selection](https://github.com/wekan/welite/commit/f2afc4129ce1ac5ac9c55cdf9a41a78631fb85a9).
 
 - The shared macOS WebKit test passed in both apps for the earliest and latest custom field dates in one list spanning two swimlanes. [Shared test](https://github.com/wekan/weddy/commit/096ee53c7e236f141cd84cc4771b647b93257054).
