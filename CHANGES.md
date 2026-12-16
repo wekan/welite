@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Two shared macOS WebKit tests verify that recovery rejects saved notification plans with a mismatched activity hash or dispatch user, even when the plan checksum is valid. Both apps leave the intent pending and deliver exactly once after the plan is corrected. [Shared tests](https://github.com/wekan/weddy/commit/56f2be78989efe667de4eee617caf8486b5180b9).
+
 - The macOS WebKit recovery suite completed with 42 passed, 2 skipped. Recovery fixtures now publish activities with their intended plan state before the background worker can pick them up. [Shared tests](https://github.com/wekan/weddy/commit/184669a1332e48d2bd09266d31d58326c25b9e73).
 
 - Recovery rechecks board, list and card watches before delivering a saved plan. Shared macOS WebKit tests verified that a board mute blocks delivery and that adding an explicit list or card watch allows the pending plan to complete on Weddy and WeLite. [Card watch test](https://github.com/wekan/weddy/commit/03c48afd909320954272848d52bc63ba9d4aed9a). [Change](https://github.com/wekan/welite/commit/2feac8b90fcce46de1e76dca9904781a844e85c6). [Shared tests](https://github.com/wekan/weddy/commit/fcf7afc81066f3708b85c4279cba42dfa739fb29).
