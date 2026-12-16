@@ -23023,7 +23023,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
     if Item <> '' then Item := Item + ' '#$E2#$80#$94' ';
     Item := Item + Text;
   end;
-  procedure AppendText(const Field, LabelText: string; ScrumMetadata: Boolean = False);
+  procedure AppendText(const Field, LabelText: string; ScrumMetadata: Boolean = False; ChangesOnly: Boolean = False);
   var Value, OldValue: string;
     function FieldValue(Snapshot: TJSONObject): string;
     var Data: TJSONData; Fmt: TFormatSettings; K: Integer; Legacy, Id: string;
@@ -23035,7 +23035,27 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
         if not (Snapshot.Find('scrum') is TJSONObject) then Exit;
         Snapshot := Snapshot.Objects['scrum'];
       end;
-      Data := Snapshot.Find(Field);
+      if StartsStr('visibility.', Field) then
+      begin
+        if not (Snapshot.Find('visibility') is TJSONObject) then Exit;
+        Data := Snapshot.Objects['visibility'].Find(Copy(Field, 12, MaxInt));
+      end
+      else Data := Snapshot.Find(Field);
+      if Data is TJSONBoolean then
+      begin
+        if Data.AsBoolean then Exit(Words.Text('yes', 'Yes'));
+        Exit(Words.Text('no', 'No'));
+      end;
+      if (Field = 'estimateSource') and (Data is TJSONString) then
+        case Data.AsString of
+          'poker': Exit(Words.Text('scrum-source-poker', 'Planning poker estimate'));
+          'customField': Exit(Words.Text('scrum-source-customField', 'Numeric custom field'));
+        end;
+      if (Field = 'completionPolicy') and (Data is TJSONString) then
+        case Data.AsString of
+          'doneLists': Exit(Words.Text('scrum-policy-doneLists', 'Card in a Done-category list'));
+          'dueComplete': Exit(Words.Text('scrum-policy-dueComplete', 'Card marked complete'));
+        end;
       if (Field = 'category') and (Data is TJSONString) then
         case Data.AsString of
           'backlog': Exit(Words.Text('scrum-category-backlog', 'Backlog'));
@@ -23043,7 +23063,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
           'doing': Exit(Words.Text('scrum-category-doing', 'In progress'));
           'done': Exit(Words.Text('scrum-category-done', 'Done'));
         end;
-      if MatchStr(Field, ['releaseIds', 'pastSprintIds']) then
+      if MatchStr(Field, ['releaseIds', 'pastSprintIds', 'developerIds', 'workingDays']) then
       begin
         Legacy := '';
         if Field = 'releaseIds' then Legacy := Snapshot.Get('releaseId', '');
@@ -23051,7 +23071,8 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
         if Data is TJSONArray then
           for K := 0 to Data.Count - 1 do
           begin
-            if not (Data.Items[K] is TJSONString) then Continue;
+            if not (Data.Items[K] is TJSONString) and
+              not ((Field = 'workingDays') and (Data.Items[K] is TJSONNumber)) then Continue;
             Id := Data.Items[K].AsString;
             if (Id = '') or (Id = Legacy) then Continue;
             if Result <> '' then Result := Result + ', ';
@@ -23083,6 +23104,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
   begin
     Value := FieldValue(Document);
     OldValue := FieldValue(Before);
+    if ChangesOnly and (Before <> nil) and (OldValue = Value) then Exit;
     if (Before <> nil) and (OldValue <> Value) then
       AddDetail(LabelText + ': ' + IfThen(OldValue = '', #$E2#$80#$94, OldValue) +
         ' '#$E2#$86#$92' ' + IfThen(Value = '', #$E2#$80#$94, Value))
@@ -23178,7 +23200,41 @@ begin
             AppendFollowUpChanges;
           end;
       end;
-      if TJSONObject(Entry).Get('type', '') = 'list' then
+      if TJSONObject(Entry).Get('type', '') = 'board' then
+      begin
+        AppendText('enabled', Words.Text('scrum-enabled', 'Enable Scrum planning'), True, True);
+        AppendText('productGoal', Words.Text('scrum-product-goal', 'Product Goal'), True, True);
+        AppendText('definitionOfDone', Words.Text('scrum-definition-of-done', 'Definition of Done'), True, True);
+        AppendText('definitionOfReady', Words.Text('scrum-definition-of-ready', 'Definition of Ready'), True, True);
+        AppendText('estimateSource', Words.Text('scrum-estimate-source', 'Estimate source'), True, True);
+        AppendText('estimateCustomFieldId', Words.Text('custom-fields', 'Custom Fields'), True, True);
+        AppendText('estimateUnit', Words.Text('scrum-estimate-unit', 'Estimate unit'), True, True);
+        AppendText('completionPolicy', Words.Text('scrum-completion-policy', 'Completion policy'), True, True);
+        AppendText('productOwnerId', Words.Text('scrum-product-owner', 'Product Owner'), True, True);
+        AppendText('scrumMasterId', Words.Text('scrum-master', 'Scrum Master'), True, True);
+        AppendText('developerIds', Words.Text('scrum-developers', 'Developers'), True, True);
+        AppendText('workingDays', Words.Text('scrum-working-days', 'Working days'), True, True);
+        AppendText('standupTimer', Words.Text('feature-standup-timer', 'Daily standup timer'), True, True);
+        AppendText('standupMinutes', Words.Text('standup-minutes', 'Minutes per person'), True, True);
+        AppendText('retrospectiveBoard', Words.Text('retrospective-board', 'Retrospective board'), True, True);
+        AppendText('visibility.cardSprint', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('card', 'Card') + ' / ' + Words.Text('scrum-sprint', 'Sprint'), True, True);
+        AppendText('visibility.cardPastSprints', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('card', 'Card') + ' / ' + Words.Text('scrum-past-sprints', 'Past sprints'), True, True);
+        AppendText('visibility.cardRelease', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('card', 'Card') + ' / ' + Words.Text('scrum-release', 'Release'), True, True);
+        AppendText('visibility.cardIssueType', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('card', 'Card') + ' / ' + Words.Text('scrum-issue-type', 'Work item type'), True, True);
+        AppendText('visibility.cardAcceptanceCriteria', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('card', 'Card') + ' / ' + Words.Text('scrum-acceptance-criteria', 'Acceptance criteria'), True, True);
+        AppendText('visibility.cardBacklogRank', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('card', 'Card') + ' / ' + Words.Text('scrum-backlog-rank', 'Backlog rank'), True, True);
+        AppendText('visibility.listCategory', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('list', 'List') + ' / ' + Words.Text('scrum-list-category', 'Scrum workflow category'), True, True);
+        AppendText('visibility.swimlaneSprint', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('swimlane', 'Swimlane') + ' / ' + Words.Text('scrum-sprint', 'Sprint'), True, True);
+        AppendText('visibility.swimlaneRelease', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('swimlane', 'Swimlane') + ' / ' + Words.Text('scrum-release', 'Release'), True, True);
+        AppendText('visibility.swimlanePurpose', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('swimlane', 'Swimlane') + ' / ' + Words.Text('scrum-swimlane-purpose', 'Scrum swimlane purpose'), True, True);
+        AppendText('visibility.minicardSprint', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('minicard-settings', 'Minicard Settings') + ' / ' + Words.Text('scrum-sprint', 'Sprint'), True, True);
+        AppendText('visibility.minicardPastSprints', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('minicard-settings', 'Minicard Settings') + ' / ' + Words.Text('scrum-past-sprints', 'Past sprints'), True, True);
+        AppendText('visibility.minicardRelease', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('minicard-settings', 'Minicard Settings') + ' / ' + Words.Text('scrum-release', 'Release'), True, True);
+        AppendText('visibility.minicardIssueType', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('minicard-settings', 'Minicard Settings') + ' / ' + Words.Text('scrum-issue-type', 'Work item type'), True, True);
+        AppendText('visibility.minicardAcceptanceCriteria', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('minicard-settings', 'Minicard Settings') + ' / ' + Words.Text('scrum-acceptance-criteria', 'Acceptance criteria'), True, True);
+        AppendText('visibility.minicardBacklogRank', Words.Text('visibility', 'Visibility') + ' / ' + Words.Text('minicard-settings', 'Minicard Settings') + ' / ' + Words.Text('scrum-backlog-rank', 'Backlog rank'), True, True);
+      end
+      else if TJSONObject(Entry).Get('type', '') = 'list' then
         AppendText('category', Words.Text('scrum-list-category', 'Scrum workflow category'), True)
       else if TJSONObject(Entry).Get('type', '') = 'swimlane' then
       begin
