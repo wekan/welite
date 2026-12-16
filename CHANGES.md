@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Workload sorts named rows by display name when open card totals tie. The shared macOS WebKit tests passed for tied totals and Excel anonymization. [Change](https://github.com/wekan/welite/commit/1f5d773f17090a991c17b49a0ebfebbf101705c1). [Shared test](https://github.com/wekan/weddy/commit/97d07e0a4855dc9414558e3e1c0918268e11612b).
+
 - Epic Progress sorts parent cards by title when completion percentages tie. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/welite/commit/05d0d89f39d30e562b8e3f082d17feb71d16bc6b). [Shared test](https://github.com/wekan/weddy/commit/c80757fb3edc2796c2c2b33d48b9e4cac0274e62).
 
 - The shared macOS WebKit test verified Distribution label ordering when open card counts tie. [Shared test](https://github.com/wekan/weddy/commit/5e4a9fc761b2a84d905533f1df5a3403bec2cff6).
