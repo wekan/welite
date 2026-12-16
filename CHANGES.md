@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board admins can import all open issues in a public GitHub preview. If an import stops, the popup shows the issue number and the remaining count. Retrying starts with the first unconfirmed issue. The shared WebKit test simulated a lost response after saving a card and verified that retrying kept a local edit and created no duplicate. [Change](https://github.com/wekan/welite/commit/8a44391a833b8839561ffd0e7295caa39329ddfe). [Tests](https://github.com/wekan/weddy/commit/e3688f95ccdc7518541c3c64cd621610b921946f).
+
 - Board admins can import an open issue from a saved, enabled public GitHub preview. The new card stores the issue number, repository identity and original title and description. Shared WebKit tests with simulated issues verified that a repeat import preserves local edits and stale previews are rejected. [Change](https://github.com/wekan/welite/commit/f9236805fcc7b0f5fd6cf6ce44eca84eaa5d2390). [Tests](https://github.com/wekan/weddy/commit/e705af6ea2e846d215130fe089df2ae76a52bfd3).
 
 - Preview in List Sync reads public GitHub issues without sending cookies or the board URL. It excludes pull requests, checks milestone membership and rejects incomplete results after ten full pages. Shared WebKit tests used simulated GitHub responses. [Change](https://github.com/wekan/welite/commit/6a7fa4a5d75246ac8340930bc485017db6c4de24). [Tests](https://github.com/wekan/weddy/commit/3dd3beaef1bf5818192f6c82373961ab8fcdf7b9).
