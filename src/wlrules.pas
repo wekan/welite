@@ -2532,12 +2532,24 @@ begin
     Result:=Result+#10+'Members: '+Rows[0][0]+#10+'Assignees: '+Rows[0][0];
 end;
 
-function RuleMailAttachmentRows(Db:TWLDb;const A:TActivity):TWLRows;
+function RuleMailAttachmentSelect(const A:TActivity):string;
 begin
-  Result:=Db.Query('SELECT f.id,f.name,f.type,f.size,f.createdAt,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,f.userId),'+
-    'CASE WHEN f.id=c.coverId THEN 1 ELSE 0 END FROM attachments f JOIN cards c ON c.id=f.cardId AND c.boardId=f.boardId '+
+  Result:='SELECT f.id,f.name,f.type,f.size,f.createdAt,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,f.userId),'+
+    'CASE WHEN f.id=c.coverId THEN 1 ELSE 0 END,json_array(f.id,f.name,f.type,f.size,f.createdAt,f.userId,'+
+    'u.username,json_extract(u.profile_json,''$.fullname''),c.coverId,f.storageBackend) AS snapshot '+
+    'FROM attachments f JOIN cards c ON c.id=f.cardId AND c.boardId=f.boardId '+
     'LEFT JOIN users u ON u.id=f.userId WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
-    ' AND c.deletedAt IS NULL ORDER BY f.id LIMIT 101;');
+    ' AND c.deletedAt IS NULL ORDER BY f.id LIMIT 101';
+end;
+
+function RuleMailAttachmentGuard(const A:TActivity;const Rows:TWLRows):string;
+var Row:TWLRow; Snapshot:string;
+begin
+  Snapshot:='';
+  for Row in Rows do Snapshot:=Snapshot+IfThen(Snapshot='','',',')+Row[7];
+  Result:='SELECT CASE WHEN (SELECT json_group_array(json(snapshot)) FROM ('+
+    RuleMailAttachmentSelect(A)+'))='+Q('['+Snapshot+']')+
+    ' THEN 1 ELSE json(''Rules email attachments changed'') END; ';
 end;
 
 function RuleMailFiles(const T:TWLTenant;const Rows:TWLRows;Files:TJSONArray;out Manifest:string):Boolean;
@@ -2643,7 +2655,7 @@ begin
     if Act.Get('includeAttachments',False) then
     begin
       Files:=TJSONArray.Create;
-      FileRows:=RuleMailAttachmentRows(Db,A);
+      FileRows:=Db.Query(RuleMailAttachmentSelect(A)+';');
       if not RuleMailFiles(T,FileRows,Files,Manifest) then Exit;
       if Manifest<>'' then Body:=Body+#10#10+Manifest;
     end;
@@ -2681,7 +2693,10 @@ begin
         (not Act.Get('includeCardDetails',False) or
           ((RuleMailVoting(Db,A,LinkedBoard)=BoardVoting) and
            ((LinkedBoard<>'') or (RuleMailRelations(Db,A)=Relations)))) then
+      begin
+        if Files<>nil then Sql:=RuleMailAttachmentGuard(A,FileRows)+Sql;
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
+      end;
     finally Recipients.Free; AddressVars.Free; end;
   finally Files.Free; Vars.Free; end;
 end;
