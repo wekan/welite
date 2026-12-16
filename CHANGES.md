@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Burnup and Burndown are available in the Kanban flow board menu. The shared macOS WebKit tests verified the menu placement and matching first-day values in the board views and Excel exports. [Change](https://github.com/wekan/welite/commit/28f855fb28146c9653610407538b41f6266d8403). [Shared test](https://github.com/wekan/weddy/commit/f722facef68f3f131f9c7aa62a2fcaa843bd9492).
+
 - Burnup and Burndown exports carry earlier completion events into the first report day so imported dates do not inflate remaining work. [Change](https://github.com/wekan/welite/commit/e6f03c4c9739cdb77d879293c2d004fe682b8950). [Shared test](https://github.com/wekan/weddy/commit/31565bb7a7a619904fe713e5a88a85914f559ad3).
 
 - Distribution falls back to the archive date when a card has no valid end date. [Change](https://github.com/wekan/welite/commit/e9a5c65c594d5f297365c955912d0006a9704b91). Verified in macOS WebKit in both apps. [Shared test](https://github.com/wekan/weddy/commit/d512f8cb2b4dd0b0acff61c9d167afc65cbe1986).
