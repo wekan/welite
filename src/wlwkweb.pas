@@ -20,7 +20,7 @@ unit wlwkweb;
 
 interface
 
-uses SysUtils, Classes, HTTPDefs;
+uses SysUtils, Classes, HTTPDefs, fpjson;
 
 procedure WeKanDataEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanBoardsEndpoint(aRequest: TRequest; aResponse: TResponse);
@@ -30,9 +30,11 @@ procedure WeKanFileEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanArchiveEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanAvatarsEndpoint(aRequest: TRequest; aResponse: TResponse);
 
+function ReadTenantRuleObject(const Host: string; Doc: TJSONObject; MaxBytes: Integer; out Bytes: string): Boolean;
+
 implementation
 
-uses StrUtils, Math, fpjson, wldb, wltenant, wlauth, wladmin, wlhtml, wli18n, wllocale, wlcolors,
+uses StrUtils, Math, wldb, wltenant, wlauth, wladmin, wlhtml, wli18n, wllocale, wlcolors,
   wlstore, wlsjson, wlwkdir, wlzipimp, wltmp, Process;
 
 type
@@ -143,7 +145,7 @@ begin
   Result := WKSafeLeaf(Copy(Key, Start, Length(Key)));
 end;
 
-function ObjectSource(const Site: TWKSite; Doc: TJSONObject): string;
+function ObjectSource(const Site: TWKSite; Doc: TJSONObject; const TenantHost: string = ''): string;
 var Config, Root, Entry, RemoteValue: TJSONData;
   Provider, Key, Remote, SiteKey: string; Separator, I: Integer;
 begin
@@ -161,9 +163,10 @@ begin
     try
       Config := GetJSON(Remote);
       if not (Config is TJSONObject) then Exit;
-      Root := TJSONObject(Config).Find(IntToStr(Site.Root));
+      if TenantHost='' then Root := TJSONObject(Config).Find(IntToStr(Site.Root))
+      else Root := TJSONObject(Config).Find('tenants');
       if not (Root is TJSONObject) then Exit;
-      SiteKey := Site.Domain;
+      if TenantHost='' then SiteKey := Site.Domain else SiteKey := TenantHost;
       Entry := TJSONObject(Root).Find(SiteKey);
       if not (Entry is TJSONObject) then Exit;
       RemoteValue := TJSONObject(Entry).Find(Provider);
@@ -180,6 +183,22 @@ begin
       Result := '';
     end;
   finally Config.Free; end;
+end;
+
+function ReadTenantRuleObject(const Host: string; Doc: TJSONObject; MaxBytes: Integer; out Bytes: string): Boolean;
+var Source: string;
+begin
+  Bytes:='';
+  if (Host='') or (MaxBytes<0) then Exit(False);
+  Source:=ObjectSource(Default(TWKSite),Doc,Host);
+  if Source='' then Exit(False);
+  try
+    Result:=RunCommand('rclone',['cat','--count',IntToStr(MaxBytes+1),'--retries','1',
+      '--contimeout','10s','--timeout','30s','--max-duration','1m','--',Source],Bytes,[poNoConsole])
+      and (Length(Bytes)<=MaxBytes);
+  except
+    Result:=False;
+  end;
 end;
 
 function ObjectFile(const Source: string): TStream;

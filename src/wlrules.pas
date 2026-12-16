@@ -120,7 +120,7 @@ const
 
 implementation
 
-uses URIParser, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir;
+uses URIParser, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
 
 threadvar
   ArmedRequest: TRequest;
@@ -2554,7 +2554,7 @@ begin
       'CASE WHEN '+DocField('_id')+'=c.coverId THEN 1 ELSE 0 END,json_array(json(_ferretdb_sjson),c.coverId,u.username,u.profile_json),'+
       'json(_ferretdb_sjson) FROM '+Tbl+' JOIN cards c ON c.id='+DocField('meta.cardId')+' AND c.boardId='+Q(A.BoardId)+
       ' LEFT JOIN users u ON u.id='+Uploader+' WHERE c.id='+Q(A.CardId)+' AND c.deletedAt IS NULL AND '+
-      DocField('deletedAt')+' IS NULL AND '+DocField('versions.original.storage')+'=''gridfs'' AND ('+
+      DocField('deletedAt')+' IS NULL AND '+DocField('versions.original.storage')+' IN (''gridfs'',''s3'',''azure'',''gcs'',''webdav'') AND ('+
       DocField('meta.boardId')+' IS NULL OR '+DocField('meta.boardId')+'=c.boardId)';
   end;
   Result:='WITH sources AS ('+Result+') SELECT * FROM sources s WHERE s.gridDoc IS NOT NULL OR NOT EXISTS ('+
@@ -2581,6 +2581,7 @@ begin
   try
     for Row in Rows do
     begin
+      Stream:=nil;
       if Row[8]='' then
         Stream:=TFileStream.Create(StoreFilePath(T.FilesDir,'attachme',Row[0]),fmOpenRead or fmShareDenyWrite)
       else
@@ -2588,16 +2589,22 @@ begin
         if (StrToInt64Def(Row[3],-1)<0) or (StrToInt64Def(Row[3],-1)>MaxBytes-Total) then Exit(False);
         GridDoc:=DocumentJson(Row[8]);
         try
-          GridDb:=TWKDb.Create(T.Db.Path);
-          try Stream:=WKGridFile(GridDb,GridDoc,'attachments',MaxBytes-Total); finally GridDb.Free; end;
+          if WKStr(GridDoc,'versions.original.storage')='gridfs' then
+          begin
+            GridDb:=TWKDb.Create(T.Db.Path);
+            try Stream:=WKGridFile(GridDb,GridDoc,'attachments',MaxBytes-Total); finally GridDb.Free; end;
+            if Stream=nil then Exit(False);
+          end
+          else if not ReadTenantRuleObject(T.Host,GridDoc,MaxBytes-Total,Bytes) then Exit(False);
         finally GridDoc.Free; end;
-        if Stream=nil then Exit(False);
       end;
+      if Stream<>nil then
       try
         if (Stream.Size>MaxBytes-Total) or (Stream.Size<>StrToInt64Def(Row[3],-1)) then Exit(False);
         SetLength(Bytes,Stream.Size);
         if Bytes<>'' then Stream.ReadBuffer(Bytes[1],Length(Bytes));
       finally Stream.Free; end;
+      if Length(Bytes)<>StrToInt64Def(Row[3],-1) then Exit(False);
       Inc(Total,Length(Bytes));
       Name:=Copy(Row[1],LastDelimiter('/'+Chr(92),Row[1])+1,255);
       for I:=Length(Name) downto 1 do

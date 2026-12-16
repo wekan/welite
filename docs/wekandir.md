@@ -175,6 +175,18 @@ WeKan. Downloads are staged
 in WeLite's temporary directory. The provider tests use local S3 and WebDAV
 servers, Azurite for Azure Blob, and fake-gcs-server for Google Cloud Storage.
 
+Rules email on a shared WeLite store uses a separate `tenants` map in the
+same setting. Use the canonical tenant host as the key, or `local` for the
+loopback tenant. Each entry maps the storage provider to a read-only remote
+for that tenant. For example:
+
+```json
+{"tenants":{"shop.example":{"s3":"shop-read:wekan-files"}}}
+```
+
+The rule's attachment option reads the original object with `rclone cat`,
+using the same 8 MiB total limit as filesystem and GridFS attachments.
+
 ## Not done
 
 - Other archive layouts and journals whose referenced super-journal is absent remain unsupported.
