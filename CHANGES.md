@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that undoing or redoing an attachment rename preserves a newer filename and keeps the original file bytes downloadable in both apps. [Shared test](https://github.com/wekan/weddy/commit/17ac32b04bd4650699893cdabf6ccd3b21be2065).
+
 - The Size vs. Cycle Time report lets readers switch between Planning Poker and numeric custom fields from the board. The shared macOS WebKit test verified field selection, updated estimates, and Excel and PDF downloads in both apps. [Change](https://github.com/wekan/welite/commit/5b1637a52d4f364f91fdce6d9f4f3bf6ddce7346). [Shared test](https://github.com/wekan/weddy/commit/ec0b0509dc6a69be03f75fefc92fc2abd158fbd1).
 
 - Size vs. Cycle Time compares completed-card durations with Planning Poker estimates or a numeric custom field selected through the board URL. PDF and Excel downloads carry the selected field. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/welite/commit/e598aaa4d099992894ad3fa3645c17c34681356c). [Shared test](https://github.com/wekan/weddy/commit/bd65b63e4851a040b8c4253cd315bcf7c3c682c3).
