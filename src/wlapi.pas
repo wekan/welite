@@ -2590,9 +2590,9 @@ begin ApiBoardMembership(aRequest,aResponse,False);end;
 procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
 const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPrivateBoardView');
   VisibilityFields:array[0..1] of string=('showOnPublic','showOnPrivate');
-  SupportedViews:array[0..34] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
+  SupportedViews:array[0..35] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
     'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
-    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip');
+    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip','board-view-process-behavior');
 var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation,ViewKey:string;
   Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Order:TJSONArray; Policy:TFieldPolicy;
   Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I,J:Integer; Defaults:array[0..1] of string;
@@ -5832,7 +5832,7 @@ end;
 
 procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header, ViewSlug: string;
-  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, LeadTime, CycleTime, ControlChart, FlowEfficiency, WipRun, CumulativeFlow, AgingWip, Anonymize: Boolean; Rows: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream; I:Integer;
+  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, LeadTime, CycleTime, ControlChart, FlowEfficiency, WipRun, CumulativeFlow, AgingWip, ProcessBehavior, Anonymize: Boolean; Rows: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream; I:Integer;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -5861,6 +5861,7 @@ begin
   WipRun := Pos('/charts/wipRun/', aRequest.PathInfo) > 0;
   CumulativeFlow := Pos('/charts/cumulativeFlow/', aRequest.PathInfo) > 0;
   AgingWip := Pos('/charts/agingWip/', aRequest.PathInfo) > 0;
+  ProcessBehavior := Pos('/charts/processBehavior/', aRequest.PathInfo) > 0;
   Filename := IfThen(Burnup, 'burnup', 'burndown');
   if Distribution then Filename := 'distribution'
   else if CreatedResolved then Filename := 'createdResolved'
@@ -5882,9 +5883,11 @@ begin
   else if FlowEfficiency then Filename := 'flowEfficiency'
   else if WipRun then Filename := 'wipRun'
   else if CumulativeFlow then Filename := 'cumulativeFlow'
-  else if AgingWip then Filename := 'agingWip';
+  else if AgingWip then Filename := 'agingWip'
+  else if ProcessBehavior then Filename := 'processBehavior';
   ViewSlug := Filename;
-  if AgingWip then ViewSlug := 'aging-wip'
+  if ProcessBehavior then ViewSlug := 'process-behavior'
+  else if AgingWip then ViewSlug := 'aging-wip'
   else if CumulativeFlow then ViewSlug := 'cumulative-flow'
   else if WipRun then ViewSlug := 'wip-run'
   else if FlowEfficiency then ViewSlug := 'flow-efficiency'
@@ -5916,7 +5919,7 @@ begin
       for Row in BoardDistributionRows(T.Db,BoardId) do
         Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3])]));
     end
-    else if AgingWip then
+    else if AgingWip or ProcessBehavior then
     begin
       Headers:=TJSONArray.Create;
       Report.Add(Headers);
@@ -5925,10 +5928,10 @@ begin
       begin
         Cells:=TJSONArray.Create([Row[0],Row[1]]);
         Report.Add(Cells);
-        for I:=2 to 4 do
+        for I:=2 to High(Row)-1 do
           if Row[I]='flow-unknown' then Cells.Add(Words.Text(Row[I],'Unknown'))
           else Cells.Add(GetJSON(Row[I]));
-        Cells.Add(Words.Text(Row[5],Row[5]));
+        Cells.Add(Words.Text(Row[High(Row)],Row[High(Row)]));
       end;
     end
     else if Dashboard then

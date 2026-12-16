@@ -1126,9 +1126,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..34] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..35] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip','board-view-process-behavior');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8387,6 +8387,18 @@ begin
       'SELECT date(done,''weekday 0'',''-6 days'') AS week,count(*) FROM completed '+
       'WHERE done IS NOT NULL GROUP BY week ORDER BY week;'));
   if Chart='wipRun' then Exit(BoardMovementRows(Db,BoardId,False));
+  if Chart='processBehavior' then
+    Exit(Db.Query('WITH completed AS (SELECT id,title,COALESCE(julianday(endAt),julianday(archivedAt)) AS done,'+
+      'COALESCE(julianday(startAt),julianday(createdAt)) AS started FROM cards WHERE boardId='+QuotedStr(BoardId)+
+      ' AND deletedAt IS NULL), points AS (SELECT id,title,done,done-started AS cycle FROM completed '+
+      'WHERE done>=started AND done<=julianday(''now'')), ranges AS (SELECT *,abs(cycle-lag(cycle) OVER (ORDER BY done,id)) AS mr FROM points), '+
+      'means AS (SELECT *,avg(cycle) OVER () AS avgCycle,avg(mr) OVER () AS avgMr,count(*) OVER () AS n FROM ranges), '+
+      'limits AS (SELECT *,avgCycle-3*avgMr/1.128 AS low,avgCycle+3*avgMr/1.128 AS high,3.267*avgMr AS mrHigh FROM means) '+
+      'SELECT title,strftime(''%Y-%m-%dT%H:%M:%fZ'',done),printf(''%g'',round(cycle,2)),printf(''%g'',round(avgCycle,2)),'+
+      'printf(''%g'',round(low,2)),printf(''%g'',round(high,2)),'+
+      'CASE WHEN mr IS NULL THEN ''flow-unknown'' ELSE printf(''%g'',round(mr,2)) END,'+
+      'printf(''%g'',round(avgMr,2)),printf(''%g'',round(mrHigh,2)),'+
+      'CASE WHEN cycle<low OR cycle>high OR mr>mrHigh THEN ''flow-unusual'' ELSE '''' END FROM limits WHERE n>=2 ORDER BY done,id;'));
   if Chart='agingWip' then Exit(BoardAgingWip(Db,BoardId));
   if Chart='timeInList' then Exit(BoardTimeInList(Db,BoardId));
   if Chart='releaseBurndown' then Exit(BoardReleaseBurndown(Db,BoardId));
@@ -8436,7 +8448,9 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='agingWip' then Result:=TWLRow.Create('card','list','flow-age-days','flow-p85','flow-samples','flow-signal')
+  if Chart='processBehavior' then Result:=TWLRow.Create('card','completed','flow-cycle-days','flow-mean','LCL','UCL',
+    'flow-moving-range','flow-mr-mean','MR UCL','flow-signal')
+  else if Chart='agingWip' then Result:=TWLRow.Create('card','list','flow-age-days','flow-p85','flow-samples','flow-signal')
   else if Chart='wipRun' then Result:=TWLRow.Create('date','board-view-wip-run','Limit')
   else if Chart='flowEfficiency' then Result:=TWLRow.Create('card','board-view-flow-efficiency','Active (h)','Total (h)')
   else if Chart='controlChart' then Result:=TWLRow.Create('card','completed','board-view-cycle-time','Average','StdDev')
@@ -8501,6 +8515,7 @@ begin
     if View='flow-efficiency' then Chart:='flowEfficiency';
     if View='wip-run' then Chart:='wipRun';
     if View='aging-wip' then Chart:='agingWip';
+    if View='process-behavior' then Chart:='processBehavior';
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8527,7 +8542,7 @@ begin
       Column:=4;
       First:=0;
     end
-    else if MatchStr(Chart,['averageAge','timeInList','leadTime','controlChart']) then Column:=2
+    else if MatchStr(Chart,['averageAge','timeInList','leadTime','controlChart','processBehavior']) then Column:=2
     else if not MatchStr(Chart,['throughputRun','dueDatePerformance','workload','burndown','burnup','throughputHistogram','flowEfficiency','wipRun']) then Column:=3;
   end;
   Heatmap:=Chart='activityHeatmap';
@@ -8607,6 +8622,7 @@ begin
       Header:=Row[Cell];
       if (Heatmap and (Cell=0)) or ((Chart='dependencyMap') and (Cell=3)) then Header:=Words.Text(Header,Header);
       if (Chart='agingWip') and (((Cell in [2,3]) and (Header='flow-unknown')) or (Cell=5)) then Header:=Words.Text(Header,Header);
+      if (Chart='processBehavior') and (((Cell=6) and (Header='flow-unknown')) or (Cell=9)) then Header:=Words.Text(Header,Header);
       Result:=Result+'<td>'+E(Header)+'</td>';
     end;
     Result:=Result+'</tr>';
@@ -10722,7 +10738,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..34] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3,3,3,3,3);
+  const GroupOf:array[0..35] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3,3,3,3,3,3);
     GroupKeys:array[0..4] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum',
       'board-view-group-flow','board-view-group-overview');
     GroupLabels:array[0..4] of string=('Board','Calendar and time','Scrum','Kanban flow','Overview');
@@ -10857,7 +10873,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run','cumulative-flow','aging-wip']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run','cumulative-flow','aging-wip','process-behavior']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11733,7 +11749,10 @@ begin
       IfThen(FlowView and (SelectedView='cumulative-flow'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-aging-wip-view" href="'+ViewLink('aging-wip')+
       '"><i class="fa fa-hourglass-half"></i> '+E(Words.Text('board-view-aging-wip','Aging WIP'))+
-      IfThen(FlowView and (SelectedView='aging-wip'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='aging-wip'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-process-behavior-view" href="'+ViewLink('process-behavior')+
+      '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-process-behavior','Process Behavior'))+
+      IfThen(FlowView and (SelectedView='process-behavior'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +
