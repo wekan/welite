@@ -11101,6 +11101,25 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge, ShowNumericTotals:Boolean;
   ListFieldSummaries: array of TListFieldSummary;
+  function ListSyncSummary(const ListId: string): string;
+  var Doc, Source: TJSONData;
+      Raw: string;
+  begin
+    Result := '';
+    Raw := SharedDocument(Db, 'lists', ListId);
+    if Raw = '' then Exit;
+    Doc := GetJSON(Raw);
+    try
+      Source := Doc.FindPath('syncSource');
+      if not (Source is TJSONObject) then Exit;
+      with TJSONObject(Source) do
+        Result := '<span hidden class="js-sync-source" data-type="' + HtmlAttr(Get('type','')) +
+          '" data-project="' + HtmlAttr(Get('projectKey','')) + '" data-enabled="' +
+          IfThen(Get('enabled',True),'true','false') + '"></span>';
+    finally
+      Doc.Free;
+    end;
+  end;
   function ListCardCount(const ListId, LaneId: string): string;
   var Counts: TWLRows;
   begin
@@ -11641,6 +11660,7 @@ begin
           '" data-swimlane="' + HtmlAttr(ListLane) + '" title="' +
           HtmlAttr(Words.Text('add-card-to-top-of-list', 'Add card to top of list')) + '" aria-label="' +
           HtmlAttr(Words.Text('add-card-to-top-of-list', 'Add card to top of list')) + '">+</a>' +
+          ListSyncSummary(Lists[j][0]) +
           '<a class="js-open-list-menu" href="#" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' +
           HtmlAttr(ListLane) + '" title="' + HtmlAttr(Words.Text('listActionPopup-title', 'List Actions')) +
           '" aria-label="' + HtmlAttr(Words.Text('listActionPopup-title', 'List Actions')) + '">&#9776;</a>' +
@@ -12114,6 +12134,7 @@ begin
       E(Words.Text('add-card-to-top-of-list', 'Add card to top of list')) + '</a></li>' +
       '<li><a class="js-add-card list-header-plus-bottom" href="#">&darr; ' +
       E(Words.Text('add-card-to-bottom-of-list', 'Add card to bottom of list')) + '</a></li>' +
+      '<li><a class="js-list-sync" href="#">' + E(Words.Text('list-sync-menu','Sync')) + '</a></li>' +
       '<li><a class="js-close-list" href="#">' + E(Words.Text('archive-list','Move List to Archive')) + '</a></li>' +
       '<li><a class="js-set-list-width" href="#">' + E(Words.Text('set-list-width','Set width')) + '</a></li>' +
       '<li><a class="js-select-cards" href="#">' + E(Words.Text('list-select-cards', 'Select all cards in this list')) + '</a></li>' +
@@ -12124,6 +12145,14 @@ begin
       IfThen(S.UserId<>'', '<li><a class="js-open-list-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/history" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +
         E(Words.Text('history', 'History')) + '</a></li>', '') + '</ul></template>';
+  if Writable then
+    Details := Details + '<template class="js-pop-over-template" data-pop="list-sync" data-popup="listSyncPopup" data-title="' +
+      HtmlAttr(Words.Text('listSyncPopup-title','List Sync')) + '"><p class="js-list-sync-none">' +
+      E(Words.Text('list-sync-source-none','Not synced')) + '</p><div class="js-list-sync-summary"><p>' +
+      E(Words.Text('list-sync-source-type','Source')) + ' <strong class="js-list-sync-type"></strong></p><p>' +
+      E(Words.Text('list-sync-project-key','Project key')) + ' <span class="js-list-sync-project-key"></span></p>' +
+      '<label><input class="js-list-sync-enabled" type="checkbox" disabled> ' +
+      E(Words.Text('list-sync-enabled','Sync enabled')) + '</label></div></template>';
   if Writable then
     Details := Details + '<template class="js-pop-over-template" data-pop="list-archive" data-popup="listArchivePopup" data-title="' +
       HtmlAttr(Words.Text('listArchivePopup-title','Archive List?')) + '"><form class="js-list-archive-form" method="post" action="/b/' +
