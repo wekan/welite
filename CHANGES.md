@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verifies that new-list tray notifications follow the instance default when the board and member leave their settings unset on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9a6b9c859f989ee034627171db90ffcca544760b).
+
 - The shared macOS WebKit regression verifies that a member’s tray setting overrides the board setting for new-list notifications in both directions on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8206d0c962d6906d5e2a73ebee2e7092b4efa77c).
 
 - Live tray delivery uses the same member, board and site preference order as recovery. The macOS WebKit test verified that disabling tray notifications on the board suppresses new list notifications and re-enabling them restores delivery. [Change](https://github.com/wekan/welite/commit/92a580be2c529a522e52c4aec96c5781b2681fc7). [Shared test](https://github.com/wekan/weddy/commit/90fc0c272e7a427ccb34407ef05c64b8a9875522).
