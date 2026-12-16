@@ -6958,14 +6958,17 @@ begin
   Result:=True;
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards:Boolean):Integer;
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards:Boolean; Token,Username:string; FromMethod:Boolean):Integer;
 var I,Slash:Integer;
     Provider,Origin,Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
-    Doc,Credential,Fields,Source:TJSONObject;
+    Doc,Credential,Fields,Source,Old:TJSONObject;
+    OldRaw:string;
     Existing:TJSONData;
     Guid:TGuid;
 begin
   if not BoardCanAdmin(Db,UserId,BoardId) then Exit(403);
+  if (Pos(#0,Token+Username)>0) or (Pos(#13,Token+Username)>0) or (Pos(#10,Token+Username)>0) or
+    ((Token<>'') and (Trim(Token)='')) or ((Username<>'') and (Token='')) then Exit(400);
   Project:=LowerCase(Trim(Target));
   Milestone:=Trim(RequestedFilter);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
@@ -6997,9 +7000,31 @@ begin
       Doc.Get('archived',False) then Exit(409);
     Existing:=Doc.Find('syncSource');
     if Assigned(Existing) and ((Revision='') or not (Existing is TJSONObject) or
-      (TJSONObject(Existing).Get('type','')<>Provider) or
-      not TJSONObject(Existing).Get('publicRepository',False)) then Exit(409);
+      (TJSONObject(Existing).Get('type','')<>Provider)) then Exit(409);
     Lifetime:=Doc.Get('syncCredentialIncarnation','');
+    if Assigned(Existing) then
+    begin
+      Source:=TJSONObject(Existing);
+      if Source.Get('credentialedRepository',False) then
+      begin
+        if not FromMethod then Exit(409);
+        if (Token='') and (Source.Get('projectKey','')=Project) and (Source.Get('url','')=Origin) then
+        begin
+          OldRaw:=SharedDocument(Db,'listSyncCredentials',Revision);
+          if (OldRaw='') or (Lifetime='') then Exit(409);
+          Old:=GetJSON(OldRaw) as TJSONObject;
+          try
+            if (Old.Get('configurationId','')<>Revision) or (Old.Get('listId','')<>ListId) or
+              (Old.Get('incarnation','')<>Lifetime) or
+              (Old.Get('sourceKey','')<>'["'+Provider+'","'+Origin+'","'+Project+'"]') then Exit(409);
+            Token:=Old.Get('token','');
+            Username:=Old.Get('username','');
+            if Token='' then Exit(409);
+          finally Old.Free; end;
+        end;
+      end
+      else if not Source.Get('publicRepository',False) then Exit(409);
+    end;
     if Lifetime='' then
     begin
       if CreateGUID(Guid)<>0 then Exit(500);
@@ -7009,15 +7034,17 @@ begin
     NextRevision:=Copy(GUIDToString(Guid),2,36);
     Credential:=TJSONObject.Create(['_id',NextRevision,'configurationId',NextRevision,
       'listId',ListId,'generation',Doc.Get('syncCredentialGeneration',Int64(0)),
-      'incarnation',Lifetime,'runAsUserId',UserId,'username','',
+      'incarnation',Lifetime,'runAsUserId',UserId,'username',Username,
       'sourceKey','["'+Provider+'","'+Origin+'","'+Project+'"]']);
     try
+      if Token<>'' then Credential.Add('token',Token);
       InsertSql:=InsertDocSql(Db,'listSyncCredentials',Credential,'{}');
     finally Credential.Free; end;
     Fields:=TJSONObject.Create(['syncRevision',NextRevision,'syncCredentialIncarnation',Lifetime]);
     try
       Source:=TJSONObject.Create(['type',Provider,'url',Origin,'projectKey',Project,
-        'enabled',Enabled='true','publicRepository',True,'createCards',CreateCards,'archiveCards',ArchiveCards]);
+        'enabled',Enabled='true','publicRepository',Token='','createCards',CreateCards,'archiveCards',ArchiveCards]);
+      if Token<>'' then Source.Add('credentialedRepository',True);
       Fields.Add('syncSource',Source);
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title','description']));
@@ -17982,8 +18009,8 @@ begin
       'createCards','archiveCards': if Item.JSONType<>jtBoolean then Exit;
       'issueDetails','writeBack','writeBackState':
         if (Item.JSONType<>jtBoolean) or Item.AsBoolean then Exit;
-      'token': if (Item.JSONType<>jtNull) and ((Item.JSONType<>jtString) or (Item.AsString<>'')) then Exit;
-      'username': if (Item.JSONType<>jtString) or (Item.AsString<>'') then Exit;
+      'token': if not (Item.JSONType in [jtNull,jtString]) then Exit;
+      'username': if Item.JSONType<>jtString then Exit;
       'fields':
         begin
           if Item.JSONType<>jtArray then Exit;
@@ -18008,7 +18035,8 @@ begin
   if (Origin='') or not MatchStr(Config.Get('url',''),['',Origin]) then Exit;
   Result:=SaveGitHubSync(Db,UserId,BoardId,ListId,Revision,Config.Get('projectKey',''),
     Config.Get('filterId',''),IfThen(Config.Get('enabled',True),'true','false'),
-    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False));
+    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),
+    Config.Get('token',''),Config.Get('username',''),True);
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
@@ -22047,7 +22075,7 @@ begin
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true')
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true','','',False)
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if (Code=409) and (Error<>'') then
