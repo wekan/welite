@@ -2380,7 +2380,7 @@ begin
 
   Result:=Result+RuleMailStickersAndLocations(Db,A);
   Result:=Result+RuleMailNotes(Db,A);
-  Result:=Result+RuleMailLocalDetails(Db,A,True)+RuleMailPlanning(Db,A);
+  Result:=Result+RuleMailLocalDetails(Db,A,True);
 end;
 
 function RuleMailLocalDetails(Db:TWLDb;const A:TActivity; ExtraOnly:Boolean):string;
@@ -2435,7 +2435,6 @@ begin
   if not ExtraOnly then
   begin
     Add('Labels',Rows[0][3+Length(DateNames)+Length(ScalarNames)]);
-    Result:=Result+RuleMailPlanning(Db,A);
   end;
 end;
 
@@ -2682,8 +2681,8 @@ begin
 end;
 
 procedure QueueRuleEmail(const T:TWLTenant; const Trigger:TActivity; Act:TJSONObject);
-var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations,FieldPolicy,LocalFieldPolicy,LocalRelations:string;
-  Job:TJSONObject; Stamp:Int64; DetailsAdmin,LocalAdmin,HasLocalFields:Boolean;
+var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations,FieldPolicy,LocalFieldPolicy,LocalRelations,SourcePlanning,LocalPlanning:string;
+  Job:TJSONObject; Stamp:Int64; DetailsAdmin,LocalAdmin,HasLocalFields,HasLocalDetails:Boolean;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
   begin
@@ -2724,7 +2723,7 @@ begin
     Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
     Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
       Vars.Values['description']+#10+'Link: '+Link;
-    BoardVoting:=''; Relations:=''; DetailsAdmin:=False; HasLocalFields:=False;
+    BoardVoting:=''; Relations:=''; DetailsAdmin:=False; HasLocalFields:=False; HasLocalDetails:=False;
     if Act.Get('includeCardDetails',False) then
     begin
       BoardVoting:=RuleMailVoting(Db,A,LinkedBoard);
@@ -2735,7 +2734,8 @@ begin
         DetailsAdmin:=BoardRows[0][0]='1';
         FieldPolicy:=BoardRows[0][1];
         Relations:=RuleMailRelations(Db,A);
-        Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars,DetailsAdmin)+BoardVoting+Relations;
+        SourcePlanning:=RuleMailPlanning(Db,A);
+        Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars,DetailsAdmin)+SourcePlanning+BoardVoting+Relations;
       end
       else Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description'])+BoardVoting;
       if (A.CardId<>Trigger.CardId) or (LinkedBoard<>'') then
@@ -2743,7 +2743,9 @@ begin
         Discussion:=RuleMailLocalDetails(Db,Trigger);
         if Discussion<>'' then
         begin
-          Body:=Body+#10#10+Discussion;
+          HasLocalDetails:=True;
+          LocalPlanning:=RuleMailPlanning(Db,Trigger);
+          Body:=Body+#10#10+Discussion+LocalPlanning;
           if LinkedBoard<>'' then
           begin
             BoardRows:=Db.Query('SELECT '+SourceBoardAdminSql(Trigger)+','+FieldPolicySql(Trigger)+';');
@@ -2809,7 +2811,9 @@ begin
         (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) and
         (not Act.Get('includeCardDetails',False) or
           ((RuleMailVoting(Db,A,LinkedBoard)=BoardVoting) and
-           ((LinkedBoard<>'') or (RuleMailRelations(Db,A)=Relations)) and
+           ((LinkedBoard<>'') or ((RuleMailRelations(Db,A)=Relations) and
+             (RuleMailPlanning(Db,A)=SourcePlanning))) and
+           (not HasLocalDetails or (RuleMailPlanning(Db,Trigger)=LocalPlanning)) and
            (not HasLocalFields or (RuleMailRelations(Db,Trigger)=LocalRelations)))) then
       begin
         if (LinkedBoard='') and Act.Get('includeCardDetails',False) then
