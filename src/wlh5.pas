@@ -10195,10 +10195,10 @@ begin
       SharedWidth := Round(StrToFloatDef(R[0][0], 220));
   end;
   if not (TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
-  ListCountLimit := -1;
-  if S.UserId <> '' then ListCountLimit := StrToFloatDef(ProfileField(Db, S.UserId, 'showCardsCountAt'), -1, DefaultFormatSettings);
   for i := 0 to High(Lanes) do
   begin
+    ListCountLimit := -1;
+    if S.UserId <> '' then ListCountLimit := StrToFloatDef(ProfileField(Db, S.UserId, 'showCardsCountAt'), -1, DefaultFormatSettings);
     // swimlaneHeader.jade: the caret folds the swimlane, for this user
     // (setSwimlaneCollapsedState); the "+" opens swimlaneAddPopup. A folded
     // swimlane keeps its header and shows nothing of its lists: it is no

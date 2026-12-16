@@ -1535,3 +1535,5 @@ import-export-format-audit.e2e.js: trellozip restores Scrum assignments on impor
 weddy-specs/comment-editor-hint.e2e.js
 weddy-specs/admin-legal-notice.e2e.js
 weddy-specs/card-details-default-width.e2e.js
+
+weddy-specs/board-map.e2e.js
