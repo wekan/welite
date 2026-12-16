@@ -1457,10 +1457,10 @@ begin
 end;
 
 function TasksOrgBoard(Board:TJSONObject):string;
-var Backup,Data,Task,Card,Entry,Parent,Tag,Fields,SprintNames:TJSONObject;
+var Backup,Data,Task,Card,Entry,Parent,Tag,Fields,SprintNames,ReleaseNames:TJSONObject;
   Tasks,Calendars,Tags,Cards,Comments,Items,Rows,Ids,Values,Definitions:TJSONArray;
-  Lists,Labels,CardLists,TagNames:TStringList;
-  Account,CardId,ListId,Calendar,RemoteId,ParentId,Name,Text:string;
+  Lists,Labels,CardLists,TagNames,PlanningLines,ReleaseIds:TStringList;
+  Account,CardId,ListId,Calendar,RemoteId,ParentId,Name,Text,PlanningLine:string;
   I,J:Integer;
   Fmt:TFormatSettings;
   NowMs,Created,Completed:Int64;
@@ -1525,6 +1525,9 @@ begin
   Lists:=TStringList.Create; Labels:=TStringList.Create;
   CardLists:=TStringList.Create; TagNames:=TStringList.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lists.CaseSensitive:=True; Labels.CaseSensitive:=True;
     CardLists.CaseSensitive:=True; TagNames.CaseSensitive:=True;
@@ -1559,7 +1562,14 @@ begin
       Task:=Entry.Objects['task'];
       AddDate('dueAt','dueDate',True);
       AddDate('startAt','hideUntil',True);
-      Text:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
+      Text:=Card.Get('description','');
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for PlanningLine in PlanningLines do
+      begin
+        if Text<>'' then Text:=Text+#10;
+        Text:=Text+PlanningLine;
+      end;
       if Definitions<>nil then
       begin
         Fields:=ExportCardFields(Card,Definitions);
@@ -1624,7 +1634,7 @@ begin
     end;
     Result:=Backup.FormatJSON([],2);
   finally
-    SprintNames.Free;
+    ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free;
     TagNames.Free; CardLists.Free; Labels.Free; Lists.Free; Backup.Free;
   end;
 end;
