@@ -6913,6 +6913,7 @@ function GithubFieldSelected(Source:TJSONObject; const Field:string):Boolean;
 var Fields:TJSONData; I:Integer;
 begin
   Fields:=Source.Find('fields');
+  if Fields=nil then Exit(Field='description');
   if Fields is TJSONArray then
     for I:=0 to Fields.Count-1 do
       if Fields.Items[I].AsString=Field then Exit(True);
@@ -6975,7 +6976,7 @@ begin
     ' AND json_type(c._ferretdb_sjson,''$.incarnation'')=''text'' AND json_extract(c._ferretdb_sjson,''$.incarnation'')<>'''')));';
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards,SyncState,SyncLabels,SyncComments:Boolean; Token,Username:string; FromMethod:Boolean):Integer;
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards,SyncState,SyncLabels,SyncComments,SyncDescription:Boolean; Token,Username:string; FromMethod:Boolean):Integer;
 var I,Slash:Integer;
     Provider,Origin,Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
     Doc,Credential,Fields,Source,Old:TJSONObject;
@@ -7065,7 +7066,8 @@ begin
       if Token<>'' then Source.Add('credentialedRepository',True);
       Fields.Add('syncSource',Source);
       if Milestone<>'' then Source.Add('filterId',Milestone);
-      Source.Add('fields',TJSONArray.Create(['title','description']));
+      Source.Add('fields',TJSONArray.Create(['title']));
+      if SyncDescription then Source.Arrays['fields'].Add('description');
       if Releases='true' then Source.Arrays['fields'].Add('releases');
       if People='true' then Source.Arrays['fields'].Add('repositoryPeople');
       UpdateSql:=UpdateDocSql(Db,'lists',ListId,Fields,'{}');
@@ -7327,7 +7329,7 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     Matches:TWLRows;
     Baseline,Snapshot,Conflicts,Reply:TJSONObject;
     Duplicates:TJSONArray;
-    Selected,Plan,People,CreateCards,UseLabels,UseComments:Boolean;
+    Selected,Plan,People,CreateCards,UseLabels,UseComments,SyncDescription:Boolean;
     Provider,Origin,IssueUrl,IssueState:string;
     ReleaseId,ReleaseSql,ReleaseTable,ReleaseRaw:string;
     DueMs,ClosedMs:Int64;
@@ -7415,6 +7417,7 @@ begin
     UseComments:=Source.Get('syncComments',False) and (IssueComments<>'') and (IssueComments<>'[]');
     UseLabels:=Source.Get('syncLabels',False) and (IssueLabels<>'');
     CreateCards:=Source.Get('createCards',True);
+    SyncDescription:=GithubFieldSelected(Source,'description');
     People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
     Plan:=not Closed and GithubFieldSelected(Source,'releases') and (MilestoneId<>'');
     if Source.Get('credentialedRepository',False) then
@@ -7476,7 +7479,8 @@ begin
   IssueUrl:=IfThen(Provider='gitlab',Origin+'/'+Project+'/-/issues/','https://github.com/'+Project+'/issues/');
   if MatchStr(Provider,['forgejo','gitea']) then IssueUrl:=Origin+'/'+Project+'/issues/';
   if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
-  Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number);
+  if SyncDescription then Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number)
+  else Description:='';
   if not Db.Exec('BEGIN IMMEDIATE;') then Exit(409);
   try
     if Length(Db.Query('SELECT 1 FROM '+ListsTable+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+
@@ -7601,7 +7605,7 @@ begin
         Conflicts:=TJSONObject.Create;
         try
           if (Review<>'') and (Review<>Snapshot.AsJSON) then Exit(409);
-          if not MergeText('title',Trim(Title)) or not MergeText('description',Description) then Exit(409);
+          if not MergeText('title',Trim(Title)) or (SyncDescription and not MergeText('description',Description)) then Exit(409);
           if (Conflicts.Count>0) and (Review='') then
           begin
             Reply:=TJSONObject.Create(['review',Snapshot.AsJSON]);
@@ -11919,7 +11923,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
           IfThen(Get('syncState',False),'true','false') + '" data-archive="' +
           IfThen(Get('archiveCards',False),'true','false') + '" data-create="' +
           IfThen(Get('createCards',True),'true','false') + '" data-people="' +
-          IfThen(GithubFieldSelected(TJSONObject(Source),'repositoryPeople'),'true','false') + '" data-releases="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),'repositoryPeople'),'true','false') + '" data-description="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),'description'),'true','false') + '" data-releases="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'releases'),'true','false') + '" data-filter="' +
           HtmlAttr(Get('filterId','')) + '" data-public="' +
           IfThen(Get('publicRepository',False),'true','false') + '" data-revision="' +
@@ -12984,6 +12989,8 @@ begin
         '<label><input name="syncLabels" type="checkbox"> ' + E(Words.Text('labels','Labels')) + '</label>' +
         '<label><input name="syncState" type="checkbox"> ' + E(Words.Text('status','Status')) + '</label>' +
         '<label><input name="archiveCards" type="checkbox"> ' + E(Words.Text('sync-preview-archive','Archive cards')) + '</label>' +
+        '<label><input class="js-toggle-sync-field" data-field="description" name="syncDescription" type="checkbox"> ' +
+        E(Words.Text('description','Description')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="repositoryPeople" name="people" type="checkbox"> ' +
         E(Words.Text('members','Members')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="releases" name="releases" type="checkbox"> ' +
@@ -18405,7 +18412,7 @@ begin
               else Exit;
             end;
           end;
-          if not HasTitle or not HasDescription then Exit;
+          if not HasTitle then Exit;
         end;
       else Exit;
     end;
@@ -18415,7 +18422,7 @@ begin
   if (Origin='') or not MatchStr(Config.Get('url',''),['',Origin]) then Exit;
   Result:=SaveGitHubSync(Db,UserId,BoardId,ListId,Revision,Config.Get('projectKey',''),
     Config.Get('filterId',''),IfThen(Config.Get('enabled',True),'true','false'),
-    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),Config.Get('syncComments',False),
+    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),Config.Get('syncComments',False),(Config.Find('fields')=nil) or HasDescription,
     Config.Get('token',''),Config.Get('username',''),True);
 end;
 
@@ -22479,7 +22486,7 @@ begin
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true',Request.ContentFields.Values['syncState']='true',Request.ContentFields.Values['syncLabels']='true',Request.ContentFields.Values['syncComments']='true','','',False)
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true',Request.ContentFields.Values['syncState']='true',Request.ContentFields.Values['syncLabels']='true',Request.ContentFields.Values['syncComments']='true',Request.ContentFields.Values['syncDescription']<>'false','','',False)
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if (Code=409) and (Error<>'') then
