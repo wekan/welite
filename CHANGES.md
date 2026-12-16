@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync can import issue titles while keeping descriptions local. Clear Description in the repository popup or omit description from the fields selected in setListSyncSource. New cards start with an empty description and repeat imports preserve local notes. [Change](https://github.com/wekan/welite/commit/f165d43625930afbbc8eeb5e61534261e8b65f5f). [Tests](https://github.com/wekan/weddy/commit/13d42b412877109cccb8acdafa0e7261ba4a98ad).
+
 - History compares both versions of an edited rule, including its title, ordered triggers and actions, and enabled state. Identical summaries appear once. [Change](https://github.com/wekan/welite/commit/aa663f70e08908eb663196aee92882a115caea9d). [Tests](https://github.com/wekan/weddy/commit/0d237799a5901bfe4f181746d5ea6f7c8277dc20).
 
 - History shows Scrum board settings with translated labels and before-and-after values, including working days, team IDs, meeting options and field visibility. Unchanged settings are omitted from edits. Undo shows the reverse changes. [Change](https://github.com/wekan/welite/commit/803d9d814c003d5bd19803c2e1e788b84347a10e). [Tests](https://github.com/wekan/weddy/commit/2b4835bc31e8eb2d5e05583d2829f7db48166815).
