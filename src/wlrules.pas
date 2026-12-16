@@ -2218,7 +2218,7 @@ end;
 
 function RuleMailLocalDetails(Db:TWLDb;const A:TActivity; ExtraOnly:Boolean=False):string; forward;
 
-function RuleMailFamily(Db:TWLDb;const A:TActivity):string;
+function RuleMailRelations(Db:TWLDb;const A:TActivity):string;
 var Rows:TWLRows; Row:TWLRow;
 begin
   Result:='';
@@ -2226,16 +2226,25 @@ begin
     ' AND boardId='+Q(A.BoardId)+' AND deletedAt IS NULL), parents AS ('+
     'SELECT parentId AS id,-1 AS position FROM source UNION ALL SELECT j.value,j.key FROM source s,'+
     'json_each(s.extra_json,''$.parentIds'') j WHERE j.type=''text'' AND json_type(s.extra_json,''$.parentIds'')=''array''), '+
-    'relations AS (SELECT id,0 AS kind,min(position) AS position FROM parents GROUP BY id UNION ALL '+
-    'SELECT c.id,1,0 FROM cards c,source s WHERE c.deletedAt IS NULL AND (c.parentId=s.id OR EXISTS ('+
+    'links AS (SELECT d.targetCardId AS id,CASE WHEN d.type IN (''blocks'',''is-blocked-by'',''fixes'',''is-fixed-by'',''duplicates'',''is-duplicated-by'') '+
+    'THEN d.type ELSE ''related-to'' END AS label,0 AS kind,0 AS position FROM source s JOIN card_dependencies d ON d.cardId=s.id UNION ALL '+
+    'SELECT j.value, CASE WHEN json_array_length(s.extra_json,''$.targetId_gantt'')=json_array_length(s.extra_json,''$.linkType_gantt'') '+
+    'THEN CASE json_extract(s.extra_json,''$.linkType_gantt[''||j.key||'']'') WHEN 0 THEN ''Gantt finish-to-start'' '+
+    'WHEN 1 THEN ''Gantt start-to-start'' WHEN 2 THEN ''Gantt finish-to-finish'' WHEN 3 THEN ''Gantt start-to-finish'' '+
+    'ELSE ''Gantt target'' END ELSE ''Gantt target'' END,1,j.key FROM source s,json_each(s.extra_json,''$.targetId_gantt'') j '+
+    'WHERE j.type=''text'' AND json_type(s.extra_json,''$.targetId_gantt'')=''array''), '+
+    'unique_links AS (SELECT id,label,kind,min(position) AS position FROM links GROUP BY id,label,kind), '+
+    'relations AS (SELECT id,''Parent'' AS label,0 AS kind,min(position) AS position FROM parents GROUP BY id UNION ALL '+
+    'SELECT id,group_concat(label,'' / ''),1,min(position) FROM (SELECT * FROM unique_links ORDER BY kind,position,label) GROUP BY id UNION ALL '+
+    'SELECT c.id,''Subtask'',2,0 FROM cards c,source s WHERE c.deletedAt IS NULL AND (c.parentId=s.id OR EXISTS ('+
     'SELECT 1 FROM json_each(c.extra_json,''$.parentIds'') j WHERE j.type=''text'' AND j.value=s.id '+
     'AND json_type(c.extra_json,''$.parentIds'')=''array''))) '+
-    'SELECT c.id,c.boardId,c.title,r.kind FROM relations r JOIN cards c ON c.id=r.id JOIN boards b ON b.id=c.boardId '+
+    'SELECT c.id,c.boardId,c.title,r.label FROM relations r JOIN cards c ON c.id=r.id JOIN boards b ON b.id=c.boardId '+
     'WHERE c.deletedAt IS NULL AND b.archived=0 ORDER BY r.kind,r.position,c.id;');
   for Row in Rows do
     if (Row[2]<>'') and (BoardCanRead(Db,A.UserId,Row[1]) or
       (AssignedOnlyMember(Db,A.UserId,Row[1]) and CardAssignedTo(Db,A.UserId,Row[1],Row[0]))) then
-      Result:=Result+#10+IfThen(Row[3]='0','Parent: ','Subtask: ')+Row[2];
+      Result:=Result+#10+Row[3]+': '+Row[2];
 end;
 
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):string;
@@ -2513,7 +2522,7 @@ begin
 end;
 
 procedure QueueRuleEmail(Db:TWLDb; const Trigger:TActivity; Act:TJSONObject);
-var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Family:string;
+var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations:string;
   Job:TJSONObject; Stamp:Int64;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
@@ -2542,14 +2551,14 @@ begin
     Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
     Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
       Vars.Values['description']+#10+'Link: '+Link;
-    BoardVoting:=''; Family:='';
+    BoardVoting:=''; Relations:='';
     if Act.Get('includeCardDetails',False) then
     begin
       BoardVoting:=RuleMailVoting(Db,A,LinkedBoard);
       if LinkedBoard='' then
       begin
-        Family:=RuleMailFamily(Db,A);
-        Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)+BoardVoting+Family;
+        Relations:=RuleMailRelations(Db,A);
+        Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)+BoardVoting+Relations;
       end
       else Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description'])+BoardVoting;
       if A.CardId<>Trigger.CardId then
@@ -2600,7 +2609,7 @@ begin
         (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) and
         (not Act.Get('includeCardDetails',False) or
           ((RuleMailVoting(Db,A,LinkedBoard)=BoardVoting) and
-           ((LinkedBoard<>'') or (RuleMailFamily(Db,A)=Family)))) then
+           ((LinkedBoard<>'') or (RuleMailRelations(Db,A)=Relations)))) then
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
     finally Recipients.Free; AddressVars.Free; end;
   finally Vars.Free; end;
