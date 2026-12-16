@@ -2125,8 +2125,10 @@ begin
 end;
 
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):string;
-var Rows:TWLRows; I:Integer; DateValue:TDateTime;
-const DateNames:array[0..3] of string=('Received','Start','Due','End');
+var Rows,People:TWLRows; I:Integer; DateValue:TDateTime;
+const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
+  PeopleFields:array[0..3] of string=('members','assignees','requesters','assigners');
+  DateNames:array[0..3] of string=('Received','Start','Due','End');
   procedure Add(const LabelText,Value:string);
   begin
     if Value<>'' then Result:=Result+#10+LabelText+': '+Value;
@@ -2148,6 +2150,15 @@ begin
       Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
   Add('Created by',Rows[0][4]);
   Add('Labels',Rows[0][5]);
+  for I:=0 to High(PeopleNames) do
+  begin
+    People:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
+      'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) AS name FROM users u WHERE u.id IN ('+
+      IfThen(I<2,'SELECT userId FROM card_'+PeopleFields[I]+' WHERE cardId='+Q(A.CardId),
+        'SELECT j.value FROM cards c,json_each(c.extra_json,'+Q('$.'+PeopleFields[I])+') j WHERE c.id='+Q(A.CardId)+
+        ' AND c.boardId='+Q(A.BoardId)+' AND j.type=''text''')+') ORDER BY u.id);');
+    if Length(People)=1 then Add(PeopleNames[I],People[0][0]);
+  end;
 end;
 
 procedure QueueRuleEmail(Db:TWLDb; const A:TActivity; Act:TJSONObject; Vars:TStringList);
