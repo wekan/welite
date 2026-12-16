@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery can rebuild a plan and deliver to eligible board watchers when another watcher has a disabled account. The shared regression passed on Weddy and WeLite in macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/cca9aa011f758667c16642c2f26c25edee1f2b35).
+
 - Notification recovery preserves ordinary delivery when an activity mentions an empty card-member or assignee group. The shared macOS WebKit regression passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/351e24c11388ade47dffcc1be6f6d300508ee5f9). [Shared test](https://github.com/wekan/weddy/commit/75885d5716bf3700386415463ce00f3e0e821e0c).
 
 - When Recovery rebuilds a notification without a saved plan, a named inactive board member suppresses ordinary board-watch delivery and remains ineligible to receive it. The shared macOS WebKit regression passed on WeLite and Weddy, including ordinary delivery for an unknown name. [Change](https://github.com/wekan/welite/commit/9c3578ee0bfcc555f6805a1aa75b1dd4e4130cc0). [Shared test](https://github.com/wekan/weddy/commit/c28c0237708e17d033d5140f269bc3cff08c016d).
