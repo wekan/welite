@@ -4188,7 +4188,7 @@ begin
   Result := True;
 end;
 
-procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False; NativePlanning:Boolean=False; IncludeUnassigned:Boolean=False; IncludeCancelledReleases:Boolean=False);
+procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False; IncludeUnassigned:Boolean=False; IncludeCancelledReleases:Boolean=False);
 var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField, LifecycleField, DocumentColumn:string;
   Data,Cards:TJSONArray; Document:TJSONObject; Row:TWLRow; I:Integer; HasPlanning:Boolean;
   function Field(const Name:string):string;
@@ -4232,7 +4232,6 @@ begin
   if IsShared(Db) then DocumentColumn:='_ferretdb_sjson'
   else
   begin
-    if not (SprintsOnly or Jira or NativePlanning) then Exit;
     DocumentColumn:='document';
   end;
   for CollectionName in ['scrumSprints','scrumReleases'] do
@@ -4472,7 +4471,7 @@ begin
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion','todotxt']) then
     LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','deck','kanboard','zenkit','trello','github','gitea','forgejo','todoist','meistertask','mbox','enex','ticktick','focalboard','clickup','quire','redmine','mslists','azuredevops','tasksorg','superproductivity','notion']),Format='jira',
-      MatchStr(Format,['gitlab','linear','openproject','asana']),MatchStr(Format,['openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']),Format='asana');
+      MatchStr(Format,['openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']),Format='asana');
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);
@@ -4656,7 +4655,7 @@ var Workflow:TJSONObject;
 begin
   if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
   if (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,False,False,True);
+    LoadBoardExportPlanning(T.Db,BoardId,Payload);
   if Format<>'wrike' then
   begin
     if Anonymize then AnonymizeBoardUsers(Payload);

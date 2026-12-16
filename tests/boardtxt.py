@@ -705,6 +705,13 @@ def run(request,database,administrator,member,base):
     dump = json.loads(body)
     assert [row['name'] for row in dump['milestones']] == ['Future sprint', 'Active, sprint']
     assert next(row for row in dump['user_stories'] if row['subject'] == '[RANK-0] Last')['milestone'] == 'Active, sprint'
+    status, _, markdown = request('GET', '/api/boards/' + imported + '/export/markdown?' +
+                                  urlencode(dict(token=administrator, fields='scrum')))
+    assert status == 200, markdown
+    assert b'Sprint: Active, sprint <!-- wekan:sprint -->' in markdown, markdown
+    status, _, markdown = request('GET', '/api/boards/' + imported + '/export/markdown?' +
+                                  urlencode(dict(token=administrator, fields='description')))
+    assert status == 200 and b'<!-- wekan:sprint -->' not in markdown, markdown
     for fields in ('scrum', 'description'):
         status, _, body = request('GET', '/api/boards/' + imported + '/export/gitlab?' +
                                   urlencode(dict(token=administrator, fields=fields)))
