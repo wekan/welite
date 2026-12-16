@@ -18081,6 +18081,36 @@ begin
     finally Args.Free; end;
     Exit;
   end;
+  if Name='setListSyncSource' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<>2) or
+        (Args.Items[0].JSONType<>jtString) or (Args.Items[0].AsString='') or
+        (Pos(#0,Args.Items[0].AsString)>0) or (Args.Items[1].JSONType<>jtNull) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected a list ID and null to disconnect"}'); Exit; end;
+      Id:=Args.Items[0].AsString;
+      Error:=SharedDocument(T.Db,'lists',Id);
+      if Error='' then
+      begin SendJsonAnswer(Response,400,'{"error":"list-not-found"}'); Exit; end;
+      Selector:=GetJSON(Error) as TJSONObject;
+      try
+        NewBoard:=Selector.Get('boardId','');
+        if Selector.Get('archived',False) then
+        begin SendJsonAnswer(Response,400,'{"error":"list-not-found"}'); Exit; end;
+        if not BoardCanAdmin(T.Db,S.UserId,NewBoard) or AssignedOnlyMember(T.Db,S.UserId,NewBoard) then
+        begin SendJsonAnswer(Response,400,'{"error":"not-authorized"}'); Exit; end;
+        Code:=204;
+        if Assigned(Selector.Find('syncSource')) then
+          Code:=StopListSync(T.Db,S.UserId,NewBoard,Id,Selector.Get('syncRevision',''));
+        if Code=204 then SendJsonAnswer(Response,200,'{"result":{"cleared":true}}')
+        else if Code=500 then SendJsonAnswer(Response,500,'{"error":"500"}')
+        else SendJsonAnswer(Response,400,'{"error":"sync-config-changed"}');
+      finally Selector.Free; end;
+    finally Args.Free; end;
+    Exit;
+  end;
   if Name='copyList' then
   begin
     Args:=nil;
