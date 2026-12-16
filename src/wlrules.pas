@@ -2044,6 +2044,8 @@ var Checks,Items,Comments:TJSONArray; Check,Item,Comment:TJSONObject; Scope,Titl
       Stamp:=UnixToDateTime(DateValue.AsInt64 div 1000,True)+(DateValue.AsInt64 mod 1000)/MSecsPerDay;
       Exit(AddLine(Prefix+FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Stamp)));
     end;
+    if (DateValue is TJSONString) and TryISO8601ToDate(DateValue.AsString,Stamp,True) then
+      Exit(AddLine(Prefix+FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Stamp)));
     Result:=True;
   end;
 begin
@@ -2061,6 +2063,9 @@ begin
       Check:=Checks.Objects[I];
       if not AddLine(Str(Check,'title')) or not AddDate('  Due: ',Check,'dueAt') or
         not AddDate('  Finished: ',Check,'finishedAt') then Exit(False);
+      Title:=Str(Check,'resetInterval');
+      if (Title<>'') and not AddLine('  Reset interval: '+Title) then Exit(False);
+      if not AddDate('  Last reset: ',Check,'lastResetAt') then Exit(False);
       for J:=0 to Items.Count-1 do
       begin
         Item:=Items.Objects[J];
