@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Scrum History shows planned sprint and release dates and the release timestamp. The shared regression verifies setting sprint dates, undoing the edit and displaying the release timestamp. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/welite/commit/db7b8360ea9b37b4936e6080309851626648f8be). [Shared test](https://github.com/wekan/weddy/commit/4bc023a2df09e4a7832cb4f25b7087d0862eb7e5).
+
 - Scrum History shows the previous and new event times after rescheduling using the existing History date format. The shared regression verifies rescheduling and undo. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/welite/commit/80fb9d144728226e7c6a570fe3dfee6d2da9fdd4). [Shared test](https://github.com/wekan/weddy/commit/964960d1a3d67f39eb90c324bfb71fca04b0cdca).
 
 - Scrum History includes event timeboxes and shows the previous and new durations. The shared regression verifies changing a zero-minute timebox to 25 minutes and undoing the edit. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/welite/commit/b597454734d876d0f12b9411d539144c4853903c). [Shared test](https://github.com/wekan/weddy/commit/71379acbd46a0bf7828558dda2bde20962b503e3).
