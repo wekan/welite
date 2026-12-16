@@ -221,7 +221,7 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Add remaining test cases to both manifests once verified.
   Extend List Sync setup beyond public GitHub repositories and the `setListSyncSource` method,
-  other tracker targets, updates beyond GitHub titles and descriptions and scheduling sync in both apps.
+  other tracker targets, GitHub release dates and notes, member mapping and scheduled sync in both apps.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).
