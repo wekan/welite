@@ -1,6 +1,6 @@
 # ChangeLog
 
-- REST checklist item deletion handles older items without a modification timestamp and sends one watcher notification. The focused macOS WebKit deletion and checklist creation tests passed. [Change](https://github.com/wekan/welite/commit/d0d12b7190602fde430b017937257d8a71d19afb).
+- REST checklist item deletion handles older items without a modification timestamp and sends one watcher notification. All 56 shared live notification tests passed on macOS WebKit, including REST checklist item deletion and checklist creation. [Change](https://github.com/wekan/welite/commit/d0d12b7190602fde430b017937257d8a71d19afb).
 
 - The shared macOS WebKit regression verifies that disabling notifications for the instance suppresses live new-list tray notifications and that re-enabling notifications restores delivery on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/536669d57c3601799f4e32342aee1024605cf92d).
 
