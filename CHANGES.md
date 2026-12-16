@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Throughput Run Chart shows weekly completions and their median and exports to PDF and Excel. Shared macOS WebKit tests verified the counts, median and downloads in both apps. [Change](https://github.com/wekan/welite/commit/e3654438a1e3714ae717e2c2f49ae6dedd75c87f). [Shared test](https://github.com/wekan/weddy/commit/cf0bdb5e1cf376afcc444777c97f1204b51f90c5).
+
 - Created vs. Resolved and Net Flow show weekly counts and export to PDF and Excel. The shared macOS WebKit tests passed in both apps. [Change](https://github.com/wekan/welite/commit/e01a9c1b5862fae4fa55a3c748fbc9f03795d9b0). [Shared test](https://github.com/wekan/weddy/commit/7b9630d31dfb7ff909e9cb9901a2b0d2eb8914e1).
 
 - The Distribution board view exports its label counts and open-card shares to PDF and Excel. The shared macOS WebKit test verified both download formats. [Change](https://github.com/wekan/welite/commit/4fb961a59ed6c4fa7eab4533a95ce47382b6c78c). [Shared test](https://github.com/wekan/weddy/commit/6d70ffa389dc772fe4df72432bff305ea146a9c8).
