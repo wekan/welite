@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The REST list endpoint accepts an empty color. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines list color clearing labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/1139967a83814c81a2e50a8740b892d0d34a7797). [Change](https://github.com/wekan/welite/commit/6d37d6125e6555a4a62dae53610e302456b29255).
+
 - Rules email details include a single-line subject with normalized whitespace. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines subject whitespace labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/fad029de7311ba73dd33b5ae024fe753963f81d1). [Change](https://github.com/wekan/welite/commit/e479ebd22f187b13137ab50b00e8ba184fd2ec69).
 
 - Rules email details include card link expansion and a labeled card footer. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines card link and footer labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/668da7e957ec82b545d1a9b0f7cab6ecb5466df5). [Change](https://github.com/wekan/welite/commit/fc681a6045e4c925a099eb5b82668131c242ab1f).
