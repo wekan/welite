@@ -7196,7 +7196,7 @@ begin
 end;
 
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider:string; Closed,IsOpen:Boolean; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider,ReviewedCard:string; Closed,IsOpen,Missing:Boolean; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
@@ -7278,6 +7278,7 @@ begin
       Doc.Get('archived',False) or ((Doc.Get('swimlaneId','')<>'') and (Doc.Get('swimlaneId','')<>Lane)) or
       not (Doc.Find('syncSource') is TJSONObject) then Exit(409);
     Source:=Doc.Objects['syncSource'];
+    if Missing and ((FilterId<>'') or (ReviewedCard='') or AssignedOnlyMember(Db,UserId,BoardId)) then Exit(409);
     if Closed and not Source.Get('archiveCards',False) then Exit(409);
     CreateCards:=Source.Get('createCards',True);
     People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
@@ -7366,11 +7367,13 @@ begin
       ' ORDER BY json_extract(_ferretdb_sjson,''$._id'');');
     if Closed then
     begin
+      if Missing and (Length(Matches)<>1) then Exit(409);
       if Length(Matches)>1 then Exit(409);
       if Length(Matches)=0 then
       begin Db.Exec('ROLLBACK;'); Exit(204); end;
       Doc:=GetJSON(Matches[0][0]) as TJSONObject;
       try
+        if Missing and ((Doc.Get('_id','')<>ReviewedCard) or (Doc.Get('title','')<>Title)) then Exit(409);
         if (Doc.Get('syncSourceType','')<>Provider) or
           (Assigned(Doc.Find('deletedAt')) and not (Doc.Find('deletedAt') is TJSONNull)) then Exit(409);
         if Doc.Get('archived',False) then
@@ -18092,6 +18095,39 @@ begin
   Result:=Length(Rows)=1;
 end;
 
+function RepositoryLinkedCards(Db:TWLDb; const UserId,ListId,Revision:string; Doc:TJSONObject; out Answer:string):Boolean;
+var Src:TJSONObject; Rows:TWLRows; Row:TWLRow; Cards:TJSONArray;
+    Kind,Origin,Project,BoardId,Tbl,Raw:string;
+begin
+  Result:=False;
+  BoardId:=Doc.Get('boardId','');
+  if (Revision='') or (Revision<>Doc.Get('syncRevision','')) or not BoardCanWrite(Db,UserId,BoardId) or
+    not (Doc.Find('syncSource') is TJSONObject) or not CollectionTable(Db,'cards',Raw,Tbl) then Exit;
+  Src:=Doc.Objects['syncSource'];
+  Kind:=Src.Get('type','');
+  Origin:=PublicRepositoryOrigin(Kind);
+  Project:=Src.Get('projectKey','');
+  if (Origin='') or (Src.Get('url','')<>Origin) or not ValidPublicProject(Kind,Project) or
+    not Src.Get('archiveCards',False) or not Src.Get('enabled',True) or (Src.Get('filterId','')<>'') then Exit;
+  if Src.Get('credentialedRepository',False) then
+  begin
+    if not RepositoryOwner(Db,UserId,ListId,Revision,Kind,Origin,Project,Doc.Get('syncCredentialIncarnation','')) then Exit;
+  end
+  else if not Src.Get('publicRepository',False) then Exit;
+  Rows:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id''),json_extract(_ferretdb_sjson,''$.title''),'+
+    'json_extract(_ferretdb_sjson,''$.syncExternalId'') FROM '+Tbl+' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
+    ' AND json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
+    ' AND json_extract(_ferretdb_sjson,''$.syncSourceType'')='+QuotedStr(Kind)+
+    ' AND json_extract(_ferretdb_sjson,''$.syncSourceKey'')='+QuotedStr('["'+Kind+'","'+Origin+'","'+Project+'"]')+
+    ' AND COALESCE(json_extract(_ferretdb_sjson,''$.archived''),0)=0 AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL;');
+  Cards:=TJSONArray.Create;
+  try
+    for Row in Rows do Cards.Add(TJSONObject.Create(['id',Row[0],'title',Row[1],'number',Row[2]]));
+    Answer:='{"result":'+Cards.AsJSON+'}';
+    Result:=True;
+  finally Cards.Free; end;
+end;
+
 function RepositoryIssuePage(Db:TWLDb; const UserId,ListId,Revision:string; Page:Integer;
   Doc:TJSONObject; const Original:string; out Answer:string):Boolean;
 var Src,Credential:TJSONObject;
@@ -18421,14 +18457,14 @@ begin
     finally Args.Free; end;
     Exit;
   end;
-  if MatchStr(Name,['setListSyncSource','hasListSyncCredential','repositoryIssuePage']) then
+  if MatchStr(Name,['setListSyncSource','hasListSyncCredential','repositoryIssuePage','repositoryLinkedCards']) then
   begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content); except end;
       if not (Args is TJSONArray) or (Args.Count<>IfThen(Name='hasListSyncCredential',1,IfThen(Name='repositoryIssuePage',3,2))) or
         (Args.Items[0].JSONType<>jtString) or (Args.Items[0].AsString='') or
-        (Pos(#0,Args.Items[0].AsString)>0) or ((Args.Count=2) and not (Args.Items[1].JSONType in [jtNull,jtObject])) then
+        (Pos(#0,Args.Items[0].AsString)>0) or ((Name='setListSyncSource') and not (Args.Items[1].JSONType in [jtNull,jtObject])) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected a list ID and configuration or null"}'); Exit; end;
       Id:=Args.Items[0].AsString;
       Error:=SharedDocument(T.Db,'lists',Id);
@@ -18441,6 +18477,13 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"list-not-found"}'); Exit; end;
         if not BoardCanAdmin(T.Db,S.UserId,NewBoard) or AssignedOnlyMember(T.Db,S.UserId,NewBoard) then
         begin SendJsonAnswer(Response,400,'{"error":"not-authorized"}'); Exit; end;
+        if Name='repositoryLinkedCards' then
+        begin
+          if (Args.Items[1].JSONType=jtString) and RepositoryLinkedCards(T.Db,S.UserId,Id,Args.Items[1].AsString,Selector,RepositoryAnswer) then
+            SendJsonAnswer(Response,200,RepositoryAnswer)
+          else SendJsonAnswer(Response,400,'{"error":"not-authorized"}');
+          Exit;
+        end;
         if Name='repositoryIssuePage' then
         begin
           Response.SetCustomHeader('Cache-Control','private, no-store');
@@ -22247,7 +22290,7 @@ begin
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
           Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],
           Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],
-          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Values['provider'],Values['state']='closed',Values['state']='open',Error)
+          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Values['provider'],Values['reviewedCard'],MatchStr(Values['state'],['closed','missing']),Values['state']='open',Values['state']='missing',Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
