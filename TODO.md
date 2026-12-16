@@ -243,7 +243,6 @@ so a WeKan link opens the same page in WeLite.
   sequences beyond the optional fixed-width cases in CHANGES.md. Cover deeper capture layouts or
   alternation beyond the nested optional groups covered in CHANGES.md;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
-  verify Rules sendEmail delivery with WeLite and the shared worker running together;
   extend email composition to linked sources, card details, discussion and attachments;
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore
   types and row summaries described above;

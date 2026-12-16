@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified delivery from a WeLite Rules action through the Weddy worker to a local SMTP sink. The direct address, card creator and active board member each received one message with expanded card text. The test queues mail before starting the worker against the shared store. [Shared test](https://github.com/wekan/weddy/commit/0ba554da461facb281cd7397e6a44511db66a377).
+
 - The shared macOS WebKit Rules email test checks queued recipients for a direct address, the card creator and an active board member. It verifies that repeated addresses are deduplicated and a username outside the board is excluded. [Shared test](https://github.com/wekan/weddy/commit/bd3f570141a31c89d62bd779e4f1da2ab5b73d83).
 
 - The Rules engine queues plain-text email for ordinary cards in the shared store. The macOS WebKit harness verified one pending job for a repeated explicit address, with expanded variables and card text. [Queue](https://github.com/wekan/welite/commit/00d25307fb3233bb12b0e4733d9f20c41aa776e0). [Shared test](https://github.com/wekan/weddy/commit/bce824bc5ba80a6ae168470ddbf80417099f93c7).
