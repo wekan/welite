@@ -239,7 +239,7 @@ so a WeKan link opens the same page in WeLite.
   layouts.
   Extend repeat coverage beyond the current subject-length and memory budgets.
   Extend lazy ranges past the required-iteration expansion budget for sequences
-  with lazy optional terms or assertions. Cover deeper capture layouts or
+  with assertions or nested terms that can themselves match empty text. Cover deeper capture layouts or
   alternation beyond the nested optional groups covered in CHANGES.md;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   extend Rules email composition to card details beyond the fields documented in CHANGES.md;
