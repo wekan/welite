@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board administrators can check `hasListSyncCredential` for supported repository hosts. The boolean result checks list identity, source key, revision and incarnation, including legacy records. Gitea.com and Codeberg accept `owner/repo@milestone` and owner names containing dots or underscores. [Change](https://github.com/wekan/welite/commit/6073e8e66512346c1aab9cf211ff3ccfabefc8a8). [Tests](https://github.com/wekan/weddy/commit/28781823463e06ea26bedc77d78f1fff76159331).
+
 - Reopening a public repository issue restores its original card on the next manual import when its archive timestamp still matches the one List Sync recorded. A later manual archive or an archive without a matching source timestamp stays in place. [Change](https://github.com/wekan/welite/commit/59ec8a159bc2a775b21916a330c42d32c1e825a3). [Tests](https://github.com/wekan/weddy/commit/047cd928c26014a3abcbd3bdc7fe755a38f613c7).
 
 - The List Sync popup and `setListSyncSource` support optional archiving of linked cards for explicitly closed public repository issues. Active subcards block archival. Repeated imports preserve the archive timestamp and activity. [Change](https://github.com/wekan/welite/commit/4cf6427ee04eef4da16f23f0ad0c2ab9a97544b3). [Tests](https://github.com/wekan/weddy/commit/dc67ff68d561e153ebd42202f68782153b9733d3).
