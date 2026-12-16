@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Scrum History includes the translated event type alongside a custom event name, including on removal rows. It shows the label once when the event name matches it. Three shared cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/welite/commit/8324069494de3e08806f3d2446597d00727235c0). [Shared test](https://github.com/wekan/weddy/commit/6799cc3a53f9c506e808c4983073c8e3b4e7078d).
+
 - Scrum History uses the translated event type for unnamed events, including the removal row created by undo. The shared regression passed in macOS WebKit on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/e88e81e1535506acf86c16d054a7731f9f832e71). [Shared test](https://github.com/wekan/weddy/commit/aed79f9b8e20fd8a2b189db2cde053ef6a835c4e).
 
 - Scrum History retains the release name on the removal row after undo and after redo restores the release. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/d439d50fca3362fa912929329a10ef95d5594e2f).
