@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Rules email card-details option renders String Template fields with card context, URL encoding, and the configured separator. The shared macOS WebKit test captured the formatted value through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ddd72f673c55b89a9099f13ad64048e1d8f76fe6). [Change](https://github.com/wekan/welite/commit/8704a092672a4cf5b89bb364dd3ee86bb09d97f1).
+
 - The Rules email card-details option includes checkbox and date custom fields. The shared macOS WebKit test captured an unchecked value as false and a UTC date with milliseconds through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/d5cd17092dd95aa0364ad0c7bed008d8c90dd0a2). [Change](https://github.com/wekan/welite/commit/f98cedb7687ca9bfe0f9eda7f5c93b8285ff8f7d).
 
 - The Rules email card-details option shows multi-select dropdown names in selection order and currency values with their configured currency code. The shared macOS WebKit test captured both fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/3c854133fe04e15bef34fb9e89a40d6665713815). [Change](https://github.com/wekan/welite/commit/9c700719b30a4534824ec132601bde93aea8b395).
