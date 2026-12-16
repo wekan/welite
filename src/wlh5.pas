@@ -17866,6 +17866,56 @@ begin
   finally Args.Free;end;
 end;
 
+function ConfigurePublicRepository(Db:TWLDb; const UserId,BoardId,ListId,Revision:string; Config:TJSONObject):Integer;
+var I,J:Integer;
+    Key,Provider,Origin:string;
+    Item:TJSONData;
+    People,Releases,HasTitle,HasDescription:Boolean;
+begin
+  Result:=400;
+  People:=False;
+  Releases:=False;
+  HasTitle:=False;
+  HasDescription:=False;
+  for I:=0 to Config.Count-1 do
+  begin
+    Key:=Config.Names[I];
+    Item:=Config.Items[I];
+    case Key of
+      'type','projectKey','url','filterId': if Item.JSONType<>jtString then Exit;
+      'enabled': if Item.JSONType<>jtBoolean then Exit;
+      'createCards': if (Item.JSONType<>jtBoolean) or not Item.AsBoolean then Exit;
+      'archiveCards','issueDetails','writeBack','writeBackState':
+        if (Item.JSONType<>jtBoolean) or Item.AsBoolean then Exit;
+      'token': if (Item.JSONType<>jtNull) and ((Item.JSONType<>jtString) or (Item.AsString<>'')) then Exit;
+      'username': if (Item.JSONType<>jtString) or (Item.AsString<>'') then Exit;
+      'fields':
+        begin
+          if Item.JSONType<>jtArray then Exit;
+          for J:=0 to Item.Count-1 do
+          begin
+            if Item.Items[J].JSONType<>jtString then Exit;
+            case Item.Items[J].AsString of
+              'title': HasTitle:=True;
+              'description': HasDescription:=True;
+              'repositoryPeople': People:=True;
+              'releases': Releases:=True;
+              else Exit;
+            end;
+          end;
+          if not HasTitle or not HasDescription then Exit;
+        end;
+      else Exit;
+    end;
+  end;
+  Provider:=Config.Get('type','');
+  Origin:=PublicRepositoryOrigin(Provider);
+  if (Origin='') or not MatchStr(Config.Get('url',''),['',Origin]) then Exit;
+  Result:=SaveGitHubSync(Db,UserId,BoardId,ListId,Revision,Config.Get('projectKey',''),
+    Config.Get('filterId',''),IfThen(Config.Get('enabled',True),'true','false'),
+    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider);
+end;
+
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc,CheckpointReply: TJSONObject;
     CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql:string;
@@ -18088,8 +18138,8 @@ begin
       try Args:=GetJSON(Request.Content); except end;
       if not (Args is TJSONArray) or (Args.Count<>2) or
         (Args.Items[0].JSONType<>jtString) or (Args.Items[0].AsString='') or
-        (Pos(#0,Args.Items[0].AsString)>0) or (Args.Items[1].JSONType<>jtNull) then
-      begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected a list ID and null to disconnect"}'); Exit; end;
+        (Pos(#0,Args.Items[0].AsString)>0) or not (Args.Items[1].JSONType in [jtNull,jtObject]) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected a list ID and configuration or null"}'); Exit; end;
       Id:=Args.Items[0].AsString;
       Error:=SharedDocument(T.Db,'lists',Id);
       if Error='' then
@@ -18101,6 +18151,18 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"list-not-found"}'); Exit; end;
         if not BoardCanAdmin(T.Db,S.UserId,NewBoard) or AssignedOnlyMember(T.Db,S.UserId,NewBoard) then
         begin SendJsonAnswer(Response,400,'{"error":"not-authorized"}'); Exit; end;
+        if Args.Items[1] is TJSONObject then
+        begin
+          Code:=ConfigurePublicRepository(T.Db,S.UserId,NewBoard,Id,Selector.Get('syncRevision',''),TJSONObject(Args.Items[1]));
+          case Code of
+            204: SendJsonAnswer(Response,200,'{"result":{"ok":true}}');
+            403: SendJsonAnswer(Response,400,'{"error":"not-authorized"}');
+            409: SendJsonAnswer(Response,400,'{"error":"sync-config-changed"}');
+            400: SendJsonAnswer(Response,400,'{"error":"invalid-sync-source"}');
+            else SendJsonAnswer(Response,500,'{"error":"500"}');
+          end;
+          Exit;
+        end;
         Code:=204;
         if Assigned(Selector.Find('syncSource')) then
           Code:=StopListSync(T.Db,S.UserId,NewBoard,Id,Selector.Get('syncRevision',''));
