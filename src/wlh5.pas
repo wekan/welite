@@ -20188,7 +20188,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
   procedure AppendText(const Field, LabelText: string);
   var Value, OldValue: string;
     function FieldValue(Snapshot: TJSONObject): string;
-    var Data: TJSONData;
+    var Data: TJSONData; Fmt: TFormatSettings;
     begin
       Result := '';
       if Snapshot = nil then Exit;
@@ -20200,7 +20200,13 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
         if Pos(' ', Result) > 0 then SetLength(Result, Pos(' ', Result) - 1);
         Exit;
       end;
-      if (Data is TJSONString) or (Data is TJSONNumber) then Result := Data.AsString;
+      if Data is TJSONNumber then
+      begin
+        Fmt := DefaultFormatSettings;
+        Fmt.DecimalSeparator := '.';
+        Result := FloatToStr(Data.AsFloat, Fmt);
+      end
+      else if Data is TJSONString then Result := Data.AsString;
     end;
   begin
     Value := FieldValue(Document);
@@ -20256,6 +20262,8 @@ begin
         'scrum-sprint':
           begin
             AppendText('goal', Words.Text('scrum-sprint-goal', 'Sprint Goal'));
+            AppendText('capacity', Words.Text('scrum-capacity', 'Capacity'));
+            AppendText('capacityUnit', Words.Text('scrum-estimate-unit', 'Estimate unit'));
             AppendText('cancellationReason', Words.Text('scrum-cancel-reason', 'Cancellation reason'));
           end;
         'scrum-release':
