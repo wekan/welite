@@ -3249,6 +3249,7 @@
   "report-remaining": "Restantes",
   "report-projected-finish": "Remate previsto",
   "board-view-time-in-list": "Tempo na lista",
+  "board-view-workload": "Carga de traballo",
   "report-median-days": "Mediana (días)",
   "flow-p85": "Lista — P85 (días)",
   "report-share": "Proporción %"

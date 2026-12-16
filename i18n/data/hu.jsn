@@ -3249,6 +3249,7 @@
   "report-remaining": "Hátralévő",
   "report-projected-finish": "Várható befejezés",
   "board-view-time-in-list": "Listában töltött idő",
+  "board-view-workload": "Munkaterhelés",
   "report-median-days": "Medián (nap)",
   "flow-p85": "Lista — P85 (nap)",
   "report-share": "Arány %"

@@ -3249,6 +3249,7 @@
   "report-remaining": "Үлдсэн",
   "report-projected-finish": "Таамагласан дуусалт",
   "board-view-time-in-list": "Жагсаалтад байсан хугацаа",
+  "board-view-workload": "Ачаалал",
   "report-median-days": "Медиан (өдөр)",
   "flow-p85": "Жагсаалт — P85 (өдөр)",
   "report-share": "Хувь %"

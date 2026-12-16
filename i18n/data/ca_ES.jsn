@@ -3249,6 +3249,7 @@
   "report-remaining": "Restant",
   "report-projected-finish": "Final previst",
   "board-view-time-in-list": "Temps a la llista",
+  "board-view-workload": "Càrrega de treball",
   "report-median-days": "Mediana (dies)",
   "flow-p85": "Llista — P85 (dies)",
   "report-share": "Proporció %"

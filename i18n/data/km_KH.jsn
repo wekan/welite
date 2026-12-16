@@ -3249,6 +3249,7 @@
   "report-remaining": "នៅសល់",
   "report-projected-finish": "ការបញ្ចប់ដែលបានព្យាករ",
   "board-view-time-in-list": "ពេលវេលាក្នុងបញ្ជី",
+  "board-view-workload": "បន្ទុកការងារ",
   "report-median-days": "មធ្យមភាគកណ្ដាល (ថ្ងៃ)",
   "flow-p85": "បញ្ជី — P85 (ថ្ងៃ)",
   "report-share": "ចំណែក %"

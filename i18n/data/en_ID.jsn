@@ -3249,6 +3249,7 @@
   "report-remaining": "Remaining",
   "report-projected-finish": "Projected finish",
   "board-view-time-in-list": "Time in List",
+  "board-view-workload": "Workload",
   "report-median-days": "Median (days)",
   "flow-p85": "List — P85 (days)",
   "report-share": "Share %"

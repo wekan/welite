@@ -3249,6 +3249,7 @@
   "report-remaining": "Jäljellä",
   "report-projected-finish": "Arvioitu valmistuminen",
   "board-view-time-in-list": "Aika listalla",
+  "board-view-workload": "Työkuorma",
   "report-median-days": "Mediaani (päivää)",
   "flow-p85": "Työvaiheen 85. prosenttipiste (päivää)",
   "report-share": "Osuus %"

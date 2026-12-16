@@ -3249,6 +3249,7 @@
   "report-remaining": "Zbývá",
   "report-projected-finish": "Předpokládané dokončení",
   "board-view-time-in-list": "Doba v seznamu",
+  "board-view-workload": "Pracovní zátěž",
   "report-median-days": "Medián (dny)",
   "flow-p85": "Seznam — P85 (dní)",
   "report-share": "Podíl %"

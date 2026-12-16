@@ -3249,6 +3249,7 @@
   "report-remaining": "Zostáva",
   "report-projected-finish": "Odhadované dokončenie",
   "board-view-time-in-list": "Čas v zozname",
+  "board-view-workload": "Pracovné zaťaženie",
   "report-median-days": "Medián (dni)",
   "flow-p85": "Zoznam — P85 (dní)",
   "report-share": "Podiel %"

@@ -3249,6 +3249,7 @@
   "report-remaining": "Eftir",
   "report-projected-finish": "Væntað liðugt",
   "board-view-time-in-list": "Tíð í lista",
+  "board-view-workload": "Arbeiðsbyrði",
   "report-median-days": "Miðgildi (dagar)",
   "flow-p85": "Listi — P85 (dagar)",
   "report-share": "Partur %"

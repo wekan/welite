@@ -3249,6 +3249,7 @@
   "report-remaining": "남음",
   "report-projected-finish": "예상 완료",
   "board-view-time-in-list": "목록 체류 시간",
+  "board-view-workload": "작업량",
   "report-median-days": "중앙값(일)",
   "flow-p85": "목록 — P85 (일)",
   "report-share": "비율 %"

@@ -3249,6 +3249,7 @@
   "report-remaining": "المتبقي",
   "report-projected-finish": "الانتهاء المتوقع",
   "board-view-time-in-list": "الوقت في القائمة",
+  "board-view-workload": "عبء العمل",
   "report-median-days": "الوسيط (أيام)",
   "flow-p85": "قائمة — P85 (أيام)",
   "report-share": "الحصة %"

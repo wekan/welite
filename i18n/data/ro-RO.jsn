@@ -3249,6 +3249,7 @@
   "report-remaining": "Rămase",
   "report-projected-finish": "Finalizare estimată",
   "board-view-time-in-list": "Timp în listă",
+  "board-view-workload": "Volum de lucru",
   "report-median-days": "Mediană (zile)",
   "flow-p85": "Percentila 85 a etapei (zile)",
   "report-share": "Pondere %"

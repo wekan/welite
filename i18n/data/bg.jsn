@@ -3249,6 +3249,7 @@
   "report-remaining": "Оставащи",
   "report-projected-finish": "Прогнозно завършване",
   "board-view-time-in-list": "Време в списъка",
+  "board-view-workload": "Натоварване",
   "report-median-days": "Медиана (дни)",
   "flow-p85": "Списък — P85 (дни)",
   "report-share": "Дял %"

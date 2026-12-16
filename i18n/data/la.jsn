@@ -3249,6 +3249,7 @@
   "report-remaining": "Reliqua",
   "report-projected-finish": "Finis praevisus",
   "board-view-time-in-list": "Tempus in indice",
+  "board-view-workload": "Onus laboris",
   "report-median-days": "Mediana (dies)",
   "flow-p85": "Percentilis 85 gradus (dies)",
   "report-share": "Pars %"

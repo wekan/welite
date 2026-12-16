@@ -2590,9 +2590,9 @@ begin ApiBoardMembership(aRequest,aResponse,False);end;
 procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
 const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPrivateBoardView');
   VisibilityFields:array[0..1] of string=('showOnPublic','showOnPrivate');
-  SupportedViews:array[0..22] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
+  SupportedViews:array[0..23] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
     'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
-    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list');
+    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload');
 var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation,ViewKey:string;
   Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Order:TJSONArray; Policy:TFieldPolicy;
   Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I,J:Integer; Defaults:array[0..1] of string;
@@ -5832,7 +5832,7 @@ end;
 
 procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header: string;
-  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Anonymize: Boolean; Rows: TWLRows; Row: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream;
+  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Anonymize: Boolean; Rows: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -5851,6 +5851,7 @@ begin
   DependencyMap := Pos('/charts/dependencyMap/', aRequest.PathInfo) > 0;
   ReleaseBurndown := Pos('/charts/releaseBurndown/', aRequest.PathInfo) > 0;
   TimeInList := Pos('/charts/timeInList/', aRequest.PathInfo) > 0;
+  Workload := Pos('/charts/workload/', aRequest.PathInfo) > 0;
   Filename := IfThen(Burnup, 'burnup', 'burndown');
   if Distribution then Filename := 'distribution'
   else if CreatedResolved then Filename := 'createdResolved'
@@ -5862,7 +5863,8 @@ begin
   else if Heatmap then Filename := 'activityHeatmap'
   else if DependencyMap then Filename := 'dependencyMap'
   else if ReleaseBurndown then Filename := 'releaseBurndown'
-  else if TimeInList then Filename := 'timeInList';
+  else if TimeInList then Filename := 'timeInList'
+  else if Workload then Filename := 'workload';
   Session := Default(TWLSession);
   Session.UserId := UserId;
   Words := TWLTranslator.Create(ViewerLanguage(T.Db, Session, aRequest));
@@ -5875,6 +5877,19 @@ begin
         Words.Text('done','Done'), Words.Text('report-share','Share')]));
       for Row in BoardDistributionRows(T.Db,BoardId) do
         Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3])]));
+    end
+    else if Workload then
+    begin
+      Rows:=BoardWorkload(T.Db,Words,BoardId,Anonymize,Columns);
+      Headers:=TJSONArray.Create;
+      Report.Add(Headers);
+      for Header in Columns do Headers.Add(Header);
+      for Row in Rows do
+      begin
+        Cells:=TJSONArray.Create([Row[0]]);
+        Report.Add(Cells);
+        for Header in Copy(Row,1,High(Row)) do Cells.Add(GetJSON(Header));
+      end;
     end
     else if Heatmap then
     begin

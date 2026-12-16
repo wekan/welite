@@ -3249,6 +3249,7 @@
   "report-remaining": "剩余",
   "report-projected-finish": "预计完成",
   "board-view-time-in-list": "列表停留时间",
+  "board-view-workload": "工作负载",
   "report-median-days": "中位数（天）",
   "flow-p85": "列表 — P85 (天)",
   "report-share": "占比 %"

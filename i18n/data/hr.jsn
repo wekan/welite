@@ -3249,6 +3249,7 @@
   "report-remaining": "Preostalo",
   "report-projected-finish": "Predviđeni završetak",
   "board-view-time-in-list": "Vrijeme na popisu",
+  "board-view-workload": "Opterećenje",
   "report-median-days": "Medijan (dani)",
   "flow-p85": "85. percentil faze (dani)",
   "report-share": "Udio %"

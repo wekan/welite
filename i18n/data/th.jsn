@@ -3249,6 +3249,7 @@
   "report-remaining": "คงเหลือ",
   "report-projected-finish": "คาดว่าจะเสร็จ",
   "board-view-time-in-list": "เวลาในรายการ",
+  "board-view-workload": "ภาระงาน",
   "report-median-days": "ค่ามัธยฐาน (วัน)",
   "flow-p85": "รายการ — P85 (วัน)",
   "report-share": "สัดส่วน %"

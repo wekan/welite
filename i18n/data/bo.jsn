@@ -3249,6 +3249,7 @@
   "report-remaining": "ལྷག་མ།",
   "report-projected-finish": "སྔོན་དཔག་མཇུག་སྒྲིལ།",
   "board-view-time-in-list": "ཐོ་གཞུང་ནང་གི་དུས་ཚོད།",
+  "board-view-workload": "ལས་འགན་ཁུར་ཚད།",
   "report-median-days": "བར་གྲངས། (ཉིན་གྲངས)",
   "flow-p85": "ཐོ་གཞུང་། — P85 (ཉིན།)",
   "report-share": "ཐོབ་ཆ། %"

@@ -3249,6 +3249,7 @@
   "report-remaining": "დარჩენილი",
   "report-projected-finish": "მოსალოდნელი დასრულება",
   "board-view-time-in-list": "დრო სიაში",
+  "board-view-workload": "დატვირთვა",
   "report-median-days": "მედიანა (დღე)",
   "flow-p85": "სია — P85 (დღე)",
   "report-share": "წილი %"

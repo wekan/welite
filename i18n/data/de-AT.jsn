@@ -3249,6 +3249,7 @@
   "report-remaining": "Verbleibend",
   "report-projected-finish": "Voraussichtliches Ende",
   "board-view-time-in-list": "Zeit in der Liste",
+  "board-view-workload": "Arbeitslast",
   "report-median-days": "Median (Tage)",
   "flow-p85": "Liste — P85 (Tage)",
   "report-share": "Anteil %"

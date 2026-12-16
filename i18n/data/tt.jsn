@@ -3249,6 +3249,7 @@
   "report-remaining": "Калган",
   "report-projected-finish": "Фаразланган тәмамлану",
   "board-view-time-in-list": "Исемлектәге вакыт",
+  "board-view-workload": "Эш йөкләнеше",
   "report-median-days": "Медиана (көннәр)",
   "flow-p85": "Этапның 85 нче процентиле (көннәр)",
   "report-share": "Өлеш %"
