@@ -2251,7 +2251,7 @@ begin
       Result:=Result+#10+Row[3]+': '+Row[2];
 end;
 
-function RuleMailCustomFields(Db:TWLDb;const A:TActivity;Admin:Boolean):string;
+function RuleMailCustomFields(Db:TWLDb;const A:TActivity;Admin:Boolean;const DisplayTitle:string=''):string;
 var Field:TWLRow; Items:TJSONData;
   procedure Add(const LabelText,Value:string);
   begin
@@ -2282,7 +2282,7 @@ begin
       try
         try Items:=GetJSON(Field[1]); except end;
         if Items is TJSONArray then
-          Add(Field[0],RenderStringTemplate(Db,A.BoardId,A.CardId,Field[3],Field[4],TJSONArray(Items)));
+          Add(Field[0],RenderStringTemplate(Db,A.BoardId,A.CardId,Field[3],Field[4],TJSONArray(Items),DisplayTitle));
       finally Items.Free; end;
     end;
   end;
@@ -2752,7 +2752,7 @@ begin
             LocalFieldPolicy:=BoardRows[0][1];
             HasLocalFields:=True;
             LocalRelations:=RuleMailRelations(Db,Trigger);
-            Body:=Body+RuleMailPeople(Db,Trigger,True)+RuleMailStickersAndLocations(Db,Trigger)+RuleMailCustomFields(Db,Trigger,LocalAdmin)+RuleMailNotes(Db,Trigger)+LocalRelations;
+            Body:=Body+RuleMailPeople(Db,Trigger,True)+RuleMailStickersAndLocations(Db,Trigger)+RuleMailCustomFields(Db,Trigger,LocalAdmin,Vars.Values['card'])+RuleMailNotes(Db,Trigger)+LocalRelations;
           end;
         end;
       end;

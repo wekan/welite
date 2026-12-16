@@ -11,10 +11,10 @@ function DropdownRenameScript(Db:TWLDb;const Identity,ItemId,Name:string):string
 function ReadDefinition(Db:TWLDb;const Identity:string):TJSONObject;
 function InitializeCardFields(Db:TWLDb;const BoardId,CardId:string):string;
 function BoardDefinitionAdminRequired(Db:TWLDb;const BoardId:string):Boolean;
-function RenderStringTemplate(Db:TWLDb;const BoardId,CardId,Format,Separator:string;Items:TJSONArray):string;
+function RenderStringTemplate(Db:TWLDb;const BoardId,CardId,Format,Separator:string;Items:TJSONArray;const DisplayTitle:string=''):string;
 implementation
 uses jsonparser,wlmodels,wlselscp,wlregex;
-function RenderStringTemplate(Db:TWLDb;const BoardId,CardId,Format,Separator:string;Items:TJSONArray):string;
+function RenderStringTemplate(Db:TWLDb;const BoardId,CardId,Format,Separator:string;Items:TJSONArray;const DisplayTitle:string):string;
 const Tokens: array[0..4] of string = ('value','card.title','board.title','list.title','swimlane.title');
 var Titles:TWLRows; Item:TJSONData; i, StartAt, EndAt, Cursor, TokenIndex:Integer;
   Token, Name, Text, Part:string; Encoded, Loaded, HasItem, RegexToken:Boolean;
@@ -112,6 +112,7 @@ begin
       TokenIndex:=0;
       while (TokenIndex<=High(Tokens)) and (Tokens[TokenIndex]<>Name) do Inc(TokenIndex);
       if TokenIndex=0 then Part:=Text
+      else if (TokenIndex=1) and (DisplayTitle<>'') then Part:=DisplayTitle
       else if TokenIndex<=High(Tokens) then
       begin
         LoadTitles;
