@@ -9910,11 +9910,12 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   var Rows: TWLRows; Row: TWLRow; Index: Integer; PreviousCard, PreviousValuedCard, PreviousDatedCard: string;
     Number: Double; Fmt: TFormatSettings; Stamp: TDateTime; Millis: Int64;
   begin
-    Rows := Db.Query('SELECT c.listId,c.swimlaneId,c.id,COALESCE(v.value,''''),COALESCE(d.type,'''')' +
+    Rows := Db.Query('SELECT c.listId,' + IfThen(ListsView,QuotedStr(''),'c.swimlaneId') +
+      ' AS summaryLane,c.id,COALESCE(v.value,''''),COALESCE(d.type,'''')' +
       ' FROM cards c LEFT JOIN card_custom_field_values v ON v.cardId=c.id AND v.customFieldId IN (SELECT f.id' +
       SummaryFieldScope + ') AND ' + FieldCardKindExpression('v.customFieldId', 'c.id') +
       ' LEFT JOIN custom_fields d ON d.id=v.customFieldId WHERE c.boardId=' + QuotedStr(BoardId) + ' AND c.deletedAt IS NULL AND c.archived=0' + AssignedCond +
-      ' ORDER BY c.listId,c.swimlaneId,c.id,v.customFieldId;');
+      ' ORDER BY c.listId,summaryLane,c.id,v.customFieldId;');
     Index := -1;
     Fmt := DefaultFormatSettings; Fmt.DecimalSeparator := '.'; Fmt.ThousandSeparator := #0;
     for Row in Rows do
@@ -10390,7 +10391,7 @@ begin
       if BoardMobile and LaneHasCurrent and (Lists[j][0] <> CurrentList) then Continue;
       WipBadges := WipGroupBadges(Lists[j][0], WipExceeded);
       ListCountBadge := ListCardCount(Lists[j][0], ListLane);
-      NumericBadge := NumericTotalBadge(Lists[j][0], ListLane) + DateRangeBadge(Lists[j][0], ListLane);
+      NumericBadge := NumericTotalBadge(Lists[j][0], IfThen(ListsView,'',ListLane)) + DateRangeBadge(Lists[j][0], IfThen(ListsView,'',ListLane));
       if BoardMobile and not LaneHasCurrent then
       begin
         Canvas := Canvas + '<a class="mini-list js-select-list js-list mobile-view" id="js-list-' + HtmlAttr(Lists[j][0]) +
