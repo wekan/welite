@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit round trips verify that WeKan JSON and ZIP card imports preserve explicitly disabled checklist resets as distinct from an unset interval. [Shared test](https://github.com/wekan/weddy/commit/c6b9aa44337910482c34781dbb942222b34fb8d5).
+
 - Shared macOS WebKit round trips confirm that importing cards from WeKan JSON or ZIP leaves unscheduled checklists without a reset interval or timestamp. [Shared test](https://github.com/wekan/weddy/commit/1a5c0508b491d41f16aa0b415c56ebd3f125ae03).
 
 - Importing a card from a WeKan JSON or ZIP export keeps its checklist reset interval and starts the reset clock at import time. Both shared macOS WebKit round trips passed in Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/d0c8f07b0821c17d78ecf3d4da69b306c912a9fc). [Change](https://github.com/wekan/welite/commit/ce6c01495b8e25c279a5b909f448b5bfeb323828).
