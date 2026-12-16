@@ -8525,8 +8525,9 @@ begin
 end;
 
 function BoardFlowView(Db:TWLDb; Words:TWLTranslator; const BoardId, View, UserId, SizeField:string; Query:TStrings):string;
-var Rows, SizeFields, Episodes:TWLRows; ForecastCount,ForecastDate,ForecastHistory:string; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Last,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
+var Rows, SizeFields, Episodes:TWLRows; ForecastCount,ForecastDate,ForecastHistory:string; ForecastValid:Boolean; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Last,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
 begin
+  ForecastValid:=True;
   Column:=1;
   First:=0;
   if View='distribution' then
@@ -8581,8 +8582,8 @@ begin
     else if Chart='monteCarlo' then
     begin
       if Query=nil then MonteCarloRows(Db,BoardId,'','','',Rows,Episodes)
-      else if not MonteCarloRows(Db,BoardId,Query.Values['targetCount'],Query.Values['targetDate'],
-        Query.Values['historyDays'],Rows,Episodes) then Exit('<p>'+E(Words.Text('error','Error'))+'</p>');
+      else ForecastValid:=MonteCarloRows(Db,BoardId,Query.Values['targetCount'],Query.Values['targetDate'],
+        Query.Values['historyDays'],Rows,Episodes);
     end
     else if Chart='blockerAnalysis' then BoardBlockerRows(Db,BoardId,Rows,Episodes)
     else if Chart='sizeCycleTime' then BoardSizeCycleRows(Db,BoardId,UserId,SizeField,Rows)
@@ -8623,11 +8624,13 @@ begin
       '<label>'+E(Words.Text('flow-target-count','Target count'))+
       ' <input type="number" name="targetCount" min="1" max="10000" required value="'+HtmlAttr(ForecastCount)+'"></label> '+
       '<label>'+E(Words.Text('flow-target-date','Target date'))+
-      ' <input type="date" name="targetDate" required value="'+HtmlAttr(ForecastDate)+'"></label> '+
+      ' <input type="date" name="targetDate" min="'+FormatDateTime('yyyy-mm-dd',Trunc(LocalTimeToUniversal(Now)))+
+      '" max="'+FormatDateTime('yyyy-mm-dd',Trunc(LocalTimeToUniversal(Now))+3650)+'" required value="'+HtmlAttr(ForecastDate)+'"></label> '+
       '<label>'+E(Words.Text('flow-history-days','History days'))+
       ' <input type="number" name="historyDays" min="7" max="365" required value="'+HtmlAttr(ForecastHistory)+'"></label> '+
       '<button type="submit">'+E(Words.Text('apply','Apply'))+'</button></form>';
   end;
+  if not ForecastValid then Exit(Result+'<p role="alert">'+E(Words.Text('error','Error'))+'</p></section>');
   if Chart='sizeCycleTime' then
   begin
     SizeFields:=Db.Query('SELECT f.id,f.name FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
