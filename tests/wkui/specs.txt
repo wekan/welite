@@ -1526,3 +1526,5 @@ import-export-format-audit.e2e.js: gitea JSON restores Scrum assignments on impo
 import-export-format-audit.e2e.js: forgejo JSON restores Scrum assignments on import
 import-export-format-audit.e2e.js: trello exports ordered Scrum releases
 import-export-format-audit.e2e.js: trellozip exports ordered Scrum releases
+import-export-format-audit.e2e.js: trello restores Scrum assignments on import
+import-export-format-audit.e2e.js: trellozip restores Scrum assignments on import
