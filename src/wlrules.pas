@@ -2351,8 +2351,8 @@ end;
 function RuleMailLocalDetails(Db:TWLDb;const A:TActivity; ExtraOnly:Boolean):string;
 const DateNames:array[0..7] of string=('Created','Modified','Archived at','Last activity',
     'Last recurrence','Entered list','Flowtime started','Pomodoro started');
-  ScalarNames:array[0..12] of string=('Archived','Sort','Subtask sort','Last move reason','Recurrence',
-    'Flowtime interruptions','Pomodoro phase','Pomodoro completed intervals','Pomodoro work interval (minutes)','Flowtime user','Pomodoro user','Requested by','Assigned by');
+  ScalarNames:array[0..14] of string=('Archived','Sort','Subtask sort','Last move reason','Recurrence',
+    'Flowtime interruptions','Pomodoro phase','Pomodoro completed intervals','Pomodoro work interval (minutes)','Flowtime user','Pomodoro user','Requested by','Assigned by','Card number','Created by');
 var Rows:TWLRows; I:Integer; DateValue:TDateTime; Millis:Int64;
   procedure Add(const LabelText,Value:string);
   begin
@@ -2368,9 +2368,11 @@ begin
     'json_extract(c.extra_json,''$.flowInterruptions''),json_extract(c.extra_json,''$.pomodoroPhase''),'+
     'json_extract(c.extra_json,''$.pomodoroCount''),json_extract(c.extra_json,''$.pomodoroWorkMinutes''),'+
     'COALESCE(NULLIF(json_extract(fu.profile_json,''$.fullname''),''''),fu.username),'+
-    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),pu.username),c.requestedBy,c.assignedBy,'+
+    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),pu.username),c.requestedBy,c.assignedBy,c.cardNumber,'+
+    'COALESCE(NULLIF(json_extract(creator.profile_json,''$.fullname''),''''),creator.username,c.userId),'+
     '(SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)) FROM cards c JOIN boards b ON b.id=c.boardId '+
     'LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id LEFT JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=b.id '+
+    'LEFT JOIN users creator ON creator.id=c.userId '+
     'LEFT JOIN users fu ON fu.id=json_extract(c.extra_json,''$.flowUserId'') '+
     'LEFT JOIN users pu ON pu.id=json_extract(c.extra_json,''$.pomodoroUserId'') '+
     'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL'+
