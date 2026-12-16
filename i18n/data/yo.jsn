@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ẹrù iṣẹ́",
   "board-view-dashboard": "Pátákó Ìdarí",
   "board-view-throughput-histogram": "Àwòrán Ìtòjade",
+  "board-view-lead-time": "Àkókò Ìfijíṣẹ́",
+  "board-view-cycle-time": "Àkókò Ìyípo",
   "no-assignee": "Ko si asoju",
   "no-label": "Ko si aami",
   "anonymized-user": "olumulo",

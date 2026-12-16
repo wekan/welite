@@ -3252,6 +3252,8 @@
   "board-view-workload": "Barê kar",
   "board-view-dashboard": "Panel",
   "board-view-throughput-histogram": "Histograma tîrbûnê",
+  "board-view-lead-time": "Dema radestkirinê",
+  "board-view-cycle-time": "Dema çerxê",
   "no-assignee": "Tê pêşkêşkirin tune",
   "no-label": "Etîket tune",
   "anonymized-user": "bikarhêner",

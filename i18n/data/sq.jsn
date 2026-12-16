@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ngarkesa e punës",
   "board-view-dashboard": "Paneli",
   "board-view-throughput-histogram": "Histogrami i kapacitetit",
+  "board-view-lead-time": "Koha e dorëzimit",
+  "board-view-cycle-time": "Koha e ciklit",
   "no-assignee": "Pa të caktuar",
   "no-label": "Pa etiketë",
   "anonymized-user": "përdorues",

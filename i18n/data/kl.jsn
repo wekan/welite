@@ -3252,6 +3252,8 @@
   "board-view-workload": "Suliassat oqimaassusii",
   "board-view-dashboard": "Nassuiaaffik",
   "board-view-throughput-histogram": "Suliaqartitsinermi nassuiaat",
+  "board-view-lead-time": "Nassiuinerup piffissaa",
+  "board-view-cycle-time": "Ataavartitsinermi piffissaq",
   "no-assignee": "Tunniussisimanngilaq",
   "no-label": "Nalunaaqutaq peqanngilaq",
   "anonymized-user": "atuisoq",

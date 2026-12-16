@@ -3252,6 +3252,8 @@
   "board-view-workload": "ڪم جو بار",
   "board-view-dashboard": "ڊيش بورڊ",
   "board-view-throughput-histogram": "پيداواريت هسٽوگرام",
+  "board-view-lead-time": "پهچائڻ جو وقت",
+  "board-view-cycle-time": "چڪر جو وقت",
   "no-assignee": "ڪوبه مقرر ٿيل نه آهي",
   "no-label": "ڪو به ليبل ناهي",
   "anonymized-user": "استعمال ڪندڙ",

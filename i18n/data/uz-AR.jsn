@@ -3252,6 +3252,8 @@
   "board-view-workload": "ایش یوکی",
   "board-view-dashboard": "باشقروو پانیلی",
   "board-view-throughput-histogram": "توگللنگن ایشلر سانی گیستاگرامّه‌سی",
+  "board-view-lead-time": "سۉراودن ییتکزی‌شگچه وقت",
+  "board-view-cycle-time": "ایشنی بجریش وقتی",
   "no-assignee": "وکیل یۉق",
   "no-label": "یارلیق یۉق",
   "anonymized-user": "فایدلنووچی",

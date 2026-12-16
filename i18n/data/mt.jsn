@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ammont ta' xogħol",
   "board-view-dashboard": "Pannell ta' kontroll",
   "board-view-throughput-histogram": "Istogramma tal-produttività",
+  "board-view-lead-time": "Ħin tal-kunsinna",
+  "board-view-cycle-time": "Ħin taċ-ċiklu",
   "no-assignee": "L-ebda assenjatarju",
   "no-label": "L-ebda tikketta",
   "anonymized-user": "utent",

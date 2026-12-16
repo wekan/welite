@@ -3252,6 +3252,8 @@
   "board-view-workload": "ጾር ስራሕ",
   "board-view-dashboard": "ዳሽቦርድ",
   "board-view-throughput-histogram": "ናይ ምህርታውነት ሂስቶግራም",
+  "board-view-lead-time": "ናይ ምብጻሕ ግዜ",
+  "board-view-cycle-time": "ናይ ዑደት ግዜ",
   "no-assignee": "ተመዳቢ የለን",
   "no-label": "ምልክት የለን",
   "anonymized-user": "ተጠቃሚ",

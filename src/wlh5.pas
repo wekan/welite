@@ -1125,9 +1125,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..27] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..29] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8284,6 +8284,14 @@ begin
       'WHERE p.boardId='+QuotedStr(BoardId)+' AND p.deletedAt IS NULL GROUP BY p.id,p.title) '+
       'SELECT title,total,done,total-done,round(100.0*done/total,1) AS percent FROM progress ORDER BY percent,title,id;'));
   if MatchStr(Chart,['burnup','burndown']) then Exit(BoardDailyBurnRows(Db,BoardId,Chart));
+  if MatchStr(Chart,['leadTime','cycleTime']) then
+    Exit(Db.Query('WITH completed AS (SELECT id,COALESCE(NULLIF(title,''''),id) AS title,'+
+      'julianday(createdAt) AS created,julianday(startAt) AS started,'+
+      'COALESCE(julianday(endAt),julianday(archivedAt)) AS done FROM cards '+
+      'WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+') '+
+      'SELECT title,strftime(''%Y-%m-%dT%H:%M:%fZ'',done),round(max(0,done-COALESCE(created,1721425.5)),2),'+
+      'round(max(0,done-COALESCE(started,created,1721425.5)),2) FROM completed '+
+      'WHERE done IS NOT NULL ORDER BY done,title,id;'));
   if Chart='throughputHistogram' then
     Exit(Db.Query('WITH completed AS (SELECT COALESCE(date(endAt),date(archivedAt)) AS done '+
       'FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+') '+
@@ -8337,7 +8345,8 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='throughputHistogram' then Result:=TWLRow.Create('board-view-throughput-histogram','cards')
+  if MatchStr(Chart,['leadTime','cycleTime']) then Result:=TWLRow.Create('card','completed','board-view-lead-time','board-view-cycle-time')
+  else if Chart='throughputHistogram' then Result:=TWLRow.Create('board-view-throughput-histogram','cards')
   else if Chart='dashboard' then Result:=TWLRow.Create('name','cards')
   else if Chart='burnup' then Result:=TWLRow.Create('date','Total','completed')
   else if Chart='burndown' then Result:=TWLRow.Create('date','board-view-burndown','Ideal')
@@ -8391,6 +8400,8 @@ begin
     if MatchStr(View,['burndown','burnup']) then Chart:=View;
     if View='dashboard' then Chart:='dashboard';
     if View='throughput-histogram' then Chart:='throughputHistogram';
+    if View='lead-time' then Chart:='leadTime';
+    if View='cycle-time' then Chart:='cycleTime';
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8412,7 +8423,7 @@ begin
       Column:=4;
       First:=0;
     end
-    else if MatchStr(Chart,['averageAge','timeInList']) then Column:=2
+    else if MatchStr(Chart,['averageAge','timeInList','leadTime']) then Column:=2
     else if not MatchStr(Chart,['throughputRun','dueDatePerformance','workload','burndown','burnup','throughputHistogram']) then Column:=3;
   end;
   Heatmap:=Chart='activityHeatmap';
@@ -10570,7 +10581,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..27] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3);
+  const GroupOf:array[0..29] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3);
     GroupKeys:array[0..4] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum',
       'board-view-group-flow','board-view-group-overview');
     GroupLabels:array[0..4] of string=('Board','Calendar and time','Scrum','Kanban flow','Overview');
@@ -10705,7 +10716,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11560,7 +11571,13 @@ begin
       IfThen(FlowView and (SelectedView='dashboard'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-throughput-histogram-view" href="'+ViewLink('throughput-histogram')+
       '"><i class="fa fa-bar-chart"></i> '+E(Words.Text('board-view-throughput-histogram','Throughput Histogram'))+
-      IfThen(FlowView and (SelectedView='throughput-histogram'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='throughput-histogram'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-lead-time-view" href="'+ViewLink('lead-time')+
+      '"><i class="fa fa-clock-o"></i> '+E(Words.Text('board-view-lead-time','Lead Time'))+
+      IfThen(FlowView and (SelectedView='lead-time'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-cycle-time-view" href="'+ViewLink('cycle-time')+
+      '"><i class="fa fa-clock-o"></i> '+E(Words.Text('board-view-cycle-time','Cycle Time'))+
+      IfThen(FlowView and (SelectedView='cycle-time'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Сарбории кор",
   "board-view-dashboard": "Панел",
   "board-view-throughput-histogram": "Гистограммаи тавонои",
+  "board-view-lead-time": "Вақти таҳвил",
+  "board-view-cycle-time": "Вақти давра",
   "no-assignee": "Таъингардида нест",
   "no-label": "Тамға нест",
   "anonymized-user": "корбар",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Karga di trabou",
   "board-view-dashboard": "Dashboard (gráfiko)",
   "board-view-throughput-histogram": "Histograma di produktividat",
+  "board-view-lead-time": "Tempu di entrega",
+  "board-view-cycle-time": "Tempu di siklo",
   "no-assignee": "Sin asigná",
   "no-label": "Sin etiketa",
   "anonymized-user": "Usuario",

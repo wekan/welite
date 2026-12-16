@@ -3252,6 +3252,8 @@
   "board-view-workload": "作業負荷",
   "board-view-dashboard": "ダッシュボード",
   "board-view-throughput-histogram": "スループットヒストグラム",
+  "board-view-lead-time": "リードタイム",
+  "board-view-cycle-time": "サイクルタイム",
   "no-assignee": "担当者なし",
   "no-label": "ラベルなし",
   "anonymized-user": "ユーザー",

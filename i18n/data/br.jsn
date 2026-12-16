@@ -3252,6 +3252,8 @@
   "board-view-workload": "Karg labour",
   "board-view-dashboard": "Taolenn-stur",
   "board-view-throughput-histogram": "Histogramm live embann",
+  "board-view-lead-time": "Amzer livreañ",
+  "board-view-cycle-time": "Amzer kelc'h",
   "no-assignee": "Den ebet deverket",
   "no-label": "Nikun tikedenn",
   "anonymized-user": "implijer",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Umthwalo womsebenzi",
   "board-view-dashboard": "Ibhodi lokulandelela",
   "board-view-throughput-histogram": "Ihistogramu yomsebenzi oqediweyo",
+  "board-view-lead-time": "Isikhathi sokuletha",
+  "board-view-cycle-time": "Isikhathi somjikelezo",
   "no-assignee": "Akuna owabelwe",
   "no-label": "Akuna ithegi",
   "anonymized-user": "umsebenzisi",

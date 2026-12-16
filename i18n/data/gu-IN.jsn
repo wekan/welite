@@ -3252,6 +3252,8 @@
   "board-view-workload": "કાર્યભાર",
   "board-view-dashboard": "ડેશબોર્ડ",
   "board-view-throughput-histogram": "થ્રુપુટ હિસ્ટોગ્રામ",
+  "board-view-lead-time": "વિતરણ સમય",
+  "board-view-cycle-time": "ચક્ર સમય",
   "no-assignee": "કોઈ સોંપણી કરનાર નથી",
   "no-label": "કોઈ લેબલ નથી",
   "anonymized-user": "વપરાશકર્તા",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Hevi bilong wok",
   "board-view-dashboard": "Dashboard (piksa)",
   "board-view-throughput-histogram": "Piksa bilong autput",
+  "board-view-lead-time": "Taim bilong salim",
+  "board-view-cycle-time": "Taim bilong sakel",
   "no-assignee": "I no gat man i asainim",
   "no-label": "I no gat lebel",
   "anonymized-user": "Yusa",

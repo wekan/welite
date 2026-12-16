@@ -3252,6 +3252,8 @@
   "board-view-workload": "Laad obbyr",
   "board-view-dashboard": "Claare-stiurey",
   "board-view-throughput-histogram": "Histogram cur-magh",
+  "board-view-lead-time": "Traa lhiettalys",
+  "board-view-cycle-time": "Traa yn chylch",
   "no-assignee": "Gyn eiyrtys",
   "no-label": "Gyn lipperagh",
   "anonymized-user": "ymmydeyr",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ndzwalo wa ntirho",
   "board-view-dashboard": "Bodo ya vulawuri",
   "board-view-throughput-histogram": "Histogiramu ya vuhumelerisi",
+  "board-view-lead-time": "Nkarhi wo yisa",
+  "board-view-cycle-time": "Nkarhi wa rhendzo",
   "no-assignee": "A ku na loyi a nyikiweke",
   "no-label": "A ku na xikombiso",
   "anonymized-user": "mutirhisi",

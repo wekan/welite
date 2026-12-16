@@ -3252,6 +3252,8 @@
   "board-view-workload": "Carreco 'e fatica",
   "board-view-dashboard": "Cruscotto",
   "board-view-throughput-histogram": "Istogramma 'e rendimento",
+  "board-view-lead-time": "Tiempo 'e consegna",
+  "board-view-cycle-time": "Tiempo 'e ciclo",
   "no-assignee": "Nisciuno assignato",
   "no-label": "Nisciuna etichetta",
   "anonymized-user": "utente",

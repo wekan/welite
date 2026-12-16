@@ -3252,6 +3252,8 @@
   "board-view-workload": "Onus laboris",
   "board-view-dashboard": "Tabula",
   "board-view-throughput-histogram": "Histogramma effectus",
+  "board-view-lead-time": "Tempus deliverandi",
+  "board-view-cycle-time": "Tempus cycli",
   "no-assignee": "Nemo assignatus",
   "no-label": "Nullum titulus",
   "anonymized-user": "usor",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Charge de travail",
   "board-view-dashboard": "Tableau de bord",
   "board-view-throughput-histogram": "Histogramme de débit",
+  "board-view-lead-time": "Délai de livraison",
+  "board-view-cycle-time": "Temps de cycle",
   "no-assignee": "Pas d'intervenant",
   "no-label": "Aucune étiquette",
   "anonymized-user": "utilisateur",

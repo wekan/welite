@@ -3252,6 +3252,8 @@
   "board-view-workload": "باری کار",
   "board-view-dashboard": "داشبۆرد",
   "board-view-throughput-histogram": "هیستۆگرامی بەرهەمهێنان",
+  "board-view-lead-time": "کاتی گەیاندن",
+  "board-view-cycle-time": "کاتی سووڕ",
   "no-assignee": "ئەرکدار نییە",
   "no-label": "لەیبڵ نییە",
   "anonymized-user": "بەکارهێنەر",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ажалай дааса",
   "board-view-dashboard": "Панель",
   "board-view-throughput-histogram": "Гарасын гистограмма",
+  "board-view-lead-time": "Хүргэлгын саг",
+  "board-view-cycle-time": "Циклын саг",
   "no-assignee": "Онгойлогдоогүй",
   "no-label": "Тэмдэг угы",
   "anonymized-user": "хэрэглэгчэ",

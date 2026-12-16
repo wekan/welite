@@ -3252,6 +3252,8 @@
   "board-view-workload": "ጾር ዕዮ",
   "board-view-dashboard": "ዳሽቦርድ",
   "board-view-throughput-histogram": "ናይ ምህርታውነት ሂስቶግራም",
+  "board-view-lead-time": "ናይ ምብጻሕ ወቅት",
+  "board-view-cycle-time": "ናይ ዑደት ወቅት",
   "no-assignee": "ዘይተመደበ",
   "no-label": "መለለዪ የብሉን",
   "anonymized-user": "መትነፍዓይ",

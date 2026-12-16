@@ -3252,6 +3252,8 @@
   "board-view-workload": "Beban Kerja",
   "board-view-dashboard": "Papan Pemuka",
   "board-view-throughput-histogram": "Histogram Truput",
+  "board-view-lead-time": "Masa Penghantaran",
+  "board-view-cycle-time": "Masa Kitaran",
   "no-assignee": "tiada penerima tugas",
   "no-label": "tiada label",
   "anonymized-user": "pengguna",

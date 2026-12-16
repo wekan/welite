@@ -3252,6 +3252,8 @@
   "board-view-workload": "အလုပ်ဝန်",
   "board-view-dashboard": "ဒက်ရှ်ဘုတ်",
   "board-view-throughput-histogram": "ထုတ်လုပ်နှုန်း ဟစ်စတိုဂရမ်",
+  "board-view-lead-time": "ပေးပို့ချိန်",
+  "board-view-cycle-time": "ကွင်းဆက်ချိန်",
   "no-assignee": "တာဝန်ပေးထားသူ မရှိ",
   "no-label": "လေဘယ် မရှိ",
   "anonymized-user": "အသုံးပြုသူ",

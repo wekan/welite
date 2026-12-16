@@ -3252,6 +3252,8 @@
   "board-view-workload": "Karg ober",
   "board-view-dashboard": "Skwithlen",
   "board-view-throughput-histogram": "Histogram dascorrans",
+  "board-view-lead-time": "Termyn daskorr",
+  "board-view-cycle-time": "Termyn kylghyek",
   "no-assignee": "Nagen ennodhys",
   "no-label": "Nagen scrif-nod",
   "anonymized-user": "devnydhyer",

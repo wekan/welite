@@ -3252,6 +3252,8 @@
   "board-view-workload": "Үлэ ыйааһына",
   "board-view-dashboard": "Панель",
   "board-view-throughput-histogram": "Ситимэ гистограмма",
+  "board-view-lead-time": "Тиэрдии кэмэ",
+  "board-view-cycle-time": "Цикл кэмэ",
   "no-assignee": "Анаарыллыбатах",
   "no-label": "Бэлиэ суох",
   "anonymized-user": "киһи",

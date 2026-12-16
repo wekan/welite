@@ -3252,6 +3252,8 @@
   "board-view-workload": "ภาระงาน",
   "board-view-dashboard": "แดชบอร์ด",
   "board-view-throughput-histogram": "ฮิสโตแกรมปริมาณงาน",
+  "board-view-lead-time": "เวลานำส่ง",
+  "board-view-cycle-time": "เวลาต่อรอบ",
   "no-assignee": "ไม่มีผู้รับผิดชอบ",
   "no-label": "ไม่มีฉลาก",
   "anonymized-user": "ผู้ใช้",

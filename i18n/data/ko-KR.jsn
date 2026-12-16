@@ -3252,6 +3252,8 @@
   "board-view-workload": "작업량",
   "board-view-dashboard": "대시보드",
   "board-view-throughput-histogram": "처리량 히스토그램",
+  "board-view-lead-time": "리드 타임",
+  "board-view-cycle-time": "사이클 타임",
   "no-assignee": "확인자 없음",
   "no-label": "라벨 없음",
   "anonymized-user": "사용자",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "עומס עבודה",
   "board-view-dashboard": "לוח בקרה",
   "board-view-throughput-histogram": "היסטוגרמת תפוקה",
+  "board-view-lead-time": "זמן אספקה",
+  "board-view-cycle-time": "זמן מחזור",
   "no-assignee": "אין אחראי",
   "no-label": "אין תווית",
   "anonymized-user": "משתמש",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Աշխատանքային ծանրաբեռնվածություն",
   "board-view-dashboard": "Վահանակ",
   "board-view-throughput-histogram": "Թողունակության հիստոգրամ",
+  "board-view-lead-time": "Առաքման ժամանակ",
+  "board-view-cycle-time": "Ցիկլի ժամանակ",
   "no-assignee": "Ոչ մի հանձնարարական",
   "no-label": "Ոչ մի պիտակ",
   "anonymized-user": "օգտագործող",

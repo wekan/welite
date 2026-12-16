@@ -3252,6 +3252,8 @@
   "board-view-workload": "Tembiapo pohýi",
   "board-view-dashboard": "Myatãha",
   "board-view-throughput-histogram": "Ojejapo rechauka",
+  "board-view-lead-time": "Mymba ára",
+  "board-view-cycle-time": "Jehasa ára",
   "no-assignee": "Ndaipóri omeʼẽva",
   "no-label": "Ndaipóri techaukaha",
   "anonymized-user": "puruhára",

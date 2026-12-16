@@ -3252,6 +3252,8 @@
   "board-view-workload": "Dami ng Trabaho",
   "board-view-dashboard": "Dashboard (tsart)",
   "board-view-throughput-histogram": "Histogram ng Throughput",
+  "board-view-lead-time": "Oras ng Paghahatid",
+  "board-view-cycle-time": "Oras ng Siklo",
   "no-assignee": "Walang naitalaga",
   "no-label": "Walang label",
   "anonymized-user": "gumagamit",

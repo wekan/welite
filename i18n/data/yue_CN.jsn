@@ -3252,6 +3252,8 @@
   "board-view-workload": "工作量",
   "board-view-dashboard": "儀表板",
   "board-view-throughput-histogram": "產出直方圖",
+  "board-view-lead-time": "交付週期",
+  "board-view-cycle-time": "週期時間",
   "no-assignee": "無受讓人",
   "no-label": "無標籤",
   "anonymized-user": "使用者",

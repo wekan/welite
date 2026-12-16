@@ -3252,6 +3252,8 @@
   "board-view-workload": "Umthwalo womsebenzi",
   "board-view-dashboard": "Ibhodi yolawulo",
   "board-view-throughput-histogram": "I-histogram yemveliso",
+  "board-view-lead-time": "Ixesha lokuhanjiswa",
+  "board-view-cycle-time": "Ixesha lomjikelo",
   "no-assignee": "Akukho mntu wabelweyo",
   "no-label": "Akukho ileyibhile",
   "anonymized-user": "umsebenzisi",

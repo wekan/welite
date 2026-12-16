@@ -3252,6 +3252,8 @@
   "board-view-workload": "Muhwalo wa mushumo",
   "board-view-dashboard": "Bodo ya vhulanguli",
   "board-view-throughput-histogram": "Histogram ya mbuelo",
+  "board-view-lead-time": "Tshifhinga tsha u swikisa",
+  "board-view-cycle-time": "Tshifhinga tsha tshiimo",
   "no-assignee": "A hu na o avhelwaho",
   "no-label": "A hu na ḽeibuḽu",
   "anonymized-user": "mushumisi",

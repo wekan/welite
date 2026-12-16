@@ -3252,6 +3252,8 @@
   "board-view-workload": "Khối lượng công việc",
   "board-view-dashboard": "Bảng điều khiển",
   "board-view-throughput-histogram": "Biểu đồ thông lượng",
+  "board-view-lead-time": "Thời gian giao hàng",
+  "board-view-cycle-time": "Thời gian chu kỳ",
   "no-assignee": "Không có người được giao",
   "no-label": "Không có nhãn",
   "anonymized-user": "người dùng",

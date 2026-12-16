@@ -3252,6 +3252,8 @@
   "board-view-workload": "بار کاری",
   "board-view-dashboard": "داشبورد",
   "board-view-throughput-histogram": "هیستوگرام توان عملیاتی",
+  "board-view-lead-time": "زمان تحویل",
+  "board-view-cycle-time": "زمان چرخه",
   "no-assignee": "منتصب‌نشده",
   "no-label": "بدون لیبل",
   "anonymized-user": "کاربر",

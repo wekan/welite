@@ -3194,6 +3194,8 @@
   "board-view-workload": "Càrrega de treball",
   "board-view-dashboard": "Tauler",
   "board-view-throughput-histogram": "Histograma de rendiment",
+  "board-view-lead-time": "Temps d'entrega",
+  "board-view-cycle-time": "Temps de cicle",
   "no-assignee": "Cap cessionari",
   "no-label": "Sense etiqueta",
   "anonymized-user": "usuari",

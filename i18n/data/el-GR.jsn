@@ -3252,6 +3252,8 @@
   "board-view-workload": "Φόρτος εργασίας",
   "board-view-dashboard": "Πίνακας ελέγχου",
   "board-view-throughput-histogram": "Ιστόγραμμα ρυθμού απόδοσης",
+  "board-view-lead-time": "Χρόνος παράδοσης",
+  "board-view-cycle-time": "Χρόνος κύκλου",
   "no-assignee": "Κανένας ανατεθείς",
   "no-label": "Καμμία ετικέτα",
   "anonymized-user": "χρήστης",

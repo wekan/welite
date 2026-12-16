@@ -3252,6 +3252,8 @@
   "board-view-workload": "Darba slodze",
   "board-view-dashboard": "Panelis",
   "board-view-throughput-histogram": "Caurlaidības histogramma",
+  "board-view-lead-time": "Piegādes laiks",
+  "board-view-cycle-time": "Cikla laiks",
   "no-assignee": "Nav atbildīgā",
   "no-label": "Nav birkas",
   "anonymized-user": "lietotājs",

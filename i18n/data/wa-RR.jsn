@@ -3252,6 +3252,8 @@
   "board-view-workload": "Kabug-at han buruhaton",
   "board-view-dashboard": "Panel han kabug-osan nga impormasyon",
   "board-view-throughput-histogram": "Histograma han mga natapos nga buruhaton",
+  "board-view-lead-time": "Kadugayon tikang ha paghangyo tubtob ha pagtapos",
+  "board-view-cycle-time": "Kadugayon han siklo",
   "no-assignee": "Waray gin-asignaran",
   "no-label": "Waray label",
   "anonymized-user": "gumaramit",

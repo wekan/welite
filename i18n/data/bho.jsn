@@ -3252,6 +3252,8 @@
   "board-view-workload": "काम के बोझ",
   "board-view-dashboard": "डैशबोर्ड",
   "board-view-throughput-histogram": "थ्रूपुट हिस्टोग्राम",
+  "board-view-lead-time": "डिलीवरी समय",
+  "board-view-cycle-time": "चक्र समय",
   "no-assignee": "कवनो नियुक्त ना",
   "no-label": "कवनो लेबल ना",
   "anonymized-user": "उपयोगकर्ता",

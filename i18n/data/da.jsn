@@ -3252,6 +3252,8 @@
   "board-view-workload": "Arbejdsbyrde",
   "board-view-dashboard": "Dashboard (-diagram)",
   "board-view-throughput-histogram": "Gennemløbshistogram",
+  "board-view-lead-time": "Leveringstid",
+  "board-view-cycle-time": "Cyklustid",
   "no-assignee": "Utildelt",
   "no-label": "Ingen etikette",
   "anonymized-user": "bruger",

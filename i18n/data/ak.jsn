@@ -3252,6 +3252,8 @@
   "board-view-workload": "Adwuma a ɛdɔɔso",
   "board-view-dashboard": "Dashboard (nhwɛso)",
   "board-view-throughput-histogram": "Nnwuma pii ho mfonini",
+  "board-view-lead-time": "Fagbɔ berɛ",
+  "board-view-cycle-time": "Ntwaho berɛ",
   "no-assignee": "Obiara nnyɛ",
   "no-label": "Agyirae biara nni hɔ",
   "anonymized-user": "ɔdefo",

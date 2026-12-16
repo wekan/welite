@@ -3252,6 +3252,8 @@
   "board-view-workload": "Doole golle",
   "board-view-dashboard": "Tablo",
   "board-view-throughput-histogram": "Nataal cuɓal",
+  "board-view-lead-time": "Saanga yeggingol",
+  "board-view-cycle-time": "Saanga cakugol",
   "no-assignee": "Alaa on newnaaɗo",
   "no-label": "Alaa maandeeji",
   "anonymized-user": "kuutoro",

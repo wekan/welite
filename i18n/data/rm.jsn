@@ -3252,6 +3252,8 @@
   "board-view-workload": "Chargia da lavur",
   "board-view-dashboard": "Survista",
   "board-view-throughput-histogram": "Histogram da prestaziun",
+  "board-view-lead-time": "Temp da furniziun",
+  "board-view-cycle-time": "Temp da ciclus",
   "no-assignee": "Nagina persuna incumbensada",
   "no-label": "Nagina etichetta",
   "anonymized-user": "utent",

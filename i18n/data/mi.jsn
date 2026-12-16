@@ -3252,6 +3252,8 @@
   "board-view-workload": "Taumaha mahi",
   "board-view-dashboard": "Papa mana",
   "board-view-throughput-histogram": "Whakaahua putanga",
+  "board-view-lead-time": "Wā tukunga",
+  "board-view-cycle-time": "Wā huringa",
   "no-assignee": "Kāore he kaiwhakarite",
   "no-label": "Kāore he tapanga",
   "anonymized-user": "kaiwhakamahi",

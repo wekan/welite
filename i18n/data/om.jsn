@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ba'aa hojii",
   "board-view-dashboard": "Dashboard (jaantus)",
   "board-view-throughput-histogram": "Histogram-ka Wax-soo-saarka",
+  "board-view-lead-time": "Waqtiga Gaarsiinta",
+  "board-view-cycle-time": "Waqtiga Wareega",
   "no-assignee": "Namni ramadame hin jiru",
   "no-label": "Mallattoon hin jiru",
   "anonymized-user": "fayyadamaa",

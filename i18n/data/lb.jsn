@@ -3252,6 +3252,8 @@
   "board-view-workload": "Aarbechtslaascht",
   "board-view-dashboard": "Iwwersiicht",
   "board-view-throughput-histogram": "Duerchsatz-Histogramm",
+  "board-view-lead-time": "Liwwerzäit",
+  "board-view-cycle-time": "Zyklusdauer",
   "no-assignee": "Keen zougewisen",
   "no-label": "Keng Etikett",
   "anonymized-user": "Benotzer",

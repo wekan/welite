@@ -3252,6 +3252,8 @@
   "board-view-workload": "Kuchuluka kwa ntchito",
   "board-view-dashboard": "Dashboard (chati)",
   "board-view-throughput-histogram": "Histogram ya zotulutsa",
+  "board-view-lead-time": "Nthawi yopereka",
+  "board-view-cycle-time": "Nthawi ya kuzungulira",
   "no-assignee": "Palibe wopatsidwa ntchito",
   "no-label": "Palibe chizindikiro",
   "anonymized-user": "wogwiritsa",

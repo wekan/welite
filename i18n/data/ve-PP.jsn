@@ -3252,6 +3252,8 @@
   "board-view-workload": "Radon kandmine",
   "board-view-dashboard": "Kacundlaud",
   "board-view-throughput-histogram": "Läbipästandan gistogramm",
+  "board-view-lead-time": "Antandan aig",
+  "board-view-cycle-time": "Ciklan aig",
   "no-assignee": "Märitud kävutajad ei ole",
   "no-label": "Znamad ei ole",
   "anonymized-user": "Kävutai",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Tequiyotl",
   "board-view-dashboard": "Tlanextilli",
   "board-view-throughput-histogram": "Ixiptlayotl tlachihualiztli",
+  "board-view-lead-time": "Tonalli tetitlaniliztli",
+  "board-view-cycle-time": "Tonalli ilhuiyotl",
   "no-assignee": "Ayak akin motlanahuatilia",
   "no-label": "Ayak tlaixiptla",
   "anonymized-user": "tlacatl",

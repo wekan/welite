@@ -3252,6 +3252,8 @@
   "board-view-workload": "Robòtné òbcążenié",
   "board-view-dashboard": "Panel",
   "board-view-throughput-histogram": "Histogram wëdajnotë",
+  "board-view-lead-time": "Czas dostôwë",
+  "board-view-cycle-time": "Czas cyklu",
   "no-assignee": "Bez przëdzelonégò",
   "no-label": "Bez etiketë",
   "anonymized-user": "brëkòwnik",

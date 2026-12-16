@@ -3252,6 +3252,8 @@
   "board-view-workload": "Lan-karga",
   "board-view-dashboard": "Panela",
   "board-view-throughput-histogram": "Errendimenduaren histograma",
+  "board-view-lead-time": "Entrega denbora",
+  "board-view-cycle-time": "Zikloaren denbora",
   "no-assignee": "Esleitu gabe",
   "no-label": "Etiketarik ez",
   "anonymized-user": "erabiltzailea",

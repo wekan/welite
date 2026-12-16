@@ -3252,6 +3252,8 @@
   "board-view-workload": "Irnaqaw q'ipi",
   "board-view-dashboard": "Uñstayaña",
   "board-view-throughput-histogram": "Lurawin uñstayäwipa",
+  "board-view-lead-time": "Apayaña pacha",
+  "board-view-cycle-time": "Muyu pacha",
   "no-assignee": "Jan churiñataki",
   "no-label": "Jan uñstawi",
   "anonymized-user": "apnaqiri",

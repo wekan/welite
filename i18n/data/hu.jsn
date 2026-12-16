@@ -3252,6 +3252,8 @@
   "board-view-workload": "Munkaterhelés",
   "board-view-dashboard": "Irányítópult",
   "board-view-throughput-histogram": "Átbocsátási hisztogram",
+  "board-view-lead-time": "Átfutási idő",
+  "board-view-cycle-time": "Ciklusidő",
   "no-assignee": "Nincs hozzárendelt",
   "no-label": "Nincs címke",
   "anonymized-user": "Felhasználó",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "אַרבעט־לאַסט",
   "board-view-dashboard": "דאַשבאָרד",
   "board-view-throughput-histogram": "פּראָדוקטיוויטעט היסטאָגראַם",
+  "board-view-lead-time": "ליפֿערונג צײַט",
+  "board-view-cycle-time": "ציקל צײַט",
   "no-assignee": "ניט קיין אָנגעשטעלטער",
   "no-label": "קיין פירמע",
   "anonymized-user": "באַניצער",

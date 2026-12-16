@@ -3252,6 +3252,8 @@
   "board-view-workload": "Werklading",
   "board-view-dashboard": "Paneelbord",
   "board-view-throughput-histogram": "Deurset-histogram",
+  "board-view-lead-time": "Lewertyd",
+  "board-view-cycle-time": "Sikluslyd",
   "no-assignee": "Geen gevolmagtigde nie",
   "no-label": "Geen etiket nie",
   "anonymized-user": "gebruiker",

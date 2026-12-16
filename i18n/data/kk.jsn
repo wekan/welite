@@ -3252,6 +3252,8 @@
   "board-view-workload": "Жүктеме",
   "board-view-dashboard": "Тақта",
   "board-view-throughput-histogram": "Өткізу қабілеті гистограммасы",
+  "board-view-lead-time": "Жеткізу уақыты",
+  "board-view-cycle-time": "Цикл уақыты",
   "no-assignee": "Тағайындалмаған",
   "no-label": "Белгі жоқ",
   "anonymized-user": "пайдаланушы",

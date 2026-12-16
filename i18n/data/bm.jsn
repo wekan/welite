@@ -3252,6 +3252,8 @@
   "board-view-workload": "Baara doni",
   "board-view-dashboard": "Kunnafoniso",
   "board-view-throughput-histogram": "Bɔfɛnw jateminɛ",
+  "board-view-lead-time": "Dilali waati",
+  "board-view-cycle-time": "Waati kabakoro",
   "no-assignee": "Mɔgɔ si tɛ",
   "no-label": "Taamasyɛn si tɛ",
   "anonymized-user": "baarakɛla",

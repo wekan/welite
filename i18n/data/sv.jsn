@@ -3252,6 +3252,8 @@
   "board-view-workload": "Arbetsbelastning",
   "board-view-dashboard": "Instrumentpanel",
   "board-view-throughput-histogram": "Genomströmningshistogram",
+  "board-view-lead-time": "Ledtid",
+  "board-view-cycle-time": "Cykeltid",
   "no-assignee": "Inte tilldelad",
   "no-label": "Ingen etikett",
   "anonymized-user": "användare",

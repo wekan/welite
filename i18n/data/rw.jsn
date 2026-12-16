@@ -3252,6 +3252,8 @@
   "board-view-workload": "Umutwaro w'akazi",
   "board-view-dashboard": "Ikibaho",
   "board-view-throughput-histogram": "Igishushanyo cy'umusaruro",
+  "board-view-lead-time": "Igihe cyo gutanga",
+  "board-view-cycle-time": "Igihe cy'umuzenguruko",
   "no-assignee": "Nta washinzwe",
   "no-label": "Nta kimenyetso",
   "anonymized-user": "ukoresha",

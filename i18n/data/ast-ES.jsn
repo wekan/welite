@@ -3252,6 +3252,8 @@
   "board-view-workload": "Carga de trabayu",
   "board-view-dashboard": "Panel",
   "board-view-throughput-histogram": "Histograma de rindimientu",
+  "board-view-lead-time": "Tiempu d'entrega",
+  "board-view-cycle-time": "Tiempu de ciclu",
   "no-assignee": "Ensin asignar",
   "no-label": "Ensin etiqueta",
   "anonymized-user": "Usuario",

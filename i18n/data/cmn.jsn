@@ -3252,6 +3252,8 @@
   "board-view-workload": "工作负载",
   "board-view-dashboard": "仪表盘",
   "board-view-throughput-histogram": "吞吐量直方图",
+  "board-view-lead-time": "交付周期",
+  "board-view-cycle-time": "周期时间",
   "no-assignee": "无受让人",
   "no-label": "无标签",
   "anonymized-user": "用户",

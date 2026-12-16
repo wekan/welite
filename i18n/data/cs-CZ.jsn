@@ -3252,6 +3252,8 @@
   "board-view-workload": "Pracovní zátěž",
   "board-view-dashboard": "Přehled",
   "board-view-throughput-histogram": "Histogram průtoku",
+  "board-view-lead-time": "Doba dodání",
+  "board-view-cycle-time": "Doba cyklu",
   "no-assignee": "Bez řešitele",
   "no-label": "Žádný štítek",
   "anonymized-user": "uživatel",

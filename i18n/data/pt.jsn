@@ -3252,6 +3252,8 @@
   "board-view-workload": "Carga de trabalho",
   "board-view-dashboard": "Painel",
   "board-view-throughput-histogram": "Histograma de rendimento",
+  "board-view-lead-time": "Tempo de entrega",
+  "board-view-cycle-time": "Tempo de ciclo",
   "no-assignee": "Sem responsável",
   "no-label": "Sem etiquetas",
   "anonymized-user": "utilizador",

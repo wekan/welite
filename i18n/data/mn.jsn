@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ачаалал",
   "board-view-dashboard": "Хяналтын самбар",
   "board-view-throughput-histogram": "Гүйцэтгэлийн гистограм",
+  "board-view-lead-time": "Хүргэх хугацаа",
+  "board-view-cycle-time": "Мөчлөгийн хугацаа",
   "no-assignee": "Хариуцагч байхгүй",
   "no-label": "Шошго байхгүй",
   "anonymized-user": "хэрэглэгч",

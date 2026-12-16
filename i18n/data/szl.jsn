@@ -3252,6 +3252,8 @@
   "board-view-workload": "Obciōnżynie robotōm",
   "board-view-dashboard": "Panel",
   "board-view-throughput-histogram": "Histogram wydajności",
+  "board-view-lead-time": "Czas dostawy",
+  "board-view-cycle-time": "Czas cyklu",
   "no-assignee": "Bez przipisanygo",
   "no-label": "Bez etyknety",
   "anonymized-user": "używŏcz",

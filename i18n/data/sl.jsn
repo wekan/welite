@@ -3252,6 +3252,8 @@
   "board-view-workload": "Obremenitev",
   "board-view-dashboard": "Nadzorna plošča",
   "board-view-throughput-histogram": "Histogram pretočnosti",
+  "board-view-lead-time": "Čas izvedbe",
+  "board-view-cycle-time": "Čas cikla",
   "no-assignee": "Brez zadolženega uporabnika",
   "no-label": "Brez oznake",
   "anonymized-user": "uporabnik",

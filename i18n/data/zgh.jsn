@@ -3252,6 +3252,8 @@
   "board-view-workload": "ⵜⴰⵥⴰⵢⵜ ⵏ ⵜⵡⵓⵔⵉ",
   "board-view-dashboard": "ⴰⴼⵉⵢⵢⴰⵛ",
   "board-view-throughput-histogram": "ⴰⵙⵏⴻⵖⵍⴰⴼ ⵏ ⵓⵙⵓⴼⵖ",
+  "board-view-lead-time": "ⴰⴽⵓⴷ ⵏ ⵓⵣⵏ",
+  "board-view-cycle-time": "ⴰⴽⵓⴷ ⵏ ⵓⵎⵢⴰⵡⴰⴹ",
   "no-assignee": "ⵓⵔ ⵉⵍⵍⵉ ⵓⴼⴳⴰⵏ ⵉ ⵎⵉ ⵜⵜⵓⴼⴽⴰ ⵜⴰⴽⴰⵕⴹⴰ",
   "no-label": "ⵓⵔ ⵉⵍⵍⵉ ⵓⵔⵛⵓⵎ",
   "anonymized-user": "ⴰⵏⵙⵙⵎⵔⵙ",

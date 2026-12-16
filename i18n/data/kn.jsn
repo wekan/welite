@@ -3252,6 +3252,8 @@
   "board-view-workload": "ಕೆಲಸದ ಹೊರೆ",
   "board-view-dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
   "board-view-throughput-histogram": "ಉತ್ಪಾದಕತೆ ಹಿಸ್ಟೋಗ್ರಾಮ್",
+  "board-view-lead-time": "ವಿತರಣಾ ಸಮಯ",
+  "board-view-cycle-time": "ಚಕ್ರ ಸಮಯ",
   "no-assignee": "ನಿಯೋಜಿತರಿಲ್ಲ",
   "no-label": "ಲೇಬಲ್ ಇಲ್ಲ",
   "anonymized-user": "ಬಳಕೆದಾರ",

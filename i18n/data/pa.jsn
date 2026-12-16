@@ -3252,6 +3252,8 @@
   "board-view-workload": "ਕੰਮ ਦਾ ਬੋਝ",
   "board-view-dashboard": "ਡੈਸ਼ਬੋਰਡ",
   "board-view-throughput-histogram": "ਥ੍ਰੂਪੁੱਟ ਹਿਸਟੋਗ੍ਰਾਮ",
+  "board-view-lead-time": "ਸਪਲਾਈ ਸਮਾਂ",
+  "board-view-cycle-time": "ਚੱਕਰ ਸਮਾਂ",
   "no-assignee": "ਕੋਈ ਸਪੁਰਦਗੀ ਵਾਲਾ ਨਹੀਂ",
   "no-label": "ਕੋਈ ਲੇਬਲ ਨਹੀਂ",
   "anonymized-user": "ਉਪਭੋਗਤਾ",

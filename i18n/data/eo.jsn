@@ -3252,6 +3252,8 @@
   "board-view-workload": "Laborŝarĝo",
   "board-view-dashboard": "Panelo",
   "board-view-throughput-histogram": "Trapasa histogramo",
+  "board-view-lead-time": "Liverdaŭro",
+  "board-view-cycle-time": "Cikla tempo",
   "no-assignee": "Neniu asignito",
   "no-label": "Nenia etikedo",
   "anonymized-user": "uzanto",

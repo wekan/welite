@@ -3252,6 +3252,8 @@
   "board-view-workload": "Wurkdruk",
   "board-view-dashboard": "Dashboard (diagram)",
   "board-view-throughput-histogram": "Trochfierhistogram",
+  "board-view-lead-time": "Trochrinnenstiid",
+  "board-view-cycle-time": "Cyklustiid",
   "no-assignee": "Gjin assignee",
   "no-label": "Gjin label",
   "anonymized-user": "brûker",

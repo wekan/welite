@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ualach oibre",
   "board-view-dashboard": "Painéal",
   "board-view-throughput-histogram": "Histeagram tréchur",
+  "board-view-lead-time": "Am seachadta",
+  "board-view-cycle-time": "Am timthrialla",
   "no-assignee": "Gan sannadh",
   "no-label": "Gan lipéad",
   "anonymized-user": "úsáideoir",

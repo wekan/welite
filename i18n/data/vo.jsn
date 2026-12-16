@@ -3252,6 +3252,8 @@
   "board-view-workload": "Vobafled",
   "board-view-dashboard": "Kontrolapad",
   "board-view-throughput-histogram": "Bilüd pladüla",
+  "board-view-lead-time": "Tim gebona",
+  "board-view-cycle-time": "Tim zikla",
   "no-assignee": "Geban pejonidüköl nonik",
   "no-label": "Ninädapenäd nonik",
   "anonymized-user": "Geban",

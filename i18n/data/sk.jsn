@@ -3252,6 +3252,8 @@
   "board-view-workload": "Pracovné zaťaženie",
   "board-view-dashboard": "Prehľad",
   "board-view-throughput-histogram": "Histogram priepustnosti",
+  "board-view-lead-time": "Dodacia doba",
+  "board-view-cycle-time": "Čas cyklu",
   "no-assignee": "Bez riešiteľa",
   "no-label": "Žiadny štítok",
   "anonymized-user": "používateľ",

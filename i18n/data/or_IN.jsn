@@ -3252,6 +3252,8 @@
   "board-view-workload": "କାର୍ଯ୍ୟଭାର",
   "board-view-dashboard": "ଡ୍ୟାସବୋର୍ଡ",
   "board-view-throughput-histogram": "ଥ୍ରୁପୁଟ୍ ହିଷ୍ଟୋଗ୍ରାମ",
+  "board-view-lead-time": "ବିତରଣ ସମୟ",
+  "board-view-cycle-time": "ଚକ୍ର ସମୟ",
   "no-assignee": "କୌଣସି ନ୍ୟସ୍ତକାରୀ ନାହିଁ",
   "no-label": "କୌଣସି ଲେବଲ୍ ନାହିଁ",
   "anonymized-user": "ଉପଯୋଗକର୍ତ୍ତା",

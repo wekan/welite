@@ -3252,6 +3252,8 @@
   "board-view-workload": "Enta-mavesatry ny asa",
   "board-view-dashboard": "Tabilao",
   "board-view-throughput-histogram": "Histogram'ny famokarana",
+  "board-view-lead-time": "Fotoam-panaterana",
+  "board-view-cycle-time": "Faharetan’ny tsingerina",
   "no-assignee": "Tsy misy voatendry",
   "no-label": "Tsy misy marika",
   "anonymized-user": "mpampiasa",

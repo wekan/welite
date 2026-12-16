@@ -3252,6 +3252,8 @@
   "board-view-workload": "Iş ýüki",
   "board-view-dashboard": "Panel",
   "board-view-throughput-histogram": "Öndürijilik gistogrammasy",
+  "board-view-lead-time": "Eltip beriş wagty",
+  "board-view-cycle-time": "Sikl wagty",
   "no-assignee": "Bellenen ýok",
   "no-label": "Bellik ýok",
   "anonymized-user": "ulanyjy",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "कामाचा भार",
   "board-view-dashboard": "डॅशबोर्ड",
   "board-view-throughput-histogram": "थ्रूपुट हिस्टोग्राम",
+  "board-view-lead-time": "वितरण वेळ",
+  "board-view-cycle-time": "चक्र वेळ",
   "no-assignee": "नेमणूक नाही",
   "no-label": "लेबल नाही",
   "anonymized-user": "वापरकर्ता",

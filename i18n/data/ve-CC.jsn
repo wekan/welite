@@ -3252,6 +3252,8 @@
   "board-view-workload": "Carego de lavoro",
   "board-view-dashboard": "Cruscoto",
   "board-view-throughput-histogram": "Istogrhama de produtività",
+  "board-view-lead-time": "Tenpo de consegna",
+  "board-view-cycle-time": "Tenpo de ciclo",
   "no-assignee": "Gnissun asegnatario",
   "no-label": "Gnissuna eticheta",
   "anonymized-user": "utente",

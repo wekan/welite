@@ -3252,6 +3252,8 @@
   "board-view-workload": "Chaj travay",
   "board-view-dashboard": "Tablodbò",
   "board-view-throughput-histogram": "Istogram pwodiktivite",
+  "board-view-lead-time": "Tan livrezon",
+  "board-view-cycle-time": "Tan sik",
   "no-assignee": "Pa gen moun ki asiyen",
   "no-label": "Pa gen etikèt",
   "anonymized-user": "itilizatè",

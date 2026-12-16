@@ -3252,6 +3252,8 @@
   "board-view-workload": "Uburemere bw'igikorwa",
   "board-view-dashboard": "Ikibaho",
   "board-view-throughput-histogram": "Igishushanyo c'umusaruro",
+  "board-view-lead-time": "Igihe co gutanga",
+  "board-view-cycle-time": "Igihe c'urucari",
   "no-assignee": "Nta uwashinzwe",
   "no-label": "Nta kamenyetso",
   "anonymized-user": "uwukoresha",

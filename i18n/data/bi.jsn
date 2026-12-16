@@ -3252,6 +3252,8 @@
   "board-view-workload": "Bigfala wok",
   "board-view-dashboard": "Dashboard (pikja)",
   "board-view-throughput-histogram": "Pikja blong autput",
+  "board-view-lead-time": "Taem blong lid",
+  "board-view-cycle-time": "Taem blong saekol",
   "no-assignee": "I no gat man we i gat wok",
   "no-label": "I no gat mak",
   "anonymized-user": "yusa",

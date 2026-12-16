@@ -3252,6 +3252,8 @@
   "board-view-workload": "Càrrigu de traballu",
   "board-view-dashboard": "Pannellu",
   "board-view-throughput-histogram": "Istograma de rendimentu",
+  "board-view-lead-time": "Tempus de consinna",
+  "board-view-cycle-time": "Tempus de ciclu",
   "no-assignee": "Perunu assignadu",
   "no-label": "Peruna eticheta",
   "anonymized-user": "utente",

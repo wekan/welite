@@ -3252,6 +3252,8 @@
   "board-view-workload": "Työkuorma",
   "board-view-dashboard": "Kojelauta",
   "board-view-throughput-histogram": "Läpivientihistogrammi",
+  "board-view-lead-time": "Toimitusaika",
+  "board-view-cycle-time": "Läpimenoaika",
   "no-assignee": "Ei käsittelijää",
   "no-label": "Ei nimilappua",
   "anonymized-user": "käyttäjä",

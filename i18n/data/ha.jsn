@@ -3252,6 +3252,8 @@
   "board-view-workload": "Nauyin aiki",
   "board-view-dashboard": "Dashboard (zane)",
   "board-view-throughput-histogram": "Histogram na Aiki",
+  "board-view-lead-time": "Lokacin Isarwa",
+  "board-view-cycle-time": "Lokacin Zagaye",
   "no-assignee": "Babu wanda aka bawa",
   "no-label": "Babu lakabi",
   "anonymized-user": "mai-amfani",

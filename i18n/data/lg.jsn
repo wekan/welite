@@ -3252,6 +3252,8 @@
   "board-view-workload": "Obungi bw'emirimu",
   "board-view-dashboard": "Olubaawo lw'okulondoola",
   "board-view-throughput-histogram": "Histogulaamu y'ebifulumizibwa",
+  "board-view-lead-time": "Ebiseera by'okutuusa",
+  "board-view-cycle-time": "Ebiseera by'enzirukanya",
   "no-assignee": "Tewali oyongeddwa",
   "no-label": "Tewali akabonero",
   "anonymized-user": "mukozesa",

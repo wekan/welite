@@ -3252,6 +3252,8 @@
   "board-view-workload": "Llwyth gwaith",
   "board-view-dashboard": "Dangosfwrdd",
   "board-view-throughput-histogram": "Histogram trwybwn",
+  "board-view-lead-time": "Amser arwain",
+  "board-view-cycle-time": "Amser cylchred",
   "no-assignee": "Dim aseinai",
   "no-label": "Dim label",
   "anonymized-user": "defnyddiwr",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "დატვირთვა",
   "board-view-dashboard": "დაფა",
   "board-view-throughput-histogram": "გამტარუნარიანობის ჰისტოგრამა",
+  "board-view-lead-time": "მიწოდების დრო",
+  "board-view-cycle-time": "ციკლის დრო",
   "no-assignee": "პასუხისმგებლის გარეშე",
   "no-label": "ნიშანი არ გვაქვს",
   "anonymized-user": "მომხმარებელი",

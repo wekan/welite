@@ -3252,6 +3252,8 @@
   "board-view-workload": "İş yükü",
   "board-view-dashboard": "Panel",
   "board-view-throughput-histogram": "Məhsuldarlıq histoqramı",
+  "board-view-lead-time": "Çatdırılma vaxtı",
+  "board-view-cycle-time": "Dövr vaxtı",
   "no-assignee": "Təyinatlı yoxdur",
   "no-label": "Etiket yoxdur",
   "anonymized-user": "istifadəçi",

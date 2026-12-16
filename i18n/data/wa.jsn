@@ -3252,6 +3252,8 @@
   "board-view-workload": "Tchedje d' ovraedje",
   "board-view-dashboard": "Tåvlea di bwård",
   "board-view-throughput-histogram": "Istogråme di rindmint",
+  "board-view-lead-time": "Tins d' livraedje",
+  "board-view-cycle-time": "Tins d' cycle",
   "no-assignee": "Nou responsåve",
   "no-label": "Nole etikete",
   "anonymized-user": "uzeu",

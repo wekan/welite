@@ -3252,6 +3252,8 @@
   "board-view-workload": "Dźěłowe přećeženje",
   "board-view-dashboard": "Pult",
   "board-view-throughput-histogram": "Histogram wukonosće",
+  "board-view-lead-time": "Dodawanski čas",
+  "board-view-cycle-time": "Cyklusowy čas",
   "no-assignee": "Žana přirjadowana wosoba",
   "no-label": "Žana etiketa",
   "anonymized-user": "wužiwar",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Kavenga ngāue",
   "board-view-dashboard": "Peesi pule",
   "board-view-throughput-histogram": "Fakatātā ngaue",
+  "board-view-lead-time": "Taimi ʻoatu",
+  "board-view-cycle-time": "Taimi sīkalasi",
   "no-assignee": "ʻOku ʻikai ha tokotaha kuo vahe",
   "no-label": "ʻOku ʻikai ha fakaʻilonga",
   "anonymized-user": "tokotaha ngāue",

@@ -3252,6 +3252,8 @@
   "board-view-workload": "Vinnuálag",
   "board-view-dashboard": "Yfirlit",
   "board-view-throughput-histogram": "Afkastasúlurit",
+  "board-view-lead-time": "Afgreiðslutími",
+  "board-view-cycle-time": "Lotutími",
   "no-assignee": "Enginn tilnefndur",
   "no-label": "Ekkert merki",
   "anonymized-user": "notandi",

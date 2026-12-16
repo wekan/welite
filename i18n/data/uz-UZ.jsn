@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ish yuki",
   "board-view-dashboard": "Panel",
   "board-view-throughput-histogram": "O'tkazuvchanlik gistogrammasi",
+  "board-view-lead-time": "Yetkazib berish vaqti",
+  "board-view-cycle-time": "Sikl vaqti",
   "no-assignee": "Vakil yo'q",
   "no-label": "Yorliq yo'q",
   "anonymized-user": "foydalanuvchi",

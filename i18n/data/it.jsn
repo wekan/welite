@@ -3252,6 +3252,8 @@
   "board-view-workload": "Carico di lavoro",
   "board-view-dashboard": "Cruscotto",
   "board-view-throughput-histogram": "Istogramma di produttività",
+  "board-view-lead-time": "Tempo di consegna",
+  "board-view-cycle-time": "Tempo di ciclo",
   "no-assignee": "Nessun assegnatario",
   "no-label": "Nessuna etichetta",
   "anonymized-user": "utente",

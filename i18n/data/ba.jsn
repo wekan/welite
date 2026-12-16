@@ -3252,6 +3252,8 @@
   "board-view-workload": "Эш күләме",
   "board-view-dashboard": "Панель",
   "board-view-throughput-histogram": "Үткәреү һәләтлеге гистограммаһы",
+  "board-view-lead-time": "Тапшырыу ваҡыты",
+  "board-view-cycle-time": "Цикл ваҡыты",
   "no-assignee": "Тәғайынланмаған",
   "no-label": "Билдәлек юҡ",
   "anonymized-user": "ҡулланыусы",

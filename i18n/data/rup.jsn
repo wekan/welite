@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ncãrcãturã di lucru",
   "board-view-dashboard": "Panel",
   "board-view-throughput-histogram": "Histogramã di randament",
+  "board-view-lead-time": "Chiro di livrari",
+  "board-view-cycle-time": "Chiro di ciclu",
   "no-assignee": "Fãrã responsabil",
   "no-label": "Fãrã etichetã",
   "anonymized-user": "ufilisitor",

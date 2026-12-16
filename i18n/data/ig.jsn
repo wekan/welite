@@ -3252,6 +3252,8 @@
   "board-view-workload": "Ibu ọrụ",
   "board-view-dashboard": "Dashboard (ihe atụ)",
   "board-view-throughput-histogram": "Histogram Mmepụta",
+  "board-view-lead-time": "Oge Nnyefe",
+  "board-view-cycle-time": "Oge Okirikiri",
   "no-assignee": "Enweghị onye ọrụ",
   "no-label": "Enweghị akara",
   "anonymized-user": "onye ọrụ",
