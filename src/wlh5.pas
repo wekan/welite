@@ -6975,7 +6975,7 @@ begin
     ' AND json_type(c._ferretdb_sjson,''$.incarnation'')=''text'' AND json_extract(c._ferretdb_sjson,''$.incarnation'')<>'''')));';
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards,SyncState:Boolean; Token,Username:string; FromMethod:Boolean):Integer;
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards,SyncState,SyncLabels:Boolean; Token,Username:string; FromMethod:Boolean):Integer;
 var I,Slash:Integer;
     Provider,Origin,Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
     Doc,Credential,Fields,Source,Old:TJSONObject;
@@ -7061,7 +7061,7 @@ begin
     Fields:=TJSONObject.Create(['syncRevision',NextRevision,'syncCredentialIncarnation',Lifetime]);
     try
       Source:=TJSONObject.Create(['type',Provider,'url',Origin,'projectKey',Project,
-        'enabled',Enabled='true','publicRepository',Token='','createCards',CreateCards,'archiveCards',ArchiveCards,'syncState',SyncState]);
+        'enabled',Enabled='true','publicRepository',Token='','createCards',CreateCards,'archiveCards',ArchiveCards,'syncState',SyncState,'syncLabels',SyncLabels]);
       if Token<>'' then Source.Add('credentialedRepository',True);
       Fields.Add('syncSource',Source);
       if Milestone<>'' then Source.Add('filterId',Milestone);
@@ -7087,24 +7087,63 @@ begin
   finally Doc.Free; end;
 end;
 
+function ContainsId(Items:TJSONData;const Value:string):Boolean;
+var K:Integer;
+begin
+  if Items is TJSONArray then
+    for K:=0 to Items.Count-1 do if Items.Items[K].AsString=Value then Exit(True);
+  Result:=False;
+end;
+
+procedure MergeRepositoryIds(Card,Changes:TJSONObject; Wanted:TJSONArray; Complete:Boolean; const Field,OwnedField:string);
+var Current,Previous:TJSONData;
+    Members,Owned:TJSONArray;
+    Id:string;
+    I:Integer;
+begin
+  Current:=Card.Find(Field);
+  Previous:=Card.Find(OwnedField);
+  Members:=TJSONArray.Create;
+  Owned:=TJSONArray.Create;
+  try
+    if Current is TJSONArray then
+      for I:=0 to Current.Count-1 do
+      begin
+        Id:=Current.Items[I].AsString;
+        if ContainsId(Previous,Id) then
+        begin
+          if Complete and not ContainsId(Wanted,Id) then Continue;
+          Owned.Add(Id);
+        end;
+        Members.Add(Id);
+      end;
+    for I:=0 to Wanted.Count-1 do
+    begin
+      Id:=Wanted.Items[I].AsString;
+      if ContainsId(Members,Id) then Continue;
+      Members.Add(Id);
+      Owned.Add(Id);
+    end;
+    if ((Current<>nil) and (Current.AsJSON<>Members.AsJSON)) or ((Current=nil) and (Members.Count>0)) or
+       ((Previous<>nil) and (Previous.AsJSON<>Owned.AsJSON)) or ((Previous=nil) and (Owned.Count>0)) then
+    begin
+      Changes.Add(Field,Members.Clone);
+      Changes.Add(OwnedField,Owned.Clone);
+    end;
+  finally Members.Free; Owned.Free; end;
+end;
+
 // Match GitHub public profile addresses only against verified addresses of
 // active members. Incomplete profiles cannot remove existing assignments.
 function MergeGithubPeople(Db:TWLDb; const BoardId,Emails:string; Card,Changes:TJSONObject):Boolean;
-var Input,Current,Previous:TJSONData;
+var Input:TJSONData;
     Rows:TWLRows;
     UsersTable:string;
-    Wanted,Owned,Members:TJSONArray;
+    Wanted:TJSONArray;
     ByEmail:TJSONObject;
     Complete:Boolean;
     Raw,Id,Email:string;
     I:Integer;
-    function ContainsId(Items:TJSONData;const Value:string):Boolean;
-    var K:Integer;
-    begin
-      if Items is TJSONArray then
-        for K:=0 to Items.Count-1 do if Items.Items[K].AsString=Value then Exit(True);
-      Result:=False;
-    end;
 begin
   Result:=False;
   try Input:=GetJSON(Emails); except Exit; end;
@@ -7144,37 +7183,8 @@ begin
       if Id='' then Complete:=False
       else if not ContainsId(Wanted,Id) then Wanted.Add(Id);
     end;
-    Current:=Card.Find('members');
-    Previous:=Card.Find('repositorySyncedMemberIds');
-    Members:=TJSONArray.Create;
-    Owned:=TJSONArray.Create;
-    try
-      if Current is TJSONArray then
-        for I:=0 to Current.Count-1 do
-        begin
-          Id:=Current.Items[I].AsString;
-          if ContainsId(Previous,Id) then
-          begin
-            if Complete and not ContainsId(Wanted,Id) then Continue;
-            Owned.Add(Id);
-          end;
-          Members.Add(Id);
-        end;
-      for I:=0 to Wanted.Count-1 do
-      begin
-        Id:=Wanted.Items[I].AsString;
-        if ContainsId(Members,Id) then Continue;
-        Members.Add(Id);
-        Owned.Add(Id);
-      end;
-      if ((Current<>nil) and (Current.AsJSON<>Members.AsJSON)) or ((Current=nil) and (Members.Count>0)) or
-         ((Previous<>nil) and (Previous.AsJSON<>Owned.AsJSON)) or ((Previous=nil) and (Owned.Count>0)) then
-      begin
-        Changes.Add('members',Members.Clone);
-        Changes.Add('repositorySyncedMemberIds',Owned.Clone);
-      end;
-      Result:=True;
-    finally Members.Free; Owned.Free; end;
+    MergeRepositoryIds(Card,Changes,Wanted,Complete,'members','repositorySyncedMemberIds');
+    Result:=True;
   finally Input.Free; ByEmail.Free; Wanted.Free; end;
 end;
 
@@ -7195,15 +7205,74 @@ begin
   finally Credential.Free; end;
 end;
 
+// Called inside the issue import transaction. Only labels added by sync
+// are removed when the tracker sends a complete replacement list.
+function MergeIssueLabels(Db:TWLDb; const BoardId,Payload:string; Card,Changes:TJSONObject):Boolean;
+var Input:TJSONData;
+    Board,Patch:TJSONObject;
+    Labels,Wanted:TJSONArray;
+    I,J:Integer;
+    Id,Name,Raw,Sql:string;
+    Added:Boolean;
+begin
+  Result:=False;
+  try Input:=GetJSON(Payload); except Exit; end;
+  Wanted:=TJSONArray.Create;
+  Board:=nil;
+  try
+    if not (Input is TJSONArray) or (Input.Count>100) then Exit;
+    Raw:=SharedDocument(Db,'boards',BoardId);
+    if Raw='' then Exit;
+    Board:=GetJSON(Raw) as TJSONObject;
+    if Board.Find('labels')=nil then Board.Add('labels',TJSONArray.Create);
+    if not (Board.Find('labels') is TJSONArray) then Exit;
+    Labels:=Board.Arrays['labels'];
+    Added:=False;
+    for I:=0 to Input.Count-1 do
+    begin
+      if not (Input.Items[I] is TJSONString) then Exit;
+      Name:=Input.Items[I].AsString;
+      if (Length(Name)>200) or (Trim(Name)='') then Exit;
+      for J:=1 to Length(Name) do if Ord(Name[J])<32 then Exit;
+      Name:=Trim(Name);
+      Id:='';
+      for J:=0 to Labels.Count-1 do
+        if SameText(Labels.Objects[J].Get('name',''),Name) then
+        begin
+          Id:=Labels.Objects[J].Get('_id','');
+          Break;
+        end;
+      if Id='' then
+      begin
+        Id:=NewId;
+        Labels.Add(TJSONObject.Create(['_id',Id,'name',Name,'color','blue']));
+        Added:=True;
+      end;
+      if not ContainsId(Wanted,Id) then Wanted.Add(Id);
+    end;
+    if Added then
+    begin
+      Patch:=TJSONObject.Create;
+      try
+        Patch.Add('labels',Labels.Clone);
+        Sql:=UpdateDocSql(Db,'boards',BoardId,Patch,'{}');
+        if (Sql='') or not Db.Exec(Sql) then Exit;
+      finally Patch.Free; end;
+    end;
+    MergeRepositoryIds(Card,Changes,Wanted,True,'labelIds','syncLabelIds');
+    Result:=True;
+  finally Board.Free; Wanted.Free; Input.Free; end;
+end;
+
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider,ReviewedCard:string; Closed,IsOpen,Missing:Boolean; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider,ReviewedCard,IssueLabels:string; Closed,IsOpen,Missing:Boolean; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
     Matches:TWLRows;
     Baseline,Snapshot,Conflicts,Reply:TJSONObject;
     Duplicates:TJSONArray;
-    Selected,Plan,People,CreateCards:Boolean;
+    Selected,Plan,People,CreateCards,UseLabels:Boolean;
     Provider,Origin,IssueUrl,IssueState:string;
     ReleaseId,ReleaseSql,ReleaseTable,ReleaseRaw:string;
     DueMs,ClosedMs:Int64;
@@ -7288,6 +7357,7 @@ begin
       if not Source.Get('archiveCards',False) then Closed:=False;
     end;
     if Closed and not Source.Get('archiveCards',False) then Exit(409);
+    UseLabels:=Source.Get('syncLabels',False) and (IssueLabels<>'');
     CreateCards:=Source.Get('createCards',True);
     People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
     Plan:=not Closed and GithubFieldSelected(Source,'releases') and (MilestoneId<>'');
@@ -7351,21 +7421,6 @@ begin
   if MatchStr(Provider,['forgejo','gitea']) then IssueUrl:=Origin+'/'+Project+'/issues/';
   if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
   Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number);
-  CardId:=NewId;
-  Fields:=TJSONObject.Create(['syncExternalId',Number,'syncSourceType',Provider,'syncSourceKey',Key]);
-  try
-    if IssueState<>'' then Fields.Add('syncIssueState',IssueState);
-    Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
-    if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
-    if People and not MergeGithubPeople(Db,BoardId,Emails,Fields,Fields) then Exit(400);
-    Patch:='wl_sjson(json_patch(wl_plain(json(_ferretdb_sjson)),'+QuotedStr(Fields.AsJSON)+
-      '),json(_ferretdb_sjson),''{}'')';
-  finally Fields.Free; end;
-  Sort:='(SELECT coalesce(max(sort),-1)+1 FROM cards WHERE boardId='+QuotedStr(BoardId)+
-    ' AND listId='+QuotedStr(ListId)+' AND swimlaneId='+QuotedStr(Lane)+')';
-  Sql:=CardCreateSql(Db,BoardId,ListId,Lane,CardId,UserId,Trim(Title),Description,'NULL',Sort)+
-    'UPDATE '+CardsTable+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Physical)+
-    ')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(CardId)+';';
   if not Db.Exec('BEGIN IMMEDIATE;') then Exit(409);
   try
     if Length(Db.Query('SELECT 1 FROM '+ListsTable+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+
@@ -7439,7 +7494,7 @@ begin
       Fields:=TJSONObject.Create(['modifiedAt',DateTimeToUnix(Now,False)*1000]);
       try
         for Key in ['syncSourceKey','syncExternalId','syncSourceType','syncLastSource',
-          'syncIssueState','repositorySyncedMemberIds','syncClosedByWeKan','syncArchivedFromSourceAt'] do
+          'syncLabelIds','syncIssueState','repositorySyncedMemberIds','syncClosedByWeKan','syncArchivedFromSourceAt'] do
           Fields.Add(Key,TJSONNull.Create);
         Sql:=UpdateDocSql(Db,'cards',Detach,Fields,'{"modifiedAt":"date"}');
         if not Db.Exec(Sql+'COMMIT;') then Exit(500);
@@ -7447,6 +7502,25 @@ begin
       finally Fields.Free; end;
     end;
     if (Detach<>'') or ((Review<>'') and (Length(Matches)<>1)) then Exit(409);
+    if Length(Matches)=0 then
+    begin
+      CardId:=NewId;
+      Fields:=TJSONObject.Create(['syncExternalId',Number,'syncSourceType',Provider,'syncSourceKey',Key]);
+      try
+        if IssueState<>'' then Fields.Add('syncIssueState',IssueState);
+        Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
+        if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
+        if UseLabels and not MergeIssueLabels(Db,BoardId,IssueLabels,Fields,Fields) then Exit(400);
+        if People and not MergeGithubPeople(Db,BoardId,Emails,Fields,Fields) then Exit(400);
+        Patch:='wl_sjson(json_patch(wl_plain(json(_ferretdb_sjson)),'+QuotedStr(Fields.AsJSON)+
+          '),json(_ferretdb_sjson),''{}'')';
+      finally Fields.Free; end;
+      Sort:='(SELECT coalesce(max(sort),-1)+1 FROM cards WHERE boardId='+QuotedStr(BoardId)+
+        ' AND listId='+QuotedStr(ListId)+' AND swimlaneId='+QuotedStr(Lane)+')';
+      Sql:=CardCreateSql(Db,BoardId,ListId,Lane,CardId,UserId,Trim(Title),Description,'NULL',Sort)+
+        'UPDATE '+CardsTable+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Physical)+
+        ')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(CardId)+';';
+    end;
     if Length(Matches)=1 then
     begin
       Doc:=GetJSON(Matches[0][0]) as TJSONObject;
@@ -7489,6 +7563,7 @@ begin
         if (IssueState<>'') and (Doc.Get('syncIssueState','')<>IssueState) then
           Fields.Add('syncIssueState',IssueState);
         if Plan then MergeRelease(Doc,Baseline,Fields);
+        if UseLabels and not MergeIssueLabels(Db,BoardId,IssueLabels,Doc,Fields) then Exit(400);
         if People and not MergeGithubPeople(Db,BoardId,Emails,Doc,Fields) then Exit(400);
         if (Fields.Count=0) and (Review='') then
         begin
@@ -11775,7 +11850,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
       end;
       with TJSONObject(Source) do
         Result := '<span hidden class="js-sync-source" data-private="' +
-          IfThen(Get('credentialedRepository',False),'true','false') + '" data-status="' +
+          IfThen(Get('credentialedRepository',False),'true','false') + '" data-labels="' +
+          IfThen(Get('syncLabels',False),'true','false') + '" data-status="' +
           IfThen(Get('syncState',False),'true','false') + '" data-archive="' +
           IfThen(Get('archiveCards',False),'true','false') + '" data-create="' +
           IfThen(Get('createCards',True),'true','false') + '" data-people="' +
@@ -12840,6 +12916,7 @@ begin
         ' #<input class="js-list-sync-filter-id" name="filterId" inputmode="numeric" maxlength="16" ' +
         'pattern="[1-9][0-9]{0,15}" placeholder="' + HtmlAttr(Words.Text('predicate-all','All')) + '"></label>' +
         '<label><input name="createCards" type="checkbox"> ' + E(Words.Text('sync-preview-create','Create cards')) + '</label>' +
+        '<label><input name="syncLabels" type="checkbox"> ' + E(Words.Text('labels','Labels')) + '</label>' +
         '<label><input name="syncState" type="checkbox"> ' + E(Words.Text('status','Status')) + '</label>' +
         '<label><input name="archiveCards" type="checkbox"> ' + E(Words.Text('sync-preview-archive','Archive cards')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="repositoryPeople" name="people" type="checkbox"> ' +
@@ -18223,7 +18300,7 @@ begin
     case Key of
       'type','projectKey','url','filterId': if Item.JSONType<>jtString then Exit;
       'enabled': if Item.JSONType<>jtBoolean then Exit;
-      'createCards','archiveCards','syncState': if Item.JSONType<>jtBoolean then Exit;
+      'createCards','archiveCards','syncState','syncLabels': if Item.JSONType<>jtBoolean then Exit;
       'issueDetails','writeBack','writeBackState':
         if (Item.JSONType<>jtBoolean) or Item.AsBoolean then Exit;
       'token': if not (Item.JSONType in [jtNull,jtString]) then Exit;
@@ -18252,7 +18329,7 @@ begin
   if (Origin='') or not MatchStr(Config.Get('url',''),['',Origin]) then Exit;
   Result:=SaveGitHubSync(Db,UserId,BoardId,ListId,Revision,Config.Get('projectKey',''),
     Config.Get('filterId',''),IfThen(Config.Get('enabled',True),'true','false'),
-    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),
+    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),
     Config.Get('token',''),Config.Get('username',''),True);
 end;
 
@@ -22304,11 +22381,11 @@ begin
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
           Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],
           Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],
-          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Values['provider'],Values['reviewedCard'],MatchStr(Values['state'],['closed','missing']),Values['state']='open',Values['state']='missing',Error)
+          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Values['provider'],Values['reviewedCard'],Values['issueLabels'],MatchStr(Values['state'],['closed','missing']),Values['state']='open',Values['state']='missing',Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true',Request.ContentFields.Values['syncState']='true','','',False)
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true',Request.ContentFields.Values['syncState']='true',Request.ContentFields.Values['syncLabels']='true','','',False)
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if (Code=409) and (Error<>'') then
