@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that retrospective lists receive distinct List Sync identities. [Test](https://github.com/wekan/weddy/commit/ad1bfa9533bf60dd30b1989e820db61d0a0b032a).
+
 - The shared macOS WebKit test verified that Linear CSV imports give the new list a List Sync identity with no saved source or revision. [Test](https://github.com/wekan/weddy/commit/ac08f4f69e1c1fe17dd9046d6d62da083075828e).
 
 - Moving a swimlane to another board gives its copy of a board-wide list a fresh List Sync identity. The shared macOS WebKit test verified that the original alone retains its sync settings. [Test](https://github.com/wekan/weddy/commit/76c73125bdb35a31ed6a5f5cbe6457306a9d589c).
