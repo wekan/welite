@@ -2195,9 +2195,39 @@ begin
 
 end;
 
-procedure QueueRuleEmail(Db:TWLDb; const A:TActivity; Act:TJSONObject; Vars:TStringList);
-var Recipients,AddressVars:TStringList; Part,Address,Subject,Body,Discussion,Sql,Root,Link:string;
-  Rows:TWLRows; Job:TJSONObject; Stamp:Int64;
+function ResolveRuleMailCard(Db:TWLDb;const Trigger:TActivity;out Source:TActivity;out Slug:string):Boolean;
+var Rows:TWLRows; Seen:TStringList;
+begin
+  Result:=False;
+  Source:=Trigger;
+  Seen:=TStringList.Create;
+  try
+    Seen.CaseSensitive:=True;
+    while (Source.CardId<>'') and (Seen.Count<32) and (Seen.IndexOf(Source.CardId)<0) do
+    begin
+      Seen.Add(Source.CardId);
+      Rows:=Db.Query('SELECT c.boardId,c.type,c.linkedId,b.slug,c.listId,c.swimlaneId FROM cards c '+
+        'JOIN boards b ON b.id=c.boardId WHERE c.id='+Q(Source.CardId)+' AND c.deletedAt IS NULL AND b.archived=0;');
+      if Length(Rows)<>1 then Exit;
+      if (Seen.Count=1) and (Rows[0][0]<>Trigger.BoardId) then Exit;
+      Source.BoardId:=Rows[0][0];
+      if not (BoardCanRead(Db,Trigger.UserId,Source.BoardId) or
+        (AssignedOnlyMember(Db,Trigger.UserId,Source.BoardId) and
+         CardAssignedTo(Db,Trigger.UserId,Source.BoardId,Source.CardId))) then Exit;
+      if Rows[0][1]='cardType-linkedBoard' then Exit;
+      if Rows[0][1]<>'cardType-linkedCard' then
+      begin
+        Slug:=Rows[0][3]; Source.ListId:=Rows[0][4]; Source.SwimlaneId:=Rows[0][5];
+        Exit(True);
+      end;
+      Source.CardId:=Rows[0][2];
+    end;
+  finally Seen.Free; end;
+end;
+
+procedure QueueRuleEmail(Db:TWLDb; const Trigger:TActivity; Act:TJSONObject);
+var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug:string; Part,Address,Subject,Body,Discussion,Sql,Root,Link:string;
+  Job:TJSONObject; Stamp:Int64;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
   begin
@@ -2207,57 +2237,57 @@ var Recipients,AddressVars:TStringList; Part,Address,Subject,Body,Discussion,Sql
       if Row[0]<>'' then Result:=Result+IfThen(Result<>'',',','')+Row[0];
   end;
 begin
-  if not IsShared(Db) or (A.Id='') then Exit;
-  Rows:=Db.Query('SELECT b.slug FROM cards c JOIN boards b ON b.id=c.boardId WHERE c.id='+Q(A.CardId)+
-    ' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL AND b.archived=0 AND '+
-    'COALESCE(c.type,'''') NOT IN (''cardType-linkedCard'',''cardType-linkedBoard'');');
-  if Length(Rows)<>1 then Exit;
-  Root:=GetEnvironmentVariable('ROOT_URL');
-  if (Root<>'') and (Root[Length(Root)]='/') then Delete(Root,Length(Root),1);
-  Link:=Root+'/b/'+A.BoardId+'/'+Rows[0][0]+'/'+A.CardId;
-  Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
-  Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
-    Vars.Values['description']+#10+'Link: '+Link;
-  if Act.Get('includeCardDetails',False) then
-  begin
-    Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars);
-    if not BoardCanWrite(Db,A.UserId,A.BoardId) then Exit;
-  end;
-  if Act.Get('includeChecklistsAndComments',False) then
-  begin
-    if not RuleMailDiscussion(Db,A,Discussion) or not BoardCanWrite(Db,A.UserId,A.BoardId) then Exit;
-    if Discussion<>'' then Body:=Body+#10#10+Discussion;
-  end;
-  if (Length(Subject)>10000) or (Length(Body)>1024*1024) or (Pos(#0,Subject+Body)>0) then Exit;
-  Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
-  AddressVars:=TStringList.Create;
-  Recipients:=TStringList.Create;
+  if not IsShared(Db) or (Trigger.Id='') or not ResolveRuleMailCard(Db,Trigger,A,Slug) then Exit;
+  Vars:=RuleVars(Db,A);
   try
-    AddressVars.Assign(Vars);
-    AddressVars.Values['creator']:=Addresses('u.id=(SELECT userId FROM cards WHERE id='+Q(A.CardId)+')');
-    AddressVars.Values['assignees']:=Addresses('u.id IN (SELECT userId FROM card_assignees WHERE cardId='+Q(A.CardId)+')');
-    AddressVars.Values['members']:=Addresses('u.id IN (SELECT userId FROM card_members WHERE cardId='+Q(A.CardId)+')');
-    for Part in SubstituteVars(Str(Act,'emailTo'),AddressVars).Split([',']) do
+    Root:=GetEnvironmentVariable('ROOT_URL');
+    if (Root<>'') and (Root[Length(Root)]='/') then Delete(Root,Length(Root),1);
+    Link:=Root+'/b/'+A.BoardId+'/'+Slug+'/'+A.CardId;
+    Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
+    Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
+      Vars.Values['description']+#10+'Link: '+Link;
+    if Act.Get('includeCardDetails',False) then
     begin
-      Address:=Trim(Part);
-      if StartsStr('@',Address) then
-        Address:=Addresses('u.username='+Q(Copy(Address,2,MaxInt))+
-          ' AND EXISTS(SELECT 1 FROM board_members bm WHERE bm.userId=u.id AND bm.isActive=1 AND bm.boardId='+Q(A.BoardId)+')');
-      if (Pos('@',Address)<=1) or (Length(Address)>254) or (Pos(#0,Address)>0) or
-        (Pos(#13,Address)>0) or (Pos(#10,Address)>0) or (Recipients.IndexOf(Address)>=0) then Continue;
-      Recipients.Add(Address);
+      Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars);
+      if not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
     end;
-    Sql:='';
-    for Address in Recipients do
+    if Act.Get('includeChecklistsAndComments',False) then
     begin
-      Job:=TJSONObject.Create(['_id',HistoryBoardKey(HistoryBoardKey(A.Id,Str(Act,'_id')),LowerCase(Address)),
-        'to',Address,'subject',Subject,'text',Body,'state','pending','attempts',0,'nextAttemptAt',Stamp]);
-      try Sql:=Sql+StringReplace(InsertDocSql(Db,'ruleEmailJobs',Job,'{"nextAttemptAt":"date"}'),
-        'INSERT INTO ','INSERT OR IGNORE INTO ',[]); finally Job.Free; end;
+      if not RuleMailDiscussion(Db,A,Discussion) or not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
+      if Discussion<>'' then Body:=Body+#10#10+Discussion;
     end;
-    if Sql<>'' then
-      if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
-  finally Recipients.Free; AddressVars.Free; end;
+    if (Length(Subject)>10000) or (Length(Body)>1024*1024) or (Pos(#0,Subject+Body)>0) then Exit;
+    Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+    AddressVars:=TStringList.Create;
+    Recipients:=TStringList.Create;
+    try
+      AddressVars.Assign(Vars);
+      AddressVars.Values['creator']:=Addresses('u.id=(SELECT userId FROM cards WHERE id='+Q(A.CardId)+')');
+      AddressVars.Values['assignees']:=Addresses('u.id IN (SELECT userId FROM card_assignees WHERE cardId='+Q(A.CardId)+')');
+      AddressVars.Values['members']:=Addresses('u.id IN (SELECT userId FROM card_members WHERE cardId='+Q(A.CardId)+')');
+      for Part in SubstituteVars(Str(Act,'emailTo'),AddressVars).Split([',']) do
+      begin
+        Address:=Trim(Part);
+        if StartsStr('@',Address) then
+          Address:=Addresses('u.username='+Q(Copy(Address,2,MaxInt))+
+            ' AND EXISTS(SELECT 1 FROM board_members bm WHERE bm.userId=u.id AND bm.isActive=1 AND bm.boardId='+Q(Trigger.BoardId)+')');
+        if (Pos('@',Address)<=1) or (Length(Address)>254) or (Pos(#0,Address)>0) or
+          (Pos(#13,Address)>0) or (Pos(#10,Address)>0) or (Recipients.IndexOf(Address)>=0) then Continue;
+        Recipients.Add(Address);
+      end;
+      Sql:='';
+      for Address in Recipients do
+      begin
+        Job:=TJSONObject.Create(['_id',HistoryBoardKey(HistoryBoardKey(A.Id,Str(Act,'_id')),LowerCase(Address)),
+          'to',Address,'subject',Subject,'text',Body,'state','pending','attempts',0,'nextAttemptAt',Stamp]);
+        try Sql:=Sql+StringReplace(InsertDocSql(Db,'ruleEmailJobs',Job,'{"nextAttemptAt":"date"}'),
+          'INSERT INTO ','INSERT OR IGNORE INTO ',[]); finally Job.Free; end;
+      end;
+      if (Sql<>'') and ResolveRuleMailCard(Db,Trigger,Current,CurrentSlug) and
+        (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) then
+        if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
+    finally Recipients.Free; AddressVars.Free; end;
+  finally Vars.Free; end;
 end;
 
 procedure PerformAction(const T: TWLTenant; const A: TActivity; Act: TJSONObject);
@@ -2276,7 +2306,7 @@ begin
     case Kind of
       'moveCardToTop', 'moveCardToBottom': RuleMoveCard(Db, A, Act, Vars);
       'copyCard': RuleCopyCard(T, A, Act);
-      'sendEmail': QueueRuleEmail(Db,A,Act,Vars);
+      'sendEmail': QueueRuleEmail(Db,A,Act);
       'sortList': RuleSortList(Db, A, Act);
       'linkCard': RuleLinkCard(Db, A, Act);
       'createCard': RuleCreateCard(Db, A, Act, Vars);
