@@ -6918,9 +6918,29 @@ begin
   Result:=False;
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People:string):Integer;
+function ValidPublicProject(const Provider,Project:string):Boolean;
+var I:Integer;
+begin
+  if Provider='github' then Exit(ValidGithubRepository(Project));
+  if (Provider<>'gitlab') or (Project='') or (Length(Project)>157) then Exit(False);
+  if Pos('/',Project)=0 then
+  begin
+    if (Length(Project)>20) or (Project[1]='0') then Exit(False);
+    for I:=1 to Length(Project) do if not (Project[I] in ['0'..'9']) then Exit(False);
+    Exit(True);
+  end;
+  if Project[Length(Project)]='/' then Exit(False);
+  for I:=1 to Length(Project) do
+  begin
+    if not (Project[I] in ['a'..'z','0'..'9','_','-','.','/']) then Exit(False);
+    if ((I=1) or (Project[I-1]='/')) and (Project[I] in ['-','.','/']) then Exit(False);
+  end;
+  Result:=True;
+end;
+
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string):Integer;
 var I,Slash:Integer;
-    Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
+    Provider,Origin,Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
     Doc,Credential,Fields,Source:TJSONObject;
     Existing:TJSONData;
     Guid:TGuid;
@@ -6928,8 +6948,16 @@ begin
   if not BoardCanAdmin(Db,UserId,BoardId) then Exit(403);
   Project:=LowerCase(Trim(Target));
   Milestone:=Trim(RequestedFilter);
-  Slash:=LastDelimiter('/',Project);
-  if Slash>Pos('/',Project) then
+  Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
+  Origin:=IfThen(Provider='gitlab','https://gitlab.com','https://api.github.com');
+  if Length(Project)>157 then Exit(400);
+  if Provider='gitlab' then Slash:=Pos('@',Project)
+  else
+  begin
+    Slash:=LastDelimiter('/',Project);
+    if Slash=Pos('/',Project) then Slash:=0;
+  end;
+  if Slash>0 then
   begin
     if (Slash=Length(Project)) or ((Milestone<>'') and (Milestone<>Copy(Project,Slash+1,MaxInt))) then Exit(400);
     Milestone:=Copy(Project,Slash+1,MaxInt);
@@ -6938,7 +6966,7 @@ begin
   if (Length(Milestone)>16) or ((Milestone<>'') and (Milestone[1]='0')) then Exit(400);
   for I:=1 to Length(Milestone) do
     if not (Milestone[I] in ['0'..'9']) then Exit(400);
-  if (ListId='') or (Pos(#0,ListId+Revision+BoardId)>0) or not ValidGithubRepository(Project) or
+  if (ListId='') or (Pos(#0,ListId+Revision+BoardId)>0) or not ValidPublicProject(Provider,Project) or
     ((Enabled<>'true') and (Enabled<>'false')) then Exit(400);
   if not SharedStore(Db) or not CollectionTable(Db,'lists',Raw,TableName) then Exit(409);
   Raw:=SharedDocument(Db,'lists',ListId);
@@ -6949,7 +6977,7 @@ begin
       Doc.Get('archived',False) then Exit(409);
     Existing:=Doc.Find('syncSource');
     if Assigned(Existing) and ((Revision='') or not (Existing is TJSONObject) or
-      (TJSONObject(Existing).Get('type','')<>'github') or
+      (TJSONObject(Existing).Get('type','')<>Provider) or
       not TJSONObject(Existing).Get('publicRepository',False)) then Exit(409);
     Lifetime:=Doc.Get('syncCredentialIncarnation','');
     if Lifetime='' then
@@ -6962,13 +6990,13 @@ begin
     Credential:=TJSONObject.Create(['_id',NextRevision,'configurationId',NextRevision,
       'listId',ListId,'generation',Doc.Get('syncCredentialGeneration',Int64(0)),
       'incarnation',Lifetime,'runAsUserId',UserId,'username','',
-      'sourceKey','["github","https://api.github.com","'+Project+'"]']);
+      'sourceKey','["'+Provider+'","'+Origin+'","'+Project+'"]']);
     try
       InsertSql:=InsertDocSql(Db,'listSyncCredentials',Credential,'{}');
     finally Credential.Free; end;
     Fields:=TJSONObject.Create(['syncRevision',NextRevision,'syncCredentialIncarnation',Lifetime]);
     try
-      Source:=TJSONObject.Create(['type','github','url','https://api.github.com','projectKey',Project,
+      Source:=TJSONObject.Create(['type',Provider,'url',Origin,'projectKey',Project,
         'enabled',Enabled='true','publicRepository',True,'createCards',True,'archiveCards',False]);
       Fields.Add('syncSource',Source);
       if Milestone<>'' then Source.Add('filterId',Milestone);
@@ -7084,7 +7112,7 @@ begin
 end;
 
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails:string; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider:string; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
@@ -7092,6 +7120,7 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     Baseline,Snapshot,Conflicts,Reply:TJSONObject;
     Duplicates:TJSONArray;
     Selected,Plan,People:Boolean;
+    Provider,Origin,IssueUrl:string;
     ReleaseId,ReleaseSql,ReleaseTable,ReleaseRaw:string;
     DueMs,ClosedMs:Int64;
     function MilestoneDate(const Value:string):Int64;
@@ -7149,9 +7178,11 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     end;
 begin
   if not BoardCanAdmin(Db,UserId,BoardId) or not BoardCanWrite(Db,UserId,BoardId) then Exit(403);
+  Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
+  Origin:=IfThen(Provider='gitlab','https://gitlab.com','https://api.github.com');
   if (ListId='') or (Lane='') or (Revision='') or (Number='') or (Length(Number)>16) or
     (Number[1]='0') or (Trim(Title)='') or (Length(Title)>4096) or (Length(Body)>262144) or
-    (Pos(#0,ListId+Lane+Revision+BoardId+Title+Body)>0) or not ValidGithubRepository(Project) then Exit(400);
+    (Pos(#0,ListId+Lane+Revision+BoardId+Title+Body)>0) or not ValidPublicProject(Provider,Project) then Exit(400);
   for I:=1 to Length(Number) do if not (Number[I] in ['0'..'9']) then Exit(400);
   if not SharedStore(Db) or not CollectionTable(Db,'lists',Physical,ListsTable) or
     not CollectionTable(Db,'cards',Physical,CardsTable) then Exit(409);
@@ -7165,7 +7196,7 @@ begin
     Source:=Doc.Objects['syncSource'];
     People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
     Plan:=GithubFieldSelected(Source,'releases') and (MilestoneId<>'');
-    if (Source.Get('type','')<>'github') or not Source.Get('publicRepository',False) or
+    if (Source.Get('type','')<>Provider) or not Source.Get('publicRepository',False) or
       not Source.Get('enabled',True) or (Source.Get('projectKey','')<>Project) or
       (Source.Get('filterId','')<>FilterId) then Exit(409);
   finally Doc.Free; end;
@@ -7186,18 +7217,18 @@ begin
       not CollectionTable(Db,'scrumReleases',ReleaseRaw,ReleaseTable) then Exit(500);
     Matches:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id'') FROM '+ReleaseTable+
       ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
-      ' AND json_extract(_ferretdb_sjson,''$.provenance.system'')=''github'''+
-      ' AND json_extract(_ferretdb_sjson,''$.provenance.projectId'')=''https://api.github.com'''+
+      ' AND json_extract(_ferretdb_sjson,''$.provenance.system'')='+QuotedStr(Provider)+
+      ' AND json_extract(_ferretdb_sjson,''$.provenance.projectId'')='+QuotedStr(Origin)+
       ' AND json_extract(_ferretdb_sjson,''$.provenance.recordId'')='+QuotedStr(MilestoneId));
     if Length(Matches)>0 then ReleaseId:=Matches[0][0]
     else
     begin
       ReleaseId:='sync-release-'+Copy(Sha256Hex('["'+StringToJSONString(BoardId)+
-        '","release","github","https://api.github.com","'+MilestoneId+'"]'),1,24);
+        '","release","'+Provider+'","'+Origin+'","'+MilestoneId+'"]'),1,24);
       Doc:=TJSONObject.Create(['_id',ReleaseId,'boardId',BoardId,'name',Trim(MilestoneName),
         'notes',UTF8Encode(Copy(UTF8Decode(MilestoneNotes),1,10000)),'state',IfThen(MilestoneState='closed','released','planned')]);
       try
-        Doc.Add('provenance',TJSONObject.Create(['system','github','projectId','https://api.github.com','recordId',MilestoneId]));
+        Doc.Add('provenance',TJSONObject.Create(['system',Provider,'projectId',Origin,'recordId',MilestoneId]));
         DueMs:=MilestoneDate(MilestoneDue);
         if DueMs>=0 then Doc.Add('plannedEnd',DueMs);
         if MilestoneState='closed' then
@@ -7210,14 +7241,16 @@ begin
       finally Doc.Free; end;
     end;
   end;
-  Key:='["github","https://api.github.com","'+Project+'"]';
+  Key:='["'+Provider+'","'+Origin+'","'+Project+'"]';
   Scope:='json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
     ' AND json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
     ' AND json_extract(_ferretdb_sjson,''$.syncSourceKey'')='+QuotedStr(Key)+
     ' AND json_extract(_ferretdb_sjson,''$.syncExternalId'')='+QuotedStr(Number);
-  Description:=Trim(Body+#10#10+'Source: #'+Number+' https://github.com/'+Project+'/issues/'+Number);
+  IssueUrl:=IfThen(Provider='gitlab',Origin+'/'+Project+'/-/issues/','https://github.com/'+Project+'/issues/');
+  if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
+  Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number);
   CardId:=NewId;
-  Fields:=TJSONObject.Create(['syncExternalId',Number,'syncSourceType','github','syncSourceKey',Key]);
+  Fields:=TJSONObject.Create(['syncExternalId',Number,'syncSourceType',Provider,'syncSourceKey',Key]);
   try
     Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
     if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
@@ -7248,7 +7281,7 @@ begin
           Doc:=GetJSON(Matches[I][0]) as TJSONObject;
           try
             if Doc.Get('archived',False) or ((Doc.Find('deletedAt')<>nil) and not (Doc.Find('deletedAt') is TJSONNull)) or
-              (Doc.Get('syncSourceType','')<>'github') then Exit(409);
+              (Doc.Get('syncSourceType','')<>Provider) then Exit(409);
             Duplicates.Add(TJSONObject.Create(['id',Doc.Strings['_id'],'title',Doc.Strings['title']]));
             if Doc.Strings['_id']=Detach then Selected:=True;
           finally Doc.Free; end;
@@ -7281,7 +7314,7 @@ begin
       Fields:=TJSONObject.Create;
       try
         if Doc.Get('archived',False) or ((Doc.Find('deletedAt')<>nil) and not (Doc.Find('deletedAt') is TJSONNull)) or
-          (Doc.Get('syncSourceType','')<>'github') or not (Doc.Find('syncLastSource') is TJSONObject) then Exit(409);
+          (Doc.Get('syncSourceType','')<>Provider) or not (Doc.Find('syncLastSource') is TJSONObject) then Exit(409);
         Baseline:=Doc.Objects['syncLastSource'];
         Snapshot:=TJSONObject.Create(['id',Doc.Get('_id',''),'title',Doc.Get('title',''),
           'description',Doc.Get('description',''),'lasttitle',Baseline.Get('title',''),
@@ -12632,8 +12665,10 @@ begin
         '<p class="js-list-sync-error" role="alert" hidden>' + E(Words.Text('error','Error')) + '</p>', '') +
       '</div>' + IfThen(BoardCanAdmin(Db,S.UserId,BoardId) and SharedStore(Db),
         '<form hidden class="js-github-sync" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
-        '/lists/github-sync"><label>GitHub (' + E(Words.Text('public','Public')) +
-        ')<input name="project" required maxlength="157" placeholder="' +
+        '/lists/github-sync"><label>' + E(Words.Text('list-sync-source-type','Source')) + ' (' + E(Words.Text('public','Public')) +
+        ')<select class="js-repository-provider" name="provider"><option value="github">GitHub</option>' +
+        '<option value="gitlab">GitLab.com</option></select></label><label>' + E(Words.Text('list-sync-project-key','Project key')) +
+        '<input name="project" required maxlength="157" placeholder="' +
         HtmlAttr(Words.Text('list-sync-project-key-placeholder','PROJECT or owner/repo')) + '"></label>' +
         '<label>' + E(Words.Text('vcs-milestones','Milestones')) +
         ' #<input class="js-list-sync-filter-id" name="filterId" inputmode="numeric" maxlength="16" ' +
@@ -21802,11 +21837,11 @@ begin
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
           Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],
           Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],
-          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Error)
+          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Values['provider'],Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'])
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'])
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if (Code=409) and (Error<>'') then
