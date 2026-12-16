@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All 39 shared board-view cases passed without retries on macOS WebKit in both apps, including WIP Run and Cumulative Flow menu placement and reopening either report from the board URL. [Shared suite](https://github.com/wekan/weddy/blob/06da572225560dc96c4a8a7f263277204554774b/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).
+
 - Cumulative Flow shows daily card counts at or beyond each list, with PDF and Excel downloads. The shared macOS WebKit test verified moves, archives, and restores in Cumulative Flow and WIP Run in both apps. [Change](https://github.com/wekan/welite/commit/567a517cb564fe2a172f9180ff2be9a4b794e1cf). [Shared test](https://github.com/wekan/weddy/commit/d8a47d9378ee08b051cc797ea04f992320dd2d62).
 
 - WIP Run shows daily work in progress from board activity against the configured list limits, with PDF and Excel downloads. The shared macOS WebKit test verified moves, archives, and restores in both apps. [Change](https://github.com/wekan/welite/commit/3bcbe68ca23080fb061c5dd2bb8ea10de19b4ebc). [Shared test](https://github.com/wekan/weddy/commit/228e8b63b134fcb623d4720f7f7c67afab5c87d0).
