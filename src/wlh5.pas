@@ -20224,24 +20224,26 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
   end;
 
   procedure AppendFollowUpChanges;
-  var OldCards, NewCards: TJSONArray; K, J, Added, Removed: Integer;
+  var OldCards, NewCards: TJSONArray; K, J, Added, Removed, OldCount, NewCount: Integer;
   begin
     AppendText('followUpCardIds', Words.Text('scrum-follow-up-cards', 'Follow-up cards'));
     if Before = nil then Exit;
     OldCards := Before.Get('followUpCardIds', TJSONArray(nil));
     NewCards := Document.Get('followUpCardIds', TJSONArray(nil));
-    if (OldCards = nil) or (NewCards = nil) then Exit;
+    OldCount := 0;
+    if OldCards <> nil then OldCount := OldCards.Count;
+    NewCount := 0;
+    if NewCards <> nil then NewCount := NewCards.Count;
     Added := 0;
-    for K := 0 to NewCards.Count - 1 do
+    for K := 0 to NewCount - 1 do
     begin
       J := 0;
-      while (J < OldCards.Count) and (OldCards.Strings[J] <> NewCards.Strings[K]) do Inc(J);
-      if J = OldCards.Count then Inc(Added);
+      while (J < OldCount) and (OldCards.Strings[J] <> NewCards.Strings[K]) do Inc(J);
+      if J = OldCount then Inc(Added);
     end;
-    Removed := Added + OldCards.Count - NewCards.Count;
-    if (Added <= 0) or (Removed <= 0) then Exit;
-    AddDetail(Words.Text('added', 'Added') + ': ' + IntToStr(Added));
-    AddDetail(Words.Text('history-change-removed', 'Removed') + ': ' + IntToStr(Removed));
+    Removed := Added + OldCount - NewCount;
+    if Added > 0 then AddDetail(Words.Text('added', 'Added') + ': ' + IntToStr(Added));
+    if Removed > 0 then AddDetail(Words.Text('history-change-removed', 'Removed') + ': ' + IntToStr(Removed));
   end;
 
 begin
