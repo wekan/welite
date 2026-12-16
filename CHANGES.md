@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync removes the previous credential when replacing or disconnecting a source. The cleanup matches the list, revision, configuration ID and list lifetime so a stale disconnect cannot remove a newer credential. [Change](https://github.com/wekan/welite/commit/3b4378a9a4226e130af93edc6a14a86ad3d439ac). [Tests](https://github.com/wekan/weddy/commit/eca2b4407fbb131e6c0e0bca65c77bd7a39ee86d).
+
 - `setListSyncSource` stores repository tokens and usernames in versioned listSyncCredentials records for the four supported hosts. A matching repository can retain its token across milestone edits. Changing projects never transfers a saved token. Credentialed sources stay out of public browser imports. [Change](https://github.com/wekan/welite/commit/37b2630dac6caaf71d4a38c41cf2e7db45d75299). [Tests](https://github.com/wekan/weddy/commit/986b6593d249fe532fe0042a9d2f07bd994a3d22).
 
 - Board administrators can check `hasListSyncCredential` for supported repository hosts. The boolean result checks list identity, source key, revision and incarnation, including legacy records. Gitea.com and Codeberg accept `owner/repo@milestone` and owner names containing dots or underscores. [Change](https://github.com/wekan/welite/commit/6073e8e66512346c1aab9cf211ff3ccfabefc8a8). [Tests](https://github.com/wekan/weddy/commit/28781823463e06ea26bedc77d78f1fff76159331).
