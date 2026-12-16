@@ -3231,5 +3231,7 @@
   "report-arrivals": "Arribades",
   "report-departures": "Sortides",
   "report-net": "Saldo",
+  "board-view-throughput-run": "Gràfic de rendiment en el temps",
+  "report-median": "Mediana",
   "report-share": "Proporció %"
 }

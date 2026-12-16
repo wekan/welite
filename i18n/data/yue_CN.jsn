@@ -3231,5 +3231,7 @@
   "report-arrivals": "入嚟",
   "report-departures": "出去",
   "report-net": "淨值",
+  "board-view-throughput-run": "產出運行圖",
+  "report-median": "中位數",
   "report-share": "佔比 %"
 }

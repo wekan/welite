@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ukufika",
   "report-departures": "Ukuhamba",
   "report-net": "Umahluko",
+  "board-view-throughput-run": "Itshati yemveliso ngokuhamba kwexesha",
+  "report-median": "Isiqingatha",
   "report-share": "Isabelo %"
 }

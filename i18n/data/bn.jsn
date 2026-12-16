@@ -3231,5 +3231,7 @@
   "report-arrivals": "আগমন",
   "report-departures": "প্রস্থান",
   "report-net": "নিট",
+  "board-view-throughput-run": "থ্রুপুট রান চার্ট",
+  "report-median": "মধ্যমা",
   "report-share": "অংশ %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Килнисем",
   "report-departures": "Кайнисем",
   "report-net": "Таса",
+  "board-view-throughput-run": "Тухӑҫлӑх графикӗ",
+  "report-median": "Медиана",
   "report-share": "Пай %"
 }

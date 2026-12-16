@@ -3231,5 +3231,7 @@
   "report-arrivals": "ಆಗಮನಗಳು",
   "report-departures": "ನಿರ್ಗಮನಗಳು",
   "report-net": "ನಿವ್ವಳ",
+  "board-view-throughput-run": "ಉತ್ಪಾದಕತೆ ರನ್ ಚಾರ್ಟ್",
+  "report-median": "ಮಧ್ಯಮ",
   "report-share": "ಪಾಲು %"
 }

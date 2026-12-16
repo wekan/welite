@@ -3231,5 +3231,7 @@
   "report-arrivals": "Olgeta we oli kam",
   "report-departures": "Olgeta we oli go",
   "report-net": "Stret namba",
+  "board-view-throughput-run": "Pikja blong autput long taem",
+  "report-median": "Medel",
   "report-share": "Sea %"
 }

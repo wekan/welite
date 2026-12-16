@@ -3231,5 +3231,7 @@
   "report-arrivals": "පැමිණීම්",
   "report-departures": "පිටවීම්",
   "report-net": "ශුද්ධ",
+  "board-view-throughput-run": "ප්‍රතිදාන කාල සටහන",
+  "report-median": "මධ්‍යස්ථය",
   "report-share": "කොටස %"
 }

@@ -3254,5 +3254,7 @@
   "report-arrivals": "Hōʻea",
   "report-departures": "Haʻalele",
   "report-net": "Koena maʻemaʻe",
+  "board-view-throughput-run": "Kiʻi holo hana",
+  "report-median": "Waena",
   "report-share": "Māhele %"
 }

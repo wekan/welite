@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ienākošie",
   "report-departures": "Izejošie",
   "report-net": "Neto",
+  "board-view-throughput-run": "Caurlaidības gaitas diagramma",
+  "report-median": "Mediāna",
   "report-share": "Daļa %"
 }

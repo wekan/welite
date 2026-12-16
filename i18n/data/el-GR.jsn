@@ -3231,5 +3231,7 @@
   "report-arrivals": "Αφίξεις",
   "report-departures": "Αναχωρήσεις",
   "report-net": "Καθαρό",
+  "board-view-throughput-run": "Διάγραμμα εξέλιξης ρυθμού απόδοσης",
+  "report-median": "Διάμεσος",
   "report-share": "Μερίδιο %"
 }

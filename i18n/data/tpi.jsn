@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ol i kam",
   "report-departures": "Ol i go",
   "report-net": "Stret namba",
+  "board-view-throughput-run": "Piksa bilong autput long taim",
+  "report-median": "Namba long namel",
   "report-share": "Hap %"
 }

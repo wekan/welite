@@ -3231,5 +3231,7 @@
   "report-arrivals": "Roshtyn",
   "report-departures": "Faagail",
   "report-net": "Glen",
+  "board-view-throughput-run": "Claare roie cur-magh",
+  "report-median": "Mean",
   "report-share": "Ayrn %"
 }

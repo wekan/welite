@@ -3231,5 +3231,7 @@
   "report-arrivals": "Saapuneet",
   "report-departures": "Poistuneet",
   "report-net": "Netto",
+  "board-view-throughput-run": "Läpivientikaavio",
+  "report-median": "Mediaani",
   "report-share": "Osuus %"
 }

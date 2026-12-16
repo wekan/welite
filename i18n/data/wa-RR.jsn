@@ -3231,5 +3231,7 @@
   "report-arrivals": "Mga inabot",
   "report-departures": "Mga binmaya",
   "report-net": "Neto",
+  "board-view-throughput-run": "Tsart han natapos nga buruhaton ha paglabay han panahon",
+  "report-median": "Median nga bili",
   "report-share": "Bahin %"
 }

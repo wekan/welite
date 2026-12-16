@@ -3231,5 +3231,7 @@
   "report-arrivals": "Teuka",
   "report-departures": "Beurangkat",
   "report-net": "Beurseh",
+  "board-view-throughput-run": "Grafik jalan hase kroh",
+  "report-median": "Nilai teungoh",
   "report-share": "Bagian %"
 }

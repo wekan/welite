@@ -3231,5 +3231,7 @@
   "report-arrivals": "راتلونکي",
   "report-departures": "وتونکي",
   "report-net": "خالص",
+  "board-view-throughput-run": "د تولید د بهیر چارټ",
+  "report-median": "منځنی",
   "report-share": "برخه %"
 }

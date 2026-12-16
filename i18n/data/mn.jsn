@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ирсэн",
   "report-departures": "Гарсан",
   "report-net": "Цэвэр",
+  "board-view-throughput-run": "Гүйцэтгэлийн явцын график",
+  "report-median": "Медиан",
   "report-share": "Хувь %"
 }

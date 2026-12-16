@@ -3231,5 +3231,7 @@
   "report-arrivals": "آمد",
   "report-departures": "روانگي",
   "report-net": "خالص",
+  "board-view-throughput-run": "پيداواريت جو وقتي چارٽ",
+  "report-median": "وچين",
   "report-share": "حصو %"
 }

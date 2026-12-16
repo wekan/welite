@@ -3254,5 +3254,7 @@
   "report-arrivals": "Tse fihlileng",
   "report-departures": "Tse tlohileng",
   "report-net": "Phapang",
+  "board-view-throughput-run": "Setshwantsho sa tlhahiso ka nako",
+  "report-median": "Bohareng",
   "report-share": "Karolo %"
 }

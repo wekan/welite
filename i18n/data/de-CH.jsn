@@ -3231,5 +3231,7 @@
   "report-arrivals": "Zugänge",
   "report-departures": "Abgänge",
   "report-net": "Netto",
+  "board-view-throughput-run": "Durchsatz-Verlaufsdiagramm",
+  "report-median": "Medianwert",
   "report-share": "Anteil %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Gelenler",
   "report-departures": "Gidenler",
   "report-net": "Fark",
+  "board-view-throughput-run": "Zamana Göre Verimlilik Grafiği",
+  "report-median": "Medyan",
   "report-share": "Pay %"
 }

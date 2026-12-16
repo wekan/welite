@@ -3231,5 +3231,7 @@
   "report-arrivals": "كەلگەنلەر",
   "report-departures": "كەتكەنلەر",
   "report-net": "ساپ",
+  "board-view-throughput-run": "ۋاقىت بويىچە ئۆتكۈزۈش ئىقتىدار دىئاگراممىسى",
+  "report-median": "ئوتتۇرا قىممەت",
   "report-share": "ئۈلۈش %"
 }

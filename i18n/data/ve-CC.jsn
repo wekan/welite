@@ -3231,5 +3231,7 @@
   "report-arrivals": "Rivi",
   "report-departures": "Partense",
   "report-net": "Neto",
+  "board-view-throughput-run": "Gràfego de produtività inte'l tenpo",
+  "report-median": "Mediana",
   "report-share": "Parte %"
 }

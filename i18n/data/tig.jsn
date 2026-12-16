@@ -3231,5 +3231,7 @@
   "report-arrivals": "ዝመጽኡ",
   "report-departures": "ዝወጽኡ",
   "report-net": "ጽሩይ",
+  "board-view-throughput-run": "ናይ ምህርታውነት ቻርት ብወቅት",
+  "report-median": "ማእከላይ",
   "report-share": "ብጽሒት %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "유입",
   "report-departures": "유출",
   "report-net": "순증감",
+  "board-view-throughput-run": "처리량 추이 차트",
+  "report-median": "중앙값",
   "report-share": "비율 %"
 }

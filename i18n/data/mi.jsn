@@ -3231,5 +3231,7 @@
   "report-arrivals": "Taenga mai",
   "report-departures": "Wehenga atu",
   "report-net": "Tōtika",
+  "board-view-throughput-run": "Kauwhata rere putanga",
+  "report-median": "Waenga",
   "report-share": "Wāhanga %"
 }

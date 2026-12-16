@@ -3231,5 +3231,7 @@
   "report-arrivals": "आगमन",
   "report-departures": "निर्गमन",
   "report-net": "निव्वळ",
+  "board-view-throughput-run": "थ्रूपुट रन चार्ट",
+  "report-median": "मध्यगा",
   "report-share": "वाटा %"
 }

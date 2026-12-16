@@ -3231,5 +3231,7 @@
   "report-arrivals": "Prihodi",
   "report-departures": "Odhodi",
   "report-net": "Neto",
+  "board-view-throughput-run": "Diagram pretočnosti skozi čas",
+  "report-median": "Mediana",
   "report-share": "Delež %"
 }

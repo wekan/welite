@@ -3231,5 +3231,7 @@
   "report-arrivals": "Yegada",
   "report-departures": "Salida",
   "report-net": "Neto",
+  "board-view-throughput-run": "Gráfiko di desaroyo di produktividat",
+  "report-median": "Mediana",
   "report-share": "Porshon %"
 }

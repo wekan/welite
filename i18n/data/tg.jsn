@@ -3231,5 +3231,7 @@
   "report-arrivals": "Воридшуда",
   "report-departures": "Баромада",
   "report-net": "Соф",
+  "board-view-throughput-run": "Диаграммаи тавонои дар вақт",
+  "report-median": "Медиана",
   "report-share": "Ҳисса %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Mbata",
   "report-departures": "Ọpụpụ",
   "report-net": "Ọnụ ọcha",
+  "board-view-throughput-run": "Chaatị ọsọ mmepụta",
+  "report-median": "Etiti",
   "report-share": "Òkè %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Taunuu mai",
   "report-departures": "O ese atu",
   "report-net": "Mama",
+  "board-view-throughput-run": "Ata o gaosiga i le taimi",
+  "report-median": "Ogatotonu",
   "report-share": "Vaega %"
 }

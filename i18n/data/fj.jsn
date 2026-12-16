@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ka e yaco mai",
   "report-departures": "Ka e lako tani",
   "report-net": "Dina",
+  "board-view-throughput-run": "Itaba ni cakacaka ena gauna",
+  "report-median": "Loma",
   "report-share": "Tiki %"
 }

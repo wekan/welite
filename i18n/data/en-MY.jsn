@@ -3231,5 +3231,7 @@
   "report-arrivals": "Arrivals",
   "report-departures": "Departures",
   "report-net": "Net",
+  "board-view-throughput-run": "Throughput Run Chart",
+  "report-median": "Median",
   "report-share": "Share %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Hatin",
   "report-departures": "Çûyîn",
   "report-net": "Netîce",
+  "board-view-throughput-run": "Nexşeya rêveçûna tîrbûnê",
+  "report-median": "Medyan",
   "report-share": "Par %"
 }

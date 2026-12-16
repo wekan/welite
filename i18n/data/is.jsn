@@ -3231,5 +3231,7 @@
   "report-arrivals": "Komur",
   "report-departures": "Brottfarir",
   "report-net": "Nettó",
+  "board-view-throughput-run": "Keyrslurit afkasta",
+  "report-median": "Miðgildi",
   "report-share": "Hlutdeild %"
 }

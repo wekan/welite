@@ -3231,5 +3231,7 @@
   "report-arrivals": "Napływ",
   "report-departures": "Odpływ",
   "report-net": "Netto",
+  "board-view-throughput-run": "Wykres przebiegu przepustowości",
+  "report-median": "Mediana",
   "report-share": "Udział %"
 }

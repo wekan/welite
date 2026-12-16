@@ -3231,5 +3231,7 @@
   "report-arrivals": "Wasliet",
   "report-departures": "Tluq",
   "report-net": "Nett",
+  "board-view-throughput-run": "Grafika tal-andament tal-produttività",
+  "report-median": "Medjan",
   "report-share": "Sehem %"
 }

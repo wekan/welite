@@ -3231,5 +3231,7 @@
   "report-arrivals": "የገቡ",
   "report-departures": "የወጡ",
   "report-net": "የተጣራ",
+  "board-view-throughput-run": "የምርታማነት ሂደት ገበታ",
+  "report-median": "መካከለኛ",
   "report-share": "ድርሻ %"
 }

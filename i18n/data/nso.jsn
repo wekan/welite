@@ -3231,5 +3231,7 @@
   "report-arrivals": "Tše di fihlago",
   "report-departures": "Tše di tlogago",
   "report-net": "Phapano",
+  "board-view-throughput-run": "Tšhate ya go sepela ga tšweletšo",
+  "report-median": "Magareng",
   "report-share": "Seabe %"
 }

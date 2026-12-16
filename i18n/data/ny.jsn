@@ -3231,5 +3231,7 @@
   "report-arrivals": "Zofika",
   "report-departures": "Zochoka",
   "report-net": "Kusiyana",
+  "board-view-throughput-run": "Chati ya kayendedwe ka zotulutsa",
+  "report-median": "Chapakati",
   "report-share": "Gawo %"
 }

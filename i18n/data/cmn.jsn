@@ -3231,5 +3231,7 @@
   "report-arrivals": "流入",
   "report-departures": "流出",
   "report-net": "净值",
+  "board-view-throughput-run": "吞吐量运行图",
+  "report-median": "中位数",
   "report-share": "占比 %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Erruadennoù",
   "report-departures": "Loc'hadennoù",
   "report-net": "Glan",
+  "board-view-throughput-run": "Grafik live embann",
+  "report-median": "Kreiztenn",
   "report-share": "Lodenn %"
 }

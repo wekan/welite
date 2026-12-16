@@ -3231,5 +3231,7 @@
   "report-arrivals": "Dolasci",
   "report-departures": "Odlasci",
   "report-net": "Neto",
+  "board-view-throughput-run": "Dijagram tijeka propusnosti",
+  "report-median": "Medijan",
   "report-share": "Udio %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Rivâts",
   "report-departures": "Partencis",
   "report-net": "Salt",
+  "board-view-throughput-run": "Grafic dal rindiment tal timp",
+  "report-median": "Mediane",
   "report-share": "Part %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Aankomsten",
   "report-departures": "Vertrekken",
   "report-net": "Netto",
+  "board-view-throughput-run": "Doorvoer in de tijd",
+  "report-median": "Mediaan",
   "report-share": "Aandeel %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Vinjiri",
   "report-departures": "Fudziri",
   "report-net": "Diferentsã",
+  "board-view-throughput-run": "Grafic di randament tu chiro",
+  "report-median": "Mediana",
   "report-share": "Parti %"
 }

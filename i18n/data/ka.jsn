@@ -3231,5 +3231,7 @@
   "report-arrivals": "შემოსვლები",
   "report-departures": "გასვლები",
   "report-net": "წმინდა",
+  "board-view-throughput-run": "გამტარუნარიანობის დინამიკის დიაგრამა",
+  "report-median": "მედიანა",
   "report-share": "წილი %"
 }

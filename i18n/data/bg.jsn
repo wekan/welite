@@ -3231,5 +3231,7 @@
   "report-arrivals": "Постъпили",
   "report-departures": "Напуснали",
   "report-net": "Нето",
+  "board-view-throughput-run": "Диаграма на пропускателната способност",
+  "report-median": "Медиана",
   "report-share": "Дял %"
 }

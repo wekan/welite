@@ -3231,5 +3231,7 @@
   "report-arrivals": "Leswi fikeke",
   "report-departures": "Leswi sukeke",
   "report-net": "Ku hambana",
+  "board-view-throughput-run": "Chati ya vuhumelerisi hi nkarhi",
+  "report-median": "Exikarhi",
   "report-share": "Xiphemu %"
 }

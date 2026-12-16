@@ -3231,5 +3231,7 @@
   "report-arrivals": "Поступило",
   "report-departures": "Убыло",
   "report-net": "Разница",
+  "board-view-throughput-run": "Диаграмма пропускной способности по времени",
+  "report-median": "Медиана",
   "report-share": "Доля, %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Arrivi",
   "report-departures": "Uscite",
   "report-net": "Netto",
+  "board-view-throughput-run": "Grafico di andamento della produttività",
+  "report-median": "Mediana",
   "report-share": "Quota %"
 }

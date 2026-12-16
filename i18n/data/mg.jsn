@@ -3231,5 +3231,7 @@
   "report-arrivals": "Tonga",
   "report-departures": "Lasa",
   "report-net": "Madio",
+  "board-view-throughput-run": "Tabilaon'ny fandehan'ny famokarana",
+  "report-median": "Medianina",
   "report-share": "Anjara %"
 }

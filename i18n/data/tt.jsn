@@ -3231,5 +3231,7 @@
   "report-arrivals": "Килгәннәр",
   "report-departures": "Киткәннәр",
   "report-net": "Саф",
+  "board-view-throughput-run": "Вакыт буенча үткәрү сәләте диаграммасы",
+  "report-median": "Медиана",
   "report-share": "Өлеш %"
 }

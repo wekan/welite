@@ -3231,5 +3231,7 @@
   "report-arrivals": "کیلگنلر",
   "report-departures": "کیتگنلر",
   "report-net": "سوف",
+  "board-view-throughput-run": "وقت بۉیچه توگللنگن ایشلر گرافیگی",
+  "report-median": "مدیانه",
   "report-share": "اولوش %"
 }

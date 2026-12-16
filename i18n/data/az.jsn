@@ -3231,5 +3231,7 @@
   "report-arrivals": "Gələnlər",
   "report-departures": "Gedənlər",
   "report-net": "Xalis",
+  "board-view-throughput-run": "Məhsuldarlıq gedişi qrafiki",
+  "report-median": "Mediana",
   "report-share": "Pay %"
 }

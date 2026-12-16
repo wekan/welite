@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ерэһэн",
   "report-departures": "Ябаһан",
   "report-net": "Сэбэр",
+  "board-view-throughput-run": "Гарасын график",
+  "report-median": "Медиана",
   "report-share": "Хуби %"
 }

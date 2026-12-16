@@ -3231,5 +3231,7 @@
   "report-arrivals": "ការចូលមក",
   "report-departures": "ការចេញទៅ",
   "report-net": "សុទ្ធ",
+  "board-view-throughput-run": "តារាងដំណើរការទិន្នផល",
+  "report-median": "មធ្យមភាគកណ្ដាល",
   "report-share": "ចំណែក %"
 }

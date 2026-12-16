@@ -3231,5 +3231,7 @@
   "report-arrivals": "Hyrje",
   "report-departures": "Dalje",
   "report-net": "Neto",
+  "board-view-throughput-run": "Grafiku i kapacitetit në kohë",
+  "report-median": "Mesorja",
   "report-share": "Pjesa %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Purinirinaka",
   "report-departures": "Sarxirinaka",
   "report-net": "Q'uma",
+  "board-view-throughput-run": "Lurawin sarawi uñstayäwi",
+  "report-median": "Taypi",
   "report-share": "Chiqa %"
 }

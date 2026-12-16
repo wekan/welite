@@ -3231,5 +3231,7 @@
   "report-arrivals": "Saabunud",
   "report-departures": "Lahkunud",
   "report-net": "Neto",
+  "board-view-throughput-run": "Läbilaske ajadiagramm",
+  "report-median": "Mediaan",
   "report-share": "Osakaal %"
 }

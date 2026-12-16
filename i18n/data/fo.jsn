@@ -3231,5 +3231,7 @@
   "report-arrivals": "Komin",
   "report-departures": "Farin",
   "report-net": "Netto",
+  "board-view-throughput-run": "Frambingslinjurit",
+  "report-median": "Miðgildi",
   "report-share": "Partur %"
 }

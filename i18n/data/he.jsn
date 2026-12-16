@@ -3231,5 +3231,7 @@
   "report-arrivals": "כניסות",
   "report-departures": "יציאות",
   "report-net": "נטו",
+  "board-view-throughput-run": "תרשים ריצה של תפוקה",
+  "report-median": "חציון",
   "report-share": "נתח %"
 }

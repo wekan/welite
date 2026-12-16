@@ -3231,5 +3231,7 @@
   "report-arrivals": "Entradas",
   "report-departures": "Sortidas",
   "report-net": "Saldo",
+  "board-view-throughput-run": "Diagram da l'andament da la prestaziun",
+  "report-median": "Mediana",
   "report-share": "Part %"
 }

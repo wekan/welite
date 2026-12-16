@@ -3231,5 +3231,7 @@
   "report-arrivals": "Prziszło",
   "report-departures": "Ôdeszło",
   "report-net": "Netto",
+  "board-view-throughput-run": "Wykres wydajności w czasie",
+  "report-median": "Mediana",
   "report-share": "Tajla %"
 }

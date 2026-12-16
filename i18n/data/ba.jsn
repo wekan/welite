@@ -3231,5 +3231,7 @@
   "report-arrivals": "Килеүҙәр",
   "report-departures": "Китеүҙәр",
   "report-net": "Саф",
+  "board-view-throughput-run": "Үткәреү һәләтлеге графигы",
+  "report-median": "Медиана",
   "report-share": "Өлөш %"
 }

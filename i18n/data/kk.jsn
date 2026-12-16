@@ -3231,5 +3231,7 @@
   "report-arrivals": "Келгендер",
   "report-departures": "Кеткендер",
   "report-net": "Таза",
+  "board-view-throughput-run": "Өткізу қабілетінің жүгіру диаграммасы",
+  "report-median": "Медиана",
   "report-share": "Үлес %"
 }

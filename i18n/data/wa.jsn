@@ -3231,5 +3231,7 @@
   "report-arrivals": "Arivêyes",
   "report-departures": "Dipårts",
   "report-net": "Nete",
+  "board-view-throughput-run": "Grafike do rindmint e tins",
+  "report-median": "Mediane",
   "report-share": "Pårt %"
 }

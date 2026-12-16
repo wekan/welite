@@ -3231,5 +3231,7 @@
   "report-arrivals": "Zvakasvika",
   "report-departures": "Zvakabuda",
   "report-net": "Musiyano",
+  "board-view-throughput-run": "Chati yezvinobudiswa nekufamba kwenguva",
+  "report-median": "Pakati",
   "report-share": "Chikamu %"
 }

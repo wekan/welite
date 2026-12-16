@@ -3231,5 +3231,7 @@
   "report-arrivals": "流入",
   "report-departures": "流出",
   "report-net": "純増減",
+  "board-view-throughput-run": "スループット推移グラフ",
+  "report-median": "中央値",
   "report-share": "割合 %"
 }

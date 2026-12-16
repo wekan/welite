@@ -3231,5 +3231,7 @@
   "report-arrivals": "வருகைகள்",
   "report-departures": "வெளியேற்றங்கள்",
   "report-net": "நிகரம்",
+  "board-view-throughput-run": "காலவாரி செயல்திறன் வரைபடம்",
+  "report-median": "இடைநிலை",
   "report-share": "பங்கு %"
 }

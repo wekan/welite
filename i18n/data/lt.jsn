@@ -3231,5 +3231,7 @@
   "report-arrivals": "Atėję",
   "report-departures": "Išėję",
   "report-net": "Grynasis",
+  "board-view-throughput-run": "Pralaidumo eigos diagrama",
+  "report-median": "Mediana",
   "report-share": "Dalis %"
 }

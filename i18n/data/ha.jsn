@@ -3231,5 +3231,7 @@
   "report-arrivals": "Masu shigowa",
   "report-departures": "Masu fita",
   "report-net": "Bambanci",
+  "board-view-throughput-run": "Jadawalin gudanar aiki",
+  "report-median": "Tsakiya",
   "report-share": "Kaso %"
 }

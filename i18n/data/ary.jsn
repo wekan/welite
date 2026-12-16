@@ -3231,5 +3231,7 @@
   "report-arrivals": "اللي دخلو",
   "report-departures": "اللي خرجو",
   "report-net": "الصافي",
+  "board-view-throughput-run": "مبيان تشغيل الإنتاجية",
+  "report-median": "الوسيط",
   "report-share": "الحصة %"
 }

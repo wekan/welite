@@ -3231,5 +3231,7 @@
   "report-arrivals": "ᑎᑭᑦᑐᑦ",
   "report-departures": "ᐊᐅᓪᓚᑦᑐᑦ",
   "report-net": "ᐊᔾᔨᒌᙱᓐᓂᖓ",
+  "board-view-throughput-run": "ᓴᖅᑮᓯᒪᔪᑦ ᑕᑯᒃᓴᐅᑎᖓ ᐱᓯᒧᑦ",
+  "report-median": "ᕿᑎᐊ",
   "report-share": "ᐃᓚᖓ %"
 }

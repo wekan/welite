@@ -3218,5 +3218,7 @@
   "report-arrivals": "వచ్చినవి",
   "report-departures": "వెళ్లినవి",
   "report-net": "నికరం",
+  "board-view-throughput-run": "కాలక్రమ థ్రూపుట్ చార్ట్",
+  "report-median": "మధ్యగతం",
   "report-share": "వాటా %"
 }

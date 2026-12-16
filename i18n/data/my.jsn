@@ -3231,5 +3231,7 @@
   "report-arrivals": "ဝင်ရောက်မှုများ",
   "report-departures": "ထွက်ခွာမှုများ",
   "report-net": "အသားတင်",
+  "board-view-throughput-run": "ထုတ်လုပ်နှုန်း လည်ပတ်ဇယား",
+  "report-median": "အလယ်ကိန်း",
   "report-share": "ဝေစု %"
 }

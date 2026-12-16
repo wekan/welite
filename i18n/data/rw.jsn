@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ibyinjiye",
   "report-departures": "Ibyasohotse",
   "report-net": "Itandukaniro",
+  "board-view-throughput-run": "Igishushanyo cy'umusaruro mu gihe",
+  "report-median": "Hagati",
   "report-share": "Umugabane %"
 }

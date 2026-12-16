@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ngaahi aʻu mai",
   "report-departures": "Ngaahi mavahe",
   "report-net": "Tonu",
+  "board-view-throughput-run": "Fakatātā ngaue ʻi he taimi",
+  "report-median": "Lotoloto",
   "report-share": "Konga %"
 }

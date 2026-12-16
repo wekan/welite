@@ -3231,5 +3231,7 @@
   "report-arrivals": "الواردة",
   "report-departures": "الصادرة",
   "report-net": "الصافي",
+  "board-view-throughput-run": "مخطط تشغيل الإنتاجية",
+  "report-median": "الوسيط",
   "report-share": "الحصة %"
 }

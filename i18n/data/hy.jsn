@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ժամանումներ",
   "report-departures": "Մեկնումներ",
   "report-net": "Զուտ",
+  "board-view-throughput-run": "Թողունակության ընթացքի գծապատկեր",
+  "report-median": "Մեդիան",
   "report-share": "Բաժին %"
 }

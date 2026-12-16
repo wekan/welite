@@ -3231,5 +3231,7 @@
   "report-arrivals": "Gelenler",
   "report-departures": "Gidenler",
   "report-net": "Arassa",
+  "board-view-throughput-run": "Öndürijilik wagt diagrammasy",
+  "report-median": "Mediana",
   "report-share": "Paý %"
 }

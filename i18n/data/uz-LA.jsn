@@ -3231,5 +3231,7 @@
   "report-arrivals": "Kelganlar",
   "report-departures": "Ketganlar",
   "report-net": "Sof",
+  "board-view-throughput-run": "Vaqt boʻyicha oʻtkazuvchanlik diagrammasi",
+  "report-median": "Mediana",
   "report-share": "Ulush %"
 }

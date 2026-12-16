@@ -3231,5 +3231,7 @@
   "report-arrivals": "Kömöls",
   "report-departures": "Golöls",
   "report-net": "Klinik",
+  "board-view-throughput-run": "Bilüd pladüla ma tim",
+  "report-median": "Zänod",
   "report-share": "Dil %"
 }

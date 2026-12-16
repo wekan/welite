@@ -3231,5 +3231,7 @@
   "report-arrivals": "Masuk",
   "report-departures": "Keluar",
   "report-net": "Bersih",
+  "board-view-throughput-run": "Diagram Jalannya Throughput",
+  "report-median": "Nilai tengah",
   "report-share": "Porsi %"
 }

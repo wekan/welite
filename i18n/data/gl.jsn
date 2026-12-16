@@ -3231,5 +3231,7 @@
   "report-arrivals": "Entradas",
   "report-departures": "Saídas",
   "report-net": "Neto",
+  "board-view-throughput-run": "Gráfico de execución do rendemento",
+  "report-median": "Mediana",
   "report-share": "Proporción %"
 }

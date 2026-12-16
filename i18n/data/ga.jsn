@@ -3231,5 +3231,7 @@
   "report-arrivals": "Teachtaí",
   "report-departures": "Imeachtaí",
   "report-net": "Glan",
+  "board-view-throughput-run": "Cairt rith tréchuir",
+  "report-median": "Airmheán",
   "report-share": "Sciar %"
 }

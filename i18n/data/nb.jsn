@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ankomster",
   "report-departures": "Avganger",
   "report-net": "Netto",
+  "board-view-throughput-run": "Gjennomstrømningsforløp",
+  "report-median": "Medianverdi",
   "report-share": "Andel %"
 }

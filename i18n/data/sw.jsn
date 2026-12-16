@@ -3231,5 +3231,7 @@
   "report-arrivals": "Zilizowasili",
   "report-departures": "Zilizoondoka",
   "report-net": "Halisi",
+  "board-view-throughput-run": "Chati ya uzalishaji kwa muda",
+  "report-median": "Wastani wa kati",
   "report-share": "Sehemu %"
 }

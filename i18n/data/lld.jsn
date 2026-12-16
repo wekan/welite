@@ -3231,5 +3231,7 @@
   "report-arrivals": "Arives",
   "report-departures": "Partides",
   "report-net": "Saldo",
+  "board-view-throughput-run": "Grafich dl andamënt dl rendimënt",
+  "report-median": "Mediana",
   "report-share": "Pert %"
 }

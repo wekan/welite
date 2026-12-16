@@ -3231,5 +3231,7 @@
   "report-arrivals": "Tikittut",
   "report-departures": "Aallartut",
   "report-net": "Piviusoq",
+  "board-view-throughput-run": "Suliaqartitsinermi ingerlanerata nassuiaataa",
+  "report-median": "Akunnattoq",
   "report-share": "Ilaa %"
 }

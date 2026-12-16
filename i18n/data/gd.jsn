@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ruigsinn",
   "report-departures": "Falbh",
   "report-net": "Glan",
+  "board-view-throughput-run": "Clàr ruith cinneasachd",
+  "report-median": "Meadhan",
   "report-share": "Cuibhreann %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Надійшло",
   "report-departures": "Вибуло",
   "report-net": "Різниця",
+  "board-view-throughput-run": "Діаграма пропускної здатності в часі",
+  "report-median": "Медіана",
   "report-share": "Частка %"
 }

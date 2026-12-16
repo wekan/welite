@@ -3231,5 +3231,7 @@
   "report-arrivals": "ዝኣተዉ",
   "report-departures": "ዝወጹ",
   "report-net": "ንጹህ",
+  "board-view-throughput-run": "ናይ ምህርታውነት ቻርት ብግዜ",
+  "report-median": "ማእከላይ",
   "report-share": "ብጽሒት %"
 }

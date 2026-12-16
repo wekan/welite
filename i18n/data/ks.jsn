@@ -3231,5 +3231,7 @@
   "report-arrivals": "آمد",
   "report-departures": "روانگی",
   "report-net": "خالص",
+  "board-view-throughput-run": "تھرو پٹ رن چارٹ",
+  "report-median": "وسطانیہ",
   "report-share": "حصہٕ %"
 }

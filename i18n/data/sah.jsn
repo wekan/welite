@@ -3231,5 +3231,7 @@
   "report-arrivals": "Кэлбит",
   "report-departures": "Барбыт",
   "report-net": "Араастаһыы",
+  "board-view-throughput-run": "Ситимэ кэмҥэ диаграмма",
+  "report-median": "Медиана",
   "report-share": "Өлүүтэ %"
 }

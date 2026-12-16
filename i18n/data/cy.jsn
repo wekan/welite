@@ -3231,5 +3231,7 @@
   "report-arrivals": "Cyrraedd",
   "report-departures": "Gadael",
   "report-net": "Gwahaniaeth",
+  "board-view-throughput-run": "Siart rhediad trwybwn",
+  "report-median": "Canolrif",
   "report-share": "Cyfran %"
 }

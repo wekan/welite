@@ -3231,5 +3231,7 @@
   "report-arrivals": "Kan dhufan",
   "report-departures": "Kan deeman",
   "report-net": "Garaagarummaa",
+  "board-view-throughput-run": "Chaartii adeemsa wax-soo-saaraa",
+  "report-median": "Giddu-galeessa",
   "report-share": "Qooda %"
 }

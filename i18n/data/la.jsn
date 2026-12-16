@@ -3231,5 +3231,7 @@
   "report-arrivals": "Adventus",
   "report-departures": "Discessus",
   "report-net": "Netum",
+  "board-view-throughput-run": "Diagramma cursus effectus",
+  "report-median": "Mediana",
   "report-share": "Pars %"
 }

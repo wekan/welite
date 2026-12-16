@@ -3231,5 +3231,7 @@
   "report-arrivals": "Érkezések",
   "report-departures": "Távozások",
   "report-net": "Nettó",
+  "board-view-throughput-run": "Átbocsátási futásdiagram",
+  "report-median": "Medián",
   "report-share": "Arány %"
 }

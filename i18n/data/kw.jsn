@@ -3231,5 +3231,7 @@
   "report-arrivals": "Devedhyansow",
   "report-departures": "Diberthow",
   "report-net": "Glan",
+  "board-view-throughput-run": "Chart resek dascorrans",
+  "report-median": "Kresek",
   "report-share": "Rann %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "ورودی‌ها",
   "report-departures": "خروجی‌ها",
   "report-net": "خالص",
+  "board-view-throughput-run": "نمودار روند توان عملیاتی",
+  "report-median": "میانه",
   "report-share": "سهم %"
 }

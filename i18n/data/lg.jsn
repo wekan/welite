@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ebiyingira",
   "report-departures": "Ebifuluma",
   "report-net": "Enjawulo",
+  "board-view-throughput-run": "Ekipande ky'omutindo gw'okukola",
+  "report-median": "Ekya wakati",
   "report-share": "Omugabo %"
 }

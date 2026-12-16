@@ -3231,5 +3231,7 @@
   "report-arrivals": "Паступленні",
   "report-departures": "Выбыцці",
   "report-net": "Чыста",
+  "board-view-throughput-run": "Графік прапускной здольнасці",
+  "report-median": "Медыяна",
   "report-share": "Доля %"
 }

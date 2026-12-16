@@ -3231,5 +3231,7 @@
   "report-arrivals": "Iritsierak",
   "report-departures": "Irteerak",
   "report-net": "Garbia",
+  "board-view-throughput-run": "Errendimenduaren denbora-grafikoa",
+  "report-median": "Mediana",
   "report-share": "Zatia %"
 }

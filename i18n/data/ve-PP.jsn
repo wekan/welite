@@ -3231,5 +3231,7 @@
   "report-arrivals": "Tulnuded",
   "report-departures": "Lähtnuded",
   "report-net": "Puhtaz",
+  "board-view-throughput-run": "Läbilaskendan grafik aigan mödhe",
+  "report-median": "Keskmäine arv",
   "report-share": "Pala %"
 }

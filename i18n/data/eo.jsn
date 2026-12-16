@@ -3231,5 +3231,7 @@
   "report-arrivals": "Alvenoj",
   "report-departures": "Foriroj",
   "report-net": "Neta",
+  "board-view-throughput-run": "Trapasa kurbo",
+  "report-median": "Mediano",
   "report-share": "Parto %"
 }

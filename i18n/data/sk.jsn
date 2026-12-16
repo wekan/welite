@@ -3231,5 +3231,7 @@
   "report-arrivals": "Príchody",
   "report-departures": "Odchody",
   "report-net": "Rozdiel",
+  "board-view-throughput-run": "Graf priepustnosti v čase",
+  "report-median": "Medián",
   "report-share": "Podiel %"
 }

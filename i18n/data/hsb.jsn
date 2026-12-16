@@ -3231,5 +3231,7 @@
   "report-arrivals": "Přichody",
   "report-departures": "Wotchody",
   "report-net": "Netto",
+  "board-view-throughput-run": "Běžny diagram wukonosće",
+  "report-median": "Srjedźna hódnota",
   "report-share": "Podźěl %"
 }

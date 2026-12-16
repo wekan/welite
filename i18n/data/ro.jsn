@@ -3231,5 +3231,7 @@
   "report-arrivals": "Intrări",
   "report-departures": "Ieșiri",
   "report-net": "Valoare netă",
+  "board-view-throughput-run": "Diagramă de evoluție a debitului",
+  "report-median": "Mediană",
   "report-share": "Pondere %"
 }

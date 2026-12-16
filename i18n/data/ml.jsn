@@ -3231,5 +3231,7 @@
   "report-arrivals": "വരവുകൾ",
   "report-departures": "പോക്കുകൾ",
   "report-net": "അറ്റം",
+  "board-view-throughput-run": "ത്രൂപുട്ട് റൺ ചാർട്ട്",
+  "report-median": "മധ്യാങ്കം",
   "report-share": "പങ്ക് %"
 }

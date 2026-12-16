@@ -3231,5 +3231,7 @@
   "report-arrivals": "Okufikile",
   "report-departures": "Okuhambile",
   "report-net": "Umehluko",
+  "board-view-throughput-run": "Ishadi lomkhiqizo ngokuhamba kwesikhathi",
+  "report-median": "Okuphakathi",
   "report-share": "Isabelo %"
 }

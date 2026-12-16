@@ -3231,5 +3231,7 @@
   "report-arrivals": "Arrivées",
   "report-departures": "Départs",
   "report-net": "Solde",
+  "board-view-throughput-run": "Graphique de débit dans le temps",
+  "report-median": "Médiane",
   "report-share": "Part %"
 }

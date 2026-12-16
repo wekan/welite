@@ -3231,5 +3231,7 @@
   "report-arrivals": "Đến",
   "report-departures": "Đi",
   "report-net": "Ròng",
+  "board-view-throughput-run": "Biểu đồ thông lượng theo thời gian",
+  "report-median": "Trung vị",
   "report-share": "Tỷ lệ %"
 }

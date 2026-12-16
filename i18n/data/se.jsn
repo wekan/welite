@@ -3231,5 +3231,7 @@
   "report-arrivals": "Boahtimat",
   "report-departures": "Vuolgimat",
   "report-net": "Netto",
+  "board-view-throughput-run": "Bargoleavttu áigediagrámma",
+  "report-median": "Mediána",
   "report-share": "Oassi %"
 }

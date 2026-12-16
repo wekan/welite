@@ -3231,5 +3231,7 @@
   "report-arrivals": "เข้ามา",
   "report-departures": "ออกไป",
   "report-net": "สุทธิ",
+  "board-view-throughput-run": "แผนภูมิปริมาณงานตามเวลา",
+  "report-median": "ค่ามัธยฐาน",
   "report-share": "สัดส่วน %"
 }

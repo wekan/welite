@@ -3231,5 +3231,7 @@
   "report-arrivals": "Келгендер",
   "report-departures": "Кеткендер",
   "report-net": "Таза",
+  "board-view-throughput-run": "Өткөрүү жөндөмдүүлүгүнүн динамикасы",
+  "report-median": "Медиана",
   "report-share": "Үлүш %"
 }

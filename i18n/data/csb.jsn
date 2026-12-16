@@ -3231,5 +3231,7 @@
   "report-arrivals": "Przëchôdë",
   "report-departures": "Òdchôdë",
   "report-net": "Netto",
+  "board-view-throughput-run": "Wëkres wëdajnotë w czasu",
+  "report-median": "Mediana",
   "report-share": "Dzél %"
 }

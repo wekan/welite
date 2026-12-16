@@ -3231,5 +3231,7 @@
   "report-arrivals": "Arribadas",
   "report-departures": "Partidas",
   "report-net": "Saldo",
+  "board-view-throughput-run": "Grafic d'evolucion del debit",
+  "report-median": "Mediana",
   "report-share": "Part %"
 }

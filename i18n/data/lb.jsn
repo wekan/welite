@@ -3231,5 +3231,7 @@
   "report-arrivals": "Zougäng",
   "report-departures": "Ofgäng",
   "report-net": "Netto",
+  "board-view-throughput-run": "Duerchsatz-Verlafsdiagramm",
+  "report-median": "Medianwäert",
   "report-share": "Undeel %"
 }

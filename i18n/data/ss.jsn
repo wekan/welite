@@ -3231,5 +3231,7 @@
   "report-arrivals": "Lokufikile",
   "report-departures": "Lokuhambile",
   "report-net": "Umehluko",
+  "board-view-throughput-run": "Lishadi lemkhicito ngesikhatsi",
+  "report-median": "Lokuphakatsi",
   "report-share": "Sabelo %"
 }

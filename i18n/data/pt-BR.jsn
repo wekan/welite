@@ -3231,5 +3231,7 @@
   "report-arrivals": "Entradas",
   "report-departures": "Saídas",
   "report-net": "Líquido",
+  "board-view-throughput-run": "Gráfico de evolução do rendimento",
+  "report-median": "Mediana",
   "report-share": "Participação %"
 }

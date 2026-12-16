@@ -3231,5 +3231,7 @@
   "report-arrivals": "Llegaes",
   "report-departures": "Salíes",
   "report-net": "Netu",
+  "board-view-throughput-run": "Gráficu de rindimientu nel tiempu",
+  "report-median": "Mediana",
   "report-share": "Parte %"
 }

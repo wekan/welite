@@ -3231,5 +3231,7 @@
   "report-arrivals": "هاتوو",
   "report-departures": "ڕۆیشتوو",
   "report-net": "پوخت",
+  "board-view-throughput-run": "هێڵکاری ڕەوتی بەرهەمهێنان",
+  "report-median": "ناوەندی",
   "report-share": "بەش %"
 }

@@ -3231,5 +3231,7 @@
   "report-arrivals": "Ynstream",
   "report-departures": "Útstream",
   "report-net": "Netto",
+  "board-view-throughput-run": "Trochfier-rinkaart",
+  "report-median": "Mediaan",
   "report-share": "Oandiel %"
 }

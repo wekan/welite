@@ -3231,5 +3231,7 @@
   "report-arrivals": "ਆਮਦ",
   "report-departures": "ਰਵਾਨਗੀ",
   "report-net": "ਸ਼ੁੱਧ",
+  "board-view-throughput-run": "ਥ੍ਰੂਪੁੱਟ ਰਨ ਚਾਰਟ",
+  "report-median": "ਮੱਧਕ",
   "report-share": "ਹਿੱਸਾ %"
 }

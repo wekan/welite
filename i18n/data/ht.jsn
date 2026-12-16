@@ -3231,5 +3231,7 @@
   "report-arrivals": "Antre",
   "report-departures": "Sòti",
   "report-net": "Nèt",
+  "board-view-throughput-run": "Grafik kous pwodiktivite",
+  "report-median": "Medyàn",
   "report-share": "Pòsyon %"
 }

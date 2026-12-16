@@ -118,8 +118,8 @@ procedure Html5LogoutEndpoint(Request: TRequest; Response: TResponse);
 procedure ResetViewState;
 
 // Localized summary and breakdown rows shared by the Time view and export.
-function BoardFlowRows(Db:TWLDb; const BoardId:string; NetFlow:Boolean):TWLRows;
-function BoardFlowHeaders(NetFlow:Boolean):TWLRow;
+function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
+function BoardFlowHeaders(const Chart:string):TWLRow;
 function BoardDistributionRows(Db:TWLDb; const BoardId:string):TWLRows;
 function TimeBreakdown(Db:TWLDb; Words:TWLTranslator; const BoardId,Filter:string;
   People:TJSONObject=nil; Mentions:TJSONObject=nil):TJSONObject;
@@ -1122,9 +1122,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..14] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..15] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8056,11 +8056,18 @@ begin
   finally Report.Free;end;
 end;
 
-function BoardFlowRows(Db:TWLDb; const BoardId:string; NetFlow:Boolean):TWLRows;
-var Value:string;
+function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
+var Value, Tail:string;
 begin
   Value:='SUM(created-resolved) OVER (ORDER BY week)+initial';
-  if NetFlow then Value:='resolved-created';
+  if Chart='netFlow' then Value:='resolved-created';
+  if Chart='throughputRun' then
+    Tail:=', ranked AS (SELECT resolved, row_number() OVER (ORDER BY resolved) AS position, count(*) OVER () AS samples FROM counts), '+
+      'median AS (SELECT avg(resolved) AS value FROM ranked WHERE position IN ((samples+1)/2,(samples+2)/2)) '+
+      'SELECT week,resolved,value FROM counts,median ORDER BY week;'
+  else
+    Tail:=', opening AS (SELECT count(*) AS initial FROM cards_in_board,bounds WHERE created<first AND (done IS NULL OR done>=first)) '+
+      'SELECT week,created,resolved,'+Value+' FROM counts,opening ORDER BY week;';
   Result:=Db.Query('WITH RECURSIVE cards_in_board AS ('+
     'SELECT date(createdAt) AS created,COALESCE(date(endAt),date(archivedAt)) AS done '+
     'FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+'), '+
@@ -8070,14 +8077,13 @@ begin
     'events AS (SELECT date(created,''weekday 0'',''-6 days'') AS week,1 AS created,0 AS resolved FROM cards_in_board '+
     'UNION ALL SELECT date(done,''weekday 0'',''-6 days''),0,1 FROM cards_in_board), '+
     'counts AS (SELECT weeks.week,SUM(COALESCE(events.created,0)) AS created,SUM(COALESCE(events.resolved,0)) AS resolved '+
-    'FROM weeks LEFT JOIN events USING(week) GROUP BY weeks.week), '+
-    'opening AS (SELECT count(*) AS initial FROM cards_in_board,bounds WHERE created<first AND (done IS NULL OR done>=first)) '+
-    'SELECT week,created,resolved,'+Value+' FROM counts,opening ORDER BY week;');
+    'FROM weeks LEFT JOIN events USING(week) GROUP BY weeks.week)'+Tail);
 end;
 
-function BoardFlowHeaders(NetFlow:Boolean):TWLRow;
+function BoardFlowHeaders(const Chart:string):TWLRow;
 begin
-  if NetFlow then Result:=TWLRow.Create('week','report-arrivals','report-departures','report-net')
+  if Chart='throughputRun' then Result:=TWLRow.Create('week','done','report-median')
+  else if Chart='netFlow' then Result:=TWLRow.Create('week','report-arrivals','report-departures','report-net')
   else Result:=TWLRow.Create('week','report-created','resolved','open');
 end;
 
@@ -8110,10 +8116,11 @@ begin
   begin
     Chart:=IfThen(View='net-flow','netFlow','createdResolved');
     Title:=Words.Text('board-view-'+View,View);
-    Columns:=BoardFlowHeaders(View='net-flow');
-    Rows:=BoardFlowRows(Db,BoardId,View='net-flow');
+    if View='throughput-run' then Chart:='throughputRun';
+    Columns:=BoardFlowHeaders(Chart);
+    Rows:=BoardFlowRows(Db,BoardId,Chart);
     First:=Max(0,Length(Rows)-24);
-    Column:=3;
+    if Chart<>'throughputRun' then Column:=3;
   end;
   Popup:=Chart+'-export';
   Result:='<section class="weekly-flow-view"><h2>'+E(Title)+'</h2>';
@@ -10165,7 +10172,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..14] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3);
+  const GroupOf:array[0..15] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3);
     GroupKeys:array[0..3] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum','board-view-group-overview');
     GroupLabels:array[0..3] of string=('Board','Calendar and time','Scrum','Overview');
   var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries:string; I,Group:Integer;
@@ -10299,7 +10306,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11115,7 +11122,10 @@ begin
       IfThen(FlowView and (SelectedView='created-resolved'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-net-flow-view" href="'+ViewLink('net-flow')+
       '"><i class="fa fa-balance-scale"></i> '+E(Words.Text('board-view-net-flow','net-flow'))+
-      IfThen(FlowView and (SelectedView='net-flow'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='net-flow'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-throughput-run-view" href="'+ViewLink('throughput-run')+
+      '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-throughput-run','Throughput Run Chart'))+
+      IfThen(FlowView and (SelectedView='throughput-run'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

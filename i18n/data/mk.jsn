@@ -3231,5 +3231,7 @@
   "report-arrivals": "Пристигнати",
   "report-departures": "Заминати",
   "report-net": "Нето",
+  "board-view-throughput-run": "Дијаграм на текот на пропусноста",
+  "report-median": "Медијана",
   "report-share": "Удел %"
 }

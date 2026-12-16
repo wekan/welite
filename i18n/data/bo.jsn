@@ -3231,5 +3231,7 @@
   "report-arrivals": "ཡོང་བ།",
   "report-departures": "ཕྱིར་ཐོན།",
   "report-net": "དག་གྲངས།",
+  "board-view-throughput-run": "འདོན་ནུས་འགྲོ་སྟངས་རི་མོ།",
+  "report-median": "བར་གྲངས།",
   "report-share": "ཐོབ་ཆ། %"
 }

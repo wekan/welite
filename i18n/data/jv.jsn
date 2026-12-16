@@ -3231,5 +3231,7 @@
   "report-arrivals": "Mlebu",
   "report-departures": "Metu",
   "report-net": "Resik",
+  "board-view-throughput-run": "Grafik Lakune Throughput",
+  "report-median": "Nilai tengah",
   "report-share": "Bagean %"
 }

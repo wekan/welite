@@ -3231,5 +3231,7 @@
   "report-arrivals": "Mga Dumating",
   "report-departures": "Mga Umalis",
   "report-net": "Neto",
+  "board-view-throughput-run": "Tsart ng Throughput sa Paglipas ng Panahon",
+  "report-median": "Panggitna",
   "report-share": "Bahagi %"
 }

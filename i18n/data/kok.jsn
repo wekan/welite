@@ -3231,5 +3231,7 @@
   "report-arrivals": "येवप",
   "report-departures": "वचप",
   "report-net": "निव्वळ",
+  "board-view-throughput-run": "थ्रूपुट रन चार्ट",
+  "report-median": "मध्यक",
   "report-share": "वांटो %"
 }

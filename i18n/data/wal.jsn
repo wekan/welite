@@ -3231,5 +3231,7 @@
   "report-arrivals": "Yiidayssata",
   "report-departures": "Kiyidayssata",
   "report-net": "Geeshsha",
+  "board-view-throughput-run": "Wodiyan oosuwaa chaarte",
+  "report-median": "Giddu",
   "report-share": "Shaahuwaa %"
 }
