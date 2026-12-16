@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Three shared macOS WebKit tests verify that recovery rejects saved email jobs with mismatched activity, board or card references. Weddy and WeLite leave the activity pending and queue one job after the plan is corrected. [Shared tests](https://github.com/wekan/weddy/commit/6f865680ad532d2fa2b1aa55d0e1f56ff2cf356a).
+
 - The shared macOS WebKit SMTP regression verifies that WeLite recovery queues a saved activity email and the Weddy worker sends exactly one copy to a local SMTP sink. The worker removes the body from the sent outbox record. [Shared test](https://github.com/wekan/weddy/commit/4d55be98).
 
 - The shared macOS WebKit regression verifies that recovering a saved email plan queues one compatible outbox job at exactly the planned delivery time and completes the intent on Weddy and WeLite. [Schedule test](https://github.com/wekan/weddy/commit/b53dd9b7571c1a04739a95117c0d574abad804fd). [Shared test](https://github.com/wekan/weddy/commit/24de2aeea1ec0d7b4b77beffad0252a40b377b97).
