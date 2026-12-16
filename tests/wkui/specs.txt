@@ -1512,3 +1512,4 @@ import-export-format-audit.e2e.js: MeisterTask CSV restores Scrum assignments on
 import-export-format-audit.e2e.js: Quire CSV restores Scrum assignments on import
 import-export-format-audit.e2e.js: Redmine CSV restores Scrum assignments on import
 import-export-format-audit.e2e.js: ClickUp CSV restores Scrum assignments on import
+import-export-format-audit.e2e.js: TickTick CSV restores Scrum assignments on import
