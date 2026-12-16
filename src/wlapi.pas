@@ -11778,6 +11778,7 @@ begin
   begin
     Card:=Cards.Objects[I]; Note:=Card.Get('description','');
     if Note='' then Continue;
+    Note:=StringReplace(Note,#13#10,#10,[rfReplaceAll]);
     Lines:=Note.Split([#10]); Kept:='';
     for Line in Lines do
       if not ReadTextPlanning(Card,Sprints,Releases,Line,SourceFormat,IncludeScrum) then
