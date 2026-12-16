@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync can show open and closed issues in the preview and save their status on linked cards without archiving them. Enable Status separately from Archive cards. [Change](https://github.com/wekan/welite/commit/2a339fb367c67d7e5cc17ec99baa1807559ca0b4). [Tests](https://github.com/wekan/weddy/commit/5fba04c51bd0e43c71e889007925b16fd14bb3ff).
+
 - With archiving enabled, an unfiltered repository preview offers separate archive actions for linked cards absent after pagination reaches an empty page. Missing items stay outside bulk imports. A changed card title or identity invalidates the review. [Change](https://github.com/wekan/welite/commit/5d3cebe26ea73d0aa9ddc2d0efe309115e69a547). [Tests](https://github.com/wekan/weddy/commit/c0bf14cf68c2ede9a16f0e76300c911437840521).
 
 - Authenticated List Sync imports optionally match assignees to unique verified board members. The server checks tracker profile IDs and excludes bots and inactive users. Missing profile data preserves assignments while explicit unassignment removes synced members. [Change](https://github.com/wekan/welite/commit/22aaa5fb757d7066a8687c2957cb2a6221de4282). [Tests](https://github.com/wekan/weddy/commit/489c98e55f727da6920657b8cdf99e91555f994c).
