@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Përfundimi i parashikuar",
   "board-view-time-in-list": "Koha në listë",
   "board-view-workload": "Ngarkesa e punës",
+  "board-view-burndown": "Burndown diagrami",
+  "board-view-burnup": "Burnup diagrami",
   "report-median-days": "Mesorja (ditë)",
   "flow-p85": "Listë — P85 (ditë)",
   "report-share": "Pjesa %"

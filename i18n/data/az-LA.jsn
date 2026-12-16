@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Proqnozlaşdırılan bitmə",
   "board-view-time-in-list": "Siyahıda vaxt",
   "board-view-workload": "İş yükü",
+  "board-view-burndown": "Burndown qrafiki",
+  "board-view-burnup": "Burnup qrafiki",
   "report-median-days": "Mediana (gün)",
   "flow-p85": "Siyahı — P85 (günlər)",
   "report-share": "Pay %"

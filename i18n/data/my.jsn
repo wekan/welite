@@ -3250,6 +3250,8 @@
   "report-projected-finish": "ခန့်မှန်း ပြီးဆုံးချိန်",
   "board-view-time-in-list": "စာရင်းထဲရှိ အချိန်",
   "board-view-workload": "အလုပ်ဝန်",
+  "board-view-burndown": "ဘန်းဒေါင်း",
+  "board-view-burnup": "ဘန်းအပ်",
   "report-median-days": "အလယ်ကိန်း (ရက်)",
   "flow-p85": "စာရင်း — P85 (ရက်များ)",
   "report-share": "ဝေစု %"

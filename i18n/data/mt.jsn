@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Tmiem previst",
   "board-view-time-in-list": "Ħin fil-lista",
   "board-view-workload": "Ammont ta' xogħol",
+  "board-view-burndown": "Grafika burndown",
+  "board-view-burnup": "Grafika burnup",
   "report-median-days": "Medjan (jiem)",
   "flow-p85": "Lista — P85 (jiem)",
   "report-share": "Sehem %"

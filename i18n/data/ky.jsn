@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Болжолдуу аяктоо",
   "board-view-time-in-list": "Тизмедеги убакыт",
   "board-view-workload": "Жүктөм",
+  "board-view-burndown": "Бөрндаун",
+  "board-view-burnup": "Бөрнап",
   "report-median-days": "Медиана (күн)",
   "flow-p85": "Тизме — P85 (күн)",
   "report-share": "Үлүш %"

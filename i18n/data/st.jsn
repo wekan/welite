@@ -3273,6 +3273,8 @@
   "report-projected-finish": "Phetho e lebelletsweng",
   "board-view-time-in-list": "Nako lenaneng",
   "board-view-workload": "Moroalo wa mosebetsi",
+  "board-view-burndown": "Burndown setshwantsho",
+  "board-view-burnup": "Burnup setshwantsho",
   "report-median-days": "Bohareng (matsatsi)",
   "flow-p85": "Persentaele ya bo85 ya mohato (matsatsi)",
   "report-share": "Karolo %"

@@ -3250,6 +3250,8 @@
   "report-projected-finish": "अदमासी सोंपप",
   "board-view-time-in-list": "वळेरेंतलो वेळ",
   "board-view-workload": "कामाचो भार",
+  "board-view-burndown": "बर्नडाउन",
+  "board-view-burnup": "बर्नअप",
   "report-median-days": "मध्यक (दीस)",
   "flow-p85": "वळेरी — P85 (दीस)",
   "report-share": "वांटो %"

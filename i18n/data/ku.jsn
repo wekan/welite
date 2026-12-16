@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Dawiya pêşbînîkirî",
   "board-view-time-in-list": "Dem di lîsteyê de",
   "board-view-workload": "Barê kar",
+  "board-view-burndown": "Şewitandin-daketin",
+  "board-view-burnup": "Şewitandin-hilkişîn",
   "report-median-days": "Medyan (roj)",
   "flow-p85": "Lîste — P85 (roj)",
   "report-share": "Par %"

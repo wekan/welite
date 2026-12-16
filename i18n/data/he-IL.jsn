@@ -3250,6 +3250,8 @@
   "report-projected-finish": "סיום צפוי",
   "board-view-time-in-list": "זמן ברשימה",
   "board-view-workload": "עומס עבודה",
+  "board-view-burndown": "בורנדאון",
+  "board-view-burnup": "בורנאפ",
   "report-median-days": "חציון (ימים)",
   "flow-p85": "רשימה — P85 (ימים)",
   "report-share": "נתח %"

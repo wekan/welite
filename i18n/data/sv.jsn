@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Beräknat slutförande",
   "board-view-time-in-list": "Tid i lista",
   "board-view-workload": "Arbetsbelastning",
+  "board-view-burndown": "Burndown -diagram",
+  "board-view-burnup": "Burnup -diagram",
   "report-median-days": "Median (dagar)",
   "flow-p85": "Lista — P85 (dagar)",
   "report-share": "Andel %"

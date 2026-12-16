@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Væntað liðugt",
   "board-view-time-in-list": "Tíð í lista",
   "board-view-workload": "Arbeiðsbyrði",
+  "board-view-burndown": "Burndown mynd",
+  "board-view-burnup": "Burnup mynd",
   "report-median-days": "Miðgildi (dagar)",
   "flow-p85": "Listi — P85 (dagar)",
   "report-share": "Partur %"

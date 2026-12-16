@@ -2590,9 +2590,9 @@ begin ApiBoardMembership(aRequest,aResponse,False);end;
 procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
 const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPrivateBoardView');
   VisibilityFields:array[0..1] of string=('showOnPublic','showOnPrivate');
-  SupportedViews:array[0..23] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
+  SupportedViews:array[0..25] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
     'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
-    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload');
+    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup');
 var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation,ViewKey:string;
   Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Order:TJSONArray; Policy:TFieldPolicy;
   Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I,J:Integer; Defaults:array[0..1] of string;
@@ -5922,23 +5922,8 @@ begin
         Report.Add(TJSONArray.Create([Words.Text('date', 'Date'), Words.Text('total', 'Total'), Words.Text('completed', 'Completed')]))
       else
         Report.Add(TJSONArray.Create([Words.Text('date', 'Date'), Words.Text('board-view-burndown', 'Burndown'), 'Ideal']));
-      Rows := T.Db.Query('WITH RECURSIVE records AS (SELECT date(createdAt) AS created,' +
-        'COALESCE(date(endAt),date(archivedAt)) AS done FROM cards WHERE deletedAt IS NULL AND boardId=' + QuotedStr(BoardId) + '), ' +
-        'bounds AS (SELECT min(COALESCE(min(created),date(''now'')),date(''now'')) AS first,date(''now'') AS last FROM records), ' +
-        'days(day) AS (SELECT first FROM bounds UNION ALL SELECT date(day,''+1 day'') FROM days,bounds WHERE day<last), ' +
-        'events AS (SELECT COALESCE(created,first) AS day,1 AS added,0 AS done,0 AS removed FROM records,bounds '+
-        'UNION ALL SELECT max(done,first),0,1,0 FROM records,bounds WHERE done IS NOT NULL '+
-        'UNION ALL SELECT max(COALESCE(created,first),done,first),0,0,1 FROM records,bounds WHERE done IS NOT NULL), '+
-        'daily AS (SELECT day,sum(added) AS added,sum(done) AS done,sum(removed) AS removed FROM events GROUP BY day), '+
-        'series AS (SELECT day,sum(COALESCE(added,0)) OVER w AS total,sum(COALESCE(done,0)) OVER w AS completed,'+
-        'sum(COALESCE(added,0)-COALESCE(removed,0)) OVER w AS remaining FROM days LEFT JOIN daily USING(day) '+
-        'WINDOW w AS (ORDER BY day)) '+
-        'SELECT day,total,completed,remaining,COALESCE(round(first_value(total) OVER (ORDER BY day) * '+
-        '(julianday(last)-julianday(day))/NULLIF(julianday(last)-julianday(first),0),2),0) '+
-        'FROM series,bounds ORDER BY day;');
-      for Row in Rows do
-        if Burnup then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2])]))
-        else Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[3]), GetJSON(Row[4])]));
+      for Row in BoardFlowRows(T.Db,BoardId,Filename) do
+        Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2])]));
     end;
     try
       WriteBoardDocument(Output, nil, '', True, nil, '', '', nil, False, AsPdf, Report);

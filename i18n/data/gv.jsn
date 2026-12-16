@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Jerrey ry-akin",
   "board-view-time-in-list": "Traa ayns y rolley",
   "board-view-workload": "Laad obbyr",
+  "board-view-burndown": "Burndown claare",
+  "board-view-burnup": "Burnup claare",
   "report-median-days": "Mean (laaghyn)",
   "flow-p85": "Rolley — P85 (laghyn)",
   "report-share": "Ayrn %"

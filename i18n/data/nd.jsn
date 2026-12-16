@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Ukuphela okulindelekileyo",
   "board-view-time-in-list": "Isikhathi oluhlwini",
   "board-view-workload": "Umthwalo womsebenzi",
+  "board-view-burndown": "Ishadi le-Burndown",
+  "board-view-burnup": "Ishadi le-Burnup",
   "report-median-days": "Okuphakathi (izinsuku)",
   "flow-p85": "Uluhlu — P85 (izinsuku)",
   "report-share": "Isabelo %"

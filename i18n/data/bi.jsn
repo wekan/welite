@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Taem we bambae i finis",
   "board-view-time-in-list": "Taem long Lis",
   "board-view-workload": "Bigfala wok",
+  "board-view-burndown": "Pikja blong Burndown",
+  "board-view-burnup": "Pikja blong Burnup",
   "report-median-days": "Medel (dei)",
   "flow-p85": "Pesentael namba 85 blong step (dei)",
   "report-share": "Sea %"

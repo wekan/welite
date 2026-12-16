@@ -3250,6 +3250,8 @@
   "report-projected-finish": "کۆتایی چاوەڕوانکراو",
   "board-view-time-in-list": "کات لە لیستدا",
   "board-view-workload": "باری کار",
+  "board-view-burndown": "بەرن داون",
+  "board-view-burnup": "بەرن ئەپ",
   "report-median-days": "ناوەندی (ڕۆژ)",
   "flow-p85": "لیست — P85 (ڕۆژ)",
   "report-share": "بەش %"

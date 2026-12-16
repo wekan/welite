@@ -3250,6 +3250,8 @@
   "report-projected-finish": "完了予測",
   "board-view-time-in-list": "リスト滞在時間",
   "board-view-workload": "作業負荷",
+  "board-view-burndown": "バーンダウン",
+  "board-view-burnup": "バーンアップ",
   "report-median-days": "中央値（日）",
   "flow-p85": "リスト — P85 (日)",
   "report-share": "割合 %"

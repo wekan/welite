@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Gasgol sukkaandi",
   "board-view-time-in-list": "Saanga nder Doggol",
   "board-view-workload": "Doole golle",
+  "board-view-burndown": "Burndown nataal",
+  "board-view-burnup": "Burnup nataal",
   "report-median-days": "Hakkundeewal (ñalɗi)",
   "flow-p85": "Doggol — P85 (balɗe)",
   "report-share": "Geɗal %"

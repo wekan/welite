@@ -3250,6 +3250,8 @@
   "report-projected-finish": "ᎠᏓᏅᏖᏍᎬ ᎠᎵᏍᏆᏗᏍᏗ",
   "board-view-time-in-list": "ᎢᎪᎯᏛ ᎠᏎᏊᎢ ᎠᏂ",
   "board-view-workload": "ᏗᎦᎸᏫᏍᏓᏁᏗ ᎦᎨᏗ",
+  "board-view-burndown": "Burndown ᎠᏓᏟᏌᏅᎯ",
+  "board-view-burnup": "Burnup ᎠᏓᏟᏌᏅᎯ",
   "report-median-days": "ᎠᏰᎵ ᎠᏎᏍᏗ (ᏧᏒᎯᏛ)",
   "flow-p85": "ᎠᏎᏊᎢ — P85 (ᏧᏒᎯ)",
   "report-share": "ᎤᏓᏗᏍᏗ %"

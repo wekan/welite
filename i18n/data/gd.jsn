@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Crìoch ro-mheasta",
   "board-view-time-in-list": "Ùine san liosta",
   "board-view-workload": "Eallach-obrach",
+  "board-view-burndown": "Burndown clàr",
+  "board-view-burnup": "Burnup clàr",
   "report-median-days": "Meadhan (làithean)",
   "flow-p85": "85mh ceudail na h-ìre (làithean)",
   "report-share": "Cuibhreann %"

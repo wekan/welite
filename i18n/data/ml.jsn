@@ -3250,6 +3250,8 @@
   "report-projected-finish": "പ്രതീക്ഷിക്കുന്ന പൂർത്തീകരണം",
   "board-view-time-in-list": "പട്ടികയിലെ സമയം",
   "board-view-workload": "ജോലിഭാരം",
+  "board-view-burndown": "ബേൺഡൗൺ",
+  "board-view-burnup": "ബേൺഅപ്പ്",
   "report-median-days": "മധ്യാങ്കം (ദിവസം)",
   "flow-p85": "പട്ടിക — P85 (ദിവസങ്ങൾ)",
   "report-share": "പങ്ക് %"

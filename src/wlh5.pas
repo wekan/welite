@@ -1124,9 +1124,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..23] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..25] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8210,6 +8210,29 @@ begin
   finally ListIndexes.Free; end;
 end;
 
+function BoardDailyBurnRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
+var Raw:TWLRows; I:Integer;
+begin
+  Raw := Db.Query('WITH RECURSIVE records AS (SELECT date(createdAt) AS created,' +
+        'COALESCE(date(endAt),date(archivedAt)) AS done FROM cards WHERE deletedAt IS NULL AND boardId=' + QuotedStr(BoardId) + '), ' +
+        'bounds AS (SELECT min(COALESCE(min(created),date(''now'')),date(''now'')) AS first,date(''now'') AS last FROM records), ' +
+        'days(day) AS (SELECT first FROM bounds UNION ALL SELECT date(day,''+1 day'') FROM days,bounds WHERE day<last), ' +
+        'events AS (SELECT COALESCE(created,first) AS day,1 AS added,0 AS done,0 AS removed FROM records,bounds '+
+        'UNION ALL SELECT max(done,first),0,1,0 FROM records,bounds WHERE done IS NOT NULL '+
+        'UNION ALL SELECT max(COALESCE(created,first),done,first),0,0,1 FROM records,bounds WHERE done IS NOT NULL), '+
+        'daily AS (SELECT day,sum(added) AS added,sum(done) AS done,sum(removed) AS removed FROM events GROUP BY day), '+
+        'series AS (SELECT day,sum(COALESCE(added,0)) OVER w AS total,sum(COALESCE(done,0)) OVER w AS completed,'+
+        'sum(COALESCE(added,0)-COALESCE(removed,0)) OVER w AS remaining FROM days LEFT JOIN daily USING(day) '+
+        'WINDOW w AS (ORDER BY day)) '+
+        'SELECT day,total,completed,remaining,COALESCE(round(first_value(total) OVER (ORDER BY day) * '+
+        '(julianday(last)-julianday(day))/NULLIF(julianday(last)-julianday(first),0),2),0) '+
+        'FROM series,bounds ORDER BY day;');
+  SetLength(Result,Length(Raw));
+  for I:=0 to High(Raw) do
+    if Chart='burnup' then Result[I]:=TWLRow.Create(Raw[I][0],Raw[I][1],Raw[I][2])
+    else Result[I]:=TWLRow.Create(Raw[I][0],Raw[I][3],Raw[I][4]);
+end;
+
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
 var Value, Tail:string;
 begin
@@ -8219,6 +8242,7 @@ begin
       'FROM cards p JOIN cards c ON c.parentId=p.id AND c.boardId=p.boardId AND c.deletedAt IS NULL '+
       'WHERE p.boardId='+QuotedStr(BoardId)+' AND p.deletedAt IS NULL GROUP BY p.id,p.title) '+
       'SELECT title,total,done,total-done,round(100.0*done/total,1) AS percent FROM progress ORDER BY percent,id;'));
+  if MatchStr(Chart,['burnup','burndown']) then Exit(BoardDailyBurnRows(Db,BoardId,Chart));
   if Chart='timeInList' then Exit(BoardTimeInList(Db,BoardId));
   if Chart='releaseBurndown' then Exit(BoardReleaseBurndown(Db,BoardId));
   if Chart='dependencyMap' then Exit(BoardDependencyRows(Db,BoardId));
@@ -8267,7 +8291,9 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='timeInList' then Result:=TWLRow.Create('list','cards','report-median-days','flow-p85')
+  if Chart='burnup' then Result:=TWLRow.Create('date','Total','completed')
+  else if Chart='burndown' then Result:=TWLRow.Create('date','board-view-burndown','Ideal')
+  else if Chart='timeInList' then Result:=TWLRow.Create('list','cards','report-median-days','flow-p85')
   else if Chart='releaseBurndown' then Result:=TWLRow.Create('scrum-release','cards','done','report-remaining','report-projected-finish')
   else if Chart='dependencyMap' then Result:=TWLRow.Create('card','dependency-type','report-depends-on','status','report-blocked-chain')
   else if Chart='epicProgress' then Result:=TWLRow.Create('card','subtasks','done','open','progress')
@@ -8314,6 +8340,7 @@ begin
     if View='dependency-map' then Chart:='dependencyMap';
     if View='release-burndown' then Chart:='releaseBurndown';
     if View='time-in-list' then Chart:='timeInList';
+    if MatchStr(View,['burndown','burnup']) then Chart:=View;
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8335,7 +8362,7 @@ begin
       First:=0;
     end
     else if MatchStr(Chart,['averageAge','timeInList']) then Column:=2
-    else if not MatchStr(Chart,['throughputRun','dueDatePerformance','workload']) then Column:=3;
+    else if not MatchStr(Chart,['throughputRun','dueDatePerformance','workload','burndown','burnup']) then Column:=3;
   end;
   Heatmap:=Chart='activityHeatmap';
   Popup:=Chart+'-export';
@@ -10492,7 +10519,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..23] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4);
+  const GroupOf:array[0..25] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3);
     GroupKeys:array[0..4] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum',
       'board-view-group-flow','board-view-group-overview');
     GroupLabels:array[0..4] of string=('Board','Calendar and time','Scrum','Kanban flow','Overview');
@@ -10627,7 +10654,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11470,7 +11497,13 @@ begin
       IfThen(FlowView and (SelectedView='time-in-list'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-workload-view" href="'+ViewLink('workload')+
       '"><i class="fa fa-user-circle"></i> '+E(Words.Text('board-view-workload','Workload'))+
-      IfThen(FlowView and (SelectedView='workload'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='workload'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-burndown-view" href="'+ViewLink('burndown')+
+      '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-burndown','Burndown'))+
+      IfThen(FlowView and (SelectedView='burndown'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-burnup-view" href="'+ViewLink('burnup')+
+      '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-burnup','Burnup'))+
+      IfThen(FlowView and (SelectedView='burnup'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

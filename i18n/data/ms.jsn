@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Unjuran tamat",
   "board-view-time-in-list": "Masa dalam Senarai",
   "board-view-workload": "Beban Kerja",
+  "board-view-burndown": "Burndown diagram",
+  "board-view-burnup": "Burnup diagram",
   "report-median-days": "Median (hari)",
   "flow-p85": "Senarai — P85 (hari)",
   "report-share": "Bahagian %"

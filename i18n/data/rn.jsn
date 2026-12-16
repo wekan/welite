@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Iherezo ryitezwe",
   "board-view-time-in-list": "Igihe mu rutonde",
   "board-view-workload": "Uburemere bw'igikorwa",
+  "board-view-burndown": "Burndown igishushanyo",
+  "board-view-burnup": "Burnup igishushanyo",
   "report-median-days": "Hagati (iminsi)",
   "flow-p85": "Urutonde — P85 (imisi)",
   "report-share": "Umugabane %"

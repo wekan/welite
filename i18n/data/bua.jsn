@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Урдаһаа тоолоһон дүүргэлтэ",
   "board-view-time-in-list": "Жагсаалта дахи саг",
   "board-view-workload": "Ажалай дааса",
+  "board-view-burndown": "Бёрндаун",
+  "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (үдэр)",
   "flow-p85": "Жагсаалта — P85 (үдэрнүүд)",
   "report-share": "Хуби %"

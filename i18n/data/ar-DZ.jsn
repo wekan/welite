@@ -3250,6 +3250,8 @@
   "report-projected-finish": "الانتهاء المتوقع",
   "board-view-time-in-list": "الوقت في القائمة",
   "board-view-workload": "عبء العمل",
+  "board-view-burndown": "برن داون",
+  "board-view-burnup": "برن أب",
   "report-median-days": "الوسيط (أيام)",
   "flow-p85": "قائمة — P85 (أيام)",
   "report-share": "الحصة %"

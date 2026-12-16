@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Fin prevista",
   "board-view-time-in-list": "Tëmp tla lista",
   "board-view-workload": "Cëria de lëur",
+  "board-view-burndown": "Burndown (lëur che resta)",
+  "board-view-burnup": "Burnup (lëur fenì)",
   "report-median-days": "Mediana (dis)",
   "flow-p85": "85° percentil dla fasa (dis)",
   "report-share": "Pert %"

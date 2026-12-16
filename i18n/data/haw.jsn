@@ -3273,6 +3273,8 @@
   "report-projected-finish": "Pau i manaʻo ʻia",
   "board-view-time-in-list": "Manawa ma ka papa inoa",
   "board-view-workload": "Ukana hana",
+  "board-view-burndown": "Burndown kiʻi",
+  "board-view-burnup": "Burnup kiʻi",
   "report-median-days": "Waena (lā)",
   "flow-p85": "Papa inoa — P85 (nā lā)",
   "report-share": "Māhele %"

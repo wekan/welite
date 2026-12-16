@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Banni jateminɛnen",
   "board-view-time-in-list": "Waati Sɛbɛn kɔnɔ",
   "board-view-workload": "Baara doni",
+  "board-view-burndown": "Burndown jateminɛ",
+  "board-view-burnup": "Burnup jateminɛ",
   "report-median-days": "Cɛmancɛ (donw)",
   "flow-p85": "Sɛbɛn — P85 (donw)",
   "report-share": "Niyɔrɔ %"

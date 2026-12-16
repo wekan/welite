@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Jeex bi ñu séentu",
   "board-view-time-in-list": "Waxtu ci limu bi",
   "board-view-workload": "Diisaayu liggéey",
+  "board-view-burndown": "Burndown nataal",
+  "board-view-burnup": "Burnup nataal",
   "report-median-days": "Diggu (fan)",
   "flow-p85": "Limu — P85 (fan)",
   "report-share": "Wàll %"

@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Fin pebaedöl",
   "board-view-time-in-list": "Tim in lised",
   "board-view-workload": "Vobafled",
+  "board-view-burndown": "Burndown bilüd",
+  "board-view-burnup": "Burnup bilüd",
   "report-median-days": "Zänod (Dels)",
   "flow-p85": "Lised — P85 (Dels)",
   "report-share": "Dil %"

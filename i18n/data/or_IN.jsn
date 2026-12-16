@@ -3250,6 +3250,8 @@
   "report-projected-finish": "ଆନୁମାନିକ ସମାପ୍ତି",
   "board-view-time-in-list": "ତାଲିକାରେ ସମୟ",
   "board-view-workload": "କାର୍ଯ୍ୟଭାର",
+  "board-view-burndown": "ବର୍ନଡାଉନ",
+  "board-view-burnup": "ବର୍ନଅପ",
   "report-median-days": "ମଧ୍ୟମା (ଦିନ)",
   "flow-p85": "ତାଲିକା। — P85 (ଦିନ)",
   "report-share": "ଅଂଶ %"

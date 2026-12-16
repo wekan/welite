@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Fini prividuta",
   "board-view-time-in-list": "Tempu ntâ lista",
   "board-view-workload": "Caricu di travagghiu",
+  "board-view-burndown": "Burndown di avanzamentu",
+  "board-view-burnup": "Burnup di avanzamentu",
   "report-median-days": "Midiana (jorna)",
   "flow-p85": "Lista — P85 (jorna)",
   "report-share": "Parti %"

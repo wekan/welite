@@ -3250,6 +3250,8 @@
   "report-projected-finish": "預計完成",
   "board-view-time-in-list": "喺清單嘅時間",
   "board-view-workload": "工作量",
+  "board-view-burndown": "燃盡圖",
+  "board-view-burnup": "燃起圖",
   "report-median-days": "中位數（天）",
   "flow-p85": "清單 — P85 (天)",
   "report-share": "佔比 %"

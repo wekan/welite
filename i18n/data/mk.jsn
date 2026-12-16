@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Предвиден крај",
   "board-view-time-in-list": "Време во списокот",
   "board-view-workload": "Оптовареност",
+  "board-view-burndown": "Графикон на преостанатата работа",
+  "board-view-burnup": "Графикон на завршената работа",
   "report-median-days": "Медијана (денови)",
   "flow-p85": "Список — P85 (дни)",
   "report-share": "Удел %"

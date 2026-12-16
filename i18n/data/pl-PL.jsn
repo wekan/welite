@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Przewidywane zakończenie",
   "board-view-time-in-list": "Czas na liście",
   "board-view-workload": "Obciążenie pracą",
+  "board-view-burndown": "Burndown wykres",
+  "board-view-burnup": "Burnup wykres",
   "report-median-days": "Mediana (dni)",
   "flow-p85": "Lista — P85 (dni)",
   "report-share": "Udział %"

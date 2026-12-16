@@ -3250,6 +3250,8 @@
   "report-projected-finish": "پایان پیش‌بینی‌شده",
   "board-view-time-in-list": "زمان در لیست",
   "board-view-workload": "بار کاری",
+  "board-view-burndown": "برن‌داون",
+  "board-view-burnup": "برن‌آپ",
   "report-median-days": "میانه (روز)",
   "flow-p85": "لیست — P85 (روزها)",
   "report-share": "سهم %"

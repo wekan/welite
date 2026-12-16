@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Geprojekteerde voltooiing",
   "board-view-time-in-list": "Tyd in lys",
   "board-view-workload": "Werklading",
+  "board-view-burndown": "Burndown -diagram",
+  "board-view-burnup": "Burnup -diagram",
   "report-median-days": "Mediaan (dae)",
   "flow-p85": "Lys — P85 (dae)",
   "report-share": "Aandeel %"

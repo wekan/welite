@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Прагназаванае завяршэнне",
   "board-view-time-in-list": "Час у спісе",
   "board-view-workload": "Нагрузка",
+  "board-view-burndown": "Бёрндаўн",
+  "board-view-burnup": "Бёрнап",
   "report-median-days": "Медыяна (дні)",
   "flow-p85": "Спіс — P85 (дзён)",
   "report-share": "Доля %"

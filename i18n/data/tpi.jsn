@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Taim bai i pinis",
   "board-view-time-in-list": "Taim long lis",
   "board-view-workload": "Hevi bilong wok",
+  "board-view-burndown": "Burndown piksa",
+  "board-view-burnup": "Burnup piksa",
   "report-median-days": "Namba long namel (de)",
   "flow-p85": "Mak 85 pesen bilong taim long hap bilong wok (de)",
   "report-share": "Hap %"

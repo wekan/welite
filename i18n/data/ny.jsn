@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Kutha koyembekezeka",
   "board-view-time-in-list": "Nthawi pa mndandanda",
   "board-view-workload": "Kuchuluka kwa ntchito",
+  "board-view-burndown": "Burndown chati",
+  "board-view-burnup": "Burnup chati",
   "report-median-days": "Chapakati (masiku)",
   "flow-p85": "Mndandanda — P85 (masiku)",
   "report-share": "Gawo %"

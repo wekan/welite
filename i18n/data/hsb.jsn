@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Wočakowany kónc",
   "board-view-time-in-list": "Čas w lisćinje",
   "board-view-workload": "Dźěłowe přećeženje",
+  "board-view-burndown": "Diagram wotdźěłanja",
+  "board-view-burnup": "Diagram postupa",
   "report-median-days": "Srjedźna hódnota (dny)",
   "flow-p85": "85. percentil fazy (dny)",
   "report-share": "Podźěl %"

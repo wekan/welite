@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Шутланӑ вӗҫлев",
   "board-view-time-in-list": "Списокри вӑхӑт",
   "board-view-workload": "Ӗҫ тиевӗ",
+  "board-view-burndown": "Бёрндаун",
+  "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (кун)",
   "flow-p85": "Список — P85 (кун)",
   "report-share": "Пай %"

@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Críoch réamh-mheasta",
   "board-view-time-in-list": "Am sa liosta",
   "board-view-workload": "Ualach oibre",
+  "board-view-burndown": "Burndown cairt",
+  "board-view-burnup": "Burnup cairt",
   "report-median-days": "Airmheán (laethanta)",
   "flow-p85": "85ú peircintíl na céime (laethanta)",
   "report-share": "Sciar %"

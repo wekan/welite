@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Предвиђени завршетак",
   "board-view-time-in-list": "Време у делу поступка",
   "board-view-workload": "Оптерећење",
+  "board-view-burndown": "Бърндаун",
+  "board-view-burnup": "Бърнап",
   "report-median-days": "Медијана (дана)",
   "flow-p85": "Део поступка — P85 (дана)",
   "report-share": "Удео %"

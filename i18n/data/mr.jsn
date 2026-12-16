@@ -3250,6 +3250,8 @@
   "report-projected-finish": "अपेक्षित पूर्तता",
   "board-view-time-in-list": "यादीतील वेळ",
   "board-view-workload": "कामाचा भार",
+  "board-view-burndown": "बर्नडाउन",
+  "board-view-burnup": "बर्नअप",
   "report-median-days": "मध्यगा (दिवस)",
   "flow-p85": "यादी — P85 (दिवस)",
   "report-share": "वाटा %"

@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Prognoositud lõpp",
   "board-view-time-in-list": "Aeg loetelus",
   "board-view-workload": "Töökoormus",
+  "board-view-burndown": "Burndown diagramm",
+  "board-view-burnup": "Burnup diagramm",
   "report-median-days": "Mediaan (päevad)",
   "flow-p85": "Loetelu — P85 (päevad)",
   "report-share": "Osakaal %"

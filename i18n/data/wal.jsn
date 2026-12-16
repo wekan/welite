@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Wurssana giyo wode",
   "board-view-time-in-list": "Dizaa wode",
   "board-view-workload": "Oosuwaa toohuwaa",
+  "board-view-burndown": "Burndown misiliyaa",
+  "board-view-burnup": "Burnup misiliyaa",
   "report-median-days": "Giddu (gallassata)",
   "flow-p85": "Kaafiyaa 85 dhibbaa qooduwaa (gallassata)",
   "report-share": "Shaahuwaa %"

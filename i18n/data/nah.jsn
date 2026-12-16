@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Tlamiliztli tlachiyalli",
   "board-view-time-in-list": "Cahuitl tocatlahtolpan",
   "board-view-workload": "Tequiyotl",
+  "board-view-burndown": "Burndown ixiptlayotl",
+  "board-view-burnup": "Burnup ixiptlayotl",
   "report-median-days": "Tlanepantla (tonaltin)",
   "flow-p85": "Tocatlahtolli — P85 (tonaltin)",
   "report-share": "Itlahco %"

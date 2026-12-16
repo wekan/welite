@@ -3250,6 +3250,8 @@
   "report-projected-finish": "የሚጠበቅ ማጠናቀቂያ",
   "board-view-time-in-list": "በዝርዝር ውስጥ ያለ ጊዜ",
   "board-view-workload": "የሥራ ጫና",
+  "board-view-burndown": "በርንዳውን",
+  "board-view-burnup": "በርንአፕ",
   "report-median-days": "መካከለኛ (ቀናት)",
   "flow-p85": "ዝርዝር — P85 (ቀናት)",
   "report-share": "ድርሻ %"

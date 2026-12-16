@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Projected finish",
   "board-view-time-in-list": "Time in List",
   "board-view-workload": "Workload",
+  "board-view-burndown": "Burndown",
+  "board-view-burnup": "Burnup",
   "report-median-days": "Median (days)",
   "flow-p85": "Stage 85th percentile (days)",
   "report-share": "Share %"

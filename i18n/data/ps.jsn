@@ -3250,6 +3250,8 @@
   "report-projected-finish": "اټکل شوی پای",
   "board-view-time-in-list": "په لړليک کې وخت",
   "board-view-workload": "د کار بار",
+  "board-view-burndown": "برن ډاون",
+  "board-view-burnup": "برن اپ",
   "report-median-days": "منځنی (ورځې)",
   "flow-p85": "لړليک — P85 (ورځې)",
   "report-share": "برخه %"

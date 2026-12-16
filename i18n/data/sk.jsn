@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Odhadované dokončenie",
   "board-view-time-in-list": "Čas v zozname",
   "board-view-workload": "Pracovné zaťaženie",
+  "board-view-burndown": "Burndown graf",
+  "board-view-burnup": "Burnup graf",
   "report-median-days": "Medián (dni)",
   "flow-p85": "Zoznam — P85 (dní)",
   "report-share": "Podiel %"

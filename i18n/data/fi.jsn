@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Arvioitu valmistuminen",
   "board-view-time-in-list": "Aika listalla",
   "board-view-workload": "Työkuorma",
+  "board-view-burndown": "Burndown -kaavio",
+  "board-view-burnup": "Burnup -kaavio",
   "report-median-days": "Mediaani (päivää)",
   "flow-p85": "Työvaiheen 85. prosenttipiste (päivää)",
   "report-share": "Osuus %"

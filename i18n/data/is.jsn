@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Áætluð lok",
   "board-view-time-in-list": "Tími á lista",
   "board-view-workload": "Vinnuálag",
+  "board-view-burndown": "Burndown skýringarmynd",
+  "board-view-burnup": "Burnup skýringarmynd",
   "report-median-days": "Miðgildi (dagar)",
   "flow-p85": "Listi — P85 (dagar)",
   "report-share": "Hlutdeild %"

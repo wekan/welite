@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Ìparí tí a retí",
   "board-view-time-in-list": "Àkókò nínú àkójọ",
   "board-view-workload": "Ẹrù iṣẹ́",
+  "board-view-burndown": "Burndown àwòrán",
+  "board-view-burnup": "Burnup àwòrán",
   "report-median-days": "Àárín (awọn ọjọ)",
   "flow-p85": "Akojọ — P85 (awọn ọjọ)",
   "report-share": "Ìpín %"

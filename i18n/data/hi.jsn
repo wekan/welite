@@ -3250,6 +3250,8 @@
   "report-projected-finish": "अनुमानित समाप्ति",
   "board-view-time-in-list": "सूची में समय",
   "board-view-workload": "कार्यभार",
+  "board-view-burndown": "बर्नडाउन",
+  "board-view-burnup": "बर्नअप",
   "report-median-days": "माध्यिका (दिन)",
   "flow-p85": "सूची — P85 (दिन)",
   "report-share": "हिस्सा %"

@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Okumaliriza okusuubirwa",
   "board-view-time-in-list": "Ebbanga mu lukalala",
   "board-view-workload": "Obungi bw'emirimu",
+  "board-view-burndown": "Ekipande kya Burndown",
+  "board-view-burnup": "Ekipande kya Burnup",
   "report-median-days": "Ekya wakati (ennaku)",
   "flow-p85": "Olukalala — P85 (nnaku)",
   "report-share": "Omugabo %"

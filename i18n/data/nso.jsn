@@ -3250,6 +3250,8 @@
   "report-projected-finish": "Phetho ye e letetšwego",
   "board-view-time-in-list": "Nako lelokelelong",
   "board-view-workload": "Morwalo wa mošomo",
+  "board-view-burndown": "Burndown setšhwantšho",
+  "board-view-burnup": "Burnup setšhwantšho",
   "report-median-days": "Magareng (matšatši)",
   "flow-p85": "Lelokelelo — P85 (matšatši)",
   "report-share": "Seabe %"
