@@ -1268,6 +1268,8 @@ begin
         Exit(Fail(409,'activity-recovery-source-unavailable'));
       if not EnsureSharedCollection(Db,'activityNotificationPlans') or
         not CollectionTable(Db,'activityNotificationPlans',PlanRaw,Plans) then Exit(Fail(409,'activity-recovery-failed'));
+      if SharedSettingOn(Db,'disableNotifications') or SharedSettingOn(Db,'disableActivities') then
+        Exit(Fail(409,'activity-recovery-disabled'));
       PlanId:=HistoryBoardKey('activity-notification-plan',ActivityId);
       PlanScope:='json_extract(_ferretdb_sjson,''$._id'')='+Q(PlanId);
       PlanRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Plans+' WHERE '+PlanScope+' LIMIT 2;');
@@ -1277,8 +1279,6 @@ begin
         RemovedCard:=nil;
         if Intent.Find('removedCardRecipients') is TJSONObject then
           RemovedCard:=TJSONObject(Intent.Find('removedCardRecipients'));
-        if (Activity.Get('boardId','')<>'') and SharedSettingOn(Db,'disableNotifications') then
-          Exit(Fail(409,'activity-recovery-disabled'));
         CommentText:='';
         if (Activity.Get('commentId','')<>'') and (Activity.Get('cardId','')<>'') and
           CollectionTable(Db,'card_comments',Raw,CommentText) then
@@ -1325,8 +1325,6 @@ begin
           Exit(Fail(409,'activity-recovery-failed'));
         Plan:=DocumentJson(PlanRows[0][0]);
         try
-          if (Plan.Objects['plan'].Arrays['recipients'].Count>0) and SharedSettingOn(Db,'disableNotifications') then
-            Exit(Fail(409,'activity-recovery-disabled'));
           if not RecoveryDeliveryStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],DeliverySql,Denied) then
             Exit(Fail(409,'activity-recovery-failed'));
           Checksum:=Plan.Get('checksum','');
