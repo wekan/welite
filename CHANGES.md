@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The WeLite WebKit runner can exercise Rules email with Azure Blob storage using `WELITE_RULE_AZURITE_BLOB` and `WELITE_RULE_REAL_RCLONE`. The test passed with Azurite 3.35.0 and rclone 1.76.0 and verified the Azure Blob file bytes in the email queue. [Change](https://github.com/wekan/welite/commit/51d01252765cbb107f856040aa0a79c62679e754).
+
 - The WeLite WebKit runner can exercise Rules email with a GCS emulator using `WELITE_RULE_FAKE_GCS_SERVER` and `WELITE_RULE_REAL_RCLONE`. The test passed with fake-gcs-server 1.52.3 and rclone 1.76.0 and verified the GCS file bytes in the email queue. [Change](https://github.com/wekan/welite/commit/3af26dc14fcd2f990007c708327bf56e863cb8cb).
 
 - The WeLite WebKit runner can exercise Rules email with a local S3 server by enabling `WELITE_RULE_REAL_S3=1` and setting `WELITE_RULE_REAL_RCLONE`. The test passed with rclone 1.76.0 and verified the S3 and WebDAV file bytes in the email queue. [Change](https://github.com/wekan/welite/commit/e9959160acf180e60dbf1e1469bab8e7db7dddf3).
