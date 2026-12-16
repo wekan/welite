@@ -2124,6 +2124,57 @@ begin
   finally Comments.Free; Items.Free; Checks.Free; end;
 end;
 
+function RuleMailPlanning(Db:TWLDb;const A:TActivity):string;
+const Collections:array[0..2] of string=('scrumSprints','scrumSprints','scrumReleases');
+  Fields:array[0..2] of string=('sprintId','pastSprintIds','releaseId');
+  Visibility:array[0..2] of string=('cardSprint','cardPastSprints','cardRelease');
+  Labels:array[0..2] of string=('Scrum sprint','Past Scrum sprints','Scrum release');
+var Rows:TWLRows; Settings,Card:TJSONData; Values:TJSONData; Refs:TJSONArray;
+  I,J:Integer; Names,Seen:TStringList; Name:string;
+  procedure AddId(const Value:string);
+  begin
+    if (Value='') or (Seen.IndexOf(Value)>=0) then Exit;
+    Seen.Add(Value);
+    Refs:=FindDocs(Db,Collections[I],DocField('_id')+'='+Q(Value)+' AND '+DocField('boardId')+'='+Q(A.BoardId)+
+      ' AND '+DocField('deletedAt')+' IS NULL','');
+    try
+      if Refs.Count=1 then
+      begin
+        Name:=Str(Refs.Objects[0],'name');
+        if Name<>'' then Names.Add(Name);
+      end;
+    finally Refs.Free; end;
+  end;
+begin
+  Result:='';
+  Rows:=Db.Query('SELECT json_extract(b.settings_json,''$.scrum.visibility''),json_extract(c.extra_json,''$.scrum'') '+
+    'FROM cards c JOIN boards b ON b.id=c.boardId WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
+    ' AND c.deletedAt IS NULL AND b.archived=0;');
+  if (Length(Rows)<>1) or (Rows[0][0]='') or (Rows[0][1]='') then Exit;
+  Settings:=nil; Card:=nil; Names:=nil; Seen:=nil;
+  try
+    try Settings:=GetJSON(Rows[0][0]); Card:=GetJSON(Rows[0][1]); except Exit; end;
+    if not (Settings is TJSONObject) or not (Card is TJSONObject) then Exit;
+    Names:=TStringList.Create; Seen:=TStringList.Create;
+    Seen.CaseSensitive:=True;
+    for I:=0 to High(Fields) do
+    begin
+      Values:=TJSONObject(Settings).Find(Visibility[I]);
+      if not (Values is TJSONBoolean) or not Values.AsBoolean then Continue;
+      Names.Clear; Seen.Clear;
+      Values:=TJSONObject(Card).Find(Fields[I]);
+      if Values is TJSONString then AddId(Values.AsString);
+      if I=2 then Values:=TJSONObject(Card).Find('releaseIds');
+      if Values is TJSONArray then
+        for J:=0 to Values.Count-1 do
+          if Values.Items[J] is TJSONString then AddId(Values.Items[J].AsString);
+      if Names.Count=0 then Continue;
+      Result:=Result+#10+Labels[I]+': '+Names[0];
+      for J:=1 to Names.Count-1 do Result:=Result+', '+Names[J];
+    end;
+  finally Seen.Free; Names.Free; Card.Free; Settings.Free; end;
+end;
+
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):string;
 var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Items:TJSONData;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
@@ -2193,6 +2244,7 @@ begin
     end;
   end;
 
+  Result:=Result+RuleMailPlanning(Db,A);
 end;
 
 function RuleMailLocalDetails(Db:TWLDb;const A:TActivity):string;
@@ -2233,6 +2285,7 @@ begin
     Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
   end;
   for I:=0 to High(ScalarNames) do Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
+  Result:=Result+RuleMailPlanning(Db,A);
 end;
 
 function ResolveRuleMailCard(Db:TWLDb;const Trigger:TActivity;out Source:TActivity;out Slug:string):Boolean;
