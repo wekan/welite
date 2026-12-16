@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Time report downloads use the signed-in reader’s language. [Change](https://github.com/wekan/welite/commit/1c2d44d94e9a355fa8aafcabba6b4aa3cbe1c5df). [Shared test](https://github.com/wekan/weddy/commit/ed73effd26d931de5be1bb978ad3dc9509555541).
+
 - Board report downloads use the signed-in reader’s language, including Workload’s anonymized names. [Change](https://github.com/wekan/welite/commit/3c6034ccc6f9126a611c0753e40dde3f4e66a988). [Shared test](https://github.com/wekan/weddy/commit/225dd4c6029f9e46ce8c29a635077882ed457249).
 
 - The shared macOS WebKit test verified that disabling exports hides the download menu on Burnup and Time in List and returns HTTP 403 for their direct PDF and Excel downloads. [Shared test](https://github.com/wekan/weddy/commit/07bc694bc131c8ec01bd5bca91b2e1a2953cbe57).
