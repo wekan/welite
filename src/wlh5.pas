@@ -20187,10 +20187,17 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
   end;
   procedure AppendText(const Field, LabelText: string);
   var Value, OldValue: string;
+    function FieldValue(Snapshot: TJSONObject): string;
+    var Data: TJSONData;
+    begin
+      Result := '';
+      if Snapshot = nil then Exit;
+      Data := Snapshot.Find(Field);
+      if (Data is TJSONString) or (Data is TJSONNumber) then Result := Data.AsString;
+    end;
   begin
-    Value := Document.Get(Field, '');
-    OldValue := '';
-    if Before <> nil then OldValue := Before.Get(Field, '');
+    Value := FieldValue(Document);
+    OldValue := FieldValue(Before);
     if (Before <> nil) and (OldValue <> Value) then
       AddDetail(LabelText + ': ' + IfThen(OldValue = '', #$E2#$80#$94, OldValue) +
         ' '#$E2#$86#$92' ' + IfThen(Value = '', #$E2#$80#$94, Value))
@@ -20244,7 +20251,11 @@ begin
             AppendText('goal', Words.Text('scrum-product-goal', 'Product Goal'));
             AppendText('notes', Words.Text('scrum-notes', 'Notes and outcomes'));
           end;
-        'scrum-event': AppendText('notes', Words.Text('scrum-notes', 'Notes and outcomes'));
+        'scrum-event':
+          begin
+            AppendText('notes', Words.Text('scrum-notes', 'Notes and outcomes'));
+            AppendText('timeboxMinutes', Words.Text('scrum-timebox', 'Timebox (minutes)'));
+          end;
       end;
       Detail := Document.Find('scrum');
       if (Detail <> nil) and (Detail.JSONType <> jtNull) then AddDetail(Detail.AsJSON);
