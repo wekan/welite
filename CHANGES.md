@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Four shared macOS WebKit round trips passed in both apps, verifying that WeKan JSON and ZIP list and swimlane imports preserve checklist reset intervals and start a fresh reset clock. [Shared test](https://github.com/wekan/weddy/commit/3fef2c5201eeb835a43b3b3fcd7e4aa31bbacc4d).
+
 - Shared macOS WebKit round trips verify that WeKan JSON and ZIP card imports preserve explicitly disabled checklist resets as distinct from an unset interval. [Shared test](https://github.com/wekan/weddy/commit/c6b9aa44337910482c34781dbb942222b34fb8d5).
 
 - Shared macOS WebKit round trips confirm that importing cards from WeKan JSON or ZIP leaves unscheduled checklists without a reset interval or timestamp. [Shared test](https://github.com/wekan/weddy/commit/1a5c0508b491d41f16aa0b415c56ebd3f125ae03).
