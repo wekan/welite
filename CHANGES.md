@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A shared macOS WebKit regression verifies that the configured legal notice stays visible after an unsuccessful sign-in on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/0191e382657fe576f6adb5946a9b022b4ef189b0).
+
 - A shared macOS WebKit regression verifies that the registration form retains its configured legal notice link after an invalid submission on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e8e6aabb7ec260af9015c0ac40b6f8957da03624).
 
 - Registration displays the configured legal notice link alongside sign-in. The shared regression passed in macOS WebKit on both apps and verifies both pages when the setting is saved, cleared, or contains an unsupported scheme. [Change](https://github.com/wekan/welite/commit/2d8c5365d6fc3f925986d6903e4e555dbe0e38b9). [Shared test](https://github.com/wekan/weddy/commit/87364e8a3b60718ea8ad112f587bc2e26fd31d1c).
