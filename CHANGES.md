@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Reopening a public repository issue restores its original card on the next manual import when its archive timestamp still matches the one List Sync recorded. A later manual archive or an archive without a matching source timestamp stays in place. [Change](https://github.com/wekan/welite/commit/59ec8a159bc2a775b21916a330c42d32c1e825a3). [Tests](https://github.com/wekan/weddy/commit/047cd928c26014a3abcbd3bdc7fe755a38f613c7).
+
 - The List Sync popup and `setListSyncSource` support optional archiving of linked cards for explicitly closed public repository issues. Active subcards block archival. Repeated imports preserve the archive timestamp and activity. [Change](https://github.com/wekan/welite/commit/4cf6427ee04eef4da16f23f0ad0c2ab9a97544b3). [Tests](https://github.com/wekan/weddy/commit/dc67ff68d561e153ebd42202f68782153b9733d3).
 
 - The List Sync popup and `setListSyncSource` now support disabling **Create cards** for public repositories. Manual imports skip unmatched issues and continue updating linked cards. Creation stays enabled by default. [Change](https://github.com/wekan/welite/commit/b7ef2541f16b29c6337c9c0e4322170e2d58a998). [Tests](https://github.com/wekan/weddy/commit/64f4adc646ec9f19d20380f81a6ff4ea1ff88ea9).
