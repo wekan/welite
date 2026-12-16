@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Time in List uses recorded card moves to show the median and 85th percentile of time spent in each list. It exports to PDF and Excel. Shared macOS WebKit tests verified the time on both sides of a card move, the interpolated percentile, and both download formats. [Change](https://github.com/wekan/welite/commit/a96eb5b55dbbbe314ca2ec826d14416eb35e49fd). [Shared test](https://github.com/wekan/weddy/commit/36bb3cd23f6600c2f8e1171d7e1d014585354ddd).
+
 - Release Burndown shows completed and remaining cards by release and forecasts a finish date from recent completions. It exports to PDF and Excel. Shared macOS WebKit tests verified that each card counts once per release, the finish forecast, and both download formats. [Change](https://github.com/wekan/welite/commit/e7bb87209b9511857c2a6b501cf4d79575a14112). [Shared test](https://github.com/wekan/weddy/commit/02eac90d2cc732a84b919e4b341bdc6c6c9c14cb).
 
 - Dependency Map lists linked cards, target status, and open chain length, with PDF and Excel downloads. The shared macOS WebKit test verified the chain length, target status, and both download formats. [Change](https://github.com/wekan/welite/commit/df5779be635215085c0665baaef5eb569e3d431a). [Shared test](https://github.com/wekan/weddy/commit/d5e37a4f79065943dfa34be9b603e0e257a145f4).
