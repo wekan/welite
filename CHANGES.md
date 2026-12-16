@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The List Sync popup and `setListSyncSource` now support disabling **Create cards** for public repositories. Manual imports skip unmatched issues and continue updating linked cards. Creation stays enabled by default. [Change](https://github.com/wekan/welite/commit/b7ef2541f16b29c6337c9c0e4322170e2d58a998). [Tests](https://github.com/wekan/weddy/commit/64f4adc646ec9f19d20380f81a6ff4ea1ff88ea9).
+
 - Board administrators can create and edit public GitHub, GitLab.com, Codeberg and Gitea.com sources through `setListSyncSource`. The method and popup share versioned saves for milestone filters, enabled status, member matching and release mapping. Unsupported settings are rejected before saving. [Change](https://github.com/wekan/welite/commit/93633f40c4f6bb5cc97af612230699897a0f7b56). [Tests](https://github.com/wekan/weddy/commit/9ba8fe012145e715798393daa8116ff0ad67f79d).
 
 - Board administrators can disconnect a versioned List Sync source with `setListSyncSource(listId, null)`. This invalidates the credential pointer and preserves the cards. Repeating the call leaves the disconnected revision unchanged. [Change](https://github.com/wekan/welite/commit/3ab6091bd0574cde76c5ebbf4541ec02a718bba2). [Tests](https://github.com/wekan/weddy/commit/3935e40f56f79949251596e213020e8312fafc38).
