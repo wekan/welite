@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Seven shared macOS WebKit tests verify that rebuilt board email plans preserve card grouping, interval and daily schedules, timezone fallback, and quiet hours on Weddy and WeLite. [Scheduling tests](https://github.com/wekan/weddy/commit/36dadb25536304b6cb1da065268322043d74992e).
+
 - A macOS WebKit regression verifies that a watch on a previous list from another board cannot enable delivery of a saved notification plan. [Shared test](https://github.com/wekan/weddy/commit/67840036fee9b80613b74d7decf24622d513e35d).
 
 - Recovery can deliver a saved move notification to a watcher of the previous list when that list belongs to the activity board. Three shared watch-scope tests passed in macOS WebKit on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/6f64513692627e82dd7ce7c0d088f6e744b3a6e3). [Shared tests](https://github.com/wekan/weddy/commit/8cd721c036d599ce9d2188e6438e4f04200b61a4).
