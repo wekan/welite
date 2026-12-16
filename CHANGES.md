@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Three shared macOS WebKit regressions verified recovery delivery to previous-list watchers on the activity board, exclusion of previous-list watchers from another board, and delivery to eligible previous-swimlane watchers on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/7b60c2b0b784c87b84d5e579b9a233a4a7e2e507).
+
 - The shared macOS WebKit regression verifies that a newly rebuilt notification plan delivers to the assigned-only watcher once the assigned card’s deletion marker is cleared on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/90a777797e2bed5fd6784cbb890563f345957bdf).
 
 - The shared macOS WebKit regression verifies that recovery delivers to an assigned-only watcher for a live assigned card and excludes that watcher for unassigned or deleted cards on Weddy and WeLite. Other eligible watchers still receive the notification. [Shared test](https://github.com/wekan/weddy/commit/617dfbaaa9122c998b658a3f093b7885c6b4cf0d).
