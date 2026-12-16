@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include the linking card’s placement, timing and other local fields. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board local detail labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/20592d2c6a2dbcd37e99afd6966b9d2f10b990d3). [Change](https://github.com/wekan/welite/commit/761947208ec5360eadc1ce8db814f84f3aecd54c).
+
 - Rules email revalidates the source-board administrator status and custom field visibility inside the queue transaction. SQLite checks rejected changes to admin status, field visibility and board-field association. The shared WebKit test passed for administrator and regular-member email composition. [Change](https://github.com/wekan/welite/commit/eb88e0a89adef57d89220e67bfb78bdc7b464308).
 
 - Rules email details include admin-only custom fields when the triggering user administers the source board. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines admin-only custom field labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/f3b3015f11082e1a7a34a3bafc78b020267172c9). [Change](https://github.com/wekan/welite/commit/79cd4b4939750cc1f9af17e9fd80e3dbe6a0130f).
