@@ -20140,7 +20140,7 @@ end;
 
 function HistoryScrumSummary(Row, Values: TJSONObject; Words: TWLTranslator): string;
 var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSONObject;
-  I: Integer; Item, Name, State, OldState: string;
+  I: Integer; Item, Name, OldName, State, OldState: string;
   function RecordName(const RecordEntry, Snapshot: TJSONObject): string;
   var Kind, Caption: string;
   begin
@@ -20203,6 +20203,12 @@ begin
     begin
       Document := TJSONObject(Data);
       Name := RecordName(TJSONObject(Entry), Document);
+      if Before <> nil then
+      begin
+        OldName := RecordName(TJSONObject(Entry), Before);
+        if (OldName <> '') and (Name <> '') and (OldName <> Name) then
+          Name := OldName + ' '#$E2#$86#$92' ' + Name;
+      end;
       if Name = '' then Name := Document.Get('_id', '');
       AddDetail(Name);
       State := Document.Get('state', '');
