@@ -2029,7 +2029,7 @@ end;
 
 function RuleMailDiscussion(Db:TWLDb; const A:TActivity; out Text:string):Boolean;
 const MaxDiscussionBytes=768*1024;
-var Checks,Items,Comments:TJSONArray; Check,Item,Comment:TJSONObject; Scope,Title:string; I,J:Integer;
+var Checks,Items,Comments:TJSONArray; Check,Item,Comment:TJSONObject; Scope,Title,LinkedId:string; Linked:TWLRows; I,J:Integer;
   function AddLine(const Line:string):Boolean;
   begin
     Result:=Length(Text)+Length(Line)+1<=MaxDiscussionBytes;
@@ -2072,6 +2072,14 @@ begin
         if Str(Item,'checklistId')<>Str(Check,'_id') then Continue;
         if not AddLine('  ['+IfThen(Item.Get('isFinished',False),'x',' ')+'] '+Str(Item,'title')) or
           not AddDate('    Due: ',Item,'dueAt') then Exit(False);
+        LinkedId:=Str(Item,'linkedCardId');
+        if LinkedId='' then Continue;
+        Linked:=Db.Query('SELECT c.boardId,c.title FROM cards c JOIN boards b ON b.id=c.boardId '+
+          'WHERE c.id='+Q(LinkedId)+' AND c.deletedAt IS NULL AND b.archived=0;');
+        if (Length(Linked)=1) and (Linked[0][1]<>'') and
+          (BoardCanRead(Db,A.UserId,Linked[0][0]) or
+           (AssignedOnlyMember(Db,A.UserId,Linked[0][0]) and CardAssignedTo(Db,A.UserId,Linked[0][0],LinkedId))) then
+          if not AddLine('    Converted subtask: '+Linked[0][1]) then Exit(False);
       end;
     end;
     if Comments.Count>0 then
