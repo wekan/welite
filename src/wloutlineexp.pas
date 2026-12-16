@@ -1699,9 +1699,9 @@ begin
 end;
 
 function NotionBoard(Board:TJSONObject):string;
-var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,Lanes,People,Tags:TStringList;
-  Cards,Definitions:TJSONArray; Card,Fields,SprintNames:TJSONObject; Values:TJSONData; Cells:TStringArray;
-  I,J,FirstCustom:Integer; Name,Key,Title,Person:string;
+var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,Lanes,People,Tags,PlanningLines,ReleaseIds:TStringList;
+  Cards,Definitions:TJSONArray; Card,Fields,SprintNames,ReleaseNames:TJSONObject; Values:TJSONData; Cells:TStringArray;
+  I,J,FirstCustom:Integer; Name,Key,Title,Person,PlanningLine:string;
 
   function Lane:string;
   begin
@@ -1736,6 +1736,9 @@ begin
   Columns:=TStringList.Create; Reserved:=TStringList.Create; Lanes:=TStringList.Create;
   People:=TStringList.Create; Tags:=TStringList.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; UserNames.CaseSensitive:=True;
@@ -1794,7 +1797,14 @@ begin
       Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
       Cells[0]:=Title; Cells[1]:=ListNames.Values[Card.Get('listId','')];
       Cells[2]:=Joined(People); Cells[3]:=Joined(Tags); Cells[4]:=DateText('startAt');
-      Cells[5]:=DateText('dueAt'); Cells[6]:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
+      Cells[5]:=DateText('dueAt'); Cells[6]:=Card.Get('description','');
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for PlanningLine in PlanningLines do
+      begin
+        if Cells[6]<>'' then Cells[6]:=Cells[6]+#10;
+        Cells[6]:=Cells[6]+PlanningLine;
+      end;
       if Lanes.Count>1 then Cells[7]:=Lane;
       Fields:=ExportCardFields(Card,Definitions,ectYesNo);
       try
@@ -1803,7 +1813,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;
-  finally SprintNames.Free; Tags.Free; People.Free; Lanes.Free; Reserved.Free; Columns.Free; LabelNames.Free;
+  finally ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Tags.Free; People.Free; Lanes.Free; Reserved.Free; Columns.Free; LabelNames.Free;
     UserNames.Free; LaneNames.Free; ListNames.Free; Lines.Free;
   end;
 end;
