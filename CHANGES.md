@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The List Sync popup and `setListSyncSource` support optional archiving of linked cards for explicitly closed public repository issues. Active subcards block archival. Repeated imports preserve the archive timestamp and activity. [Change](https://github.com/wekan/welite/commit/4cf6427ee04eef4da16f23f0ad0c2ab9a97544b3). [Tests](https://github.com/wekan/weddy/commit/dc67ff68d561e153ebd42202f68782153b9733d3).
+
 - The List Sync popup and `setListSyncSource` now support disabling **Create cards** for public repositories. Manual imports skip unmatched issues and continue updating linked cards. Creation stays enabled by default. [Change](https://github.com/wekan/welite/commit/b7ef2541f16b29c6337c9c0e4322170e2d58a998). [Tests](https://github.com/wekan/weddy/commit/64f4adc646ec9f19d20380f81a6ff4ea1ff88ea9).
 
 - Board administrators can create and edit public GitHub, GitLab.com, Codeberg and Gitea.com sources through `setListSyncSource`. The method and popup share versioned saves for milestone filters, enabled status, member matching and release mapping. Unsupported settings are rejected before saving. [Change](https://github.com/wekan/welite/commit/93633f40c4f6bb5cc97af612230699897a0f7b56). [Tests](https://github.com/wekan/weddy/commit/9ba8fe012145e715798393daa8116ff0ad67f79d).

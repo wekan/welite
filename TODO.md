@@ -220,7 +220,7 @@ so a WeKan link opens the same page in WeLite.
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
   Add remaining test cases to both manifests once verified.
-  Extend List Sync setup beyond public GitHub, GitLab.com, Codeberg and Gitea.com repositories and credentialed sources, advanced settings such as archiving, issue details and write-back through the `setListSyncSource` method,
+  Extend List Sync setup beyond public GitHub, GitLab.com, Codeberg and Gitea.com repositories and credentialed sources, advanced settings such as missing-item reconciliation, issue details and write-back through the `setListSyncSource` method,
   other tracker targets and scheduled sync in both apps.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond
