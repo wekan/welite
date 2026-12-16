@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include the linking card’s own stickers and location list. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card sticker and location labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/d165a57dbbefcbc7b55fba482473e7f2b641224c). [Change](https://github.com/wekan/welite/commit/b2d15c3185c5c386c7897ae3a94247ce5602fb62).
+
 - Rules email details include the linking card’s readable parents, subtasks, dependencies and Gantt targets. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board card relationship labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/88e749c1ea493bdc2cd02e19af1a9e8ddb12961f). [Change](https://github.com/wekan/welite/commit/a26f2537a904eaac9818e32615a0bdc8c62e855d).
 
 - Rules email details include the linking card’s custom fields with source-board visibility checks. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board custom field labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/6f624bea34f77dab2fc498f4bc47ff5d6c6832a3). [Change](https://github.com/wekan/welite/commit/b2e0112ff1c3b37f7b3bd09af482bf7c4d6feee3).
