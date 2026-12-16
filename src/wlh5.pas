@@ -20139,8 +20139,8 @@ begin
 end;
 
 function HistoryScrumSummary(Row, Values: TJSONObject; Words: TWLTranslator): string;
-var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document: TJSONObject;
-  I: Integer; Item, Name, State: string;
+var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSONObject;
+  I: Integer; Item, Name, State, OldState: string;
   function RecordName(const RecordEntry, Snapshot: TJSONObject): string;
   var Kind, Caption: string;
   begin
@@ -20158,12 +20158,12 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document: TJSONObject;
     if (Result <> '') and (Result <> Caption) then Result := Result + ' '#$E2#$80#$94' ' + Caption
     else Result := Caption;
   end;
-  function PreviousName(const Removed:TJSONObject):string;
+  function PreviousDocument(const Current:TJSONObject):TJSONObject;
   var Previous, History, Candidate, Snapshot:TJSONData; J:Integer; EntryId,EntryType:string;
   begin
-    EntryId:=Removed.Get('id','');
-    EntryType:=Removed.Get('type','');
-    Result:=EntryId;
+    EntryId:=Current.Get('id','');
+    EntryType:=Current.Get('type','');
+    Result:=nil;
     if (EntryId='') or (EntryType='') then Exit;
     Previous:=Row.Find('previousContent');
     if not (Previous is TJSONObject) then Exit;
@@ -20175,11 +20175,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document: TJSONObject;
       if not (Candidate is TJSONObject) or (TJSONObject(Candidate).Get('id','')<>EntryId) or
         (TJSONObject(Candidate).Get('type','')<>EntryType) then Continue;
       Snapshot:=TJSONObject(Candidate).Find('document');
-      if Snapshot is TJSONObject then
-      begin
-        Result:=RecordName(TJSONObject(Candidate),TJSONObject(Snapshot));
-        if Result='' then Result:=EntryId;
-      end;
+      if Snapshot is TJSONObject then Result:=TJSONObject(Snapshot);
       Exit;
     end;
   end;
@@ -20201,6 +20197,8 @@ begin
     Data := nil;
     if Entry is TJSONObject then Data := TJSONObject(Entry).Find('document');
     Item := '';
+    Before := nil;
+    if Entry is TJSONObject then Before := PreviousDocument(TJSONObject(Entry));
     if Data is TJSONObject then
     begin
       Document := TJSONObject(Data);
@@ -20208,13 +20206,24 @@ begin
       if Name = '' then Name := Document.Get('_id', '');
       AddDetail(Name);
       State := Document.Get('state', '');
-      if State <> '' then AddDetail(Words.Text('scrum-state-' + State, State));
+      if State <> '' then
+      begin
+        OldState := '';
+        if Before <> nil then OldState := Before.Get('state', '');
+        if (OldState <> '') and (OldState <> State) then
+          AddDetail(Words.Text('scrum-state-' + OldState, OldState) + ' '#$E2#$86#$92' ' +
+            Words.Text('scrum-state-' + State, State))
+        else AddDetail(Words.Text('scrum-state-' + State, State));
+      end;
       Detail := Document.Find('scrum');
       if (Detail <> nil) and (Detail.JSONType <> jtNull) then AddDetail(Detail.AsJSON);
     end
     else if (Data<>nil) and (Data.JSONType=jtNull) and (Entry is TJSONObject) then
     begin
-      AddDetail(PreviousName(TJSONObject(Entry)));
+      Name := '';
+      if Before <> nil then Name := RecordName(TJSONObject(Entry), Before);
+      if Name = '' then Name := TJSONObject(Entry).Get('id', '');
+      AddDetail(Name);
       AddDetail(Words.Text('history-change-removed', 'Removed'));
     end;
     if Item = '' then Continue;
