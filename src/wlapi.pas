@@ -23898,14 +23898,18 @@ begin
     else if (Names[i]='card_members') or (Names[i]='card_assignees') then
     begin
       if RemovedCard=nil then
-        AddRows(Watchers,Db.Query('SELECT rel.userId FROM '+Names[i]+' rel JOIN cards c ON c.id=rel.cardId WHERE c.id='+
-          QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+';'))
+      begin
+        R:=Db.Query('SELECT rel.userId FROM '+Names[i]+' rel JOIN cards c ON c.id=rel.cardId WHERE c.id='+
+          QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+';');
+        if Length(R)=0 then Continue;
+        AddRows(Watchers,R);
+      end
       else
       begin
         Arr:=RemovedCard.Find(Copy(Names[i],6,Length(Names[i])));
-        if Arr is TJSONArray then
-          for j:=0 to TJSONArray(Arr).Count-1 do
-            if TJSONArray(Arr).Items[j] is TJSONString then AddId(Watchers,TJSONArray(Arr).Items[j].AsString);
+        if not (Arr is TJSONArray) or (TJSONArray(Arr).Count=0) then Continue;
+        for j:=0 to TJSONArray(Arr).Count-1 do
+          if TJSONArray(Arr).Items[j] is TJSONString then AddId(Watchers,TJSONArray(Arr).Items[j].AsString);
       end;
     end
     else
