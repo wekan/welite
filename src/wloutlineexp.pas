@@ -1137,12 +1137,12 @@ end;
 
 function SuperProductivityBoard(Board:TJSONObject):string;
 var Backup,Data,Projects,Tasks,Tags,Notes,Boards,Project,Task,Panel,
-  Config,Row,Parent,DayTimes,Archive,Theme,Advanced,Fields,SprintNames:TJSONObject;
+  Config,Row,Parent,DayTimes,Archive,Theme,Advanced,Fields,SprintNames,ReleaseNames:TJSONObject;
   TasksIds,Panels,PanelIds,ProjectTaskIds,Selected,Checks,Items,
   Cards,Lists,Lanes,Labels,Ids,Definitions:TJSONArray;
-  ListNames,LaneNames,LabelNames,ProjectKeys,TagNames,CardKeys,UsedLanes,Seen:TStringList;
+  ListNames,LaneNames,LabelNames,ProjectKeys,TagNames,CardKeys,UsedLanes,Seen,PlanningLines,ReleaseIds:TStringList;
   I,J,K,Root,Number,DoneState,BacklogState:Integer;
-  Id,ProjectId,ParentId,Title,BoardTitle,LaneId,ListTitle,Kind,Text,CardId,CheckId,Key:string;
+  Id,ProjectId,ParentId,Title,BoardTitle,LaneId,ListTitle,Kind,Text,CardId,CheckId,Key,PlanningLine:string;
   NowMs,Created,Ended,Due,Spent,Estimate:Int64;
   Hours:Double;
   Priority:Integer;
@@ -1231,6 +1231,9 @@ begin
   ProjectKeys:=TStringList.Create; TagNames:=TStringList.Create; CardKeys:=TStringList.Create;
   UsedLanes:=TStringList.Create; Seen:=TStringList.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
     ProjectKeys.CaseSensitive:=True; TagNames.CaseSensitive:=True; CardKeys.CaseSensitive:=True;
@@ -1307,7 +1310,14 @@ begin
       Done:=(Ended<>0) or (Kind='done');
       Title:=Trim(Row.Get('title',''));
       if Title='' then Title:='Untitled';
-      Text:=Trim(AppendExportSprint(Row.Get('description',''),Row,SprintNames));
+      Text:=Trim(Row.Get('description',''));
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Row,SprintNames,ReleaseNames,ReleaseIds,'');
+      for PlanningLine in PlanningLines do
+      begin
+        if Text<>'' then Text:=Text+#10;
+        Text:=Text+PlanningLine;
+      end;
       for J:=0 to Checks.Count-1 do
       begin
         Parent:=Checks.Objects[J];
@@ -1440,7 +1450,7 @@ begin
     if Panels.Count=0 then Boards.Arrays['boardCfgs'].Clear;
     Result:=Backup.FormatJSON([],2);
   finally
-    SprintNames.Free;
+    ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free;
     Seen.Free; UsedLanes.Free; CardKeys.Free; TagNames.Free; ProjectKeys.Free;
     LabelNames.Free; LaneNames.Free; ListNames.Free; Advanced.Free; Theme.Free; Backup.Free;
   end;

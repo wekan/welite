@@ -1516,3 +1516,4 @@ import-export-format-audit.e2e.js: TickTick CSV restores Scrum assignments on im
 import-export-format-audit.e2e.js: Notion CSV restores Scrum assignments on import
 import-export-format-audit.e2e.js: Focalboard JSONL restores Scrum assignments on import
 import-export-format-audit.e2e.js: Zenkit JSON restores Scrum assignments on import
+import-export-format-audit.e2e.js: Super Productivity JSON restores Scrum assignments on import
