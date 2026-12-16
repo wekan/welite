@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit tests verify that Lists can be the board default, cannot be hidden while it is the default, and falls back to Swimlanes when hidden and requested directly. [Shared test](https://github.com/wekan/weddy/commit/754887b5e9d6f963328fddaea32bd8abf5d3db2a).
+
 - A shared macOS WebKit test verified that Lists view includes a list and card from a second swimlane and stays selected when opening the board without a view parameter. [Shared test](https://github.com/wekan/weddy/commit/2c0bbdb6897da803be7558875fb7e6be61a8547e). [Change](https://github.com/wekan/welite/commit/af2ba0507cd7bdf7efc873c9ce7823fbf8c2db50).
 
 - The Lists board view groups cards by list across swimlanes. Both upstream Lists view rendering and list-order checks passed in macOS WebKit on both apps and are in the default suites. [Change](https://github.com/wekan/welite/commit/a72badf53f1b71f754338758d85654690ef8b2f9).
