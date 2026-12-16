@@ -2287,6 +2287,14 @@ begin
     end;
   end;
 
+  for Field in Db.Query('SELECT (SELECT group_concat(text,'', '') FROM ('+
+    'SELECT CASE f.type WHEN ''true'' THEN ''true'' WHEN ''false'' THEN ''false'' ELSE f.value END AS text '+
+    'FROM json_each(j.value) f WHERE f.key IN (''name'',''icon'',''highlight'',''position'') '+
+    'AND f.type IN (''text'',''integer'',''real'',''true'',''false'') AND f.value<>'''' '+
+    'ORDER BY CASE f.key WHEN ''name'' THEN 1 WHEN ''icon'' THEN 2 WHEN ''highlight'' THEN 3 ELSE 4 END)) '+
+    'FROM cards c,json_each(c.extra_json,''$.stickers'') j WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
+    ' AND c.deletedAt IS NULL AND j.type=''object'' AND json_type(c.extra_json,''$.stickers'')=''array'' ORDER BY j.key;') do
+    Add('Sticker',Field[0]);
   Result:=Result+RuleMailLocalDetails(Db,A,True)+RuleMailPlanning(Db,A);
 end;
 
