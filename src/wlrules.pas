@@ -2195,6 +2195,32 @@ begin
 
 end;
 
+function RuleMailLocalDetails(Db:TWLDb;const A:TActivity):string;
+const DateNames:array[0..3] of string=('Created','Modified','Archived at','Last activity');
+  ScalarNames:array[0..3] of string=('Archived','Sort','Subtask sort','Last move reason');
+var Rows:TWLRows; I:Integer; DateValue:TDateTime;
+  procedure Add(const LabelText,Value:string);
+  begin
+    if Value<>'' then Result:=Result+#10+LabelText+': '+Value;
+  end;
+begin
+  Result:='';
+  Rows:=Db.Query('SELECT b.title,l.title,sw.title,c.createdAt,c.modifiedAt,c.archivedAt,c.dateLastActivity,'+
+    'CASE c.archived WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,c.sort,c.subtaskSort,'+
+    'json_extract(c.extra_json,''$.lastMoveReason'') FROM cards c JOIN boards b ON b.id=c.boardId '+
+    'LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id LEFT JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=b.id '+
+    'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL AND c.type=''cardType-linkedCard'';');
+  if Length(Rows)<>1 then Exit;
+  Result:='Linked card local details:';
+  Add('Board',Rows[0][0]);
+  Add('List',Rows[0][1]);
+  Add('Swimlane',Rows[0][2]);
+  for I:=0 to High(DateNames) do
+    if TryISO8601ToDate(Rows[0][3+I],DateValue,True) then
+      Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
+  for I:=0 to High(ScalarNames) do Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
+end;
+
 function ResolveRuleMailCard(Db:TWLDb;const Trigger:TActivity;out Source:TActivity;out Slug:string):Boolean;
 var Rows:TWLRows; Seen:TStringList;
 begin
@@ -2249,6 +2275,11 @@ begin
     if Act.Get('includeCardDetails',False) then
     begin
       Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars);
+      if A.CardId<>Trigger.CardId then
+      begin
+        Discussion:=RuleMailLocalDetails(Db,Trigger);
+        if Discussion<>'' then Body:=Body+#10#10+Discussion;
+      end;
       if not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
     end;
     if Act.Get('includeChecklistsAndComments',False) then
