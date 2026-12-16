@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery rechecks board, list and card watches before delivering a saved plan. Shared macOS WebKit tests verified that a board mute blocks delivery and that adding an explicit list watch allows the pending plan to complete on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/2feac8b90fcce46de1e76dca9904781a844e85c6). [Shared tests](https://github.com/wekan/weddy/commit/fcf7afc81066f3708b85c4279cba42dfa739fb29).
+
 - Recovery honors members’ per-activity mute preferences when rebuilding a notification plan and checking saved recipients. The shared macOS WebKit test verified that a watcher who muted card creation is skipped while another watcher receives the notification on Weddy and WeLite. Both apps also preserve an existing plan without sending any tray notifications while one recipient has muted card creation. After clearing the mute, retry delivers exactly once to each recipient. [Saved-plan test](https://github.com/wekan/weddy/commit/5aff663e217f730bfb022674b2c45970072da705). [Change](https://github.com/wekan/welite/commit/977eca3cf456dcfa93589bf3ce667902773b0c16). [Shared test](https://github.com/wekan/weddy/commit/c705250ce9cc85ab1ea682fc759a5891fd441094).
 
 - The shared macOS WebKit regression verifies that a named mention of another member preserves delivery to a commenter who explicitly watches the list. The test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a4e58fb95c731b9255202dcef08442e026da6f86).
