@@ -4470,7 +4470,7 @@ begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion','todotxt']) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','trello','mbox','enex']),Format='jira',
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','mbox','enex']),Format='jira',
       MatchStr(Format,['openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','github','gitea','forgejo','vikunja','deck','kanboard','tasksorg']),Format='asana');
   if Format='wrikeworkflow' then
   begin
@@ -6476,7 +6476,7 @@ begin
       if ExcludeArchive then ExcludeBoardArchive(Payload);
       ScopeBoardExport(Payload,LaneId,ListId,CardId,ChecklistId);
       if (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
-        LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
+        LoadBoardExportPlanning(T.Db,BoardId,Payload);
       FilterBoardExportFields(Payload,Fields);
     end
     else PrepareNativeBoardExport(T.Db,Payload,BoardId,LaneId,ListId,CardId,ChecklistId,Fields,ExcludeArchive);

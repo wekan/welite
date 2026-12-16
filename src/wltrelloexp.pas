@@ -10,7 +10,7 @@ function TrelloExport(Board: TJSONObject; WithAttachments: Boolean = False): str
 
 implementation
 
-uses SysUtils, DateUtils, wloutlineexp;
+uses Classes, SysUtils, DateUtils, wloutlineexp;
 
 function TrelloExport(Board: TJSONObject; WithAttachments: Boolean): string;
 const Epoch = '1970-01-01T00:00:00.000Z';
@@ -20,7 +20,8 @@ var Output, Source, Card, Check, Comment, Entry: TJSONObject;
   Data: TJSONData;
   I, J, K, Count: Integer;
   BoardId, CardId, CheckId, Title, Stamp, Name, State, Key, Username: string;
-  UserNames, MemberNames, FieldsByName, CardFields, SprintNames: TJSONObject;
+  UserNames, MemberNames, FieldsByName, CardFields, SprintNames, ReleaseNames: TJSONObject;
+  PlanningLines,ReleaseIds:TStringList; Description,PlanningLine:string;
   AuthorId, Author: TJSONData;
 
   function DateValue(const Text: string): string;
@@ -192,6 +193,9 @@ begin
   UserNames := TJSONObject.Create;
   MemberNames := TJSONObject.Create;
   SprintNames := ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   Output := TJSONObject.Create(['name', Board.Get('title', ''), 'prefs',
     TJSONObject.Create(['background', 'blue', 'permissionLevel', 'private']),
     'members', Members, 'customFields', Fields,
@@ -228,7 +232,15 @@ begin
       Stamp := Source.Get('modifiedAt', '');
       if Stamp = '' then Stamp := Source.Get('createdAt', '');
       if Stamp = '' then Stamp := Epoch;
-      Card := TJSONObject.Create(['id', CardId, 'name', Title, 'desc', AppendExportSprint(Source.Get('description', ''), Source, SprintNames),
+      Description:=Source.Get('description','');
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Source,SprintNames,ReleaseNames,ReleaseIds,'');
+      for PlanningLine in PlanningLines do
+      begin
+        if Description<>'' then Description:=Description+#10;
+        Description:=Description+PlanningLine;
+      end;
+      Card := TJSONObject.Create(['id', CardId, 'name', Title, 'desc', Description,
         'pos', I + 1, 'dateLastActivity', Stamp, 'idList', Source.Get('listId', ''),
         'dueComplete', Source.Get('dueComplete', False), 'closed', Source.Get('archived', False)]);
       OutCards.Add(Card);
@@ -328,7 +340,7 @@ begin
   finally
     Values.Free;
     FieldsByName.Free;
-    SprintNames.Free;
+    ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free;
     MemberNames.Free;
     UserNames.Free;
     Output.Free;

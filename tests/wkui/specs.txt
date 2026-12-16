@@ -1524,3 +1524,5 @@ import-export-format-audit.e2e.js: Vikunja ZIP restores Scrum assignments on imp
 import-export-format-audit.e2e.js: github JSON restores Scrum assignments on import
 import-export-format-audit.e2e.js: gitea JSON restores Scrum assignments on import
 import-export-format-audit.e2e.js: forgejo JSON restores Scrum assignments on import
+import-export-format-audit.e2e.js: trello exports ordered Scrum releases
+import-export-format-audit.e2e.js: trellozip exports ordered Scrum releases
