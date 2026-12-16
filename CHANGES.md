@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that Dashboard Excel exports anonymize known and unresolved assignees while the board view still shows the original names and IDs. [Shared test](https://github.com/wekan/weddy/commit/b49f9b7a2b31d83a5e65541f835c34b9c8e7a713).
+
 - Dashboard shows card counts and percentages by assignee, label, and list, with PDF and Excel downloads. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/welite/commit/f0f2a7e354205028a6c85799034375cf9ed87f19). [Shared test](https://github.com/wekan/weddy/commit/09962fa7126aff34c4705511f63882b891e7bc76).
 
 - Workload sorts named rows by display name when open card totals tie. The shared macOS WebKit tests passed for tied totals and Excel anonymization. [Change](https://github.com/wekan/welite/commit/1f5d773f17090a991c17b49a0ebfebbf101705c1). [Shared test](https://github.com/wekan/weddy/commit/97d07e0a4855dc9414558e3e1c0918268e11612b).
