@@ -2288,6 +2288,25 @@ begin
   end;
 end;
 
+function RuleMailStickersAndLocations(Db:TWLDb;const A:TActivity):string;
+var Field:TWLRow;
+begin
+  Result:='';
+  for Field in Db.Query('SELECT CASE collection.key WHEN ''stickers'' THEN ''Sticker'' ELSE ''Location'' END,'+
+    '(SELECT group_concat(text,'', '') FROM (SELECT CASE f.type WHEN ''true'' THEN ''true'' WHEN ''false'' THEN ''false'' ELSE f.value END AS text '+
+    'FROM json_each(CASE WHEN j.type=''object'' THEN j.value ELSE ''{}'' END) f '+
+    'WHERE ((collection.key=''stickers'' AND f.key IN (''name'',''icon'',''highlight'',''position'')) OR '+
+    '(collection.key=''locations'' AND f.key IN (''name'',''address'',''latitude'',''longitude''))) '+
+    'AND f.type IN (''text'',''integer'',''real'',''true'',''false'') AND f.value<>'''' '+
+    'ORDER BY CASE f.key WHEN ''name'' THEN 1 WHEN ''icon'' THEN 2 WHEN ''address'' THEN 2 '+
+    'WHEN ''highlight'' THEN 3 WHEN ''latitude'' THEN 3 ELSE 4 END)) '+
+    'FROM cards c,json_each(c.extra_json) collection,json_each(CASE WHEN collection.type=''array'' THEN collection.value ELSE ''[]'' END) j '+
+    'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL '+
+    'AND collection.key IN (''stickers'',''locations'') AND collection.type=''array'' AND j.type=''object'' '+
+    'ORDER BY collection.key DESC,j.key;') do
+    if Field[1]<>'' then Result:=Result+#10+Field[0]+': '+Field[1];
+end;
+
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList; Admin:Boolean):string;
 var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Notes:TJSONArray; Note:TJSONObject; Title:string;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
@@ -2332,19 +2351,7 @@ begin
   end;
   Result:=Result+RuleMailCustomFields(Db,A,Admin);
 
-  for Field in Db.Query('SELECT CASE collection.key WHEN ''stickers'' THEN ''Sticker'' ELSE ''Location'' END,'+
-    '(SELECT group_concat(text,'', '') FROM (SELECT CASE f.type WHEN ''true'' THEN ''true'' WHEN ''false'' THEN ''false'' ELSE f.value END AS text '+
-    'FROM json_each(CASE WHEN j.type=''object'' THEN j.value ELSE ''{}'' END) f '+
-    'WHERE ((collection.key=''stickers'' AND f.key IN (''name'',''icon'',''highlight'',''position'')) OR '+
-    '(collection.key=''locations'' AND f.key IN (''name'',''address'',''latitude'',''longitude''))) '+
-    'AND f.type IN (''text'',''integer'',''real'',''true'',''false'') AND f.value<>'''' '+
-    'ORDER BY CASE f.key WHEN ''name'' THEN 1 WHEN ''icon'' THEN 2 WHEN ''address'' THEN 2 '+
-    'WHEN ''highlight'' THEN 3 WHEN ''latitude'' THEN 3 ELSE 4 END)) '+
-    'FROM cards c,json_each(c.extra_json) collection,json_each(CASE WHEN collection.type=''array'' THEN collection.value ELSE ''[]'' END) j '+
-    'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL '+
-    'AND collection.key IN (''stickers'',''locations'') AND collection.type=''array'' AND j.type=''object'' '+
-    'ORDER BY collection.key DESC,j.key;') do
-    Add(Field[0],Field[1]);
+  Result:=Result+RuleMailStickersAndLocations(Db,A);
   Notes:=FindDocs(Db,'card_text_notes',DocField('cardId')+'='+Q(A.CardId)+
     ' AND '+DocField('boardId')+'='+Q(A.BoardId)+' AND '+DocField('deletedAt')+' IS NULL',
     DocField('createdAt')+','+DocField('_id'));
@@ -2726,7 +2733,7 @@ begin
             LocalFieldPolicy:=BoardRows[0][1];
             HasLocalFields:=True;
             LocalRelations:=RuleMailRelations(Db,Trigger);
-            Body:=Body+RuleMailCustomFields(Db,Trigger,LocalAdmin)+LocalRelations;
+            Body:=Body+RuleMailStickersAndLocations(Db,Trigger)+RuleMailCustomFields(Db,Trigger,LocalAdmin)+LocalRelations;
           end;
         end;
       end;
