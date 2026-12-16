@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History restores the previous card date from a removal row even when the cleared value was recorded explicitly as null. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines removed card date restoration labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/b2ba3e825b3471a243a0618817b5cb01036f74f2). [Change](https://github.com/wekan/welite/commit/1c03e46f73e71cc0cde5b62a3658a3407ecc3db9).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines stale REST date revision labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/7c5c5950eb8e6cf7f2bbfff2a26b255de019ce8e).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines independent title restoration labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/61281208a8ac05acece78e5c1b0a39e33d701e42).
