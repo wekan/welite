@@ -1537,3 +1537,5 @@ weddy-specs/admin-legal-notice.e2e.js
 weddy-specs/card-details-default-width.e2e.js
 
 weddy-specs/board-map.e2e.js
+
+weddy-specs/rule-email-delivery.e2e.js
