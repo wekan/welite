@@ -598,6 +598,7 @@ procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string; RequireLive:Boolean=False):Integer;
 procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
 
+function ActivityNotificationsUnmutedSql(const ActivityType:string):string;
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
   const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject=nil; const AssigneeId:string=''; const OldSwimlaneId:string=''):TStringArray;
 
@@ -23959,6 +23960,30 @@ begin
       AddId(Result,Watchers[i]);
 end;
 
+// Mirrors WeKan’s notificationActivityGroups.js.
+function ActivityNotificationsUnmutedSql(const ActivityType:string):string;
+var GroupName:string;
+begin
+  GroupName:='';
+  case ActivityType of
+    'addedLabel','removedLabel': GroupName:='labels';
+    'joinMember','unjoinMember','addBoardMember','removeBoardMember': GroupName:='members';
+    'joinAssignee','unjoinAssignee': GroupName:='assignees';
+    'addComment','editComment','deleteComment': GroupName:='comments';
+    'moveCard','moveCardToOtherBoard','moveCardBoard': GroupName:='moves';
+    'a-dueAt','a-endAt','a-startAt','a-receivedAt': GroupName:='dates';
+    'addChecklist','addChecklistItem','removeChecklist','removeChecklistItem','removedChecklistItem','checkedItem','uncheckedItem','completeChecklist','uncompleteChecklist': GroupName:='checklists';
+    'addAttachment','deleteAttachment': GroupName:='attachments';
+    'setCustomField': GroupName:='customFields';
+    'archivedCard','restoredCard','archivedList','archivedSwimlane','deleteCard','restoredList','restoredSwimlane': GroupName:='archive';
+    'createCard','createList','createSwimlane','addSubtask','importCard','importList': GroupName:='created';
+  end;
+  if GroupName='' then Exit('1');
+  Result:='NOT EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(profile_json) THEN '+
+    'CASE WHEN json_type(profile_json,''$.notifyMutedActivities'')=''array'' THEN json_extract(profile_json,''$.notifyMutedActivities'') ELSE ''[]'' END '+
+    'ELSE ''[]'' END) muted WHERE muted.type=''text'' AND muted.value='+QuotedStr(GroupName)+')';
+end;
+
 function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText,ActivityId:string;
   const ActivityType:string;const MemberId:string):string;
 var Recipient:string;
@@ -23968,6 +23993,7 @@ begin
       Result:=Result+'UPDATE users SET profile_json=json_set(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,'+
         '''$.notifications'',json_insert(COALESCE(json_extract(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,''$.notifications''),json(''[]'')),'+
         '''$[#]'',json_object(''activity'','+QuotedStr(ActivityId)+',''read'',json(''null'')))) WHERE id='+QuotedStr(Recipient)+
+        ' AND '+ActivityNotificationsUnmutedSql(ActivityType)+
         ' AND NOT EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,''$.notifications'') n '+
         'WHERE json_extract(n.value,''$.activity'')='+QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM activities WHERE id='+
         QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM board_members m WHERE m.boardId='+QuotedStr(BoardId)+
