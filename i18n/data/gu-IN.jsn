@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "ચક્ર સમય",
   "board-view-control-chart": "નિયંત્રણ",
   "board-view-flow-efficiency": "પ્રવાહ કાર્યક્ષમતા",
+  "board-view-wip-run": "WIP પ્રગતિ",
   "no-assignee": "કોઈ સોંપણી કરનાર નથી",
   "no-label": "કોઈ લેબલ નથી",
   "anonymized-user": "વપરાશકર્તા",

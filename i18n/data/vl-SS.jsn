@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Doorlooptijd",
   "board-view-control-chart": "Controlediagram",
   "board-view-flow-efficiency": "Stroomefficiëntie",
+  "board-view-wip-run": "WIP-verloop",
   "no-assignee": "Niemand toegewezen",
   "no-label": "Geen label",
   "anonymized-user": "Gebruiker",

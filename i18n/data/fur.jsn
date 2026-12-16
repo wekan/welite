@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Timp di ciclo",
   "board-view-control-chart": "Control (grafic)",
   "board-view-flow-efficiency": "Eficience dal flus",
+  "board-view-wip-run": "Andament WIP",
   "no-assignee": "Nissun assegnât",
   "no-label": "Nissune etichete",
   "anonymized-user": "utent",

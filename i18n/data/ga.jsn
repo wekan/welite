@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Am timthrialla",
   "board-view-control-chart": "Rialú",
   "board-view-flow-efficiency": "Éifeachtúlacht an tsreafa",
+  "board-view-wip-run": "Dul chun cinn WIP",
   "no-assignee": "Gan sannadh",
   "no-label": "Gan lipéad",
   "anonymized-user": "úsáideoir",

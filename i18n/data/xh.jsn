@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Ixesha lomjikelo",
   "board-view-control-chart": "Ulawulo",
   "board-view-flow-efficiency": "Ukusebenza kokuhamba",
+  "board-view-wip-run": "Inkqubela ye-WIP",
   "no-assignee": "Akukho mntu wabelweyo",
   "no-label": "Akukho ileyibhile",
   "anonymized-user": "umsebenzisi",

@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Czas cyklu",
   "board-view-control-chart": "Kontrola",
   "board-view-flow-efficiency": "Sprawnota przepływu",
+  "board-view-wip-run": "Przebieg WIP",
   "no-assignee": "Bez przëdzelonégò",
   "no-label": "Bez etiketë",
   "anonymized-user": "brëkòwnik",

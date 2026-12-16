@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Cikla laiks",
   "board-view-control-chart": "Kontrole",
   "board-view-flow-efficiency": "Plūsmas efektivitāte",
+  "board-view-wip-run": "WIP gaita",
   "no-assignee": "Nav atbildīgā",
   "no-label": "Nav birkas",
   "anonymized-user": "lietotājs",

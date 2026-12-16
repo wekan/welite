@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "周期时间",
   "board-view-control-chart": "控制图",
   "board-view-flow-efficiency": "流动效率",
+  "board-view-wip-run": "WIP 走势",
   "no-assignee": "无指派人",
   "no-label": "无标签",
   "anonymized-user": "用户",

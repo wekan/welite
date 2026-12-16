@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Temps de cicle",
   "board-view-control-chart": "Contraròtle",
   "board-view-flow-efficiency": "Eficacitat del flux",
+  "board-view-wip-run": "Seguiment WIP",
   "no-assignee": "Pas cap assignat",
   "no-label": "Pas cap d'etiqueta",
   "anonymized-user": "utilizaire",

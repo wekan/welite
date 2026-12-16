@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Thời gian chu kỳ",
   "board-view-control-chart": "Kiểm soát",
   "board-view-flow-efficiency": "Hiệu suất luồng",
+  "board-view-wip-run": "Diễn biến WIP",
   "no-assignee": "Không có người được giao",
   "no-label": "Không có nhãn",
   "anonymized-user": "người dùng",

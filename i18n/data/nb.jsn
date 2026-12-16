@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Syklustid",
   "board-view-control-chart": "Kontroll",
   "board-view-flow-efficiency": "Fliteffektivitet",
+  "board-view-wip-run": "WIP-forløp",
   "no-assignee": "Ingen tildelt",
   "no-label": "Ingen Etikett",
   "anonymized-user": "bruker",

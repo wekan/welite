@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Temp da ciclus",
   "board-view-control-chart": "Diagram da controlla",
   "board-view-flow-efficiency": "Efficienza dal flux",
+  "board-view-wip-run": "Andament WIP",
   "no-assignee": "Nagina persuna incumbensada",
   "no-label": "Nagina etichetta",
   "anonymized-user": "utent",

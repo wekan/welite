@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Вақти давра",
   "board-view-control-chart": "Назорат",
   "board-view-flow-efficiency": "Самаранокии ҷараён",
+  "board-view-wip-run": "Раванди WIP",
   "no-assignee": "Таъингардида нест",
   "no-label": "Тамға нест",
   "anonymized-user": "корбар",

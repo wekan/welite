@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Vrijeme ciklusa",
   "board-view-control-chart": "Kontrola",
   "board-view-flow-efficiency": "Efikasnost toka",
+  "board-view-wip-run": "Tok WIP",
   "no-assignee": "Bez zaduženog",
   "no-label": "Bez oznake",
   "anonymized-user": "korisnik",

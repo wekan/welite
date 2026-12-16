@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Времетраење на циклус",
   "board-view-control-chart": "Контрола",
   "board-view-flow-efficiency": "Ефикасност на текот",
+  "board-view-wip-run": "WIP тек",
   "no-assignee": "Без задолжено лице",
   "no-label": "без етикет",
   "anonymized-user": "корисник",

@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Läpimenoaika",
   "board-view-control-chart": "Ohjaus",
   "board-view-flow-efficiency": "Virtaustehokkuus",
+  "board-view-wip-run": "WIP-kulku",
   "no-assignee": "Ei käsittelijää",
   "no-label": "Ei nimilappua",
   "anonymized-user": "käyttäjä",

@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Zikloaren denbora",
   "board-view-control-chart": "Kontrola",
   "board-view-flow-efficiency": "Fluxuaren efizientzia",
+  "board-view-wip-run": "WIP jarraipena",
   "no-assignee": "Esleitu gabe",
   "no-label": "Etiketarik ez",
   "anonymized-user": "erabiltzailea",

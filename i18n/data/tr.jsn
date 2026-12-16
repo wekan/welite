@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Döngü Süresi",
   "board-view-control-chart": "Kontrol",
   "board-view-flow-efficiency": "Akış Verimliliği",
+  "board-view-wip-run": "WIP Akışı",
   "no-assignee": "Atanmayan",
   "no-label": "Etiket yok",
   "anonymized-user": "kullanıcı",

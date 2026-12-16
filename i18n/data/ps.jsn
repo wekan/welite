@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "دورې وخت",
   "board-view-control-chart": "کنټرول",
   "board-view-flow-efficiency": "د جریان اغیزمنتوب",
+  "board-view-wip-run": "د WIP بهیر",
   "no-assignee": "ګمارل شوی نشته",
   "no-label": "لیبل نشته",
   "anonymized-user": "کاروونکی",

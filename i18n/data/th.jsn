@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "เวลาต่อรอบ",
   "board-view-control-chart": "การควบคุม",
   "board-view-flow-efficiency": "ประสิทธิภาพการไหล",
+  "board-view-wip-run": "ความคืบหน้า WIP",
   "no-assignee": "ไม่มีผู้รับผิดชอบ",
   "no-label": "ไม่มีฉลาก",
   "anonymized-user": "ผู้ใช้",

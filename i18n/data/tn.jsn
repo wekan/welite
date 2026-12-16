@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Nako ya sekgetlho",
   "board-view-control-chart": "Taolo",
   "board-view-flow-efficiency": "Bokgoni jwa phallo",
+  "board-view-wip-run": "Tswelelopele ya WIP",
   "no-assignee": "Ga go na yo o abelweng",
   "no-label": "Ga go na leibole",
   "anonymized-user": "modirisi",

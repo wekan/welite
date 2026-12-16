@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Wektu Siklus",
   "board-view-control-chart": "Kontrol",
   "board-view-flow-efficiency": "Efisiensi Aliran",
+  "board-view-wip-run": "Lakuning WIP",
   "no-assignee": "Ora ana sing ditugasi",
   "no-label": "Ora ana label",
   "anonymized-user": "pangguna",

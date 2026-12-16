@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Masa Kitaran",
   "board-view-control-chart": "Kawalan",
   "board-view-flow-efficiency": "Kecekapan Aliran",
+  "board-view-wip-run": "Larian WIP",
   "no-assignee": "tiada penerima tugas",
   "no-label": "tiada label",
   "anonymized-user": "pengguna",

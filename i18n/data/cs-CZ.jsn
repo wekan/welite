@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Doba cyklu",
   "board-view-control-chart": "Kontrola",
   "board-view-flow-efficiency": "Efektivita toku",
+  "board-view-wip-run": "Průběh WIP",
   "no-assignee": "Bez řešitele",
   "no-label": "Žádný štítek",
   "anonymized-user": "uživatel",

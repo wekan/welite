@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "サイクルタイム",
   "board-view-control-chart": "コントロール",
   "board-view-flow-efficiency": "フロー効率",
+  "board-view-wip-run": "WIP推移",
   "no-assignee": "担当者なし",
   "no-label": "ラベルなし",
   "anonymized-user": "ユーザー",

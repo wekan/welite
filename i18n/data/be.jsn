@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Час цыклу",
   "board-view-control-chart": "Кантроль",
   "board-view-flow-efficiency": "Эфектыўнасць патоку",
+  "board-view-wip-run": "Ход WIP",
   "no-assignee": "Без прызначанага",
   "no-label": "Без меткі",
   "anonymized-user": "карыстальнік",

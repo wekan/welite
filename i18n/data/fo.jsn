@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Umferðartíð",
   "board-view-control-chart": "Kontroll",
   "board-view-flow-efficiency": "Flóðavirkni",
+  "board-view-wip-run": "WIP-ferli",
   "no-assignee": "Ongin tillutur",
   "no-label": "Ongin merki",
   "anonymized-user": "brúkari",

@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "චක්‍ර කාලය",
   "board-view-control-chart": "පාලනය",
   "board-view-flow-efficiency": "ප්‍රවාහ කාර්යක්ෂමතාව",
+  "board-view-wip-run": "WIP ප්‍රගතිය",
   "no-assignee": "පවරන ලද අයෙක් නැත",
   "no-label": "ලේබලයක් නැත",
   "anonymized-user": "පරිශීලකයා",

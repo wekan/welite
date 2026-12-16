@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Durchlaufzeit",
   "board-view-control-chart": "Regelkarte",
   "board-view-flow-efficiency": "Flusseffizienz",
+  "board-view-wip-run": "WIP-Verlauf",
   "no-assignee": "Nicht zugewiesen",
   "no-label": "Kein Label",
   "anonymized-user": "Nutzer",

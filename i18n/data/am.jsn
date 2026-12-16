@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "የዑደት ጊዜ",
   "board-view-control-chart": "ቁጥጥር",
   "board-view-flow-efficiency": "የፍሰት ብቃት",
+  "board-view-wip-run": "የWIP ሂደት",
   "no-assignee": "ተመዳቢ የለም",
   "no-label": "መለያ የለም",
   "anonymized-user": "ተጠቃሚ",

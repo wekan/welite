@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Timp de ciclu",
   "board-view-control-chart": "Control (diagramă)",
   "board-view-flow-efficiency": "Eficiența fluxului",
+  "board-view-wip-run": "Evoluție WIP",
   "no-assignee": "Fără responsabil",
   "no-label": "Fără etichetă",
   "anonymized-user": "utilizator",

@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Sikhatsi somjikelezo",
   "board-view-control-chart": "Kulawula",
   "board-view-flow-efficiency": "Kusebenta kahle kwekugeleta",
+  "board-view-wip-run": "Inchubekela embili ye-WIP",
   "no-assignee": "Akukho lophiwe umsebenti",
   "no-label": "Akukho luphawu",
   "anonymized-user": "umsebentisi",

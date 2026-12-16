@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Traa yn chylch",
   "board-view-control-chart": "Reill",
   "board-view-flow-efficiency": "Corrym y sroo",
+  "board-view-wip-run": "Aggairys WIP",
   "no-assignee": "Gyn eiyrtys",
   "no-label": "Gyn lipperagh",
   "anonymized-user": "ymmydeyr",

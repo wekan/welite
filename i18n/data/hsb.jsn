@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Cyklusowy čas",
   "board-view-control-chart": "Kontrola",
   "board-view-flow-efficiency": "Efektiwnosć płynka",
+  "board-view-wip-run": "Běh WIP",
   "no-assignee": "Žana přirjadowana wosoba",
   "no-label": "Žana etiketa",
   "anonymized-user": "wužiwar",

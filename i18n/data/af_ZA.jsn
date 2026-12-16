@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Sikluslyd",
   "board-view-control-chart": "Beheer",
   "board-view-flow-efficiency": "Vloei-doeltreffendheid",
+  "board-view-wip-run": "WIP-verloop",
   "no-assignee": "Geen gevolmagtigde nie",
   "no-label": "Geen etiket nie",
   "anonymized-user": "gebruiker",

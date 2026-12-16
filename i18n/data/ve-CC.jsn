@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Tenpo de ciclo",
   "board-view-control-chart": "Controło",
   "board-view-flow-efficiency": "Eficiensa del fluso",
+  "board-view-wip-run": "Andamento WIP",
   "no-assignee": "Gnissun asegnatario",
   "no-label": "Gnissuna eticheta",
   "anonymized-user": "utente",

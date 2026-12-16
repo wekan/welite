@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Tiempo de ciclo",
   "board-view-control-chart": "Control (gráfico)",
   "board-view-flow-efficiency": "Eficiencia de flujo",
+  "board-view-wip-run": "Ejecución WIP",
   "no-assignee": "No asignado",
   "no-label": "Sin etiqueta",
   "anonymized-user": "usuario",

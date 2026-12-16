@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "زمان چرخه",
   "board-view-control-chart": "کنترل",
   "board-view-flow-efficiency": "کارایی جریان",
+  "board-view-wip-run": "روند WIP",
   "no-assignee": "منتصب‌نشده",
   "no-label": "بدون لیبل",
   "anonymized-user": "مستخدم",

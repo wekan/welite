@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "ციკლის დრო",
   "board-view-control-chart": "კონტროლი",
   "board-view-flow-efficiency": "ნაკადის ეფექტურობა",
+  "board-view-wip-run": "WIP მიმდინარეობა",
   "no-assignee": "პასუხისმგებლის გარეშე",
   "no-label": "ნიშანი არ გვაქვს",
   "anonymized-user": "მომხმარებელი",

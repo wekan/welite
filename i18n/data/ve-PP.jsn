@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Ciklan aig",
   "board-view-control-chart": "Kontrol'",
   "board-view-flow-efficiency": "Virduzen effektivižuz",
+  "board-view-wip-run": "WIP-käund",
   "no-assignee": "Märitud kävutajad ei ole",
   "no-label": "Znamad ei ole",
   "anonymized-user": "Kävutai",

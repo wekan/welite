@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Koha e ciklit",
   "board-view-control-chart": "Kontroll",
   "board-view-flow-efficiency": "Efikasiteti i rrjedhës",
+  "board-view-wip-run": "Ecuria WIP",
   "no-assignee": "Pa të caktuar",
   "no-label": "Pa etiketë",
   "anonymized-user": "përdorues",

@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "זמן מחזור",
   "board-view-control-chart": "בקרה",
   "board-view-flow-efficiency": "יעילות זרימה",
+  "board-view-wip-run": "מהלך WIP",
   "no-assignee": "אין אחראי",
   "no-label": "אין תווית",
   "anonymized-user": "משתמש",

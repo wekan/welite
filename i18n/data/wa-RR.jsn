@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Kadugayon han siklo",
   "board-view-control-chart": "Pagkontrol",
   "board-view-flow-efficiency": "Kaepektibo han dalagan han buruhaton",
+  "board-view-wip-run": "Tsart han nagpapadayon nga buruhaton",
   "no-assignee": "Waray gin-asignaran",
   "no-label": "Waray label",
   "anonymized-user": "gumaramit",

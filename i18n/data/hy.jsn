@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "Ցիկլի ժամանակ",
   "board-view-control-chart": "Հսկողություն",
   "board-view-flow-efficiency": "Հոսքի արդյունավետություն",
+  "board-view-wip-run": "WIP ընթացք",
   "no-assignee": "Ոչ մի հանձնարարական",
   "no-label": "Ոչ մի պիտակ",
   "anonymized-user": "օգտագործող",

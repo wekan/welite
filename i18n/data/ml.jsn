@@ -3256,6 +3256,7 @@
   "board-view-cycle-time": "ചക്ര സമയം",
   "board-view-control-chart": "നിയന്ത്രണം",
   "board-view-flow-efficiency": "പ്രവാഹ കാര്യക്ഷമത",
+  "board-view-wip-run": "WIP പുരോഗതി",
   "no-assignee": "ചുമതലപ്പെടുത്തിയില്ല",
   "no-label": "ലേബൽ ഇല്ല",
   "anonymized-user": "ഉപയോക്താവ്",
