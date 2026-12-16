@@ -2252,8 +2252,8 @@ var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Items:TJS
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
   PeopleFields:array[0..3] of string=('members','assignees','requesters','assigners');
   DateNames:array[0..7] of string=('Received','Start','Due','End','Created','Modified','Archived at','Last activity');
-  ScalarNames:array[0..12] of string=('Card number','Color','Archived','Sort','Subtask sort','Last move reason',
-    'Due complete','Spent time (hours)','Overtime','Location','Address','Latitude','Longitude');
+  ScalarNames:array[0..14] of string=('Card number','Color','Archived','Sort','Subtask sort','Last move reason',
+    'Due complete','Spent time (hours)','Overtime','Location','Address','Latitude','Longitude','Requested by','Assigned by');
   procedure Add(const LabelText,Value:string);
   begin
     if Value<>'' then Result:=Result+#10+LabelText+': '+Value;
@@ -2270,7 +2270,7 @@ begin
     'c.cardNumber,c.color,CASE c.archived WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,c.sort,c.subtaskSort,'+
     'json_extract(c.extra_json,''$.lastMoveReason''),CASE c.dueComplete WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,'+
     'c.spentTime,CASE c.isOvertime WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,c.locationName,c.locationAddress,'+
-    'c.locationLatitude,c.locationLongitude '+
+    'c.locationLatitude,c.locationLongitude,c.requestedBy,c.assignedBy '+
     'FROM cards c LEFT JOIN users u ON u.id=c.userId WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
     ' AND c.deletedAt IS NULL;');
   if Length(Rows)<>1 then Exit;
@@ -2346,8 +2346,8 @@ end;
 function RuleMailLocalDetails(Db:TWLDb;const A:TActivity; ExtraOnly:Boolean):string;
 const DateNames:array[0..7] of string=('Created','Modified','Archived at','Last activity',
     'Last recurrence','Entered list','Flowtime started','Pomodoro started');
-  ScalarNames:array[0..10] of string=('Archived','Sort','Subtask sort','Last move reason','Recurrence',
-    'Flowtime interruptions','Pomodoro phase','Pomodoro completed intervals','Pomodoro work interval (minutes)','Flowtime user','Pomodoro user');
+  ScalarNames:array[0..12] of string=('Archived','Sort','Subtask sort','Last move reason','Recurrence',
+    'Flowtime interruptions','Pomodoro phase','Pomodoro completed intervals','Pomodoro work interval (minutes)','Flowtime user','Pomodoro user','Requested by','Assigned by');
 var Rows:TWLRows; I:Integer; DateValue:TDateTime; Millis:Int64;
   procedure Add(const LabelText,Value:string);
   begin
@@ -2363,7 +2363,7 @@ begin
     'json_extract(c.extra_json,''$.flowInterruptions''),json_extract(c.extra_json,''$.pomodoroPhase''),'+
     'json_extract(c.extra_json,''$.pomodoroCount''),json_extract(c.extra_json,''$.pomodoroWorkMinutes''),'+
     'COALESCE(NULLIF(json_extract(fu.profile_json,''$.fullname''),''''),fu.username),'+
-    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),pu.username) FROM cards c JOIN boards b ON b.id=c.boardId '+
+    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),pu.username),c.requestedBy,c.assignedBy FROM cards c JOIN boards b ON b.id=c.boardId '+
     'LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id LEFT JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=b.id '+
     'LEFT JOIN users fu ON fu.id=json_extract(c.extra_json,''$.flowUserId'') '+
     'LEFT JOIN users pu ON pu.id=json_extract(c.extra_json,''$.pomodoroUserId'') '+
@@ -2386,7 +2386,7 @@ begin
     Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
   end;
   for I:=0 to High(ScalarNames) do
-    if not ExtraOnly or (I>=4) then Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
+    if not ExtraOnly or ((I>=4) and (I<=10)) then Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
   if not ExtraOnly then Result:=Result+RuleMailPlanning(Db,A);
 end;
 
