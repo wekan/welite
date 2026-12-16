@@ -5942,7 +5942,13 @@ begin
     end
     else if BlockerAnalysis then
     begin
-      BoardBlockerRows(T.Db,BoardId,Rows,Episodes);
+      if not T.Db.BeginRead then
+      begin SendError(aResponse,500,'Could not load Blocker Analysis'); Exit; end;
+      try
+        BoardBlockerRows(T.Db,BoardId,Rows,Episodes);
+      finally
+        T.Db.EndRead;
+      end;
       Headers:=TJSONArray.Create;
       Report.Add(Headers);
       for Header in BoardFlowHeaders(Filename) do Headers.Add(Words.Text(Header,Header));
