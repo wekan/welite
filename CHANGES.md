@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email compares the rendered Scrum details again before queuing, including the reference names and visible fields for the source and linking cards. The shared WebKit source-card and linked-board tests passed. [Change](https://github.com/wekan/welite/commit/e486a07e1221a020961a802b7d073730d373b1b8).
+
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card Scrum visibility labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/745c1a0070c7348fb09f999714c63167d8906b34).
 
 - Rules email details include the linked board’s current title when rendering String Template fields in the linking card’s local details. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board String Template labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/e0eb13828cde869e27c19fe3812c76c5b5471a48). [Change](https://github.com/wekan/welite/commit/dacb07e026882866787f8ff372b6cabd1d56f52d).
