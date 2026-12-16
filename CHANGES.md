@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that disabling exports hides the download menu on Burnup and Time in List and returns HTTP 403 for their direct PDF and Excel downloads. [Shared test](https://github.com/wekan/weddy/commit/07bc694bc131c8ec01bd5bca91b2e1a2953cbe57).
+
 - The shared macOS WebKit test verified that selecting Burnup or Burndown saves the preference for that board and reopens the report from the board URL. [Shared test](https://github.com/wekan/weddy/commit/3769b2875b30a2131c0aad4daa0d49131dcd7bd0).
 
 - Burnup and Burndown are available in the Kanban flow board menu. The shared macOS WebKit tests verified the menu placement and matching first-day values in the board views and Excel exports. [Change](https://github.com/wekan/welite/commit/28f855fb28146c9653610407538b41f6266d8403). [Shared test](https://github.com/wekan/weddy/commit/f722facef68f3f131f9c7aa62a2fcaa843bd9492).
