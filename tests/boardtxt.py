@@ -712,6 +712,28 @@ def run(request,database,administrator,member,base):
     status, _, markdown = request('GET', '/api/boards/' + imported + '/export/markdown?' +
                                   urlencode(dict(token=administrator, fields='description')))
     assert status == 200 and b'<!-- wekan:sprint -->' not in markdown, markdown
+    with sqlite3.connect(database) as con:
+        con.execute("CREATE TABLE IF NOT EXISTS _wl_scrum_releases(id TEXT PRIMARY KEY, boardId TEXT NOT NULL, document TEXT NOT NULL)")
+        for release_id, board_id, name, state in (
+            ('native-first', imported, 'First', 'planned'),
+            ('native-second', imported, 'Second', 'released'),
+            ('native-hidden', imported, 'Hidden', 'cancelled'),
+            ('native-foreign', 'boardnone', 'Foreign', 'planned'),
+        ):
+            con.execute("INSERT INTO _wl_scrum_releases VALUES(?,?,?)",
+                        (release_id, board_id, json.dumps(dict(_id=release_id, boardId=board_id,
+                                                             name=name, state=state))))
+        con.execute("UPDATE cards SET extra_json=json_patch(extra_json,?) WHERE boardId=? AND title=?",
+                    (json.dumps(dict(scrum=dict(releaseId='native-first', releaseIds=[
+                        'native-second', 'native-hidden', 'native-foreign', 'native-first',
+                    ]))), imported, '[RANK-0] Last'))
+    path = '/api/boards/' + imported + '/export/markdown?'
+    for fields in ('scrum', 'description'):
+        status, _, markdown = request('GET', path + urlencode(dict(token=administrator, fields=fields)))
+        assert status == 200, markdown
+        releases = [line.strip() for line in markdown.splitlines() if b'<!-- wekan:release -->' in line]
+        assert releases == ([b'Release: First <!-- wekan:release -->', b'Release: Second <!-- wekan:release -->']
+                            if fields == 'scrum' else []), markdown
     for fields in ('scrum', 'description'):
         status, _, body = request('GET', '/api/boards/' + imported + '/export/gitlab?' +
                                   urlencode(dict(token=administrator, fields=fields)))
