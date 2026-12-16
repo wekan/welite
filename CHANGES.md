@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A shared macOS WebKit regression verifies that a British English viewer sees the regional comment hint when configured and falls back to the base English hint once the regional hint is cleared. [Shared test](https://github.com/wekan/weddy/commit/4c2738b3f764568542dfc77d25b66724ffb9618f).
+
 - Admin Appearance can select and edit localized comment hints with JavaScript disabled. The shared regression passed in macOS WebKit on Weddy and WeLite, including loading existing Finnish text and preserving the default hint when saving. [Change](https://github.com/wekan/welite/commit/c801de0415aa40f0df7f5a7a6f9f583f294170e8). [Shared test](https://github.com/wekan/weddy/commit/c73647231fc300450386de4f30ccec333c143330).
 
 - A shared macOS WebKit regression verifies that comment hint saves reject unknown languages, multiline text and values over 300 UTF-16 code units. Saving and clearing Finnish text preserves the default hint on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9ac2f4cd0a5c5f49e29995a34184b165e530bab8).
