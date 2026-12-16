@@ -1,5 +1,7 @@
 # ChangeLog
 
+- ClickUp CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/9ac8f0c2d5b7154b760df9697b581b1dc17e8902). [Tests](https://github.com/wekan/weddy/commit/69712091a031bb9b70280500cac295b4cff18cbf).
+
 - Redmine CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/cff283971e755c66de47b7611d37b0680092e204). [Tests](https://github.com/wekan/weddy/commit/4eb04ecc5c34535b149e2d853da44c00add692e3).
 
 - Quire CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/4e4b044c2e62e071777db7281f2aadbfe8b1f831). [Tests](https://github.com/wekan/weddy/commit/38fc1c9c8267d135d16a4c793c368d0a7a763b0b).
