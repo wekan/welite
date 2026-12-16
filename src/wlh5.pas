@@ -1477,7 +1477,7 @@ begin
     '</textarea></label><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
 end;
 
-function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;
+function AppearanceContent(Db: TWLDb; Words: TWLTranslator; HintLanguage: string): string;
 var Doc: TJSONData; Id, Format: string; DateOn, Logo, CardAvatarNames, MinicardAvatarNames, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer; Choice: TWLLanguage; Hints: TJSONObject;
   function Flag(const Name: string): Boolean;
   var V: TJSONData;
@@ -1621,20 +1621,22 @@ begin
         Hints := TJSONObject(TJSONObject(Doc).Objects['commentEditorHints'].Clone);
       end;
     finally Doc.Free; end;
+    if (HintLanguage <> 'default') and (not FindLanguage(HintLanguage, Choice) or
+      (Choice.Tag <> HintLanguage)) then HintLanguage := 'default';
     Result := Result + '<form class="js-comment-editor-hint-form" method="post" action="/admin/settings/comment-editor-hint">' +
       '<label for="comment-editor-hint-language">' + E(Words.Text('language','Language')) + '</label>' +
       '<select id="comment-editor-hint-language" name="language"><option value="default" data-hint="' +
-      HtmlAttr(Hints.Get('default','')) + '">' + E(Words.Text('default','Default')) + '</option>';
+      HtmlAttr(Hints.Get('default','')) + '"' + IfThen(HintLanguage = 'default', ' selected', '') + '>' + E(Words.Text('default','Default')) + '</option>';
     for i := 0 to LanguageCount - 1 do
     begin
       Choice := LanguageAt(i);
       Result := Result + '<option value="' + HtmlAttr(Choice.Tag) + '" data-hint="' +
-        HtmlAttr(Hints.Get(Choice.Tag,'')) + '">' + E(Choice.Name) + '</option>';
+        HtmlAttr(Hints.Get(Choice.Tag,'')) + '"' + IfThen(HintLanguage = Choice.Tag, ' selected', '') + '>' + E(Choice.Name) + '</option>';
     end;
     Result := Result + '</select><label for="comment-editor-hint">' + E(Words.Text('comment','Comment')) + ' — ' +
       E(Words.Text('help','Help')) + ' (' + E(Words.Text('optional','Optional')) + ')</label>' +
       '<input id="comment-editor-hint" type="text" name="hint" maxlength="300" dir="auto" value="' +
-      HtmlAttr(Hints.Get('default','')) + '"><button type="submit">' +
+      HtmlAttr(Hints.Get(HintLanguage,'')) + '"><button type="submit">' +
       E(Words.Text('save','Save')) + '</button></form>';
   finally Hints.Free; end;
   Result := Result + AccessibilityForm(Db, Words) + AnnouncementForm(Db, Words);
@@ -21487,7 +21489,7 @@ begin
         Send(404, Page(Request, Language, Words, S, Words.Text('error-notAuthorized', 'You are not authorized to view this page.'), '',
           '<div class="big-message quiet"><h1>' + E(Words.Text('error-notAuthorized', 'You are not authorized to view this page.')) + '</h1></div>'))
       else
-        Send(200, Page(Request, Language, Words, S, Words.Text('layout', 'Layout'), '', AppearanceContent(T.Db, Words),
+        Send(200, Page(Request, Language, Words, S, Words.Text('layout', 'Layout'), '', AppearanceContent(T.Db, Words, Request.QueryFields.Values['hintLanguage']),
           AdminQuickAccess(Words, Words.Text('settings', 'Settings'), Words.Text('appearance', 'Appearance'))));
       Exit;
     end;
@@ -21721,7 +21723,7 @@ begin
           if SaveSettingsFields(T.Db, Settings.Get('_id',''), Fields) then
           begin
             Response.Code := 303;
-            Response.Location := '/admin/settings/appearance';
+            Response.Location := '/admin/settings/appearance?hintLanguage=' + HTTPEncode(Tag);
           end;
         except Response.Code := 500; end;
       finally
