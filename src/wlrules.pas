@@ -2364,6 +2364,78 @@ begin
   finally Seen.Free; end;
 end;
 
+function RuleMailLinkedBoardVoting(Db:TWLDb;const Here,Target:string):string;
+const Choices:array[0..9] of string=('1','2','3','5','8','13','20','40','100','?');
+var Rows:TWLRows; Settings,Vote,Poker:TJSONObject; Data,Value:TJSONData; Deadline:TDateTime; I:Integer;
+  procedure Add(const LabelText,Text:string);
+  begin
+    if Text<>'' then Result:=Result+#10+LabelText+': '+Text;
+  end;
+  function ReadEnd(Kind:TJSONObject;const LabelText:string):Boolean;
+  var V:TJSONData; Millis:Int64;
+  begin
+    V:=Kind.Find('end');
+    if V is TJSONObject then V:=TJSONObject(V).Find('$date');
+    if V=nil then Exit(False);
+    if V.JSONType=jtNumber then
+    begin
+      Millis:=V.AsInt64;
+      Deadline:=UnixToDateTime(Millis div 1000,True)+(Millis mod 1000)/MSecsPerDay;
+    end
+    else if (V.JSONType<>jtString) or not TryISO8601ToDate(V.AsString,Deadline,True) then Exit(False);
+    Add(LabelText,FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Deadline));
+    Result:=True;
+  end;
+  procedure Ballots(Kind:TJSONObject;const Field,CountLabel,NamesLabel:string);
+  var Values:TJSONData; Names:TWLRows; Source:string;
+  begin
+    Values:=Kind.Find(Field);
+    if not (Values is TJSONArray) then
+    begin Add(CountLabel,'0'); Exit; end;
+    Source:='json_each('+Q(Values.AsJSON)+') j';
+    Names:=Db.Query('SELECT count(*) FROM '+Source+' WHERE j.type=''text'' AND j.value<>'''';');
+    if Length(Names)=1 then Add(CountLabel,Names[0][0]);
+    if NamesLabel='' then Exit;
+    Names:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
+      'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,j.value) AS name FROM '+
+      Source+' LEFT JOIN users u ON u.id=j.value WHERE j.type=''text'' AND j.value<>'''' GROUP BY j.value ORDER BY min(j.key));');
+    if Length(Names)=1 then Add(NamesLabel,Names[0][0]);
+  end;
+begin
+  Result:='';
+  Rows:=Db.Query('SELECT settings_json FROM boards WHERE id='+Q(Target)+' AND json_valid(settings_json);');
+  if Length(Rows)<>1 then Exit;
+  Data:=GetJSON(Rows[0][0]);
+  try
+    if not (Data is TJSONObject) then Exit;
+    Settings:=TJSONObject(Data);
+    Value:=Settings.Find('vote');
+    if (Value is TJSONObject) and BoardAllows(Db,Here,'allowsVote') and BoardAllows(Db,Target,'allowsVote') then
+    begin
+      Vote:=TJSONObject(Value);
+      if Str(Vote,'question')<>'' then
+      begin
+        Add('Vote question',Str(Vote,'question'));
+        ReadEnd(Vote,'Vote end');
+        Ballots(Vote,'positive','Votes for',IfThen(Vote.Get('public',False),'For voters',''));
+        Ballots(Vote,'negative','Votes against',IfThen(Vote.Get('public',False),'Against voters',''));
+      end;
+    end;
+    Value:=Settings.Find('poker');
+    if (Value is TJSONObject) and BoardAllows(Db,Here,'allowsPoker') and BoardAllows(Db,Target,'allowsPoker') then
+    begin
+      Poker:=TJSONObject(Value);
+      Value:=Poker.Find('question');
+      if (Value<>nil) and (Value.JSONType=jtBoolean) then Add('Poker enabled',Value.AsJSON);
+      Value:=Poker.Find('estimation');
+      if (Value<>nil) and (Value.JSONType in [jtNumber,jtString]) then Add('Poker estimation',Value.AsString);
+      if ReadEnd(Poker,'Poker end') and Poker.Get('question',False) and (Deadline<LocalTimeToUniversal(Now)) then
+        for I:=0 to High(Choices) do
+          Ballots(Poker,POKER_FIELDS[I],'Poker '+Choices[I]+' votes','Poker '+Choices[I]+' voters');
+    end;
+  finally Data.Free; end;
+end;
+
 function RuleMailLinkedBoardDetails(Db:TWLDb;const BoardId,Title,Description:string):string;
 const DateNames:array[0..4] of string=('Received','Start','Due','End','Archived at');
   ScalarNames:array[0..3] of string=('Spent time (hours)','Archived','Due complete','Overtime');
@@ -2393,7 +2465,7 @@ begin
 end;
 
 procedure QueueRuleEmail(Db:TWLDb; const Trigger:TActivity; Act:TJSONObject);
-var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link:string;
+var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting:string;
   Job:TJSONObject; Stamp:Int64;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
@@ -2422,11 +2494,15 @@ begin
     Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
     Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
       Vars.Values['description']+#10+'Link: '+Link;
+    BoardVoting:='';
     if Act.Get('includeCardDetails',False) then
     begin
       if LinkedBoard='' then Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)
       else
-        Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description']);
+      begin
+        BoardVoting:=RuleMailLinkedBoardVoting(Db,A.BoardId,LinkedBoard);
+        Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description'])+BoardVoting;
+      end;
       if A.CardId<>Trigger.CardId then
       begin
         Discussion:=RuleMailLocalDetails(Db,Trigger);
@@ -2472,7 +2548,9 @@ begin
           'INSERT INTO ','INSERT OR IGNORE INTO ',[]); finally Job.Free; end;
       end;
       if (Sql<>'') and ResolveRuleMailCard(Db,Trigger,Current,CurrentSlug,CurrentLinkedBoard) and
-        (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) then
+        (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) and
+        ((LinkedBoard='') or not Act.Get('includeCardDetails',False) or
+          (RuleMailLinkedBoardVoting(Db,A.BoardId,LinkedBoard)=BoardVoting)) then
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
     finally Recipients.Free; AddressVars.Free; end;
   finally Vars.Free; end;
