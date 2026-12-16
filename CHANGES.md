@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync supports public GitLab.com projects by nested path or numeric ID and optional milestone ID. A shared WebKit test with simulated responses verified project-relative issue numbers, exclusion of confidential issues, public assignee email matching and Scrum release provenance. [Change](https://github.com/wekan/welite/commit/954d6ec005335084413dbb2d7236742c18452942). [Tests](https://github.com/wekan/weddy/commit/f74a732dade19ecd12a88819d60a3678c63877eb).
+
 - The optional Members setting matches public GitHub assignee emails to unique verified addresses of active board members. Shared WebKit tests with simulated profiles verified that missing addresses preserve assignments, ambiguous matches are skipped and removing an assignee keeps local members. [Change](https://github.com/wekan/welite/commit/d73524a382a3c00c0d49ae13d51e3951b7e09fd4). [Tests](https://github.com/wekan/weddy/commit/710121d6e9aa04affb00cb7f6e31b0e32a0c51af).
 
 - New Scrum releases from public GitHub milestones include notes and the planned end date. Closed milestones use the closing timestamp or, when unavailable, the due date. Shared WebKit tests with simulated issues checked time zones, invalid dates and preservation of local notes on reimport. [Change](https://github.com/wekan/welite/commit/217da1e2ca16af94f68a61468cf6076e070fc66e). [Tests](https://github.com/wekan/weddy/commit/726670e2ebee546048333254f111a7dbb990b689).
