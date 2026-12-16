@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Moving two selected cards across boards in HTML5 sends the destination list watcher one tray notification per card and excludes the author. The shared macOS WebKit tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/f068c0a0cce4f30a7f6516ca2468fa7f6ae7e136).
+
 - REST card deletion sends one tray notification to a list-only watcher or a card watcher, excludes the author, and shows the deleted title without a broken card link. Both shared macOS WebKit tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/bc2427bec3ee66cf7b0b035f678be29a8aea5ab8).
 
 - Nineteen shared macOS WebKit tests passed on Weddy and WeLite. They verified notifications for HTML5 and REST card title, description and date changes, custom field creation and value changes, REST custom field deletion, and ZIP import into an existing board. REST import into a new board records one activity without notifying the importer. [Shared tests](https://github.com/wekan/weddy/blob/8ba13c4c9c8f5888ac5ff6b515c6bcd78c0279bc/tests/wekan/weddy-specs/container-creation-notifications.e2e.js#L810).
