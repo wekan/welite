@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All 26 shared checklist History cases passed on macOS WebKit in both Weddy and WeLite, covering checklist and item edits, restore, undo and redo, creation, removal, copying and moves. The shared external-tool Export menu check also passed on both apps. [Shared test](https://github.com/wekan/weddy/commit/5396e881a9bf904989fcb94dad904aa8f14e0396).
+
 - Weddy and WeLite now both select the shared Playwright test for downloads from the external-tool Export menu and denial of downloads to users without board access. [Shared test](https://github.com/wekan/weddy/commit/085fe43aa9e511305a16d9a43f6f99dd207307a9).
 
 - Shared WebKit tests verify that History restores checklist and checklist item deadlines with millisecond precision and records the before-and-after values for deadlines edited through card details or REST. [Shared test](https://github.com/wekan/weddy/commit/5396e881a9bf904989fcb94dad904aa8f14e0396).
