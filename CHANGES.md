@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Weddy and WeLite now both select the shared Playwright test for downloads from the external-tool Export menu and denial of downloads to users without board access. [Shared test](https://github.com/wekan/weddy/commit/085fe43aa9e511305a16d9a43f6f99dd207307a9).
+
 - Shared WebKit tests verify that History restores checklist and checklist item deadlines with millisecond precision and records the before-and-after values for deadlines edited through card details or REST. [Shared test](https://github.com/wekan/weddy/commit/5396e881a9bf904989fcb94dad904aa8f14e0396).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines restored card date audit labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/e74e4a20b08ae302bcfdf84d966546b9a7c6ae7a).
