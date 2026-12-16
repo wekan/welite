@@ -24493,9 +24493,9 @@ begin
     CopyKey:=NewId;
     CopyId:=QuotedStr(CopyKey);
     Sql:=Sql+'INSERT INTO checklists(id,cardId,boardId,title,sort,finishedAt,dueAt,hideCheckedChecklistItems,'+
-      'hideAllChecklistItems,showChecklistAtMinicard,createdAt,modifiedAt) SELECT '+CopyId+','+Target+','+
+      'hideAllChecklistItems,showChecklistAtMinicard,resetInterval,lastResetAt,createdAt,modifiedAt) SELECT '+CopyId+','+Target+','+
       QuotedStr(DestinationBoard)+',title,sort,finishedAt,dueAt,hideCheckedChecklistItems,hideAllChecklistItems,'+
-      'showChecklistAtMinicard,'+Stamp+','+Stamp+' FROM checklists WHERE '+Checklist+'; '+
+      'showChecklistAtMinicard,resetInterval,lastResetAt,'+Stamp+','+Stamp+' FROM checklists WHERE '+Checklist+'; '+
       'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) '+
       'SELECT lower(hex(randomblob(16))),'+CopyId+','+Target+','+QuotedStr(DestinationBoard)+
       ',title,sort,isFinished,createdAt,dueAt,assigneeId,'+Stamp+' FROM checklist_items WHERE '+Items+'; ';
@@ -24571,7 +24571,7 @@ begin
     ItemFields:=',''checklistId'',checklistId,''assigneeId'',assigneeId,''isFinished'',json(CASE WHEN isFinished=1 THEN ''true'' ELSE ''false'' END)';
   end
   else
-    ItemFields:=',''finishedAt'',finishedAt,''hideCheckedChecklistItems'',json(CASE WHEN hideCheckedChecklistItems=1 THEN ''true'' ELSE ''false'' END)'+
+    ItemFields:=',''resetInterval'',resetInterval,''lastResetAt'',lastResetAt,''finishedAt'',finishedAt,''hideCheckedChecklistItems'',json(CASE WHEN hideCheckedChecklistItems=1 THEN ''true'' ELSE ''false'' END)'+
       ',''hideAllChecklistItems'',json(CASE WHEN hideAllChecklistItems=1 THEN ''true'' ELSE ''false'' END)'+
       ',''showChecklistAtMinicard'',json(CASE WHEN showChecklistAtMinicard=1 THEN ''true'' ELSE ''false'' END)';
   try
@@ -24683,7 +24683,7 @@ var Predicate, SnapshotQuery, Activity: string; Rows: TWLRows; Snapshot: TJSONOb
 begin
   Predicate:='id='+QuotedStr(ChecklistId)+' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
   SnapshotQuery:='SELECT json_object(''_id'',id,''cardId'',cardId,''boardId'','+QuotedStr(BoardId)+
-    ',''title'',title,''sort'',sort,''dueAt'',dueAt,''finishedAt'',finishedAt,''createdAt'',createdAt,''modifiedAt'',modifiedAt,'+
+    ',''title'',title,''sort'',sort,''dueAt'',dueAt,''finishedAt'',finishedAt,''createdAt'',createdAt,''modifiedAt'',modifiedAt,''resetInterval'',resetInterval,''lastResetAt'',lastResetAt,'+
     '''hideCheckedChecklistItems'',json(CASE WHEN hideCheckedChecklistItems=1 THEN ''true'' ELSE ''false'' END),'+
     '''hideAllChecklistItems'',json(CASE WHEN hideAllChecklistItems=1 THEN ''true'' ELSE ''false'' END),'+
     '''showChecklistAtMinicard'',json(CASE WHEN showChecklistAtMinicard=1 THEN ''true'' ELSE ''false'' END),'+

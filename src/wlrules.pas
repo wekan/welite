@@ -5130,7 +5130,7 @@ end;
 function ReplayChecklistLifecycle(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId, RowId: string;
   Content: TJSONObject; const Direction: string; Remove, Added: Boolean): Integer;
 var Value: TJSONData; Saved, Item: TJSONObject; Items: TJSONArray;
-  Stamp, Created, Due, Finished, ItemId, Assignee, Statement, Scope, ChecklistMatch, ItemScope, ItemMatch, Guards, ActiveAssignee: string; I, ItemCount: Integer;
+  Stamp, Created, Due, Finished, ResetInterval, LastReset, ItemId, Assignee, Statement, Scope, ChecklistMatch, ItemScope, ItemMatch, Guards, ActiveAssignee: string; I, ItemCount: Integer;
 
   function OptionalDate(Value: TJSONData; out Literal: string): Boolean;
   begin
@@ -5161,7 +5161,10 @@ begin
   Items:=nil; ItemCount:=0;
   if Value is TJSONArray then
   begin Items:=TJSONArray(Value); ItemCount:=Items.Count; end;
-  if not ReadDates(Saved,Created,Due) or not OptionalDate(Saved.Find('finishedAt'),Finished) then Exit(0);
+  if not ReadDates(Saved,Created,Due) or not OptionalDate(Saved.Find('finishedAt'),Finished) or
+    not OptionalDate(Saved.Find('lastResetAt'),LastReset) then Exit(0);
+  ResetInterval:='NULL';
+  if Str(Saved,'resetInterval')<>'' then ResetInterval:=Q(Str(Saved,'resetInterval'));
   Stamp:=Q(NowIso);
   Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
   Statement:='BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
@@ -5176,18 +5179,20 @@ begin
       ' AND COALESCE(hideCheckedChecklistItems,0)='+IntToStr(Ord(Saved.Get('hideCheckedChecklistItems',False)))+
       ' AND COALESCE(hideAllChecklistItems,0)='+IntToStr(Ord(Saved.Get('hideAllChecklistItems',False)))+
       ' AND COALESCE(showChecklistAtMinicard,0)='+IntToStr(Ord(Saved.Get('showChecklistAtMinicard',False)));
+    if Saved.Find('resetInterval')<>nil then ChecklistMatch:=ChecklistMatch+' AND resetInterval IS '+ResetInterval;
+    if Saved.Find('lastResetAt')<>nil then ChecklistMatch:=ChecklistMatch+' AND lastResetAt IS '+LastReset;
     if Created<>'NULL' then ChecklistMatch:=ChecklistMatch+' AND createdAt IS '+Created;
     Guards:='EXISTS(SELECT 1 FROM checklists WHERE '+ChecklistMatch+') AND '+
       '(SELECT count(*) FROM checklist_items WHERE '+ItemScope+')='+IntToStr(ItemCount);
   end
   else
     Statement:=Statement+'INSERT INTO checklists(id,boardId,cardId,title,sort,createdAt,modifiedAt,dueAt,finishedAt,'+
-      'hideCheckedChecklistItems,hideAllChecklistItems,showChecklistAtMinicard) VALUES('+
+      'hideCheckedChecklistItems,hideAllChecklistItems,showChecklistAtMinicard,resetInterval,lastResetAt) VALUES('+
       Q(ChecklistId)+','+Q(BoardId)+','+Q(CardId)+','+Q(Str(Saved,'title'))+','+
       CanonicalHistoryValue(Saved.Find('sort'))+',COALESCE('+Created+','+Stamp+'),'+Stamp+','+Due+','+Finished+','+
       IntToStr(Ord(Saved.Get('hideCheckedChecklistItems',False)))+','+
       IntToStr(Ord(Saved.Get('hideAllChecklistItems',False)))+','+
-      IntToStr(Ord(Saved.Get('showChecklistAtMinicard',False)))+'); ';
+      IntToStr(Ord(Saved.Get('showChecklistAtMinicard',False)))+','+ResetInterval+','+LastReset+'); ';
   for I:=0 to ItemCount-1 do
   begin
     if not (Items.Items[I] is TJSONObject) then Exit(0);

@@ -168,7 +168,8 @@ end;
 function EnsureChecklistDeadlineColumns(Db:TWLDb):Boolean;
 begin
   Result:=EnsureNullableColumns(Db,['checklists','checklist_items'],['dueAt']) and
-    EnsureNullableColumns(Db,['checklist_items'],['assigneeId']);
+    EnsureNullableColumns(Db,['checklist_items'],['assigneeId']) and
+    EnsureNullableColumns(Db,['checklists'],['resetInterval','lastResetAt']);
 end;
 
 function EnsureDeleteMarkers(Db:TWLDb):Boolean;

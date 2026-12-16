@@ -231,6 +231,8 @@ CREATE TABLE checklists (
   hideCheckedChecklistItems INTEGER DEFAULT 0,
   hideAllChecklistItems     INTEGER DEFAULT 0,
   showChecklistAtMinicard   INTEGER DEFAULT 0,
+  resetInterval TEXT,
+  lastResetAt TEXT,
   createdAt  TEXT NOT NULL,
   modifiedAt TEXT NOT NULL
 );
