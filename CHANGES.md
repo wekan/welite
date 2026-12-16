@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Blocker Analysis shows blocked card-days by blocker and the underlying dependency episodes, with PDF and Excel downloads. The shared macOS WebKit regression passed for open and completed episodes and both download formats. [Change](https://github.com/wekan/welite/commit/7b9d1debe02af4086479099e17f4b34f7e1a0740). [Shared test](https://github.com/wekan/weddy/commit/4e297bd68ecc38bba75e42364ec372cae23bc7dd).
+
 - The shared macOS WebKit test verified that undoing or redoing an attachment rename preserves a newer filename and keeps the original file bytes downloadable in both apps. [Shared test](https://github.com/wekan/weddy/commit/17ac32b04bd4650699893cdabf6ccd3b21be2065).
 
 - The Size vs. Cycle Time report lets readers switch between Planning Poker and numeric custom fields from the board. The shared macOS WebKit test verified field selection, updated estimates, and Excel and PDF downloads in both apps. [Change](https://github.com/wekan/welite/commit/5b1637a52d4f364f91fdce6d9f4f3bf6ddce7346). [Shared test](https://github.com/wekan/weddy/commit/ec0b0509dc6a69be03f75fefc92fc2abd158fbd1).
