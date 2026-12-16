@@ -1130,6 +1130,30 @@ begin
   Result:=Job;
 end;
 
+// Mirrors WeKan’s notificationActivityGroups.js.
+function RecoveryActivityUnmuted(const ActivityType:string):string;
+var GroupName:string;
+begin
+  GroupName:='';
+  case ActivityType of
+    'addedLabel','removedLabel': GroupName:='labels';
+    'joinMember','unjoinMember','addBoardMember','removeBoardMember': GroupName:='members';
+    'joinAssignee','unjoinAssignee': GroupName:='assignees';
+    'addComment','editComment','deleteComment': GroupName:='comments';
+    'moveCard','moveCardToOtherBoard','moveCardBoard': GroupName:='moves';
+    'a-dueAt','a-endAt','a-startAt','a-receivedAt': GroupName:='dates';
+    'addChecklist','addChecklistItem','removeChecklist','removeChecklistItem','removedChecklistItem','checkedItem','uncheckedItem','completeChecklist','uncompleteChecklist': GroupName:='checklists';
+    'addAttachment','deleteAttachment': GroupName:='attachments';
+    'setCustomField': GroupName:='customFields';
+    'archivedCard','restoredCard','archivedList','archivedSwimlane','deleteCard','restoredList','restoredSwimlane': GroupName:='archive';
+    'createCard','createList','createSwimlane','addSubtask','importCard','importList': GroupName:='created';
+  end;
+  if GroupName='' then Exit('1');
+  Result:='NOT EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(profile_json) THEN '+
+    'CASE WHEN json_type(profile_json,''$.notifyMutedActivities'')=''array'' THEN json_extract(profile_json,''$.notifyMutedActivities'') ELSE ''[]'' END '+
+    'ELSE ''[]'' END) muted WHERE muted.type=''text'' AND muted.value='+Q(GroupName)+')';
+end;
+
 function RecoveryDeliveryStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; out Sql,Denied:string):Boolean;
 var I:Integer; Recipient,Mail,Job:TJSONObject; Field:TJSONData;
   UserId,BoardId,CardId,ListId,ActivityId,Guard,TrayGuard,MailGuard,Profile,TrayPreference,EmailPreference,Jobs,JobRaw,JobId,Key:string;
@@ -1155,7 +1179,7 @@ begin
     Recipient:=Recipients.Objects[I];
     UserId:=Recipient.Get('userId','');
     if (UserId='') or (Pos(#0,UserId)>0) then Exit;
-    Guard:='id='+Q(UserId)+' AND COALESCE(loginDisabled,0)=0';
+    Guard:='id='+Q(UserId)+' AND COALESCE(loginDisabled,0)=0 AND '+RecoveryActivityUnmuted(Activity.Get('activityType',''));
     if BoardId<>'' then
       Guard:=Guard+' AND EXISTS(SELECT 1 FROM board_members m WHERE m.userId=users.id AND m.boardId='+Q(BoardId)+
         ' AND m.isActive=1 AND ((COALESCE(m.isReadAssignedOnly,0)=0 AND COALESCE(m.isNormalAssignedOnly,0)=0'+
@@ -1308,6 +1332,8 @@ begin
           begin
             if AssignedOnlyMember(Db,RecipientId,Activity.Get('boardId','')) and
               not CardAssignedTo(Db,RecipientId,Activity.Get('boardId',''),Activity.Get('cardId','')) then Continue;
+            if Length(Db.Query('SELECT 1 FROM users WHERE id='+Q(RecipientId)+' AND '+
+              RecoveryActivityUnmuted(Activity.Get('activityType',''))+';'))<>1 then Continue;
             if EmailPreference='' then Mail:=TJSONNull.Create
             else Mail:=RecoveryEmailPlan(Db,Activity,RecipientId,EmailPreference);
             Recipients.Add(TJSONObject.Create(['userId',RecipientId,'tray',
