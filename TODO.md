@@ -221,8 +221,7 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Add remaining test cases to both manifests once verified.
   Implement the List Sync settings popup and `setListSyncSource` method,
-  target configuration, and execution in both apps. The existing shared
-  copy and import suite covers isolation of saved List Sync state.
+  target configuration, and execution in both apps.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).

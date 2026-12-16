@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared copy and import suite checks that saved List Sync settings stay with the original list. [Regression tests](https://github.com/wekan/weddy/blob/ad1bfa95/tests/wekan/weddy-specs/list-sync-card-copy.e2e.js).
+
 - The shared macOS WebKit test verified that retrospective lists receive distinct List Sync identities. [Test](https://github.com/wekan/weddy/commit/ad1bfa9533bf60dd30b1989e820db61d0a0b032a).
 
 - The shared macOS WebKit test verified that Linear CSV imports give the new list a List Sync identity with no saved source or revision. [Test](https://github.com/wekan/weddy/commit/ac08f4f69e1c1fe17dd9046d6d62da083075828e).
