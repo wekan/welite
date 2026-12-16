@@ -18275,6 +18275,8 @@ begin
     '(SELECT count(*)||max(COALESCE(modifiedAt,''''))||sum(archived)||''/''||sum(deletedAt IS NULL) FROM lists WHERE boardId=' + B + '),' +
     '(SELECT count(*)||max(COALESCE(modifiedAt,''''))||sum(archived) FROM swimlanes WHERE boardId=' + B + '),' +
     '(SELECT count(*)||max(createdAt) FROM activities WHERE boardId=' + B + '),' +
+    '(SELECT max(cl.lastResetAt) FROM checklists cl JOIN cards c ON c.id=cl.cardId ' +
+    'WHERE c.boardId=' + B + ' AND cl.lastResetAt IS NOT NULL),' +
     // The board's fields kept in settings_json too: Card Settings' sides,
     // written by a database tool or another server without modifiedAt.
     '(SELECT COALESCE(modifiedAt,'''')||length(settings_json)||settings_json FROM boards WHERE id=' + B + '),' +
