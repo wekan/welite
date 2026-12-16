@@ -2299,11 +2299,11 @@ begin
   Result:=Result+RuleMailPlanning(Db,A);
 end;
 
-function ResolveRuleMailCard(Db:TWLDb;const Trigger:TActivity;out Source:TActivity;out Slug:string):Boolean;
+function ResolveRuleMailCard(Db:TWLDb;const Trigger:TActivity;out Source:TActivity;out Slug,LinkedBoard:string):Boolean;
 var Rows:TWLRows; Seen:TStringList;
 begin
   Result:=False;
-  Source:=Trigger;
+  Source:=Trigger; LinkedBoard:='';
   Seen:=TStringList.Create;
   try
     Seen.CaseSensitive:=True;
@@ -2318,7 +2318,12 @@ begin
       if not (BoardCanRead(Db,Trigger.UserId,Source.BoardId) or
         (AssignedOnlyMember(Db,Trigger.UserId,Source.BoardId) and
          CardAssignedTo(Db,Trigger.UserId,Source.BoardId,Source.CardId))) then Exit;
-      if Rows[0][1]='cardType-linkedBoard' then Exit;
+      if Rows[0][1]='cardType-linkedBoard' then
+      begin
+        LinkedBoard:=Rows[0][2];
+        if (LinkedBoard='') or not (BoardCanRead(Db,Trigger.UserId,LinkedBoard) or
+          AssignedOnlyMember(Db,Trigger.UserId,LinkedBoard)) then Exit;
+      end;
       if Rows[0][1]<>'cardType-linkedCard' then
       begin
         Slug:=Rows[0][3]; Source.ListId:=Rows[0][4]; Source.SwimlaneId:=Rows[0][5];
@@ -2330,7 +2335,7 @@ begin
 end;
 
 procedure QueueRuleEmail(Db:TWLDb; const Trigger:TActivity; Act:TJSONObject);
-var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug:string; Part,Address,Subject,Body,Discussion,Sql,Root,Link:string;
+var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link:string;
   Job:TJSONObject; Stamp:Int64;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
@@ -2341,9 +2346,18 @@ var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSl
       if Row[0]<>'' then Result:=Result+IfThen(Result<>'',',','')+Row[0];
   end;
 begin
-  if not IsShared(Db) or (Trigger.Id='') or not ResolveRuleMailCard(Db,Trigger,A,Slug) then Exit;
+  if not IsShared(Db) or (Trigger.Id='') or not ResolveRuleMailCard(Db,Trigger,A,Slug,LinkedBoard) then Exit;
   Vars:=RuleVars(Db,A);
   try
+    if LinkedBoard<>'' then
+    begin
+      BoardRows:=Db.Query('SELECT title,description FROM boards WHERE id='+Q(LinkedBoard)+' AND archived=0;');
+      if Length(BoardRows)<>1 then Exit;
+      Vars.Values['card']:=BoardRows[0][0];
+      Vars.Values['cardname']:=BoardRows[0][0];
+      Vars.Values['cardtitle']:=BoardRows[0][0];
+      Vars.Values['description']:=BoardRows[0][1];
+    end;
     Root:=GetEnvironmentVariable('ROOT_URL');
     if (Root<>'') and (Root[Length(Root)]='/') then Delete(Root,Length(Root),1);
     Link:=Root+'/b/'+A.BoardId+'/'+Slug+'/'+A.CardId;
@@ -2352,7 +2366,10 @@ begin
       Vars.Values['description']+#10+'Link: '+Link;
     if Act.Get('includeCardDetails',False) then
     begin
-      Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars);
+      if LinkedBoard='' then Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)
+      else
+        Body:=Body+#10#10+'Linked board: '+Vars.Values['card']+
+          IfThen(Vars.Values['description']<>'',#10+'Description: '+Vars.Values['description'],'');
       if A.CardId<>Trigger.CardId then
       begin
         Discussion:=RuleMailLocalDetails(Db,Trigger);
@@ -2360,7 +2377,7 @@ begin
       end;
       if not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
     end;
-    if Act.Get('includeChecklistsAndComments',False) then
+    if (LinkedBoard='') and Act.Get('includeChecklistsAndComments',False) then
     begin
       if not RuleMailDiscussion(Db,A,Discussion) or not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
       if Discussion<>'' then Body:=Body+#10#10+Discussion;
@@ -2392,8 +2409,8 @@ begin
         try Sql:=Sql+StringReplace(InsertDocSql(Db,'ruleEmailJobs',Job,'{"nextAttemptAt":"date"}'),
           'INSERT INTO ','INSERT OR IGNORE INTO ',[]); finally Job.Free; end;
       end;
-      if (Sql<>'') and ResolveRuleMailCard(Db,Trigger,Current,CurrentSlug) and
-        (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) then
+      if (Sql<>'') and ResolveRuleMailCard(Db,Trigger,Current,CurrentSlug,CurrentLinkedBoard) and
+        (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) then
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
     finally Recipients.Free; AddressVars.Free; end;
   finally Vars.Free; end;
