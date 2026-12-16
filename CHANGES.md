@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines repeated list color clearing labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/d3133cd37340851352595edf727d828f2a530a3f).
+
 - The REST list endpoint validates the type of the color input. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines list color input labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/854b88005d284ffa2038443ed11a48e4159e6c35). [Change](https://github.com/wekan/welite/commit/b8b23cd09fd425f33d5a5f8359c71f8c7d9296b7).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines list color undo and redo labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/a8ea9fae5f9212a0703c04bf7a326c8d17b120f3).
