@@ -10,10 +10,11 @@ function DeckExport(Board: TJSONObject): string;
 
 implementation
 
-uses wloutlineexp;
+uses Classes, wloutlineexp;
 
 function DeckExport(Board: TJSONObject): string;
-var Output, Stack, Card, Source, Row, People, Labels, SprintNames: TJSONObject;
+var Output, Stack, Card, Source, Row, People, Labels, SprintNames, ReleaseNames: TJSONObject;
+  PlanningLines,ReleaseIds:TStringList; PlanningLine:string;
   Stacks, Lists, Cards, Users, Comments, LabelsSource, StackCards, CardLabels, Assigned, CardComments, Definitions: TJSONArray;
   Values: TJSONData;
   I, J, K, N: Integer;
@@ -25,6 +26,9 @@ begin
   People:=TJSONObject.Create;
   Labels:=TJSONObject.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Definitions:=Board.Get('customFields',TJSONArray(nil));
     Users:=Board.Arrays['users'];
@@ -54,7 +58,14 @@ begin
         Source:=Cards.Objects[J];
         if (Source.Get('listId','')<>ListId) or Source.Get('archived',False) then Continue;
         CardId:=Source.Get('_id','');
-        Description:=AppendExportSprint(OutlineCardBody(Source,Definitions),Source,SprintNames);
+        Description:=OutlineCardBody(Source,Definitions);
+        PlanningLines.Clear;
+        AddTextPlanning(PlanningLines,Source,SprintNames,ReleaseNames,ReleaseIds,'');
+        for PlanningLine in PlanningLines do
+        begin
+          if Description<>'' then Description:=Description+#10;
+          Description:=Description+PlanningLine;
+        end;
         Card:=TJSONObject.Create(['title',Source.Get('title',''),'description',Description]);
         StackCards.Add(Card);
         Name:=Source.Get('dueAt','');
@@ -100,7 +111,7 @@ begin
     end;
     Result:=Output.FormatJSON(AsCompressedJSON);
   finally
-    SprintNames.Free; Labels.Free; People.Free; Output.Free;
+    ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Labels.Free; People.Free; Output.Free;
   end;
 end;
 

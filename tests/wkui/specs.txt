@@ -1519,3 +1519,4 @@ import-export-format-audit.e2e.js: Zenkit JSON restores Scrum assignments on imp
 import-export-format-audit.e2e.js: Super Productivity JSON restores Scrum assignments on import
 import-export-format-audit.e2e.js: Tasks.org JSON restores Scrum assignments on import
 import-export-format-audit.e2e.js: Kanboard JSON restores Scrum assignments on import
+import-export-format-audit.e2e.js: Deck JSON restores Scrum assignments on import
