@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that a dependency without a recorded start appears as an open episode with unknown duration and contributes zero to known blocked card-days. [Shared test](https://github.com/wekan/weddy/commit/8cfcb5619eb3836c9b7f9af7df9cd975f3529728).
+
 - The shared macOS WebKit test verified that completing a blocking card ends its episode and reopening it starts a new one. [Shared test](https://github.com/wekan/weddy/commit/473958bf47aecf78e24885c3d02a6143d6c48e36).
 
 - The shared macOS WebKit test verified that moving a blocked card closes its episode in the old list and opens one in the new list without double-counting blocked time. [Shared test](https://github.com/wekan/weddy/commit/ecbc9e71d40ab22c64c47e73e34358c0a83d4b28). Blocker Analysis downloads read cards and history from a single SQLite snapshot. [Change](https://github.com/wekan/welite/commit/e4336aa2e426d87b2cf7321da353342a0271678e).
