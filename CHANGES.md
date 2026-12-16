@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Archiving a swimlane from its menu and restoring it each send one tray notification to the board watcher and exclude the author. Restoring the swimlane reopens cards archived with it and preserves separately archived cards. The shared macOS WebKit tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/768471a30a5f05e4cdff0c87ea87c7035d0d7724).
+
 - Renaming a board, list or swimlane through HTML5 or REST sends one tray notification to the board watcher and excludes the author. Repeating the same title creates no duplicate. Both paths passed the shared macOS WebKit tests on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/67f12eeb2f2636bf395b0b5c5d5cc968a585330e).
 
 - Creating lists and swimlanes through HTML5 or REST delivers one tray notification to the board watcher and excludes the author. Both paths passed the shared macOS WebKit tests on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/eb003147a66ed998689b8554563fb3bac62a6c45).
