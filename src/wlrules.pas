@@ -2679,13 +2679,14 @@ begin
     end;
     if Act.Get('includeChecklistsAndComments',False) then
     begin
-      if LinkedBoard='' then
-      begin
-        if not RuleMailDiscussion(Db,A,Discussion) then Exit;
-      end
-      else if not RuleMailBoardDiscussion(Db,A,LinkedBoard,Discussion) then Exit;
-      if not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
+      if not RuleMailDiscussion(Db,A,Discussion) then Exit;
       if Discussion<>'' then Body:=Body+#10#10+Discussion;
+      if LinkedBoard<>'' then
+      begin
+        if not RuleMailBoardDiscussion(Db,A,LinkedBoard,Discussion) then Exit;
+        if Discussion<>'' then Body:=Body+#10#10+Discussion;
+      end;
+      if not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
     end;
     if Act.Get('includeAttachments',False) then
     begin
