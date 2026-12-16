@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The upstream Lists view test verifies that saved list order survives reloads. It passed in macOS WebKit on both apps and runs in both default suites. [Test selection](https://github.com/wekan/welite/commit/f2afc4129ce1ac5ac9c55cdf9a41a78631fb85a9).
+
 - The shared macOS WebKit test passed in both apps for the earliest and latest custom field dates in one list spanning two swimlanes. [Shared test](https://github.com/wekan/weddy/commit/096ee53c7e236f141cd84cc4771b647b93257054).
 
 - Lists view calculates numeric totals and date ranges across swimlanes. A shared macOS WebKit test passed on both apps for a numeric total across two swimlanes. [Shared test](https://github.com/wekan/weddy/commit/d34fb2d5e11fc9bc829eb3d2a41ef8ef069fea2c). [Change](https://github.com/wekan/welite/commit/bbe1b7f2ba41ba9c4c07c11512653ee40356cc06).
