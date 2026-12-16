@@ -7031,7 +7031,8 @@ begin
           if (OldRaw='') or (Lifetime='') then Exit(409);
           Old:=GetJSON(OldRaw) as TJSONObject;
           try
-            if (Old.Get('configurationId','')<>Revision) or (Old.Get('listId','')<>ListId) or
+            if (Old.Get('runAsUserId','')<>UserId) or (Old.Get('configurationId','')<>Revision) or
+              (Old.Get('listId','')<>ListId) or
               (Old.Get('incarnation','')<>Lifetime) or
               (Old.Get('sourceKey','')<>'["'+Provider+'","'+Origin+'","'+Project+'"]') then Exit(409);
             Token:=Old.Get('token','');
@@ -7177,6 +7178,23 @@ begin
   finally Input.Free; ByEmail.Free; Wanted.Free; end;
 end;
 
+function RepositoryOwner(Db:TWLDb; const UserId,ListId,Revision,Provider,Origin,Project,Lifetime:string):Boolean;
+var Raw:string;
+    Credential:TJSONObject;
+begin
+  Result:=False;
+  if Lifetime='' then Exit;
+  Raw:=SharedDocument(Db,'listSyncCredentials',Revision);
+  if Raw='' then Exit;
+  Credential:=GetJSON(Raw) as TJSONObject;
+  try
+    Result:=(Credential.Get('runAsUserId','')=UserId) and
+      (Credential.Get('configurationId','')=Revision) and (Credential.Get('listId','')=ListId) and
+      (Credential.Get('incarnation','')=Lifetime) and (Credential.Get('token','')<>'') and
+      (Credential.Get('sourceKey','')='["'+Provider+'","'+Origin+'","'+Project+'"]');
+  finally Credential.Free; end;
+end;
+
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
   FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider:string; Closed,IsOpen:Boolean; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
@@ -7264,7 +7282,13 @@ begin
     CreateCards:=Source.Get('createCards',True);
     People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
     Plan:=not Closed and GithubFieldSelected(Source,'releases') and (MilestoneId<>'');
-    if (Source.Get('type','')<>Provider) or not Source.Get('publicRepository',False) or
+    if Source.Get('credentialedRepository',False) then
+    begin
+      if AssignedOnlyMember(Db,UserId,BoardId) or (Source.Get('url','')<>Origin) or
+        not RepositoryOwner(Db,UserId,ListId,Revision,Provider,Origin,Project,Doc.Get('syncCredentialIncarnation','')) then Exit(403);
+    end
+    else if not Source.Get('publicRepository',False) then Exit(409);
+    if (Source.Get('type','')<>Provider) or
       not Source.Get('enabled',True) or (Source.Get('projectKey','')<>Project) or
       (Source.Get('filterId','')<>FilterId) then Exit(409);
   finally Doc.Free; end;

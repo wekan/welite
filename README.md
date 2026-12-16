@@ -162,4 +162,6 @@ with a trusted CA store (libcurl.so.4 on Linux, the system libcurl on
 macOS, or libcurl.dll on Windows). Set SSL_CERT_FILE to use a specific CA
 bundle. A missing library or failed certificate
 check makes the preview unavailable. The server refuses redirects and limits
-each page to 4 MiB. The preview does not write cards.
+each page to 4 MiB. Previewing does not write cards. Importing publishes the selected issue
+details to board members. The administrator must own the saved credential.
+Authenticated imports skip public assignee profile lookups.
