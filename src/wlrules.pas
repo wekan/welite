@@ -2027,6 +2027,29 @@ begin
   else Db.Exec('ROLLBACK;');
 end;
 
+function RuleMailReactionSummary(Db:TWLDb;const A:TActivity;const CommentId:string):string;
+var Rows:TJSONArray; Row:TWLRow; Code:Integer; UCS:UnicodeString;
+begin
+  Result:='';
+  if not EnsureSharedCollection(Db,'card_comment_reactions') then Exit;
+  Rows:=FindDocs(Db,'card_comment_reactions',DocField('boardId')+'='+Q(A.BoardId)+
+    ' AND '+DocField('cardId')+'='+Q(A.CardId)+' AND '+DocField('cardCommentId')+'='+Q(CommentId),'');
+  try
+    for Row in Db.Query('SELECT CAST(substr(json_extract(r.value,''$.reactionCodepoint''),3,'+
+      'length(json_extract(r.value,''$.reactionCodepoint''))-3) AS INTEGER) AS code,count(DISTINCT u.value) '+
+      'FROM json_each('+Q(Rows.AsJSON)+') d,json_each(d.value,''$.reactions'') r,json_each(r.value,''$.userIds'') u '+
+      'WHERE u.type=''text'' AND u.value<>'''' AND json_extract(r.value,''$.reactionCodepoint'') '+
+      '=printf(''&#%d;'',code) AND code BETWEEN 1000 AND 1114111 AND code NOT BETWEEN 55296 AND 57343 '+
+      'GROUP BY code ORDER BY code;') do
+    begin
+      Code:=StrToInt(Row[0]);
+      if Code<$10000 then UCS:=WideChar(Code)
+      else UCS:=WideChar($D800+((Code-$10000) shr 10))+WideChar($DC00+((Code-$10000) and $3FF));
+      Result:=Result+IfThen(Result<>'',', ','')+UTF8Encode(UCS)+' '+Row[1];
+    end;
+  finally Rows.Free; end;
+end;
+
 function RuleMailDiscussion(Db:TWLDb; const A:TActivity; out Text:string):Boolean;
 const MaxDiscussionBytes=768*1024;
 var Checks,Items,Comments:TJSONArray; Check,Item,Comment:TJSONObject; Scope,Title,LinkedId:string; Linked:TWLRows; I,J:Integer;
@@ -2094,6 +2117,8 @@ begin
       if Title='' then Title:='Unknown user';
       if not AddDate('Posted: ',Comment,'createdAt') or not AddLine('Author: '+Title) or
         not AddDate('Edited: ',Comment,'modifiedAt') or not AddLine(Str(Comment,'text')) then Exit(False);
+      Title:=RuleMailReactionSummary(Db,A,Str(Comment,'_id'));
+      if (Title<>'') and not AddLine('Reactions: '+Title) then Exit(False);
     end;
     Result:=True;
   finally Comments.Free; Items.Free; Checks.Free; end;
