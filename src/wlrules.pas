@@ -2656,7 +2656,7 @@ begin
 end;
 
 procedure QueueRuleEmail(const T:TWLTenant; const Trigger:TActivity; Act:TJSONObject);
-var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations,FieldPolicy,LocalFieldPolicy:string;
+var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations,FieldPolicy,LocalFieldPolicy,LocalRelations:string;
   Job:TJSONObject; Stamp:Int64; DetailsAdmin,LocalAdmin,HasLocalFields:Boolean;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
@@ -2725,7 +2725,8 @@ begin
             LocalAdmin:=BoardRows[0][0]='1';
             LocalFieldPolicy:=BoardRows[0][1];
             HasLocalFields:=True;
-            Body:=Body+RuleMailCustomFields(Db,Trigger,LocalAdmin);
+            LocalRelations:=RuleMailRelations(Db,Trigger);
+            Body:=Body+RuleMailCustomFields(Db,Trigger,LocalAdmin)+LocalRelations;
           end;
         end;
       end;
@@ -2782,7 +2783,8 @@ begin
         (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) and
         (not Act.Get('includeCardDetails',False) or
           ((RuleMailVoting(Db,A,LinkedBoard)=BoardVoting) and
-           ((LinkedBoard<>'') or (RuleMailRelations(Db,A)=Relations)))) then
+           ((LinkedBoard<>'') or (RuleMailRelations(Db,A)=Relations)) and
+           (not HasLocalFields or (RuleMailRelations(Db,Trigger)=LocalRelations)))) then
       begin
         if (LinkedBoard='') and Act.Get('includeCardDetails',False) then
           Sql:='SELECT CASE WHEN '+SourceBoardAdminSql(A)+'='+IfThen(DetailsAdmin,'1','0')+
