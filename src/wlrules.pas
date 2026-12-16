@@ -2050,7 +2050,7 @@ begin
   finally Rows.Free; end;
 end;
 
-function RuleMailDiscussion(Db:TWLDb; const A:TActivity; out Text:string):Boolean;
+function RuleMailDiscussion(Db:TWLDb; const A:TActivity; out Text:string; CommentsOnly:Boolean=False):Boolean;
 const MaxDiscussionBytes=768*1024;
 var Checks,Items,Comments:TJSONArray; Check,Item,Comment:TJSONObject; Scope,Title,LinkedId:string; Linked:TWLRows; I,J:Integer;
   function AddLine(const Line:string):Boolean;
@@ -2076,8 +2076,13 @@ begin
   Scope:=DocField('cardId')+'='+Q(A.CardId)+' AND '+DocField('deletedAt')+' IS NULL';
   Checks:=nil; Items:=nil; Comments:=nil;
   try
-    Checks:=FindDocs(Db,'checklists',Scope,DocField('sort')+','+DocField('_id'));
-    Items:=FindDocs(Db,'checklistItems',Scope,DocField('sort')+','+DocField('_id'));
+    if CommentsOnly then
+    begin Checks:=TJSONArray.Create; Items:=TJSONArray.Create; end
+    else
+    begin
+      Checks:=FindDocs(Db,'checklists',Scope,DocField('sort')+','+DocField('_id'));
+      Items:=FindDocs(Db,'checklistItems',Scope,DocField('sort')+','+DocField('_id'));
+    end;
     Comments:=FindDocs(Db,'card_comments',Scope+' AND '+DocField('boardId')+'='+Q(A.BoardId),
       DocField('createdAt')+','+DocField('_id'));
     if (Checks.Count>0) and not AddLine('Checklists:') then Exit(False);
@@ -2122,6 +2127,31 @@ begin
     end;
     Result:=True;
   finally Comments.Free; Items.Free; Checks.Free; end;
+end;
+
+function RuleMailBoardDiscussion(Db:TWLDb;const Trigger:TActivity;const BoardId:string;out Text:string):Boolean;
+const MaxDiscussionBytes=768*1024;
+var Rows:TWLRows; Row:TWLRow; CardActivity:TActivity; Section:string; FullRead:Boolean;
+begin
+  Text:='';
+  FullRead:=BoardCanRead(Db,Trigger.UserId,BoardId);
+  if not FullRead and not AssignedOnlyMember(Db,Trigger.UserId,BoardId) then Exit(False);
+  Rows:=Db.Query('SELECT c.id,c.title FROM cards c JOIN card_comments cm ON cm.cardId=c.id AND cm.boardId=c.boardId '+
+    'WHERE c.boardId='+Q(BoardId)+' AND c.deletedAt IS NULL AND c.id<>'+Q(Trigger.CardId)+
+    ' GROUP BY c.id,c.title ORDER BY min(cm.createdAt),c.id LIMIT 1001;');
+  if Length(Rows)>1000 then Exit(False);
+  CardActivity:=Trigger;
+  CardActivity.BoardId:=BoardId;
+  for Row in Rows do
+  begin
+    CardActivity.CardId:=Row[0];
+    if not FullRead and not CardAssignedTo(Db,Trigger.UserId,BoardId,Row[0]) then Continue;
+    if not RuleMailDiscussion(Db,CardActivity,Section,True) then Exit(False);
+    if Section='' then Continue;
+    if Length(Text)+Length(Section)+Length(Row[1])+32>MaxDiscussionBytes then Exit(False);
+    Text:=Text+IfThen(Text='', 'Linked board discussion:'+#10, #10#10)+'Card: '+Row[1]+#10+Section;
+  end;
+  Result:=BoardCanRead(Db,Trigger.UserId,BoardId) or AssignedOnlyMember(Db,Trigger.UserId,BoardId);
 end;
 
 function RuleMailPlanning(Db:TWLDb;const A:TActivity):string;
@@ -2389,9 +2419,14 @@ begin
       end;
       if not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
     end;
-    if (LinkedBoard='') and Act.Get('includeChecklistsAndComments',False) then
+    if Act.Get('includeChecklistsAndComments',False) then
     begin
-      if not RuleMailDiscussion(Db,A,Discussion) or not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
+      if LinkedBoard='' then
+      begin
+        if not RuleMailDiscussion(Db,A,Discussion) then Exit;
+      end
+      else if not RuleMailBoardDiscussion(Db,A,LinkedBoard,Discussion) then Exit;
+      if not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
       if Discussion<>'' then Body:=Body+#10#10+Discussion;
     end;
     if (Length(Subject)>10000) or (Length(Body)>1024*1024) or (Pos(#0,Subject+Body)>0) then Exit;
