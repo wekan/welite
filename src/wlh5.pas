@@ -20234,7 +20234,11 @@ begin
         else AddDetail(Words.Text('scrum-state-' + State, State));
       end;
       case TJSONObject(Entry).Get('type', '') of
-        'scrum-sprint': AppendText('goal', Words.Text('scrum-sprint-goal', 'Sprint Goal'));
+        'scrum-sprint':
+          begin
+            AppendText('goal', Words.Text('scrum-sprint-goal', 'Sprint Goal'));
+            AppendText('cancellationReason', Words.Text('scrum-cancel-reason', 'Cancellation reason'));
+          end;
         'scrum-release':
           begin
             AppendText('goal', Words.Text('scrum-product-goal', 'Product Goal'));
