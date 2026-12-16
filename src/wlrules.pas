@@ -2218,6 +2218,26 @@ end;
 
 function RuleMailLocalDetails(Db:TWLDb;const A:TActivity; ExtraOnly:Boolean=False):string; forward;
 
+function RuleMailFamily(Db:TWLDb;const A:TActivity):string;
+var Rows:TWLRows; Row:TWLRow;
+begin
+  Result:='';
+  Rows:=Db.Query('WITH source AS (SELECT id,parentId,extra_json FROM cards WHERE id='+Q(A.CardId)+
+    ' AND boardId='+Q(A.BoardId)+' AND deletedAt IS NULL), parents AS ('+
+    'SELECT parentId AS id,-1 AS position FROM source UNION ALL SELECT j.value,j.key FROM source s,'+
+    'json_each(s.extra_json,''$.parentIds'') j WHERE j.type=''text'' AND json_type(s.extra_json,''$.parentIds'')=''array''), '+
+    'relations AS (SELECT id,0 AS kind,min(position) AS position FROM parents GROUP BY id UNION ALL '+
+    'SELECT c.id,1,0 FROM cards c,source s WHERE c.deletedAt IS NULL AND (c.parentId=s.id OR EXISTS ('+
+    'SELECT 1 FROM json_each(c.extra_json,''$.parentIds'') j WHERE j.type=''text'' AND j.value=s.id '+
+    'AND json_type(c.extra_json,''$.parentIds'')=''array''))) '+
+    'SELECT c.id,c.boardId,c.title,r.kind FROM relations r JOIN cards c ON c.id=r.id JOIN boards b ON b.id=c.boardId '+
+    'WHERE c.deletedAt IS NULL AND b.archived=0 ORDER BY r.kind,r.position,c.id;');
+  for Row in Rows do
+    if (Row[2]<>'') and (BoardCanRead(Db,A.UserId,Row[1]) or
+      (AssignedOnlyMember(Db,A.UserId,Row[1]) and CardAssignedTo(Db,A.UserId,Row[1],Row[0]))) then
+      Result:=Result+#10+IfThen(Row[3]='0','Parent: ','Subtask: ')+Row[2];
+end;
+
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):string;
 var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Items:TJSONData;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
@@ -2493,7 +2513,7 @@ begin
 end;
 
 procedure QueueRuleEmail(Db:TWLDb; const Trigger:TActivity; Act:TJSONObject);
-var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting:string;
+var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Family:string;
   Job:TJSONObject; Stamp:Int64;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
@@ -2522,11 +2542,15 @@ begin
     Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
     Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
       Vars.Values['description']+#10+'Link: '+Link;
-    BoardVoting:='';
+    BoardVoting:=''; Family:='';
     if Act.Get('includeCardDetails',False) then
     begin
       BoardVoting:=RuleMailVoting(Db,A,LinkedBoard);
-      if LinkedBoard='' then Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)+BoardVoting
+      if LinkedBoard='' then
+      begin
+        Family:=RuleMailFamily(Db,A);
+        Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)+BoardVoting+Family;
+      end
       else Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description'])+BoardVoting;
       if A.CardId<>Trigger.CardId then
       begin
@@ -2574,7 +2598,9 @@ begin
       end;
       if (Sql<>'') and ResolveRuleMailCard(Db,Trigger,Current,CurrentSlug,CurrentLinkedBoard) and
         (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) and
-        (not Act.Get('includeCardDetails',False) or (RuleMailVoting(Db,A,LinkedBoard)=BoardVoting)) then
+        (not Act.Get('includeCardDetails',False) or
+          ((RuleMailVoting(Db,A,LinkedBoard)=BoardVoting) and
+           ((LinkedBoard<>'') or (RuleMailFamily(Db,A)=Family)))) then
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
     finally Recipients.Free; AddressVars.Free; end;
   finally Vars.Free; end;
