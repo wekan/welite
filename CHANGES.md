@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that completing a blocking card ends its episode and reopening it starts a new one. [Shared test](https://github.com/wekan/weddy/commit/473958bf47aecf78e24885c3d02a6143d6c48e36).
+
 - The shared macOS WebKit test verified that moving a blocked card closes its episode in the old list and opens one in the new list without double-counting blocked time. [Shared test](https://github.com/wekan/weddy/commit/ecbc9e71d40ab22c64c47e73e34358c0a83d4b28). Blocker Analysis downloads read cards and history from a single SQLite snapshot. [Change](https://github.com/wekan/welite/commit/e4336aa2e426d87b2cf7321da353342a0271678e).
 
 - Blocker Analysis shows blocked card-days by blocker and the underlying dependency episodes, with PDF and Excel downloads. The shared macOS WebKit regression passed for open and completed episodes and both download formats. [Change](https://github.com/wekan/welite/commit/7b9d1debe02af4086479099e17f4b34f7e1a0740). [Shared test](https://github.com/wekan/weddy/commit/4e297bd68ecc38bba75e42364ec372cae23bc7dd).
