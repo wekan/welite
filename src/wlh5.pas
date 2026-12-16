@@ -9862,7 +9862,7 @@ type TListFieldSummary = record
   WithValue, WithDate, CardCount: Integer;
 end;
 var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRows; i, j, k, LinkIndex: Integer; Route, Canvas, Details, Composer, LinkChoices, DefaultCardWidth, UserCardWidth: string;
-  RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond, ListCountBadge: string;
+  RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond, ListCountBadge, ListLane: string;
   ListCountLimit: Double;
   ParentUnused: Boolean;
   LabelBoard, LabelCard, MemberBoard, MemberCard: string;
@@ -10368,10 +10368,10 @@ begin
     // swimlane shows every list of the board, in its order, each with the
     // cards of the swimlane it is shown in; nothing is written to a list.
     if SharedRow or ListsView then
-      Lists := Db.Query('SELECT id,title,color,collapsed,width FROM lists WHERE boardId=' + QuotedStr(BoardId) +
+      Lists := Db.Query('SELECT id,title,color,collapsed,width,COALESCE(swimlaneId,'''') FROM lists WHERE boardId=' + QuotedStr(BoardId) +
         ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;')
     else
-      Lists := Db.Query('SELECT id,title,color,collapsed,width FROM lists WHERE boardId=' + QuotedStr(BoardId) +
+      Lists := Db.Query('SELECT id,title,color,collapsed,width,COALESCE(swimlaneId,'''') FROM lists WHERE boardId=' + QuotedStr(BoardId) +
         ' AND (swimlaneId=' + QuotedStr(Lanes[i][0]) + ' OR swimlaneId='''') AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
     // WeKan's mobile view (swimlanes.jade, isMiniScreen): the current list
     // opened inside its own swimlane, every other list of a swimlane a
@@ -10384,14 +10384,16 @@ begin
         E(Words.Text('back', 'Back')) + '</button>';
     for j := 0 to High(Lists) do
     begin
+      ListLane := Lanes[i][0];
+      if ListsView and (Lists[j][5]<>'') then ListLane := Lists[j][5];
       if BoardMobile and LaneHasCurrent and (Lists[j][0] <> CurrentList) then Continue;
       WipBadges := WipGroupBadges(Lists[j][0], WipExceeded);
-      ListCountBadge := ListCardCount(Lists[j][0], Lanes[i][0]);
-      NumericBadge := NumericTotalBadge(Lists[j][0], Lanes[i][0]) + DateRangeBadge(Lists[j][0], Lanes[i][0]);
+      ListCountBadge := ListCardCount(Lists[j][0], ListLane);
+      NumericBadge := NumericTotalBadge(Lists[j][0], ListLane) + DateRangeBadge(Lists[j][0], ListLane);
       if BoardMobile and not LaneHasCurrent then
       begin
         Canvas := Canvas + '<a class="mini-list js-select-list js-list mobile-view" id="js-list-' + HtmlAttr(Lists[j][0]) +
-          '" href="#" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) +
+          '" href="#" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(ListLane) +
           '"><div class="list-header">' + NumericBadge + '<span class="list-header-name' + IfThen(WipExceeded, ' highlight wip-group-exceeded', '') +
           '">' + E(Lists[j][1]) + '</span>' + ListCountBadge + WipBadges + '</div></a>';
         Continue;
@@ -10401,23 +10403,23 @@ begin
         // board.pug: the list header's "+" (Add card to top of list), and the
         // composer weddy.js clones from its template into the list.
         Composer := '<a class="js-add-card list-header-plus-top" href="#" data-list="' + HtmlAttr(Lists[j][0]) +
-          '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '" title="' +
+          '" data-swimlane="' + HtmlAttr(ListLane) + '" title="' +
           HtmlAttr(Words.Text('add-card-to-top-of-list', 'Add card to top of list')) + '" aria-label="' +
           HtmlAttr(Words.Text('add-card-to-top-of-list', 'Add card to top of list')) + '">+</a>' +
           '<a class="js-open-list-menu" href="#" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' +
-          HtmlAttr(Lanes[i][0]) + '" title="' + HtmlAttr(Words.Text('listActionPopup-title', 'List Actions')) +
+          HtmlAttr(ListLane) + '" title="' + HtmlAttr(Words.Text('listActionPopup-title', 'List Actions')) +
           '" aria-label="' + HtmlAttr(Words.Text('listActionPopup-title', 'List Actions')) + '">&#9776;</a>' +
           // listHeader.jade: the inline Add List composer after this list (#6465).
           '<a class="js-add-list-here list-header-add-list" href="#" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' +
-          HtmlAttr(Lanes[i][0]) + '" title="' + HtmlAttr(Words.Text('add-list', 'Add list')) + '" aria-label="' +
+          HtmlAttr(ListLane) + '" title="' + HtmlAttr(Words.Text('add-list', 'Add list')) + '" aria-label="' +
           HtmlAttr(Words.Text('add-list', 'Add list')) + '"><i class="fa fa-plus-square-o"></i></a>';
       // listHeader.jade's caret: per user, per list in this swimlane (#6712).
-      ListFolded := ((Lists[j][0] <> RevealList) or (Lanes[i][0] <> RevealLane)) and (ProfileFold(Db, S.UserId, 'collapsedLists', BoardId, Lists[j][0] + ':' + Lanes[i][0]) or
+      ListFolded := ((Lists[j][0] <> RevealList) or (ListLane <> RevealLane)) and (ProfileFold(Db, S.UserId, 'collapsedLists', BoardId, Lists[j][0] + ':' + ListLane) or
         ProfileFold(Db, S.UserId, 'collapsedLists', BoardId, Lists[j][0]));
       Width := ListWidthOf(Db, S.UserId, BoardId, Lists[j][0], Lists[j][4], SharedWidth, DefaultWidth, AutoWidth);
       Canvas := Canvas + '<div class="list js-list' + IfThen(ListFolded, ' list-collapsed', '') + IfThen(BoardMobile, ' mobile-view', '') + IfThen(AutoWidth, ' list-auto-width', '') +
         '" id="js-list-' + HtmlAttr(Lists[j][0]) +
-        '" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
+        '" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(ListLane) + '"' +
         IfThen((Width > 0) and not ListFolded, ' style="--list-width:' + IntToStr(Width) + 'px;"', '') + '><div class="list-header">' +
         IfThen(S.UserId <> '', '<a class="list-collapse-indicator js-collapse" href="#" data-collapse="' + HtmlAttr(Words.Text('collapse', 'Collapse')) +
           '" data-uncollapse="' + HtmlAttr(Words.Text('uncollapse', 'Uncollapse')) + '" title="' +
@@ -10434,7 +10436,7 @@ begin
           HtmlAttr(Lists[j][0]) + '"><textarea class="list-name-input" name="title" rows="2" dir="auto" required aria-label="' +
           HtmlAttr(Words.Text('rename', 'Rename')) + '">' + E(Lists[j][1]) + '</textarea>' +
           '<button class="primary" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></details>', '') + ListCountBadge + WipBadges + Composer + '</div>' +
-        '<div class="list-body js-minicards" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '">';
+        '<div class="list-body js-minicards" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(ListLane) + '">';
       Cards := Db.Query('SELECT c.id,c.title,c.sort,COALESCE(c.receivedAt,''''),COALESCE(c.startAt,''''),' +
         'COALESCE(c.dueAt,''''),COALESCE(c.endAt,''''),COALESCE(attachments.id,''''),COALESCE(c.dueComplete,0),COALESCE(c.color,''''),' +
         // The minicard's Card Settings sides (MinicardBadges' Extra).
@@ -10457,7 +10459,7 @@ begin
         'AND json_extract(c.extra_json,''$.pomodoroPhase'') <> '''' THEN CAST(COALESCE(json_extract(c.extra_json,''$.pomodoroCount''),0) AS INTEGER) END END ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
-        IfThen(ListsView,'',' AND c.swimlaneId=' + QuotedStr(Lanes[i][0])) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
+        IfThen(ListsView,'',' AND c.swimlaneId=' + QuotedStr(ListLane)) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
         ' AND c.archived=0 AND c.deletedAt IS NULL' + FilterCond + ' ORDER BY ' + SortSql + 'c.sort,c.id;');
       for k := 0 to High(Cards) do
       begin
@@ -10559,9 +10561,9 @@ begin
       Canvas := Canvas + '</div>';
       if Writable then
         Canvas := Canvas + '<template class="js-pop-over-template" data-pop="link-card-'+
-          HtmlAttr(Lanes[i][0]+'-'+Lists[j][0])+'" data-title="'+HtmlAttr(Words.Text('link','Link'))+'">'+
+          HtmlAttr(ListLane+'-'+Lists[j][0])+'" data-title="'+HtmlAttr(Words.Text('link','Link'))+'">'+
           '<form class="js-linked-card-form" data-board="'+HtmlAttr(BoardId)+'" data-list="'+HtmlAttr(Lists[j][0])+
-          '" data-lane="'+HtmlAttr(Lanes[i][0])+'" data-error="'+HtmlAttr(Words.Text('error','Error'))+'">'+
+          '" data-lane="'+HtmlAttr(ListLane)+'" data-error="'+HtmlAttr(Words.Text('error','Error'))+'">'+
           '<label>'+E(Words.Text('board','Board'))+'<select class="js-select-boards">'+LinkChoices+'</select> <button type="button" class="js-link-board primary">'+E(Words.Text('link','Link'))+'</button></label>'+
           '<label>'+E(Words.Text('swimlanes','Swimlanes'))+'<select class="js-select-swimlanes"><option value="">'+E(Words.Text('custom-field-dropdown-none','None'))+'</option></select></label>'+
           '<label>'+E(Words.Text('lists','Lists'))+'<select class="js-select-lists"><option value="">'+E(Words.Text('custom-field-dropdown-none','None'))+'</option></select></label>'+
@@ -10572,7 +10574,7 @@ begin
           '<form class="js-inlined-form js-card-composer" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
           '/cards" up-target=".board-wrapper">' +
           '<input type="hidden" name="listId" value="' + HtmlAttr(Lists[j][0]) + '">' +
-          '<input type="hidden" name="swimlaneId" value="' + HtmlAttr(Lanes[i][0]) + '">' +
+          '<input type="hidden" name="swimlaneId" value="' + HtmlAttr(ListLane) + '">' +
           '<input class="js-card-position" type="hidden" name="position" value="bottom">' +
           '<div class="minicard minicard-composer js-composer"><textarea class="minicard-composer-textarea js-card-title" name="title" dir="auto" aria-label="' +
           HtmlAttr(Words.Text('title', 'Title')) + '" required></textarea></div>' +
@@ -10582,7 +10584,7 @@ begin
           E(StringReplace(Words.Text('many-items', '__items__'), '__items__', Words.Text('cards', 'Cards'), [rfReplaceAll])) + '</label></fieldset>' +
           '<div class="add-controls clearfix"><button class="primary confirm" type="submit">' +
           E(Words.Text('add-card', 'Add Card')) + '</button><button type="button" class="js-link" data-popup="link-card-'+
-          HtmlAttr(Lanes[i][0]+'-'+Lists[j][0])+'">'+E(Words.Text('link','Link'))+'</button>'+
+          HtmlAttr(ListLane+'-'+Lists[j][0])+'">'+E(Words.Text('link','Link'))+'</button>'+
           '<a class="js-close-inlined-form" href="#" aria-label="' +
           HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div></form></template>' +
           '<a class="open-minicard-composer js-card-composer js-open-inlined-form" href="#" title="' +
