@@ -2124,6 +2124,32 @@ begin
   finally Comments.Free; Items.Free; Checks.Free; end;
 end;
 
+function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):string;
+var Rows:TWLRows; I:Integer; DateValue:TDateTime;
+const DateNames:array[0..3] of string=('Received','Start','Due','End');
+  procedure Add(const LabelText,Value:string);
+  begin
+    if Value<>'' then Result:=Result+#10+LabelText+': '+Value;
+  end;
+begin
+  Result:='Card details:';
+  Add('Board',Vars.Values['board']);
+  Add('List',Vars.Values['list']);
+  Add('Swimlane',Vars.Values['swimlanename']);
+  Rows:=Db.Query('SELECT c.receivedAt,c.startAt,c.dueAt,c.endAt,'+
+    'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,''''),'+
+    '(SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name FROM card_labels cl '+
+    'JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)) '+
+    'FROM cards c LEFT JOIN users u ON u.id=c.userId WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
+    ' AND c.deletedAt IS NULL;');
+  if Length(Rows)<>1 then Exit;
+  for I:=0 to High(DateNames) do
+    if TryISO8601ToDate(Rows[0][I],DateValue,True) then
+      Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
+  Add('Created by',Rows[0][4]);
+  Add('Labels',Rows[0][5]);
+end;
+
 procedure QueueRuleEmail(Db:TWLDb; const A:TActivity; Act:TJSONObject; Vars:TStringList);
 var Recipients,AddressVars:TStringList; Part,Address,Subject,Body,Discussion,Sql,Root,Link:string;
   Rows:TWLRows; Job:TJSONObject; Stamp:Int64;
@@ -2147,6 +2173,11 @@ begin
   Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
   Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
     Vars.Values['description']+#10+'Link: '+Link;
+  if Act.Get('includeCardDetails',False) then
+  begin
+    Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars);
+    if not BoardCanWrite(Db,A.UserId,A.BoardId) then Exit;
+  end;
   if Act.Get('includeChecklistsAndComments',False) then
   begin
     if not RuleMailDiscussion(Db,A,Discussion) or not BoardCanWrite(Db,A.UserId,A.BoardId) then Exit;
