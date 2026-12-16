@@ -1,9 +1,11 @@
 unit wlrepo;
 {$mode objfpc}{$H+}
 interface
+uses fpjson;
+procedure RepositoryProfiles(Issues:TJSONArray; const Kind,Origin,Header:string);
 function RepositoryGet(const Url,Header:string; out Body:string):Boolean;
 implementation
-uses SysUtils,ctypes,Dynlibs;
+uses SysUtils,ctypes,Dynlibs,jsonparser;
 
 function Receive(Data:Pointer; Size,Count:SizeUInt; Target:PAnsiString):SizeUInt;cdecl;
 var Old:SizeUInt;
@@ -61,5 +63,78 @@ begin
         (Perform(Client)=0) and (GetInfo(Client,ResponseCode,@Status)=0) and (Status=200);
     finally Cleanup(Client); FreeHeaders(Headers); end;
   finally UnloadLibrary(Lib); end;
+end;
+
+function ProfileAddress(const Url,Header,UserId:string; Gitlab:Boolean):string;
+var Body:string; Data:TJSONData; Profile:TJSONObject;
+begin
+  Result:='';
+  if not RepositoryGet(Url,Header,Body) then Exit;
+  try Data:=GetJSON(Body); except Exit; end;
+  try
+    if not (Data is TJSONObject) then Exit;
+    Profile:=TJSONObject(Data);
+    if (Profile.Find('id')=nil) or (Profile.Find('id').AsJSON<>UserId) or
+      Profile.Get('bot',False) or (Profile.Get('type','')='Bot') or
+      Profile.Get('prohibit_login',False) or not Profile.Get('active',True) then Exit;
+    if Gitlab then Result:=Profile.Get('public_email','') else Result:=Profile.Get('email','');
+    if Length(Result)>320 then Result:='';
+  finally Data.Free; end;
+end;
+
+procedure RepositoryProfiles(Issues:TJSONArray; const Kind,Origin,Header:string);
+var Cache,Issue,Person:TJSONObject;
+    People,Emails:TJSONArray;
+    I,J,K:Integer;
+    UserId,Login,Path,Key,Email:string;
+    Start:QWord;
+begin
+  Cache:=TJSONObject.Create;
+  Start:=GetTickCount64;
+  try
+    for I:=0 to Issues.Count-1 do
+    begin
+      if not (Issues.Items[I] is TJSONObject) then Continue;
+      Issue:=Issues.Objects[I];
+      Issue.Delete('syncAssigneeEmails');
+      if not (Issue.Find('assignees') is TJSONArray) or
+        (Issue.Find('pull_request') is TJSONObject) or (Issue.Get('state','')='closed') or
+        ((Kind='gitlab') and Issue.Get('confidential',True)) then Continue;
+      People:=Issue.Arrays['assignees'];
+      if People.Count>100 then Continue;
+      Emails:=TJSONArray.Create;
+      Issue.Add('syncAssigneeEmails',Emails);
+      for J:=0 to People.Count-1 do
+      begin
+        Emails.Add('');
+        if not (People.Items[J] is TJSONObject) then Continue;
+        Person:=People.Objects[J];
+        if Person.Find('id')=nil then Continue;
+        UserId:=Person.Find('id').AsJSON;
+        if (Length(UserId)>16) or (StrToInt64Def(UserId,0)<1) or
+          (IntToStr(StrToInt64Def(UserId,0))<>UserId) then Continue;
+        if Kind='github' then Path:='/user/'+UserId
+        else if Kind='gitlab' then Path:='/api/v4/users/'+UserId
+        else
+        begin
+          Login:=Person.Get('login','');
+          if (Login='') or (Length(Login)>100) or (Login[1] in ['.','-']) then Continue;
+          for K:=1 to Length(Login) do
+            if not (Login[K] in ['a'..'z','A'..'Z','0'..'9','-','_','.']) then
+            begin Login:=''; Break; end;
+          if Login='' then Continue;
+          Path:='/api/v1/users/'+Login;
+        end;
+        Key:=Path+'#'+UserId;
+        if Cache.Find(Key)=nil then
+        begin
+          if (Cache.Count>=100) or (GetTickCount64-Start>=20000) then Continue;
+          Email:=ProfileAddress(Origin+Path,Header,UserId,Kind='gitlab');
+          Cache.Add(Key,Email);
+        end;
+        Emails.Strings[J]:=Cache.Strings[Key];
+      end;
+    end;
+  finally Cache.Free; end;
 end;
 end.

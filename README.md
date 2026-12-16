@@ -164,4 +164,4 @@ bundle. A missing library or failed certificate
 check makes the preview unavailable. The server refuses redirects and limits
 each page to 4 MiB. Previewing does not write cards. Importing publishes the selected issue
 details to board members. The administrator must own the saved credential.
-Authenticated imports skip public assignee profile lookups.
+When member mapping is enabled, the server checks assignee profiles using the saved credential and matches addresses to unique verified board members.

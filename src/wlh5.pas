@@ -18144,6 +18144,12 @@ begin
   try Rows:=GetJSON(Body); except Exit; end;
   try
     if not (Rows is TJSONArray) or (Rows.Count>100) then Exit;
+    if GithubFieldSelected(Src,'repositoryPeople') then
+    begin
+      RepositoryProfiles(TJSONArray(Rows),Kind,Origin,Header);
+      if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
+        not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
+    end;
     Answer:='{"result":'+Rows.AsJSON+'}';
     Result:=True;
   finally Rows.Free; end;
