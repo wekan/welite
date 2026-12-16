@@ -420,18 +420,28 @@ begin
 end;
 
 function SupportedRecoveryPlan(Recipients:TJSONArray):Boolean;
-var I:Integer; Entry:TJSONData; Recipient:TJSONObject; Mail:TJSONData;
+var I:Integer; Entry:TJSONData; Recipient:TJSONObject; Mail:TJSONData; Seen:TStringList; UserId:string;
 begin
-  for I:=0 to Recipients.Count-1 do
-  begin
-    Entry:=Recipients.Items[I];
-    if not (Entry is TJSONObject) then Exit(False);
-    Recipient:=TJSONObject(Entry);
-    Mail:=Recipient.Find('email');
-    if not (Recipient.Find('userId') is TJSONString) or not (Recipient.Find('tray') is TJSONBoolean) or
-      ((Mail<>nil) and (Mail.JSONType<>jtNull) and not (Mail is TJSONObject)) then Exit(False);
-  end;
-  Result:=True;
+  if Recipients.Count>10000 then Exit(False);
+  Seen:=TStringList.Create;
+  try
+    Seen.Sorted:=True;
+    Seen.CaseSensitive:=True;
+    for I:=0 to Recipients.Count-1 do
+    begin
+      Entry:=Recipients.Items[I];
+      if not (Entry is TJSONObject) then Exit(False);
+      Recipient:=TJSONObject(Entry);
+      Mail:=Recipient.Find('email');
+      if not (Recipient.Find('userId') is TJSONString) or not (Recipient.Find('tray') is TJSONBoolean) or
+        ((Mail<>nil) and (Mail.JSONType<>jtNull) and not (Mail is TJSONObject)) then Exit(False);
+      UserId:=Recipient.Get('userId','');
+      if (UserId='') or (Pos(#0,UserId)>0) or (Seen.IndexOf(UserId)>=0) then Exit(False);
+      if (Mail is TJSONObject) and (TJSONObject(Mail).Get('userId','')<>UserId) then Exit(False);
+      Seen.Add(UserId);
+    end;
+    Result:=True;
+  finally Seen.Free;end;
 end;
 
 function ValidActivityRecoveryPlan(const Stored,ActivityId,ActivityHash,DispatchUser:string; out SupportedPlan:Boolean):Boolean;
