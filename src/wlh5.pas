@@ -8159,7 +8159,7 @@ function BoardReleaseBurndown(Db:TWLDb; const BoardId:string):TWLRows; forward;
 function BoardTimeInList(Db:TWLDb; const BoardId:string):TWLRows; forward;
 
 function BoardWorkload(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Anonymize:Boolean; out Columns:TWLRow):TWLRows;
-var Data, Lists:TWLRows; Entry:TWLRow; Row,Column,I:Integer; Person, Previous:string; ListIndexes:TStringList;
+var Data, Lists:TWLRows; Entry:TWLRow; Row,Column,I:Integer; Person, Previous, NameOrder:string; ListIndexes:TStringList;
 begin
   Result:=nil;
   Lists:=Db.Query('SELECT id,title FROM lists WHERE boardId='+QuotedStr(BoardId)+
@@ -8175,6 +8175,8 @@ begin
       Columns[I+2]:=Lists[I][1];
       ListIndexes.AddObject(Lists[I][0],TObject(PtrInt(I+2)));
     end;
+    NameOrder:='person,';
+    if Anonymize then NameOrder:='';
     Data:=Db.Query('WITH scope AS (SELECT id,listId FROM cards WHERE boardId='+QuotedStr(BoardId)+
       ' AND deletedAt IS NULL AND COALESCE(julianday(endAt),julianday(archivedAt)) IS NULL), '+
       'people AS (SELECT s.listId,a.userId FROM scope s JOIN card_assignees a ON a.cardId=s.id '+
@@ -8184,9 +8186,9 @@ begin
       'AND NOT EXISTS(SELECT 1 FROM card_members m WHERE m.cardId=s.id)), '+
       'counts AS (SELECT userId,listId,count(*) AS n FROM people GROUP BY userId,listId), '+
       'totals AS (SELECT userId,sum(n) AS total FROM counts GROUP BY userId) '+
-      'SELECT t.userId,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),NULLIF(u.username,''''),t.userId),'+
+      'SELECT t.userId,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),NULLIF(u.username,''''),t.userId) AS person,'+
       't.total,c.listId,c.n FROM totals t JOIN counts c ON c.userId=t.userId '+
-      'LEFT JOIN users u ON u.id=t.userId ORDER BY t.total DESC,t.userId,c.listId;');
+      'LEFT JOIN users u ON u.id=t.userId ORDER BY t.total DESC,'+NameOrder+'t.userId,c.listId;');
     Row:=-1;
     SetLength(Result,Length(Data));
     for Entry in Data do
