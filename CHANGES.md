@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared WebKit tests verify that History restores checklist and checklist item deadlines with millisecond precision and records the before-and-after values for deadlines edited through card details or REST. [Shared test](https://github.com/wekan/weddy/commit/5396e881a9bf904989fcb94dad904aa8f14e0396).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines restored card date audit labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/e74e4a20b08ae302bcfdf84d966546b9a7c6ae7a).
 
 - History restores the previous card date from a removal row even when the cleared value was recorded explicitly as null. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines removed card date restoration labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/b2ba3e825b3471a243a0618817b5cb01036f74f2). [Change](https://github.com/wekan/welite/commit/1c03e46f73e71cc0cde5b62a3658a3407ecc3db9).
