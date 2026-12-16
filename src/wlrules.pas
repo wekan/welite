@@ -2198,8 +2198,8 @@ end;
 function RuleMailLocalDetails(Db:TWLDb;const A:TActivity):string;
 const DateNames:array[0..7] of string=('Created','Modified','Archived at','Last activity',
     'Last recurrence','Entered list','Flowtime started','Pomodoro started');
-  ScalarNames:array[0..8] of string=('Archived','Sort','Subtask sort','Last move reason','Recurrence',
-    'Flowtime interruptions','Pomodoro phase','Pomodoro completed intervals','Pomodoro work interval (minutes)');
+  ScalarNames:array[0..10] of string=('Archived','Sort','Subtask sort','Last move reason','Recurrence',
+    'Flowtime interruptions','Pomodoro phase','Pomodoro completed intervals','Pomodoro work interval (minutes)','Flowtime user','Pomodoro user');
 var Rows:TWLRows; I:Integer; DateValue:TDateTime; Millis:Int64;
   procedure Add(const LabelText,Value:string);
   begin
@@ -2213,8 +2213,12 @@ begin
     'CASE c.archived WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,c.sort,c.subtaskSort,'+
     'json_extract(c.extra_json,''$.lastMoveReason''),json_extract(c.extra_json,''$.recurrenceInterval''),'+
     'json_extract(c.extra_json,''$.flowInterruptions''),json_extract(c.extra_json,''$.pomodoroPhase''),'+
-    'json_extract(c.extra_json,''$.pomodoroCount''),json_extract(c.extra_json,''$.pomodoroWorkMinutes'') FROM cards c JOIN boards b ON b.id=c.boardId '+
+    'json_extract(c.extra_json,''$.pomodoroCount''),json_extract(c.extra_json,''$.pomodoroWorkMinutes''),'+
+    'COALESCE(NULLIF(json_extract(fu.profile_json,''$.fullname''),''''),fu.username),'+
+    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),pu.username) FROM cards c JOIN boards b ON b.id=c.boardId '+
     'LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id LEFT JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=b.id '+
+    'LEFT JOIN users fu ON fu.id=json_extract(c.extra_json,''$.flowUserId'') '+
+    'LEFT JOIN users pu ON pu.id=json_extract(c.extra_json,''$.pomodoroUserId'') '+
     'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL AND c.type=''cardType-linkedCard'';');
   if Length(Rows)<>1 then Exit;
   Result:='Linked card local details:';
