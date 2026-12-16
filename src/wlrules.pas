@@ -2172,9 +2172,14 @@ begin
     'FROM json_each(CASE WHEN json_valid(v.value) THEN v.value ELSE ''[]'' END) j '+
     'LEFT JOIN custom_field_dropdown_items d ON d.customFieldId=f.id AND d.id=j.value WHERE j.type=''text'' ORDER BY j.key)) '+
     'WHEN ''currency'' THEN CASE WHEN v.value IS NOT NULL THEN trim(v.value||'' ''||COALESCE(f.currencyCode,'''')) END '+
+    'WHEN ''checkbox'' THEN CASE lower(CAST(v.value AS TEXT)) WHEN ''1'' THEN ''true'' WHEN ''true'' THEN ''true'' '+
+    'WHEN ''0'' THEN ''false'' WHEN ''false'' THEN ''false'' END '+
+    'WHEN ''date'' THEN CASE WHEN CAST(v.value AS TEXT) GLOB ''????-??-??*'' THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',v.value) '+
+    'WHEN json_valid(v.value) THEN CASE WHEN json_type(v.value) IN (''integer'',''real'') '+
+    'THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',CAST(v.value AS REAL)/1000,''unixepoch'') END END '+
     'ELSE v.value END FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
     'JOIN custom_field_boards b ON b.customFieldId=f.id WHERE v.cardId='+Q(A.CardId)+' AND b.boardId='+Q(A.BoardId)+
-    ' AND COALESCE(f.adminOnly,0)=0 AND f.type IN (''text'',''number'',''dropdown'',''dropdownMultiSelect'',''currency'') ORDER BY f.sort IS NULL,f.sort,f.name,f.id;') do
+    ' AND COALESCE(f.adminOnly,0)=0 AND f.type IN (''text'',''number'',''dropdown'',''dropdownMultiSelect'',''currency'',''checkbox'',''date'') ORDER BY f.sort IS NULL,f.sort,f.name,f.id;') do
     Add(Field[0],Field[1]);
 
 end;
