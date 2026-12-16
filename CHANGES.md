@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery respects assigned-only membership when rebuilding a notification plan. The shared macOS WebKit regression verified delivery for an assigned card and ordinary delivery to other watchers for board-wide activities on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a2238108880928345dc5c282c61aec38681cb6c8).
+
 - Recovery can rebuild a plan and deliver to eligible board watchers when another watcher has a disabled account. The shared regression passed on Weddy and WeLite in macOS WebKit. [Shared test](https://github.com/wekan/weddy/commit/cca9aa011f758667c16642c2f26c25edee1f2b35).
 
 - Notification recovery preserves ordinary delivery when an activity mentions an empty card-member or assignee group. The shared macOS WebKit regression passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/351e24c11388ade47dffcc1be6f6d300508ee5f9). [Shared test](https://github.com/wekan/weddy/commit/75885d5716bf3700386415463ce00f3e0e821e0c).
