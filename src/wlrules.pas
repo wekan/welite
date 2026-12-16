@@ -2638,7 +2638,7 @@ begin
 end;
 
 procedure QueueRuleEmail(const T:TWLTenant; const Trigger:TActivity; Act:TJSONObject);
-var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations:string;
+var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations,FieldPolicy:string;
   Job:TJSONObject; Stamp:Int64; DetailsAdmin:Boolean;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
@@ -2648,11 +2648,18 @@ var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,Ad
       'WHERE '+Scope+' GROUP BY u.id ORDER BY u.id;') do
       if Row[0]<>'' then Result:=Result+IfThen(Result<>'',',','')+Row[0];
   end;
-  function SourceBoardAdmin:Boolean;
+  function SourceBoardAdminSql:string;
   begin
-    Result:=Length(Db.Query('SELECT 1 FROM board_members WHERE boardId='+Q(A.BoardId)+' AND userId='+Q(A.UserId)+
-      ' AND isActive=1 AND isAdmin=1 LIMIT 1;'))=1;
+    Result:='EXISTS(SELECT 1 FROM board_members WHERE boardId='+Q(A.BoardId)+' AND userId='+Q(A.UserId)+
+      ' AND isActive=1 AND isAdmin=1)';
   end;
+  function FieldPolicySql:string;
+  begin
+    Result:='(SELECT json_group_array(json_array(id,adminOnly)) FROM ('+
+      'SELECT f.id,f.adminOnly FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+      'WHERE b.boardId='+Q(A.BoardId)+' ORDER BY f.id))';
+  end;
+
 begin
   Db:=T.Db; Files:=nil;
   if not IsShared(Db) or (Trigger.Id='') or not ResolveRuleMailCard(Db,Trigger,A,Slug,LinkedBoard) then Exit;
@@ -2679,7 +2686,10 @@ begin
       BoardVoting:=RuleMailVoting(Db,A,LinkedBoard);
       if LinkedBoard='' then
       begin
-        DetailsAdmin:=SourceBoardAdmin;
+        BoardRows:=Db.Query('SELECT '+SourceBoardAdminSql+','+FieldPolicySql+';');
+        if Length(BoardRows)<>1 then Exit;
+        DetailsAdmin:=BoardRows[0][0]='1';
+        FieldPolicy:=BoardRows[0][1];
         Relations:=RuleMailRelations(Db,A);
         Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars,DetailsAdmin)+BoardVoting+Relations;
       end
@@ -2742,9 +2752,11 @@ begin
         (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) and
         (not Act.Get('includeCardDetails',False) or
           ((RuleMailVoting(Db,A,LinkedBoard)=BoardVoting) and
-           ((LinkedBoard<>'') or ((RuleMailRelations(Db,A)=Relations) and
-             (SourceBoardAdmin=DetailsAdmin))))) then
+           ((LinkedBoard<>'') or (RuleMailRelations(Db,A)=Relations)))) then
       begin
+        if (LinkedBoard='') and Act.Get('includeCardDetails',False) then
+          Sql:='SELECT CASE WHEN '+SourceBoardAdminSql+'='+IfThen(DetailsAdmin,'1','0')+
+            ' AND '+FieldPolicySql+'='+Q(FieldPolicy)+' THEN 1 ELSE json(''Rules email field visibility changed'') END; '+Sql;
         if Files<>nil then Sql:=RuleMailAttachmentGuard(Db,A,FileRows)+Sql;
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
       end;
