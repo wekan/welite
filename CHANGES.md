@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verifies that a board watcher can mute new list tray notifications and receive them again after clearing the mute on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/4e9c93251330dbe12035ea70964ad85c88801a0e). [Shared test](https://github.com/wekan/weddy/commit/09f05f733d0468f3e2ac75c2c88d37f3e1e97a2b).
+
 - Two shared macOS WebKit tests verify that recovery refuses pending intents with an unsupported version or missing writer ID. Both apps deliver exactly once after the test corrects the intent metadata. [Shared tests](https://github.com/wekan/weddy/commit/ff8a0a38c5637492aa271b72fc1827928dd6d854).
 
 - The shared macOS WebKit regression verifies that recovery refuses a pending intent keyed to a different activity on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c524593381d8d8b9b8f1fa1d6dd2b93c69d760ef).
