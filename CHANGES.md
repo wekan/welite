@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery rejects saved notification plans with unsupported versions or duplicate recipient IDs. Four shared macOS WebKit tests passed on Weddy and WeLite, including delivery after the saved plan is corrected. [Change](https://github.com/wekan/welite/commit/c53c4c5b7e4220cd60ee32ed3e8e2d0bce1bb47e). [Shared tests](https://github.com/wekan/weddy/commit/91147568d7e84fc331c4997be212190e4cfec8b1).
+
 - Two shared macOS WebKit tests verify that recovery rejects saved notification plans with a mismatched activity hash or dispatch user, even when the plan checksum is valid. Both apps leave the intent pending and deliver exactly once after the plan is corrected. [Shared tests](https://github.com/wekan/weddy/commit/56f2be78989efe667de4eee617caf8486b5180b9).
 
 - The macOS WebKit recovery suite completed with 42 passed, 2 skipped. Recovery fixtures now publish activities with their intended plan state before the background worker can pick them up. [Shared tests](https://github.com/wekan/weddy/commit/184669a1332e48d2bd09266d31d58326c25b9e73).
