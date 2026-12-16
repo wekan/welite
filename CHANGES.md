@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Set `syncComments: true` in `setListSyncSource` to include comments in manual imports from authenticated repositories. Only the administrator who saved the credential can fetch comments. GitLab internal, confidential and system note contents stay out of the browser. [Change](https://github.com/wekan/welite/commit/b32f4b83df22346d9c00cfdc96bcab3e3e71a01e). [Tests](https://github.com/wekan/weddy/commit/5a90cd6b3b0cd745f012cdc6f595bcbe08ea7444).
+
 - Enable Comments in public repository List Sync to import issue discussions with author names and dates. Repeated imports update edited comments by tracker ID and preserve local discussion. GitLab internal, confidential and system notes are skipped. [Change](https://github.com/wekan/welite/commit/23357e4506c8f4f6dcfbde171cb64f78a981996b). [Tests](https://github.com/wekan/weddy/commit/bb473d320b0c179440e4f31a3e836d56572b0c26).
 
 - Enable Labels in List Sync to preview repository labels and add them to linked cards. Imports reuse board labels by name and remove only assignments made by sync when the tracker supplies an updated list. [Change](https://github.com/wekan/welite/commit/4cf63f6d40562a7feaac18e3659c243d1685fdf5). [Tests](https://github.com/wekan/weddy/commit/861c8be7972d6e2d742dc760e8498360817d5266).
