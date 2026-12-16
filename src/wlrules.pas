@@ -2128,7 +2128,9 @@ function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):str
 var Rows,People:TWLRows; I:Integer; DateValue:TDateTime;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
   PeopleFields:array[0..3] of string=('members','assignees','requesters','assigners');
-  DateNames:array[0..3] of string=('Received','Start','Due','End');
+  DateNames:array[0..7] of string=('Received','Start','Due','End','Created','Modified','Archived at','Last activity');
+  ScalarNames:array[0..12] of string=('Card number','Color','Archived','Sort','Subtask sort','Last move reason',
+    'Due complete','Spent time (hours)','Overtime','Location','Address','Latitude','Longitude');
   procedure Add(const LabelText,Value:string);
   begin
     if Value<>'' then Result:=Result+#10+LabelText+': '+Value;
@@ -2138,18 +2140,23 @@ begin
   Add('Board',Vars.Values['board']);
   Add('List',Vars.Values['list']);
   Add('Swimlane',Vars.Values['swimlanename']);
-  Rows:=Db.Query('SELECT c.receivedAt,c.startAt,c.dueAt,c.endAt,'+
+  Rows:=Db.Query('SELECT c.receivedAt,c.startAt,c.dueAt,c.endAt,c.createdAt,c.modifiedAt,c.archivedAt,c.dateLastActivity,'+
     'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,''''),'+
     '(SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name FROM card_labels cl '+
-    'JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)) '+
+    'JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)), '+
+    'c.cardNumber,c.color,CASE c.archived WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,c.sort,c.subtaskSort,'+
+    'json_extract(c.extra_json,''$.lastMoveReason''),CASE c.dueComplete WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,'+
+    'c.spentTime,CASE c.isOvertime WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,c.locationName,c.locationAddress,'+
+    'c.locationLatitude,c.locationLongitude '+
     'FROM cards c LEFT JOIN users u ON u.id=c.userId WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
     ' AND c.deletedAt IS NULL;');
   if Length(Rows)<>1 then Exit;
   for I:=0 to High(DateNames) do
     if TryISO8601ToDate(Rows[0][I],DateValue,True) then
       Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
-  Add('Created by',Rows[0][4]);
-  Add('Labels',Rows[0][5]);
+  Add('Created by',Rows[0][Length(DateNames)]);
+  Add('Labels',Rows[0][Length(DateNames)+1]);
+  for I:=0 to High(ScalarNames) do Add(ScalarNames[I],Rows[0][Length(DateNames)+2+I]);
   for I:=0 to High(PeopleNames) do
   begin
     People:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
