@@ -6918,10 +6918,21 @@ begin
   Result:=False;
 end;
 
+function PublicRepositoryOrigin(const Provider:string):string;
+begin
+  case Provider of
+    'github': Result:='https://api.github.com';
+    'gitlab': Result:='https://gitlab.com';
+    'forgejo': Result:='https://codeberg.org';
+    'gitea': Result:='https://gitea.com';
+    else Result:='';
+  end;
+end;
+
 function ValidPublicProject(const Provider,Project:string):Boolean;
 var I:Integer;
 begin
-  if Provider='github' then Exit(ValidGithubRepository(Project));
+  if MatchStr(Provider,['github','forgejo','gitea']) then Exit(ValidGithubRepository(Project));
   if (Provider<>'gitlab') or (Project='') or (Length(Project)>157) then Exit(False);
   if Pos('/',Project)=0 then
   begin
@@ -6949,7 +6960,7 @@ begin
   Project:=LowerCase(Trim(Target));
   Milestone:=Trim(RequestedFilter);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
-  Origin:=IfThen(Provider='gitlab','https://gitlab.com','https://api.github.com');
+  Origin:=PublicRepositoryOrigin(Provider);
   if Length(Project)>157 then Exit(400);
   if Provider='gitlab' then Slash:=Pos('@',Project)
   else
@@ -7179,7 +7190,7 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
 begin
   if not BoardCanAdmin(Db,UserId,BoardId) or not BoardCanWrite(Db,UserId,BoardId) then Exit(403);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
-  Origin:=IfThen(Provider='gitlab','https://gitlab.com','https://api.github.com');
+  Origin:=PublicRepositoryOrigin(Provider);
   if (ListId='') or (Lane='') or (Revision='') or (Number='') or (Length(Number)>16) or
     (Number[1]='0') or (Trim(Title)='') or (Length(Title)>4096) or (Length(Body)>262144) or
     (Pos(#0,ListId+Lane+Revision+BoardId+Title+Body)>0) or not ValidPublicProject(Provider,Project) then Exit(400);
@@ -7247,6 +7258,7 @@ begin
     ' AND json_extract(_ferretdb_sjson,''$.syncSourceKey'')='+QuotedStr(Key)+
     ' AND json_extract(_ferretdb_sjson,''$.syncExternalId'')='+QuotedStr(Number);
   IssueUrl:=IfThen(Provider='gitlab',Origin+'/'+Project+'/-/issues/','https://github.com/'+Project+'/issues/');
+  if MatchStr(Provider,['forgejo','gitea']) then IssueUrl:=Origin+'/'+Project+'/issues/';
   if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
   Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number);
   CardId:=NewId;
@@ -12667,7 +12679,7 @@ begin
         '<form hidden class="js-github-sync" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/lists/github-sync"><label>' + E(Words.Text('list-sync-source-type','Source')) + ' (' + E(Words.Text('public','Public')) +
         ')<select class="js-repository-provider" name="provider"><option value="github">GitHub</option>' +
-        '<option value="gitlab">GitLab.com</option></select></label><label>' + E(Words.Text('list-sync-project-key','Project key')) +
+        '<option value="gitlab">GitLab.com</option><option value="forgejo">Codeberg</option><option value="gitea">Gitea.com</option></select></label><label>' + E(Words.Text('list-sync-project-key','Project key')) +
         '<input name="project" required maxlength="157" placeholder="' +
         HtmlAttr(Words.Text('list-sync-project-key-placeholder','PROJECT or owner/repo')) + '"></label>' +
         '<label>' + E(Words.Text('vcs-milestones','Milestones')) +
