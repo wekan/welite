@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Burnup and Burndown exports carry earlier completion events into the first report day so imported dates do not inflate remaining work. [Change](https://github.com/wekan/welite/commit/e6f03c4c9739cdb77d879293c2d004fe682b8950). [Shared test](https://github.com/wekan/weddy/commit/31565bb7a7a619904fe713e5a88a85914f559ad3).
+
 - Distribution falls back to the archive date when a card has no valid end date. [Change](https://github.com/wekan/welite/commit/e9a5c65c594d5f297365c955912d0006a9704b91). Verified in macOS WebKit in both apps. [Shared test](https://github.com/wekan/weddy/commit/d512f8cb2b4dd0b0acff61c9d167afc65cbe1986).
 
 - All 29 shared board-view cases passed without retries on macOS WebKit in Weddy and WeLite. The suite covers menu grouping, audience defaults and visibility, report persistence, calculations, downloads, and Workload Excel anonymization. [Shared suite](https://github.com/wekan/weddy/blob/d1c7d212/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).
