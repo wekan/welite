@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Distribution combines empty legacy label IDs with the unlabeled group. [Change](https://github.com/wekan/welite/commit/c9ac35786157ffd0edeafea27bd7d9a4a310b83d). [Shared test](https://github.com/wekan/weddy/commit/5d7304ce65b024ab86ddc4e2c502e6fd3e8094cb).
+
 - The shared macOS WebKit test verified the Finnish Workload worksheet tab with export anonymization both enabled and disabled. [Shared test](https://github.com/wekan/weddy/commit/e92aca20346e5e43d47c427f777a0af1c148810a).
 
 - Board report Excel tabs use the localized report name. [Change](https://github.com/wekan/welite/commit/4780cf55c8ddd016bd3a079b2fc92873e4e2c49b). [Shared test](https://github.com/wekan/weddy/commit/f986207d87e6a1c33cf887351a58c832392281d8).
