@@ -25803,13 +25803,29 @@ begin
 end;
 
 function SetViewChecklistResetInterval(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, Value: string; out Error: string): Integer;
+var Rows:TWLRows; OldValue,Guard:string; Before,After:TJSONObject;
 begin
   if ChecklistId='' then begin Error:='Checklist not found'; Exit(404); end;
   Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,'',Error);
   if Result<>200 then Exit;
   if not MatchStr(Value,['none','daily','weekly','monthly']) then
   begin Error:='Invalid checklist reset interval'; Exit(400); end;
-  Result:=WriteViewChecklistField(T,BoardId,CardId,ChecklistId,'','resetInterval',QuotedStr(Value),Error);
+  Rows:=T.Db.Query('SELECT COALESCE(resetInterval,'''') FROM checklists WHERE id='+QuotedStr(ChecklistId)+';');
+  if Length(Rows)<>1 then begin Error:='Checklist not found'; Exit(404); end;
+  OldValue:=Rows[0][0];
+  if OldValue=Value then Exit;
+  Guard:='SELECT CASE WHEN EXISTS(SELECT 1 FROM checklists WHERE id='+QuotedStr(ChecklistId)+
+    ' AND COALESCE(resetInterval,'''')='+QuotedStr(OldValue)+') THEN 1 ELSE json(''Checklist interval changed'') END; ';
+  Result:=WriteViewChecklistField(T,BoardId,CardId,ChecklistId,'','resetInterval',QuotedStr(Value),Error,'',Guard);
+  if Result<>200 then Exit;
+  if not MatchStr(OldValue,['none','daily','weekly','monthly']) then OldValue:='none';
+  if OldValue=Value then Exit;
+  Before:=TJSONObject.Create(['field','resetInterval','value',OldValue]);
+  After:=TJSONObject.Create(['field','resetInterval','value',Value]);
+  try
+    try RecordHistoryRow(T.Db,UserId,BoardId,'checklist',ChecklistId,'checklists','edited',Before,After,'','',CardId);
+    except { History never fails the edit it records. } end;
+  finally Before.Free;After.Free;end;
 end;
 
 function SetViewChecklistVisibility(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, Field, Value: string; out Error: string): Integer;

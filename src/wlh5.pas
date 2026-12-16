@@ -20950,6 +20950,17 @@ begin
   end;
   Value := Values.Find('value');
   ListId := Values.Get('field', '');
+  if (Row.Get('entityType', '')='checklist') and (ListId='resetInterval') then
+  begin
+    Result:=Words.Text('checklist-reset-interval-'+Values.Get('value','none'),Values.Get('value','none'));
+    Document:=Row.Find('previousContent');
+    if Document is TJSONObject then
+    begin
+      Reason:=TJSONObject(Document).Get('value','none');
+      Result:=Words.Text('checklist-reset-interval-'+Reason,Reason)+' '#$E2#$86#$92' '+Result;
+    end;
+    Exit;
+  end;
   if (Row.Get('entityType', '') = 'card') and MatchStr(ListId, ['vote', 'poker']) then
   begin
     Result := VotingValue(Values, ListId);
@@ -21407,6 +21418,9 @@ begin
             'isFinished':
               if Row.Get('entityType', '') = 'checklistItem' then
                 GroupLabel := Words.Text('completed', 'Completed');
+            'resetInterval':
+              if Row.Get('entityType','')='checklist' then
+                GroupLabel:=Words.Text('checklist-reset-interval','Automatic reset');
             'hideCheckedChecklistItems', 'hideAllChecklistItems', 'showChecklistAtMinicard':
               if Row.Get('entityType', '') = 'checklist' then
                 GroupLabel := Words.Text(Values.Get('field', ''), GroupLabel);
@@ -21439,7 +21453,7 @@ begin
                 (CanRestoreRule or (Values.Objects['document'].Get('userId','')=S.UserId))))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklist') and
             (RowGroup = 'checklists') and
-            ((RowField = 'checklistCard') or (RowField = 'title') or (RowField = 'dueAt') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems') or (RowField = 'showChecklistAtMinicard') or
+            ((RowField = 'checklistCard') or (RowField = 'resetInterval') or (RowField = 'title') or (RowField = 'dueAt') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems') or (RowField = 'showChecklistAtMinicard') or
              ((Row.Get('changeType','')='removed') and (Values<>nil) and
                (Values.Find('document') is TJSONObject) and (Values.Objects['document'].Find('items') is TJSONArray)) or
              ((RowField = ChecklistTextHistoryField) and ReadChecklistTextEntries(Values, Row.Get('boardId', ''),

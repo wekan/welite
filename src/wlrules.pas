@@ -5654,12 +5654,19 @@ begin
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
   if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title') or (Field = 'dueAt') or (Field = 'assigneeId') or (Field = 'sort')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
-    ((Field = 'title') or (Field = 'dueAt') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems') or (Field = 'showChecklistAtMinicard')) then TableName := 'checklists'
+    ((Field = 'title') or (Field = 'resetInterval') or (Field = 'dueAt') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems') or (Field = 'showChecklistAtMinicard')) then TableName := 'checklists'
   else if (EntityType = 'comment') and (Field = 'text') then TableName := 'card_comments'
   else Exit(0);
   Value := TJSONObject(Content).Find('value');
   if Value = nil then Exit(0);
-  if Field = 'sort' then
+  if Field = 'resetInterval' then
+  begin
+    if (Group<>'checklists') or (Value.JSONType<>jtString) or
+      not MatchStr(Value.AsString,['none','daily','weekly','monthly']) then Exit(0);
+    NewValue:=Q(Value.AsString);
+    CurrentValue:='COALESCE(resetInterval,''none'')';
+  end
+  else if Field = 'sort' then
   begin
     if (Group<>'checklists') or (Value.JSONType<>jtNumber) or IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) then Exit(0);
     NewValue:=CanonicalHistoryValue(Value);
@@ -5683,7 +5690,7 @@ begin
     if (Group <> 'checklists') or not HistoryDateLiteral(Content, Field, NewValue) then Exit(0);
     CurrentValue := 'dueAt';
   end
-  else if (Field = 'title') or (Field = 'text') then
+  else if (Field = 'title') or (Field = 'text') or (Field = 'resetInterval') then
   begin
     if (Value.JSONType <> jtString) or (Trim(Value.AsString) = '') or (Pos(#0, Value.AsString) > 0) then Exit(0);
     NewValue := Q(Value.AsString);
@@ -5717,7 +5724,7 @@ begin
   end
   else if Field = 'assigneeId' then OldValue := Q(Items[0][0])
   else if Field = 'dueAt' then OldValue := IfThen(Items[0][0] = '', 'NULL', Q(Items[0][0]))
-  else if (Field = 'title') or (Field = 'text') then OldValue := Q(Items[0][0])
+  else if (Field = 'title') or (Field = 'text') or (Field = 'resetInterval') then OldValue := Q(Items[0][0])
   else OldValue := IfThen(Items[0][0] = '1', '1', '0');
   if (Direction <> 'restore') and (Field = 'assigneeId') then
   begin
@@ -5769,7 +5776,7 @@ begin
     end
     else Before.Add('value', TJSONNull.Create);
   end
-  else if (Field = 'title') or (Field = 'text') or (Field = 'assigneeId') then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
+  else if (Field = 'title') or (Field = 'text') or (Field = 'resetInterval') or (Field = 'assigneeId') then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
   else if Field = 'sort' then Before := TJSONObject.Create(['field',Field,'value',OldSort])
   else Before := TJSONObject.Create(['field', Field, 'value', OldValue = '1']);
   try
