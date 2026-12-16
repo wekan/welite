@@ -6908,17 +6908,17 @@ begin
   Result:=True;
 end;
 
-function GithubReleasesSelected(Source:TJSONObject):Boolean;
+function GithubFieldSelected(Source:TJSONObject; const Field:string):Boolean;
 var Fields:TJSONData; I:Integer;
 begin
   Fields:=Source.Find('fields');
   if Fields is TJSONArray then
     for I:=0 to Fields.Count-1 do
-      if Fields.Items[I].AsString='releases' then Exit(True);
+      if Fields.Items[I].AsString=Field then Exit(True);
   Result:=False;
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases:string):Integer;
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People:string):Integer;
 var I,Slash:Integer;
     Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
     Doc,Credential,Fields,Source:TJSONObject;
@@ -6974,6 +6974,7 @@ begin
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title','description']));
       if Releases='true' then Source.Arrays['fields'].Add('releases');
+      if People='true' then Source.Arrays['fields'].Add('repositoryPeople');
       UpdateSql:=UpdateDocSql(Db,'lists',ListId,Fields,'{}');
     finally Fields.Free; end;
     // Compare the entire original list inside the transaction before replacing it.
@@ -6991,15 +6992,106 @@ begin
   finally Doc.Free; end;
 end;
 
+// Match GitHub public profile addresses only against verified addresses of
+// active members. Incomplete profiles cannot remove existing assignments.
+function MergeGithubPeople(Db:TWLDb; const BoardId,Emails:string; Card,Changes:TJSONObject):Boolean;
+var Input,Current,Previous:TJSONData;
+    Rows:TWLRows;
+    UsersTable:string;
+    Wanted,Owned,Members:TJSONArray;
+    ByEmail:TJSONObject;
+    Complete:Boolean;
+    Raw,Id,Email:string;
+    I:Integer;
+    function ContainsId(Items:TJSONData;const Value:string):Boolean;
+    var K:Integer;
+    begin
+      if Items is TJSONArray then
+        for K:=0 to Items.Count-1 do if Items.Items[K].AsString=Value then Exit(True);
+      Result:=False;
+    end;
+begin
+  Result:=False;
+  try Input:=GetJSON(Emails); except Exit; end;
+  ByEmail:=TJSONObject.Create;
+  Wanted:=TJSONArray.Create;
+  try
+    if not (Input is TJSONArray) or (Input.Count>100) then Exit;
+    Complete:=True;
+    if Input.Count>0 then
+    begin
+      Raw:=SharedDocument(Db,'boards',BoardId);
+      if Raw='' then Exit;
+      if not CollectionTable(Db,'users',Id,UsersTable) then Exit;
+      Rows:=Db.Query('SELECT json_extract(m.value,''$.userId''),json_extract(u._ferretdb_sjson,''$._id''),'+
+        'json_extract(e.value,''$.address'') FROM json_each('+QuotedStr(Raw)+',''$.members'') m LEFT JOIN '+
+        UsersTable+' u ON json_extract(u._ferretdb_sjson,''$._id'')=json_extract(m.value,''$.userId'') '+
+        'LEFT JOIN json_each(u._ferretdb_sjson,''$.emails'') e ON json_type(e.value,''$.verified'')=''true'' '+
+        'WHERE json_type(m.value,''$.isActive'')=''true'';');
+      if Length(Rows)=0 then Exit;
+      for I:=0 to High(Rows) do
+      begin
+        Id:=Rows[I][0];
+        if Rows[I][1]='' then begin Complete:=False; Continue; end;
+        Email:=LowerCase(Trim(Rows[I][2]));
+        if Email='' then Continue;
+        if ByEmail.Find(Email)=nil then ByEmail.Add(Email,Id)
+        else if ByEmail.Strings[Email]<>Id then ByEmail.Strings[Email]:='';
+      end;
+    end;
+    for I:=0 to Input.Count-1 do
+    begin
+      if not (Input.Items[I] is TJSONString) then Exit;
+      Email:=Input.Items[I].AsString;
+      if Email='' then begin Complete:=False; Continue; end;
+      if ByEmail.Find(Email)=nil then Continue;
+      Id:=ByEmail.Strings[Email];
+      if Id='' then Complete:=False
+      else if not ContainsId(Wanted,Id) then Wanted.Add(Id);
+    end;
+    Current:=Card.Find('members');
+    Previous:=Card.Find('repositorySyncedMemberIds');
+    Members:=TJSONArray.Create;
+    Owned:=TJSONArray.Create;
+    try
+      if Current is TJSONArray then
+        for I:=0 to Current.Count-1 do
+        begin
+          Id:=Current.Items[I].AsString;
+          if ContainsId(Previous,Id) then
+          begin
+            if Complete and not ContainsId(Wanted,Id) then Continue;
+            Owned.Add(Id);
+          end;
+          Members.Add(Id);
+        end;
+      for I:=0 to Wanted.Count-1 do
+      begin
+        Id:=Wanted.Items[I].AsString;
+        if ContainsId(Members,Id) then Continue;
+        Members.Add(Id);
+        Owned.Add(Id);
+      end;
+      if ((Current<>nil) and (Current.AsJSON<>Members.AsJSON)) or ((Current=nil) and (Members.Count>0)) or
+         ((Previous<>nil) and (Previous.AsJSON<>Owned.AsJSON)) or ((Previous=nil) and (Owned.Count>0)) then
+      begin
+        Changes.Add('members',Members.Clone);
+        Changes.Add('repositorySyncedMemberIds',Owned.Clone);
+      end;
+      Result:=True;
+    finally Members.Free; Owned.Free; end;
+  finally Input.Free; ByEmail.Free; Wanted.Free; end;
+end;
+
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed:string; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails:string; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
     Matches:TWLRows;
     Baseline,Snapshot,Conflicts,Reply:TJSONObject;
     Duplicates:TJSONArray;
-    Selected,Plan:Boolean;
+    Selected,Plan,People:Boolean;
     ReleaseId,ReleaseSql,ReleaseTable,ReleaseRaw:string;
     DueMs,ClosedMs:Int64;
     function MilestoneDate(const Value:string):Int64;
@@ -7071,7 +7163,8 @@ begin
       Doc.Get('archived',False) or ((Doc.Get('swimlaneId','')<>'') and (Doc.Get('swimlaneId','')<>Lane)) or
       not (Doc.Find('syncSource') is TJSONObject) then Exit(409);
     Source:=Doc.Objects['syncSource'];
-    Plan:=GithubReleasesSelected(Source) and (MilestoneId<>'');
+    People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
+    Plan:=GithubFieldSelected(Source,'releases') and (MilestoneId<>'');
     if (Source.Get('type','')<>'github') or not Source.Get('publicRepository',False) or
       not Source.Get('enabled',True) or (Source.Get('projectKey','')<>Project) or
       (Source.Get('filterId','')<>FilterId) then Exit(409);
@@ -7128,6 +7221,7 @@ begin
   try
     Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
     if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
+    if People and not MergeGithubPeople(Db,BoardId,Emails,Fields,Fields) then Exit(400);
     Patch:='wl_sjson(json_patch(wl_plain(json(_ferretdb_sjson)),'+QuotedStr(Fields.AsJSON)+
       '),json(_ferretdb_sjson),''{}'')';
   finally Fields.Free; end;
@@ -7212,6 +7306,7 @@ begin
           Snapshot.Free;
         end;
         if Plan then MergeRelease(Doc,Baseline,Fields);
+        if People and not MergeGithubPeople(Db,BoardId,Emails,Doc,Fields) then Exit(400);
         if (Fields.Count=0) and (Review='') then
         begin
           Db.Exec('ROLLBACK;');
@@ -11486,8 +11581,9 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
         Exit;
       end;
       with TJSONObject(Source) do
-        Result := '<span hidden class="js-sync-source" data-releases="' +
-          IfThen(GithubReleasesSelected(TJSONObject(Source)),'true','false') + '" data-filter="' +
+        Result := '<span hidden class="js-sync-source" data-people="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),'repositoryPeople'),'true','false') + '" data-releases="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),'releases'),'true','false') + '" data-filter="' +
           HtmlAttr(Get('filterId','')) + '" data-public="' +
           IfThen(Get('publicRepository',False),'true','false') + '" data-revision="' +
           HtmlAttr(TJSONObject(Doc).Get('syncRevision','')) + '" data-type="' + HtmlAttr(Get('type','')) +
@@ -12542,6 +12638,8 @@ begin
         '<label>' + E(Words.Text('vcs-milestones','Milestones')) +
         ' #<input class="js-list-sync-filter-id" name="filterId" inputmode="numeric" maxlength="16" ' +
         'pattern="[1-9][0-9]{0,15}" placeholder="' + HtmlAttr(Words.Text('predicate-all','All')) + '"></label>' +
+        '<label><input class="js-toggle-sync-field" data-field="repositoryPeople" name="people" type="checkbox"> ' +
+        E(Words.Text('members','Members')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="releases" name="releases" type="checkbox"> ' +
         E(Words.Text('scrum-releases','Releases and increments')) + '</label>' +
         '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
@@ -21704,11 +21802,11 @@ begin
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
           Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],
           Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],
-          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Error)
+          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'])
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'])
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if (Code=409) and (Error<>'') then
