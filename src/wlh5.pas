@@ -6976,7 +6976,7 @@ begin
     ' AND json_type(c._ferretdb_sjson,''$.incarnation'')=''text'' AND json_extract(c._ferretdb_sjson,''$.incarnation'')<>'''')));';
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards,SyncState,SyncLabels,SyncComments,SyncDescription:Boolean; Token,Username:string; FromMethod:Boolean):Integer;
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards,SyncState,SyncLabels,SyncComments,SyncDescription,SyncSprint:Boolean; Token,Username:string; FromMethod:Boolean):Integer;
 var I,Slash:Integer;
     Provider,Origin,Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
     Doc,Credential,Fields,Source,Old:TJSONObject;
@@ -6989,6 +6989,7 @@ begin
     ((Token<>'') and (Trim(Token)='')) or ((Username<>'') and (Token='')) then Exit(400);
   Project:=LowerCase(Trim(Target));
   Milestone:=Trim(RequestedFilter);
+  if SyncSprint and (RequestedProvider<>'gitlab') then Exit(400);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
   Origin:=PublicRepositoryOrigin(Provider);
   if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
@@ -7068,6 +7069,7 @@ begin
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title']));
       if SyncDescription then Source.Arrays['fields'].Add('description');
+      if SyncSprint then Source.Arrays['fields'].Add('sprint');
       if Releases='true' then Source.Arrays['fields'].Add('releases');
       if People='true' then Source.Arrays['fields'].Add('repositoryPeople');
       UpdateSql:=UpdateDocSql(Db,'lists',ListId,Fields,'{}');
@@ -7322,7 +7324,7 @@ begin
 end;
 
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider,ReviewedCard,IssueLabels,IssueComments:string; Closed,IsOpen,Missing:Boolean; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,IterationId,IterationName,IterationGoal,IterationStart,IterationEnd,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider,ReviewedCard,IssueLabels,IssueComments:string; Closed,IsOpen,Missing:Boolean; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
@@ -7332,6 +7334,8 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     Selected,Plan,People,CreateCards,UseLabels,UseComments,SyncDescription:Boolean;
     Provider,Origin,IssueUrl,IssueState:string;
     ReleaseId,ReleaseSql,ReleaseTable,ReleaseRaw:string;
+    SprintId,SprintSql,SprintTable,SprintRaw:string;
+    UseSprint,SprintChanged:Boolean;
     DueMs,ClosedMs:Int64;
     function MilestoneDate(const Value:string):Int64;
     begin
@@ -7367,6 +7371,39 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
       Changes.Add('scrum',Scrum);
       Changes.Add('scrumRevision',Card.Get('scrumRevision',0)+1);
       Result:=True;
+    end;
+    procedure MergeSprint(Card,Last,Changes:TJSONObject);
+    var Scrum:TJSONObject; Local:string; Past:TJSONArray; J:Integer; Found,Known:Boolean;
+    begin
+      Known:=Last.Find('sprint') is TJSONString;
+      if Known and (Last.Get('sprint','')=SprintId) then Exit;
+      Last.Strings['sprint']:=SprintId;
+      SprintChanged:=True;
+      Local:='';
+      if Card.Find('scrum') is TJSONObject then Local:=Card.Objects['scrum'].Get('sprintId','');
+      if (Local=SprintId) or (not Known and (SprintId='')) then Exit;
+      if not (Changes.Find('scrum') is TJSONObject) then
+      begin
+        if Card.Find('scrum') is TJSONObject then Changes.Add('scrum',Card.Objects['scrum'].Clone)
+        else Changes.Add('scrum',TJSONObject.Create);
+        Changes.Add('scrumRevision',Card.Get('scrumRevision',0)+1);
+      end;
+      Scrum:=Changes.Objects['scrum'];
+      if Local<>'' then
+      begin
+        if not (Scrum.Find('pastSprintIds') is TJSONArray) then
+        begin
+          Scrum.Delete('pastSprintIds');
+          Scrum.Add('pastSprintIds',TJSONArray.Create);
+        end;
+        Past:=Scrum.Arrays['pastSprintIds'];
+        Found:=False;
+        for J:=0 to Past.Count-1 do if Past.Strings[J]=Local then Found:=True;
+        if not Found then Past.Add(Local);
+      end;
+      Scrum.Delete('sprintId');
+      if SprintId<>'' then Scrum.Add('sprintId',SprintId)
+      else Scrum.Add('sprintId',TJSONNull.Create);
     end;
     function MergeText(const Field,Incoming:string):Boolean;
     var Local,Previous,Choice:string;
@@ -7419,6 +7456,7 @@ begin
     CreateCards:=Source.Get('createCards',True);
     SyncDescription:=GithubFieldSelected(Source,'description');
     People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
+    UseSprint:=IsOpen and (Provider='gitlab') and GithubFieldSelected(Source,'sprint') and (IterationId<>'');
     Plan:=not Closed and GithubFieldSelected(Source,'releases') and (MilestoneId<>'');
     if Source.Get('credentialedRepository',False) then
     begin
@@ -7432,11 +7470,53 @@ begin
   finally Doc.Free; end;
   ReleaseId:='';
   ReleaseSql:='';
-  if Plan then
+  SprintSql:='';
+  SprintId:='';
+  SprintChanged:=False;
+  if Plan or UseSprint then
   begin
     Doc:=GetJSON(SharedDocument(Db,'boards',BoardId)) as TJSONObject;
-    try Plan:=(Doc.Find('scrum') is TJSONObject) and Doc.Objects['scrum'].Get('enabled',False);
+    try
+      if not ((Doc.Find('scrum') is TJSONObject) and Doc.Objects['scrum'].Get('enabled',False)) then
+      begin
+        Plan:=False;
+        UseSprint:=False;
+      end;
     finally Doc.Free; end;
+  end;
+  if UseSprint and (IterationId<>'none') then
+  begin
+    if (Length(IterationId)>16) or (IterationId[1]='0') or (Trim(IterationName)='') or
+       (Length(IterationName)>1024) then Exit(400);
+    for I:=1 to Length(IterationId) do if not (IterationId[I] in ['0'..'9']) then Exit(400);
+    if not EnsureSharedCollection(Db,'scrumSprints') or
+      not CollectionTable(Db,'scrumSprints',SprintRaw,SprintTable) then Exit(500);
+    Matches:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id''),json_extract(_ferretdb_sjson,''$.state'') FROM '+SprintTable+
+      ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
+      ' AND json_extract(_ferretdb_sjson,''$.provenance.system'')='+QuotedStr(Provider)+
+      ' AND json_extract(_ferretdb_sjson,''$.provenance.projectId'')='+QuotedStr(Origin)+
+      ' AND json_extract(_ferretdb_sjson,''$.provenance.recordId'')='+QuotedStr(IterationId));
+    if Length(Matches)>0 then
+    begin
+      SprintId:=Matches[0][0];
+      UseSprint:=MatchStr(Matches[0][1],['planned','active']);
+    end
+    else
+    begin
+      SprintId:='sync-sprint-'+Copy(Sha256Hex('["'+StringToJSONString(BoardId)+
+        '","sprint","'+Provider+'","'+Origin+'","'+IterationId+'"]'),1,24);
+      Doc:=TJSONObject.Create(['_id',SprintId,'boardId',BoardId,'name',Trim(IterationName),
+        'goal',UTF8Encode(Copy(UTF8Decode(IterationGoal),1,10000)),'state','planned']);
+      try
+        Doc.Add('provenance',TJSONObject.Create(['system',Provider,'projectId',Origin,'recordId',IterationId]));
+        DueMs:=MilestoneDate(IterationStart);
+        if DueMs>=0 then Doc.Add('plannedStart',DueMs);
+        DueMs:=MilestoneDate(IterationEnd);
+        if DueMs>=0 then Doc.Add('plannedEnd',DueMs);
+        SprintSql:=InsertDocSql(Db,'scrumSprints',Doc,'{"plannedStart":"date","plannedEnd":"date"}');
+        if SprintSql='' then Exit(500);
+      finally Doc.Free; end;
+    end;
   end;
   if Plan and (MilestoneId<>'none') then
   begin
@@ -7570,6 +7650,7 @@ begin
         if IssueState<>'' then Fields.Add('syncIssueState',IssueState);
         Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
         if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
+        if UseSprint then MergeSprint(Fields,Fields.Objects['syncLastSource'],Fields);
         if UseLabels and not MergeIssueLabels(Db,BoardId,IssueLabels,Fields,Fields) then Exit(400);
         if People and not MergeGithubPeople(Db,BoardId,Emails,Fields,Fields) then Exit(400);
         Patch:='wl_sjson(json_patch(wl_plain(json(_ferretdb_sjson)),'+QuotedStr(Fields.AsJSON)+
@@ -7623,15 +7704,16 @@ begin
         if (IssueState<>'') and (Doc.Get('syncIssueState','')<>IssueState) then
           Fields.Add('syncIssueState',IssueState);
         if Plan then MergeRelease(Doc,Baseline,Fields);
+        if UseSprint then MergeSprint(Doc,Baseline,Fields);
         if UseLabels and not MergeIssueLabels(Db,BoardId,IssueLabels,Doc,Fields) then Exit(400);
         if People and not MergeGithubPeople(Db,BoardId,Emails,Doc,Fields) then Exit(400);
         CardId:=Doc.Strings['_id'];
-        if (Fields.Count=0) and (Review='') and not UseComments then
+        if (Fields.Count=0) and not SprintChanged and (Review='') and not UseComments then
         begin
           Db.Exec('ROLLBACK;');
           Exit(204);
         end;
-        if Fields.Count=0 then Sql:=''
+        if (Fields.Count=0) and not SprintChanged then Sql:=''
         else
         begin
           Fields.Add('syncLastSource',Baseline.Clone);
@@ -7647,7 +7729,7 @@ begin
         Doc.Free;
       end;
     end;
-    if (ReleaseSql+Sql<>'') and not Db.Exec(ReleaseSql+Sql) then Exit(500);
+    if (SprintSql+ReleaseSql+Sql<>'') and not Db.Exec(SprintSql+ReleaseSql+Sql) then Exit(500);
     if UseComments and not MergeIssueComments(Db,BoardId,CardId,UserId,IssueComments) then Exit(400);
     if not Db.Exec('COMMIT;') then Exit(500);
     Result:=204;
@@ -11924,7 +12006,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
           IfThen(Get('archiveCards',False),'true','false') + '" data-create="' +
           IfThen(Get('createCards',True),'true','false') + '" data-people="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'repositoryPeople'),'true','false') + '" data-description="' +
-          IfThen(GithubFieldSelected(TJSONObject(Source),'description'),'true','false') + '" data-releases="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),'description'),'true','false') + '" data-sprint="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),'sprint'),'true','false') + '" data-releases="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'releases'),'true','false') + '" data-filter="' +
           HtmlAttr(Get('filterId','')) + '" data-public="' +
           IfThen(Get('publicRepository',False),'true','false') + '" data-revision="' +
@@ -12993,6 +13076,8 @@ begin
         E(Words.Text('description','Description')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="repositoryPeople" name="people" type="checkbox"> ' +
         E(Words.Text('members','Members')) + '</label>' +
+        '<label><input class="js-toggle-sync-field" data-field="sprint" name="sprint" type="checkbox"> ' +
+        E(Words.Text('scrum-sprint','Sprint')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="releases" name="releases" type="checkbox"> ' +
         E(Words.Text('scrum-releases','Releases and increments')) + '</label>' +
         '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
@@ -18379,13 +18464,14 @@ function ConfigurePublicRepository(Db:TWLDb; const UserId,BoardId,ListId,Revisio
 var I,J:Integer;
     Key,Provider,Origin:string;
     Item:TJSONData;
-    People,Releases,HasTitle,HasDescription:Boolean;
+    Sprint,People,Releases,HasTitle,HasDescription:Boolean;
 begin
   Result:=400;
   People:=False;
   Releases:=False;
   HasTitle:=False;
   HasDescription:=False;
+  Sprint:=False;
   for I:=0 to Config.Count-1 do
   begin
     Key:=Config.Names[I];
@@ -18408,6 +18494,7 @@ begin
               'title': HasTitle:=True;
               'description': HasDescription:=True;
               'repositoryPeople': People:=True;
+              'sprint': Sprint:=True;
               'releases': Releases:=True;
               else Exit;
             end;
@@ -18422,7 +18509,7 @@ begin
   if (Origin='') or not MatchStr(Config.Get('url',''),['',Origin]) then Exit;
   Result:=SaveGitHubSync(Db,UserId,BoardId,ListId,Revision,Config.Get('projectKey',''),
     Config.Get('filterId',''),IfThen(Config.Get('enabled',True),'true','false'),
-    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),Config.Get('syncComments',False),(Config.Find('fields')=nil) or HasDescription,
+    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),Config.Get('syncComments',False),(Config.Find('fields')=nil) or HasDescription,Sprint,
     Config.Get('token',''),Config.Get('username',''),True);
 end;
 
@@ -22481,12 +22568,13 @@ begin
         Code := ImportGithubIssue(T.Db,S.UserId,BoardId,Values['list'],Values['lane'],Values['revision'],
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
           Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],
+          Values['iterationId'],Values['iterationName'],Values['iterationGoal'],Values['iterationStart'],Values['iterationEnd'],
           Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],
           Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Values['provider'],Values['reviewedCard'],Values['issueLabels'],Values['issueComments'],MatchStr(Values['state'],['closed','missing']),Values['state']='open',Values['state']='missing',Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true',Request.ContentFields.Values['syncState']='true',Request.ContentFields.Values['syncLabels']='true',Request.ContentFields.Values['syncComments']='true',Request.ContentFields.Values['syncDescription']<>'false','','',False)
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true',Request.ContentFields.Values['syncState']='true',Request.ContentFields.Values['syncLabels']='true',Request.ContentFields.Values['syncComments']='true',Request.ContentFields.Values['syncDescription']<>'false',Request.ContentFields.Values['sprint']='true','','',False)
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if (Code=409) and (Error<>'') then
