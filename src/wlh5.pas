@@ -119,6 +119,7 @@ procedure ResetViewState;
 
 // Localized summary and breakdown rows shared by the Time view and export.
 function BoardActivityHeatmap(Db:TWLDb; const BoardId:string):TWLRows;
+function BoardDashboardRows(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Anonymize:Boolean):TWLRows;
 function BoardWorkload(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Anonymize:Boolean; out Columns:TWLRow):TWLRows;
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
 function BoardFlowHeaders(const Chart:string):TWLRow;
@@ -1124,9 +1125,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..25] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..26] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8158,6 +8159,44 @@ end;
 function BoardReleaseBurndown(Db:TWLDb; const BoardId:string):TWLRows; forward;
 function BoardTimeInList(Db:TWLDb; const BoardId:string):TWLRows; forward;
 
+function BoardDashboardRows(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Anonymize:Boolean):TWLRows;
+const Groups:array[0..2] of string=('assignees','labels','lists');
+var GroupIndex, I, RowIndex:Integer; Source, Name, Scope, Caption:string; Rows:TWLRows;
+begin
+  Result:=nil;
+  Scope:='WITH scope AS (SELECT id,listId FROM cards WHERE boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL), ';
+  for GroupIndex:=Low(Groups) to High(Groups) do
+  begin
+    case GroupIndex of
+      0: Source:='SELECT a.userId AS key,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),'+
+        'NULLIF(u.username,''''),a.userId) AS name FROM scope s LEFT JOIN card_assignees a ON a.cardId=s.id '+
+        'LEFT JOIN users u ON u.id=a.userId';
+      1: Source:='SELECT a.labelId AS key,COALESCE(NULLIF(l.name,''''),NULLIF(l.color,''''),a.labelId) AS name '+
+        'FROM scope s LEFT JOIN card_labels a ON a.cardId=s.id LEFT JOIN board_labels l ON l.id=a.labelId AND l.boardId='+QuotedStr(BoardId);
+      2: Source:='SELECT s.listId AS key,COALESCE(l.title,s.listId) AS name FROM scope s LEFT JOIN lists l ON l.id=s.listId AND l.archived=0';
+    end;
+    Rows:=Db.Query(Scope+' members AS ('+Source+'), counts AS (SELECT key,name,count(*) AS n FROM members GROUP BY key,name) '+
+      'SELECT COALESCE(key,''''),COALESCE(name,''''),n,printf(''%g'',round(100.0*n/(SELECT count(*) FROM scope),1)) '+
+      'FROM counts ORDER BY n DESC, '+IfThen((GroupIndex=0) and Anonymize,'key','name,key')+';');
+    RowIndex:=Length(Result);
+    SetLength(Result,RowIndex+Length(Rows)+2);
+    Result[RowIndex]:=TWLRow.Create(Words.Text(Groups[GroupIndex],Groups[GroupIndex]),'');
+    for I:=0 to High(Rows) do
+    begin
+      Name:=Rows[I][1];
+      if Rows[I][0]='' then
+      begin
+        if GroupIndex=0 then Name:=Words.Text('no-assignee','No assignee');
+        if GroupIndex=1 then Name:=Words.Text('no-label','No label');
+      end
+      else if (GroupIndex=0) and Anonymize then Name:=Words.Text('anonymized-user','user')+IntToStr(I+1);
+      Caption:=Rows[I][2]+' ('+Rows[I][3]+'%)';
+      Result[RowIndex+I+1]:=TWLRow.Create(Name,Caption);
+    end;
+    Result[High(Result)]:=TWLRow.Create('','');
+  end;
+end;
+
 function BoardWorkload(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Anonymize:Boolean; out Columns:TWLRow):TWLRows;
 var Data, Lists:TWLRows; Entry:TWLRow; Row,Column,I:Integer; Person, Previous, NameOrder:string; ListIndexes:TStringList;
 begin
@@ -8293,7 +8332,8 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='burnup' then Result:=TWLRow.Create('date','Total','completed')
+  if Chart='dashboard' then Result:=TWLRow.Create('name','cards')
+  else if Chart='burnup' then Result:=TWLRow.Create('date','Total','completed')
   else if Chart='burndown' then Result:=TWLRow.Create('date','board-view-burndown','Ideal')
   else if Chart='timeInList' then Result:=TWLRow.Create('list','cards','report-median-days','flow-p85')
   else if Chart='releaseBurndown' then Result:=TWLRow.Create('scrum-release','cards','done','report-remaining','report-projected-finish')
@@ -8343,6 +8383,7 @@ begin
     if View='release-burndown' then Chart:='releaseBurndown';
     if View='time-in-list' then Chart:='timeInList';
     if MatchStr(View,['burndown','burnup']) then Chart:=View;
+    if View='dashboard' then Chart:='dashboard';
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8355,6 +8396,7 @@ begin
       Chart:='workload';
       Rows:=BoardWorkload(Db,Words,BoardId,False,Columns);
     end
+    else if Chart='dashboard' then Rows:=BoardDashboardRows(Db,Words,BoardId,False)
     else Rows:=BoardFlowRows(Db,BoardId,Chart);
     First:=Max(0,Length(Rows)-24);
     if MatchStr(Chart,['releaseBurndown','timeInList','workload']) then First:=0;
@@ -8374,7 +8416,7 @@ begin
       E(Words.Text('export', 'Export')) + '</button><template class="js-pop-over-template" data-pop="'+Popup+'"><ul class="pop-over-list">' +
       '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/'+Chart+'/exportPDF" download>PDF</a></li>' +
       '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/'+Chart+'/exportExcel" download>Excel</a></li></ul></template>';
-  if Length(Rows)>0 then
+  if (Length(Rows)>0) and (Chart<>'dashboard') then
   begin
     Last:=Min(High(Rows),First+23);
     if MatchStr(Chart,['dependencyMap','releaseBurndown','timeInList']) then Last:=High(Rows);
@@ -10521,7 +10563,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..25] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3);
+  const GroupOf:array[0..26] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4);
     GroupKeys:array[0..4] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum',
       'board-view-group-flow','board-view-group-overview');
     GroupLabels:array[0..4] of string=('Board','Calendar and time','Scrum','Kanban flow','Overview');
@@ -10656,7 +10698,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11505,7 +11547,10 @@ begin
       IfThen(FlowView and (SelectedView='burndown'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-burnup-view" href="'+ViewLink('burnup')+
       '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-burnup','Burnup'))+
-      IfThen(FlowView and (SelectedView='burnup'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='burnup'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-dashboard-view" href="'+ViewLink('dashboard')+
+      '"><i class="fa fa-dashboard"></i> '+E(Words.Text('board-view-dashboard','Dashboard'))+
+      IfThen(FlowView and (SelectedView='dashboard'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +
