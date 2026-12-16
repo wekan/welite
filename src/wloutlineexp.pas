@@ -1985,8 +1985,9 @@ function MicrosoftListsBoard(Board:TJSONObject):string;
 const ReservedNames='status,progress,stage,state,bucket,board column,title,name,item,task,description,notes,details,comments,'+
   'assigned to,owner,assignee,assigned,created by,start date,start,due date,date due,end date,target date,due,created,'+
   'completed date,date completed,completed on,tags,category,categories,labels,id';
-var Lines,ListNames,Labels,Users,Columns,Sources,Reserved,People,Tags:TStringList;
-  Cards,Definitions:TJSONArray; Card,Fields,SprintNames:TJSONObject; Values:TJSONData;
+var PlanningLines,ReleaseIds:TStringList; PlanningLine:string;
+  Lines,ListNames,Labels,Users,Columns,Sources,Reserved,People,Tags:TStringList;
+  Cards,Definitions:TJSONArray; Card,Fields,SprintNames,ReleaseNames:TJSONObject; Values:TJSONData;
   CleanHeader:TRegExpr; I,J:Integer; Name,Key,Text:string; Cells:TStringArray;
   function Day(const Field:string):string;
   var At:TDateTime;
@@ -2010,6 +2011,9 @@ begin
   People:=TStringList.Create; Tags:=TStringList.Create;
   CleanHeader:=TRegExpr.Create('[~"#%&*:<>?/\\{|}\s]+');
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True; Users.CaseSensitive:=True;
@@ -2057,7 +2061,14 @@ begin
         if Text<>'' then Tags.Add(Text);
       end;
       Cells[0]:=Name; Cells[1]:=Trim(ListNames.Values[Card.Get('listId','')]); Cells[2]:=Joined(People);
-      Cells[3]:=Day('startAt'); Cells[4]:=Day('dueAt'); Cells[5]:=Joined(Tags); Cells[6]:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
+      Cells[3]:=Day('startAt'); Cells[4]:=Day('dueAt'); Cells[5]:=Joined(Tags); Cells[6]:=Card.Get('description','');
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for PlanningLine in PlanningLines do
+      begin
+        if Cells[6]<>'' then Cells[6]:=Cells[6]+#10;
+        Cells[6]:=Cells[6]+PlanningLine;
+      end;
       Fields:=ExportCardFields(Card,Definitions,ectUppercase);
       try
         for J:=0 to Sources.Count-1 do Cells[J+7]:=Fields.Get(Sources[J],'');
@@ -2065,7 +2076,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=#$EF#$BB#$BF+Lines.Text;
-  finally SprintNames.Free;
+  finally ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free;
     CleanHeader.Free; Tags.Free; People.Free; Reserved.Free; Sources.Free; Columns.Free;
     Users.Free; Labels.Free; ListNames.Free; Lines.Free;
   end;
