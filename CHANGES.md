@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All 18 shared board-view menu and settings tests passed without retries on macOS WebKit in both apps, including Lists view persistence, visibility, defaults, card placement and tied list positions. [Shared test](https://github.com/wekan/weddy/commit/81e39db2).
+
 - Lists and Swimlanes use the same deterministic order when list positions tie. The shared macOS WebKit test passed in both apps. [Shared test](https://github.com/wekan/weddy/commit/81e39db20a8fabcbb5f6f1f5ee1b205ad5c8d7fe).
 
 - Shared macOS WebKit tests verify that switching to Lists and back keeps shared-list cards in their original swimlanes without duplicating them. [Shared test](https://github.com/wekan/weddy/commit/f4527329a357cb22e756ffb38d09eb0ee0e6c1dc).
