@@ -71,6 +71,7 @@ weddy-specs/global-search-help.e2e.js
 06-views-layout.e2e.js: swimlanes view renders all lists under the correct swimlane
 06-views-layout.e2e.js: list view renders all lists
 06-views-layout.e2e.js: list order is consistent between list view and swimlanes view
+06-views-layout.e2e.js: list order change persists across page reload
 06-views-layout.e2e.js: scrolling down a long list reaches the last card
 07-attachments-links.e2e.js: attachment panel button opens from card details
 07-attachments-links.e2e.js: file input for attachments is present in the DOM
