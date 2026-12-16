@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The shared macOS WebKit regression verifies that a saved notification plan remains pending when the card is deleted and its recipient can only read assigned cards. The retry returns an access denial and sends no notification on Weddy or WeLite. [Shared test](https://github.com/wekan/weddy/commit/44542bfa99c72de20e48f71fc1a15e48169512ff).
+- The shared macOS WebKit regression verifies that a saved notification plan remains pending when the card is deleted and its recipient can only read assigned cards. The retry returns an access denial and sends no notification on Weddy or WeLite. Both apps preserve the plan and deliver exactly once after the card deletion marker is cleared. [Retry test](https://github.com/wekan/weddy/commit/33d1162a39b541e8bac604a6faa58a2881d3aff1). [Shared test](https://github.com/wekan/weddy/commit/44542bfa99c72de20e48f71fc1a15e48169512ff).
 
 - Two shared macOS WebKit tests verify that recovery suppresses assignment notifications for a muted board unless the assignee explicitly watches the card. Both passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/57f73eaca70b2ac8c9f75cb8522731c692a40f9c).
 
