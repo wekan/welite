@@ -49,7 +49,7 @@ WPID=
 WEDDY_PID=
 cleanup() {
   if [ -z "$WEDDY_PID" ] && [ -f "$WORK/weddy.pid" ]; then WEDDY_PID="$(cat "$WORK/weddy.pid")"; fi
-  for pid in ${GCS_PID:-} ${S3_PID:-} ${DAV_PID:-} "$WPID" "$FPID" "$WEDDY_PID"; do
+  for pid in ${AZURE_PID:-} ${GCS_PID:-} ${S3_PID:-} ${DAV_PID:-} "$WPID" "$FPID" "$WEDDY_PID"; do
     [ -n "$pid" ] || continue
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
@@ -160,7 +160,8 @@ for source do :; done
 case "$source" in
   fixtures3:release.txt) printf 'object s3' ;;
   fixtures3:fixtures/release.txt) exec "$WELITE_RULE_REAL_RCLONE" "$@" ;;
-  fixture-azure:release.txt) printf 'object azure' ;;
+  fixtureazure:release.txt) printf 'object azure' ;;
+  fixtureazure:fixtures/release.txt) exec "$WELITE_RULE_REAL_RCLONE" "$@" ;;
   fixturegcs:release.txt) printf 'object gcs' ;;
   fixturegcs:fixtures/release.txt) exec "$WELITE_RULE_REAL_RCLONE" "$@" ;;
   fixturewebdav:release.txt)
@@ -189,6 +190,24 @@ if [ "${WELITE_RULE_REAL_S3:-0}" = 1 ]; then
     if curl -s -o /dev/null "$RCLONE_CONFIG_FIXTURES3_ENDPOINT"; then break; fi
     sleep 0.1
   done
+fi
+AZURE_REMOTE=fixtureazure:
+if [ -n "${WELITE_RULE_AZURITE_BLOB:-}" ]; then
+  : "${WELITE_RULE_REAL_RCLONE:?Set WELITE_RULE_REAL_RCLONE to an rclone executable with Azure Blob support}"
+  AZURE_PORT="$(free_port)"
+  mkdir -p "$WORK/rule-object-azure" "$WORK/azurite"
+  printf 'object azure' > "$WORK/rule-object-azure/release.txt"
+  (unset AZURITE_ACCOUNTS; exec "$WELITE_RULE_AZURITE_BLOB" --blobHost 127.0.0.1 --blobPort "$AZURE_PORT" \
+    --location "$WORK/azurite" --skipApiVersionCheck) > "$LOG_DIR/rule-object-azure.log" 2>&1 &
+  AZURE_PID=$!
+  export RCLONE_CONFIG_FIXTUREAZURE_TYPE=azureblob RCLONE_CONFIG_FIXTUREAZURE_USE_EMULATOR=true
+  export RCLONE_CONFIG_FIXTUREAZURE_ENDPOINT="http://127.0.0.1:$AZURE_PORT/devstoreaccount1"
+  AZURE_REMOTE=fixtureazure:fixtures
+  for _ in $(seq 1 50); do
+    if curl -s -o /dev/null "$RCLONE_CONFIG_FIXTUREAZURE_ENDPOINT"; then break; fi
+    sleep 0.1
+  done
+  "$WELITE_RULE_REAL_RCLONE" copy "$WORK/rule-object-azure" "$AZURE_REMOTE"
 fi
 GCS_REMOTE=fixturegcs:
 if [ -n "${WELITE_RULE_FAKE_GCS_SERVER:-}" ]; then
@@ -223,7 +242,7 @@ if [ -n "${WELITE_RULE_REAL_RCLONE:-}" ]; then
 fi
 start_welite() {
   ( cd "$WORK" && PATH="$WORK/rule-object-bin:$PATH" \
-    WELITE_WEKAN_OBJECT_REMOTES="{\"tenants\":{\"local\":{\"s3\":\"$S3_REMOTE\",\"azure\":\"fixture-azure:\",\"gcs\":\"$GCS_REMOTE\",\"webdav\":\"fixturewebdav:\"}}}" \
+    WELITE_WEKAN_OBJECT_REMOTES="{\"tenants\":{\"local\":{\"s3\":\"$S3_REMOTE\",\"azure\":\"$AZURE_REMOTE\",\"gcs\":\"$GCS_REMOTE\",\"webdav\":\"fixturewebdav:\"}}}" \
     exec "$WORK/build/wlhttp" ) >> "$LOG_DIR/welite-server.log" 2>&1 &
   WPID=$!
   for _ in $(seq 1 100); do
