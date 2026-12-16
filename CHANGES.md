@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit tests verified that Dashboard appears under Overview, respects menu visibility, and reopens from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/f3597e664a37037f02cfde37c595d5f34f90be2b).
+
 - The shared macOS WebKit test verified name ordering for Dashboard labels with equal card counts. [Shared test](https://github.com/wekan/weddy/commit/869e4a93e776706e54a931cdc0c8a9d4835f7da1).
 
 - The shared macOS WebKit test verified that Dashboard Excel exports anonymize known and unresolved assignees while the board view still shows the original names and IDs. [Shared test](https://github.com/wekan/weddy/commit/b49f9b7a2b31d83a5e65541f835c34b9c8e7a713).
