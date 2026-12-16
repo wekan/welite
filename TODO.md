@@ -246,7 +246,10 @@ so a WeKan link opens the same page in WeLite.
   enqueue mail from the Rules sendEmail action for delivery;
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore
   types and row summaries described above;
-  notifications for the remaining activity types beyond HTML5 and REST changes to card dates, titles and descriptions, board import and ZIP import into an existing board, HTML5 and REST custom field creation, REST deletion, and REST and HTML5 value changes and clearing, REST multi-card moves within and across boards, HTML5 multi-card moves across boards, and REST card deletion for list-only watchers, and remaining board views beyond those documented in CHANGES.md.
+  notifications for the remaining activity types, including REST multi-card moves
+  within and across boards, HTML5 multi-card moves across boards, and REST card
+  deletion for list-only watchers;
+  board views beyond those documented in CHANGES.md.
 - **Admin Panel**: Automatic sign-in
   provider integration, and the remaining Settings and Problems panes. Completed group feature controls, board membership
   propagation and the administrator group-sync method are in [CHANGES.md](CHANGES.md),
