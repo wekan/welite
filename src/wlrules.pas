@@ -2128,6 +2128,9 @@ function RuleMailPlanning(Db:TWLDb;const A:TActivity):string;
 const Collections:array[0..2] of string=('scrumSprints','scrumSprints','scrumReleases');
   Fields:array[0..2] of string=('sprintId','pastSprintIds','releaseId');
   Visibility:array[0..2] of string=('cardSprint','cardPastSprints','cardRelease');
+  ScalarFields:array[0..2] of string=('issueType','acceptanceCriteria','backlogRank');
+  ScalarVisibility:array[0..2] of string=('cardIssueType','cardAcceptanceCriteria','cardBacklogRank');
+  ScalarLabels:array[0..2] of string=('Scrum issue type','Scrum acceptance criteria','Scrum backlog rank');
   Labels:array[0..2] of string=('Scrum sprint','Past Scrum sprints','Scrum release');
 var Rows:TWLRows; Settings,Card:TJSONData; Values:TJSONData; Refs:TJSONArray;
   I,J:Integer; Names,Seen:TStringList; Name:string;
@@ -2171,6 +2174,14 @@ begin
       if Names.Count=0 then Continue;
       Result:=Result+#10+Labels[I]+': '+Names[0];
       for J:=1 to Names.Count-1 do Result:=Result+', '+Names[J];
+    end;
+    for I:=0 to High(ScalarFields) do
+    begin
+      Values:=TJSONObject(Settings).Find(ScalarVisibility[I]);
+      if not (Values is TJSONBoolean) or not Values.AsBoolean then Continue;
+      Values:=TJSONObject(Card).Find(ScalarFields[I]);
+      if (Values<>nil) and (Values.JSONType in [jtString,jtNumber]) and (Values.AsString<>'') then
+        Result:=Result+#10+ScalarLabels[I]+': '+Values.AsString;
     end;
   finally Seen.Free; Names.Free; Card.Free; Settings.Free; end;
 end;
