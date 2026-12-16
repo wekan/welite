@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Recovery leaves an activity pending while the instance has disabled activities or notifications. Both shared macOS WebKit tests passed on Weddy and WeLite, including delivery after re-enabling the setting. [Change](https://github.com/wekan/welite/commit/c4cc74051fd011edc8b2da4d20d3aa0283f5bc46). [Shared tests](https://github.com/wekan/weddy/commit/edcad09e51e1b52f84761a36587a6839bf330e8e).
+
 - Shared macOS WebKit tests verified that recovery honors `NOTIFY_ON_ASSIGN=false` and that `BIGEVENTS_PATTERN=^moveCard$` reaches eligible tracking members for matching events while respecting muted boards. Both tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/98128ce63b0581fa317f7b50b0faa42d3bd98866).
 
 - The shared macOS WebKit regression verifies that recovery completes without notifying a watcher of a card on another board. It passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/72118081b38ab51351d6ba1feafb167fb957bf63).
