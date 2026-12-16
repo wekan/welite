@@ -8631,6 +8631,8 @@ begin
       '<button type="submit">'+E(Words.Text('apply','Apply'))+'</button></form>';
   end;
   if not ForecastValid then Exit(Result+'<p role="alert">'+E(Words.Text('error','Error'))+'</p></section>');
+  if (Chart='monteCarlo') and (Length(Rows)=0) then
+    Result:=Result+'<p role="status">'+E(Words.Text('forecast-not-enough','Not enough finished cards to forecast'))+'</p>';
   if Chart='sizeCycleTime' then
   begin
     SizeFields:=Db.Query('SELECT f.id,f.name FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
