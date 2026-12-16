@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kuyerera kweKanban",
   "board-view-group-overview": "Pfupiso",
-  "board-view-group-communication": "Kutaurirana nekodhi"
+  "board-view-group-communication": "Kutaurirana nekodhi",
+  "checklist-reset-interval": "Kudzoreredzwa kwega",
+  "checklist-reset-interval-none": "Yakadzimwa (haidzoreredzwe yega)",
+  "checklist-reset-interval-daily": "Zuva nezuva",
+  "checklist-reset-interval-weekly": "Vhiki nevhiki",
+  "checklist-reset-interval-monthly": "Mwedzi nemwedzi"
 }

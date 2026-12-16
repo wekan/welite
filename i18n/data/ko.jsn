@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "스크럼",
   "board-view-group-flow": "칸반 흐름",
   "board-view-group-overview": "개요",
-  "board-view-group-communication": "커뮤니케이션과 코드"
+  "board-view-group-communication": "커뮤니케이션과 코드",
+  "checklist-reset-interval": "자동 재설정",
+  "checklist-reset-interval-none": "꺼짐 (자동으로 재설정되지 않음)",
+  "checklist-reset-interval-daily": "매일",
+  "checklist-reset-interval-weekly": "매주",
+  "checklist-reset-interval-monthly": "매월"
 }

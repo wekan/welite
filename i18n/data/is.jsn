@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban-flæði",
   "board-view-group-overview": "Yfirlit",
-  "board-view-group-communication": "Samskipti og kóði"
+  "board-view-group-communication": "Samskipti og kóði",
+  "checklist-reset-interval": "Sjálfvirk endurstilling",
+  "checklist-reset-interval-none": "Slökkt (endurstillist ekki sjálfkrafa)",
+  "checklist-reset-interval-daily": "Daglega",
+  "checklist-reset-interval-weekly": "Vikulega",
+  "checklist-reset-interval-monthly": "Mánaðarlega"
 }

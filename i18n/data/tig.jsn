@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "ፍሰት Kanban",
   "board-view-group-overview": "ጠቅላሊ ርኢት",
-  "board-view-group-communication": "ርክብ ወኮድ"
+  "board-view-group-communication": "ርክብ ወኮድ",
+  "checklist-reset-interval": "ገዛእ ርእሱ ምምላስ",
+  "checklist-reset-interval-none": "ጠፊኡ (ገዛእ ርእሱ ኣይምለስን)",
+  "checklist-reset-interval-daily": "ክል ዮማይ",
+  "checklist-reset-interval-weekly": "ኩሉ እስቡዕ",
+  "checklist-reset-interval-monthly": "ኩሉ ወርሕ"
 }

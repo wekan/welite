@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "कानबान प्रवाह",
   "board-view-group-overview": "सिंहावलोकन",
-  "board-view-group-communication": "संवाद आ कोड"
+  "board-view-group-communication": "संवाद आ कोड",
+  "checklist-reset-interval": "स्वचालित रीसेट",
+  "checklist-reset-interval-none": "बन्द (अपने आप रीसेट नहि होयत)",
+  "checklist-reset-interval-daily": "रोजाना",
+  "checklist-reset-interval-weekly": "साप्ताहिक",
+  "checklist-reset-interval-monthly": "मासिक"
 }

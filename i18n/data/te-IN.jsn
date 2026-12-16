@@ -3205,5 +3205,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban ప్రవాహం",
   "board-view-group-overview": "అవలోకనం",
-  "board-view-group-communication": "సంభాషణ మరియు కోడ్"
+  "board-view-group-communication": "సంభాషణ మరియు కోడ్",
+  "checklist-reset-interval": "స్వయంచాలక రీసెట్",
+  "checklist-reset-interval-none": "ఆఫ్ (స్వయంచాలకంగా రీసెట్ కాదు)",
+  "checklist-reset-interval-daily": "రోజువారీ",
+  "checklist-reset-interval-weekly": "వారానికి",
+  "checklist-reset-interval-monthly": "నెలవారీ"
 }

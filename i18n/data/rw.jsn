@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Uruzi rwa Kanban",
   "board-view-group-overview": "Incamake",
-  "board-view-group-communication": "Itumanaho na kode"
+  "board-view-group-communication": "Itumanaho na kode",
+  "checklist-reset-interval": "Gusubiza mu buryo bwikora",
+  "checklist-reset-interval-none": "Bizimye (ntibisubizwa mu buryo bwikora)",
+  "checklist-reset-interval-daily": "Buri munsi",
+  "checklist-reset-interval-weekly": "Buri cyumweru",
+  "checklist-reset-interval-monthly": "Buri kwezi"
 }

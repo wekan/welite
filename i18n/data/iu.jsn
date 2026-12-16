@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban ᐱᖃᓐᓇᖅ",
   "board-view-group-overview": "ᑕᑯᓐᓇᐅᑎ",
-  "board-view-group-communication": "ᐅᖃᓪᓚᒃᑐᑦ ᑲᑎᖕᖓᓂᖏᓪᓗ"
+  "board-view-group-communication": "ᐅᖃᓪᓚᒃᑐᑦ ᑲᑎᖕᖓᓂᖏᓪᓗ",
+  "checklist-reset-interval": "Kingullugu aturaaqattaq",
+  "checklist-reset-interval-none": "Aasaali (aturaaqattaqanngittuq)",
+  "checklist-reset-interval-daily": "ᖃᐅᑕᒫᑦ",
+  "checklist-reset-interval-weekly": "ᐱᓇᓱᐊᕈᓯᑕᒫᑦ",
+  "checklist-reset-interval-monthly": "ᑕᖅᑭᑕᒫᑦ"
 }

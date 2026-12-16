@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Sroo Kanban",
   "board-view-group-overview": "Shilley harrish",
-  "board-view-group-communication": "Co-chiarail as coad"
+  "board-view-group-communication": "Co-chiarail as coad",
+  "checklist-reset-interval": "Aath-hoiaghey emshynagh",
+  "checklist-reset-interval-none": "Jeh (cha nel eh dol dy aath-hoiaghey emshynagh)",
+  "checklist-reset-interval-daily": "Laa dy laa",
+  "checklist-reset-interval-weekly": "Shiaghtin dy hiaghtin",
+  "checklist-reset-interval-monthly": "Mee dy vee"
 }

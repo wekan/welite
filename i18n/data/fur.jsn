@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Flus Kanban",
   "board-view-group-overview": "Panoramiche",
-  "board-view-group-communication": "Comunicazion e codiç"
+  "board-view-group-communication": "Comunicazion e codiç",
+  "checklist-reset-interval": "Ripristinament automatic",
+  "checklist-reset-interval-none": "Distudât (nol ven ripristinât in automatic)",
+  "checklist-reset-interval-daily": "Ogni dì",
+  "checklist-reset-interval-weekly": "Ogni setemane",
+  "checklist-reset-interval-monthly": "Ogni mês"
 }

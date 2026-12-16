@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "የKanban ፍሰት",
   "board-view-group-overview": "አጠቃላይ እይታ",
-  "board-view-group-communication": "ግንኙነት እና ኮድ"
+  "board-view-group-communication": "ግንኙነት እና ኮድ",
+  "checklist-reset-interval": "ራስ-ሰር ዳግም ማስጀመር",
+  "checklist-reset-interval-none": "ጠፍቷል (በራስ-ሰር አይደገምም)",
+  "checklist-reset-interval-daily": "ዕለታዊ",
+  "checklist-reset-interval-weekly": "ሳምንታዊ",
+  "checklist-reset-interval-monthly": "ወርሃዊ"
 }

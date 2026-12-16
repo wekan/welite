@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Fluso Kanban",
   "board-view-group-overview": "Panoràmega",
-  "board-view-group-communication": "Comunicasion e còdexe"
+  "board-view-group-communication": "Comunicasion e còdexe",
+  "checklist-reset-interval": "Riazeramento automàtico",
+  "checklist-reset-interval-none": "Destudà (no riazerar da solo)",
+  "checklist-reset-interval-daily": "Ogni zorno",
+  "checklist-reset-interval-weekly": "Ogni setimana",
+  "checklist-reset-interval-monthly": "Ogni mese"
 }

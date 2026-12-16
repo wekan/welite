@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban ƒe sisi",
   "board-view-group-overview": "Nukpɔkpɔ bliboa",
-  "board-view-group-communication": "Nyadzɔdzɔ kple kɔd"
+  "board-view-group-communication": "Nyadzɔdzɔ kple kɔd",
+  "checklist-reset-interval": "Ðokuinyaɖoɖo tokuu",
+  "checklist-reset-interval-none": "Etsi (menyɔ ɖe eɖokui dzi o)",
+  "checklist-reset-interval-daily": "Gbesiagbe",
+  "checklist-reset-interval-weekly": "Kwasiɖasiaɖa",
+  "checklist-reset-interval-monthly": "Ɣletisiaɣleti"
 }

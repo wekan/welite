@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban פֿלוס",
   "board-view-group-overview": "איבערבליק",
-  "board-view-group-communication": "קאָמוניקאַציע און קאָד"
+  "board-view-group-communication": "קאָמוניקאַציע און קאָד",
+  "checklist-reset-interval": "אויטאָמאַטישע רעסעט",
+  "checklist-reset-interval-none": "אויס (רעסעט נישט אויטאָמאַטיש)",
+  "checklist-reset-interval-daily": "טעגלעך",
+  "checklist-reset-interval-weekly": "וועכנטלעך",
+  "checklist-reset-interval-monthly": "חודשלעך"
 }

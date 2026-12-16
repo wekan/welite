@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Fikorianan'ny Kanban",
   "board-view-group-overview": "Topimaso ankapobeny",
-  "board-view-group-communication": "Fifandraisana sy kaody"
+  "board-view-group-communication": "Fifandraisana sy kaody",
+  "checklist-reset-interval": "Famerenana ho amin'ny voalohany ho azy",
+  "checklist-reset-interval-none": "Maty (tsy averina ho azy)",
+  "checklist-reset-interval-daily": "Isan'andro",
+  "checklist-reset-interval-weekly": "Isan'herinandro",
+  "checklist-reset-interval-monthly": "Isam-bolana"
 }

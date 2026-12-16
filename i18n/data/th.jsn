@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "กระแส Kanban",
   "board-view-group-overview": "ภาพรวม",
-  "board-view-group-communication": "การสื่อสารและโค้ด"
+  "board-view-group-communication": "การสื่อสารและโค้ด",
+  "checklist-reset-interval": "รีเซ็ตอัตโนมัติ",
+  "checklist-reset-interval-none": "ปิด (จะไม่รีเซ็ตโดยอัตโนมัติ)",
+  "checklist-reset-interval-daily": "รายวัน",
+  "checklist-reset-interval-weekly": "รายสัปดาห์",
+  "checklist-reset-interval-monthly": "รายเดือน"
 }

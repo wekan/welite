@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "ⴰⵣⴰⵢⵍⴰ ⵏ Kanban",
   "board-view-group-overview": "ⵜⴰⵎⵓⵖⵍⵉ ⵜⴰⵎⴰⵜⵓⵜ",
-  "board-view-group-communication": "ⴰⵎⵢⴰⵡⴰⴹ ⴷ ⵓⴽⵓⴷ ⵏ ⵓⵙⵖⴰⵡⴰⵙ"
+  "board-view-group-communication": "ⴰⵎⵢⴰⵡⴰⴹ ⴷ ⵓⴽⵓⴷ ⵏ ⵓⵙⵖⴰⵡⴰⵙ",
+  "checklist-reset-interval": "ⴰⵔⵎⴻⴹ ⵓⵜⵓⵎⴰⵜⵉⴽ",
+  "checklist-reset-interval-none": "ⵢⵓⴽⵙ (ⵓⵔ ⵢⵜⴻⵜⵜⵉⵔⵎⴰⴹ ⵓⵜⵓⵎⴰⵜⵉⴽ)",
+  "checklist-reset-interval-daily": "ⴽⵓⵍ ⴰⵙⵙ",
+  "checklist-reset-interval-weekly": "ⴽⵓⵍ ⴷⴷⵓⵕⵜ",
+  "checklist-reset-interval-monthly": "ⴽⵓⵍ ⴰⵢⵓⵔ"
 }

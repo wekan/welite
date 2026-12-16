@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kayendedwe ka Kanban",
   "board-view-group-overview": "Chidule",
-  "board-view-group-communication": "Kulankhulana ndi khodi"
+  "board-view-group-communication": "Kulankhulana ndi khodi",
+  "checklist-reset-interval": "Kuyambiranso kwaokha",
+  "checklist-reset-interval-none": "Yazimitsidwa (siyambiranso yokha)",
+  "checklist-reset-interval-daily": "Tsiku ndi tsiku",
+  "checklist-reset-interval-weekly": "Sabata ndi sabata",
+  "checklist-reset-interval-monthly": "Mwezi ndi mwezi"
 }

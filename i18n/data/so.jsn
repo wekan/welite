@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Qulqulka Kanban",
   "board-view-group-overview": "Dulmar guud",
-  "board-view-group-communication": "Isgaarsiin iyo kood"
+  "board-view-group-communication": "Isgaarsiin iyo kood",
+  "checklist-reset-interval": "Dib-u-dejin otomaatig ah",
+  "checklist-reset-interval-none": "Damiye (si otomaatig ah looma dib-u-deji)",
+  "checklist-reset-interval-daily": "Maalin kasta",
+  "checklist-reset-interval-weekly": "Toddobaad kasta",
+  "checklist-reset-interval-monthly": "Bil kasta"
 }

@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "זרימת קנבן",
   "board-view-group-overview": "סקירה כללית",
-  "board-view-group-communication": "תקשורת וקוד"
+  "board-view-group-communication": "תקשורת וקוד",
+  "checklist-reset-interval": "איפוס אוטומטי",
+  "checklist-reset-interval-none": "כבוי (לא מתאפס אוטומטית)",
+  "checklist-reset-interval-daily": "יומי",
+  "checklist-reset-interval-weekly": "שבועי",
+  "checklist-reset-interval-monthly": "חודשי"
 }

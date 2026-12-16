@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Qulqulka Kanban",
   "board-view-group-overview": "Ilaalcha waliigalaa",
-  "board-view-group-communication": "Quunnamtii fi koodii"
+  "board-view-group-communication": "Quunnamtii fi koodii",
+  "checklist-reset-interval": "Haaromsaa ofumaa",
+  "checklist-reset-interval-none": "Dhaame (ofiin hin haaromfamu)",
+  "checklist-reset-interval-daily": "Guyyuma guyyaa",
+  "checklist-reset-interval-weekly": "Torbanuma torbanii",
+  "checklist-reset-interval-monthly": "Jiʼuma jiʼaa"
 }

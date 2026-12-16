@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Coulant Kanban",
   "board-view-group-overview": "Vuwe d' ensemble",
-  "board-view-group-communication": "Comunicåcion et côde"
+  "board-view-group-communication": "Comunicåcion et côde",
+  "checklist-reset-interval": "Rimetaedje otomatike",
+  "checklist-reset-interval-none": "Distindou (ni s' rimete nén otomatikmint)",
+  "checklist-reset-interval-daily": "Tchaeke djoû",
+  "checklist-reset-interval-weekly": "Tchaeke samwinne",
+  "checklist-reset-interval-monthly": "Tchaeke moes"
 }

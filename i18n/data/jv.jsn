@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Aliran Kanban",
   "board-view-group-overview": "Ringkesan",
-  "board-view-group-communication": "Komunikasi lan kode"
+  "board-view-group-communication": "Komunikasi lan kode",
+  "checklist-reset-interval": "Reset otomatis",
+  "checklist-reset-interval-none": "Mati (ora reset otomatis)",
+  "checklist-reset-interval-daily": "Saben dina",
+  "checklist-reset-interval-weekly": "Saben minggu",
+  "checklist-reset-interval-monthly": "Saben sasi"
 }

@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "جریان کانبان",
   "board-view-group-overview": "نمای کلی",
-  "board-view-group-communication": "ارتباطات و کد"
+  "board-view-group-communication": "ارتباطات و کد",
+  "checklist-reset-interval": "بازنشانی خودکار",
+  "checklist-reset-interval-none": "خاموش (به‌صورت خودکار بازنشانی نمی‌شود)",
+  "checklist-reset-interval-daily": "روزانه",
+  "checklist-reset-interval-weekly": "هفتگی",
+  "checklist-reset-interval-monthly": "ماهانه"
 }

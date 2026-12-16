@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "スクラム",
   "board-view-group-flow": "カンバンフロー",
   "board-view-group-overview": "概要",
-  "board-view-group-communication": "コミュニケーションとコード"
+  "board-view-group-communication": "コミュニケーションとコード",
+  "checklist-reset-interval": "自動リセット",
+  "checklist-reset-interval-none": "オフ（自動的にリセットしません）",
+  "checklist-reset-interval-daily": "毎日",
+  "checklist-reset-interval-weekly": "毎週",
+  "checklist-reset-interval-monthly": "毎月"
 }

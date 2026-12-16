@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban folyamat",
   "board-view-group-overview": "Áttekintés",
-  "board-view-group-communication": "Kommunikáció és kód"
+  "board-view-group-communication": "Kommunikáció és kód",
+  "checklist-reset-interval": "Automatikus visszaállítás",
+  "checklist-reset-interval-none": "Kikapcsolva (nem áll vissza automatikusan)",
+  "checklist-reset-interval-daily": "Naponta",
+  "checklist-reset-interval-weekly": "Hetente",
+  "checklist-reset-interval-monthly": "Havonta"
 }

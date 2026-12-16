@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban-flow",
   "board-view-group-overview": "Oversigt",
-  "board-view-group-communication": "Kommunikation og kode"
+  "board-view-group-communication": "Kommunikation og kode",
+  "checklist-reset-interval": "Automatisk nulstilling",
+  "checklist-reset-interval-none": "Fra (nulstilles ikke automatisk)",
+  "checklist-reset-interval-daily": "Dagligt",
+  "checklist-reset-interval-weekly": "Ugentligt",
+  "checklist-reset-interval-monthly": "Månedligt"
 }

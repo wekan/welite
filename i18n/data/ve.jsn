@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Mutshinyalelo wa Kanban",
   "board-view-group-overview": "Tsedzuluso",
-  "board-view-group-communication": "Vhudavhidzani na khoudu"
+  "board-view-group-communication": "Vhudavhidzani na khoudu",
+  "checklist-reset-interval": "U dovha nga u ḓiitela",
+  "checklist-reset-interval-none": "Yo dzimiswa (a i dovholowi nga u ḓiitela)",
+  "checklist-reset-interval-daily": "Ḓuvha ḽiṅwe na ḽiṅwe",
+  "checklist-reset-interval-weekly": "Vhege iṅwe na iṅwe",
+  "checklist-reset-interval-monthly": "Ṅwedzi muṅwe na muṅwe"
 }

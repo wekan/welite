@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban nsu",
   "board-view-group-overview": "Nhwɛsoɔ a ɛkeka ne nyinaa",
-  "board-view-group-communication": "Nkitahodie ne kood"
+  "board-view-group-communication": "Nkitahodie ne kood",
+  "checklist-reset-interval": "Ankasa san",
+  "checklist-reset-interval-none": "Ɛnnyɛ (ɛnnsan ankasa)",
+  "checklist-reset-interval-daily": "Da biara",
+  "checklist-reset-interval-weekly": "Dapɛn biara",
+  "checklist-reset-interval-monthly": "Bosome biara"
 }

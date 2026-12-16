@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban-płynk",
   "board-view-group-overview": "Přehlad",
-  "board-view-group-communication": "Komunikacija a kod"
+  "board-view-group-communication": "Komunikacija a kod",
+  "checklist-reset-interval": "Awtomatiske wróćostajenje",
+  "checklist-reset-interval-none": "Wupinjene (so awtomatisce njewróćostaja)",
+  "checklist-reset-interval-daily": "Wšědnje",
+  "checklist-reset-interval-weekly": "Kóždy tydźeń",
+  "checklist-reset-interval-monthly": "Kóždy měsac"
 }

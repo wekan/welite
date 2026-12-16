@@ -359,6 +359,7 @@ procedure RecordAddedChecklist(Db:TWLDb;const UserId,BoardId,CardId,EntityId:str
 function CreateViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out ChecklistId,Error:string):Integer;
 function AddViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,Title:string;out ItemId,Error:string):Integer;
 function ToggleViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,ItemId:string;out Error:string):Integer;
+function SetViewChecklistResetInterval(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, Value: string; out Error: string): Integer;
 function SetViewChecklistVisibility(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, Field, Value: string; out Error: string): Integer;
 function RenameViewChecklist(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, Title: string;
   out Error: string): Integer;
@@ -25799,6 +25800,16 @@ begin
     '; SELECT CASE WHEN (SELECT count(*) FROM ' + TableName + ' WHERE ' + Scope + ' AND ' + Field + ' IS ' + Literal +
     ')=1 THEN 1 ELSE json(''Checklist field write failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;'); Error := 'Could not update checklist'; Exit(500); end;
+end;
+
+function SetViewChecklistResetInterval(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, Value: string; out Error: string): Integer;
+begin
+  if ChecklistId='' then begin Error:='Checklist not found'; Exit(404); end;
+  Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,'',Error);
+  if Result<>200 then Exit;
+  if not MatchStr(Value,['none','daily','weekly','monthly']) then
+  begin Error:='Invalid checklist reset interval'; Exit(400); end;
+  Result:=WriteViewChecklistField(T,BoardId,CardId,ChecklistId,'','resetInterval',QuotedStr(Value),Error);
 end;
 
 function SetViewChecklistVisibility(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, Field, Value: string; out Error: string): Integer;

@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Fluxo Kanban",
   "board-view-group-overview": "Vista cheneral",
-  "board-view-group-communication": "Comunicación y codigo"
+  "board-view-group-communication": "Comunicación y codigo",
+  "checklist-reset-interval": "Reinicio automatico",
+  "checklist-reset-interval-none": "Desactivau (no se reinicia automaticament)",
+  "checklist-reset-interval-daily": "Cada diya",
+  "checklist-reset-interval-weekly": "Cada semana",
+  "checklist-reset-interval-monthly": "Cada mes"
 }

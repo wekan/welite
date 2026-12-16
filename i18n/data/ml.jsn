@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban പ്രവാഹം",
   "board-view-group-overview": "അവലോകനം",
-  "board-view-group-communication": "ആശയവിനിമയവും കോഡും"
+  "board-view-group-communication": "ആശയവിനിമയവും കോഡും",
+  "checklist-reset-interval": "സ്വയമേ പുനഃക്രമീകരണം",
+  "checklist-reset-interval-none": "ഓഫ് (സ്വയമേ പുനഃക്രമീകരിക്കില്ല)",
+  "checklist-reset-interval-daily": "ദിവസേന",
+  "checklist-reset-interval-weekly": "ആഴ്ചതോറും",
+  "checklist-reset-interval-monthly": "മാസംതോറും"
 }

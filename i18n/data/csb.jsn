@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Przepływ Kanban",
   "board-view-group-overview": "Przezérk",
-  "board-view-group-communication": "Kòmunikacëjô ë kòd"
+  "board-view-group-communication": "Kòmunikacëjô ë kòd",
+  "checklist-reset-interval": "Aùtomatné resetowanié",
+  "checklist-reset-interval-none": "Wëłączoné (nie resetëje sã aùtomatno)",
+  "checklist-reset-interval-daily": "Codniowò",
+  "checklist-reset-interval-weekly": "Co tidzéń",
+  "checklist-reset-interval-monthly": "Co miesąc"
 }

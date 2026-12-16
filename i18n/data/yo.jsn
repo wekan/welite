@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Ìṣàn Kanban",
   "board-view-group-overview": "Àkópọ̀",
-  "board-view-group-communication": "Ìbánisọ̀rọ̀ àti kóòdù"
+  "board-view-group-communication": "Ìbánisọ̀rọ̀ àti kóòdù",
+  "checklist-reset-interval": "Àtúntò aládàáṣiṣẹ́",
+  "checklist-reset-interval-none": "Pípa (kì í tún ṣe àtúntò fúnra rẹ̀)",
+  "checklist-reset-interval-daily": "Lojoojumọ",
+  "checklist-reset-interval-weekly": "Ni ọsẹ",
+  "checklist-reset-interval-monthly": "Ni oṣu"
 }

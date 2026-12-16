@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban પ્રવાહ",
   "board-view-group-overview": "ઝાંખી",
-  "board-view-group-communication": "સંચાર અને કોડ"
+  "board-view-group-communication": "સંચાર અને કોડ",
+  "checklist-reset-interval": "સ્વયંસંચાલિત રીસેટ",
+  "checklist-reset-interval-none": "બંધ (આપમેળે રીસેટ થશે નહીં)",
+  "checklist-reset-interval-daily": "દૈનિક",
+  "checklist-reset-interval-weekly": "સાપ્તાહિક",
+  "checklist-reset-interval-monthly": "માસિક"
 }

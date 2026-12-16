@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Flus Kanban",
   "board-view-group-overview": "Prospet",
-  "board-view-group-communication": "Comunicazion y codesc"
+  "board-view-group-communication": "Comunicazion y codesc",
+  "checklist-reset-interval": "Mëter de nuef da së nstës",
+  "checklist-reset-interval-none": "Desativà (ne mëter nia de nuef da së nstës)",
+  "checklist-reset-interval-daily": "Uni di",
+  "checklist-reset-interval-weekly": "Uni edema",
+  "checklist-reset-interval-monthly": "Uni mëns"
 }

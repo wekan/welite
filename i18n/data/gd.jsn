@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Sruth Kanban",
   "board-view-group-overview": "Foir-shealladh",
-  "board-view-group-communication": "Conaltradh is còd"
+  "board-view-group-communication": "Conaltradh is còd",
+  "checklist-reset-interval": "Ath-shuidheachadh fèin-obrachail",
+  "checklist-reset-interval-none": "Dheth (chan ath-shuidhichear e gu fèin-obrachail)",
+  "checklist-reset-interval-daily": "Gach latha",
+  "checklist-reset-interval-weekly": "Gach seachdain",
+  "checklist-reset-interval-monthly": "Gach mìos"
 }

@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Ilfollo Kanban",
   "board-view-group-overview": "Yiyannde fof",
-  "board-view-group-communication": "Jokkondiral e kod"
+  "board-view-group-communication": "Jokkondiral e kod",
+  "checklist-reset-interval": "Fuɗɗitagol jaajɗo",
+  "checklist-reset-interval-none": "Daaɗi (fuɗɗitagol jaajɗo alaa)",
+  "checklist-reset-interval-daily": "Ñande kala",
+  "checklist-reset-interval-weekly": "Yontere kala",
+  "checklist-reset-interval-monthly": "Lewru kala"
 }

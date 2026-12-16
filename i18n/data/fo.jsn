@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban-streymur",
   "board-view-group-overview": "Yvirlit",
-  "board-view-group-communication": "Samskifti og kota"
+  "board-view-group-communication": "Samskifti og kota",
+  "checklist-reset-interval": "Sjálvvirkin endurstilling",
+  "checklist-reset-interval-none": "Frá (endurstillir ikki sjálvvirkandi)",
+  "checklist-reset-interval-daily": "Dagliga",
+  "checklist-reset-interval-weekly": "Vikuliga",
+  "checklist-reset-interval-monthly": "Mánaðarliga"
 }

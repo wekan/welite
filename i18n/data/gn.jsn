@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban syry",
   "board-view-group-overview": "Jehechapa",
-  "board-view-group-communication": "Ñomongeta ha kódigo"
+  "board-view-group-communication": "Ñomongeta ha kódigo",
+  "checklist-reset-interval": "Jeikoveve ijeheguíva",
+  "checklist-reset-interval-none": "Ndojekói (nomboykéiva ijeheguiete)",
+  "checklist-reset-interval-daily": "Ára ha ára",
+  "checklist-reset-interval-weekly": "Arateĩ ha arateĩ",
+  "checklist-reset-interval-monthly": "Jasy ha jasy"
 }

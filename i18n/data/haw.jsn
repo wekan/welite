@@ -3241,5 +3241,10 @@
   "activity-recovery-retry-all": "Hoʻāʻo hou i nā mea a pau",
   "activity-recovery-cancel-older": "Hoʻopau i nā mea kahiko aʻe…",
   "activity-recovery-cancel-older-prompt": "E hoʻopau i nā hoʻolaha hana a pau e kali nei i ʻoi aku ka kahiko ma mua o ehia lā?",
-  "activity-recovery-bulk-result": "Ua hoʻopau ʻia he %s, ua hoʻouna ʻia he %s, he %s kahiko aʻe e kali mau nei."
+  "activity-recovery-bulk-result": "Ua hoʻopau ʻia he %s, ua hoʻouna ʻia he %s, he %s kahiko aʻe e kali mau nei.",
+  "checklist-reset-interval": "Hoʻōla hou ʻokoʻa",
+  "checklist-reset-interval-none": "Pio (ʻaʻole hoʻōla hou ʻokoʻa)",
+  "checklist-reset-interval-daily": "I kēlā me kēia lā",
+  "checklist-reset-interval-weekly": "I kēlā me kēia pule",
+  "checklist-reset-interval-monthly": "I kēlā me kēia mahina"
 }

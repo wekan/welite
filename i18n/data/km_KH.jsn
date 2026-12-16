@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "លំហូរ Kanban",
   "board-view-group-overview": "ទិដ្ឋភាពទូទៅ",
-  "board-view-group-communication": "ការទំនាក់ទំនង និងកូដ"
+  "board-view-group-communication": "ការទំនាក់ទំនង និងកូដ",
+  "checklist-reset-interval": "កំណត់ឡើងវិញដោយស្វ័យប្រវត្តិ",
+  "checklist-reset-interval-none": "បិទ (មិនកំណត់ឡើងវិញដោយស្វ័យប្រវត្តិទេ)",
+  "checklist-reset-interval-daily": "ប្រចាំថ្ងៃ",
+  "checklist-reset-interval-weekly": "ប្រចាំសប្តាហ៍",
+  "checklist-reset-interval-monthly": "ប្រចាំខែ"
 }

@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban puriy",
   "board-view-group-overview": "Llapan qhaway",
-  "board-view-group-communication": "Willanakuy hinallataq chiqikuna"
+  "board-view-group-communication": "Willanakuy hinallataq chiqikuna",
+  "checklist-reset-interval": "Kikinmanta kutichiy",
+  "checklist-reset-interval-none": "Wañusqa (mana kikinmanta kutichinchu)",
+  "checklist-reset-interval-daily": "Sapa p'unchaw",
+  "checklist-reset-interval-weekly": "Sapa simana",
+  "checklist-reset-interval-monthly": "Sapa killa"
 }

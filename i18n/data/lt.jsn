@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban srautas",
   "board-view-group-overview": "Apžvalga",
-  "board-view-group-communication": "Komunikacija ir kodas"
+  "board-view-group-communication": "Komunikacija ir kodas",
+  "checklist-reset-interval": "Automatinis atstatymas",
+  "checklist-reset-interval-none": "Išjungta (automatiškai neatstatoma)",
+  "checklist-reset-interval-daily": "Kasdien",
+  "checklist-reset-interval-weekly": "Kas savaitę",
+  "checklist-reset-interval-monthly": "Kas mėnesį"
 }

@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Rrjedha Kanban",
   "board-view-group-overview": "Përmbledhje",
-  "board-view-group-communication": "Komunikimi dhe kodi"
+  "board-view-group-communication": "Komunikimi dhe kodi",
+  "checklist-reset-interval": "Rivendosje automatike",
+  "checklist-reset-interval-none": "Joaktive (nuk rivendoset automatikisht)",
+  "checklist-reset-interval-daily": "Ditore",
+  "checklist-reset-interval-weekly": "Javore",
+  "checklist-reset-interval-monthly": "Mujore"
 }

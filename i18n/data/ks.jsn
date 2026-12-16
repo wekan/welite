@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "کانبان وہاؤ",
   "board-view-group-overview": "جائزہ",
-  "board-view-group-communication": "رابطہٕ تہٕ کوڈ"
+  "board-view-group-communication": "رابطہٕ تہٕ کوڈ",
+  "checklist-reset-interval": "خودکار ریسیٹ",
+  "checklist-reset-interval-none": "بند (خودکار طور ریسیٹ نہ تھِیہ)",
+  "checklist-reset-interval-daily": "ہر روز",
+  "checklist-reset-interval-weekly": "ہر ہفتہ",
+  "checklist-reset-interval-monthly": "ہر ماہ"
 }

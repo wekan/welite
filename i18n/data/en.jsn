@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban flow",
   "board-view-group-overview": "Overview",
-  "board-view-group-communication": "Communication and code"
+  "board-view-group-communication": "Communication and code",
+  "checklist-reset-interval": "Automatic reset",
+  "checklist-reset-interval-none": "Off (do not reset automatically)",
+  "checklist-reset-interval-daily": "Daily",
+  "checklist-reset-interval-weekly": "Weekly",
+  "checklist-reset-interval-monthly": "Monthly"
 }

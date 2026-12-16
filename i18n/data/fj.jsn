@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Dave ni Kanban",
   "board-view-group-overview": "Raici vakararaba",
-  "board-view-group-communication": "Veiwasaewasei kei na kodi"
+  "board-view-group-communication": "Veiwasaewasei kei na kodi",
+  "checklist-reset-interval": "Vakawereleitaki vakaikaikai",
+  "checklist-reset-interval-none": "Bibi (ena sega ni vakawereleitaki vakaikaikai)",
+  "checklist-reset-interval-daily": "Veisiga",
+  "checklist-reset-interval-weekly": "Veimacawa",
+  "checklist-reset-interval-monthly": "Veivula"
 }

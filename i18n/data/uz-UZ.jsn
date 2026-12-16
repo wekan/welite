@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban oqimi",
   "board-view-group-overview": "Umumiy ko'rinish",
-  "board-view-group-communication": "Muloqot va kod"
+  "board-view-group-communication": "Muloqot va kod",
+  "checklist-reset-interval": "Avtomatik qayta tiklash",
+  "checklist-reset-interval-none": "Oʻchirilgan (avtomatik ravishda qayta tiklanmaydi)",
+  "checklist-reset-interval-daily": "Kunlik",
+  "checklist-reset-interval-weekly": "Haftalik",
+  "checklist-reset-interval-monthly": "Oylik"
 }

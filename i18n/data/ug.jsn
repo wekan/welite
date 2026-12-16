@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban ئېقىمى",
   "board-view-group-overview": "ئومۇمىي كۆرۈنۈش",
-  "board-view-group-communication": "ئالاقە ۋە كود"
+  "board-view-group-communication": "ئالاقە ۋە كود",
+  "checklist-reset-interval": "ئاپتوماتىك ئەسلىگە قايتۇرۇش",
+  "checklist-reset-interval-none": "ئۆچۈك (ئاپتوماتىك ئەسلىگە قايتمايدۇ)",
+  "checklist-reset-interval-daily": "ھەر كۈنى",
+  "checklist-reset-interval-weekly": "ھەر ھەپتە",
+  "checklist-reset-interval-monthly": "ھەر ئاي"
 }

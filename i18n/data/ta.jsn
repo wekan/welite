@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban ஓட்டம்",
   "board-view-group-overview": "கண்ணோட்டம்",
-  "board-view-group-communication": "தகவல்தொடர்பு மற்றும் குறியீடு"
+  "board-view-group-communication": "தகவல்தொடர்பு மற்றும் குறியீடு",
+  "checklist-reset-interval": "தானியங்கி மீட்டமைப்பு",
+  "checklist-reset-interval-none": "நிறுத்தப்பட்டது (தானாக மீட்டமைக்கப்படாது)",
+  "checklist-reset-interval-daily": "தினசரி",
+  "checklist-reset-interval-weekly": "வாராந்திரம்",
+  "checklist-reset-interval-monthly": "மாதாந்திரம்"
 }

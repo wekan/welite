@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Tafega Kanban",
   "board-view-group-overview": "Aotelega",
-  "board-view-group-communication": "Fesootaiga ma tulafono faapolokalame"
+  "board-view-group-communication": "Fesootaiga ma tulafono faapolokalame",
+  "checklist-reset-interval": "Toe faʻafoʻi otometi",
+  "checklist-reset-interval-none": "Tapunia (e le toe faʻafoʻi otometi)",
+  "checklist-reset-interval-daily": "I aso taʻitasi",
+  "checklist-reset-interval-weekly": "I vaiaso taʻitasi",
+  "checklist-reset-interval-monthly": "I masina taʻitasi"
 }

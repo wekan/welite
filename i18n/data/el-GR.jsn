@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Ροή Kanban",
   "board-view-group-overview": "Επισκόπηση",
-  "board-view-group-communication": "Επικοινωνία και κώδικας"
+  "board-view-group-communication": "Επικοινωνία και κώδικας",
+  "checklist-reset-interval": "Αυτόματη επαναφορά",
+  "checklist-reset-interval-none": "Απενεργοποιημένο (δεν γίνεται αυτόματη επαναφορά)",
+  "checklist-reset-interval-daily": "Καθημερινά",
+  "checklist-reset-interval-weekly": "Εβδομαδιαία",
+  "checklist-reset-interval-monthly": "Μηνιαία"
 }

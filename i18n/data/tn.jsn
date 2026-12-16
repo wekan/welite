@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Phallo ya Kanban",
   "board-view-group-overview": "Kakaretso",
-  "board-view-group-communication": "Puisano le khoutu"
+  "board-view-group-communication": "Puisano le khoutu",
+  "checklist-reset-interval": "Go simolola gape ka boitiragalelo",
+  "checklist-reset-interval-none": "E timile (ga e simolole gape ka boitiragalelo)",
+  "checklist-reset-interval-daily": "Letsatsi le letsatsi",
+  "checklist-reset-interval-weekly": "Beke le beke",
+  "checklist-reset-interval-monthly": "Kgwedi le kgwedi"
 }

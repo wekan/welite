@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Канбан тек",
   "board-view-group-overview": "Преглед",
-  "board-view-group-communication": "Комуникација и код"
+  "board-view-group-communication": "Комуникација и код",
+  "checklist-reset-interval": "Автоматско ресетирање",
+  "checklist-reset-interval-none": "Исклучено (не се ресетира автоматски)",
+  "checklist-reset-interval-daily": "Дневно",
+  "checklist-reset-interval-weekly": "Неделно",
+  "checklist-reset-interval-monthly": "Месечно"
 }

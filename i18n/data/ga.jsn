@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Sreabhadh Kanban",
   "board-view-group-overview": "Forbhreathnú",
-  "board-view-group-communication": "Cumarsáid agus cód"
+  "board-view-group-communication": "Cumarsáid agus cód",
+  "checklist-reset-interval": "Athshocrú uathoibríoch",
+  "checklist-reset-interval-none": "As (ní athshocraítear é go huathoibríoch)",
+  "checklist-reset-interval-daily": "Laethúil",
+  "checklist-reset-interval-weekly": "Seachtainiúil",
+  "checklist-reset-interval-monthly": "Míosúil"
 }

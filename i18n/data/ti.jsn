@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "ፍሰት Kanban",
   "board-view-group-overview": "ሓፈሻዊ ትሕዝቶ",
-  "board-view-group-communication": "ርክብን ኮድን"
+  "board-view-group-communication": "ርክብን ኮድን",
+  "checklist-reset-interval": "ርእሰ ተግባር ምምላስ",
+  "checklist-reset-interval-none": "ጠፊኡ (ርእሰ ተግባር ኣይምለስን እዩ)",
+  "checklist-reset-interval-daily": "መዓልታዊ",
+  "checklist-reset-interval-weekly": "ሰሙናዊ",
+  "checklist-reset-interval-monthly": "ወርሓዊ"
 }

@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "ಕಾನ್ಬನ್ ಹರಿವು",
   "board-view-group-overview": "ಅವಲೋಕನ",
-  "board-view-group-communication": "ಸಂವಹನ ಮತ್ತು ಕೋಡ್"
+  "board-view-group-communication": "ಸಂವಹನ ಮತ್ತು ಕೋಡ್",
+  "checklist-reset-interval": "ಸ್ವಯಂಚಾಲಿತ ಮರುಹೊಂದಿಕೆ",
+  "checklist-reset-interval-none": "ಆಫ್ (ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಹೊಂದಿಸುವುದಿಲ್ಲ)",
+  "checklist-reset-interval-daily": "ಪ್ರತಿದಿನ",
+  "checklist-reset-interval-weekly": "ಪ್ರತಿ ವಾರ",
+  "checklist-reset-interval-monthly": "ಪ್ರತಿ ತಿಂಗಳು"
 }

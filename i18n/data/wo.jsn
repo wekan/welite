@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Doxu Kanban",
   "board-view-group-overview": "Xool bu mat",
-  "board-view-group-communication": "Jokkoo ak kood"
+  "board-view-group-communication": "Jokkoo ak kood",
+  "checklist-reset-interval": "Delloosi ci boppam",
+  "checklist-reset-interval-none": "Muñeel (du delloosi ci boppam)",
+  "checklist-reset-interval-daily": "Bés bu nekk",
+  "checklist-reset-interval-weekly": "Ayu-bes bu nekk",
+  "checklist-reset-interval-monthly": "Weer bu nekk"
 }

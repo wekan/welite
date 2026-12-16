@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Herikîna Kanban",
   "board-view-group-overview": "Nêrîna giştî",
-  "board-view-group-communication": "Ragihandin û kod"
+  "board-view-group-communication": "Ragihandin û kod",
+  "checklist-reset-interval": "Nûavakirina bixweber",
+  "checklist-reset-interval-none": "Vemirandî (bixweber nayê nûavakirin)",
+  "checklist-reset-interval-daily": "Rojane",
+  "checklist-reset-interval-weekly": "Heftane",
+  "checklist-reset-interval-monthly": "Mehane"
 }

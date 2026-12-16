@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Aliran Kanban",
   "board-view-group-overview": "Gambaran keseluruhan",
-  "board-view-group-communication": "Komunikasi dan kod"
+  "board-view-group-communication": "Komunikasi dan kod",
+  "checklist-reset-interval": "Set semula automatik",
+  "checklist-reset-interval-none": "Mati (tidak diset semula secara automatik)",
+  "checklist-reset-interval-daily": "Harian",
+  "checklist-reset-interval-weekly": "Mingguan",
+  "checklist-reset-interval-monthly": "Bulanan"
 }

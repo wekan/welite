@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Канбан юхӑмӗ",
   "board-view-group-overview": "Пӗтӗмӗшле курӑм",
-  "board-view-group-communication": "Хутшӑну тата код"
+  "board-view-group-communication": "Хутшӑну тата код",
+  "checklist-reset-interval": "Автоматла упăтма",
+  "checklist-reset-interval-none": "Сунтарнă (автоматла упăтмасть)",
+  "checklist-reset-interval-daily": "Кулленех",
+  "checklist-reset-interval-weekly": "Эрнере",
+  "checklist-reset-interval-monthly": "Уйăхра"
 }

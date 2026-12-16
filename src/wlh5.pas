@@ -2467,6 +2467,21 @@ var Lists, Items, Counts: TWLRows; i, k, Done, Percent: Integer; Base, Checklist
         E(Words.Text('delete', 'Delete')) + '…</a>';
     Result := Result + '</div></template></form>';
   end;
+  function ResetButtons(const Url, Current: string): string;
+  var Interval, Selected: string;
+  begin
+    Selected := Current;
+    if not MatchStr(Selected,['none','daily','weekly','monthly']) then Selected := 'none';
+    Result := '<form class="js-checklist-reset-interval" method="post" action="' +
+      HtmlAttr(Url + '/reset-interval') + '" up-submit up-target=".board-wrapper" aria-label="' +
+      HtmlAttr(Words.Text('checklist-reset-interval','Automatic reset')) + '">';
+    for Interval in ['none','daily','weekly','monthly'] do
+      Result := Result + '<button type="submit" name="resetInterval" value="' + Interval +
+        '" aria-pressed="' + IfThen(Interval=Selected,'true','false') + '">' +
+        E(Words.Text('checklist-reset-interval-'+Interval,Interval)) + '</button>';
+    Result := Result + '</form>';
+  end;
+
   function Deadline(const Value, Url, Kind: string): string;
   var Target: string;
   begin
@@ -2491,7 +2506,7 @@ begin
   Result := '';
   Base := '/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId) + '/checklists';
   Lists := Db.Query('SELECT id,title,COALESCE(dueAt,''''),COALESCE(hideCheckedChecklistItems,0),'+
-    'COALESCE(hideAllChecklistItems,0),COALESCE(showChecklistAtMinicard,0) FROM checklists WHERE cardId=' + QuotedStr(CardId) +
+    'COALESCE(hideAllChecklistItems,0),COALESCE(showChecklistAtMinicard,0),resetInterval FROM checklists WHERE cardId=' + QuotedStr(CardId) +
     ' AND (boardId IS NULL OR boardId=' + QuotedStr(BoardId) + ') ORDER BY sort,id;');
   if (Length(Lists) = 0) and not Writable then Exit;
   ShowHeading := BoardSettingFlag(Db, BoardId, 'allowsChecklistTitle', True);
@@ -2596,6 +2611,7 @@ begin
         '<button type="submit" name="showChecklistAtMinicard" value="' +
         IfThen(Lists[i][5]='1','false','true') + '" aria-pressed="' + IfThen(Lists[i][5]='1','true','false') +
         '">' + E(Words.Text('showChecklistAtMinicard','Show Checklist at Minicard')) + '</button></form>';
+    if Writable then Checklist := Checklist + ResetButtons(ChecklistUrl, Lists[i][6]);
     if Lists[i][2] <> '' then
       Checklist := Checklist + Deadline(Lists[i][2], ChecklistUrl, 'checklist');
     // WeKan's progress: the share of its items checked, shown once one is.
@@ -19893,6 +19909,7 @@ begin
   else if (n = 7) and (P[4] = 'custom-fields') and (P[6] = 'delete') then Action := 'delete-field-definition'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'items') then Action := 'add-item'
   else if (n = 7) and (P[4] = 'checklists') and ((P[6] = 'move-to') or (P[6] = 'copy-to')) then Action := 'transfer-checklist'
+  else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'reset-interval') then Action := 'checklist-reset-interval'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'visibility') then Action := 'checklist-visibility'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'title') then Action := 'checklist-title'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'due') then Action := 'checklist-due'
@@ -20161,6 +20178,9 @@ begin
   else if Action = 'transfer-checklist' then
     Code := TransferViewChecklist(T, S.UserId, BoardId, CardId, P[5], Request.ContentFields.Values['boardId'],
       Request.ContentFields.Values['cardId'], P[6] = 'copy-to', Error)
+  else if Action = 'checklist-reset-interval' then
+    Code := SetViewChecklistResetInterval(T, S.UserId, BoardId, CardId, P[5],
+      Request.ContentFields.Values['resetInterval'], Error)
   else if Action = 'checklist-visibility' then
   begin
     Title := '';

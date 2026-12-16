@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Flux Kanban",
   "board-view-group-overview": "Survista",
-  "board-view-group-communication": "Communicaziun e code"
+  "board-view-group-communication": "Communicaziun e code",
+  "checklist-reset-interval": "Reinizialisaziun automatica",
+  "checklist-reset-interval-none": "Deactivà (na vegn betg reinizialisà automaticamain)",
+  "checklist-reset-interval-daily": "Mintga di",
+  "checklist-reset-interval-weekly": "Mintga emna",
+  "checklist-reset-interval-monthly": "Mintga mais"
 }

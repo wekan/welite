@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban-Floss",
   "board-view-group-overview": "Iwwersiicht",
-  "board-view-group-communication": "Kommunikatioun a Code"
+  "board-view-group-communication": "Kommunikatioun a Code",
+  "checklist-reset-interval": "Automatescht Zrécksetzen",
+  "checklist-reset-interval-none": "Aus (gëtt net automatesch zréckgesat)",
+  "checklist-reset-interval-daily": "Deeglech",
+  "checklist-reset-interval-weekly": "Wöchentlech",
+  "checklist-reset-interval-monthly": "Monatlech"
 }

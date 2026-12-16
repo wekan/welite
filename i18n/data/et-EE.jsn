@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanbani voog",
   "board-view-group-overview": "Ülevaade",
-  "board-view-group-communication": "Suhtlus ja kood"
+  "board-view-group-communication": "Suhtlus ja kood",
+  "checklist-reset-interval": "Automaatne lähtestamine",
+  "checklist-reset-interval-none": "Väljas (ei lähtestata automaatselt)",
+  "checklist-reset-interval-daily": "Iga päev",
+  "checklist-reset-interval-weekly": "Iga nädal",
+  "checklist-reset-interval-monthly": "Iga kuu"
 }

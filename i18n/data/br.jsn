@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Red Kanban",
   "board-view-group-overview": "Alberz hollek",
-  "board-view-group-communication": "Kehentiñ ha kod"
+  "board-view-group-communication": "Kehentiñ ha kod",
+  "checklist-reset-interval": "Adderaouiñ emgefreek",
+  "checklist-reset-interval-none": "Lazhet (ne vez ket adderaouiet emgefreek)",
+  "checklist-reset-interval-daily": "Bemdez",
+  "checklist-reset-interval-weekly": "Bep sizhun",
+  "checklist-reset-interval-monthly": "Bep miz"
 }

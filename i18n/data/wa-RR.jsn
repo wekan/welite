@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Pag-agos han Kanban",
   "board-view-group-overview": "Kabug-osan nga panginano",
-  "board-view-group-communication": "Komunikasyon ngan code"
+  "board-view-group-communication": "Komunikasyon ngan code",
+  "checklist-reset-interval": "Awtomatiko nga pagbalik ha tinikangan",
+  "checklist-reset-interval-none": "Naka-off (diri awtomatiko nga ibalik ha tinikangan)",
+  "checklist-reset-interval-daily": "Kada adlaw",
+  "checklist-reset-interval-weekly": "Kada semana",
+  "checklist-reset-interval-monthly": "Kada bulan"
 }

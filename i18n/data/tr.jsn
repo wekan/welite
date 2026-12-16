@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban akışı",
   "board-view-group-overview": "Genel bakış",
-  "board-view-group-communication": "İletişim ve kod"
+  "board-view-group-communication": "İletişim ve kod",
+  "checklist-reset-interval": "Otomatik sıfırlama",
+  "checklist-reset-interval-none": "Kapalı (otomatik olarak sıfırlanmaz)",
+  "checklist-reset-interval-daily": "Günlük",
+  "checklist-reset-interval-weekly": "Haftalık",
+  "checklist-reset-interval-monthly": "Aylık"
 }

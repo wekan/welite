@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "تدفق كانبان",
   "board-view-group-overview": "نظرة عامة",
-  "board-view-group-communication": "التواصل والشيفرة"
+  "board-view-group-communication": "التواصل والشيفرة",
+  "checklist-reset-interval": "إعادة الضبط التلقائية",
+  "checklist-reset-interval-none": "إيقاف (لا يُعاد الضبط تلقائيًا)",
+  "checklist-reset-interval-daily": "يومياً",
+  "checklist-reset-interval-weekly": "أسبوعياً",
+  "checklist-reset-interval-monthly": "شهرياً"
 }

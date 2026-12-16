@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Kanban sanni",
   "board-view-group-overview": "Lajɛ bɛɛ",
-  "board-view-group-communication": "Kumaɲɔgɔnya ani kodi"
+  "board-view-group-communication": "Kumaɲɔgɔnya ani kodi",
+  "checklist-reset-interval": "Yɛrɛyɛlɛn otomatiki",
+  "checklist-reset-interval-none": "A tashɛ (a tɛ yɛlɛn a yɛrɛ ma)",
+  "checklist-reset-interval-daily": "Don o don",
+  "checklist-reset-interval-weekly": "Dɔgɔkun o dɔgɔkun",
+  "checklist-reset-interval-monthly": "Kalo o kalo"
 }

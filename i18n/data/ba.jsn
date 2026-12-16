@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Канбан ағымы",
   "board-view-group-overview": "Дөйөм күҙәтеү",
-  "board-view-group-communication": "Аралашыу һәм код"
+  "board-view-group-communication": "Аралашыу һәм код",
+  "checklist-reset-interval": "Автоматик ташлау",
+  "checklist-reset-interval-none": "Һүнгән (автоматик ташланмай)",
+  "checklist-reset-interval-daily": "Көн һайын",
+  "checklist-reset-interval-weekly": "Атна һайын",
+  "checklist-reset-interval-monthly": "Ай һайын"
 }

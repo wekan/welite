@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Wota blong Kanban",
   "board-view-group-overview": "Lukluk long evri samting",
-  "board-view-group-communication": "Toktok mo kod"
+  "board-view-group-communication": "Toktok mo kod",
+  "checklist-reset-interval": "Statem bakegen otomatik",
+  "checklist-reset-interval-none": "I of (i no statem bakegen",
+  "checklist-reset-interval-daily": "Evri dei",
+  "checklist-reset-interval-weekly": "Evri wik",
+  "checklist-reset-interval-monthly": "Evri manis"
 }

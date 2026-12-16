@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Ukugeleza kweKanban",
   "board-view-group-overview": "Ukubuka konke",
-  "board-view-group-communication": "Ukuxhumana nekhodi"
+  "board-view-group-communication": "Ukuxhumana nekhodi",
+  "checklist-reset-interval": "Ukusetha kabusha ngokuzenzakalelayo",
+  "checklist-reset-interval-none": "Icishiwe (ayisethi kabusha ngokuzenzakalelayo)",
+  "checklist-reset-interval-daily": "Nsuku zonke",
+  "checklist-reset-interval-weekly": "Masonto onke",
+  "checklist-reset-interval-monthly": "Nyanga zonke"
 }

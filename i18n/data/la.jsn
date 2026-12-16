@@ -3218,5 +3218,10 @@
   "board-view-group-scrum": "Scrum",
   "board-view-group-flow": "Fluxus Kanban",
   "board-view-group-overview": "Conspectus",
-  "board-view-group-communication": "Communicatio et codex"
+  "board-view-group-communication": "Communicatio et codex",
+  "checklist-reset-interval": "Restitutio automatica",
+  "checklist-reset-interval-none": "Exstinctum (non automatice restituitur)",
+  "checklist-reset-interval-daily": "Cotidie",
+  "checklist-reset-interval-weekly": "Quaque hebdomade",
+  "checklist-reset-interval-monthly": "Quoque mense"
 }
