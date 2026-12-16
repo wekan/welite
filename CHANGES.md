@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verifies that a saved email plan remains pending while its recipient opts out of email. Recovery queues one job after the recipient opts back in on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a677f8dbd2f5e04d6ffefaae3d09f6ea33e2cb30).
+
 - The shared macOS WebKit regression verifies that activity recovery reuses an existing outbox job without replacing its subject, body, retry count or next attempt time on Weddy and WeLite. Both apps also preserve an already-sent receipt without restoring its message body or scheduling another send. [Sent receipt test](https://github.com/wekan/weddy/commit/abaf6ac4370634a8ef682ebe41c165298ca23cb5). [Shared test](https://github.com/wekan/weddy/commit/529b32b59843aee8f6993e941e5df61cd8788cb9).
 
 - Seven shared macOS WebKit tests verify that rebuilt board email plans preserve card grouping, interval and daily schedules, timezone fallback, and quiet hours on Weddy and WeLite. [Scheduling tests](https://github.com/wekan/weddy/commit/36dadb25536304b6cb1da065268322043d74992e).
