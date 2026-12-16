@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History compares both versions of an edited rule, including its title, ordered triggers and actions, and enabled state. Identical summaries appear once. [Change](https://github.com/wekan/welite/commit/aa663f70e08908eb663196aee92882a115caea9d). [Tests](https://github.com/wekan/weddy/commit/0d237799a5901bfe4f181746d5ea6f7c8277dc20).
+
 - History shows Scrum board settings with translated labels and before-and-after values, including working days, team IDs, meeting options and field visibility. Unchanged settings are omitted from edits. Undo shows the reverse changes. [Change](https://github.com/wekan/welite/commit/803d9d814c003d5bd19803c2e1e788b84347a10e). [Tests](https://github.com/wekan/weddy/commit/2b4835bc31e8eb2d5e05583d2829f7db48166815).
 
 - History shows translated Scrum workflow categories for lists and changes to swimlane purpose, sprint and release IDs. Undo shows the reverse changes. [Change](https://github.com/wekan/welite/commit/7c1a80059e4d58b3b4c0eb5f0c5beae92fc1519f). [Tests](https://github.com/wekan/weddy/commit/b7cf20e4664863953afd3d63bc5be8d5d607f48c).
