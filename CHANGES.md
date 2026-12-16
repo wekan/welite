@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync can map GitLab iterations to Scrum sprints alongside milestone releases. Select Sprint in the GitLab popup or include sprint in the fields passed to setListSyncSource. Moving a card retains past sprint IDs. Closed or missing iterations leave the assignment alone, and an unchanged iteration preserves local edits. [Change](https://github.com/wekan/welite/commit/1a379d38ce991ef273b1db5e301fe71fbf2b7d01). [Tests](https://github.com/wekan/weddy/commit/0637985cd92d50206850a2d158e036b5e2c00f37).
+
 - List Sync can import issue titles while keeping descriptions local. Clear Description in the repository popup or omit description from the fields selected in setListSyncSource. New cards start with an empty description and repeat imports preserve local notes. [Change](https://github.com/wekan/welite/commit/f165d43625930afbbc8eeb5e61534261e8b65f5f). [Tests](https://github.com/wekan/weddy/commit/13d42b412877109cccb8acdafa0e7261ba4a98ad).
 
 - History compares both versions of an edited rule, including its title, ordered triggers and actions, and enabled state. Identical summaries appear once. [Change](https://github.com/wekan/welite/commit/aa663f70e08908eb663196aee92882a115caea9d). [Tests](https://github.com/wekan/weddy/commit/0d237799a5901bfe4f181746d5ea6f7c8277dc20).
