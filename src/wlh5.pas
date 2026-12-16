@@ -1119,7 +1119,7 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..10] of string=('board-view-swimlanes','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..11] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
   'board-view-velocity','board-view-multiboard-cal','board-view-map');
 
@@ -9868,7 +9868,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   LabelBoard, LabelCard, MemberBoard, MemberCard: string;
   Place: string; PlaceRows: TWLRows;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, CanEditLabels, ShowLabels, BoardDates, Folded, ListFolded: Boolean;
-  SharedRow, FirstLane, TableView, MapView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
+  SharedRow, FirstLane, ListsView, TableView, MapView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, DefaultWidth: Int64;
   SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
@@ -10066,7 +10066,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..10] of Integer=(0,0,1,1,1,2,2,2,2,1,0);
+  const GroupOf:array[0..11] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0);
     GroupKeys:array[0..2] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum');
     GroupLabels:array[0..2] of string=('Board','Calendar and time','Scrum');
   var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries:string; I,Group:Integer;
@@ -10193,6 +10193,7 @@ begin
       else SelectedView := Copy(SelectedView, Length('board-view-') + 1, MaxInt);
     end;
   end;
+  ListsView := (SelectedView='lists') and CanOpenSavedView('board-view-lists');
   TableView := SelectedView = 'table';
   MapView := (SelectedView = 'map') and CanOpenSavedView('board-view-map');
   CalendarMode := SelectedView = 'calendar-mode';
@@ -10256,6 +10257,7 @@ begin
   FirstLane := True;
   Lanes := Db.Query('SELECT id,title,color,COALESCE(type,'''') FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
     ' AND archived=0 ORDER BY sort,id;');
+  if ListsView and (Length(Lanes)>1) then SetLength(Lanes,1);
   if not (TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
     WipCounts := BoardWipGroupCounts(Db, BoardId, ViewAssignedOnly);
   if not (TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
@@ -10300,7 +10302,7 @@ begin
     // (setSwimlaneCollapsedState); the "+" opens swimlaneAddPopup. A folded
     // swimlane keeps its header and shows nothing of its lists: it is no
     // .js-swimlane, and has no id.
-    Folded := (Lanes[i][0] <> RevealLane) and (S.UserId <> '') and ProfileFold(Db, S.UserId, 'collapsedSwimlanes', BoardId, Lanes[i][0]);
+    Folded := not ListsView and (Lanes[i][0] <> RevealLane) and (S.UserId <> '') and ProfileFold(Db, S.UserId, 'collapsedSwimlanes', BoardId, Lanes[i][0]);
     LaneColor := ResolveColor(Lanes[i][2]);
     Header := '<div class="swimlane-header js-swimlane-header" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
       IfThen(LaneColor<>'', ' style="border-inline-start: 4px solid '+HtmlAttr(LaneColor)+'"', '') + '>';
@@ -10358,14 +10360,14 @@ begin
     Canvas := Canvas + '<div class="swimlane js-swimlane' + IfThen(FirstLane, ' is-first-swimlane', '') + '" id="swimlane-' +
       HtmlAttr(Lanes[i][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
       IfThen(LaneHeight > 0, ' style="--swimlane-height:' + IntToStr(LaneHeight) + 'px;height:' + IntToStr(LaneHeight) + 'px"', '') + '>' +
-      IfThen((S.UserId <> '') and not LaneHeightLocked and not BoardMobile,
+      IfThen(not ListsView and (S.UserId <> '') and not LaneHeightLocked and not BoardMobile,
         '<div class="swimlane-resize-handle js-swimlane-resize-handle nodragscroll"></div>', '') +
-      Header + '<div class="list-group js-lists">';
+      IfThen(ListsView,'',Header) + '<div class="list-group js-lists">';
     FirstLane := False;
     // #6902, Board Settings / Swimlane / One shared list header row: every
     // swimlane shows every list of the board, in its order, each with the
     // cards of the swimlane it is shown in; nothing is written to a list.
-    if SharedRow then
+    if SharedRow or ListsView then
       Lists := Db.Query('SELECT id,title,color,collapsed,width FROM lists WHERE boardId=' + QuotedStr(BoardId) +
         ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;')
     else
@@ -10455,7 +10457,7 @@ begin
         'AND json_extract(c.extra_json,''$.pomodoroPhase'') <> '''' THEN CAST(COALESCE(json_extract(c.extra_json,''$.pomodoroCount''),0) AS INTEGER) END END ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
-        ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
+        IfThen(ListsView,'',' AND c.swimlaneId=' + QuotedStr(Lanes[i][0])) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
         ' AND c.archived=0 AND c.deletedAt IS NULL' + FilterCond + ' ORDER BY ' + SortSql + 'c.sort,c.id;');
       for k := 0 to High(Cards) do
       begin
@@ -10971,7 +10973,9 @@ begin
       'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list">' + OrderedViewLinks([
       '<li>'+
       '<a class="js-board-view-entry js-open-swimlanes-view" href="' + ViewLink('swimlanes') + '"><i class="fa fa-th-large"></i> ' +
-      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning, '', ' <i class="fa fa-check"></i>') + '</a></li>', '<li>'+
+      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(ListsView or TableView or MapView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning, '', ' <i class="fa fa-check"></i>') + '</a></li>', '<li>'+
+      '<a class="js-board-view-entry js-open-lists-view" href="'+ViewLink('lists')+'"><i class="fa fa-list"></i> '+
+      E(Words.Text('board-view-lists','Lists'))+IfThen(ListsView,' <i class="fa fa-check"></i>','')+'</a></li>', '<li>'+
       '<a class="js-board-view-entry js-open-table-view" href="'+ViewLink('table')+'"><i class="fa fa-table"></i> '+
       E(Words.Text('board-view-table','Table'))+IfThen(TableView,' <i class="fa fa-check"></i>','')+'</a></li>', '<li>'+
       '<a class="js-board-view-entry js-open-cal-view" href="' + ViewLink('calendar') + '"><i class="fa fa-calendar"></i> ' +
