@@ -2283,6 +2283,7 @@ var
     LiteralRuns:TLiteralRuns;
     LiteralSuffix,LiteralMatches:TPositions;
     MatchingStarts:SizeInt;
+    GreedySequence:Boolean;
     LiteralWork:Int64;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF,SearchAnchor,GroupSearchAnchor:Boolean;
 
@@ -3237,6 +3238,7 @@ var
               end;
               Continue;
             end;
+            GreedySequence:=False;
             OptionalMinWidth:=0;
             if not GroupSearchAnchor and
                (GroupWidth>1) and (Atoms[GroupStart].OptionalWidth=GroupWidth-1) and
@@ -3330,7 +3332,28 @@ var
               // terms. A positive lower bound avoids expanding once per scalar
               // when each consuming term is itself a long fixed-width group.
               OptionalMinWidth:=MinimumPositiveWidth(GroupStart,Length(Atoms));
-              RepeatMax:=Min(RepeatMax,(LastPosition-1) div OptionalMinWidth+RepeatMin);
+              // Greedy optional terms try consuming before empty. One
+              // final required empty iteration resets the captures.
+              GreedySequence:=(OpenGroups[Depth]<0) and (GroupWidth>1);
+              BodyIndex:=GroupStart;
+              while GreedySequence and (BodyIndex<Length(Atoms)) do
+              begin
+                if Atoms[BodyIndex].OptionalWidth=0 then
+                begin
+                  GreedySequence:=(Atoms[BodyIndex].Minimum=0) and (Atoms[BodyIndex].Maximum=1)
+                    and not Atoms[BodyIndex].Assertion and not Atoms[BodyIndex].Lazy;
+                  Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
+                  Continue;
+                end;
+                GreedySequence:=
+                  not Atoms[BodyIndex].Lazy and
+                  (BodyIndex+1<Length(Atoms)) and not Atoms[BodyIndex+1].Assertion and
+                  (Atoms[BodyIndex+1].Minimum>0) and (Atoms[BodyIndex+1].OptionalWidth=0);
+                Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth);
+              end;
+              MatchingStarts:=(LastPosition-1) div OptionalMinWidth;
+              if GreedySequence then RepeatMin:=Min(RepeatMin,MatchingStarts+1);
+              RepeatMax:=Min(RepeatMax,MatchingStarts+RepeatMin);
               OptionalMinWidth:=0;
             end
             else if RepeatMax=MaxInt then Exit;
@@ -3421,7 +3444,7 @@ var
                 CopyOffset:=(Iteration-1)*GroupWidth+
                   Max(0,Iteration-RepeatMin)-Ord(RepeatMin=0);
                 Capture:=CopyCaptureHistory(Captures[CaptureIndex],Capture,CopyOffset);
-                if ((Atom.Lazy and (OptionalMinWidth=0) and (Atom.Maximum=MaxInt)) or
+                if (GreedySequence or (Atom.Lazy and (OptionalMinWidth=0) and (Atom.Maximum=MaxInt)) or
                     (OptionalMinWidth>0)) and
                    (Length(Captures)-GroupCaptures[Depth]>1) and (Captures[CaptureIndex].Earlier<0) then
                 begin
@@ -3435,7 +3458,7 @@ var
                 // replace the previous consuming capture.
                 Capture.SkipEmptyIteration:=(Atom.Maximum=MaxInt) and
                   (OptionalMinWidth>0) and (Iteration>RepeatMin);
-                Capture.RequiredNullableIteration:=(OptionalMinWidth>0) and (Iteration=RepeatMin) and
+                Capture.RequiredNullableIteration:=(GreedySequence or (OptionalMinWidth>0)) and (Iteration=RepeatMin) and
                   (CaptureIndex<>OpenGroups[Depth]) and (Captures[CaptureIndex].Earlier<0);
               end;
               Captures[CaptureIndex]:=Capture;
