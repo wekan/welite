@@ -1127,6 +1127,22 @@ begin
   Result := 'boardViews."' + BoardId + '"';
 end;
 
+function NormalizedCardDetailsWidth(Width: Double): string;
+begin
+  if (Width <= 0) or IsNan(Width) or IsInfinite(Width) then Exit('');
+  Result := IntToStr(Floor(Max(280.0, Min(10000.0, Width)) + 0.5));
+end;
+
+function PersonalCardDetailsWidth(Db: TWLDb; const UserId: string): string;
+var Width: Double; Fmt: TFormatSettings;
+begin
+  Fmt := DefaultFormatSettings;
+  Fmt.DecimalSeparator := '.';
+  Result := '';
+  if TryStrToFloat(ProfileField(Db, UserId, 'cardDetailsWidth'), Width, Fmt) then
+    Result := NormalizedCardDetailsWidth(Width);
+end;
+
 function PreferenceMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Error: string): Integer;
 var i: Integer; Flag: Boolean; R: TWLRows; BoardId, WidthValue: string;
   function Str(k: Integer): Boolean;
@@ -1218,9 +1234,9 @@ begin
     WidthValue := '';
     if Args.Items[0].JSONType <> jtNull then
     begin
-      if not (Args.Items[0] is TJSONNumber) or (Args.Items[0].AsFloat <= 0) or
-        IsNan(Args.Items[0].AsFloat) or IsInfinite(Args.Items[0].AsFloat) then Exit;
-      WidthValue := IntToStr(Floor(Max(280.0, Min(10000.0, Args.Items[0].AsFloat)) + 0.5));
+      if not (Args.Items[0] is TJSONNumber) then Exit;
+      WidthValue := NormalizedCardDetailsWidth(Args.Items[0].AsFloat);
+      if WidthValue = '' then Exit;
     end;
     if not SetProfileField(T.Db, UserId, 'cardDetailsWidth', WidthValue) then begin Error := 'Could not save'; Exit(500); end;
   end
@@ -10475,9 +10491,7 @@ begin
       else CardKey := MinicardCardKey(B[0][5], Card[0][13]);
 
     DefaultCardWidth := CardDetailsDefaultWidth(Db);
-    UserCardWidth := ProfileField(Db, S.UserId, 'cardDetailsWidth');
-    if (not TryStrToInt(UserCardWidth, k)) or (k < 280) or (k > 10000) then UserCardWidth := ''
-    else UserCardWidth := IntToStr(k);
+    UserCardWidth := PersonalCardDetailsWidth(Db, S.UserId);
     Details := '<div class="card-details js-card-details' + IfThen(Maximized, ' card-details-maximized', '') +
       IfThen(CardCollapsed, ' card-details-collapsed', '') + '" data-card="' + HtmlAttr(CardId) + '"' +
       IfThen(DefaultCardWidth <> '', ' data-default-width="' + DefaultCardWidth + '"', '') +
