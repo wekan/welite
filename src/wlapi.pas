@@ -19958,12 +19958,15 @@ begin
       LossDetail:=Body.Get('importLosses','');
       if (SourceFormat<>'') and (LossDetail<>'') then
         Sql:=Sql+ImportRecoverySql(T.Db,Actor,BoardId,Title,SourceFormat,LossDetail);
-      ActivityId:=NewId;
-      Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,createdAt,modifiedAt,data_json) VALUES('+
-        QuotedStr(ActivityId)+',''importBoard'','+QuotedStr(Actor)+','+Board+','+Stamp+','+Stamp+
-        ',json_object(''type'',''board'',''activityTypeId'','+Board+')); ';
-      if TargetBoard<>'' then
-        Sql:=Sql+NotificationsSql(T.Db,Actor,BoardId,'','','',ActivityId,'importBoard');
+      if ScopedBoard='' then
+      begin
+        ActivityId:=NewId;
+        Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,createdAt,modifiedAt,data_json) VALUES('+
+          QuotedStr(ActivityId)+',''importBoard'','+QuotedStr(Actor)+','+Board+','+Stamp+','+Stamp+
+          ',json_object(''type'',''board'',''activityTypeId'','+Board+')); ';
+        if TargetBoard<>'' then
+          Sql:=Sql+NotificationsSql(T.Db,Actor,BoardId,'','','',ActivityId,'importBoard');
+      end;
       Sql:='SELECT CASE WHEN '+AuthSourceCondition(T.Db)+' AND '+RegistryGuard+
         ' AND '+Guard+' AND '+Permission+' THEN 1 ELSE json(''Board import policy changed'') END; '+Sql;
       if BatchSql<>nil then
