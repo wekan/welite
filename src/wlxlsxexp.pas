@@ -564,6 +564,11 @@ var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Pa
         Cells[J].Text := Entry.Items[J].AsString;
         Cells[J].LiteralText := Entry.Items[J].JSONType = jtString;
       end;
+      if AsPdf and (Length(Cells)>2) then
+      begin
+        for J:=2 to High(Cells) do Cells[1].Text:=Cells[1].Text+' | '+Cells[J].Text;
+        SetLength(Cells,2);
+      end;
       Writer.TableRow(Cells, I = Heading);
     end;
   end;
