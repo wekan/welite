@@ -1,5 +1,7 @@
 # ChangeLog
 
+- WIP Run shows daily work in progress from board activity against the configured list limits, with PDF and Excel downloads. The shared macOS WebKit test verified moves, archives, and restores in both apps. [Change](https://github.com/wekan/welite/commit/3bcbe68ca23080fb061c5dd2bb8ea10de19b4ebc). [Shared test](https://github.com/wekan/weddy/commit/228e8b63b134fcb623d4720f7f7c67afab5c87d0).
+
 - Shared macOS WebKit tests verified that Lead Time, Cycle Time, Control, and Flow Efficiency appear under Kanban flow and reopen from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/d4338164e04b6a94814b320d5ce2ff442bf7fb0a).
 
 - Flow Efficiency preserves two decimal places for large hour totals. [Change](https://github.com/wekan/welite/commit/b014dd11600979ec90614d0c211d9765f39f511d). [Shared test](https://github.com/wekan/weddy/commit/fd68059e370c6ebf0bd5d3c8705cafcd938f83f6).
