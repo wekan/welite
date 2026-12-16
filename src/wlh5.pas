@@ -125,6 +125,7 @@ function BoardCumulativeFlow(Db:TWLDb; Words:TWLTranslator; const BoardId:string
 function BoardSizeCycleRows(Db:TWLDb; const BoardId,UserId,Field:string; out Rows:TWLRows):Boolean;
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
 function BoardFlowHeaders(const Chart:string):TWLRow;
+function MonteCarloRows(Db:TWLDb; const BoardId,CountText,DateText,HistoryText:string; out Forecast,Daily:TWLRows):Boolean;
 function BlockerEpisodeHeaders:TWLRow;
 procedure BoardBlockerRows(Db:TWLDb; const BoardId:string; out Summary,Details:TWLRows);
 
@@ -1130,9 +1131,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..37] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..38] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip','board-view-process-behavior','board-view-size-cycle-time','board-view-blocker-analysis');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip','board-view-process-behavior','board-view-size-cycle-time','board-view-blocker-analysis','board-view-monte-carlo');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8485,7 +8486,8 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='blockerAnalysis' then Result:=TWLRow.Create('flow-blocker','flow-episodes','flow-active','flow-blocked-days','flow-unknown-start','cards','lists')
+  if Chart='monteCarlo' then Result:=TWLRow.Create('flow-confidence','flow-target-count','flow-finish-days','flow-finish-date','flow-target-date','flow-capacity','flow-history-days')
+  else if Chart='blockerAnalysis' then Result:=TWLRow.Create('flow-blocker','flow-episodes','flow-active','flow-blocked-days','flow-unknown-start','cards','lists')
   else if Chart='sizeCycleTime' then Result:=TWLRow.Create('card','flow-size-source','flow-size','flow-cycle-days','completed')
   else if Chart='processBehavior' then Result:=TWLRow.Create('card','completed','flow-cycle-days','flow-mean','LCL','UCL',
     'flow-moving-range','flow-mr-mean','MR UCL','flow-signal')
@@ -8522,7 +8524,7 @@ begin
     'FROM counts ORDER BY opened DESC,label;');
 end;
 
-function BoardFlowView(Db:TWLDb; Words:TWLTranslator; const BoardId, View, UserId, SizeField:string):string;
+function BoardFlowView(Db:TWLDb; Words:TWLTranslator; const BoardId, View, UserId, SizeField:string; Query:TStrings):string;
 var Rows, SizeFields, Episodes:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Last,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
 begin
   Column:=1;
@@ -8557,6 +8559,7 @@ begin
     if View='process-behavior' then Chart:='processBehavior';
     if View='size-cycle-time' then Chart:='sizeCycleTime';
     if View='blocker-analysis' then Chart:='blockerAnalysis';
+    if View='monte-carlo' then Chart:='monteCarlo';
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8575,6 +8578,12 @@ begin
       Rows:=BoardCumulativeFlow(Db,Words,BoardId,Columns);
     end
     else if Chart='dashboard' then Rows:=BoardDashboardRows(Db,Words,BoardId,False)
+    else if Chart='monteCarlo' then
+    begin
+      if Query=nil then MonteCarloRows(Db,BoardId,'','','',Rows,Episodes)
+      else if not MonteCarloRows(Db,BoardId,Query.Values['targetCount'],Query.Values['targetDate'],
+        Query.Values['historyDays'],Rows,Episodes) then Exit('<p>'+E(Words.Text('error','Error'))+'</p>');
+    end
     else if Chart='blockerAnalysis' then BoardBlockerRows(Db,BoardId,Rows,Episodes)
     else if Chart='sizeCycleTime' then BoardSizeCycleRows(Db,BoardId,UserId,SizeField,Rows)
     else Rows:=BoardFlowRows(Db,BoardId,Chart);
@@ -8591,6 +8600,12 @@ begin
   Heatmap:=Chart='activityHeatmap';
   LabelText:='';
   if (Chart='sizeCycleTime') and (SizeField<>'') then LabelText:='?sizeField='+HTTPEncode(SizeField);
+  if (Chart='monteCarlo') and (Query<>nil) then
+    for Header in TWLRow.Create('targetCount','targetDate','historyDays') do
+      if Query.Values[Header]<>'' then
+      begin
+        LabelText:=LabelText+IfThen(LabelText='','?','&')+Header+'='+HTTPEncode(Query.Values[Header]);
+      end;
   Popup:=Chart+'-export';
   Result:='<section class="weekly-flow-view"><h2>'+E(Title)+'</h2>';
   if Chart='sizeCycleTime' then
@@ -8610,7 +8625,7 @@ begin
       E(Words.Text('export', 'Export')) + '</button><template class="js-pop-over-template" data-pop="'+Popup+'"><ul class="pop-over-list">' +
       '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/'+Chart+'/exportPDF'+HtmlAttr(LabelText)+'" download>PDF</a></li>' +
       '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/'+Chart+'/exportExcel'+HtmlAttr(LabelText)+'" download>Excel</a></li></ul></template>';
-  if (Length(Rows)>0) and not MatchStr(Chart,['dashboard','cumulativeFlow','agingWip']) then
+  if (Length(Rows)>0) and not MatchStr(Chart,['dashboard','cumulativeFlow','agingWip','monteCarlo']) then
   begin
     Last:=Min(High(Rows),First+23);
     if MatchStr(Chart,['dependencyMap','releaseBurndown','timeInList']) then Last:=High(Rows);
@@ -8678,6 +8693,7 @@ begin
     begin
       Header:=Row[Cell];
       if (Heatmap and (Cell=0)) or ((Chart='dependencyMap') and (Cell=3)) then Header:=Words.Text(Header,Header);
+      if (Chart='monteCarlo') and (Cell in [2,3]) then Header:=Words.Text(Header,Header);
       if (Chart='agingWip') and (((Cell in [2,3]) and (Header='flow-unknown')) or (Cell=5)) then Header:=Words.Text(Header,Header);
       if (Chart='processBehavior') and (((Cell=6) and (Header='flow-unknown')) or (Cell=9)) then Header:=Words.Text(Header,Header);
       if (Chart='sizeCycleTime') and (Cell=1) and ((SizeField='') or (SizeField='poker')) then Header:=Words.Text(Header,Header);
@@ -8688,9 +8704,19 @@ begin
   Result:=Result+'</tbody></table>';
   if Length(Episodes)>0 then
   begin
-    Result:=Result+'<h3>'+E(Words.Text('flow-episodes','Episodes'))+'</h3>'+
+    if Chart='monteCarlo' then
+    begin
+      Columns:=TWLRow.Create('date','completed');
+      Header:='flow-history-days';
+    end
+    else
+    begin
+      Columns:=BlockerEpisodeHeaders;
+      Header:='flow-episodes';
+    end;
+    Result:=Result+'<h3>'+E(Words.Text(Header,Header))+'</h3>'+
       '<table class="stats-view-table chart-data-table"><thead><tr>';
-    for Header in BlockerEpisodeHeaders do
+    for Header in Columns do
       Result:=Result+'<th scope="col">'+E(Words.Text(Header,Header))+'</th>';
     Result:=Result+'</tr></thead><tbody>';
     for Row in Episodes do
@@ -8805,6 +8831,141 @@ begin
   if TableName='' then Exit;
   Result:=Db.Query('SELECT json_extract('+ColumnName+',''$._id''), json_extract('+ColumnName+
     ',''$.name''), json_extract('+ColumnName+',''$.state'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId));
+end;
+
+function MonteCarloRows(Db:TWLDb; const BoardId,CountText,DateText,HistoryText:string; out Forecast,Daily:TWLRows):Boolean;
+const Trials=2000;
+  Probabilities:array[0..3] of Integer=(50,70,85,95);
+var
+  Counts,Finishes,Capacities:array of Integer;
+  Row:TWLRow;
+  Records:TWLRows;
+  Today,Target,FirstDay,StartDay,DoneDay:TDateTime;
+  TargetCount,HistoryDays,Horizon,Trial,Elapsed,Total,Capacity,Finish,I,J,P,Days:Integer;
+  Seed:LongWord;
+  Signature,TargetText,Scope,TableName,ColumnName,Removed:string;
+
+  function Day(const Value:TDateTime):string;
+  begin
+    Result:=FormatDateTime('yyyy-mm-dd',Value);
+  end;
+
+  function ReadInteger(const Value:string; Default,Low,High:Integer; out N:Integer):Boolean;
+  begin
+    N:=Default;
+    if Value='' then Exit(True);
+    Result:=TryStrToInt(Value,N) and (N>=Low) and (N<=High) and
+      (Value.Trim=Value) and (Pos('$',Value)=0) and (Pos('x',LowerCase(Value))=0);
+  end;
+
+  procedure Sort(var Values:array of Integer; L,R:Integer);
+  var A,B,Pivot,Temp:Integer;
+  begin
+    A:=L; B:=R; Pivot:=Values[(L+R) div 2];
+    repeat
+      while Values[A]<Pivot do Inc(A);
+      while Values[B]>Pivot do Dec(B);
+      if A<=B then
+      begin
+        Temp:=Values[A]; Values[A]:=Values[B]; Values[B]:=Temp;
+        Inc(A); Dec(B);
+      end;
+    until A>B;
+    if L<B then Sort(Values,L,B);
+    if A<R then Sort(Values,A,R);
+  end;
+
+begin
+  Forecast:=nil;
+  Daily:=nil;
+  Today:=Trunc(LocalTimeToUniversal(Now));
+  TargetText:=DateText;
+  if TargetText='' then TargetText:=Day(Today+30);
+  Result:=ReadInteger(CountText,10,1,10000,TargetCount) and
+    ReadInteger(HistoryText,90,7,365,HistoryDays) and
+    TryISO8601ToDate(TargetText,Target,True) and (Day(Target)=TargetText) and
+    (Target>=Today) and (Target<=Today+3650);
+  if not Result then Exit;
+  Horizon:=Trunc(Target-Today);
+  Scope:=QuotedStr(BoardId);
+  Removed:='';
+  TableName:=ScrumRecordTable(Db,'changeHistory','_wl_change_history',ColumnName);
+  if TableName<>'' then
+    Removed:=' UNION ALL SELECT json_extract(doc,''$.createdAt''),'+
+      'COALESCE(json_extract(doc,''$.endAt''),json_extract(doc,''$.archivedAt'')) FROM ('+
+      'SELECT json_extract('+ColumnName+',''$.previousContent.document'') AS doc,'+
+      'row_number() OVER (PARTITION BY json_extract('+ColumnName+',''$.entityId'') ORDER BY '+
+      'json_extract('+ColumnName+',''$.createdAt'') DESC,json_extract('+ColumnName+',''$._id'') DESC) AS rank FROM '+TableName+
+      ' WHERE json_extract('+ColumnName+',''$.boardId'')='+Scope+
+      ' AND json_extract('+ColumnName+',''$.entityType'')=''card'''+
+      ' AND json_extract('+ColumnName+',''$.group'')=''lifecycle'' AND json_extract('+ColumnName+',''$.newContent'') IS NULL'+
+      ' AND json_extract('+ColumnName+',''$.previousContent.document.boardId'')='+Scope+
+      ' AND json_extract('+ColumnName+',''$.previousContent.document._id'')=json_extract('+ColumnName+',''$.entityId'')) h'+
+      ' WHERE rank=1 AND NOT EXISTS (SELECT 1 FROM cards WHERE id=json_extract(h.doc,''$._id''))';
+  Records:=Db.Query('SELECT createdAt,COALESCE(NULLIF(endAt,''''),archivedAt) FROM cards WHERE boardId='+Scope+Removed);
+  FirstDay:=Today;
+  for Row in Records do
+    if TryISO8601ToDate(Row[0],StartDay,True) and (StartDay<=Today) then
+      FirstDay:=Min(FirstDay,Trunc(StartDay));
+  FirstDay:=Max(FirstDay,Today-HistoryDays);
+  SetLength(Counts,Trunc(Today-FirstDay));
+  if Length(Counts)=0 then Exit;
+  Total:=0;
+  for Row in Records do
+    if TryISO8601ToDate(Row[0],StartDay,True) and TryISO8601ToDate(Row[1],DoneDay,True) and
+      (DoneDay>=StartDay) and (DoneDay>=FirstDay) and (DoneDay<Today) then
+    begin
+      Inc(Counts[Trunc(DoneDay-FirstDay)]);
+      Inc(Total);
+    end;
+  SetLength(Daily,Length(Counts));
+  Signature:='[[';
+  for I:=0 to High(Counts) do
+  begin
+    Daily[I]:=TWLRow.Create(Day(FirstDay+I),IntToStr(Counts[I]));
+    if I>0 then Signature:=Signature+',';
+    Signature:=Signature+'{"day":"'+Daily[I][0]+'","count":'+Daily[I][1]+'}';
+  end;
+  if Total=0 then Exit;
+  Signature:=Signature+'],'+IntToStr(TargetCount)+',"'+TargetText+'"]';
+  Seed:=2166136261;
+  for I:=1 to Length(Signature) do
+    Seed:=LongWord((QWord(Seed xor Ord(Signature[I]))*16777619) and QWord($FFFFFFFF));
+  SetLength(Finishes,Trials);
+  SetLength(Capacities,Trials);
+  for Trial:=0 to Trials-1 do
+  begin
+    Total:=0;
+    Capacity:=0;
+    Finish:=3651;
+    for Elapsed:=1 to 3650 do
+    begin
+      Seed:=LongWord((QWord(Seed)*1664525+1013904223) and QWord($FFFFFFFF));
+      J:=(QWord(Seed)*QWord(Length(Counts))) shr 32;
+      Inc(Total,Counts[J]);
+      if Elapsed=Horizon then Capacity:=Total;
+      if (Finish=3651) and (Total>=TargetCount) then Finish:=Elapsed;
+      if (Elapsed>=Horizon) and (Finish<>3651) then Break;
+    end;
+    Finishes[Trial]:=Finish;
+    Capacities[Trial]:=Capacity;
+  end;
+  Sort(Finishes,0,High(Finishes));
+  Sort(Capacities,0,High(Capacities));
+  SetLength(Forecast,Length(Probabilities));
+  for I:=0 to High(Probabilities) do
+  begin
+    P:=Probabilities[I];
+    Days:=Finishes[(P*Trials+99) div 100-1];
+    Capacity:=Capacities[Floor((1-Double(P)/100)*Trials)];
+    Forecast[I]:=TWLRow.Create(IntToStr(P)+'%',IntToStr(TargetCount),'flow-unknown','flow-beyond-horizon',
+      TargetText,IntToStr(Capacity),IntToStr(Length(Counts)));
+    if Days<=3650 then
+    begin
+      Forecast[I][2]:=IntToStr(Days);
+      Forecast[I][3]:=Day(Today+Days);
+    end;
+  end;
 end;
 
 function BlockerEpisodeHeaders:TWLRow;
@@ -11240,7 +11401,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run','cumulative-flow','aging-wip','process-behavior','size-cycle-time','blocker-analysis']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run','cumulative-flow','aging-wip','process-behavior','size-cycle-time','blocker-analysis','monte-carlo']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11273,7 +11434,7 @@ begin
   begin
     SelectedViewSizeField:='';
     if Query<>nil then SelectedViewSizeField:=Query.Values['sizeField'];
-    Canvas:=BoardFlowView(Db,Words,BoardId,SelectedView,S.UserId,SelectedViewSizeField);
+    Canvas:=BoardFlowView(Db,Words,BoardId,SelectedView,S.UserId,SelectedViewSizeField,Query);
   end
   else if TimeView then Canvas := BoardTimeView(Db, Words, BoardId, S.UserId, FilterCond, ViewAssignedOnly, PlainLinks, PlainSource)
   else if SprintReport then Canvas := BoardSprintReport(Db,Words,BoardId,S.UserId,Route,SelectedSprint)
@@ -12125,6 +12286,9 @@ begin
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-process-behavior-view" href="'+ViewLink('process-behavior')+
       '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-process-behavior','Process Behavior'))+
       IfThen(FlowView and (SelectedView='process-behavior'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-monte-carlo-view" href="'+ViewLink('monte-carlo')+
+      '"><i class="fa fa-random"></i> '+E(Words.Text('board-view-monte-carlo','Monte Carlo Forecasts'))+
+      IfThen(FlowView and (SelectedView='monte-carlo'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-blocker-analysis-view" href="'+ViewLink('blocker-analysis')+
       '"><i class="fa fa-ban"></i> '+E(Words.Text('board-view-blocker-analysis','Blocker Analysis'))+
       IfThen(FlowView and (SelectedView='blocker-analysis'),' <i class="fa fa-check"></i>','')+'</a></li>',''),

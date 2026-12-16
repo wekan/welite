@@ -5832,7 +5832,7 @@ end;
 
 procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header, ViewSlug, SizeField: string;
-  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, LeadTime, CycleTime, ControlChart, FlowEfficiency, WipRun, CumulativeFlow, AgingWip, ProcessBehavior, SizeCycleTime, BlockerAnalysis, Anonymize: Boolean; Rows, Episodes: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream; I:Integer;
+  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, LeadTime, CycleTime, ControlChart, FlowEfficiency, WipRun, CumulativeFlow, AgingWip, ProcessBehavior, SizeCycleTime, BlockerAnalysis, MonteCarlo, Anonymize: Boolean; Rows, Episodes: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream; I:Integer;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -5863,6 +5863,7 @@ begin
   AgingWip := Pos('/charts/agingWip/', aRequest.PathInfo) > 0;
   ProcessBehavior := Pos('/charts/processBehavior/', aRequest.PathInfo) > 0;
   SizeCycleTime := Pos('/charts/sizeCycleTime/', aRequest.PathInfo) > 0;
+  MonteCarlo := Pos('/charts/monteCarlo/', aRequest.PathInfo) > 0;
   BlockerAnalysis := Pos('/charts/blockerAnalysis/', aRequest.PathInfo) > 0;
   Filename := IfThen(Burnup, 'burnup', 'burndown');
   if Distribution then Filename := 'distribution'
@@ -5888,9 +5889,11 @@ begin
   else if AgingWip then Filename := 'agingWip'
   else if ProcessBehavior then Filename := 'processBehavior'
   else if SizeCycleTime then Filename := 'sizeCycleTime'
-  else if BlockerAnalysis then Filename := 'blockerAnalysis';
+  else if BlockerAnalysis then Filename := 'blockerAnalysis'
+  else if MonteCarlo then Filename := 'monteCarlo';
   ViewSlug := Filename;
-  if BlockerAnalysis then ViewSlug := 'blocker-analysis'
+  if MonteCarlo then ViewSlug := 'monte-carlo'
+  else if BlockerAnalysis then ViewSlug := 'blocker-analysis'
   else if SizeCycleTime then ViewSlug := 'size-cycle-time'
   else if ProcessBehavior then ViewSlug := 'process-behavior'
   else if AgingWip then ViewSlug := 'aging-wip'
@@ -5938,6 +5941,32 @@ begin
         Header:=Row[1];
         if (SizeField='') or (SizeField='poker') then Header:=Words.Text(Header,Header);
         Report.Add(TJSONArray.Create([Row[0],Header,GetJSON(Row[2]),GetJSON(Row[3]),Row[4]]));
+      end;
+    end
+    else if MonteCarlo then
+    begin
+      if not MonteCarloRows(T.Db,BoardId,aRequest.QueryFields.Values['targetCount'],
+        aRequest.QueryFields.Values['targetDate'],aRequest.QueryFields.Values['historyDays'],Rows,Episodes) then
+      begin SendError(aResponse,400,'Invalid forecast options'); Exit; end;
+      Headers:=TJSONArray.Create;
+      Report.Add(Headers);
+      for Header in BoardFlowHeaders(Filename) do Headers.Add(Words.Text(Header,Header));
+      for Row in Rows do
+      begin
+        Cells:=TJSONArray.Create([Row[0],GetJSON(Row[1])]);
+        Report.Add(Cells);
+        if Row[2]='flow-unknown' then Cells.Add(Words.Text(Row[2],Row[2]))
+        else Cells.Add(GetJSON(Row[2]));
+        Cells.Add(Words.Text(Row[3],Row[3]));
+        Cells.Add(Row[4]);
+        Cells.Add(GetJSON(Row[5]));
+        Cells.Add(GetJSON(Row[6]));
+      end;
+      if Length(Episodes)>0 then
+      begin
+        Report.Add(TJSONArray.Create);
+        Report.Add(TJSONArray.Create([Words.Text('date','Date'),Words.Text('completed','Completed')]));
+        for Row in Episodes do Report.Add(TJSONArray.Create([Row[0],GetJSON(Row[1])]));
       end;
     end
     else if BlockerAnalysis then
