@@ -1,5 +1,7 @@
 # ChangeLog
 
+- New Scrum releases from public GitHub milestones include notes and the planned end date. Closed milestones use the closing timestamp or, when unavailable, the due date. Shared WebKit tests with simulated issues checked time zones, invalid dates and preservation of local notes on reimport. [Change](https://github.com/wekan/welite/commit/217da1e2ca16af94f68a61468cf6076e070fc66e). [Tests](https://github.com/wekan/weddy/commit/726670e2ebee546048333254f111a7dbb990b689).
+
 - On Scrum boards, board admins can opt into mapping public GitHub milestones to releases. Shared WebKit tests with simulated issues checked release reuse, skipping disabled Scrum boards and preserving local releases when an issue loses its milestone. [Change](https://github.com/wekan/welite/commit/fc0c8a0cbdf0a661da1651063cbb82e83c27706c). [Tests](https://github.com/wekan/weddy/commit/3110ec1015b1951b98a1c99d45853c5e76dc20bc).
 
 - When active cards in one list share a public GitHub issue, board admins can choose which duplicate to keep as a local card. The import retries against the remaining links. A shared WebKit test with simulated issues verified that a rename invalidates the selection and detaching preserves the card content. [Change](https://github.com/wekan/welite/commit/e8c8c64e26b5121e15b5ed5bcde5d12868a0672c). [Tests](https://github.com/wekan/weddy/commit/bc65043aadfcdd21948fb54de44bb3ff71d01ac5).
