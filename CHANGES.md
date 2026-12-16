@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All 27 shared checklist History cases passed without retries on macOS WebKit in both apps, including the checklist reset interval controls, restoration and redo conflict coverage. [Shared test](https://github.com/wekan/weddy/commit/c8857527).
+
 - Shared macOS WebKit tests verify that redoing a checklist schedule edit preserves a newer interval and can succeed after the expected interval is reinstated. [Shared test](https://github.com/wekan/weddy/commit/c88575272c823b87be34ed60bf7b704c2ebd3438).
 
 - Shared macOS WebKit tests verify that selecting an older checklist reset interval in History restores it, records the previous and restored intervals, and preserves completed items. [Shared test](https://github.com/wekan/weddy/commit/23e7f70fd031e2aa87c35586e00e55c64ef4a47f).
