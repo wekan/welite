@@ -24027,7 +24027,10 @@ begin
         ' AND NOT EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,''$.notifications'') n '+
         'WHERE json_extract(n.value,''$.activity'')='+QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM activities WHERE id='+
         QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM board_members m WHERE m.boardId='+QuotedStr(BoardId)+
-        ' AND m.userId=users.id AND m.isActive=1); ';
+        ' AND m.userId=users.id AND m.isActive=1 AND ((COALESCE(m.isReadAssignedOnly,0)=0'+
+        ' AND COALESCE(m.isNormalAssignedOnly,0)=0 AND COALESCE(m.isCommentAssignedOnly,0)=0) OR'+
+        ' EXISTS(SELECT 1 FROM card_assignees a JOIN cards c ON c.id=a.cardId WHERE a.userId=users.id'+
+        ' AND c.id='+QuotedStr(CardId)+' AND c.boardId=m.boardId AND c.deletedAt IS NULL))); ';
 end;
 
 function ContainerActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Stamp,ActivityType:string; IsList:Boolean):string;
