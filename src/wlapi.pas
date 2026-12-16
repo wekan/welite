@@ -23910,8 +23910,11 @@ begin
     end
     else
     begin
-      R:=Db.Query('SELECT id FROM users WHERE username='+QuotedStr(Names[i])+';');
-      if (Length(R)<>1) or not HasId(Members,R[0][0]) then Continue;
+      // A named board member makes this a mention even when they are
+      // ineligible for delivery. The final recipient filter checks eligibility.
+      R:=Db.Query('SELECT u.id FROM users u JOIN board_members m ON m.userId=u.id WHERE u.username='+
+        QuotedStr(Names[i])+' AND m.boardId='+QuotedStr(BoardId)+';');
+      if Length(R)<>1 then Continue;
       AddId(Watchers,R[0][0]);
     end;
     Mentioned:=True;
