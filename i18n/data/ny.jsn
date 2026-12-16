@@ -3242,5 +3242,8 @@
   "report-average-age": "Zaka zapakati (masiku)",
   "board-view-epic-progress": "Kupita patsogolo kwa epic",
   "board-view-activity-heatmap": "Mapu a kutentha kwa zochitika",
+  "board-view-dependency-map": "Mapu a zodalirana",
+  "report-depends-on": "Zimadalira",
+  "report-blocked-chain": "Unyolo wotsekedwa",
   "report-share": "Gawo %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Average age (days)",
   "board-view-epic-progress": "Epic Progress",
   "board-view-activity-heatmap": "Activity Heatmap",
+  "board-view-dependency-map": "Dependency Map",
+  "report-depends-on": "Depends on",
+  "report-blocked-chain": "Blocked chain",
   "report-share": "Share %"
 }

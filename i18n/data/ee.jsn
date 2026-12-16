@@ -3242,5 +3242,8 @@
   "report-average-age": "Xoxo ƒe titina (ŋkekewo)",
   "board-view-epic-progress": "Epic ƒe ŋgɔyiyi",
   "board-view-activity-heatmap": "Dɔwɔwɔ ƒe dzoxɔxɔ anyigbatata",
+  "board-view-dependency-map": "Nudzidzedzewo ƒe anyigbatata",
+  "report-depends-on": "Nɔ te ɖe ŋu",
+  "report-blocked-chain": "Kɔsɔkɔsɔ si wotɔ te",
   "report-share": "Akpa %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Budzala lobuphakatsi (emalanga)",
   "board-view-epic-progress": "Inchubekelembili yemisebenti lemikhulu",
   "board-view-activity-heatmap": "Libalave lekushisa kwemisebenti",
+  "board-view-dependency-map": "Libalave lekuncika",
+  "report-depends-on": "Kuncike ku",
+  "report-blocked-chain": "Luchungechunge lwekuvimba",
   "report-share": "Sabelo %"
 }

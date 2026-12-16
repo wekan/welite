@@ -3242,5 +3242,8 @@
   "report-average-age": "Vidutinis amžius (dienos)",
   "board-view-epic-progress": "Epiko pažanga",
   "board-view-activity-heatmap": "Veiklos šilumos žemėlapis",
+  "board-view-dependency-map": "Priklausomybių žemėlapis",
+  "report-depends-on": "Priklauso nuo",
+  "report-blocked-chain": "Užblokuota grandinė",
   "report-share": "Dalis %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Iminyaka emaphakathi (izinsuku)",
   "board-view-epic-progress": "Inqubekelaphambili yemisebenzi emikhulu",
   "board-view-activity-heatmap": "Imephu yokushisa yomsebenzi",
+  "board-view-dependency-map": "Imephu yokuncika",
+  "report-depends-on": "Kuncike ku",
+  "report-blocked-chain": "Uchungechunge lokuvimba",
   "report-share": "Isabelo %"
 }

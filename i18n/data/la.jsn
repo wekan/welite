@@ -3242,5 +3242,8 @@
   "report-average-age": "Aetas media (dies)",
   "board-view-epic-progress": "Progressus epici",
   "board-view-activity-heatmap": "Tabula caloris actionis",
+  "board-view-dependency-map": "Tabula dependentiarum",
+  "report-depends-on": "Pendet ex",
+  "report-blocked-chain": "Catena impedita",
   "report-share": "Pars %"
 }

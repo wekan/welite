@@ -3242,5 +3242,8 @@
   "report-average-age": "Zera repakati (mazuva)",
   "board-view-epic-progress": "Kufambira mberi kwemabasa makuru",
   "board-view-activity-heatmap": "Mepu yekupisa yezviitiko",
+  "board-view-dependency-map": "Mepu yekuvimbana",
+  "report-depends-on": "Zvinovimba na",
+  "report-blocked-chain": "Cheni yezvakavharwa",
   "report-share": "Chikamu %"
 }

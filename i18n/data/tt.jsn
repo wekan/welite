@@ -3242,5 +3242,8 @@
   "report-average-age": "Уртача яшь (көннәр)",
   "board-view-epic-progress": "Эпиклар барышы",
   "board-view-activity-heatmap": "Активлык җылылык картасы",
+  "board-view-dependency-map": "Бәйлелекләр картасы",
+  "report-depends-on": "Бәйле",
+  "report-blocked-chain": "Тоткарлау чылбыры",
   "report-share": "Өлеш %"
 }

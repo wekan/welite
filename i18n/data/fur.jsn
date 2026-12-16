@@ -3242,5 +3242,8 @@
   "report-average-age": "Etât medie (dîs)",
   "board-view-epic-progress": "Avanzament de epiche",
   "board-view-activity-heatmap": "Mape di calôr de ativitât",
+  "board-view-dependency-map": "Mape des dipendencis",
+  "report-depends-on": "Al dipent di",
+  "report-blocked-chain": "Cjadene blocade",
   "report-share": "Part %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Umur purata (hari)",
   "board-view-epic-progress": "Perkembangan Epik",
   "board-view-activity-heatmap": "Peta Haba Aktiviti",
+  "board-view-dependency-map": "Peta Kebergantungan",
+  "report-depends-on": "Bergantung pada",
+  "report-blocked-chain": "Rantaian disekat",
   "report-share": "Bahagian %"
 }

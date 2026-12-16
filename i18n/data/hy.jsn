@@ -3242,5 +3242,8 @@
   "report-average-age": "Միջին տարիք (օր)",
   "board-view-epic-progress": "Էպիկի առաջընթաց",
   "board-view-activity-heatmap": "Ակտիվության ջերմային քարտեզ",
+  "board-view-dependency-map": "Կախվածությունների քարտեզ",
+  "report-depends-on": "Կախված է",
+  "report-blocked-chain": "Արգելափակված շղթա",
   "report-share": "Բաժին %"
 }

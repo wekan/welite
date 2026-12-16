@@ -3242,5 +3242,8 @@
   "report-average-age": "Keski-ikä (päivää)",
   "board-view-epic-progress": "Eepoksen edistyminen",
   "board-view-activity-heatmap": "Toiminnan lämpökartta",
+  "board-view-dependency-map": "Riippuvuuskartta",
+  "report-depends-on": "Riippuu",
+  "report-blocked-chain": "Estetty ketju",
   "report-share": "Osuus %"
 }

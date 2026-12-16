@@ -3229,5 +3229,8 @@
   "report-average-age": "సగటు వయస్సు (రోజులు)",
   "board-view-epic-progress": "ఎపిక్ పురోగతి",
   "board-view-activity-heatmap": "కార్యాచరణ హీట్‌మ్యాప్",
+  "board-view-dependency-map": "ఆధారతల మ్యాప్",
+  "report-depends-on": "ఆధారపడేది",
+  "report-blocked-chain": "అడ్డంకి గొలుసు",
   "report-share": "వాటా %"
 }

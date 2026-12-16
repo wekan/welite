@@ -3242,5 +3242,8 @@
   "report-average-age": "Ọjọ́ orí àròpín (awọn ọjọ)",
   "board-view-epic-progress": "Ilọsiwaju iṣẹ́ ńlá",
   "board-view-activity-heatmap": "Máàpù ooru ìṣe",
+  "board-view-dependency-map": "Máàpù àwọn igbẹkẹle",
+  "report-depends-on": "Gbẹ́kẹ̀lé",
+  "report-blocked-chain": "Ẹ̀wọ̀n ìdènà",
   "report-share": "Ìpín %"
 }

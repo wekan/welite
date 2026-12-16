@@ -3242,5 +3242,8 @@
   "report-average-age": "Bäldot zäneddik (Dels)",
   "board-view-epic-progress": "Proged epikas",
   "board-view-activity-heatmap": "Vamakaed jäfidas",
+  "board-view-dependency-map": "Kaed dependotas",
+  "report-depends-on": "Dependon de",
+  "report-blocked-chain": "Jen blokamas",
   "report-share": "Dil %"
 }

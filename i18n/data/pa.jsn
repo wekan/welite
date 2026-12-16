@@ -3242,5 +3242,8 @@
   "report-average-age": "ਔਸਤ ਉਮਰ (ਦਿਨ)",
   "board-view-epic-progress": "ਐਪਿਕ ਤਰੱਕੀ",
   "board-view-activity-heatmap": "ਗਤੀਵਿਧੀ ਹੀਟਮੈਪ",
+  "board-view-dependency-map": "ਨਿਰਭਰਤਾ ਨਕਸ਼ਾ",
+  "report-depends-on": "ਇਸ 'ਤੇ ਨਿਰਭਰ",
+  "report-blocked-chain": "ਰੋਕੀ ਗਈ ਲੜੀ",
   "report-share": "ਹਿੱਸਾ %"
 }

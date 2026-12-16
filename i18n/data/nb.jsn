@@ -3242,5 +3242,8 @@
   "report-average-age": "Gjennomsnittsalder (dager)",
   "board-view-epic-progress": "Epic-fremdrift",
   "board-view-activity-heatmap": "Aktivitetsvarmekart",
+  "board-view-dependency-map": "Avhengighetskart",
+  "report-depends-on": "Avhenger av",
+  "report-blocked-chain": "Blokkert kjede",
   "report-share": "Andel %"
 }

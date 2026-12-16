@@ -3242,5 +3242,8 @@
   "report-average-age": "Eash vean (laaghyn)",
   "board-view-epic-progress": "Aashaghey epic",
   "board-view-activity-heatmap": "Kart chiass obbaraght",
+  "board-view-dependency-map": "Kart crogheydys",
+  "report-depends-on": "Crogheydagh er",
+  "report-blocked-chain": "Geul fastit",
   "report-share": "Ayrn %"
 }

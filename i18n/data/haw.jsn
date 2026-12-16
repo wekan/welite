@@ -3265,5 +3265,8 @@
   "report-average-age": "Makahiki awelika (lā)",
   "board-view-epic-progress": "Holomua epic",
   "board-view-activity-heatmap": "Palapala ʻāina wela hana",
+  "board-view-dependency-map": "Palapala ʻāina pili",
+  "report-depends-on": "Pili i",
+  "report-blocked-chain": "Kaulahao paʻa",
   "report-share": "Māhele %"
 }

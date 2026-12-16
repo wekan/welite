@@ -3242,5 +3242,8 @@
   "report-average-age": "Avaris krismas (de)",
   "board-view-epic-progress": "Wok i go het bilong ol bikpela wok",
   "board-view-activity-heatmap": "Map bilong hat bilong wok",
+  "board-view-dependency-map": "Map bilong ol wok i wetim narapela",
+  "report-depends-on": "I wet long",
+  "report-blocked-chain": "Sen bilong pasim",
   "report-share": "Hap %"
 }

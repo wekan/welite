@@ -3242,5 +3242,8 @@
   "report-average-age": "Vidējais vecums (dienas)",
   "board-view-epic-progress": "Epika progress",
   "board-view-activity-heatmap": "Aktivitātes siltuma karte",
+  "board-view-dependency-map": "Atkarību karte",
+  "report-depends-on": "Atkarīgs no",
+  "report-blocked-chain": "Bloķētā ķēde",
   "report-share": "Daļa %"
 }

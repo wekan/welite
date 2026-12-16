@@ -3242,5 +3242,8 @@
   "report-average-age": "Usia rata-rata (hari)",
   "board-view-epic-progress": "Kemajuan Epik",
   "board-view-activity-heatmap": "Peta Panas Aktivitas",
+  "board-view-dependency-map": "Peta Dependensi",
+  "report-depends-on": "Bergantung pada",
+  "report-blocked-chain": "Rantai terblokir",
   "report-share": "Porsi %"
 }

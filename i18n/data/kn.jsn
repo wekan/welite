@@ -3242,5 +3242,8 @@
   "report-average-age": "ಸರಾಸರಿ ವಯಸ್ಸು (ದಿನಗಳು)",
   "board-view-epic-progress": "ಎಪಿಕ್ ಪ್ರಗತಿ",
   "board-view-activity-heatmap": "ಚಟುವಟಿಕೆ ಹೀಟ್‌ಮ್ಯಾಪ್",
+  "board-view-dependency-map": "ಅವಲಂಬನೆ ನಕ್ಷೆ",
+  "report-depends-on": "ಇದನ್ನು ಅವಲಂಬಿಸಿದೆ",
+  "report-blocked-chain": "ತಡೆಹಿಡಿದ ಸರಪಳಿ",
   "report-share": "ಪಾಲು %"
 }

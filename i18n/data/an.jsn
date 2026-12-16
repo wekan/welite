@@ -3242,5 +3242,8 @@
   "report-average-age": "Edat meya (días)",
   "board-view-epic-progress": "Progreso d'a epica",
   "board-view-activity-heatmap": "Mapa de calor d'actividat",
+  "board-view-dependency-map": "Mapa de dependencias",
+  "report-depends-on": "Depende de",
+  "report-blocked-chain": "Cadena bloqueyada",
   "report-share": "Parte %"
 }

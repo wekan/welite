@@ -3242,5 +3242,8 @@
   "report-average-age": "ശരാശരി പഴക്കം (ദിവസം)",
   "board-view-epic-progress": "എപിക് പുരോഗതി",
   "board-view-activity-heatmap": "പ്രവർത്തന ഹീറ്റ്മാപ്പ്",
+  "board-view-dependency-map": "ആശ്രിതത്വ മാപ്പ്",
+  "report-depends-on": "ഇതിനെ ആശ്രയിക്കുന്നു",
+  "report-blocked-chain": "തടഞ്ഞ ശൃംഖല",
   "report-share": "പങ്ക് %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Miðalaldur (dagar)",
   "board-view-epic-progress": "Epos-framgongd",
   "board-view-activity-heatmap": "Hitakort yvir virksemi",
+  "board-view-dependency-map": "Treytakort",
+  "report-depends-on": "Er treytað av",
+  "report-blocked-chain": "Blokerað ketta",
   "report-share": "Partur %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Utoqqaassuseq agguaqatigiissitaq (ullut)",
   "board-view-epic-progress": "Epic-ip ingerlanera",
   "board-view-activity-heatmap": "Suliniutit kissassusaannik nunap assinga",
+  "board-view-dependency-map": "Attuumassutit nunap assinga",
+  "report-depends-on": "Attuumassuteqarfia",
+  "report-blocked-chain": "Assersorneqartut kalerriit",
   "report-share": "Ilaa %"
 }

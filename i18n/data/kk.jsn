@@ -3242,5 +3242,8 @@
   "report-average-age": "Орташа жас (күн)",
   "board-view-epic-progress": "Эпик барысы",
   "board-view-activity-heatmap": "Белсенділік жылу картасы",
+  "board-view-dependency-map": "Тәуелділіктер картасы",
+  "report-depends-on": "Тәуелді",
+  "report-blocked-chain": "Бұғатталған тізбек",
   "report-share": "Үлес %"
 }

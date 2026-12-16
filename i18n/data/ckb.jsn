@@ -3242,5 +3242,8 @@
   "report-average-age": "تەمەنی مامناوەند (ڕۆژ)",
   "board-view-epic-progress": "پێشکەوتنی ئێپیک",
   "board-view-activity-heatmap": "نەخشەی گەرمی چالاکی",
+  "board-view-dependency-map": "نەخشەی پشتبەستەکان",
+  "report-depends-on": "پشت دەبەستێت بە",
+  "report-blocked-chain": "زنجیرەی بەستراو",
   "report-share": "بەش %"
 }

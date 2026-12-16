@@ -3242,5 +3242,8 @@
   "report-average-age": "Si hakɛ cɛmancɛ (donw)",
   "board-view-epic-progress": "Epik ɲɛtaa",
   "board-view-activity-heatmap": "Baara funteni kɔrɔsɛbɛn",
+  "board-view-dependency-map": "Dɛmɛsiraw kɔrɔsɛbɛn",
+  "report-depends-on": "A bɛ bɔ",
+  "report-blocked-chain": "Jɔlen jɔlɔkɔ",
   "report-share": "Niyɔrɔ %"
 }

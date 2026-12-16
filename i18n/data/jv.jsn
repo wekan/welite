@@ -3242,5 +3242,8 @@
   "report-average-age": "Umur rata-rata (dina)",
   "board-view-epic-progress": "Kemajuan Epik",
   "board-view-activity-heatmap": "Peta Panas Kagiyatan",
+  "board-view-dependency-map": "Peta Katergantungan",
+  "report-depends-on": "Gumantung marang",
+  "report-blocked-chain": "Ranté sing diblokir",
   "report-share": "Bagean %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "গড় বয়স (দিন)",
   "board-view-epic-progress": "এপিকের অগ্রগতি",
   "board-view-activity-heatmap": "কার্যকলাপের হিটম্যাপ",
+  "board-view-dependency-map": "নির্ভরতার মানচিত্র",
+  "report-depends-on": "নির্ভর করে",
+  "report-blocked-chain": "অবরুদ্ধ শৃঙ্খল",
   "report-share": "অংশ %"
 }

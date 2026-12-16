@@ -3242,5 +3242,8 @@
   "report-average-age": "Gaskamearálaš ahki (beaivvit)",
   "board-view-epic-progress": "Epihkaid ovdáneapmi",
   "board-view-activity-heatmap": "Doaimmaid bivvalkárta",
+  "board-view-dependency-map": "Sorjavašvuođaid kárta",
+  "report-depends-on": "Sorjavaš das",
+  "report-blocked-chain": "Hehttenvierju",
   "report-share": "Oassi %"
 }

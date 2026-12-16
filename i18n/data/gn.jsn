@@ -3242,5 +3242,8 @@
   "report-average-age": "Ituja mbytépe (ára)",
   "board-view-epic-progress": "Epic ñemotenonde",
   "board-view-activity-heatmap": "Tembiapo hakupy mapa",
+  "board-view-dependency-map": "Joajuha mapa",
+  "report-depends-on": "Odepende",
+  "report-blocked-chain": "Joajuha jejokopyre",
   "report-share": "Pehẽ %"
 }

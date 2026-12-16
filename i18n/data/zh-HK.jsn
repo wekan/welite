@@ -3242,5 +3242,8 @@
   "report-average-age": "平均存在時間（天）",
   "board-view-epic-progress": "史詩進度",
   "board-view-activity-heatmap": "活動熱度圖",
+  "board-view-dependency-map": "依賴關係圖",
+  "report-depends-on": "依賴於",
+  "report-blocked-chain": "阻塞鏈",
   "report-share": "佔比 %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Umu rata-rata (uroe)",
   "board-view-epic-progress": "Keumajuan Epik",
   "board-view-activity-heatmap": "Peta panaih aktivitas",
+  "board-view-dependency-map": "Peta Gantungan",
+  "report-depends-on": "Gantung bak",
+  "report-blocked-chain": "Ranté teusumbat",
   "report-share": "Bagian %"
 }

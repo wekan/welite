@@ -3242,5 +3242,8 @@
   "report-average-age": "Matsakaicin shekaru (kwanaki)",
   "board-view-epic-progress": "Ci gaban epic",
   "board-view-activity-heatmap": "Taswirar zafin ayyuka",
+  "board-view-dependency-map": "Taswirar dogaro",
+  "report-depends-on": "Ya dogara da",
+  "report-blocked-chain": "Sarkar da aka toshe",
   "report-share": "Kaso %"
 }

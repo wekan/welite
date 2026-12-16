@@ -3242,5 +3242,8 @@
   "report-average-age": "Duerchschnëttlecht Alter (Deeg)",
   "board-view-epic-progress": "Epic-Fortschrëtt",
   "board-view-activity-heatmap": "Aktivitéits-Heatmap",
+  "board-view-dependency-map": "Ofhängegkeetskaart",
+  "report-depends-on": "Hänkt of vun",
+  "report-blocked-chain": "Blockéiert Kette",
   "report-share": "Undeel %"
 }

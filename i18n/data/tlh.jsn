@@ -3242,5 +3242,8 @@
   "report-average-age": "ben motlh (jajmey)",
   "board-view-epic-progress": "Qu'Daj Dun ta'lu'pu'bogh",
   "board-view-activity-heatmap": "vang tuj pu'jIn",
+  "board-view-dependency-map": "rarmey pu'jIn",
+  "report-depends-on": "rar",
+  "report-blocked-chain": "bot mIr",
   "report-share": "'ay' %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Età mmedia (juorne)",
   "board-view-epic-progress": "Avanzamento 'e ll'epic",
   "board-view-activity-heatmap": "Mappa 'e calore d'e attività",
+  "board-view-dependency-map": "Mappa d'e dipennenze",
+  "report-depends-on": "Dipende 'a",
+  "report-blocked-chain": "Catena bloccata",
   "report-share": "Quota %"
 }

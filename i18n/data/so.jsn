@@ -3242,5 +3242,8 @@
   "report-average-age": "Da'da celceliska (maalmood)",
   "board-view-epic-progress": "Horumarka hawlaha waaweyn",
   "board-view-activity-heatmap": "Khariidadda kulaylka ee dhaqdhaqaaqa",
+  "board-view-dependency-map": "Khariidadda ku-tiirsanaanta",
+  "report-depends-on": "Ku tiirsan",
+  "report-blocked-chain": "Silsiladda xannibaadda",
   "report-share": "Saami %"
 }

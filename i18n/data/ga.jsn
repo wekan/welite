@@ -3242,5 +3242,8 @@
   "report-average-age": "Meánaois (laethanta)",
   "board-view-epic-progress": "Dul chun cinn eipice",
   "board-view-activity-heatmap": "Teasléarscáil gníomhaíochta",
+  "board-view-dependency-map": "Léarscáil spleáchais",
+  "report-depends-on": "Ag brath ar",
+  "report-blocked-chain": "Slabhra blocáilte",
   "report-share": "Sciar %"
 }

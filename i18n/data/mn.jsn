@@ -3242,5 +3242,8 @@
   "report-average-age": "Дундаж нас (өдөр)",
   "board-view-epic-progress": "Эпикийн явц",
   "board-view-activity-heatmap": "Үйл ажиллагааны дулааны зураг",
+  "board-view-dependency-map": "Хамаарлын зураг",
+  "report-depends-on": "Хамаарна",
+  "report-blocked-chain": "Хаагдсан гинж",
   "report-share": "Хувь %"
 }

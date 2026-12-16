@@ -3242,5 +3242,8 @@
   "report-average-age": "საშუალო ასაკი (დღე)",
   "board-view-epic-progress": "ეპიკის პროგრესი",
   "board-view-activity-heatmap": "აქტივობის სითბური რუკა",
+  "board-view-dependency-map": "დამოკიდებულებების რუკა",
+  "report-depends-on": "დამოკიდებულია",
+  "report-blocked-chain": "დაბლოკილი ჯაჭვი",
   "report-share": "წილი %"
 }

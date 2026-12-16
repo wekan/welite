@@ -3242,5 +3242,8 @@
   "report-average-age": "Дунда наһан (үдэр)",
   "board-view-epic-progress": "Эпигэй ябаса",
   "board-view-activity-heatmap": "Ажал ябуулгын дулаанай карта",
+  "board-view-dependency-map": "Хамааралнуудай карта",
+  "report-depends-on": "Хамааралтай",
+  "report-blocked-chain": "Хаагдаһан гинжэ",
   "report-share": "Хуби %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Ubudala obuphakathi (iintsuku)",
   "board-view-epic-progress": "Inkqubela yemisebenzi emikhulu",
   "board-view-activity-heatmap": "Imaphu yobushushu bemisebenzi",
+  "board-view-dependency-map": "Imaphu yeexhomekekiso",
+  "report-depends-on": "Kuxhomekeke ku",
+  "report-blocked-chain": "Ikhonkco lokuthintela",
   "report-share": "Isabelo %"
 }

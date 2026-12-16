@@ -3242,5 +3242,8 @@
   "report-average-age": "Genomsnittlig ålder (dagar)",
   "board-view-epic-progress": "Framsteg för epiker",
   "board-view-activity-heatmap": "Aktivitetsvärmekarta",
+  "board-view-dependency-map": "Beroendekarta",
+  "report-depends-on": "Beror på",
+  "report-blocked-chain": "Blockeringskedja",
   "report-share": "Andel %"
 }

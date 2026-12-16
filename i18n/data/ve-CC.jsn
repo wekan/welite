@@ -3242,5 +3242,8 @@
   "report-average-age": "Età media (zorni)",
   "board-view-epic-progress": "Avansamento dei èpici",
   "board-view-activity-heatmap": "Mapa de calor de l'atività",
+  "board-view-dependency-map": "Mapa de łe dependense",
+  "report-depends-on": "Dipende da",
+  "report-blocked-chain": "Cadena de blochi",
   "report-share": "Parte %"
 }

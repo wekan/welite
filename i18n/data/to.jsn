@@ -3242,5 +3242,8 @@
   "report-average-age": "Taʻu lotoloto (ngaahi ʻaho)",
   "board-view-epic-progress": "Fakalakalaka ʻo e ngaahi ngāue lalahi",
   "board-view-activity-heatmap": "Mape vela ʻo e ngaahi ngāue",
+  "board-view-dependency-map": "Mape ʻo e ngaahi fehokotakiʻanga",
+  "report-depends-on": "Fakafalala ki",
+  "report-blocked-chain": "Sēini ʻo e taʻofi",
   "report-share": "Konga %"
 }

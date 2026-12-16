@@ -3242,5 +3242,8 @@
   "report-average-age": "Meza aĝo (tagoj)",
   "board-view-epic-progress": "Progreso de epopeo",
   "board-view-activity-heatmap": "Varmomapo de aktiveco",
+  "board-view-dependency-map": "Mapo de dependecoj",
+  "report-depends-on": "Dependas de",
+  "report-blocked-chain": "Blokita ĉeno",
   "report-share": "Parto %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Taona antonony (andro)",
   "board-view-epic-progress": "Fandrosoan'ny epic",
   "board-view-activity-heatmap": "Sarintanin'ny hafanan'ny asa",
+  "board-view-dependency-map": "Sarintanin'ny fiankinana",
+  "report-depends-on": "Miankina amin'ny",
+  "report-blocked-chain": "Rojo voasakana",
   "report-share": "Anjara %"
 }

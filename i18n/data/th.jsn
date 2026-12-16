@@ -3242,5 +3242,8 @@
   "report-average-age": "อายุเฉลี่ย (วัน)",
   "board-view-epic-progress": "ความคืบหน้าของอีพิก",
   "board-view-activity-heatmap": "แผนที่ความร้อนของกิจกรรม",
+  "board-view-dependency-map": "แผนผังความสัมพันธ์",
+  "report-depends-on": "ขึ้นอยู่กับ",
+  "report-blocked-chain": "ห่วงโซ่การถูกบล็อก",
   "report-share": "สัดส่วน %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Afọ nkezi (ụbọchị)",
   "board-view-epic-progress": "Ọganihu epic",
   "board-view-activity-heatmap": "Maapụ okpomọkụ ọrụ",
+  "board-view-dependency-map": "Maapụ ndabere",
+  "report-depends-on": "Dabere na",
+  "report-blocked-chain": "Agbụ egbochiri",
   "report-share": "Òkè %"
 }

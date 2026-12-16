@@ -3242,5 +3242,8 @@
   "report-average-age": "Povprečna starost (dnevi)",
   "board-view-epic-progress": "Napredek epov",
   "board-view-activity-heatmap": "Toplotni zemljevid dejavnosti",
+  "board-view-dependency-map": "Zemljevid odvisnosti",
+  "report-depends-on": "Odvisno od",
+  "report-blocked-chain": "Veriga blokad",
   "report-share": "Delež %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Орто саас (хонук)",
   "board-view-epic-progress": "Эпиктэр барыылара",
   "board-view-activity-heatmap": "Үлэ көхтөөҕүн итии каартата",
+  "board-view-dependency-map": "Тутулук каартата",
+  "report-depends-on": "Тутулуктаах",
+  "report-blocked-chain": "Бобуу ситимэ",
   "report-share": "Өлүүтэ %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "ⴰⵡⵜⵜⴰⵙ ⴰⵏⴰⵎⵎⴰⵙ (ⵓⵙⵙⴰⵏ)",
   "board-view-epic-progress": "ⴰⵙⴼⴰⵔⵉ ⵏ ⵜⵎⵙⴽⵉⵔⵉⵏ ⵜⵉⵎⵇⵔⴰⵏⵉⵏ",
   "board-view-activity-heatmap": "ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵔⵖⵉ ⵏ ⵜⵉⴳⴰⵡⵜ",
+  "board-view-dependency-map": "ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵎⵢⴰⴹⴰⴼⵉⵏ",
+  "report-depends-on": "ⵉⵖⵓⵍ ⵅⴼ",
+  "report-blocked-chain": "ⵜⴰⵙⵙⵓⵎⵜ ⵏ ⵓⵙⵔⴰⴳ",
   "report-share": "ⴰⴼⵔⴷⵉⵙ %"
 }

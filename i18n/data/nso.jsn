@@ -3242,5 +3242,8 @@
   "report-average-age": "Bogolo bja magareng (matšatši)",
   "board-view-epic-progress": "Tšwelopele ya epic",
   "board-view-activity-heatmap": "Mmapa wa phišo ya mediro",
+  "board-view-dependency-map": "Mmapa wa ditshepetšano",
+  "report-depends-on": "E ithekgile ka",
+  "report-blocked-chain": "Ketane ye e thibilwego",
   "report-share": "Seabe %"
 }

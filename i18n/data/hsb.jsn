@@ -3242,5 +3242,8 @@
   "report-average-age": "Přerězna starosć (dny)",
   "board-view-epic-progress": "Postup epiki",
   "board-view-activity-heatmap": "Ćopłotna karta aktiwity",
+  "board-view-dependency-map": "Karta wotwisnosćow",
+  "report-depends-on": "Wotwisuje wot",
+  "report-blocked-chain": "Zablokowany rjećaz",
   "report-share": "Podźěl %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Keskmäine igä (päiväd)",
   "board-view-epic-progress": "Epikoiden edenduz",
   "board-view-activity-heatmap": "Aktivižusen lämkart",
+  "board-view-dependency-map": "Riippuvusiden kart",
+  "report-depends-on": "Riipub",
+  "report-blocked-chain": "Saubaidusiden kandoi",
   "report-share": "Pala %"
 }

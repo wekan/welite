@@ -3242,5 +3242,8 @@
   "report-average-age": "ହାରାହାରି ବୟସ (ଦିନ)",
   "board-view-epic-progress": "ଏପିକ୍ ପ୍ରଗତି",
   "board-view-activity-heatmap": "କାର୍ଯ୍ୟକଳାପ ହିଟମ୍ୟାପ୍",
+  "board-view-dependency-map": "ନିର୍ଭରତା ମାନଚିତ୍ର",
+  "report-depends-on": "ଏହା ଉପରେ ନିର୍ଭର",
+  "report-blocked-chain": "ଅବରୁଦ୍ଧ ଶୃଙ୍ଖଳ",
   "report-share": "ଅଂଶ %"
 }

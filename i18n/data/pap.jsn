@@ -3242,5 +3242,8 @@
   "report-average-age": "Edat promedio (dia)",
   "board-view-epic-progress": "Progreso di epic",
   "board-view-activity-heatmap": "Mapa di kalor di aktividat",
+  "board-view-dependency-map": "Mapa di dependensia",
+  "report-depends-on": "Ta dependé di",
+  "report-blocked-chain": "Kadena blokeá",
   "report-share": "Porshon %"
 }

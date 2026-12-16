@@ -3242,5 +3242,8 @@
   "report-average-age": "Keskmine vanus (päevad)",
   "board-view-epic-progress": "Eepose edenemine",
   "board-view-activity-heatmap": "Tegevuse soojuskaart",
+  "board-view-dependency-map": "Sõltuvuste kaart",
+  "report-depends-on": "Sõltub",
+  "report-blocked-chain": "Blokeeritud ahel",
   "report-share": "Osakaal %"
 }

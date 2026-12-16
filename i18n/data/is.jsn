@@ -3242,5 +3242,8 @@
   "report-average-age": "Meðalaldur (dagar)",
   "board-view-epic-progress": "Framvinda yfirverks",
   "board-view-activity-heatmap": "Virknihitakort",
+  "board-view-dependency-map": "Tengslakort",
+  "report-depends-on": "Háð",
+  "report-blocked-chain": "Lokuð keðja",
   "report-share": "Hlutdeild %"
 }

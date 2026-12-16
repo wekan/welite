@@ -3242,5 +3242,8 @@
   "report-average-age": "Âge moyen (jours)",
   "board-view-epic-progress": "Avancement de l'épique",
   "board-view-activity-heatmap": "Carte thermique d'activité",
+  "board-view-dependency-map": "Carte des dépendances",
+  "report-depends-on": "Dépend de",
+  "report-blocked-chain": "Chaîne bloquée",
   "report-share": "Part %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Etati media (jorna)",
   "board-view-epic-progress": "Avanzamentu di l'èpichi",
   "board-view-activity-heatmap": "Mappa di caluri di l'attività",
+  "board-view-dependency-map": "Mappa dî dipendenzi",
+  "report-depends-on": "Dipenni di",
+  "report-blocked-chain": "Catina di blocchi",
   "report-share": "Parti %"
 }

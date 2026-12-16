@@ -3242,5 +3242,8 @@
   "report-average-age": "Umri wa wastani (siku)",
   "board-view-epic-progress": "Maendeleo ya epiki",
   "board-view-activity-heatmap": "Ramani ya joto ya shughuli",
+  "board-view-dependency-map": "Ramani ya utegemezi",
+  "report-depends-on": "Inategemea",
+  "report-blocked-chain": "Mnyororo wa vizuizi",
   "report-share": "Sehemu %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Μέση ηλικία (ημέρες)",
   "board-view-epic-progress": "Πρόοδος έπους",
   "board-view-activity-heatmap": "Θερμικός χάρτης δραστηριότητας",
+  "board-view-dependency-map": "Χάρτης εξαρτήσεων",
+  "report-depends-on": "Εξαρτάται από",
+  "report-blocked-chain": "Αλυσίδα αποκλεισμού",
   "report-share": "Μερίδιο %"
 }

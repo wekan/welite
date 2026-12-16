@@ -3242,5 +3242,8 @@
   "report-average-age": "Età medja (jiem)",
   "board-view-epic-progress": "Progress tal-epiki",
   "board-view-activity-heatmap": "Mappa tas-sħana tal-attività",
+  "board-view-dependency-map": "Mappa tad-dipendenzi",
+  "report-depends-on": "Jiddependi minn",
+  "report-blocked-chain": "Katina mblukkata",
   "report-share": "Sehem %"
 }

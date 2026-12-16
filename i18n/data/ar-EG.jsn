@@ -3242,5 +3242,8 @@
   "report-average-age": "متوسط العمر (أيام)",
   "board-view-epic-progress": "تقدّم الملحمة",
   "board-view-activity-heatmap": "الخريطة الحرارية للنشاط",
+  "board-view-dependency-map": "خريطة التبعيات",
+  "report-depends-on": "يعتمد على",
+  "report-blocked-chain": "سلسلة محظورة",
   "report-share": "الحصة %"
 }

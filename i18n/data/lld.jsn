@@ -3242,5 +3242,8 @@
   "report-average-age": "Etè mesana (dis)",
   "board-view-epic-progress": "Andamënt dl epic",
   "board-view-activity-heatmap": "Mapa de calor dl'atività",
+  "board-view-dependency-map": "Mapa dla dipendenzes",
+  "report-depends-on": "Dipënd da",
+  "report-blocked-chain": "Cadëna blocheda",
   "report-share": "Pert %"
 }

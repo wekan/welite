@@ -3242,5 +3242,8 @@
   "report-average-age": "Emyaka egya wakati (ennaku)",
   "board-view-epic-progress": "Enkulaakulana ya epic",
   "board-view-activity-heatmap": "Maapu y'ebbugumu ly'emirimu",
+  "board-view-dependency-map": "Maapu y'ebyesigamiziddwa",
+  "report-depends-on": "Kyesigamye ku",
+  "report-blocked-chain": "Olujegere oluzibiddwa",
   "report-share": "Omugabo %"
 }

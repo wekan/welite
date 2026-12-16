@@ -3242,5 +3242,8 @@
   "report-average-age": "සාමාන්‍ය වයස (දින)",
   "board-view-epic-progress": "එපික් ප්‍රගතිය",
   "board-view-activity-heatmap": "ක්‍රියාකාරකම් තාප සිතියම",
+  "board-view-dependency-map": "පරායත්තතා සිතියම",
+  "report-depends-on": "රඳා පවතින්නේ",
+  "report-blocked-chain": "අවහිර දාමය",
   "report-share": "කොටස %"
 }

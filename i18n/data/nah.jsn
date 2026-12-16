@@ -3242,5 +3242,8 @@
   "report-average-age": "Huehueyiliztli tlanepantla (tonaltin)",
   "board-view-epic-progress": "Hueyi tequitl nehnemiliztli",
   "board-view-activity-heatmap": "Amatlacuilolli totonqui tequitl",
+  "board-view-dependency-map": "Amatlacuilolli tlaneltoquiliztin",
+  "report-depends-on": "Motlaneltoca ipan",
+  "report-blocked-chain": "Tlatzacualli mecatl",
   "report-share": "Itlahco %"
 }

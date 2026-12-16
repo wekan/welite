@@ -3242,5 +3242,8 @@
   "report-average-age": "ပျမ်းမျှ သက်တမ်း (ရက်)",
   "board-view-epic-progress": "အပိုင်းကြီး တိုးတက်မှု",
   "board-view-activity-heatmap": "လုပ်ဆောင်ချက် အပူမြေပုံ",
+  "board-view-dependency-map": "မှီခိုမှု မြေပုံ",
+  "report-depends-on": "ဤအရာအပေါ် မှီခို",
+  "report-blocked-chain": "ပိတ်ဆို့ထားသော ကွင်းဆက်",
   "report-share": "ဝေစု %"
 }

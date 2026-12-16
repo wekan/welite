@@ -3242,5 +3242,8 @@
   "report-average-age": "Просечна старост (денови)",
   "board-view-epic-progress": "Напредок на епот",
   "board-view-activity-heatmap": "Топлинска мапа на активност",
+  "board-view-dependency-map": "Мапа на зависности",
+  "report-depends-on": "Зависи од",
+  "report-blocked-chain": "Блокиран синџир",
   "report-share": "Удел %"
 }

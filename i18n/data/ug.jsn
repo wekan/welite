@@ -3242,5 +3242,8 @@
   "report-average-age": "ئوتتۇرىچە ياش (كۈن)",
   "board-view-epic-progress": "ئېپىك ئىلگىرىلىشى",
   "board-view-activity-heatmap": "پائالىيەت ئىسسىقلىق خەرىتىسى",
+  "board-view-dependency-map": "بېقىنمىلار خەرىتىسى",
+  "report-depends-on": "بېقىنىدۇ",
+  "report-blocked-chain": "توسۇلۇش زەنجىرى",
   "report-share": "ئۈلۈش %"
 }

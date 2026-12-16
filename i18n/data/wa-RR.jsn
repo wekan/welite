@@ -3242,5 +3242,8 @@
   "report-average-age": "Kasagaran nga edad (adlaw)",
   "board-view-epic-progress": "Progreso han epiko",
   "board-view-activity-heatmap": "Mapa han kainit han aktibidad",
+  "board-view-dependency-map": "Mapa han mga dependency",
+  "report-depends-on": "Nakasalalay ha",
+  "report-blocked-chain": "Kadena han pagbabag",
   "report-share": "Bahin %"
 }

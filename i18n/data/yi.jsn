@@ -3242,5 +3242,8 @@
   "report-average-age": "דורכשניטלעכער עלטער (טעג)",
   "board-view-epic-progress": "פּראָגרעס פֿון עפּיקס",
   "board-view-activity-heatmap": "היץ־מאַפּע פֿון טעטיקייט",
+  "board-view-dependency-map": "מאַפּע פֿון אָפּהענגיקייטן",
+  "report-depends-on": "הענגט אָפּ פֿון",
+  "report-blocked-chain": "בלאָקירונג־קייט",
   "report-share": "חלק %"
 }

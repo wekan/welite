@@ -3242,5 +3242,8 @@
   "report-average-age": "អាយុមធ្យម (ថ្ងៃ)",
   "board-view-epic-progress": "វឌ្ឍនភាពអេពិក",
   "board-view-activity-heatmap": "ផែនទីកម្ដៅសកម្មភាព",
+  "board-view-dependency-map": "ផែនទីភាពអាស្រ័យ",
+  "report-depends-on": "អាស្រ័យលើ",
+  "report-blocked-chain": "ខ្សែសង្វាក់ដែលបានរារាំង",
   "report-share": "ចំណែក %"
 }

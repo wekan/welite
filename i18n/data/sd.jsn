@@ -3242,5 +3242,8 @@
   "report-average-age": "سراسري عمر (ڏينهن)",
   "board-view-epic-progress": "ايپڪ جي اڳڀرائي",
   "board-view-activity-heatmap": "سرگرمي جو گرمي نقشو",
+  "board-view-dependency-map": "انحصار جو نقشو",
+  "report-depends-on": "انحصار ڪري ٿو",
+  "report-blocked-chain": "بندش جو سلسلو",
   "report-share": "حصو %"
 }

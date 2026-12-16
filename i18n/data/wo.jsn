@@ -3242,5 +3242,8 @@
   "report-average-age": "Mag gu yam (fan)",
   "board-view-epic-progress": "Xëpp ci liggéey yu mag yi",
   "board-view-activity-heatmap": "Kartu tàngaayu jëf yi",
+  "board-view-dependency-map": "Kartu wéeroo yi",
+  "report-depends-on": "Wéeroo ci",
+  "report-blocked-chain": "Càllalu tëj",
   "report-share": "Wàll %"
 }

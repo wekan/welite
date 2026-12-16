@@ -3242,5 +3242,8 @@
   "report-average-age": "Mosha mesatare (ditë)",
   "board-view-epic-progress": "Ecuria e epikëve",
   "board-view-activity-heatmap": "Harta e nxehtësisë së aktivitetit",
+  "board-view-dependency-map": "Harta e varësive",
+  "report-depends-on": "Varet nga",
+  "report-blocked-chain": "Zinxhiri i bllokimeve",
   "report-share": "Pjesa %"
 }

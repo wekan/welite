@@ -3242,5 +3242,8 @@
   "report-average-age": "सरासरी पिराय (दीस)",
   "board-view-epic-progress": "एपिक प्रगती",
   "board-view-activity-heatmap": "कृती हीटमॅप",
+  "board-view-dependency-map": "अवलंबन नकासो",
+  "report-depends-on": "हाचेर आदारून",
+  "report-blocked-chain": "आडायल्ली साखळी",
   "report-share": "वांटो %"
 }

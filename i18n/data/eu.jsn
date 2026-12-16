@@ -3242,5 +3242,8 @@
   "report-average-age": "Batez besteko adina (egunak)",
   "board-view-epic-progress": "Epikaren aurrerapena",
   "board-view-activity-heatmap": "Jardueraren bero-mapa",
+  "board-view-dependency-map": "Mendekotasunen mapa",
+  "report-depends-on": "Honen mende",
+  "report-blocked-chain": "Blokeatutako katea",
   "report-share": "Zatia %"
 }

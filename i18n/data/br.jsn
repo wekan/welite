@@ -3242,5 +3242,8 @@
   "report-average-age": "Oad keitat (devezhioù)",
   "board-view-epic-progress": "Araokadenn an epopee",
   "board-view-activity-heatmap": "Kartenn wrez an obererezh",
+  "board-view-dependency-map": "Kartenn an dalc'hioù",
+  "report-depends-on": "Dalc'het ouzh",
+  "report-blocked-chain": "Chadenn stanket",
   "report-share": "Lodenn %"
 }

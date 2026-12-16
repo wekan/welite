@@ -3242,5 +3242,8 @@
   "report-average-age": "सरासरी वय (दिवस)",
   "board-view-epic-progress": "एपिक प्रगती",
   "board-view-activity-heatmap": "क्रियाकलाप हीटमॅप",
+  "board-view-dependency-map": "अवलंबित्व नकाशा",
+  "report-depends-on": "यावर अवलंबून",
+  "report-blocked-chain": "अडवलेली साखळी",
   "report-share": "वाटा %"
 }

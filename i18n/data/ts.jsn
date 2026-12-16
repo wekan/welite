@@ -3242,5 +3242,8 @@
   "report-average-age": "Malembe ya xiviri (masiku)",
   "board-view-epic-progress": "Nhluvuko wa mintirho leyikulu",
   "board-view-activity-heatmap": "Mepe wa ku hisa wa migingiriko",
+  "board-view-dependency-map": "Mepe wa swiyimeleri",
+  "report-depends-on": "Swi titshege hi",
+  "report-blocked-chain": "Ketani ya swihingakanyo",
   "report-share": "Xiphemu %"
 }

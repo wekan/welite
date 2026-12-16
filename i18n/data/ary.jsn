@@ -3242,5 +3242,8 @@
   "report-average-age": "العمر المتوسط (أيام)",
   "board-view-epic-progress": "التقدم ديال الملحمة",
   "board-view-activity-heatmap": "الخريطة الحرارية ديال النشاط",
+  "board-view-dependency-map": "خريطة التبعيات",
+  "report-depends-on": "كيعتمد على",
+  "report-blocked-chain": "سلسلة مبلوكية",
   "report-share": "الحصة %"
 }

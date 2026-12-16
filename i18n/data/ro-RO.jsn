@@ -3242,5 +3242,8 @@
   "report-average-age": "Vechime medie (zile)",
   "board-view-epic-progress": "Progresul epicului",
   "board-view-activity-heatmap": "Hartă termică a activității",
+  "board-view-dependency-map": "Hartă a dependențelor",
+  "report-depends-on": "Depinde de",
+  "report-blocked-chain": "Lanț blocat",
   "report-share": "Pondere %"
 }

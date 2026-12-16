@@ -3242,5 +3242,8 @@
   "report-average-age": "평균 경과 기간(일)",
   "board-view-epic-progress": "에픽 진행",
   "board-view-activity-heatmap": "활동 히트맵",
+  "board-view-dependency-map": "종속성 맵",
+  "report-depends-on": "의존 대상",
+  "report-blocked-chain": "차단 체인",
   "report-share": "비율 %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Umurii giddugaleessaa (guyyaa)",
   "board-view-epic-progress": "Adeemsa epic",
   "board-view-activity-heatmap": "Kaartaa ho'a sochii",
+  "board-view-dependency-map": "Kaartaa hirkattummaa",
+  "report-depends-on": "Irratti hirkata",
+  "report-blocked-chain": "Sansalata cufame",
   "report-share": "Qooda %"
 }

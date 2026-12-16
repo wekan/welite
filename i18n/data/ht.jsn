@@ -3242,5 +3242,8 @@
   "report-average-age": "Laj mwayèn (jou)",
   "board-view-epic-progress": "Pwogrè epik",
   "board-view-activity-heatmap": "Kat chalè aktivite",
+  "board-view-dependency-map": "Kat depandans",
+  "report-depends-on": "Depann de",
+  "report-blocked-chain": "Chèn bloke",
   "report-share": "Pòsyon %"
 }

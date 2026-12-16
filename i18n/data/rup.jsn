@@ -3242,5 +3242,8 @@
   "report-average-age": "Etã di mesi (dzãli)",
   "board-view-epic-progress": "Cum mearzi epica",
   "board-view-activity-heatmap": "Hartã di cãldurã a activitatiljei",
+  "board-view-dependency-map": "Hartã di dependentsi",
+  "report-depends-on": "Dipindi di",
+  "report-blocked-chain": "Lantsu di blocari",
   "report-share": "Parti %"
 }

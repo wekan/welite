@@ -3242,5 +3242,8 @@
   "report-average-age": "Tuổi trung bình (ngày)",
   "board-view-epic-progress": "Tiến độ Epic",
   "board-view-activity-heatmap": "Bản đồ nhiệt hoạt động",
+  "board-view-dependency-map": "Bản đồ phụ thuộc",
+  "report-depends-on": "Phụ thuộc vào",
+  "report-blocked-chain": "Chuỗi bị chặn",
   "report-share": "Tỷ lệ %"
 }

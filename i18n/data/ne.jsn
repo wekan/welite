@@ -3242,5 +3242,8 @@
   "report-average-age": "औसत उमेर (दिन)",
   "board-view-epic-progress": "एपिक प्रगति",
   "board-view-activity-heatmap": "गतिविधि हिटम्याप",
+  "board-view-dependency-map": "निर्भरता नक्सा",
+  "report-depends-on": "यसमा निर्भर",
+  "report-blocked-chain": "अवरुद्ध शृङ्खला",
   "report-share": "हिस्सा %"
 }

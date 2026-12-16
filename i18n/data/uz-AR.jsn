@@ -3242,5 +3242,8 @@
   "report-average-age": "اورته‌چه یاش (کونلر)",
   "board-view-epic-progress": "اپیکلر ترقیاتی",
   "board-view-activity-heatmap": "فعاللیک ایسیقلیک خریطه‌سی",
+  "board-view-dependency-map": "باغلیقلیکلر خریطه‌سی",
+  "report-depends-on": "باغلیق",
+  "report-blocked-chain": "توسیش زنجیری",
   "report-share": "اولوش %"
 }

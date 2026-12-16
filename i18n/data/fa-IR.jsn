@@ -3242,5 +3242,8 @@
   "report-average-age": "میانگین سن (روز)",
   "board-view-epic-progress": "پیشرفت اپیک",
   "board-view-activity-heatmap": "نقشه حرارتی فعالیت",
+  "board-view-dependency-map": "نقشه وابستگی‌ها",
+  "report-depends-on": "وابسته به",
+  "report-blocked-chain": "زنجیره مسدود",
   "report-share": "سهم %"
 }

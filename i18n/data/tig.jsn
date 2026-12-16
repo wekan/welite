@@ -3242,5 +3242,8 @@
   "report-average-age": "ማእከላይ እድሜ (አምዕል)",
   "board-view-epic-progress": "ዐቦት ዓበይቲ ዕዮታት",
   "board-view-activity-heatmap": "ካርታ ሙቐት ንጥፈት",
+  "board-view-dependency-map": "ካርታ ጽግዕተኛታት",
+  "report-depends-on": "ይጽጋዕ ዲብ",
+  "report-blocked-chain": "ሰንሰለት ዕጋት",
   "report-share": "ብጽሒት %"
 }

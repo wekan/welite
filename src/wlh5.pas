@@ -1123,9 +1123,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..19] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..20] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8074,6 +8074,86 @@ begin
     Result[StrToInt(Row[0])][1+StrToInt(Row[1])]:=Row[2];
 end;
 
+function BoardDependencyRows(Db:TWLDb; const BoardId:string):TWLRows;
+type TEdge=record FromCard, ToCard, Next:Integer; Relation:string; end;
+var Cards, Links:TWLRows; Link, Row:TWLRow; Ids:TStringList;
+  Edges:array of TEdge; Heads, Depth:array of Integer; Visiting:array of Boolean;
+  I, Source, Target, Count, Level, MaxDepth:Integer;
+  function Chain(CardIndex:Integer):Integer;
+  var EdgeIndex, Destination:Integer;
+  begin
+    if Depth[CardIndex]>=0 then Exit(Depth[CardIndex]);
+    if Visiting[CardIndex] then Exit(0);
+    Visiting[CardIndex]:=True;
+    Result:=0;
+    EdgeIndex:=Heads[CardIndex];
+    while EdgeIndex>=0 do
+    begin
+      Destination:=Edges[EdgeIndex].ToCard;
+      if Cards[Destination][2]='open' then Result:=Max(Result,1+Chain(Destination));
+      EdgeIndex:=Edges[EdgeIndex].Next;
+    end;
+    Visiting[CardIndex]:=False;
+    Depth[CardIndex]:=Result;
+  end;
+begin
+  Cards:=Db.Query('SELECT id,title,CASE WHEN COALESCE(julianday(endAt),julianday(archivedAt)) '+
+    'IS NULL THEN ''open'' ELSE ''done'' END FROM cards WHERE boardId='+QuotedStr(BoardId)+
+    ' AND deletedAt IS NULL ORDER BY createdAt,id;');
+  Links:=Db.Query('SELECT d.cardId,d.targetCardId,d.type FROM card_dependencies d '+
+    'JOIN cards c ON c.id=d.cardId WHERE c.boardId='+QuotedStr(BoardId)+
+    ' AND c.deletedAt IS NULL ORDER BY c.createdAt,c.id,d.targetCardId,d.type;');
+  Ids:=TStringList.Create;
+  try
+    Ids.Sorted:=True;
+    Ids.CaseSensitive:=True;
+    SetLength(Heads,Length(Cards));
+    SetLength(Depth,Length(Cards));
+    SetLength(Visiting,Length(Cards));
+    for I:=0 to High(Cards) do
+    begin
+      Ids.AddObject(Cards[I][0],TObject(PtrInt(I)));
+      Heads[I]:=-1;
+      Depth[I]:=-1;
+    end;
+    SetLength(Edges,Length(Links));
+    Count:=0;
+    for Link in Links do
+    begin
+      I:=Ids.IndexOf(Link[1]);
+      if I<0 then Continue;
+      Target:=PtrInt(Ids.Objects[I]);
+      I:=Ids.IndexOf(Link[0]);
+      if I<0 then Continue;
+      Source:=PtrInt(Ids.Objects[I]);
+      Edges[Count].FromCard:=Source;
+      Edges[Count].ToCard:=Target;
+      Edges[Count].Relation:=Link[2];
+      Inc(Count);
+    end;
+    for I:=Count-1 downto 0 do
+    begin
+      Source:=Edges[I].FromCard;
+      Edges[I].Next:=Heads[Source];
+      Heads[Source]:=I;
+    end;
+    MaxDepth:=0;
+    for I:=0 to High(Cards) do
+      if (Cards[I][2]='open') and (Heads[I]>=0) then MaxDepth:=Max(MaxDepth,Chain(I));
+    Result:=nil;
+    for Level:=MaxDepth downto 0 do
+      for I:=0 to Count-1 do
+      begin
+        Source:=Edges[I].FromCard;
+        if (Cards[Source][2]<>'open') or (Depth[Source]<>Level) then Continue;
+        Target:=Edges[I].ToCard;
+        Row:=TWLRow.Create(Cards[Source][1],Edges[I].Relation,Cards[Target][1],Cards[Target][2],IntToStr(Level));
+        SetLength(Result,Length(Result)+1);
+        Result[High(Result)]:=Row;
+      end;
+  finally Ids.Free; end;
+end;
+
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
 var Value, Tail:string;
 begin
@@ -8083,6 +8163,7 @@ begin
       'FROM cards p JOIN cards c ON c.parentId=p.id AND c.boardId=p.boardId AND c.deletedAt IS NULL '+
       'WHERE p.boardId='+QuotedStr(BoardId)+' AND p.deletedAt IS NULL GROUP BY p.id,p.title) '+
       'SELECT title,total,done,total-done,round(100.0*done/total,1) AS percent FROM progress ORDER BY percent,id;'));
+  if Chart='dependencyMap' then Exit(BoardDependencyRows(Db,BoardId));
   Value:='SUM(created-resolved) OVER (ORDER BY week)+initial';
   if Chart='netFlow' then Value:='resolved-created';
   if Chart='averageAge' then
@@ -8128,7 +8209,8 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='epicProgress' then Result:=TWLRow.Create('card','subtasks','done','open','progress')
+  if Chart='dependencyMap' then Result:=TWLRow.Create('card','dependency-type','report-depends-on','status','report-blocked-chain')
+  else if Chart='epicProgress' then Result:=TWLRow.Create('card','subtasks','done','open','progress')
   else if Chart='averageAge' then Result:=TWLRow.Create('week','open','report-average-age')
   else if Chart='dueDatePerformance' then Result:=TWLRow.Create('week','report-on-time','report-late','report-no-due-date','report-average-days-late')
   else if Chart='throughputRun' then Result:=TWLRow.Create('week','done','report-median')
@@ -8150,7 +8232,7 @@ begin
 end;
 
 function BoardFlowView(Db:TWLDb; Words:TWLTranslator; const BoardId, View:string):string;
-var Rows:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Column,OnTime,Total,Cell:Integer; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
+var Rows:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
 begin
   Column:=1;
   First:=0;
@@ -8169,6 +8251,7 @@ begin
     if View='due-date-performance' then Chart:='dueDatePerformance';
     if View='average-age' then Chart:='averageAge';
     if View='epic-progress' then Chart:='epicProgress';
+    if View='dependency-map' then Chart:='dependencyMap';
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8178,7 +8261,7 @@ begin
     end
     else Rows:=BoardFlowRows(Db,BoardId,Chart);
     First:=Max(0,Length(Rows)-24);
-    if Chart='epicProgress' then
+    if MatchStr(Chart,['epicProgress','dependencyMap']) then
     begin
       Column:=4;
       First:=0;
@@ -8210,9 +8293,17 @@ begin
         end
         else Scale:=Max(Scale,Abs(StrToFloatDef(Rows[Index][Column],0,Fmt)));
     Result:=Result+'<ul class="weekly-flow-bars">';
-    for Index:=First to Min(High(Rows),First+23) do
+    Seen:=TStringList.Create;
+    try
+    for Index:=First to IfThen(Chart='dependencyMap',High(Rows),Min(High(Rows),First+23)) do
     begin
       Row:=Rows[Index];
+      if Chart='dependencyMap' then
+      begin
+        if Seen.IndexOf(Row[0])>=0 then Continue;
+        if Seen.Count=24 then Break;
+        Seen.Add(Row[0]);
+      end;
       Value:=Abs(StrToFloatDef(Row[Column],0,Fmt));
       Bar:=Row[Column];
       LabelText:=Row[0];
@@ -8234,6 +8325,7 @@ begin
       Result:=Result+'<li><span>'+E(LabelText+' '+Bar+IfThen(MatchStr(Chart,['dueDatePerformance','epicProgress']),'%',''))+'</span><meter min="0" max="'+FormatFloat('0.#',Scale,Fmt)+
         '" value="'+FormatFloat('0.#',Value,Fmt)+'" aria-hidden="true"></meter></li>';
     end;
+    finally Seen.Free; end;
     Result:=Result+'</ul>';
   end;
   Result:=Result+'<table class="stats-view-table chart-data-table"><thead><tr>';
@@ -8246,7 +8338,7 @@ begin
     for Cell:=0 to High(Row) do
     begin
       Header:=Row[Cell];
-      if Heatmap and (Cell=0) then Header:=Words.Text(Header,Header);
+      if (Heatmap and (Cell=0)) or ((Chart='dependencyMap') and (Cell=3)) then Header:=Words.Text(Header,Header);
       Result:=Result+'<td>'+E(Header)+'</td>';
     end;
     Result:=Result+'</tr>';
@@ -10269,7 +10361,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..19] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3,3,3,2,3);
+  const GroupOf:array[0..20] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3,3,3,2,3,3);
     GroupKeys:array[0..3] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum','board-view-group-overview');
     GroupLabels:array[0..3] of string=('Board','Calendar and time','Scrum','Overview');
   var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries:string; I,Group:Integer;
@@ -10403,7 +10495,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11234,7 +11326,10 @@ begin
       IfThen(FlowView and (SelectedView='epic-progress'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-activity-heatmap-view" href="'+ViewLink('activity-heatmap')+
       '"><i class="fa fa-th"></i> '+E(Words.Text('board-view-activity-heatmap','Activity Heatmap'))+
-      IfThen(FlowView and (SelectedView='activity-heatmap'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='activity-heatmap'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-dependency-map-view" href="'+ViewLink('dependency-map')+
+      '"><i class="fa fa-share-alt"></i> '+E(Words.Text('board-view-dependency-map','Dependency Map'))+
+      IfThen(FlowView and (SelectedView='dependency-map'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

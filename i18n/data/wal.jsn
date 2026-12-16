@@ -3242,5 +3242,8 @@
   "report-average-age": "Giddu laytta (gallassata)",
   "board-view-epic-progress": "Gita oosota diccaa",
   "board-view-activity-heatmap": "Oosuwaa mino kaarta",
+  "board-view-dependency-map": "Gaittettata kaarta",
+  "report-depends-on": "Gaittidi de'iyoogee",
+  "report-blocked-chain": "Diggettida sansalaa",
   "report-share": "Shaahuwaa %"
 }

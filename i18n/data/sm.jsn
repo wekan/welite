@@ -3242,5 +3242,8 @@
   "report-average-age": "Matua averesi (aso)",
   "board-view-epic-progress": "Alualu i luma o epika",
   "board-view-activity-heatmap": "Faafanua vevela o gaoioiga",
+  "board-view-dependency-map": "Faafanua o faalagolagoga",
+  "report-depends-on": "Faalagolago i",
+  "report-blocked-chain": "Filifili poloka",
   "report-share": "Vaega %"
 }

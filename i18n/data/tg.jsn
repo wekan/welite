@@ -3242,5 +3242,8 @@
   "report-average-age": "Синни миёна (рӯз)",
   "board-view-epic-progress": "Пешрафти эпикҳо",
   "board-view-activity-heatmap": "Харитаи гармии фаъолият",
+  "board-view-dependency-map": "Харитаи вобастагиҳо",
+  "report-depends-on": "Вобаста ба",
+  "report-blocked-chain": "Занҷири манъҳо",
   "report-share": "Ҳисса %"
 }

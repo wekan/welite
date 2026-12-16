@@ -3242,5 +3242,8 @@
   "report-average-age": "Орточо курак (күн)",
   "board-view-epic-progress": "Эпиктин жүрүшү",
   "board-view-activity-heatmap": "Активдүүлүктүн жылуулук картасы",
+  "board-view-dependency-map": "Көз карандылыктардын картасы",
+  "report-depends-on": "Көз каранды",
+  "report-blocked-chain": "Бөгөттөлгөн чынжыр",
   "report-share": "Үлүш %"
 }

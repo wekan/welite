@@ -3242,5 +3242,8 @@
   "report-average-age": "Vhukale ha vhukati (maḓuvha)",
   "board-view-epic-progress": "Mvelaphanḓa ya mishumo mihulwane",
   "board-view-activity-heatmap": "Mapa wa mufhiso wa nyito",
+  "board-view-dependency-map": "Mapa wa zwiḓitiki",
+  "report-depends-on": "Zwi ḓitika nga",
+  "report-blocked-chain": "Tshaini ya u thivhela",
   "report-share": "Tshipiḓa %"
 }

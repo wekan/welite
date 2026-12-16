@@ -3242,5 +3242,8 @@
   "report-average-age": "Oos kres (dydhyow)",
   "board-view-epic-progress": "Avons epek",
   "board-view-activity-heatmap": "Mappa toemder gwrians",
+  "board-view-dependency-map": "Mappa omgemmysow",
+  "report-depends-on": "Ow kregi war",
+  "report-blocked-chain": "Kadon lettys",
   "report-share": "Rann %"
 }

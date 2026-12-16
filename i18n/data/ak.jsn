@@ -3242,5 +3242,8 @@
   "report-average-age": "Mfeɛ dodow mfinimfini (nna)",
   "board-view-epic-progress": "Epic nkɔso",
   "board-view-activity-heatmap": "Dwumadi ho ɔhyew mfonini",
+  "board-view-dependency-map": "Agyinae ho asase mfonini",
+  "report-depends-on": "Gyina so",
+  "report-blocked-chain": "Nkɔnsɔnkɔnsɔn a asiw",
   "report-share": "Kyɛfa %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Средна възраст (дни)",
   "board-view-epic-progress": "Напредък на епика",
   "board-view-activity-heatmap": "Топлинна карта на активността",
+  "board-view-dependency-map": "Карта на зависимостите",
+  "report-depends-on": "Зависи от",
+  "report-blocked-chain": "Блокирана верига",
   "report-share": "Дял %"
 }

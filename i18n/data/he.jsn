@@ -3242,5 +3242,8 @@
   "report-average-age": "גיל ממוצע (ימים)",
   "board-view-epic-progress": "התקדמות אפיק",
   "board-view-activity-heatmap": "מפת חום של פעילות",
+  "board-view-dependency-map": "מפת תלויות",
+  "report-depends-on": "תלוי ב",
+  "report-blocked-chain": "שרשרת חסומה",
   "report-share": "נתח %"
 }

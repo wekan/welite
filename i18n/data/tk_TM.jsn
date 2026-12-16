@@ -3242,5 +3242,8 @@
   "report-average-age": "Ortaça ýaş (günler)",
   "board-view-epic-progress": "Epikleriň ösüşi",
   "board-view-activity-heatmap": "Işjeňligiň ýylylyk kartasy",
+  "board-view-dependency-map": "Baglylyklar kartasy",
+  "report-depends-on": "Bagly",
+  "report-blocked-chain": "Petikleme zynjyry",
   "report-share": "Paý %"
 }

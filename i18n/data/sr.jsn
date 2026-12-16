@@ -3242,5 +3242,8 @@
   "report-average-age": "Просечна старост (дана)",
   "board-view-epic-progress": "Напредак великих целина",
   "board-view-activity-heatmap": "Топлотна мапа активности",
+  "board-view-dependency-map": "Мапа повезаних картица",
+  "report-depends-on": "Зависи од",
+  "report-blocked-chain": "Ланац блокада",
   "report-share": "Удео %"
 }

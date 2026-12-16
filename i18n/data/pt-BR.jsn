@@ -3242,5 +3242,8 @@
   "report-average-age": "Idade média (dias)",
   "board-view-epic-progress": "Progresso do épico",
   "board-view-activity-heatmap": "Mapa de calor da atividade",
+  "board-view-dependency-map": "Mapa de dependências",
+  "report-depends-on": "Depende de",
+  "report-blocked-chain": "Cadeia bloqueada",
   "report-share": "Participação %"
 }

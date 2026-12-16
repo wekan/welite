@@ -3242,5 +3242,8 @@
   "report-average-age": "اوسط عمر (دن)",
   "board-view-epic-progress": "ایپک کی پیش رفت",
   "board-view-activity-heatmap": "سرگرمی کا حرارتی نقشہ",
+  "board-view-dependency-map": "انحصارات کا نقشہ",
+  "report-depends-on": "انحصار ہے",
+  "report-blocked-chain": "رکاوٹ کا سلسلہ",
   "report-share": "حصہ %"
 }

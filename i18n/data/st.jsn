@@ -3265,5 +3265,8 @@
   "report-average-age": "Dilemo tsa karolelano (matsatsi)",
   "board-view-epic-progress": "Kgatelopele ya mesebetsi e meholo",
   "board-view-activity-heatmap": "Mmapa wa mocheso wa diketso",
+  "board-view-dependency-map": "Mmapa wa dikamano",
+  "report-depends-on": "E itshetlehile ka",
+  "report-blocked-chain": "Ketane ya ho thibela",
   "report-share": "Karolo %"
 }

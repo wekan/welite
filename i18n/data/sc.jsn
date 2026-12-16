@@ -3242,5 +3242,8 @@
   "report-average-age": "Edade mèdia (dies)",
   "board-view-epic-progress": "Avantzamentu de sas èpicas",
   "board-view-activity-heatmap": "Mapa de calore de s'atividade",
+  "board-view-dependency-map": "Mapa de sas dipendèntzias",
+  "report-depends-on": "Dipendet dae",
+  "report-blocked-chain": "Cadena de blocos",
   "report-share": "Cuota %"
 }

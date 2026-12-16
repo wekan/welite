@@ -3242,5 +3242,8 @@
   "report-average-age": "منځنۍ عمر (ورځې)",
   "board-view-epic-progress": "د ایپیک پرمختګ",
   "board-view-activity-heatmap": "د فعالیت تودوخې نقشه",
+  "board-view-dependency-map": "د اړتیاوو نقشه",
+  "report-depends-on": "پرې تړلی دی",
+  "report-blocked-chain": "بند شوی ځنځیر",
   "report-share": "برخه %"
 }

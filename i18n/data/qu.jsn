@@ -3242,5 +3242,8 @@
   "report-average-age": "Chawpi watan (p'unchawkuna)",
   "board-view-epic-progress": "Hatun ruwaypa ñawpaqman puriynin",
   "board-view-activity-heatmap": "Ruway q'uñi mapa",
+  "board-view-dependency-map": "Hapipakuy mapa",
+  "report-depends-on": "Hapipakun",
+  "report-blocked-chain": "Hark'asqa watana",
   "report-share": "Rak'i %"
 }

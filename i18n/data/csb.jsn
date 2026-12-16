@@ -3242,5 +3242,8 @@
   "report-average-age": "Westrzédny wiek (dni)",
   "board-view-epic-progress": "Pòstãp epiczi",
   "board-view-activity-heatmap": "Cepłowô mapa aktiwnotë",
+  "board-view-dependency-map": "Mapa zanôleżnotów",
+  "report-depends-on": "Zanôleżi òd",
+  "report-blocked-chain": "Zablokòwónô kètka",
   "report-share": "Dzél %"
 }

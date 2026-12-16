@@ -3242,5 +3242,8 @@
   "report-average-age": "Ortalama yaş (gün)",
   "board-view-epic-progress": "Epik İlerlemesi",
   "board-view-activity-heatmap": "Etkinlik Isı Haritası",
+  "board-view-dependency-map": "Bağımlılık Haritası",
+  "report-depends-on": "Bağlı olduğu",
+  "report-blocked-chain": "Engelleme zinciri",
   "report-share": "Pay %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Vegliadetgna media (dis)",
   "board-view-epic-progress": "Progress da l'epic",
   "board-view-activity-heatmap": "Charta da chalur da l'activitad",
+  "board-view-dependency-map": "Charta da las dependenzas",
+  "report-depends-on": "Dependa da",
+  "report-blocked-chain": "Chadaina bloccada",
   "report-share": "Part %"
 }

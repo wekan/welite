@@ -3242,5 +3242,8 @@
   "report-average-age": "Durchschnittsalter (Tage)",
   "board-view-epic-progress": "Epic-Fortschritt",
   "board-view-activity-heatmap": "Aktivitäts-Heatmap",
+  "board-view-dependency-map": "Abhängigkeitskarte",
+  "report-depends-on": "Hängt ab von",
+  "report-blocked-chain": "Blockierte Kette",
   "report-share": "Anteil %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Atge mejan (jorns)",
   "board-view-epic-progress": "Progression de l'epic",
   "board-view-activity-heatmap": "Mapa de calor de l'activitat",
+  "board-view-dependency-map": "Mapa de las dependéncias",
+  "report-depends-on": "Depend de",
+  "report-blocked-chain": "Cadena blocada",
   "report-share": "Part %"
 }

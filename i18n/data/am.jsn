@@ -3242,5 +3242,8 @@
   "report-average-age": "አማካይ ዕድሜ (ቀናት)",
   "board-view-epic-progress": "የኤፒክ ሂደት",
   "board-view-activity-heatmap": "የእንቅስቃሴ ሙቀት ካርታ",
+  "board-view-dependency-map": "የጥገኞች ካርታ",
+  "report-depends-on": "ጥገኛ በ",
+  "report-blocked-chain": "የታገደ ሰንሰለት",
   "report-share": "ድርሻ %"
 }

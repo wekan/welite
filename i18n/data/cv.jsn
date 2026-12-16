@@ -3242,5 +3242,8 @@
   "report-average-age": "Вӑтам ӳсӗм (кун)",
   "board-view-epic-progress": "Эпик малалла кайни",
   "board-view-activity-heatmap": "Ӗҫлӗх ӑшӑ карти",
+  "board-view-dependency-map": "Ҫыхӑнулӑхсен карти",
+  "report-depends-on": "Ҫыхӑннӑ",
+  "report-blocked-chain": "Чарӑннӑ сӑнчӑр",
   "report-share": "Пай %"
 }

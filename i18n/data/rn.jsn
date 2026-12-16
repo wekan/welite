@@ -3242,5 +3242,8 @@
   "report-average-age": "Imyaka mpuzandengo (iminsi)",
   "board-view-epic-progress": "Iterambere rya epic",
   "board-view-activity-heatmap": "Ikarata y'ubushuhe bw'ibikorwa",
+  "board-view-dependency-map": "Ikarata y'amasano",
+  "report-depends-on": "Bivana na",
+  "report-blocked-chain": "Uruhererekane ruhagaritswe",
   "report-share": "Umugabane %"
 }

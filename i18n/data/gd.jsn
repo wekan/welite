@@ -3242,5 +3242,8 @@
   "report-average-age": "Aois chuibheasach (làithean)",
   "board-view-epic-progress": "Adhartas epic",
   "board-view-activity-heatmap": "Mapa-teasa gnìomhachd",
+  "board-view-dependency-map": "Mapa eisimeileachd",
+  "report-depends-on": "An eisimeil air",
+  "report-blocked-chain": "Slabhraidh bacte",
   "report-share": "Cuibhreann %"
 }

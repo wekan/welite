@@ -3242,5 +3242,8 @@
   "report-average-age": "சராசரி வயது (நாள்கள்)",
   "board-view-epic-progress": "எபிக் முன்னேற்றம்",
   "board-view-activity-heatmap": "செயல்பாட்டு வெப்ப வரைபடம்",
+  "board-view-dependency-map": "சார்பு வரைபடம்",
+  "report-depends-on": "சார்ந்திருப்பது",
+  "report-blocked-chain": "தடை சங்கிலி",
   "report-share": "பங்கு %"
 }

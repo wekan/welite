@@ -3242,5 +3242,8 @@
   "report-average-age": "اوسط عمر (دۄہ)",
   "board-view-epic-progress": "ایپک پیش رفت",
   "board-view-activity-heatmap": "سرگرمی ہیٹ میپ",
+  "board-view-dependency-map": "انحصار نقشہ",
+  "report-depends-on": "اتھ پیٹھ منحصر",
+  "report-blocked-chain": "بند زنجیر",
   "report-share": "حصہٕ %"
 }

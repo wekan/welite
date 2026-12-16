@@ -3242,5 +3242,8 @@
   "report-average-age": "औसत उमिर (दिन)",
   "board-view-epic-progress": "एपिक प्रगति",
   "board-view-activity-heatmap": "गतिविधि हीटमैप",
+  "board-view-dependency-map": "निर्भरता नक्शा",
+  "report-depends-on": "पर निर्भर",
+  "report-blocked-chain": "रुकल कड़ी",
   "report-share": "हिस्सा %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Gemiddelde leeftijd (dagen)",
   "board-view-epic-progress": "Voortgang epic",
   "board-view-activity-heatmap": "Activiteiten-heatmap",
+  "board-view-dependency-map": "Afhankelijkhedenkaart",
+  "report-depends-on": "Afhankelijk van",
+  "report-blocked-chain": "Geblokkeerde keten",
   "report-share": "Aandeel %"
 }

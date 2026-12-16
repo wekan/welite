@@ -3242,5 +3242,8 @@
   "report-average-age": "Taypi maranaka (urunaka)",
   "board-view-epic-progress": "Jach'a lurawin nayrar sartawipa",
   "board-view-activity-heatmap": "Lurawinak junt'u mapa",
+  "board-view-dependency-map": "Ch'ikt'awinak mapa",
+  "report-depends-on": "Ukat ch'ikt'ata",
+  "report-blocked-chain": "Jark'at ch'ikt'awi",
   "report-share": "Chiqa %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Průměrné stáří (dny)",
   "board-view-epic-progress": "Průběh eposu",
   "board-view-activity-heatmap": "Teplotní mapa aktivity",
+  "board-view-dependency-map": "Mapa závislostí",
+  "report-depends-on": "Závisí na",
+  "report-blocked-chain": "Řetězec blokací",
   "report-share": "Podíl %"
 }

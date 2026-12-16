@@ -3242,5 +3242,8 @@
   "report-average-age": "Postrzedni wiek (dni)",
   "board-view-epic-progress": "Postęp epikōw",
   "board-view-activity-heatmap": "Mapa cieplnŏ aktywności",
+  "board-view-dependency-map": "Mapa zależności",
+  "report-depends-on": "Zależy ôd",
+  "report-blocked-chain": "Łańcuch blokad",
   "report-share": "Tajla %"
 }

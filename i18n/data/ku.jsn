@@ -3242,5 +3242,8 @@
   "report-average-age": "Temenê navîn (roj)",
   "board-view-epic-progress": "Pêşveçûna epîkê",
   "board-view-activity-heatmap": "Nexşeya germahiya çalakiyê",
+  "board-view-dependency-map": "Nexşeya girêdayîbûnê",
+  "report-depends-on": "Girêdayî ye bi",
+  "report-blocked-chain": "Zincîra astengkirî",
   "report-share": "Par %"
 }

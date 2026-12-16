@@ -3242,5 +3242,8 @@
   "report-average-age": "Prosječna starost (dani)",
   "board-view-epic-progress": "Napredak epika",
   "board-view-activity-heatmap": "Toplotna mapa aktivnosti",
+  "board-view-dependency-map": "Mapa ovisnosti",
+  "report-depends-on": "Ovisi o",
+  "report-blocked-chain": "Blokirani lanac",
   "report-share": "Udio %"
 }

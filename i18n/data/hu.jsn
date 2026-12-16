@@ -3242,5 +3242,8 @@
   "report-average-age": "Átlagéletkor (nap)",
   "board-view-epic-progress": "Epic előrehaladása",
   "board-view-activity-heatmap": "Aktivitási hőtérkép",
+  "board-view-dependency-map": "Függőségi térkép",
+  "report-depends-on": "Függ ettől",
+  "report-blocked-chain": "Blokkolt lánc",
   "report-share": "Arány %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Yabaki ni loma (siga)",
   "board-view-epic-progress": "Toso ni Epic",
   "board-view-activity-heatmap": "Mape katakata ni cakacaka",
+  "board-view-dependency-map": "Mape ni veivakararavi",
+  "report-depends-on": "Vakararavi ki na",
+  "report-blocked-chain": "Sinucodo tarovi",
   "report-share": "Tiki %"
 }

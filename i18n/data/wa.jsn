@@ -3242,5 +3242,8 @@
   "report-average-age": "Adje moyén (djoûs)",
   "board-view-epic-progress": "Avançmint des epikes",
   "board-view-activity-heatmap": "Mape di tchåleur des activités",
+  "board-view-dependency-map": "Mape des dependances",
+  "report-depends-on": "Dipind di",
+  "report-blocked-chain": "Tchinne di blocaedjes",
   "report-share": "Pårt %"
 }

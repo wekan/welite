@@ -3242,5 +3242,8 @@
   "report-average-age": "Уртаса йәш (көн)",
   "board-view-epic-progress": "Эпик алға китеше",
   "board-view-activity-heatmap": "Эшмәкәрлек йылылыҡ картаһы",
+  "board-view-dependency-map": "Бәйлелектәр картаһы",
+  "report-depends-on": "Бәйле",
+  "report-blocked-chain": "Блокланған сылбыр",
   "report-share": "Өлөш %"
 }

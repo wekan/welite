@@ -3242,5 +3242,8 @@
   "report-average-age": "Oed cyfartalog (dyddiau)",
   "board-view-epic-progress": "Cynnydd epig",
   "board-view-activity-heatmap": "Map gwres gweithgarwch",
+  "board-view-dependency-map": "Map dibyniaethau",
+  "report-depends-on": "Yn dibynnu ar",
+  "report-blocked-chain": "Cadwyn wedi'i rhwystro",
   "report-share": "Cyfran %"
 }

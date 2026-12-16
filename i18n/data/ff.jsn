@@ -3242,5 +3242,8 @@
   "report-average-age": "Duuɓi hakkunde (ñalɗi)",
   "board-view-epic-progress": "Yahdu Epik",
   "board-view-activity-heatmap": "Karte wulnde golle",
+  "board-view-dependency-map": "Karte jokkondire",
+  "report-depends-on": "Ina jokki e",
+  "report-blocked-chain": "Joɓɓinde haɗaande",
   "report-share": "Geɗal %"
 }

@@ -3242,5 +3242,8 @@
   "report-average-age": "Średni wiek (dni)",
   "board-view-epic-progress": "Postęp epiki",
   "board-view-activity-heatmap": "Mapa cieplna aktywności",
+  "board-view-dependency-map": "Mapa zależności",
+  "report-depends-on": "Zależy od",
+  "report-blocked-chain": "Zablokowany łańcuch",
   "report-share": "Udział %"
 }

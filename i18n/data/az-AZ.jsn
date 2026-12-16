@@ -3242,5 +3242,8 @@
   "report-average-age": "Orta yaş (gün)",
   "board-view-epic-progress": "Epik tərəqqisi",
   "board-view-activity-heatmap": "Fəaliyyət istilik xəritəsi",
+  "board-view-dependency-map": "Asılılıqlar xəritəsi",
+  "report-depends-on": "Asılıdır",
+  "report-blocked-chain": "Bloklanmış zəncir",
   "report-share": "Pay %"
 }

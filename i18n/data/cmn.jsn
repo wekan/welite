@@ -3242,5 +3242,8 @@
   "report-average-age": "平均存续时间（天）",
   "board-view-epic-progress": "史诗进度",
   "board-view-activity-heatmap": "活动热力图",
+  "board-view-dependency-map": "依赖关系图",
+  "report-depends-on": "依赖于",
+  "report-blocked-chain": "阻塞链",
   "report-share": "占比 %"
 }
