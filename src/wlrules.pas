@@ -2251,8 +2251,45 @@ begin
       Result:=Result+#10+Row[3]+': '+Row[2];
 end;
 
+function RuleMailCustomFields(Db:TWLDb;const A:TActivity;Admin:Boolean):string;
+var Field:TWLRow; Items:TJSONData;
+  procedure Add(const LabelText,Value:string);
+  begin
+    if Value<>'' then Result:=Result+#10+LabelText+': '+Value;
+  end;
+begin
+  Result:='';
+  for Field in Db.Query('SELECT f.name,CASE f.type '+
+    'WHEN ''dropdown'' THEN COALESCE((SELECT d.name FROM custom_field_dropdown_items d WHERE d.customFieldId=f.id AND d.id=v.value),v.value) '+
+    'WHEN ''dropdownMultiSelect'' THEN (SELECT group_concat(name,'', '') FROM (SELECT COALESCE(d.name,j.value) AS name '+
+    'FROM json_each(CASE WHEN json_valid(v.value) THEN v.value ELSE ''[]'' END) j '+
+    'LEFT JOIN custom_field_dropdown_items d ON d.customFieldId=f.id AND d.id=j.value WHERE j.type=''text'' ORDER BY j.key)) '+
+    'WHEN ''currency'' THEN CASE WHEN v.value IS NOT NULL THEN trim(v.value||'' ''||COALESCE(f.currencyCode,'''')) END '+
+    'WHEN ''checkbox'' THEN CASE lower(CAST(v.value AS TEXT)) WHEN ''1'' THEN ''true'' WHEN ''true'' THEN ''true'' '+
+    'WHEN ''0'' THEN ''false'' WHEN ''false'' THEN ''false'' END '+
+    'WHEN ''date'' THEN CASE WHEN CAST(v.value AS TEXT) GLOB ''????-??-??*'' THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',v.value) '+
+    'WHEN json_valid(v.value) THEN CASE WHEN json_type(v.value) IN (''integer'',''real'') '+
+    'THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',CAST(v.value AS REAL)/1000,''unixepoch'') END END '+
+    'ELSE v.value END,f.type,f.stringtemplateFormat,f.stringtemplateSeparator FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
+    'JOIN custom_field_boards b ON b.customFieldId=f.id WHERE v.cardId='+Q(A.CardId)+' AND b.boardId='+Q(A.BoardId)+
+    IfThen(Admin,'',' AND COALESCE(f.adminOnly,0)=0')+
+    ' AND f.type IN (''text'',''number'',''dropdown'',''dropdownMultiSelect'',''currency'',''checkbox'',''date'',''stringtemplate'') ORDER BY f.sort IS NULL,f.sort,f.name,f.id;') do
+  begin
+    if Field[2]<>'stringtemplate' then Add(Field[0],Field[1])
+    else
+    begin
+      Items:=nil;
+      try
+        try Items:=GetJSON(Field[1]); except end;
+        if Items is TJSONArray then
+          Add(Field[0],RenderStringTemplate(Db,A.BoardId,A.CardId,Field[3],Field[4],TJSONArray(Items)));
+      finally Items.Free; end;
+    end;
+  end;
+end;
+
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList; Admin:Boolean):string;
-var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Items:TJSONData; Notes:TJSONArray; Note:TJSONObject; Title:string;
+var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Notes:TJSONArray; Note:TJSONObject; Title:string;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
   PeopleFields:array[0..3] of string=('members','assignees','requesters','assigners');
   DateNames:array[0..7] of string=('Received','Start','Due','End','Created','Modified','Archived at','Last activity');
@@ -2293,33 +2330,7 @@ begin
         ' AND c.boardId='+Q(A.BoardId)+' AND j.type=''text''')+') ORDER BY u.id);');
     if Length(People)=1 then Add(PeopleNames[I],People[0][0]);
   end;
-  for Field in Db.Query('SELECT f.name,CASE f.type '+
-    'WHEN ''dropdown'' THEN COALESCE((SELECT d.name FROM custom_field_dropdown_items d WHERE d.customFieldId=f.id AND d.id=v.value),v.value) '+
-    'WHEN ''dropdownMultiSelect'' THEN (SELECT group_concat(name,'', '') FROM (SELECT COALESCE(d.name,j.value) AS name '+
-    'FROM json_each(CASE WHEN json_valid(v.value) THEN v.value ELSE ''[]'' END) j '+
-    'LEFT JOIN custom_field_dropdown_items d ON d.customFieldId=f.id AND d.id=j.value WHERE j.type=''text'' ORDER BY j.key)) '+
-    'WHEN ''currency'' THEN CASE WHEN v.value IS NOT NULL THEN trim(v.value||'' ''||COALESCE(f.currencyCode,'''')) END '+
-    'WHEN ''checkbox'' THEN CASE lower(CAST(v.value AS TEXT)) WHEN ''1'' THEN ''true'' WHEN ''true'' THEN ''true'' '+
-    'WHEN ''0'' THEN ''false'' WHEN ''false'' THEN ''false'' END '+
-    'WHEN ''date'' THEN CASE WHEN CAST(v.value AS TEXT) GLOB ''????-??-??*'' THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',v.value) '+
-    'WHEN json_valid(v.value) THEN CASE WHEN json_type(v.value) IN (''integer'',''real'') '+
-    'THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',CAST(v.value AS REAL)/1000,''unixepoch'') END END '+
-    'ELSE v.value END,f.type,f.stringtemplateFormat,f.stringtemplateSeparator FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
-    'JOIN custom_field_boards b ON b.customFieldId=f.id WHERE v.cardId='+Q(A.CardId)+' AND b.boardId='+Q(A.BoardId)+
-    IfThen(Admin,'',' AND COALESCE(f.adminOnly,0)=0')+
-    ' AND f.type IN (''text'',''number'',''dropdown'',''dropdownMultiSelect'',''currency'',''checkbox'',''date'',''stringtemplate'') ORDER BY f.sort IS NULL,f.sort,f.name,f.id;') do
-  begin
-    if Field[2]<>'stringtemplate' then Add(Field[0],Field[1])
-    else
-    begin
-      Items:=nil;
-      try
-        try Items:=GetJSON(Field[1]); except end;
-        if Items is TJSONArray then
-          Add(Field[0],RenderStringTemplate(Db,A.BoardId,A.CardId,Field[3],Field[4],TJSONArray(Items)));
-      finally Items.Free; end;
-    end;
-  end;
+  Result:=Result+RuleMailCustomFields(Db,A,Admin);
 
   for Field in Db.Query('SELECT CASE collection.key WHEN ''stickers'' THEN ''Sticker'' ELSE ''Location'' END,'+
     '(SELECT group_concat(text,'', '') FROM (SELECT CASE f.type WHEN ''true'' THEN ''true'' WHEN ''false'' THEN ''false'' ELSE f.value END AS text '+
@@ -2645,8 +2656,8 @@ begin
 end;
 
 procedure QueueRuleEmail(const T:TWLTenant; const Trigger:TActivity; Act:TJSONObject);
-var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations,FieldPolicy:string;
-  Job:TJSONObject; Stamp:Int64; DetailsAdmin:Boolean;
+var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations,FieldPolicy,LocalFieldPolicy:string;
+  Job:TJSONObject; Stamp:Int64; DetailsAdmin,LocalAdmin,HasLocalFields:Boolean;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
   begin
@@ -2655,16 +2666,16 @@ var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,Ad
       'WHERE '+Scope+' GROUP BY u.id ORDER BY u.id;') do
       if Row[0]<>'' then Result:=Result+IfThen(Result<>'',',','')+Row[0];
   end;
-  function SourceBoardAdminSql:string;
+  function SourceBoardAdminSql(const Card:TActivity):string;
   begin
-    Result:='EXISTS(SELECT 1 FROM board_members WHERE boardId='+Q(A.BoardId)+' AND userId='+Q(A.UserId)+
+    Result:='EXISTS(SELECT 1 FROM board_members WHERE boardId='+Q(Card.BoardId)+' AND userId='+Q(Card.UserId)+
       ' AND isActive=1 AND isAdmin=1)';
   end;
-  function FieldPolicySql:string;
+  function FieldPolicySql(const Card:TActivity):string;
   begin
     Result:='(SELECT json_group_array(json_array(id,adminOnly)) FROM ('+
       'SELECT f.id,f.adminOnly FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
-      'WHERE b.boardId='+Q(A.BoardId)+' ORDER BY f.id))';
+      'WHERE b.boardId='+Q(Card.BoardId)+' ORDER BY f.id))';
   end;
 
 begin
@@ -2687,13 +2698,13 @@ begin
     Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
     Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
       Vars.Values['description']+#10+'Link: '+Link;
-    BoardVoting:=''; Relations:=''; DetailsAdmin:=False;
+    BoardVoting:=''; Relations:=''; DetailsAdmin:=False; HasLocalFields:=False;
     if Act.Get('includeCardDetails',False) then
     begin
       BoardVoting:=RuleMailVoting(Db,A,LinkedBoard);
       if LinkedBoard='' then
       begin
-        BoardRows:=Db.Query('SELECT '+SourceBoardAdminSql+','+FieldPolicySql+';');
+        BoardRows:=Db.Query('SELECT '+SourceBoardAdminSql(A)+','+FieldPolicySql(A)+';');
         if Length(BoardRows)<>1 then Exit;
         DetailsAdmin:=BoardRows[0][0]='1';
         FieldPolicy:=BoardRows[0][1];
@@ -2704,7 +2715,19 @@ begin
       if (A.CardId<>Trigger.CardId) or (LinkedBoard<>'') then
       begin
         Discussion:=RuleMailLocalDetails(Db,Trigger);
-        if Discussion<>'' then Body:=Body+#10#10+Discussion;
+        if Discussion<>'' then
+        begin
+          Body:=Body+#10#10+Discussion;
+          if LinkedBoard<>'' then
+          begin
+            BoardRows:=Db.Query('SELECT '+SourceBoardAdminSql(Trigger)+','+FieldPolicySql(Trigger)+';');
+            if Length(BoardRows)<>1 then Exit;
+            LocalAdmin:=BoardRows[0][0]='1';
+            LocalFieldPolicy:=BoardRows[0][1];
+            HasLocalFields:=True;
+            Body:=Body+RuleMailCustomFields(Db,Trigger,LocalAdmin);
+          end;
+        end;
       end;
       if not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
     end;
@@ -2762,8 +2785,12 @@ begin
            ((LinkedBoard<>'') or (RuleMailRelations(Db,A)=Relations)))) then
       begin
         if (LinkedBoard='') and Act.Get('includeCardDetails',False) then
-          Sql:='SELECT CASE WHEN '+SourceBoardAdminSql+'='+IfThen(DetailsAdmin,'1','0')+
-            ' AND '+FieldPolicySql+'='+Q(FieldPolicy)+' THEN 1 ELSE json(''Rules email field visibility changed'') END; '+Sql;
+          Sql:='SELECT CASE WHEN '+SourceBoardAdminSql(A)+'='+IfThen(DetailsAdmin,'1','0')+
+            ' AND '+FieldPolicySql(A)+'='+Q(FieldPolicy)+' THEN 1 ELSE json(''Rules email field visibility changed'') END; '+Sql;
+        if HasLocalFields then
+          Sql:='SELECT CASE WHEN '+SourceBoardAdminSql(Trigger)+'='+IfThen(LocalAdmin,'1','0')+
+            ' AND '+FieldPolicySql(Trigger)+'='+Q(LocalFieldPolicy)+
+            ' THEN 1 ELSE json(''Rules email local field visibility changed'') END; '+Sql;
         if Files<>nil then Sql:=RuleMailAttachmentGuard(Db,A,FileRows)+Sql;
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
       end;
