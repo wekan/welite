@@ -6908,7 +6908,17 @@ begin
   Result:=True;
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled:string):Integer;
+function GithubReleasesSelected(Source:TJSONObject):Boolean;
+var Fields:TJSONData; I:Integer;
+begin
+  Fields:=Source.Find('fields');
+  if Fields is TJSONArray then
+    for I:=0 to Fields.Count-1 do
+      if Fields.Items[I].AsString='releases' then Exit(True);
+  Result:=False;
+end;
+
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases:string):Integer;
 var I,Slash:Integer;
     Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
     Doc,Credential,Fields,Source:TJSONObject;
@@ -6963,6 +6973,7 @@ begin
       Fields.Add('syncSource',Source);
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title','description']));
+      if Releases='true' then Source.Arrays['fields'].Add('releases');
       UpdateSql:=UpdateDocSql(Db,'lists',ListId,Fields,'{}');
     finally Fields.Free; end;
     // Compare the entire original list inside the transaction before replacing it.
@@ -6981,14 +6992,46 @@ begin
 end;
 
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach:string; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState:string; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
     Matches:TWLRows;
     Baseline,Snapshot,Conflicts,Reply:TJSONObject;
     Duplicates:TJSONArray;
-    Selected:Boolean;
+    Selected,Plan:Boolean;
+    ReleaseId,ReleaseSql,ReleaseTable,ReleaseRaw:string;
+    function MergeRelease(Card,Last,Changes:TJSONObject):Boolean;
+    var Old,Local:TJSONData; Scrum:TJSONObject; Next,Remote:TJSONArray;
+        Previous,Single:string; J:Integer;
+    begin
+      Old:=Last.Find('releases');
+      Previous:='';
+      if (Old is TJSONArray) and (Old.Count>0) then Previous:=Old.Items[0].AsString;
+      if Previous=ReleaseId then Exit(False);
+      Remote:=TJSONArray.Create;
+      if ReleaseId<>'' then Remote.Add(ReleaseId);
+      Last.Delete('releases');
+      Last.Add('releases',Remote);
+      if Card.Find('scrum') is TJSONObject then Scrum:=Card.Objects['scrum'].Clone as TJSONObject
+      else Scrum:=TJSONObject.Create;
+      Next:=TJSONArray.Create;
+      Single:=Scrum.Get('releaseId','');
+      if (Single<>'') and (Single<>Previous) and (Single<>ReleaseId) then Next.Add(Single);
+      Local:=Scrum.Find('releaseIds');
+      if Local is TJSONArray then
+        for J:=0 to Local.Count-1 do
+          if (Local.Items[J].AsString<>Previous) and (Local.Items[J].AsString<>ReleaseId) and
+             (Local.Items[J].AsString<>Single) then Next.Add(Local.Items[J].AsString);
+      if (ReleaseId<>'') and (Next.Count<100) then Next.Add(ReleaseId);
+      Scrum.Delete('releaseIds');
+      Scrum.Delete('releaseId');
+      Scrum.Add('releaseIds',Next);
+      if Next.Count>0 then Scrum.Add('releaseId',Next.Items[0].AsString);
+      Changes.Add('scrum',Scrum);
+      Changes.Add('scrumRevision',Card.Get('scrumRevision',0)+1);
+      Result:=True;
+    end;
     function MergeText(const Field,Incoming:string):Boolean;
     var Local,Previous,Choice:string;
     begin
@@ -7023,10 +7066,44 @@ begin
       Doc.Get('archived',False) or ((Doc.Get('swimlaneId','')<>'') and (Doc.Get('swimlaneId','')<>Lane)) or
       not (Doc.Find('syncSource') is TJSONObject) then Exit(409);
     Source:=Doc.Objects['syncSource'];
+    Plan:=GithubReleasesSelected(Source) and (MilestoneId<>'');
     if (Source.Get('type','')<>'github') or not Source.Get('publicRepository',False) or
       not Source.Get('enabled',True) or (Source.Get('projectKey','')<>Project) or
       (Source.Get('filterId','')<>FilterId) then Exit(409);
   finally Doc.Free; end;
+  ReleaseId:='';
+  ReleaseSql:='';
+  if Plan then
+  begin
+    Doc:=GetJSON(SharedDocument(Db,'boards',BoardId)) as TJSONObject;
+    try Plan:=(Doc.Find('scrum') is TJSONObject) and Doc.Objects['scrum'].Get('enabled',False);
+    finally Doc.Free; end;
+  end;
+  if Plan and (MilestoneId<>'none') then
+  begin
+    if (Length(MilestoneId)>16) or (MilestoneId[1]='0') or (Trim(MilestoneName)='') or
+       (Length(MilestoneName)>1024) then Exit(400);
+    for I:=1 to Length(MilestoneId) do if not (MilestoneId[I] in ['0'..'9']) then Exit(400);
+    if not EnsureSharedCollection(Db,'scrumReleases') or
+      not CollectionTable(Db,'scrumReleases',ReleaseRaw,ReleaseTable) then Exit(500);
+    Matches:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id'') FROM '+ReleaseTable+
+      ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
+      ' AND json_extract(_ferretdb_sjson,''$.provenance.system'')=''github'''+
+      ' AND json_extract(_ferretdb_sjson,''$.provenance.projectId'')=''https://api.github.com'''+
+      ' AND json_extract(_ferretdb_sjson,''$.provenance.recordId'')='+QuotedStr(MilestoneId));
+    if Length(Matches)>0 then ReleaseId:=Matches[0][0]
+    else
+    begin
+      ReleaseId:='sync-release-'+Copy(Sha256Hex('["'+StringToJSONString(BoardId)+
+        '","release","github","https://api.github.com","'+MilestoneId+'"]'),1,24);
+      Doc:=TJSONObject.Create(['_id',ReleaseId,'boardId',BoardId,'name',Trim(MilestoneName),
+        'notes','','state',IfThen(MilestoneState='closed','released','planned')]);
+      try
+        Doc.Add('provenance',TJSONObject.Create(['system','github','projectId','https://api.github.com','recordId',MilestoneId]));
+        ReleaseSql:=InsertDocSql(Db,'scrumReleases',Doc,'{}');
+      finally Doc.Free; end;
+    end;
+  end;
   Key:='["github","https://api.github.com","'+Project+'"]';
   Scope:='json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
     ' AND json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
@@ -7037,6 +7114,7 @@ begin
   Fields:=TJSONObject.Create(['syncExternalId',Number,'syncSourceType','github','syncSourceKey',Key]);
   try
     Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
+    if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
     Patch:='wl_sjson(json_patch(wl_plain(json(_ferretdb_sjson)),'+QuotedStr(Fields.AsJSON)+
       '),json(_ferretdb_sjson),''{}'')';
   finally Fields.Free; end;
@@ -7120,6 +7198,7 @@ begin
           Conflicts.Free;
           Snapshot.Free;
         end;
+        if Plan then MergeRelease(Doc,Baseline,Fields);
         if (Fields.Count=0) and (Review='') then
         begin
           Db.Exec('ROLLBACK;');
@@ -7133,7 +7212,7 @@ begin
         Doc.Free;
       end;
     end;
-    if not Db.Exec(Sql+'COMMIT;') then Exit(500);
+    if not Db.Exec(ReleaseSql+Sql+'COMMIT;') then Exit(500);
     Result:=204;
   finally
     if (Result<>204) and (Result<>205) then Db.Exec('ROLLBACK;');
@@ -11394,7 +11473,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
         Exit;
       end;
       with TJSONObject(Source) do
-        Result := '<span hidden class="js-sync-source" data-filter="' +
+        Result := '<span hidden class="js-sync-source" data-releases="' +
+          IfThen(GithubReleasesSelected(TJSONObject(Source)),'true','false') + '" data-filter="' +
           HtmlAttr(Get('filterId','')) + '" data-public="' +
           IfThen(Get('publicRepository',False),'true','false') + '" data-revision="' +
           HtmlAttr(TJSONObject(Doc).Get('syncRevision','')) + '" data-type="' + HtmlAttr(Get('type','')) +
@@ -12449,6 +12529,8 @@ begin
         '<label>' + E(Words.Text('vcs-milestones','Milestones')) +
         ' #<input class="js-list-sync-filter-id" name="filterId" inputmode="numeric" maxlength="16" ' +
         'pattern="[1-9][0-9]{0,15}" placeholder="' + HtmlAttr(Words.Text('predicate-all','All')) + '"></label>' +
+        '<label><input class="js-toggle-sync-field" data-field="releases" name="releases" type="checkbox"> ' +
+        E(Words.Text('scrum-releases','Releases and increments')) + '</label>' +
         '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
         '</label><button class="primary" type="submit">' + E(Words.Text('save','Save')) +
         '</button><input class="js-github-preview" type="button" value="' + HtmlAttr(Words.Text('preview','Preview')) +
@@ -21607,11 +21689,12 @@ begin
       with Request.ContentFields do
         Code := ImportGithubIssue(T.Db,S.UserId,BoardId,Values['list'],Values['lane'],Values['revision'],
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
-          Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],Error)
+          Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],
+          Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'])
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'])
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if (Code=409) and (Error<>'') then
