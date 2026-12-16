@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "No ye en o mapa",
+  "map-view-place-hint": "Arrociega una tarcheta sobre o mapa, u triga-la y dimpués fe clic en o puesto que li corresponde.",
+  "map-view-all-placed": "Todas as tarchetas son en o mapa.",
   "board-view-map": "Mapa",
   "map-view-empty": "Iste tablero encara no tiene una imachen de mapa. Un administrador d'o tablero en puede puyar una — un plano, un mapa d'o puesto u un dibuixo — y dimpués se podrán colocar as tarchetas sobre ell.",
   "filter-preset-choose": "Trigar filtros alzaus",

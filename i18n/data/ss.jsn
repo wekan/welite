@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Akekho ebalaveni",
+  "map-view-place-hint": "Dvosela likhadi ebalaveni, noma ulikhetse bese uchofoza lapho kufanele libe khona.",
+  "map-view-all-placed": "Onkhe emakhadi asebalaveni.",
   "board-view-map": "Libalave",
   "map-view-empty": "Lelibhodi alinaso sitfombe selibalave kwanyalo. Umphatsi welibhodi angalayisha sitfombe — liplani lesitezi, libalave lendzawo noma umdvwebo — bese emakhadi abekwa kuso.",
   "filter-preset-choose": "Khetsa tihlungi letigciniwe",

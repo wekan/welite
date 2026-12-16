@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Pa sou plan an",
+  "map-view-place-hint": "Trennen yon kat sou plan an, oswa chwazi li epi klike kote li dwe ye a.",
+  "map-view-all-placed": "Tout kat yo sou plan an.",
   "board-view-map": "Plan",
   "map-view-empty": "Tablo sa a poko gen imaj plan. Yon administratè tablo a ka voye youn — yon plan etaj, yon plan sit oswa yon desen — epi apre sa ou ka mete kat yo sou li.",
   "filter-preset-choose": "Chwazi filtè anrejistre",

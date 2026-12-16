@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Niy ma na mapie",
+  "map-view-place-hint": "Przeciōng karta na mapa abo ôbier jōm i kliknij tam, kaj mŏ być.",
+  "map-view-all-placed": "Kożdŏ karta je na mapie.",
   "board-view-map": "Mapa",
   "map-view-empty": "Ta tabula niy mŏ jeszcze ôbrŏzka mapy. Administratōr tabule może wgrać ôbrŏzek — plan piyńtra, mapa terenu abo rysōnek — a potym idzie na nim rozmieścić karty.",
   "filter-preset-choose": "Ôbier zapisane filtry",

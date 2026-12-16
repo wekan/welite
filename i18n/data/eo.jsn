@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Ne sur la mapo",
+  "map-view-place-hint": "Trenu karton sur la mapon, aŭ elektu ĝin kaj poste alklaku ĝian lokon.",
+  "map-view-all-placed": "Ĉiu karto estas sur la mapo.",
   "board-view-map": "Mapo",
   "map-view-empty": "Ĉi tiu tabulo ankoraŭ ne havas mapbildon. Tabula administranto povas alŝuti bildon — etaĝoplanon, lokmapon aŭ desegnon — kaj poste la kartoj povas esti metitaj sur ĝin.",
   "filter-preset-choose": "Elekti konservitajn filtrilojn",

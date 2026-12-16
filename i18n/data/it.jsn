@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Non sulla mappa",
+  "map-view-place-hint": "Trascina una scheda sulla mappa oppure selezionala e fai clic nel punto desiderato.",
+  "map-view-all-placed": "Tutte le schede sono sulla mappa.",
   "board-view-map": "Mappa",
   "map-view-empty": "Questa bacheca non ha ancora un’immagine della mappa. Un amministratore della bacheca può caricare una planimetria, una mappa del luogo o un disegno, su cui sarà poi possibile posizionare le schede.",
   "filter-preset-choose": "Scegli filtri salvati",

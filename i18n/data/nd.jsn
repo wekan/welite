@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Kawakho kumephu",
+  "map-view-place-hint": "Donsela ikhadi kumephu, kumbe ulikhethe ubusuchofoza lapho okufanele libe khona.",
+  "map-view-all-placed": "Wonke amakhadi akumephu.",
   "board-view-map": "Imephu",
   "map-view-empty": "Ibhodi le ayikabi lesithombe semephu. Umphathi webhodi angalayisha isithombe — ipulani yesitezi, imephu yendawo kumbe umdwebo — besekufakwa amakhadi phezu kwaso.",
   "filter-preset-choose": "Khetha izihlungi ezilondoloziweyo",

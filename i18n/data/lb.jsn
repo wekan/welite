@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Net op der Kaart",
+  "map-view-place-hint": "Zitt eng Kaart op de Plang, oder wielt se aus a klickt duerno op déi Plaz, wou se higehéiert.",
+  "map-view-all-placed": "All Kaart ass um Plang.",
   "board-view-map": "Kaartesiicht",
   "map-view-empty": "Dës Tafel huet nach kee Kaartebild. En Tafeladministrateur kann eent eroplueden – e Grondrëss, e Lageplang oder eng Zeechnung – an d’Kaarte kënnen duerno drop placéiert ginn.",
   "filter-preset-choose": "Gespäichert Filteren auswielen",

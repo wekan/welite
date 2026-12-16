@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Níl ar an léarscáil",
+  "map-view-place-hint": "Tarraing cárta ar an léarscáil, nó roghnaigh é agus ansin cliceáil san áit a mbaineann sé.",
+  "map-view-all-placed": "Tá gach cárta ar an léarscáil.",
   "board-view-map": "Léarscáil",
   "map-view-empty": "Níl íomhá léarscáile ag an gclár seo fós. Is féidir le riarthóir cláir ceann a uaslódáil - plean urláir, léarscáil láithreáin nó líníocht - agus is féidir na cártaí a chur uirthi ansin.",
   "filter-preset-choose": "Roghnaigh scagairí sábháilte",

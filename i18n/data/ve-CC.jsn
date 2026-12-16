@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "No le xe su la mapa",
+  "map-view-place-hint": "Stràsina na scheda su la mapa, o sélessionela e dopo fa clic dove che la ga da star.",
+  "map-view-all-placed": "Tute le schede le xe su la mapa.",
   "board-view-map": "Mapa",
   "map-view-empty": "Sta bacheca no ga ancora na imàjine de mapa. Un aministrador de la bacheca el pol cargar na imàjine — na pianta de un piano, na mapa de un posto o un disegno — e dopo se pol métarghe sora le schede.",
   "filter-preset-choose": "Sieli i filtri salvai",

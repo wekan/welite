@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Fora do mapa",
+  "map-view-place-hint": "Arraste um cartão para o mapa ou selecione-o e clique onde deve ficar.",
+  "map-view-all-placed": "Todos os cartões estão no mapa.",
   "board-view-map": "Mapa",
   "map-view-empty": "Este quadro ainda não tem uma imagem de mapa. Um administrador do quadro pode carregar uma planta, um mapa do local ou um desenho, sobre o qual se podem depois colocar os cartões.",
   "filter-preset-choose": "Escolher filtros guardados",

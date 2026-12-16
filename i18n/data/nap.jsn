@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nun sta ncopp'â mappa",
+  "map-view-place-hint": "Trascina na carta ncopp'â mappa, o scegliela e doppo clicca addò adda stà.",
+  "map-view-all-placed": "Ogne carta sta ncopp'â mappa.",
   "board-view-map": "Mappa",
   "map-view-empty": "Sta tavula nun tene ancora n'immaggine 'e mappa. N'amministratore d'a tavula ne pò caricà una — na pianta, na mappa d''o posto o nu disegno — e doppo 'e carte se ponno mettere ncoppa.",
   "filter-preset-choose": "Sceglie filtre sarvate",

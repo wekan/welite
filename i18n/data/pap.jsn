@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "No ta riba e mapa",
+  "map-view-place-hint": "Rastra un karchi riba e mapa, òf skohe e karchi i despues klik kaminda e mester ta.",
+  "map-view-all-placed": "Tur karchi ta riba e mapa.",
   "board-view-map": "Mapa",
   "map-view-empty": "E tabla aki no tin un imágen di mapa ainda. Un administrador di e tabla por karga un imágen — un plano di piso, un mapa di tereno òf un dibuho — i despues por pone e karchinan riba dje.",
   "filter-preset-choose": "Skohe filtronan wardá",

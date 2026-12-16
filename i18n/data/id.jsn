@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Belum ada di peta",
+  "map-view-place-hint": "Seret kartu ke peta, atau pilih kartu lalu klik lokasi penempatannya.",
+  "map-view-all-placed": "Semua kartu ada di peta.",
   "board-view-map": "Peta",
   "map-view-empty": "Papan ini belum memiliki gambar peta. Administrator papan dapat mengunggah denah lantai, peta lokasi, atau gambar, lalu kartu dapat ditempatkan di atasnya.",
   "filter-preset-choose": "Pilih filter tersimpan",

@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "No su kaed",
+  "map-view-place-hint": "Tränolöd kadi sui kaed, u välolöd oni e poso välolöd me musaparat topi, kö on muton binön.",
+  "map-view-all-placed": "Kads valik binons su kaed.",
   "board-view-map": "Kaed",
   "map-view-empty": "Tab at no labon nog magodi kaeda. Guvan taba kanon löpükön magodi — plani teada, kaedi topa u däsinoti — e poso kads kanons papladön su on.",
   "filter-preset-choose": "Välolös filütis pedakipöl",

@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Ntari ku ikarita y'ahantu",
+  "map-view-place-hint": "Kurura ikarita y'umurimo uyishyire ku ikarita y'ahantu, cyangwa uyihitemo hanyuma ukande aho igomba kujya.",
+  "map-view-all-placed": "Amakarita y'imirimo yose ari ku ikarita y'ahantu.",
   "board-view-map": "Ikarita y'ahantu",
   "map-view-empty": "Iki kibaho ntikiragira ishusho y'ikarita y'ahantu. Umuyobozi w'ikibaho ashobora gushyiraho ishusho — igishushanyo cy'igorofa, ikarita y'ahantu cyangwa igishushanyo — hanyuma amakarita y'imirimo akayishyirwaho.",
   "filter-preset-choose": "Hitamo muyunguruzi zabitswe",

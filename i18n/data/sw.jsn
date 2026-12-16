@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Haipo kwenye ramani",
+  "map-view-place-hint": "Buruta kadi hadi kwenye ramani, au ichague kisha ubofye mahali inapopaswa kuwa.",
+  "map-view-all-placed": "Kila kadi ipo kwenye ramani.",
   "board-view-map": "Ramani",
   "map-view-empty": "Bodi hii bado haina picha ya ramani. Msimamizi wa bodi anaweza kupakia picha moja — mchoro wa mpangilio wa sakafu, ramani ya eneo au mchoro mwingine — kisha kadi zinaweza kuwekwa juu yake.",
   "filter-preset-choose": "Chagua vichujio vilivyohifadhiwa",

@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Sa'aa misiliya bolla de'enaageeta",
+  "map-view-place-hint": "Kaardiya sa'aa misiliya bollan goochcha, woy a doorada hegaappe guyyiyan a wottiyo sohuwaa maawusiyaa qulfiyan doora.",
+  "map-view-all-placed": "Kaarddeti ubbay sa'aa misiliya bolla de'oosona.",
   "board-view-map": "Sa'aa misiliya",
   "map-view-empty": "Ha bookkiyan sa'aa misiliya ha''i gakkanaashin baawa. Bookkiyaa alaafiyayn misiliya — keettaa kifiletu misiliya, sa'aa misiliya woy waaddida misiliya — kessidi yeddanawu danddayees; hegaappe guyyiyan kaarddeta a bolla wottanawu danddayettees.",
   "filter-preset-choose": "Naagettida piltterata doora",

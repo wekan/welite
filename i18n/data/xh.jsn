@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Akakho kwimephu",
+  "map-view-place-hint": "Tsala ikhadi ulise kwimephu, okanye ulikhethe uze ucofe apho limele libe khona.",
+  "map-view-all-placed": "Onke amakhadi akwimephu.",
   "board-view-map": "Imephu",
   "map-view-empty": "Le bhodi ayikabi nawo umfanekiso wemephu. Umlawuli webhodi angalayisha umfanekiso — iplani yomgangatho, imephu yendawo okanye umzobo — aze amakhadi abekwe kuwo.",
   "filter-preset-choose": "Khetha izihluzi ezigciniweyo",

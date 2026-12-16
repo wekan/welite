@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Inte på kartan",
+  "map-view-place-hint": "Dra ett kort till kartan eller välj det och klicka sedan där det ska placeras.",
+  "map-view-all-placed": "Alla kort finns på kartan.",
   "board-view-map": "Karta",
   "map-view-empty": "Den här tavlan har ingen kartbild ännu. En taveladministratör kan ladda upp en planritning, en områdeskarta eller en teckning, och sedan kan korten placeras på den.",
   "filter-preset-choose": "Välj sparade filter",

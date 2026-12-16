@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Ol i no stap long mep",
+  "map-view-place-hint": "Pulim wanpela kat i go long mep, o makim em na bihain klik long hap em i mas stap long en.",
+  "map-view-all-placed": "Olgeta kat i stap long mep.",
   "board-view-map": "Mep",
   "map-view-empty": "Dispela bot i no gat piksa bilong mep yet. Wanpela admin bilong bot inap aplodim wanpela piksa — plen bilong ol rum long wan floa, mep bilong wanpela hap o wanpela droing — na bihain ol kat inap stap antap long en.",
   "filter-preset-choose": "Makim ol filta yu seivim",

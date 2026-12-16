@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Oli no stap long map",
+  "map-view-place-hint": "Pulum wan kad i go long map, o jusum hem mo afta klik long ples we hem i mas stap long hem.",
+  "map-view-all-placed": "Evri kad i stap long map.",
   "board-view-map": "Map blong ples",
   "map-view-empty": "Bod ia i no gat pikja blong map yet. Wan admin blong bod i save aplodem wan pikja — plan blong ol rum long wan floa, map blong wan ples o wan droing — mo afta yu save putum ol kad long hem.",
   "filter-preset-choose": "Jusum ol filta we yu sevem",

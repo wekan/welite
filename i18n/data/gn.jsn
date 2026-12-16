@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Ndaipóri yvyra'angápe",
+  "map-view-place-hint": "Embotyryry peteĩ kuatia'i yvyra'anga ári, térã eiporavo ha upéi ejopy hendaguãme.",
+  "map-view-all-placed": "Opaite kuatia'i oĩ yvyra'angápe.",
   "board-view-map": "Yvyra'anga",
   "map-view-empty": "Ko tembiapo rendápe ne'ĩra oĩ yvyra'anga ra'anga. Tembiapo renda sãmbyhyhára ikatu ohupi peteĩ ta'anga — óga koty ñemohenda ra'anga, peteĩ tenda yvyra'anga térã ta'anga ojejapóva po rupive — ha upéi ikatu oñemoĩ kuatia'ikuéra hi'ári.",
   "filter-preset-choose": "Eiporavo mba'embogua oñeñongatúva",

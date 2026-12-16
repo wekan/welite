@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "ʻOku ʻikai ʻi he mape",
+  "map-view-place-hint": "Toho ha kaati ki he mape, pe fili ia pea toki lomiʻi ʻa e feituʻu ʻoku totonu ke tuʻu ai.",
+  "map-view-all-placed": "ʻOku ʻi he mape ʻa e ngaahi kaati kotoa.",
   "board-view-map": "Mape",
   "map-view-empty": "ʻOku teʻeki ai ha fakatātā ʻo ha mape ʻi he papa ni. ʻE lava ʻe ha pule ʻo e papa ʻo feʻaveaki hake ha fakatātā — ko ha palani ʻo e faliki, ha mape ʻo ha feituʻu pe ha tā fakatātā — pea toki lava ke fokotuʻu ʻa e ngaahi kaati ki ai.",
   "filter-preset-choose": "Fili ʻa e ngaahi meʻasivi kuo tauhi",

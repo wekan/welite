@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nun ta nel mapa",
+  "map-view-place-hint": "Arrastra una tarxeta al mapa, o escuéyila y dempués calca onde tenga de tar.",
+  "map-view-all-placed": "Toles tarxetes tán nel mapa.",
   "board-view-map": "Mapa",
   "map-view-empty": "Esti tableru entá nun tien una imaxe de mapa. Un alministrador del tableru pue xubir una —un planu, un mapa del llugar o un dibuxu— y dempués puen asitiase les tarxetes enriba.",
   "filter-preset-choose": "Escoyer filtros guardaos",

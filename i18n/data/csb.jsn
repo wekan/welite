@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nie na mapie",
+  "map-view-place-hint": "Przecygni kôrtã na mapã abò wëbierzë jã i klikni tam, gdze mô bëc.",
+  "map-view-all-placed": "Kòżdô kôrta je na mapie.",
   "board-view-map": "Mapa",
   "map-view-empty": "Na tôfla ni mô jesz òbrôzka mapë. Administrator tôflë mòże wgrac òbrôzk — plan piãtra, plan placu abò rësënk — a téj mòżna na nim ùmiescëc kôrtë.",
   "filter-preset-choose": "Wëbierzë zapisóné filtrë",

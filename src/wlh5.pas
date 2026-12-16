@@ -7656,35 +7656,65 @@ begin
   end;
 end;
 
-function BoardMap(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,FilterCond:string):string;
-var Rows:TWLRows; Row:TWLRow; ImageId,X,Y:string; Format:TFormatSettings;
-  function Coordinate(const Value:string;out Css:string):Boolean;
-  var N:Double;
-  begin
-    Result:=TryStrToFloat(Value,N,Format) and not IsNan(N) and not IsInfinite(N);
-    if Result then Css:=FloatToStr(Max(0.0,Min(100.0,N)),Format);
-  end;
+function MapCoordinate(const Value:string;out Css:string):Boolean;
+var N:Double; Format:TFormatSettings;
 begin
-  Result:='<div class="map-view js-map-view nodragscroll">';
+  Format:=DefaultFormatSettings;
+  Format.DecimalSeparator:='.';
+  Result:=TryStrToFloat(Value,N,Format) and not IsNan(N) and not IsInfinite(N);
+  if Result then Css:=FloatToStr(Max(0.0,Min(100.0,N)),Format);
+end;
+
+function SaveMapPosition(Db:TWLDb;const UserId,BoardId,CardId,RawX,RawY:string;out Error:string):Integer;
+var X,Y,Scope:string;
+begin
+  if not BoardCanWrite(Db,UserId,BoardId) then
+  begin Error:='Board access forbidden'; Exit(403); end;
+  if not MapCoordinate(RawX,X) or not MapCoordinate(RawY,Y) then
+  begin Error:='Invalid map position'; Exit(400); end;
+  Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL';
+  if Length(Db.Query('SELECT 1 FROM cards WHERE '+Scope+';'))<>1 then
+  begin Error:='Card not found'; Exit(404); end;
+  if not Db.Exec('UPDATE cards SET extra_json=json_set(extra_json,''$.mapX'','+X+',''$.mapY'','+Y+') WHERE '+Scope+';') then
+  begin Error:='Could not save map position'; Exit(500); end;
+  Error:=''; Result:=204;
+end;
+
+function BoardMap(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,FilterCond:string; Writable:Boolean):string;
+var Rows:TWLRows; Row:TWLRow; ImageId,X,Y,Unplaced,PositionUrl:string;
+begin
+  Result:='<div class="map-view js-map-view nodragscroll"><p class="js-map-status" role="status"></p>';
   Rows:=Db.Query('SELECT json_extract(settings_json,''$.mapImageAttachmentId'') FROM boards WHERE id='+QuotedStr(BoardId)+';');
   if (Length(Rows)=0) or (Rows[0][0]='') then
     Exit(Result+'<div class="map-view-empty"><p>'+E(Words.Text('map-view-empty','This board has no map image yet. A board admin can upload one - a floor plan, a site map or a drawing - and the cards can then be placed on it.'))+'</p></div></div>');
   ImageId:=Rows[0][0];
-  Result:=Result+'<div class="map-view-canvas" style="position:relative;width:fit-content;max-width:100%">'+
+  Result:=Result+'<div class="map-view-canvas js-map-canvas" style="position:relative;width:fit-content;max-width:100%">'+
     '<img class="map-view-image" draggable="false" style="display:block;max-width:100%" src="/cdn/storage/attachments/'+
     HtmlAttr(HTTPEncode(ImageId))+'" alt="'+HtmlAttr(Words.Text('board-view-map','Map'))+'">';
-  Format:=DefaultFormatSettings;
-  Format.DecimalSeparator:='.';
   Rows:=Db.Query('SELECT c.id,c.title,json_extract(c.extra_json,''$.mapX''),json_extract(c.extra_json,''$.mapY'') FROM cards c '+
     'JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId AND l.archived=0 AND l.deletedAt IS NULL '+
     'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId AND sw.archived=0 WHERE c.boardId='+
     QuotedStr(BoardId)+' AND c.archived=0 AND c.deletedAt IS NULL'+FilterCond+' ORDER BY c.sort,c.id;');
+  Unplaced:='';
   for Row in Rows do
-    if Coordinate(Row[2],X) and Coordinate(Row[3],Y) then
-      Result:=Result+'<a class="map-view-marker js-map-marker" draggable="false" data-card-id="'+HtmlAttr(Row[0])+
-        '" href="'+HtmlAttr(Route+'/'+HTTPEncode(Row[0]))+'" style="position:absolute;left:'+X+'%;top:'+Y+
-        '%;transform:translate(-50%,-50%)">'+E(Row[1])+'</a>';
-  Result:=Result+'</div></div>';
+  begin
+    PositionUrl:='/b/'+HTTPEncode(BoardId)+'/cards/'+HTTPEncode(Row[0])+'/map-position';
+    if MapCoordinate(Row[2],X) and MapCoordinate(Row[3],Y) then
+      Result:=Result+'<a class="map-view-marker js-map-marker" draggable="'+IfThen(Writable,'true','false')+
+        '" data-card-id="'+HtmlAttr(Row[0])+'"'+IfThen(Writable,' data-map-position="'+HtmlAttr(PositionUrl)+'"','')+
+        ' href="'+HtmlAttr(Route+'/'+HTTPEncode(Row[0]))+'" style="position:absolute;left:'+X+'%;top:'+Y+
+        '%;transform:translate(-50%,-50%)">'+E(Row[1])+'</a>'
+    else if Writable then
+      Unplaced:=Unplaced+'<li><button type="button" class="js-map-unplaced" draggable="true" data-map-position="'+
+        HtmlAttr(PositionUrl)+'">'+E(Row[1])+'</button></li>';
+  end;
+  Result:=Result+'</div>';
+  if Writable then
+    Result:=Result+'<aside class="map-view-side"><h3>'+E(Words.Text('map-view-unplaced','Not on the map'))+
+      '</h3><p class="quiet">'+IfThen(Unplaced='',E(Words.Text('map-view-all-placed','Every card is on the map.')),
+      E(Words.Text('map-view-place-hint','Drag a card onto the map, or choose it and then click where it belongs.')))+
+      '</p>'+IfThen(Unplaced='','','<ul>'+Unplaced+'</ul>')+'</aside>';
+  Result:=Result+'</div>';
 end;
 
 function BoardCalendarMode(Db: TWLDb; Words: TWLTranslator; const BoardId, Slug, FilterCond: string): string;
@@ -10126,7 +10156,7 @@ begin
   Canvas := '';
   if Velocity or ProductBacklog then SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,S.UserId,SettingsAttr);
   if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond,S.UserId,Query,Writable)
-  else if MapView then Canvas:=BoardMap(Db,Words,BoardId,Route,FilterCond)
+  else if MapView then Canvas:=BoardMap(Db,Words,BoardId,Route,FilterCond,Writable)
   else if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
@@ -19774,6 +19804,7 @@ begin
   else if (n = 3) and (P[2] = 'members') then Action := 'add-member'
   else if (n = 5) and (P[2] = 'members') then Action := 'remove-member'
   else if n = 3 then Action := 'add-card'
+  else if (n = 5) and (P[4] = 'map-position') then Action := 'map-position'
   else if (n = 5) and (P[4] = 'title') then Action := 'rename-card'
   else if (n = 5) and (P[4] = 'color') then Action := 'color-card'
   else if (n = 6) and (P[4] = 'flow') then Action := 'set-card-flow'
@@ -19825,6 +19856,15 @@ begin
   if not (ResolveTenant(Request, T) and TenantOpen(T)) then Exit;
   if not Html5User(T.Db, Request, S) then Exit;
   Result := True;
+  if Action = 'map-position' then
+  begin
+    Code:=SaveMapPosition(T.Db,S.UserId,BoardId,CardId,Request.ContentFields.Values['x'],Request.ContentFields.Values['y'],Error);
+    if Code=204 then AnnounceToAll;
+    Response.Code:=Code;
+    Response.Content:=Error;
+    SendResponse(Response);
+    Exit;
+  end;
   if Action = 'delete-field-definition' then
   begin
     Code := DeleteCustomFieldDefinition(T, S.UserId, BoardId, P[5], CardId, Error);

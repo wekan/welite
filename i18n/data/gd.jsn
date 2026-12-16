@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Chan eil e air a' mhapa",
+  "map-view-place-hint": "Slaod cairt dhan mhapa, no tagh i agus briog far am bu chòir dhi a bhith.",
+  "map-view-all-placed": "Tha a h-uile cairt air a' mhapa.",
   "board-view-map": "Mapa",
   "map-view-empty": "Chan eil dealbh mapa aig a' bhòrd seo fhathast. Faodaidh rianaire a' bhùird fear a luchdadh suas — plana làir, mapa làraich no dealbh — agus faodar na cairtean a chur air an uair sin.",
   "filter-preset-choose": "Tagh criathragan sàbhailte",

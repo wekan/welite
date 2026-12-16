@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Ora ana ing peta",
+  "map-view-place-hint": "Seret kertu menyang peta, utawa pilih kertune banjur klik panggonan sing dikarepake.",
+  "map-view-all-placed": "Kabeh kertu wis ana ing peta.",
   "board-view-map": "Peta",
   "map-view-empty": "Papan iki durung duwe gambar peta. Admin papan bisa ngunggah gambar — denah lantai, peta papan panggonan utawa gambar liyane — banjur kertu bisa diselehake ing kono.",
   "filter-preset-choose": "Pilih saringan sing disimpen",

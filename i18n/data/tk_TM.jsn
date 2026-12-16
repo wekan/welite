@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Kartada ýerleşdirilmedik",
+  "map-view-place-hint": "Karty kartanyň üstüne süýräň ýa-da ony saýlap, soňra degişli ýerine basyň.",
+  "map-view-all-placed": "Ähli kartlar kartada ýerleşdirildi.",
   "board-view-map": "Karta",
   "map-view-empty": "Bu geňeşde entek kartanyň suraty ýok. Geňeşiň dolandyryjysy surat — gatyň meýilnamasyny, meýdançanyň kartasyny ýa-da çyzgyny — ýükläp biler, soňra kartlary onuň üstünde ýerleşdirip bolýar.",
   "filter-preset-choose": "Saklanan süzgüçleri saýlaň",

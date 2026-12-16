@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Awekho kumephu",
+  "map-view-place-hint": "Hudulela ikhadi kumephu, noma ulikhethe bese uchofoza lapho kufanele libe khona.",
+  "map-view-all-placed": "Wonke amakhadi akumephu.",
   "board-view-map": "Imephu",
   "map-view-empty": "Leli bhodi alinaso isithombe semephu okwamanje. Umlawuli webhodi angalayisha isithombe — ipulani yesitezi, imephu yendawo noma umdwebo — bese amakhadi ebekwa kuso.",
   "filter-preset-choose": "Khetha izihlungi ezilondoloziwe",

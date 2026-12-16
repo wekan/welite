@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nén sol cåte do payis",
+  "map-view-place-hint": "Saetchîz ene cåte di tåtche sol cåte do payis, ou tchoezixhoz l' et clitchîz après al plaece wice k' ele doet esse.",
+  "map-view-all-placed": "Totes les cåtes di tåtche sont sol cåte do payis.",
   "board-view-map": "Cåte do payis",
   "map-view-empty": "Ci tåvlea ci n' a nén co d' imådje di cåte do payis. On manaedjeu do tåvlea pout eberweter ene imådje — on plan d' estådje, ene cåte d' ene plaece ou on dessin — eyet après les cåtes di tåtche polèt esse metowes dessus.",
   "filter-preset-choose": "Tchoezixhoz des passetes schapêyes",

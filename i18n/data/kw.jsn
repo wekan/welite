@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nyns yw war an mappa",
+  "map-view-place-hint": "Draylyewgh karten war an mappa, po dewisewgh hi ha klyckyewgh wosa henna y'n le ragdhi.",
+  "map-view-all-placed": "Pub karten yw war an mappa.",
   "board-view-map": "Mappa",
   "map-view-empty": "Nyns eus imach mappa dhe'n estyllen ma hwath. Menystrer an estyllen a yll ughkarga onan - towlen leur, mappa le po delinyans - ha wosa henna y hyllir gorra an kartennow warnodhi.",
   "filter-preset-choose": "Dewis hidlow gwithys",

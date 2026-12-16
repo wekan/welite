@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Kaartaa irra hin jiran",
+  "map-view-place-hint": "Kaardii kaartaa irratti harkisi, yookaan isa filadhuutii bakka inni taa'uu qabu cuqaasi.",
+  "map-view-all-placed": "Kaardiiwwan hundi kaartaa irra jiru.",
   "board-view-map": "Kaartaa",
   "map-view-empty": "Gabateen kun hanga ammaatti suuraa kaartaa hin qabu. Bulchaan gabatee suuraa — pilaanii darbii gamoo, kaartaa iddoo tokkoo yookaan fakkii — olkaa'uu danda'a; sana booda kaardiiwwan irra kaa'amuu danda'u.",
   "filter-preset-choose": "Calaltuuwwan olkaa'aman filadhu",

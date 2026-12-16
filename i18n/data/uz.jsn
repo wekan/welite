@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Xaritada emas",
+  "map-view-place-hint": "Kartani xaritaga sudrang yoki uni tanlab, tegishli joyini bosing.",
+  "map-view-all-placed": "Har bir karta xaritada.",
   "board-view-map": "Xarita",
   "map-view-empty": "Bu taxtada hali xarita rasmi yoʻq. Taxta administratori qavat rejasi, hudud xaritasi yoki chizmani yuklashi mumkin, soʻng kartalarni unga joylashtirish mumkin.",
   "filter-preset-choose": "Saqlangan filtrlarni tanlash",

@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nia sun la mapa",
+  "map-view-place-hint": "Strajiné na ciarta sun la mapa, o la chirì fora y spo clicché ulache la toca.",
+  "map-view-all-placed": "Dutes les ciartes é sun la mapa.",
   "board-view-map": "Mapa",
   "map-view-empty": "Chësta tabela ne à mo nia n imagine dla mapa. N aministradëur dla tabela pò ciarié ite una — na pianta, na mapa dl post o n dessëni — y do se pò piazé les ciartes sun chëla.",
   "filter-preset-choose": "Cernì filtri salvei",

@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Waray ha mapa",
+  "map-view-place-hint": "Dadaha an kard ngadto ha mapa, o pilia ito ngan katapos i-klik an lugar nga angay butangan hito.",
+  "map-view-all-placed": "Aada ha mapa an ngatanan nga kard.",
   "board-view-map": "Mapa",
   "map-view-empty": "Waray pa hulagway hin mapa ini nga pisara. An tagdumara han pisara puydi mag-upload hin hulagway — plano han andana, mapa han lugar o drowing — ngan katapos puydi ibutang an mga kard ha ibabaw hito.",
   "filter-preset-choose": "Pilia an mga saraan nga gintipigan",

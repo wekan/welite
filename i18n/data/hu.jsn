@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nincs a térképen",
+  "map-view-place-hint": "Húzzon egy kártyát a térképre, vagy jelölje ki, majd kattintson a kívánt helyére.",
+  "map-view-all-placed": "Minden kártya a térképen van.",
   "board-view-map": "Térkép",
   "map-view-empty": "Ehhez a táblához még nincs térképkép. A tábla adminisztrátora feltölthet egy alaprajzot, helyszínrajzot vagy rajzot, amelyen aztán elhelyezhetők a kártyák.",
   "filter-preset-choose": "Mentett szűrők kiválasztása",

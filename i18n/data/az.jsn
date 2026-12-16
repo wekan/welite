@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Xəritədə deyil",
+  "map-view-place-hint": "Kartı xəritənin üzərinə sürükləyin və ya onu seçib yerləşdiriləcəyi yerə klikləyin.",
+  "map-view-all-placed": "Bütün kartlar xəritədədir.",
   "board-view-map": "Xəritə",
   "map-view-empty": "Bu lövhənin hələ xəritə şəkli yoxdur. Lövhə administratoru mərtəbə planı, ərazi xəritəsi və ya rəsm yükləyə bilər; sonra kartları onun üzərinə yerləşdirmək olar.",
   "filter-preset-choose": "Saxlanılmış filtrləri seçin",

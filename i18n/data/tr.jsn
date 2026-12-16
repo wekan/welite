@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Haritada değil",
+  "map-view-place-hint": "Bir kartı haritanın üzerine sürükleyin veya kartı seçip ait olduğu yere tıklayın.",
+  "map-view-all-placed": "Tüm kartlar haritada.",
   "board-view-map": "Harita",
   "map-view-empty": "Bu panoda henüz bir harita görseli yok. Pano yöneticisi bir kat planı, alan haritası veya çizim yükleyebilir; ardından kartlar bunun üzerine yerleştirilebilir.",
   "filter-preset-choose": "Kayıtlı filtreleri seç",

@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Ekki á kortinu",
+  "map-view-place-hint": "Dragðu spjald á kortið eða veldu það og smelltu síðan þar sem það á að vera.",
+  "map-view-all-placed": "Öll spjöld eru á kortinu.",
   "board-view-map": "Kort",
   "map-view-empty": "Þessi tafla hefur enga kortamynd enn. Stjórnandi töflunnar getur hlaðið upp grunnmynd, svæðiskorti eða teikningu og síðan er hægt að staðsetja spjöld á henni.",
   "filter-preset-choose": "Velja vistaðar síur",

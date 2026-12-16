@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "pu'jInDaq bIHbe'",
+  "map-view-place-hint": "pu'jInDaq 'echletHom yIluH; pagh yIwIv, ghIq DaqDajDaq yI'uy.",
+  "map-view-all-placed": "pu'jInDaq bIH Hoch 'echletHommey'e'.",
   "board-view-map": "pu'jIn",
   "map-view-empty": "wej pu'jIn mIllogh ghaj 'echletvam. mIllogh ngeHlaH 'echlet vu'wI': rav pu'jIn, Daq pu'jIn, pagh mIllogh ghItlhlu'pu'bogh. ghIq mIlloghDaq 'echletHommey lanlu'laH.",
   "filter-preset-choose": "wIvmeH mIwmey polta'lu'bogh tIwIv",

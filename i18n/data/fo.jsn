@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Ikki á landakortinum",
+  "map-view-place-hint": "Drag eitt kort á landakortið, ella vel tað og trýst síðani har, sum tað hoyrir heima.",
+  "map-view-all-placed": "Øll kortini eru á landakortinum.",
   "board-view-map": "Landakort",
   "map-view-empty": "Henda talvan hevur onga landakortsmynd enn. Ein talvuumsitari kann leggja eina upp – eina hæddarætlan, eitt økiskort ella eina tekning – og síðani kunnu kortini setast á hana.",
   "filter-preset-choose": "Vel goymd sáld",

@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "N'eo ket war ar gartenn lec'hiañ",
+  "map-view-place-hint": "Riklit ur gartenn war ar gartenn lec'hiañ, pe diuzit anezhi ha klikit el lec'h a zere outi.",
+  "map-view-all-placed": "Pep kartenn zo war ar gartenn lec'hiañ.",
   "board-view-map": "Kartenn lec'hiañ",
   "map-view-empty": "N'eus skeudenn gartenn ebet war an daolenn-mañ c'hoazh. Ur merour an daolenn a c'hall enporzhiañ unan — ur steuñv savadur, ul lec'hienn pe un dresadenn — ha gallout a reer neuze lec'hiañ ar c'hartennoù warni.",
   "filter-preset-choose": "Dibab siloù enrollet",

@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nije na karti",
+  "map-view-place-hint": "Povucite karticu na kartu ili je odaberite pa kliknite gdje pripada.",
+  "map-view-all-placed": "Sve su kartice na karti.",
   "board-view-map": "Karta",
   "map-view-empty": "Ova ploča još nema sliku karte. Administrator ploče može prenijeti tlocrt, plan lokacije ili crtež, a zatim se na njega mogu postaviti kartice.",
   "filter-preset-choose": "Odaberite spremljene filtre",

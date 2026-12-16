@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "尚未放置在地圖上",
+  "map-view-place-hint": "將卡片拖曳到地圖上，或選取卡片後點擊要放置的位置。",
+  "map-view-all-placed": "所有卡片都已放置在地圖上。",
   "board-view-map": "地圖",
   "map-view-empty": "此看板尚無地圖圖片。看板管理員可以上傳樓層平面圖、場地圖或繪圖，之後即可將卡片放置在圖上。",
   "filter-preset-choose": "選擇已儲存的篩選條件",

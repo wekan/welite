@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Non in mappa",
+  "map-view-place-hint": "Chartam in mappam trahe, vel eam elige et deinde locum eius preme.",
+  "map-view-all-placed": "Omnis charta in mappa est.",
   "board-view-map": "Mappa",
   "map-view-empty": "Haec tabula nondum imaginem mappae habet. Administrator tabulae eam onerare potest — ichnographiam aedificii, mappam loci vel delineationem — et chartae deinde in ea poni possunt.",
   "filter-preset-choose": "Cribra servata elige",

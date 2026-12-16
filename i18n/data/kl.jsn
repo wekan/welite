@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nunap assinganiinngillat",
+  "map-view-place-hint": "Kort nunap assinganut nusuguk, imaluunniit toqqariarlugu inissisimaffigisassaa tooruk.",
+  "map-view-all-placed": "Kortit tamarmik nunap assinganiipput.",
   "board-view-map": "Nunap assinga",
   "map-view-empty": "Allattarfimmi matumani suli nunap assingata assilineqarneraanngilaq. Allattarfiup aqutsisuata assi — illup quleriivisa ilaata pilersaarutaa, sumiiffiup nunap assinga imaluunniit titartagaq — ikkussinnaavaa, kingornalu kortit taassuma qulaanut inissinneqarsinnaapput.",
   "filter-preset-choose": "Immikkoortiterutit toqqorneqarsimasut toqqakkit",

@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nav kartē",
+  "map-view-place-hint": "Ievelciet kartiņu kartē vai izvēlieties to un noklikšķiniet vietā, kur tai jāatrodas.",
+  "map-view-all-placed": "Visas kartiņas ir kartē.",
   "board-view-map": "Karte",
   "map-view-empty": "Šim dēlim vēl nav kartes attēla. Dēļa administrators var augšupielādēt stāva plānu, teritorijas karti vai zīmējumu, uz kura pēc tam var izvietot kartiņas.",
   "filter-preset-choose": "Izvēlēties saglabātos filtrus",

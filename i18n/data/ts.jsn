@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "A ma kona eka mepe",
+  "map-view-place-hint": "Kokela khadi eka mepe, kumbe u ri hlawula kutani u tlikinya laha ri faneleke ku va kona.",
+  "map-view-all-placed": "Makhadi hinkwawo ma le ka mepe.",
   "board-view-map": "Mepe",
   "map-view-empty": "Bodo leyi a yi si va ni xifaniso xa mepe. Mulawuri wa bodo a nga layicha xifaniso — pulani ya fuloro, mepe wa ndhawu kumbe xifaniso lexi dirowiweke — kutani makhadi ma vekiwa ehenhla ka xona.",
   "filter-preset-choose": "Hlawula swisefi leswi hlayisiweke",

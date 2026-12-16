@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Not on the map",
+  "map-view-place-hint": "Drag a card onto the map, or choose it and then click where it belongs.",
+  "map-view-all-placed": "Every card is on the map.",
   "board-view-map": "Map",
   "map-view-empty": "This board has no map image yet. A board admin can upload one - a floor plan, a site map or a drawing - and the cards can then be placed on it.",
   "filter-preset-choose": "Choose saved filters",

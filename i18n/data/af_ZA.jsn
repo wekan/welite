@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nie op die landkaart nie",
+  "map-view-place-hint": "Sleep 'n kaart na die landkaart, of kies dit en klik dan waar dit hoort.",
+  "map-view-all-placed": "Elke kaart is op die landkaart.",
   "board-view-map": "Landkaart",
   "map-view-empty": "Hierdie bord het nog geen landkaartprent nie. 'n Bordadministrateur kan een oplaai — 'n vloerplan, 'n terreinkaart of 'n tekening — waarna kaarte daarop geplaas kan word.",
   "filter-preset-choose": "Kies gestoorde filters",

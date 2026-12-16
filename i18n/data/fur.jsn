@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "No je su la mape",
+  "map-view-place-hint": "Strissine une cjarte su la mape, o sielzile e dopo fâs clic dulà che e à di stâ.",
+  "map-view-all-placed": "Dutis lis cjartis a son su la mape.",
   "board-view-map": "Mape",
   "map-view-empty": "Cheste taule no à ancjemò une imagjin de mape. Un aministratôr de taule al pues cjariâ une imagjin – une plante, une mape dal lûc o un disen – e dopo si puedin meti lis cjartis parsore.",
   "filter-preset-choose": "Sielç filtris salvâts",

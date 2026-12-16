@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nic na mapje",
+  "map-view-place-hint": "Ćehńće kartku na mapu, abo wubjerće ju a klikńće potom tam, hdźež słuša.",
+  "map-view-all-placed": "Kóžda kartka je na mapje.",
   "board-view-map": "Mapa",
   "map-view-empty": "Tuta tafla hišće žadyn wobraz mapy nima. Administrator tafle móže tajki nahrać — plan twarjenja, plan městna abo rysowanku — a kartki so potom na nim placěrować dadźa.",
   "filter-preset-choose": "Składowane filtry wubrać",

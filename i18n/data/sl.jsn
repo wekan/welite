@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Ni na zemljevidu",
+  "map-view-place-hint": "Povlecite kartico na zemljevid ali jo izberite in nato kliknite mesto, kamor sodi.",
+  "map-view-all-placed": "Vse kartice so na zemljevidu.",
   "board-view-map": "Zemljevid",
   "map-view-empty": "Ta tabla še nima slike zemljevida. Skrbnik table lahko naloži tloris, načrt območja ali risbo, nato pa je nanjo mogoče postaviti kartice.",
   "filter-preset-choose": "Izberite shranjene filtre",

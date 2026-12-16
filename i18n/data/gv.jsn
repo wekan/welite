@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Cha nel ad er y chaslys-çheerey",
+  "map-view-place-hint": "Tayrn kaart er y chaslys-çheerey, ny reih ee as eisht click er y voayl raad lhisagh ee ve.",
+  "map-view-all-placed": "Ta dy chooilley kaart er y chaslys-çheerey.",
   "board-view-map": "Caslys-çheerey",
   "map-view-empty": "Cha nel jalloo caslys-çheerey er y voayrd shoh foast. Foddee reireyder y voayrd jalloo y laadey seose — plan laare, caslys jeh boayl ny jalloo tayrnit — as eisht foddee ny kaartyn ve currit er.",
   "filter-preset-choose": "Reih sheeltaghyn sauailt",

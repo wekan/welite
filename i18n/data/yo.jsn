@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Kò sí lórí máàpù",
+  "map-view-place-hint": "Fa káàdì kan sí orí máàpù, tàbí yàn án kí o sì tẹ ibi tí ó yẹ kí ó wà.",
+  "map-view-all-placed": "Gbogbo káàdì wà lórí máàpù.",
   "board-view-map": "Máàpù",
   "map-view-empty": "Pátákó yìí kò tíì ní àwòrán máàpù. Alábòójútó pátákó lè gbé ọ̀kan sókè — ètò ilẹ̀ ilé, máàpù agbègbè tàbí àwòrán — a sì lè fi àwọn káàdì sí orí rẹ̀ lẹ́yìn náà.",
   "filter-preset-choose": "Yan àwọn àlẹ̀ tí a fipamọ́",

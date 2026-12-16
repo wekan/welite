@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Ntari ku ikarata y'ahantu",
+  "map-view-place-hint": "Kurura ikarata y'igikorwa uyishire ku ikarata y'ahantu, canke uyitore hanyuma ukande aho ikwiye kuja.",
+  "map-view-all-placed": "Amakarata y'ibikorwa yose ari ku ikarata y'ahantu.",
   "board-view-map": "Ikarata y'ahantu",
   "map-view-empty": "Iki capa ntikiragira ishusho y'ikarata y'ahantu. Umuyobozi w'icapa arashobora gushirako ishusho — igishushanyo c'igorofa, ikarata y'ahantu canke igishushanyo — hanyuma amakarata y'ibikorwa agashirwa kuri yo.",
   "filter-preset-choose": "Hitamwo muyungurura zabitswe",

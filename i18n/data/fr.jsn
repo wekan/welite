@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Hors du plan",
+  "map-view-place-hint": "Faites glisser une carte sur le plan, ou sélectionnez-la puis cliquez à l’endroit souhaité.",
+  "map-view-all-placed": "Toutes les cartes sont sur le plan.",
   "board-view-map": "Carte",
   "map-view-empty": "Ce tableau n’a pas encore d’image de plan. Un administrateur du tableau peut importer un plan d’étage, un plan du site ou un dessin, sur lequel les cartes pourront ensuite être placées.",
   "filter-preset-choose": "Choisir des filtres enregistrés",

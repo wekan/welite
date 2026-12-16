@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Mhux fuq il-mappa",
+  "map-view-place-hint": "Kaxkar karta għal fuq il-mappa, jew agħżilha u mbagħad ikklikkja fejn għandha tkun.",
+  "map-view-all-placed": "Kull karta tinsab fuq il-mappa.",
   "board-view-map": "Mappa",
   "map-view-empty": "Dan il-bord għad m’għandux immaġni ta’ mappa. Amministratur tal-bord jista’ jtella’ waħda — pjanta ta’ sular, mappa ta’ sit jew tpinġija — u mbagħad il-karti jistgħu jitqiegħdu fuqha.",
   "filter-preset-choose": "Agħżel filtri ssejvjati",

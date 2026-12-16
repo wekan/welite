@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Jo në hartë",
+  "map-view-place-hint": "Tërhiq një kartë mbi hartë, ose zgjidhe dhe pastaj kliko vendin ku duhet të jetë.",
+  "map-view-all-placed": "Çdo kartë është në hartë.",
   "board-view-map": "Hartë",
   "map-view-empty": "Kjo tabelë nuk ka ende imazh harte. Një administrator i tabelës mund të ngarkojë një të tillë — plan kati, hartë vendi ose vizatim — dhe më pas kartat mund të vendosen mbi të.",
   "filter-preset-choose": "Zgjidh filtra të ruajtur",

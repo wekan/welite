@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Nu sunt pe hartă",
+  "map-view-place-hint": "Trage un card pe hartă sau selectează-l și apoi fă clic unde trebuie plasat.",
+  "map-view-all-placed": "Toate cardurile sunt pe hartă.",
   "board-view-map": "Hartă",
   "map-view-empty": "Acest panou nu are încă o imagine de hartă. Un administrator al panoului poate încărca un plan de etaj, un plan al amplasamentului sau un desen, pe care pot fi apoi plasate cardurile.",
   "filter-preset-choose": "Alege filtre salvate",

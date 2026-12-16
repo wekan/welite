@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Poza mapą",
+  "map-view-place-hint": "Przeciągnij kartę na mapę albo wybierz ją, a następnie kliknij miejsce, w którym ma się znaleźć.",
+  "map-view-all-placed": "Wszystkie karty są na mapie.",
   "board-view-map": "Mapa",
   "map-view-empty": "Ta tablica nie ma jeszcze obrazu mapy. Administrator tablicy może przesłać plan piętra, plan terenu lub rysunek, na którym można następnie umieszczać karty.",
   "filter-preset-choose": "Wybierz zapisane filtry",

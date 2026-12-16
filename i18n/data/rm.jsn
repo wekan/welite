@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Betg sin la charta geografica",
+  "map-view-place-hint": "Trair ina carta sin la charta geografica, u la tscherner e lura cliccar sin il lieu nua ch’ella tutga.",
+  "map-view-all-placed": "Mintga carta è sin la charta geografica.",
   "board-view-map": "Charta geografica",
   "map-view-empty": "Questa tabella n’ha anc nagin maletg da charta. In administratur da la tabella po chargiar in maletg — in plan d’in plaun, in plan da situaziun u in dissegn — e las cartas pon alura vegnir plazzadas sin el.",
   "filter-preset-choose": "Tscherner filters memorisads",

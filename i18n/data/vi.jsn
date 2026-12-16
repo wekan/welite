@@ -1,4 +1,7 @@
 {
+  "map-view-unplaced": "Chưa có trên bản đồ",
+  "map-view-place-hint": "Kéo thẻ lên bản đồ, hoặc chọn thẻ rồi nhấp vào vị trí cần đặt.",
+  "map-view-all-placed": "Mọi thẻ đều đã có trên bản đồ.",
   "board-view-map": "Bản đồ",
   "map-view-empty": "Bảng này chưa có ảnh bản đồ. Quản trị viên bảng có thể tải lên một ảnh — sơ đồ mặt bằng, bản đồ khu vực hoặc bản vẽ — rồi đặt các thẻ lên đó.",
   "filter-preset-choose": "Chọn bộ lọc đã lưu",
