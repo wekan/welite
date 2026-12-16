@@ -1128,7 +1128,7 @@ begin
 end;
 
 function PreferenceMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Error: string): Integer;
-var i: Integer; Flag: Boolean; R: TWLRows; BoardId: string;
+var i: Integer; Flag: Boolean; R: TWLRows; BoardId, WidthValue: string;
   function Str(k: Integer): Boolean;
   begin Result := (Args.Count > k) and (Args.Items[k].JSONType = jtString); end;
   function Bool(k: Integer): Boolean;
@@ -1212,6 +1212,18 @@ begin
     else Flag := ProfileField(T.Db, UserId, 'showDesktopDragHandles') <> '1';
     if not SetProfileField(T.Db, UserId, 'showDesktopDragHandles', IfThen(Flag, 'true', 'false')) then begin Error := 'Could not save'; Exit(500); end;
   end
+  else if Name = 'setCardDetailsWidth' then
+  begin
+    if Args.Count <> 1 then Exit;
+    WidthValue := '';
+    if Args.Items[0].JSONType <> jtNull then
+    begin
+      if not (Args.Items[0] is TJSONNumber) or (Args.Items[0].AsFloat <= 0) or
+        IsNan(Args.Items[0].AsFloat) or IsInfinite(Args.Items[0].AsFloat) then Exit;
+      WidthValue := IntToStr(Floor(Max(280.0, Min(10000.0, Args.Items[0].AsFloat)) + 0.5));
+    end;
+    if not SetProfileField(T.Db, UserId, 'cardDetailsWidth', WidthValue) then begin Error := 'Could not save'; Exit(500); end;
+  end
   else if Name = 'setCardCollapsed' then
   begin
     // [value]: the user's own fold of the card's details.
@@ -1254,7 +1266,7 @@ begin
   for i := 0 to High(SETTING_TOGGLES) do if SETTING_TOGGLES[i][0] = Name then Exit(True);
   Result := (Name = 'changeLimitToShowCardsCount') or (Name = 'setBoardView') or (Name = 'changeDateFormat') or (Name = 'changeStartDayOfWeek') or (Name = 'changeCalendarSystem') or
     (Name = 'setBoardDateFormat') or (Name = 'toggleDesktopDragHandles') or (Name = 'toggleUnreadChanges') or
-    (Name = 'setCardCollapsed');
+    (Name = 'setCardCollapsed') or (Name = 'setCardDetailsWidth');
 end;
 
 // dateFormatSettings.js formatLabel: a format's name, and " · Time" unless it
@@ -9686,7 +9698,7 @@ type TListFieldSummary = record
   FirstDate, LastDate: TDateTime;
   WithValue, WithDate, CardCount: Integer;
 end;
-var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRows; i, j, k, LinkIndex: Integer; Route, Canvas, Details, Composer, LinkChoices, DefaultCardWidth: string;
+var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRows; i, j, k, LinkIndex: Integer; Route, Canvas, Details, Composer, LinkChoices, DefaultCardWidth, UserCardWidth: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond, ListCountBadge: string;
   ListCountLimit: Double;
   ParentUnused: Boolean;
@@ -10463,9 +10475,18 @@ begin
       else CardKey := MinicardCardKey(B[0][5], Card[0][13]);
 
     DefaultCardWidth := CardDetailsDefaultWidth(Db);
+    UserCardWidth := ProfileField(Db, S.UserId, 'cardDetailsWidth');
+    if (not TryStrToInt(UserCardWidth, k)) or (k < 280) or (k > 10000) then UserCardWidth := ''
+    else UserCardWidth := IntToStr(k);
     Details := '<div class="card-details js-card-details' + IfThen(Maximized, ' card-details-maximized', '') +
       IfThen(CardCollapsed, ' card-details-collapsed', '') + '" data-card="' + HtmlAttr(CardId) + '"' +
-      IfThen(DefaultCardWidth <> '', ' data-default-width="' + DefaultCardWidth + '" style="--card-default-width: ' + DefaultCardWidth + 'vw"', '') + '>' +
+      IfThen(DefaultCardWidth <> '', ' data-default-width="' + DefaultCardWidth + '"', '') +
+      IfThen(UserCardWidth <> '', ' data-user-width="' + UserCardWidth + '"', '') +
+      ' style="' + IfThen(DefaultCardWidth <> '', '--card-default-width: ' + DefaultCardWidth + 'vw;', '') +
+      IfThen(UserCardWidth <> '', '--card-user-width: ' + UserCardWidth + 'px;', '') + '">' +
+      IfThen(S.UserId <> '', '<button class="js-card-details-resize" type="button" aria-label="' +
+        HtmlAttr(Words.Text('resize','Resize')) + '">&#8596;</button><button class="js-reset-card-details-width" type="button">' +
+        E(Words.Text('card-details-reset-width','Reset width')) + '</button>', '') +
       '<div class="card-details-header' + IfThen(BoardSettingFlag(Db, BoardId, 'allowsCardColorOnCard', True) and ColorName(Card[0][10]),
         ' card-details-' + Card[0][10], '') +
       IfThen(Writable and DesktopDragHandles and not Maximized, ' card-window-handle-mode', '') + '"' +
