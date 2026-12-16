@@ -1,5 +1,7 @@
 # ChangeLog
 
+- GitHub, Gitea and Forgejo issue JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Six selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/9104fa453053e49519493bb5114e7e4409828ab0). [Tests](https://github.com/wekan/weddy/commit/da102c5a2f28feb74f07571cfe7b05a8cc8c0aea).
+
 - Vikunja ZIP preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/81cac8102cb1bd99855e853383c29cd92c53626e). [Tests](https://github.com/wekan/weddy/commit/7a2a043e82e5b1899c44a5c1da731f4cd78e0a84).
 
 - Nextcloud Deck JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Three selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/ea2a93347c1d1714ebd2f87890c427a9c94f695c). [Tests](https://github.com/wekan/weddy/commit/7111aa69fcd0dbb48bb9b0a2f953d2b84a4549de).
