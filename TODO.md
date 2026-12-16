@@ -305,7 +305,11 @@ Platform and browser claims require testing on those targets.
   index parity, existing-account migration, typed custom values and legacy
   relations, file-store compatibility, strict 8.3 verification beyond Linux and macOS, and full
   Meteor application workflows. See [the remaining interoperability work](docs/ferret.md#verified-workflows-and-remaining-interoperability-work).
-- [ ] Complete recipient selection parity for board activities without a saved plan. Verified interactive Recovery coverage is recorded in [CHANGES.md](CHANGES.md).
+- [ ] Complete recipient selection parity for board activities without a saved plan.
+  Run the shared cross-board previous-list retry regression on a current Weddy
+  build. Extend the shared email checks to plans rebuilt from board activities,
+  including grouping, timezone fallback and overnight quiet hours. The verified
+  WeLite scheduling and shared saved-plan cases are in [CHANGES.md](CHANGES.md).
 - [ ] Complete language selection, translation rendering and RTL behavior.
   Translate remaining validation and error prose, longer instructions, and
   application labels and messages.
