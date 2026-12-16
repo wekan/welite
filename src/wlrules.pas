@@ -2027,8 +2027,67 @@ begin
   else Db.Exec('ROLLBACK;');
 end;
 
+function RuleMailDiscussion(Db:TWLDb; const A:TActivity; out Text:string):Boolean;
+const MaxDiscussionBytes=768*1024;
+var Checks,Items,Comments:TJSONArray; Check,Item,Comment:TJSONObject; Scope,Title:string; I,J:Integer;
+  function AddLine(const Line:string):Boolean;
+  begin
+    Result:=Length(Text)+Length(Line)+1<=MaxDiscussionBytes;
+    if Result then Text:=Text+Line+#10;
+  end;
+  function AddDate(const Prefix:string; Row:TJSONObject; const Key:string):Boolean;
+  var DateValue:TJSONData; Stamp:TDateTime;
+  begin
+    DateValue:=Row.Find(Key);
+    if (DateValue<>nil) and (DateValue.JSONType=jtNumber) then
+    begin
+      Stamp:=UnixToDateTime(DateValue.AsInt64 div 1000,True)+(DateValue.AsInt64 mod 1000)/MSecsPerDay;
+      Exit(AddLine(Prefix+FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Stamp)));
+    end;
+    Result:=True;
+  end;
+begin
+  Text:='';
+  Scope:=DocField('cardId')+'='+Q(A.CardId)+' AND '+DocField('deletedAt')+' IS NULL';
+  Checks:=nil; Items:=nil; Comments:=nil;
+  try
+    Checks:=FindDocs(Db,'checklists',Scope,DocField('sort')+','+DocField('_id'));
+    Items:=FindDocs(Db,'checklistItems',Scope,DocField('sort')+','+DocField('_id'));
+    Comments:=FindDocs(Db,'card_comments',Scope+' AND '+DocField('boardId')+'='+Q(A.BoardId),
+      DocField('createdAt')+','+DocField('_id'));
+    if (Checks.Count>0) and not AddLine('Checklists:') then Exit(False);
+    for I:=0 to Checks.Count-1 do
+    begin
+      Check:=Checks.Objects[I];
+      if not AddLine(Str(Check,'title')) or not AddDate('  Due: ',Check,'dueAt') or
+        not AddDate('  Finished: ',Check,'finishedAt') then Exit(False);
+      for J:=0 to Items.Count-1 do
+      begin
+        Item:=Items.Objects[J];
+        if Str(Item,'checklistId')<>Str(Check,'_id') then Continue;
+        if not AddLine('  ['+IfThen(Item.Get('isFinished',False),'x',' ')+'] '+Str(Item,'title')) or
+          not AddDate('    Due: ',Item,'dueAt') then Exit(False);
+      end;
+    end;
+    if Comments.Count>0 then
+    begin
+      if (Text<>'') and not AddLine('') then Exit(False);
+      if not AddLine('Comments:') then Exit(False);
+    end;
+    for I:=0 to Comments.Count-1 do
+    begin
+      Comment:=Comments.Objects[I];
+      Title:=UsernameOf(Db,Str(Comment,'userId'));
+      if Title='' then Title:='Unknown user';
+      if not AddDate('Posted: ',Comment,'createdAt') or not AddLine('Author: '+Title) or
+        not AddDate('Edited: ',Comment,'modifiedAt') or not AddLine(Str(Comment,'text')) then Exit(False);
+    end;
+    Result:=True;
+  finally Comments.Free; Items.Free; Checks.Free; end;
+end;
+
 procedure QueueRuleEmail(Db:TWLDb; const A:TActivity; Act:TJSONObject; Vars:TStringList);
-var Recipients,AddressVars:TStringList; Part,Address,Subject,Body,Sql,Root,Link:string;
+var Recipients,AddressVars:TStringList; Part,Address,Subject,Body,Discussion,Sql,Root,Link:string;
   Rows:TWLRows; Job:TJSONObject; Stamp:Int64;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
@@ -2050,6 +2109,11 @@ begin
   Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
   Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
     Vars.Values['description']+#10+'Link: '+Link;
+  if Act.Get('includeChecklistsAndComments',False) then
+  begin
+    if not RuleMailDiscussion(Db,A,Discussion) or not BoardCanWrite(Db,A.UserId,A.BoardId) then Exit;
+    if Discussion<>'' then Body:=Body+#10#10+Discussion;
+  end;
   if (Length(Subject)>10000) or (Length(Body)>1024*1024) or (Pos(#0,Subject+Body)>0) then Exit;
   Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
   AddressVars:=TStringList.Create;
