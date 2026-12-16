@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Open Sync in a list menu to see the saved source, project key and whether sync is enabled. The read-only popup identifies unsynced lists. A shared WebKit test checked both states, escaped project names and verified that the token stays out of the page. [Change](https://github.com/wekan/welite/commit/151d6799a0f156ba01b9ba9a0d78e67ce1fcd153). [Test](https://github.com/wekan/weddy/commit/16b6e17bdce112909dc9b026fa440f7099cef46c).
+
 - The shared copy and import suite checks that saved List Sync settings stay with the original list. [Regression tests](https://github.com/wekan/weddy/blob/ad1bfa95/tests/wekan/weddy-specs/list-sync-card-copy.e2e.js).
 
 - The shared macOS WebKit test verified that retrospective lists receive distinct List Sync identities. [Test](https://github.com/wekan/weddy/commit/ad1bfa9533bf60dd30b1989e820db61d0a0b032a).
