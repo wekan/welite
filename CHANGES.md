@@ -1,6 +1,6 @@
 # ChangeLog
 
-- The live board signature includes the latest checklist reset time so open boards can refresh after scheduled resets. A macOS WebKit test verified that a reset written to shared FerretDB refreshes the item without closing the card. [Test](https://github.com/wekan/weddy/commit/fd3d4a9a030daa2328052242899d05f0897791d8). [Change](https://github.com/wekan/welite/commit/5dbd6dae9ec5302a30231ceb93e0e177878d86b9).
+- The live board signature includes the latest checklist reset time so open boards can refresh after scheduled resets. A macOS WebKit test verified that a reset written to shared FerretDB refreshes the item without closing the card. This also passed for a legacy checklist that identifies its board through the parent card. [Legacy test](https://github.com/wekan/weddy/commit/56cb1b9673059e722f98d23b5c8ec0fd515da1fa). [Test](https://github.com/wekan/weddy/commit/fd3d4a9a030daa2328052242899d05f0897791d8). [Change](https://github.com/wekan/welite/commit/5dbd6dae9ec5302a30231ceb93e0e177878d86b9).
 
 - A focused linked SQLite run against live FerretDB verified that scheduled checklist maintenance unchecks the item and writes the new reset timestamp as a BSON date. [Test](https://github.com/wekan/welite/commit/bf451a6d8eddc8ea8cf4d24a3a17ca7110603ca9).
 
