@@ -120,7 +120,7 @@ const
 
 implementation
 
-uses URIParser, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
+uses URIParser, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64;
 
 threadvar
   ArmedRequest: TRequest;
@@ -2532,8 +2532,58 @@ begin
     Result:=Result+#10+'Members: '+Rows[0][0]+#10+'Assignees: '+Rows[0][0];
 end;
 
-procedure QueueRuleEmail(Db:TWLDb; const Trigger:TActivity; Act:TJSONObject);
-var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations:string;
+function RuleMailAttachmentRows(Db:TWLDb;const A:TActivity):TWLRows;
+begin
+  Result:=Db.Query('SELECT f.id,f.name,f.type,f.size,f.createdAt,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,f.userId),'+
+    'CASE WHEN f.id=c.coverId THEN 1 ELSE 0 END FROM attachments f JOIN cards c ON c.id=f.cardId AND c.boardId=f.boardId '+
+    'LEFT JOIN users u ON u.id=f.userId WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
+    ' AND c.deletedAt IS NULL ORDER BY f.id LIMIT 101;');
+end;
+
+function RuleMailFiles(const T:TWLTenant;const Rows:TWLRows;Files:TJSONArray;out Manifest:string):Boolean;
+const MaxBytes=8*1024*1024;
+  MimeChars=['A'..'Z','a'..'z','0'..'9','!','#','$','&','^','_','.','+','-'];
+var Row:TWLRow; Stream:TFileStream; Bytes,Name,Mime:string; Total,I,Separator:Integer; Stamp:TDateTime;
+begin
+  Manifest:=''; Total:=0;
+  if Length(Rows)>100 then Exit(False);
+  try
+    for Row in Rows do
+    begin
+      Stream:=TFileStream.Create(StoreFilePath(T.FilesDir,'attachme',Row[0]),fmOpenRead or fmShareDenyWrite);
+      try
+        if (Stream.Size>MaxBytes-Total) or (Stream.Size<>StrToInt64Def(Row[3],-1)) then Exit(False);
+        SetLength(Bytes,Stream.Size);
+        if Bytes<>'' then Stream.ReadBuffer(Bytes[1],Length(Bytes));
+      finally Stream.Free; end;
+      Inc(Total,Length(Bytes));
+      Name:=Copy(Row[1],LastDelimiter('/'+Chr(92),Row[1])+1,255);
+      for I:=Length(Name) downto 1 do
+        if Name[I] in [#0,#10,#13] then Delete(Name,I,1);
+      if Name='' then Name:='attachment';
+      Mime:=Row[2];
+      Separator:=Pos('/',Mime);
+      if (Separator<=1) or (Separator=Length(Mime)) then Mime:='application/octet-stream'
+      else
+        for I:=1 to Length(Mime) do
+          if (I<>Separator) and not (Mime[I] in MimeChars) then
+          begin Mime:='application/octet-stream'; Break; end;
+      Files.Add(TJSONObject.Create(['filename',Name,'contenttype',Mime,'base64',EncodeStringBase64(Bytes)]));
+      if Manifest='' then Manifest:='Attachments:';
+      Manifest:=Manifest+#10+'File: '+Name+#10+'Size (bytes): '+IntToStr(Length(Bytes))+#10+'Type: '+Mime;
+      if Row[6]='1' then Manifest:=Manifest+#10+'Cover: true';
+      if TryISO8601ToDate(Row[4],Stamp,True) then
+        Manifest:=Manifest+#10+'Uploaded: '+FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Stamp);
+      if Row[5]<>'' then Manifest:=Manifest+#10+'Uploaded by: '+Row[5];
+    end;
+  except
+    on E: EStreamError do Exit(False);
+  end;
+  Result:=True;
+end;
+
+procedure QueueRuleEmail(const T:TWLTenant; const Trigger:TActivity; Act:TJSONObject);
+var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations:string;
   Job:TJSONObject; Stamp:Int64;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
@@ -2544,6 +2594,7 @@ var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSl
       if Row[0]<>'' then Result:=Result+IfThen(Result<>'',',','')+Row[0];
   end;
 begin
+  Db:=T.Db; Files:=nil;
   if not IsShared(Db) or (Trigger.Id='') or not ResolveRuleMailCard(Db,Trigger,A,Slug,LinkedBoard) then Exit;
   Vars:=RuleVars(Db,A);
   try
@@ -2589,6 +2640,13 @@ begin
       if not BoardCanWrite(Db,Trigger.UserId,Trigger.BoardId) then Exit;
       if Discussion<>'' then Body:=Body+#10#10+Discussion;
     end;
+    if Act.Get('includeAttachments',False) then
+    begin
+      Files:=TJSONArray.Create;
+      FileRows:=RuleMailAttachmentRows(Db,A);
+      if not RuleMailFiles(T,FileRows,Files,Manifest) then Exit;
+      if Manifest<>'' then Body:=Body+#10#10+Manifest;
+    end;
     if (Length(Subject)>10000) or (Length(Body)>1024*1024) or (Pos(#0,Subject+Body)>0) then Exit;
     Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
     AddressVars:=TStringList.Create;
@@ -2613,7 +2671,9 @@ begin
       begin
         Job:=TJSONObject.Create(['_id',HistoryBoardKey(HistoryBoardKey(A.Id,Str(Act,'_id')),LowerCase(Address)),
           'to',Address,'subject',Subject,'text',Body,'state','pending','attempts',0,'nextAttemptAt',Stamp]);
-        try Sql:=Sql+StringReplace(InsertDocSql(Db,'ruleEmailJobs',Job,'{"nextAttemptAt":"date"}'),
+        try
+          if (Files<>nil) and (Files.Count>0) then Job.Add('attachments',Files.Clone);
+          Sql:=Sql+StringReplace(InsertDocSql(Db,'ruleEmailJobs',Job,'{"nextAttemptAt":"date"}'),
           'INSERT INTO ','INSERT OR IGNORE INTO ',[]); finally Job.Free; end;
       end;
       if (Sql<>'') and ResolveRuleMailCard(Db,Trigger,Current,CurrentSlug,CurrentLinkedBoard) and
@@ -2623,7 +2683,7 @@ begin
            ((LinkedBoard<>'') or (RuleMailRelations(Db,A)=Relations)))) then
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
     finally Recipients.Free; AddressVars.Free; end;
-  finally Vars.Free; end;
+  finally Files.Free; Vars.Free; end;
 end;
 
 procedure PerformAction(const T: TWLTenant; const A: TActivity; Act: TJSONObject);
@@ -2642,7 +2702,7 @@ begin
     case Kind of
       'moveCardToTop', 'moveCardToBottom': RuleMoveCard(Db, A, Act, Vars);
       'copyCard': RuleCopyCard(T, A, Act);
-      'sendEmail': QueueRuleEmail(Db,A,Act);
+      'sendEmail': QueueRuleEmail(T,A,Act);
       'sortList': RuleSortList(Db, A, Act);
       'linkCard': RuleLinkCard(Db, A, Act);
       'createCard': RuleCreateCard(Db, A, Act, Vars);
