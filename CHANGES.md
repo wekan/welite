@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Lead Time and Cycle Time show completed cards and their durations in days, with PDF and Excel downloads. The shared macOS WebKit test verified the creation and start date calculations in both apps. [Change](https://github.com/wekan/welite/commit/bb2cd8497cafc63933bd91e1f8d5b631e9555835). [Shared test](https://github.com/wekan/weddy/commit/ca8ca11bb3dfa69ec13bb40de3f0128d277a3180).
+
 - All 35 shared board-view cases passed without retries on macOS WebKit in both apps, including Throughput Histogram menu placement and reopening a saved histogram from the board URL. [Shared suite](https://github.com/wekan/weddy/blob/30d92f4aea07ac219f26d45333b48b1f1db2ee8c/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).
 
 - Throughput Histogram shows card completions in Monday-start UTC weeks and exports to PDF and Excel. The shared macOS WebKit test verified the Sunday-to-Monday boundary in both apps. [Change](https://github.com/wekan/welite/commit/59268e4d918f6ff76aacc5907066743149ab424e). [Shared test](https://github.com/wekan/weddy/commit/bdd646026bddf4d01acc7211a3fa0ca615238886).
