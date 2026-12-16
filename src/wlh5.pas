@@ -6896,6 +6896,38 @@ begin
   Result := StringReplace(Result, '__p85__', ForecastDateText(Forecast.P85), [rfReplaceAll]);
 end;
 
+function StopListSync(Db:TWLDb; const UserId,BoardId,ListId,Revision:string):Integer;
+var Rows:TWLRows;
+    Guid:TGuid;
+    Target,TableName,Patch,Scope,NextRevision:string;
+begin
+  if not BoardCanAdmin(Db,UserId,BoardId) then Exit(403);
+  if (ListId='') or (Revision='') or (Pos(#0,ListId+Revision+BoardId)>0) then Exit(400);
+  if not SharedStore(Db) then Exit(409);
+  Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''lists'';');
+  if Length(Rows)<>1 then Exit(409);
+  Target:=Rows[0][0];
+  TableName:='"'+StringReplace(Target,'"','""',[rfReplaceAll])+'"';
+  if CreateGUID(Guid)<>0 then Exit(500);
+  NextRevision:=Copy(GUIDToString(Guid),2,36);
+  // Remove the source and detach its credential atomically, only for the
+  // revision displayed when this admin opened the popup.
+  Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(ListId)+
+    ' AND json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId);
+  Patch:='wl_sjson(json_set(json_remove(wl_plain(json(_ferretdb_sjson)),''$.syncSource''),'+
+    '''$.syncRevision'','+QuotedStr(NextRevision)+'),json(_ferretdb_sjson),''{}'')';
+  if not Db.Exec('UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Target)+
+    ')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END WHERE '+Scope+
+    ' AND json_extract(_ferretdb_sjson,''$.syncRevision'')='+QuotedStr(Revision)+
+    ' AND json_type(_ferretdb_sjson,''$.syncSource.type'')=''text'''+
+    ' AND COALESCE(json_extract(_ferretdb_sjson,''$.archived''),0)=0'+
+    ' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0);') then Exit(500);
+  Rows:=Db.Query('SELECT 1 FROM '+TableName+' WHERE '+Scope+
+    ' AND json_extract(_ferretdb_sjson,''$.syncRevision'')='+QuotedStr(NextRevision)+';');
+  if Length(Rows)<>1 then Exit(409);
+  Result:=204;
+end;
+
 function MinicardForecastBadge(Db: TWLDb; Words: TWLTranslator;
   const UserId, BoardId, CardId: string; var Shows: TMinicardShows): string;
 var Forecast: TCardForecast; Enough: Boolean;
@@ -11113,7 +11145,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
       Source := Doc.FindPath('syncSource');
       if not (Source is TJSONObject) then Exit;
       with TJSONObject(Source) do
-        Result := '<span hidden class="js-sync-source" data-type="' + HtmlAttr(Get('type','')) +
+        Result := '<span hidden class="js-sync-source" data-revision="' +
+          HtmlAttr(TJSONObject(Doc).Get('syncRevision','')) + '" data-type="' + HtmlAttr(Get('type','')) +
           '" data-project="' + HtmlAttr(Get('projectKey','')) + '" data-enabled="' +
           IfThen(Get('enabled',True),'true','false') + '"></span>';
     finally
@@ -12152,7 +12185,12 @@ begin
       E(Words.Text('list-sync-source-type','Source')) + ' <strong class="js-list-sync-type"></strong></p><p>' +
       E(Words.Text('list-sync-project-key','Project key')) + ' <span class="js-list-sync-project-key"></span></p>' +
       '<label><input class="js-list-sync-enabled" type="checkbox" disabled> ' +
-      E(Words.Text('list-sync-enabled','Sync enabled')) + '</label></div></template>';
+      E(Words.Text('list-sync-enabled','Sync enabled')) + '</label>' +
+      IfThen(BoardCanAdmin(Db,S.UserId,BoardId),
+        '<button class="js-list-sync-clear negate" type="button" data-url="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
+        '/lists/stop-sync">' + E(Words.Text('list-sync-clear','Stop syncing')) + '</button>' +
+        '<p class="js-list-sync-error" role="alert" hidden>' + E(Words.Text('error','Error')) + '</p>', '') +
+      '</div></template>';
   if Writable then
     Details := Details + '<template class="js-pop-over-template" data-pop="list-archive" data-popup="listArchivePopup" data-title="' +
       HtmlAttr(Words.Text('listArchivePopup-title','Archive List?')) + '"><form class="js-list-archive-form" method="post" action="/b/' +
@@ -21204,10 +21242,11 @@ begin
   P := PathParts(Path);
   n := Length(P);
   if (n < 3) or (P[0] <> 'b') or (P[1] = '') or
-    not (((P[2] = 'map-image') and (n = 3)) or (P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and ((P[3] = 'title') or (P[3] = 'archive'))) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
+    not (((P[2] = 'map-image') and (n = 3)) or (P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and ((P[3] = 'title') or (P[3] = 'archive') or (P[3] = 'stop-sync'))) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
   BoardId := P[1]; CardId := ''; ChecklistId := ''; ItemId := '';
   Title := Request.ContentFields.Values['title'];
   if (n = 3) and (P[2] = 'lists') then Action := 'add-list'
+  else if (n = 4) and (P[2] = 'lists') and (P[3] = 'stop-sync') then Action := 'stop-sync'
   else if (n = 4) and (P[2] = 'lists') and (P[3] = 'archive') then Action := 'archive-list'
   else if (n = 4) and (P[2] = 'lists') then Action := 'title-list'
   else if (n = 3) and (P[2] = 'labels') then Action := 'add-label'
@@ -21287,6 +21326,15 @@ begin
     if Code=204 then AnnounceToAll;
     Response.Code:=Code;
     Response.Content:=Error;
+    SendResponse(Response);
+    Exit;
+  end;
+  if Action = 'stop-sync' then
+  begin
+    Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
+      Request.ContentFields.Values['revision']);
+    if Code=204 then AnnounceToAll;
+    Response.Code:=Code;
     SendResponse(Response);
     Exit;
   end;
