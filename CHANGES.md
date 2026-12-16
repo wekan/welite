@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Kanboard JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/6cd4fc00c3b5a5a2713a35f627ee8763d649a012). [Tests](https://github.com/wekan/weddy/commit/1015f1933b3abc903ac05f217a9f03f1a6c3316f).
+
 - Tasks.org JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Three selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/8d4390cc8710ae0d2852aa5e8d931dec20b38744). [Tests](https://github.com/wekan/weddy/commit/e0b792428983dbbfd15ad0341f272ce20670fae1).
 
 - Super Productivity JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Three selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/a7b2f085785dd3e2438700b7211e04b807b6f10a). [Tests](https://github.com/wekan/weddy/commit/a86e29ed8ac281e4ad010899331243123340a34d).
