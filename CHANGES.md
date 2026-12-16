@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email for a linked board lists active members by display name in the details. The shared macOS WebKit SMTP test on Weddy and WeLite captured the active member in both people fields and confirmed that the inactive member was omitted. [Shared test](https://github.com/wekan/weddy/commit/a81c3cf49a96c44e9851f58502718475a76bdb25). [Change](https://github.com/wekan/welite/commit/ab65c8427e6319c6fef5b07d17c32be4349c509e).
+
 - Rules email triggered on a linked-board card uses the readable board’s title and description. The shared macOS WebKit SMTP test on Weddy and WeLite captured the board title and description and confirmed that stale copied card content was omitted. [Shared test](https://github.com/wekan/weddy/commit/8eb4149eddb2a40e1fd870a37a756fabed868986). [Change](https://github.com/wekan/welite/commit/548f870a9a502fb4bdffa3aef51b0f683a773c72).
 
 - Rules email card details include the Scrum issue type, acceptance criteria, and backlog rank when the board enables each field. The shared macOS WebKit SMTP test on both apps verified that the linked card’s local issue type and backlog rank appear and that hidden acceptance criteria are omitted. [Shared test](https://github.com/wekan/weddy/commit/a5b3577c8607294142b58199308cf2ec0136600a). [Change](https://github.com/wekan/welite/commit/65f9b7343be21621b2391b045140ccf43db36b70).
