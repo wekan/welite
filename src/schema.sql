@@ -237,6 +237,8 @@ CREATE TABLE checklists (
   modifiedAt TEXT NOT NULL
 );
 CREATE INDEX idx_checklists_card ON checklists(cardId, sort);
+CREATE INDEX idx_checklists_reset ON checklists(resetInterval)
+  WHERE resetInterval IN ('daily','weekly','monthly');
 
 CREATE TABLE checklist_items (
   id          TEXT PRIMARY KEY,

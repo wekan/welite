@@ -169,7 +169,9 @@ function EnsureChecklistDeadlineColumns(Db:TWLDb):Boolean;
 begin
   Result:=EnsureNullableColumns(Db,['checklists','checklist_items'],['dueAt']) and
     EnsureNullableColumns(Db,['checklist_items'],['assigneeId']) and
-    EnsureNullableColumns(Db,['checklists'],['resetInterval','lastResetAt']);
+    EnsureNullableColumns(Db,['checklists'],['resetInterval','lastResetAt']) and
+    Db.Exec('CREATE INDEX IF NOT EXISTS idx_checklists_reset ON checklists(resetInterval) '+
+      'WHERE resetInterval IN (''daily'',''weekly'',''monthly'');');
 end;
 
 function EnsureDeleteMarkers(Db:TWLDb):Boolean;
