@@ -2307,10 +2307,28 @@ begin
     if Field[1]<>'' then Result:=Result+#10+Field[0]+': '+Field[1];
 end;
 
-function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList; Admin:Boolean):string;
-var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Notes:TJSONArray; Note:TJSONObject; Title:string;
+function RuleMailPeople(Db:TWLDb;const A:TActivity;LocalOnly:Boolean):string;
+var People:TWLRows; I,First:Integer;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
   PeopleFields:array[0..3] of string=('members','assignees','requesters','assigners');
+begin
+  Result:='';
+  First:=0;
+  if LocalOnly then First:=2;
+  for I:=First to High(PeopleNames) do
+  begin
+    People:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
+      'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) AS name FROM users u WHERE u.id IN ('+
+      IfThen(I<2,'SELECT userId FROM card_'+PeopleFields[I]+' WHERE cardId='+Q(A.CardId),
+        'SELECT j.value FROM cards c,json_each(c.extra_json,'+Q('$.'+PeopleFields[I])+') j WHERE c.id='+Q(A.CardId)+
+        ' AND c.boardId='+Q(A.BoardId)+' AND j.type=''text''')+') ORDER BY u.id);');
+    if (Length(People)=1) and (People[0][0]<>'') then Result:=Result+#10+PeopleNames[I]+': '+People[0][0];
+  end;
+end;
+
+function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList; Admin:Boolean):string;
+var Rows:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Notes:TJSONArray; Note:TJSONObject; Title:string;
+const
   DateNames:array[0..7] of string=('Received','Start','Due','End','Created','Modified','Archived at','Last activity');
   ScalarNames:array[0..14] of string=('Card number','Color','Archived','Sort','Subtask sort','Last move reason',
     'Due complete','Spent time (hours)','Overtime','Location','Address','Latitude','Longitude','Requested by','Assigned by');
@@ -2340,15 +2358,7 @@ begin
   Add('Created by',Rows[0][Length(DateNames)]);
   Add('Labels',Rows[0][Length(DateNames)+1]);
   for I:=0 to High(ScalarNames) do Add(ScalarNames[I],Rows[0][Length(DateNames)+2+I]);
-  for I:=0 to High(PeopleNames) do
-  begin
-    People:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
-      'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) AS name FROM users u WHERE u.id IN ('+
-      IfThen(I<2,'SELECT userId FROM card_'+PeopleFields[I]+' WHERE cardId='+Q(A.CardId),
-        'SELECT j.value FROM cards c,json_each(c.extra_json,'+Q('$.'+PeopleFields[I])+') j WHERE c.id='+Q(A.CardId)+
-        ' AND c.boardId='+Q(A.BoardId)+' AND j.type=''text''')+') ORDER BY u.id);');
-    if Length(People)=1 then Add(PeopleNames[I],People[0][0]);
-  end;
+  Result:=Result+RuleMailPeople(Db,A,False);
   Result:=Result+RuleMailCustomFields(Db,A,Admin);
 
   Result:=Result+RuleMailStickersAndLocations(Db,A);
@@ -2733,7 +2743,7 @@ begin
             LocalFieldPolicy:=BoardRows[0][1];
             HasLocalFields:=True;
             LocalRelations:=RuleMailRelations(Db,Trigger);
-            Body:=Body+RuleMailStickersAndLocations(Db,Trigger)+RuleMailCustomFields(Db,Trigger,LocalAdmin)+LocalRelations;
+            Body:=Body+RuleMailPeople(Db,Trigger,True)+RuleMailStickersAndLocations(Db,Trigger)+RuleMailCustomFields(Db,Trigger,LocalAdmin)+LocalRelations;
           end;
         end;
       end;
