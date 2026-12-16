@@ -5973,6 +5973,10 @@ begin
     Q(CardId) + ' AND userId=' + Q(UserId) + ';')) = 1))) then Exit(-1);
   Content := Row.Find('newContent');
   if not (Content is TJSONObject) then Content := Row.Find('previousContent');
+  if (Str(Row,'group')='dates') and (Str(Row,'changeType')='removed') and
+    (Content is TJSONObject) and (TJSONObject(Content).Find('value') is TJSONNull) and
+    MatchStr(Str(TJSONObject(Content),'field'),['receivedAt','startAt','dueAt','endAt']) then
+    Content:=Row.Find('previousContent');
   if not (Content is TJSONObject) then Exit(0);
   Field := Str(TJSONObject(Content), 'field');
   Group := Str(Row, 'group');
