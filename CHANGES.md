@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The live board signature includes the latest checklist reset time so open boards can refresh after scheduled resets. [Change](https://github.com/wekan/welite/commit/5dbd6dae9ec5302a30231ceb93e0e177878d86b9).
+
 - A focused linked SQLite run against live FerretDB verified that scheduled checklist maintenance unchecks the item and writes the new reset timestamp as a BSON date. [Test](https://github.com/wekan/welite/commit/bf451a6d8eddc8ea8cf4d24a3a17ca7110603ca9).
 
 - Shared FerretDB stores index checklist reset intervals. The macOS linked SQLite query plan used the covering index for the schedule scan, and the shared WebKit checklist settings test passed against a live FerretDB store. [Change](https://github.com/wekan/welite/commit/aebee96aaacf155c607cb10437749c46d6e19e4d).
