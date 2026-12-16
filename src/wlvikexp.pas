@@ -47,7 +47,8 @@ var Projects,Lists,Lanes,Cards,Views,Buckets,Tasks,Labels,People,Comments:TJSONA
   DataStream,FiltersStream,VersionStream:TStringStream;
   ActiveCards:TFPList;
   UserMap,LabelMap,LaneMap,ListMap,TaskMap,CheckMap,ItemMap,CommentMap:TFPHashObjectList;
-  Project,Task,Card,View,Entry,Other,SprintNames:TJSONObject;
+  Project,Task,Card,View,Entry,Other,SprintNames,ReleaseNames:TJSONObject;
+  PlanningLines,ReleaseIds:TStringList; PlanningLine:string;
   Stamp,BoardTitle,Id,LaneId,ListId,Name,Creator,Description,DoneAt:string;
   I,J,K,ParentId,ProjectId,ViewId,BucketId,NextBucket,DefaultBucket,DoneBucket,Position,Limit,
     CommentId,Priority:Integer;
@@ -271,6 +272,9 @@ begin
   TaskMap:=TFPHashObjectList.Create(False);
   CheckMap:=TFPHashObjectList.Create(True); ItemMap:=TFPHashObjectList.Create(True); CommentMap:=TFPHashObjectList.Create(True);
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lists:=Board.Arrays['lists']; Lanes:=TJSONArray.Create;
     try
@@ -346,7 +350,13 @@ begin
           Done:=(BucketId<>0) and (BucketId=DoneBucket);
           Description:=Card.Get('description','');
           TaskFields(Card,Description,Done,Priority,Progress);
-          Description:=AppendExportSprint(Description,Card,SprintNames);
+          PlanningLines.Clear;
+          AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+          for PlanningLine in PlanningLines do
+          begin
+            if Description<>'' then Description:=Description+#10;
+            Description:=Description+PlanningLine;
+          end;
           DoneAt:=EmptyDate;
           if Done then DoneAt:=ExportTime(Card.Get('endAt',''),Stamp);
           Position:=(Tasks.Count+1)*PositionStep;
@@ -396,7 +406,7 @@ begin
       Zip.SaveToStream(Output);
     finally Zip.Free; VersionStream.Free; FiltersStream.Free; DataStream.Free; end;
   finally
-    SprintNames.Free; CommentMap.Free; ItemMap.Free; CheckMap.Free; TaskMap.Free;
+    ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; CommentMap.Free; ItemMap.Free; CheckMap.Free; TaskMap.Free;
     ListMap.Free; LaneMap.Free; LabelMap.Free; UserMap.Free; ActiveCards.Free; Projects.Free;
   end;
 end;
