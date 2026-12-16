@@ -7123,7 +7123,7 @@ begin
 end;
 
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider:string; Closed:Boolean; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider:string; Closed,IsOpen:Boolean; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
@@ -7301,10 +7301,10 @@ begin
           ' WHERE COALESCE(json_extract(_ferretdb_sjson,''$.archived''),0)=0 AND ('+
           'json_extract(_ferretdb_sjson,''$.parentId'')='+QuotedStr(CardId)+
           ' OR EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,''$.parentIds'') WHERE value='+QuotedStr(CardId)+')) LIMIT 1;'))>0 then Exit(409);
-        DueMs:=DateTimeToUnix(Now,False)*1000;
-        Fields:=TJSONObject.Create(['archived',True,'archivedAt',DueMs,'modifiedAt',DueMs]);
+        DueMs:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+        Fields:=TJSONObject.Create(['archived',True,'archivedAt',DueMs,'syncArchivedFromSourceAt',DueMs,'modifiedAt',DueMs]);
         try
-          Sql:=UpdateDocSql(Db,'cards',CardId,Fields,'{"archivedAt":"date","modifiedAt":"date"}');
+          Sql:=UpdateDocSql(Db,'cards',CardId,Fields,'{"archivedAt":"date","syncArchivedFromSourceAt":"date","modifiedAt":"date"}');
         finally Fields.Free; end;
         if (Sql='') or not Db.Exec(Sql+
           'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
@@ -7360,8 +7360,17 @@ begin
       Doc:=GetJSON(Matches[0][0]) as TJSONObject;
       Fields:=TJSONObject.Create;
       try
-        if Doc.Get('archived',False) or ((Doc.Find('deletedAt')<>nil) and not (Doc.Find('deletedAt') is TJSONNull)) or
+        if ((Doc.Find('deletedAt')<>nil) and not (Doc.Find('deletedAt') is TJSONNull)) or
           (Doc.Get('syncSourceType','')<>Provider) or not (Doc.Find('syncLastSource') is TJSONObject) then Exit(409);
+        if Doc.Get('archived',False) then
+        begin
+          if not IsOpen or (Doc.Get('syncArchivedFromSourceAt',Int64(0))<=0) or
+            (Doc.Get('syncArchivedFromSourceAt',Int64(0))<>Doc.Get('archivedAt',Int64(0))) then
+          begin Db.Exec('ROLLBACK;'); Exit(204); end;
+          Fields.Add('archived',False);
+          Fields.Add('archivedAt',TJSONNull.Create);
+          Fields.Add('syncArchivedFromSourceAt',TJSONNull.Create);
+        end;
         Baseline:=Doc.Objects['syncLastSource'];
         Snapshot:=TJSONObject.Create(['id',Doc.Get('_id',''),'title',Doc.Get('title',''),
           'description',Doc.Get('description',''),'lasttitle',Baseline.Get('title',''),
@@ -7395,6 +7404,10 @@ begin
         Fields.Add('syncLastSource',Baseline.Clone);
         Fields.Add('modifiedAt',DateTimeToUnix(Now,False)*1000);
         Sql:=UpdateDocSql(Db,'cards',Doc.Strings['_id'],Fields,'{"modifiedAt":"date"}');
+        if Doc.Get('archived',False) then
+          Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+            'SELECT '+QuotedStr(NewId)+',''restoredCard'','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,modifiedAt,modifiedAt,'+
+            'json_object(''cardTitle'',title) FROM cards WHERE id='+QuotedStr(Doc.Strings['_id'])+' AND archived=0;';
       finally
         Fields.Free;
         Doc.Free;
@@ -21980,7 +21993,7 @@ begin
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
           Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],
           Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],
-          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Values['provider'],Values['state']='closed',Error)
+          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Values['provider'],Values['state']='closed',Values['state']='open',Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
