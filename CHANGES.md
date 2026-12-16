@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit tests verified that Aging WIP and Process Behavior appear under Kanban flow and reopen from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/272e0519fc1435e42297bf25f8570780d7e2536b).
+
 - Process Behavior (XmR) shows completed-card cycle times, moving ranges, control limits, and signals, with PDF and Excel downloads. The shared macOS WebKit test verified the moving range, limits, and both downloads in both apps. [Change](https://github.com/wekan/welite/commit/cbf96321a2c1deb8b5e5c474b6229e5528a3b76b). [Shared test](https://github.com/wekan/weddy/commit/032876ad96e215069ea3c1755fd040c317eb941b).
 
 - The shared macOS WebKit test verified that Aging WIP replays later position history, measures a re-entered stage from the new entry, and includes the completed stay in its historical threshold. [Shared test](https://github.com/wekan/weddy/commit/0f9bbbfbea1c950c0c6639bd21ecbd23ee2a391a).
