@@ -1,6 +1,6 @@
 # ChangeLog
 
-- Plane imports assign an issue with one distinct cycle to a Scrum sprint when Scrum is selected. Issues with several cycles retain the full Cycle field. Three Plane import tests passed in macOS WebKit on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/0b1ff9b4c853244c40ccf7b3f9aee32ce4f7a0b4). [Tests](https://github.com/wekan/weddy/commit/bf73b8d5f672a4ddb3accc578948216077c67575).
+- Plane imports assign an issue with one distinct cycle to a Scrum sprint when Scrum is selected. Issues with several cycles retain the full Cycle field. Three Plane import tests passed in macOS WebKit on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/0b1ff9b4c853244c40ccf7b3f9aee32ce4f7a0b4). [Tests](https://github.com/wekan/weddy/commit/bf73b8d5f672a4ddb3accc578948216077c67575). The ZIP test verifies that JSON and CSV projects in the same archive share one sprint for the same cycle name. [ZIP test](https://github.com/wekan/weddy/commit/40fa53ca4fce3222b39aa7dc5290fe46f0408d16).
 
 - Trello JSON and ZIP import can omit Scrum planning while preserving ordinary card notes. Both shared WebKit tests passed on Weddy and WeLite with Scrum selected and cleared. [Change](https://github.com/wekan/welite/commit/d181848bf12529e4415c80e7e7a9f458fa8e9f24). [Tests](https://github.com/wekan/weddy/commit/efa2e9834522628f1425231fda2fc30dc13e156c).
 
