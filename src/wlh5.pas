@@ -10359,9 +10359,11 @@ begin
         if (HeightValue >= 100) and (HeightValue <= 2000) then LaneHeight := Round(HeightValue) + 5;
       end;
     end;
-    Canvas := Canvas + '<div class="swimlane js-swimlane' + IfThen(FirstLane, ' is-first-swimlane', '') + '" id="swimlane-' +
-      HtmlAttr(Lanes[i][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
-      IfThen(LaneHeight > 0, ' style="--swimlane-height:' + IntToStr(LaneHeight) + 'px;height:' + IntToStr(LaneHeight) + 'px"', '') + '>' +
+    Canvas := Canvas + '<div class="swimlane' +
+      IfThen(ListsView,'',' js-swimlane' + IfThen(FirstLane,' is-first-swimlane','')) + '"' +
+      IfThen(ListsView,'',' id="swimlane-' + HtmlAttr(Lanes[i][0]) + '"') +
+      ' data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
+      IfThen(not ListsView and (LaneHeight > 0), ' style="--swimlane-height:' + IntToStr(LaneHeight) + 'px;height:' + IntToStr(LaneHeight) + 'px"', '') + '>' +
       IfThen(not ListsView and (S.UserId <> '') and not LaneHeightLocked and not BoardMobile,
         '<div class="swimlane-resize-handle js-swimlane-resize-handle nodragscroll"></div>', '') +
       IfThen(ListsView,'',Header) + '<div class="list-group js-lists">';
