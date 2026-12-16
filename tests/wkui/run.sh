@@ -48,6 +48,7 @@ FPID=
 WPID=
 WEDDY_PID=
 cleanup() {
+  if [ -z "$WEDDY_PID" ] && [ -f "$WORK/weddy.pid" ]; then WEDDY_PID="$(cat "$WORK/weddy.pid")"; fi
   for pid in "$WPID" "$FPID" "$WEDDY_PID"; do
     [ -n "$pid" ] || continue
     kill "$pid" 2>/dev/null || true
@@ -180,15 +181,29 @@ http://127.0.0.1:$WEDDY_PORT {
 CADDY
   # Serve the shared queue through Weddy while Playwright uses WeLite's UI.
   export WEKAN_TEST_SMTP_PORT="$(free_port)"
-  MAIL_URL="smtp://127.0.0.1:$WEKAN_TEST_SMTP_PORT" "$WEDDY_RECEIPT_BINARY" run --config "$WORK/Caddyfile" --adapter caddyfile > "$LOG_DIR/weddy-receipt.log" 2>&1 &
-  WEDDY_PID=$!
   export WEDDY_RECEIPT_URL="http://127.0.0.1:$WEDDY_PORT"
+  export WELITE_START_RECEIPT_WORKER="$WORK/start-receipt-worker"
+  cat > "$WELITE_START_RECEIPT_WORKER" <<'START_WORKER'
+#!/usr/bin/env bash
+set -e
+  MAIL_URL="smtp://127.0.0.1:$WEKAN_TEST_SMTP_PORT" "$WEDDY_RECEIPT_BINARY" run --config "$WORK/Caddyfile" --adapter caddyfile > "$LOG_DIR/weddy-receipt.log" 2>&1 &
+  worker_pid=$!
+  printf '%s\n' "$worker_pid" > "$WORK/weddy.pid"
+
   for _ in $(seq 1 100); do
     curl -fsS -o /dev/null "$WEDDY_RECEIPT_URL/sign-in" 2>/dev/null && break
-    kill -0 "$WEDDY_PID" 2>/dev/null || { tail -n 20 "$LOG_DIR/weddy-receipt.log" >&2; exit 1; }
+    kill -0 "$worker_pid" 2>/dev/null || { tail -n 20 "$LOG_DIR/weddy-receipt.log" >&2; exit 1; }
     sleep 0.2
   done
   curl -fsS -o /dev/null "$WEDDY_RECEIPT_URL/sign-in" || exit 1
+START_WORKER
+  chmod +x "$WELITE_START_RECEIPT_WORKER"
+  export WORK LOG_DIR WEDDY_RECEIPT_BINARY
+  if [ "${WELITE_DELAY_RECEIPT_WORKER:-0}" != 1 ]; then
+    "$WELITE_START_RECEIPT_WORKER"
+    WEDDY_PID="$(cat "$WORK/weddy.pid")"
+    unset WELITE_START_RECEIPT_WORKER
+  fi
 fi
 
 if [ "${1:-}" = --rollover-restart ]; then
