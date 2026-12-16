@@ -18284,7 +18284,7 @@ begin
   finally Cards.Free; end;
 end;
 
-function RepositoryIssuePage(Db:TWLDb; const UserId,ListId,Revision:string; Page:Integer;
+function RepositoryIssuePage(Db:TWLDb; const UserId,ListId,Revision,Issue:string; Page:Integer;
   Doc:TJSONObject; const Original:string; out Answer:string):Boolean;
 var Src,Credential:TJSONObject;
     Raw,BoardId,Kind,Origin,Project,Filter,Url,Header,Token,Body:string;
@@ -18330,18 +18330,39 @@ begin
     Url:=Url+'/issues?per_page=100';
   end
   else Url:=Origin+'/api/v1/repos/'+Project+'/issues?state=all&type=issues&limit=100';
+  if Issue<>'' then
+  begin
+    if not Src.Get('syncComments',False) or (Length(Issue)>16) or (Issue[1]='0') then Exit;
+    for I:=1 to Length(Issue) do if not (Issue[I] in ['0'..'9']) then Exit;
+    if Kind='github' then Url:=Origin+'/repos/'+Project+'/issues/'+Issue+'/comments?per_page=100'
+    else if Kind='gitlab' then Url:=Origin+'/api/v4/projects/'+StringReplace(Project,'/','%2F',[rfReplaceAll])+
+      '/issues/'+Issue+'/notes?sort=asc&per_page=100'
+    else Url:=Origin+'/api/v1/repos/'+Project+'/issues/'+Issue+'/comments?limit=100';
+  end;
   if not RepositoryGet(Url+'&page='+IntToStr(Page),Header,Body) then Exit;
   if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
     not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
   try Rows:=GetJSON(Body); except Exit; end;
   try
     if not (Rows is TJSONArray) or (Rows.Count>100) then Exit;
-    if GithubFieldSelected(Src,'repositoryPeople') then
+    if (Issue<>'') and (Kind='gitlab') then
+      for I:=0 to Rows.Count-1 do
+      begin
+        if not (Rows.Items[I] is TJSONObject) then Exit;
+        with TJSONObject(Rows.Items[I]) do
+          if Get('internal',False) or Get('confidential',False) or Get('system',False) then
+          begin
+            Clear;
+            Add('internal',True);
+          end;
+      end;
+    if (Issue='') and GithubFieldSelected(Src,'repositoryPeople') then
     begin
       RepositoryProfiles(TJSONArray(Rows),Kind,Origin,Header);
       if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
         not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
     end;
+    if SharedDocument(Db,'listSyncCredentials',Revision)<>Raw then Exit;
     Answer:='{"result":'+Rows.AsJSON+'}';
     Result:=True;
   finally Rows.Free; end;
@@ -18365,7 +18386,7 @@ begin
     case Key of
       'type','projectKey','url','filterId': if Item.JSONType<>jtString then Exit;
       'enabled': if Item.JSONType<>jtBoolean then Exit;
-      'createCards','archiveCards','syncState','syncLabels': if Item.JSONType<>jtBoolean then Exit;
+      'createCards','archiveCards','syncState','syncLabels','syncComments': if Item.JSONType<>jtBoolean then Exit;
       'issueDetails','writeBack','writeBackState':
         if (Item.JSONType<>jtBoolean) or Item.AsBoolean then Exit;
       'token': if not (Item.JSONType in [jtNull,jtString]) then Exit;
@@ -18394,13 +18415,13 @@ begin
   if (Origin='') or not MatchStr(Config.Get('url',''),['',Origin]) then Exit;
   Result:=SaveGitHubSync(Db,UserId,BoardId,ListId,Revision,Config.Get('projectKey',''),
     Config.Get('filterId',''),IfThen(Config.Get('enabled',True),'true','false'),
-    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),False,
+    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),Config.Get('syncComments',False),
     Config.Get('token',''),Config.Get('username',''),True);
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc,CheckpointReply: TJSONObject;
-    CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql,RepositoryAnswer:string;
+    CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql,RepositoryAnswer,RepositoryIssue:string;
     CheckpointApplied,CheckpointTotal:Integer; CheckpointCanRollback,CheckpointCanDiscard:Boolean;
     RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args, CopyScrum: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
   Limit: Double;
@@ -18618,7 +18639,8 @@ begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content); except end;
-      if not (Args is TJSONArray) or (Args.Count<>IfThen(Name='hasListSyncCredential',1,IfThen(Name='repositoryIssuePage',3,2))) or
+      if not (Args is TJSONArray) or ((Args.Count<>IfThen(Name='hasListSyncCredential',1,IfThen(Name='repositoryIssuePage',3,2))) and
+        not ((Name='repositoryIssuePage') and (Args.Count=4))) or
         (Args.Items[0].JSONType<>jtString) or (Args.Items[0].AsString='') or
         (Pos(#0,Args.Items[0].AsString)>0) or ((Name='setListSyncSource') and not (Args.Items[1].JSONType in [jtNull,jtObject])) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected a list ID and configuration or null"}'); Exit; end;
@@ -18643,8 +18665,15 @@ begin
         if Name='repositoryIssuePage' then
         begin
           Response.SetCustomHeader('Cache-Control','private, no-store');
+          RepositoryIssue:='';
+          if Args.Count=4 then
+          begin
+            if (Args.Items[3].JSONType<>jtString) or (Args.Items[3].AsString='') then
+            begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+            RepositoryIssue:=Args.Items[3].AsString;
+          end;
           if (Args.Items[1].JSONType=jtString) and (Args.Items[2].JSONType=jtNumber) and
-            RepositoryIssuePage(T.Db,S.UserId,Id,Args.Items[1].AsString,StrToIntDef(Args.Items[2].AsString,0),Selector,Error,RepositoryAnswer) then
+            RepositoryIssuePage(T.Db,S.UserId,Id,Args.Items[1].AsString,RepositoryIssue,StrToIntDef(Args.Items[2].AsString,0),Selector,Error,RepositoryAnswer) then
             SendJsonAnswer(Response,200,RepositoryAnswer)
           else SendJsonAnswer(Response,400,'{"error":"sync-fetch-failed"}');
           Exit;
