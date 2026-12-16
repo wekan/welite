@@ -2334,6 +2334,19 @@ begin
   finally Seen.Free; end;
 end;
 
+function RuleMailLinkedBoardDetails(Db:TWLDb;const BoardId,Title,Description:string):string;
+var Rows:TWLRows;
+begin
+  Result:='Linked board: '+Title;
+  if Description<>'' then Result:=Result+#10+'Description: '+Description;
+  Rows:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
+    'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) AS name '+
+    'FROM users u WHERE EXISTS(SELECT 1 FROM board_members bm WHERE bm.userId=u.id '+
+    'AND bm.boardId='+Q(BoardId)+' AND bm.isActive=1) ORDER BY u.id);');
+  if (Length(Rows)=1) and (Rows[0][0]<>'') then
+    Result:=Result+#10+'Members: '+Rows[0][0]+#10+'Assignees: '+Rows[0][0];
+end;
+
 procedure QueueRuleEmail(Db:TWLDb; const Trigger:TActivity; Act:TJSONObject);
 var Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link:string;
   Job:TJSONObject; Stamp:Int64;
@@ -2368,8 +2381,7 @@ begin
     begin
       if LinkedBoard='' then Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)
       else
-        Body:=Body+#10#10+'Linked board: '+Vars.Values['card']+
-          IfThen(Vars.Values['description']<>'',#10+'Description: '+Vars.Values['description'],'');
+        Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description']);
       if A.CardId<>Trigger.CardId then
       begin
         Discussion:=RuleMailLocalDetails(Db,Trigger);
