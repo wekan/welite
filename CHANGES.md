@@ -6,7 +6,7 @@
 
 - History shows localized before and after labels for checklist reset interval changes and supports undo, redo and restore. The shared macOS WebKit regression passed on both apps for labels, undo and redo. [Shared test](https://github.com/wekan/weddy/commit/aa43f3491c063ffc2c1f4a41a65bf21d0d614a9b). [Change](https://github.com/wekan/welite/commit/54417b8c4acd568a796953d5d215c5cfb6fa3383).
 
-- Automatic checklist resets uncheck due items and record the reset time. Daily, weekly and monthly schedules are checked hourly. A focused macOS CLI maintenance run also verified that a due monthly checklist is unchecked and stamped while a disabled checklist stays checked. [Change](https://github.com/wekan/welite/commit/3db5e991673bbae7efaa7f8488e428b7672a7d0a).
+- Automatic checklist resets uncheck due items and record the reset time. Daily, weekly and monthly schedules are checked hourly. A subsequent scan preserves items rechecked before the next reset. Verified with both linked and CLI SQLite. A focused macOS CLI maintenance run also verified that a due monthly checklist is unchecked and stamped while a disabled checklist stays checked. [Change](https://github.com/wekan/welite/commit/3db5e991673bbae7efaa7f8488e428b7672a7d0a).
 
 - Card details can save daily, weekly, monthly or disabled checklist reset settings. Shared macOS WebKit tests passed in both apps for changing and clearing the setting, retaining checked items, and rejecting unsupported intervals. [Shared test](https://github.com/wekan/weddy/commit/10884faeff5f9109e9fd082d6c38d5162a227c33). [Change](https://github.com/wekan/welite/commit/fcb4cdbd8348e3e3977c9ed300a10ae4c823cb2f).
 
