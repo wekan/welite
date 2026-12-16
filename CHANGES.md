@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email with card details enabled includes the linked card’s own placement, lifecycle timestamps, sort values, and last move reason in WeLite. The shared macOS WebKit SMTP test on both apps verified that the local section shows the linked card’s own move reason. [Shared test](https://github.com/wekan/weddy/commit/1f44023d9896770ae86f76af02a38e2183340803). [Change](https://github.com/wekan/welite/commit/b20945c31e8246d547dc3bf6167c7557d6151ca8).
+
 - Rules email triggered on a linked card can use the readable source card’s variables, details, checklists, and comments. The shared macOS WebKit test captured the source content through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/94ee09b8cdfd77a84dcddb5134b17bf32bcde317). [Change](https://github.com/wekan/welite/commit/4133df4ac4f094452a69a5b5f00a2dce1d7bfea6).
 
 - The Rules email card-details option renders String Template fields with card context, URL encoding, and the configured separator. The shared macOS WebKit test captured the formatted value through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ddd72f673c55b89a9099f13ad64048e1d8f76fe6). [Change](https://github.com/wekan/welite/commit/8704a092672a4cf5b89bb364dd3ee86bb09d97f1).
