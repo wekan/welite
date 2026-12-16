@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Microsoft Lists CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/80c1eae6fddb62806ee900788d9d87e8fb247e2c). [Tests](https://github.com/wekan/weddy/commit/a3a3d2c9fca96283968b52263760ae6fea0c6c52).
+
 - The standalone SQLite HTTP suite verifies that Markdown exports preserve release assignment order, deduplicate releases, and omit cancelled releases and releases from other boards. Selecting Description alone omits release assignments. [Test](https://github.com/wekan/welite/commit/741f36a5e47a2ec1b2065794a7a5cf0f02c0eb68).
 
 - Standalone SQLite exports can load sprint and release names for formats that include Scrum assignments in notes. The native HTTP suite verified that an imported sprint appears in Markdown when Scrum is selected and is omitted when only Description is selected. [Change](https://github.com/wekan/welite/commit/b9c01ce81ab459782db962912aa25d464c1530af).
