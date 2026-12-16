@@ -1,5 +1,7 @@
 # ChangeLog
 
+- WeLite’s Rules email card-details option includes ordinary text, number and dropdown custom fields. The shared macOS WebKit SMTP test verified that a regular board member’s trigger includes the ordinary text value and omits the admin-only value on both Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f83e0673d3ad2792455bdf65a187051157aae75c). [Change](https://github.com/wekan/welite/commit/91cb17c4fd75676d2df270816fbee17076a25fba).
+
 - The Rules email card-details option includes scalar card metadata in WeLite, including card number, archive and due completion flags, timestamps, sort values, move reason, time spent, and location. The shared macOS WebKit SMTP test verified the card number, due completion, time spent, and move reason on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/eb9be827a02d0571a35b566c2413ab10ab6d1946). [Change](https://github.com/wekan/welite/commit/28b465e2c5487a584a950f038233a3d9fc54e33d).
 
 - The Rules email card-details option includes display names for card members, assignees, requesters and assigners. The shared macOS WebKit test captured all four fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/1315fab6555f19d02bf2b5c814cd08ac8248eee0). [Change](https://github.com/wekan/welite/commit/b6b157a9fce3647e86c20c93cfb31f60662a1f2a).
