@@ -140,6 +140,7 @@ end;
 function ProjectDocument(const Previous,Columns,Model,Mode:string):string;
 var Doc,Patch,Spec,Hints,Field,Extra,Seed:TJSONObject;Fields,Managed,References:TJSONArray;
   Known,Restricted:TStringList;Scope:TJSONObject;Value,Converted,OldValue,Target:TJSONData;i,j:Integer;Name,Path,Kind:string;InsertMode,CloneMode:Boolean;
+  Incarnation:TGUID;
 begin
   Doc:=nil;Patch:=nil;Spec:=nil;Hints:=nil;Known:=nil;Extra:=nil;Seed:=nil;
   if not ((Mode='insert') or (Mode='update') or (Mode='clone')) then Invalid;
@@ -270,6 +271,12 @@ begin
             if References.Objects[j].Get('column','')=Name then PutPath(Hints,Path,TJSONString.Create('string'));
         end;
       finally Converted.Free;end;
+    end;
+    // A newly inserted list cannot select credentials from an earlier lifetime.
+    if InsertMode and (Spec.Get('table','')='lists') then
+    begin
+      if CreateGUID(Incarnation)<>0 then Invalid;
+      PutPath(Doc,'syncCredentialIncarnation',TJSONString.Create(Copy(GUIDToString(Incarnation),2,36)));
     end;
     Result:=TypedDocument(Doc.AsJSON,Previous,Hints.AsJSON);
   finally Seed.Free;Extra.Free;Known.Free;Hints.Free;Spec.Free;Patch.Free;Doc.Free;end;
