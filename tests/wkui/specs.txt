@@ -1506,3 +1506,4 @@ import-export-format-audit.e2e.js: businessmap workbook restores Scrum assignmen
 import-export-format-audit.e2e.js: planner workbook restores Scrum assignments on import
 import-export-format-audit.e2e.js: wrike workbook restores Scrum assignments on import
 import-export-format-audit.e2e.js: Microsoft Lists CSV restores Scrum assignments on import
+import-export-format-audit.e2e.js: Azure DevOps CSV restores Scrum assignments on import

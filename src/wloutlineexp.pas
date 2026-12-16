@@ -2089,10 +2089,10 @@ const ExtraFields:array[0..10] of string=('Priority','Story Points','Effort','Se
     'Task','Issue','Impediment','Test Case','Change Request','Review','Risk');
   States:array[0..11] of string=('New','Active','Resolved','Closed','Removed','To Do','Doing','Done',
     'In Progress','Approved','Committed','Proposed');
-var Lines,ListNames,LabelNames,Users,Tags,Columns:TStringList;
+var Lines,ListNames,LabelNames,Users,Tags,Columns,PlanningLines,ReleaseIds:TStringList;
   Cards,Definitions,Checks,Items:TJSONArray;
-  Card,Fields,SprintNames:TJSONObject; Values:TJSONData; Cells:TStringArray;
-  I,J:Integer; Key,Kind,State,ListName,Owner,Title,Tag,Description,JoinedTags:string;
+  Card,Fields,SprintNames,ReleaseNames:TJSONObject; Values:TJSONData; Cells:TStringArray;
+  I,J:Integer; Key,Kind,State,ListName,Owner,Title,Tag,Description,JoinedTags,PlanningLine:string;
 
   function Match(const Value:string; const Choices:array of string):string;
   var Choice:string;
@@ -2155,6 +2155,9 @@ begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; LabelNames:=TStringList.Create;
   Users:=TStringList.Create; Tags:=TStringList.Create; Columns:=TStringList.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lines.LineBreak:=#13#10; ListNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
     Users.CaseSensitive:=True; Tags.CaseSensitive:=True;
@@ -2216,7 +2219,15 @@ begin
         if Owner<>'' then Break;
       end;
       Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
-      Description:=CardHtml(AppendExportSprint(Card.Get('description',''),Card,SprintNames),Card.Get('_id',''));
+      Description:=Card.Get('description','');
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for PlanningLine in PlanningLines do
+      begin
+        if Description<>'' then Description:=Description+#10;
+        Description:=Description+PlanningLine;
+      end;
+      Description:=CardHtml(Description,Card.Get('_id',''));
       Cells[0]:=''; Cells[1]:=Kind; Cells[2]:=Title; Cells[3]:=Owner;
       Cells[4]:=State; Cells[5]:=JoinedTags; Cells[6]:=Description;
       Fields:=ExportCardFields(Card,Definitions);
@@ -2226,7 +2237,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=#$EF#$BB#$BF+Lines.Text;
-  finally SprintNames.Free; Columns.Free; Tags.Free; Users.Free; LabelNames.Free; ListNames.Free; Lines.Free; end;
+  finally ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Columns.Free; Tags.Free; Users.Free; LabelNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function ClickUpBoard(Board:TJSONObject):string;
