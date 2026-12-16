@@ -1128,6 +1128,11 @@ begin
   ExpectReplacement('aaab!', '^(?:(?<inner>(?:aa|aaa)b|c)?){1,10000}!$','','[$<inner>]','[aaab]');
   ExpectReplacement('aaab!', '^(?:(?<inner>a{2}|a{3}|b)?){1,2}!$','','[$<inner>]','[b]');
   ExpectReplacement('aaab?', '^(?:(?<inner>a{2}|a{3}|b)?){1,2}!$','','[$<inner>]','aaab?');
+  ExpectReplacement('aaabbbb!', '^(?:(?<left>a{3})??(?<right>b{4})?){1200,10000}?!$','','[$<left>/$<right>]','[aaa/bbbb]');
+  ExpectReplacement('aaabbbb!', '^(?:(?<left>a{3})?(?<right>b{4})??){1200,}?!$','','[$<left>/$<right>]','[/bbbb]');
+  ExpectReplacement('bbbbaaa!', '^(?:(?<left>a{3})??(?<right>b{4})??){1200,10000}?!$','','[$<left>/$<right>]','[aaa/]');
+  ExpectReplacement('bbbbaaa?', '^(?:(?<left>a{3})??(?<right>b{4})??){1200,}?!$','','[$<left>/$<right>]','bbbbaaa?');
+  ExpectReplacement('bbbb!', '^(?:(?<left>a{3})??(?<right>b{4})?){1200,}?!$','','[$<left>/$<right>]','[/]');
   ExpectReplacement('bbbbaaa!', '^(?:(?<left>a{3})?(?<right>b{4})?){1200,10000}?!$','','[$<left>/$<right>]','[/]');
   ExpectReplacement('aaabbbb!', '^(?:(?<left>a{3})?(?<right>b{4})?){1200,}?!$','','[$<left>/$<right>]','[/]');
   ExpectReplacement('bbbbaaa?', '^(?:(?<left>a{3})?(?<right>b{4})?){1200,}?!$','','[$<left>/$<right>]','bbbbaaa?');
