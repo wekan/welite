@@ -1,6 +1,6 @@
 # ChangeLog
 
-- Automatic checklist resets uncheck due items and record the reset time. Daily, weekly and monthly schedules are checked hourly. [Change](https://github.com/wekan/welite/commit/3db5e991673bbae7efaa7f8488e428b7672a7d0a).
+- Automatic checklist resets uncheck due items and record the reset time. Daily, weekly and monthly schedules are checked hourly. A focused macOS CLI maintenance run also verified that a due monthly checklist is unchecked and stamped while a disabled checklist stays checked. [Change](https://github.com/wekan/welite/commit/3db5e991673bbae7efaa7f8488e428b7672a7d0a).
 
 - Card details can save daily, weekly, monthly or disabled checklist reset settings. Shared macOS WebKit tests passed in both apps for changing and clearing the setting, retaining checked items, and rejecting unsupported intervals. [Shared test](https://github.com/wekan/weddy/commit/10884faeff5f9109e9fd082d6c38d5162a227c33). [Change](https://github.com/wekan/welite/commit/fcb4cdbd8348e3e3977c9ed300a10ae4c823cb2f).
 
