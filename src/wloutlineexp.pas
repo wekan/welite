@@ -2708,10 +2708,10 @@ end;
 
 function QuireBoard(Board:TJSONObject):string;
 const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
-var Lines,ListNames,UserNames,LabelNames,Who,Tags:TStringList;
-  Cards,Definitions:TJSONArray; Card,Numbers,Fields,SprintNames:TJSONObject;
+var Lines,ListNames,UserNames,LabelNames,Who,Tags,PlanningLines,ReleaseIds:TStringList;
+  Cards,Definitions:TJSONArray; Card,Numbers,Fields,SprintNames,ReleaseNames:TJSONObject;
   Rows:array of TJSONObject; Cells:TStringArray;
-  I,J,CardCount,MaxWho,MaxTags,Width:Integer; Id,Name,Status,Creator,Priority:string;
+  I,J,CardCount,MaxWho,MaxTags,Width:Integer; Id,Name,Status,Creator,Priority,PlanningLine:string;
 
   function DateText(const PropertyName:string):string;
   var At:TDateTime; Year,Month,Day:Word;
@@ -2748,6 +2748,9 @@ begin
   LabelNames:=TStringList.Create; Who:=TStringList.Create;
   Tags:=TStringList.Create; Numbers:=TJSONObject.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
@@ -2800,11 +2803,18 @@ begin
         if J<Who.Count then Cells[8+J]:=Who[J] else Cells[8+J]:='';
       for J:=0 to MaxTags-1 do
         if J<Tags.Count then Cells[8+MaxWho+J]:=Tags[J] else Cells[8+MaxWho+J]:='';
-      Cells[Width-3]:=DateText('createdAt'); Cells[Width-2]:=Creator; Cells[Width-1]:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
+      Cells[Width-3]:=DateText('createdAt'); Cells[Width-2]:=Creator; Cells[Width-1]:=Card.Get('description','');
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for PlanningLine in PlanningLines do
+      begin
+        if Cells[Width-1]<>'' then Cells[Width-1]:=Cells[Width-1]+#10;
+        Cells[Width-1]:=Cells[Width-1]+PlanningLine;
+      end;
       AddCsvRow(Lines,Cells,Width,'+-=@');
     end;
     Result:=Lines.Text;
-  finally SprintNames.Free; Numbers.Free; Tags.Free; Who.Free; LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free; end;
+  finally ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Numbers.Free; Tags.Free; Who.Free; LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function LinearBoard(Board:TJSONObject; IncludeArchived,IncludeDates:Boolean):string;

@@ -4470,8 +4470,8 @@ begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion','todotxt']) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','deck','kanboard','zenkit','trello','github','gitea','forgejo','mbox','enex','ticktick','focalboard','clickup','quire','redmine','tasksorg','superproductivity','notion']),Format='jira',
-      MatchStr(Format,['openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','mslists','azuredevops','todoist','meistertask']),Format='asana');
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','deck','kanboard','zenkit','trello','github','gitea','forgejo','mbox','enex','ticktick','focalboard','clickup','redmine','tasksorg','superproductivity','notion']),Format='jira',
+      MatchStr(Format,['openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','mslists','azuredevops','todoist','meistertask','quire']),Format='asana');
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);
@@ -17704,7 +17704,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
   var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot,Chunk:TJSONObject; Rows,ChunkRows:TJSONArray; Closed,Active:Boolean; K,N,Missing,ChunkIndex,ChunkEnd:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
   begin
-    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask']) then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire']) then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     EstimateUnit:='points';
@@ -17822,7 +17822,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
     end;
-    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask']) and (TargetBoard='') then
+    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire']) and (TargetBoard='') then
       Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.enabled'',json(''true'')) '+
         'WHERE id='+Board+'; ';
   end;
@@ -17830,7 +17830,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportJiraReleases;
   var Source,Value:TJSONData; Entry,Doc:TJSONObject; K:Integer; Id,RecordId,Key:string; At:TDateTime;
   begin
-    if not MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask']) then Exit;
+    if not MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire']) then Exit;
     Source:=Input.Find(SourceFormat+'Releases');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     if not IsShared(T.Db) then
@@ -18202,7 +18202,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   var Delta,Planning:TJSONObject; Field:TJSONData; Sprint,ReleaseId:string;
     ReleaseIds:TJSONArray; Seen:TStringList; K:Integer;
   begin
-    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask']) then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire']) then Exit;
     Delta:=TJSONObject.Create;
     try
       if SourceFormat='jira' then
@@ -19529,7 +19529,7 @@ begin
       Value:=Body.Find('board');
       if not (Value is TJSONObject) then raise EConvertError.Create('Missing board export');
       Input:=TJSONObject(Value);
-      if MatchStr(SourceFormat,['monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask']) then
+      if MatchStr(SourceFormat,['monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire']) then
         ReadDescriptionPlanning(Input,SourceFormat,WorkbookScrum);
       Name:=Text(Input,'_format');
       if (Name<>'') and (Name<>'wekan-board-1.0.0') then raise EConvertError.Create('Invalid board export format');
@@ -21091,7 +21091,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask']) and
+  if MatchStr(Args.Items[2].AsString,['monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire']) and
     (Args.Count=4) and (Args.Items[3] is TJSONObject) then
   begin
     ImportBoardRequest(aRequest,aResponse,Tenant,Actor,Args.Items[0].AsJSON,Args.Items[2].AsString,
