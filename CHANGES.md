@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include the linking card’s color and primary location fields. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card color and primary location labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/31468e74336a3ce911c6201a977e11a4a6769f37). [Change](https://github.com/wekan/welite/commit/52a6527b541d98ae92286667790c525677c51abb).
+
 - Rules email details include the linking card’s own active text notes. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card text note labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/ffbdf79d27e715bdf339659830d22f799c965ccf). [Change](https://github.com/wekan/welite/commit/959dc2492741e9f2cc89978e83223de4349d1036).
 
 - Rules email details include the linking card’s own requester and assigner lists. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card people labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/faf6de46ac58d65011128e512aa2e6a1e42db15a). [Change](https://github.com/wekan/welite/commit/208c4bb4e45bf18f2b4b2d231edac0c2424bee38).
