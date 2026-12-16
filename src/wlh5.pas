@@ -8308,7 +8308,7 @@ function BoardDistributionRows(Db:TWLDb; const BoardId:string):TWLRows;
 begin
   Result:=Db.Query('WITH memberships AS (SELECT c.id, '+
     'CASE WHEN COALESCE(julianday(c.endAt),julianday(c.archivedAt)) IS NULL THEN 0 ELSE 1 END AS done, '+
-    'COALESCE(NULLIF(l.name,''''),NULLIF(l.color,''''),cl.labelId,''-'') AS label '+
+    'COALESCE(NULLIF(l.name,''''),NULLIF(l.color,''''),NULLIF(cl.labelId,''''),''-'') AS label '+
     'FROM cards c LEFT JOIN card_labels cl ON cl.cardId=c.id '+
     'LEFT JOIN board_labels l ON l.boardId=c.boardId AND l.id=cl.labelId '+
     'WHERE c.boardId='+QuotedStr(BoardId)+' AND c.deletedAt IS NULL), '+
