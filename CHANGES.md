@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit tests verified that recovery honors `NOTIFY_ON_ASSIGN=false` and that `BIGEVENTS_PATTERN=^moveCard$` reaches eligible tracking members for matching events while respecting muted boards. Both tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/98128ce63b0581fa317f7b50b0faa42d3bd98866).
+
 - The shared macOS WebKit regression verifies that recovery completes without notifying a watcher of a card on another board. It passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/72118081b38ab51351d6ba1feafb167fb957bf63).
 
 - Four shared macOS WebKit regressions verified that removed-card recovery uses the saved watcher and member snapshots and respects a card-member mention only when its comment belongs to the removed card and its board. All cases passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/d32ac05dd2def25e0f1bf89660679eaa1b97a762).
