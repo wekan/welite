@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Standalone SQLite stores index scheduled checklists. SQLite query plan verification confirmed the hourly scan uses the index. [Change](https://github.com/wekan/welite/commit/e651d9b1e286fb5c11d94b9d94031b977bdae30a).
+
 - All 27 shared checklist History cases passed without retries on macOS WebKit in both apps, including the checklist reset interval controls, restoration and redo conflict coverage. [Shared test](https://github.com/wekan/weddy/commit/c8857527).
 
 - Shared macOS WebKit tests verify that redoing a checklist schedule edit preserves a newer interval and can succeed after the expected interval is reinstated. [Shared test](https://github.com/wekan/weddy/commit/c88575272c823b87be34ed60bf7b704c2ebd3438).
