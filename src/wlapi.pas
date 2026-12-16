@@ -22804,8 +22804,8 @@ begin
       if (Field<>nil) and (Field.JSONType<>jtNull) then
       begin
         Value:=Field.AsString;
-        if (Value<>'') and ((ResolveColor(Value)='') or ((Value[1]='#') and (Length(Value)<>7)) or
-          ((Value[1]<>'#') and (NormalizeHex(Value)<>''))) then
+        if (Field.JSONType<>jtString) or ((Value<>'') and ((ResolveColor(Value)='') or
+          ((Value[1]='#') and (Length(Value)<>7)) or ((Value[1]<>'#') and (NormalizeHex(Value)<>'')))) then
         begin SendJson(aResponse,'{"error":"Invalid list color. Use a named palette color or a #rrggbb hex value."}',400);Exit;end;
         NewColor:=Value;
         SetColumn('color',QuotedStr(NewColor));
