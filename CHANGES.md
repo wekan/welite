@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Lists board view groups cards by list across swimlanes. Both upstream Lists view rendering and list-order checks passed in macOS WebKit on both apps and are in the default suites. [Change](https://github.com/wekan/welite/commit/a72badf53f1b71f754338758d85654690ef8b2f9).
+
 - The default Web UI suite includes WeKan’s upstream check that the swimlane view renders all three lists under the correct swimlane. It passed in macOS WebKit on both apps. [Test selection](https://github.com/wekan/welite/commit/7ebbb31980b2b75f54000f6bd71bacf0bddc6d85).
 
 - The live board signature includes the latest checklist reset time so open boards can refresh after scheduled resets. A macOS WebKit test verified that a reset written to shared FerretDB refreshes the item without closing the card. This also passed for a legacy checklist that identifies its board through the parent card. [Legacy test](https://github.com/wekan/weddy/commit/56cb1b9673059e722f98d23b5c8ec0fd515da1fa). [Test](https://github.com/wekan/weddy/commit/fd3d4a9a030daa2328052242899d05f0897791d8). [Change](https://github.com/wekan/welite/commit/5dbd6dae9ec5302a30231ceb93e0e177878d86b9).
