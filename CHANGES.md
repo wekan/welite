@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card comment editors display configured hints as plain text in the viewer’s language and associate the hint with the comment field. The shared regression passed in macOS WebKit on both apps. [Change](https://github.com/wekan/welite/commit/aae424752992afacea3510d6e97a39712bd7d1dc). [Shared test](https://github.com/wekan/weddy/commit/a537660ec9a480772040d8fd7a4e91e7609a0bd4).
+
 - A shared macOS WebKit regression verifies that restoring a Scrum event from its creation row restores the event type, schedule, timebox and follow-up cards and records one restoration row on both apps. [Shared test](https://github.com/wekan/weddy/commit/6313543a79d2912e8458e67f230c6e8793116d60).
 
 - Scrum History reports the number of follow-up cards added or removed on simple edits as well as replacements. The regression passed in macOS WebKit on both apps and verifies the first addition and its removal after undo. [Change](https://github.com/wekan/welite/commit/54922abaa869b97c572f7c122ffac1d000e6a766). [Shared test](https://github.com/wekan/weddy/commit/a041601848ea07c588ecd70cea23f08a480ce028).
