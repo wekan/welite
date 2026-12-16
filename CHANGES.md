@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Release Burndown shows completed and remaining cards by release and forecasts a finish date from recent completions. It exports to PDF and Excel. Shared macOS WebKit tests verified that each card counts once per release, the finish forecast, and both download formats. [Change](https://github.com/wekan/welite/commit/e7bb87209b9511857c2a6b501cf4d79575a14112). [Shared test](https://github.com/wekan/weddy/commit/02eac90d2cc732a84b919e4b341bdc6c6c9c14cb).
+
 - Dependency Map lists linked cards, target status, and open chain length, with PDF and Excel downloads. The shared macOS WebKit test verified the chain length, target status, and both download formats. [Change](https://github.com/wekan/welite/commit/df5779be635215085c0665baaef5eb569e3d431a). [Shared test](https://github.com/wekan/weddy/commit/d5e37a4f79065943dfa34be9b603e0e257a145f4).
 
 - Activity Heatmap groups the past 365 days of board activity by UTC weekday and hour, with PDF and Excel downloads. PDF reports preserve every column. [PDF change](https://github.com/wekan/welite/commit/b992f0dbe028a0d030af5388d16fc5867b0eb81f). Shared macOS WebKit tests verified the hourly counts, the exclusion of older events, and both download formats. [Change](https://github.com/wekan/welite/commit/d5b767ec799eb6bfe0fbda2e242487493e04472a). [Shared test](https://github.com/wekan/weddy/commit/5c402f86bd3804f44f7c8e30d5ca8a1bb28bd19b).
