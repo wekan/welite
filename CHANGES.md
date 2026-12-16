@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email with the discussion option includes comment reaction counts. The shared macOS WebKit SMTP test passed on Weddy and WeLite and confirmed that duplicate reactions from the same user count once and reactor names are omitted. [Shared test](https://github.com/wekan/weddy/commit/daf8233c0076c5fce46f690451d794cde9266613). [Change](https://github.com/wekan/welite/commit/6b04a1488bdfae8b486ddb35bd6e35c2d75676f6).
+
 - Rules email with the discussion option includes the title of a converted subtask when the rule actor can read it. The shared macOS WebKit test captured the readable title through local SMTP on both apps and confirmed that the title of a subtask on an inaccessible private board was omitted. [Shared test](https://github.com/wekan/weddy/commit/b22acf8b651b8af772e1198b26a55ffe33e97c77). [Change](https://github.com/wekan/welite/commit/b0107d040dfeb7822da8cdbead8f81d4b7464342).
 
 - Rules email with the discussion option includes the checklist reset interval and its last reset time in UTC. The shared macOS WebKit test captured both fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/051866ef7984dd719618cdb2b2edc3a834c0a663). [Change](https://github.com/wekan/welite/commit/c3df3682733b6b9515ce85a85a80ac2a0d367ae0).
