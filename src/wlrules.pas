@@ -2196,9 +2196,11 @@ begin
 end;
 
 function RuleMailLocalDetails(Db:TWLDb;const A:TActivity):string;
-const DateNames:array[0..3] of string=('Created','Modified','Archived at','Last activity');
-  ScalarNames:array[0..3] of string=('Archived','Sort','Subtask sort','Last move reason');
-var Rows:TWLRows; I:Integer; DateValue:TDateTime;
+const DateNames:array[0..7] of string=('Created','Modified','Archived at','Last activity',
+    'Last recurrence','Entered list','Flowtime started','Pomodoro started');
+  ScalarNames:array[0..8] of string=('Archived','Sort','Subtask sort','Last move reason','Recurrence',
+    'Flowtime interruptions','Pomodoro phase','Pomodoro completed intervals','Pomodoro work interval (minutes)');
+var Rows:TWLRows; I:Integer; DateValue:TDateTime; Millis:Int64;
   procedure Add(const LabelText,Value:string);
   begin
     if Value<>'' then Result:=Result+#10+LabelText+': '+Value;
@@ -2206,8 +2208,12 @@ var Rows:TWLRows; I:Integer; DateValue:TDateTime;
 begin
   Result:='';
   Rows:=Db.Query('SELECT b.title,l.title,sw.title,c.createdAt,c.modifiedAt,c.archivedAt,c.dateLastActivity,'+
+    'json_extract(c.extra_json,''$.lastRecurrenceAt''),json_extract(c.extra_json,''$.listEnteredAt''),'+
+    'json_extract(c.extra_json,''$.flowStartAt''),json_extract(c.extra_json,''$.pomodoroStartAt''),'+
     'CASE c.archived WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,c.sort,c.subtaskSort,'+
-    'json_extract(c.extra_json,''$.lastMoveReason'') FROM cards c JOIN boards b ON b.id=c.boardId '+
+    'json_extract(c.extra_json,''$.lastMoveReason''),json_extract(c.extra_json,''$.recurrenceInterval''),'+
+    'json_extract(c.extra_json,''$.flowInterruptions''),json_extract(c.extra_json,''$.pomodoroPhase''),'+
+    'json_extract(c.extra_json,''$.pomodoroCount''),json_extract(c.extra_json,''$.pomodoroWorkMinutes'') FROM cards c JOIN boards b ON b.id=c.boardId '+
     'LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id LEFT JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=b.id '+
     'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL AND c.type=''cardType-linkedCard'';');
   if Length(Rows)<>1 then Exit;
@@ -2216,8 +2222,12 @@ begin
   Add('List',Rows[0][1]);
   Add('Swimlane',Rows[0][2]);
   for I:=0 to High(DateNames) do
-    if TryISO8601ToDate(Rows[0][3+I],DateValue,True) then
-      Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
+  begin
+    if TryStrToInt64(Rows[0][3+I],Millis) and (Millis>=-62135596800000) and (Millis<=253402300799999) then
+      DateValue:=UnixToDateTime(Millis div 1000,True)+(Millis mod 1000)/MSecsPerDay
+    else if not TryISO8601ToDate(Rows[0][3+I],DateValue,True) then Continue;
+    Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
+  end;
   for I:=0 to High(ScalarNames) do Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
 end;
 
