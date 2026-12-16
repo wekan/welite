@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "목록 체류 시간",
   "board-view-workload": "작업량",
   "board-view-dashboard": "대시보드",
+  "board-view-throughput-histogram": "처리량 히스토그램",
   "no-assignee": "확인자 없음",
   "no-label": "라벨 없음",
   "anonymized-user": "사용자",

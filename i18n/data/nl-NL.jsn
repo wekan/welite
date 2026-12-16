@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Tijd in lijst",
   "board-view-workload": "Werklast",
   "board-view-dashboard": "Dashboard (-diagram)",
+  "board-view-throughput-histogram": "Doorvoerhistogram",
   "no-assignee": "Niemand toegewezen",
   "no-label": "Geen label",
   "anonymized-user": "Gebruiker",

@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Čas na seznamu",
   "board-view-workload": "Obremenitev",
   "board-view-dashboard": "Nadzorna plošča",
+  "board-view-throughput-histogram": "Histogram pretočnosti",
   "no-assignee": "Brez zadolženega uporabnika",
   "no-label": "Brez oznake",
   "anonymized-user": "uporabnik",

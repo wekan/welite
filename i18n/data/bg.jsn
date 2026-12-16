@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Време в списъка",
   "board-view-workload": "Натоварване",
   "board-view-dashboard": "Табло",
+  "board-view-throughput-histogram": "Хистограма на пропускателна способност",
   "no-assignee": "Не е зададен изпълнител",
   "no-label": "без етикет",
   "anonymized-user": "потребител",

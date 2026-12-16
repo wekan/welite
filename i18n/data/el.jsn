@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Χρόνος στη λίστα",
   "board-view-workload": "Φόρτος εργασίας",
   "board-view-dashboard": "Πίνακας ελέγχου",
+  "board-view-throughput-histogram": "Ιστόγραμμα ρυθμού απόδοσης",
   "no-assignee": "Κανένας ανατεθείς",
   "no-label": "Καμμία ετικέτα",
   "anonymized-user": "χρήστης",

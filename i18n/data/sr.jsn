@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Време у делу поступка",
   "board-view-workload": "Оптерећење",
   "board-view-dashboard": "Контролна табла",
+  "board-view-throughput-histogram": "Хистограм пропусности",
   "no-assignee": "Где никоме није дата пуномоћ",
   "no-label": "Нема налепницу",
   "anonymized-user": "корисник",

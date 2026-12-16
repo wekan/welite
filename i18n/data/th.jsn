@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "เวลาในรายการ",
   "board-view-workload": "ภาระงาน",
   "board-view-dashboard": "แดชบอร์ด",
+  "board-view-throughput-histogram": "ฮิสโตแกรมปริมาณงาน",
   "no-assignee": "ไม่มีผู้รับผิดชอบ",
   "no-label": "ไม่มีฉลาก",
   "anonymized-user": "ผู้ใช้",

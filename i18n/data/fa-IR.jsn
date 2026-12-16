@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "زمان در لیست",
   "board-view-workload": "بار کاری",
   "board-view-dashboard": "داشبورد",
+  "board-view-throughput-histogram": "هیستوگرام توان عملیاتی",
   "no-assignee": "منتصب‌نشده",
   "no-label": "بدون لیبل",
   "anonymized-user": "کاربر",

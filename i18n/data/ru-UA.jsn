@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Время в списке",
   "board-view-workload": "Нагрузка",
   "board-view-dashboard": "Панель",
+  "board-view-throughput-histogram": "Гистограмма пропускной способности",
   "no-assignee": "Не применимо",
   "no-label": "Нет метки",
   "anonymized-user": "пользователь",

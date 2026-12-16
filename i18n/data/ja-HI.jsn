@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "リスト滞在時間",
   "board-view-workload": "作業負荷",
   "board-view-dashboard": "ダッシュボード",
+  "board-view-throughput-histogram": "スループットヒストグラム",
   "no-assignee": "担当者なし",
   "no-label": "ラベルなし",
   "anonymized-user": "ユーザー",

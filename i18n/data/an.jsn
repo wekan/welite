@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Tiempo en a lista",
   "board-view-workload": "Carga de treballo",
   "board-view-dashboard": "Panel",
+  "board-view-throughput-histogram": "Histograma de rendimiento",
   "no-assignee": "Sin asignau",
   "no-label": "Sin etiqueta",
   "anonymized-user": "Usuario",

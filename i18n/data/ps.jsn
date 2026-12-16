@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "په لړليک کې وخت",
   "board-view-workload": "د کار بار",
   "board-view-dashboard": "ډشبورډ",
+  "board-view-throughput-histogram": "د تولید هسټوګرام",
   "no-assignee": "ګمارل شوی نشته",
   "no-label": "لیبل نشته",
   "anonymized-user": "کاروونکی",

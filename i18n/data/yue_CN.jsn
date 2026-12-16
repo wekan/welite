@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "喺清單嘅時間",
   "board-view-workload": "工作量",
   "board-view-dashboard": "儀表板",
+  "board-view-throughput-histogram": "產出直方圖",
   "no-assignee": "無受讓人",
   "no-label": "無標籤",
   "anonymized-user": "使用者",

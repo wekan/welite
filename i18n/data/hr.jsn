@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Vrijeme na popisu",
   "board-view-workload": "Opterećenje",
   "board-view-dashboard": "Nadzorna ploča",
+  "board-view-throughput-histogram": "Histogram propusnosti",
   "no-assignee": "Nema zadužene osobe",
   "no-label": "Bez oznake",
   "anonymized-user": "korisnik",

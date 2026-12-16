@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "በዝርዝር ውስጥ ያለ ጊዜ",
   "board-view-workload": "የሥራ ጫና",
   "board-view-dashboard": "ዳሽቦርድ",
+  "board-view-throughput-histogram": "የምርታማነት ሂስቶግራም",
   "no-assignee": "ተመዳቢ የለም",
   "no-label": "መለያ የለም",
   "anonymized-user": "ተጠቃሚ",

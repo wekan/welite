@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "זמן ברשימה",
   "board-view-workload": "עומס עבודה",
   "board-view-dashboard": "לוח בקרה",
+  "board-view-throughput-histogram": "היסטוגרמת תפוקה",
   "no-assignee": "אין אחראי",
   "no-label": "אין תווית",
   "anonymized-user": "משתמש",

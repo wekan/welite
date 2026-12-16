@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Listában töltött idő",
   "board-view-workload": "Munkaterhelés",
   "board-view-dashboard": "Irányítópult",
+  "board-view-throughput-histogram": "Átbocsátási hisztogram",
   "no-assignee": "Nincs hozzárendelt",
   "no-label": "Nincs címke",
   "anonymized-user": "Felhasználó",

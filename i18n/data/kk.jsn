@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Тізімдегі уақыт",
   "board-view-workload": "Жүктеме",
   "board-view-dashboard": "Тақта",
+  "board-view-throughput-histogram": "Өткізу қабілеті гистограммасы",
   "no-assignee": "Тағайындалмаған",
   "no-label": "Белгі жоқ",
   "anonymized-user": "пайдаланушы",

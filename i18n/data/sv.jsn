@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Tid i lista",
   "board-view-workload": "Arbetsbelastning",
   "board-view-dashboard": "Instrumentpanel",
+  "board-view-throughput-histogram": "Genomströmningshistogram",
   "no-assignee": "Inte tilldelad",
   "no-label": "Ingen etikett",
   "anonymized-user": "användare",

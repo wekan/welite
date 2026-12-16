@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "勒列表里个辰光",
   "board-view-workload": "工作量",
   "board-view-dashboard": "仪表盘",
+  "board-view-throughput-histogram": "吞吐量直方图",
   "no-assignee": "呒没负责人",
   "no-label": "呒没标签",
   "anonymized-user": "用户",

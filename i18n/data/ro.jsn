@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Timp în listă",
   "board-view-workload": "Volum de lucru",
   "board-view-dashboard": "Tablou de bord",
+  "board-view-throughput-histogram": "Histogramă de debit",
   "no-assignee": "Fără responsabil",
   "no-label": "Fără etichetă",
   "anonymized-user": "utilizator",

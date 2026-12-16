@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Aeg loetelus",
   "board-view-workload": "Töökoormus",
   "board-view-dashboard": "Töölaud",
+  "board-view-throughput-histogram": "Läbilaskehistogramm",
   "no-assignee": "Volitatud isik puudub",
   "no-label": "Märgistus puudub",
   "anonymized-user": "kasutaja",

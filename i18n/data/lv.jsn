@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Laiks sarakstā",
   "board-view-workload": "Darba slodze",
   "board-view-dashboard": "Panelis",
+  "board-view-throughput-histogram": "Caurlaidības histogramma",
   "no-assignee": "Nav atbildīgā",
   "no-label": "Nav birkas",
   "anonymized-user": "lietotājs",

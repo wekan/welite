@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "الوقت فالقائمة",
   "board-view-workload": "حجم الخدمة",
   "board-view-dashboard": "لوحة المعلومات",
+  "board-view-throughput-histogram": "مدرج الإنتاجية التكراري",
   "no-assignee": "ماكاينش لي تعطات ليه",
   "no-label": "ماكاينش علامة",
   "anonymized-user": "مستخدم",

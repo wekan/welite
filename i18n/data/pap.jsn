@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Tempu den lista",
   "board-view-workload": "Karga di trabou",
   "board-view-dashboard": "Dashboard (gráfiko)",
+  "board-view-throughput-histogram": "Histograma di produktividat",
   "no-assignee": "Sin asigná",
   "no-label": "Sin etiketa",
   "anonymized-user": "Usuario",

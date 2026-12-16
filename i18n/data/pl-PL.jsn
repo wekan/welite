@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Czas na liście",
   "board-view-workload": "Obciążenie pracą",
   "board-view-dashboard": "Panel",
+  "board-view-throughput-histogram": "Histogram przepustowości",
   "no-assignee": "Nieprzypisane",
   "no-label": "Brak etykiety",
   "anonymized-user": "użytkownik",

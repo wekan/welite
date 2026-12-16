@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Temps dans la liste",
   "board-view-workload": "Charge de travail",
   "board-view-dashboard": "Tableau de bord",
+  "board-view-throughput-histogram": "Histogramme de débit",
   "no-assignee": "Pas de personne assignée",
   "no-label": "Aucune étiquette",
   "anonymized-user": "utilisateur",

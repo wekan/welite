@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Amser yn y rhestr",
   "board-view-workload": "Llwyth gwaith",
   "board-view-dashboard": "Dangosfwrdd",
+  "board-view-throughput-histogram": "Histogram trwybwn",
   "no-assignee": "Dim aseinai",
   "no-label": "Dim label",
   "anonymized-user": "defnyddiwr",

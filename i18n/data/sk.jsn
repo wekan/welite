@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Čas v zozname",
   "board-view-workload": "Pracovné zaťaženie",
   "board-view-dashboard": "Prehľad",
+  "board-view-throughput-histogram": "Histogram priepustnosti",
   "no-assignee": "Bez riešiteľa",
   "no-label": "Žiadny štítok",
   "anonymized-user": "používateľ",

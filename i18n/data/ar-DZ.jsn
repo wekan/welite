@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "الوقت في القائمة",
   "board-view-workload": "عبء العمل",
   "board-view-dashboard": "لوحة المعلومات",
+  "board-view-throughput-histogram": "مدرج الإنتاجية التكراري",
   "no-assignee": "لا يوجد مُكلَّف",
   "no-label": "لا يوجد ملصق",
   "anonymized-user": "مستخدم",

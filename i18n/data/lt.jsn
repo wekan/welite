@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Laikas sąraše",
   "board-view-workload": "Darbo krūvis",
   "board-view-dashboard": "Skydelis",
+  "board-view-throughput-histogram": "Pralaidumo histograma",
   "no-assignee": "Nėra perėmėjo",
   "no-label": "Nėra etiketės",
   "anonymized-user": "naudotojas",

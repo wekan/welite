@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Tími á lista",
   "board-view-workload": "Vinnuálag",
   "board-view-dashboard": "Yfirlit",
+  "board-view-throughput-histogram": "Afkastasúlurit",
   "no-assignee": "Enginn tilnefndur",
   "no-label": "Ekkert merki",
   "anonymized-user": "notandi",

@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Zeit in der Liste",
   "board-view-workload": "Arbeitslast",
   "board-view-dashboard": "Übersicht",
+  "board-view-throughput-histogram": "Durchsatz-Histogramm",
   "no-assignee": "Nicht zugewiesen",
   "no-label": "Kein Label",
   "anonymized-user": "Nutzer",

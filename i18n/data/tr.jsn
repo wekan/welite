@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Listedeki Süre",
   "board-view-workload": "İş Yükü",
   "board-view-dashboard": "Panel",
+  "board-view-throughput-histogram": "Verimlilik Histogramı",
   "no-assignee": "Atanmayan",
   "no-label": "Etiket yok",
   "anonymized-user": "kullanıcı",

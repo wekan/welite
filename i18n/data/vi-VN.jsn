@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Thời gian trong danh sách",
   "board-view-workload": "Khối lượng công việc",
   "board-view-dashboard": "Bảng điều khiển",
+  "board-view-throughput-histogram": "Biểu đồ thông lượng",
   "no-assignee": "Không có người được giao",
   "no-label": "Không có nhãn",
   "anonymized-user": "người dùng",

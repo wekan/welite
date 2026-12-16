@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Tid i liste",
   "board-view-workload": "Arbeidsmengde",
   "board-view-dashboard": "Oversikt",
+  "board-view-throughput-histogram": "Gjennomstrømningshistogram",
   "no-assignee": "Ingen tildelt",
   "no-label": "Ingen Etikett",
   "anonymized-user": "bruker",

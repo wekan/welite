@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Koha në listë",
   "board-view-workload": "Ngarkesa e punës",
   "board-view-dashboard": "Paneli",
+  "board-view-throughput-histogram": "Histogrami i kapacitetit",
   "no-assignee": "Pa të caktuar",
   "no-label": "Pa etiketë",
   "anonymized-user": "përdorues",

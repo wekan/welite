@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Tyd in lys",
   "board-view-workload": "Werklading",
   "board-view-dashboard": "Paneelbord",
+  "board-view-throughput-histogram": "Deurset-histogram",
   "no-assignee": "Geen gevolmagtigde nie",
   "no-label": "Geen etiket nie",
   "anonymized-user": "gebruiker",

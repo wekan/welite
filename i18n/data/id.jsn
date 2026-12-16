@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Waktu di Daftar",
   "board-view-workload": "Beban Kerja",
   "board-view-dashboard": "Dasbor",
+  "board-view-throughput-histogram": "Histogram Throughput",
   "no-assignee": "Tidak ada penerima tugas",
   "no-label": "Tidak ada label",
   "anonymized-user": "pengguna",

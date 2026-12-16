@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Tëmp tla lista",
   "board-view-workload": "Cëria de lëur",
   "board-view-dashboard": "Cruscot",
+  "board-view-throughput-histogram": "Istogram dl rendimënt",
   "no-assignee": "Deguns respunsabli",
   "no-label": "Deguna eticheta",
   "anonymized-user": "utent",

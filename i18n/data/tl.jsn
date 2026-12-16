@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Oras sa Listahan",
   "board-view-workload": "Dami ng Trabaho",
   "board-view-dashboard": "Dashboard (tsart)",
+  "board-view-throughput-histogram": "Histogram ng Throughput",
   "no-assignee": "Walang naitalaga",
   "no-label": "Walang label",
   "anonymized-user": "gumagamit",

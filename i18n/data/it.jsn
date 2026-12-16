@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Tempo nella lista",
   "board-view-workload": "Carico di lavoro",
   "board-view-dashboard": "Cruscotto",
+  "board-view-throughput-histogram": "Istogramma di produttività",
   "no-assignee": "Nessun assegnatario",
   "no-label": "Nessuna etichetta",
   "anonymized-user": "utente",

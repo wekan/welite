@@ -3251,6 +3251,7 @@
   "board-view-time-in-list": "Temps dins la lista",
   "board-view-workload": "Carga de trabalh",
   "board-view-dashboard": "Tablèu de bòrd",
+  "board-view-throughput-histogram": "Istograma de debit",
   "no-assignee": "Pas cap assignat",
   "no-label": "Pas cap d'etiqueta",
   "anonymized-user": "utilizaire",

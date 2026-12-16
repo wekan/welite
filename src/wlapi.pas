@@ -2590,9 +2590,9 @@ begin ApiBoardMembership(aRequest,aResponse,False);end;
 procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
 const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPrivateBoardView');
   VisibilityFields:array[0..1] of string=('showOnPublic','showOnPrivate');
-  SupportedViews:array[0..26] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
+  SupportedViews:array[0..27] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
     'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
-    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard');
+    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram');
 var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation,ViewKey:string;
   Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Order:TJSONArray; Policy:TFieldPolicy;
   Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I,J:Integer; Defaults:array[0..1] of string;
@@ -5832,7 +5832,7 @@ end;
 
 procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header, ViewSlug: string;
-  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Anonymize: Boolean; Rows: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream;
+  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, Anonymize: Boolean; Rows: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -5853,6 +5853,7 @@ begin
   TimeInList := Pos('/charts/timeInList/', aRequest.PathInfo) > 0;
   Workload := Pos('/charts/workload/', aRequest.PathInfo) > 0;
   Dashboard := Pos('/charts/dashboard/', aRequest.PathInfo) > 0;
+  Histogram := Pos('/charts/throughputHistogram/', aRequest.PathInfo) > 0;
   Filename := IfThen(Burnup, 'burnup', 'burndown');
   if Distribution then Filename := 'distribution'
   else if CreatedResolved then Filename := 'createdResolved'
@@ -5866,9 +5867,11 @@ begin
   else if ReleaseBurndown then Filename := 'releaseBurndown'
   else if TimeInList then Filename := 'timeInList'
   else if Workload then Filename := 'workload'
-  else if Dashboard then Filename := 'dashboard';
+  else if Dashboard then Filename := 'dashboard'
+  else if Histogram then Filename := 'throughputHistogram';
   ViewSlug := Filename;
-  if CreatedResolved then ViewSlug := 'created-resolved'
+  if Histogram then ViewSlug := 'throughput-histogram'
+  else if CreatedResolved then ViewSlug := 'created-resolved'
   else if NetFlow then ViewSlug := 'net-flow'
   else if Throughput then ViewSlug := 'throughput-run'
   else if DuePerformance then ViewSlug := 'due-date-performance'
@@ -5923,13 +5926,14 @@ begin
         for Header in Copy(Row,1,24) do Cells.Add(GetJSON(Header));
       end;
     end
-    else if CreatedResolved or NetFlow or Throughput or DuePerformance or AverageAge or EpicProgress or DependencyMap or ReleaseBurndown or TimeInList then
+    else if CreatedResolved or NetFlow or Throughput or DuePerformance or AverageAge or EpicProgress or DependencyMap or ReleaseBurndown or TimeInList or Histogram then
     begin
       Headers:=TJSONArray.Create;
       Report.Add(Headers);
       for Header in BoardFlowHeaders(Filename) do Headers.Add(Words.Text(Header,Header));
       for Row in BoardFlowRows(T.Db,BoardId,Filename) do
-        if ReleaseBurndown then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3]), Row[4]]))
+        if Histogram then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1])]))
+        else if ReleaseBurndown then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3]), Row[4]]))
         else if DependencyMap then Report.Add(TJSONArray.Create([Row[0], Row[1], Row[2], Words.Text(Row[3],Row[3]), GetJSON(Row[4])]))
         else if DuePerformance or EpicProgress then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3]), GetJSON(Row[4])]))
         else if Throughput or AverageAge then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2])]))
