@@ -246,8 +246,7 @@ so a WeKan link opens the same page in WeLite.
   enqueue mail from the Rules sendEmail action for delivery;
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore
   types and row summaries described above;
-  notifications for the remaining activity types, including REST multi-card moves
-  within and across boards;
+  notifications for activity types beyond those documented in CHANGES.md;
   board views beyond those documented in CHANGES.md.
 - **Admin Panel**: Automatic sign-in
   provider integration, and the remaining Settings and Problems panes. Completed group feature controls, board membership
