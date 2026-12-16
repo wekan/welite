@@ -20138,7 +20138,7 @@ begin
   else Append(Words.Text('r-rule-disabled', 'Disabled'));
 end;
 
-function HistoryScrumSummary(Row, Values: TJSONObject; Words: TWLTranslator): string;
+function HistoryScrumSummary(Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat: string): string;
 var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSONObject;
   I: Integer; Item, Name, OldName, State, OldState: string;
   function RecordName(const RecordEntry, Snapshot: TJSONObject): string;
@@ -20193,6 +20193,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
       Result := '';
       if Snapshot = nil then Exit;
       Data := Snapshot.Find(Field);
+      if Field = 'startsAt' then Exit(HistoryDate(Data, DateFormat));
       if (Data is TJSONString) or (Data is TJSONNumber) then Result := Data.AsString;
     end;
   begin
@@ -20254,6 +20255,7 @@ begin
         'scrum-event':
           begin
             AppendText('notes', Words.Text('scrum-notes', 'Notes and outcomes'));
+            AppendText('startsAt', Words.Text('date', 'Date'));
             AppendText('timeboxMinutes', Words.Text('scrum-timebox', 'Timebox (minutes)'));
           end;
       end;
@@ -20971,7 +20973,7 @@ begin
         else if Row.Find('previousContent') is TJSONObject then Values := Row.Objects['previousContent'];
         case Row.Get('entityType', '') of
           'rule': Summary := HistoryRuleSummary(Row, Words);
-          'scrum': Summary := HistoryScrumSummary(Row, Values, Words);
+          'scrum': Summary := HistoryScrumSummary(Row, Values, Words, DateFormat);
         else Summary := HistoryContentSummary(T.Db, Row, Values, Words, DateFormat, S.UserId);
         end;
         RowGroup := Row.Get('group', '');
