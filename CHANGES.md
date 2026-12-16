@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include coverage for each configured object storage provider. The shared macOS WebKit SMTP test  that Rules email combines object storage provider labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/94758c7cffa7c55bd963709015f1ecae4548fffe). [Change](https://github.com/wekan/welite/commit/c740a5cef6e452af5d8169c469c96ad904289c9c).
+
 - Rules email details include original objects through tenant-scoped rclone remotes for S3, Azure, GCS and WebDAV. The shared macOS WebKit SMTP test  that Rules email combines tenant object storage labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/e27bb6c5c7224e9614aaa4557886f86f1e03f1bf). [Change](https://github.com/wekan/welite/commit/92686aa66cdbcae7764b2e49eeda5d6df20390f1).
 
 - Rules email details include the linking card’s own discussion alongside the linked board’s discussion. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board card discussion labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/b97b7003941fd070aa590832abc28b05985fd88a). [Change](https://github.com/wekan/welite/commit/e8bab0d2c0026946a037d81a183031f169ec77f5).
