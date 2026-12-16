@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include voting and planning poker for the source card. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email shows the source card’s public voter name and omits the tally and voter names while planning poker is open. [Shared test](https://github.com/wekan/weddy/commit/cd94ea3705a2ede771c7f1c22f0d493f6750fb82). [Change](https://github.com/wekan/welite/commit/72214fb58bdcd86239353b982c2ea15e52c02035).
+
 - Rules email details include recurrence, list-entry time, Flowtime and Pomodoro for the source card. The shared macOS WebKit SMTP test on Weddy and WeLite verified the source card’s list-entry timestamp, Flowtime interruptions and completed Pomodoro intervals. [Shared test](https://github.com/wekan/weddy/commit/ad6a91ae0d12f8a6ef3aa7e2ad392ff38a1ad59b). [Change](https://github.com/wekan/welite/commit/34bc41ad2c105ef9c5051d93ef2610d63bcd0541).
 
 - Rules email details include linked-board voting and planning poker when both boards allow those features. The shared macOS WebKit SMTP test on Weddy and WeLite verified that linked-board Rules email shows a private vote’s count without voter names and includes the completed poker tally and voter name. [Shared test](https://github.com/wekan/weddy/commit/ebb234cadd15b2fd8883d19f12486fd60a4ec79a). [Change](https://github.com/wekan/welite/commit/73a245fd6ebb80c8b765d3dcaa99825570ffc5e7).
