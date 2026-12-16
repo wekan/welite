@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Scrum History uses the translated event type for unnamed events, including the removal row created by undo. The shared regression passed in macOS WebKit on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/e88e81e1535506acf86c16d054a7731f9f832e71). [Shared test](https://github.com/wekan/weddy/commit/aed79f9b8e20fd8a2b189db2cde053ef6a835c4e).
+
 - Scrum History retains the release name on the removal row after undo and after redo restores the release. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/d439d50fca3362fa912929329a10ef95d5594e2f).
 
 - Plane imports preserve the Scrum selection through the member mapping step. The shared WebKit test passed on Weddy and WeLite with Scrum cleared and the original Cycle field retained. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/c2349e91228d96df371d272b8b55fcfcd2d689f2). [Shared test](https://github.com/wekan/weddy/commit/87a315eb69a957af1bc0daceffd6673168d568e5).
