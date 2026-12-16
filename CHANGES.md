@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Registration displays the configured legal notice link alongside sign-in. The shared regression passed in macOS WebKit on both apps and verifies both pages when the setting is saved, cleared, or contains an unsupported scheme. [Change](https://github.com/wekan/welite/commit/2d8c5365d6fc3f925986d6903e4e555dbe0e38b9). [Shared test](https://github.com/wekan/weddy/commit/87364e8a3b60718ea8ad112f587bc2e26fd31d1c).
+
 - Admin Appearance can configure a legal notice URL for the sign-in page. The shared regression passed in macOS WebKit on both apps and verifies saving the link, hiding unsupported schemes, and clearing the setting. [Change](https://github.com/wekan/welite/commit/e90b14eca885c1a0c42b8911fc333b7a1d068be5). [Shared test](https://github.com/wekan/weddy/commit/e06f106cd0355649fdafbfeea5025831e1514172).
 
 - Card details round fractional personal widths and apply the supported bounds when reading existing preferences. All three shared width tests passed in macOS WebKit on both apps, including verifying that opening cards preserves the stored values. [Change](https://github.com/wekan/welite/commit/9897bfe11bd71b6e34c3fc8173ecedbd770a2652). [Shared test](https://github.com/wekan/weddy/commit/c9164252ba3414468d1c073b10c76512271223f4).
