@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Aging WIP reports time in the current stage and flags cards above the stage’s historical 85th percentile, with PDF and Excel downloads. The shared macOS WebKit test verified unknown ages, the threshold, and same-list moves in both apps. [Change](https://github.com/wekan/welite/commit/e38a2a110233a30dfd183d5e163206122183dd8b). [Shared test](https://github.com/wekan/weddy/commit/8d2a85645e4f65f7fc889be5077e5f4c0521e3b3).
+
 - All 39 shared board-view cases passed without retries on macOS WebKit in both apps, including WIP Run and Cumulative Flow menu placement and reopening either report from the board URL. [Shared suite](https://github.com/wekan/weddy/blob/06da572225560dc96c4a8a7f263277204554774b/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).
 
 - Cumulative Flow shows daily card counts at or beyond each list, with PDF and Excel downloads. The shared macOS WebKit test verified moves, archives, and restores in Cumulative Flow and WIP Run in both apps. [Change](https://github.com/wekan/welite/commit/567a517cb564fe2a172f9180ff2be9a4b794e1cf). [Shared test](https://github.com/wekan/weddy/commit/d8a47d9378ee08b051cc797ea04f992320dd2d62).
