@@ -49,7 +49,7 @@ WPID=
 WEDDY_PID=
 cleanup() {
   if [ -z "$WEDDY_PID" ] && [ -f "$WORK/weddy.pid" ]; then WEDDY_PID="$(cat "$WORK/weddy.pid")"; fi
-  for pid in ${S3_PID:-} ${DAV_PID:-} "$WPID" "$FPID" "$WEDDY_PID"; do
+  for pid in ${GCS_PID:-} ${S3_PID:-} ${DAV_PID:-} "$WPID" "$FPID" "$WEDDY_PID"; do
     [ -n "$pid" ] || continue
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
@@ -161,7 +161,8 @@ case "$source" in
   fixtures3:release.txt) printf 'object s3' ;;
   fixtures3:fixtures/release.txt) exec "$WELITE_RULE_REAL_RCLONE" "$@" ;;
   fixture-azure:release.txt) printf 'object azure' ;;
-  fixture-gcs:release.txt) printf 'object gcs' ;;
+  fixturegcs:release.txt) printf 'object gcs' ;;
+  fixturegcs:fixtures/release.txt) exec "$WELITE_RULE_REAL_RCLONE" "$@" ;;
   fixturewebdav:release.txt)
     if [ -n "${WELITE_RULE_REAL_RCLONE:-}" ]; then exec "$WELITE_RULE_REAL_RCLONE" "$@"; fi
     printf 'object webdav' ;;
@@ -189,6 +190,23 @@ if [ "${WELITE_RULE_REAL_S3:-0}" = 1 ]; then
     sleep 0.1
   done
 fi
+GCS_REMOTE=fixturegcs:
+if [ -n "${WELITE_RULE_FAKE_GCS_SERVER:-}" ]; then
+  : "${WELITE_RULE_REAL_RCLONE:?Set WELITE_RULE_REAL_RCLONE to an rclone executable with GCS support}"
+  GCS_PORT="$(free_port)"
+  mkdir -p "$WORK/rule-object-gcs/fixtures"
+  printf 'object gcs' > "$WORK/rule-object-gcs/fixtures/release.txt"
+  export RCLONE_CONFIG_FIXTUREGCS_TYPE='google cloud storage' RCLONE_CONFIG_FIXTUREGCS_ANONYMOUS=true
+  export RCLONE_CONFIG_FIXTUREGCS_ENDPOINT="http://127.0.0.1:$GCS_PORT/storage/v1/"
+  "$WELITE_RULE_FAKE_GCS_SERVER" -scheme http -host 127.0.0.1 -port "$GCS_PORT" -backend memory \
+    -data "$WORK/rule-object-gcs" -external-url "http://127.0.0.1:$GCS_PORT" > "$LOG_DIR/rule-object-gcs.log" 2>&1 &
+  GCS_PID=$!
+  GCS_REMOTE=fixturegcs:fixtures
+  for _ in $(seq 1 50); do
+    if curl -fs -o /dev/null "${RCLONE_CONFIG_FIXTUREGCS_ENDPOINT}b/fixtures/o/release.txt"; then break; fi
+    sleep 0.1
+  done
+fi
 if [ -n "${WELITE_RULE_REAL_RCLONE:-}" ]; then
   DAV_PORT="$(free_port)"
   mkdir -p "$WORK/rule-object-webdav"
@@ -205,7 +223,7 @@ if [ -n "${WELITE_RULE_REAL_RCLONE:-}" ]; then
 fi
 start_welite() {
   ( cd "$WORK" && PATH="$WORK/rule-object-bin:$PATH" \
-    WELITE_WEKAN_OBJECT_REMOTES="{\"tenants\":{\"local\":{\"s3\":\"$S3_REMOTE\",\"azure\":\"fixture-azure:\",\"gcs\":\"fixture-gcs:\",\"webdav\":\"fixturewebdav:\"}}}" \
+    WELITE_WEKAN_OBJECT_REMOTES="{\"tenants\":{\"local\":{\"s3\":\"$S3_REMOTE\",\"azure\":\"fixture-azure:\",\"gcs\":\"$GCS_REMOTE\",\"webdav\":\"fixturewebdav:\"}}}" \
     exec "$WORK/build/wlhttp" ) >> "$LOG_DIR/welite-server.log" 2>&1 &
   WPID=$!
   for _ in $(seq 1 100); do
