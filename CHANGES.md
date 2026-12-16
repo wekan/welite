@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site administrators can save and clear localized comment editor hints in Admin Appearance. Both shared WebKit tests passed on Weddy and WeLite, including authorization and plain-text rendering. [Change](https://github.com/wekan/welite/commit/59192b9dcff22cd4438fe6fc715e161652803066). [Shared tests](https://github.com/wekan/weddy/commit/9fdd8caa3b296d84fba22502af1c312cb383cad6).
+
 - Card comment editors display configured hints as plain text in the viewer’s language and associate the hint with the comment field. The shared regression passed in macOS WebKit on both apps. [Change](https://github.com/wekan/welite/commit/aae424752992afacea3510d6e97a39712bd7d1dc). [Shared test](https://github.com/wekan/weddy/commit/a537660ec9a480772040d8fd7a4e91e7609a0bd4).
 
 - A shared macOS WebKit regression verifies that restoring a Scrum event from its creation row restores the event type, schedule, timebox and follow-up cards and records one restoration row on both apps. [Shared test](https://github.com/wekan/weddy/commit/6313543a79d2912e8458e67f230c6e8793116d60).
