@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email card details resolve visible Scrum sprint and release names on the card’s own board. The macOS WebKit SMTP test verified the linked card’s local sprint and release, release deduplication, and omission of a hidden past sprint and a release from another board. [Shared test](https://github.com/wekan/weddy/commit/1b2bc9572d5789579b4bc32e726c8d38fa024459). [Change](https://github.com/wekan/welite/commit/b45f2232f26d137b9c6283a1fb7b11fd7f6a26f5).
+
 - The linked-card local details section in Rules email includes the Flowtime and Pomodoro users’ display names. The shared macOS WebKit test captured both fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a8e67147b19de22a08754c96bd5ca594e8799166). [Change](https://github.com/wekan/welite/commit/1ccb292e2f33393071353a4bce457d8e656734de).
 
 - The linked-card local details section in Rules email includes recurrence, Flowtime and Pomodoro metadata. The shared macOS WebKit SMTP test passed on Weddy and WeLite and verified the recurrence interval, Flowtime start and interruption count, and Pomodoro phase, interval count and duration. [Shared test](https://github.com/wekan/weddy/commit/0853967e733e12bfbf7caf2e010739db8223b155). [Change](https://github.com/wekan/welite/commit/b0df84b11fcb029778a535396332c3bb689bc163).
