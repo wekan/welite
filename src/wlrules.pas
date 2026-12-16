@@ -111,6 +111,8 @@ procedure RunScheduledRules(const T: TWLTenant; Local, Utc: TDateTime);
 // the SQL that inserts Doc into Collection there.
 function NewId: string;
 function IsShared(Db: TWLDb): Boolean;
+function CollectionTable(Db: TWLDb; const Name: string; out Raw, Quoted: string): Boolean;
+function UpdateDocSql(Db: TWLDb; const Collection, Id: string; Fields: TJSONObject; const Hints: string): string;
 function InsertDocSql(Db: TWLDb; const Collection: string; Doc: TJSONObject; const Hints: string): string;
 
 function ReadScrumScopeHistory(Db:TWLDb; const UserId,BoardId,SprintId:string; out Reply:TJSONObject):Integer;

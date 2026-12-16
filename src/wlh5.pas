@@ -6896,6 +6896,77 @@ begin
   Result := StringReplace(Result, '__p85__', ForecastDateText(Forecast.P85), [rfReplaceAll]);
 end;
 
+function ValidGithubRepository(const Project:string):Boolean;
+var I,Slash:Integer;
+begin
+  Slash:=Pos('/',Project);
+  if (Slash<2) or (Slash>40) or (Length(Project)<=Slash) or (Length(Project)>Slash+100) then Exit(False);
+  if (Project[1]='-') or (Copy(Project,Slash+1,100)='.') or (Copy(Project,Slash+1,100)='..') then Exit(False);
+  for I:=1 to Length(Project) do
+    if (I<>Slash) and not (Project[I] in ['a'..'z','0'..'9','-']) and
+      not ((I>Slash) and (Project[I] in ['.','_'])) then Exit(False);
+  Result:=True;
+end;
+
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,Enabled:string):Integer;
+var Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
+    Doc,Credential,Fields,Source:TJSONObject;
+    Existing:TJSONData;
+    Guid:TGuid;
+begin
+  if not BoardCanAdmin(Db,UserId,BoardId) then Exit(403);
+  Project:=LowerCase(Trim(Target));
+  if (ListId='') or (Pos(#0,ListId+Revision+BoardId)>0) or not ValidGithubRepository(Project) or
+    ((Enabled<>'true') and (Enabled<>'false')) then Exit(400);
+  if not SharedStore(Db) or not CollectionTable(Db,'lists',Raw,TableName) then Exit(409);
+  Raw:=SharedDocument(Db,'lists',ListId);
+  if Raw='' then Exit(409);
+  Doc:=GetJSON(Raw) as TJSONObject;
+  try
+    if (Doc.Get('boardId','')<>BoardId) or (Doc.Get('syncRevision','')<>Revision) or
+      Doc.Get('archived',False) then Exit(409);
+    Existing:=Doc.Find('syncSource');
+    if Assigned(Existing) and ((Revision='') or not (Existing is TJSONObject) or
+      (TJSONObject(Existing).Get('type','')<>'github') or
+      not TJSONObject(Existing).Get('publicRepository',False)) then Exit(409);
+    Lifetime:=Doc.Get('syncCredentialIncarnation','');
+    if Lifetime='' then
+    begin
+      if CreateGUID(Guid)<>0 then Exit(500);
+      Lifetime:=Copy(GUIDToString(Guid),2,36);
+    end;
+    if CreateGUID(Guid)<>0 then Exit(500);
+    NextRevision:=Copy(GUIDToString(Guid),2,36);
+    Credential:=TJSONObject.Create(['_id',NextRevision,'configurationId',NextRevision,
+      'listId',ListId,'generation',Doc.Get('syncCredentialGeneration',Int64(0)),
+      'incarnation',Lifetime,'runAsUserId',UserId,'username','',
+      'sourceKey','["github","https://api.github.com","'+Project+'"]']);
+    try
+      InsertSql:=InsertDocSql(Db,'listSyncCredentials',Credential,'{}');
+    finally Credential.Free; end;
+    Fields:=TJSONObject.Create(['syncRevision',NextRevision,'syncCredentialIncarnation',Lifetime]);
+    try
+      Source:=TJSONObject.Create(['type','github','url','https://api.github.com','projectKey',Project,
+        'enabled',Enabled='true','publicRepository',True,'createCards',True,'archiveCards',False]);
+      Fields.Add('syncSource',Source);
+      Source.Add('fields',TJSONArray.Create(['title','description']));
+      UpdateSql:=UpdateDocSql(Db,'lists',ListId,Fields,'{}');
+    finally Fields.Free; end;
+    // Compare the entire original list inside the transaction before replacing it.
+    Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(ListId)+
+      ' AND wl_plain(json(_ferretdb_sjson))='+QuotedStr(Raw);
+    if (UpdateSql='') or (InsertSql='') then Exit(409);
+    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+
+      ' WHERE '+Scope+') AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
+      ' AND archived=0) THEN 1 ELSE json(''List changed'') END; '+InsertSql+UpdateSql+'COMMIT;') then
+    begin
+      Db.Exec('ROLLBACK;');
+      Exit(409);
+    end;
+    Result:=204;
+  finally Doc.Free; end;
+end;
+
 function StopListSync(Db:TWLDb; const UserId,BoardId,ListId,Revision:string):Integer;
 var Rows:TWLRows;
     Guid:TGuid;
@@ -11143,9 +11214,15 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
     Doc := GetJSON(Raw);
     try
       Source := Doc.FindPath('syncSource');
-      if not (Source is TJSONObject) then Exit;
-      with TJSONObject(Source) do
+      if not (Source is TJSONObject) then
+      begin
         Result := '<span hidden class="js-sync-source" data-revision="' +
+          HtmlAttr(TJSONObject(Doc).Get('syncRevision','')) + '"></span>';
+        Exit;
+      end;
+      with TJSONObject(Source) do
+        Result := '<span hidden class="js-sync-source" data-public="' +
+          IfThen(Get('publicRepository',False),'true','false') + '" data-revision="' +
           HtmlAttr(TJSONObject(Doc).Get('syncRevision','')) + '" data-type="' + HtmlAttr(Get('type','')) +
           '" data-project="' + HtmlAttr(Get('projectKey','')) + '" data-enabled="' +
           IfThen(Get('enabled',True),'true','false') + '"></span>';
@@ -12190,7 +12267,14 @@ begin
         '<button class="js-list-sync-clear negate" type="button" data-url="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/lists/stop-sync">' + E(Words.Text('list-sync-clear','Stop syncing')) + '</button>' +
         '<p class="js-list-sync-error" role="alert" hidden>' + E(Words.Text('error','Error')) + '</p>', '') +
-      '</div></template>';
+      '</div>' + IfThen(BoardCanAdmin(Db,S.UserId,BoardId) and SharedStore(Db),
+        '<form hidden class="js-github-sync" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
+        '/lists/github-sync"><label>GitHub (' + E(Words.Text('public','Public')) +
+        ')<input name="project" required maxlength="140" placeholder="' +
+        HtmlAttr(Words.Text('list-sync-project-key-placeholder','PROJECT or owner/repo')) + '"></label>' +
+        '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
+        '</label><button class="primary" type="submit">' + E(Words.Text('save','Save')) +
+        '</button><p role="alert" hidden>' + E(Words.Text('error','Error')) + '</p></form>', '') + '</template>';
   if Writable then
     Details := Details + '<template class="js-pop-over-template" data-pop="list-archive" data-popup="listArchivePopup" data-title="' +
       HtmlAttr(Words.Text('listArchivePopup-title','Archive List?')) + '"><form class="js-list-archive-form" method="post" action="/b/' +
@@ -21242,10 +21326,11 @@ begin
   P := PathParts(Path);
   n := Length(P);
   if (n < 3) or (P[0] <> 'b') or (P[1] = '') or
-    not (((P[2] = 'map-image') and (n = 3)) or (P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and ((P[3] = 'title') or (P[3] = 'archive') or (P[3] = 'stop-sync'))) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
+    not (((P[2] = 'map-image') and (n = 3)) or (P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and ((P[3] = 'title') or (P[3] = 'archive') or (P[3] = 'stop-sync') or (P[3] = 'github-sync'))) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
   BoardId := P[1]; CardId := ''; ChecklistId := ''; ItemId := '';
   Title := Request.ContentFields.Values['title'];
   if (n = 3) and (P[2] = 'lists') then Action := 'add-list'
+  else if (n = 4) and (P[2] = 'lists') and (P[3] = 'github-sync') then Action := 'github-sync'
   else if (n = 4) and (P[2] = 'lists') and (P[3] = 'stop-sync') then Action := 'stop-sync'
   else if (n = 4) and (P[2] = 'lists') and (P[3] = 'archive') then Action := 'archive-list'
   else if (n = 4) and (P[2] = 'lists') then Action := 'title-list'
@@ -21329,9 +21414,13 @@ begin
     SendResponse(Response);
     Exit;
   end;
-  if Action = 'stop-sync' then
+  if (Action = 'stop-sync') or (Action = 'github-sync') then
   begin
-    Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
+    if Action = 'github-sync' then
+      Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
+        Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
+        Request.ContentFields.Values['enabled'])
+    else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if Code=204 then AnnounceToAll;
     Response.Code:=Code;
