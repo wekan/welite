@@ -23023,14 +23023,35 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
     if Item <> '' then Item := Item + ' '#$E2#$80#$94' ';
     Item := Item + Text;
   end;
-  procedure AppendText(const Field, LabelText: string);
+  procedure AppendText(const Field, LabelText: string; CardMetadata: Boolean = False);
   var Value, OldValue: string;
     function FieldValue(Snapshot: TJSONObject): string;
-    var Data: TJSONData; Fmt: TFormatSettings;
+    var Data: TJSONData; Fmt: TFormatSettings; K: Integer; Legacy, Id: string;
     begin
       Result := '';
       if Snapshot = nil then Exit;
+      if CardMetadata then
+      begin
+        if not (Snapshot.Find('scrum') is TJSONObject) then Exit;
+        Snapshot := Snapshot.Objects['scrum'];
+      end;
       Data := Snapshot.Find(Field);
+      if MatchStr(Field, ['releaseIds', 'pastSprintIds']) then
+      begin
+        Legacy := '';
+        if Field = 'releaseIds' then Legacy := Snapshot.Get('releaseId', '');
+        Result := Legacy;
+        if Data is TJSONArray then
+          for K := 0 to Data.Count - 1 do
+          begin
+            if not (Data.Items[K] is TJSONString) then Continue;
+            Id := Data.Items[K].AsString;
+            if (Id = '') or (Id = Legacy) then Continue;
+            if Result <> '' then Result := Result + ', ';
+            Result := Result + Id;
+          end;
+        Exit;
+      end;
       if Field = 'followUpCardIds' then
       begin
         if Data is TJSONArray then Exit(IntToStr(Data.Count));
@@ -23150,8 +23171,20 @@ begin
             AppendFollowUpChanges;
           end;
       end;
-      Detail := Document.Find('scrum');
-      if (Detail <> nil) and (Detail.JSONType <> jtNull) then AddDetail(Detail.AsJSON);
+      if TJSONObject(Entry).Get('type', '') = 'card' then
+      begin
+        AppendText('sprintId', Words.Text('scrum-sprint', 'Sprint'), True);
+        AppendText('pastSprintIds', Words.Text('scrum-past-sprints', 'Past sprints'), True);
+        AppendText('releaseIds', Words.Text('scrum-release', 'Release'), True);
+        AppendText('issueType', Words.Text('scrum-issue-type', 'Work item type'), True);
+        AppendText('acceptanceCriteria', Words.Text('scrum-acceptance-criteria', 'Acceptance criteria'), True);
+        AppendText('backlogRank', Words.Text('scrum-backlog-rank', 'Backlog rank'), True);
+      end
+      else
+      begin
+        Detail := Document.Find('scrum');
+        if (Detail <> nil) and (Detail.JSONType <> jtNull) then AddDetail(Detail.AsJSON);
+      end;
     end
     else if (Data<>nil) and (Data.JSONType=jtNull) and (Entry is TJSONObject) then
     begin
