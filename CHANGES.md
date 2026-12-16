@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The administrator who saved a repository token can preview issues through the server for GitHub, GitLab.com, Codeberg and Gitea.com. Requests use the saved host and project, reject redirects and limit responses to 4 MiB per page. The preview is read-only. [Change](https://github.com/wekan/welite/commit/88ea4d9ed7307be79a21ed03e0444566436a1d79). [Tests](https://github.com/wekan/weddy/commit/2416031c9e26f701a55a873aa3b1e67705d400d7).
+
 - Background maintenance removes orphaned List Sync credentials and abandoned versions in batches of up to 500. Current and legacy credentials stay in place. A generation change and a new fence prevent concurrent saves from activating discarded versions. [Change](https://github.com/wekan/welite/commit/a00f9f197a61767f1841fd547c053c5910583c97). [Tests](https://github.com/wekan/weddy/commit/989d6ffe37d8163bae2699906e22292af4d8a324).
 
 - List Sync removes the previous credential when replacing or disconnecting a source. The cleanup matches the list, revision, configuration ID and list lifetime so a stale disconnect cannot remove a newer credential. [Change](https://github.com/wekan/welite/commit/3b4378a9a4226e130af93edc6a14a86ad3d439ac). [Tests](https://github.com/wekan/weddy/commit/eca2b4407fbb131e6c0e0bca65c77bd7a39ee86d).
