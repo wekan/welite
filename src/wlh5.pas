@@ -6992,7 +6992,7 @@ begin
 end;
 
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState:string; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed:string; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
@@ -7001,6 +7001,11 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     Duplicates:TJSONArray;
     Selected,Plan:Boolean;
     ReleaseId,ReleaseSql,ReleaseTable,ReleaseRaw:string;
+    DueMs,ClosedMs:Int64;
+    function MilestoneDate(const Value:string):Int64;
+    begin
+      if not TryStrToInt64(Value,Result) or (Result<0) or (Result>=253402300800000) then Result:=-1;
+    end;
     function MergeRelease(Card,Last,Changes:TJSONObject):Boolean;
     var Old,Local:TJSONData; Scrum:TJSONObject; Next,Remote:TJSONArray;
         Previous,Single:string; J:Integer;
@@ -7097,10 +7102,18 @@ begin
       ReleaseId:='sync-release-'+Copy(Sha256Hex('["'+StringToJSONString(BoardId)+
         '","release","github","https://api.github.com","'+MilestoneId+'"]'),1,24);
       Doc:=TJSONObject.Create(['_id',ReleaseId,'boardId',BoardId,'name',Trim(MilestoneName),
-        'notes','','state',IfThen(MilestoneState='closed','released','planned')]);
+        'notes',UTF8Encode(Copy(UTF8Decode(MilestoneNotes),1,10000)),'state',IfThen(MilestoneState='closed','released','planned')]);
       try
         Doc.Add('provenance',TJSONObject.Create(['system','github','projectId','https://api.github.com','recordId',MilestoneId]));
-        ReleaseSql:=InsertDocSql(Db,'scrumReleases',Doc,'{}');
+        DueMs:=MilestoneDate(MilestoneDue);
+        if DueMs>=0 then Doc.Add('plannedEnd',DueMs);
+        if MilestoneState='closed' then
+        begin
+          ClosedMs:=MilestoneDate(MilestoneClosed);
+          if ClosedMs<0 then ClosedMs:=DueMs;
+          if ClosedMs>=0 then Doc.Add('releasedAt',ClosedMs);
+        end;
+        ReleaseSql:=InsertDocSql(Db,'scrumReleases',Doc,'{"plannedEnd":"date","releasedAt":"date"}');
       finally Doc.Free; end;
     end;
   end;
@@ -21690,7 +21703,8 @@ begin
         Code := ImportGithubIssue(T.Db,S.UserId,BoardId,Values['list'],Values['lane'],Values['revision'],
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
           Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],
-          Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],Error)
+          Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],
+          Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
