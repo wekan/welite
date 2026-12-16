@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Khariidadda ku-tiirsanaanta",
   "report-depends-on": "Ku tiirsan",
   "report-blocked-chain": "Silsiladda xannibaadda",
+  "board-view-release-burndown": "Burndown jaantus ee sii-deynta",
+  "report-remaining": "Hadhay",
+  "report-projected-finish": "Dhammaadka la filayo",
   "report-share": "Saami %"
 }

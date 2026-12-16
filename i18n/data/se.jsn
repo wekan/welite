@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Sorjavašvuođaid kárta",
   "report-depends-on": "Sorjavaš das",
   "report-blocked-chain": "Hehttenvierju",
+  "board-view-release-burndown": "Almmuheami Burndown-diagrámma",
+  "report-remaining": "Báhcán",
+  "report-projected-finish": "Vurdojuvvon loahppa",
   "report-share": "Oassi %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "የጥገኞች ካርታ",
   "report-depends-on": "ጥገኛ በ",
   "report-blocked-chain": "የታገደ ሰንሰለት",
+  "board-view-release-burndown": "የልቀት በርንዳውን",
+  "report-remaining": "የቀረ",
+  "report-projected-finish": "የሚጠበቅ ማጠናቀቂያ",
   "report-share": "ድርሻ %"
 }

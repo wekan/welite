@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Dɛmɛsiraw kɔrɔsɛbɛn",
   "report-depends-on": "A bɛ bɔ",
   "report-blocked-chain": "Jɔlen jɔlɔkɔ",
+  "board-view-release-burndown": "Bɔli Burndown jateminɛ",
+  "report-remaining": "Tolen",
+  "report-projected-finish": "Banni jateminɛnen",
   "report-share": "Niyɔrɔ %"
 }

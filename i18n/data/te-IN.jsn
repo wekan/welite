@@ -3232,5 +3232,8 @@
   "board-view-dependency-map": "ఆధారతల మ్యాప్",
   "report-depends-on": "ఆధారపడేది",
   "report-blocked-chain": "అడ్డంకి గొలుసు",
+  "board-view-release-burndown": "విడుదల బర్న్‌డౌన్",
+  "report-remaining": "మిగిలినవి",
+  "report-projected-finish": "అంచనా ముగింపు",
   "report-share": "వాటా %"
 }

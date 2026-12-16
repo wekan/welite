@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Karta ovisnosti",
   "report-depends-on": "Ovisi o",
   "report-blocked-chain": "Blokirani lanac",
+  "board-view-release-burndown": "Burndown dijagram izdanja",
+  "report-remaining": "Preostalo",
+  "report-projected-finish": "Predviđeni završetak",
   "report-share": "Udio %"
 }

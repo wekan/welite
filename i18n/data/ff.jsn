@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Karte jokkondire",
   "report-depends-on": "Ina jokki e",
   "report-blocked-chain": "Joɓɓinde haɗaande",
+  "board-view-release-burndown": "Burndown nataal Yaltinol",
+  "report-remaining": "Heddiiɗo",
+  "report-projected-finish": "Gasgol sukkaandi",
   "report-share": "Geɗal %"
 }

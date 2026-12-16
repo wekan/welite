@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Map blong ol dipendensi",
   "report-depends-on": "I dipen long",
   "report-blocked-chain": "Sen we i blok",
+  "board-view-release-burndown": "Pikja blong Burndown blong Rilisim",
+  "report-remaining": "Hamas i stap",
+  "report-projected-finish": "Taem we bambae i finis",
   "report-share": "Sea %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Тутулук каартата",
   "report-depends-on": "Тутулуктаах",
   "report-blocked-chain": "Бобуу ситимэ",
+  "board-view-release-burndown": "Таһаарыы бёрндауна",
+  "report-remaining": "Хаалбыт",
+  "report-projected-finish": "Бүтүү сабаҕалааһына",
   "report-share": "Өлүүтэ %"
 }

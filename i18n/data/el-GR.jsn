@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Χάρτης εξαρτήσεων",
   "report-depends-on": "Εξαρτάται από",
   "report-blocked-chain": "Αλυσίδα αποκλεισμού",
+  "board-view-release-burndown": "Burndown έκδοσης",
+  "report-remaining": "Απομένουν",
+  "report-projected-finish": "Προβλεπόμενη ολοκλήρωση",
   "report-share": "Μερίδιο %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "පරායත්තතා සිතියම",
   "report-depends-on": "රඳා පවතින්නේ",
   "report-blocked-chain": "අවහිර දාමය",
+  "board-view-release-burndown": "නිකුතුවේ බර්න්ඩවුන්",
+  "report-remaining": "ඉතිරි",
+  "report-projected-finish": "අපේක්ෂිත අවසානය",
   "report-share": "කොටස %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Imephu yokuncika",
   "report-depends-on": "Kuncike ku",
   "report-blocked-chain": "Uchungechunge oluvinjiweyo",
+  "board-view-release-burndown": "Burndown chati yokukhutshwa",
+  "report-remaining": "Okuseleyo",
+  "report-projected-finish": "Ukuphela okulindelekileyo",
   "report-share": "Isabelo %"
 }

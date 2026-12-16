@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mappa dî dipendenzi",
   "report-depends-on": "Dipenni di",
   "report-blocked-chain": "Catina di blocchi",
+  "board-view-release-burndown": "Burndown di avanzamentu dâ virsioni",
+  "report-remaining": "Ristanti",
+  "report-projected-finish": "Fini prividuta",
   "report-share": "Parti %"
 }

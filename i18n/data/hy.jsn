@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Կախվածությունների քարտեզ",
   "report-depends-on": "Կախված է",
   "report-blocked-chain": "Արգելափակված շղթա",
+  "board-view-release-burndown": "Թողարկման բըրնդաուն",
+  "report-remaining": "Մնացած",
+  "report-projected-finish": "Կանխատեսվող ավարտ",
   "report-share": "Բաժին %"
 }

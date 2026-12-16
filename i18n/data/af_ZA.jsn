@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Afhanklikheidskaart",
   "report-depends-on": "Hang af van",
   "report-blocked-chain": "Geblokkeerde ketting",
+  "board-view-release-burndown": "Vrystelling-burndown",
+  "report-remaining": "Oorblywend",
+  "report-projected-finish": "Geprojekteerde voltooiing",
   "report-share": "Aandeel %"
 }

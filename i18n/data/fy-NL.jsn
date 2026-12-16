@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Ofhinklikheidskaart",
   "report-depends-on": "Hinget ôf fan",
   "report-blocked-chain": "Blokkearre keten",
+  "board-view-release-burndown": "Burndown diagram foar utjefte",
+  "report-remaining": "Oerbleaun",
+  "report-projected-finish": "Ferwachte ein",
   "report-share": "Oandiel %"
 }

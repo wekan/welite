@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Avhengighetskart",
   "report-depends-on": "Avhenger av",
   "report-blocked-chain": "Blokkert kjede",
+  "board-view-release-burndown": "Burndown -diagram for utgivelse",
+  "report-remaining": "Gjenstår",
+  "report-projected-finish": "Forventet ferdig",
   "report-share": "Andel %"
 }

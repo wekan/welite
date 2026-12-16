@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Riippuvusiden kart",
   "report-depends-on": "Riipub",
   "report-blocked-chain": "Saubaidusiden kandoi",
+  "board-view-release-burndown": "Versijan Burndown-grafik",
+  "report-remaining": "Jäi",
+  "report-projected-finish": "Arvaidud lopp",
   "report-share": "Pala %"
 }

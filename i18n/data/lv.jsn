@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Atkarību karte",
   "report-depends-on": "Atkarīgs no",
   "report-blocked-chain": "Bloķētā ķēde",
+  "board-view-release-burndown": "Laidiena burndown diagramma",
+  "report-remaining": "Atlicis",
+  "report-projected-finish": "Prognozētā pabeigšana",
   "report-share": "Daļa %"
 }

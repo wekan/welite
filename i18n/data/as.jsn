@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "নিৰ্ভৰশীলতাৰ মানচিত্ৰ",
   "report-depends-on": "নিৰ্ভৰ কৰে",
   "report-blocked-chain": "অৱৰুদ্ধ শৃংখল",
+  "board-view-release-burndown": "মুক্তিৰ বাৰ্নডাউন",
+  "report-remaining": "বাকী",
+  "report-projected-finish": "অনুমানিত সমাপ্তি",
   "report-share": "অংশ %"
 }

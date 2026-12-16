@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Maapu y'ebyesigamiziddwa",
   "report-depends-on": "Kyesigamye ku",
   "report-blocked-chain": "Olujegere oluzibiddwa",
+  "board-view-release-burndown": "Burndown y'ekifulumizibwa",
+  "report-remaining": "Ebisigadde",
+  "report-projected-finish": "Okumaliriza okusuubirwa",
   "report-share": "Omugabo %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "ಅವಲಂಬನೆ ನಕ್ಷೆ",
   "report-depends-on": "ಇದನ್ನು ಅವಲಂಬಿಸಿದೆ",
   "report-blocked-chain": "ತಡೆಹಿಡಿದ ಸರಪಳಿ",
+  "board-view-release-burndown": "ಬಿಡುಗಡೆ ಬರ್ನ್‌ಡೌನ್",
+  "report-remaining": "ಉಳಿದಿದೆ",
+  "report-projected-finish": "ಅಂದಾಜು ಮುಕ್ತಾಯ",
   "report-share": "ಪಾಲು %"
 }

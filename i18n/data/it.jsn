@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mappa delle dipendenze",
   "report-depends-on": "Dipende da",
   "report-blocked-chain": "Catena bloccata",
+  "board-view-release-burndown": "Burndown di rilascio",
+  "report-remaining": "Rimanenti",
+  "report-projected-finish": "Fine prevista",
   "report-share": "Quota %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "დამოკიდებულებების რუკა",
   "report-depends-on": "დამოკიდებულია",
   "report-blocked-chain": "დაბლოკილი ჯაჭვი",
+  "board-view-release-burndown": "გამოშვების ბერნდაუნი",
+  "report-remaining": "დარჩენილი",
+  "report-projected-finish": "მოსალოდნელი დასრულება",
   "report-share": "წილი %"
 }

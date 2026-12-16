@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapa han mga dependency",
   "report-depends-on": "Nakasalalay ha",
   "report-blocked-chain": "Kadena han pagbabag",
+  "board-view-release-burndown": "Tsart han nahibilin nga buruhaton han pagpagawas",
+  "report-remaining": "Nahibilin",
+  "report-projected-finish": "Ginlalaoman nga pagtapos",
   "report-share": "Bahin %"
 }

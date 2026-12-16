@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Карта залежнасцей",
   "report-depends-on": "Залежыць ад",
   "report-blocked-chain": "Ланцуг блакіровак",
+  "board-view-release-burndown": "Бёрндаўн выпуску",
+  "report-remaining": "Засталося",
+  "report-projected-finish": "Прагназаванае завяршэнне",
   "report-share": "Доля %"
 }

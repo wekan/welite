@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Amatlacuilolli tlaneltoquiliztin",
   "report-depends-on": "Motlaneltoca ipan",
   "report-blocked-chain": "Tlatzacualli mecatl",
+  "board-view-release-burndown": "Burndown ixiptlayotl tlaquixtiliztli",
+  "report-remaining": "Mocahua",
+  "report-projected-finish": "Tlamiliztli tlachiyalli",
   "report-share": "Itlahco %"
 }

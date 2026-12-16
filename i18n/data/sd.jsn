@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "انحصار جو نقشو",
   "report-depends-on": "انحصار ڪري ٿو",
   "report-blocked-chain": "بندش جو سلسلو",
+  "board-view-release-burndown": "رليز برن ڊائون",
+  "report-remaining": "باقي",
+  "report-projected-finish": "متوقع پڄاڻي",
   "report-share": "حصو %"
 }

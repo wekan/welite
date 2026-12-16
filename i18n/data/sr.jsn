@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Мапа повезаних картица",
   "report-depends-on": "Зависи од",
   "report-blocked-chain": "Ланац блокада",
+  "board-view-release-burndown": "Бърндаун издања",
+  "report-remaining": "Преостало",
+  "report-projected-finish": "Предвиђени завршетак",
   "report-share": "Удео %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Kartu wéeroo yi",
   "report-depends-on": "Wéeroo ci",
   "report-blocked-chain": "Càllalu tëj",
+  "board-view-release-burndown": "Burndown nataal bu génne bi",
+  "report-remaining": "Li des",
+  "report-projected-finish": "Jeex bi ñu séentu",
   "report-share": "Wàll %"
 }

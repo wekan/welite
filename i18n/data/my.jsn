@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "မှီခိုမှု မြေပုံ",
   "report-depends-on": "ဤအရာအပေါ် မှီခို",
   "report-blocked-chain": "ပိတ်ဆို့ထားသော ကွင်းဆက်",
+  "board-view-release-burndown": "ထုတ်ဝေမှု ဘန်းဒေါင်း",
+  "report-remaining": "ကျန်ရှိ",
+  "report-projected-finish": "ခန့်မှန်း ပြီးဆုံးချိန်",
   "report-share": "ဝေစု %"
 }

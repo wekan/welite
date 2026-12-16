@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Maapụ ndabere",
   "report-depends-on": "Dabere na",
   "report-blocked-chain": "Agbụ egbochiri",
+  "board-view-release-burndown": "Burndown ihe atụ mwepụta",
+  "report-remaining": "Fọdụrụ",
+  "report-projected-finish": "Njedebe a tụrụ anya",
   "report-share": "Òkè %"
 }

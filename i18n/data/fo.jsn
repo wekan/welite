@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Treytakort",
   "report-depends-on": "Er treytað av",
   "report-blocked-chain": "Blokerað ketta",
+  "board-view-release-burndown": "Útgávu-burndown",
+  "report-remaining": "Eftir",
+  "report-projected-finish": "Væntað liðugt",
   "report-share": "Partur %"
 }

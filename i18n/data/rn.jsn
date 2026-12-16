@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Ikarata y'amasano",
   "report-depends-on": "Bivana na",
   "report-blocked-chain": "Uruhererekane ruhagaritswe",
+  "board-view-release-burndown": "Burndown igishushanyo c'isohorwa",
+  "report-remaining": "Ibisigaye",
+  "report-projected-finish": "Iherezo ryitezwe",
   "report-share": "Umugabane %"
 }

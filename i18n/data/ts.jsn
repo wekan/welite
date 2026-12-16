@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mepe wa swiyimeleri",
   "report-depends-on": "Swi titshege hi",
   "report-blocked-chain": "Ketani ya swihingakanyo",
+  "board-view-release-burndown": "Burndown ishadi ra ku humesiwa",
+  "report-remaining": "Leswi saleke",
+  "report-projected-finish": "Ku hela loku languteriweke",
   "report-share": "Xiphemu %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mape des dependances",
   "report-depends-on": "Dipind di",
   "report-blocked-chain": "Tchinne di blocaedjes",
+  "board-view-release-burndown": "Burndown d’avançmint del modêye",
+  "report-remaining": "Dimorant",
+  "report-projected-finish": "Fén prévoeyowe",
   "report-share": "Pårt %"
 }

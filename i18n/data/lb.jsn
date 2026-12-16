@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Ofhängegkeetskaart",
   "report-depends-on": "Hänkt of vun",
   "report-blocked-chain": "Blockéiert Kette",
+  "board-view-release-burndown": "Verëffentlechungs-Burndown",
+  "report-remaining": "Rescht",
+  "report-projected-finish": "Viraussiichtlecht Enn",
   "report-share": "Undeel %"
 }

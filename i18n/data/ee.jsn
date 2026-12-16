@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Nudzidzedzewo ƒe anyigbatata",
   "report-depends-on": "Nɔ te ɖe ŋu",
   "report-blocked-chain": "Kɔsɔkɔsɔ si wotɔ te",
+  "board-view-release-burndown": "Ðeɖe ƒe Burndown nutata",
+  "report-remaining": "Susɔe",
+  "report-projected-finish": "Nuwuwu si wole mɔ kpɔm na",
   "report-share": "Akpa %"
 }

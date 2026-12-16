@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "བརྟེན་འབྲེལ་ས་ཁྲ།",
   "report-depends-on": "ལུ་བརྟེན།",
   "report-blocked-chain": "བཀག་ཡོད་པའི་རྒྱུད།",
+  "board-view-release-burndown": "གསར་བཏོན་བར་ཌའུན།",
+  "report-remaining": "ལྷག་ལུས།",
+  "report-projected-finish": "སྔོན་དཔག་མཇུག་བསྡུ།",
   "report-share": "ཐོབ་སྐལ། %"
 }

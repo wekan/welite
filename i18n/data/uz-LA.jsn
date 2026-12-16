@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Bogʻliqliklar xaritasi",
   "report-depends-on": "Bogʻliq",
   "report-blocked-chain": "Bloklash zanjiri",
+  "board-view-release-burndown": "Reliz Burndown diagrammasi",
+  "report-remaining": "Qolgan",
+  "report-projected-finish": "Kutilayotgan yakun",
   "report-share": "Ulush %"
 }

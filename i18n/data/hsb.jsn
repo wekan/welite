@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Karta wotwisnosćow",
   "report-depends-on": "Wotwisuje wot",
   "report-blocked-chain": "Zablokowany rjećaz",
+  "board-view-release-burndown": "Diagram wotdźěłanja wozjewjenja",
+  "report-remaining": "Wostawace",
+  "report-projected-finish": "Wočakowany kónc",
   "report-share": "Podźěl %"
 }

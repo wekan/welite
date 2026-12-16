@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Harta e varësive",
   "report-depends-on": "Varet nga",
   "report-blocked-chain": "Zinxhiri i bllokimeve",
+  "board-view-release-burndown": "Burndown diagrami i publikimit",
+  "report-remaining": "Mbetur",
+  "report-projected-finish": "Përfundimi i parashikuar",
   "report-share": "Pjesa %"
 }

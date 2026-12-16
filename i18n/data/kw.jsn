@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mappa omgemmysow",
   "report-depends-on": "Ow kregi war",
   "report-blocked-chain": "Kadon lettys",
+  "board-view-release-burndown": "Burndown skwith dyllans",
+  "report-remaining": "Gesys",
+  "report-projected-finish": "Diwedh darganys",
   "report-share": "Rann %"
 }

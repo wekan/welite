@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Бәйлелекләр картасы",
   "report-depends-on": "Бәйле",
   "report-blocked-chain": "Тоткарлау чылбыры",
+  "board-view-release-burndown": "Чыгарылыш бёрндауны",
+  "report-remaining": "Калган",
+  "report-projected-finish": "Фаразланган тәмамлану",
   "report-share": "Өлеш %"
 }

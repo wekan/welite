@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "بېقىنمىلار خەرىتىسى",
   "report-depends-on": "بېقىنىدۇ",
   "report-blocked-chain": "توسۇلۇش زەنجىرى",
+  "board-view-release-burndown": "نەشرنىڭ بۆرن داۋنى",
+  "report-remaining": "قالغىنى",
+  "report-projected-finish": "مۆلچەرلەنگەن تاماملىنىش",
   "report-share": "ئۈلۈش %"
 }

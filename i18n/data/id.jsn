@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Peta Dependensi",
   "report-depends-on": "Bergantung pada",
   "report-blocked-chain": "Rantai terblokir",
+  "board-view-release-burndown": "Burndown Rilis",
+  "report-remaining": "Sisa",
+  "report-projected-finish": "Perkiraan selesai",
   "report-share": "Porsi %"
 }

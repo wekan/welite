@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Ch'ikt'awinak mapa",
   "report-depends-on": "Ukat ch'ikt'ata",
   "report-blocked-chain": "Jark'at ch'ikt'awi",
+  "board-view-release-burndown": "Mistuwi Burndown uñstayäwi",
+  "report-remaining": "Qhipharaki",
+  "report-projected-finish": "Suyt'at tukuyawi",
   "report-share": "Chiqa %"
 }

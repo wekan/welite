@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "แผนผังความสัมพันธ์",
   "report-depends-on": "ขึ้นอยู่กับ",
   "report-blocked-chain": "ห่วงโซ่การถูกบล็อก",
+  "board-view-release-burndown": "เบิร์นดาวน์ของรุ่นเผยแพร่",
+  "report-remaining": "คงเหลือ",
+  "report-projected-finish": "คาดว่าจะเสร็จ",
   "report-share": "สัดส่วน %"
 }

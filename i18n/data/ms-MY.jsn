@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Peta Kebergantungan",
   "report-depends-on": "Bergantung pada",
   "report-blocked-chain": "Rantaian disekat",
+  "board-view-release-burndown": "Burndown Keluaran",
+  "report-remaining": "Baki",
+  "report-projected-finish": "Unjuran tamat",
   "report-share": "Bahagian %"
 }

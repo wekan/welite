@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "ആശ്രിതത്വ മാപ്പ്",
   "report-depends-on": "ഇതിനെ ആശ്രയിക്കുന്നു",
   "report-blocked-chain": "തടഞ്ഞ ശൃംഖല",
+  "board-view-release-burndown": "റിലീസ് ബേൺഡൗൺ",
+  "report-remaining": "ശേഷിക്കുന്നത്",
+  "report-projected-finish": "പ്രതീക്ഷിക്കുന്ന പൂർത്തീകരണം",
   "report-share": "പങ്ക് %"
 }

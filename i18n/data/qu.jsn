@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Hapipakuy mapa",
   "report-depends-on": "Hapipakun",
   "report-blocked-chain": "Hark'asqa watana",
+  "board-view-release-burndown": "Lluqsiypa Burndown rikuchiynin",
+  "report-remaining": "Puchuq",
+  "report-projected-finish": "Tukukunanpaq suyasqa",
   "report-share": "Rak'i %"
 }

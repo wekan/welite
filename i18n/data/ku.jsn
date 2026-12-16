@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Nexşeya girêdayîbûnê",
   "report-depends-on": "Girêdayî ye bi",
   "report-blocked-chain": "Zincîra astengkirî",
+  "board-view-release-burndown": "Şewitandin-daketina weşanê",
+  "report-remaining": "Mayî",
+  "report-projected-finish": "Dawiya pêşbînîkirî",
   "report-share": "Par %"
 }

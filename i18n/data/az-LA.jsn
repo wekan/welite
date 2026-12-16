@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Asılılıqlar xəritəsi",
   "report-depends-on": "Asılıdır",
   "report-blocked-chain": "Bloklanmış zəncir",
+  "board-view-release-burndown": "Buraxılış burndown qrafiki",
+  "report-remaining": "Qalan",
+  "report-projected-finish": "Proqnozlaşdırılan bitmə",
   "report-share": "Pay %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Hartã di dependentsi",
   "report-depends-on": "Dipindi di",
   "report-blocked-chain": "Lantsu di blocari",
+  "board-view-release-burndown": "Grafic di lucru arãmas a publicarljei",
+  "report-remaining": "Arãmas",
+  "report-projected-finish": "Bitisiri anvãrliguitã",
   "report-share": "Parti %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Sõltuvuste kaart",
   "report-depends-on": "Sõltub",
   "report-blocked-chain": "Blokeeritud ahel",
+  "board-view-release-burndown": "Väljalaske burndown",
+  "report-remaining": "Jäänud",
+  "report-projected-finish": "Prognoositud lõpp",
   "report-share": "Osakaal %"
 }

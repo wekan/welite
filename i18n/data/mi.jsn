@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mahere whirinakitanga",
   "report-depends-on": "E whirinaki ana ki",
   "report-blocked-chain": "Mekameka kua aukatia",
+  "board-view-release-burndown": "Burndown kauwhata tukunga",
+  "report-remaining": "E toe ana",
+  "report-projected-finish": "Mutunga matapae",
   "report-share": "Wāhanga %"
 }

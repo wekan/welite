@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "ନିର୍ଭରତା ମାନଚିତ୍ର",
   "report-depends-on": "ଏହା ଉପରେ ନିର୍ଭର",
   "report-blocked-chain": "ଅବରୁଦ୍ଧ ଶୃଙ୍ଖଳ",
+  "board-view-release-burndown": "ରିଲିଜ୍ ବର୍ନଡାଉନ",
+  "report-remaining": "ବାକି",
+  "report-projected-finish": "ଆନୁମାନିକ ସମାପ୍ତି",
   "report-share": "ଅଂଶ %"
 }

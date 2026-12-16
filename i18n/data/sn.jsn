@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mepu yekuvimbana",
   "report-depends-on": "Zvinovimba na",
   "report-blocked-chain": "Cheni yezvakavharwa",
+  "board-view-release-burndown": "Chati yebasa rasara pakuburitswa",
+  "report-remaining": "Zvasara",
+  "report-projected-finish": "Kupedzisa kunotarisirwa",
   "report-share": "Chikamu %"
 }

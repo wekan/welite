@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mape des dipendencis",
   "report-depends-on": "Al dipent di",
   "report-blocked-chain": "Cjadene blocade",
+  "board-view-release-burndown": "Burndown de publicazion",
+  "report-remaining": "Restant",
+  "report-projected-finish": "Fin prevedude",
   "report-share": "Part %"
 }

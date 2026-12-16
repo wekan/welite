@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapa de sas dipendèntzias",
   "report-depends-on": "Dipendet dae",
   "report-blocked-chain": "Cadena de blocos",
+  "board-view-release-burndown": "Traballu chi abarrat (Burndown) de sa versione",
+  "report-remaining": "Chi abarrat",
+  "report-projected-finish": "Fine prevista",
   "report-share": "Cuota %"
 }

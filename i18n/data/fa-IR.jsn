@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "نقشه وابستگی‌ها",
   "report-depends-on": "وابسته به",
   "report-blocked-chain": "زنجیره مسدود",
+  "board-view-release-burndown": "برن‌داون انتشار",
+  "report-remaining": "باقی‌مانده",
+  "report-projected-finish": "پایان پیش‌بینی‌شده",
   "report-share": "سهم %"
 }

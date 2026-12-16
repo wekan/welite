@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "சார்பு வரைபடம்",
   "report-depends-on": "சார்ந்திருப்பது",
   "report-blocked-chain": "தடை சங்கிலி",
+  "board-view-release-burndown": "வெளியீட்டு பர்ன்டவுன்",
+  "report-remaining": "மீதமுள்ளவை",
+  "report-projected-finish": "கணிக்கப்பட்ட முடிவு",
   "report-share": "பங்கு %"
 }

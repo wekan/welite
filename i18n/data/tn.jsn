@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mmapa wa dilo tse di ikaegileng",
   "report-depends-on": "E ikaegile ka",
   "report-blocked-chain": "Ketane ya dithibelo",
+  "board-view-release-burndown": "Burndown setshwantsho sa phatlalatso",
+  "report-remaining": "Tse di setseng",
+  "report-projected-finish": "Bokhutlo jo bo solofetsweng",
   "report-share": "Seabe %"
 }

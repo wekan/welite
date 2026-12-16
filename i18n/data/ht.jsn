@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Kat depandans",
   "report-depends-on": "Depann de",
   "report-blocked-chain": "Chèn bloke",
+  "board-view-release-burndown": "Burndown grafik vèsyon",
+  "report-remaining": "Rete",
+  "report-projected-finish": "Fen prevwa",
   "report-share": "Pòsyon %"
 }

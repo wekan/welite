@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "ਨਿਰਭਰਤਾ ਨਕਸ਼ਾ",
   "report-depends-on": "ਇਸ 'ਤੇ ਨਿਰਭਰ",
   "report-blocked-chain": "ਰੋਕੀ ਗਈ ਲੜੀ",
+  "board-view-release-burndown": "ਰੀਲੀਜ਼ ਬਰਨਡਾਊਨ",
+  "report-remaining": "ਬਾਕੀ",
+  "report-projected-finish": "ਅਨੁਮਾਨਿਤ ਸਮਾਪਤੀ",
   "report-share": "ਹਿੱਸਾ %"
 }

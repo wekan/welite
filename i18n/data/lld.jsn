@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapa dla dipendenzes",
   "report-depends-on": "Dipënd da",
   "report-blocked-chain": "Cadëna blocheda",
+  "board-view-release-burndown": "Burndown dla publicazion",
+  "report-remaining": "Resta",
+  "report-projected-finish": "Fin prevista",
   "report-share": "Pert %"
 }

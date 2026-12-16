@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Kart crogheydys",
   "report-depends-on": "Crogheydagh er",
   "report-blocked-chain": "Geul fastit",
+  "board-view-release-burndown": "Burndown claare cur magh",
+  "report-remaining": "Faagit",
+  "report-projected-finish": "Jerrey ry-akin",
   "report-share": "Ayrn %"
 }

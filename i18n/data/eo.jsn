@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapo de dependecoj",
   "report-depends-on": "Dependas de",
   "report-blocked-chain": "Blokita ĉeno",
+  "board-view-release-burndown": "Eldona burndown",
+  "report-remaining": "Restanta",
+  "report-projected-finish": "Antaŭvidita fino",
   "report-share": "Parto %"
 }

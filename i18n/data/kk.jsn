@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Тәуелділіктер картасы",
   "report-depends-on": "Тәуелді",
   "report-blocked-chain": "Бұғатталған тізбек",
+  "board-view-release-burndown": "Шығарылым бёрндауны",
+  "report-remaining": "Қалғаны",
+  "report-projected-finish": "Болжамды аяқталуы",
   "report-share": "Үлес %"
 }

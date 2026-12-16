@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Zemljevid odvisnosti",
   "report-depends-on": "Odvisno od",
   "report-blocked-chain": "Veriga blokad",
+  "board-view-release-burndown": "Burndown diagram izdaje",
+  "report-remaining": "Preostalo",
+  "report-projected-finish": "Predvideni zaključek",
   "report-share": "Delež %"
 }

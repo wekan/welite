@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Faafanua o faalagolagoga",
   "report-depends-on": "Faalagolago i",
   "report-blocked-chain": "Filifili poloka",
+  "board-view-release-burndown": "Burndown ata o le faasalalauga",
+  "report-remaining": "O totoe",
+  "report-projected-finish": "Faaiuga fuafuaina",
   "report-share": "Vaega %"
 }

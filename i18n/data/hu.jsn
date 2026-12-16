@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Függőségi térkép",
   "report-depends-on": "Függ ettől",
   "report-blocked-chain": "Blokkolt lánc",
+  "board-view-release-burndown": "Kiadási burndown diagram",
+  "report-remaining": "Hátralévő",
+  "report-projected-finish": "Várható befejezés",
   "report-share": "Arány %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Máàpù àwọn igbẹkẹle",
   "report-depends-on": "Gbẹ́kẹ̀lé",
   "report-blocked-chain": "Ẹ̀wọ̀n ìdènà",
+  "board-view-release-burndown": "Burndown àwòrán Àtẹ̀jáde",
+  "report-remaining": "Tó kù",
+  "report-projected-finish": "Ìparí tí a retí",
   "report-share": "Ìpín %"
 }

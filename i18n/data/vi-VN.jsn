@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Bản đồ phụ thuộc",
   "report-depends-on": "Phụ thuộc vào",
   "report-blocked-chain": "Chuỗi bị chặn",
+  "board-view-release-burndown": "Biểu đồ Burndown bản phát hành",
+  "report-remaining": "Còn lại",
+  "report-projected-finish": "Dự kiến hoàn thành",
   "report-share": "Tỷ lệ %"
 }

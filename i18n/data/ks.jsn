@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "انحصار نقشہ",
   "report-depends-on": "اتھ پیٹھ منحصر",
   "report-blocked-chain": "بند زنجیر",
+  "board-view-release-burndown": "ریلیز برن ڈاؤن",
+  "report-remaining": "باقی",
+  "report-projected-finish": "متوقع اختتام",
   "report-share": "حصہٕ %"
 }

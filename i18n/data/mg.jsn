@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Sarintanin'ny fiankinana",
   "report-depends-on": "Miankina amin'ny",
   "report-blocked-chain": "Rojo voasakana",
+  "board-view-release-burndown": "Burndown sary famoahana",
+  "report-remaining": "Sisa",
+  "report-projected-finish": "Fiafarana vinavinaina",
   "report-share": "Anjara %"
 }

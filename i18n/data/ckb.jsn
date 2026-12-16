@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "نەخشەی پشتبەستەکان",
   "report-depends-on": "پشت دەبەستێت بە",
   "report-blocked-chain": "زنجیرەی بەستراو",
+  "board-view-release-burndown": "بەرن داونی وەشان",
+  "report-remaining": "ماوە",
+  "report-projected-finish": "کۆتایی چاوەڕوانکراو",
   "report-share": "بەش %"
 }

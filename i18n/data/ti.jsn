@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "ካርታ ጽግዕተኛነታት",
   "report-depends-on": "ዝምርኮስ ኣብ",
   "report-blocked-chain": "ሰንሰለት ዕግታ",
+  "board-view-release-burndown": "ናይ ሕታም በርንዳውን",
+  "report-remaining": "ዝተረፈ",
+  "report-projected-finish": "ዝተገመተ ምዝዛም",
   "report-share": "ብጽሒት %"
 }

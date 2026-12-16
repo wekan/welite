@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Хамааралнуудай карта",
   "report-depends-on": "Хамааралтай",
   "report-blocked-chain": "Хаагдаһан гинжэ",
+  "board-view-release-burndown": "Гаргалтын бёрндаун",
+  "report-remaining": "Үлэһэн",
+  "report-projected-finish": "Урдаһаа тоолоһон дүүргэлтэ",
   "report-share": "Хуби %"
 }

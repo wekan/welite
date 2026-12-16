@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "باغلیقلیکلر خریطه‌سی",
   "report-depends-on": "باغلیق",
   "report-blocked-chain": "توسیش زنجیری",
+  "board-view-release-burndown": "ریلیز قالگن ایش‌لر گرافیگی",
+  "report-remaining": "قالگنی",
+  "report-projected-finish": "کوتیلگن تمام‌لنیش",
   "report-share": "اولوش %"
 }

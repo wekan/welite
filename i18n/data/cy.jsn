@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Map dibyniaethau",
   "report-depends-on": "Yn dibynnu ar",
   "report-blocked-chain": "Cadwyn wedi'i rhwystro",
+  "board-view-release-burndown": "Burndown rhyddhad",
+  "report-remaining": "Ar ôl",
+  "report-projected-finish": "Gorffen a ragwelir",
   "report-share": "Cyfran %"
 }

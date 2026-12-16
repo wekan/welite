@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapa zanôleżnotów",
   "report-depends-on": "Zanôleżi òd",
   "report-blocked-chain": "Zablokòwónô kètka",
+  "board-view-release-burndown": "Burndown wëdaniô",
+  "report-remaining": "Òstałé",
+  "report-projected-finish": "Przewidzóné zakùńczenié",
   "report-share": "Dzél %"
 }

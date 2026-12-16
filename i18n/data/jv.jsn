@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Peta Katergantungan",
   "report-depends-on": "Gumantung marang",
   "report-blocked-chain": "Ranté sing diblokir",
+  "board-view-release-burndown": "Burndown Rilis",
+  "report-remaining": "Isih kari",
+  "report-projected-finish": "Prakiraan rampung",
   "report-share": "Bagean %"
 }

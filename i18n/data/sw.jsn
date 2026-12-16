@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Ramani ya utegemezi",
   "report-depends-on": "Inategemea",
   "report-blocked-chain": "Mnyororo wa vizuizi",
+  "board-view-release-burndown": "Burndown mchoro wa toleo",
+  "report-remaining": "Zilizobaki",
+  "report-projected-finish": "Makadirio ya kukamilika",
   "report-share": "Sehemu %"
 }

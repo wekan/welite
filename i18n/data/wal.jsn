@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Gaittettata kaarta",
   "report-depends-on": "Gaittidi de'iyoogee",
   "report-blocked-chain": "Diggettida sansalaa",
+  "board-view-release-burndown": "Kessuwaa Burndown",
+  "report-remaining": "Attidayssi",
+  "report-projected-finish": "Wurssana giyo wode",
   "report-share": "Shaahuwaa %"
 }

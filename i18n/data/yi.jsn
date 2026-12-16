@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "מאַפּע פֿון אָפּהענגיקייטן",
   "report-depends-on": "הענגט אָפּ פֿון",
   "report-blocked-chain": "בלאָקירונג־קייט",
+  "board-view-release-burndown": "אַרויסגאַבע באָרנדאַון",
+  "report-remaining": "פֿאַרבליבן",
+  "report-projected-finish": "געריכטער סוף",
   "report-share": "חלק %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Kaartaa hirkattummaa",
   "report-depends-on": "Irratti hirkata",
   "report-blocked-chain": "Sansalata cufame",
+  "board-view-release-burndown": "Burndown jaantus gadhiifamaa",
+  "report-remaining": "Kan hafe",
+  "report-projected-finish": "Xumura tilmaamame",
   "report-share": "Qooda %"
 }

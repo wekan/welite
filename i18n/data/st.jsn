@@ -3268,5 +3268,8 @@
   "board-view-dependency-map": "Mmapa wa dikamano",
   "report-depends-on": "E itshetlehile ka",
   "report-blocked-chain": "Ketane ya ho thibela",
+  "board-view-release-burndown": "Burndown setshwantsho sa ntsho ya sehlahiswa",
+  "report-remaining": "E setseng",
+  "report-projected-finish": "Phetho e lebelletsweng",
   "report-share": "Karolo %"
 }

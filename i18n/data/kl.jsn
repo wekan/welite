@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Attuumassutit nunap assinga",
   "report-depends-on": "Attuumassuteqarfia",
   "report-blocked-chain": "Assersorneqartut kalerriit",
+  "board-view-release-burndown": "Saqqummersitap Burndown nassuiaataa",
+  "report-remaining": "Sinneruttut",
+  "report-projected-finish": "Naammassineqarnissaa naatsorsuutigisaq",
   "report-share": "Ilaa %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "د اړتیاوو نقشه",
   "report-depends-on": "پرې تړلی دی",
   "report-blocked-chain": "بند شوی ځنځیر",
+  "board-view-release-burndown": "د خپرونې برن ډاون",
+  "report-remaining": "پاتې",
+  "report-projected-finish": "اټکل شوی پای",
   "report-share": "برخه %"
 }

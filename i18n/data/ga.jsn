@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Léarscáil spleáchais",
   "report-depends-on": "Ag brath ar",
   "report-blocked-chain": "Slabhra blocáilte",
+  "board-view-release-burndown": "Burndown cairt eisiúna",
+  "report-remaining": "Fágtha",
+  "report-projected-finish": "Críoch réamh-mheasta",
   "report-share": "Sciar %"
 }

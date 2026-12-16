@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "अवलंबित्व नकाशा",
   "report-depends-on": "यावर अवलंबून",
   "report-blocked-chain": "अडवलेली साखळी",
+  "board-view-release-burndown": "प्रकाशन बर्नडाउन",
+  "report-remaining": "उर्वरित",
+  "report-projected-finish": "अपेक्षित पूर्तता",
   "report-share": "वाटा %"
 }

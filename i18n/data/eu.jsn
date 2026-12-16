@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mendekotasunen mapa",
   "report-depends-on": "Honen mende",
   "report-blocked-chain": "Blokeatutako katea",
+  "board-view-release-burndown": "Argitalpenaren burndown diagrama",
+  "report-remaining": "Geratzen dena",
+  "report-projected-finish": "Aurreikusitako amaiera",
   "report-share": "Zatia %"
 }

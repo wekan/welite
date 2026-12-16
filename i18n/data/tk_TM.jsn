@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Baglylyklar kartasy",
   "report-depends-on": "Bagly",
   "report-blocked-chain": "Petikleme zynjyry",
+  "board-view-release-burndown": "Neşiriň Burndown diagrammasy",
+  "report-remaining": "Galan",
+  "report-projected-finish": "Çaklanýan tamamlanyş",
   "report-share": "Paý %"
 }

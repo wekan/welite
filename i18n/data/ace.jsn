@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Peta Gantungan",
   "report-depends-on": "Gantung bak",
   "report-blocked-chain": "Ranté teusumbat",
+  "board-view-release-burndown": "Burndown diagram Rilis",
+  "report-remaining": "Sisa",
+  "report-projected-finish": "Perkiraan seuleusoe",
   "report-share": "Bagian %"
 }

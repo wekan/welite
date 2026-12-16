@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Agyinae ho asase mfonini",
   "report-depends-on": "Gyina so",
   "report-blocked-chain": "Nkɔnsɔnkɔnsɔn a asiw",
+  "board-view-release-burndown": "Nea wɔayi adi Burndown nhwɛso",
+  "report-remaining": "Nea aka",
+  "report-projected-finish": "Bere a ɛbɛwie",
   "report-share": "Kyɛfa %"
 }

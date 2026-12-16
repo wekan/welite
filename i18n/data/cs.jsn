@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapa závislostí",
   "report-depends-on": "Závisí na",
   "report-blocked-chain": "Řetězec blokací",
+  "board-view-release-burndown": "Burndown vydání",
+  "report-remaining": "Zbývá",
+  "report-projected-finish": "Předpokládané dokončení",
   "report-share": "Podíl %"
 }

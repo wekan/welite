@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "निर्भरता नक्शा",
   "report-depends-on": "एहि पर निर्भर",
   "report-blocked-chain": "अवरुद्ध श्रृंखला",
+  "board-view-release-burndown": "रिलीज बर्नडाउन",
+  "report-remaining": "बाँकी",
+  "report-projected-finish": "अनुमानित समापन",
   "report-share": "हिस्सा %"
 }

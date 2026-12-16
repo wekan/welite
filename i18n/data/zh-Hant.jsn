@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "依賴關係圖",
   "report-depends-on": "依賴於",
   "report-blocked-chain": "阻塞鏈",
+  "board-view-release-burndown": "發行版本燃盡圖",
+  "report-remaining": "剩餘",
+  "report-projected-finish": "預計完成",
   "report-share": "占比 %"
 }

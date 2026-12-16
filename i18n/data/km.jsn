@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "ផែនទីភាពអាស្រ័យ",
   "report-depends-on": "អាស្រ័យលើ",
   "report-blocked-chain": "ខ្សែសង្វាក់ដែលបានរារាំង",
+  "board-view-release-burndown": "ប៊ឺនដោនការចេញផ្សាយ",
+  "report-remaining": "នៅសល់",
+  "report-projected-finish": "ការបញ្ចប់ដែលបានព្យាករ",
   "report-share": "ចំណែក %"
 }

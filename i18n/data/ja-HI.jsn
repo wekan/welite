@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "依存関係マップ",
   "report-depends-on": "依存先",
   "report-blocked-chain": "ブロックの連鎖",
+  "board-view-release-burndown": "リリースバーンダウン",
+  "report-remaining": "残り",
+  "report-projected-finish": "完了予測",
   "report-share": "割合 %"
 }

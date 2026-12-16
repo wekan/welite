@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "rarmey pu'jIn",
   "report-depends-on": "rar",
   "report-blocked-chain": "bot mIr",
+  "board-view-release-burndown": "nob Qu' ratlhbogh pu'jIn",
+  "report-remaining": "ratlh",
+  "report-projected-finish": "Qav jaj wIHon",
   "report-share": "'ay' %"
 }

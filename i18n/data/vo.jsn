@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Kaed dependotas",
   "report-depends-on": "Dependon de",
   "report-blocked-chain": "Jen blokamas",
+  "board-view-release-burndown": "Burndown bilüd dabükota",
+  "report-remaining": "Retöl",
+  "report-projected-finish": "Fin pebaedöl",
   "report-share": "Dil %"
 }

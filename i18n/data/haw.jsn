@@ -3268,5 +3268,8 @@
   "board-view-dependency-map": "Palapala ʻāina pili",
   "report-depends-on": "Pili i",
   "report-blocked-chain": "Kaulahao paʻa",
+  "board-view-release-burndown": "Burndown kiʻi hoʻokuʻu",
+  "report-remaining": "Koena",
+  "report-projected-finish": "Pau i manaʻo ʻia",
   "report-share": "Māhele %"
 }

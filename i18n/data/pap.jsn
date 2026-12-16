@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapa di dependensia",
   "report-depends-on": "Ta dependé di",
   "report-blocked-chain": "Kadena blokeá",
+  "board-view-release-burndown": "Burndown gráfiko di vershon",
+  "report-remaining": "Ta keda",
+  "report-projected-finish": "Fin proyektá",
   "report-share": "Porshon %"
 }

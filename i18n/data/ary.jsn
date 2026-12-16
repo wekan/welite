@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "خريطة التبعيات",
   "report-depends-on": "كيعتمد على",
   "report-blocked-chain": "سلسلة مبلوكية",
+  "board-view-release-burndown": "برن داون ديال الإصدار",
+  "report-remaining": "اللي بقى",
+  "report-projected-finish": "السالية المتوقعة",
   "report-share": "الحصة %"
 }

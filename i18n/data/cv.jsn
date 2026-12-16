@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Ҫыхӑнулӑхсен карти",
   "report-depends-on": "Ҫыхӑннӑ",
   "report-blocked-chain": "Чарӑннӑ сӑнчӑр",
+  "board-view-release-burndown": "Релиз бёрндаунӗ",
+  "report-remaining": "Юлни",
+  "report-projected-finish": "Шутланӑ вӗҫлев",
   "report-share": "Пай %"
 }

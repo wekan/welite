@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "خريطة التبعيات",
   "report-depends-on": "يعتمد على",
   "report-blocked-chain": "سلسلة محظورة",
+  "board-view-release-burndown": "برن داون الإصدار",
+  "report-remaining": "المتبقي",
+  "report-projected-finish": "الانتهاء المتوقع",
   "report-share": "الحصة %"
 }

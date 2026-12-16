@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Libalave lekuncika",
   "report-depends-on": "Kuncike ku",
   "report-blocked-chain": "Luchungechunge lwekuvimba",
+  "board-view-release-burndown": "Burndown ishadi lekukhishwa",
+  "report-remaining": "Lokusele",
+  "report-projected-finish": "Kuphela lokulindzelekile",
   "report-share": "Sabelo %"
 }

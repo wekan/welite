@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Priklausomybių žemėlapis",
   "report-depends-on": "Priklauso nuo",
   "report-blocked-chain": "Užblokuota grandinė",
+  "board-view-release-burndown": "Leidimo burndown diagrama",
+  "report-remaining": "Liko",
+  "report-projected-finish": "Numatoma pabaiga",
   "report-share": "Dalis %"
 }

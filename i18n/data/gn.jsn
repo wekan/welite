@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Joajuha mapa",
   "report-depends-on": "Odepende",
   "report-blocked-chain": "Joajuha jejokopyre",
+  "board-view-release-burndown": "Burndown rechauka ñemosẽ",
+  "report-remaining": "Opytáva",
+  "report-projected-finish": "Paha oñeha'arõva",
   "report-share": "Pehẽ %"
 }

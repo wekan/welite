@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Hartă a dependențelor",
   "report-depends-on": "Depinde de",
   "report-blocked-chain": "Lanț blocat",
+  "board-view-release-burndown": "Diagramă burndown pentru versiune",
+  "report-remaining": "Rămase",
+  "report-projected-finish": "Finalizare estimată",
   "report-share": "Pondere %"
 }

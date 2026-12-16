@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "מפת תלויות",
   "report-depends-on": "תלוי ב",
   "report-blocked-chain": "שרשרת חסומה",
+  "board-view-release-burndown": "בורנדאון גרסה",
+  "report-remaining": "נותרו",
+  "report-projected-finish": "סיום צפוי",
   "report-share": "נתח %"
 }

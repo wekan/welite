@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Taswirar dogaro",
   "report-depends-on": "Ya dogara da",
   "report-blocked-chain": "Sarkar da aka toshe",
+  "board-view-release-burndown": "Burndown zane na sigar fitarwa",
+  "report-remaining": "Saura",
+  "report-projected-finish": "Ƙarshen da ake hasashe",
   "report-share": "Kaso %"
 }

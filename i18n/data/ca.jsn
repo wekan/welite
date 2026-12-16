@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapa de dependències",
   "report-depends-on": "Depèn de",
   "report-blocked-chain": "Cadena bloquejada",
+  "board-view-release-burndown": "Burndown de la versió",
+  "report-remaining": "Restant",
+  "report-projected-finish": "Final previst",
   "report-share": "Proporció %"
 }

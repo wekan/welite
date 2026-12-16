@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapa wa zwiḓitiki",
   "report-depends-on": "Zwi ḓitika nga",
   "report-blocked-chain": "Tshaini ya u thivhela",
+  "board-view-release-burndown": "Tshati ya mushumo wo salaho (Burndown) ya khanḓiso",
+  "report-remaining": "Zwo salaho",
+  "report-projected-finish": "U fhela hu lavhelelwaho",
   "report-share": "Tshipiḓa %"
 }

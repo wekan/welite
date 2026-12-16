@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mape ʻo e ngaahi fehokotakiʻanga",
   "report-depends-on": "Fakafalala ki",
   "report-blocked-chain": "Sēini ʻo e taʻofi",
+  "board-view-release-burndown": "Burndown fakatātā ʻo e tukuange",
+  "report-remaining": "Toe",
+  "report-projected-finish": "Ngataʻanga ʻamanaki",
   "report-share": "Konga %"
 }

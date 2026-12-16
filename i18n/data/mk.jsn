@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Мапа на зависности",
   "report-depends-on": "Зависи од",
   "report-blocked-chain": "Блокиран синџир",
+  "board-view-release-burndown": "Графикон на преостанатата работа за издание",
+  "report-remaining": "Преостанато",
+  "report-projected-finish": "Предвиден крај",
   "report-share": "Удел %"
 }

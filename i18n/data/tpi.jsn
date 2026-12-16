@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Map bilong ol wok i wetim narapela",
   "report-depends-on": "I wet long",
   "report-blocked-chain": "Sen bilong pasim",
+  "board-view-release-burndown": "Burndown piksa bilong rilisim",
+  "report-remaining": "I stap yet",
+  "report-projected-finish": "Taim bai i pinis",
   "report-share": "Hap %"
 }

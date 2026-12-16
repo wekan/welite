@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Көз карандылыктардын картасы",
   "report-depends-on": "Көз каранды",
   "report-blocked-chain": "Бөгөттөлгөн чынжыр",
+  "board-view-release-burndown": "Чыгарылыштын бөрндауну",
+  "report-remaining": "Калганы",
+  "report-projected-finish": "Болжолдуу аяктоо",
   "report-share": "Үлүш %"
 }

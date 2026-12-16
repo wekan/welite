@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Imephu yokuncika",
   "report-depends-on": "Kuncike ku",
   "report-blocked-chain": "Uchungechunge lokuvimba",
+  "board-view-release-burndown": "Burndown ishadi lokukhishwa",
+  "report-remaining": "Okusele",
+  "report-projected-finish": "Ukuqedwa okulindelekile",
   "report-share": "Isabelo %"
 }

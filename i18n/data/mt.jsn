@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mappa tad-dipendenzi",
   "report-depends-on": "Jiddependi minn",
   "report-blocked-chain": "Katina mblukkata",
+  "board-view-release-burndown": "Burndown tal-verżjoni",
+  "report-remaining": "Fadal",
+  "report-projected-finish": "Tmiem previst",
   "report-share": "Sehem %"
 }

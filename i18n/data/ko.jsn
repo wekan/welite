@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "종속성 맵",
   "report-depends-on": "의존 대상",
   "report-blocked-chain": "차단 체인",
+  "board-view-release-burndown": "릴리스 번다운",
+  "report-remaining": "남음",
+  "report-projected-finish": "예상 완료",
   "report-share": "비율 %"
 }

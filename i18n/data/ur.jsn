@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "انحصارات کا نقشہ",
   "report-depends-on": "انحصار ہے",
   "report-blocked-chain": "رکاوٹ کا سلسلہ",
+  "board-view-release-burndown": "اجرا کا برن ڈاؤن",
+  "report-remaining": "باقی",
+  "report-projected-finish": "متوقع تکمیل",
   "report-share": "حصہ %"
 }

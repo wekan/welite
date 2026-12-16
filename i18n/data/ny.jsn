@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapu a zodalirana",
   "report-depends-on": "Zimadalira",
   "report-blocked-chain": "Unyolo wotsekedwa",
+  "board-view-release-burndown": "Burndown chati ya chotulutsidwa",
+  "report-remaining": "Zotsala",
+  "report-projected-finish": "Kutha koyembekezeka",
   "report-share": "Gawo %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Mapa ng mga Pagkakaugnay",
   "report-depends-on": "Nakadepende sa",
   "report-blocked-chain": "Kadena ng pagbara",
+  "board-view-release-burndown": "Burndown tsart ng Paglabas",
+  "report-remaining": "Natitira",
+  "report-projected-finish": "Inaasahang pagtatapos",
   "report-share": "Bahagi %"
 }

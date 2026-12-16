@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Tabula dependentiarum",
   "report-depends-on": "Pendet ex",
   "report-blocked-chain": "Catena impedita",
+  "board-view-release-burndown": "Burndown diagramma editionis",
+  "report-remaining": "Reliqua",
+  "report-projected-finish": "Finis praevisus",
   "report-share": "Pars %"
 }

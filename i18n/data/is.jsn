@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Tengslakort",
   "report-depends-on": "Háð",
   "report-blocked-chain": "Lokuð keðja",
+  "board-view-release-burndown": "Burndown skýringarmynd útgáfu",
+  "report-remaining": "Eftir",
+  "report-projected-finish": "Áætluð lok",
   "report-share": "Hlutdeild %"
 }

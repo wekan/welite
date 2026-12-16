@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Харитаи вобастагиҳо",
   "report-depends-on": "Вобаста ба",
   "report-blocked-chain": "Занҷири манъҳо",
+  "board-view-release-burndown": "Бёрндауни нашр",
+  "report-remaining": "Боқимонда",
+  "report-projected-finish": "Анҷоми пешбинишуда",
   "report-share": "Ҳисса %"
 }

@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "अवलंबन नकासो",
   "report-depends-on": "हाचेर आदारून",
   "report-blocked-chain": "आडायल्ली साखळी",
+  "board-view-release-burndown": "प्रकाशन बर्नडाउन",
+  "report-remaining": "उरिल्लें",
+  "report-projected-finish": "अदमासी सोंपप",
   "report-share": "वांटो %"
 }

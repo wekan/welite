@@ -3245,5 +3245,8 @@
   "board-view-dependency-map": "Kartenn an dalc'hioù",
   "report-depends-on": "Dalc'het ouzh",
   "report-blocked-chain": "Chadenn stanket",
+  "board-view-release-burndown": "Burndown an embannadur",
+  "report-remaining": "O chom",
+  "report-projected-finish": "Echu rakwelet",
   "report-share": "Lodenn %"
 }
