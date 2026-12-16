@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Átlagéletkor",
   "report-average-age": "Átlagéletkor (nap)",
   "board-view-epic-progress": "Epic előrehaladása",
+  "board-view-activity-heatmap": "Aktivitási hőtérkép",
   "report-share": "Arány %"
 }

@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Gjennomsnittsalder",
   "report-average-age": "Gjennomsnittsalder (dager)",
   "board-view-epic-progress": "Epic-fremdrift",
+  "board-view-activity-heatmap": "Aktivitetsvarmekart",
   "report-share": "Andel %"
 }

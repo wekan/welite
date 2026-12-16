@@ -3241,5 +3241,6 @@
   "board-view-average-age": "میانگین سن",
   "report-average-age": "میانگین سن (روز)",
   "board-view-epic-progress": "پیشرفت اپیک",
+  "board-view-activity-heatmap": "نقشه حرارتی فعالیت",
   "report-share": "سهم %"
 }

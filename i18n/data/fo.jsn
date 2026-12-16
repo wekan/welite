@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Miðalaldur",
   "report-average-age": "Miðalaldur (dagar)",
   "board-view-epic-progress": "Epos-framgongd",
+  "board-view-activity-heatmap": "Hitakort yvir virksemi",
   "report-share": "Partur %"
 }

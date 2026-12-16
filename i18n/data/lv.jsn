@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Vidējais vecums",
   "report-average-age": "Vidējais vecums (dienas)",
   "board-view-epic-progress": "Epika progress",
+  "board-view-activity-heatmap": "Aktivitātes siltuma karte",
   "report-share": "Daļa %"
 }

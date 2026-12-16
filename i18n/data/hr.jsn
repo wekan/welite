@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Prosječna starost",
   "report-average-age": "Prosječna starost (dani)",
   "board-view-epic-progress": "Napredak epa",
+  "board-view-activity-heatmap": "Toplinska karta aktivnosti",
   "report-share": "Udio %"
 }

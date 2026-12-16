@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Âge moyen",
   "report-average-age": "Âge moyen (jours)",
   "board-view-epic-progress": "Avancement de l'épique",
+  "board-view-activity-heatmap": "Carte thermique d'activité",
   "report-share": "Part %"
 }

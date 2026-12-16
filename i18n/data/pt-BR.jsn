@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Idade média",
   "report-average-age": "Idade média (dias)",
   "board-view-epic-progress": "Progresso do épico",
+  "board-view-activity-heatmap": "Mapa de calor da atividade",
   "report-share": "Participação %"
 }

@@ -3241,5 +3241,6 @@
   "board-view-average-age": "平均年龄",
   "report-average-age": "平均年龄（天）",
   "board-view-epic-progress": "史诗进度",
+  "board-view-activity-heatmap": "活动热力图",
   "report-share": "占比 %"
 }

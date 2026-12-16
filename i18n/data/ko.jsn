@@ -3241,5 +3241,6 @@
   "board-view-average-age": "평균 경과 기간",
   "report-average-age": "평균 경과 기간(일)",
   "board-view-epic-progress": "에픽 진행",
+  "board-view-activity-heatmap": "활동 히트맵",
   "report-share": "비율 %"
 }

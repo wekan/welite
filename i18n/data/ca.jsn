@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Edat mitjana",
   "report-average-age": "Edat mitjana (dies)",
   "board-view-epic-progress": "Progrés de l'èpica",
+  "board-view-activity-heatmap": "Mapa de calor d'activitat",
   "report-share": "Proporció %"
 }

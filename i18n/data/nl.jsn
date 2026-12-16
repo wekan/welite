@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Gemiddelde leeftijd",
   "report-average-age": "Gemiddelde leeftijd (dagen)",
   "board-view-epic-progress": "Voortgang epic",
+  "board-view-activity-heatmap": "Activiteiten-heatmap",
   "report-share": "Aandeel %"
 }

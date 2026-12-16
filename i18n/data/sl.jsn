@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Povprečna starost",
   "report-average-age": "Povprečna starost (dnevi)",
   "board-view-epic-progress": "Napredek epov",
+  "board-view-activity-heatmap": "Toplotni zemljevid dejavnosti",
   "report-share": "Delež %"
 }

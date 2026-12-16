@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Průměrné stáří",
   "report-average-age": "Průměrné stáří (dny)",
   "board-view-epic-progress": "Průběh eposu",
+  "board-view-activity-heatmap": "Teplotní mapa aktivity",
   "report-share": "Podíl %"
 }

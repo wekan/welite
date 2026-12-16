@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Durchschnittsalter",
   "report-average-age": "Durchschnittsalter (Tage)",
   "board-view-epic-progress": "Epic-Fortschritt",
+  "board-view-activity-heatmap": "Aktivitäts-Heatmap",
   "report-share": "Anteil %"
 }

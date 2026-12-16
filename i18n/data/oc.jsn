@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Atge mejan",
   "report-average-age": "Atge mejan (jorns)",
   "board-view-epic-progress": "Progression de l'epic",
+  "board-view-activity-heatmap": "Mapa de calor de l'activitat",
   "report-share": "Part %"
 }

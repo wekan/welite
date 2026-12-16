@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Keskmine vanus",
   "report-average-age": "Keskmine vanus (päevad)",
   "board-view-epic-progress": "Eepose edenemine",
+  "board-view-activity-heatmap": "Tegevuse soojuskaart",
   "report-share": "Osakaal %"
 }

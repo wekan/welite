@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Keski-ikä",
   "report-average-age": "Keski-ikä (päivää)",
   "board-view-epic-progress": "Eepoksen edistyminen",
+  "board-view-activity-heatmap": "Toiminnan lämpökartta",
   "report-share": "Osuus %"
 }

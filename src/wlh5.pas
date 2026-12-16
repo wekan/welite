@@ -118,6 +118,7 @@ procedure Html5LogoutEndpoint(Request: TRequest; Response: TResponse);
 procedure ResetViewState;
 
 // Localized summary and breakdown rows shared by the Time view and export.
+function BoardActivityHeatmap(Db:TWLDb; const BoardId:string):TWLRows;
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
 function BoardFlowHeaders(const Chart:string):TWLRow;
 function BoardDistributionRows(Db:TWLDb; const BoardId:string):TWLRows;
@@ -1122,9 +1123,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..18] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..19] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8056,6 +8057,23 @@ begin
   finally Report.Free;end;
 end;
 
+function BoardActivityHeatmap(Db:TWLDb; const BoardId:string):TWLRows;
+const Days:array[0..6] of string=('monday','tuesday','wednesday','thursday','friday','saturday','sunday');
+var Day, Hour:Integer; Row:TWLRow;
+begin
+  SetLength(Result,7);
+  for Day:=0 to High(Days) do
+  begin
+    SetLength(Result[Day],25);
+    Result[Day][0]:=Days[Day];
+    for Hour:=1 to 24 do Result[Day][Hour]:='0';
+  end;
+  for Row in Db.Query('SELECT (CAST(strftime(''%w'',createdAt) AS integer)+6)%7,'+
+    'CAST(strftime(''%H'',createdAt) AS integer),count(*) FROM activities WHERE boardId='+QuotedStr(BoardId)+
+    ' AND julianday(createdAt)>=julianday(''now'',''-365 days'') GROUP BY 1,2;') do
+    Result[StrToInt(Row[0])][1+StrToInt(Row[1])]:=Row[2];
+end;
+
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
 var Value, Tail:string;
 begin
@@ -8101,7 +8119,15 @@ begin
 end;
 
 function BoardFlowHeaders(const Chart:string):TWLRow;
+var Hour:Integer;
 begin
+  if Chart='activityHeatmap' then
+  begin
+    SetLength(Result,25);
+    Result[0]:='day';
+    for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
+    Exit;
+  end;
   if Chart='epicProgress' then Result:=TWLRow.Create('card','subtasks','done','open','progress')
   else if Chart='averageAge' then Result:=TWLRow.Create('week','open','report-average-age')
   else if Chart='dueDatePerformance' then Result:=TWLRow.Create('week','report-on-time','report-late','report-no-due-date','report-average-days-late')
@@ -8124,7 +8150,7 @@ begin
 end;
 
 function BoardFlowView(Db:TWLDb; Words:TWLTranslator; const BoardId, View:string):string;
-var Rows:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Column,OnTime,Total:Integer; Scale,Value:Double; Bar:string; Fmt:TFormatSettings;
+var Rows:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Column,OnTime,Total,Cell:Integer; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
 begin
   Column:=1;
   First:=0;
@@ -8144,7 +8170,13 @@ begin
     if View='average-age' then Chart:='averageAge';
     if View='epic-progress' then Chart:='epicProgress';
     Columns:=BoardFlowHeaders(Chart);
-    Rows:=BoardFlowRows(Db,BoardId,Chart);
+    if View='activity-heatmap' then
+    begin
+      Chart:='activityHeatmap';
+      Columns:=BoardFlowHeaders(Chart);
+      Rows:=BoardActivityHeatmap(Db,BoardId);
+    end
+    else Rows:=BoardFlowRows(Db,BoardId,Chart);
     First:=Max(0,Length(Rows)-24);
     if Chart='epicProgress' then
     begin
@@ -8154,6 +8186,7 @@ begin
     else if Chart='averageAge' then Column:=2
     else if not MatchStr(Chart,['throughputRun','dueDatePerformance']) then Column:=3;
   end;
+  Heatmap:=Chart='activityHeatmap';
   Popup:=Chart+'-export';
   Result:='<section class="weekly-flow-view"><h2>'+E(Title)+'</h2>';
   if not SharedSettingOn(Db, 'disableAllExport') then
@@ -8169,13 +8202,28 @@ begin
     if MatchStr(Chart,['dueDatePerformance','epicProgress']) then Scale:=100
     else
       for Index:=First to Min(High(Rows),First+23) do
-        Scale:=Max(Scale,Abs(StrToFloatDef(Rows[Index][Column],0,Fmt)));
+        if Heatmap then
+        begin
+          Total:=0;
+          for Cell:=1 to 24 do Inc(Total,StrToInt(Rows[Index][Cell]));
+          Scale:=Max(Scale,Total);
+        end
+        else Scale:=Max(Scale,Abs(StrToFloatDef(Rows[Index][Column],0,Fmt)));
     Result:=Result+'<ul class="weekly-flow-bars">';
     for Index:=First to Min(High(Rows),First+23) do
     begin
       Row:=Rows[Index];
       Value:=Abs(StrToFloatDef(Row[Column],0,Fmt));
       Bar:=Row[Column];
+      LabelText:=Row[0];
+      if Heatmap then
+      begin
+        Total:=0;
+        for Cell:=1 to 24 do Inc(Total,StrToInt(Row[Cell]));
+        Value:=Total;
+        Bar:=IntToStr(Total);
+        LabelText:=Words.Text(LabelText,LabelText);
+      end;
       if Chart='dueDatePerformance' then
       begin
         OnTime:=StrToIntDef(Row[1],0);
@@ -8183,7 +8231,7 @@ begin
         Value:=Round(1000.0*OnTime/Max(1,Total))/10;
         Bar:=FormatFloat('0.#',Value,Fmt);
       end;
-      Result:=Result+'<li><span>'+E(Row[0]+' '+Bar+IfThen(MatchStr(Chart,['dueDatePerformance','epicProgress']),'%',''))+'</span><meter min="0" max="'+FormatFloat('0.#',Scale,Fmt)+
+      Result:=Result+'<li><span>'+E(LabelText+' '+Bar+IfThen(MatchStr(Chart,['dueDatePerformance','epicProgress']),'%',''))+'</span><meter min="0" max="'+FormatFloat('0.#',Scale,Fmt)+
         '" value="'+FormatFloat('0.#',Value,Fmt)+'" aria-hidden="true"></meter></li>';
     end;
     Result:=Result+'</ul>';
@@ -8195,7 +8243,12 @@ begin
   for Row in Rows do
   begin
     Result:=Result+'<tr>';
-    for Header in Row do Result:=Result+'<td>'+E(Header)+'</td>';
+    for Cell:=0 to High(Row) do
+    begin
+      Header:=Row[Cell];
+      if Heatmap and (Cell=0) then Header:=Words.Text(Header,Header);
+      Result:=Result+'<td>'+E(Header)+'</td>';
+    end;
     Result:=Result+'</tr>';
   end;
   Result:=Result+'</tbody></table></section>';
@@ -10216,7 +10269,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..18] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3,3,3,2);
+  const GroupOf:array[0..19] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3,3,3,2,3);
     GroupKeys:array[0..3] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum','board-view-group-overview');
     GroupLabels:array[0..3] of string=('Board','Calendar and time','Scrum','Overview');
   var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries:string; I,Group:Integer;
@@ -10350,7 +10403,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11178,7 +11231,10 @@ begin
       IfThen(FlowView and (SelectedView='average-age'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-epic-progress-view" href="'+ViewLink('epic-progress')+
       '"><i class="fa fa-sitemap"></i> '+E(Words.Text('board-view-epic-progress','Epic Progress'))+
-      IfThen(FlowView and (SelectedView='epic-progress'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='epic-progress'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-activity-heatmap-view" href="'+ViewLink('activity-heatmap')+
+      '"><i class="fa fa-th"></i> '+E(Words.Text('board-view-activity-heatmap','Activity Heatmap'))+
+      IfThen(FlowView and (SelectedView='activity-heatmap'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

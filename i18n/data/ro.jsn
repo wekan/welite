@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Vechime medie",
   "report-average-age": "Vechime medie (zile)",
   "board-view-epic-progress": "Progresul epicului",
+  "board-view-activity-heatmap": "Hartă termică a activității",
   "report-share": "Pondere %"
 }

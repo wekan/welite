@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Просечна старост",
   "report-average-age": "Просечна старост (дана)",
   "board-view-epic-progress": "Напредак великих целина",
+  "board-view-activity-heatmap": "Топлотна мапа активности",
   "report-share": "Удео %"
 }

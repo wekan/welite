@@ -3241,5 +3241,6 @@
   "board-view-average-age": "平均経過日数",
   "report-average-age": "平均経過日数（日）",
   "board-view-epic-progress": "エピックの進捗",
+  "board-view-activity-heatmap": "アクティビティヒートマップ",
   "report-share": "割合 %"
 }

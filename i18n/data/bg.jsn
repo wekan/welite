@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Средна възраст",
   "report-average-age": "Средна възраст (дни)",
   "board-view-epic-progress": "Напредък на епика",
+  "board-view-activity-heatmap": "Топлинна карта на активността",
   "report-share": "Дял %"
 }

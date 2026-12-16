@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Średni wiek",
   "report-average-age": "Średni wiek (dni)",
   "board-view-epic-progress": "Postęp epiki",
+  "board-view-activity-heatmap": "Mapa cieplna aktywności",
   "report-share": "Udział %"
 }

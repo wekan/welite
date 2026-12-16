@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Meðalaldur",
   "report-average-age": "Meðalaldur (dagar)",
   "board-view-epic-progress": "Framvinda yfirverks",
+  "board-view-activity-heatmap": "Virknihitakort",
   "report-share": "Hlutdeild %"
 }

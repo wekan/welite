@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Oed cyfartalog",
   "report-average-age": "Oed cyfartalog (dyddiau)",
   "board-view-epic-progress": "Cynnydd epig",
+  "board-view-activity-heatmap": "Map gwres gweithgarwch",
   "report-share": "Cyfran %"
 }

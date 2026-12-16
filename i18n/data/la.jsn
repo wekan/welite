@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Aetas media",
   "report-average-age": "Aetas media (dies)",
   "board-view-epic-progress": "Progressus epici",
+  "board-view-activity-heatmap": "Tabula caloris actionis",
   "report-share": "Pars %"
 }

@@ -3241,5 +3241,6 @@
   "board-view-average-age": "Average Age",
   "report-average-age": "Average age (days)",
   "board-view-epic-progress": "Epic Progress",
+  "board-view-activity-heatmap": "Activity Heatmap",
   "report-share": "Share %"
 }
