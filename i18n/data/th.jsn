@@ -3250,6 +3250,7 @@
   "report-projected-finish": "คาดว่าจะเสร็จ",
   "board-view-time-in-list": "เวลาในรายการ",
   "board-view-workload": "ภาระงาน",
+  "anonymized-user": "ผู้ใช้",
   "board-view-burndown": "เบิร์นดาวน์",
   "board-view-burnup": "เบิร์นอัพ",
   "report-median-days": "ค่ามัธยฐาน (วัน)",

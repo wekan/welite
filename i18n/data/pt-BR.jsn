@@ -3250,6 +3250,7 @@
   "report-projected-finish": "Conclusão prevista",
   "board-view-time-in-list": "Tempo na lista",
   "board-view-workload": "Carga de trabalho",
+  "anonymized-user": "usuário",
   "board-view-burndown": "Burndown de progresso",
   "board-view-burnup": "Burnup de progresso",
   "report-median-days": "Mediana (dias)",

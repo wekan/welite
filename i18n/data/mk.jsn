@@ -3250,6 +3250,7 @@
   "report-projected-finish": "Предвиден крај",
   "board-view-time-in-list": "Време во списокот",
   "board-view-workload": "Оптовареност",
+  "anonymized-user": "корисник",
   "board-view-burndown": "Графикон на преостанатата работа",
   "board-view-burnup": "Графикон на завршената работа",
   "report-median-days": "Медијана (денови)",

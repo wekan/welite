@@ -3250,6 +3250,7 @@
   "report-projected-finish": "Προβλεπόμενη ολοκλήρωση",
   "board-view-time-in-list": "Χρόνος στη λίστα",
   "board-view-workload": "Φόρτος εργασίας",
+  "anonymized-user": "χρήστης",
   "board-view-burndown": "Burndown διάγραμμα",
   "board-view-burnup": "Burnup διάγραμμα",
   "report-median-days": "Διάμεσος (ημέρες)",

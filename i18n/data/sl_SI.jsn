@@ -3250,6 +3250,7 @@
   "report-projected-finish": "Predvideni zaključek",
   "board-view-time-in-list": "Čas na seznamu",
   "board-view-workload": "Obremenitev",
+  "anonymized-user": "uporabnik",
   "board-view-burndown": "Burndown diagram",
   "board-view-burnup": "Burnup diagram",
   "report-median-days": "Mediana (dnevi)",

@@ -3250,6 +3250,7 @@
   "report-projected-finish": "Finis praevisus",
   "board-view-time-in-list": "Tempus in indice",
   "board-view-workload": "Onus laboris",
+  "anonymized-user": "usor",
   "board-view-burndown": "Burndown diagramma",
   "board-view-burnup": "Burnup diagramma",
   "report-median-days": "Mediana (dies)",

@@ -3250,6 +3250,7 @@
   "report-projected-finish": "প্রত্যাশিত সমাপ্তি",
   "board-view-time-in-list": "তালিকায় সময়",
   "board-view-workload": "কাজের চাপ",
+  "anonymized-user": "ব্যবহারকারী",
   "board-view-burndown": "বার্নডাউন",
   "board-view-burnup": "বার্নআপ",
   "report-median-days": "মধ্যমা (দিন)",

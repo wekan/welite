@@ -3250,6 +3250,7 @@
   "report-projected-finish": "Odhadované dokončenie",
   "board-view-time-in-list": "Čas v zozname",
   "board-view-workload": "Pracovné zaťaženie",
+  "anonymized-user": "používateľ",
   "board-view-burndown": "Burndown graf",
   "board-view-burnup": "Burnup graf",
   "report-median-days": "Medián (dni)",

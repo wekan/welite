@@ -8198,7 +8198,7 @@ begin
         Previous:=Entry[0];
         Person:=Entry[1];
         if Previous='' then Person:='-'
-        else if Anonymize then Person:='user'+IntToStr(Row+1);
+        else if Anonymize then Person:=Words.Text('anonymized-user','user')+IntToStr(Row+1);
         Result[Row][0]:=Person;
         Result[Row][1]:=Entry[2];
         for Column:=2 to High(Columns) do Result[Row][Column]:='0';

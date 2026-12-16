@@ -3250,6 +3250,7 @@
   "report-projected-finish": "Forventet ferdig",
   "board-view-time-in-list": "Tid i liste",
   "board-view-workload": "Arbeidsmengde",
+  "anonymized-user": "bruker",
   "board-view-burndown": "Burndown -diagram",
   "board-view-burnup": "Burnup -diagram",
   "report-median-days": "Medianverdi (dager)",

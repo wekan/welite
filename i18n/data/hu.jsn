@@ -3250,6 +3250,7 @@
   "report-projected-finish": "Várható befejezés",
   "board-view-time-in-list": "Listában töltött idő",
   "board-view-workload": "Munkaterhelés",
+  "anonymized-user": "Felhasználó",
   "board-view-burndown": "Burndown diagram",
   "board-view-burnup": "Burnup diagram",
   "report-median-days": "Medián (nap)",

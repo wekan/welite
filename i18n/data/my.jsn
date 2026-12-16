@@ -3250,6 +3250,7 @@
   "report-projected-finish": "ခန့်မှန်း ပြီးဆုံးချိန်",
   "board-view-time-in-list": "စာရင်းထဲရှိ အချိန်",
   "board-view-workload": "အလုပ်ဝန်",
+  "anonymized-user": "အသုံးပြုသူ",
   "board-view-burndown": "ဘန်းဒေါင်း",
   "board-view-burnup": "ဘန်းအပ်",
   "report-median-days": "အလယ်ကိန်း (ရက်)",
