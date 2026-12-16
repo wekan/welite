@@ -2198,7 +2198,19 @@ end;
 // signin.pug
 // Weddy's signup.pug, WeKan's register form: username, address, the
 // password twice, each password with its visibility button.
-function SignUpContent(Words: TWLTranslator; const Error, Username, Email: string; MinLength: Integer): string;
+function AuthLegalNotice(Words: TWLTranslator; const Value: string): string;
+var Link: string;
+begin
+  Link := Trim(Value);
+  Result := '';
+  if StartsStr('https://',Link) or StartsStr('http://',Link) then
+    Result := '<p id="legalNoticeDiv"><span id="legalNoticeSpan">' +
+      E(Words.Text('acceptance_of_our_legalNotice','By continuing, you accept our')) +
+      '</span> <a id="legalNoticeAtLink" href="' + HtmlAttr(Link) + '" target="_blank" rel="noopener noreferrer">' +
+      E(Words.Text('legalNotice','legal notice')) + '</a></p>';
+end;
+
+function SignUpContent(Words: TWLTranslator; const Error, Username, Email: string; MinLength: Integer; const LegalNotice: string): string;
   function Toggle: string;
   begin
     Result := '<button class="password-toggle-btn primary" type="button" aria-label="' + HtmlAttr(Words.Text('password', 'Password') + ': ' +
@@ -2220,7 +2232,7 @@ begin
     '<div class="password-input-container"><input id="at-field-password_again" class="password-field" type="password" name="confirm" ' + IfThen(MinLength > 0, 'minlength="' + IntToStr(MinLength) + '" ', '') +
     'autocomplete="new-password" required>' + Toggle + '</div>' +
     '<button id="at-btn" class="at-btn submit primary" type="submit">' + E(Words.Text('create-account', 'Create Account')) + '</button>' +
-    '</form><p><a href="/sign-in">' + E(Words.Text('log-in', 'Log In')) + '</a></p></div></div>';
+    '</form>' + AuthLegalNotice(Words, LegalNotice) + '<p><a href="/sign-in">' + E(Words.Text('log-in', 'Log In')) + '</a></p></div></div>';
 end;
 
 function SignInText(Db:TWLDb):string;
@@ -2234,9 +2246,7 @@ begin
 end;
 
 function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const ProductName:string = 'WeKan'; const LegalNotice:string = ''): string;
-var Link: string;
 begin
-  Link := Trim(LegalNotice);
   Result := '<div class="auth-layout"><div class="auth-dialog at-form">' +
     LinkLogo(IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="'+HtmlAttr(ProductName)+'">', ''), LogoLink) +
     IfThen(LoginTextHtml<>'','<section class="textBelowCustomLoginLogo"><div class="viewer">'+LoginTextHtml+'</div></section>','') +
@@ -2255,10 +2265,7 @@ begin
     '">&#128065;</button></div>' +
     '<button id="at-btn" class="at-btn submit primary" type="submit">' + E(Words.Text('log-in', 'Log In')) + '</button>' +
     '</form>' +
-    IfThen(StartsStr('https://',Link) or StartsStr('http://',Link),
-      '<p id="legalNoticeDiv"><span id="legalNoticeSpan">' + E(Words.Text('acceptance_of_our_legalNotice','By continuing, you accept our')) +
-      '</span> <a id="legalNoticeAtLink" href="' + HtmlAttr(Link) + '" target="_blank" rel="noopener noreferrer">' +
-      E(Words.Text('legalNotice','legal notice')) + '</a></p>', '') +
+    AuthLegalNotice(Words, LegalNotice) +
     '<p class="at-signup-link"><a class="js-sign-up" href="/sign-up">' + E(Words.Text('register', 'Register')) + '</a></p>' +
     '</div></div>';
 end;
@@ -22172,10 +22179,14 @@ begin
 end;
 
 procedure Html5SignUpPage(Request: TRequest; Response: TResponse; Code: Integer; const ErrorKey, Fallback, Username, Email: string);
-var Language: TWLLanguage; Words: TWLTranslator; Error: string; T: TWLTenant; MinLength: Integer; Enforce: Boolean;
+var Language: TWLLanguage; Words: TWLTranslator; Error, LegalNotice: string; T: TWLTenant; MinLength: Integer; Enforce: Boolean;
 begin
   MinLength := 0; Enforce := False;
-  if ResolveTenant(Request, T) and TenantOpen(T) then PasswordPolicy(T.Db, MinLength, Enforce);
+  if ResolveTenant(Request, T) and TenantOpen(T) then
+  begin
+    PasswordPolicy(T.Db, MinLength, Enforce);
+    LegalNotice := SharedSettingText(T.Db, 'legalNotice');
+  end;
   // Not enforced, the form keeps WeKan's own minimum (config/accounts.js).
   if not Enforce then MinLength := 6;
   Language := ViewerLanguage(nil, Default(TWLSession), Request);
@@ -22184,7 +22195,7 @@ begin
     Error := '';
     if ErrorKey <> '' then Error := Words.Text(ErrorKey, Fallback);
     SendPage(Response, Code, Page(Request, Language, Words, Default(TWLSession), Words.Text('register', 'Register'), '',
-      SignUpContent(Words, Error, Username, Email, MinLength)));
+      SignUpContent(Words, Error, Username, Email, MinLength, LegalNotice)));
   finally
     Words.Free;
   end;
