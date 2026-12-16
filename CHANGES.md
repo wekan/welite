@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Choosing Map saves the view for the current user and board. Returning to that board opens Map, while other boards keep their own views. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/0ce3456a2ae34ca73a826a655608dac217f71837). [Change](https://github.com/wekan/welite/commit/e087ba5cef0b82a963a67515e13eb73637e22fcd).
+
 - Map follows the board’s visibility settings. A hidden Map is unavailable through the menu or a direct view URL, and a visible Map can be the board default. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/1d3cac4c41394d36c504d40c014faf44999b8f85). [Change](https://github.com/wekan/welite/commit/50a8965b8de6597847c7a96e0f324e26fd9af2e5).
 
 - Board admins can upload and remove the Map image. Members can view the uploaded image, and the server denies their upload and removal requests. All four shared Map tests passed on Weddy and WeLite in macOS WebKit. [Shared tests](https://github.com/wekan/weddy/commit/5d3d1a6725d76882d3f3f13b732f2a0e7fb12528). [Change](https://github.com/wekan/welite/commit/04a7443f7765ace730b29f5420d25f2b57a5561f).
