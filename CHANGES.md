@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site administrators can set or clear the default card details width in Appearance. The shared macOS WebKit test passed on both apps and measured a 780-pixel panel at 65 percent of a 1,200-pixel viewport. It also verified validation and administrator permissions. [Change](https://github.com/wekan/welite/commit/09e64dd93cae7c15cf73ebc030874f7441e6387f). [Shared test](https://github.com/wekan/weddy/commit/e568644f7ba4b1ca7c426f94b2729e23f723d4ce).
+
 - A shared macOS WebKit regression verifies that a British English viewer sees the regional comment hint when configured and falls back to the base English hint once the regional hint is cleared. [Shared test](https://github.com/wekan/weddy/commit/4c2738b3f764568542dfc77d25b66724ffb9618f).
 
 - Admin Appearance can select and edit localized comment hints with JavaScript disabled. The shared regression passed in macOS WebKit on Weddy and WeLite, including loading existing Finnish text and preserving the default hint when saving. [Change](https://github.com/wekan/welite/commit/c801de0415aa40f0df7f5a7a6f9f583f294170e8). [Shared test](https://github.com/wekan/weddy/commit/c73647231fc300450386de4f30ccec333c143330).
