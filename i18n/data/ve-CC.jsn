@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Destudà (no riazerar da solo)",
   "checklist-reset-interval-daily": "Ogni zorno",
   "checklist-reset-interval-weekly": "Ogni setimana",
-  "checklist-reset-interval-monthly": "Ogni mese"
+  "checklist-reset-interval-monthly": "Ogni mese",
+  "board-view-distribution": "Distribusion",
+  "report-share": "Parte %"
 }

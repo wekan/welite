@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Maty (tsy averina ho azy)",
   "checklist-reset-interval-daily": "Isan'andro",
   "checklist-reset-interval-weekly": "Isan'herinandro",
-  "checklist-reset-interval-monthly": "Isam-bolana"
+  "checklist-reset-interval-monthly": "Isam-bolana",
+  "board-view-distribution": "Fizarana",
+  "report-share": "Anjara %"
 }

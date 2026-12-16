@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Icimile (ayiseti kwakhona ngokuzenzekelayo)",
   "checklist-reset-interval-daily": "Yonke imihla",
   "checklist-reset-interval-weekly": "Iveki nganye",
-  "checklist-reset-interval-monthly": "Inyanga nganye"
+  "checklist-reset-interval-monthly": "Inyanga nganye",
+  "board-view-distribution": "Ukwabiwa",
+  "report-share": "Isabelo %"
 }

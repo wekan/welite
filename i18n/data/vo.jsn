@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Dabepafüükön (netikam no koedön otomatiko)",
   "checklist-reset-interval-daily": "Deldelo",
   "checklist-reset-interval-weekly": "Vigo",
-  "checklist-reset-interval-monthly": "Mulo"
+  "checklist-reset-interval-monthly": "Mulo",
+  "board-view-distribution": "Dilekam",
+  "report-share": "Dil %"
 }

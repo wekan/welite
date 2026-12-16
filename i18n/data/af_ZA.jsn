@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Af (herstel nie outomaties nie)",
   "checklist-reset-interval-daily": "Daagliks",
   "checklist-reset-interval-weekly": "Weekliks",
-  "checklist-reset-interval-monthly": "Maandeliks"
+  "checklist-reset-interval-monthly": "Maandeliks",
+  "board-view-distribution": "Verspreiding",
+  "report-share": "Aandeel %"
 }

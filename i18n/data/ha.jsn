@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "A kashe (ba a sākewa ta atomatik)",
   "checklist-reset-interval-daily": "Kowace rana",
   "checklist-reset-interval-weekly": "Kowace mako",
-  "checklist-reset-interval-monthly": "Kowane wata"
+  "checklist-reset-interval-monthly": "Kowane wata",
+  "board-view-distribution": "Rarrabawa",
+  "report-share": "Kaso %"
 }

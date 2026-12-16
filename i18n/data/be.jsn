@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Выключана (не скідаецца аўтаматычна)",
   "checklist-reset-interval-daily": "Штодзённа",
   "checklist-reset-interval-weekly": "Штотыднёва",
-  "checklist-reset-interval-monthly": "Штомесячна"
+  "checklist-reset-interval-monthly": "Штомесячна",
+  "board-view-distribution": "Размеркаванне",
+  "report-share": "Доля %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Хомӯш (ба таври худкор барқарор намешавад)",
   "checklist-reset-interval-daily": "Ҳаррӯза",
   "checklist-reset-interval-weekly": "Ҳарҳафта",
-  "checklist-reset-interval-monthly": "Ҳармоҳа"
+  "checklist-reset-interval-monthly": "Ҳармоҳа",
+  "board-view-distribution": "Тақсимот",
+  "report-share": "Ҳисса %"
 }

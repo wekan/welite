@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Kel'tud (ala udesta avtomatižešti)",
   "checklist-reset-interval-daily": "Joka päiväd",
   "checklist-reset-interval-weekly": "Joka nedalid",
-  "checklist-reset-interval-monthly": "Joka kud"
+  "checklist-reset-interval-monthly": "Joka kud",
+  "board-view-distribution": "Jagamine",
+  "report-share": "Pala %"
 }

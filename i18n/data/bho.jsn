@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "बंद (अपने आप रीसेट ना होई)",
   "checklist-reset-interval-daily": "रोज",
   "checklist-reset-interval-weekly": "हर हफ्ता",
-  "checklist-reset-interval-monthly": "हर महीना"
+  "checklist-reset-interval-monthly": "हर महीना",
+  "board-view-distribution": "बँटवारा",
+  "report-share": "हिस्सा %"
 }

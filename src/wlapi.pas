@@ -2590,9 +2590,9 @@ begin ApiBoardMembership(aRequest,aResponse,False);end;
 procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
 const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPrivateBoardView');
   VisibilityFields:array[0..1] of string=('showOnPublic','showOnPrivate');
-  SupportedViews:array[0..11] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
+  SupportedViews:array[0..12] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
     'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
-    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map');
+    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution');
 var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation,ViewKey:string;
   Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Order:TJSONArray; Policy:TFieldPolicy;
   Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I,J:Integer; Defaults:array[0..1] of string;

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Mitfi (ma jerġax jiġi riset awtomatikament)",
   "checklist-reset-interval-daily": "Kuljum",
   "checklist-reset-interval-weekly": "Kull ġimgħa",
-  "checklist-reset-interval-monthly": "Kull xahar"
+  "checklist-reset-interval-monthly": "Kull xahar",
+  "board-view-distribution": "Distribuzzjoni",
+  "report-share": "Sehem %"
 }

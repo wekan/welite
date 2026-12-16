@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ئۆچۈك (ئاپتوماتىك ئەسلىگە قايتمايدۇ)",
   "checklist-reset-interval-daily": "ھەر كۈنى",
   "checklist-reset-interval-weekly": "ھەر ھەپتە",
-  "checklist-reset-interval-monthly": "ھەر ئاي"
+  "checklist-reset-interval-monthly": "ھەر ئاي",
+  "board-view-distribution": "تەقسىمات",
+  "report-share": "ئۈلۈش %"
 }

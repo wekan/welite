@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Унтараатай (автоматаар аргалагдахагүй)",
   "checklist-reset-interval-daily": "Үдэр бүри",
   "checklist-reset-interval-weekly": "Долоо хоног бүри",
-  "checklist-reset-interval-monthly": "Һара бүри"
+  "checklist-reset-interval-monthly": "Һара бүри",
+  "board-view-distribution": "Хуваарилалта",
+  "report-share": "Хуби %"
 }

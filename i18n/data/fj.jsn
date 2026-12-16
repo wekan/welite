@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Bibi (ena sega ni vakawereleitaki vakaikaikai)",
   "checklist-reset-interval-daily": "Veisiga",
   "checklist-reset-interval-weekly": "Veimacawa",
-  "checklist-reset-interval-monthly": "Veivula"
+  "checklist-reset-interval-monthly": "Veivula",
+  "board-view-distribution": "Wasewase",
+  "report-share": "Tiki %"
 }

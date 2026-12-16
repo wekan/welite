@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "אויס (רעסעט נישט אויטאָמאַטיש)",
   "checklist-reset-interval-daily": "טעגלעך",
   "checklist-reset-interval-weekly": "וועכנטלעך",
-  "checklist-reset-interval-monthly": "חודשלעך"
+  "checklist-reset-interval-monthly": "חודשלעך",
+  "board-view-distribution": "פֿאַרטיילונג",
+  "report-share": "חלק %"
 }

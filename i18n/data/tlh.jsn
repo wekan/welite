@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "chu'Ha' (nIteb taghqa'moHbe')",
   "checklist-reset-interval-daily": "Hoch jaj",
   "checklist-reset-interval-weekly": "Hoch Hogh",
-  "checklist-reset-interval-monthly": "Hoch jar"
+  "checklist-reset-interval-monthly": "Hoch jar",
+  "board-view-distribution": "mu'ghom",
+  "report-share": "'ay' %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Distindou (ni s' rimete nén otomatikmint)",
   "checklist-reset-interval-daily": "Tchaeke djoû",
   "checklist-reset-interval-weekly": "Tchaeke samwinne",
-  "checklist-reset-interval-monthly": "Tchaeke moes"
+  "checklist-reset-interval-monthly": "Tchaeke moes",
+  "board-view-distribution": "Distribouwaedje",
+  "report-share": "Pårt %"
 }

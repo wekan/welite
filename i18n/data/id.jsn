@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Nonaktif (tidak direset otomatis)",
   "checklist-reset-interval-daily": "Harian",
   "checklist-reset-interval-weekly": "Mingguan",
-  "checklist-reset-interval-monthly": "Bulanan"
+  "checklist-reset-interval-monthly": "Bulanan",
+  "board-view-distribution": "Distribusi",
+  "report-share": "Porsi %"
 }

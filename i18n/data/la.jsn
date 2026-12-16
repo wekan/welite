@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Exstinctum (non automatice restituitur)",
   "checklist-reset-interval-daily": "Cotidie",
   "checklist-reset-interval-weekly": "Quaque hebdomade",
-  "checklist-reset-interval-monthly": "Quoque mense"
+  "checklist-reset-interval-monthly": "Quoque mense",
+  "board-view-distribution": "Distributio",
+  "report-share": "Pars %"
 }

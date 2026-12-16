@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Desligado (não reinicia automaticamente)",
   "checklist-reset-interval-daily": "Diária",
   "checklist-reset-interval-weekly": "Semanal",
-  "checklist-reset-interval-monthly": "Mensal"
+  "checklist-reset-interval-monthly": "Mensal",
+  "board-view-distribution": "Distribuição",
+  "report-share": "Quota %"
 }

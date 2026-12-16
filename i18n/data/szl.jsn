@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Wyłůnczůne (niy resetuje sie autůmatycznie)",
   "checklist-reset-interval-daily": "Cołdziynnie",
   "checklist-reset-interval-weekly": "Co tydziyń",
-  "checklist-reset-interval-monthly": "Co miesiůnc"
+  "checklist-reset-interval-monthly": "Co miesiůnc",
+  "board-view-distribution": "Rozkład",
+  "report-share": "Tajla %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Lazhet (ne vez ket adderaouiet emgefreek)",
   "checklist-reset-interval-daily": "Bemdez",
   "checklist-reset-interval-weekly": "Bep sizhun",
-  "checklist-reset-interval-monthly": "Bep miz"
+  "checklist-reset-interval-monthly": "Bep miz",
+  "board-view-distribution": "Dasparzh",
+  "report-share": "Lodenn %"
 }

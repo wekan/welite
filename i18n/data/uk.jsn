@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Вимкнено (не скидається автоматично)",
   "checklist-reset-interval-daily": "Щодня",
   "checklist-reset-interval-weekly": "Щотижня",
-  "checklist-reset-interval-monthly": "Щомісяця"
+  "checklist-reset-interval-monthly": "Щомісяця",
+  "board-view-distribution": "Розподіл",
+  "report-share": "Частка %"
 }

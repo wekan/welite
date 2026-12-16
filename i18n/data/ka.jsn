@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "გამორთული (ავტომატურად არ განულდება)",
   "checklist-reset-interval-daily": "ყოველდღიური",
   "checklist-reset-interval-weekly": "ყოველკვირეული",
-  "checklist-reset-interval-monthly": "ყოველთვიური"
+  "checklist-reset-interval-monthly": "ყოველთვიური",
+  "board-view-distribution": "განაწილება",
+  "report-share": "წილი %"
 }

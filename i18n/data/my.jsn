@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ပိတ် (အလိုအလျောက် ပြန်မသတ်မှတ်ပါ)",
   "checklist-reset-interval-daily": "နေ့စဉ်",
   "checklist-reset-interval-weekly": "အပတ်စဉ်",
-  "checklist-reset-interval-monthly": "လစဉ်"
+  "checklist-reset-interval-monthly": "လစဉ်",
+  "board-view-distribution": "ဖြန့်ဝေမှု",
+  "report-share": "ဝေစု %"
 }

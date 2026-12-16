@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Muñeel (du delloosi ci boppam)",
   "checklist-reset-interval-daily": "Bés bu nekk",
   "checklist-reset-interval-weekly": "Ayu-bes bu nekk",
-  "checklist-reset-interval-monthly": "Weer bu nekk"
+  "checklist-reset-interval-monthly": "Weer bu nekk",
+  "board-view-distribution": "Séddale",
+  "report-share": "Wàll %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Kwụsịrị (a naghị atọgharị ya n'onwe ya)",
   "checklist-reset-interval-daily": "Kwa ụbọchị",
   "checklist-reset-interval-weekly": "Kwa izu",
-  "checklist-reset-interval-monthly": "Kwa ọnwa"
+  "checklist-reset-interval-monthly": "Kwa ọnwa",
+  "board-view-distribution": "Nkesa",
+  "report-share": "Òkè %"
 }

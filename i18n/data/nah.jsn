@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Cehuia (amo mocepa peuhcayotia icelia)",
   "checklist-reset-interval-daily": "Cecen tonalli",
   "checklist-reset-interval-weekly": "Cecen semana",
-  "checklist-reset-interval-monthly": "Cecen metztli"
+  "checklist-reset-interval-monthly": "Cecen metztli",
+  "board-view-distribution": "Tlamamaliztli",
+  "report-share": "Itlahco %"
 }

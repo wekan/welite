@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Yazimitsidwa (siyambiranso yokha)",
   "checklist-reset-interval-daily": "Tsiku ndi tsiku",
   "checklist-reset-interval-weekly": "Sabata ndi sabata",
-  "checklist-reset-interval-monthly": "Mwezi ndi mwezi"
+  "checklist-reset-interval-monthly": "Mwezi ndi mwezi",
+  "board-view-distribution": "Kagawidwe",
+  "report-share": "Gawo %"
 }

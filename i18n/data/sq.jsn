@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Joaktive (nuk rivendoset automatikisht)",
   "checklist-reset-interval-daily": "Ditore",
   "checklist-reset-interval-weekly": "Javore",
-  "checklist-reset-interval-monthly": "Mujore"
+  "checklist-reset-interval-monthly": "Mujore",
+  "board-view-distribution": "Shpërndarja",
+  "report-share": "Pjesa %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Mati (ora reset otomatis)",
   "checklist-reset-interval-daily": "Saben dina",
   "checklist-reset-interval-weekly": "Saben minggu",
-  "checklist-reset-interval-monthly": "Saben sasi"
+  "checklist-reset-interval-monthly": "Saben sasi",
+  "board-view-distribution": "Panyebaran",
+  "report-share": "Bagean %"
 }

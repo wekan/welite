@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Frá (endurstillir ikki sjálvvirkandi)",
   "checklist-reset-interval-daily": "Dagliga",
   "checklist-reset-interval-weekly": "Vikuliga",
-  "checklist-reset-interval-monthly": "Mánaðarliga"
+  "checklist-reset-interval-monthly": "Mánaðarliga",
+  "board-view-distribution": "Býti",
+  "report-share": "Partur %"
 }

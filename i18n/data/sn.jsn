@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Yakadzimwa (haidzoreredzwe yega)",
   "checklist-reset-interval-daily": "Zuva nezuva",
   "checklist-reset-interval-weekly": "Vhiki nevhiki",
-  "checklist-reset-interval-monthly": "Mwedzi nemwedzi"
+  "checklist-reset-interval-monthly": "Mwedzi nemwedzi",
+  "board-view-distribution": "Kugoverwa",
+  "report-share": "Chikamu %"
 }

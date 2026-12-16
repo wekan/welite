@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ක්‍රියාවිරහිත (ස්වයංක්‍රීයව නැවත සකසන්නේ නැත)",
   "checklist-reset-interval-daily": "දිනපතා",
   "checklist-reset-interval-weekly": "සතිපතා",
-  "checklist-reset-interval-monthly": "මාසිකව"
+  "checklist-reset-interval-monthly": "මාසිකව",
+  "board-view-distribution": "ව්‍යාප්තිය",
+  "report-share": "කොටස %"
 }

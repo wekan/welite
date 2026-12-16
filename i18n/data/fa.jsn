@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "خاموش (به‌صورت خودکار بازنشانی نمی‌شود)",
   "checklist-reset-interval-daily": "روزانه",
   "checklist-reset-interval-weekly": "هفتگی",
-  "checklist-reset-interval-monthly": "ماهانه"
+  "checklist-reset-interval-monthly": "ماهانه",
+  "board-view-distribution": "توزیع",
+  "report-share": "سهم %"
 }

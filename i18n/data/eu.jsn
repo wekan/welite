@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Desaktibatuta (ez da automatikoki berrezartzen)",
   "checklist-reset-interval-daily": "Egunero",
   "checklist-reset-interval-weekly": "Astero",
-  "checklist-reset-interval-monthly": "Hilero"
+  "checklist-reset-interval-monthly": "Hilero",
+  "board-view-distribution": "Banaketa",
+  "report-share": "Zatia %"
 }

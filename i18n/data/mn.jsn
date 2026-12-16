@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Унтраасан (автоматаар шинэчлэгдэхгүй)",
   "checklist-reset-interval-daily": "Өдөр бүр",
   "checklist-reset-interval-weekly": "Долоо хоног бүр",
-  "checklist-reset-interval-monthly": "Сар бүр"
+  "checklist-reset-interval-monthly": "Сар бүр",
+  "board-view-distribution": "Тархалт",
+  "report-share": "Хувь %"
 }

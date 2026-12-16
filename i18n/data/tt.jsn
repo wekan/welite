@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Сүнгән (автоматик рәвештә кире кайтарылмый)",
   "checklist-reset-interval-daily": "Көн саен",
   "checklist-reset-interval-weekly": "Атна саен",
-  "checklist-reset-interval-monthly": "Ай саен"
+  "checklist-reset-interval-monthly": "Ай саен",
+  "board-view-distribution": "Бүленеш",
+  "report-share": "Өлеш %"
 }

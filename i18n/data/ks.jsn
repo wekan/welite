@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "بند (خودکار طور ریسیٹ نہ تھِیہ)",
   "checklist-reset-interval-daily": "ہر روز",
   "checklist-reset-interval-weekly": "ہر ہفتہ",
-  "checklist-reset-interval-monthly": "ہر ماہ"
+  "checklist-reset-interval-monthly": "ہر ماہ",
+  "board-view-distribution": "تقسیم",
+  "report-share": "حصہٕ %"
 }

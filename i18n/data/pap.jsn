@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Apagá (e no ta reset outomátikamente)",
   "checklist-reset-interval-daily": "Diariamente",
   "checklist-reset-interval-weekly": "Semanalmente",
-  "checklist-reset-interval-monthly": "Mensualmente"
+  "checklist-reset-interval-monthly": "Mensualmente",
+  "board-view-distribution": "Distribushon",
+  "report-share": "Porshon %"
 }

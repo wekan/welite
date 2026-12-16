@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "બંધ (આપમેળે રીસેટ થશે નહીં)",
   "checklist-reset-interval-daily": "દૈનિક",
   "checklist-reset-interval-weekly": "સાપ્તાહિક",
-  "checklist-reset-interval-monthly": "માસિક"
+  "checklist-reset-interval-monthly": "માસિક",
+  "board-view-distribution": "વહેંચણી",
+  "report-share": "હિસ્સો %"
 }

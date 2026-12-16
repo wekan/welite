@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ਬੰਦ (ਆਪਣੇ ਆਪ ਰੀਸੈੱਟ ਨਹੀਂ ਹੋਵੇਗਾ)",
   "checklist-reset-interval-daily": "ਰੋਜ਼ਾਨਾ",
   "checklist-reset-interval-weekly": "ਹਫ਼ਤਾਵਾਰ",
-  "checklist-reset-interval-monthly": "ਮਾਸਿਕ"
+  "checklist-reset-interval-monthly": "ਮਾਸਿਕ",
+  "board-view-distribution": "ਵੰਡ",
+  "report-share": "ਹਿੱਸਾ %"
 }

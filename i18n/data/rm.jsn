@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Deactivà (na vegn betg reinizialisà automaticamain)",
   "checklist-reset-interval-daily": "Mintga di",
   "checklist-reset-interval-weekly": "Mintga emna",
-  "checklist-reset-interval-monthly": "Mintga mais"
+  "checklist-reset-interval-monthly": "Mintga mais",
+  "board-view-distribution": "Distribuziun",
+  "report-share": "Part %"
 }

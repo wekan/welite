@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Astutato (nun se ripristina 'e sulo)",
   "checklist-reset-interval-daily": "Ogne ghiuorno",
   "checklist-reset-interval-weekly": "Ogne semmana",
-  "checklist-reset-interval-monthly": "Ogne mese"
+  "checklist-reset-interval-monthly": "Ogne mese",
+  "board-view-distribution": "Distribbuzione",
+  "report-share": "Quota %"
 }

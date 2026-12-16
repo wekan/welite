@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Vemirandî (bixweber nayê nûavakirin)",
   "checklist-reset-interval-daily": "Rojane",
   "checklist-reset-interval-weekly": "Heftane",
-  "checklist-reset-interval-monthly": "Mehane"
+  "checklist-reset-interval-monthly": "Mehane",
+  "board-view-distribution": "Belavbûn",
+  "report-share": "Par %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Kizikize (tekizzibwawo buggya kwokwokka)",
   "checklist-reset-interval-daily": "Buli lunaku",
   "checklist-reset-interval-weekly": "Buli wiiki",
-  "checklist-reset-interval-monthly": "Buli mwezi"
+  "checklist-reset-interval-monthly": "Buli mwezi",
+  "board-view-distribution": "Okugabanya",
+  "report-share": "Omugabo %"
 }

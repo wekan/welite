@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Distudât (nol ven ripristinât in automatic)",
   "checklist-reset-interval-daily": "Ogni dì",
   "checklist-reset-interval-weekly": "Ogni setemane",
-  "checklist-reset-interval-monthly": "Ogni mês"
+  "checklist-reset-interval-monthly": "Ogni mês",
+  "board-view-distribution": "Distribuzion",
+  "report-share": "Part %"
 }

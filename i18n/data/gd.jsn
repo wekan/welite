@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Dheth (chan ath-shuidhichear e gu fèin-obrachail)",
   "checklist-reset-interval-daily": "Gach latha",
   "checklist-reset-interval-weekly": "Gach seachdain",
-  "checklist-reset-interval-monthly": "Gach mìos"
+  "checklist-reset-interval-monthly": "Gach mìos",
+  "board-view-distribution": "Riarachadh",
+  "report-share": "Cuibhreann %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "إيقاف (لا يُعاد الضبط تلقائيًا)",
   "checklist-reset-interval-daily": "يومياً",
   "checklist-reset-interval-weekly": "أسبوعياً",
-  "checklist-reset-interval-monthly": "شهرياً"
+  "checklist-reset-interval-monthly": "شهرياً",
+  "board-view-distribution": "التوزيع",
+  "report-share": "الحصة %"
 }

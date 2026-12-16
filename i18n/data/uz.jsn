@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Oʻchirilgan (avtomatik ravishda qayta tiklanmaydi)",
   "checklist-reset-interval-daily": "Kunlik",
   "checklist-reset-interval-weekly": "Haftalik",
-  "checklist-reset-interval-monthly": "Oylik"
+  "checklist-reset-interval-monthly": "Oylik",
+  "board-view-distribution": "Taqsimot",
+  "report-share": "Ulush %"
 }

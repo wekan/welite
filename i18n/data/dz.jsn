@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ཁ་བསྡམས (རང་བཞིན་གྱིས་སླར་སྒྲིག་མི་འབད)",
   "checklist-reset-interval-daily": "ཉིནམ་རེ",
   "checklist-reset-interval-weekly": "གཟའ་འཁོར་རེ",
-  "checklist-reset-interval-monthly": "ཟླཝ་རེ"
+  "checklist-reset-interval-monthly": "ཟླཝ་རེ",
+  "board-view-distribution": "བགོ་བཀྲམ།",
+  "report-share": "ཐོབ་སྐལ། %"
 }

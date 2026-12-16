@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Pheut (hana reset otomatis)",
   "checklist-reset-interval-daily": "Tiep uroe",
   "checklist-reset-interval-weekly": "Tiep minggu",
-  "checklist-reset-interval-monthly": "Tiep buleun"
+  "checklist-reset-interval-monthly": "Tiep buleun",
+  "board-view-distribution": "Peubagi",
+  "report-share": "Bagian %"
 }

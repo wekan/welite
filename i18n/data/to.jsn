@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Tāpuni (ʻoku ʻikai ke toe fakafoki fakaʻaʻau)",
   "checklist-reset-interval-daily": "ʻI he ʻaho kotoa",
   "checklist-reset-interval-weekly": "ʻI he uike kotoa",
-  "checklist-reset-interval-monthly": "ʻI he māhina kotoa"
+  "checklist-reset-interval-monthly": "ʻI he māhina kotoa",
+  "board-view-distribution": "Tufaki",
+  "report-share": "Konga %"
 }

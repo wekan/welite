@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Искључено (не ресетује се аутоматски)",
   "checklist-reset-interval-daily": "Дневно",
   "checklist-reset-interval-weekly": "Недељно",
-  "checklist-reset-interval-monthly": "Месечно"
+  "checklist-reset-interval-monthly": "Месечно",
+  "board-view-distribution": "Расподела",
+  "report-share": "Удео %"
 }

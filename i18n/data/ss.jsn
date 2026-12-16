@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Kucishiwe (akubuyiseli ngokutentakalelayo)",
   "checklist-reset-interval-daily": "Onke emalanga",
   "checklist-reset-interval-weekly": "Onke emaviki",
-  "checklist-reset-interval-monthly": "Onke emavikhi"
+  "checklist-reset-interval-monthly": "Onke emavikhi",
+  "board-view-distribution": "Kwabiwa",
+  "report-share": "Sabelo %"
 }

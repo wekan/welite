@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Bizimye (ntibisubizwa mu buryo bwikora)",
   "checklist-reset-interval-daily": "Buri munsi",
   "checklist-reset-interval-weekly": "Buri cyumweru",
-  "checklist-reset-interval-monthly": "Buri kwezi"
+  "checklist-reset-interval-monthly": "Buri kwezi",
+  "board-view-distribution": "Isaranganya",
+  "report-share": "Umugabane %"
 }

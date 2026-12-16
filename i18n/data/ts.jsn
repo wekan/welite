@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Yi tsemile (a yi sunguli nakambe hi ku tiendlela)",
   "checklist-reset-interval-daily": "Siku na siku",
   "checklist-reset-interval-weekly": "Vhiki na vhiki",
-  "checklist-reset-interval-monthly": "N'hweti na n'hweti"
+  "checklist-reset-interval-monthly": "N'hweti na n'hweti",
+  "board-view-distribution": "Ku avanyisiwa",
+  "report-share": "Xiphemu %"
 }

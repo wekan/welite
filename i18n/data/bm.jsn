@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "A tashɛ (a tɛ yɛlɛn a yɛrɛ ma)",
   "checklist-reset-interval-daily": "Don o don",
   "checklist-reset-interval-weekly": "Dɔgɔkun o dɔgɔkun",
-  "checklist-reset-interval-monthly": "Kalo o kalo"
+  "checklist-reset-interval-monthly": "Kalo o kalo",
+  "board-view-distribution": "Tilali",
+  "report-share": "Niyɔrɔ %"
 }

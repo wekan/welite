@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Ɛnnyɛ (ɛnnsan ankasa)",
   "checklist-reset-interval-daily": "Da biara",
   "checklist-reset-interval-weekly": "Dapɛn biara",
-  "checklist-reset-interval-monthly": "Bosome biara"
+  "checklist-reset-interval-monthly": "Bosome biara",
+  "board-view-distribution": "Nkyekyɛmu",
+  "report-share": "Kyɛfa %"
 }

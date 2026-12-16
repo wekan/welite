@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Dezaktive (pa retire mak yo otomatikman)",
   "checklist-reset-interval-daily": "Chak jou",
   "checklist-reset-interval-weekly": "Chak semèn",
-  "checklist-reset-interval-monthly": "Chak mwa"
+  "checklist-reset-interval-monthly": "Chak mwa",
+  "board-view-distribution": "Distribisyon",
+  "report-share": "Pòsyon %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Dezactivat (nu se resetează automat)",
   "checklist-reset-interval-daily": "Zilnic",
   "checklist-reset-interval-weekly": "Săptămânal",
-  "checklist-reset-interval-monthly": "Lunar"
+  "checklist-reset-interval-monthly": "Lunar",
+  "board-view-distribution": "Distribuție",
+  "report-share": "Pondere %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Dhaame (ofiin hin haaromfamu)",
   "checklist-reset-interval-daily": "Guyyuma guyyaa",
   "checklist-reset-interval-weekly": "Torbanuma torbanii",
-  "checklist-reset-interval-monthly": "Jiʼuma jiʼaa"
+  "checklist-reset-interval-monthly": "Jiʼuma jiʼaa",
+  "board-view-distribution": "Raabsa",
+  "report-share": "Qooda %"
 }

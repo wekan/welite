@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Pípa (kì í tún ṣe àtúntò fúnra rẹ̀)",
   "checklist-reset-interval-daily": "Lojoojumọ",
   "checklist-reset-interval-weekly": "Ni ọsẹ",
-  "checklist-reset-interval-monthly": "Ni oṣu"
+  "checklist-reset-interval-monthly": "Ni oṣu",
+  "board-view-distribution": "Pínpín",
+  "report-share": "Ìpín %"
 }

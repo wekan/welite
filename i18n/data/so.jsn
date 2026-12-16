@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Damiye (si otomaatig ah looma dib-u-deji)",
   "checklist-reset-interval-daily": "Maalin kasta",
   "checklist-reset-interval-weekly": "Toddobaad kasta",
-  "checklist-reset-interval-monthly": "Bil kasta"
+  "checklist-reset-interval-monthly": "Bil kasta",
+  "board-view-distribution": "Qaybinta",
+  "report-share": "Saami %"
 }

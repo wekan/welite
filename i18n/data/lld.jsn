@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Desativà (ne mëter nia de nuef da së nstës)",
   "checklist-reset-interval-daily": "Uni di",
   "checklist-reset-interval-weekly": "Uni edema",
-  "checklist-reset-interval-monthly": "Uni mëns"
+  "checklist-reset-interval-monthly": "Uni mëns",
+  "board-view-distribution": "Distribuzion",
+  "report-share": "Pert %"
 }

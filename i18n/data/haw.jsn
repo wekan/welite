@@ -3246,5 +3246,7 @@
   "checklist-reset-interval-none": "Pio (ʻaʻole hoʻōla hou ʻokoʻa)",
   "checklist-reset-interval-daily": "I kēlā me kēia lā",
   "checklist-reset-interval-weekly": "I kēlā me kēia pule",
-  "checklist-reset-interval-monthly": "I kēlā me kēia mahina"
+  "checklist-reset-interval-monthly": "I kēlā me kēia mahina",
+  "board-view-distribution": "Puʻunaue ʻana",
+  "report-share": "Māhele %"
 }

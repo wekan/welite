@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Icishiwe (ayisethi kabusha ngokuzenzakalelayo)",
   "checklist-reset-interval-daily": "Nsuku zonke",
   "checklist-reset-interval-weekly": "Masonto onke",
-  "checklist-reset-interval-monthly": "Nyanga zonke"
+  "checklist-reset-interval-monthly": "Nyanga zonke",
+  "board-view-distribution": "Ukusabalalisa",
+  "report-share": "Isabelo %"
 }

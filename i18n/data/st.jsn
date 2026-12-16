@@ -3246,5 +3246,7 @@
   "checklist-reset-interval-none": "E kwetswe (ha e setwe botjha ka boiketsetso)",
   "checklist-reset-interval-daily": "Letsatsi le letsatsi",
   "checklist-reset-interval-weekly": "Beke le beke",
-  "checklist-reset-interval-monthly": "Khoeli le khoeli"
+  "checklist-reset-interval-monthly": "Khoeli le khoeli",
+  "board-view-distribution": "Kabo",
+  "report-share": "Karolo %"
 }

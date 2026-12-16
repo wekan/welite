@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Diw (ny wra daspoellans omgemel)",
   "checklist-reset-interval-daily": "Pub jydh",
   "checklist-reset-interval-weekly": "Pub seythen",
-  "checklist-reset-interval-monthly": "Pub mis"
+  "checklist-reset-interval-monthly": "Pub mis",
+  "board-view-distribution": "Rannans",
+  "report-share": "Rann %"
 }

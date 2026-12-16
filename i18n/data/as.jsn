@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "বন্ধ (স্বয়ংক্ৰিয়ভাৱে ৰিছেট নহয়)",
   "checklist-reset-interval-daily": "দৈনিক",
   "checklist-reset-interval-weekly": "সাপ্তাহিক",
-  "checklist-reset-interval-monthly": "মাহেকীয়া"
+  "checklist-reset-interval-monthly": "মাহেকীয়া",
+  "board-view-distribution": "বিতৰণ",
+  "report-share": "অংশ %"
 }

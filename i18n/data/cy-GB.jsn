@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "I ffwrdd (nid yw'n ailosod yn awtomatig)",
   "checklist-reset-interval-daily": "Dyddiol",
   "checklist-reset-interval-weekly": "Wythnosol",
-  "checklist-reset-interval-monthly": "Misol"
+  "checklist-reset-interval-monthly": "Misol",
+  "board-view-distribution": "Dosbarthiad",
+  "report-share": "Cyfran %"
 }

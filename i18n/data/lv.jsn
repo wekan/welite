@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Izslēgts (automātiski neatiestatās)",
   "checklist-reset-interval-daily": "Ik dienu",
   "checklist-reset-interval-weekly": "Ik nedēļu",
-  "checklist-reset-interval-monthly": "Ik mēnesi"
+  "checklist-reset-interval-monthly": "Ik mēnesi",
+  "board-view-distribution": "Sadalījums",
+  "report-share": "Daļa %"
 }

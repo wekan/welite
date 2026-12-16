@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Сунтарнă (автоматла упăтмасть)",
   "checklist-reset-interval-daily": "Кулленех",
   "checklist-reset-interval-weekly": "Эрнере",
-  "checklist-reset-interval-monthly": "Уйăхра"
+  "checklist-reset-interval-monthly": "Уйăхра",
+  "board-view-distribution": "Валеҫӳ",
+  "report-share": "Пай %"
 }

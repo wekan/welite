@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Út (wurdt net automatysk weromset)",
   "checklist-reset-interval-daily": "Deistich",
   "checklist-reset-interval-weekly": "Wykliks",
-  "checklist-reset-interval-monthly": "Moanliks"
+  "checklist-reset-interval-monthly": "Moanliks",
+  "board-view-distribution": "Ferdieling",
+  "report-share": "Oandiel %"
 }

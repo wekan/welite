@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ጠፍቷል (በራስ-ሰር አይደገምም)",
   "checklist-reset-interval-daily": "ዕለታዊ",
   "checklist-reset-interval-weekly": "ሳምንታዊ",
-  "checklist-reset-interval-monthly": "ወርሃዊ"
+  "checklist-reset-interval-monthly": "ወርሃዊ",
+  "board-view-distribution": "ስርጭት",
+  "report-share": "ድርሻ %"
 }

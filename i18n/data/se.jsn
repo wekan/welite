@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Jáddan (ii ođasmahttojuvvo automáhtalaččat)",
   "checklist-reset-interval-daily": "Beaivválaččat",
   "checklist-reset-interval-weekly": "Vahkkosaččat",
-  "checklist-reset-interval-monthly": "Mánnosaččat"
+  "checklist-reset-interval-monthly": "Mánnosaččat",
+  "board-view-distribution": "Juogadeapmi",
+  "report-share": "Oassi %"
 }

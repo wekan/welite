@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ناچالاک (بە ئۆتۆماتیکی ڕێک ناخرێتەوە)",
   "checklist-reset-interval-daily": "ڕۆژانە",
   "checklist-reset-interval-weekly": "هەفتانە",
-  "checklist-reset-interval-monthly": "مانگانە"
+  "checklist-reset-interval-monthly": "مانگانە",
+  "board-view-distribution": "دابەشبوون",
+  "report-share": "بەش %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Jan (janiw kikinjama qalltasa)",
   "checklist-reset-interval-daily": "Sapa uru",
   "checklist-reset-interval-weekly": "Sapa semana",
-  "checklist-reset-interval-monthly": "Sapa phaxsi"
+  "checklist-reset-interval-monthly": "Sapa phaxsi",
+  "board-view-distribution": "Waljt'ayawi",
+  "report-share": "Chiqa %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Desactivau (no se reinicia automaticament)",
   "checklist-reset-interval-daily": "Cada diya",
   "checklist-reset-interval-weekly": "Cada semana",
-  "checklist-reset-interval-monthly": "Cada mes"
+  "checklist-reset-interval-monthly": "Cada mes",
+  "board-view-distribution": "Distribución",
+  "report-share": "Parte %"
 }

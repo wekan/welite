@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Өчүк (автоматтык түрдө калыбына келтирилбейт)",
   "checklist-reset-interval-daily": "Күн сайын",
   "checklist-reset-interval-weekly": "Жума сайын",
-  "checklist-reset-interval-monthly": "Ай сайын"
+  "checklist-reset-interval-monthly": "Ай сайын",
+  "board-view-distribution": "Бөлүштүрүү",
+  "report-share": "Үлүш %"
 }

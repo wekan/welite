@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Išjungta (automatiškai neatstatoma)",
   "checklist-reset-interval-daily": "Kasdien",
   "checklist-reset-interval-weekly": "Kas savaitę",
-  "checklist-reset-interval-monthly": "Kas mėnesį"
+  "checklist-reset-interval-monthly": "Kas mėnesį",
+  "board-view-distribution": "Pasiskirstymas",
+  "report-share": "Dalis %"
 }

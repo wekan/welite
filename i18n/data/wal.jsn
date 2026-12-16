@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "To'ettidayssa (bantta koyshsha zaaridenna)",
   "checklist-reset-interval-daily": "Gallassinne gallassinne",
   "checklist-reset-interval-weekly": "Saaminttaa saaminttaa",
-  "checklist-reset-interval-monthly": "Ageenaa ageenaa"
+  "checklist-reset-interval-monthly": "Ageenaa ageenaa",
+  "board-view-distribution": "Shaakettaa",
+  "report-share": "Shaahuwaa %"
 }

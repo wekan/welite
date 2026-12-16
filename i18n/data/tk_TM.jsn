@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Öçürilen (awtomatik täzeden başlamaýar)",
   "checklist-reset-interval-daily": "Her gün",
   "checklist-reset-interval-weekly": "Her hepde",
-  "checklist-reset-interval-monthly": "Her aý"
+  "checklist-reset-interval-monthly": "Her aý",
+  "board-view-distribution": "Paýlanyş",
+  "report-share": "Paý %"
 }

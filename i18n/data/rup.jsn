@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Dizactivat (nu s-ahurheashti diznou automat)",
   "checklist-reset-interval-daily": "Cati dzua",
   "checklist-reset-interval-weekly": "Cati siptamana",
-  "checklist-reset-interval-monthly": "Cati mes"
+  "checklist-reset-interval-monthly": "Cati mes",
+  "board-view-distribution": "Mpãrtsãri",
+  "report-share": "Parti %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ปิด (จะไม่รีเซ็ตโดยอัตโนมัติ)",
   "checklist-reset-interval-daily": "รายวัน",
   "checklist-reset-interval-weekly": "รายสัปดาห์",
-  "checklist-reset-interval-monthly": "รายเดือน"
+  "checklist-reset-interval-monthly": "รายเดือน",
+  "board-view-distribution": "การกระจาย",
+  "report-share": "สัดส่วน %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ഓഫ് (സ്വയമേ പുനഃക്രമീകരിക്കില്ല)",
   "checklist-reset-interval-daily": "ദിവസേന",
   "checklist-reset-interval-weekly": "ആഴ്ചതോറും",
-  "checklist-reset-interval-monthly": "മാസംതോറും"
+  "checklist-reset-interval-monthly": "മാസംതോറും",
+  "board-view-distribution": "വിതരണം",
+  "report-share": "പങ്ക് %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "꺼짐 (자동으로 재설정되지 않음)",
   "checklist-reset-interval-daily": "매일",
   "checklist-reset-interval-weekly": "매주",
-  "checklist-reset-interval-monthly": "매월"
+  "checklist-reset-interval-monthly": "매월",
+  "board-view-distribution": "분포",
+  "report-share": "비율 %"
 }

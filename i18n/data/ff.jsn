@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Daaɗi (fuɗɗitagol jaajɗo alaa)",
   "checklist-reset-interval-daily": "Ñande kala",
   "checklist-reset-interval-weekly": "Yontere kala",
-  "checklist-reset-interval-monthly": "Lewru kala"
+  "checklist-reset-interval-monthly": "Lewru kala",
+  "board-view-distribution": "Feccere",
+  "report-share": "Geɗal %"
 }

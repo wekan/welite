@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Imezimwa (hairejeshwi kiotomatiki)",
   "checklist-reset-interval-daily": "Kila siku",
   "checklist-reset-interval-weekly": "Kila wiki",
-  "checklist-reset-interval-monthly": "Kila mwezi"
+  "checklist-reset-interval-monthly": "Kila mwezi",
+  "board-view-distribution": "Mgawanyo",
+  "report-share": "Sehemu %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Aus (gëtt net automatesch zréckgesat)",
   "checklist-reset-interval-daily": "Deeglech",
   "checklist-reset-interval-weekly": "Wöchentlech",
-  "checklist-reset-interval-monthly": "Monatlech"
+  "checklist-reset-interval-monthly": "Monatlech",
+  "board-view-distribution": "Verdeelung",
+  "report-share": "Undeel %"
 }

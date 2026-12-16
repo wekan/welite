@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Сүппэт (автоматтык туругар киллэрбэт)",
   "checklist-reset-interval-daily": "Күн аайы",
   "checklist-reset-interval-weekly": "Нэдиэлэ аайы",
-  "checklist-reset-interval-monthly": "Ый аайы"
+  "checklist-reset-interval-monthly": "Ый аайы",
+  "board-view-distribution": "Тарҕаныы",
+  "report-share": "Өлүүтэ %"
 }

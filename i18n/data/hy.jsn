@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Անջատված (ավտոմատ կերպով չի վերակայվում)",
   "checklist-reset-interval-daily": "Ամենօրյա",
   "checklist-reset-interval-weekly": "Շաբաթական",
-  "checklist-reset-interval-monthly": "Ամսական"
+  "checklist-reset-interval-monthly": "Ամսական",
+  "board-view-distribution": "Բաշխում",
+  "report-share": "Բաժին %"
 }

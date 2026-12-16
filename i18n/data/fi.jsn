@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Pois päältä (ei nollaudu automaattisesti)",
   "checklist-reset-interval-daily": "Päivittäin",
   "checklist-reset-interval-weekly": "Viikoittain",
-  "checklist-reset-interval-monthly": "Kuukausittain"
+  "checklist-reset-interval-monthly": "Kuukausittain",
+  "board-view-distribution": "Jakauma",
+  "report-share": "Osuus %"
 }

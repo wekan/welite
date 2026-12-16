@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ጠፊኡ (ገዛእ ርእሱ ኣይምለስን)",
   "checklist-reset-interval-daily": "ክል ዮማይ",
   "checklist-reset-interval-weekly": "ኩሉ እስቡዕ",
-  "checklist-reset-interval-monthly": "ኩሉ ወርሕ"
+  "checklist-reset-interval-monthly": "ኩሉ ወርሕ",
+  "board-view-distribution": "ምክፍፋል",
+  "report-share": "ብጽሒት %"
 }

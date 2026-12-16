@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Yo dzimiswa (a i dovholowi nga u ḓiitela)",
   "checklist-reset-interval-daily": "Ḓuvha ḽiṅwe na ḽiṅwe",
   "checklist-reset-interval-weekly": "Vhege iṅwe na iṅwe",
-  "checklist-reset-interval-monthly": "Ṅwedzi muṅwe na muṅwe"
+  "checklist-reset-interval-monthly": "Ṅwedzi muṅwe na muṅwe",
+  "board-view-distribution": "Phaṱhululo",
+  "report-share": "Tshipiḓa %"
 }

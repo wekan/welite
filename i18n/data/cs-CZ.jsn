@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Vypnuto (neresetuje se automaticky)",
   "checklist-reset-interval-daily": "Denně",
   "checklist-reset-interval-weekly": "Týdně",
-  "checklist-reset-interval-monthly": "Měsíčně"
+  "checklist-reset-interval-monthly": "Měsíčně",
+  "board-view-distribution": "Rozložení",
+  "report-share": "Podíl %"
 }

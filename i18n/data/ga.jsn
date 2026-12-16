@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "As (ní athshocraítear é go huathoibríoch)",
   "checklist-reset-interval-daily": "Laethúil",
   "checklist-reset-interval-weekly": "Seachtainiúil",
-  "checklist-reset-interval-monthly": "Míosúil"
+  "checklist-reset-interval-monthly": "Míosúil",
+  "board-view-distribution": "Dáileadh",
+  "report-share": "Sciar %"
 }

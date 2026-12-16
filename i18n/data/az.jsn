@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Söndürülüb (avtomatik sıfırlanmır)",
   "checklist-reset-interval-daily": "Gündəlik",
   "checklist-reset-interval-weekly": "Həftəlik",
-  "checklist-reset-interval-monthly": "Aylıq"
+  "checklist-reset-interval-monthly": "Aylıq",
+  "board-view-distribution": "Paylanma",
+  "report-share": "Pay %"
 }

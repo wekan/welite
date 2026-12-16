@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Malŝaltita (ne restariĝas aŭtomate)",
   "checklist-reset-interval-daily": "Ĉiutage",
   "checklist-reset-interval-weekly": "Ĉiusemajne",
-  "checklist-reset-interval-monthly": "Ĉiumonate"
+  "checklist-reset-interval-monthly": "Ĉiumonate",
+  "board-view-distribution": "Distribuo",
+  "report-share": "Parto %"
 }

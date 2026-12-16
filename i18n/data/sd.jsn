@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "بند (پاڻمرادو ري سيٽ نه ٿيندو)",
   "checklist-reset-interval-daily": "روزانو",
   "checklist-reset-interval-weekly": "هفتيوار",
-  "checklist-reset-interval-monthly": "مهيني وار"
+  "checklist-reset-interval-monthly": "مهيني وار",
+  "board-view-distribution": "ورهاست",
+  "report-share": "حصو %"
 }

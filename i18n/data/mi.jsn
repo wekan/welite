@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Weto (kāore e tautuhi anō aunoa)",
   "checklist-reset-interval-daily": "Ia rā",
   "checklist-reset-interval-weekly": "Ia wiki",
-  "checklist-reset-interval-monthly": "Ia marama"
+  "checklist-reset-interval-monthly": "Ia marama",
+  "board-view-distribution": "Tohatoha",
+  "report-share": "Wāhanga %"
 }

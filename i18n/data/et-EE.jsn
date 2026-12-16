@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Väljas (ei lähtestata automaatselt)",
   "checklist-reset-interval-daily": "Iga päev",
   "checklist-reset-interval-weekly": "Iga nädal",
-  "checklist-reset-interval-monthly": "Iga kuu"
+  "checklist-reset-interval-monthly": "Iga kuu",
+  "board-view-distribution": "Jaotus",
+  "report-share": "Osakaal %"
 }

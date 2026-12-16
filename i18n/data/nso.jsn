@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "E timilwe (ga e thomiwe leswa ka boyona)",
   "checklist-reset-interval-daily": "Letšatši le letšatši",
   "checklist-reset-interval-weekly": "Beke le beke",
-  "checklist-reset-interval-monthly": "Kgwedi le kgwedi"
+  "checklist-reset-interval-monthly": "Kgwedi le kgwedi",
+  "board-view-distribution": "Kabo",
+  "report-share": "Seabe %"
 }

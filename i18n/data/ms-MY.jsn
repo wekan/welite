@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Mati (tidak diset semula secara automatik)",
   "checklist-reset-interval-daily": "Harian",
   "checklist-reset-interval-weekly": "Mingguan",
-  "checklist-reset-interval-monthly": "Bulanan"
+  "checklist-reset-interval-monthly": "Bulanan",
+  "board-view-distribution": "Taburan",
+  "report-share": "Bahagian %"
 }

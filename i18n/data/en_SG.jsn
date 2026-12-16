@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Off (do not reset automatically)",
   "checklist-reset-interval-daily": "Daily",
   "checklist-reset-interval-weekly": "Weekly",
-  "checklist-reset-interval-monthly": "Monthly"
+  "checklist-reset-interval-monthly": "Monthly",
+  "board-view-distribution": "Distribution",
+  "report-share": "Share %"
 }

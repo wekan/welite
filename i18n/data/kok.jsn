@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "बंद (आपोआप रिसेट जायना)",
   "checklist-reset-interval-daily": "दिसपट्टी",
   "checklist-reset-interval-weekly": "सप्तकसप्तक",
-  "checklist-reset-interval-monthly": "म्हयन्याम्हयन्या"
+  "checklist-reset-interval-monthly": "म्हयन्याम्हयन्या",
+  "board-view-distribution": "वांटणी",
+  "report-share": "वांटो %"
 }

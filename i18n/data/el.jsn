@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Απενεργοποιημένο (δεν γίνεται αυτόματη επαναφορά)",
   "checklist-reset-interval-daily": "Καθημερινά",
   "checklist-reset-interval-weekly": "Εβδομαδιαία",
-  "checklist-reset-interval-monthly": "Μηνιαία"
+  "checklist-reset-interval-monthly": "Μηνιαία",
+  "board-view-distribution": "Κατανομή",
+  "report-share": "Μερίδιο %"
 }

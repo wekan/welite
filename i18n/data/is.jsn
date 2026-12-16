@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Slökkt (endurstillist ekki sjálfkrafa)",
   "checklist-reset-interval-daily": "Daglega",
   "checklist-reset-interval-weekly": "Vikulega",
-  "checklist-reset-interval-monthly": "Mánaðarlega"
+  "checklist-reset-interval-monthly": "Mánaðarlega",
+  "board-view-distribution": "Dreifing",
+  "report-share": "Hlutdeild %"
 }

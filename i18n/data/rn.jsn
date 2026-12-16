@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Vyahagaritswe (ntibisubira ku busanzwe ubwabyo)",
   "checklist-reset-interval-daily": "Umusi ku musi",
   "checklist-reset-interval-weekly": "Indwi ku ndwi",
-  "checklist-reset-interval-monthly": "Ukwezi ku kwezi"
+  "checklist-reset-interval-monthly": "Ukwezi ku kwezi",
+  "board-view-distribution": "Ikwirakwizwa",
+  "report-share": "Umugabane %"
 }

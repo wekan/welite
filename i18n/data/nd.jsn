@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Kucinyiwe (akuqaliswa kabusha ngokuzenzakalelayo)",
   "checklist-reset-interval-daily": "Nsuku zonke",
   "checklist-reset-interval-weekly": "Amaviki wonke",
-  "checklist-reset-interval-monthly": "Zonke izinyanga"
+  "checklist-reset-interval-monthly": "Zonke izinyanga",
+  "board-view-distribution": "Ukwabiwa",
+  "report-share": "Isabelo %"
 }

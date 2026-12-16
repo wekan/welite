@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Өшірулі (автоматты түрде қалпына келтірілмейді)",
   "checklist-reset-interval-daily": "Күнделікті",
   "checklist-reset-interval-weekly": "Апта сайын",
-  "checklist-reset-interval-monthly": "Ай сайын"
+  "checklist-reset-interval-monthly": "Ай сайын",
+  "board-view-distribution": "Таралу",
+  "report-share": "Үлес %"
 }

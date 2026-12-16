@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Aus (wird nicht automatisch zurückgesetzt)",
   "checklist-reset-interval-daily": "Täglich",
   "checklist-reset-interval-weekly": "Wöchentlich",
-  "checklist-reset-interval-monthly": "Monatlich"
+  "checklist-reset-interval-monthly": "Monatlich",
+  "board-view-distribution": "Verteilung",
+  "report-share": "Anteil %"
 }

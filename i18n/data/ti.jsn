@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ጠፊኡ (ርእሰ ተግባር ኣይምለስን እዩ)",
   "checklist-reset-interval-daily": "መዓልታዊ",
   "checklist-reset-interval-weekly": "ሰሙናዊ",
-  "checklist-reset-interval-monthly": "ወርሓዊ"
+  "checklist-reset-interval-monthly": "ወርሓዊ",
+  "board-view-distribution": "ምክፍፋል",
+  "report-share": "ብጽሒት %"
 }

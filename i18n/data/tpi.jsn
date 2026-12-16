@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "I no wok (no ken risetim em yet)",
   "checklist-reset-interval-daily": "Olgeta de",
   "checklist-reset-interval-weekly": "Olgeta wik",
-  "checklist-reset-interval-monthly": "Olgeta mun"
+  "checklist-reset-interval-monthly": "Olgeta mun",
+  "board-view-distribution": "Skelim",
+  "report-share": "Hap %"
 }

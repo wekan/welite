@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "オフ（自動的にリセットしません）",
   "checklist-reset-interval-daily": "毎日",
   "checklist-reset-interval-weekly": "毎週",
-  "checklist-reset-interval-monthly": "毎月"
+  "checklist-reset-interval-monthly": "毎月",
+  "board-view-distribution": "分布",
+  "report-share": "割合 %"
 }

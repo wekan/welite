@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "关脱（勿会自动重置）",
   "checklist-reset-interval-daily": "每天",
   "checklist-reset-interval-weekly": "每周",
-  "checklist-reset-interval-monthly": "每月"
+  "checklist-reset-interval-monthly": "每月",
+  "board-view-distribution": "分布",
+  "report-share": "占比 %"
 }

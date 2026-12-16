@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Tapunia (e le toe faʻafoʻi otometi)",
   "checklist-reset-interval-daily": "I aso taʻitasi",
   "checklist-reset-interval-weekly": "I vaiaso taʻitasi",
-  "checklist-reset-interval-monthly": "I masina taʻitasi"
+  "checklist-reset-interval-monthly": "I masina taʻitasi",
+  "board-view-distribution": "Tufatufaga",
+  "report-share": "Vaega %"
 }

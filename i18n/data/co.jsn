@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Spentu (ùn si ripristina micca automaticamente)",
   "checklist-reset-interval-daily": "Ogni ghjornu",
   "checklist-reset-interval-weekly": "Ogni settimana",
-  "checklist-reset-interval-monthly": "Ogni mese"
+  "checklist-reset-interval-monthly": "Ogni mese",
+  "board-view-distribution": "Distribuzione",
+  "report-share": "Parte %"
 }

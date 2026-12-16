@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "I of (i no statem bakegen",
   "checklist-reset-interval-daily": "Evri dei",
   "checklist-reset-interval-weekly": "Evri wik",
-  "checklist-reset-interval-monthly": "Evri manis"
+  "checklist-reset-interval-monthly": "Evri manis",
+  "board-view-distribution": "Seraot",
+  "report-share": "Sea %"
 }

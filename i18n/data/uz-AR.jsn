@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "اۉچیریلگن (اوتاماتیک روشده قیته تیکلنمیدی)",
   "checklist-reset-interval-daily": "کونلیک",
   "checklist-reset-interval-weekly": "هفته‌لیک",
-  "checklist-reset-interval-monthly": "آیلیک"
+  "checklist-reset-interval-monthly": "آیلیک",
+  "board-view-distribution": "تقسیمات",
+  "report-share": "اولوش %"
 }

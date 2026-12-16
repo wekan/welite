@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "بند (پخپله بيا تنظيم نه کيږي)",
   "checklist-reset-interval-daily": "ورځنی",
   "checklist-reset-interval-weekly": "اونيز",
-  "checklist-reset-interval-monthly": "میاشتنی"
+  "checklist-reset-interval-monthly": "میاشتنی",
+  "board-view-distribution": "وېش",
+  "report-share": "برخه %"
 }

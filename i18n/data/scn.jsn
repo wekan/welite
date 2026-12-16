@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Astutatu (nun si ripristina di sulu)",
   "checklist-reset-interval-daily": "Tutti i jorna",
   "checklist-reset-interval-weekly": "Tutti i simani",
-  "checklist-reset-interval-monthly": "Tutti i misi"
+  "checklist-reset-interval-monthly": "Tutti i misi",
+  "board-view-distribution": "Distribbuzzioni",
+  "report-share": "Parti %"
 }

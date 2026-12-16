@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ಆಫ್ (ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಹೊಂದಿಸುವುದಿಲ್ಲ)",
   "checklist-reset-interval-daily": "ಪ್ರತಿದಿನ",
   "checklist-reset-interval-weekly": "ಪ್ರತಿ ವಾರ",
-  "checklist-reset-interval-monthly": "ಪ್ರತಿ ತಿಂಗಳು"
+  "checklist-reset-interval-monthly": "ಪ್ರತಿ ತಿಂಗಳು",
+  "board-view-distribution": "ಹಂಚಿಕೆ",
+  "report-share": "ಪಾಲು %"
 }

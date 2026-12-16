@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "כבוי (לא מתאפס אוטומטית)",
   "checklist-reset-interval-daily": "יומי",
   "checklist-reset-interval-weekly": "שבועי",
-  "checklist-reset-interval-monthly": "חודשי"
+  "checklist-reset-interval-monthly": "חודשי",
+  "board-view-distribution": "התפלגות",
+  "report-share": "נתח %"
 }

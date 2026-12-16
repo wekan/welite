@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Wañusqa (mana kikinmanta kutichinchu)",
   "checklist-reset-interval-daily": "Sapa p'unchaw",
   "checklist-reset-interval-weekly": "Sapa simana",
-  "checklist-reset-interval-monthly": "Sapa killa"
+  "checklist-reset-interval-monthly": "Sapa killa",
+  "board-view-distribution": "Rak'iy",
+  "report-share": "Rak'i %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "ବନ୍ଦ (ସ୍ୱୟଂଚାଳିତ ଭାବରେ ରିସେଟ୍ ହେବ ନାହିଁ)",
   "checklist-reset-interval-daily": "ଦୈନିକ",
   "checklist-reset-interval-weekly": "ସାପ୍ତାହିକ",
-  "checklist-reset-interval-monthly": "ମାସିକ"
+  "checklist-reset-interval-monthly": "ମାସିକ",
+  "board-view-distribution": "ବଣ୍ଟନ",
+  "report-share": "ଅଂଶ %"
 }

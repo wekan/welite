@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Һүнгән (автоматик ташланмай)",
   "checklist-reset-interval-daily": "Көн һайын",
   "checklist-reset-interval-weekly": "Атна һайын",
-  "checklist-reset-interval-monthly": "Ай һайын"
+  "checklist-reset-interval-monthly": "Ай һайын",
+  "board-view-distribution": "Бүленеш",
+  "report-share": "Өлөш %"
 }

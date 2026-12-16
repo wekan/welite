@@ -3210,5 +3210,7 @@
   "checklist-reset-interval-none": "ఆఫ్ (స్వయంచాలకంగా రీసెట్ కాదు)",
   "checklist-reset-interval-daily": "రోజువారీ",
   "checklist-reset-interval-weekly": "వారానికి",
-  "checklist-reset-interval-monthly": "నెలవారీ"
+  "checklist-reset-interval-monthly": "నెలవారీ",
+  "board-view-distribution": "పంపిణీ",
+  "report-share": "వాటా %"
 }

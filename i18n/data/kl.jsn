@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Qaangiutinneqarpoq (naammattumik allanngortinneqanngilaq)",
   "checklist-reset-interval-daily": "Ullut tamaasa",
   "checklist-reset-interval-weekly": "Sapaatit akunnerini tamaasa",
-  "checklist-reset-interval-monthly": "Qaammatit tamaasa"
+  "checklist-reset-interval-monthly": "Qaammatit tamaasa",
+  "board-view-distribution": "Agguaassineq",
+  "report-share": "Ilaa %"
 }

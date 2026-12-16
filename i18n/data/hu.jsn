@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Kikapcsolva (nem áll vissza automatikusan)",
   "checklist-reset-interval-daily": "Naponta",
   "checklist-reset-interval-weekly": "Hetente",
-  "checklist-reset-interval-monthly": "Havonta"
+  "checklist-reset-interval-monthly": "Havonta",
+  "board-view-distribution": "Eloszlás",
+  "report-share": "Arány %"
 }

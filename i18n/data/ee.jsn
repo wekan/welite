@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Etsi (menyɔ ɖe eɖokui dzi o)",
   "checklist-reset-interval-daily": "Gbesiagbe",
   "checklist-reset-interval-weekly": "Kwasiɖasiaɖa",
-  "checklist-reset-interval-monthly": "Ɣletisiaɣleti"
+  "checklist-reset-interval-monthly": "Ɣletisiaɣleti",
+  "board-view-distribution": "Mamã",
+  "report-share": "Akpa %"
 }

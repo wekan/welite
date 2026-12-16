@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "مبوّر (ماكيتصفّرش وحدو)",
   "checklist-reset-interval-daily": "كل نهار",
   "checklist-reset-interval-weekly": "كل سيمانة",
-  "checklist-reset-interval-monthly": "كل شهر"
+  "checklist-reset-interval-monthly": "كل شهر",
+  "board-view-distribution": "التوزيع",
+  "report-share": "الحصة %"
 }

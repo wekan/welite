@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Ndojekói (nomboykéiva ijeheguiete)",
   "checklist-reset-interval-daily": "Ára ha ára",
   "checklist-reset-interval-weekly": "Arateĩ ha arateĩ",
-  "checklist-reset-interval-monthly": "Jasy ha jasy"
+  "checklist-reset-interval-monthly": "Jasy ha jasy",
+  "board-view-distribution": "Ñemyasãi",
+  "report-share": "Pehẽ %"
 }

@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Av (tilbakestilles ikke automatisk)",
   "checklist-reset-interval-daily": "Daglig",
   "checklist-reset-interval-weekly": "Ukentlig",
-  "checklist-reset-interval-monthly": "Månedlig"
+  "checklist-reset-interval-monthly": "Månedlig",
+  "board-view-distribution": "Fordeling",
+  "report-share": "Andel %"
 }

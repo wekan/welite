@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Naka-off (diri awtomatiko nga ibalik ha tinikangan)",
   "checklist-reset-interval-daily": "Kada adlaw",
   "checklist-reset-interval-weekly": "Kada semana",
-  "checklist-reset-interval-monthly": "Kada bulan"
+  "checklist-reset-interval-monthly": "Kada bulan",
+  "board-view-distribution": "Pag-apod-apod",
+  "report-share": "Bahin %"
 }

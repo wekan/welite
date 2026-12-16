@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "நிறுத்தப்பட்டது (தானாக மீட்டமைக்கப்படாது)",
   "checklist-reset-interval-daily": "தினசரி",
   "checklist-reset-interval-weekly": "வாராந்திரம்",
-  "checklist-reset-interval-monthly": "மாதாந்திரம்"
+  "checklist-reset-interval-monthly": "மாதாந்திரம்",
+  "board-view-distribution": "பரவல்",
+  "report-share": "பங்கு %"
 }

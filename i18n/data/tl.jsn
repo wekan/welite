@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Naka-off (hindi awtomatikong nagri-reset)",
   "checklist-reset-interval-daily": "Araw-araw",
   "checklist-reset-interval-weekly": "Lingguhan",
-  "checklist-reset-interval-monthly": "Buwanan"
+  "checklist-reset-interval-monthly": "Buwanan",
+  "board-view-distribution": "Pamamahagi",
+  "report-share": "Bahagi %"
 }

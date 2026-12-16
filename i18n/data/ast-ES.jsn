@@ -3223,5 +3223,7 @@
   "checklist-reset-interval-none": "Desactiváu (nun se reanicia automáticamente)",
   "checklist-reset-interval-daily": "Diariu",
   "checklist-reset-interval-weekly": "Selmanal",
-  "checklist-reset-interval-monthly": "Mensual"
+  "checklist-reset-interval-monthly": "Mensual",
+  "board-view-distribution": "Distribución",
+  "report-share": "Parte %"
 }
