@@ -1119,9 +1119,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..9] of string=('board-view-swimlanes','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..10] of string=('board-view-swimlanes','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -10050,7 +10050,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..9] of Integer=(0,0,1,1,1,2,2,2,2,1);
+  const GroupOf:array[0..10] of Integer=(0,0,1,1,1,2,2,2,2,1,0);
     GroupKeys:array[0..2] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum');
     GroupLabels:array[0..2] of string=('Board','Calendar and time','Scrum');
   var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries:string; I,Group:Integer;
@@ -10178,7 +10178,7 @@ begin
     end;
   end;
   TableView := SelectedView = 'table';
-  MapView := SelectedView = 'map';
+  MapView := (SelectedView = 'map') and CanOpenSavedView('board-view-map');
   CalendarMode := SelectedView = 'calendar-mode';
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
@@ -10979,9 +10979,9 @@ begin
       IfThen(Velocity,' <i class="fa fa-check"></i>','')+'</a></li>',
       IfThen(S.UserId <> '', '<li><a class="js-board-view-entry js-open-multiboard-cal-view" href="' + ViewLink('multiboard-calendar') +
         '"><i class="fa fa-calendar"></i> ' + E(Words.Text('board-view-multiboard-cal', 'Multi Board Calendar')) +
-        IfThen(MultiCalendar, ' <i class="fa fa-check"></i>', '') + '</a></li>', '')]) +
+        IfThen(MultiCalendar, ' <i class="fa fa-check"></i>', '') + '</a></li>', ''),
       '<li><a class="js-board-view-entry js-open-map-view" href="'+ViewLink('map')+'"><i class="fa fa-map"></i> '+
-      E(Words.Text('board-view-map','Map'))+IfThen(MapView,' <i class="fa fa-check"></i>','')+'</a></li>' + '</ul></div></template>' +
+      E(Words.Text('board-view-map','Map'))+IfThen(MapView,' <i class="fa fa-check"></i>','')+'</a></li>']) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +
@@ -13263,7 +13263,7 @@ begin
     if (SetPart.Count=1) and (SetPart.Find('boardViewOrder')<>nil) then
     begin
       V:=SetPart.Find('boardViewOrder');
-      if not (V is TJSONArray) or (V.Count<>Length(BoardViewKeys)) then Exit;
+      if not (V is TJSONArray) or (V.Count<1) or (V.Count>Length(BoardViewKeys)) then Exit;
       for i:=0 to V.Count-1 do
       begin
         if not (V.Items[i] is TJSONString) or not MatchStr(V.Items[i].AsString,BoardViewKeys) then Exit;
