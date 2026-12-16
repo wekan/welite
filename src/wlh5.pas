@@ -145,7 +145,7 @@ function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string
 
 implementation
 
-uses wlboard, wlthumb, wlcolors, wlanon, Math,
+uses wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -11735,7 +11735,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
         Exit;
       end;
       with TJSONObject(Source) do
-        Result := '<span hidden class="js-sync-source" data-archive="' +
+        Result := '<span hidden class="js-sync-source" data-private="' +
+          IfThen(Get('credentialedRepository',False),'true','false') + '" data-archive="' +
           IfThen(Get('archiveCards',False),'true','false') + '" data-create="' +
           IfThen(Get('createCards',True),'true','false') + '" data-people="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'repositoryPeople'),'true','false') + '" data-releases="' +
@@ -12783,6 +12784,8 @@ begin
       '<label><input class="js-list-sync-enabled" type="checkbox" disabled> ' +
       E(Words.Text('list-sync-enabled','Sync enabled')) + '</label>' +
       IfThen(BoardCanAdmin(Db,S.UserId,BoardId),
+        '<button class="js-private-preview" type="button" hidden>' + E(Words.Text('preview','Preview')) + '</button>' +
+        '<div class="js-private-results" role="status" data-empty="' + HtmlAttr(Words.Text('no-results','No results')) + '"></div>' +
         '<button class="js-list-sync-clear negate" type="button" data-url="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/lists/stop-sync">' + E(Words.Text('list-sync-clear','Stop syncing')) + '</button>' +
         '<p class="js-list-sync-error" role="alert" hidden>' + E(Words.Text('error','Error')) + '</p>', '') +
@@ -18065,6 +18068,63 @@ begin
   Result:=Length(Rows)=1;
 end;
 
+function RepositoryIssuePage(Db:TWLDb; const UserId,ListId,Revision:string; Page:Integer;
+  Doc:TJSONObject; const Original:string; out Answer:string):Boolean;
+var Src,Credential:TJSONObject;
+    Raw,BoardId,Kind,Origin,Project,Filter,Url,Header,Token,Body:string;
+    Rows:TJSONData;
+    I:Integer;
+begin
+  Result:=False;
+  BoardId:=Doc.Get('boardId','');
+  if (Revision='') or (Revision<>Doc.Get('syncRevision','')) or (Page<1) or (Page>10) or
+    (Doc.Get('syncCredentialIncarnation','')='') or not BoardCanWrite(Db,UserId,BoardId) or
+    not HasRepositoryCredential(Db,ListId,Doc) then Exit;
+  Src:=Doc.Objects['syncSource'];
+  if not Src.Get('credentialedRepository',False) then Exit;
+  Kind:=Src.Get('type','');
+  Origin:=PublicRepositoryOrigin(Kind);
+  Project:=Src.Get('projectKey','');
+  Filter:=Src.Get('filterId','');
+  if (Origin='') or (Src.Get('url','')<>Origin) or not ValidPublicProject(Kind,Project) or
+    (Length(Filter)>16) or ((Filter<>'') and (Filter[1]='0')) then Exit;
+  for I:=1 to Length(Filter) do if not (Filter[I] in ['0'..'9']) then Exit;
+  Raw:=SharedDocument(Db,'listSyncCredentials',Revision);
+  if Raw='' then Exit;
+  Credential:=GetJSON(Raw) as TJSONObject;
+  try
+    if (Credential.Get('runAsUserId','')<>UserId) or (Credential.Get('listId','')<>ListId) or
+      (Credential.Get('configurationId','')<>Revision) or
+      (Credential.Get('incarnation','')<>Doc.Get('syncCredentialIncarnation','')) or
+      (Credential.Get('sourceKey','')<>'["'+Kind+'","'+Origin+'","'+Project+'"]') then Exit;
+    Token:=Credential.Get('token','');
+    if Token='' then Exit;
+  finally Credential.Free; end;
+  Header:='Authorization: token '+Token;
+  if Kind='github' then
+  begin
+    Url:=Origin+'/repos/'+Project+'/issues?state=all&per_page=100';
+    if Filter<>'' then Url:=Url+'&milestone='+Filter;
+  end
+  else if Kind='gitlab' then
+  begin
+    Header:='PRIVATE-TOKEN: '+Token;
+    Url:=Origin+'/api/v4/projects/'+StringReplace(Project,'/','%2F',[rfReplaceAll]);
+    if Filter<>'' then Url:=Url+'/milestones/'+Filter;
+    Url:=Url+'/issues?per_page=100';
+  end
+  else Url:=Origin+'/api/v1/repos/'+Project+'/issues?state=all&type=issues&limit=100';
+  if not RepositoryGet(Url+'&page='+IntToStr(Page),Header,Body) then Exit;
+  if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
+    not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
+  try Rows:=GetJSON(Body); except Exit; end;
+  try
+    if not (Rows is TJSONArray) or (Rows.Count>100) then Exit;
+    Answer:='{"result":'+Rows.AsJSON+'}';
+    Result:=True;
+  finally Rows.Free; end;
+end;
+
 function ConfigurePublicRepository(Db:TWLDb; const UserId,BoardId,ListId,Revision:string; Config:TJSONObject):Integer;
 var I,J:Integer;
     Key,Provider,Origin:string;
@@ -18118,7 +18178,7 @@ end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc,CheckpointReply: TJSONObject;
-    CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql:string;
+    CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql,RepositoryAnswer:string;
     CheckpointApplied,CheckpointTotal:Integer; CheckpointCanRollback,CheckpointCanDiscard:Boolean;
     RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args, CopyScrum: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
   Limit: Double;
@@ -18331,12 +18391,12 @@ begin
     finally Args.Free; end;
     Exit;
   end;
-  if (Name='setListSyncSource') or (Name='hasListSyncCredential') then
+  if MatchStr(Name,['setListSyncSource','hasListSyncCredential','repositoryIssuePage']) then
   begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content); except end;
-      if not (Args is TJSONArray) or (Args.Count<>IfThen(Name='hasListSyncCredential',1,2)) or
+      if not (Args is TJSONArray) or (Args.Count<>IfThen(Name='hasListSyncCredential',1,IfThen(Name='repositoryIssuePage',3,2))) or
         (Args.Items[0].JSONType<>jtString) or (Args.Items[0].AsString='') or
         (Pos(#0,Args.Items[0].AsString)>0) or ((Args.Count=2) and not (Args.Items[1].JSONType in [jtNull,jtObject])) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected a list ID and configuration or null"}'); Exit; end;
@@ -18351,6 +18411,15 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"list-not-found"}'); Exit; end;
         if not BoardCanAdmin(T.Db,S.UserId,NewBoard) or AssignedOnlyMember(T.Db,S.UserId,NewBoard) then
         begin SendJsonAnswer(Response,400,'{"error":"not-authorized"}'); Exit; end;
+        if Name='repositoryIssuePage' then
+        begin
+          Response.SetCustomHeader('Cache-Control','private, no-store');
+          if (Args.Items[1].JSONType=jtString) and (Args.Items[2].JSONType=jtNumber) and
+            RepositoryIssuePage(T.Db,S.UserId,Id,Args.Items[1].AsString,StrToIntDef(Args.Items[2].AsString,0),Selector,Error,RepositoryAnswer) then
+            SendJsonAnswer(Response,200,RepositoryAnswer)
+          else SendJsonAnswer(Response,400,'{"error":"sync-fetch-failed"}');
+          Exit;
+        end;
         if Name='hasListSyncCredential' then
         begin
           if not BoardCanWrite(T.Db,S.UserId,NewBoard) then

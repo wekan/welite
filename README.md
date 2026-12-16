@@ -152,3 +152,14 @@ WeKan's users and board members are not WeLite's. See [docs/wekandir.md](docs/we
 - The [cross-build record](docs/cross.md) distinguishes successful builds, emulated
   runtime checks and platform acceptance still to be tested. Chromium results
   cover Chromium. Amiga, MorphOS, and FreeDOS browser acceptance remains open.
+
+### Authenticated repository previews
+
+The HTML5 List Sync popup lets the board administrator who saved a token
+preview issues on GitHub, GitLab.com, Codeberg or Gitea.com. The server
+loads libcurl at runtime for this feature. Install a TLS-enabled libcurl
+with a trusted CA store (libcurl.so.4 on Linux, the system libcurl on
+macOS, or libcurl.dll on Windows). Set SSL_CERT_FILE to use a specific CA
+bundle. A missing library or failed certificate
+check makes the preview unavailable. The server refuses redirects and limits
+each page to 4 MiB. The preview does not write cards.
