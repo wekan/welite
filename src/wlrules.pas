@@ -2131,11 +2131,15 @@ end;
 
 function RuleMailBoardDiscussion(Db:TWLDb;const Trigger:TActivity;const BoardId:string;out Text:string):Boolean;
 const MaxDiscussionBytes=768*1024;
-var Rows:TWLRows; Row:TWLRow; CardActivity:TActivity; Section:string; FullRead:Boolean;
+var Rows:TWLRows; Row:TWLRow; CardActivity:TActivity; Section,Raw,Tbl:string; FullRead:Boolean;
 begin
   Text:='';
   FullRead:=BoardCanRead(Db,Trigger.UserId,BoardId);
   if not FullRead and not AssignedOnlyMember(Db,Trigger.UserId,BoardId) then Exit(False);
+  if not CollectionTable(Db,'card_comments',Raw,Tbl) then Exit(True);
+  Rows:=Db.Query('SELECT count(*) FROM (SELECT 1 FROM '+Tbl+' WHERE '+DocField('boardId')+'='+Q(BoardId)+
+    ' AND '+DocField('deletedAt')+' IS NULL LIMIT 1001);');
+  if (Length(Rows)<>1) or (StrToIntDef(Rows[0][0],1001)>1000) then Exit(False);
   Rows:=Db.Query('SELECT c.id,c.title FROM cards c JOIN card_comments cm ON cm.cardId=c.id AND cm.boardId=c.boardId '+
     'WHERE c.boardId='+Q(BoardId)+' AND c.deletedAt IS NULL AND c.id<>'+Q(Trigger.CardId)+
     ' GROUP BY c.id,c.title ORDER BY min(cm.createdAt),c.id LIMIT 1001;');
