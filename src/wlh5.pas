@@ -6980,6 +6980,63 @@ begin
   finally Doc.Free; end;
 end;
 
+function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
+  FilterId,Number,Title,Body:string):Integer;
+var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
+    Doc,Source,Fields:TJSONObject;
+    I:Integer;
+begin
+  if not BoardCanAdmin(Db,UserId,BoardId) or not BoardCanWrite(Db,UserId,BoardId) then Exit(403);
+  if (ListId='') or (Lane='') or (Revision='') or (Number='') or (Length(Number)>16) or
+    (Number[1]='0') or (Trim(Title)='') or (Length(Title)>4096) or (Length(Body)>262144) or
+    (Pos(#0,ListId+Lane+Revision+BoardId+Title+Body)>0) or not ValidGithubRepository(Project) then Exit(400);
+  for I:=1 to Length(Number) do if not (Number[I] in ['0'..'9']) then Exit(400);
+  if not SharedStore(Db) or not CollectionTable(Db,'lists',Physical,ListsTable) or
+    not CollectionTable(Db,'cards',Physical,CardsTable) then Exit(409);
+  Raw:=SharedDocument(Db,'lists',ListId);
+  if Raw='' then Exit(409);
+  Doc:=GetJSON(Raw) as TJSONObject;
+  try
+    if (Doc.Get('boardId','')<>BoardId) or (Doc.Get('syncRevision','')<>Revision) or
+      Doc.Get('archived',False) or ((Doc.Get('swimlaneId','')<>'') and (Doc.Get('swimlaneId','')<>Lane)) or
+      not (Doc.Find('syncSource') is TJSONObject) then Exit(409);
+    Source:=Doc.Objects['syncSource'];
+    if (Source.Get('type','')<>'github') or not Source.Get('publicRepository',False) or
+      not Source.Get('enabled',True) or (Source.Get('projectKey','')<>Project) or
+      (Source.Get('filterId','')<>FilterId) then Exit(409);
+  finally Doc.Free; end;
+  Key:='["github","https://api.github.com","'+Project+'"]';
+  Scope:='json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
+    ' AND json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
+    ' AND json_extract(_ferretdb_sjson,''$.syncSourceKey'')='+QuotedStr(Key)+
+    ' AND json_extract(_ferretdb_sjson,''$.syncExternalId'')='+QuotedStr(Number);
+  Description:=Trim(Body+#10#10+'Source: #'+Number+' https://github.com/'+Project+'/issues/'+Number);
+  CardId:=NewId;
+  Fields:=TJSONObject.Create(['syncExternalId',Number,'syncSourceType','github','syncSourceKey',Key]);
+  try
+    Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
+    Patch:='wl_sjson(json_patch(wl_plain(json(_ferretdb_sjson)),'+QuotedStr(Fields.AsJSON)+
+      '),json(_ferretdb_sjson),''{}'')';
+  finally Fields.Free; end;
+  Sort:='(SELECT coalesce(max(sort),-1)+1 FROM cards WHERE boardId='+QuotedStr(BoardId)+
+    ' AND listId='+QuotedStr(ListId)+' AND swimlaneId='+QuotedStr(Lane)+')';
+  Sql:=CardCreateSql(Db,BoardId,ListId,Lane,CardId,UserId,Trim(Title),Description,'NULL',Sort)+
+    'UPDATE '+CardsTable+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Physical)+
+    ')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(CardId)+';';
+  if not Db.Exec('BEGIN IMMEDIATE;') then Exit(409);
+  try
+    if Length(Db.Query('SELECT 1 FROM '+ListsTable+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+
+      QuotedStr(ListId)+' AND wl_plain(json(_ferretdb_sjson))='+QuotedStr(Raw)+
+      ' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+' AND boardId='+QuotedStr(BoardId)+
+      ' AND archived=0) AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0);'))<>1 then Exit(409);
+    if Length(Db.Query('SELECT 1 FROM '+CardsTable+' WHERE '+Scope+' LIMIT 1;'))>0 then begin Db.Exec('ROLLBACK;'); Exit(204); end;
+    if not Db.Exec(Sql+'COMMIT;') then Exit(500);
+    Result:=204;
+  finally
+    if Result<>204 then Db.Exec('ROLLBACK;');
+  end;
+end;
+
 function StopListSync(Db:TWLDb; const UserId,BoardId,ListId,Revision:string):Integer;
 var Rows:TWLRows;
     Guid:TGuid;
@@ -12292,7 +12349,7 @@ begin
         '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
         '</label><button class="primary" type="submit">' + E(Words.Text('save','Save')) +
         '</button><input class="js-github-preview" type="button" value="' + HtmlAttr(Words.Text('preview','Preview')) +
-        '"><div class="js-github-results" role="status" data-empty="' + HtmlAttr(Words.Text('no-results','No results')) +
+        '"><div class="js-github-results" role="status" data-import="' + HtmlAttr(Words.Text('import','Import')) + '" data-empty="' + HtmlAttr(Words.Text('no-results','No results')) +
         '" data-loading="' + HtmlAttr(Words.Text('loading','Loading, please wait.')) + '"></div>' +
         '<p role="alert" hidden>' + E(Words.Text('error','Error')) + '</p></form>', '') + '</template>';
   if Writable then
@@ -21346,11 +21403,12 @@ begin
   P := PathParts(Path);
   n := Length(P);
   if (n < 3) or (P[0] <> 'b') or (P[1] = '') or
-    not (((P[2] = 'map-image') and (n = 3)) or (P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and ((P[3] = 'title') or (P[3] = 'archive') or (P[3] = 'stop-sync') or (P[3] = 'github-sync'))) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
+    not (((P[2] = 'map-image') and (n = 3)) or (P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and ((P[3] = 'title') or (P[3] = 'archive') or (P[3] = 'stop-sync') or (P[3] = 'github-sync') or (P[3] = 'github-issue'))) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
   BoardId := P[1]; CardId := ''; ChecklistId := ''; ItemId := '';
   Title := Request.ContentFields.Values['title'];
   if (n = 3) and (P[2] = 'lists') then Action := 'add-list'
   else if (n = 4) and (P[2] = 'lists') and (P[3] = 'github-sync') then Action := 'github-sync'
+  else if (n = 4) and (P[2] = 'lists') and (P[3] = 'github-issue') then Action := 'github-issue'
   else if (n = 4) and (P[2] = 'lists') and (P[3] = 'stop-sync') then Action := 'stop-sync'
   else if (n = 4) and (P[2] = 'lists') and (P[3] = 'archive') then Action := 'archive-list'
   else if (n = 4) and (P[2] = 'lists') then Action := 'title-list'
@@ -21434,9 +21492,13 @@ begin
     SendResponse(Response);
     Exit;
   end;
-  if (Action = 'stop-sync') or (Action = 'github-sync') then
+  if (Action = 'stop-sync') or (Action = 'github-sync') or (Action = 'github-issue') then
   begin
-    if Action = 'github-sync' then
+    if Action = 'github-issue' then
+      with Request.ContentFields do
+        Code := ImportGithubIssue(T.Db,S.UserId,BoardId,Values['list'],Values['lane'],Values['revision'],
+          Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'])
+    else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
         Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'])
