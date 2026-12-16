@@ -2365,10 +2365,25 @@ begin
 end;
 
 function RuleMailLinkedBoardDetails(Db:TWLDb;const BoardId,Title,Description:string):string;
-var Rows:TWLRows;
+const DateNames:array[0..4] of string=('Received','Start','Due','End','Archived at');
+  ScalarNames:array[0..3] of string=('Spent time (hours)','Archived','Due complete','Overtime');
+var Rows:TWLRows; I:Integer; DateValue:TDateTime;
 begin
   Result:='Linked board: '+Title;
   if Description<>'' then Result:=Result+#10+'Description: '+Description;
+  Rows:=Db.Query('SELECT receivedAt,startAt,dueAt,endAt,archivedAt,spentTime,'+
+    'CASE archived WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,'+
+    'CASE json_extract(settings_json,''$.dueComplete'') WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,'+
+    'CASE isOvertime WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END FROM boards WHERE id='+Q(BoardId)+';');
+  if Length(Rows)=1 then
+  begin
+    for I:=0 to High(DateNames) do
+      if TryISO8601ToDate(Rows[0][I],DateValue,True) then
+        Result:=Result+#10+DateNames[I]+': '+FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue);
+    for I:=0 to High(ScalarNames) do
+      if Rows[0][Length(DateNames)+I]<>'' then
+        Result:=Result+#10+ScalarNames[I]+': '+Rows[0][Length(DateNames)+I];
+  end;
   Rows:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
     'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) AS name '+
     'FROM users u WHERE EXISTS(SELECT 1 FROM board_members bm WHERE bm.userId=u.id '+
