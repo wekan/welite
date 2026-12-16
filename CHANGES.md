@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Four shared macOS WebKit regressions verified that removed-card recovery uses the saved watcher and member snapshots and respects a card-member mention only when its comment belongs to the removed card and its board. All cases passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/d32ac05dd2def25e0f1bf89660679eaa1b97a762).
+
 - Three shared macOS WebKit regressions verified recovery delivery to previous-list watchers on the activity board, exclusion of previous-list watchers from another board, and delivery to eligible previous-swimlane watchers on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/7b60c2b0b784c87b84d5e579b9a233a4a7e2e507).
 
 - The shared macOS WebKit regression verifies that a newly rebuilt notification plan delivers to the assigned-only watcher once the assigned card’s deletion marker is cleared on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/90a777797e2bed5fd6784cbb890563f345957bdf).
