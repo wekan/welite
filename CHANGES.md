@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include the source card’s readable parents and subtasks. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email shows a readable parent once, includes a subtask linked through the parent list, and omits the private parent title. [Shared test](https://github.com/wekan/weddy/commit/91401b10dfd65008426ec38ad077f7a84b53862e). [Change](https://github.com/wekan/welite/commit/88a830607e60f8872a6777810c61de048a505a7b).
+
 - Rules email details include the source card’s location list. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email shows multiple source card locations, retaining a zero coordinate and omitting missing address and coordinate fields. [Shared test](https://github.com/wekan/weddy/commit/dba58bfeff6d77da1cc836fc336b25c1fb8d8a0c). [Change](https://github.com/wekan/welite/commit/53867e8170a4a11bae857684adb254d34d86557a).
 
 - Rules email details include the source card’s stickers. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email includes the source card sticker’s name, icon, highlight setting and position. [Shared test](https://github.com/wekan/weddy/commit/b1e8472d196cfdbbdb3c00be5ad53cc63dd5320e). [Change](https://github.com/wekan/welite/commit/f83d3e22697a25f2128fe5ee7e069e1f24722258).
