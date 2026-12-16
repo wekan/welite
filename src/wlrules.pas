@@ -2373,7 +2373,7 @@ begin
     'LEFT JOIN users fu ON fu.id=json_extract(c.extra_json,''$.flowUserId'') '+
     'LEFT JOIN users pu ON pu.id=json_extract(c.extra_json,''$.pomodoroUserId'') '+
     'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL'+
-    IfThen(ExtraOnly,'',' AND c.type=''cardType-linkedCard''')+';');
+    IfThen(ExtraOnly,'',' AND c.type IN (''cardType-linkedCard'',''cardType-linkedBoard'')')+';');
   if Length(Rows)<>1 then Exit;
   if not ExtraOnly then
   begin
@@ -2694,7 +2694,7 @@ begin
         Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars,DetailsAdmin)+BoardVoting+Relations;
       end
       else Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description'])+BoardVoting;
-      if A.CardId<>Trigger.CardId then
+      if (A.CardId<>Trigger.CardId) or (LinkedBoard<>'') then
       begin
         Discussion:=RuleMailLocalDetails(Db,Trigger);
         if Discussion<>'' then Body:=Body+#10#10+Discussion;
