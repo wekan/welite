@@ -22927,7 +22927,7 @@ begin
 end;
 
 function HistoryRuleSummary(Row: TJSONObject; Words: TWLTranslator): string;
-var Current, State, Rule, Part: TJSONObject;
+var Current, Previous: TJSONObject; OldSummary: string;
   function ObjectField(Parent: TJSONObject; const Key: string): TJSONObject;
   var Value: TJSONData;
   begin
@@ -22936,44 +22936,53 @@ var Current, State, Rule, Part: TJSONObject;
     Value := Parent.Find(Key);
     if Value is TJSONObject then Result := TJSONObject(Value);
   end;
-  procedure Append(const Item: string);
+  function Describe(State: TJSONObject; Removed: Boolean): string;
+  var Part: TJSONObject;
+    procedure Append(const Item: string);
+    begin
+      if Item = '' then Exit;
+      if Result <> '' then Result := Result + ' '#$E2#$80#$94' ';
+      Result := Result + Item;
+    end;
+    procedure AppendDescription(Item: TJSONObject; const TypeKey: string);
+    var Description: string;
+    begin
+      if Item = nil then Exit;
+      Description := Item.Get('desc', '');
+      if Description = '' then Description := Item.Get(TypeKey, '');
+      Append(Description);
+    end;
+    procedure AppendExtras(const Key,TypeKey:string);
+    var Items:TJSONData; I:Integer;
+    begin
+      if State=nil then Exit;
+      Items:=State.Find(Key);
+      if not (Items is TJSONArray) then Exit;
+      for I:=0 to Items.Count-1 do
+        if Items.Items[I] is TJSONObject then AppendDescription(TJSONObject(Items.Items[I]),TypeKey);
+    end;
   begin
-    if Item = '' then Exit;
-    if Result <> '' then Result := Result + ' '#$E2#$80#$94' ';
-    Result := Result + Item;
-  end;
-  procedure AppendDescription(Item: TJSONObject; const TypeKey: string);
-  var Description: string;
-  begin
-    if Item = nil then Exit;
-    Description := Item.Get('desc', '');
-    if Description = '' then Description := Item.Get(TypeKey, '');
-    Append(Description);
-  end;
-  procedure AppendExtras(const Key,TypeKey:string);
-  var Items:TJSONData; I:Integer;
-  begin
-    if State=nil then Exit;
-    Items:=State.Find(Key);
-    if not (Items is TJSONArray) then Exit;
-    for I:=0 to Items.Count-1 do
-      if Items.Items[I] is TJSONObject then AppendDescription(TJSONObject(Items.Items[I]),TypeKey);
+    Result := '';
+    Part := ObjectField(State, 'rule');
+    if Part <> nil then Append(Part.Get('title', ''));
+    AppendDescription(ObjectField(State, 'trigger'), 'activityType');
+    AppendExtras('extraTriggers','activityType');
+    AppendDescription(ObjectField(State, 'action'), 'actionType');
+    AppendExtras('extraActions','actionType');
+    if Removed or (Part = nil) then Append(Words.Text('history-change-removed', 'Removed'))
+    else if Part.Get('enabled', True) then Append(Words.Text('r-rule-enabled', 'Enabled'))
+    else Append(Words.Text('r-rule-disabled', 'Disabled'));
   end;
 begin
-  Result := '';
   Current := ObjectField(Row, 'newContent');
-  Rule := ObjectField(Current, 'rule');
-  State := Current;
-  if Rule = nil then State := ObjectField(Row, 'previousContent');
-  Part := ObjectField(State, 'rule');
-  if Part <> nil then Append(Part.Get('title', ''));
-  AppendDescription(ObjectField(State, 'trigger'), 'activityType');
-  AppendExtras('extraTriggers','activityType');
-  AppendDescription(ObjectField(State, 'action'), 'actionType');
-  AppendExtras('extraActions','actionType');
-  if Rule = nil then Append(Words.Text('history-change-removed', 'Removed'))
-  else if Rule.Get('enabled', True) then Append(Words.Text('r-rule-enabled', 'Enabled'))
-  else Append(Words.Text('r-rule-disabled', 'Disabled'));
+  Previous := ObjectField(Row, 'previousContent');
+  if ObjectField(Current, 'rule') = nil then Exit(Describe(Previous, True));
+  Result := Describe(Current, False);
+  if ObjectField(Previous, 'rule') <> nil then
+  begin
+    OldSummary := Describe(Previous, False);
+    if OldSummary <> Result then Result := OldSummary + ' '#$E2#$86#$92' ' + Result;
+  end;
 end;
 
 function HistoryScrumSummary(Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat: string): string;
