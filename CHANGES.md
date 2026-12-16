@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Editors can select a card and click its position on the Map, or drag a card or marker to change its position. Both apps deny position changes by read-only members. Three shared macOS WebKit tests passed on Weddy and WeLite using a seeded image reference. [Shared tests](https://github.com/wekan/weddy/commit/b987947321fbd830cc4bf959e646f27cfde478be). [Change](https://github.com/wekan/welite/commit/fe76993ca5429f3fe3f8f587b0254f4c12efaef4).
+
 - The Map entry in Board View displays saved markers at their percentage coordinates. Read-only members can open cards from markers. Both macOS WebKit tests passed on Weddy and WeLite using a seeded image reference. [Shared tests](https://github.com/wekan/weddy/commit/4b9557a262c57c11f68c38aeb61c676939d6181e).
 
 - The HTML5 Board View menu opens Map and displays saved card markers at their percent coordinates, with links to their cards. The focused macOS WebKit test passed on WeLite using a seeded image reference. [View](https://github.com/wekan/welite/commit/b02261a57c2282210e4da160f12205c4a9f3e534). [Shared test](https://github.com/wekan/weddy/commit/63467a33e023a96ffc4349a8013f9eb4b911afa6).
