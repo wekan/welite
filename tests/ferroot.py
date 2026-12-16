@@ -145,6 +145,24 @@ with tempfile.TemporaryDirectory(prefix='wlroots-',dir=os.environ['TMPDIR']) as 
                     assert document['_id']==identity,table
                     if 'createdAt' in values:assert document['createdAt']==DateMs(1794832496789),table
                 assert client.find('checklistItems','item')[0]['isFinished'] is True
+                assert client.command({'update':'checklists','updates':[{
+                    'q':{'_id':'check'}, 'u':{'$set':{'resetInterval':'daily','lastResetAt':DateMs(0)}},
+                }]})['n']==1
+                reset_worker=subprocess.Popen([str(out/'maint/maint'),str(db)],env=settings,
+                    stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+                try:
+                    assert reset_worker.stdout.readline().strip()=='ready'
+                    for _ in range(100):
+                        checklist=client.find('checklists','check')[0]
+                        if isinstance(checklist['lastResetAt'],DateMs) and int(checklist['lastResetAt'])>0:
+                            break
+                        time.sleep(.05)
+                    else:
+                        raise AssertionError('Shared checklist reset was not recorded')
+                    assert client.find('checklistItems','item')[0]['isFinished'] is False
+                finally:
+                    reset_worker.communicate('stop\n',timeout=10)
+                assert reset_worker.returncode==0
                 assert client.find('users','author')[0]['profile']=={'language':'fi'}
                 assert client.find('activities','activity')[0]['other'] is None
                 # All generated child views map to the actual embedded model paths.
