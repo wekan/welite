@@ -598,6 +598,7 @@ procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string; RequireLive:Boolean=False):Integer;
 procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
 
+function ActivityNotificationPreferenceSql(Db:TWLDb; const BoardId,Service:string):string;
 function ActivityNotificationsUnmutedSql(const ActivityType:string):string;
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
   const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject=nil; const AssigneeId:string=''; const OldSwimlaneId:string=''):TStringArray;
@@ -23961,6 +23962,34 @@ begin
 end;
 
 // Mirrors WeKan’s notificationActivityGroups.js.
+function ActivityPreferenceTable(Db:TWLDb;const Name:string;out TableName:string):Boolean;
+var Rows:TWLRows;
+begin
+  Result:=False;
+  if not SharedStore(Db) then Exit;
+  Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(Name)+';');
+  if Length(Rows)<>1 then Exit;
+  TableName:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
+  Result:=True;
+end;
+
+function ActivityNotificationPreferenceSql(Db:TWLDb; const BoardId,Service:string):string;
+var TableName,BoardPref,DefaultPref:string;
+begin
+  BoardPref:='NULL';
+  DefaultPref:='NULL';
+  if (BoardId<>'') and ActivityPreferenceTable(Db,'boards',TableName) then
+    BoardPref:='(SELECT CASE json_type(_ferretdb_sjson,''$.notifyOverrideTray'') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END FROM '+
+      TableName+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(BoardId)+' LIMIT 1)';
+  if ActivityPreferenceTable(Db,'settings',TableName) then
+    DefaultPref:='(SELECT CASE json_type(_ferretdb_sjson,''$.notifyDefaultTray'') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END FROM '+
+      TableName+' LIMIT 1)';
+  Result:='COALESCE(CASE json_type(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,'+
+    '''$.notifyOverride'+Service+''') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END,'+
+    StringReplace(BoardPref,'notifyOverrideTray','notifyOverride'+Service,[])+','+
+    StringReplace(DefaultPref,'notifyDefaultTray','notifyDefault'+Service,[])+',1)=1';
+end;
+
 function ActivityNotificationsUnmutedSql(const ActivityType:string):string;
 var GroupName:string;
 begin
@@ -23986,14 +24015,15 @@ end;
 
 function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText,ActivityId:string;
   const ActivityType:string;const MemberId:string):string;
-var Recipient:string;
+var Recipient,Preference:string;
 begin
   Result:='';
+  Preference:=ActivityNotificationPreferenceSql(Db,BoardId,'Tray');
   for Recipient in ActivityTrayRecipients(Db,ActorId,BoardId,ListId,CardId,CommentText,ActivityType,MemberId,'') do
       Result:=Result+'UPDATE users SET profile_json=json_set(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,'+
         '''$.notifications'',json_insert(COALESCE(json_extract(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,''$.notifications''),json(''[]'')),'+
         '''$[#]'',json_object(''activity'','+QuotedStr(ActivityId)+',''read'',json(''null'')))) WHERE id='+QuotedStr(Recipient)+
-        ' AND '+ActivityNotificationsUnmutedSql(ActivityType)+
+        ' AND '+Preference+' AND '+ActivityNotificationsUnmutedSql(ActivityType)+
         ' AND NOT EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,''$.notifications'') n '+
         'WHERE json_extract(n.value,''$.activity'')='+QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM activities WHERE id='+
         QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM board_members m WHERE m.boardId='+QuotedStr(BoardId)+

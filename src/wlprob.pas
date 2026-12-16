@@ -992,23 +992,6 @@ begin
     ' AND json_type(_ferretdb_sjson,''$.isAdmin'')=''true'' AND COALESCE(json_type(_ferretdb_sjson,''$.loginDisabled''),'''')<>''true'')=1';
 end;
 
-function RecoveryPreference(Db:TWLDb; const BoardId,Service:string):string;
-var Raw,TableName,BoardPref,DefaultPref:string;
-begin
-  BoardPref:='NULL';
-  DefaultPref:='NULL';
-  if (BoardId<>'') and CollectionTable(Db,'boards',Raw,TableName) then
-    BoardPref:='(SELECT CASE json_type(_ferretdb_sjson,''$.notifyOverrideTray'') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END FROM '+
-      TableName+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Q(BoardId)+' LIMIT 1)';
-  if CollectionTable(Db,'settings',Raw,TableName) then
-    DefaultPref:='(SELECT CASE json_type(_ferretdb_sjson,''$.notifyDefaultTray'') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END FROM '+
-      TableName+' LIMIT 1)';
-  Result:='COALESCE(CASE json_type(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,'+
-    '''$.notifyOverride'+Service+''') WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 END,'+
-    StringReplace(BoardPref,'notifyOverrideTray','notifyOverride'+Service,[])+','+
-    StringReplace(DefaultPref,'notifyDefaultTray','notifyDefault'+Service,[])+',1)=1';
-end;
-
 function RecoveryMailConfigured(Db:TWLDb):Boolean;
 var Url,Raw,TableName:string;
 begin
@@ -1157,8 +1140,8 @@ begin
   EmailPreference:='';
   if Recipients.Count>0 then
   begin
-    TrayPreference:=RecoveryPreference(Db,BoardId,'Tray');
-    EmailPreference:=RecoveryPreference(Db,BoardId,'Email');
+    TrayPreference:=ActivityNotificationPreferenceSql(Db,BoardId,'Tray');
+    EmailPreference:=ActivityNotificationPreferenceSql(Db,BoardId,'Email');
   end;
   WatchGuard:='';
   if CheckWatch and (BoardId<>'') then
@@ -1322,10 +1305,10 @@ begin
           Recipients:=TJSONArray.Create;
           Plan.Add('recipients',Recipients);
           TrayPreference:='';
-          if Activity.Get('boardId','')<>'' then TrayPreference:=RecoveryPreference(Db,Activity.Get('boardId',''),'Tray');
+          if Activity.Get('boardId','')<>'' then TrayPreference:=ActivityNotificationPreferenceSql(Db,Activity.Get('boardId',''),'Tray');
           EmailPreference:='';
           if (Activity.Get('boardId','')<>'') and RecoveryMailConfigured(Db) then
-            EmailPreference:=RecoveryPreference(Db,Activity.Get('boardId',''),'Email');
+            EmailPreference:=ActivityNotificationPreferenceSql(Db,Activity.Get('boardId',''),'Email');
           for RecipientId in ActivityTrayRecipients(Db,Dispatch,Activity.Get('boardId',''),
             Activity.Get('listId',''),Activity.Get('cardId',''),CommentText,
             Activity.Get('activityType',''),Activity.Get('memberId',''),Activity.Get('oldListId',''),RemovedCard,
