@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Distribution board view exports its label counts and open-card shares to PDF and Excel. The shared macOS WebKit test verified both download formats. [Change](https://github.com/wekan/welite/commit/4fb961a59ed6c4fa7eab4533a95ce47382b6c78c). [Shared test](https://github.com/wekan/weddy/commit/6d70ffa389dc772fe4df72432bff305ea146a9c8).
+
 - Distribution shows open and completed card counts by label and each label’s share of open cards. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6aa6d0c6e122cb3b5773d65f2c650def1ff116c5). [Change](https://github.com/wekan/welite/commit/a94c812fa6e1b4c2fa9da2bce8867ce7d4ef34dc).
 
 - All seven shared Map cases passed without retries on macOS WebKit in both apps, covering image management, markers, read-only card navigation, per-board preferences and audience settings. [Shared test](https://github.com/wekan/weddy/commit/c836fd73).
