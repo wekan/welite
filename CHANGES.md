@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verifies changing Support visibility from public to signed-in only to disabled with JavaScript off. Both Support save tests passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/46ea58765832eb7702a817f1adceda5c6d314717).
+
 - Administrators can save the Support page title, content and visibility in Appearance with JavaScript disabled. Both shared macOS WebKit save tests passed on Weddy and WeLite, including rejection of a regular member’s form submission. [Change](https://github.com/wekan/welite/commit/4888394bba8477796a3fe4272f3858f381de9592). [Shared test](https://github.com/wekan/weddy/commit/df72dc309911e6ad782a300ffac72c77ff618930).
 
 - A shared macOS WebKit regression verifies that the configured legal notice stays visible after an unsuccessful sign-in on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/0191e382657fe576f6adb5946a9b022b4ef189b0).
