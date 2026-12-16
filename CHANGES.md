@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Lists view calculates numeric totals and date ranges across swimlanes. A shared macOS WebKit test passed on both apps for a numeric total across two swimlanes. [Shared test](https://github.com/wekan/weddy/commit/d34fb2d5e11fc9bc829eb3d2a41ef8ef069fea2c). [Change](https://github.com/wekan/welite/commit/bbe1b7f2ba41ba9c4c07c11512653ee40356cc06).
+
 - The shared macOS WebKit test verifies that Lists view displays two cards from different swimlanes in one shared list and counts each card once. [Shared test](https://github.com/wekan/weddy/commit/ae5dfa853f495f91a5038519c70b6a819e321976).
 
 - Lists view card-count badges count the whole list across swimlanes. A shared macOS WebKit test passed on both apps for a list in the second swimlane. [Shared test](https://github.com/wekan/weddy/commit/e8eaaf334d5a8f70db39a8e37f959ef218001bbd). [Change](https://github.com/wekan/welite/commit/e42c3bfeaabc6bb173f80dde37ae8df257a71b81).
