@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A shared macOS WebKit regression verifies that assigned-only board members receive no new-list tray notifications until they have ordinary board access on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/d6cb49400d6c1efc561bebed0672c74d67343178). [Shared test](https://github.com/wekan/weddy/commit/175367fccad19e4a69e2c1d55af529a29e8c9327).
+
 - The shared macOS WebKit regression verifies that new-list tray notifications follow the instance default when the board and member leave their settings unset on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9a6b9c859f989ee034627171db90ffcca544760b).
 
 - The shared macOS WebKit regression verifies that a member’s tray setting overrides the board setting for new-list notifications in both directions on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8206d0c962d6906d5e2a73ebee2e7092b4efa77c).
