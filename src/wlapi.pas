@@ -24731,10 +24731,10 @@ begin
   Rows := T.Db.Query('SELECT json_object(''_id'',id,''checklistId'',checklistId,''cardId'',cardId,' +
     '''boardId'',' + QuotedStr(BoardId) + ',''title'',title,''sort'',sort,''isFinished'',json(CASE WHEN isFinished=1 ' +
     'THEN ''true'' ELSE ''false'' END),''createdAt'',createdAt,''dueAt'',dueAt,''assigneeId'',assigneeId,' +
-    '''modifiedAt'',modifiedAt),modifiedAt FROM checklist_items WHERE ' + Scope + ';');
+    '''modifiedAt'',modifiedAt),quote(modifiedAt) FROM checklist_items WHERE ' + Scope + ';');
   if Length(Rows) <> 1 then begin Error := 'Item not found'; Exit(404); end;
   Guard := 'SELECT CASE WHEN EXISTS(SELECT 1 FROM checklist_items WHERE ' + Scope +
-    ' AND modifiedAt=' + QuotedStr(Rows[0][1]) + ') THEN 1 ELSE json(''Checklist item changed'') END; ';
+    ' AND modifiedAt IS ' + Rows[0][1] + ') THEN 1 ELSE json(''Checklist item changed'') END; ';
   if not T.Db.Exec('BEGIN IMMEDIATE; ' + Guard +
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removedChecklistItem','checklist_items',
       'entry.id='+QuotedStr(ItemId)+' AND entry.checklistId='+QuotedStr(ChecklistId),
