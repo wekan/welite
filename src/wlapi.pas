@@ -25077,6 +25077,10 @@ begin
   finally Previous.Free;Next.Free;end;
 end;
 
+function PlanCardMove(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList,Reason:string;
+  out Error,Sql:string;out Card:TWLRows):Integer; forward;
+procedure RecordCardMove(Db:TWLDb;const UserId,BoardId,CardId:string;const Card:TWLRows); forward;
+
 procedure ApiBulkCardEdit(aRequest:TRequest;aResponse:TResponse);
 var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
     Results:TJSONArray; Reply:TJSONObject; Seen:TStringList; I,Code:Integer;
@@ -25085,7 +25089,8 @@ var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
   function EditOne(Item:TJSONObject;const Id:string;out Error:string):Integer;
   var Fields,Updates,Field,Previous,Next,Value:TJSONData; Policy:TFieldPolicy;
       Before,After:TJSONObject; Guard,Revision,Expected,Scope,Sql,Literal,Key,Text,Stamp,ActivityId:string;
-      Rows:TWLRows; J:Integer; FieldIds:TStringList;
+      Rows,MoveBefore:TWLRows; J,MoveCode:Integer;
+      MoveSql,DestBoard,DestList,DestLane,MoveReason:string; CrossBoard,HasEdits:Boolean; FieldIds:TStringList;
   begin
     Error:='Invalid card update';
     Fields:=Item.Find('fields'); Updates:=Item.Find('customFields');
@@ -25100,6 +25105,14 @@ var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
     if not ExecRegExpr('^[1-9][0-9]{0,77}$',Expected) then Exit(400);
     Revision:=ResourceRevision(T.Db,'cards',Id,Guard);
     if Expected<>Revision then begin Error:='Revision no longer matches'; Exit(412); end;
+    DestBoard:=''; DestList:=''; DestLane:=''; MoveReason:=''; MoveSql:='';
+    if Fields is TJSONObject then
+    begin
+      DestBoard:=TJSONObject(Fields).Get('newBoardId','');
+      MoveReason:=TJSONObject(Fields).Get('moveReason','');
+    end;
+    CrossBoard:=(DestBoard<>'') and (DestBoard<>BoardId);
+    HasEdits:=(Updates<>nil) and (Updates.Count>0);
     Stamp:=QuotedStr(NowIso);
     Sql:='UPDATE cards SET modifiedAt='+Stamp+',dateLastActivity='+Stamp;
     if Fields<>nil then
@@ -25116,11 +25129,44 @@ var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
             end;
           'receivedAt','startAt','dueAt','endAt':
             begin if not ChecklistDeadlineSql(Value,Literal) then Exit(400); end;
+          'listId','swimlaneId','newBoardId','newListId','newSwimlaneId','moveReason':
+            begin
+              if Value.JSONType<>jtString then Exit(400);
+              case Key of
+                'listId': if not CrossBoard then DestList:=Value.AsString;
+                'swimlaneId': if not CrossBoard then DestLane:=Value.AsString;
+                'newListId': if CrossBoard then DestList:=Value.AsString;
+                'newSwimlaneId': if CrossBoard then DestLane:=Value.AsString;
+              end;
+              Continue;
+            end;
         else Exit(400);
         end;
+        HasEdits:=True;
         Sql:=Sql+','+Key+'='+Literal;
       end;
     Sql:=Sql+' WHERE '+Scope+'; ';
+    if not CrossBoard and (Fields is TJSONObject) and
+      ((TJSONObject(Fields).Find('listId')<>nil) or (TJSONObject(Fields).Find('swimlaneId')<>nil)) then
+    begin
+      if DestList='' then
+      begin
+        Rows:=T.Db.Query('SELECT listId FROM cards WHERE '+Scope+';');
+        if Length(Rows)<>1 then begin Error:='Card not found'; Exit(404); end;
+        DestList:=Rows[0][0];
+      end;
+      MoveCode:=PlanCardMove(T,UserId,BoardId,Id,BoardId,DestLane,DestList,MoveReason,Error,MoveSql,MoveBefore);
+      if MoveCode<>200 then Exit(MoveCode);
+    end;
+    if CrossBoard then
+    begin
+      if (DestList='') or (DestLane='') or (Pos(#0,DestBoard+DestList+DestLane)>0) then
+      begin Error:='Invalid card move destination'; Exit(400); end;
+      if not BoardCanWrite(T.Db,UserId,DestBoard) then
+      begin Error:='Destination board access forbidden'; Exit(403); end;
+      if not ApiChildrenBelong(T.Db,DestBoard,DestLane,DestList,'','','','','') then
+      begin Error:='Invalid card move destination'; Exit(400); end;
+    end;
     Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,Id);
     FieldIds:=TStringList.Create;
     Before:=nil; After:=nil;
@@ -25145,16 +25191,25 @@ var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
           Sql:=Sql+Policy.Guard(Key)+'UPDATE card_custom_field_values SET value='+Literal+' WHERE '+Text+'; ';
         end;
       end;
-      ActivityId:=QuotedStr(NewId);
-      Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
-        'SELECT '+ActivityId+',''editCard'','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
-        ',''{}'' FROM cards WHERE '+Scope+'; ';
-      if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
-        ' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+') THEN 1 ELSE json(''Card revision changed'') END; '+Sql+'COMMIT;') then
+      if HasEdits or ((DestList='') and not CrossBoard) then
+      begin
+        ActivityId:=QuotedStr(NewId);
+        Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+          'SELECT '+ActivityId+',''editCard'','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
+          ',''{}'' FROM cards WHERE '+Scope+'; ';
+      end;
+      Sql:='SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+        ') THEN 1 ELSE json(''Card revision changed'') END; '+Sql;
+      if CrossBoard then
+        MoveCode:=MoveCardToAnotherBoard(T.Db,UserId,BoardId,Id,DestBoard,DestLane,DestList,MoveReason,Error,Sql)
+      else if T.Db.Exec('BEGIN IMMEDIATE; '+Sql+MoveSql+'COMMIT;') then MoveCode:=200
+      else MoveCode:=500;
+      if MoveCode<>200 then
       begin
         T.Db.Exec('ROLLBACK;');
         if ResourceRevision(T.Db,'cards',Id,Guard)<>Revision then
         begin Error:='Revision no longer matches'; Exit(412); end;
+        if CrossBoard then Exit(MoveCode);
         Error:='Could not edit card'; Exit(500);
       end;
       if Before<>nil then
@@ -25166,6 +25221,7 @@ var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
         except
           // History never fails the edit it records.
         end;
+      if MoveSql<>'' then RecordCardMove(T.Db,UserId,BoardId,Id,MoveBefore);
       Result:=200;
     finally Before.Free; After.Free; FieldIds.Free; Policy.Free; end;
   end;
@@ -25200,10 +25256,6 @@ begin
     finally Seen.Free; Reply.Free; end;
   finally Input.Free; end;
 end;
-
-function PlanCardMove(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList,Reason:string;
-  out Error,Sql:string;out Card:TWLRows):Integer; forward;
-procedure RecordCardMove(Db:TWLDb;const UserId,BoardId,CardId:string;const Card:TWLRows); forward;
 
 procedure ApiCardEdit(aRequest:TRequest; aResponse:TResponse);
 const DateFields:array[0..3] of string=('receivedAt','startAt','dueAt','endAt');
