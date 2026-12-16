@@ -2543,7 +2543,8 @@ begin
     ' AND c.deletedAt IS NULL';
   if CollectionTable(Db,'attachments',Raw,Tbl) then
     Result:=Result+' UNION ALL SELECT '+DocField('_id')+','+DocField('name')+','+DocField('type')+','+
-      DocField('size')+',NULL,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,'+DocField('userId')+'),'+
+      DocField('size')+',COALESCE('+DocField('uploadedAt')+','+DocField('uploadedAtOstrio')+','+
+      DocField('createdAt')+'),COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,'+DocField('userId')+'),'+
       'CASE WHEN '+DocField('_id')+'=c.coverId THEN 1 ELSE 0 END,json_array(json(_ferretdb_sjson),c.coverId,u.username,u.profile_json),'+
       'json(_ferretdb_sjson) FROM '+Tbl+' JOIN cards c ON c.id='+DocField('meta.cardId')+' AND c.boardId='+Q(A.BoardId)+
       ' LEFT JOIN users u ON u.id='+DocField('userId')+' WHERE c.id='+Q(A.CardId)+' AND c.deletedAt IS NULL AND '+
@@ -2566,7 +2567,7 @@ end;
 function RuleMailFiles(const T:TWLTenant;const Rows:TWLRows;Files:TJSONArray;out Manifest:string):Boolean;
 const MaxBytes=8*1024*1024;
   MimeChars=['A'..'Z','a'..'z','0'..'9','!','#','$','&','^','_','.','+','-'];
-var Row:TWLRow; Stream:TStream; GridDb:TWKDb; GridDoc:TJSONObject; Bytes,Name,Mime:string; Total,I,Separator:Integer; Stamp:TDateTime;
+var Row:TWLRow; Stream:TStream; GridDb:TWKDb; GridDoc:TJSONObject; Bytes,Name,Mime:string; Total,I,Separator:Integer; Stamp:TDateTime; Millis:Int64;
 begin
   Manifest:=''; Total:=0;
   if Length(Rows)>100 then Exit(False);
@@ -2606,7 +2607,12 @@ begin
       if Manifest='' then Manifest:='Attachments:';
       Manifest:=Manifest+#10+'File: '+Name+#10+'Size (bytes): '+IntToStr(Length(Bytes))+#10+'Type: '+Mime;
       if Row[6]='1' then Manifest:=Manifest+#10+'Cover: true';
-      if TryISO8601ToDate(Row[4],Stamp,True) then
+      if TryStrToInt64(Row[4],Millis) and (Millis>=-62135596800000) and (Millis<=253402300799999) then
+      begin
+        Stamp:=UnixToDateTime(Millis div 1000,True)+(Millis mod 1000)/MSecsPerDay;
+        Manifest:=Manifest+#10+'Uploaded: '+FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Stamp);
+      end
+      else if TryISO8601ToDate(Row[4],Stamp,True) then
         Manifest:=Manifest+#10+'Uploaded: '+FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Stamp);
       if Row[5]<>'' then Manifest:=Manifest+#10+'Uploaded by: '+Row[5];
     end;
