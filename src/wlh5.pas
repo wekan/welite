@@ -6949,7 +6949,7 @@ begin
   Result:=True;
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string):Integer;
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards:Boolean):Integer;
 var I,Slash:Integer;
     Provider,Origin,Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
     Doc,Credential,Fields,Source:TJSONObject;
@@ -7008,7 +7008,7 @@ begin
     Fields:=TJSONObject.Create(['syncRevision',NextRevision,'syncCredentialIncarnation',Lifetime]);
     try
       Source:=TJSONObject.Create(['type',Provider,'url',Origin,'projectKey',Project,
-        'enabled',Enabled='true','publicRepository',True,'createCards',True,'archiveCards',False]);
+        'enabled',Enabled='true','publicRepository',True,'createCards',CreateCards,'archiveCards',False]);
       Fields.Add('syncSource',Source);
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title','description']));
@@ -7130,7 +7130,7 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     Matches:TWLRows;
     Baseline,Snapshot,Conflicts,Reply:TJSONObject;
     Duplicates:TJSONArray;
-    Selected,Plan,People:Boolean;
+    Selected,Plan,People,CreateCards:Boolean;
     Provider,Origin,IssueUrl:string;
     ReleaseId,ReleaseSql,ReleaseTable,ReleaseRaw:string;
     DueMs,ClosedMs:Int64;
@@ -7205,6 +7205,7 @@ begin
       Doc.Get('archived',False) or ((Doc.Get('swimlaneId','')<>'') and (Doc.Get('swimlaneId','')<>Lane)) or
       not (Doc.Find('syncSource') is TJSONObject) then Exit(409);
     Source:=Doc.Objects['syncSource'];
+    CreateCards:=Source.Get('createCards',True);
     People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
     Plan:=GithubFieldSelected(Source,'releases') and (MilestoneId<>'');
     if (Source.Get('type','')<>Provider) or not Source.Get('publicRepository',False) or
@@ -7283,6 +7284,11 @@ begin
       ' AND archived=0) AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0);'))<>1 then Exit(409);
     Matches:=Db.Query('SELECT wl_plain(json(_ferretdb_sjson)) FROM '+CardsTable+' WHERE '+Scope+
       ' ORDER BY json_extract(_ferretdb_sjson,''$._id'');');
+    if (Length(Matches)=0) and not CreateCards and (Review='') and (Detach='') then
+    begin
+      Db.Exec('ROLLBACK;');
+      Exit(204);
+    end;
     if Length(Matches)>1 then
     begin
       Duplicates:=TJSONArray.Create;
@@ -11626,7 +11632,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
         Exit;
       end;
       with TJSONObject(Source) do
-        Result := '<span hidden class="js-sync-source" data-people="' +
+        Result := '<span hidden class="js-sync-source" data-create="' +
+          IfThen(Get('createCards',True),'true','false') + '" data-people="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'repositoryPeople'),'true','false') + '" data-releases="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'releases'),'true','false') + '" data-filter="' +
           HtmlAttr(Get('filterId','')) + '" data-public="' +
@@ -12685,6 +12692,7 @@ begin
         '<label>' + E(Words.Text('vcs-milestones','Milestones')) +
         ' #<input class="js-list-sync-filter-id" name="filterId" inputmode="numeric" maxlength="16" ' +
         'pattern="[1-9][0-9]{0,15}" placeholder="' + HtmlAttr(Words.Text('predicate-all','All')) + '"></label>' +
+        '<label><input name="createCards" type="checkbox"> ' + E(Words.Text('sync-preview-create','Create cards')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="repositoryPeople" name="people" type="checkbox"> ' +
         E(Words.Text('members','Members')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="releases" name="releases" type="checkbox"> ' +
@@ -17884,7 +17892,7 @@ begin
     case Key of
       'type','projectKey','url','filterId': if Item.JSONType<>jtString then Exit;
       'enabled': if Item.JSONType<>jtBoolean then Exit;
-      'createCards': if (Item.JSONType<>jtBoolean) or not Item.AsBoolean then Exit;
+      'createCards': if Item.JSONType<>jtBoolean then Exit;
       'archiveCards','issueDetails','writeBack','writeBackState':
         if (Item.JSONType<>jtBoolean) or Item.AsBoolean then Exit;
       'token': if (Item.JSONType<>jtNull) and ((Item.JSONType<>jtString) or (Item.AsString<>'')) then Exit;
@@ -17913,7 +17921,7 @@ begin
   if (Origin='') or not MatchStr(Config.Get('url',''),['',Origin]) then Exit;
   Result:=SaveGitHubSync(Db,UserId,BoardId,ListId,Revision,Config.Get('projectKey',''),
     Config.Get('filterId',''),IfThen(Config.Get('enabled',True),'true','false'),
-    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider);
+    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True));
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
@@ -21945,7 +21953,7 @@ begin
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'])
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false')
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if (Code=409) and (Error<>'') then
