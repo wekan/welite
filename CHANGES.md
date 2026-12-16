@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Checklist copies and History redo preserve the reset interval and last reset timestamp. The shared macOS WebKit test passed in Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f8ecce9fcfabd94f0fa06c00b056c93426082e5f). [Change](https://github.com/wekan/welite/commit/34513f2029ae6e31d37a5f7cd987310a4ea23e38).
+
 - The shared macOS WebKit regression verifies that restoring an older checklist move leaves the checklist and its items on their newer card and adds no History row. [Shared test](https://github.com/wekan/weddy/commit/69c71b53f1cee9dfac8c81125bbc57154a1a0a8e).
 
 - All 26 shared checklist History cases passed on macOS WebKit in both Weddy and WeLite, covering checklist and item edits, restore, undo and redo, creation, removal, copying and moves. The shared external-tool Export menu check also passed on both apps. [Shared test](https://github.com/wekan/weddy/commit/5396e881a9bf904989fcb94dad904aa8f14e0396).
