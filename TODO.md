@@ -238,8 +238,8 @@ so a WeKan link opens the same page in WeLite.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
   Extend repeat coverage beyond the current subject-length and memory budgets.
-  Cover deeper capture layouts or
-  alternation beyond the nested optional groups covered in CHANGES.md;
+  Cover deeper capture layouts and nested alternation beyond the optional
+  literal branches covered in CHANGES.md;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   extend Rules email composition to card details beyond the fields documented in CHANGES.md;
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore
