@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit coverage verifies that full WeKan board imports discard old checklist reset timestamps when the schedule is missing or unsupported. [Shared test](https://github.com/wekan/weddy/commit/f3cfa3ade5f770731064c8c6388f7fe60c051989).
+
 - Full WeKan board imports preserve checklist reset intervals and start the clock at import time. The shared macOS WebKit round trip passed in both Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/5f7525ac5c0061811460b1cb8284a58f3ee524ef).
 
 - Four shared macOS WebKit round trips passed in both apps, verifying that WeKan JSON and ZIP list and swimlane imports preserve checklist reset intervals and start a fresh reset clock. [Shared test](https://github.com/wekan/weddy/commit/3fef2c5201eeb835a43b3b3fcd7e4aa31bbacc4d).
