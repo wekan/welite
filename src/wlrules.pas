@@ -2287,14 +2287,19 @@ begin
     end;
   end;
 
-  for Field in Db.Query('SELECT (SELECT group_concat(text,'', '') FROM ('+
-    'SELECT CASE f.type WHEN ''true'' THEN ''true'' WHEN ''false'' THEN ''false'' ELSE f.value END AS text '+
-    'FROM json_each(j.value) f WHERE f.key IN (''name'',''icon'',''highlight'',''position'') '+
+  for Field in Db.Query('SELECT CASE collection.key WHEN ''stickers'' THEN ''Sticker'' ELSE ''Location'' END,'+
+    '(SELECT group_concat(text,'', '') FROM (SELECT CASE f.type WHEN ''true'' THEN ''true'' WHEN ''false'' THEN ''false'' ELSE f.value END AS text '+
+    'FROM json_each(CASE WHEN j.type=''object'' THEN j.value ELSE ''{}'' END) f '+
+    'WHERE ((collection.key=''stickers'' AND f.key IN (''name'',''icon'',''highlight'',''position'')) OR '+
+    '(collection.key=''locations'' AND f.key IN (''name'',''address'',''latitude'',''longitude''))) '+
     'AND f.type IN (''text'',''integer'',''real'',''true'',''false'') AND f.value<>'''' '+
-    'ORDER BY CASE f.key WHEN ''name'' THEN 1 WHEN ''icon'' THEN 2 WHEN ''highlight'' THEN 3 ELSE 4 END)) '+
-    'FROM cards c,json_each(c.extra_json,''$.stickers'') j WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
-    ' AND c.deletedAt IS NULL AND j.type=''object'' AND json_type(c.extra_json,''$.stickers'')=''array'' ORDER BY j.key;') do
-    Add('Sticker',Field[0]);
+    'ORDER BY CASE f.key WHEN ''name'' THEN 1 WHEN ''icon'' THEN 2 WHEN ''address'' THEN 2 '+
+    'WHEN ''highlight'' THEN 3 WHEN ''latitude'' THEN 3 ELSE 4 END)) '+
+    'FROM cards c,json_each(c.extra_json) collection,json_each(CASE WHEN collection.type=''array'' THEN collection.value ELSE ''[]'' END) j '+
+    'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL '+
+    'AND collection.key IN (''stickers'',''locations'') AND collection.type=''array'' AND j.type=''object'' '+
+    'ORDER BY collection.key DESC,j.key;') do
+    Add(Field[0],Field[1]);
   Result:=Result+RuleMailLocalDetails(Db,A,True)+RuleMailPlanning(Db,A);
 end;
 
