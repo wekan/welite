@@ -1614,6 +1614,8 @@ begin
     HtmlAttr(SharedSettingText(Db,'loginBackgroundColor'))+'"></label><label>'+
     E(Words.Text('custom-help-link-url','Custom Help link URL'))+'<input name="helpLink" value="'+
     HtmlAttr(SharedSettingText(Db,'customHelpLinkUrl'))+'"></label><label>'+
+    E(Words.Text('custom-legal-notice-link-url','Custom legal notice page URL'))+'<input name="legalNotice" value="'+
+    HtmlAttr(SharedSettingText(Db,'legalNotice'))+'"></label><label>'+
     E(Words.Text('custom-product-name','Custom Product Name'))+'<input name="productName" value="'+
     HtmlAttr(SharedSettingText(Db,'productName'))+'"></label><fieldset><legend>'+
     E(Words.Text('all-boards-hide','All Boards: Hide'))+'</legend><label><input type="checkbox" name="hideBoardActivities"'+
@@ -1818,7 +1820,7 @@ begin
           (Name <> 'cardFieldStates.blocked') and (Name <> 'cardFieldStates.classOfService') and
           (Name <> 'cardFieldStates.moscow') and (Name <> 'cardFieldStates.wsjf') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
-          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and (Name <> 'hideBoardActivitiesOnAllBoards') and (Name <> 'hideCardCounterList') and (Name <> 'hideBoardMemberList') and
+          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'legalNotice') and (Name <> 'productName') and (Name <> 'hideBoardActivitiesOnAllBoards') and (Name <> 'hideCardCounterList') and (Name <> 'hideBoardMemberList') and
           (Name <> 'customPrivateBoardDesc') and (Name <> 'customPublicBoardDesc') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
@@ -1826,7 +1828,7 @@ begin
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
-        else if (Name = 'customPrivateBoardDesc') or (Name = 'customPublicBoardDesc') or (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or (Name = 'customHelpLinkUrl') or (Name = 'productName') or
+        else if (Name = 'customPrivateBoardDesc') or (Name = 'customPublicBoardDesc') or (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or (Name = 'customHelpLinkUrl') or (Name = 'legalNotice') or (Name = 'productName') or
           (Name = 'customLoginLogoLinkUrl') or (Name = 'customTopLeftCornerLogoLinkUrl') or (Name = 'customTopLeftCornerLogoHeight') or
           (Name = 'customLoginLogoImageUrl') or (Name = 'customTopLeftCornerLogoImageUrl') then
         begin
@@ -2231,8 +2233,10 @@ begin
       SharedSettingOn(Db,'alwaysShowCodeAsText'));
 end;
 
-function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const ProductName:string = 'WeKan'): string;
+function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const ProductName:string = 'WeKan'; const LegalNotice:string = ''): string;
+var Link: string;
 begin
+  Link := Trim(LegalNotice);
   Result := '<div class="auth-layout"><div class="auth-dialog at-form">' +
     LinkLogo(IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="'+HtmlAttr(ProductName)+'">', ''), LogoLink) +
     IfThen(LoginTextHtml<>'','<section class="textBelowCustomLoginLogo"><div class="viewer">'+LoginTextHtml+'</div></section>','') +
@@ -2251,6 +2255,10 @@ begin
     '">&#128065;</button></div>' +
     '<button id="at-btn" class="at-btn submit primary" type="submit">' + E(Words.Text('log-in', 'Log In')) + '</button>' +
     '</form>' +
+    IfThen(StartsStr('https://',Link) or StartsStr('http://',Link),
+      '<p id="legalNoticeDiv"><span id="legalNoticeSpan">' + E(Words.Text('acceptance_of_our_legalNotice','By continuing, you accept our')) +
+      '</span> <a id="legalNoticeAtLink" href="' + HtmlAttr(Link) + '" target="_blank" rel="noopener noreferrer">' +
+      E(Words.Text('legalNotice','legal notice')) + '</a></p>', '') +
     '<p class="at-signup-link"><a class="js-sign-up" href="/sign-up">' + E(Words.Text('register', 'Register')) + '</a></p>' +
     '</div></div>';
 end;
@@ -21422,7 +21430,7 @@ begin
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
         SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'),
-          SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'),SiteProductName(T.Db)), '', SignInBackground(T.Db)));
+          SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'),SiteProductName(T.Db), SharedSettingText(T.Db,'legalNotice')), '', SignInBackground(T.Db)));
       Exit;
     end;
     if Path = '/register' then
@@ -21744,7 +21752,7 @@ begin
 end;
 
 procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Username: string);
-var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml, LogoLink, Background, ProductName: string;
+var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml, LogoLink, Background, ProductName, LegalNotice: string;
 begin
   Language := ViewerLanguage(nil, Default(TWLSession), Request);
   Logo := '';
@@ -21757,11 +21765,12 @@ begin
     LogoLink := SharedSettingText(T.Db,'customLoginLogoLinkUrl');
     Background := SignInBackground(T.Db);
     ProductName := SiteProductName(T.Db);
+    LegalNotice := SharedSettingText(T.Db,'legalNotice');
   end;
   Words := TWLTranslator.Create(Language);
   try
     SendPage(Response, 403, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink, ProductName), '', Background));
+      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink, ProductName, LegalNotice), '', Background));
   finally
     Words.Free;
   end;
