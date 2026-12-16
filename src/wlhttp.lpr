@@ -945,6 +945,7 @@ begin
   HTTPRouter.RegisterRoute('/admin/settings/announcement', rmPost, @Html5SaveAnnouncement);
   HTTPRouter.RegisterRoute('/admin/settings/card-details-width', rmPost, @Html5SaveCardDetailsDefaultWidth);
   HTTPRouter.RegisterRoute('/admin/settings/comment-editor-hint', rmPost, @Html5SaveCommentEditorHint);
+  HTTPRouter.RegisterRoute('/admin/settings/legal-notice', rmPost, @Html5SaveLegalNoticeAppearance);
   HTTPRouter.RegisterRoute('/admin/settings/support', rmPost, @Html5SaveSupportAppearance);
   HTTPRouter.RegisterRoute('/admin/settings/accessibility', rmPost, @Html5SaveAccessibility);
   HTTPRouter.RegisterRoute('/accessibility', rmGet, @Html5Accessibility);

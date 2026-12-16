@@ -91,6 +91,7 @@ procedure Html5SaveBoardCreation(Request: TRequest; Response: TResponse);
 procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
 procedure Html5SaveCardDetailsDefaultWidth(Request:TRequest; Response:TResponse);
 procedure Html5SaveCommentEditorHint(Request:TRequest; Response:TResponse);
+procedure Html5SaveLegalNoticeAppearance(Request:TRequest; Response:TResponse);
 procedure Html5SaveSupportAppearance(Request:TRequest; Response:TResponse);
 procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
 procedure Html5Accessibility(Request: TRequest; Response: TResponse);
@@ -1615,8 +1616,6 @@ begin
     HtmlAttr(SharedSettingText(Db,'loginBackgroundColor'))+'"></label><label>'+
     E(Words.Text('custom-help-link-url','Custom Help link URL'))+'<input name="helpLink" value="'+
     HtmlAttr(SharedSettingText(Db,'customHelpLinkUrl'))+'"></label><label>'+
-    E(Words.Text('custom-legal-notice-link-url','Custom legal notice page URL'))+'<input name="legalNotice" value="'+
-    HtmlAttr(SharedSettingText(Db,'legalNotice'))+'"></label><label>'+
     E(Words.Text('custom-product-name','Custom Product Name'))+'<input name="productName" value="'+
     HtmlAttr(SharedSettingText(Db,'productName'))+'"></label><fieldset><legend>'+
     E(Words.Text('all-boards-hide','All Boards: Hide'))+'</legend><label><input type="checkbox" name="hideBoardActivities"'+
@@ -1645,6 +1644,10 @@ begin
       '<label><input type="checkbox" name="privateOnly"' + IfThen(PrivateBoardsOnly(Db), ' checked', '') + '> ' +
       E(Words.Text('tableVisibilityMode-allowPrivateOnly', 'Boards visibility: Allow private boards only')) + '</label>' +
       '<button type="submit">' + E(Words.Text('save', 'Save')) + '</button></form>';
+  Result := Result + '<form class="admin-legal-notice" method="post" action="/admin/settings/legal-notice"><label>' +
+    E(Words.Text('custom-legal-notice-link-url','Custom legal notice page URL')) + '<input name="legalNotice" value="' +
+    HtmlAttr(SharedSettingText(Db,'legalNotice')) + '"></label><button type="submit">' +
+    E(Words.Text('save','Save')) + '</button></form>';
   Result := Result + '<form class="js-admin-support" method="post" action="/admin/settings/support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
     IfThen(SharedSettingOn(Db,'supportPageEnabled'),' checked','')+'> '+
@@ -21847,6 +21850,33 @@ begin
         Settings.Free;
         Fields.Free;
       end;
+    end;
+  end;
+  Response.SendContent;
+end;
+
+procedure Html5SaveLegalNoticeAppearance(Request:TRequest; Response:TResponse);
+var T: TWLTenant; S: TWLSession; Fields, Settings: TJSONObject;
+begin
+  Response.Code := 404;
+  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  begin
+    Response.Code := 500;
+    Fields := TJSONObject.Create;
+    Settings := nil;
+    try
+      try
+        Settings := TJSONObject(GetJSON(SharedFirstDocument(T.Db,'settings')));
+        Fields.Add('legalNotice', Trim(Request.ContentFields.Values['legalNotice']));
+        if SaveSettingsFields(T.Db, Settings.Get('_id',''), Fields) then
+        begin
+          Response.Code := 303;
+          Response.Location := '/admin/settings/appearance';
+        end;
+      except Response.Code := 500; end;
+    finally
+      Settings.Free;
+      Fields.Free;
     end;
   end;
   Response.SendContent;
