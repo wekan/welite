@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email revalidates the attachment list and its metadata inside the queue transaction. The SQLite check rejected renames, cover changes, deletions and additions after the initial read, and the shared WebKit SMTP test delivered an unchanged file. [Change](https://github.com/wekan/welite/commit/ce87862fb42fe1df53881fde7f5c7fe378a1f0df).
+
 - Rules email details include the source card’s filesystem attachments. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines filesystem attachment labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/8a53bf60afe6c00bb74785d2d4e1e5ff80c890fc). [Change](https://github.com/wekan/welite/commit/79e4e7fa0bb6799a48b26c1e41c50a1a2747af19).
 
 - Rules email details include the source card’s active text notes. The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines source card text note labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/2ca008fbfd415f90b5e73cec34cc5cc78eb01b5c). [Change](https://github.com/wekan/welite/commit/48cf811df565c94000c9cccc377890267c266012).
