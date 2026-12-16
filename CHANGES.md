@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Eleven shared macOS WebKit tests passed on Weddy and WeLite. They cover tray notifications for HTML5 label changes, HTML5 and REST card membership, REST assignees, checklist and item changes, HTML5 and REST comment creation, editing and deletion, and HTML5 attachment upload and REST deletion. Comment notifications retain the saved text, and attachment notifications retain the filename. [Shared tests](https://github.com/wekan/weddy/blob/fa827e9e1d02107b9acd2daea31f028fa5661ef8/tests/wekan/weddy-specs/container-creation-notifications.e2e.js#L318).
+
 - Board creation through HTML5 and REST records one activity without notifying the creator. REST member additions and removals notify board watchers once per change, name the affected member, and exclude the author. Both shared macOS WebKit tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/blob/a645a2766bb79802c1c798bf81c7177717bbf394/tests/wekan/weddy-specs/container-creation-notifications.e2e.js).
 
 - Deleting a list or swimlane through REST sends one tray notification to the board watcher, excludes the author, and retains the deleted title in the notification drawer. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/blob/a645a2766bb79802c1c798bf81c7177717bbf394/tests/wekan/weddy-specs/container-creation-notifications.e2e.js).
