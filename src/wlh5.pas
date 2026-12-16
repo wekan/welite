@@ -6958,6 +6958,22 @@ begin
   Result:=True;
 end;
 
+// Match the exact outgoing version, including the list lifetime. Never
+// remove another save's staged credential or a legacy row by list ID alone.
+function RemoveSyncCredentialSql(Db:TWLDb; const ListId,Revision,ListsTable:string):string;
+var Raw,Tbl:string;
+begin
+  Result:='';
+  if (Revision='') or not CollectionTable(Db,'listSyncCredentials',Raw,Tbl) then Exit;
+  Result:='DELETE FROM '+Tbl+' AS c WHERE json_extract(c._ferretdb_sjson,''$._id'')='+QuotedStr(Revision)+
+    ' AND json_extract(c._ferretdb_sjson,''$.configurationId'')='+QuotedStr(Revision)+
+    ' AND json_extract(c._ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
+    ' AND EXISTS(SELECT 1 FROM '+ListsTable+' AS l WHERE json_extract(l._ferretdb_sjson,''$._id'')='+QuotedStr(ListId)+
+    ' AND ((json_type(c._ferretdb_sjson,''$.incarnation'') IS NULL AND json_type(l._ferretdb_sjson,''$.syncCredentialIncarnation'') IS NULL)'+
+    ' OR (json_extract(c._ferretdb_sjson,''$.incarnation'')=json_extract(l._ferretdb_sjson,''$.syncCredentialIncarnation'')'+
+    ' AND json_type(c._ferretdb_sjson,''$.incarnation'')=''text'' AND json_extract(c._ferretdb_sjson,''$.incarnation'')<>'''')));';
+end;
+
 function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards:Boolean; Token,Username:string; FromMethod:Boolean):Integer;
 var I,Slash:Integer;
     Provider,Origin,Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
@@ -7056,6 +7072,8 @@ begin
     Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(ListId)+
       ' AND wl_plain(json(_ferretdb_sjson))='+QuotedStr(Raw);
     if (UpdateSql='') or (InsertSql='') then Exit(409);
+    if Assigned(Existing) then
+      UpdateSql:=RemoveSyncCredentialSql(Db,ListId,Revision,TableName)+UpdateSql;
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+
       ' WHERE '+Scope+') AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
       ' AND archived=0) THEN 1 ELSE json(''List changed'') END; '+InsertSql+UpdateSql+'COMMIT;') then
@@ -7476,16 +7494,22 @@ begin
     ' AND json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId);
   Patch:='wl_sjson(json_set(json_remove(wl_plain(json(_ferretdb_sjson)),''$.syncSource''),'+
     '''$.syncRevision'','+QuotedStr(NextRevision)+'),json(_ferretdb_sjson),''{}'')';
-  if not Db.Exec('UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Target)+
+  if not Db.Exec('BEGIN IMMEDIATE; UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Target)+
     ')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END WHERE '+Scope+
     ' AND json_extract(_ferretdb_sjson,''$.syncRevision'')='+QuotedStr(Revision)+
     ' AND json_type(_ferretdb_sjson,''$.syncSource.type'')=''text'''+
     ' AND COALESCE(json_extract(_ferretdb_sjson,''$.archived''),0)=0'+
-    ' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0);') then Exit(500);
-  Rows:=Db.Query('SELECT 1 FROM '+TableName+' WHERE '+Scope+
+    ' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0);') then
+  begin Db.Exec('ROLLBACK;'); Exit(500); end;
+  try
+    Rows:=Db.Query('SELECT 1 FROM '+TableName+' WHERE '+Scope+
     ' AND json_extract(_ferretdb_sjson,''$.syncRevision'')='+QuotedStr(NextRevision)+';');
-  if Length(Rows)<>1 then Exit(409);
-  Result:=204;
+    if Length(Rows)<>1 then Exit(409);
+    if not Db.Exec(RemoveSyncCredentialSql(Db,ListId,Revision,TableName)+'COMMIT;') then Exit(500);
+    Result:=204;
+  finally
+    if Result<>204 then Db.Exec('ROLLBACK;');
+  end;
 end;
 
 function MinicardForecastBadge(Db: TWLDb; Words: TWLTranslator;
