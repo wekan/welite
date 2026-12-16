@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Laidiena burndown diagramma",
   "report-remaining": "Atlicis",
   "report-projected-finish": "Prognozētā pabeigšana",
+  "board-view-time-in-list": "Laiks sarakstā",
+  "report-median-days": "Mediāna (dienas)",
+  "flow-p85": "Posma 85. procentile (dienas)",
   "report-share": "Daļa %"
 }

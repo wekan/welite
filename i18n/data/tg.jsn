@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Бёрндауни нашр",
   "report-remaining": "Боқимонда",
   "report-projected-finish": "Анҷоми пешбинишуда",
+  "board-view-time-in-list": "Вақт дар рӯйхат",
+  "report-median-days": "Медиана (рӯз)",
+  "flow-p85": "Рӯйхат — P85 (рӯз)",
   "report-share": "Ҳисса %"
 }

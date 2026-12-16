@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Шығарылым бёрндауны",
   "report-remaining": "Қалғаны",
   "report-projected-finish": "Болжамды аяқталуы",
+  "board-view-time-in-list": "Тізімдегі уақыт",
+  "report-median-days": "Медиана (күн)",
+  "flow-p85": "Тізім — P85 (күн)",
   "report-share": "Үлес %"
 }

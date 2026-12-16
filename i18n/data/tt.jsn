@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Чыгарылыш бёрндауны",
   "report-remaining": "Калган",
   "report-projected-finish": "Фаразланган тәмамлану",
+  "board-view-time-in-list": "Исемлектәге вакыт",
+  "report-median-days": "Медиана (көннәр)",
+  "flow-p85": "Этапның 85 нче процентиле (көннәр)",
   "report-share": "Өлеш %"
 }

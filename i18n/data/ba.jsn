@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Сығарылыш бёрндауны",
   "report-remaining": "Ҡалған",
   "report-projected-finish": "Фаразланған тамамлау",
+  "board-view-time-in-list": "Исемлектәге ваҡыт",
+  "report-median-days": "Медиана (көн)",
+  "flow-p85": "Исемлек — P85 (көн)",
   "report-share": "Өлөш %"
 }

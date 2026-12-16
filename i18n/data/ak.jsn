@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Nea wɔayi adi Burndown nhwɛso",
   "report-remaining": "Nea aka",
   "report-projected-finish": "Bere a ɛbɛwie",
+  "board-view-time-in-list": "Bere wɔ Din a wɔahyehyɛ mu",
+  "report-median-days": "Mfinimfini (nna)",
+  "flow-p85": "Ɔfã no ɔha mu 85 gyinabea (nna)",
   "report-share": "Kyɛfa %"
 }

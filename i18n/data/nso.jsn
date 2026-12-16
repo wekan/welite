@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown setšhwantšho sa tokollo",
   "report-remaining": "Tše di šetšego",
   "report-projected-finish": "Phetho ye e letetšwego",
+  "board-view-time-in-list": "Nako lelokelelong",
+  "report-median-days": "Magareng (matšatši)",
+  "flow-p85": "Lelokelelo — P85 (matšatši)",
   "report-share": "Seabe %"
 }

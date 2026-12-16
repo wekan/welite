@@ -1123,9 +1123,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..21] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..22] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8155,6 +8155,7 @@ begin
 end;
 
 function BoardReleaseBurndown(Db:TWLDb; const BoardId:string):TWLRows; forward;
+function BoardTimeInList(Db:TWLDb; const BoardId:string):TWLRows; forward;
 
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
 var Value, Tail:string;
@@ -8165,6 +8166,7 @@ begin
       'FROM cards p JOIN cards c ON c.parentId=p.id AND c.boardId=p.boardId AND c.deletedAt IS NULL '+
       'WHERE p.boardId='+QuotedStr(BoardId)+' AND p.deletedAt IS NULL GROUP BY p.id,p.title) '+
       'SELECT title,total,done,total-done,round(100.0*done/total,1) AS percent FROM progress ORDER BY percent,id;'));
+  if Chart='timeInList' then Exit(BoardTimeInList(Db,BoardId));
   if Chart='releaseBurndown' then Exit(BoardReleaseBurndown(Db,BoardId));
   if Chart='dependencyMap' then Exit(BoardDependencyRows(Db,BoardId));
   Value:='SUM(created-resolved) OVER (ORDER BY week)+initial';
@@ -8212,7 +8214,8 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='releaseBurndown' then Result:=TWLRow.Create('scrum-release','cards','done','report-remaining','report-projected-finish')
+  if Chart='timeInList' then Result:=TWLRow.Create('list','cards','report-median-days','flow-p85')
+  else if Chart='releaseBurndown' then Result:=TWLRow.Create('scrum-release','cards','done','report-remaining','report-projected-finish')
   else if Chart='dependencyMap' then Result:=TWLRow.Create('card','dependency-type','report-depends-on','status','report-blocked-chain')
   else if Chart='epicProgress' then Result:=TWLRow.Create('card','subtasks','done','open','progress')
   else if Chart='averageAge' then Result:=TWLRow.Create('week','open','report-average-age')
@@ -8257,6 +8260,7 @@ begin
     if View='epic-progress' then Chart:='epicProgress';
     if View='dependency-map' then Chart:='dependencyMap';
     if View='release-burndown' then Chart:='releaseBurndown';
+    if View='time-in-list' then Chart:='timeInList';
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8266,13 +8270,13 @@ begin
     end
     else Rows:=BoardFlowRows(Db,BoardId,Chart);
     First:=Max(0,Length(Rows)-24);
-    if Chart='releaseBurndown' then First:=0;
+    if MatchStr(Chart,['releaseBurndown','timeInList']) then First:=0;
     if MatchStr(Chart,['epicProgress','dependencyMap']) then
     begin
       Column:=4;
       First:=0;
     end
-    else if Chart='averageAge' then Column:=2
+    else if MatchStr(Chart,['averageAge','timeInList']) then Column:=2
     else if not MatchStr(Chart,['throughputRun','dueDatePerformance']) then Column:=3;
   end;
   Heatmap:=Chart='activityHeatmap';
@@ -8286,7 +8290,7 @@ begin
   if Length(Rows)>0 then
   begin
     Last:=Min(High(Rows),First+23);
-    if MatchStr(Chart,['dependencyMap','releaseBurndown']) then Last:=High(Rows);
+    if MatchStr(Chart,['dependencyMap','releaseBurndown','timeInList']) then Last:=High(Rows);
     Scale:=1;
     Fmt:=DefaultFormatSettings;
     Fmt.DecimalSeparator:='.';
@@ -8450,6 +8454,40 @@ begin
   if TableName='' then Exit;
   Result:=Db.Query('SELECT json_extract('+ColumnName+',''$._id''), json_extract('+ColumnName+
     ',''$.name''), json_extract('+ColumnName+',''$.state'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId));
+end;
+
+function BoardTimeInList(Db:TWLDb; const BoardId:string):TWLRows;
+var TableName, Doc, History, Scope:string;
+begin
+  Scope:=QuotedStr(BoardId);
+  TableName:=ScrumRecordTable(Db,'changeHistory','_wl_change_history',Doc);
+  History:='SELECT NULL AS cardId,NULL AS id,NULL AS at,NULL AS oldList,NULL AS newList WHERE 0';
+  if TableName<>'' then
+    History:='SELECT json_extract('+Doc+',''$.entityId'') AS cardId,json_extract('+Doc+',''$._id'') AS id,'+
+      'CASE WHEN json_type('+Doc+',''$.createdAt'') IN (''integer'',''real'') '+
+      'THEN julianday(json_extract('+Doc+',''$.createdAt'')/1000.0,''unixepoch'') '+
+      'ELSE julianday(json_extract('+Doc+',''$.createdAt'')) END AS at,'+
+      'json_extract('+Doc+',''$.previousContent.listId'') AS oldList,json_extract('+Doc+',''$.newContent.listId'') AS newList '+
+      'FROM '+TableName+' WHERE json_extract('+Doc+',''$.boardId'')='+Scope+
+      ' AND json_extract('+Doc+',''$.entityType'')=''card'' AND json_extract('+Doc+',''$.group'')=''position'' '+
+      'AND json_type('+Doc+',''$.newContent.listId'')=''text''';
+  Result:=Db.Query('WITH scope AS (SELECT id,listId,julianday(createdAt) AS start,'+
+    'COALESCE(julianday(endAt),julianday(archivedAt),julianday(''now'')) AS finish '+
+    'FROM cards WHERE boardId='+Scope+' AND deletedAt IS NULL), history AS ('+History+'), '+
+    'moves AS (SELECT cardId,at,oldList,newList,row_number() OVER w AS n,lead(at) OVER w AS nextAt '+
+    'FROM history WHERE at IS NOT NULL WINDOW w AS (PARTITION BY cardId ORDER BY at,id)), '+
+    'spans AS (SELECT CASE WHEN m.n IS NULL THEN s.listId ELSE m.oldList END AS listId, '+
+    'COALESCE(m.at,s.finish)-s.start AS duration FROM scope s LEFT JOIN moves m ON m.cardId=s.id AND m.n=1 '+
+    'UNION ALL SELECT m.newList,COALESCE(m.nextAt,s.finish)-m.at FROM moves m JOIN scope s ON s.id=m.cardId), '+
+    'ranked AS (SELECT listId,duration,row_number() OVER (PARTITION BY listId ORDER BY duration)-1 AS rank,'+
+    'count(*) OVER (PARTITION BY listId) AS samples FROM spans WHERE duration>0), '+
+    'targets AS (SELECT *, (samples-1)*0.5 AS mid,(samples-1)*0.85 AS p85 FROM ranked), '+
+    'stats AS (SELECT listId,max(samples) AS samples,'+
+    'round(sum(max(0,1-abs(rank-mid))*duration),1) AS median,'+
+    'round(sum(max(0,1-abs(rank-p85))*duration),1) AS tail FROM targets GROUP BY listId) '+
+    'SELECT l.title,COALESCE(samples,0),COALESCE(median,0),COALESCE(tail,0) FROM lists l '+
+    'LEFT JOIN stats ON stats.listId=l.id WHERE l.boardId='+Scope+
+    ' AND COALESCE(l.archived,0)=0 AND l.deletedAt IS NULL ORDER BY l.sort,l.id;');
 end;
 
 function BoardReleaseBurndown(Db:TWLDb; const BoardId:string):TWLRows;
@@ -10392,7 +10430,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..21] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3,3,3,2,3,3,2);
+  const GroupOf:array[0..22] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3,3,3,2,3,3,2,3);
     GroupKeys:array[0..3] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum','board-view-group-overview');
     GroupLabels:array[0..3] of string=('Board','Calendar and time','Scrum','Overview');
   var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries:string; I,Group:Integer;
@@ -10526,7 +10564,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11363,7 +11401,10 @@ begin
       IfThen(FlowView and (SelectedView='dependency-map'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-release-burndown-view" href="'+ViewLink('release-burndown')+
       '"><i class="fa fa-flag"></i> '+E(Words.Text('board-view-release-burndown','Release Burndown'))+
-      IfThen(FlowView and (SelectedView='release-burndown'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='release-burndown'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-time-in-list-view" href="'+ViewLink('time-in-list')+
+      '"><i class="fa fa-hourglass-o"></i> '+E(Words.Text('board-view-time-in-list','Time in List'))+
+      IfThen(FlowView and (SelectedView='time-in-list'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

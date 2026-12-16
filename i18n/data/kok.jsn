@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "प्रकाशन बर्नडाउन",
   "report-remaining": "उरिल्लें",
   "report-projected-finish": "अदमासी सोंपप",
+  "board-view-time-in-list": "वळेरेंतलो वेळ",
+  "report-median-days": "मध्यक (दीस)",
+  "flow-p85": "वळेरी — P85 (दीस)",
   "report-share": "वांटो %"
 }

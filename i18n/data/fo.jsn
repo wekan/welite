@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Útgávu-burndown",
   "report-remaining": "Eftir",
   "report-projected-finish": "Væntað liðugt",
+  "board-view-time-in-list": "Tíð í lista",
+  "report-median-days": "Miðgildi (dagar)",
+  "flow-p85": "Listi — P85 (dagar)",
   "report-share": "Partur %"
 }

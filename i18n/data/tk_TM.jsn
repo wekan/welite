@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Neşiriň Burndown diagrammasy",
   "report-remaining": "Galan",
   "report-projected-finish": "Çaklanýan tamamlanyş",
+  "board-view-time-in-list": "Sanawdaky wagt",
+  "report-median-days": "Mediana (günler)",
+  "flow-p85": "Sanaw — P85 (günler)",
   "report-share": "Paý %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "برن‌داون انتشار",
   "report-remaining": "باقی‌مانده",
   "report-projected-finish": "پایان پیش‌بینی‌شده",
+  "board-view-time-in-list": "زمان در لیست",
+  "report-median-days": "میانه (روز)",
+  "flow-p85": "لیست — P85 (روزها)",
   "report-share": "سهم %"
 }

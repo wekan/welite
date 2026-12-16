@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown de lanzamiento",
   "report-remaining": "Restant",
   "report-projected-finish": "Fin prevista",
+  "board-view-time-in-list": "Tiempo en a lista",
+  "report-median-days": "Mediana (días)",
+  "flow-p85": "Lista — P85 (días)",
   "report-share": "Parte %"
 }

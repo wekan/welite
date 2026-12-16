@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "ᓴᖅᑭᑎᑕᐅᔪᖅ ᐳᕐᓐᑖᐅᓐ",
   "report-remaining": "ᐃᓱᓕᑦᑎᑕᐅᓂᒃᓴᖏᑦ",
   "report-projected-finish": "ᐃᓱᓕᑦᑎᓂᒃᓴᖅ ᓇᓚᐅᑦᑖᖅᑕᐅᔪᖅ",
+  "board-view-time-in-list": "ᐱᓯᖓ ᑎᑎᖅᑲᓕᐊᕐᒥ",
+  "report-median-days": "ᕿᑎᐊ (ᐅᓪᓗᑦ)",
+  "flow-p85": "ᑎᑎᖅᑲᓕᐊᖅ — P85 (ᐅᓪᓗᑦ)",
   "report-share": "ᐃᓚᖓ %"
 }

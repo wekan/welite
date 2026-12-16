@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown jaantus gadhiifamaa",
   "report-remaining": "Kan hafe",
   "report-projected-finish": "Xumura tilmaamame",
+  "board-view-time-in-list": "Yeroo tarree keessa",
+  "report-median-days": "Giddu-galeessa (guyyaa)",
+  "flow-p85": "Tarree — P85 (guyyoota)",
   "report-share": "Qooda %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "אַרויסגאַבע באָרנדאַון",
   "report-remaining": "פֿאַרבליבן",
   "report-projected-finish": "געריכטער סוף",
+  "board-view-time-in-list": "צײַט אין רשימה",
+  "report-median-days": "מעדיאַן (טעג)",
+  "flow-p85": "רשימה — P85 (טעג)",
   "report-share": "חלק %"
 }

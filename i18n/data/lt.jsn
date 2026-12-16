@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Leidimo burndown diagrama",
   "report-remaining": "Liko",
   "report-projected-finish": "Numatoma pabaiga",
+  "board-view-time-in-list": "Laikas sąraše",
+  "report-median-days": "Mediana (dienos)",
+  "flow-p85": "Sąrašas — P85 (dienų)",
   "report-share": "Dalis %"
 }

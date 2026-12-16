@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Biểu đồ Burndown bản phát hành",
   "report-remaining": "Còn lại",
   "report-projected-finish": "Dự kiến hoàn thành",
+  "board-view-time-in-list": "Thời gian trong danh sách",
+  "report-median-days": "Trung vị (ngày)",
+  "flow-p85": "Danh sách — P85 (ngày)",
   "report-share": "Tỷ lệ %"
 }

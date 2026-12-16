@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown grafik vèsyon",
   "report-remaining": "Rete",
   "report-projected-finish": "Fen prevwa",
+  "board-view-time-in-list": "Tan nan lis",
+  "report-median-days": "Medyàn (jou)",
+  "flow-p85": "Valè ki depase 85% sejou istorik etap la (jou)",
   "report-share": "Pòsyon %"
 }

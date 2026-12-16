@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "نەشرنىڭ بۆرن داۋنى",
   "report-remaining": "قالغىنى",
   "report-projected-finish": "مۆلچەرلەنگەن تاماملىنىش",
+  "board-view-time-in-list": "تىزىملىكتىكى ۋاقىت",
+  "report-median-days": "ئوتتۇرا قىممەت (كۈن)",
+  "flow-p85": "تىزىملىك — P85 (كۈن)",
   "report-share": "ئۈلۈش %"
 }

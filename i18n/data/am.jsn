@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "የልቀት በርንዳውን",
   "report-remaining": "የቀረ",
   "report-projected-finish": "የሚጠበቅ ማጠናቀቂያ",
+  "board-view-time-in-list": "በዝርዝር ውስጥ ያለ ጊዜ",
+  "report-median-days": "መካከለኛ (ቀናት)",
+  "flow-p85": "ዝርዝር — P85 (ቀናት)",
   "report-share": "ድርሻ %"
 }

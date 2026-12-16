@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Udgivelses-burndown",
   "report-remaining": "Tilbage",
   "report-projected-finish": "Forventet afslutning",
+  "board-view-time-in-list": "Tid i liste",
+  "report-median-days": "Median (dage)",
+  "flow-p85": "Liste — P85 (dage)",
   "report-share": "Andel %"
 }

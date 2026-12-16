@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "ریلیز قالگن ایش‌لر گرافیگی",
   "report-remaining": "قالگنی",
   "report-projected-finish": "کوتیلگن تمام‌لنیش",
+  "board-view-time-in-list": "رۉیختده‌گی وقت",
+  "report-median-days": "مدیانه (کونلر)",
+  "flow-p85": "رۉیخت — P85 (کونلر)",
   "report-share": "اولوش %"
 }

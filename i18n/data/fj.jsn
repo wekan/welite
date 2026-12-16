@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown itaba ni Tabaki",
   "report-remaining": "Ka e vo",
   "report-projected-finish": "Vakaoti e namaki",
+  "board-view-time-in-list": "Gauna ena Lisi",
+  "report-median-days": "Loma (siga)",
+  "flow-p85": "Lisi — P85 (siga)",
   "report-share": "Tiki %"
 }

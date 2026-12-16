@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "เบิร์นดาวน์ของรุ่นเผยแพร่",
   "report-remaining": "คงเหลือ",
   "report-projected-finish": "คาดว่าจะเสร็จ",
+  "board-view-time-in-list": "เวลาในรายการ",
+  "report-median-days": "ค่ามัธยฐาน (วัน)",
+  "flow-p85": "รายการ — P85 (วัน)",
   "report-share": "สัดส่วน %"
 }

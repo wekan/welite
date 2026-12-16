@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown ishadi ra ku humesiwa",
   "report-remaining": "Leswi saleke",
   "report-projected-finish": "Ku hela loku languteriweke",
+  "board-view-time-in-list": "Nkarhi eka nxaxamelo",
+  "report-median-days": "Exikarhi (masiku)",
+  "flow-p85": "Nxaxamelo — P85 (masiku)",
   "report-share": "Xiphemu %"
 }

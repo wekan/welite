@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "リリースバーンダウン",
   "report-remaining": "残り",
   "report-projected-finish": "完了予測",
+  "board-view-time-in-list": "リスト滞在時間",
+  "report-median-days": "中央値（日）",
+  "flow-p85": "リスト — P85 (日)",
   "report-share": "割合 %"
 }

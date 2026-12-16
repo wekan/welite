@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Julkaisun burndown",
   "report-remaining": "Jäljellä",
   "report-projected-finish": "Arvioitu valmistuminen",
+  "board-view-time-in-list": "Aika listalla",
+  "report-median-days": "Mediaani (päivää)",
+  "flow-p85": "Työvaiheen 85. prosenttipiste (päivää)",
   "report-share": "Osuus %"
 }

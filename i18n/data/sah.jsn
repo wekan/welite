@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Таһаарыы бёрндауна",
   "report-remaining": "Хаалбыт",
   "report-projected-finish": "Бүтүү сабаҕалааһына",
+  "board-view-time-in-list": "Испииһэккэ кэм",
+  "report-median-days": "Медиана (хонук)",
+  "flow-p85": "Испииһэк — P85 (хонук)",
   "report-share": "Өлүүтэ %"
 }

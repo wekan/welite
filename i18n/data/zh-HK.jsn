@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "發行版本燃盡圖",
   "report-remaining": "剩餘",
   "report-projected-finish": "預計完成",
+  "board-view-time-in-list": "清單停留時間",
+  "report-median-days": "中位數（天）",
+  "flow-p85": "清單 — P85 (天)",
   "report-share": "佔比 %"
 }

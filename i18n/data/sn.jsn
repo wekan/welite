@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Chati yebasa rasara pakuburitswa",
   "report-remaining": "Zvasara",
   "report-projected-finish": "Kupedzisa kunotarisirwa",
+  "board-view-time-in-list": "Nguva murondedzero",
+  "report-median-days": "Pakati (mazuva)",
+  "flow-p85": "Rondedzero — P85 (mazuva)",
   "report-share": "Chikamu %"
 }

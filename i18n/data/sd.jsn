@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "رليز برن ڊائون",
   "report-remaining": "باقي",
   "report-projected-finish": "متوقع پڄاڻي",
+  "board-view-time-in-list": "فهرست ۾ وقت",
+  "report-median-days": "وچين (ڏينهن)",
+  "flow-p85": "فهرست — P85 (ڏينهن)",
   "report-share": "حصو %"
 }

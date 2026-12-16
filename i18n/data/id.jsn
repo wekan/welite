@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown Rilis",
   "report-remaining": "Sisa",
   "report-projected-finish": "Perkiraan selesai",
+  "board-view-time-in-list": "Waktu di Daftar",
+  "report-median-days": "Median (hari)",
+  "flow-p85": "Persentil ke-85 tahap (hari)",
   "report-share": "Porsi %"
 }

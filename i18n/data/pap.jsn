@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown gráfiko di vershon",
   "report-remaining": "Ta keda",
   "report-projected-finish": "Fin proyektá",
+  "board-view-time-in-list": "Tempu den lista",
+  "report-median-days": "Mediana (dia)",
+  "flow-p85": "Lista — P85 (dianan)",
   "report-share": "Porshon %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown del llanzamientu",
   "report-remaining": "Restante",
   "report-projected-finish": "Fin prevista",
+  "board-view-time-in-list": "Tiempu na llista",
+  "report-median-days": "Mediana (díes)",
+  "flow-p85": "Lista — P85 (días)",
   "report-share": "Parte %"
 }

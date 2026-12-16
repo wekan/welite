@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown-grafiek van uitgave",
   "report-remaining": "Resterend",
   "report-projected-finish": "Verwachte afronding",
+  "board-view-time-in-list": "Tijd in lijst",
+  "report-median-days": "Mediaan (dagen)",
+  "flow-p85": "Lijst — P85 (dagen)",
   "report-share": "Aandeel %"
 }

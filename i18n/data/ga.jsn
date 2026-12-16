@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown cairt eisiúna",
   "report-remaining": "Fágtha",
   "report-projected-finish": "Críoch réamh-mheasta",
+  "board-view-time-in-list": "Am sa liosta",
+  "report-median-days": "Airmheán (laethanta)",
+  "flow-p85": "85ú peircintíl na céime (laethanta)",
   "report-share": "Sciar %"
 }

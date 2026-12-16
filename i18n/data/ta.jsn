@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "வெளியீட்டு பர்ன்டவுன்",
   "report-remaining": "மீதமுள்ளவை",
   "report-projected-finish": "கணிக்கப்பட்ட முடிவு",
+  "board-view-time-in-list": "பட்டியலில் உள்ள நேரம்",
+  "report-median-days": "இடைநிலை (நாள்கள்)",
+  "flow-p85": "பட்டியல் — P85 (நாள்கள்)",
   "report-share": "பங்கு %"
 }

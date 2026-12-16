@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Gràfego burndown del rilascio",
   "report-remaining": "Restante",
   "report-projected-finish": "Fine prevista",
+  "board-view-time-in-list": "Tenpo inte ła lista",
+  "report-median-days": "Mediana (zorni)",
+  "flow-p85": "85° percentil de la fase (zorni)",
   "report-share": "Parte %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown έκδοσης",
   "report-remaining": "Απομένουν",
   "report-projected-finish": "Προβλεπόμενη ολοκλήρωση",
+  "board-view-time-in-list": "Χρόνος στη λίστα",
+  "report-median-days": "Διάμεσος (ημέρες)",
+  "flow-p85": "Λίστα — P85 (ημέρες)",
   "report-share": "Μερίδιο %"
 }

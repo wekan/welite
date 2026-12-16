@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown di avanzamentu dâ virsioni",
   "report-remaining": "Ristanti",
   "report-projected-finish": "Fini prividuta",
+  "board-view-time-in-list": "Tempu ntâ lista",
+  "report-median-days": "Midiana (jorna)",
+  "flow-p85": "Lista — P85 (jorna)",
   "report-share": "Parti %"
 }

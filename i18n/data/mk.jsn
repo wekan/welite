@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Графикон на преостанатата работа за издание",
   "report-remaining": "Преостанато",
   "report-projected-finish": "Предвиден крај",
+  "board-view-time-in-list": "Време во списокот",
+  "report-median-days": "Медијана (денови)",
+  "flow-p85": "Список — P85 (дни)",
   "report-share": "Удел %"
 }

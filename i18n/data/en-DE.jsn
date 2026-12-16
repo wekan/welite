@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Release Burndown",
   "report-remaining": "Remaining",
   "report-projected-finish": "Projected finish",
+  "board-view-time-in-list": "Time in List",
+  "report-median-days": "Median (days)",
+  "flow-p85": "Stage 85th percentile (days)",
   "report-share": "Share %"
 }

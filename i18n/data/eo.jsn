@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Eldona burndown",
   "report-remaining": "Restanta",
   "report-projected-finish": "Antaŭvidita fino",
+  "board-view-time-in-list": "Tempo en listo",
+  "report-median-days": "Mediano (tagoj)",
+  "flow-p85": "Listo — P85 (tagoj)",
   "report-share": "Parto %"
 }

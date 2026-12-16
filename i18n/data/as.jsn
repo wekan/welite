@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "মুক্তিৰ বাৰ্নডাউন",
   "report-remaining": "বাকী",
   "report-projected-finish": "অনুমানিত সমাপ্তি",
+  "board-view-time-in-list": "তালিকাত থকা সময়",
+  "report-median-days": "মধ্যমা (দিন)",
+  "flow-p85": "তালিকা — P85 (দিন)",
   "report-share": "অংশ %"
 }

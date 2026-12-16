@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown izdanja",
   "report-remaining": "Preostalo",
   "report-projected-finish": "Predviđeni završetak",
+  "board-view-time-in-list": "Vrijeme u listi",
+  "report-median-days": "Medijana (dani)",
+  "flow-p85": "Lista — P85 (dani)",
   "report-share": "Udio %"
 }

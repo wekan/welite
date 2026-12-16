@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "પ્રકાશન બર્નડાઉન",
   "report-remaining": "બાકી",
   "report-projected-finish": "અંદાજિત સમાપ્તિ",
+  "board-view-time-in-list": "યાદીમાં સમય",
+  "report-median-days": "મધ્યક (દિવસ)",
+  "flow-p85": "યાદી — P85 (દિવસો)",
   "report-share": "હિસ્સો %"
 }

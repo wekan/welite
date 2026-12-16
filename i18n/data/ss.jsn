@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown ishadi lekukhishwa",
   "report-remaining": "Lokusele",
   "report-projected-finish": "Kuphela lokulindzelekile",
+  "board-view-time-in-list": "Sikhatsi eluhlwini",
+  "report-median-days": "Lokuphakatsi (emalanga)",
+  "flow-p85": "Luhla — P85 (emalanga)",
   "report-share": "Sabelo %"
 }

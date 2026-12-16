@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown ⴰⵙⵏⴻⵖⵍⴰⴼ ⵏ ⵓⵙⵉⴼⴹ",
   "report-remaining": "ⴰⵢⴷ ⵉⵇⵇⵉⵎⵏ",
   "report-projected-finish": "ⵜⵉⴳⵉⵔⴰ ⵉⵜⵜⵓⵔⴰⵔⵏ",
+  "board-view-time-in-list": "ⴰⴽⵓⴷ ⴳ ⵜⴱⴷⴰⵔⵜ",
+  "report-median-days": "ⴰⵏⴰⵎⵎⴰⵙ (ⵓⵙⵙⴰⵏ)",
+  "flow-p85": "Tabdart — P85 (ⵓⵙⵙⴰⵏ)",
   "report-share": "ⴰⴼⵔⴷⵉⵙ %"
 }

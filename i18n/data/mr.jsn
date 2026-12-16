@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "प्रकाशन बर्नडाउन",
   "report-remaining": "उर्वरित",
   "report-projected-finish": "अपेक्षित पूर्तता",
+  "board-view-time-in-list": "यादीतील वेळ",
+  "report-median-days": "मध्यगा (दिवस)",
+  "flow-p85": "यादी — P85 (दिवस)",
   "report-share": "वाटा %"
 }

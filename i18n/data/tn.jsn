@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown setshwantsho sa phatlalatso",
   "report-remaining": "Tse di setseng",
   "report-projected-finish": "Bokhutlo jo bo solofetsweng",
+  "board-view-time-in-list": "Nako mo lenaaneng",
+  "report-median-days": "Magareng (malatsi)",
+  "flow-p85": "Lenaane — P85 (malatsi)",
   "report-share": "Seabe %"
 }

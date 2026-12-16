@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown tsart ng Paglabas",
   "report-remaining": "Natitira",
   "report-projected-finish": "Inaasahang pagtatapos",
+  "board-view-time-in-list": "Oras sa Listahan",
+  "report-median-days": "Panggitna (mga araw)",
+  "flow-p85": "Listahan — P85 (mga araw)",
   "report-share": "Bahagi %"
 }

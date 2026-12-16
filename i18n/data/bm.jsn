@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Bɔli Burndown jateminɛ",
   "report-remaining": "Tolen",
   "report-projected-finish": "Banni jateminɛnen",
+  "board-view-time-in-list": "Waati Sɛbɛn kɔnɔ",
+  "report-median-days": "Cɛmancɛ (donw)",
+  "flow-p85": "Sɛbɛn — P85 (donw)",
   "report-share": "Niyɔrɔ %"
 }

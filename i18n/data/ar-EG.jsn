@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "برن داون الإصدار",
   "report-remaining": "المتبقي",
   "report-projected-finish": "الانتهاء المتوقع",
+  "board-view-time-in-list": "الوقت في القائمة",
+  "report-median-days": "الوسيط (أيام)",
+  "flow-p85": "قائمة — P85 (أيام)",
   "report-share": "الحصة %"
 }

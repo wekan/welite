@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown skwith dyllans",
   "report-remaining": "Gesys",
   "report-projected-finish": "Diwedh darganys",
+  "board-view-time-in-list": "Termyn y'n rol",
+  "report-median-days": "Kresek (dydhyow)",
+  "flow-p85": "Rol — P85 (dedhyow)",
   "report-share": "Rann %"
 }

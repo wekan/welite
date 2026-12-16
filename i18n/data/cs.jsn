@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown vydání",
   "report-remaining": "Zbývá",
   "report-projected-finish": "Předpokládané dokončení",
+  "board-view-time-in-list": "Doba v seznamu",
+  "report-median-days": "Medián (dny)",
+  "flow-p85": "Seznam — P85 (dní)",
   "report-share": "Podíl %"
 }

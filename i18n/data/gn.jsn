@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown rechauka ñemosẽ",
   "report-remaining": "Opytáva",
   "report-projected-finish": "Paha oñeha'arõva",
+  "board-view-time-in-list": "Ára lístape",
+  "report-median-days": "Mbytegua (ára)",
+  "flow-p85": "Ysaja — P85 (ára)",
   "report-share": "Pehẽ %"
 }

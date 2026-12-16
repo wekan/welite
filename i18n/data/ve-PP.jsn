@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Versijan Burndown-grafik",
   "report-remaining": "Jäi",
   "report-projected-finish": "Arvaidud lopp",
+  "board-view-time-in-list": "Aig lugetišes",
+  "report-median-days": "Median (päiväd)",
+  "flow-p85": "Lugetiž — P85 (päiväd)",
   "report-share": "Pala %"
 }

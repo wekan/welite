@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Tshati ya mushumo wo salaho (Burndown) ya khanḓiso",
   "report-remaining": "Zwo salaho",
   "report-projected-finish": "U fhela hu lavhelelwaho",
+  "board-view-time-in-list": "Tshifhinga kha mutevhe",
+  "report-median-days": "Vhukati (maḓuvha)",
+  "flow-p85": "Phesenthaiḽi ya 85 ya tshiṱepe (maḓuvha)",
   "report-share": "Tshipiḓa %"
 }

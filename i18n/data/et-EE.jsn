@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Väljalaske burndown",
   "report-remaining": "Jäänud",
   "report-projected-finish": "Prognoositud lõpp",
+  "board-view-time-in-list": "Aeg loetelus",
+  "report-median-days": "Mediaan (päevad)",
+  "flow-p85": "Loetelu — P85 (päevad)",
   "report-share": "Osakaal %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Almmuheami Burndown-diagrámma",
   "report-remaining": "Báhcán",
   "report-projected-finish": "Vurdojuvvon loahppa",
+  "board-view-time-in-list": "Áigi listtus",
+  "report-median-days": "Mediána (beaivvit)",
+  "flow-p85": "Listu — P85 (beivvit)",
   "report-share": "Oassi %"
 }

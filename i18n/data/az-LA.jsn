@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Buraxılış burndown qrafiki",
   "report-remaining": "Qalan",
   "report-projected-finish": "Proqnozlaşdırılan bitmə",
+  "board-view-time-in-list": "Siyahıda vaxt",
+  "report-median-days": "Mediana (gün)",
+  "flow-p85": "Siyahı — P85 (günlər)",
   "report-share": "Pay %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "ናይ ሕታም በርንዳውን",
   "report-remaining": "ዝተረፈ",
   "report-projected-finish": "ዝተገመተ ምዝዛም",
+  "board-view-time-in-list": "ግዜ ኣብ ዝርዝር",
+  "report-median-days": "ማእከላይ (መዓልታት)",
+  "flow-p85": "ዝርዝር — P85 (መዓልታት)",
   "report-share": "ብጽሒት %"
 }

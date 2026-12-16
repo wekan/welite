@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Mistuwi Burndown uñstayäwi",
   "report-remaining": "Qhipharaki",
   "report-projected-finish": "Suyt'at tukuyawi",
+  "board-view-time-in-list": "Sutinakan pachapa",
+  "report-median-days": "Taypi (urunaka)",
+  "flow-p85": "Sutinaka — P85 (urunaka)",
   "report-share": "Chiqa %"
 }

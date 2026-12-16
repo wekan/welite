@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown clàr sgaoilidh",
   "report-remaining": "Air fhàgail",
   "report-projected-finish": "Crìoch ro-mheasta",
+  "board-view-time-in-list": "Ùine san liosta",
+  "report-median-days": "Meadhan (làithean)",
+  "flow-p85": "85mh ceudail na h-ìre (làithean)",
   "report-share": "Cuibhreann %"
 }

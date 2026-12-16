@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown y'ekifulumizibwa",
   "report-remaining": "Ebisigadde",
   "report-projected-finish": "Okumaliriza okusuubirwa",
+  "board-view-time-in-list": "Ebbanga mu lukalala",
+  "report-median-days": "Ekya wakati (ennaku)",
+  "flow-p85": "Olukalala — P85 (nnaku)",
   "report-share": "Omugabo %"
 }

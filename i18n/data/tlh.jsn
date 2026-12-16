@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "nob Qu' ratlhbogh pu'jIn",
   "report-remaining": "ratlh",
   "report-projected-finish": "Qav jaj wIHon",
+  "board-view-time-in-list": "tetlh poH",
+  "report-median-days": "botlh mI' (jajmey)",
+  "flow-p85": "tetlh — P85 (jajmey)",
   "report-share": "'ay' %"
 }

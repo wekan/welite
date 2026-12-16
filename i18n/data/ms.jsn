@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown Keluaran",
   "report-remaining": "Baki",
   "report-projected-finish": "Unjuran tamat",
+  "board-view-time-in-list": "Masa dalam Senarai",
+  "report-median-days": "Median (hari)",
+  "flow-p85": "Senarai — P85 (hari)",
   "report-share": "Bahagian %"
 }

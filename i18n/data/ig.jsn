@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown ihe atụ mwepụta",
   "report-remaining": "Fọdụrụ",
   "report-projected-finish": "Njedebe a tụrụ anya",
+  "board-view-time-in-list": "Oge na ndepụta",
+  "report-median-days": "Etiti (ụbọchị)",
+  "flow-p85": "Ndepụta — P85 (ụbọchị)",
   "report-share": "Òkè %"
 }

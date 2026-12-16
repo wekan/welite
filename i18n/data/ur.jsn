@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "اجرا کا برن ڈاؤن",
   "report-remaining": "باقی",
   "report-projected-finish": "متوقع تکمیل",
+  "board-view-time-in-list": "فہرست میں وقت",
+  "report-median-days": "وسطانیہ (دن)",
+  "flow-p85": "مرحلے کا 85واں پرسنٹائل (دن)",
   "report-share": "حصہ %"
 }

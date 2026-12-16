@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Saqqummersitap Burndown nassuiaataa",
   "report-remaining": "Sinneruttut",
   "report-projected-finish": "Naammassineqarnissaa naatsorsuutigisaq",
+  "board-view-time-in-list": "Piffissaq allattorsimaffimmi",
+  "report-median-days": "Akunnattoq (ullut)",
+  "flow-p85": "Allattorsimaffik — P85 (ullut)",
   "report-share": "Ilaa %"
 }

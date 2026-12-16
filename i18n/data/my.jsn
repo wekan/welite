@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "ထုတ်ဝေမှု ဘန်းဒေါင်း",
   "report-remaining": "ကျန်ရှိ",
   "report-projected-finish": "ခန့်မှန်း ပြီးဆုံးချိန်",
+  "board-view-time-in-list": "စာရင်းထဲရှိ အချိန်",
+  "report-median-days": "အလယ်ကိန်း (ရက်)",
+  "flow-p85": "စာရင်း — P85 (ရက်များ)",
   "report-share": "ဝေစု %"
 }

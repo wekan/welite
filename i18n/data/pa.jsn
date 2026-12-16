@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "ਰੀਲੀਜ਼ ਬਰਨਡਾਊਨ",
   "report-remaining": "ਬਾਕੀ",
   "report-projected-finish": "ਅਨੁਮਾਨਿਤ ਸਮਾਪਤੀ",
+  "board-view-time-in-list": "ਸੂਚੀ ਵਿੱਚ ਸਮਾਂ",
+  "report-median-days": "ਮੱਧਕ (ਦਿਨ)",
+  "flow-p85": "ਸੂਚੀ — P85 (ਦਿਨ)",
   "report-share": "ਹਿੱਸਾ %"
 }

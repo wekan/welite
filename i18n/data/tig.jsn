@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "በርንዳውን ሕታም",
   "report-remaining": "ዝተረፈ",
   "report-projected-finish": "ዝተገመተ ምውዳእ",
+  "board-view-time-in-list": "ወቅት ዲብ ዝርዝር",
+  "report-median-days": "ማእከላይ (አምዕል)",
+  "flow-p85": "ዝርዝር — P85 (አምዕል)",
   "report-share": "ብጽሒት %"
 }

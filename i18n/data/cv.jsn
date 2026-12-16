@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Релиз бёрндаунӗ",
   "report-remaining": "Юлни",
   "report-projected-finish": "Шутланӑ вӗҫлев",
+  "board-view-time-in-list": "Списокри вӑхӑт",
+  "report-median-days": "Медиана (кун)",
+  "flow-p85": "Список — P85 (кун)",
   "report-share": "Пай %"
 }

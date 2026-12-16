@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "রিলিজ বার্নডাউন",
   "report-remaining": "বাকি",
   "report-projected-finish": "প্রত্যাশিত সমাপ্তি",
+  "board-view-time-in-list": "তালিকায় সময়",
+  "report-median-days": "মধ্যমা (দিন)",
+  "flow-p85": "তালিকা — P85 (দিন)",
   "report-share": "অংশ %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Kiadási burndown diagram",
   "report-remaining": "Hátralévő",
   "report-projected-finish": "Várható befejezés",
+  "board-view-time-in-list": "Listában töltött idő",
+  "report-median-days": "Medián (nap)",
+  "flow-p85": "Lista — P85 (nap)",
   "report-share": "Arány %"
 }

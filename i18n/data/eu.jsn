@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Argitalpenaren burndown diagrama",
   "report-remaining": "Geratzen dena",
   "report-projected-finish": "Aurreikusitako amaiera",
+  "board-view-time-in-list": "Denbora zerrendan",
+  "report-median-days": "Mediana (egunak)",
+  "flow-p85": "Zerrenda — P85 (egun)",
   "report-share": "Zatia %"
 }

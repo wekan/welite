@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Бёрндаўн выпуску",
   "report-remaining": "Засталося",
   "report-projected-finish": "Прагназаванае завяршэнне",
+  "board-view-time-in-list": "Час у спісе",
+  "report-median-days": "Медыяна (дні)",
+  "flow-p85": "Спіс — P85 (дзён)",
   "report-share": "Доля %"
 }

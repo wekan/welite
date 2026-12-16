@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown -diagram för utgåva",
   "report-remaining": "Återstår",
   "report-projected-finish": "Beräknat slutförande",
+  "board-view-time-in-list": "Tid i lista",
+  "report-median-days": "Median (dagar)",
+  "flow-p85": "Lista — P85 (dagar)",
   "report-share": "Andel %"
 }

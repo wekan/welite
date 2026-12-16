@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Թողարկման բըրնդաուն",
   "report-remaining": "Մնացած",
   "report-projected-finish": "Կանխատեսվող ավարտ",
+  "board-view-time-in-list": "Ժամանակը ցուցակում",
+  "report-median-days": "Մեդիան (օր)",
+  "flow-p85": "Ցուցակ — P85 (օրեր)",
   "report-share": "Բաժին %"
 }

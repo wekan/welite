@@ -3271,5 +3271,8 @@
   "board-view-release-burndown": "Burndown kiʻi hoʻokuʻu",
   "report-remaining": "Koena",
   "report-projected-finish": "Pau i manaʻo ʻia",
+  "board-view-time-in-list": "Manawa ma ka papa inoa",
+  "report-median-days": "Waena (lā)",
+  "flow-p85": "Papa inoa — P85 (nā lā)",
   "report-share": "Māhele %"
 }

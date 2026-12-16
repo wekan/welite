@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "ରିଲିଜ୍ ବର୍ନଡାଉନ",
   "report-remaining": "ବାକି",
   "report-projected-finish": "ଆନୁମାନିକ ସମାପ୍ତି",
+  "board-view-time-in-list": "ତାଲିକାରେ ସମୟ",
+  "report-median-days": "ମଧ୍ୟମା (ଦିନ)",
+  "flow-p85": "ତାଲିକା। — P85 (ଦିନ)",
   "report-share": "ଅଂଶ %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Diagram wotdźěłanja wozjewjenja",
   "report-remaining": "Wostawace",
   "report-projected-finish": "Wočakowany kónc",
+  "board-view-time-in-list": "Čas w lisćinje",
+  "report-median-days": "Srjedźna hódnota (dny)",
+  "flow-p85": "85. percentil fazy (dny)",
   "report-share": "Podźěl %"
 }

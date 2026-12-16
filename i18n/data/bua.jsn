@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Гаргалтын бёрндаун",
   "report-remaining": "Үлэһэн",
   "report-projected-finish": "Урдаһаа тоолоһон дүүргэлтэ",
+  "board-view-time-in-list": "Жагсаалта дахи саг",
+  "report-median-days": "Медиана (үдэр)",
+  "flow-p85": "Жагсаалта — P85 (үдэрнүүд)",
   "report-share": "Хуби %"
 }

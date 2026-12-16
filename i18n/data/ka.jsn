@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "გამოშვების ბერნდაუნი",
   "report-remaining": "დარჩენილი",
   "report-projected-finish": "მოსალოდნელი დასრულება",
+  "board-view-time-in-list": "დრო სიაში",
+  "report-median-days": "მედიანა (დღე)",
+  "flow-p85": "სია — P85 (დღე)",
   "report-share": "წილი %"
 }

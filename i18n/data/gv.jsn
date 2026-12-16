@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown claare cur magh",
   "report-remaining": "Faagit",
   "report-projected-finish": "Jerrey ry-akin",
+  "board-view-time-in-list": "Traa ayns y rolley",
+  "report-median-days": "Mean (laaghyn)",
+  "flow-p85": "Rolley — P85 (laghyn)",
   "report-share": "Ayrn %"
 }

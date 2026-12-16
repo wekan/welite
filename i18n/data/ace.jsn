@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown diagram Rilis",
   "report-remaining": "Sisa",
   "report-projected-finish": "Perkiraan seuleusoe",
+  "board-view-time-in-list": "Watèe lam Dapeuta",
+  "report-median-days": "Nilai teungoh (uroe)",
+  "flow-p85": "Persentil 85 bak tahap (uroe)",
   "report-share": "Bagian %"
 }

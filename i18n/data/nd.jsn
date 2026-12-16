@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown chati yokukhutshwa",
   "report-remaining": "Okuseleyo",
   "report-projected-finish": "Ukuphela okulindelekileyo",
+  "board-view-time-in-list": "Isikhathi oluhlwini",
+  "report-median-days": "Okuphakathi (izinsuku)",
+  "flow-p85": "Uluhlu — P85 (izinsuku)",
   "report-share": "Isabelo %"
 }

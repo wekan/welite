@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown kauwhata tukunga",
   "report-remaining": "E toe ana",
   "report-projected-finish": "Mutunga matapae",
+  "board-view-time-in-list": "Wā i te rārangi",
+  "report-median-days": "Waenga (rā)",
+  "flow-p85": "Rārangi — P85 (ngā rā)",
   "report-share": "Wāhanga %"
 }

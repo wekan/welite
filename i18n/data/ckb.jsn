@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "بەرن داونی وەشان",
   "report-remaining": "ماوە",
   "report-projected-finish": "کۆتایی چاوەڕوانکراو",
+  "board-view-time-in-list": "کات لە لیستدا",
+  "report-median-days": "ناوەندی (ڕۆژ)",
+  "flow-p85": "لیست — P85 (ڕۆژ)",
   "report-share": "بەش %"
 }

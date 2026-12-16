@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown diagrami i publikimit",
   "report-remaining": "Mbetur",
   "report-projected-finish": "Përfundimi i parashikuar",
+  "board-view-time-in-list": "Koha në listë",
+  "report-median-days": "Mesorja (ditë)",
+  "flow-p85": "Listë — P85 (ditë)",
   "report-share": "Pjesa %"
 }

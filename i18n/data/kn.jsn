@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "ಬಿಡುಗಡೆ ಬರ್ನ್‌ಡೌನ್",
   "report-remaining": "ಉಳಿದಿದೆ",
   "report-projected-finish": "ಅಂದಾಜು ಮುಕ್ತಾಯ",
+  "board-view-time-in-list": "ಪಟ್ಟಿಯಲ್ಲಿನ ಸಮಯ",
+  "report-median-days": "ಮಧ್ಯಮ (ದಿನಗಳು)",
+  "flow-p85": "ಪಟ್ಟಿ — P85 (ದಿನಗಳು)",
   "report-share": "ಪಾಲು %"
 }

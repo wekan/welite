@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown d'a verzione",
   "report-remaining": "Rimaste",
   "report-projected-finish": "Fine prevista",
+  "board-view-time-in-list": "Tiempo int'a lista",
+  "report-median-days": "Mediana (juorne)",
+  "flow-p85": "Lista — P85 (juorne)",
   "report-share": "Quota %"
 }

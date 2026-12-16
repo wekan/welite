@@ -3271,5 +3271,8 @@
   "board-view-release-burndown": "Burndown setshwantsho sa ntsho ya sehlahiswa",
   "report-remaining": "E setseng",
   "report-projected-finish": "Phetho e lebelletsweng",
+  "board-view-time-in-list": "Nako lenaneng",
+  "report-median-days": "Bohareng (matsatsi)",
+  "flow-p85": "Persentaele ya bo85 ya mohato (matsatsi)",
   "report-share": "Karolo %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown zane na sigar fitarwa",
   "report-remaining": "Saura",
   "report-projected-finish": "Ƙarshen da ake hasashe",
+  "board-view-time-in-list": "Lokaci a cikin jeri",
+  "report-median-days": "Tsakiya (kwanaki)",
+  "flow-p85": "Jerin — P85 (kwanaki)",
   "report-share": "Kaso %"
 }

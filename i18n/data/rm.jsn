@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Diagram burndown da la versiun",
   "report-remaining": "Restant",
   "report-projected-finish": "Fin prevesida",
+  "board-view-time-in-list": "Temp en la glista",
+  "report-median-days": "Mediana (dis)",
+  "flow-p85": "85avel percentil da la fasa (dis)",
   "report-share": "Part %"
 }

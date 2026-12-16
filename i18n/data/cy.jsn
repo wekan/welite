@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown rhyddhad",
   "report-remaining": "Ar ôl",
   "report-projected-finish": "Gorffen a ragwelir",
+  "board-view-time-in-list": "Amser yn y rhestr",
+  "report-median-days": "Canolrif (dyddiau)",
+  "flow-p85": "Rhestr — P85 (dyddiau)",
   "report-share": "Cyfran %"
 }

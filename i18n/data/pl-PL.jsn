@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown wykres wydania",
   "report-remaining": "Pozostało",
   "report-projected-finish": "Przewidywane zakończenie",
+  "board-view-time-in-list": "Czas na liście",
+  "report-median-days": "Mediana (dni)",
+  "flow-p85": "Lista — P85 (dni)",
   "report-share": "Udział %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "प्रकाशन बर्नडाउन",
   "report-remaining": "बाँकी",
   "report-projected-finish": "अनुमानित समाप्ति",
+  "board-view-time-in-list": "सूचीमा समय",
+  "report-median-days": "मध्यिका (दिन)",
+  "flow-p85": "सूची — P85 (दिन)",
   "report-share": "हिस्सा %"
 }

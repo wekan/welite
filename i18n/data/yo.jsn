@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown àwòrán Àtẹ̀jáde",
   "report-remaining": "Tó kù",
   "report-projected-finish": "Ìparí tí a retí",
+  "board-view-time-in-list": "Àkókò nínú àkójọ",
+  "report-median-days": "Àárín (awọn ọjọ)",
+  "flow-p85": "Akojọ — P85 (awọn ọjọ)",
   "report-share": "Ìpín %"
 }

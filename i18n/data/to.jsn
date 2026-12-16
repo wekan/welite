@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown fakatātā ʻo e tukuange",
   "report-remaining": "Toe",
   "report-projected-finish": "Ngataʻanga ʻamanaki",
+  "board-view-time-in-list": "Taimi ʻi he lisi",
+  "report-median-days": "Lotoloto (ngaahi ʻaho)",
+  "flow-p85": "Lisi — P85 (Faka-Tonga: days)",
   "report-share": "Konga %"
 }

@@ -3235,5 +3235,8 @@
   "board-view-release-burndown": "విడుదల బర్న్‌డౌన్",
   "report-remaining": "మిగిలినవి",
   "report-projected-finish": "అంచనా ముగింపు",
+  "board-view-time-in-list": "జాబితాలో సమయం",
+  "report-median-days": "మధ్యగతం (రోజులు)",
+  "flow-p85": "జాబితా — P85 (రోజులు)",
   "report-share": "వాటా %"
 }

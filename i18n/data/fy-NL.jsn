@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown diagram foar utjefte",
   "report-remaining": "Oerbleaun",
   "report-projected-finish": "Ferwachte ein",
+  "board-view-time-in-list": "Tiid yn list",
+  "report-median-days": "Mediaan (dagen)",
+  "flow-p85": "Oersjochslist — P85 (dagen)",
   "report-share": "Oandiel %"
 }

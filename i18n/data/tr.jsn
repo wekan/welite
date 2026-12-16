@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Sürüm Burndown grafiği",
   "report-remaining": "Kalan",
   "report-projected-finish": "Tahmini bitiş",
+  "board-view-time-in-list": "Listedeki Süre",
+  "report-median-days": "Medyan (gün)",
+  "flow-p85": "Liste — P85 (günler)",
   "report-share": "Pay %"
 }

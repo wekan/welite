@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Tsart han nahibilin nga buruhaton han pagpagawas",
   "report-remaining": "Nahibilin",
   "report-projected-finish": "Ginlalaoman nga pagtapos",
+  "board-view-time-in-list": "Oras ha lista",
+  "report-median-days": "Median nga bili (adlaw)",
+  "flow-p85": "Lista — P85 (adlaw)",
   "report-share": "Bahin %"
 }

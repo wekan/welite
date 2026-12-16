@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown ishadi lokukhishwa",
   "report-remaining": "Okusele",
   "report-projected-finish": "Ukuqedwa okulindelekile",
+  "board-view-time-in-list": "Isikhathi ohlwini",
+  "report-median-days": "Okuphakathi (izinsuku)",
+  "flow-p85": "Uhlu — P85 (izinsuku)",
   "report-share": "Isabelo %"
 }

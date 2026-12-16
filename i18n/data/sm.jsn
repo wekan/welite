@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown ata o le faasalalauga",
   "report-remaining": "O totoe",
   "report-projected-finish": "Faaiuga fuafuaina",
+  "board-view-time-in-list": "Taimi i le lisi",
+  "report-median-days": "Ogatotonu (aso)",
+  "flow-p85": "Lisi — P85 (aso)",
   "report-share": "Vaega %"
 }

@@ -3248,5 +3248,8 @@
   "board-view-release-burndown": "Burndown ixiptlayotl tlaquixtiliztli",
   "report-remaining": "Mocahua",
   "report-projected-finish": "Tlamiliztli tlachiyalli",
+  "board-view-time-in-list": "Cahuitl tocatlahtolpan",
+  "report-median-days": "Tlanepantla (tonaltin)",
+  "flow-p85": "Tocatlahtolli — P85 (tonaltin)",
   "report-share": "Itlahco %"
 }
