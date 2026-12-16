@@ -49,7 +49,7 @@ WPID=
 WEDDY_PID=
 cleanup() {
   if [ -z "$WEDDY_PID" ] && [ -f "$WORK/weddy.pid" ]; then WEDDY_PID="$(cat "$WORK/weddy.pid")"; fi
-  for pid in "$WPID" "$FPID" "$WEDDY_PID"; do
+  for pid in ${DAV_PID:-} "$WPID" "$FPID" "$WEDDY_PID"; do
     [ -n "$pid" ] || continue
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
@@ -161,15 +161,31 @@ case "$source" in
   fixture-s3:release.txt) printf 'object s3' ;;
   fixture-azure:release.txt) printf 'object azure' ;;
   fixture-gcs:release.txt) printf 'object gcs' ;;
-  fixture-webdav:release.txt) printf 'object webdav' ;;
+  fixturewebdav:release.txt)
+    if [ -n "${WELITE_RULE_REAL_RCLONE:-}" ]; then exec "$WELITE_RULE_REAL_RCLONE" "$@"; fi
+    printf 'object webdav' ;;
   *) exit 1 ;;
 esac
 RULE_OBJECT
 chmod +x "$WORK/rule-object-bin/rclone"
 export WELITE_RULE_OBJECT_FIXTURE=1
+if [ -n "${WELITE_RULE_REAL_RCLONE:-}" ]; then
+  DAV_PORT="$(free_port)"
+  mkdir -p "$WORK/rule-object-webdav"
+  printf 'object webdav' > "$WORK/rule-object-webdav/release.txt"
+  "$WELITE_RULE_REAL_RCLONE" serve webdav "$WORK/rule-object-webdav" --read-only --addr "127.0.0.1:$DAV_PORT" > "$LOG_DIR/rule-object-webdav.log" 2>&1 &
+  DAV_PID=$!
+  export RCLONE_CONFIG_FIXTUREWEBDAV_TYPE=webdav
+  export RCLONE_CONFIG_FIXTUREWEBDAV_URL="http://127.0.0.1:$DAV_PORT"
+  export RCLONE_CONFIG_FIXTUREWEBDAV_VENDOR=other
+  for _ in $(seq 1 50); do
+    if curl -fs -o /dev/null "$RCLONE_CONFIG_FIXTUREWEBDAV_URL/release.txt"; then break; fi
+    sleep 0.1
+  done
+fi
 start_welite() {
   ( cd "$WORK" && PATH="$WORK/rule-object-bin:$PATH" \
-    WELITE_WEKAN_OBJECT_REMOTES='{"tenants":{"local":{"s3":"fixture-s3:","azure":"fixture-azure:","gcs":"fixture-gcs:","webdav":"fixture-webdav:"}}}' \
+    WELITE_WEKAN_OBJECT_REMOTES='{"tenants":{"local":{"s3":"fixture-s3:","azure":"fixture-azure:","gcs":"fixture-gcs:","webdav":"fixturewebdav:"}}}' \
     exec "$WORK/build/wlhttp" ) >> "$LOG_DIR/welite-server.log" 2>&1 &
   WPID=$!
   for _ in $(seq 1 100); do
