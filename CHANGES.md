@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines stale REST date revision labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/7c5c5950eb8e6cf7f2bbfff2a26b255de019ce8e).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines independent title restoration labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/61281208a8ac05acece78e5c1b0a39e33d701e42).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines independent card date restoration labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/5b5bf146e017a2a408a804487c054671026261c0).
