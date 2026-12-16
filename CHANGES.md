@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Lists created through REST receive distinct List Sync credential identities. All 12 shared macOS WebKit tests for list creation, copying and import passed. [Change](https://github.com/wekan/welite/commit/318d12ec29f1c80aa93872677af56b2f9dc9a5e5). [Shared test](https://github.com/wekan/weddy/commit/57764ae168b10faf48ea54a725216f29a8689326).
+
 - Monte Carlo Forecasts explains when there are too few finished cards to forecast. The shared macOS WebKit test verified that days with zero completions remain visible. [Change](https://github.com/wekan/welite/commit/2b0b687ac6717f28a2fe63bdf054aa6bad1ed5b9). [Shared test](https://github.com/wekan/weddy/commit/ae2d819e1dfe99081f9429f013c999ce29ac15f8).
 
 - Monte Carlo Forecasts keeps the form available when forecast options are invalid. The shared macOS WebKit test verified that readers can correct a past target date and then download the recalculated report. [Change](https://github.com/wekan/welite/commit/e5c2d1a7c9704e806c5e5e6390ea06512212932c). [Shared test](https://github.com/wekan/weddy/commit/fddff3efd3290c02bd7533b7c59f34f903924d70).
