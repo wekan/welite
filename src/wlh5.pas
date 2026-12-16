@@ -8525,7 +8525,7 @@ begin
 end;
 
 function BoardFlowView(Db:TWLDb; Words:TWLTranslator; const BoardId, View, UserId, SizeField:string; Query:TStrings):string;
-var Rows, SizeFields, Episodes:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Last,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
+var Rows, SizeFields, Episodes:TWLRows; ForecastCount,ForecastDate,ForecastHistory:string; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Last,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
 begin
   Column:=1;
   First:=0;
@@ -8608,6 +8608,26 @@ begin
       end;
   Popup:=Chart+'-export';
   Result:='<section class="weekly-flow-view"><h2>'+E(Title)+'</h2>';
+  if Chart='monteCarlo' then
+  begin
+    ForecastCount:='10';
+    ForecastDate:=FormatDateTime('yyyy-mm-dd',Trunc(LocalTimeToUniversal(Now))+30);
+    ForecastHistory:='90';
+    if Query<>nil then
+    begin
+      if Query.Values['targetCount']<>'' then ForecastCount:=Query.Values['targetCount'];
+      if Query.Values['targetDate']<>'' then ForecastDate:=Query.Values['targetDate'];
+      if Query.Values['historyDays']<>'' then ForecastHistory:=Query.Values['historyDays'];
+    end;
+    Result:=Result+'<form method="get" class="js-chart-forecast-form"><input type="hidden" name="view" value="monte-carlo">'+
+      '<label>'+E(Words.Text('flow-target-count','Target count'))+
+      ' <input type="number" name="targetCount" min="1" max="10000" required value="'+HtmlAttr(ForecastCount)+'"></label> '+
+      '<label>'+E(Words.Text('flow-target-date','Target date'))+
+      ' <input type="date" name="targetDate" required value="'+HtmlAttr(ForecastDate)+'"></label> '+
+      '<label>'+E(Words.Text('flow-history-days','History days'))+
+      ' <input type="number" name="historyDays" min="7" max="365" required value="'+HtmlAttr(ForecastHistory)+'"></label> '+
+      '<button type="submit">'+E(Words.Text('apply','Apply'))+'</button></form>';
+  end;
   if Chart='sizeCycleTime' then
   begin
     SizeFields:=Db.Query('SELECT f.id,f.name FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
