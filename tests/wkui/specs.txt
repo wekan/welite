@@ -1508,3 +1508,4 @@ import-export-format-audit.e2e.js: wrike workbook restores Scrum assignments on 
 import-export-format-audit.e2e.js: Microsoft Lists CSV restores Scrum assignments on import
 import-export-format-audit.e2e.js: Azure DevOps CSV restores Scrum assignments on import
 import-export-format-audit.e2e.js: Todoist CSV restores Scrum assignments on import
+import-export-format-audit.e2e.js: MeisterTask CSV restores Scrum assignments on import

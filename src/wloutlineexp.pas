@@ -2968,7 +2968,8 @@ begin
 end;
 
 function MeisterTaskBoard(Board:TJSONObject):string;
-var SprintNames:TJSONObject;
+var SprintNames,ReleaseNames:TJSONObject;
+  PlanningLines,ReleaseIds:TStringList; Description,PlanningLine:string;
   Lines, ListNames, Labels, Tags:TStringList;
   Cards, Definitions:TJSONArray; Values:TJSONData; Card:TJSONObject;
   Project, Section, Title, Due, Status, Name, TagText:string; At:TDateTime; I,J:Integer;
@@ -2976,6 +2977,9 @@ begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create;
   Labels:=TStringList.Create; Tags:=TStringList.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lines.LineBreak:=#13#10; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title');
@@ -3010,10 +3014,18 @@ begin
         if J>0 then TagText:=TagText+'; ';
         TagText:=TagText+Tags[J];
       end;
-      AddCsvRow(Lines,[Project,Section,Title,AppendExportSprint(OutlineCardBody(Card,Definitions),Card,SprintNames),Due,Status,TagText],7);
+      Description:=OutlineCardBody(Card,Definitions);
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for PlanningLine in PlanningLines do
+      begin
+        if Description<>'' then Description:=Description+#10;
+        Description:=Description+PlanningLine;
+      end;
+      AddCsvRow(Lines,[Project,Section,Title,Description,Due,Status,TagText],7);
     end;
     Result:=Lines.Text;
-  finally SprintNames.Free; Tags.Free; Labels.Free; ListNames.Free; Lines.Free; end;
+  finally ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Tags.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function TodoistBoard(Board:TJSONObject):string;
