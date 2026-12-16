@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Renaming a board, list or swimlane through HTML5 or REST sends one tray notification to the board watcher and excludes the author. Repeating the same title creates no duplicate. Both paths passed the shared macOS WebKit tests on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/67f12eeb2f2636bf395b0b5c5d5cc968a585330e).
+
 - Creating lists and swimlanes through HTML5 or REST delivers one tray notification to the board watcher and excludes the author. Both paths passed the shared macOS WebKit tests on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/eb003147a66ed998689b8554563fb3bac62a6c45).
 
 - REST checklist item deletion handles older items without a modification timestamp and sends one watcher notification. All 56 shared live notification tests passed on macOS WebKit, including REST checklist item deletion and checklist creation. [Change](https://github.com/wekan/welite/commit/d0d12b7190602fde430b017937257d8a71d19afb).
