@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email revalidates the source-board administrator status and custom field visibility inside the queue transaction. SQLite checks rejected changes to admin status, field visibility and board-field association. The shared WebKit test passed for administrator and regular-member email composition. [Change](https://github.com/wekan/welite/commit/eb88e0a89adef57d89220e67bfb78bdc7b464308).
+
 - Rules email details include admin-only custom fields when the triggering user administers the source board. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines admin-only custom field labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/f3b3015f11082e1a7a34a3bafc78b020267172c9). [Change](https://github.com/wekan/welite/commit/79cd4b4939750cc1f9af17e9fd80e3dbe6a0130f).
 
 - The WeLite WebKit runner can exercise Rules email with Azure Blob storage using `WELITE_RULE_AZURITE_BLOB` and `WELITE_RULE_REAL_RCLONE`. The test passed with Azurite 3.35.0 and rclone 1.76.0 and verified the Azure Blob file bytes in the email queue. [Change](https://github.com/wekan/welite/commit/51d01252765cbb107f856040aa0a79c62679e754).
