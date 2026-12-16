@@ -2216,6 +2216,8 @@ begin
   finally Seen.Free; Names.Free; Card.Free; Settings.Free; end;
 end;
 
+function RuleMailLocalDetails(Db:TWLDb;const A:TActivity; ExtraOnly:Boolean=False):string; forward;
+
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):string;
 var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Items:TJSONData;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
@@ -2285,10 +2287,10 @@ begin
     end;
   end;
 
-  Result:=Result+RuleMailPlanning(Db,A);
+  Result:=Result+RuleMailLocalDetails(Db,A,True)+RuleMailPlanning(Db,A);
 end;
 
-function RuleMailLocalDetails(Db:TWLDb;const A:TActivity):string;
+function RuleMailLocalDetails(Db:TWLDb;const A:TActivity; ExtraOnly:Boolean):string;
 const DateNames:array[0..7] of string=('Created','Modified','Archived at','Last activity',
     'Last recurrence','Entered list','Flowtime started','Pomodoro started');
   ScalarNames:array[0..10] of string=('Archived','Sort','Subtask sort','Last move reason','Recurrence',
@@ -2312,21 +2314,27 @@ begin
     'LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id LEFT JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=b.id '+
     'LEFT JOIN users fu ON fu.id=json_extract(c.extra_json,''$.flowUserId'') '+
     'LEFT JOIN users pu ON pu.id=json_extract(c.extra_json,''$.pomodoroUserId'') '+
-    'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL AND c.type=''cardType-linkedCard'';');
+    'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL'+
+    IfThen(ExtraOnly,'',' AND c.type=''cardType-linkedCard''')+';');
   if Length(Rows)<>1 then Exit;
-  Result:='Linked card local details:';
-  Add('Board',Rows[0][0]);
-  Add('List',Rows[0][1]);
-  Add('Swimlane',Rows[0][2]);
+  if not ExtraOnly then
+  begin
+    Result:='Linked card local details:';
+    Add('Board',Rows[0][0]);
+    Add('List',Rows[0][1]);
+    Add('Swimlane',Rows[0][2]);
+  end;
   for I:=0 to High(DateNames) do
   begin
+    if ExtraOnly and (I<4) then Continue;
     if TryStrToInt64(Rows[0][3+I],Millis) and (Millis>=-62135596800000) and (Millis<=253402300799999) then
       DateValue:=UnixToDateTime(Millis div 1000,True)+(Millis mod 1000)/MSecsPerDay
     else if not TryISO8601ToDate(Rows[0][3+I],DateValue,True) then Continue;
     Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
   end;
-  for I:=0 to High(ScalarNames) do Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
-  Result:=Result+RuleMailPlanning(Db,A);
+  for I:=0 to High(ScalarNames) do
+    if not ExtraOnly or (I>=4) then Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
+  if not ExtraOnly then Result:=Result+RuleMailPlanning(Db,A);
 end;
 
 function ResolveRuleMailCard(Db:TWLDb;const Trigger:TActivity;out Source:TActivity;out Slug,LinkedBoard:string):Boolean;
