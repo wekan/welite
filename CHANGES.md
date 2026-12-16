@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test passed in both apps for the earliest and latest custom field dates in one list spanning two swimlanes. [Shared test](https://github.com/wekan/weddy/commit/096ee53c7e236f141cd84cc4771b647b93257054).
+
 - Lists view calculates numeric totals and date ranges across swimlanes. A shared macOS WebKit test passed on both apps for a numeric total across two swimlanes. [Shared test](https://github.com/wekan/weddy/commit/d34fb2d5e11fc9bc829eb3d2a41ef8ef069fea2c). [Change](https://github.com/wekan/welite/commit/bbe1b7f2ba41ba9c4c07c11512653ee40356cc06).
 
 - The shared macOS WebKit test verifies that Lists view displays two cards from different swimlanes in one shared list and counts each card once. [Shared test](https://github.com/wekan/weddy/commit/ae5dfa853f495f91a5038519c70b6a819e321976).
