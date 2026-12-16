@@ -1623,6 +1623,18 @@ begin
     finally Doc.Free; end;
     if (HintLanguage <> 'default') and (not FindLanguage(HintLanguage, Choice) or
       (Choice.Tag <> HintLanguage)) then HintLanguage := 'default';
+    Result := Result + '<noscript><style>.js-comment-editor-hint-form label[for="comment-editor-hint-language"],' +
+      '#comment-editor-hint-language{display:none}</style><form class="comment-hint-language-picker" method="get" action="/admin/settings/appearance">' +
+      '<label for="comment-hint-language-picker">' + E(Words.Text('language','Language')) + '</label>' +
+      '<select id="comment-hint-language-picker" name="hintLanguage"><option value="default"' +
+      IfThen(HintLanguage = 'default', ' selected', '') + '>' + E(Words.Text('default','Default')) + '</option>';
+    for i := 0 to LanguageCount - 1 do
+    begin
+      Choice := LanguageAt(i);
+      Result := Result + '<option value="' + HtmlAttr(Choice.Tag) + '"' +
+        IfThen(HintLanguage = Choice.Tag, ' selected', '') + '>' + E(Choice.Name) + '</option>';
+    end;
+    Result := Result + '</select><button type="submit">' + E(Words.Text('apply','Apply')) + '</button></form></noscript>';
     Result := Result + '<form class="js-comment-editor-hint-form" method="post" action="/admin/settings/comment-editor-hint">' +
       '<label for="comment-editor-hint-language">' + E(Words.Text('language','Language')) + '</label>' +
       '<select id="comment-editor-hint-language" name="language"><option value="default" data-hint="' +
