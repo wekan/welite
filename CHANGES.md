@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The optional Members setting matches public GitHub assignee emails to unique verified addresses of active board members. Shared WebKit tests with simulated profiles verified that missing addresses preserve assignments, ambiguous matches are skipped and removing an assignee keeps local members. [Change](https://github.com/wekan/welite/commit/d73524a382a3c00c0d49ae13d51e3951b7e09fd4). [Tests](https://github.com/wekan/weddy/commit/710121d6e9aa04affb00cb7f6e31b0e32a0c51af).
+
 - New Scrum releases from public GitHub milestones include notes and the planned end date. Closed milestones use the closing timestamp or, when unavailable, the due date. Shared WebKit tests with simulated issues checked time zones, invalid dates and preservation of local notes on reimport. [Change](https://github.com/wekan/welite/commit/217da1e2ca16af94f68a61468cf6076e070fc66e). [Tests](https://github.com/wekan/weddy/commit/726670e2ebee546048333254f111a7dbb990b689).
 
 - On Scrum boards, board admins can opt into mapping public GitHub milestones to releases. Shared WebKit tests with simulated issues checked release reuse, skipping disabled Scrum boards and preserving local releases when an issue loses its milestone. [Change](https://github.com/wekan/welite/commit/fc0c8a0cbdf0a661da1651063cbb82e83c27706c). [Tests](https://github.com/wekan/weddy/commit/3110ec1015b1951b98a1c99d45853c5e76dc20bc).
