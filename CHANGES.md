@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Activity Heatmap groups the past 365 days of board activity by UTC weekday and hour, with PDF and Excel downloads. PDF reports preserve every column. [PDF change](https://github.com/wekan/welite/commit/b992f0dbe028a0d030af5388d16fc5867b0eb81f). Shared macOS WebKit tests verified the hourly counts, the exclusion of older events, and both download formats. [Change](https://github.com/wekan/welite/commit/d5b767ec799eb6bfe0fbda2e242487493e04472a). [Shared test](https://github.com/wekan/weddy/commit/5c402f86bd3804f44f7c8e30d5ca8a1bb28bd19b).
+
 - Epic Progress shows each parent card’s open and completed subtasks and its percentage complete, with PDF and Excel downloads. Shared macOS WebKit tests verified the subtask counts, percentage, and both download formats. [Change](https://github.com/wekan/welite/commit/00732b17ae59ef525675e3ec8b109adb91c243c9). [Shared test](https://github.com/wekan/weddy/commit/41f8d80b4cd133391fbe9c28f0240980f32a702d).
 
 - Average Age shows the count and average age of open cards at each weekly snapshot, with PDF and Excel downloads. Shared macOS WebKit tests verified a fractional average, the weekly snapshot boundary, and both download formats. [Change](https://github.com/wekan/welite/commit/9148359465adeb82cc25b69bbacb633c4722f8d9). [Shared test](https://github.com/wekan/weddy/commit/4ed29a7dc90e9d533f019905381ff87d3a6a38b6).
