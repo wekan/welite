@@ -121,7 +121,7 @@ function WKSafeLeaf(const Value: string): Boolean;
 // Returns '' with Reason 'storage' (not on the filesystem) or 'missing'.
 procedure WKStoredLeaves(Doc: TJSONObject; Leaves: TStrings);
 function WKAttachmentFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
-function WKGridFile(Db: TWKDb; Doc: TJSONObject; const Bucket: string): TStream;
+function WKGridFile(Db: TWKDb; Doc: TJSONObject; const Bucket: string; MaxFileBytes: Int64 = High(Int64)): TStream;
 function WKAvatarFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
 // Regular, non-symlink files directly inside a folder: count and bytes.
 procedure WKFolderBytes(const Dir: string; out Count: Integer; out Bytes: Int64);
@@ -965,7 +965,7 @@ begin
   Result := WKStoredFile(Site, Doc, 'avatars', Reason);
 end;
 
-function WKGridFile(Db: TWKDb; Doc: TJSONObject; const Bucket: string): TStream;
+function WKGridFile(Db: TWKDb; Doc: TJSONObject; const Bucket: string; MaxFileBytes: Int64): TStream;
 const
   MemoryLimit = 8 * 1024 * 1024;
   MaxChunkBytes = 16 * 1024 * 1024;
@@ -989,7 +989,7 @@ begin
   if Length(Headers) <> 1 then Exit;
   FileSize := StrToInt64Def(Headers[0][0], -1);
   ChunkSize := StrToInt64Def(Headers[0][1], -1);
-  if (FileSize < 0) or (ChunkSize <= 0) or (ChunkSize > MaxChunkBytes) then Exit;
+  if (FileSize < 0) or (FileSize > MaxFileBytes) or (ChunkSize <= 0) or (ChunkSize > MaxChunkBytes) then Exit;
   Expected := FileSize div ChunkSize;
   if FileSize mod ChunkSize <> 0 then Inc(Expected);
   TableName := Db.From(Bucket + '.chunks');
