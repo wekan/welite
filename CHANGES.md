@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Monte Carlo Forecasts lets readers set the target count, target date, and history window from the board. The shared macOS WebKit test verified the updated forecast and that both downloads use the submitted options. [Change](https://github.com/wekan/welite/commit/dfc2f1d48a2a488934e518f4598a763825c26594). [Shared test](https://github.com/wekan/weddy/commit/98c3115823ec43044ce8eb4a467f8c5d5689a269).
+
 - The shared macOS WebKit test verified exact Monte Carlo forecasts for one completion per day and that PDF and Excel downloads carry the target count, target date, and history window. [Test](https://github.com/wekan/weddy/commit/8e1f549a2dc548b06522d57e697f8e25d2dd7211).
 
 - Monte Carlo Forecasts uses seeded sampling of daily throughput and includes PDF and Excel downloads. The shared macOS WebKit test verified the report, daily throughput, and both download formats. [Change](https://github.com/wekan/welite/commit/845c88794c7fdfcca42db768adf4066835365f88). [Shared test](https://github.com/wekan/weddy/commit/9ca454ffa61fa6cfd721178f011ba2a60d40157c).
