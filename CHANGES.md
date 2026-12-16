@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board report Excel tabs use the localized report name. [Change](https://github.com/wekan/welite/commit/4780cf55c8ddd016bd3a079b2fc92873e4e2c49b). [Shared test](https://github.com/wekan/weddy/commit/f986207d87e6a1c33cf887351a58c832392281d8).
+
 - Time report downloads use the signed-in reader’s language. [Change](https://github.com/wekan/welite/commit/1c2d44d94e9a355fa8aafcabba6b4aa3cbe1c5df). [Shared test](https://github.com/wekan/weddy/commit/ed73effd26d931de5be1bb978ad3dc9509555541).
 
 - Board report downloads use the signed-in reader’s language, including Workload’s anonymized names. [Change](https://github.com/wekan/welite/commit/3c6034ccc6f9126a611c0753e40dde3f4e66a988). [Shared test](https://github.com/wekan/weddy/commit/225dd4c6029f9e46ce8c29a635077882ed457249).
