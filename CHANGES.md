@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Scrum History reports additions and removals when an event edit replaces follow-up cards and changes the total at the same time. The shared regression passed in macOS WebKit on both apps and verifies the counts after the edit and undo. [Change](https://github.com/wekan/welite/commit/019a6275d375749a533a37837382184f5affa55c). [Shared test](https://github.com/wekan/weddy/commit/0664cfaecc22dfd42270aa8fa5a85914995c4566).
+
 - Scrum History reports how many event follow-up cards were added and removed when the total stays the same. The same-count replacement regression passed in macOS WebKit on both apps. [Change](https://github.com/wekan/welite/commit/debb98370f8a9f60091057672706641d87cafe6e). [Shared test](https://github.com/wekan/weddy/commit/d073414b48c8d9012b50e064c4e8ed88db7437a4).
 
 - Scrum History shows the follow-up card count for events. The shared regression passed in macOS WebKit on both apps and verifies the count after adding a follow-up card and undoing the edit. [Change](https://github.com/wekan/welite/commit/ed628f1c777acab3eb5e05ed6359b3b0a464cb37). [Shared test](https://github.com/wekan/weddy/commit/385fe48cd90c43e652deb86dce4ed4afbe84dc9f).
