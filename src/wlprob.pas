@@ -211,7 +211,8 @@ begin
       if Collection = 'settings' then
       begin
         if StartsStr('cardFieldStates.', Name) then Root := 'cardFieldStates'
-        else if StartsStr('featureStates.', Name) then Root := 'featureStates';
+        else if StartsStr('featureStates.', Name) then Root := 'featureStates'
+        else if StartsStr('commentEditorHints.', Name) then Root := 'commentEditorHints';
       end;
       if Root <> '' then
       begin

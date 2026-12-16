@@ -89,6 +89,7 @@ procedure Html5DismissAnnouncement(Request:TRequest; Response:TResponse);
 procedure Html5SavePrivateBoards(Request: TRequest; Response: TResponse);
 procedure Html5SaveBoardCreation(Request: TRequest; Response: TResponse);
 procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
+procedure Html5SaveCommentEditorHint(Request:TRequest; Response:TResponse);
 procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
 procedure Html5Accessibility(Request: TRequest; Response: TResponse);
 procedure Html5Support(Request: TRequest; Response: TResponse);
@@ -1477,7 +1478,7 @@ begin
 end;
 
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;
-var Doc: TJSONData; Id, Format: string; DateOn, Logo, CardAvatarNames, MinicardAvatarNames, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer;
+var Doc: TJSONData; Id, Format: string; DateOn, Logo, CardAvatarNames, MinicardAvatarNames, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer; Choice: TWLLanguage; Hints: TJSONObject;
   function Flag(const Name: string): Boolean;
   var V: TJSONData;
   begin
@@ -1609,6 +1610,33 @@ begin
     '<textarea name="content">'+E(SharedSettingText(Db,'supportPageText'))+'</textarea></label>'+
     '<p class="js-admin-support-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
 
+  Hints := TJSONObject.Create;
+  try
+    Doc := nil;
+    try
+      Doc := GetJSON(SharedFirstDocument(Db, 'settings'));
+      if (Doc is TJSONObject) and (TJSONObject(Doc).Find('commentEditorHints') is TJSONObject) then
+      begin
+        Hints.Free;
+        Hints := TJSONObject(TJSONObject(Doc).Objects['commentEditorHints'].Clone);
+      end;
+    finally Doc.Free; end;
+    Result := Result + '<form class="js-comment-editor-hint-form" method="post" action="/admin/settings/comment-editor-hint">' +
+      '<label for="comment-editor-hint-language">' + E(Words.Text('language','Language')) + '</label>' +
+      '<select id="comment-editor-hint-language" name="language"><option value="default" data-hint="' +
+      HtmlAttr(Hints.Get('default','')) + '">' + E(Words.Text('default','Default')) + '</option>';
+    for i := 0 to LanguageCount - 1 do
+    begin
+      Choice := LanguageAt(i);
+      Result := Result + '<option value="' + HtmlAttr(Choice.Tag) + '" data-hint="' +
+        HtmlAttr(Hints.Get(Choice.Tag,'')) + '">' + E(Choice.Name) + '</option>';
+    end;
+    Result := Result + '</select><label for="comment-editor-hint">' + E(Words.Text('comment','Comment')) + ' — ' +
+      E(Words.Text('help','Help')) + ' (' + E(Words.Text('optional','Optional')) + ')</label>' +
+      '<input id="comment-editor-hint" type="text" name="hint" maxlength="300" dir="auto" value="' +
+      HtmlAttr(Hints.Get('default','')) + '"><button type="submit">' +
+      E(Words.Text('save','Save')) + '</button></form>';
+  finally Hints.Free; end;
   Result := Result + AccessibilityForm(Db, Words) + AnnouncementForm(Db, Words);
 end;
 
@@ -21668,6 +21696,41 @@ begin
   finally
     Words.Free;
   end;
+end;
+
+procedure Html5SaveCommentEditorHint(Request:TRequest; Response:TResponse);
+var T: TWLTenant; S: TWLSession; Choice: TWLLanguage; Tag, Hint: string; Fields, Settings: TJSONObject;
+begin
+  Response.Code := 404;
+  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  begin
+    Tag := Request.ContentFields.Values['language'];
+    Hint := Trim(Request.ContentFields.Values['hint']);
+    Response.Code := 400;
+    if ((Tag = 'default') or (FindLanguage(Tag, Choice) and (Choice.Tag = Tag))) and
+      (Length(UTF8Decode(Hint)) <= 300) and (Pos(#13, Hint) = 0) and (Pos(#10, Hint) = 0) and (Pos(#0, Hint) = 0) then
+    begin
+      Response.Code := 500;
+      Fields := TJSONObject.Create;
+      Settings := nil;
+      try
+        try
+          Settings := TJSONObject(GetJSON(SharedFirstDocument(T.Db,'settings')));
+          if Hint = '' then Fields.Add('commentEditorHints.' + Tag, TJSONNull.Create)
+          else Fields.Add('commentEditorHints.' + Tag, Hint);
+          if SaveSettingsFields(T.Db, Settings.Get('_id',''), Fields) then
+          begin
+            Response.Code := 303;
+            Response.Location := '/admin/settings/appearance';
+          end;
+        except Response.Code := 500; end;
+      finally
+        Settings.Free;
+        Fields.Free;
+      end;
+    end;
+  end;
+  Response.SendContent;
 end;
 
 procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
