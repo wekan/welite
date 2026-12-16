@@ -89,6 +89,7 @@ procedure Html5DismissAnnouncement(Request:TRequest; Response:TResponse);
 procedure Html5SavePrivateBoards(Request: TRequest; Response: TResponse);
 procedure Html5SaveBoardCreation(Request: TRequest; Response: TResponse);
 procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
+procedure Html5SaveCardDetailsDefaultWidth(Request:TRequest; Response:TResponse);
 procedure Html5SaveCommentEditorHint(Request:TRequest; Response:TResponse);
 procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
 procedure Html5Accessibility(Request: TRequest; Response: TResponse);
@@ -1477,6 +1478,19 @@ begin
     '</textarea></label><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
 end;
 
+function CardDetailsDefaultWidth(Db: TWLDb): string;
+var Doc: TJSONData; Width: Integer;
+begin
+  Result := '';
+  Doc := nil;
+  try
+    try Doc := GetJSON(SharedFirstDocument(Db, 'settings')); except Exit; end;
+    if not (Doc is TJSONObject) then Exit;
+    Width := TJSONObject(Doc).Get('cardDetailsDefaultWidthPercent', 0);
+    if (Width >= 30) and (Width <= 95) then Result := IntToStr(Width);
+  finally Doc.Free; end;
+end;
+
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator; HintLanguage: string): string;
 var Doc: TJSONData; Id, Format: string; DateOn, Logo, CardAvatarNames, MinicardAvatarNames, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer; Choice: TWLLanguage; Hints: TJSONObject;
   function Flag(const Name: string): Boolean;
@@ -1651,6 +1665,10 @@ begin
       HtmlAttr(Hints.Get(HintLanguage,'')) + '"><button type="submit">' +
       E(Words.Text('save','Save')) + '</button></form>';
   finally Hints.Free; end;
+  Result := Result + '<form class="js-card-details-default-width-form" method="post" action="/admin/settings/card-details-width">' +
+    '<label for="card-details-default-width-percent">' + E(Words.Text('card-details-default-width','Card details default width')) + '</label>' +
+    '<input id="card-details-default-width-percent" name="width" type="number" min="30" max="95" step="1" value="' +
+    CardDetailsDefaultWidth(Db) + '"><button type="submit">' + E(Words.Text('save','Save')) + '</button></form>';
   Result := Result + AccessibilityForm(Db, Words) + AnnouncementForm(Db, Words);
 end;
 
@@ -9668,7 +9686,7 @@ type TListFieldSummary = record
   FirstDate, LastDate: TDateTime;
   WithValue, WithDate, CardCount: Integer;
 end;
-var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRows; i, j, k, LinkIndex: Integer; Route, Canvas, Details, Composer, LinkChoices: string;
+var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRows; i, j, k, LinkIndex: Integer; Route, Canvas, Details, Composer, LinkChoices, DefaultCardWidth: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond, ListCountBadge: string;
   ListCountLimit: Double;
   ParentUnused: Boolean;
@@ -10444,8 +10462,10 @@ begin
       if Card[0][14] = 'cardType-linkedCard' then CardKey := LinkedMinicardKey(Db, S.UserId, BoardId, CardId)
       else CardKey := MinicardCardKey(B[0][5], Card[0][13]);
 
+    DefaultCardWidth := CardDetailsDefaultWidth(Db);
     Details := '<div class="card-details js-card-details' + IfThen(Maximized, ' card-details-maximized', '') +
-      IfThen(CardCollapsed, ' card-details-collapsed', '') + '" data-card="' + HtmlAttr(CardId) + '">' +
+      IfThen(CardCollapsed, ' card-details-collapsed', '') + '" data-card="' + HtmlAttr(CardId) + '"' +
+      IfThen(DefaultCardWidth <> '', ' data-default-width="' + DefaultCardWidth + '" style="--card-default-width: ' + DefaultCardWidth + 'vw"', '') + '>' +
       '<div class="card-details-header' + IfThen(BoardSettingFlag(Db, BoardId, 'allowsCardColorOnCard', True) and ColorName(Card[0][10]),
         ' card-details-' + Card[0][10], '') +
       IfThen(Writable and DesktopDragHandles and not Maximized, ' card-window-handle-mode', '') + '"' +
@@ -21710,6 +21730,39 @@ begin
   finally
     Words.Free;
   end;
+end;
+
+procedure Html5SaveCardDetailsDefaultWidth(Request:TRequest; Response:TResponse);
+var T: TWLTenant; S: TWLSession; Value: string; Width: Integer; Fields, Settings: TJSONObject;
+begin
+  Response.Code := 404;
+  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  begin
+    Value := Trim(Request.ContentFields.Values['width']);
+    Response.Code := 400;
+    if (Value = '') or (TryStrToInt(Value, Width) and (Width >= 30) and (Width <= 95) and (IntToStr(Width) = Value)) then
+    begin
+      Response.Code := 500;
+      Fields := TJSONObject.Create;
+      Settings := nil;
+      try
+        try
+          Settings := TJSONObject(GetJSON(SharedFirstDocument(T.Db,'settings')));
+          if Value = '' then Fields.Add('cardDetailsDefaultWidthPercent', TJSONNull.Create)
+          else Fields.Add('cardDetailsDefaultWidthPercent', Width);
+          if SaveSettingsFields(T.Db, Settings.Get('_id',''), Fields) then
+          begin
+            Response.Code := 303;
+            Response.Location := '/admin/settings/appearance';
+          end;
+        except Response.Code := 500; end;
+      finally
+        Settings.Free;
+        Fields.Free;
+      end;
+    end;
+  end;
+  Response.SendContent;
 end;
 
 procedure Html5SaveCommentEditorHint(Request:TRequest; Response:TResponse);

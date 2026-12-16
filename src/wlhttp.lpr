@@ -943,6 +943,7 @@ begin
   HTTPRouter.RegisterRoute('/admin/settings/private-boards', rmPost, @Html5SavePrivateBoards);
   HTTPRouter.RegisterRoute('/admin/settings/board-creation', rmPost, @Html5SaveBoardCreation);
   HTTPRouter.RegisterRoute('/admin/settings/announcement', rmPost, @Html5SaveAnnouncement);
+  HTTPRouter.RegisterRoute('/admin/settings/card-details-width', rmPost, @Html5SaveCardDetailsDefaultWidth);
   HTTPRouter.RegisterRoute('/admin/settings/comment-editor-hint', rmPost, @Html5SaveCommentEditorHint);
   HTTPRouter.RegisterRoute('/admin/settings/accessibility', rmPost, @Html5SaveAccessibility);
   HTTPRouter.RegisterRoute('/accessibility', rmGet, @Html5Accessibility);
