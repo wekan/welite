@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Reimporting an open public GitHub issue updates the linked card title and description when the local values still match the last import. Shared WebKit tests with simulated issues verified that a local title survives a remote description change and competing edits to one field stop the entire card update. [Change](https://github.com/wekan/welite/commit/487fd81ef1a9bfbaedb2e3b92260f173a4e7ea35). [Tests](https://github.com/wekan/weddy/commit/e0c071bee916415558aab74a6a28761f1a412570).
+
 - Board admins can import all open issues in a public GitHub preview. If an import stops, the popup shows the issue number and the remaining count. Retrying starts with the first unconfirmed issue. The shared WebKit test simulated a lost response after saving a card and verified that retrying kept a local edit and created no duplicate. [Change](https://github.com/wekan/welite/commit/8a44391a833b8839561ffd0e7295caa39329ddfe). [Tests](https://github.com/wekan/weddy/commit/e3688f95ccdc7518541c3c64cd621610b921946f).
 
 - Board admins can import an open issue from a saved, enabled public GitHub preview. The new card stores the issue number, repository identity and original title and description. Shared WebKit tests with simulated issues verified that a repeat import preserves local edits and stale previews are rejected. [Change](https://github.com/wekan/welite/commit/f9236805fcc7b0f5fd6cf6ce44eca84eaa5d2390). [Tests](https://github.com/wekan/weddy/commit/e705af6ea2e846d215130fe089df2ae76a52bfd3).
