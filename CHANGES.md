@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The board-view settings API supports Map visibility and default selection. The shared macOS WebKit test passed in both apps using REST to hide Map and then set it as the board default. [Shared test](https://github.com/wekan/weddy/commit/9f4785dfe7aef3ed759648236fd654bdb8f7ddf9). [Change](https://github.com/wekan/welite/commit/8054235c5b864440190f7b67f00df73aa39a57b6).
+
 - All 18 shared board-view menu and settings tests passed without retries on macOS WebKit in both apps, including Lists view persistence, visibility, defaults, card placement and tied list positions. [Shared test](https://github.com/wekan/weddy/commit/81e39db2).
 
 - Lists and Swimlanes use the same deterministic order when list positions tie. The shared macOS WebKit test passed in both apps. [Shared test](https://github.com/wekan/weddy/commit/81e39db20a8fabcbb5f6f1f5ee1b205ad5c8d7fe).
