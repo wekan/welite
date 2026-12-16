@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Preview in List Sync reads public GitHub issues without sending cookies or the board URL. It excludes pull requests, checks milestone membership and rejects incomplete results after ten full pages. Shared WebKit tests used simulated GitHub responses. [Change](https://github.com/wekan/welite/commit/6a7fa4a5d75246ac8340930bc485017db6c4de24). [Tests](https://github.com/wekan/weddy/commit/3dd3beaef1bf5818192f6c82373961ab8fcdf7b9).
+
 - List Sync accepts a public GitHub milestone as a separate number or as `owner/repo/number`. The shared WebKit test verified that changing or clearing the milestone keeps the repository identity and conflicting numbers are rejected. [Change](https://github.com/wekan/welite/commit/a13258172b17809e51bec30378a7c69cd9156665). [Tests](https://github.com/wekan/weddy/commit/791aa2a8cb9a1d1debf769a2c8618036ae5b23ce).
 
 - Board admins can configure a public GitHub repository in the List Sync popup, change the repository and save its enabled state. The shared WebKit test verified the saved owner, token-free configuration, invalid input and stale saves. This configures the source only. Fetching issues remains pending. [Change](https://github.com/wekan/welite/commit/e79871b175b6239f03e223b8b634ea5d5b4c8355). [Tests](https://github.com/wekan/weddy/commit/f9d441581f07d8d31ea5d485372f28297bff7a36).
