@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields now handle large lazy repeats of nested optional groups that can match empty text. Tests check the final named captures and missing suffixes with 1,200 required repetitions. [Change](https://github.com/wekan/welite/commit/d146425b8e1dff547eac85d0b0d6dfd78f70b5a7). [Tests](https://github.com/wekan/weddy/commit/3b2cc2978d51611e3c0809038216d9b7ec02555e).
+
 - String Template fields preserve start anchors and word boundaries in lazy repeats of optional terms. Tests cover 1,200 required iterations, including an assertion inside a capture and a missing suffix. [Change](https://github.com/wekan/welite/commit/e11b01615b3dd6182fe519eb4fa4b869dd29236e). [Tests](https://github.com/wekan/weddy/commit/9a82f9dc6bd4c60a663d1adb8c3c60600f115a68).
 
 - String Template fields keep the final named captures when large lazy repeats mix greedy and lazy optional terms. Tests cover both term orders, two lazy terms and a missing suffix with 1,200 required iterations. [Change](https://github.com/wekan/welite/commit/aa822c13c007ca3d969f404b83274b23e48393e7). [Tests](https://github.com/wekan/weddy/commit/fe499c425731e2186771e678b35bb767ad46fec8).
