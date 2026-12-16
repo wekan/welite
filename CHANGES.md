@@ -1,5 +1,7 @@
 # ChangeLog
 
+- When a public GitHub issue and its card change the same title or description, board admins can choose the local or source value for each field. Shared WebKit tests with simulated issues verified mixed choices, rejection of stale reviews and a repeat import that kept the chosen local title. [Change](https://github.com/wekan/welite/commit/21c2db5fb9b793d80655ce44111ee3b618c430b7). [Tests](https://github.com/wekan/weddy/commit/e184910004699affd52dc6ba73ac06bff9f6beb1).
+
 - Reimporting an open public GitHub issue updates the linked card title and description when the local values still match the last import. Shared WebKit tests with simulated issues verified that a local title survives a remote description change and competing edits to one field stop the entire card update. [Change](https://github.com/wekan/welite/commit/487fd81ef1a9bfbaedb2e3b92260f173a4e7ea35). [Tests](https://github.com/wekan/weddy/commit/e0c071bee916415558aab74a6a28761f1a412570).
 
 - Board admins can import all open issues in a public GitHub preview. If an import stops, the popup shows the issue number and the remaining count. Retrying starts with the first unconfirmed issue. The shared WebKit test simulated a lost response after saving a card and verified that retrying kept a local edit and created no duplicate. [Change](https://github.com/wekan/welite/commit/8a44391a833b8839561ffd0e7295caa39329ddfe). [Tests](https://github.com/wekan/weddy/commit/e3688f95ccdc7518541c3c64cd621610b921946f).
