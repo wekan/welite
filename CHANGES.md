@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that selecting Burnup or Burndown saves the preference for that board and reopens the report from the board URL. [Shared test](https://github.com/wekan/weddy/commit/3769b2875b30a2131c0aad4daa0d49131dcd7bd0).
+
 - Burnup and Burndown are available in the Kanban flow board menu. The shared macOS WebKit tests verified the menu placement and matching first-day values in the board views and Excel exports. [Change](https://github.com/wekan/welite/commit/28f855fb28146c9653610407538b41f6266d8403). [Shared test](https://github.com/wekan/weddy/commit/f722facef68f3f131f9c7aa62a2fcaa843bd9492).
 
 - Burnup and Burndown exports carry earlier completion events into the first report day so imported dates do not inflate remaining work. [Change](https://github.com/wekan/welite/commit/e6f03c4c9739cdb77d879293c2d004fe682b8950). [Shared test](https://github.com/wekan/weddy/commit/31565bb7a7a619904fe713e5a88a85914f559ad3).
