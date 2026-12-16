@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Monte Carlo Forecasts explains when there are too few finished cards to forecast. The shared macOS WebKit test verified that days with zero completions remain visible. [Change](https://github.com/wekan/welite/commit/2b0b687ac6717f28a2fe63bdf054aa6bad1ed5b9). [Shared test](https://github.com/wekan/weddy/commit/ae2d819e1dfe99081f9429f013c999ce29ac15f8).
+
 - Monte Carlo Forecasts keeps the form available when forecast options are invalid. The shared macOS WebKit test verified that readers can correct a past target date and then download the recalculated report. [Change](https://github.com/wekan/welite/commit/e5c2d1a7c9704e806c5e5e6390ea06512212932c). [Shared test](https://github.com/wekan/weddy/commit/fddff3efd3290c02bd7533b7c59f34f903924d70).
 
 - Monte Carlo Forecasts lets readers set the target count, target date, and history window from the board. The shared macOS WebKit test verified the updated forecast and that both downloads use the submitted options. [Change](https://github.com/wekan/welite/commit/dfc2f1d48a2a488934e518f4598a763825c26594). [Shared test](https://github.com/wekan/weddy/commit/98c3115823ec43044ce8eb4a467f8c5d5689a269).
