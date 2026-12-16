@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit tests verify that read-only members can open card details from a Map marker and close them without losing the map or the marker. [Shared test](https://github.com/wekan/weddy/commit/c836fd73def43ee41c1794e85663d90c54407ab5).
+
 - Shared macOS WebKit tests verify that board settings can make Map the public default while hiding it from members, using the keyboard controls. [Shared test](https://github.com/wekan/weddy/commit/57877f3391fdc9d5b0a49956d04cf9e92c148035).
 
 - The board-view settings API supports Map visibility and default selection. The shared macOS WebKit test passed in both apps using REST to hide Map and then set it as the board default. [Shared test](https://github.com/wekan/weddy/commit/9f4785dfe7aef3ed759648236fd654bdb8f7ddf9). [Change](https://github.com/wekan/welite/commit/8054235c5b864440190f7b67f00df73aa39a57b6).
