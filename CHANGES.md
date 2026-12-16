@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board reports now appear in the same Scrum, Kanban flow, and Overview menu groups as in Weddy. [Change](https://github.com/wekan/welite/commit/12e339ac3bc44f09724758d55c1bf2a10a5a2f19). [Shared test](https://github.com/wekan/weddy/commit/4c384afb6a9311f5a388d0ca58e713689330cca2).
+
 - The shared macOS WebKit test inspected the Workload Excel workbook and verified that enabling export anonymization replaces both known names and unresolved assignee IDs with distinct aliases. [Shared test](https://github.com/wekan/weddy/commit/be10a9673a029ebb533349d760400bac54ec4349).
 
 - Workload counts open cards by person and list, using assignees first and falling back to card members. It exports to PDF and Excel and respects export anonymization. Shared macOS WebKit tests verified assignment fallback, exclusion of completed cards, and both download formats. [Change](https://github.com/wekan/welite/commit/bac378c8ba6363d587cdf1a1b15df2ac2d91f305). [Shared test](https://github.com/wekan/weddy/commit/ea9d0c2c6732ac75f52e2aa4ddc10ec6553fb208).
