@@ -1126,9 +1126,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..33] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..34] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8159,6 +8159,7 @@ end;
 
 function BoardReleaseBurndown(Db:TWLDb; const BoardId:string):TWLRows; forward;
 function BoardTimeInList(Db:TWLDb; const BoardId:string):TWLRows; forward;
+function BoardAgingWip(Db:TWLDb; const BoardId:string):TWLRows; forward;
 
 function BoardDashboardRows(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Anonymize:Boolean):TWLRows;
 const Groups:array[0..2] of string=('assignees','labels','lists');
@@ -8386,6 +8387,7 @@ begin
       'SELECT date(done,''weekday 0'',''-6 days'') AS week,count(*) FROM completed '+
       'WHERE done IS NOT NULL GROUP BY week ORDER BY week;'));
   if Chart='wipRun' then Exit(BoardMovementRows(Db,BoardId,False));
+  if Chart='agingWip' then Exit(BoardAgingWip(Db,BoardId));
   if Chart='timeInList' then Exit(BoardTimeInList(Db,BoardId));
   if Chart='releaseBurndown' then Exit(BoardReleaseBurndown(Db,BoardId));
   if Chart='dependencyMap' then Exit(BoardDependencyRows(Db,BoardId));
@@ -8434,7 +8436,8 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='wipRun' then Result:=TWLRow.Create('date','board-view-wip-run','Limit')
+  if Chart='agingWip' then Result:=TWLRow.Create('card','list','flow-age-days','flow-p85','flow-samples','flow-signal')
+  else if Chart='wipRun' then Result:=TWLRow.Create('date','board-view-wip-run','Limit')
   else if Chart='flowEfficiency' then Result:=TWLRow.Create('card','board-view-flow-efficiency','Active (h)','Total (h)')
   else if Chart='controlChart' then Result:=TWLRow.Create('card','completed','board-view-cycle-time','Average','StdDev')
   else if MatchStr(Chart,['leadTime','cycleTime']) then Result:=TWLRow.Create('card','completed','board-view-lead-time','board-view-cycle-time')
@@ -8497,6 +8500,7 @@ begin
     if View='control-chart' then Chart:='controlChart';
     if View='flow-efficiency' then Chart:='flowEfficiency';
     if View='wip-run' then Chart:='wipRun';
+    if View='aging-wip' then Chart:='agingWip';
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8534,7 +8538,7 @@ begin
       E(Words.Text('export', 'Export')) + '</button><template class="js-pop-over-template" data-pop="'+Popup+'"><ul class="pop-over-list">' +
       '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/'+Chart+'/exportPDF" download>PDF</a></li>' +
       '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/'+Chart+'/exportExcel" download>Excel</a></li></ul></template>';
-  if (Length(Rows)>0) and not MatchStr(Chart,['dashboard','cumulativeFlow']) then
+  if (Length(Rows)>0) and not MatchStr(Chart,['dashboard','cumulativeFlow','agingWip']) then
   begin
     Last:=Min(High(Rows),First+23);
     if MatchStr(Chart,['dependencyMap','releaseBurndown','timeInList']) then Last:=High(Rows);
@@ -8602,6 +8606,7 @@ begin
     begin
       Header:=Row[Cell];
       if (Heatmap and (Cell=0)) or ((Chart='dependencyMap') and (Cell=3)) then Header:=Words.Text(Header,Header);
+      if (Chart='agingWip') and (((Cell in [2,3]) and (Header='flow-unknown')) or (Cell=5)) then Header:=Words.Text(Header,Header);
       Result:=Result+'<td>'+E(Header)+'</td>';
     end;
     Result:=Result+'</tr>';
@@ -8705,6 +8710,42 @@ begin
   if TableName='' then Exit;
   Result:=Db.Query('SELECT json_extract('+ColumnName+',''$._id''), json_extract('+ColumnName+
     ',''$.name''), json_extract('+ColumnName+',''$.state'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId));
+end;
+
+function BoardAgingWip(Db:TWLDb; const BoardId:string):TWLRows;
+var TableName, Doc, History, Scope:string;
+begin
+  Scope:=QuotedStr(BoardId);
+  History:='';
+  TableName:=ScrumRecordTable(Db,'changeHistory','_wl_change_history',Doc);
+  if TableName<>'' then
+    History:=' UNION ALL SELECT json_extract('+Doc+',''$._id''),json_extract('+Doc+',''$.entityId''),''moveCard'','+
+      'json_extract('+Doc+',''$.newContent.listId''),json_extract('+Doc+',''$.previousContent.listId''),'+
+      'CASE WHEN json_type('+Doc+',''$.createdAt'') IN (''integer'',''real'') '+
+      'THEN julianday(json_extract('+Doc+',''$.createdAt'')/1000.0,''unixepoch'') '+
+      'ELSE julianday(json_extract('+Doc+',''$.createdAt'')) END FROM '+TableName+
+      ' WHERE json_extract('+Doc+',''$.boardId'')='+Scope+' AND json_extract('+Doc+',''$.entityType'')=''card'' '+
+      'AND json_extract('+Doc+',''$.group'')=''position''';
+  Result:=Db.Query('WITH events AS (SELECT id,cardId,activityType AS kind,listId,'+
+    'json_extract(data_json,''$.oldListId'') AS oldList,julianday(createdAt) AS at FROM activities WHERE boardId='+Scope+
+    ' AND activityType IN (''createCard'',''moveCard'',''moveCardBoard'',''archivedCard'',''restoredCard'')'+History+'), '+
+    'states AS (SELECT id,cardId,kind,oldList,at,CASE WHEN kind IN (''moveCardBoard'',''archivedCard'') THEN NULL ELSE listId END AS stage '+
+    'FROM events WHERE at<=julianday(''now'') AND cardId<>'''' AND (kind<>''moveCard'' OR oldList IS NOT listId)), '+
+    'prior AS (SELECT *,lag(stage) OVER (PARTITION BY cardId ORDER BY at,id) AS previous FROM states), '+
+    'transitions AS (SELECT * FROM prior WHERE stage IS NOT previous), '+
+    'spans AS (SELECT *,lead(at) OVER w AS finished,lead(kind) OVER w AS finishKind,lead(oldList) OVER w AS finishList '+
+    'FROM transitions WINDOW w AS (PARTITION BY cardId ORDER BY at,id)), '+
+    'samples AS (SELECT stage,finished-at AS days,row_number() OVER (PARTITION BY stage ORDER BY finished-at) AS rank,'+
+    'count(*) OVER (PARTITION BY stage) AS n FROM spans WHERE stage=finishList AND finishKind=''moveCard''), '+
+    'thresholds AS (SELECT stage,n,CASE WHEN n>=5 THEN days END AS cutoff FROM samples WHERE rank=(85*n+99)/100), '+
+    'ages AS (SELECT c.id,c.title,l.title AS list,CASE WHEN s.stage=c.listId AND s.at>=julianday(c.createdAt) THEN julianday(''now'')-s.at END AS age,'+
+    't.cutoff,COALESCE(t.n,0) AS n FROM cards c JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId '+
+    'LEFT JOIN spans s ON s.cardId=c.id AND s.finished IS NULL LEFT JOIN thresholds t ON t.stage=c.listId '+
+    'WHERE c.boardId='+Scope+' AND c.deletedAt IS NULL AND COALESCE(c.archived,0)=0 '+
+    'AND COALESCE(julianday(c.endAt),julianday(c.archivedAt)) IS NULL AND l.archived=0 AND l.deletedAt IS NULL) '+
+    'SELECT title,list,CASE WHEN age IS NULL THEN ''flow-unknown'' ELSE printf(''%g'',round(age,2)) END,'+
+    'CASE WHEN cutoff IS NULL THEN ''flow-unknown'' ELSE printf(''%g'',round(cutoff,2)) END,n,'+
+    'CASE WHEN age>cutoff THEN ''flow-unusual'' ELSE '''' END FROM ages ORDER BY age DESC,title,id;');
 end;
 
 function BoardTimeInList(Db:TWLDb; const BoardId:string):TWLRows;
@@ -10681,7 +10722,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..33] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3,3,3,3);
+  const GroupOf:array[0..34] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3,3,3,3,3);
     GroupKeys:array[0..4] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum',
       'board-view-group-flow','board-view-group-overview');
     GroupLabels:array[0..4] of string=('Board','Calendar and time','Scrum','Kanban flow','Overview');
@@ -10816,7 +10857,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run','cumulative-flow']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run','cumulative-flow','aging-wip']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11689,7 +11730,10 @@ begin
       IfThen(FlowView and (SelectedView='wip-run'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-cumulative-flow-view" href="'+ViewLink('cumulative-flow')+
       '"><i class="fa fa-area-chart"></i> '+E(Words.Text('board-view-cumulative-flow','Cumulative Flow'))+
-      IfThen(FlowView and (SelectedView='cumulative-flow'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='cumulative-flow'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-aging-wip-view" href="'+ViewLink('aging-wip')+
+      '"><i class="fa fa-hourglass-half"></i> '+E(Words.Text('board-view-aging-wip','Aging WIP'))+
+      IfThen(FlowView and (SelectedView='aging-wip'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +
