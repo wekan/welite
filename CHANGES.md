@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Flow Efficiency preserves two decimal places for large hour totals. [Change](https://github.com/wekan/welite/commit/b014dd11600979ec90614d0c211d9765f39f511d). [Shared test](https://github.com/wekan/weddy/commit/fd68059e370c6ebf0bd5d3c8705cafcd938f83f6).
+
 - Flow Efficiency compares logged and elapsed hours on completed cards, caps the percentage at 100%, and exports to PDF and Excel. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/welite/commit/b199741382a0a34a4a21b9518b165bd3578575c3). [Shared test](https://github.com/wekan/weddy/commit/b612fa36da65d09db4a9395ed1863c23c5c565eb).
 
 - The shared macOS WebKit test verified that Control Chart drops the oldest sample when the sixth card completes and reports the rolling mean and population standard deviation for the five remaining samples. [Shared test](https://github.com/wekan/weddy/commit/0acb2d7a1cd00ee45164fbc162e3e2a49cae8c91).
