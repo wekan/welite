@@ -5832,7 +5832,7 @@ end;
 
 procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header, ViewSlug, SizeField: string;
-  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, LeadTime, CycleTime, ControlChart, FlowEfficiency, WipRun, CumulativeFlow, AgingWip, ProcessBehavior, SizeCycleTime, Anonymize: Boolean; Rows: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream; I:Integer;
+  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, LeadTime, CycleTime, ControlChart, FlowEfficiency, WipRun, CumulativeFlow, AgingWip, ProcessBehavior, SizeCycleTime, BlockerAnalysis, Anonymize: Boolean; Rows, Episodes: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream; I:Integer;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -5863,6 +5863,7 @@ begin
   AgingWip := Pos('/charts/agingWip/', aRequest.PathInfo) > 0;
   ProcessBehavior := Pos('/charts/processBehavior/', aRequest.PathInfo) > 0;
   SizeCycleTime := Pos('/charts/sizeCycleTime/', aRequest.PathInfo) > 0;
+  BlockerAnalysis := Pos('/charts/blockerAnalysis/', aRequest.PathInfo) > 0;
   Filename := IfThen(Burnup, 'burnup', 'burndown');
   if Distribution then Filename := 'distribution'
   else if CreatedResolved then Filename := 'createdResolved'
@@ -5886,9 +5887,11 @@ begin
   else if CumulativeFlow then Filename := 'cumulativeFlow'
   else if AgingWip then Filename := 'agingWip'
   else if ProcessBehavior then Filename := 'processBehavior'
-  else if SizeCycleTime then Filename := 'sizeCycleTime';
+  else if SizeCycleTime then Filename := 'sizeCycleTime'
+  else if BlockerAnalysis then Filename := 'blockerAnalysis';
   ViewSlug := Filename;
-  if SizeCycleTime then ViewSlug := 'size-cycle-time'
+  if BlockerAnalysis then ViewSlug := 'blocker-analysis'
+  else if SizeCycleTime then ViewSlug := 'size-cycle-time'
   else if ProcessBehavior then ViewSlug := 'process-behavior'
   else if AgingWip then ViewSlug := 'aging-wip'
   else if CumulativeFlow then ViewSlug := 'cumulative-flow'
@@ -5935,6 +5938,28 @@ begin
         Header:=Row[1];
         if (SizeField='') or (SizeField='poker') then Header:=Words.Text(Header,Header);
         Report.Add(TJSONArray.Create([Row[0],Header,GetJSON(Row[2]),GetJSON(Row[3]),Row[4]]));
+      end;
+    end
+    else if BlockerAnalysis then
+    begin
+      BoardBlockerRows(T.Db,BoardId,Rows,Episodes);
+      Headers:=TJSONArray.Create;
+      Report.Add(Headers);
+      for Header in BoardFlowHeaders(Filename) do Headers.Add(Words.Text(Header,Header));
+      for Row in Rows do
+        Report.Add(TJSONArray.Create([Row[0],GetJSON(Row[1]),GetJSON(Row[2]),
+          GetJSON(Row[3]),GetJSON(Row[4]),Row[5],Row[6]]));
+      Report.Add(TJSONArray.Create);
+      Headers:=TJSONArray.Create;
+      Report.Add(Headers);
+      for Header in BlockerEpisodeHeaders do Headers.Add(Words.Text(Header,Header));
+      for Row in Episodes do
+      begin
+        Cells:=TJSONArray.Create([Row[0],Row[1],Row[2]]);
+        Report.Add(Cells);
+        for I:=3 to 4 do Cells.Add(Words.Text(Row[I],Row[I]));
+        if Row[5]='flow-unknown' then Cells.Add(Words.Text(Row[5],'Unknown'))
+        else Cells.Add(GetJSON(Row[5]));
       end;
     end
     else if AgingWip or ProcessBehavior then

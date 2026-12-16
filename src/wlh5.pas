@@ -125,6 +125,9 @@ function BoardCumulativeFlow(Db:TWLDb; Words:TWLTranslator; const BoardId:string
 function BoardSizeCycleRows(Db:TWLDb; const BoardId,UserId,Field:string; out Rows:TWLRows):Boolean;
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
 function BoardFlowHeaders(const Chart:string):TWLRow;
+function BlockerEpisodeHeaders:TWLRow;
+procedure BoardBlockerRows(Db:TWLDb; const BoardId:string; out Summary,Details:TWLRows);
+
 function BoardDistributionRows(Db:TWLDb; const BoardId:string):TWLRows;
 function TimeBreakdown(Db:TWLDb; Words:TWLTranslator; const BoardId,Filter:string;
   People:TJSONObject=nil; Mentions:TJSONObject=nil):TJSONObject;
@@ -1127,9 +1130,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..36] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..37] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip','board-view-process-behavior','board-view-size-cycle-time');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip','board-view-process-behavior','board-view-size-cycle-time','board-view-blocker-analysis');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8482,7 +8485,8 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='sizeCycleTime' then Result:=TWLRow.Create('card','flow-size-source','flow-size','flow-cycle-days','completed')
+  if Chart='blockerAnalysis' then Result:=TWLRow.Create('flow-blocker','flow-episodes','flow-active','flow-blocked-days','flow-unknown-start','cards','lists')
+  else if Chart='sizeCycleTime' then Result:=TWLRow.Create('card','flow-size-source','flow-size','flow-cycle-days','completed')
   else if Chart='processBehavior' then Result:=TWLRow.Create('card','completed','flow-cycle-days','flow-mean','LCL','UCL',
     'flow-moving-range','flow-mr-mean','MR UCL','flow-signal')
   else if Chart='agingWip' then Result:=TWLRow.Create('card','list','flow-age-days','flow-p85','flow-samples','flow-signal')
@@ -8519,7 +8523,7 @@ begin
 end;
 
 function BoardFlowView(Db:TWLDb; Words:TWLTranslator; const BoardId, View, UserId, SizeField:string):string;
-var Rows, SizeFields:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Last,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
+var Rows, SizeFields, Episodes:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Last,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
 begin
   Column:=1;
   First:=0;
@@ -8552,6 +8556,7 @@ begin
     if View='aging-wip' then Chart:='agingWip';
     if View='process-behavior' then Chart:='processBehavior';
     if View='size-cycle-time' then Chart:='sizeCycleTime';
+    if View='blocker-analysis' then Chart:='blockerAnalysis';
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8570,10 +8575,11 @@ begin
       Rows:=BoardCumulativeFlow(Db,Words,BoardId,Columns);
     end
     else if Chart='dashboard' then Rows:=BoardDashboardRows(Db,Words,BoardId,False)
+    else if Chart='blockerAnalysis' then BoardBlockerRows(Db,BoardId,Rows,Episodes)
     else if Chart='sizeCycleTime' then BoardSizeCycleRows(Db,BoardId,UserId,SizeField,Rows)
     else Rows:=BoardFlowRows(Db,BoardId,Chart);
     First:=Max(0,Length(Rows)-24);
-    if MatchStr(Chart,['releaseBurndown','timeInList','workload']) then First:=0;
+    if MatchStr(Chart,['releaseBurndown','timeInList','workload','blockerAnalysis']) then First:=0;
     if MatchStr(Chart,['epicProgress','dependencyMap']) then
     begin
       Column:=4;
@@ -8679,7 +8685,28 @@ begin
     end;
     Result:=Result+'</tr>';
   end;
-  Result:=Result+'</tbody></table></section>';
+  Result:=Result+'</tbody></table>';
+  if Length(Episodes)>0 then
+  begin
+    Result:=Result+'<h3>'+E(Words.Text('flow-episodes','Episodes'))+'</h3>'+
+      '<table class="stats-view-table chart-data-table"><thead><tr>';
+    for Header in BlockerEpisodeHeaders do
+      Result:=Result+'<th scope="col">'+E(Words.Text(Header,Header))+'</th>';
+    Result:=Result+'</tr></thead><tbody>';
+    for Row in Episodes do
+    begin
+      Result:=Result+'<tr>';
+      for Cell:=0 to High(Row) do
+      begin
+        Header:=Row[Cell];
+        if (Cell>=3) and MatchStr(Header,['flow-active','flow-unknown']) then Header:=Words.Text(Header,Header);
+        Result:=Result+'<td>'+E(Header)+'</td>';
+      end;
+      Result:=Result+'</tr>';
+    end;
+    Result:=Result+'</tbody></table>';
+  end;
+  Result:=Result+'</section>';
 end;
 
 function BoardTimeView(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Filter,AssignedOnly:string;
@@ -8778,6 +8805,294 @@ begin
   if TableName='' then Exit;
   Result:=Db.Query('SELECT json_extract('+ColumnName+',''$._id''), json_extract('+ColumnName+
     ',''$.name''), json_extract('+ColumnName+',''$.state'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId));
+end;
+
+function BlockerEpisodeHeaders:TWLRow;
+begin
+  Result:=TWLRow.Create('flow-blocker','card','list','card-start','card-end','days');
+end;
+
+procedure BoardBlockerRows(Db:TWLDb; const BoardId:string; out Summary,Details:TWLRows);
+type
+  TEpisode=record
+    Blocker,Blocked,ListId,Started,Finished:string;
+    Days:Double;
+  end;
+var
+  States,Changes:TJSONObject;
+  Episodes:array of TEpisode;
+  Active,Next,Stages,Names,Lists:TStringList;
+  Records:TWLRows;
+  Data:TWLRow;
+  Change,State:TJSONObject;
+  Episode:TEpisode;
+  Field,Scope,TableName,ColumnName,Stamp,Today,Id:string;
+  I,J,K,Count,OpenCount,UnknownCount:Integer;
+  Total,Duration:Double;
+  Current,Started,Finished:TDateTime;
+  Fmt:TFormatSettings;
+
+  function Member(Value:TJSONData; const Key:string):TJSONData;
+  begin
+    Result:=nil;
+    if Value is TJSONObject then Result:=TJSONObject(Value).Find(Key);
+  end;
+
+  function Text(Value:TJSONData):string;
+  begin
+    Result:='';
+    if (Value<>nil) and (Value.JSONType in [jtString,jtNumber,jtBoolean]) then Result:=Value.AsString;
+  end;
+
+  function Timestamp(Value:TJSONData):string;
+  var Millis:Int64; Date:TDateTime;
+  begin
+    Result:='';
+    if HistoryDateMillis(Value,Millis) then
+    begin
+      Value:=JsonDate(Millis);
+      try Result:=Value.AsString; finally Value.Free; end;
+    end
+    else if TryISO8601ToDate(Text(Value),Date,True) then Result:=DateToISO8601(Date,True);
+  end;
+
+  procedure Put(Obj:TJSONObject; const Key:string; Value:TJSONData);
+  begin
+    Obj.Delete(Key);
+    if Value<>nil then Obj.Add(Key,Value.Clone);
+  end;
+
+  procedure Apply(Row:TJSONObject; const Side:string);
+  var Card:TJSONObject; Value,Snapshot:TJSONData; Key:string;
+  begin
+    Key:=Row.Get('entityId','');
+    Card:=TJSONObject(States.Find(Key));
+    if Card=nil then Exit;
+    Value:=Row.Find(Side);
+    if Row.Get('group','')='position' then
+    begin
+      if Text(Member(Value,'listId'))<>'' then Put(Card,'listId',Member(Value,'listId'));
+      if Text(Member(Value,'boardId'))<>'' then Put(Card,'boardId',Member(Value,'boardId'));
+    end
+    else if (Row.Get('group','')='lifecycle') and
+      (Member(Row.Find('previousContent'),'document') is TJSONObject) then
+    begin
+      Snapshot:=Member(Value,'document');
+      if Snapshot is TJSONObject then Put(States,Key,Snapshot)
+      else Put(Card,'deletedAt',Row.Find('createdAt'));
+    end
+    else
+    begin
+      Key:=Text(Member(Row.Find('newContent'),'field'));
+      if Key='' then Key:=Text(Member(Row.Find('previousContent'),'field'));
+      if MatchStr(Key,['cardDependencies','archived','deletedAt','endAt','archivedAt']) then
+        Put(Card,Key,Member(Value,'value'));
+    end;
+  end;
+
+  function IsOpen(Card:TJSONObject):Boolean;
+  begin
+    Result:=(Card<>nil) and (Card.Get('boardId','')=BoardId) and
+      not Card.Get('archived',False) and (Timestamp(Card.Find('deletedAt'))='') and
+      (Timestamp(Card.Find('endAt'))='') and (Timestamp(Card.Find('archivedAt'))='');
+  end;
+
+  procedure ReplayEdges(const At:string);
+  var A,D,Position,Index:Integer;
+      Card,Target:TJSONObject; Deps,Dependency:TJSONData;
+      Source,Other,Kind,Key,Cause,Blocked,ListId:string;
+  begin
+    Next.Clear;
+    for A:=0 to States.Count-1 do
+    begin
+      Card:=TJSONObject(States.Items[A]);
+      if not IsOpen(Card) then Continue;
+      Source:=States.Names[A];
+      Deps:=Card.Find('cardDependencies');
+      if not (Deps is TJSONArray) then Continue;
+      for D:=0 to Deps.Count-1 do
+      begin
+        Dependency:=Deps.Items[D];
+        Kind:=Text(Member(Dependency,'type'));
+        if not MatchStr(Kind,['blocks','is-blocked-by']) then Continue;
+        Other:=Text(Member(Dependency,'cardId'));
+        Target:=TJSONObject(States.Find(Other));
+        if (Other=Source) or not IsOpen(Target) then Continue;
+        Cause:=Source;
+        Blocked:=Other;
+        ListId:=Target.Get('listId','');
+        if Kind='is-blocked-by' then
+        begin
+          Cause:=Other;
+          Blocked:=Source;
+          ListId:=Card.Get('listId','');
+        end;
+        Key:=Cause+#1+Blocked+#1+ListId;
+        if Next.IndexOf(Key)>=0 then Continue;
+        Position:=Active.IndexOf(Key);
+        if Position>=0 then Index:=PtrInt(Active.Objects[Position])
+        else
+        begin
+          Index:=Length(Episodes);
+          SetLength(Episodes,Index+1);
+          Episodes[Index].Blocker:=Cause;
+          Episodes[Index].Blocked:=Blocked;
+          Episodes[Index].ListId:=ListId;
+          Episodes[Index].Started:=At;
+        end;
+        Next.AddObject(Key,TObject(PtrInt(Index)));
+      end;
+    end;
+    for Position:=0 to Active.Count-1 do
+      if Next.IndexOf(Active[Position])<0 then
+        Episodes[PtrInt(Active.Objects[Position])].Finished:=At;
+    Active.Assign(Next);
+  end;
+
+  function StageName(const ListId:string):string;
+  var Index:Integer;
+  begin
+    Index:=Stages.IndexOfName(ListId);
+    if Index<0 then Result:=ListId else Result:=Stages.ValueFromIndex[Index];
+  end;
+
+  function Title(const CardId:string):string;
+  begin
+    Result:=TJSONObject(States.Find(CardId)).Get('title','');
+  end;
+
+  procedure AddName(Values:TStrings; const Name:string);
+  begin
+    if Values.IndexOf(Name)<0 then Values.Add(Name);
+  end;
+
+begin
+  Summary:=nil;
+  Details:=nil;
+  Scope:=QuotedStr(BoardId);
+  Current:=LocalTimeToUniversal(Now);
+  Today:=DateToISO8601(Current,True);
+  Fmt:=DefaultFormatSettings;
+  Fmt.DecimalSeparator:='.';
+  States:=TJSONObject.Create;
+  Changes:=TJSONObject.Create;
+  Active:=TStringList.Create;
+  Next:=TStringList.Create;
+  Names:=TStringList.Create;
+  Lists:=TStringList.Create;
+  Stages:=TStringList.Create;
+  try
+    Active.CaseSensitive:=True;
+    Next.CaseSensitive:=True;
+    Names.CaseSensitive:=True;
+    Lists.CaseSensitive:=True;
+    Records:=Db.Query('SELECT c.id,c.title,c.boardId,c.listId,c.archived,c.endAt,c.archivedAt,c.deletedAt,'+
+      '(SELECT json_group_array(json_object(''cardId'',d.targetCardId,''type'',d.type)) FROM card_dependencies d '+
+      'WHERE d.cardId=c.id AND d.type IN (''blocks'',''is-blocked-by'')) FROM cards c WHERE c.boardId='+Scope+' ORDER BY c.id');
+    for Data in Records do
+    begin
+      State:=TJSONObject.Create(['title',Data[1],'boardId',Data[2],'listId',Data[3],
+        'archived',Data[4]='1','endAt',Data[5],'archivedAt',Data[6],'deletedAt',Data[7]]);
+      State.Add('cardDependencies',GetJSON(Data[8]));
+      States.Add(Data[0],State);
+    end;
+    for Data in Db.Query('SELECT id,title FROM lists WHERE boardId='+Scope+' AND archived=0') do
+      Stages.Values[Data[0]]:=Data[1];
+    TableName:=ScrumRecordTable(Db,'changeHistory','_wl_change_history',ColumnName);
+    if TableName<>'' then
+      for Data in Db.Query('SELECT json('+ColumnName+') FROM '+TableName+
+        ' WHERE json_extract('+ColumnName+',''$.boardId'')='+Scope+
+        ' AND json_extract('+ColumnName+',''$.entityType'')=''card'''+
+        ' AND json_extract('+ColumnName+',''$.group'') IN (''position'',''dates'',''lifecycle'',''dependencies'')'+
+        ' ORDER BY CASE WHEN json_type('+ColumnName+',''$.createdAt'') IN (''integer'',''real'') '+
+        'THEN julianday(json_extract('+ColumnName+',''$.createdAt'')/1000.0,''unixepoch'') '+
+        'ELSE julianday(json_extract('+ColumnName+',''$.createdAt'')) END,json_extract('+ColumnName+',''$._id'')') do
+      begin
+        Change:=TJSONObject(GetJSON(Data[0]));
+        Stamp:=Timestamp(Change.Find('createdAt'));
+        if (Stamp<>'') and (Stamp<=Today) then Changes.Add(IntToStr(Changes.Count),Change)
+        else Change.Free;
+      end;
+    for I:=Changes.Count-1 downto 0 do
+    begin
+      Change:=TJSONObject(Changes.Items[I]);
+      Id:=Change.Get('entityId','');
+      if (Id='') or (States.Find(Id)<>nil) or (Change.Get('group','')<>'lifecycle') or
+        (Change.Get('changeType','')<>'removed') then Continue;
+      State:=TJSONObject(Member(Change.Find('previousContent'),'document'));
+      if (State=nil) or (State.Get('_id','')<>Id) or (State.Get('boardId','')<>BoardId) then Continue;
+      States.Add(Id,State.Clone);
+      Put(TJSONObject(States.Items[States.Count-1]),'deletedAt',Change.Find('createdAt'));
+    end;
+    for I:=Changes.Count-1 downto 0 do Apply(TJSONObject(Changes.Items[I]),'previousContent');
+    ReplayEdges('');
+    for I:=0 to Changes.Count-1 do
+    begin
+      Change:=TJSONObject(Changes.Items[I]);
+      Apply(Change,'newContent');
+      ReplayEdges(Timestamp(Change.Find('createdAt')));
+    end;
+    SetLength(Details,Length(Episodes));
+    for I:=0 to High(Episodes) do
+    begin
+      Episode:=Episodes[I];
+      Stamp:=Episode.Finished;
+      if Stamp='' then Stamp:='flow-active';
+      Duration:=-1;
+      if TryISO8601ToDate(Episode.Started,Started,True) then
+      begin
+        Finished:=Current;
+        if Episode.Finished<>'' then TryISO8601ToDate(Episode.Finished,Finished,True);
+        Duration:=Max(0,Finished-Started);
+      end;
+      Episodes[I].Days:=Duration;
+      Details[I]:=TWLRow.Create(Title(Episode.Blocker),Title(Episode.Blocked),
+        StageName(Episode.ListId),IfThen(Episode.Started='','flow-unknown',Episode.Started),Stamp,
+        IfThen(Duration<0,'flow-unknown',FormatFloat('0.##',Duration,Fmt)));
+    end;
+    for I:=0 to States.Count-1 do
+    begin
+      Id:=States.Names[I];
+      Names.Clear;
+      Lists.Clear;
+      Count:=0;
+      OpenCount:=0;
+      UnknownCount:=0;
+      Total:=0;
+      for Episode in Episodes do
+      begin
+        if Episode.Blocker<>Id then Continue;
+        Inc(Count);
+        if Episode.Finished='' then Inc(OpenCount);
+        if Episode.Days<0 then Inc(UnknownCount) else Total:=Total+Episode.Days;
+        AddName(Names,Title(Episode.Blocked));
+        AddName(Lists,StageName(Episode.ListId));
+      end;
+      if Count=0 then Continue;
+      K:=Length(Summary);
+      SetLength(Summary,K+1);
+      Field:=FormatFloat('0.##',Total,Fmt);
+      Total:=StrToFloat(Field,Fmt);
+      while (K>0) and ((Total>StrToFloat(Summary[K-1][3],Fmt)) or
+        ((Total=StrToFloat(Summary[K-1][3],Fmt)) and (Count>StrToInt(Summary[K-1][1])))) do
+      begin
+        Summary[K]:=Summary[K-1];
+        Dec(K);
+      end;
+      Data:=TWLRow.Create(Title(Id),IntToStr(Count),IntToStr(OpenCount),Field,IntToStr(UnknownCount),'','');
+      for J:=0 to Names.Count-1 do Data[5]:=Data[5]+IfThen(J>0,', ','')+Names[J];
+      for J:=0 to Lists.Count-1 do Data[6]:=Data[6]+IfThen(J>0,', ','')+Lists[J];
+      Summary[K]:=Data;
+    end;
+  finally
+    Stages.Free;
+    Lists.Free;
+    Names.Free;
+    Next.Free;
+    Active.Free;
+    Changes.Free;
+    States.Free;
+  end;
 end;
 
 function BoardAgingWip(Db:TWLDb; const BoardId:string):TWLRows;
@@ -10925,7 +11240,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run','cumulative-flow','aging-wip','process-behavior','size-cycle-time']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run','cumulative-flow','aging-wip','process-behavior','size-cycle-time','blocker-analysis']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11810,6 +12125,9 @@ begin
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-process-behavior-view" href="'+ViewLink('process-behavior')+
       '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-process-behavior','Process Behavior'))+
       IfThen(FlowView and (SelectedView='process-behavior'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-blocker-analysis-view" href="'+ViewLink('blocker-analysis')+
+      '"><i class="fa fa-ban"></i> '+E(Words.Text('board-view-blocker-analysis','Blocker Analysis'))+
+      IfThen(FlowView and (SelectedView='blocker-analysis'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-size-cycle-time-view" href="'+ViewLink('size-cycle-time')+
       '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-size-cycle-time','Size vs. Cycle Time'))+
       IfThen(FlowView and (SelectedView='size-cycle-time'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
