@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit tests verify that adding a card to a list in a second swimlane from Lists view saves the card in the correct list and swimlane. [Shared test](https://github.com/wekan/weddy/commit/ffe3668cbbead8a9a25c1666ac0a084202df363d). [Change](https://github.com/wekan/welite/commit/9ac8652f4118a32e5c89cb95fd552c1b0686843e).
+
 - Shared macOS WebKit tests verify that opening and closing a card from another swimlane preserves the saved Lists view. [Shared test](https://github.com/wekan/weddy/commit/99de0e3a584a4ea4332bf363e5cf30c073898aba).
 
 - Shared macOS WebKit tests verify that Lists can be the board default, cannot be hidden while it is the default, and falls back to Swimlanes when hidden and requested directly. [Shared test](https://github.com/wekan/weddy/commit/754887b5e9d6f963328fddaea32bd8abf5d3db2a).
