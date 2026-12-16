@@ -35,6 +35,15 @@ with tempfile.TemporaryDirectory(prefix='wlcfup-',dir=os.environ['TMPDIR']) as d
         with sqlite3.connect(deadlines) as con:
             assert con.execute('SELECT id,dueAt FROM checklists').fetchall()==[('old',None)]
             assert con.execute('SELECT dueAt FROM checklist_items').fetchall()==[]
+            assert con.execute('SELECT resetInterval,lastResetAt FROM checklists').fetchall()==[(None,None)]
+            con.execute("INSERT INTO checklists(id,resetInterval,lastResetAt) VALUES('scheduled','weekly','2026-01-02T00:00:00Z')")
+        assert run(deadlines,'deadline')=='yes'
+        with sqlite3.connect(deadlines) as con:
+            active="SELECT id FROM checklists WHERE resetInterval IN ('daily','weekly','monthly')"
+            assert con.execute(active).fetchall()==[('scheduled',)]
+            assert any('idx_checklists_reset' in row[3] for row in con.execute('EXPLAIN QUERY PLAN '+active))
+            assert con.execute("SELECT resetInterval,lastResetAt FROM checklists WHERE id='scheduled'").fetchall()==[
+                ('weekly','2026-01-02T00:00:00Z')]
         conflict=out/'deadline-conflict.db'
         with sqlite3.connect(conflict) as con:
             con.executescript("CREATE TABLE checklists(id TEXT); CREATE TABLE checklist_items(dueAt INTEGER);")
