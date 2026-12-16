@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Scrum History shows why a sprint was cancelled and records the reason being cleared when the cancellation is undone. All five shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/welite/commit/3ecda78ccff056ec422bdb7788fd85da011e1907). [Shared test](https://github.com/wekan/weddy/commit/b166806dce2d89374d4d2b17b40e06d1489b8c9d).
+
 - Scrum History includes planning goals and shows the previous and new text when a goal changes. The shared regression verifies editing a sprint goal and undoing the edit. Four shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/welite/commit/43e97dd5d56e219976974ddb33b0faf3fe950c7c). [Shared test](https://github.com/wekan/weddy/commit/a00dffb4b95a7b59696dc3e722c52758600221d8).
 
 - Scrum History includes release and event notes and shows both values when notes change. The shared regression verifies adding release notes and clearing them through undo. Four shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/welite/commit/36d76dc5118f84dbd3977ee28b6e41d9b6e1305a). [Shared test](https://github.com/wekan/weddy/commit/e5b56664d892dd5165b6b85ae6f0950d470210b4).
