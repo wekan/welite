@@ -13,12 +13,12 @@ implementation
 uses SysUtils, Classes, wloutlineexp;
 
 function KanboardExport(Board: TJSONObject): string;
-var Doc, Names, People, Labels, Numbers, Fields, Source, Row, Task, ExtraFields, SprintNames: TJSONObject;
+var Doc, Names, People, Labels, Numbers, Fields, Source, Row, Task, ExtraFields, SprintNames, ReleaseNames: TJSONObject;
   Columns, Lanes, Tasks, Cards, Comments, Items, Checks, Tags, Subtasks, Notes, Definitions: TJSONArray;
   IDs, FieldValue: TJSONData;
   I,J,LinkID,Other: Integer;
-  Seen: TStringList;
-  Key, Title, CardID, CheckID, Value, Description: string;
+  Seen, PlanningLines, ReleaseIds: TStringList;
+  Key, Title, CardID, CheckID, Value, Description, PlanningLine: string;
 
   procedure ReadNames(const Collection, NameKey: string; Output: TJSONObject; Sink: TJSONArray; const ExportKey: string);
   var Entries:TJSONArray; Entry, Exported, Limit:TJSONObject; K:Integer; Name:string; LimitValue:Double;
@@ -32,7 +32,7 @@ var Doc, Names, People, Labels, Numbers, Fields, Source, Row, Task, ExtraFields,
       Name:=Entry.Get(NameKey,'');
       Output.Add(Entry.Get('_id',''),Name);
       if Sink=nil then Continue;
-      Exported:=TJSONObject.Create([ExportKey,Name]);
+      Exported:=TJSONObject.Create(['id',Entry.Get('_id',''),ExportKey,Name]);
       Sink.Add(Exported);
       if Collection<>'lists' then Continue;
       Limit:=Entry.Get('wipLimit',TJSONObject(nil));
@@ -92,6 +92,9 @@ begin
   Numbers:=TJSONObject.Create;
   Fields:=TJSONObject.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   Seen:=TStringList.Create;
   Seen.Sorted:=True;
   try
@@ -111,8 +114,8 @@ begin
       CardID:=Source.Get('_id','');
       Tags:=TJSONArray.Create;
       Task:=TJSONObject.Create(['id',Tasks.Count+1,'title',Source.Get('title',''),
-        'description',Source.Get('description',''),'column_name',Names.Get(Key,''),
-        'swimlane_name',Names.Get(Source.Get('swimlaneId',''),''),'date_due',Source.Get('dueAt',''),'tags',Tags]);
+        'description',Source.Get('description',''),'column_id',Key,'column_name',Names.Get(Key,''),
+        'swimlane_id',Source.Get('swimlaneId',''),'swimlane_name',Names.Get(Source.Get('swimlaneId',''),''),'date_due',Source.Get('dueAt',''),'tags',Tags]);
       Tasks.Add(Task);
       Numbers.Add(CardID,Tasks.Count);
       CopyText('startAt','date_started');
@@ -212,7 +215,15 @@ begin
           Task.Strings['description']:=Description;
         finally ExtraFields.Free; end;
       end;
-      Task.Strings['description']:=AppendExportSprint(Task.Get('description',''),Source,SprintNames);
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Source,SprintNames,ReleaseNames,ReleaseIds,'');
+      Description:=Task.Get('description','');
+      for PlanningLine in PlanningLines do
+      begin
+        if Description<>'' then Description:=Description+#10;
+        Description:=Description+PlanningLine;
+      end;
+      Task.Strings['description']:=Description;
     end;
     LinkID:=0;
     for I:=0 to Cards.Count-1 do
@@ -239,7 +250,7 @@ begin
     end;
     Result:=Doc.AsJSON;
   finally
-    Seen.Free; Numbers.Free; SprintNames.Free; Fields.Free; Labels.Free; People.Free; Names.Free; Doc.Free;
+    Seen.Free; Numbers.Free; ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Fields.Free; Labels.Free; People.Free; Names.Free; Doc.Free;
   end;
 end;
 
