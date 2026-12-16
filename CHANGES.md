@@ -1,5 +1,7 @@
 # ChangeLog
 
+- With archiving enabled, an unfiltered repository preview offers separate archive actions for linked cards absent after pagination reaches an empty page. Missing items stay outside bulk imports. A changed card title or identity invalidates the review. [Change](https://github.com/wekan/welite/commit/5d3cebe26ea73d0aa9ddc2d0efe309115e69a547). [Tests](https://github.com/wekan/weddy/commit/c0bf14cf68c2ede9a16f0e76300c911437840521).
+
 - Authenticated List Sync imports optionally match assignees to unique verified board members. The server checks tracker profile IDs and excludes bots and inactive users. Missing profile data preserves assignments while explicit unassignment removes synced members. [Change](https://github.com/wekan/welite/commit/22aaa5fb757d7066a8687c2957cb2a6221de4282). [Tests](https://github.com/wekan/weddy/commit/489c98e55f727da6920657b8cdf99e91555f994c).
 
 - The administrator who saved a repository token can import individual issues or batches from authenticated previews. The server checks credential ownership again on each import and before reusing a token during settings changes. Authenticated imports skip public profile requests. [Change](https://github.com/wekan/welite/commit/9ee22f56a47d6e632c10990113ac4ffd86ad56e7). [Tests](https://github.com/wekan/weddy/commit/3f1c423e3e32644fa6ad4279d5e92440fdcf4962).
