@@ -2720,9 +2720,14 @@ begin
     Root:=GetEnvironmentVariable('ROOT_URL');
     if (Root<>'') and (Root[Length(Root)]='/') then Delete(Root,Length(Root),1);
     Link:=Root+'/b/'+A.BoardId+'/'+Slug+'/'+A.CardId;
+    Vars.Values['cardlink']:=Link;
     Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
-    Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
-      Vars.Values['description']+#10+'Link: '+Link;
+    Body:=SubstituteVars(Str(Act,'emailMsg'),Vars);
+    if Body<>'' then Body:=Body+#10#10;
+    Body:=Body+'-- '+#10;
+    if Vars.Values['card']<>'' then Body:=Body+'Card: '+Vars.Values['card']+#10;
+    if Vars.Values['description']<>'' then Body:=Body+'Description: '+Vars.Values['description']+#10;
+    Body:=Body+'Link: '+Link;
     BoardVoting:=''; Relations:=''; DetailsAdmin:=False; HasLocalFields:=False; HasLocalDetails:=False;
     if Act.Get('includeCardDetails',False) then
     begin
