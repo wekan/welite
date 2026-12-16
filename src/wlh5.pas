@@ -49,6 +49,7 @@ function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out
   NativeCards:TJSONObject=nil; NativeLists:TJSONObject=nil; NativeFields:TJSONObject=nil; NativeSql:PAnsiString=nil):Integer;
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
 procedure ResumeScrumRollovers(Db:TWLDb);
+procedure RunSharedMaintenance(Db:TWLDb);
 procedure CaptureActiveScrumDays(Db:TWLDb);
 
 const
@@ -14379,6 +14380,58 @@ begin
     try SaveScrumRecord(Db,Row[4],'scrum.closeSprint',Args,Answer);
     finally Args.Free; end;
   end;
+end;
+
+// Keep the comparison, generation change and deletion in the same writer
+// transaction. Concurrent saves compare the entire list before activation.
+procedure SweepSyncCredentials(Db:TWLDb);
+var Raw,Lists,Credentials,Sql,Scope:string;
+    Committed:Boolean;
+    Rows:TWLRows;
+    Row:TWLRow;
+    Fields:TJSONObject;
+    Generation:Int64;
+begin
+  if not SharedStore(Db) or not CollectionTable(Db,'lists',Raw,Lists) or
+    not CollectionTable(Db,'listSyncCredentials',Raw,Credentials) then Exit;
+  if not Db.Exec('BEGIN IMMEDIATE;') then Exit;
+  Committed:=False;
+  try
+    Rows:=Db.Query('SELECT json_extract(c._ferretdb_sjson,''$._id''),json_extract(c._ferretdb_sjson,''$.listId''),'+
+      'CASE WHEN l._ferretdb_sjson IS NULL THEN 0 ELSE COALESCE(json_extract(wl_plain(json(l._ferretdb_sjson)),''$.syncCredentialGeneration''),0) END,l._ferretdb_sjson IS NULL '+
+      'FROM '+Credentials+' c LEFT JOIN '+Lists+' l ON json_extract(l._ferretdb_sjson,''$._id'')=json_extract(c._ferretdb_sjson,''$.listId'') '+
+      'WHERE json_type(c._ferretdb_sjson,''$._id'')=''text'' AND json_type(c._ferretdb_sjson,''$.listId'')=''text'' AND ('+
+      'l._ferretdb_sjson IS NULL OR json_type(l._ferretdb_sjson,''$.syncSource'') IS NULL OR '+
+      '(json_type(l._ferretdb_sjson,''$.syncRevision'')=''text'' AND length(json_extract(l._ferretdb_sjson,''$.syncRevision''))>0 AND '+
+      'json_extract(l._ferretdb_sjson,''$.syncRevision'')<>json_extract(c._ferretdb_sjson,''$._id'')) OR '+
+      '(json_type(l._ferretdb_sjson,''$.syncRevision'') IS NULL AND json_type(c._ferretdb_sjson,''$.configurationId'')=''text'')) LIMIT 500;');
+    for Row in Rows do
+    begin
+      if (Row[0]='') or (Row[1]='') or (Pos(#0,Row[0]+Row[1])>0) then Continue;
+      Sql:='';
+      if Row[3]='0' then
+      begin
+        Generation:=StrToInt64Def(Row[2],-1);
+        if (Generation<0) or (Generation>=9007199254740991) then Generation:=-1;
+        Fields:=TJSONObject.Create(['syncCredentialGeneration',Generation+1,'syncCredentialFence',NewId]);
+        try Sql:=UpdateDocSql(Db,'lists',Row[1],Fields,'{}');
+        finally Fields.Free; end;
+        if Sql='' then Exit;
+      end;
+      Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Row[0])+
+        ' AND json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(Row[1]);
+      if not Db.Exec(Sql+'DELETE FROM '+Credentials+' WHERE '+Scope+';') then Exit;
+    end;
+    Committed:=Db.Exec('COMMIT;');
+  finally
+    if not Committed then Db.Exec('ROLLBACK;');
+  end;
+end;
+
+procedure RunSharedMaintenance(Db:TWLDb);
+begin
+  ResumeScrumRollovers(Db);
+  SweepSyncCredentials(Db);
 end;
 
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
