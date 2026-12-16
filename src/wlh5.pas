@@ -6976,7 +6976,15 @@ begin
     ' AND json_type(c._ferretdb_sjson,''$.incarnation'')=''text'' AND json_extract(c._ferretdb_sjson,''$.incarnation'')<>'''')));';
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards,SyncState,SyncLabels,SyncComments,SyncDescription,SyncSprint:Boolean; Token,Username:string; FromMethod:Boolean):Integer;
+function ValidGitlabEstimate(Db:TWLDb; const BoardId,Provider,Source,FieldId:string):Boolean;
+begin
+  Result:=(Provider='gitlab') and MatchStr(Source,['weight','time_estimate']) and
+    (FieldId<>'') and (Pos(#0,FieldId)=0) and
+    (Length(Db.Query('SELECT f.id FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+      'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.id='+QuotedStr(FieldId)+' AND f.type=''number'''))=1);
+end;
+
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled,Releases,People,RequestedProvider:string; CreateCards,ArchiveCards,SyncState,SyncLabels,SyncComments,SyncDescription,SyncSprint:Boolean; EstimateSource,EstimateField,Token,Username:string; FromMethod:Boolean):Integer;
 var I,Slash:Integer;
     Provider,Origin,Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
     Doc,Credential,Fields,Source,Old:TJSONObject;
@@ -6989,6 +6997,8 @@ begin
     ((Token<>'') and (Trim(Token)='')) or ((Username<>'') and (Token='')) then Exit(400);
   Project:=LowerCase(Trim(Target));
   Milestone:=Trim(RequestedFilter);
+  if ((EstimateSource<>'') or (EstimateField<>'')) and
+    not ValidGitlabEstimate(Db,BoardId,RequestedProvider,EstimateSource,EstimateField) then Exit(400);
   if SyncSprint and (RequestedProvider<>'gitlab') then Exit(400);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
   Origin:=PublicRepositoryOrigin(Provider);
@@ -7069,6 +7079,12 @@ begin
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title']));
       if SyncDescription then Source.Arrays['fields'].Add('description');
+      if EstimateSource<>'' then
+      begin
+        Source.Add('estimateSourceField',EstimateSource);
+        Source.Add('estimateCustomFieldId',EstimateField);
+        Source.Arrays['fields'].Add('estimate');
+      end;
       if SyncSprint then Source.Arrays['fields'].Add('sprint');
       if Releases='true' then Source.Arrays['fields'].Add('releases');
       if People='true' then Source.Arrays['fields'].Add('repositoryPeople');
@@ -7324,7 +7340,7 @@ begin
 end;
 
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,IterationId,IterationName,IterationGoal,IterationStart,IterationEnd,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider,ReviewedCard,IssueLabels,IssueComments:string; Closed,IsOpen,Missing:Boolean; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach,Estimate,EstimateChoice,IterationId,IterationName,IterationGoal,IterationStart,IterationEnd,MilestoneId,MilestoneName,MilestoneState,MilestoneNotes,MilestoneDue,MilestoneClosed,Emails,RequestedProvider,ReviewedCard,IssueLabels,IssueComments:string; Closed,IsOpen,Missing:Boolean; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
@@ -7335,8 +7351,65 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     Provider,Origin,IssueUrl,IssueState:string;
     ReleaseId,ReleaseSql,ReleaseTable,ReleaseRaw:string;
     SprintId,SprintSql,SprintTable,SprintRaw:string;
-    UseSprint,SprintChanged:Boolean;
     DueMs,ClosedMs:Int64;
+    UseSprint,SprintChanged,UseEstimate,EstimateChanged:Boolean;
+    EstimateSource,EstimateField,Mapping,LocalEstimate:string;
+    function EstimateText(Value:TJSONData):string;
+    var Fmt:TFormatSettings;
+    begin
+      if (Value=nil) or (Value.JSONType=jtNull) then Exit('—');
+      if not (Value is TJSONNumber) or not ((Value.AsFloat>=0) and (Value.AsFloat<=1e12)) then Exit('');
+      Fmt:=DefaultFormatSettings;
+      Fmt.DecimalSeparator:='.';
+      Result:=FloatToStrF(Value.AsFloat,ffGeneral,17,0,Fmt);
+    end;
+    function MergeEstimate(Card,Last,Changes:TJSONObject; Creating:Boolean):Boolean;
+    var Incoming,Data:TJSONData; Values:TJSONArray; J,Idx:Integer; Previous,Remote:string; Known:Boolean;
+    begin
+      Result:=False;
+      try Incoming:=GetJSON(Estimate); except Exit; end;
+      try
+        Remote:=EstimateText(Incoming);
+        if Remote='' then Exit;
+        Idx:=-1;
+        LocalEstimate:='—';
+        Data:=Card.Find('customFields');
+        if (Data<>nil) and not (Data is TJSONArray) then Exit;
+        if Data<>nil then
+          for J:=0 to Data.Count-1 do
+            if (Data.Items[J] is TJSONObject) and (TJSONObject(Data.Items[J]).Get('_id','')=EstimateField) then
+            begin
+              if Idx>=0 then Exit;
+              Idx:=J;
+              LocalEstimate:=EstimateText(TJSONObject(Data.Items[J]).Find('value'));
+              if LocalEstimate='' then Exit;
+            end;
+        Known:=Last.Get('estimateMapping','')=Mapping;
+        Previous:=EstimateText(Last.Find('estimate'));
+        if Known and (Remote=Previous) then Exit(True);
+        Last.Strings['estimateMapping']:=Mapping;
+        Last.Delete('estimate');
+        Last.Add('estimate',Incoming.Clone);
+        EstimateChanged:=True;
+        if Remote=LocalEstimate then Exit(True);
+        if not Creating and (not Known or (LocalEstimate<>Previous)) then
+        begin
+          Snapshot.Add('estimate',LocalEstimate);
+          Snapshot.Add('lastEstimate',Previous);
+          Snapshot.Add('incomingEstimate',Remote);
+          Conflicts.Add('estimate',Remote);
+          if Review='' then Exit(True);
+          if EstimateChoice='local' then Exit(True);
+          if EstimateChoice<>'source' then Exit;
+        end;
+        if Data=nil then Values:=TJSONArray.Create else Values:=Data.Clone as TJSONArray;
+        Changes.Add('customFields',Values);
+        if Incoming.JSONType=jtNull then Values.Delete(Idx)
+        else if Idx<0 then Values.Add(TJSONObject.Create(['_id',EstimateField,'value',Incoming.AsFloat]))
+        else TJSONObject(Values.Items[Idx]).Floats['value']:=Incoming.AsFloat;
+        Result:=True;
+      finally Incoming.Free; end;
+    end;
     function MilestoneDate(const Value:string):Int64;
     begin
       if not TryStrToInt64(Value,Result) or (Result<0) or (Result>=253402300800000) then Result:=-1;
@@ -7454,6 +7527,15 @@ begin
     UseComments:=Source.Get('syncComments',False) and (IssueComments<>'') and (IssueComments<>'[]');
     UseLabels:=Source.Get('syncLabels',False) and (IssueLabels<>'');
     CreateCards:=Source.Get('createCards',True);
+    EstimateChanged:=False;
+    UseEstimate:=GithubFieldSelected(Source,'estimate') and (Estimate<>'');
+    if UseEstimate then
+    begin
+      EstimateSource:=Source.Get('estimateSourceField','');
+      EstimateField:=Source.Get('estimateCustomFieldId','');
+      if not ValidGitlabEstimate(Db,BoardId,Provider,EstimateSource,EstimateField) then Exit(409);
+      Mapping:='["'+StringToJSONString(EstimateField)+'","gitlab:'+EstimateSource+'","'+IfThen(EstimateSource='weight','points','hours')+'"]';
+    end;
     SyncDescription:=GithubFieldSelected(Source,'description');
     People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
     UseSprint:=IsOpen and (Provider='gitlab') and GithubFieldSelected(Source,'sprint') and (IterationId<>'');
@@ -7649,6 +7731,7 @@ begin
       try
         if IssueState<>'' then Fields.Add('syncIssueState',IssueState);
         Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
+        if UseEstimate and not MergeEstimate(Fields,Fields.Objects['syncLastSource'],Fields,True) then Exit(400);
         if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
         if UseSprint then MergeSprint(Fields,Fields.Objects['syncLastSource'],Fields);
         if UseLabels and not MergeIssueLabels(Db,BoardId,IssueLabels,Fields,Fields) then Exit(400);
@@ -7685,6 +7768,7 @@ begin
           'incomingDescription',Description]);
         Conflicts:=TJSONObject.Create;
         try
+          if UseEstimate and not MergeEstimate(Doc,Baseline,Fields,False) then Exit(409);
           if (Review<>'') and (Review<>Snapshot.AsJSON) then Exit(409);
           if not MergeText('title',Trim(Title)) or (SyncDescription and not MergeText('description',Description)) then Exit(409);
           if (Conflicts.Count>0) and (Review='') then
@@ -7692,6 +7776,7 @@ begin
             Reply:=TJSONObject.Create(['review',Snapshot.AsJSON]);
             try
               Reply.Add('local',TJSONObject.Create(['title',Doc.Strings['title'],'description',Doc.Strings['description']]));
+              if UseEstimate then Reply.Objects['local'].Add('estimate',LocalEstimate);
               Reply.Add('conflicts',Conflicts.Clone);
               Conflict:=Reply.AsJSON;
             finally Reply.Free; end;
@@ -7708,12 +7793,12 @@ begin
         if UseLabels and not MergeIssueLabels(Db,BoardId,IssueLabels,Doc,Fields) then Exit(400);
         if People and not MergeGithubPeople(Db,BoardId,Emails,Doc,Fields) then Exit(400);
         CardId:=Doc.Strings['_id'];
-        if (Fields.Count=0) and not SprintChanged and (Review='') and not UseComments then
+        if (Fields.Count=0) and not SprintChanged and not EstimateChanged and (Review='') and not UseComments then
         begin
           Db.Exec('ROLLBACK;');
           Exit(204);
         end;
-        if (Fields.Count=0) and not SprintChanged then Sql:=''
+        if (Fields.Count=0) and not SprintChanged and not EstimateChanged then Sql:=''
         else
         begin
           Fields.Add('syncLastSource',Baseline.Clone);
@@ -11981,6 +12066,14 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge, ShowNumericTotals:Boolean;
   ListFieldSummaries: array of TListFieldSummary;
+  function EstimateOptions: string;
+  var Rows:TWLRows; N:Integer;
+  begin
+    Result:='<option value="">—</option>';
+    Rows:=Db.Query('SELECT f.id,f.name FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+      'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.type=''number'' ORDER BY f.name,f.id');
+    for N:=0 to High(Rows) do Result:=Result+'<option value="'+HtmlAttr(Rows[N][0])+'">'+E(Rows[N][1])+'</option>';
+  end;
   function ListSyncSummary(const ListId: string): string;
   var Doc, Source: TJSONData;
       Raw: string;
@@ -12006,7 +12099,9 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
           IfThen(Get('archiveCards',False),'true','false') + '" data-create="' +
           IfThen(Get('createCards',True),'true','false') + '" data-people="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'repositoryPeople'),'true','false') + '" data-description="' +
-          IfThen(GithubFieldSelected(TJSONObject(Source),'description'),'true','false') + '" data-sprint="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),'description'),'true','false') + '" data-estimate-source="' +
+          HtmlAttr(Get('estimateSourceField','')) + '" data-estimate-field="' +
+          HtmlAttr(Get('estimateCustomFieldId','')) + '" data-sprint="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'sprint'),'true','false') + '" data-releases="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'releases'),'true','false') + '" data-filter="' +
           HtmlAttr(Get('filterId','')) + '" data-public="' +
@@ -13076,6 +13171,11 @@ begin
         E(Words.Text('description','Description')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="repositoryPeople" name="people" type="checkbox"> ' +
         E(Words.Text('members','Members')) + '</label>' +
+        '<label>'+E(Words.Text('sync-estimate-source','GitLab estimate'))+'<select name="estimateSourceField">'+
+        '<option value="">—</option><option value="weight">'+E(Words.Text('sync-estimate-source-weight','Weight (points)'))+'</option>'+
+        '<option value="time_estimate">'+E(Words.Text('sync-estimate-source-time','Time estimate (hours)'))+'</option></select></label>'+
+        '<label>'+E(Words.Text('sync-estimate-field-gitlab','Estimate field on this board'))+
+        '<select name="estimateCustomFieldId">'+EstimateOptions+'</select></label>'+
         '<label><input class="js-toggle-sync-field" data-field="sprint" name="sprint" type="checkbox"> ' +
         E(Words.Text('scrum-sprint','Sprint')) + '</label>' +
         '<label><input class="js-toggle-sync-field" data-field="releases" name="releases" type="checkbox"> ' +
@@ -13083,7 +13183,7 @@ begin
         '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
         '</label><button class="primary" type="submit">' + E(Words.Text('save','Save')) +
         '</button><input class="js-github-preview" type="button" value="' + HtmlAttr(Words.Text('preview','Preview')) +
-        '"><div class="js-github-results" role="status" data-open="' + E(Words.Text('open','Open')) + '" data-closed="' + E(Words.Text('closed','Closed')) + '" data-duplicate="' +
+        '"><div class="js-github-results" role="status" data-estimate="' + HtmlAttr(Words.Text('sync-estimate-source','GitLab estimate')) + '" data-open="' + E(Words.Text('open','Open')) + '" data-closed="' + E(Words.Text('closed','Closed')) + '" data-duplicate="' +
         HtmlAttr(Words.Text('sync-conflict-duplicate','Duplicate Sync mapping')) + '" data-detach="' +
         HtmlAttr(Words.Text('sync-conflict-detach','Keep duplicate as a local card')) + '" data-local="' + HtmlAttr(Words.Text('sync-conflict-keep-local','Keep WeKan value')) +
         '" data-source="' + HtmlAttr(Words.Text('sync-conflict-use-source','Use source value')) +
@@ -18464,7 +18564,7 @@ function ConfigurePublicRepository(Db:TWLDb; const UserId,BoardId,ListId,Revisio
 var I,J:Integer;
     Key,Provider,Origin:string;
     Item:TJSONData;
-    Sprint,People,Releases,HasTitle,HasDescription:Boolean;
+    Estimate,Sprint,People,Releases,HasTitle,HasDescription:Boolean;
 begin
   Result:=400;
   People:=False;
@@ -18472,12 +18572,13 @@ begin
   HasTitle:=False;
   HasDescription:=False;
   Sprint:=False;
+  Estimate:=False;
   for I:=0 to Config.Count-1 do
   begin
     Key:=Config.Names[I];
     Item:=Config.Items[I];
     case Key of
-      'type','projectKey','url','filterId': if Item.JSONType<>jtString then Exit;
+      'type','projectKey','url','filterId','estimateSourceField','estimateCustomFieldId': if Item.JSONType<>jtString then Exit;
       'enabled': if Item.JSONType<>jtBoolean then Exit;
       'createCards','archiveCards','syncState','syncLabels','syncComments': if Item.JSONType<>jtBoolean then Exit;
       'issueDetails','writeBack','writeBackState':
@@ -18494,6 +18595,7 @@ begin
               'title': HasTitle:=True;
               'description': HasDescription:=True;
               'repositoryPeople': People:=True;
+              'estimate': Estimate:=True;
               'sprint': Sprint:=True;
               'releases': Releases:=True;
               else Exit;
@@ -18504,12 +18606,13 @@ begin
       else Exit;
     end;
   end;
+  if Estimate<>((Config.Get('estimateSourceField','')<>'') or (Config.Get('estimateCustomFieldId','')<>'')) then Exit;
   Provider:=Config.Get('type','');
   Origin:=PublicRepositoryOrigin(Provider);
   if (Origin='') or not MatchStr(Config.Get('url',''),['',Origin]) then Exit;
   Result:=SaveGitHubSync(Db,UserId,BoardId,ListId,Revision,Config.Get('projectKey',''),
     Config.Get('filterId',''),IfThen(Config.Get('enabled',True),'true','false'),
-    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),Config.Get('syncComments',False),(Config.Find('fields')=nil) or HasDescription,Sprint,
+    IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),Config.Get('syncComments',False),(Config.Find('fields')=nil) or HasDescription,Sprint,Config.Get('estimateSourceField',''),Config.Get('estimateCustomFieldId',''),
     Config.Get('token',''),Config.Get('username',''),True);
 end;
 
@@ -22568,13 +22671,13 @@ begin
         Code := ImportGithubIssue(T.Db,S.UserId,BoardId,Values['list'],Values['lane'],Values['revision'],
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
           Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],
-          Values['iterationId'],Values['iterationName'],Values['iterationGoal'],Values['iterationStart'],Values['iterationEnd'],
+          Values['estimate'],Values['estimateChoice'],Values['iterationId'],Values['iterationName'],Values['iterationGoal'],Values['iterationStart'],Values['iterationEnd'],
           Values['milestoneId'],Values['milestoneName'],Values['milestoneState'],
           Values['milestoneNotes'],Values['milestoneDue'],Values['milestoneClosed'],Values['emails'],Values['provider'],Values['reviewedCard'],Values['issueLabels'],Values['issueComments'],MatchStr(Values['state'],['closed','missing']),Values['state']='open',Values['state']='missing',Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true',Request.ContentFields.Values['syncState']='true',Request.ContentFields.Values['syncLabels']='true',Request.ContentFields.Values['syncComments']='true',Request.ContentFields.Values['syncDescription']<>'false',Request.ContentFields.Values['sprint']='true','','',False)
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'],Request.ContentFields.Values['releases'],Request.ContentFields.Values['people'],Request.ContentFields.Values['provider'],Request.ContentFields.Values['createCards']<>'false',Request.ContentFields.Values['archiveCards']='true',Request.ContentFields.Values['syncState']='true',Request.ContentFields.Values['syncLabels']='true',Request.ContentFields.Values['syncComments']='true',Request.ContentFields.Values['syncDescription']<>'false',Request.ContentFields.Values['sprint']='true',Request.ContentFields.Values['estimateSourceField'],Request.ContentFields.Values['estimateCustomFieldId'],'','',False)
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if (Code=409) and (Error<>'') then
