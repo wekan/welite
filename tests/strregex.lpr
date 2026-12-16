@@ -1139,6 +1139,13 @@ begin
   ExpectReplacement('aaa!', '^(?:(?<left>a{3})?\b(?<right>b{4})?){1200,}?!$','','[$<left>/$<right>]','[/]');
   ExpectReplacement('aaabbbb!', '^(?:(?<left>a{3})?(?<right>\Bb{4})??){1200,10000}?!$','','[$<left>/$<right>]','[/bbbb]');
   ExpectReplacement('aaabbbb?', '^(?:(?<left>^a{3})?(?<right>b{4})?){1200,}?!$','','[$<left>/$<right>]','aaabbbb?');
+  ExpectReplacement('aaabbbb!', '^(?:(?:(?<left>a{3})?(?<right>b{4})?)?){1200,10000}?!$','','[$<left>/$<right>]','[/]');
+  ExpectReplacement('bbbbaaa!', '^(?:(?:(?<left>a{3})?(?<right>b{4})?)?){1200,}?!$','','[$<left>/$<right>]','[/]');
+  ExpectReplacement('aaabbbb!', '^(?:(?:(?<left>a{3})?(?<right>b{4})?)??){1200,10000}?!$','','[$<left>/$<right>]','[aaa/bbbb]');
+  ExpectReplacement('aaabbbb!', '^(?:(?:(?<left>a{3})?)?(?<right>b{4})??){1200,}?!$','','[$<left>/$<right>]','[/bbbb]');
+  ExpectReplacement('aaabbbb!', '^(?:(?<left>a{3})??(?:(?<right>b{4})?)?){1200,10000}?!$','','[$<left>/$<right>]','[aaa/bbbb]');
+  ExpectReplacement('aaa!', '^(?:(?<left>(?<right>a{3})?)??){1200,}?!$','','[$<left>/$<right>]','[aaa/aaa]');
+  ExpectReplacement('aaa?', '^(?:(?:(?<left>a{3})?(?<right>b{4})?)?){1200,10000}?!$','','[$<left>/$<right>]','aaa?');
   ExpectReplacement('bbbbaaa!', '^(?:(?<left>a{3})?(?<right>b{4})?){1200,10000}?!$','','[$<left>/$<right>]','[/]');
   ExpectReplacement('aaabbbb!', '^(?:(?<left>a{3})?(?<right>b{4})?){1200,}?!$','','[$<left>/$<right>]','[/]');
   ExpectReplacement('bbbbaaa?', '^(?:(?<left>a{3})?(?<right>b{4})?){1200,}?!$','','[$<left>/$<right>]','bbbbaaa?');

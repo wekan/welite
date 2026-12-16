@@ -3346,11 +3346,8 @@ var
                   Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
                   Continue;
                 end;
-                MemberIndex:=BodyIndex+1;
-                while (MemberIndex<=BodyIndex+Atoms[BodyIndex].OptionalWidth) and
-                  Atoms[MemberIndex].Assertion do Inc(MemberIndex);
-                OptionalSequence:=(MemberIndex<=BodyIndex+Atoms[BodyIndex].OptionalWidth) and
-                  (Atoms[MemberIndex].Minimum>0) and (Atoms[MemberIndex].OptionalWidth=0);
+                // MinimumPositiveWidth already visits nested options.
+                // The first atom inside a wrapper can itself be optional.
                 Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth);
               end;
               MatchingStarts:=(LastPosition-1) div OptionalMinWidth;
