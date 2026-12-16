@@ -22801,11 +22801,11 @@ begin
         SetColumn('title',QuotedStr(NewTitle));
       end;
       Field:=Body.Find('color');
-      if (Field<>nil) and (Field.JSONType<>jtNull) and (Field.AsString<>'') then
+      if (Field<>nil) and (Field.JSONType<>jtNull) then
       begin
         Value:=Field.AsString;
-        if (ResolveColor(Value)='') or ((Value[1]='#') and (Length(Value)<>7)) or
-          ((Value[1]<>'#') and (NormalizeHex(Value)<>'')) then
+        if (Value<>'') and ((ResolveColor(Value)='') or ((Value[1]='#') and (Length(Value)<>7)) or
+          ((Value[1]<>'#') and (NormalizeHex(Value)<>''))) then
         begin SendJson(aResponse,'{"error":"Invalid list color. Use a named palette color or a #rrggbb hex value."}',400);Exit;end;
         NewColor:=Value;
         SetColumn('color',QuotedStr(NewColor));
