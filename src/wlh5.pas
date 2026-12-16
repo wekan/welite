@@ -6985,6 +6985,20 @@ function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,P
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
+    Matches:TWLRows;
+    Baseline:TJSONObject;
+    function MergeText(const Field,Incoming:string):Boolean;
+    var Local,Previous:string;
+    begin
+      if not (Baseline.Find(Field) is TJSONString) or not (Doc.Find(Field) is TJSONString) then Exit(False);
+      Local:=Doc.Strings[Field];
+      Previous:=Baseline.Strings[Field];
+      if Incoming=Previous then Exit(True);
+      if (Local<>Previous) and (Local<>Incoming) then Exit(False);
+      Fields.Add(Field,Incoming);
+      Baseline.Strings[Field]:=Incoming;
+      Result:=True;
+    end;
 begin
   if not BoardCanAdmin(Db,UserId,BoardId) or not BoardCanWrite(Db,UserId,BoardId) then Exit(403);
   if (ListId='') or (Lane='') or (Revision='') or (Number='') or (Length(Number)>16) or
@@ -7029,7 +7043,30 @@ begin
       QuotedStr(ListId)+' AND wl_plain(json(_ferretdb_sjson))='+QuotedStr(Raw)+
       ' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+' AND boardId='+QuotedStr(BoardId)+
       ' AND archived=0) AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0);'))<>1 then Exit(409);
-    if Length(Db.Query('SELECT 1 FROM '+CardsTable+' WHERE '+Scope+' LIMIT 1;'))>0 then begin Db.Exec('ROLLBACK;'); Exit(204); end;
+    Matches:=Db.Query('SELECT wl_plain(json(_ferretdb_sjson)) FROM '+CardsTable+' WHERE '+Scope+' LIMIT 2;');
+    if Length(Matches)>1 then Exit(409);
+    if Length(Matches)=1 then
+    begin
+      Doc:=GetJSON(Matches[0][0]) as TJSONObject;
+      Fields:=TJSONObject.Create;
+      try
+        if Doc.Get('archived',False) or ((Doc.Find('deletedAt')<>nil) and not (Doc.Find('deletedAt') is TJSONNull)) or
+          (Doc.Get('syncSourceType','')<>'github') or not (Doc.Find('syncLastSource') is TJSONObject) then Exit(409);
+        Baseline:=Doc.Objects['syncLastSource'];
+        if not MergeText('title',Trim(Title)) or not MergeText('description',Description) then Exit(409);
+        if Fields.Count=0 then
+        begin
+          Db.Exec('ROLLBACK;');
+          Exit(204);
+        end;
+        Fields.Add('syncLastSource',Baseline.Clone);
+        Fields.Add('modifiedAt',DateTimeToUnix(Now,False)*1000);
+        Sql:=UpdateDocSql(Db,'cards',Doc.Strings['_id'],Fields,'{"modifiedAt":"date"}');
+      finally
+        Fields.Free;
+        Doc.Free;
+      end;
+    end;
     if not Db.Exec(Sql+'COMMIT;') then Exit(500);
     Result:=204;
   finally
