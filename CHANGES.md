@@ -1,5 +1,7 @@
 # ChangeLog
 
+- REST card deletion sends one tray notification to a list-only watcher or a card watcher, excludes the author, and shows the deleted title without a broken card link. Both shared macOS WebKit tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/bc2427bec3ee66cf7b0b035f678be29a8aea5ab8).
+
 - Nineteen shared macOS WebKit tests passed on Weddy and WeLite. They verified notifications for HTML5 and REST card title, description and date changes, custom field creation and value changes, REST custom field deletion, and ZIP import into an existing board. REST import into a new board records one activity without notifying the importer. [Shared tests](https://github.com/wekan/weddy/blob/8ba13c4c9c8f5888ac5ff6b515c6bcd78c0279bc/tests/wekan/weddy-specs/container-creation-notifications.e2e.js#L810).
 
 - The shared macOS WebKit suite verified that HTML5 and REST card creation, archive and restore notify list watchers. It also verified single-card REST moves within and across boards and HTML5 selection moves within a board, plus a single selected card moved across boards. REST deletion notifies card watchers and retains the card title without a link. [Shared tests](https://github.com/wekan/weddy/blob/840472690672ce97f2d25d9bf894589ecaec9db8/tests/wekan/weddy-specs/container-creation-notifications.e2e.js#L625).

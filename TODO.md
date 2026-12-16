@@ -247,8 +247,7 @@ so a WeKan link opens the same page in WeLite.
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore
   types and row summaries described above;
   notifications for the remaining activity types, including REST multi-card moves
-  within and across boards, HTML5 multi-card moves across boards, and REST card
-  deletion for list-only watchers;
+  within and across boards and HTML5 multi-card moves across boards;
   board views beyond those documented in CHANGES.md.
 - **Admin Panel**: Automatic sign-in
   provider integration, and the remaining Settings and Problems panes. Completed group feature controls, board membership
