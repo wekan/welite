@@ -20142,17 +20142,21 @@ function HistoryScrumSummary(Row, Values: TJSONObject; Words: TWLTranslator): st
 var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document: TJSONObject;
   I: Integer; Item, Name: string;
   function RecordName(const RecordEntry, Snapshot: TJSONObject): string;
-  var Kind: string;
+  var Kind, Caption: string;
   begin
     Result := Snapshot.Get('name', '');
-    if (Result <> '') or (RecordEntry.Get('type', '') <> 'scrum-event') then Exit;
+    if RecordEntry.Get('type', '') <> 'scrum-event' then Exit;
+    Caption := '';
     Kind := Snapshot.Get('kind', '');
     case Kind of
-      'planning': Result := Words.Text('scrum-event-planning', 'Sprint Planning');
-      'daily': Result := Words.Text('scrum-event-daily', 'Daily Scrum');
-      'review': Result := Words.Text('scrum-event-review', 'Sprint Review');
-      'retrospective': Result := Words.Text('scrum-event-retrospective', 'Sprint Retrospective');
+      'planning': Caption := Words.Text('scrum-event-planning', 'Sprint Planning');
+      'daily': Caption := Words.Text('scrum-event-daily', 'Daily Scrum');
+      'review': Caption := Words.Text('scrum-event-review', 'Sprint Review');
+      'retrospective': Caption := Words.Text('scrum-event-retrospective', 'Sprint Retrospective');
     end;
+    if Caption = '' then Exit;
+    if (Result <> '') and (Result <> Caption) then Result := Result + ' '#$E2#$80#$94' ' + Caption
+    else Result := Caption;
   end;
   function PreviousName(const Removed:TJSONObject):string;
   var Previous, History, Candidate, Snapshot:TJSONData; J:Integer; EntryId,EntryType:string;
