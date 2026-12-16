@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History shows changes to Scrum card fields with translated labels and before-and-after values. Rows include work item type, acceptance criteria, backlog rank and the recorded sprint, past sprint and release IDs. Undo shows the reverse changes. [Change](https://github.com/wekan/welite/commit/f4231c7f491d4f7ae15a3498f6c6d2f5e8c1f9e2). [Tests](https://github.com/wekan/weddy/commit/fb5e869222c82d4226ab30c56d0edd72df531520).
+
 - String Template fields preserve the last matching branch when a lazy optional capture contains nested literal alternatives. Tests cover 1,200 required repetitions, empty input before a delimiter and a missing suffix. [Change](https://github.com/wekan/welite/commit/fe2bc5b3e776744425dfe97841674be6cfc546bb). [Tests](https://github.com/wekan/weddy/commit/cfca8ec6dbb575e4c3374336acd66d03649bc823).
 
 - String Template fields now handle large lazy repeats of nested optional groups that can match empty text. Tests check the final named captures and missing suffixes with 1,200 required repetitions. [Change](https://github.com/wekan/welite/commit/d146425b8e1dff547eac85d0b0d6dfd78f70b5a7). [Tests](https://github.com/wekan/weddy/commit/3b2cc2978d51611e3c0809038216d9b7ec02555e).
