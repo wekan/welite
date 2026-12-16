@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The focused card details resize control responds to the left and right arrow keys and saves the personal width. The shared macOS WebKit test passed on both apps and verifies the keyboard edit and reset. [Change](https://github.com/wekan/welite/commit/ef76eed4f0662bd3fbb6b2e8783f256ee345c67a). [Shared test](https://github.com/wekan/weddy/commit/95e828e709c236c2907443a02763b9248669d7dd).
+
 - Signed-in users can resize card details and carry that width to other cards. Reset width returns to the site default. The shared drag, persistence and reset test passed in macOS WebKit on both apps. [Change](https://github.com/wekan/welite/commit/77ce7b5144b7e1729d1b56dfb7e8922565458572). [Shared test](https://github.com/wekan/weddy/commit/2ea05b7a6ffcb7d96cf398ee0e2a110af4452d9c).
 
 - Site administrators can set or clear the default card details width in Appearance. The shared macOS WebKit test passed on both apps and measured a 780-pixel panel at 65 percent of a 1,200-pixel viewport. It also verified validation and administrator permissions. [Change](https://github.com/wekan/welite/commit/09e64dd93cae7c15cf73ebc030874f7441e6387f). [Shared test](https://github.com/wekan/weddy/commit/e568644f7ba4b1ca7c426f94b2729e23f723d4ce).
