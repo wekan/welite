@@ -120,7 +120,7 @@ const
 
 implementation
 
-uses URIParser, wlwhurl, wlshared, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
+uses URIParser, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
 
 threadvar
   ArmedRequest: TRequest;
@@ -2125,7 +2125,7 @@ begin
 end;
 
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):string;
-var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow;
+var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Items:TJSONData;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
   PeopleFields:array[0..3] of string=('members','assignees','requesters','assigners');
   DateNames:array[0..7] of string=('Received','Start','Due','End','Created','Modified','Archived at','Last activity');
@@ -2177,10 +2177,21 @@ begin
     'WHEN ''date'' THEN CASE WHEN CAST(v.value AS TEXT) GLOB ''????-??-??*'' THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',v.value) '+
     'WHEN json_valid(v.value) THEN CASE WHEN json_type(v.value) IN (''integer'',''real'') '+
     'THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',CAST(v.value AS REAL)/1000,''unixepoch'') END END '+
-    'ELSE v.value END FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
+    'ELSE v.value END,f.type,f.stringtemplateFormat,f.stringtemplateSeparator FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
     'JOIN custom_field_boards b ON b.customFieldId=f.id WHERE v.cardId='+Q(A.CardId)+' AND b.boardId='+Q(A.BoardId)+
-    ' AND COALESCE(f.adminOnly,0)=0 AND f.type IN (''text'',''number'',''dropdown'',''dropdownMultiSelect'',''currency'',''checkbox'',''date'') ORDER BY f.sort IS NULL,f.sort,f.name,f.id;') do
-    Add(Field[0],Field[1]);
+    ' AND COALESCE(f.adminOnly,0)=0 AND f.type IN (''text'',''number'',''dropdown'',''dropdownMultiSelect'',''currency'',''checkbox'',''date'',''stringtemplate'') ORDER BY f.sort IS NULL,f.sort,f.name,f.id;') do
+  begin
+    if Field[2]<>'stringtemplate' then Add(Field[0],Field[1])
+    else
+    begin
+      Items:=nil;
+      try
+        try Items:=GetJSON(Field[1]); except end;
+        if Items is TJSONArray then
+          Add(Field[0],RenderStringTemplate(Db,A.BoardId,A.CardId,Field[3],Field[4],TJSONArray(Items)));
+      finally Items.Free; end;
+    end;
+  end;
 
 end;
 
