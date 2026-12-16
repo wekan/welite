@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit SMTP test on WeLite verified that Rules email combines missing object attachment labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/84df9cd46d3397d73059b58bdc0b0904cce3250f).
+
 - Rules email details include coverage for each configured object storage provider. The shared macOS WebKit SMTP test  that Rules email combines object storage provider labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/94758c7cffa7c55bd963709015f1ecae4548fffe). [Change](https://github.com/wekan/welite/commit/c740a5cef6e452af5d8169c469c96ad904289c9c).
 
 - Rules email details include original objects through tenant-scoped rclone remotes for S3, Azure, GCS and WebDAV. The shared macOS WebKit SMTP test  that Rules email combines tenant object storage labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/e27bb6c5c7224e9614aaa4557886f86f1e03f1bf). [Change](https://github.com/wekan/welite/commit/92686aa66cdbcae7764b2e49eeda5d6df20390f1).
