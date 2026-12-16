@@ -8519,7 +8519,7 @@ begin
 end;
 
 function BoardFlowView(Db:TWLDb; Words:TWLTranslator; const BoardId, View, UserId, SizeField:string):string;
-var Rows:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Last,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
+var Rows, SizeFields:TWLRows; Row:TWLRow; Header, Chart, Title, Popup:string; Columns:TWLRow; Index,First,Last,Column,OnTime,Total,Cell:Integer; Seen:TStringList; Scale,Value:Double; Bar,LabelText:string; Heatmap:Boolean; Fmt:TFormatSettings;
 begin
   Column:=1;
   First:=0;
@@ -8587,6 +8587,18 @@ begin
   if (Chart='sizeCycleTime') and (SizeField<>'') then LabelText:='?sizeField='+HTTPEncode(SizeField);
   Popup:=Chart+'-export';
   Result:='<section class="weekly-flow-view"><h2>'+E(Title)+'</h2>';
+  if Chart='sizeCycleTime' then
+  begin
+    SizeFields:=Db.Query('SELECT f.id,f.name FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+      'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.type=''number'''+
+      IfThen(BoardCanAdmin(Db,UserId,BoardId),'',' AND COALESCE(f.adminOnly,0)=0')+' ORDER BY f.name,f.id;');
+    Result:=Result+'<form method="get" class="js-chart-size-form"><input type="hidden" name="view" value="size-cycle-time">'+
+      '<label>'+E(Words.Text('flow-size-source','Size field'))+' <select name="sizeField" class="js-chart-size-field">'+
+      '<option value="poker">'+E(Words.Text('poker-question','Planning Poker'))+'</option>';
+    for Row in SizeFields do
+      Result:=Result+'<option value="'+HtmlAttr(Row[0])+'"'+IfThen(Row[0]=SizeField,' selected','')+'>'+E(Row[1])+'</option>';
+    Result:=Result+'</select></label> <button type="submit">'+E(Words.Text('apply','Apply'))+'</button></form>';
+  end;
   if not SharedSettingOn(Db, 'disableAllExport') then
     Result := Result + '<button type="button" class="js-export-chart" data-chart-key="'+Chart+'" data-local-popup="'+Popup+'">' +
       E(Words.Text('export', 'Export')) + '</button><template class="js-pop-over-template" data-pop="'+Popup+'"><ul class="pop-over-list">' +
