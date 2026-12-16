@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Keskmine hilinemine (päevad)",
   "board-view-average-age": "Keskmine vanus",
   "report-average-age": "Keskmine vanus (päevad)",
+  "board-view-epic-progress": "Eepose edenemine",
   "report-share": "Osakaal %"
 }

@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Средно дни закъснение",
   "board-view-average-age": "Средна възраст",
   "report-average-age": "Средна възраст (дни)",
+  "board-view-epic-progress": "Напредък на епика",
   "report-share": "Дял %"
 }

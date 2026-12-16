@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Prosječno dana kašnjenja",
   "board-view-average-age": "Prosječna starost",
   "report-average-age": "Prosječna starost (dani)",
+  "board-view-epic-progress": "Napredak epa",
   "report-share": "Udio %"
 }

@@ -3240,5 +3240,6 @@
   "report-average-days-late": "จำนวนวันที่ล่าช้าเฉลี่ย",
   "board-view-average-age": "อายุเฉลี่ย",
   "report-average-age": "อายุเฉลี่ย (วัน)",
+  "board-view-epic-progress": "ความคืบหน้าของอีพิก",
   "report-share": "สัดส่วน %"
 }

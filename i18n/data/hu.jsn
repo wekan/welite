@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Átlagos késés (nap)",
   "board-view-average-age": "Átlagéletkor",
   "report-average-age": "Átlagéletkor (nap)",
+  "board-view-epic-progress": "Epic előrehaladása",
   "report-share": "Arány %"
 }

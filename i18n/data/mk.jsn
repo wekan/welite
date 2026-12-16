@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Просечни денови доцнење",
   "board-view-average-age": "Просечна старост",
   "report-average-age": "Просечна старост (денови)",
+  "board-view-epic-progress": "Напредок на епот",
   "report-share": "Удел %"
 }

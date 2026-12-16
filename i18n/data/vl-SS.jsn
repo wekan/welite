@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Gemiddeld aantal dagen te laat",
   "board-view-average-age": "Gemiddelde leeftijd",
   "report-average-age": "Gemiddelde leeftijd (dagen)",
+  "board-view-epic-progress": "Voortgang van epics",
   "report-share": "Aandeel %"
 }

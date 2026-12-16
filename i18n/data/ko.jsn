@@ -3240,5 +3240,6 @@
   "report-average-days-late": "평균 지연 일수",
   "board-view-average-age": "평균 경과 기간",
   "report-average-age": "평균 경과 기간(일)",
+  "board-view-epic-progress": "에픽 진행",
   "report-share": "비율 %"
 }

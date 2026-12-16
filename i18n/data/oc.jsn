@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Jorns de retard en mejana",
   "board-view-average-age": "Atge mejan",
   "report-average-age": "Atge mejan (jorns)",
+  "board-view-epic-progress": "Progression de l'epic",
   "report-share": "Part %"
 }

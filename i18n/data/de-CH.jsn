@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Durchschnittliche Verspätung (Tage)",
   "board-view-average-age": "Durchschnittsalter",
   "report-average-age": "Durchschnittsalter (Tage)",
+  "board-view-epic-progress": "Epic-Fortschritt",
   "report-share": "Anteil %"
 }

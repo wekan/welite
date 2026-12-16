@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Média de dias de atraso",
   "board-view-average-age": "Idade média",
   "report-average-age": "Idade média (dias)",
+  "board-view-epic-progress": "Progresso do épico",
   "report-share": "Participação %"
 }

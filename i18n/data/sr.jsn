@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Просечно кашњење (дана)",
   "board-view-average-age": "Просечна старост",
   "report-average-age": "Просечна старост (дана)",
+  "board-view-epic-progress": "Напредак великих целина",
   "report-share": "Удео %"
 }

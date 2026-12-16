@@ -3240,5 +3240,6 @@
   "report-average-days-late": "ཆ་སྙོམས་འགོར་བའི་ཉིན་གྲངས།",
   "board-view-average-age": "ཆ་སྙོམས་ལོ་ཚད།",
   "report-average-age": "ཆ་སྙོམས་ལོ་ཚད། (ཉིན་གྲངས)",
+  "board-view-epic-progress": "ལས་འགན་ཆེན་པོའི་ཡར་རྒྱས།",
   "report-share": "ཐོབ་ཆ། %"
 }

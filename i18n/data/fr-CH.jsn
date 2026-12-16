@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Retard moyen (jours)",
   "board-view-average-age": "Âge moyen",
   "report-average-age": "Âge moyen (jours)",
+  "board-view-epic-progress": "Avancement de l'épique",
   "report-share": "Part %"
 }

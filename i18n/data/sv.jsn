@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Genomsnittlig försening (dagar)",
   "board-view-average-age": "Genomsnittlig ålder",
   "report-average-age": "Genomsnittlig ålder (dagar)",
+  "board-view-epic-progress": "Framsteg för epiker",
   "report-share": "Andel %"
 }

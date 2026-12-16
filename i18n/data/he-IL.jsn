@@ -3240,5 +3240,6 @@
   "report-average-days-late": "ממוצע ימי איחור",
   "board-view-average-age": "גיל ממוצע",
   "report-average-age": "גיל ממוצע (ימים)",
+  "board-view-epic-progress": "התקדמות אפיק",
   "report-share": "נתח %"
 }

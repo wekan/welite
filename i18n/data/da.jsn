@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Gennemsnitlige dage for sent",
   "board-view-average-age": "Gennemsnitsalder",
   "report-average-age": "Gennemsnitsalder (dage)",
+  "board-view-epic-progress": "Epic-fremskridt",
   "report-share": "Andel %"
 }

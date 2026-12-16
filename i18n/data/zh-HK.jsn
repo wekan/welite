@@ -3240,5 +3240,6 @@
   "report-average-days-late": "平均逾期天數",
   "board-view-average-age": "平均存在時間",
   "report-average-age": "平均存在時間（天）",
+  "board-view-epic-progress": "史詩進度",
   "report-share": "佔比 %"
 }

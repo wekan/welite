@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Середнє запізнення (днів)",
   "board-view-average-age": "Середній вік",
   "report-average-age": "Середній вік (днів)",
+  "board-view-epic-progress": "Прогрес епіків",
   "report-share": "Частка %"
 }

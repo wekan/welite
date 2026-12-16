@@ -3240,5 +3240,6 @@
   "report-average-days-late": "المتوسط ديال أيام التعطال",
   "board-view-average-age": "العمر المتوسط",
   "report-average-age": "العمر المتوسط (أيام)",
+  "board-view-epic-progress": "التقدم ديال الملحمة",
   "report-share": "الحصة %"
 }

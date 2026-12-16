@@ -3240,5 +3240,6 @@
   "report-average-days-late": "平均遲咗日數",
   "board-view-average-age": "平均年齡",
   "report-average-age": "平均年齡（天）",
+  "board-view-epic-progress": "史詩進度",
   "report-share": "佔比 %"
 }

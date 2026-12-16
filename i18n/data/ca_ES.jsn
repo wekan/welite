@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Mitjana de dies de retard",
   "board-view-average-age": "Edat mitjana",
   "report-average-age": "Edat mitjana (dies)",
+  "board-view-epic-progress": "Progrés de l'èpica",
   "report-share": "Proporció %"
 }

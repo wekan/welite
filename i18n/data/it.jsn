@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Media giorni di ritardo",
   "board-view-average-age": "Età media",
   "report-average-age": "Età media (giorni)",
+  "board-view-epic-progress": "Avanzamento epic",
   "report-share": "Quota %"
 }

@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Μέσες ημέρες καθυστέρησης",
   "board-view-average-age": "Μέση ηλικία",
   "report-average-age": "Μέση ηλικία (ημέρες)",
+  "board-view-epic-progress": "Πρόοδος έπους",
   "report-share": "Μερίδιο %"
 }

@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Average days late",
   "board-view-average-age": "Average Age",
   "report-average-age": "Average age (days)",
+  "board-view-epic-progress": "Epic Progress",
   "report-share": "Share %"
 }

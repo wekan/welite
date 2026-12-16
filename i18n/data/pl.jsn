@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Średnio dni opóźnienia",
   "board-view-average-age": "Średni wiek",
   "report-average-age": "Średni wiek (dni)",
+  "board-view-epic-progress": "Postęp epiki",
   "report-share": "Udział %"
 }

@@ -3240,5 +3240,6 @@
   "report-average-days-late": "متوسط أيام التأخير",
   "board-view-average-age": "متوسط العمر",
   "report-average-age": "متوسط العمر (أيام)",
+  "board-view-epic-progress": "تقدّم الملحمة",
   "report-share": "الحصة %"
 }

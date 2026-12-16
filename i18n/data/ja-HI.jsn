@@ -3240,5 +3240,6 @@
   "report-average-days-late": "平均遅延日数",
   "board-view-average-age": "平均経過日数",
   "report-average-age": "平均経過日数（日）",
+  "board-view-epic-progress": "エピックの進捗",
   "report-share": "割合 %"
 }

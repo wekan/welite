@@ -3240,5 +3240,6 @@
   "report-average-days-late": "Gjennomsnittlig antall dager forsinket",
   "board-view-average-age": "Gjennomsnittsalder",
   "report-average-age": "Gjennomsnittsalder (dager)",
+  "board-view-epic-progress": "Epic-fremdrift",
   "report-share": "Andel %"
 }
