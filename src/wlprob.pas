@@ -1154,9 +1154,9 @@ begin
     'ELSE ''[]'' END) muted WHERE muted.type=''text'' AND muted.value='+Q(GroupName)+')';
 end;
 
-function RecoveryDeliveryStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; out Sql,Denied:string):Boolean;
+function RecoveryDeliveryStatements(Db:TWLDb; Activity:TJSONObject; Recipients:TJSONArray; CheckWatch:Boolean; out Sql,Denied:string):Boolean;
 var I:Integer; Recipient,Mail,Job:TJSONObject; Field:TJSONData;
-  UserId,BoardId,CardId,ListId,ActivityId,Guard,TrayGuard,MailGuard,Profile,TrayPreference,EmailPreference,Jobs,JobRaw,JobId,Key:string;
+  UserId,BoardId,CardId,ListId,ActivityId,Guard,TrayGuard,MailGuard,Profile,TrayPreference,EmailPreference,Jobs,JobRaw,JobId,Key,ListRaw,Lists,WatchGuard:string;
   Stamp,Due,Delay:Int64;
 begin
   Result:=False;
@@ -1174,12 +1174,27 @@ begin
     TrayPreference:=RecoveryPreference(Db,BoardId,'Tray');
     EmailPreference:=RecoveryPreference(Db,BoardId,'Email');
   end;
+  WatchGuard:='';
+  if CheckWatch and (BoardId<>'') then
+  begin
+    WatchGuard:=' AND (EXISTS(SELECT 1 FROM boards b,json_each(b.settings_json,''$.watchers'') w WHERE b.id='+Q(BoardId)+
+      ' AND CASE WHEN w.type=''object'' THEN json_extract(w.value,''$.userId'')=users.id AND '+
+      'json_extract(w.value,''$.level'') IN (''watching'',''tracking'') ELSE 0 END) OR '+
+      'EXISTS(SELECT 1 FROM cards c,json_each(c.extra_json,''$.watchers'') w WHERE c.id='+Q(CardId)+
+      ' AND c.boardId='+Q(BoardId)+' AND w.type=''text'' AND w.value=users.id)';
+    if (ListId<>'') and CollectionTable(Db,'lists',ListRaw,Lists) then
+      WatchGuard:=WatchGuard+' OR EXISTS(SELECT 1 FROM '+Lists+' l,json_each(l._ferretdb_sjson,''$.watchers'') w'+
+        ' WHERE json_extract(l._ferretdb_sjson,''$._id'')='+Q(ListId)+
+        ' AND json_extract(l._ferretdb_sjson,''$.boardId'')='+Q(BoardId)+' AND w.type=''text'' AND w.value=users.id)';
+    WatchGuard:=WatchGuard+')';
+  end;
   for I:=0 to Recipients.Count-1 do
   begin
     Recipient:=Recipients.Objects[I];
     UserId:=Recipient.Get('userId','');
     if (UserId='') or (Pos(#0,UserId)>0) then Exit;
     Guard:='id='+Q(UserId)+' AND COALESCE(loginDisabled,0)=0 AND '+RecoveryActivityUnmuted(Activity.Get('activityType',''));
+    Guard:=Guard+WatchGuard;
     if BoardId<>'' then
       Guard:=Guard+' AND EXISTS(SELECT 1 FROM board_members m WHERE m.userId=users.id AND m.boardId='+Q(BoardId)+
         ' AND m.isActive=1 AND ((COALESCE(m.isReadAssignedOnly,0)=0 AND COALESCE(m.isNormalAssignedOnly,0)=0'+
@@ -1340,7 +1355,7 @@ begin
               Length(Db.Query('SELECT 1 FROM users WHERE id='+Q(RecipientId)+' AND '+TrayPreference+';'))=1,
               'email',Mail]));
           end;
-          if not RecoveryDeliveryStatements(Db,Activity,Recipients,DeliverySql,Denied) then
+          if not RecoveryDeliveryStatements(Db,Activity,Recipients,False,DeliverySql,Denied) then
             Exit(Fail(409,'activity-recovery-failed'));
           Checksum:=CanonicalTypedDocumentHash(TypedDocument(Plan.AsJSON,'','{}'));
         finally Plan.Free;end;
@@ -1351,7 +1366,7 @@ begin
           Exit(Fail(409,'activity-recovery-failed'));
         Plan:=DocumentJson(PlanRows[0][0]);
         try
-          if not RecoveryDeliveryStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],DeliverySql,Denied) then
+          if not RecoveryDeliveryStatements(Db,Intent.Objects['activity'],Plan.Objects['plan'].Arrays['recipients'],True,DeliverySql,Denied) then
             Exit(Fail(409,'activity-recovery-failed'));
           Checksum:=Plan.Get('checksum','');
         finally Plan.Free;end;
