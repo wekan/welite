@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Members and public visitors can open different report defaults, and direct links to reports hidden for their audience fall back to the board. Verified in the shared macOS WebKit test. [Shared test](https://github.com/wekan/weddy/commit/a45a6eece879ab216bee93645b594998a843cd63).
+
 - Shared macOS WebKit tests verified that members and public visitors see their configured board reports and that the menu omits Overview when all of its entries are hidden. [Shared test](https://github.com/wekan/weddy/commit/9cd7d3a80e7a0902f356622e51da4536926948e0).
 
 - Board reports now appear in the same Scrum, Kanban flow, and Overview menu groups as in Weddy. [Change](https://github.com/wekan/welite/commit/12e339ac3bc44f09724758d55c1bf2a10a5a2f19). [Shared test](https://github.com/wekan/weddy/commit/4c384afb6a9311f5a388d0ca58e713689330cca2).
