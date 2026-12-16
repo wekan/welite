@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync maps GitLab weight in points or time estimates in hours to a numeric custom field on the board. The preview shows the incoming estimate, and conflicting edits can be reviewed before import. Missing values leave estimates alone and an explicit null clears the mapped field. [Change](https://github.com/wekan/welite/commit/8a2912de0b68df5fc8ae9a8c5dfea6331493fa34). [Tests](https://github.com/wekan/weddy/commit/f087b39b1fe65bfb7663cd695860324cec18f007).
+
 - List Sync can map GitLab iterations to Scrum sprints alongside milestone releases. Select Sprint in the GitLab popup or include sprint in the fields passed to setListSyncSource. Moving a card retains past sprint IDs. Closed or missing iterations leave the assignment alone, and an unchanged iteration preserves local edits. [Change](https://github.com/wekan/welite/commit/1a379d38ce991ef273b1db5e301fe71fbf2b7d01). [Tests](https://github.com/wekan/weddy/commit/0637985cd92d50206850a2d158e036b5e2c00f37).
 
 - List Sync can import issue titles while keeping descriptions local. Clear Description in the repository popup or omit description from the fields selected in setListSyncSource. New cards start with an empty description and repeat imports preserve local notes. [Change](https://github.com/wekan/welite/commit/f165d43625930afbbc8eeb5e61534261e8b65f5f). [Tests](https://github.com/wekan/weddy/commit/13d42b412877109cccb8acdafa0e7261ba4a98ad).
