@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board admins can import an open issue from a saved, enabled public GitHub preview. The new card stores the issue number, repository identity and original title and description. Shared WebKit tests with simulated issues verified that a repeat import preserves local edits and stale previews are rejected. [Change](https://github.com/wekan/welite/commit/f9236805fcc7b0f5fd6cf6ce44eca84eaa5d2390). [Tests](https://github.com/wekan/weddy/commit/e705af6ea2e846d215130fe089df2ae76a52bfd3).
+
 - Preview in List Sync reads public GitHub issues without sending cookies or the board URL. It excludes pull requests, checks milestone membership and rejects incomplete results after ten full pages. Shared WebKit tests used simulated GitHub responses. [Change](https://github.com/wekan/welite/commit/6a7fa4a5d75246ac8340930bc485017db6c4de24). [Tests](https://github.com/wekan/weddy/commit/3dd3beaef1bf5818192f6c82373961ab8fcdf7b9).
 
 - List Sync accepts a public GitHub milestone as a separate number or as `owner/repo/number`. The shared WebKit test verified that changing or clearing the milestone keeps the repository identity and conflicting numbers are rejected. [Change](https://github.com/wekan/welite/commit/a13258172b17809e51bec30378a7c69cd9156665). [Tests](https://github.com/wekan/weddy/commit/791aa2a8cb9a1d1debf769a2c8618036ae5b23ce).
