@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontrol'",
   "board-view-flow-efficiency": "Virduzen effektivižuz",
   "board-view-wip-run": "WIP-käund",
+  "board-view-cumulative-flow": "Kumulativine virduz",
   "no-assignee": "Märitud kävutajad ei ole",
   "no-label": "Znamad ei ole",
   "anonymized-user": "Kävutai",

@@ -121,6 +121,7 @@ procedure ResetViewState;
 function BoardActivityHeatmap(Db:TWLDb; const BoardId:string):TWLRows;
 function BoardDashboardRows(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Anonymize:Boolean):TWLRows;
 function BoardWorkload(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Anonymize:Boolean; out Columns:TWLRow):TWLRows;
+function BoardCumulativeFlow(Db:TWLDb; Words:TWLTranslator; const BoardId:string; out Columns:TWLRow):TWLRows;
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
 function BoardFlowHeaders(const Chart:string):TWLRow;
 function BoardDistributionRows(Db:TWLDb; const BoardId:string):TWLRows;
@@ -1125,9 +1126,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..32] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..33] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8274,10 +8275,18 @@ begin
     else Result[I]:=TWLRow.Create(Raw[I][0],Raw[I][3],Raw[I][4]);
 end;
 
-function BoardWipRunRows(Db:TWLDb; const BoardId:string):TWLRows;
-var Board:string;
+function BoardMovementRows(Db:TWLDb; const BoardId:string; Cumulative:Boolean):TWLRows;
+var Board, Tail:string;
 begin
   Board:=QuotedStr(BoardId);
+  if Cumulative then
+    Tail:='SELECT days.day,COALESCE(pos,0),COALESCE(sum(COALESCE(cards,0)) OVER '+
+      '(PARTITION BY days.day ORDER BY pos DESC ROWS UNBOUNDED PRECEDING),0) '+
+      'FROM days LEFT JOIN stages ON 1=1 LEFT JOIN daily ON daily.day=days.day AND daily.listId=stages.id ORDER BY days.day,pos;'
+  else
+    Tail:='SELECT days.day,COALESCE(sum(CASE WHEN wip.id IS NOT NULL THEN daily.cards ELSE 0 END),0),'+
+      'CASE WHEN cap>0 THEN CAST(cap AS TEXT) ELSE ''-'' END FROM days CROSS JOIN limits '+
+      'LEFT JOIN daily USING(day) LEFT JOIN wip ON wip.id=daily.listId GROUP BY days.day,cap ORDER BY days.day;';
   Result:=Db.Query('WITH RECURSIVE bounds AS (SELECT min(COALESCE(min(date(createdAt)),date(''now'')),date(''now'')) AS first '+
     'FROM cards WHERE boardId='+Board+' AND deletedAt IS NULL), '+
     'days(day) AS (SELECT first FROM bounds UNION ALL SELECT date(day,''+1 day'') FROM days WHERE day<date(''now'')), '+
@@ -8291,12 +8300,39 @@ begin
     'locations AS (SELECT cardId,listId,at,lead(at) OVER (PARTITION BY cardId ORDER BY at,id) AS until '+
     'FROM changes WHERE at IS NOT NULL AND activityType IN (''createCard'',''moveCard'')), '+
     'archives AS (SELECT cardId,activityType,at,lead(at) OVER (PARTITION BY cardId ORDER BY at,id) AS until '+
-    'FROM changes WHERE at IS NOT NULL AND activityType IN (''archivedCard'',''restoredCard'')) '+
-    'SELECT day,count(loc.cardId),CASE WHEN cap>0 THEN CAST(cap AS TEXT) ELSE ''-'' END FROM days CROSS JOIN limits '+
+    'FROM changes WHERE at IS NOT NULL AND activityType IN (''archivedCard'',''restoredCard'')), '+
+    'positions AS (SELECT day,loc.cardId,loc.listId FROM days '+
     'LEFT JOIN locations loc ON loc.at<julianday(day,''+1 day'') AND (loc.until IS NULL OR loc.until>=julianday(day,''+1 day'')) '+
-    'AND loc.listId IN (SELECT id FROM wip) AND NOT EXISTS(SELECT 1 FROM archives a WHERE a.cardId=loc.cardId '+
+    'AND NOT EXISTS(SELECT 1 FROM archives a WHERE a.cardId=loc.cardId '+
     'AND a.activityType=''archivedCard'' AND a.at<julianday(day,''+1 day'') AND (a.until IS NULL OR a.until>=julianday(day,''+1 day''))) '+
-    'GROUP BY day,cap ORDER BY day;');
+    '), daily AS (SELECT day,listId,count(cardId) AS cards FROM positions GROUP BY day,listId) '+Tail);
+end;
+
+function BoardCumulativeFlow(Db:TWLDb; Words:TWLTranslator; const BoardId:string; out Columns:TWLRow):TWLRows;
+var Stages, Daily:TWLRows; Entry:TWLRow; Day:string; I, Row, Column:Integer;
+begin
+  Stages:=Db.Query('SELECT title FROM lists WHERE boardId='+QuotedStr(BoardId)+
+    ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
+  Columns:=TWLRow.Create(Words.Text('date','Date'));
+  SetLength(Columns,Length(Stages)+1);
+  for I:=0 to High(Stages) do Columns[I+1]:=Stages[I][0];
+  Daily:=BoardMovementRows(Db,BoardId,True);
+  SetLength(Result,Length(Daily));
+  Row:=-1;
+  Day:='';
+  for Entry in Daily do
+  begin
+    if Entry[0]<>Day then
+    begin
+      Inc(Row);
+      Day:=Entry[0];
+      SetLength(Result[Row],Length(Columns));
+      Result[Row][0]:=Day;
+    end;
+    Column:=StrToInt(Entry[1]);
+    if Column>0 then Result[Row][Column]:=Entry[2];
+  end;
+  SetLength(Result,Row+1);
 end;
 
 function BoardFlowRows(Db:TWLDb; const BoardId, Chart:string):TWLRows;
@@ -8349,7 +8385,7 @@ begin
       'FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+') '+
       'SELECT date(done,''weekday 0'',''-6 days'') AS week,count(*) FROM completed '+
       'WHERE done IS NOT NULL GROUP BY week ORDER BY week;'));
-  if Chart='wipRun' then Exit(BoardWipRunRows(Db,BoardId));
+  if Chart='wipRun' then Exit(BoardMovementRows(Db,BoardId,False));
   if Chart='timeInList' then Exit(BoardTimeInList(Db,BoardId));
   if Chart='releaseBurndown' then Exit(BoardReleaseBurndown(Db,BoardId));
   if Chart='dependencyMap' then Exit(BoardDependencyRows(Db,BoardId));
@@ -8473,6 +8509,11 @@ begin
       Chart:='workload';
       Rows:=BoardWorkload(Db,Words,BoardId,False,Columns);
     end
+    else if View='cumulative-flow' then
+    begin
+      Chart:='cumulativeFlow';
+      Rows:=BoardCumulativeFlow(Db,Words,BoardId,Columns);
+    end
     else if Chart='dashboard' then Rows:=BoardDashboardRows(Db,Words,BoardId,False)
     else Rows:=BoardFlowRows(Db,BoardId,Chart);
     First:=Max(0,Length(Rows)-24);
@@ -8493,7 +8534,7 @@ begin
       E(Words.Text('export', 'Export')) + '</button><template class="js-pop-over-template" data-pop="'+Popup+'"><ul class="pop-over-list">' +
       '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/'+Chart+'/exportPDF" download>PDF</a></li>' +
       '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/'+Chart+'/exportExcel" download>Excel</a></li></ul></template>';
-  if (Length(Rows)>0) and (Chart<>'dashboard') then
+  if (Length(Rows)>0) and not MatchStr(Chart,['dashboard','cumulativeFlow']) then
   begin
     Last:=Min(High(Rows),First+23);
     if MatchStr(Chart,['dependencyMap','releaseBurndown','timeInList']) then Last:=High(Rows);
@@ -8550,7 +8591,7 @@ begin
   for Header in Columns do
   begin
     LabelText:=Header;
-    if Chart<>'workload' then LabelText:=Words.Text(Header,Header);
+    if not MatchStr(Chart,['workload','cumulativeFlow']) then LabelText:=Words.Text(Header,Header);
     Result:=Result+'<th scope="col">'+E(LabelText)+'</th>';
   end;
   Result:=Result+'</tr></thead><tbody>';
@@ -10640,7 +10681,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..32] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3,3,3);
+  const GroupOf:array[0..33] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3,3,3,3);
     GroupKeys:array[0..4] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum',
       'board-view-group-flow','board-view-group-overview');
     GroupLabels:array[0..4] of string=('Board','Calendar and time','Scrum','Kanban flow','Overview');
@@ -10775,7 +10816,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency','wip-run','cumulative-flow']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11645,7 +11686,10 @@ begin
       IfThen(FlowView and (SelectedView='flow-efficiency'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-wip-run-view" href="'+ViewLink('wip-run')+
       '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-wip-run','WIP Run'))+
-      IfThen(FlowView and (SelectedView='wip-run'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='wip-run'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-cumulative-flow-view" href="'+ViewLink('cumulative-flow')+
+      '"><i class="fa fa-area-chart"></i> '+E(Words.Text('board-view-cumulative-flow','Cumulative Flow'))+
+      IfThen(FlowView and (SelectedView='cumulative-flow'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Controło",
   "board-view-flow-efficiency": "Eficiensa del fluso",
   "board-view-wip-run": "Andamento WIP",
+  "board-view-cumulative-flow": "Fluso cumułativo",
   "no-assignee": "Gnissun asegnatario",
   "no-label": "Gnissuna eticheta",
   "anonymized-user": "utente",

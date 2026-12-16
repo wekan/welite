@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Nazorat",
   "board-view-flow-efficiency": "Oqim samaradorligi",
   "board-view-wip-run": "WIP jarayoni",
+  "board-view-cumulative-flow": "Kumulyativ oqim",
   "no-assignee": "Vakil yo'q",
   "no-label": "Yorliq yo'q",
   "anonymized-user": "foydalanuvchi",

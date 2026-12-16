@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Contrôle",
   "board-view-flow-efficiency": "Efficacité du flux",
   "board-view-wip-run": "Suivi WIP",
+  "board-view-cumulative-flow": "Flux cumulé",
   "no-assignee": "Aucun assigné",
   "no-label": "Aucune étiquette",
   "anonymized-user": "utilisateur",

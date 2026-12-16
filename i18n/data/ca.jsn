@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Control (gràfic)",
   "board-view-flow-efficiency": "Eficiència del flux",
   "board-view-wip-run": "Execució WIP",
+  "board-view-cumulative-flow": "Flux acumulat",
   "no-assignee": "Cap cessionari",
   "no-label": "Sense etiqueta",
   "anonymized-user": "usuari",

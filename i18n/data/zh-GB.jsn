@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "控制圖",
   "board-view-flow-efficiency": "流動效率",
   "board-view-wip-run": "WIP 走勢",
+  "board-view-cumulative-flow": "累積流圖",
   "no-assignee": "没有指派人",
   "no-label": "无标签",
   "anonymized-user": "用户",

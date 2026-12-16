@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "კონტროლი",
   "board-view-flow-efficiency": "ნაკადის ეფექტურობა",
   "board-view-wip-run": "WIP მიმდინარეობა",
+  "board-view-cumulative-flow": "კუმულაციური ნაკადი",
   "no-assignee": "პასუხისმგებლის გარეშე",
   "no-label": "ნიშანი არ გვაქვს",
   "anonymized-user": "მომხმარებელი",

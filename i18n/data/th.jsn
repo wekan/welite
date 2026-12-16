@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "การควบคุม",
   "board-view-flow-efficiency": "ประสิทธิภาพการไหล",
   "board-view-wip-run": "ความคืบหน้า WIP",
+  "board-view-cumulative-flow": "กระแสสะสม",
   "no-assignee": "ไม่มีผู้รับผิดชอบ",
   "no-label": "ไม่มีฉลาก",
   "anonymized-user": "ผู้ใช้",

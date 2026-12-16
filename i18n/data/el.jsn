@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Έλεγχος",
   "board-view-flow-efficiency": "Απόδοση ροής",
   "board-view-wip-run": "Πορεία WIP",
+  "board-view-cumulative-flow": "Σωρευτική ροή",
   "no-assignee": "Κανένας ανατεθείς",
   "no-label": "Καμμία ετικέτα",
   "anonymized-user": "χρήστης",

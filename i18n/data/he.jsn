@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "בקרה",
   "board-view-flow-efficiency": "יעילות זרימה",
   "board-view-wip-run": "מהלך WIP",
+  "board-view-cumulative-flow": "זרימה מצטברת",
   "no-assignee": "אין אחראי",
   "no-label": "אין תווית",
   "anonymized-user": "משתמש",

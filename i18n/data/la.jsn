@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Moderatio",
   "board-view-flow-efficiency": "Efficientia fluxus",
   "board-view-wip-run": "Progressus WIP",
+  "board-view-cumulative-flow": "Fluxus cumulativus",
   "no-assignee": "Nemo assignatus",
   "no-label": "Nullum titulus",
   "anonymized-user": "usor",

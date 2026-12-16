@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontrolė",
   "board-view-flow-efficiency": "Srauto efektyvumas",
   "board-view-wip-run": "WIP eiga",
+  "board-view-cumulative-flow": "Kaupiamasis srautas",
   "no-assignee": "Nėra perėmėjo",
   "no-label": "Nėra etiketės",
   "anonymized-user": "naudotojas",

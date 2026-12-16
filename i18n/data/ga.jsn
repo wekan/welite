@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Rialú",
   "board-view-flow-efficiency": "Éifeachtúlacht an tsreafa",
   "board-view-wip-run": "Dul chun cinn WIP",
+  "board-view-cumulative-flow": "Sreabhadh carnach",
   "no-assignee": "Gan sannadh",
   "no-label": "Gan lipéad",
   "anonymized-user": "úsáideoir",

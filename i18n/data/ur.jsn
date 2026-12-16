@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "کنٹرول",
   "board-view-flow-efficiency": "بہاؤ کی کارکردگی",
   "board-view-wip-run": "WIP کی پیش رفت",
+  "board-view-cumulative-flow": "مجموعی بہاؤ",
   "no-assignee": "کوئی مقرر کردہ نہیں",
   "no-label": "کوئی لیبل نہیں",
   "anonymized-user": "صارف",

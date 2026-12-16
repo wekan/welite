@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Control (grafic)",
   "board-view-flow-efficiency": "Eficience dal flus",
   "board-view-wip-run": "Andament WIP",
+  "board-view-cumulative-flow": "Flus cumulatîf",
   "no-assignee": "Nissun assegnât",
   "no-label": "Nissune etichete",
   "anonymized-user": "utent",

@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Contraròtle",
   "board-view-flow-efficiency": "Eficacitat del flux",
   "board-view-wip-run": "Seguiment WIP",
+  "board-view-cumulative-flow": "Flux cumulat",
   "no-assignee": "Pas cap assignat",
   "no-label": "Pas cap d'etiqueta",
   "anonymized-user": "utilizaire",

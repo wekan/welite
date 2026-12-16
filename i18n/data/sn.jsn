@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kudzora",
   "board-view-flow-efficiency": "Kushanda kwekuyerera",
   "board-view-wip-run": "Kufambira mberi kweWIP",
+  "board-view-cumulative-flow": "Kuyerera kwakaunganidzwa",
   "no-assignee": "Hapana akapiwa basa",
   "no-label": "Hapana chiratidzo",
   "anonymized-user": "mushandisi",

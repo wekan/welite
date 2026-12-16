@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Cuntrol",
   "board-view-flow-efficiency": "Efizienza dl flus",
   "board-view-wip-run": "Andamënt WIP",
+  "board-view-cumulative-flow": "Flus cumulatif",
   "no-assignee": "Deguns respunsabli",
   "no-label": "Deguna eticheta",
   "anonymized-user": "utent",

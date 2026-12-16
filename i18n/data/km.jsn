@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "ការត្រួតពិនិត្យ",
   "board-view-flow-efficiency": "ប្រសិទ្ធភាពលំហូរ",
   "board-view-wip-run": "ដំណើរការ WIP",
+  "board-view-cumulative-flow": "លំហូរបូកសរុប",
   "no-assignee": "គ្មានអ្នកចាត់តាំងទេ។",
   "no-label": "គ្មានស្លាក",
   "anonymized-user": "អ្នកប្រើប្រាស់",

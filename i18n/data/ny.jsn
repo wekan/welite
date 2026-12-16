@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kuwongolera",
   "board-view-flow-efficiency": "Kuthandiza kwa kayendedwe",
   "board-view-wip-run": "Kupita patsogolo kwa WIP",
+  "board-view-cumulative-flow": "Kayendedwe kophatikizidwa",
   "no-assignee": "Palibe wopatsidwa ntchito",
   "no-label": "Palibe chizindikiro",
   "anonymized-user": "wogwiritsa",

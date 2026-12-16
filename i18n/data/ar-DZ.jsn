@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "التحكم",
   "board-view-flow-efficiency": "كفاءة التدفق",
   "board-view-wip-run": "مسار العمل الجاري (WIP)",
+  "board-view-cumulative-flow": "التدفق التراكمي",
   "no-assignee": "لا يوجد مُكلَّف",
   "no-label": "لا يوجد ملصق",
   "anonymized-user": "مستخدم",

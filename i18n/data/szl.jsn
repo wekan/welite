@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kōntrola",
   "board-view-flow-efficiency": "Skutecznoś przepływu",
   "board-view-wip-run": "Przebiyg WIP",
+  "board-view-cumulative-flow": "Skumulowany przepływ",
   "no-assignee": "Bez przipisanygo",
   "no-label": "Bez etyknety",
   "anonymized-user": "używŏcz",

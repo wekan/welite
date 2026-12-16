@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontrôle",
   "board-view-flow-efficiency": "Streamefficiïnsje",
   "board-view-wip-run": "WIP-ferrin",
+  "board-view-cumulative-flow": "Kumulative streamloop",
   "no-assignee": "Gjin assignee",
   "no-label": "Gjin label",
   "anonymized-user": "brûker",

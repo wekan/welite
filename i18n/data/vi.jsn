@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kiểm soát",
   "board-view-flow-efficiency": "Hiệu suất luồng",
   "board-view-wip-run": "Diễn biến WIP",
+  "board-view-cumulative-flow": "Luồng tích lũy",
   "no-assignee": "Không có người được giao",
   "no-label": "Không có nhãn",
   "anonymized-user": "người dùng",

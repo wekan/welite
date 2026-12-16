@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "கட்டுப்பாடு",
   "board-view-flow-efficiency": "ஓட்ட செயல்திறன்",
   "board-view-wip-run": "WIP முன்னேற்றம்",
+  "board-view-cumulative-flow": "திரட்டப்பட்ட ஓட்டம்",
   "no-assignee": "ஒப்படைக்கப்பட்டவர் இல்லை",
   "no-label": "லேபிள் இல்லை",
   "anonymized-user": "பயனர்",

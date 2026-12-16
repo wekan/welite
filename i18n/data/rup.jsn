@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Controlu",
   "board-view-flow-efficiency": "Eficatsitatea a fluxlui",
   "board-view-wip-run": "Alãgari WIP",
+  "board-view-cumulative-flow": "Flux cumulativ",
   "no-assignee": "Fãrã responsabil",
   "no-label": "Fãrã etichetã",
   "anonymized-user": "ufilisitor",

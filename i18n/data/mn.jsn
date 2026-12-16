@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Хяналт",
   "board-view-flow-efficiency": "Урсгалын үр ашиг",
   "board-view-wip-run": "WIP явц",
+  "board-view-cumulative-flow": "Хуримтлагдсан урсгал",
   "no-assignee": "Хариуцагч байхгүй",
   "no-label": "Шошго байхгүй",
   "anonymized-user": "хэрэглэгч",

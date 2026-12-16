@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Rheolaeth",
   "board-view-flow-efficiency": "Effeithlonrwydd llif",
   "board-view-wip-run": "Cynnydd WIP",
+  "board-view-cumulative-flow": "Llif cronnus",
   "no-assignee": "Dim aseinai",
   "no-label": "Dim label",
   "anonymized-user": "defnyddiwr",

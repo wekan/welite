@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontrola",
   "board-view-flow-efficiency": "Fluxuaren efizientzia",
   "board-view-wip-run": "WIP jarraipena",
+  "board-view-cumulative-flow": "Fluxu metatua",
   "no-assignee": "Esleitu gabe",
   "no-label": "Etiketarik ez",
   "anonymized-user": "erabiltzailea",

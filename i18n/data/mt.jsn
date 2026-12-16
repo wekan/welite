@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontroll",
   "board-view-flow-efficiency": "Effiċjenza tal-fluss",
   "board-view-wip-run": "Xejra tal-WIP",
+  "board-view-cumulative-flow": "Fluss kumulattiv",
   "no-assignee": "L-ebda assenjatarju",
   "no-label": "L-ebda tikketta",
   "anonymized-user": "utent",

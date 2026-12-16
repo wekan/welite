@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Ohjaus",
   "board-view-flow-efficiency": "Virtaustehokkuus",
   "board-view-wip-run": "WIP-kulku",
+  "board-view-cumulative-flow": "Kumulatiivinen virtaus",
   "no-assignee": "Ei käsittelijää",
   "no-label": "Ei nimilappua",
   "anonymized-user": "käyttäjä",

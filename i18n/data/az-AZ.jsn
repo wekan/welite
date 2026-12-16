@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Nəzarət",
   "board-view-flow-efficiency": "Axının səmərəliliyi",
   "board-view-wip-run": "WIP gedişatı",
+  "board-view-cumulative-flow": "Kumulyativ axın",
   "no-assignee": "Təyinatlı yoxdur",
   "no-label": "Etiket yoxdur",
   "anonymized-user": "istifadəçi",

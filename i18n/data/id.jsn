@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontrol",
   "board-view-flow-efficiency": "Efisiensi Aliran",
   "board-view-wip-run": "Perjalanan WIP",
+  "board-view-cumulative-flow": "Aliran Kumulatif",
   "no-assignee": "Tidak ada penerima tugas",
   "no-label": "Tidak ada label",
   "anonymized-user": "pengguna",

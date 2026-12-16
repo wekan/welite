@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Styrdiagram",
   "board-view-flow-efficiency": "Flödeseffektivitet",
   "board-view-wip-run": "WIP-förlopp",
+  "board-view-cumulative-flow": "Kumulativt flöde",
   "no-assignee": "Inte tilldelad",
   "no-label": "Ingen etikett",
   "anonymized-user": "användare",

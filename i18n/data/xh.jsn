@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Ulawulo",
   "board-view-flow-efficiency": "Ukusebenza kokuhamba",
   "board-view-wip-run": "Inkqubela ye-WIP",
+  "board-view-cumulative-flow": "Ukuhamba okuqokelelweyo",
   "no-assignee": "Akukho mntu wabelweyo",
   "no-label": "Akukho ileyibhile",
   "anonymized-user": "umsebenzisi",

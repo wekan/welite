@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Stjórn",
   "board-view-flow-efficiency": "Skilvirkni flæðis",
   "board-view-wip-run": "WIP-ferill",
+  "board-view-cumulative-flow": "Uppsafnað flæði",
   "no-assignee": "Enginn tilnefndur",
   "no-label": "Ekkert merki",
   "anonymized-user": "notandi",

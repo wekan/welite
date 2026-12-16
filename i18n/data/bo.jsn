@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "ཚོད་འཛིན།",
   "board-view-flow-efficiency": "རྒྱུན་གྱི་ནུས་པ།",
   "board-view-wip-run": "WIP འགྲོ་ལུགས།",
+  "board-view-cumulative-flow": "བསྡོམས་རྒྱུན།",
   "no-assignee": "སྤྲོད་མཁན་མེད།",
   "no-label": "ལེབལ་མེད།",
   "anonymized-user": "སྤྱོད་མཁན།",

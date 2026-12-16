@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "コントロール",
   "board-view-flow-efficiency": "フロー効率",
   "board-view-wip-run": "WIP推移",
+  "board-view-cumulative-flow": "累積フロー",
   "no-assignee": "担当者なし",
   "no-label": "ラベルなし",
   "anonymized-user": "ユーザー",

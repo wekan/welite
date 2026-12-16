@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontroll",
   "board-view-flow-efficiency": "Flosseffizienz",
   "board-view-wip-run": "WIP-Verlaf",
+  "board-view-cumulative-flow": "Kumulativen Floss",
   "no-assignee": "Keen zougewisen",
   "no-label": "Keng Etikett",
   "anonymized-user": "Benotzer",

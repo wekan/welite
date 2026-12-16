@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Бақылау",
   "board-view-flow-efficiency": "Ағын тиімділігі",
   "board-view-wip-run": "WIP барысы",
+  "board-view-cumulative-flow": "Жинақталған ағын",
   "no-assignee": "Тағайындалмаған",
   "no-label": "Белгі жоқ",
   "anonymized-user": "пайдаланушы",

@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "নিয়ন্ত্ৰণ",
   "board-view-flow-efficiency": "প্ৰবাহৰ দক্ষতা",
   "board-view-wip-run": "WIP অগ্ৰগতি",
+  "board-view-cumulative-flow": "সঞ্চিত প্ৰবাহ",
   "no-assignee": "কোনো অসাইনি নাই",
   "no-label": "কোনো লেবেল নাই",
   "anonymized-user": "ব্যৱহাৰকাৰী",

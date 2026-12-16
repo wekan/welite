@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "کنترل",
   "board-view-flow-efficiency": "کارایی جریان",
   "board-view-wip-run": "روند WIP",
+  "board-view-cumulative-flow": "جریان تجمعی",
   "no-assignee": "منتصب‌نشده",
   "no-label": "بدون لیبل",
   "anonymized-user": "کاربر",

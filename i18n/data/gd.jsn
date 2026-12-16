@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Smachd",
   "board-view-flow-efficiency": "Èifeachdas an t-srutha",
   "board-view-wip-run": "Adhartas WIP",
+  "board-view-cumulative-flow": "Sruth tionalach",
   "no-assignee": "Gun sanadh",
   "no-label": "Gun leubail",
   "anonymized-user": "cleachdaiche",

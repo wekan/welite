@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Pagkontrol",
   "board-view-flow-efficiency": "Kaepektibo han dalagan han buruhaton",
   "board-view-wip-run": "Tsart han nagpapadayon nga buruhaton",
+  "board-view-cumulative-flow": "Natitirok nga pag-agos",
   "no-assignee": "Waray gin-asignaran",
   "no-label": "Waray label",
   "anonymized-user": "gumaramit",

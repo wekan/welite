@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Nakkutigiissaarut",
   "board-view-flow-efficiency": "Kuuttup iluaqutaassusia",
   "board-view-wip-run": "WIP siuarsaaneq",
+  "board-view-cumulative-flow": "Katersugaasoq kuuttoq",
   "no-assignee": "Tunniussisimanngilaq",
   "no-label": "Nalunaaqutaq peqanngilaq",
   "anonymized-user": "atuisoq",

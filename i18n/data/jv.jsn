@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontrol",
   "board-view-flow-efficiency": "Efisiensi Aliran",
   "board-view-wip-run": "Lakuning WIP",
+  "board-view-cumulative-flow": "Aliran Kumulatif",
   "no-assignee": "Ora ana sing ditugasi",
   "no-label": "Ora ana label",
   "anonymized-user": "pangguna",

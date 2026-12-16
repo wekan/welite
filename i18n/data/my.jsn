@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "ထိန်းချုပ်မှု",
   "board-view-flow-efficiency": "စီးဆင်းမှု ထိရောက်မှု",
   "board-view-wip-run": "WIP ဖြစ်စဉ်",
+  "board-view-cumulative-flow": "စုစည်းစီးဆင်းမှု",
   "no-assignee": "တာဝန်ပေးထားသူ မရှိ",
   "no-label": "လေဘယ် မရှိ",
   "anonymized-user": "အသုံးပြုသူ",

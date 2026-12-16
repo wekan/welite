@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Контрол",
   "board-view-flow-efficiency": "Ефективност на потока",
   "board-view-wip-run": "Ход на WIP",
+  "board-view-cumulative-flow": "Кумулативен поток",
   "no-assignee": "Не е зададен изпълнител",
   "no-label": "без етикет",
   "anonymized-user": "потребител",

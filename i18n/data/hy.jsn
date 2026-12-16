@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Հսկողություն",
   "board-view-flow-efficiency": "Հոսքի արդյունավետություն",
   "board-view-wip-run": "WIP ընթացք",
+  "board-view-cumulative-flow": "Կուտակային հոսք",
   "no-assignee": "Ոչ մի հանձնարարական",
   "no-label": "Ոչ մի պիտակ",
   "anonymized-user": "օգտագործող",

@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Beheer",
   "board-view-flow-efficiency": "Vloei-doeltreffendheid",
   "board-view-wip-run": "WIP-verloop",
+  "board-view-cumulative-flow": "Kumulatiewe vloei",
   "no-assignee": "Geen gevolmagtigde nie",
   "no-label": "Geen etiket nie",
   "anonymized-user": "gebruiker",

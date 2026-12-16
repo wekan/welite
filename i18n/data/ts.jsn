@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Vulawuri",
   "board-view-flow-efficiency": "Ku tirha kahle ka ku khuluka",
   "board-view-wip-run": "Ku famba ka WIP",
+  "board-view-cumulative-flow": "Ku khuluka loku hlanganisiweke",
   "no-assignee": "A ku na loyi a nyikiweke",
   "no-label": "A ku na xikombiso",
   "anonymized-user": "mutirhisi",

@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontroll",
   "board-view-flow-efficiency": "Fliteffektivitet",
   "board-view-wip-run": "WIP-forløp",
+  "board-view-cumulative-flow": "Kumulativ flyt",
   "no-assignee": "Ingen tildelt",
   "no-label": "Ingen Etikett",
   "anonymized-user": "bruker",

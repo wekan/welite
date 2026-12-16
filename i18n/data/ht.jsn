@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontwòl",
   "board-view-flow-efficiency": "Efikasite koule",
   "board-view-wip-run": "Pwogrè WIP",
+  "board-view-cumulative-flow": "Koule kimilatif",
   "no-assignee": "Pa gen moun ki asiyen",
   "no-label": "Pa gen etikèt",
   "anonymized-user": "itilizatè",

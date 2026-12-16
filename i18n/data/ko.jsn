@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "관리도",
   "board-view-flow-efficiency": "흐름 효율성",
   "board-view-wip-run": "WIP 추이",
+  "board-view-cumulative-flow": "누적 흐름도",
   "no-assignee": "확인자 없음",
   "no-label": "라벨 없음",
   "anonymized-user": "사용자",

@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Vezérlés",
   "board-view-flow-efficiency": "Folyamathatékonyság",
   "board-view-wip-run": "WIP-folyamat",
+  "board-view-cumulative-flow": "Kumulatív folyamatábra",
   "no-assignee": "Nincs hozzárendelt",
   "no-label": "Nincs címke",
   "anonymized-user": "Felhasználó",

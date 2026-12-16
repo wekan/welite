@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontroll",
   "board-view-flow-efficiency": "Voo tõhusus",
   "board-view-wip-run": "WIP-kulg",
+  "board-view-cumulative-flow": "Kumulatiivne voog",
   "no-assignee": "Volitatud isik puudub",
   "no-label": "Märgistus puudub",
   "anonymized-user": "kasutaja",

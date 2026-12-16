@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Taolo",
   "board-view-flow-efficiency": "Bokgoni jwa phallo",
   "board-view-wip-run": "Tswelelopele ya WIP",
+  "board-view-cumulative-flow": "Phallo e kopanetsweng",
   "no-assignee": "Ga go na yo o abelweng",
   "no-label": "Ga go na leibole",
   "anonymized-user": "modirisi",

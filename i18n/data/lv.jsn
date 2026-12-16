@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontrole",
   "board-view-flow-efficiency": "Plūsmas efektivitāte",
   "board-view-wip-run": "WIP gaita",
+  "board-view-cumulative-flow": "Kumulatīvā plūsma",
   "no-assignee": "Nav atbildīgā",
   "no-label": "Nav birkas",
   "anonymized-user": "lietotājs",

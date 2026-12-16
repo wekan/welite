@@ -3257,6 +3257,7 @@
   "board-view-control-chart": "Kontrola",
   "board-view-flow-efficiency": "Učinkovitost toka",
   "board-view-wip-run": "Tijek WIP",
+  "board-view-cumulative-flow": "Kumulativni tok",
   "no-assignee": "Nema zadužene osobe",
   "no-label": "Bez oznake",
   "anonymized-user": "korisnik",
