@@ -9883,8 +9883,9 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   begin
     Result := '';
     if ListCountLimit < 0 then Exit;
-    Counts := Db.Query('SELECT COUNT(*), SUM(CASE WHEN c.swimlaneId=' + QuotedStr(LaneId) +
-      ' THEN 1 ELSE 0 END) FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
+    Counts := Db.Query('SELECT COUNT(*), '+IfThen(ListsView,'COUNT(*)',
+      'SUM(CASE WHEN c.swimlaneId=' + QuotedStr(LaneId) + ' THEN 1 ELSE 0 END)') +
+      ' FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
       ' AND c.listId=' + QuotedStr(ListId) + ' AND c.archived=0 AND c.deletedAt IS NULL' + AssignedCond + ';');
     if StrToIntDef(Counts[0][0], 0) <= ListCountLimit then Exit;
     Result := '<span class="cardCount">' + E(Counts[0][1]) + ' ' +
