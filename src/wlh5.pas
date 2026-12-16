@@ -6981,21 +6981,27 @@ begin
 end;
 
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice:string; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
     Matches:TWLRows;
-    Baseline:TJSONObject;
+    Baseline,Snapshot,Conflicts,Reply:TJSONObject;
     function MergeText(const Field,Incoming:string):Boolean;
-    var Local,Previous:string;
+    var Local,Previous,Choice:string;
     begin
       if not (Baseline.Find(Field) is TJSONString) or not (Doc.Find(Field) is TJSONString) then Exit(False);
       Local:=Doc.Strings[Field];
       Previous:=Baseline.Strings[Field];
       if Incoming=Previous then Exit(True);
-      if (Local<>Previous) and (Local<>Incoming) then Exit(False);
-      Fields.Add(Field,Incoming);
+      Choice:='source';
+      if (Local<>Previous) and (Local<>Incoming) then
+      begin
+        Conflicts.Add(Field,Incoming);
+        if Field='title' then Choice:=TitleChoice else Choice:=DescriptionChoice;
+        if (Review<>'') and (Choice<>'local') and (Choice<>'source') then Exit(False);
+      end;
+      if Choice='source' then Fields.Add(Field,Incoming);
       Baseline.Strings[Field]:=Incoming;
       Result:=True;
     end;
@@ -7044,7 +7050,7 @@ begin
       ' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+' AND boardId='+QuotedStr(BoardId)+
       ' AND archived=0) AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0);'))<>1 then Exit(409);
     Matches:=Db.Query('SELECT wl_plain(json(_ferretdb_sjson)) FROM '+CardsTable+' WHERE '+Scope+' LIMIT 2;');
-    if Length(Matches)>1 then Exit(409);
+    if (Length(Matches)>1) or ((Review<>'') and (Length(Matches)<>1)) then Exit(409);
     if Length(Matches)=1 then
     begin
       Doc:=GetJSON(Matches[0][0]) as TJSONObject;
@@ -7053,8 +7059,29 @@ begin
         if Doc.Get('archived',False) or ((Doc.Find('deletedAt')<>nil) and not (Doc.Find('deletedAt') is TJSONNull)) or
           (Doc.Get('syncSourceType','')<>'github') or not (Doc.Find('syncLastSource') is TJSONObject) then Exit(409);
         Baseline:=Doc.Objects['syncLastSource'];
-        if not MergeText('title',Trim(Title)) or not MergeText('description',Description) then Exit(409);
-        if Fields.Count=0 then
+        Snapshot:=TJSONObject.Create(['id',Doc.Get('_id',''),'title',Doc.Get('title',''),
+          'description',Doc.Get('description',''),'lasttitle',Baseline.Get('title',''),
+          'lastdescription',Baseline.Get('description',''),'incomingTitle',Trim(Title),
+          'incomingDescription',Description]);
+        Conflicts:=TJSONObject.Create;
+        try
+          if (Review<>'') and (Review<>Snapshot.AsJSON) then Exit(409);
+          if not MergeText('title',Trim(Title)) or not MergeText('description',Description) then Exit(409);
+          if (Conflicts.Count>0) and (Review='') then
+          begin
+            Reply:=TJSONObject.Create(['review',Snapshot.AsJSON]);
+            try
+              Reply.Add('local',TJSONObject.Create(['title',Doc.Strings['title'],'description',Doc.Strings['description']]));
+              Reply.Add('conflicts',Conflicts.Clone);
+              Conflict:=Reply.AsJSON;
+            finally Reply.Free; end;
+            Exit(409);
+          end;
+        finally
+          Conflicts.Free;
+          Snapshot.Free;
+        end;
+        if (Fields.Count=0) and (Review='') then
         begin
           Db.Exec('ROLLBACK;');
           Exit(204);
@@ -12386,7 +12413,10 @@ begin
         '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
         '</label><button class="primary" type="submit">' + E(Words.Text('save','Save')) +
         '</button><input class="js-github-preview" type="button" value="' + HtmlAttr(Words.Text('preview','Preview')) +
-        '"><div class="js-github-results" role="status" data-import="' + HtmlAttr(Words.Text('import','Import')) + '" data-empty="' + HtmlAttr(Words.Text('no-results','No results')) +
+        '"><div class="js-github-results" role="status" data-local="' + HtmlAttr(Words.Text('sync-conflict-keep-local','Keep WeKan value')) +
+        '" data-source="' + HtmlAttr(Words.Text('sync-conflict-use-source','Use source value')) +
+        '" data-title="' + HtmlAttr(Words.Text('title','Title')) + '" data-description="' + HtmlAttr(Words.Text('description','Description')) +
+        '" data-apply="' + HtmlAttr(Words.Text('apply','Apply')) + '" data-import="' + HtmlAttr(Words.Text('import','Import')) + '" data-empty="' + HtmlAttr(Words.Text('no-results','No results')) +
         '" data-loading="' + HtmlAttr(Words.Text('loading','Loading, please wait.')) + '"></div>' +
         '<p role="alert" hidden>' + E(Words.Text('error','Error')) + '</p></form>', '') + '</template>';
   if Writable then
@@ -21531,16 +21561,23 @@ begin
   end;
   if (Action = 'stop-sync') or (Action = 'github-sync') or (Action = 'github-issue') then
   begin
+    Error:='';
     if Action = 'github-issue' then
       with Request.ContentFields do
         Code := ImportGithubIssue(T.Db,S.UserId,BoardId,Values['list'],Values['lane'],Values['revision'],
-          Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'])
+          Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
+          Values['review'],Values['titleChoice'],Values['descriptionChoice'],Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
         Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'])
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
+    if (Code=409) and (Error<>'') then
+    begin
+      SendJsonAnswer(Response,Code,Error);
+      Exit;
+    end;
     if Code=204 then AnnounceToAll;
     Response.Code:=Code;
     SendResponse(Response);
