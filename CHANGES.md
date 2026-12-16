@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared macOS WebKit tests verify that switching to Lists and back keeps shared-list cards in their original swimlanes without duplicating them. [Shared test](https://github.com/wekan/weddy/commit/f4527329a357cb22e756ffb38d09eb0ee0e6c1dc).
+
 - Lists view no longer exposes swimlane controls or applies a swimlane height. The upstream #6659 and #6660 test passed in macOS WebKit on both apps and now runs in both default suites. [Change](https://github.com/wekan/welite/commit/99d2b70ff5b1ed8ba4aa1692f83eb1d79949f1df).
 
 - The upstream Lists view test verifies that saved list order survives reloads. It passed in macOS WebKit on both apps and runs in both default suites. [Test selection](https://github.com/wekan/welite/commit/f2afc4129ce1ac5ac9c55cdf9a41a78631fb85a9).
