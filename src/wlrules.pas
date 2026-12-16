@@ -2125,7 +2125,7 @@ begin
 end;
 
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):string;
-var Rows,People:TWLRows; I:Integer; DateValue:TDateTime;
+var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
   PeopleFields:array[0..3] of string=('members','assignees','requesters','assigners');
   DateNames:array[0..7] of string=('Received','Start','Due','End','Created','Modified','Archived at','Last activity');
@@ -2166,6 +2166,13 @@ begin
         ' AND c.boardId='+Q(A.BoardId)+' AND j.type=''text''')+') ORDER BY u.id);');
     if Length(People)=1 then Add(PeopleNames[I],People[0][0]);
   end;
+  for Field in Db.Query('SELECT f.name,CASE f.type '+
+    'WHEN ''dropdown'' THEN COALESCE((SELECT d.name FROM custom_field_dropdown_items d WHERE d.customFieldId=f.id AND d.id=v.value),v.value) '+
+    'ELSE v.value END FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
+    'JOIN custom_field_boards b ON b.customFieldId=f.id WHERE v.cardId='+Q(A.CardId)+' AND b.boardId='+Q(A.BoardId)+
+    ' AND COALESCE(f.adminOnly,0)=0 AND f.type IN (''text'',''number'',''dropdown'') ORDER BY f.sort IS NULL,f.sort,f.name,f.id;') do
+    Add(Field[0],Field[1]);
+
 end;
 
 procedure QueueRuleEmail(Db:TWLDb; const A:TActivity; Act:TJSONObject; Vars:TStringList);
