@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The standalone SQLite HTTP suite verifies that Markdown exports preserve release assignment order, deduplicate releases, and omit cancelled releases and releases from other boards. Selecting Description alone omits release assignments. [Test](https://github.com/wekan/welite/commit/741f36a5e47a2ec1b2065794a7a5cf0f02c0eb68).
+
 - Standalone SQLite exports can load sprint and release names for formats that include Scrum assignments in notes. The native HTTP suite verified that an imported sprint appears in Markdown when Scrum is selected and is omitted when only Description is selected. [Change](https://github.com/wekan/welite/commit/b9c01ce81ab459782db962912aa25d464c1530af).
 
 - Workbook imports recognize Scrum markers with CRLF line endings and preserve the line breaks between ordinary notes. Five shared WebKit tests passed on WeLite. [Tests](https://github.com/wekan/weddy/commit/691a89f6cba5a17b377c40e42d03e46a0749882e).
