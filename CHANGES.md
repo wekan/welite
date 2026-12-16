@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The linked-card local details section in Rules email includes the Flowtime and Pomodoro users’ display names. The shared macOS WebKit test captured both fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a8e67147b19de22a08754c96bd5ca594e8799166). [Change](https://github.com/wekan/welite/commit/1ccb292e2f33393071353a4bce457d8e656734de).
+
 - The linked-card local details section in Rules email includes recurrence, Flowtime and Pomodoro metadata. The shared macOS WebKit SMTP test passed on Weddy and WeLite and verified the recurrence interval, Flowtime start and interruption count, and Pomodoro phase, interval count and duration. [Shared test](https://github.com/wekan/weddy/commit/0853967e733e12bfbf7caf2e010739db8223b155). [Change](https://github.com/wekan/welite/commit/b0df84b11fcb029778a535396332c3bb689bc163).
 
 - Rules email with card details enabled includes the linked card’s own placement, lifecycle timestamps, sort values, and last move reason in WeLite. The shared macOS WebKit SMTP test on both apps verified that the local section shows the linked card’s own move reason. [Shared test](https://github.com/wekan/weddy/commit/1f44023d9896770ae86f76af02a38e2183340803). [Change](https://github.com/wekan/welite/commit/b20945c31e8246d547dc3bf6167c7557d6151ca8).
