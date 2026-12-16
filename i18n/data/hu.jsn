@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Átbocsátási hisztogram",
   "board-view-lead-time": "Átfutási idő",
   "board-view-cycle-time": "Ciklusidő",
+  "board-view-control-chart": "Vezérlés",
   "no-assignee": "Nincs hozzárendelt",
   "no-label": "Nincs címke",
   "anonymized-user": "Felhasználó",

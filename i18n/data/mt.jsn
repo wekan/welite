@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Istogramma tal-produttività",
   "board-view-lead-time": "Ħin tal-kunsinna",
   "board-view-cycle-time": "Ħin taċ-ċiklu",
+  "board-view-control-chart": "Kontroll",
   "no-assignee": "L-ebda assenjatarju",
   "no-label": "L-ebda tikketta",
   "anonymized-user": "utent",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogramu ya Uzalishaji",
   "board-view-lead-time": "Muda wa Uwasilishaji",
   "board-view-cycle-time": "Muda wa Mzunguko",
+  "board-view-control-chart": "Udhibiti",
   "no-assignee": "Hakuna mkabidhiwa",
   "no-label": "Hakuna lebo",
   "anonymized-user": "mtumiaji",

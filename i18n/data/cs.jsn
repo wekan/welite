@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram průtoku",
   "board-view-lead-time": "Doba dodání",
   "board-view-cycle-time": "Doba cyklu",
+  "board-view-control-chart": "Kontrola",
   "no-assignee": "Bez řešitele",
   "no-label": "Žádný štítek",
   "anonymized-user": "uživatel",

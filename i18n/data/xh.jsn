@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "I-histogram yemveliso",
   "board-view-lead-time": "Ixesha lokuhanjiswa",
   "board-view-cycle-time": "Ixesha lomjikelo",
+  "board-view-control-chart": "Ulawulo",
   "no-assignee": "Akukho mntu wabelweyo",
   "no-label": "Akukho ileyibhile",
   "anonymized-user": "umsebenzisi",

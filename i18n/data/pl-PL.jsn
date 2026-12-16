@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram przepustowości",
   "board-view-lead-time": "Czas realizacji",
   "board-view-cycle-time": "Czas cyklu",
+  "board-view-control-chart": "Kontrola",
   "no-assignee": "Nieprzypisane",
   "no-label": "Brak etykiety",
   "anonymized-user": "użytkownik",

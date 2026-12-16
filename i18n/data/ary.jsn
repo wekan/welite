@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "مدرج الإنتاجية التكراري",
   "board-view-lead-time": "وقت التسليم",
   "board-view-cycle-time": "وقت الدورة",
+  "board-view-control-chart": "التحكم",
   "no-assignee": "ماكاينش لي تعطات ليه",
   "no-label": "ماكاينش علامة",
   "anonymized-user": "مستخدم",

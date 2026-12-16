@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogramã di randament",
   "board-view-lead-time": "Chiro di livrari",
   "board-view-cycle-time": "Chiro di ciclu",
+  "board-view-control-chart": "Controlu",
   "no-assignee": "Fãrã responsabil",
   "no-label": "Fãrã etichetã",
   "anonymized-user": "ufilisitor",

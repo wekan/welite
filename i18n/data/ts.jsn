@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogiramu ya vuhumelerisi",
   "board-view-lead-time": "Nkarhi wo yisa",
   "board-view-cycle-time": "Nkarhi wa rhendzo",
+  "board-view-control-chart": "Vulawuri",
   "no-assignee": "A ku na loyi a nyikiweke",
   "no-label": "A ku na xikombiso",
   "anonymized-user": "mutirhisi",

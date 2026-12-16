@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "產出直方圖",
   "board-view-lead-time": "前置時間",
   "board-view-cycle-time": "循環時間",
+  "board-view-control-chart": "控制",
   "no-assignee": "沒有承辦人",
   "no-label": "沒有標籤",
   "anonymized-user": "使用者",

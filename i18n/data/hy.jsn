@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Թողունակության հիստոգրամ",
   "board-view-lead-time": "Առաքման ժամանակ",
   "board-view-cycle-time": "Ցիկլի ժամանակ",
+  "board-view-control-chart": "Հսկողություն",
   "no-assignee": "Ոչ մի հանձնարարական",
   "no-label": "Ոչ մի պիտակ",
   "anonymized-user": "օգտագործող",

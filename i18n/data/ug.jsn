@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "ئۆتكۈزۈش ئىقتىدار گىستوگراممىسى",
   "board-view-lead-time": "يەتكۈزۈش ۋاقتى",
   "board-view-cycle-time": "دەۋر ۋاقتى",
+  "board-view-control-chart": "كونترول",
   "no-assignee": "تاپشۇرۇۋالغۇچى يوق",
   "no-label": "بەلگە يوق",
   "anonymized-user": "ئىشلەتكۈچى",

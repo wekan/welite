@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Гистограммаи тавонои",
   "board-view-lead-time": "Вақти таҳвил",
   "board-view-cycle-time": "Вақти давра",
+  "board-view-control-chart": "Назорат",
   "no-assignee": "Таъингардида нест",
   "no-label": "Тамға нест",
   "anonymized-user": "корбар",

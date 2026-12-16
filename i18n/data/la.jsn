@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogramma effectus",
   "board-view-lead-time": "Tempus deliverandi",
   "board-view-cycle-time": "Tempus cycli",
+  "board-view-control-chart": "Moderatio",
   "no-assignee": "Nemo assignatus",
   "no-label": "Nullum titulus",
   "anonymized-user": "usor",

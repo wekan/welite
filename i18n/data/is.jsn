@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Afkastasúlurit",
   "board-view-lead-time": "Afgreiðslutími",
   "board-view-cycle-time": "Lotutími",
+  "board-view-control-chart": "Stjórn",
   "no-assignee": "Enginn tilnefndur",
   "no-label": "Ekkert merki",
   "anonymized-user": "notandi",

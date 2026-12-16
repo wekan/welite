@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "تھرو پٹ ہسٹوگرام",
   "board-view-lead-time": "ترسیل وقت",
   "board-view-cycle-time": "سائیکل وقت",
+  "board-view-control-chart": "کنٹرول",
   "no-assignee": "کوٚنؠ مقرر ناٚ",
   "no-label": "کوٚنؠ لیبل ناٚ",
   "anonymized-user": "صارف",

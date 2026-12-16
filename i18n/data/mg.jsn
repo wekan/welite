@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram'ny famokarana",
   "board-view-lead-time": "Fotoam-panaterana",
   "board-view-cycle-time": "Faharetan’ny tsingerina",
+  "board-view-control-chart": "Fanaraha-maso",
   "no-assignee": "Tsy misy voatendry",
   "no-label": "Tsy misy marika",
   "anonymized-user": "mpampiasa",

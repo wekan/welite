@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "استعداد کا ہسٹوگرام",
   "board-view-lead-time": "ترسیل کا وقت",
   "board-view-cycle-time": "سائیکل کا وقت",
+  "board-view-control-chart": "کنٹرول",
   "no-assignee": "کوئی مقرر کردہ نہیں",
   "no-label": "کوئی لیبل نہیں",
   "anonymized-user": "صارف",

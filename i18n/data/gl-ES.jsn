@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histograma de rendemento",
   "board-view-lead-time": "Tempo de entrega",
   "board-view-cycle-time": "Tempo de ciclo",
+  "board-view-control-chart": "Control (gráfico)",
   "no-assignee": "Sen asignado",
   "no-label": "Non hai etiquetas",
   "anonymized-user": "usuario",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "থ্ৰুপুট হিষ্টোগ্ৰাম",
   "board-view-lead-time": "বিলিৰ সময়",
   "board-view-cycle-time": "চক্ৰ সময়",
+  "board-view-control-chart": "নিয়ন্ত্ৰণ",
   "no-assignee": "কোনো অসাইনি নাই",
   "no-label": "কোনো লেবেল নাই",
   "anonymized-user": "ব্যৱহাৰকাৰী",

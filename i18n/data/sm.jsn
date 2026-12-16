@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Ata o gaosiga",
   "board-view-lead-time": "Taimi o le tuuina atu",
   "board-view-cycle-time": "Taimi o le taamilosaga",
+  "board-view-control-chart": "Pulea",
   "no-assignee": "E leai se tofia",
   "no-label": "E leai se fa'ailoga",
   "anonymized-user": "tagata faaaoga",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Өткөрүү жөндөмдүүлүгүнүн гистограммасы",
   "board-view-lead-time": "Жеткирүү убактысы",
   "board-view-cycle-time": "Цикл убактысы",
+  "board-view-control-chart": "Көзөмөл",
   "no-assignee": "Дайындалган жок",
   "no-label": "Белги жок",
   "anonymized-user": "колдонуучу",

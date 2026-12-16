@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histograma han mga natapos nga buruhaton",
   "board-view-lead-time": "Kadugayon tikang ha paghangyo tubtob ha pagtapos",
   "board-view-cycle-time": "Kadugayon han siklo",
+  "board-view-control-chart": "Pagkontrol",
   "no-assignee": "Waray gin-asignaran",
   "no-label": "Waray label",
   "anonymized-user": "gumaramit",

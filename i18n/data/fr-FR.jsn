@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogramme de débit",
   "board-view-lead-time": "Délai de livraison",
   "board-view-cycle-time": "Temps de cycle",
+  "board-view-control-chart": "Contrôle",
   "no-assignee": "Pas de personne assignée",
   "no-label": "Aucune étiquette",
   "anonymized-user": "utilisateur",

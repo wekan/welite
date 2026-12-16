@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "செயல்திறன் ஹிஸ்டோகிராம்",
   "board-view-lead-time": "டெலிவரி நேரம்",
   "board-view-cycle-time": "சுழற்சி நேரம்",
+  "board-view-control-chart": "கட்டுப்பாடு",
   "no-assignee": "ஒப்படைக்கப்பட்டவர் இல்லை",
   "no-label": "லேபிள் இல்லை",
   "anonymized-user": "பயனர்",

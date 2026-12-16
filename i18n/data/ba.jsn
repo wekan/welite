@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Үткәреү һәләтлеге гистограммаһы",
   "board-view-lead-time": "Тапшырыу ваҡыты",
   "board-view-cycle-time": "Цикл ваҡыты",
+  "board-view-control-chart": "Контроль",
   "no-assignee": "Тәғайынланмаған",
   "no-label": "Билдәлек юҡ",
   "anonymized-user": "ҡулланыусы",

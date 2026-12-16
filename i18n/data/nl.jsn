@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Doorvoerhistogram",
   "board-view-lead-time": "Levertijd",
   "board-view-cycle-time": "Doorlooptijd",
+  "board-view-control-chart": "Controle",
   "no-assignee": "Niemand toegewezen",
   "no-label": "Geen label",
   "anonymized-user": "Gebruiker",

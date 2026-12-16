@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Istogram di rindiment",
   "board-view-lead-time": "Timp di consegne",
   "board-view-cycle-time": "Timp di ciclo",
+  "board-view-control-chart": "Control (grafic)",
   "no-assignee": "Nissun assegnât",
   "no-label": "Nissune etichete",
   "anonymized-user": "utent",

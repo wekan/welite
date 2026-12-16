@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Verimlilik Histogramı",
   "board-view-lead-time": "Teslim Süresi",
   "board-view-cycle-time": "Döngü Süresi",
+  "board-view-control-chart": "Kontrol",
   "no-assignee": "Atanmayan",
   "no-label": "Etiket yok",
   "anonymized-user": "kullanıcı",

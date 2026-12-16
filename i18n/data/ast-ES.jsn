@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histograma de rindimientu",
   "board-view-lead-time": "Tiempu d'entrega",
   "board-view-cycle-time": "Tiempu de ciclu",
+  "board-view-control-chart": "Control (gráficu)",
   "no-assignee": "Ensin asignar",
   "no-label": "Ensin etiqueta",
   "anonymized-user": "Usuario",

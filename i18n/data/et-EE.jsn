@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Läbilaskehistogramm",
   "board-view-lead-time": "Läbimisaeg",
   "board-view-cycle-time": "Tsükli aeg",
+  "board-view-control-chart": "Kontroll",
   "no-assignee": "Volitatud isik puudub",
   "no-label": "Märgistus puudub",
   "anonymized-user": "kasutaja",

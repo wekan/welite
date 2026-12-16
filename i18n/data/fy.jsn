@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Trochfierhistogram",
   "board-view-lead-time": "Trochrinnenstiid",
   "board-view-cycle-time": "Cyklustiid",
+  "board-view-control-chart": "Kontrôle",
   "no-assignee": "Gjin assignee",
   "no-label": "Gjin label",
   "anonymized-user": "brûker",

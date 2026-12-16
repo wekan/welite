@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Durchsatz-Histogramm",
   "board-view-lead-time": "Vorlaufzeit",
   "board-view-cycle-time": "Durchlaufzeit",
+  "board-view-control-chart": "Regelkarte",
   "no-assignee": "Nicht zugewiesen",
   "no-label": "Kein Label",
   "anonymized-user": "Nutzer",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram da prestaziun",
   "board-view-lead-time": "Temp da furniziun",
   "board-view-cycle-time": "Temp da ciclus",
+  "board-view-control-chart": "Diagram da controlla",
   "no-assignee": "Nagina persuna incumbensada",
   "no-label": "Nagina etichetta",
   "anonymized-user": "utent",

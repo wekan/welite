@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histograma de rendiment",
   "board-view-lead-time": "Temps d'entrega",
   "board-view-cycle-time": "Temps de cicle",
+  "board-view-control-chart": "Control (gràfic)",
   "no-assignee": "Cap cessionari",
   "no-label": "Sense etiqueta",
   "anonymized-user": "usuari",

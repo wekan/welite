@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Хистограм пропусности",
   "board-view-lead-time": "Време испоруке",
   "board-view-cycle-time": "Време циклуса",
+  "board-view-control-chart": "Контрола",
   "no-assignee": "Где никоме није дата пуномоћ",
   "no-label": "Нема налепницу",
   "anonymized-user": "корисник",

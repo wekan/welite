@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "هیستۆگرامی بەرهەمهێنان",
   "board-view-lead-time": "کاتی گەیاندن",
   "board-view-cycle-time": "کاتی سووڕ",
+  "board-view-control-chart": "کۆنترۆڵ",
   "no-assignee": "ئەرکدار نییە",
   "no-label": "لەیبڵ نییە",
   "anonymized-user": "بەکارهێنەر",

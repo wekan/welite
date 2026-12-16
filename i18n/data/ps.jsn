@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "د تولید هسټوګرام",
   "board-view-lead-time": "د تحویل وخت",
   "board-view-cycle-time": "دورې وخت",
+  "board-view-control-chart": "کنټرول",
   "no-assignee": "ګمارل شوی نشته",
   "no-label": "لیبل نشته",
   "anonymized-user": "کاروونکی",

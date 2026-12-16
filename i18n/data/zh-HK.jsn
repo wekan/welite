@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "產出直方圖",
   "board-view-lead-time": "交付週期",
   "board-view-cycle-time": "週期時間",
+  "board-view-control-chart": "控制圖",
   "no-assignee": "沒有承辦人",
   "no-label": "沒有標籤",
   "anonymized-user": "使用者",

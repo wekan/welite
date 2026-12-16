@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Istograma di rennimentu",
   "board-view-lead-time": "Tempu di cunsigna",
   "board-view-cycle-time": "Tempu di ciclu",
+  "board-view-control-chart": "Cuntrollu",
   "no-assignee": "Nuḍḍu assignatu",
   "no-label": "Nuḍḍa etichetta",
   "anonymized-user": "utenti",

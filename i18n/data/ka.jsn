@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "გამტარუნარიანობის ჰისტოგრამა",
   "board-view-lead-time": "მიწოდების დრო",
   "board-view-cycle-time": "ციკლის დრო",
+  "board-view-control-chart": "კონტროლი",
   "no-assignee": "პასუხისმგებლის გარეშე",
   "no-label": "ნიშანი არ გვაქვს",
   "anonymized-user": "მომხმარებელი",

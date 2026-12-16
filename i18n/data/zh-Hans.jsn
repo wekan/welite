@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "吞吐量直方图",
   "board-view-lead-time": "交付周期",
   "board-view-cycle-time": "周期时间",
+  "board-view-control-chart": "控制图",
   "no-assignee": "无指派人",
   "no-label": "无标签",
   "anonymized-user": "用户",

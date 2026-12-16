@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram ng Throughput",
   "board-view-lead-time": "Oras ng Paghahatid",
   "board-view-cycle-time": "Oras ng Siklo",
+  "board-view-control-chart": "Kontrol",
   "no-assignee": "Walang naitalaga",
   "no-label": "Walang label",
   "anonymized-user": "gumagamit",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Ihistogramu yomsebenzi oqediweyo",
   "board-view-lead-time": "Isikhathi sokuletha",
   "board-view-cycle-time": "Isikhathi somjikelezo",
+  "board-view-control-chart": "Ukulawula",
   "no-assignee": "Akuna owabelwe",
   "no-label": "Akuna ithegi",
   "anonymized-user": "umsebenzisi",

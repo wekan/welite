@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "هیستوگرام توان عملیاتی",
   "board-view-lead-time": "زمان تحویل",
   "board-view-cycle-time": "زمان چرخه",
+  "board-view-control-chart": "کنترل",
   "no-assignee": "منتصب‌نشده",
   "no-label": "بدون لیبل",
   "anonymized-user": "کاربر",

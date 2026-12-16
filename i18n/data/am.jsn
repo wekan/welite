@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "የምርታማነት ሂስቶግራም",
   "board-view-lead-time": "የማድረሻ ጊዜ",
   "board-view-cycle-time": "የዑደት ጊዜ",
+  "board-view-control-chart": "ቁጥጥር",
   "no-assignee": "ተመዳቢ የለም",
   "no-label": "መለያ የለም",
   "anonymized-user": "ተጠቃሚ",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "થ્રુપુટ હિસ્ટોગ્રામ",
   "board-view-lead-time": "વિતરણ સમય",
   "board-view-cycle-time": "ચક્ર સમય",
+  "board-view-control-chart": "નિયંત્રણ",
   "no-assignee": "કોઈ સોંપણી કરનાર નથી",
   "no-label": "કોઈ લેબલ નથી",
   "anonymized-user": "વપરાશકર્તા",

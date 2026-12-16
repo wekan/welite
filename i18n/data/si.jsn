@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "ප්‍රතිදාන හිස්ටෝග්‍රෑමය",
   "board-view-lead-time": "බෙදාහැරීමේ කාලය",
   "board-view-cycle-time": "චක්‍ර කාලය",
+  "board-view-control-chart": "පාලනය",
   "no-assignee": "පවරන ලද අයෙක් නැත",
   "no-label": "ලේබලයක් නැත",
   "anonymized-user": "පරිශීලකයා",

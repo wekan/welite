@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram cur-magh",
   "board-view-lead-time": "Traa lhiettalys",
   "board-view-cycle-time": "Traa yn chylch",
+  "board-view-control-chart": "Reill",
   "no-assignee": "Gyn eiyrtys",
   "no-label": "Gyn lipperagh",
   "anonymized-user": "ymmydeyr",

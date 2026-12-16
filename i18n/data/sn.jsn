@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Girafu rezvinobudiswa",
   "board-view-lead-time": "Nguva yekupa",
   "board-view-cycle-time": "Nguva yeMazano",
+  "board-view-control-chart": "Kudzora",
   "no-assignee": "Hapana akapiwa basa",
   "no-label": "Hapana chiratidzo",
   "anonymized-user": "mushandisi",

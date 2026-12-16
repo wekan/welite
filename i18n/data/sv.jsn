@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Genomströmningshistogram",
   "board-view-lead-time": "Ledtid",
   "board-view-cycle-time": "Cykeltid",
+  "board-view-control-chart": "Styrdiagram",
   "no-assignee": "Inte tilldelad",
   "no-label": "Ingen etikett",
   "anonymized-user": "användare",

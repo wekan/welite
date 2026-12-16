@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "ฮิสโตแกรมปริมาณงาน",
   "board-view-lead-time": "เวลานำส่ง",
   "board-view-cycle-time": "เวลาต่อรอบ",
+  "board-view-control-chart": "การควบคุม",
   "no-assignee": "ไม่มีผู้รับผิดชอบ",
   "no-label": "ไม่มีฉลาก",
   "anonymized-user": "ผู้ใช้",

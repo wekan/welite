@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Pralaidumo histograma",
   "board-view-lead-time": "Pristatymo laikas",
   "board-view-cycle-time": "Ciklo laikas",
+  "board-view-control-chart": "Kontrolė",
   "no-assignee": "Nėra perėmėjo",
   "no-label": "Nėra etiketės",
   "anonymized-user": "naudotojas",

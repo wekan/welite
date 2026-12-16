@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "ಉತ್ಪಾದಕತೆ ಹಿಸ್ಟೋಗ್ರಾಮ್",
   "board-view-lead-time": "ವಿತರಣಾ ಸಮಯ",
   "board-view-cycle-time": "ಚಕ್ರ ಸಮಯ",
+  "board-view-control-chart": "ನಿಯಂತ್ರಣ",
   "no-assignee": "ನಿಯೋಜಿತರಿಲ್ಲ",
   "no-label": "ಲೇಬಲ್ ಇಲ್ಲ",
   "anonymized-user": "ಬಳಕೆದಾರ",

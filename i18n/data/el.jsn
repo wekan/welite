@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Ιστόγραμμα ρυθμού απόδοσης",
   "board-view-lead-time": "Χρόνος παράδοσης",
   "board-view-cycle-time": "Χρόνος κύκλου",
+  "board-view-control-chart": "Έλεγχος",
   "no-assignee": "Κανένας ανατεθείς",
   "no-label": "Καμμία ετικέτα",
   "anonymized-user": "χρήστης",

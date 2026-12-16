@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Гистограмма пропускной способности",
   "board-view-lead-time": "Время выполнения",
   "board-view-cycle-time": "Время цикла",
+  "board-view-control-chart": "Контроль",
   "no-assignee": "Не применимо",
   "no-label": "Нет метки",
   "anonymized-user": "пользователь",

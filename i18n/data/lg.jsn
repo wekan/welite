@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogulaamu y'ebifulumizibwa",
   "board-view-lead-time": "Ebiseera by'okutuusa",
   "board-view-cycle-time": "Ebiseera by'enzirukanya",
+  "board-view-control-chart": "Okufuga",
   "no-assignee": "Tewali oyongeddwa",
   "no-label": "Tewali akabonero",
   "anonymized-user": "mukozesa",

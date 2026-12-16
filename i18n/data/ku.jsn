@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histograma tîrbûnê",
   "board-view-lead-time": "Dema radestkirinê",
   "board-view-cycle-time": "Dema çerxê",
+  "board-view-control-chart": "Kontrol",
   "no-assignee": "Tê pêşkêşkirin tune",
   "no-label": "Etîket tune",
   "anonymized-user": "bikarhêner",

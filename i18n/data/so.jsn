@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram-ka Wax-soo-saarka",
   "board-view-lead-time": "Waqtiga Gaarsiinta",
   "board-view-cycle-time": "Waqtiga Wareega",
+  "board-view-control-chart": "Xakameyn",
   "no-assignee": "Ma jiro qof loo qoondeeyay",
   "no-label": "Sumad ma jirto",
   "anonymized-user": "isticmaale",

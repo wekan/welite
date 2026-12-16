@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Läpivientihistogrammi",
   "board-view-lead-time": "Toimitusaika",
   "board-view-cycle-time": "Läpimenoaika",
+  "board-view-control-chart": "Ohjaus",
   "no-assignee": "Ei käsittelijää",
   "no-label": "Ei nimilappua",
   "anonymized-user": "käyttäjä",

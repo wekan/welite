@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogramă de debit",
   "board-view-lead-time": "Timp de livrare",
   "board-view-cycle-time": "Timp de ciclu",
+  "board-view-control-chart": "Control (diagramă)",
   "no-assignee": "Fără responsabil",
   "no-label": "Fără etichetă",
   "anonymized-user": "utilizator",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Duerchsatz-Histogramm",
   "board-view-lead-time": "Liwwerzäit",
   "board-view-cycle-time": "Zyklusdauer",
+  "board-view-control-chart": "Kontroll",
   "no-assignee": "Keen zougewisen",
   "no-label": "Keng Etikett",
   "anonymized-user": "Benotzer",

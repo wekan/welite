@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Istogrhama de produtività",
   "board-view-lead-time": "Tenpo de consegna",
   "board-view-cycle-time": "Tenpo de ciclo",
+  "board-view-control-chart": "Controło",
   "no-assignee": "Gnissun asegnatario",
   "no-label": "Gnissuna eticheta",
   "anonymized-user": "utente",

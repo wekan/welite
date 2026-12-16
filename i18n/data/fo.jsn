@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Frambingssúlurit",
   "board-view-lead-time": "Latíð",
   "board-view-cycle-time": "Umferðartíð",
+  "board-view-control-chart": "Kontroll",
   "no-assignee": "Ongin tillutur",
   "no-label": "Ongin merki",
   "anonymized-user": "brúkari",

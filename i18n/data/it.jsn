@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Istogramma di produttività",
   "board-view-lead-time": "Tempo di consegna",
   "board-view-cycle-time": "Tempo di ciclo",
+  "board-view-control-chart": "Controllo",
   "no-assignee": "Nessun assegnatario",
   "no-label": "Nessuna etichetta",
   "anonymized-user": "utente",

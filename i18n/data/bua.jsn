@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Гарасын гистограмма",
   "board-view-lead-time": "Хүргэлгын саг",
   "board-view-cycle-time": "Циклын саг",
+  "board-view-control-chart": "Хиналта",
   "no-assignee": "Онгойлогдоогүй",
   "no-label": "Тэмдэг угы",
   "anonymized-user": "хэрэглэгчэ",

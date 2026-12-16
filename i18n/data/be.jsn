@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Гістаграма прапускной здольнасці",
   "board-view-lead-time": "Час выканання",
   "board-view-cycle-time": "Час цыклу",
+  "board-view-control-chart": "Кантроль",
   "no-assignee": "Без прызначанага",
   "no-label": "Без меткі",
   "anonymized-user": "карыстальнік",

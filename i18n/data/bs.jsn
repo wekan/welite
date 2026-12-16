@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram propusnosti",
   "board-view-lead-time": "Vrijeme isporuke",
   "board-view-cycle-time": "Vrijeme ciklusa",
+  "board-view-control-chart": "Kontrola",
   "no-assignee": "Bez zaduženog",
   "no-label": "Bez oznake",
   "anonymized-user": "korisnik",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Deurset-histogram",
   "board-view-lead-time": "Lewertyd",
   "board-view-cycle-time": "Sikluslyd",
+  "board-view-control-chart": "Beheer",
   "no-assignee": "Geen gevolmagtigde nie",
   "no-label": "Geen etiket nie",
   "anonymized-user": "gebruiker",

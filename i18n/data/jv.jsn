@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram Throughput",
   "board-view-lead-time": "Wektu Pengiriman",
   "board-view-cycle-time": "Wektu Siklus",
+  "board-view-control-chart": "Kontrol",
   "no-assignee": "Ora ana sing ditugasi",
   "no-label": "Ora ana label",
   "anonymized-user": "pangguna",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Istograma de debit",
   "board-view-lead-time": "Relambi de liurason",
   "board-view-cycle-time": "Temps de cicle",
+  "board-view-control-chart": "Contraròtle",
   "no-assignee": "Pas cap assignat",
   "no-label": "Pas cap d'etiqueta",
   "anonymized-user": "utilizaire",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Caurlaidības histogramma",
   "board-view-lead-time": "Piegādes laiks",
   "board-view-cycle-time": "Cikla laiks",
+  "board-view-control-chart": "Kontrole",
   "no-assignee": "Nav atbildīgā",
   "no-label": "Nav birkas",
   "anonymized-user": "lietotājs",

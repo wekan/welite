@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "היסטוגרמת תפוקה",
   "board-view-lead-time": "זמן אספקה",
   "board-view-cycle-time": "זמן מחזור",
+  "board-view-control-chart": "בקרה",
   "no-assignee": "אין אחראי",
   "no-label": "אין תווית",
   "anonymized-user": "משתמש",

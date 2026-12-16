@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Istogram dl rendimënt",
   "board-view-lead-time": "Tëmp de consegna",
   "board-view-cycle-time": "Tëmp de ciclus",
+  "board-view-control-chart": "Cuntrol",
   "no-assignee": "Deguns respunsabli",
   "no-label": "Deguna eticheta",
   "anonymized-user": "utent",

@@ -3254,6 +3254,7 @@
   "board-view-throughput-histogram": "Histogram Throughput",
   "board-view-lead-time": "Waktu Pengiriman",
   "board-view-cycle-time": "Waktu Siklus",
+  "board-view-control-chart": "Kontrol",
   "no-assignee": "Tidak ada penerima tugas",
   "no-label": "Tidak ada label",
   "anonymized-user": "pengguna",
