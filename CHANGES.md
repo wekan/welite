@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Distribution falls back to the archive date when a card has no valid end date. [Change](https://github.com/wekan/welite/commit/e9a5c65c594d5f297365c955912d0006a9704b91). Verified in macOS WebKit in both apps. [Shared test](https://github.com/wekan/weddy/commit/d512f8cb2b4dd0b0acff61c9d167afc65cbe1986).
+
 - All 29 shared board-view cases passed without retries on macOS WebKit in Weddy and WeLite. The suite covers menu grouping, audience defaults and visibility, report persistence, calculations, downloads, and Workload Excel anonymization. [Shared suite](https://github.com/wekan/weddy/blob/d1c7d212/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).
 
 - The shared macOS WebKit test verified that selecting Distribution or Time in List saves the preference for that board and opens the saved report when the board is reopened without a view parameter. [Shared test](https://github.com/wekan/weddy/commit/d1c7d212808a23327d2803355d83a540f4bf30ba).
