@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Epic Progress shows each parent card’s open and completed subtasks and its percentage complete, with PDF and Excel downloads. Shared macOS WebKit tests verified the subtask counts, percentage, and both download formats. [Change](https://github.com/wekan/welite/commit/00732b17ae59ef525675e3ec8b109adb91c243c9). [Shared test](https://github.com/wekan/weddy/commit/41f8d80b4cd133391fbe9c28f0240980f32a702d).
+
 - Average Age shows the count and average age of open cards at each weekly snapshot, with PDF and Excel downloads. Shared macOS WebKit tests verified a fractional average, the weekly snapshot boundary, and both download formats. [Change](https://github.com/wekan/welite/commit/9148359465adeb82cc25b69bbacb633c4722f8d9). [Shared test](https://github.com/wekan/weddy/commit/4ed29a7dc90e9d533f019905381ff87d3a6a38b6).
 
 - Due Date Performance shows weekly on-time and late completions, completions without a due date, and average days late. The report exports to PDF and Excel. Shared macOS WebKit tests verified the weekly row for late and undated completions and both download formats in both apps. [Change](https://github.com/wekan/welite/commit/7a31f04eae4c8e67959c271b0e1f0de7f869ef6a). [Shared test](https://github.com/wekan/weddy/commit/d34999e98460e97d68c331f78600fa179e3591f3).
