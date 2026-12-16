@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board administrators can disconnect a versioned List Sync source with `setListSyncSource(listId, null)`. This invalidates the credential pointer and preserves the cards. Repeating the call leaves the disconnected revision unchanged. [Change](https://github.com/wekan/welite/commit/3ab6091bd0574cde76c5ebbf4541ec02a718bba2). [Tests](https://github.com/wekan/weddy/commit/3935e40f56f79949251596e213020e8312fafc38).
+
 - List Sync supports public Codeberg and Gitea.com repositories. A shared WebKit test with simulated responses verified filtering by milestone ID even when titles match, exclusion of pull requests, assignee email matching, issue links and Scrum release provenance. [Change](https://github.com/wekan/welite/commit/1fc9edeacc422b6d759151ed8d3bef43e4ce818e). [Tests](https://github.com/wekan/weddy/commit/ded0cc15e2892b93b004be58a31438961837e63f).
 
 - List Sync supports public GitLab.com projects by nested path or numeric ID and optional milestone ID. A shared WebKit test with simulated responses verified project-relative issue numbers, exclusion of confidential issues, public assignee email matching and Scrum release provenance. [Change](https://github.com/wekan/welite/commit/954d6ec005335084413dbb2d7236742c18452942). [Tests](https://github.com/wekan/weddy/commit/f74a732dade19ecd12a88819d60a3678c63877eb).
