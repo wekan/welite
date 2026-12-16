@@ -5964,6 +5964,7 @@ begin
   begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
   Session := Default(TWLSession);
   Session.UserId := UserId;
+  Session.TenantDb := ExpandFileName(T.Db.Path);
   Words := TWLTranslator.Create(ViewerLanguage(T.Db, Session, aRequest));
   Report := TJSONArray.Create;
   Output := TMemoryStream.Create;
