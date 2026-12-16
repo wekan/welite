@@ -19010,7 +19010,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     Result:=Field.AsJSON;
   end;
   procedure ImportCardChildren;
-  var K,L:Integer;Entry,Checklist:TJSONObject;Id,CardKey,CheckKey,OriginalCheck,Parent,Assignee,AssigneeSql:string;
+  var K,L:Integer;Entry,Checklist:TJSONObject;Id,CardKey,CheckKey,OriginalCheck,Parent,Assignee,AssigneeSql,ResetInterval,LastReset:string;
     JournalMeta:TJSONObject; JournalValue:TJSONData; JournalField,MetaSql:string;
     procedure ImportIssueReactions(Entry:TJSONObject; const CommentId,CardId:string);
     var Source,Authors,Row:TJSONData; Values:TJSONArray; RecordRow:TJSONObject;
@@ -19088,12 +19088,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Entry:=Arrays[7].Objects[K];
       Id:=QuotedStr(Mapped(7,Text(Entry,'_id'),True));
       CardKey:=QuotedStr(Mapped(2,Text(Entry,'cardId'),True));
+      ResetInterval:=Text(Entry,'resetInterval');
+      if MatchStr(ResetInterval,['none','daily','weekly','monthly']) then
+      begin ResetInterval:=QuotedStr(ResetInterval); LastReset:=Stamp; end
+      else begin ResetInterval:='NULL'; LastReset:='NULL'; end;
       Sql:=Sql+'INSERT INTO checklists(id,boardId,cardId,title,sort,finishedAt,dueAt,hideCheckedChecklistItems,'+
-        'hideAllChecklistItems,showChecklistAtMinicard,createdAt,modifiedAt) VALUES('+
+        'hideAllChecklistItems,showChecklistAtMinicard,resetInterval,lastResetAt,createdAt,modifiedAt) VALUES('+
         Id+','+Board+','+CardKey+','+QuotedStr(Text(Entry,'title','Checklist'))+','+SortValue(Entry,IntToStr(K))+','+
         ImportedDate(Entry,'finishedAt','NULL')+','+ImportedDate(Entry,'dueAt','NULL')+','+
         BooleanValue(Entry,'hideCheckedChecklistItems')+','+BooleanValue(Entry,'hideAllChecklistItems')+','+
-        BooleanValue(Entry,'showChecklistAtMinicard')+','+ImportedDate(Entry,'createdAt',Stamp)+','+
+        BooleanValue(Entry,'showChecklistAtMinicard')+','+ResetInterval+','+LastReset+','+ImportedDate(Entry,'createdAt',Stamp)+','+
         ImportedDate(Entry,'modifiedAt',Stamp)+'); ';
     end;
     if Arrays[8]<>nil then for K:=0 to Arrays[8].Count-1 do
