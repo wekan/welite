@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verifies that recovery completes an empty saved activity plan and replaces it with a compact receipt on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/32e8e786de06c7c605c04e1cec2b882d0385def9).
+
 - The shared macOS WebKit regression verifies that recovery completes an activity without a board or saved plan and records the checksum of the empty recipient plan on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/149f2dfe83101976bbd2f0bbcbcd9e04b27952b4).
 
 - Three shared macOS WebKit tests verify that recovery rejects saved email jobs with mismatched activity, board or card references. Weddy and WeLite leave the activity pending and queue one job after the plan is corrected. [Shared tests](https://github.com/wekan/weddy/commit/6f865680ad532d2fa2b1aa55d0e1f56ff2cf356a).
