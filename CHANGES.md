@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit SMTP regression verifies that WeLite recovery queues a saved activity email and the Weddy worker sends exactly one copy to a local SMTP sink. The worker removes the body from the sent outbox record. [Shared test](https://github.com/wekan/weddy/commit/4d55be98).
+
 - The shared macOS WebKit regression verifies that recovering a saved email plan queues one compatible outbox job at exactly the planned delivery time and completes the intent on Weddy and WeLite. [Schedule test](https://github.com/wekan/weddy/commit/b53dd9b7571c1a04739a95117c0d574abad804fd). [Shared test](https://github.com/wekan/weddy/commit/24de2aeea1ec0d7b4b77beffad0252a40b377b97).
 
 - Recovery rejects saved notification plans with unsupported versions or duplicate recipient IDs. Four shared macOS WebKit tests passed on Weddy and WeLite, including delivery after the saved plan is corrected. [Change](https://github.com/wekan/welite/commit/c53c4c5b7e4220cd60ee32ed3e8e2d0bce1bb47e). [Shared tests](https://github.com/wekan/weddy/commit/91147568d7e84fc331c4997be212190e4cfec8b1).
