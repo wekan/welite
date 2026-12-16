@@ -20193,6 +20193,11 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
       Result := '';
       if Snapshot = nil then Exit;
       Data := Snapshot.Find(Field);
+      if Field = 'followUpCardIds' then
+      begin
+        if Data is TJSONArray then Exit(IntToStr(Data.Count));
+        Exit('0');
+      end;
       if MatchStr(Field, ['startsAt', 'releasedAt', 'startedAt', 'completedAt', 'cancelledAt']) then
         Exit(HistoryDate(Data, DateFormat));
       if MatchStr(Field, ['plannedStart', 'plannedEnd']) then
@@ -20281,6 +20286,7 @@ begin
             AppendText('notes', Words.Text('scrum-notes', 'Notes and outcomes'));
             AppendText('startsAt', Words.Text('date', 'Date'));
             AppendText('timeboxMinutes', Words.Text('scrum-timebox', 'Timebox (minutes)'));
+            AppendText('followUpCardIds', Words.Text('scrum-follow-up-cards', 'Follow-up cards'));
           end;
       end;
       Detail := Document.Find('scrum');
