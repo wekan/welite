@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The HTML5 Board View menu opens Map and displays saved card markers at their percent coordinates, with links to their cards. The focused macOS WebKit test passed on WeLite using a seeded image reference. [View](https://github.com/wekan/welite/commit/b02261a57c2282210e4da160f12205c4a9f3e534). [Shared test](https://github.com/wekan/weddy/commit/63467a33e023a96ffc4349a8013f9eb4b911afa6).
+
 - The shared macOS WebKit test passed on Weddy and WeLite. Board View Settings opens within the viewport, supports dragging by the title and resizing by keyboard or pointer, and stays within the viewport when dragged past its edge. [Shared test](https://github.com/wekan/weddy/blob/5b2ba6d5f4a604f7b540fe566c11da37a79d3bb4/tests/wekan/weddy-specs/board-view-settings-popup.e2e.js).
 
 - Importing a scoped export into occupied swimlanes leaves the board watcher’s tray unchanged. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8e4fba6c98abc32012bdb1ffe34a1fc933261bf5). WeLite still sends a watcher notification for whole-board ZIP imports into an existing board. [WeLite change](https://github.com/wekan/welite/commit/b6cfd66f47845877e4787b217ae20fd4c7419c39). The test also checks that the import creates no whole-board activity. [Activity assertion](https://github.com/wekan/weddy/commit/54db24e755c46003933552d935c66fb740ae8d28).
