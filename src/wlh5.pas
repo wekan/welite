@@ -91,6 +91,7 @@ procedure Html5SaveBoardCreation(Request: TRequest; Response: TResponse);
 procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
 procedure Html5SaveCardDetailsDefaultWidth(Request:TRequest; Response:TResponse);
 procedure Html5SaveCommentEditorHint(Request:TRequest; Response:TResponse);
+procedure Html5SaveSupportAppearance(Request:TRequest; Response:TResponse);
 procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
 procedure Html5Accessibility(Request: TRequest; Response: TResponse);
 procedure Html5Support(Request: TRequest; Response: TResponse);
@@ -1644,7 +1645,7 @@ begin
       '<label><input type="checkbox" name="privateOnly"' + IfThen(PrivateBoardsOnly(Db), ' checked', '') + '> ' +
       E(Words.Text('tableVisibilityMode-allowPrivateOnly', 'Boards visibility: Allow private boards only')) + '</label>' +
       '<button type="submit">' + E(Words.Text('save', 'Save')) + '</button></form>';
-  Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
+  Result := Result + '<form class="js-admin-support" method="post" action="/admin/settings/support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
     IfThen(SharedSettingOn(Db,'supportPageEnabled'),' checked','')+'> '+
     E(Words.Text('support-page-enabled','Enable Support page'))+'</label><label><input type="checkbox" name="public"'+
@@ -21846,6 +21847,36 @@ begin
         Settings.Free;
         Fields.Free;
       end;
+    end;
+  end;
+  Response.SendContent;
+end;
+
+procedure Html5SaveSupportAppearance(Request:TRequest; Response:TResponse);
+var T: TWLTenant; S: TWLSession; Fields, Settings: TJSONObject;
+begin
+  Response.Code := 404;
+  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  begin
+    Response.Code := 500;
+    Fields := TJSONObject.Create;
+    Settings := nil;
+    try
+      try
+        Settings := TJSONObject(GetJSON(SharedFirstDocument(T.Db,'settings')));
+        Fields.Add('supportPageEnabled', Request.ContentFields.Values['enabled'] = 'on');
+        Fields.Add('supportPagePublic', Request.ContentFields.Values['public'] = 'on');
+        Fields.Add('supportTitle', Request.ContentFields.Values['title']);
+        Fields.Add('supportPageText', Request.ContentFields.Values['content']);
+        if SaveSettingsFields(T.Db, Settings.Get('_id',''), Fields) then
+        begin
+          Response.Code := 303;
+          Response.Location := '/admin/settings/appearance';
+        end;
+      except Response.Code := 500; end;
+    finally
+      Settings.Free;
+      Fields.Free;
     end;
   end;
   Response.SendContent;
