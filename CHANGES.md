@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email with the discussion option includes the title of a converted subtask when the rule actor can read it. The shared macOS WebKit test captured the readable title through local SMTP on both apps and confirmed that the title of a subtask on an inaccessible private board was omitted. [Shared test](https://github.com/wekan/weddy/commit/b22acf8b651b8af772e1198b26a55ffe33e97c77). [Change](https://github.com/wekan/welite/commit/b0107d040dfeb7822da8cdbead8f81d4b7464342).
+
 - Rules email with the discussion option includes the checklist reset interval and its last reset time in UTC. The shared macOS WebKit test captured both fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/051866ef7984dd719618cdb2b2edc3a834c0a663). [Change](https://github.com/wekan/welite/commit/c3df3682733b6b9515ce85a85a80ac2a0d367ae0).
 
 - The Rules email discussion option includes checklist titles, item completion, and comment text with author names. The shared macOS WebKit test captured the message through local SMTP on Weddy and through the shared worker on WeLite. It verified that the comment author’s email address is omitted. [Shared test](https://github.com/wekan/weddy/commit/680df7a136a839086296324654127df57aa3bf22). [Change](https://github.com/wekan/welite/commit/f8721f40d421265a849bcd9146a2f7eeb9506618).
