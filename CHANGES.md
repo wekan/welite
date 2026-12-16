@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A shared macOS WebKit regression verifies that a member’s saved card details width leaves another member on the site default, even on the same board. The administrator and personal width tests passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a07b13eae23ed9545f3b9316f2f54991f9343287).
+
 - A shared macOS WebKit regression verifies that a saved personal card width fits a narrow viewport and returns to the saved width when the viewport widens on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b1747cd81dcd01bcb6e0d0f8abf40af1aa27bc47).
 
 - The focused card details resize control responds to the left and right arrow keys and saves the personal width. The shared macOS WebKit test passed on both apps and verifies the keyboard edit and reset. [Change](https://github.com/wekan/welite/commit/ef76eed4f0662bd3fbb6b2e8783f256ee345c67a). [Shared test](https://github.com/wekan/weddy/commit/95e828e709c236c2907443a02763b9248669d7dd).
