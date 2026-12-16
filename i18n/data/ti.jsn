@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ሰሙናዊ",
   "checklist-reset-interval-monthly": "ወርሓዊ",
   "board-view-distribution": "ምክፍፋል",
+  "board-view-created-resolved": "ዝተፈጥሩን ዝተፈትሑን",
+  "board-view-net-flow": "ንጹህ ፍሰት",
+  "report-created": "ዝተፈጥረ",
+  "report-arrivals": "ዝኣተዉ",
+  "report-departures": "ዝወጹ",
+  "report-net": "ንጹህ",
   "report-share": "ብጽሒት %"
 }

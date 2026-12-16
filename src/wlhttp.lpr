@@ -1026,6 +1026,10 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burndown/exportExcel', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burnup/exportPDF', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burnup/exportExcel', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/createdResolved/exportPDF', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/createdResolved/exportExcel', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/netFlow/exportPDF', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/netFlow/exportExcel', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/distribution/exportPDF', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/distribution/exportExcel', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/scrumVelocity/exportExcel', rmGet, @ApiScrumVelocityReport);

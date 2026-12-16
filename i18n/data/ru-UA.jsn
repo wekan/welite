@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Еженедельно",
   "checklist-reset-interval-monthly": "Ежемесячно",
   "board-view-distribution": "Распределение",
+  "board-view-created-resolved": "Созданные и решённые",
+  "board-view-net-flow": "Чистый поток",
+  "report-created": "Создано",
+  "report-arrivals": "Поступило",
+  "report-departures": "Убыло",
+  "report-net": "Разница",
   "report-share": "Доля, %"
 }

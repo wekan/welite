@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "كل سيمانة",
   "checklist-reset-interval-monthly": "كل شهر",
   "board-view-distribution": "التوزيع",
+  "board-view-created-resolved": "المصاوبين مقابل المحلولين",
+  "board-view-net-flow": "صافي التدفق",
+  "report-created": "تصاوب",
+  "report-arrivals": "اللي دخلو",
+  "report-departures": "اللي خرجو",
+  "report-net": "الصافي",
   "report-share": "الحصة %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Saaminttaa saaminttaa",
   "checklist-reset-interval-monthly": "Ageenaa ageenaa",
   "board-view-distribution": "Shaakettaa",
+  "board-view-created-resolved": "Medhettidaynne giigettidayssi",
+  "board-view-net-flow": "Geeshsha goggaa",
+  "report-created": "Medhettiis",
+  "report-arrivals": "Yiidayssata",
+  "report-departures": "Kiyidayssata",
+  "report-net": "Geeshsha",
   "report-share": "Shaahuwaa %"
 }

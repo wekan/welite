@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Dapɛn biara",
   "checklist-reset-interval-monthly": "Bosome biara",
   "board-view-distribution": "Nkyekyɛmu",
+  "board-view-created-resolved": "Wɔayɛ ne Wɔasiesie",
+  "board-view-net-flow": "Nsu a ɛkɔ ho pɛpɛɛpɛ",
+  "report-created": "Wɔayɛ",
+  "report-arrivals": "Nea aba",
+  "report-departures": "Nea akɔ",
+  "report-net": "Nea ɛkae pɛpɛɛpɛ",
   "report-share": "Kyɛfa %"
 }

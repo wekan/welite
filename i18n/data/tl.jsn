@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Lingguhan",
   "checklist-reset-interval-monthly": "Buwanan",
   "board-view-distribution": "Pamamahagi",
+  "board-view-created-resolved": "Nagawa laban sa Nalutas",
+  "board-view-net-flow": "Netong Daloy",
+  "report-created": "Nagawa",
+  "report-arrivals": "Mga Dumating",
+  "report-departures": "Mga Umalis",
+  "report-net": "Neto",
   "report-share": "Bahagi %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Wykliks",
   "checklist-reset-interval-monthly": "Moanliks",
   "board-view-distribution": "Ferdieling",
+  "board-view-created-resolved": "Makke tsjin oplost",
+  "board-view-net-flow": "Netto stream",
+  "report-created": "Makke",
+  "report-arrivals": "Ynstream",
+  "report-departures": "Útstream",
+  "report-net": "Netto",
   "report-share": "Oandiel %"
 }

@@ -3248,5 +3248,11 @@
   "checklist-reset-interval-weekly": "Beke le beke",
   "checklist-reset-interval-monthly": "Khoeli le khoeli",
   "board-view-distribution": "Kabo",
+  "board-view-created-resolved": "Tse entsweng le tse rarollotsweng",
+  "board-view-net-flow": "Phallo e hlwekileng",
+  "report-created": "E entswe",
+  "report-arrivals": "Tse fihlileng",
+  "report-departures": "Tse tlohileng",
+  "report-net": "Phapang",
   "report-share": "Karolo %"
 }

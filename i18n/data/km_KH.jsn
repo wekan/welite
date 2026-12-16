@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ប្រចាំសប្តាហ៍",
   "checklist-reset-interval-monthly": "ប្រចាំខែ",
   "board-view-distribution": "ការបែងចែក",
+  "board-view-created-resolved": "បានបង្កើត ធៀបនឹង បានដោះស្រាយ",
+  "board-view-net-flow": "លំហូរសុទ្ធ",
+  "report-created": "បានបង្កើត",
+  "report-arrivals": "ការចូលមក",
+  "report-departures": "ការចេញទៅ",
+  "report-net": "សុទ្ធ",
   "report-share": "ចំណែក %"
 }

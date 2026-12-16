@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Cada setmana",
   "checklist-reset-interval-monthly": "Cada mes",
   "board-view-distribution": "Distribucion",
+  "board-view-created-resolved": "Creadas contra resolgudas",
+  "board-view-net-flow": "Flux net",
+  "report-created": "Creadas",
+  "report-arrivals": "Arribadas",
+  "report-departures": "Partidas",
+  "report-net": "Saldo",
   "report-share": "Part %"
 }

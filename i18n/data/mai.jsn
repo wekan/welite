@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "साप्ताहिक",
   "checklist-reset-interval-monthly": "मासिक",
   "board-view-distribution": "वितरण",
+  "board-view-created-resolved": "बनाओल बनाम समाधान भेल",
+  "board-view-net-flow": "शुद्ध प्रवाह",
+  "report-created": "बनाओल",
+  "report-arrivals": "आगमन",
+  "report-departures": "प्रस्थान",
+  "report-net": "शुद्ध",
   "report-share": "हिस्सा %"
 }

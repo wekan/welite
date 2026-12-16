@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Kull ġimgħa",
   "checklist-reset-interval-monthly": "Kull xahar",
   "board-view-distribution": "Distribuzzjoni",
+  "board-view-created-resolved": "Maħluqa kontra Riżolti",
+  "board-view-net-flow": "Fluss nett",
+  "report-created": "Maħluqa",
+  "report-arrivals": "Wasliet",
+  "report-departures": "Tluq",
+  "report-net": "Nett",
   "report-share": "Sehem %"
 }

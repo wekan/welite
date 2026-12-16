@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Kwasiɖasiaɖa",
   "checklist-reset-interval-monthly": "Ɣletisiaɣleti",
   "board-view-distribution": "Mamã",
+  "board-view-created-resolved": "Esiwo wowɔ kple esiwo wodze eŋu",
+  "board-view-net-flow": "Nusi ƒoƒo ƒu ŋutɔŋutɔ",
+  "report-created": "Wowɔe",
+  "report-arrivals": "Esiwo va",
+  "report-departures": "Esiwo dzo",
+  "report-net": "Ŋutɔŋutɔ",
   "report-share": "Akpa %"
 }

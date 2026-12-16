@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "هفتيوار",
   "checklist-reset-interval-monthly": "مهيني وار",
   "board-view-distribution": "ورهاست",
+  "board-view-created-resolved": "ٺاهيل ۽ حل ٿيل",
+  "board-view-net-flow": "خالص وهڪرو",
+  "report-created": "ٺاهيل",
+  "report-arrivals": "آمد",
+  "report-departures": "روانگي",
+  "report-net": "خالص",
   "report-share": "حصو %"
 }

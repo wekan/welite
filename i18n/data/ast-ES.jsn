@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Selmanal",
   "checklist-reset-interval-monthly": "Mensual",
   "board-view-distribution": "Distribución",
+  "board-view-created-resolved": "Creaes vs. resueltes",
+  "board-view-net-flow": "Fluxu netu",
+  "report-created": "Creáu",
+  "report-arrivals": "Llegaes",
+  "report-departures": "Salíes",
+  "report-net": "Netu",
   "report-share": "Parte %"
 }

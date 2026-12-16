@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Недељно",
   "checklist-reset-interval-monthly": "Месечно",
   "board-view-distribution": "Расподела",
+  "board-view-created-resolved": "Отворени и решени",
+  "board-view-net-flow": "Нето ток",
+  "report-created": "Отворено",
+  "report-arrivals": "Пристигли",
+  "report-departures": "Отишли",
+  "report-net": "Нето",
   "report-share": "Удео %"
 }

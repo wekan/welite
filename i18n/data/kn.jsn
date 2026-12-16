@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ಪ್ರತಿ ವಾರ",
   "checklist-reset-interval-monthly": "ಪ್ರತಿ ತಿಂಗಳು",
   "board-view-distribution": "ಹಂಚಿಕೆ",
+  "board-view-created-resolved": "ರಚಿಸಿದವು ಮತ್ತು ಪರಿಹರಿಸಿದವು",
+  "board-view-net-flow": "ನಿವ್ವಳ ಹರಿವು",
+  "report-created": "ರಚಿಸಲಾಗಿದೆ",
+  "report-arrivals": "ಆಗಮನಗಳು",
+  "report-departures": "ನಿರ್ಗಮನಗಳು",
+  "report-net": "ನಿವ್ವಳ",
   "report-share": "ಪಾಲು %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Tutti i simani",
   "checklist-reset-interval-monthly": "Tutti i misi",
   "board-view-distribution": "Distribbuzzioni",
+  "board-view-created-resolved": "Criati e risolti",
+  "board-view-net-flow": "Flussu nettu",
+  "report-created": "Criatu",
+  "report-arrivals": "Arrivati",
+  "report-departures": "Partenzi",
+  "report-net": "Nettu",
   "report-share": "Parti %"
 }

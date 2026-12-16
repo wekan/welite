@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ia wiki",
   "checklist-reset-interval-monthly": "Ia marama",
   "board-view-distribution": "Tohatoha",
+  "board-view-created-resolved": "Kua waihangatia, kua whakatauria",
+  "board-view-net-flow": "Rerenga tōtika",
+  "report-created": "Kua waihangatia",
+  "report-arrivals": "Taenga mai",
+  "report-departures": "Wehenga atu",
+  "report-net": "Tōtika",
   "report-share": "Wāhanga %"
 }

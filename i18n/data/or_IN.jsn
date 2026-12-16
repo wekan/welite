@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ସାପ୍ତାହିକ",
   "checklist-reset-interval-monthly": "ମାସିକ",
   "board-view-distribution": "ବଣ୍ଟନ",
+  "board-view-created-resolved": "ସୃଷ୍ଟି ବନାମ ସମାଧାନ",
+  "board-view-net-flow": "ନିଟ୍ ପ୍ରବାହ",
+  "report-created": "ସୃଷ୍ଟି ହୋଇଛି",
+  "report-arrivals": "ଆଗମନ",
+  "report-departures": "ପ୍ରସ୍ଥାନ",
+  "report-net": "ନିଟ୍",
   "report-share": "ଅଂଶ %"
 }

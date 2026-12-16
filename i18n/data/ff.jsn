@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Yontere kala",
   "checklist-reset-interval-monthly": "Lewru kala",
   "board-view-distribution": "Feccere",
+  "board-view-created-resolved": "Sosaaɗi e Ñawndaaɗi",
+  "board-view-net-flow": "Ilam laaɓɗam",
+  "report-created": "Sosaa",
+  "report-arrivals": "Ararɓe",
+  "report-departures": "Yahɓe",
+  "report-net": "Laaɓɗo",
   "report-share": "Geɗal %"
 }

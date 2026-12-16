@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "שבועי",
   "checklist-reset-interval-monthly": "חודשי",
   "board-view-distribution": "התפלגות",
+  "board-view-created-resolved": "נוצרו מול נפתרו",
+  "board-view-net-flow": "זרימה נטו",
+  "report-created": "נוצרו",
+  "report-arrivals": "כניסות",
+  "report-departures": "יציאות",
+  "report-net": "נטו",
   "report-share": "נתח %"
 }

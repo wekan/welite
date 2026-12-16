@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Долоо хоног бүри",
   "checklist-reset-interval-monthly": "Һара бүри",
   "board-view-distribution": "Хуваарилалта",
+  "board-view-created-resolved": "Бии болгогдоһон ба шиидхэгдэһэн",
+  "board-view-net-flow": "Сэбэр урасхал",
+  "report-created": "Бии болгогдоо",
+  "report-arrivals": "Ерэһэн",
+  "report-departures": "Ябаһан",
+  "report-net": "Сэбэр",
   "report-share": "Хуби %"
 }

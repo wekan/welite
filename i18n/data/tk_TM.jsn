@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Her hepde",
   "checklist-reset-interval-monthly": "Her aý",
   "board-view-distribution": "Paýlanyş",
+  "board-view-created-resolved": "Döredilen we çözülen",
+  "board-view-net-flow": "Arassa akym",
+  "report-created": "Döredildi",
+  "report-arrivals": "Gelenler",
+  "report-departures": "Gidenler",
+  "report-net": "Arassa",
   "report-share": "Paý %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Эрнере",
   "checklist-reset-interval-monthly": "Уйăхра",
   "board-view-distribution": "Валеҫӳ",
+  "board-view-created-resolved": "Тунисем тата татӑклисем",
+  "board-view-net-flow": "Таса юхӑм",
+  "report-created": "Тунӑ",
+  "report-arrivals": "Килнисем",
+  "report-departures": "Кайнисем",
+  "report-net": "Таса",
   "report-share": "Пай %"
 }

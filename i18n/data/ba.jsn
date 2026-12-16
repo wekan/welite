@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Атна һайын",
   "checklist-reset-interval-monthly": "Ай һайын",
   "board-view-distribution": "Бүленеш",
+  "board-view-created-resolved": "Булдырылған һәм хәл ителгән",
+  "board-view-net-flow": "Саф ағым",
+  "report-created": "Булдырылған",
+  "report-arrivals": "Килеүҙәр",
+  "report-departures": "Китеүҙәр",
+  "report-net": "Саф",
   "report-share": "Өлөш %"
 }

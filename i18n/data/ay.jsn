@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Sapa semana",
   "checklist-reset-interval-monthly": "Sapa phaxsi",
   "board-view-distribution": "Waljt'ayawi",
+  "board-view-created-resolved": "Lurata ukat Askichata",
+  "board-view-net-flow": "Q'uma saraw",
+  "report-created": "Lurata",
+  "report-arrivals": "Purinirinaka",
+  "report-departures": "Sarxirinaka",
+  "report-net": "Q'uma",
   "report-share": "Chiqa %"
 }

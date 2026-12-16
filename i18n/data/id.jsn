@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Mingguan",
   "checklist-reset-interval-monthly": "Bulanan",
   "board-view-distribution": "Distribusi",
+  "board-view-created-resolved": "Dibuat vs. Diselesaikan",
+  "board-view-net-flow": "Aliran Bersih",
+  "report-created": "Dibuat",
+  "report-arrivals": "Masuk",
+  "report-departures": "Keluar",
+  "report-net": "Bersih",
   "report-share": "Porsi %"
 }

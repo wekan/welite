@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "هەفتانە",
   "checklist-reset-interval-monthly": "مانگانە",
   "board-view-distribution": "دابەشبوون",
+  "board-view-created-resolved": "دروستکراو بەرامبەر چارەسەرکراو",
+  "board-view-net-flow": "لێشاوی پوخت",
+  "report-created": "دروستکراو",
+  "report-arrivals": "هاتوو",
+  "report-departures": "ڕۆیشتوو",
+  "report-net": "پوخت",
   "report-share": "بەش %"
 }

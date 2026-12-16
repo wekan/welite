@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "हर हफ्ता",
   "checklist-reset-interval-monthly": "हर महीना",
   "board-view-distribution": "बँटवारा",
+  "board-view-created-resolved": "बनावल बनाम सुलझल",
+  "board-view-net-flow": "शुद्ध प्रवाह",
+  "report-created": "बनावल",
+  "report-arrivals": "आवक",
+  "report-departures": "जावक",
+  "report-net": "शुद्ध",
   "report-share": "हिस्सा %"
 }

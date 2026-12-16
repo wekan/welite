@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Buri cyumweru",
   "checklist-reset-interval-monthly": "Buri kwezi",
   "board-view-distribution": "Isaranganya",
+  "board-view-created-resolved": "Byakozwe n'ibyakemuwe",
+  "board-view-net-flow": "Uruzi rusigaye",
+  "report-created": "Byakozwe",
+  "report-arrivals": "Ibyinjiye",
+  "report-departures": "Ibyasohotse",
+  "report-net": "Itandukaniro",
   "report-share": "Umugabane %"
 }

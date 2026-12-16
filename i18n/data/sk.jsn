@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Týždenne",
   "checklist-reset-interval-monthly": "Mesačne",
   "board-view-distribution": "Rozdelenie",
+  "board-view-created-resolved": "Vytvorené vs. vyriešené",
+  "board-view-net-flow": "Čistý tok",
+  "report-created": "Vytvorené",
+  "report-arrivals": "Príchody",
+  "report-departures": "Odchody",
+  "report-net": "Rozdiel",
   "report-share": "Podiel %"
 }

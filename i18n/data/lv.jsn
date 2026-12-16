@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ik nedēļu",
   "checklist-reset-interval-monthly": "Ik mēnesi",
   "board-view-distribution": "Sadalījums",
+  "board-view-created-resolved": "Izveidots pret atrisināts",
+  "board-view-net-flow": "Neto plūsma",
+  "report-created": "Izveidots",
+  "report-arrivals": "Ienākošie",
+  "report-departures": "Izejošie",
+  "report-net": "Neto",
   "report-share": "Daļa %"
 }

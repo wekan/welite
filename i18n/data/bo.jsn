@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "གཟའ་འཁོར་རེ",
   "checklist-reset-interval-monthly": "ཟླ་རེ",
   "board-view-distribution": "བགོ་འགྲེམས།",
+  "board-view-created-resolved": "བཟོས་པ་དང་ཐག་བཅད་པ།",
+  "board-view-net-flow": "དག་རྒྱུན།",
+  "report-created": "བཟོས་པ།",
+  "report-arrivals": "ཡོང་བ།",
+  "report-departures": "ཕྱིར་ཐོན།",
+  "report-net": "དག་གྲངས།",
   "report-share": "ཐོབ་ཆ། %"
 }

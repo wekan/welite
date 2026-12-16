@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Kas savaitę",
   "checklist-reset-interval-monthly": "Kas mėnesį",
   "board-view-distribution": "Pasiskirstymas",
+  "board-view-created-resolved": "Sukurta ir išspręsta",
+  "board-view-net-flow": "Grynasis srautas",
+  "report-created": "Sukurta",
+  "report-arrivals": "Atėję",
+  "report-departures": "Išėję",
+  "report-net": "Grynasis",
   "report-share": "Dalis %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Chak semèn",
   "checklist-reset-interval-monthly": "Chak mwa",
   "board-view-distribution": "Distribisyon",
+  "board-view-created-resolved": "Kreye kont Rezoud",
+  "board-view-net-flow": "Koule nèt",
+  "report-created": "Kreye",
+  "report-arrivals": "Antre",
+  "report-departures": "Sòti",
+  "report-net": "Nèt",
   "report-share": "Pòsyon %"
 }

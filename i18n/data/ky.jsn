@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Жума сайын",
   "checklist-reset-interval-monthly": "Ай сайын",
   "board-view-distribution": "Бөлүштүрүү",
+  "board-view-created-resolved": "Түзүлгөн жана чечилген",
+  "board-view-net-flow": "Таза агым",
+  "report-created": "Түзүлгөн",
+  "report-arrivals": "Келгендер",
+  "report-departures": "Кеткендер",
+  "report-net": "Таза",
   "report-share": "Үлүш %"
 }

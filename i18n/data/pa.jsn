@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ਹਫ਼ਤਾਵਾਰ",
   "checklist-reset-interval-monthly": "ਮਾਸਿਕ",
   "board-view-distribution": "ਵੰਡ",
+  "board-view-created-resolved": "ਬਣਾਏ ਬਨਾਮ ਹੱਲ ਕੀਤੇ",
+  "board-view-net-flow": "ਸ਼ੁੱਧ ਵਹਾਅ",
+  "report-created": "ਬਣਾਇਆ",
+  "report-arrivals": "ਆਮਦ",
+  "report-departures": "ਰਵਾਨਗੀ",
+  "report-net": "ਸ਼ੁੱਧ",
   "report-share": "ਹਿੱਸਾ %"
 }

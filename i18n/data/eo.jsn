@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ĉiusemajne",
   "checklist-reset-interval-monthly": "Ĉiumonate",
   "board-view-distribution": "Distribuo",
+  "board-view-created-resolved": "Kreitaj kontraŭ solvitaj",
+  "board-view-net-flow": "Neta fluo",
+  "report-created": "Kreita",
+  "report-arrivals": "Alvenoj",
+  "report-departures": "Foriroj",
+  "report-net": "Neta",
   "report-share": "Parto %"
 }

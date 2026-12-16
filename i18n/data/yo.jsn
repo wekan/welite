@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ni ọsẹ",
   "checklist-reset-interval-monthly": "Ni oṣu",
   "board-view-distribution": "Pínpín",
+  "board-view-created-resolved": "Tí a ṣẹ̀dá àti Ti yanju",
+  "board-view-net-flow": "Ìṣàn àpapọ̀",
+  "report-created": "Ti ṣẹ̀dá",
+  "report-arrivals": "Àwọn tó dé",
+  "report-departures": "Àwọn tó lọ",
+  "report-net": "Àpapọ̀",
   "report-share": "Ìpín %"
 }

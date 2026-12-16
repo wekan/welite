@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Săptămânal",
   "checklist-reset-interval-monthly": "Lunar",
   "board-view-distribution": "Distribuție",
+  "board-view-created-resolved": "Create vs. rezolvate",
+  "board-view-net-flow": "Flux net",
+  "report-created": "Create",
+  "report-arrivals": "Intrări",
+  "report-departures": "Ieșiri",
+  "report-net": "Valoare netă",
   "report-share": "Pondere %"
 }

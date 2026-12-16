@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Haftalik",
   "checklist-reset-interval-monthly": "Oylik",
   "board-view-distribution": "Taqsimot",
+  "board-view-created-resolved": "Yaratilgan va yechilgan",
+  "board-view-net-flow": "Sof oqim",
+  "report-created": "Yaratilgan",
+  "report-arrivals": "Kelganlar",
+  "report-departures": "Ketganlar",
+  "report-net": "Sof",
   "report-share": "Ulush %"
 }

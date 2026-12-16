@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "સાપ્તાહિક",
   "checklist-reset-interval-monthly": "માસિક",
   "board-view-distribution": "વહેંચણી",
+  "board-view-created-resolved": "બનાવેલ વિરુદ્ધ ઉકેલાયેલ",
+  "board-view-net-flow": "ચોખ્ખો પ્રવાહ",
+  "report-created": "બનાવેલ",
+  "report-arrivals": "આગમન",
+  "report-departures": "પ્રસ્થાન",
+  "report-net": "ચોખ્ખું",
   "report-share": "હિસ્સો %"
 }

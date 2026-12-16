@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Tchaeke samwinne",
   "checklist-reset-interval-monthly": "Tchaeke moes",
   "board-view-distribution": "Distribouwaedje",
+  "board-view-created-resolved": "Ahivés et rezoudous",
+  "board-view-net-flow": "Coulant nete",
+  "report-created": "Ahivé",
+  "report-arrivals": "Arivêyes",
+  "report-departures": "Dipårts",
+  "report-net": "Nete",
   "report-share": "Pårt %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Onke emaviki",
   "checklist-reset-interval-monthly": "Onke emavikhi",
   "board-view-distribution": "Kwabiwa",
+  "board-view-created-resolved": "Lokwentiwe nalokuxazululiwe",
+  "board-view-net-flow": "Kugeleta lokuhlanzekile",
+  "report-created": "Kwentiwe",
+  "report-arrivals": "Lokufikile",
+  "report-departures": "Lokuhambile",
+  "report-net": "Umehluko",
   "report-share": "Sabelo %"
 }

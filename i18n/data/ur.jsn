@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ہفتہ وار",
   "checklist-reset-interval-monthly": "ماہانہ",
   "board-view-distribution": "تقسیم",
+  "board-view-created-resolved": "تخلیق شدہ بمقابلہ حل شدہ",
+  "board-view-net-flow": "خالص بہاؤ",
+  "report-created": "تخلیق شدہ",
+  "report-arrivals": "آمد",
+  "report-departures": "روانگی",
+  "report-net": "خالص",
   "report-share": "حصہ %"
 }

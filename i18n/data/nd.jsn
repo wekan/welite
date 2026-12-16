@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Amaviki wonke",
   "checklist-reset-interval-monthly": "Zonke izinyanga",
   "board-view-distribution": "Ukwabiwa",
+  "board-view-created-resolved": "Okudaliweyo kuqhathaniswa lokuxazululiweyo",
+  "board-view-net-flow": "Umehluko wokugeleza",
+  "report-created": "Kudaliwe",
+  "report-arrivals": "Okufikayo",
+  "report-departures": "Okusukayo",
+  "report-net": "Umehluko",
   "report-share": "Isabelo %"
 }

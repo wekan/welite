@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Cada semana",
   "checklist-reset-interval-monthly": "Cada mes",
   "board-view-distribution": "Distribución",
+  "board-view-created-resolved": "Creyatas vs. resueltas",
+  "board-view-net-flow": "Fluxo neto",
+  "report-created": "Creyau",
+  "report-arrivals": "Arribadas",
+  "report-departures": "Salidas",
+  "report-net": "Neto",
   "report-share": "Parte %"
 }

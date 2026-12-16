@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Tiep minggu",
   "checklist-reset-interval-monthly": "Tiep buleun",
   "board-view-distribution": "Peubagi",
+  "board-view-created-resolved": "Geupeugöt lawan Ka seuleusoe",
+  "board-view-net-flow": "Aliran beurseh",
+  "report-created": "Geupeugöt",
+  "report-arrivals": "Teuka",
+  "report-departures": "Beurangkat",
+  "report-net": "Beurseh",
   "report-share": "Bagian %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Iveki nganye",
   "checklist-reset-interval-monthly": "Inyanga nganye",
   "board-view-distribution": "Ukwabiwa",
+  "board-view-created-resolved": "Okwenziweyo nokusonjululweyo",
+  "board-view-net-flow": "Ukuhamba okucocekileyo",
+  "report-created": "Yenziwe",
+  "report-arrivals": "Ukufika",
+  "report-departures": "Ukuhamba",
+  "report-net": "Umahluko",
   "report-share": "Isabelo %"
 }

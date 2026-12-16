@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Sapaatit akunnerini tamaasa",
   "checklist-reset-interval-monthly": "Qaammatit tamaasa",
   "board-view-distribution": "Agguaassineq",
+  "board-view-created-resolved": "Pilersitat aaqqinneqartullu",
+  "board-view-net-flow": "Kuuttoq piviusoq",
+  "report-created": "Pilersitaq",
+  "report-arrivals": "Tikittut",
+  "report-departures": "Aallartut",
+  "report-net": "Piviusoq",
   "report-share": "Ilaa %"
 }

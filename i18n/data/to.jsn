@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ʻI he uike kotoa",
   "checklist-reset-interval-monthly": "ʻI he māhina kotoa",
   "board-view-distribution": "Tufaki",
+  "board-view-created-resolved": "Kuo faʻu mo kuo fakalelei",
+  "board-view-net-flow": "Tafe tonu",
+  "report-created": "Kuo faʻu",
+  "report-arrivals": "Ngaahi aʻu mai",
+  "report-departures": "Ngaahi mavahe",
+  "report-net": "Tonu",
   "report-share": "Konga %"
 }

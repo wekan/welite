@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Joka nedalid",
   "checklist-reset-interval-monthly": "Joka kud",
   "board-view-distribution": "Jagamine",
+  "board-view-created-resolved": "Tehtud i ratkaistud",
+  "board-view-net-flow": "Puhtaz vir",
+  "report-created": "Tehtud",
+  "report-arrivals": "Tulnuded",
+  "report-departures": "Lähtnuded",
+  "report-net": "Puhtaz",
   "report-share": "Pala %"
 }

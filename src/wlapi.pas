@@ -2590,9 +2590,9 @@ begin ApiBoardMembership(aRequest,aResponse,False);end;
 procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
 const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPrivateBoardView');
   VisibilityFields:array[0..1] of string=('showOnPublic','showOnPrivate');
-  SupportedViews:array[0..12] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
+  SupportedViews:array[0..14] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
     'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
-    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution');
+    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow');
 var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation,ViewKey:string;
   Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Order:TJSONArray; Policy:TFieldPolicy;
   Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I,J:Integer; Defaults:array[0..1] of string;
@@ -5831,8 +5831,8 @@ begin
 end;
 
 procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename: string;
-  AsPdf, Burnup, Distribution, Anonymize: Boolean; Rows: TWLRows; Row: TWLRow; Report: TJSONArray; Output: TMemoryStream;
+var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header: string;
+  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Anonymize: Boolean; Rows: TWLRows; Row: TWLRow; Report, Headers: TJSONArray; Output: TMemoryStream;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -5841,7 +5841,12 @@ begin
   AsPdf := AnsiEndsStr('/exportPDF', aRequest.PathInfo);
   Burnup := Pos('/charts/burnup/', aRequest.PathInfo) > 0;
   Distribution := Pos('/charts/distribution/', aRequest.PathInfo) > 0;
-  Filename := IfThen(Distribution, 'distribution', IfThen(Burnup, 'burnup', 'burndown'));
+  CreatedResolved := Pos('/charts/createdResolved/', aRequest.PathInfo) > 0;
+  NetFlow := Pos('/charts/netFlow/', aRequest.PathInfo) > 0;
+  Filename := IfThen(Burnup, 'burnup', 'burndown');
+  if Distribution then Filename := 'distribution'
+  else if CreatedResolved then Filename := 'createdResolved'
+  else if NetFlow then Filename := 'netFlow';
   Session := Default(TWLSession);
   Session.UserId := UserId;
   Words := TWLTranslator.Create(ViewerLanguage(T.Db, Session, aRequest));
@@ -5853,6 +5858,14 @@ begin
       Report.Add(TJSONArray.Create([Words.Text('labels','Labels'), Words.Text('open','Open'),
         Words.Text('done','Done'), Words.Text('report-share','Share')]));
       for Row in BoardDistributionRows(T.Db,BoardId) do
+        Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3])]));
+    end
+    else if CreatedResolved or NetFlow then
+    begin
+      Headers:=TJSONArray.Create;
+      Report.Add(Headers);
+      for Header in BoardFlowHeaders(NetFlow) do Headers.Add(Words.Text(Header,Header));
+      for Row in BoardFlowRows(T.Db,BoardId,NetFlow) do
         Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3])]));
     end
     else

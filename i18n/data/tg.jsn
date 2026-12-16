@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ҳарҳафта",
   "checklist-reset-interval-monthly": "Ҳармоҳа",
   "board-view-distribution": "Тақсимот",
+  "board-view-created-resolved": "Сохташуда ва ҳалшуда",
+  "board-view-net-flow": "Ҷараёни соф",
+  "report-created": "Сохташуда",
+  "report-arrivals": "Воридшуда",
+  "report-departures": "Баромада",
+  "report-net": "Соф",
   "report-share": "Ҳисса %"
 }

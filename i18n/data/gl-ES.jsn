@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Semanal",
   "checklist-reset-interval-monthly": "Mensual",
   "board-view-distribution": "Distribución",
+  "board-view-created-resolved": "Creadas fronte a resoltas",
+  "board-view-net-flow": "Fluxo neto",
+  "report-created": "Creadas",
+  "report-arrivals": "Entradas",
+  "report-departures": "Saídas",
+  "report-net": "Neto",
   "report-share": "Proporción %"
 }

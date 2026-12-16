@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ሳምንታዊ",
   "checklist-reset-interval-monthly": "ወርሃዊ",
   "board-view-distribution": "ስርጭት",
+  "board-view-created-resolved": "የተፈጠሩ ከመፍትሔ ያገኙ ጋር",
+  "board-view-net-flow": "የተጣራ ፍሰት",
+  "report-created": "ተፈጥሯል",
+  "report-arrivals": "የገቡ",
+  "report-departures": "የወጡ",
+  "report-net": "የተጣራ",
   "report-share": "ድርሻ %"
 }

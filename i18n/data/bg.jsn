@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ежеседмично",
   "checklist-reset-interval-monthly": "Ежемесечно",
   "board-view-distribution": "Разпределение",
+  "board-view-created-resolved": "Създадени срещу решени",
+  "board-view-net-flow": "Нетен поток",
+  "report-created": "Създадени",
+  "report-arrivals": "Постъпили",
+  "report-departures": "Напуснали",
+  "report-net": "Нето",
   "report-share": "Дял %"
 }

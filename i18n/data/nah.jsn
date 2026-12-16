@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Cecen semana",
   "checklist-reset-interval-monthly": "Cecen metztli",
   "board-view-distribution": "Tlamamaliztli",
+  "board-view-created-resolved": "Tlachihchiuhtli ihuan omocualti",
+  "board-view-net-flow": "Ohtli melahuac",
+  "report-created": "Tlachihchiuhtli",
+  "report-arrivals": "Ahsiliztli",
+  "report-departures": "Quizaliztli",
+  "report-net": "Melahuac",
   "report-share": "Itlahco %"
 }

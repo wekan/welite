@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Pub seythen",
   "checklist-reset-interval-monthly": "Pub mis",
   "board-view-distribution": "Rannans",
+  "board-view-created-resolved": "Gwrys orth Settys",
+  "board-view-net-flow": "Livrans glan",
+  "report-created": "Gwrys",
+  "report-arrivals": "Devedhyansow",
+  "report-departures": "Diberthow",
+  "report-net": "Glan",
   "report-share": "Rann %"
 }

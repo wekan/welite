@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Haftalık",
   "checklist-reset-interval-monthly": "Aylık",
   "board-view-distribution": "Dağılım",
+  "board-view-created-resolved": "Oluşturulan ve Çözülen",
+  "board-view-net-flow": "Net Akış",
+  "report-created": "Oluşturulan",
+  "report-arrivals": "Gelenler",
+  "report-departures": "Gidenler",
+  "report-net": "Fark",
   "report-share": "Pay %"
 }

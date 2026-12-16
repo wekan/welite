@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ആഴ്ചതോറും",
   "checklist-reset-interval-monthly": "മാസംതോറും",
   "board-view-distribution": "വിതരണം",
+  "board-view-created-resolved": "സൃഷ്ടിച്ചതും പരിഹരിച്ചതും",
+  "board-view-net-flow": "അറ്റ പ്രവാഹം",
+  "report-created": "സൃഷ്ടിച്ചത്",
+  "report-arrivals": "വരവുകൾ",
+  "report-departures": "പോക്കുകൾ",
+  "report-net": "അറ്റം",
   "report-share": "പങ്ക് %"
 }

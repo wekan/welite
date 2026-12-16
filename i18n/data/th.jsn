@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "รายสัปดาห์",
   "checklist-reset-interval-monthly": "รายเดือน",
   "board-view-distribution": "การกระจาย",
+  "board-view-created-resolved": "สร้างเทียบกับแก้ไขแล้ว",
+  "board-view-net-flow": "กระแสสุทธิ",
+  "report-created": "สร้างแล้ว",
+  "report-arrivals": "เข้ามา",
+  "report-departures": "ออกไป",
+  "report-net": "สุทธิ",
   "report-share": "สัดส่วน %"
 }

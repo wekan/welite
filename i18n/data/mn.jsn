@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Долоо хоног бүр",
   "checklist-reset-interval-monthly": "Сар бүр",
   "board-view-distribution": "Тархалт",
+  "board-view-created-resolved": "Үүсгэсэн ба шийдвэрлэсэн",
+  "board-view-net-flow": "Цэвэр урсгал",
+  "report-created": "Үүсгэсэн",
+  "report-arrivals": "Ирсэн",
+  "report-departures": "Гарсан",
+  "report-net": "Цэвэр",
   "report-share": "Хувь %"
 }

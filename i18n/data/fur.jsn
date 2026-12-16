@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ogni setemane",
   "checklist-reset-interval-monthly": "Ogni mês",
   "board-view-distribution": "Distribuzion",
+  "board-view-created-resolved": "Creadis cuintri risoltis",
+  "board-view-net-flow": "Flus net",
+  "report-created": "Creât",
+  "report-arrivals": "Rivâts",
+  "report-departures": "Partencis",
+  "report-net": "Salt",
   "report-share": "Part %"
 }

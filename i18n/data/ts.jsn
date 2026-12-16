@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Vhiki na vhiki",
   "checklist-reset-interval-monthly": "N'hweti na n'hweti",
   "board-view-distribution": "Ku avanyisiwa",
+  "board-view-created-resolved": "Leswi endliweke na leswi tlhantlhiweke",
+  "board-view-net-flow": "Ku khuluka loku basiseke",
+  "report-created": "Swi endliwile",
+  "report-arrivals": "Leswi fikeke",
+  "report-departures": "Leswi sukeke",
+  "report-net": "Ku hambana",
   "report-share": "Xiphemu %"
 }

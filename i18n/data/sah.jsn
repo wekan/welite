@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Нэдиэлэ аайы",
   "checklist-reset-interval-monthly": "Ый аайы",
   "board-view-distribution": "Тарҕаныы",
+  "board-view-created-resolved": "Оҥоһуллубут уонна быһаарыллыбыт",
+  "board-view-net-flow": "Ыраас агым",
+  "report-created": "Оҥоһуллубут",
+  "report-arrivals": "Кэлбит",
+  "report-departures": "Барбыт",
+  "report-net": "Араастаһыы",
   "report-share": "Өлүүтэ %"
 }

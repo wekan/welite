@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Dogna chida",
   "checklist-reset-interval-monthly": "Dogna mese",
   "board-view-distribution": "Distributzione",
+  "board-view-created-resolved": "Creados e isortos",
+  "board-view-net-flow": "Flussu nette",
+  "report-created": "Creadu",
+  "report-arrivals": "Arribos",
+  "report-departures": "Partèntzias",
+  "report-net": "Nette",
   "report-share": "Cuota %"
 }

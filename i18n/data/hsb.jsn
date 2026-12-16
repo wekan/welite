@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Kóždy tydźeń",
   "checklist-reset-interval-monthly": "Kóždy měsac",
   "board-view-distribution": "Rozdźělenje",
+  "board-view-created-resolved": "Wutworjene napřećo rozrisanym",
+  "board-view-net-flow": "Netto płynk",
+  "report-created": "Wutworjene",
+  "report-arrivals": "Přichody",
+  "report-departures": "Wotchody",
+  "report-net": "Netto",
   "report-share": "Podźěl %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "هفته‌لیک",
   "checklist-reset-interval-monthly": "آیلیک",
   "board-view-distribution": "تقسیمات",
+  "board-view-created-resolved": "یره‌تیلگن و ییچیلگن",
+  "board-view-net-flow": "سوف آقیم",
+  "report-created": "یره‌تیلگن",
+  "report-arrivals": "کیلگنلر",
+  "report-departures": "کیتگنلر",
+  "report-net": "سوف",
   "report-share": "اولوش %"
 }

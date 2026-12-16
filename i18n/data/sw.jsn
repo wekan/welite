@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Kila wiki",
   "checklist-reset-interval-monthly": "Kila mwezi",
   "board-view-distribution": "Mgawanyo",
+  "board-view-created-resolved": "Zilizoundwa dhidi ya zilizotatuliwa",
+  "board-view-net-flow": "Mtiririko halisi",
+  "report-created": "Imeundwa",
+  "report-arrivals": "Zilizowasili",
+  "report-departures": "Zilizoondoka",
+  "report-net": "Halisi",
   "report-share": "Sehemu %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Masonto onke",
   "checklist-reset-interval-monthly": "Nyanga zonke",
   "board-view-distribution": "Ukusabalalisa",
+  "board-view-created-resolved": "Okwenziwe nokuxazululiwe",
+  "board-view-net-flow": "Ukugeleza okuhlanzekile",
+  "report-created": "Kwenziwe",
+  "report-arrivals": "Okufikile",
+  "report-departures": "Okuhambile",
+  "report-net": "Umehluko",
   "report-share": "Isabelo %"
 }

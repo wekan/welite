@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ugentligt",
   "checklist-reset-interval-monthly": "Månedligt",
   "board-view-distribution": "Fordeling",
+  "board-view-created-resolved": "Oprettet vs. løst",
+  "board-view-net-flow": "Nettoflow",
+  "report-created": "Oprettet",
+  "report-arrivals": "Ankomster",
+  "report-departures": "Afgange",
+  "report-net": "Netto",
   "report-share": "Andel %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "সাপ্তাহিক",
   "checklist-reset-interval-monthly": "মাহেকীয়া",
   "board-view-distribution": "বিতৰণ",
+  "board-view-created-resolved": "সৃষ্টি বনাম সমাধান কৰা",
+  "board-view-net-flow": "নিকা প্ৰবাহ",
+  "report-created": "সৃষ্টি কৰা",
+  "report-arrivals": "আগমন",
+  "report-departures": "প্ৰস্থান",
+  "report-net": "নিকা",
   "report-share": "অংশ %"
 }

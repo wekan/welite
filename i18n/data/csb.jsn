@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Co tidzéń",
   "checklist-reset-interval-monthly": "Co miesąc",
   "board-view-distribution": "Rozdzél",
+  "board-view-created-resolved": "Ùtwòrzoné vs. rozwiązóné",
+  "board-view-net-flow": "Netto przepływ",
+  "report-created": "Ùtwòrzoné",
+  "report-arrivals": "Przëchôdë",
+  "report-departures": "Òdchôdë",
+  "report-net": "Netto",
   "report-share": "Dzél %"
 }

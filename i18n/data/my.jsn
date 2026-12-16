@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "အပတ်စဉ်",
   "checklist-reset-interval-monthly": "လစဉ်",
   "board-view-distribution": "ဖြန့်ဝေမှု",
+  "board-view-created-resolved": "ဖန်တီးပြီး နှင့် ဖြေရှင်းပြီး",
+  "board-view-net-flow": "အသားတင် စီးဆင်းမှု",
+  "report-created": "ဖန်တီးပြီး",
+  "report-arrivals": "ဝင်ရောက်မှုများ",
+  "report-departures": "ထွက်ခွာမှုများ",
+  "report-net": "အသားတင်",
   "report-share": "ဝေစု %"
 }

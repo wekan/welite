@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Saben minggu",
   "checklist-reset-interval-monthly": "Saben sasi",
   "board-view-distribution": "Panyebaran",
+  "board-view-created-resolved": "Digawe vs. Dirampungake",
+  "board-view-net-flow": "Aliran Resik",
+  "report-created": "Digawe",
+  "report-arrivals": "Mlebu",
+  "report-departures": "Metu",
+  "report-net": "Resik",
   "report-share": "Bagean %"
 }

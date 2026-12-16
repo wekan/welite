@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Javore",
   "checklist-reset-interval-monthly": "Mujore",
   "board-view-distribution": "Shpërndarja",
+  "board-view-created-resolved": "Të krijuara kundrejt të zgjidhurave",
+  "board-view-net-flow": "Rrjedha neto",
+  "report-created": "Krijuar",
+  "report-arrivals": "Hyrje",
+  "report-departures": "Dalje",
+  "report-net": "Neto",
   "report-share": "Pjesa %"
 }

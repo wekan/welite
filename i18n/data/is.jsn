@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Vikulega",
   "checklist-reset-interval-monthly": "Mánaðarlega",
   "board-view-distribution": "Dreifing",
+  "board-view-created-resolved": "Stofnað á móti leyst",
+  "board-view-net-flow": "Nettóflæði",
+  "report-created": "Stofnað",
+  "report-arrivals": "Komur",
+  "report-departures": "Brottfarir",
+  "report-net": "Nettó",
   "report-share": "Hlutdeild %"
 }

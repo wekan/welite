@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ھەر ھەپتە",
   "checklist-reset-interval-monthly": "ھەر ئاي",
   "board-view-distribution": "تەقسىمات",
+  "board-view-created-resolved": "قۇرۇلغان ۋە ھەل بولغان",
+  "board-view-net-flow": "ساپ ئېقىم",
+  "report-created": "قۇرۇلغان",
+  "report-arrivals": "كەلگەنلەر",
+  "report-departures": "كەتكەنلەر",
+  "report-net": "ساپ",
   "report-share": "ئۈلۈش %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Olgeta wik",
   "checklist-reset-interval-monthly": "Olgeta mun",
   "board-view-distribution": "Skelim",
+  "board-view-created-resolved": "Ol nupela na ol stretim pinis",
+  "board-view-net-flow": "Wara stret",
+  "report-created": "Nupela",
+  "report-arrivals": "Ol i kam",
+  "report-departures": "Ol i go",
+  "report-net": "Stret namba",
   "report-share": "Hap %"
 }

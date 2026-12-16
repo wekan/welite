@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Co tydzień",
   "checklist-reset-interval-monthly": "Co miesiąc",
   "board-view-distribution": "Rozkład",
+  "board-view-created-resolved": "Utworzone a rozwiązane",
+  "board-view-net-flow": "Przepływ netto",
+  "report-created": "Utworzone",
+  "report-arrivals": "Napływ",
+  "report-departures": "Odpływ",
+  "report-net": "Netto",
   "report-share": "Udział %"
 }

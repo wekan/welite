@@ -3212,5 +3212,11 @@
   "checklist-reset-interval-weekly": "వారానికి",
   "checklist-reset-interval-monthly": "నెలవారీ",
   "board-view-distribution": "పంపిణీ",
+  "board-view-created-resolved": "సృష్టించినవి మరియు పరిష్కరించినవి",
+  "board-view-net-flow": "నికర ప్రవాహం",
+  "report-created": "సృష్టించబడింది",
+  "report-arrivals": "వచ్చినవి",
+  "report-departures": "వెళ్లినవి",
+  "report-net": "నికరం",
   "report-share": "వాటా %"
 }

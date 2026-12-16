@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Toddobaad kasta",
   "checklist-reset-interval-monthly": "Bil kasta",
   "board-view-distribution": "Qaybinta",
+  "board-view-created-resolved": "La sameeyay iyo la xalliyey",
+  "board-view-net-flow": "Qulqulka saafiga ah",
+  "report-created": "La sameeyay",
+  "report-arrivals": "Imaanshaha",
+  "report-departures": "Bixitaanka",
+  "report-net": "Saafi",
   "report-share": "Saami %"
 }

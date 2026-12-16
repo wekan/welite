@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Viikoittain",
   "checklist-reset-interval-monthly": "Kuukausittain",
   "board-view-distribution": "Jakauma",
+  "board-view-created-resolved": "Luodut vs. ratkaistut",
+  "board-view-net-flow": "Nettovirtaus",
+  "report-created": "Luotu",
+  "report-arrivals": "Saapuneet",
+  "report-departures": "Poistuneet",
+  "report-net": "Netto",
   "report-share": "Osuus %"
 }

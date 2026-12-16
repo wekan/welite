@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Dɔgɔkun o dɔgɔkun",
   "checklist-reset-interval-monthly": "Kalo o kalo",
   "board-view-distribution": "Tilali",
+  "board-view-created-resolved": "Dilannen ani Latiɲɛnen",
+  "board-view-net-flow": "Sanni jɛlen",
+  "report-created": "Dilannen",
+  "report-arrivals": "Nali",
+  "report-departures": "Taali",
+  "report-net": "Jɛlen",
   "report-share": "Niyɔrɔ %"
 }

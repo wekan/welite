@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "וועכנטלעך",
   "checklist-reset-interval-monthly": "חודשלעך",
   "board-view-distribution": "פֿאַרטיילונג",
+  "board-view-created-resolved": "באַשאַפֿן קעגן באַשלאָסן",
+  "board-view-net-flow": "נעטאָ פֿלוס",
+  "report-created": "באַשאַפֿן",
+  "report-arrivals": "אָנקומען",
+  "report-departures": "אַוועקגיין",
+  "report-net": "נעטאָ",
   "report-share": "חלק %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Εβδομαδιαία",
   "checklist-reset-interval-monthly": "Μηνιαία",
   "board-view-distribution": "Κατανομή",
+  "board-view-created-resolved": "Δημιουργημένες έναντι επιλυμένων",
+  "board-view-net-flow": "Καθαρή ροή",
+  "report-created": "Δημιουργήθηκε",
+  "report-arrivals": "Αφίξεις",
+  "report-departures": "Αναχωρήσεις",
+  "report-net": "Καθαρό",
   "report-share": "Μερίδιο %"
 }

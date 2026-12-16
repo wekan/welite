@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Vhege iṅwe na iṅwe",
   "checklist-reset-interval-monthly": "Ṅwedzi muṅwe na muṅwe",
   "board-view-distribution": "Phaṱhululo",
+  "board-view-created-resolved": "Zwo itwaho na zwo tandululwaho",
+  "board-view-net-flow": "Mutshinyalelo wo kunaho",
+  "report-created": "Zwo itwa",
+  "report-arrivals": "Zwo swikaho",
+  "report-departures": "Zwo bvaho",
+  "report-net": "Phambano",
   "report-share": "Tshipiḓa %"
 }

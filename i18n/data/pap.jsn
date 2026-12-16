@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Semanalmente",
   "checklist-reset-interval-monthly": "Mensualmente",
   "board-view-distribution": "Distribushon",
+  "board-view-created-resolved": "Kreá kontra resolví",
+  "board-view-net-flow": "Fluho neto",
+  "report-created": "Kreá",
+  "report-arrivals": "Yegada",
+  "report-departures": "Salida",
+  "report-net": "Neto",
   "report-share": "Porshon %"
 }

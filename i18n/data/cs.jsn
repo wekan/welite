@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Týdně",
   "checklist-reset-interval-monthly": "Měsíčně",
   "board-view-distribution": "Rozložení",
+  "board-view-created-resolved": "Vytvořené vs. vyřešené",
+  "board-view-net-flow": "Čistý tok",
+  "report-created": "Vytvořeno",
+  "report-arrivals": "Příchozí",
+  "report-departures": "Odchozí",
+  "report-net": "Čistý",
   "report-share": "Podíl %"
 }

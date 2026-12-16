@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "اونيز",
   "checklist-reset-interval-monthly": "میاشتنی",
   "board-view-distribution": "وېش",
+  "board-view-created-resolved": "جوړ شوي او حل شوي",
+  "board-view-net-flow": "خالص جریان",
+  "report-created": "جوړ شوي",
+  "report-arrivals": "راتلونکي",
+  "report-departures": "وتونکي",
+  "report-net": "خالص",
   "report-share": "برخه %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "هفتگی",
   "checklist-reset-interval-monthly": "ماهانه",
   "board-view-distribution": "توزیع",
+  "board-view-created-resolved": "ایجادشده در برابر حل‌شده",
+  "board-view-net-flow": "جریان خالص",
+  "report-created": "ایجادشده",
+  "report-arrivals": "ورودی‌ها",
+  "report-departures": "خروجی‌ها",
+  "report-net": "خالص",
   "report-share": "سهم %"
 }

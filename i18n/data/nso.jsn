@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Beke le beke",
   "checklist-reset-interval-monthly": "Kgwedi le kgwedi",
   "board-view-distribution": "Kabo",
+  "board-view-created-resolved": "Tše di hlotšwego le tše di rarollotšwego",
+  "board-view-net-flow": "Phallo ya phapano",
+  "report-created": "E hlotšwe",
+  "report-arrivals": "Tše di fihlago",
+  "report-departures": "Tše di tlogago",
+  "report-net": "Phapano",
   "report-share": "Seabe %"
 }

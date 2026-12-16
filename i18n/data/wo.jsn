@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ayu-bes bu nekk",
   "checklist-reset-interval-monthly": "Weer bu nekk",
   "board-view-distribution": "Séddale",
+  "board-view-created-resolved": "Liñu sos ak liñu jëpp",
+  "board-view-net-flow": "Dox mu set",
+  "report-created": "Sos nañu ko",
+  "report-arrivals": "Ñu ñëw",
+  "report-departures": "Ñu dem",
+  "report-net": "Set",
   "report-share": "Wàll %"
 }

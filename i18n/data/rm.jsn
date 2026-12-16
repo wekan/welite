@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Mintga emna",
   "checklist-reset-interval-monthly": "Mintga mais",
   "board-view-distribution": "Distribuziun",
+  "board-view-created-resolved": "Creà cunter schlià",
+  "board-view-net-flow": "Flux net",
+  "report-created": "Creà",
+  "report-arrivals": "Entradas",
+  "report-departures": "Sortidas",
+  "report-net": "Saldo",
   "report-share": "Part %"
 }

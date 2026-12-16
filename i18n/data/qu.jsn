@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Sapa simana",
   "checklist-reset-interval-monthly": "Sapa killa",
   "board-view-distribution": "Rak'iy",
+  "board-view-created-resolved": "Ruwasqa, allichasqawan",
+  "board-view-net-flow": "Ch'uya puriy",
+  "report-created": "Ruwasqa",
+  "report-arrivals": "Chayamuqkuna",
+  "report-departures": "Ripuqkuna",
+  "report-net": "Ch'uya",
   "report-share": "Rak'i %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Hetente",
   "checklist-reset-interval-monthly": "Havonta",
   "board-view-distribution": "Eloszlás",
+  "board-view-created-resolved": "Létrehozott és megoldott",
+  "board-view-net-flow": "Nettó áramlás",
+  "report-created": "Létrehozva",
+  "report-arrivals": "Érkezések",
+  "report-departures": "Távozások",
+  "report-net": "Nettó",
   "report-share": "Arány %"
 }

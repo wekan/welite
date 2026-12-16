@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Kada semana",
   "checklist-reset-interval-monthly": "Kada bulan",
   "board-view-distribution": "Pag-apod-apod",
+  "board-view-created-resolved": "Ginhimo kontra Nasulbad",
+  "board-view-net-flow": "Neto nga pag-agos",
+  "report-created": "Ginhimo",
+  "report-arrivals": "Mga inabot",
+  "report-departures": "Mga binmaya",
+  "report-net": "Neto",
   "report-share": "Bahin %"
 }

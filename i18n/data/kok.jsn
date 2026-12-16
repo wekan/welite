@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "सप्तकसप्तक",
   "checklist-reset-interval-monthly": "म्हयन्याम्हयन्या",
   "board-view-distribution": "वांटणी",
+  "board-view-created-resolved": "तयार केल्लें आनी सोडयल्लें",
+  "board-view-net-flow": "निव्वळ प्रवाह",
+  "report-created": "तयार केल्लें",
+  "report-arrivals": "येवप",
+  "report-departures": "वचप",
+  "report-net": "निव्वळ",
   "report-share": "वांटो %"
 }

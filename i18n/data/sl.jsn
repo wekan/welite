@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Tedensko",
   "checklist-reset-interval-monthly": "Mesečno",
   "board-view-distribution": "Porazdelitev",
+  "board-view-created-resolved": "Ustvarjeno in rešeno",
+  "board-view-net-flow": "Neto tok",
+  "report-created": "Ustvarjeno",
+  "report-arrivals": "Prihodi",
+  "report-departures": "Odhodi",
+  "report-net": "Neto",
   "report-share": "Delež %"
 }

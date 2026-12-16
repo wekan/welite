@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Vhiki nevhiki",
   "checklist-reset-interval-monthly": "Mwedzi nemwedzi",
   "board-view-distribution": "Kugoverwa",
+  "board-view-created-resolved": "Zvakagadzirwa uye zvakagadziriswa",
+  "board-view-net-flow": "Kuyerera kwakachena",
+  "report-created": "Zvakagadzirwa",
+  "report-arrivals": "Zvakasvika",
+  "report-departures": "Zvakabuda",
+  "report-net": "Musiyano",
   "report-share": "Chikamu %"
 }

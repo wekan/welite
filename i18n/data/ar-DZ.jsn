@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "أسبوعياً",
   "checklist-reset-interval-monthly": "شهرياً",
   "board-view-distribution": "التوزيع",
+  "board-view-created-resolved": "المُنشأة مقابل المحلولة",
+  "board-view-net-flow": "صافي التدفق",
+  "report-created": "أُنشئت",
+  "report-arrivals": "الواردة",
+  "report-departures": "الصادرة",
+  "report-net": "الصافي",
   "report-share": "الحصة %"
 }

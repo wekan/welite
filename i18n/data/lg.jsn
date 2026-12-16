@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Buli wiiki",
   "checklist-reset-interval-monthly": "Buli mwezi",
   "board-view-distribution": "Okugabanya",
+  "board-view-created-resolved": "Ebyakolebwa n'ebyagonjoolwa",
+  "board-view-net-flow": "Enjawulo y'omukulukuto",
+  "report-created": "Ebyakolebwa",
+  "report-arrivals": "Ebiyingira",
+  "report-departures": "Ebifuluma",
+  "report-net": "Enjawulo",
   "report-share": "Omugabo %"
 }

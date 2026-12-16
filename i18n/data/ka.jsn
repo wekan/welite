@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ყოველკვირეული",
   "checklist-reset-interval-monthly": "ყოველთვიური",
   "board-view-distribution": "განაწილება",
+  "board-view-created-resolved": "შექმნილი და გადაწყვეტილი",
+  "board-view-net-flow": "წმინდა ნაკადი",
+  "report-created": "შექმნილი",
+  "report-arrivals": "შემოსვლები",
+  "report-departures": "გასვლები",
+  "report-net": "წმინდა",
   "report-share": "წილი %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Sabata ndi sabata",
   "checklist-reset-interval-monthly": "Mwezi ndi mwezi",
   "board-view-distribution": "Kagawidwe",
+  "board-view-created-resolved": "Zopangidwa ndi zothetsedwa",
+  "board-view-net-flow": "Kusiyana kwa kayendedwe",
+  "report-created": "Zopangidwa",
+  "report-arrivals": "Zofika",
+  "report-departures": "Zochoka",
+  "report-net": "Kusiyana",
   "report-share": "Gawo %"
 }

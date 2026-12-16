@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Շաբաթական",
   "checklist-reset-interval-monthly": "Ամսական",
   "board-view-distribution": "Բաշխում",
+  "board-view-created-resolved": "Ստեղծված ընդդեմ լուծված",
+  "board-view-net-flow": "Զուտ հոսք",
+  "report-created": "Ստեղծված",
+  "report-arrivals": "Ժամանումներ",
+  "report-departures": "Մեկնումներ",
+  "report-net": "Զուտ",
   "report-share": "Բաժին %"
 }

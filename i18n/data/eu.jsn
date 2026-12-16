@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Astero",
   "checklist-reset-interval-monthly": "Hilero",
   "board-view-distribution": "Banaketa",
+  "board-view-created-resolved": "Sortuak vs. ebatziak",
+  "board-view-net-flow": "Fluxu garbia",
+  "report-created": "Sortua",
+  "report-arrivals": "Iritsierak",
+  "report-departures": "Irteerak",
+  "report-net": "Garbia",
   "report-share": "Zatia %"
 }

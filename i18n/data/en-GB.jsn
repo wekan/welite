@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Weekly",
   "checklist-reset-interval-monthly": "Monthly",
   "board-view-distribution": "Distribution",
+  "board-view-created-resolved": "Created vs. Resolved",
+  "board-view-net-flow": "Net Flow",
+  "report-created": "Created",
+  "report-arrivals": "Arrivals",
+  "report-departures": "Departures",
+  "report-net": "Net",
   "report-share": "Share %"
 }

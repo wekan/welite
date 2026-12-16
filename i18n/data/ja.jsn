@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "毎週",
   "checklist-reset-interval-monthly": "毎月",
   "board-view-distribution": "分布",
+  "board-view-created-resolved": "作成と解決",
+  "board-view-net-flow": "純フロー",
+  "report-created": "作成",
+  "report-arrivals": "流入",
+  "report-departures": "流出",
+  "report-net": "純増減",
   "report-share": "割合 %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Cati siptamana",
   "checklist-reset-interval-monthly": "Cati mes",
   "board-view-distribution": "Mpãrtsãri",
+  "board-view-created-resolved": "Adrati shi ndreptu",
+  "board-view-net-flow": "Flux curat",
+  "report-created": "Adrat",
+  "report-arrivals": "Vinjiri",
+  "report-departures": "Fudziri",
+  "report-net": "Diferentsã",
   "report-share": "Parti %"
 }

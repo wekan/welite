@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Hàng tuần",
   "checklist-reset-interval-monthly": "Hàng tháng",
   "board-view-distribution": "Phân bố",
+  "board-view-created-resolved": "Tạo mới so với Đã giải quyết",
+  "board-view-net-flow": "Luồng ròng",
+  "report-created": "Đã tạo",
+  "report-arrivals": "Đến",
+  "report-departures": "Đi",
+  "report-net": "Ròng",
   "report-share": "Tỷ lệ %"
 }

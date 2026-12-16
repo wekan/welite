@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Torbanuma torbanii",
   "checklist-reset-interval-monthly": "Jiʼuma jiʼaa",
   "board-view-distribution": "Raabsa",
+  "board-view-created-resolved": "Kan uumame fi kan furmaata argate",
+  "board-view-net-flow": "Qulqulka garaagarummaa",
+  "report-created": "Uumame",
+  "report-arrivals": "Kan dhufan",
+  "report-departures": "Kan deeman",
+  "report-net": "Garaagarummaa",
   "report-share": "Qooda %"
 }

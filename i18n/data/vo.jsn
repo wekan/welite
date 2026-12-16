@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Vigo",
   "checklist-reset-interval-monthly": "Mulo",
   "board-view-distribution": "Dilekam",
+  "board-view-created-resolved": "Pejaföls e pesludöls",
+  "board-view-net-flow": "Flon klinik",
+  "report-created": "Pejaföl",
+  "report-arrivals": "Kömöls",
+  "report-departures": "Golöls",
+  "report-net": "Klinik",
   "report-share": "Dil %"
 }

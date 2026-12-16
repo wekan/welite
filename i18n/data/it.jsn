@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Settimanale",
   "checklist-reset-interval-monthly": "Mensile",
   "board-view-distribution": "Distribuzione",
+  "board-view-created-resolved": "Create vs. risolte",
+  "board-view-net-flow": "Flusso netto",
+  "report-created": "Create",
+  "report-arrivals": "Arrivi",
+  "report-departures": "Uscite",
+  "report-net": "Netto",
   "report-share": "Quota %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Beke le beke",
   "checklist-reset-interval-monthly": "Kgwedi le kgwedi",
   "board-view-distribution": "Kabo",
+  "board-view-created-resolved": "Tse di dirilweng le tse di rarabolotsweng",
+  "board-view-net-flow": "Phallo e e phepa",
+  "report-created": "E dirilwe",
+  "report-arrivals": "Tse di gorogileng",
+  "report-departures": "Tse di tlogileng",
+  "report-net": "Pharologano",
   "report-share": "Seabe %"
 }

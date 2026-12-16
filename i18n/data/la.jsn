@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Quaque hebdomade",
   "checklist-reset-interval-monthly": "Quoque mense",
   "board-view-distribution": "Distributio",
+  "board-view-created-resolved": "Creata contra soluta",
+  "board-view-net-flow": "Fluxus netus",
+  "report-created": "Creata",
+  "report-arrivals": "Adventus",
+  "report-departures": "Discessus",
+  "report-net": "Netum",
   "report-share": "Pars %"
 }

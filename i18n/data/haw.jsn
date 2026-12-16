@@ -3248,5 +3248,11 @@
   "checklist-reset-interval-weekly": "I kēlā me kēia pule",
   "checklist-reset-interval-monthly": "I kēlā me kēia mahina",
   "board-view-distribution": "Puʻunaue ʻana",
+  "board-view-created-resolved": "Hana ʻia me ka hoʻoponopono ʻia",
+  "board-view-net-flow": "Kahe koena",
+  "report-created": "Hana ʻia",
+  "report-arrivals": "Hōʻea",
+  "report-departures": "Haʻalele",
+  "report-net": "Koena maʻemaʻe",
   "report-share": "Māhele %"
 }

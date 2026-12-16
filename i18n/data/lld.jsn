@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Uni edema",
   "checklist-reset-interval-monthly": "Uni mëns",
   "board-view-distribution": "Distribuzion",
+  "board-view-created-resolved": "Creà cuntra rejolt",
+  "board-view-net-flow": "Flus net",
+  "report-created": "Creà",
+  "report-arrivals": "Arives",
+  "report-departures": "Partides",
+  "report-net": "Saldo",
   "report-share": "Pert %"
 }

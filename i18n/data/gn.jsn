@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Arateĩ ha arateĩ",
   "checklist-reset-interval-monthly": "Jasy ha jasy",
   "board-view-distribution": "Ñemyasãi",
+  "board-view-created-resolved": "Ojejapóva ha oñemyatyrõva",
+  "board-view-net-flow": "Osyry hepyetéva",
+  "report-created": "Ojejapóva",
+  "report-arrivals": "Oguahẽva",
+  "report-departures": "Osẽva",
+  "report-net": "Hepyete",
   "report-share": "Pehẽ %"
 }

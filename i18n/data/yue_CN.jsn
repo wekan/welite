@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "每周",
   "checklist-reset-interval-monthly": "每月",
   "board-view-distribution": "分佈",
+  "board-view-created-resolved": "新建同已解決",
+  "board-view-net-flow": "淨流量",
+  "report-created": "新建",
+  "report-arrivals": "入嚟",
+  "report-departures": "出去",
+  "report-net": "淨值",
   "report-share": "佔比 %"
 }

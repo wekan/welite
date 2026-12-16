@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "매주",
   "checklist-reset-interval-monthly": "매월",
   "board-view-distribution": "분포",
+  "board-view-created-resolved": "생성 대비 해결",
+  "board-view-net-flow": "순 흐름",
+  "report-created": "생성",
+  "report-arrivals": "유입",
+  "report-departures": "유출",
+  "report-net": "순증감",
   "report-share": "비율 %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Wöchentlech",
   "checklist-reset-interval-monthly": "Monatlech",
   "board-view-distribution": "Verdeelung",
+  "board-view-created-resolved": "Erstallt vs. geléist",
+  "board-view-net-flow": "Netto-Floss",
+  "report-created": "Erstallt",
+  "report-arrivals": "Zougäng",
+  "report-departures": "Ofgäng",
+  "report-net": "Netto",
   "report-share": "Undeel %"
 }

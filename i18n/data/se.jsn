@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Vahkkosaččat",
   "checklist-reset-interval-monthly": "Mánnosaččat",
   "board-view-distribution": "Juogadeapmi",
+  "board-view-created-resolved": "Ráhkaduvvon ja čoavdojuvvon",
+  "board-view-net-flow": "Netto rávdnji",
+  "report-created": "Ráhkaduvvon",
+  "report-arrivals": "Boahtimat",
+  "report-departures": "Vuolgimat",
+  "report-net": "Netto",
   "report-share": "Oassi %"
 }

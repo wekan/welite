@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Hoch Hogh",
   "checklist-reset-interval-monthly": "Hoch jar",
   "board-view-distribution": "mu'ghom",
+  "board-view-created-resolved": "chenmoHlu'pu'bogh je QapHa'ghach",
+  "board-view-net-flow": "bIQ naQ",
+  "report-created": "chenmoHlu'pu'",
+  "report-arrivals": "paw",
+  "report-departures": "mej",
+  "report-net": "naQ",
   "report-share": "'ay' %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Isan'herinandro",
   "checklist-reset-interval-monthly": "Isam-bolana",
   "board-view-distribution": "Fizarana",
+  "board-view-created-resolved": "Noforonina sy voavaha",
+  "board-view-net-flow": "Fikorianana madio",
+  "report-created": "Noforonina",
+  "report-arrivals": "Tonga",
+  "report-departures": "Lasa",
+  "report-net": "Madio",
   "report-share": "Anjara %"
 }

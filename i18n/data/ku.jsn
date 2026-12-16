@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Heftane",
   "checklist-reset-interval-monthly": "Mehane",
   "board-view-distribution": "Belavbûn",
+  "board-view-created-resolved": "Afirandî li hember çareserkirî",
+  "board-view-net-flow": "Herikîna netîce",
+  "report-created": "Afirandî",
+  "report-arrivals": "Hatin",
+  "report-departures": "Çûyîn",
+  "report-net": "Netîce",
   "report-share": "Par %"
 }

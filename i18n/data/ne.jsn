@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "साप्ताहिक",
   "checklist-reset-interval-monthly": "मासिक",
   "board-view-distribution": "वितरण",
+  "board-view-created-resolved": "सिर्जित बनाम समाधान भएको",
+  "board-view-net-flow": "खुद प्रवाह",
+  "report-created": "सिर्जित",
+  "report-arrivals": "आगमन",
+  "report-departures": "प्रस्थान",
+  "report-net": "खुद",
   "report-share": "हिस्सा %"
 }

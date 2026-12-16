@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Wythnosol",
   "checklist-reset-interval-monthly": "Misol",
   "board-view-distribution": "Dosbarthiad",
+  "board-view-created-resolved": "Wedi'u creu o'u cymharu â'u datrys",
+  "board-view-net-flow": "Llif net",
+  "report-created": "Crëwyd",
+  "report-arrivals": "Cyrraedd",
+  "report-departures": "Gadael",
+  "report-net": "Gwahaniaeth",
   "report-share": "Cyfran %"
 }

@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "I vaiaso taʻitasi",
   "checklist-reset-interval-monthly": "I masina taʻitasi",
   "board-view-distribution": "Tufatufaga",
+  "board-view-created-resolved": "Na faia ma ua Foia",
+  "board-view-net-flow": "Tafega mama",
+  "report-created": "Na faia",
+  "report-arrivals": "Taunuu mai",
+  "report-departures": "O ese atu",
+  "report-net": "Mama",
   "report-share": "Vaega %"
 }

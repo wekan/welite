@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Ogni setimana",
   "checklist-reset-interval-monthly": "Ogni mese",
   "board-view-distribution": "Distribusion",
+  "board-view-created-resolved": "Creà e risolti",
+  "board-view-net-flow": "Fluso neto",
+  "report-created": "Creà",
+  "report-arrivals": "Rivi",
+  "report-departures": "Partense",
+  "report-net": "Neto",
   "report-share": "Parte %"
 }

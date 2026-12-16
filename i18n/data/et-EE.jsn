@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Iga nädal",
   "checklist-reset-interval-monthly": "Iga kuu",
   "board-view-distribution": "Jaotus",
+  "board-view-created-resolved": "Loodud vs. lahendatud",
+  "board-view-net-flow": "Netovoog",
+  "report-created": "Loodud",
+  "report-arrivals": "Saabunud",
+  "report-departures": "Lahkunud",
+  "report-net": "Neto",
   "report-share": "Osakaal %"
 }

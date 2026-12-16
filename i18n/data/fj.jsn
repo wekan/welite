@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Veimacawa",
   "checklist-reset-interval-monthly": "Veivula",
   "board-view-distribution": "Wasewase",
+  "board-view-created-resolved": "Ka e buli kei na ka e wali",
+  "board-view-net-flow": "Dave dina",
+  "report-created": "Buli",
+  "report-arrivals": "Ka e yaco mai",
+  "report-departures": "Ka e lako tani",
+  "report-net": "Dina",
   "report-share": "Tiki %"
 }

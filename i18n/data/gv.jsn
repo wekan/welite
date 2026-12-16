@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Shiaghtin dy hiaghtin",
   "checklist-reset-interval-monthly": "Mee dy vee",
   "board-view-distribution": "Rheynn",
+  "board-view-created-resolved": "Crootit noi Kiartit",
+  "board-view-net-flow": "Sroo glen",
+  "report-created": "Crootit",
+  "report-arrivals": "Roshtyn",
+  "report-departures": "Faagail",
+  "report-net": "Glen",
   "report-share": "Ayrn %"
 }

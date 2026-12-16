@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Evri wik",
   "checklist-reset-interval-monthly": "Evri manis",
   "board-view-distribution": "Seraot",
+  "board-view-created-resolved": "Wanem oli mekem mo wanem oli stretem",
+  "board-view-net-flow": "Flo we i stap",
+  "report-created": "Oli mekem",
+  "report-arrivals": "Olgeta we oli kam",
+  "report-departures": "Olgeta we oli go",
+  "report-net": "Stret namba",
   "report-share": "Sea %"
 }

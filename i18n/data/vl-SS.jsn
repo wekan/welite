@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Wekelijks",
   "checklist-reset-interval-monthly": "Maandelijks",
   "board-view-distribution": "Verdeling",
+  "board-view-created-resolved": "Aangemaakt tegenover opgelost",
+  "board-view-net-flow": "Nettostroom",
+  "report-created": "Aangemaakt",
+  "report-arrivals": "Aankomsten",
+  "report-departures": "Vertrekken",
+  "report-net": "Netto",
   "report-share": "Aandeel %"
 }

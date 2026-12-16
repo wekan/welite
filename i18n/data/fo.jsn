@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Vikuliga",
   "checklist-reset-interval-monthly": "Mánaðarliga",
   "board-view-distribution": "Býti",
+  "board-view-created-resolved": "Stovnað vs. loyst",
+  "board-view-net-flow": "Nettoflóð",
+  "report-created": "Stovnað",
+  "report-arrivals": "Komin",
+  "report-departures": "Farin",
+  "report-net": "Netto",
   "report-share": "Partur %"
 }

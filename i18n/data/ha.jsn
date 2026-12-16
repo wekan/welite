@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Kowace mako",
   "checklist-reset-interval-monthly": "Kowane wata",
   "board-view-distribution": "Rarrabawa",
+  "board-view-created-resolved": "An ƙirƙira da An warware",
+  "board-view-net-flow": "Bambancin kwarara",
+  "report-created": "An ƙirƙira",
+  "report-arrivals": "Masu shigowa",
+  "report-departures": "Masu fita",
+  "report-net": "Bambanci",
   "report-share": "Kaso %"
 }

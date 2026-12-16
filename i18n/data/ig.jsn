@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "Kwa izu",
   "checklist-reset-interval-monthly": "Kwa ọnwa",
   "board-view-distribution": "Nkesa",
+  "board-view-created-resolved": "E mepụtara na nke ekpebiri",
+  "board-view-net-flow": "Iyi ọnụ ọcha",
+  "report-created": "E mepụtara",
+  "report-arrivals": "Mbata",
+  "report-departures": "Ọpụpụ",
+  "report-net": "Ọnụ ọcha",
   "report-share": "Òkè %"
 }

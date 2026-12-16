@@ -3225,5 +3225,11 @@
   "checklist-reset-interval-weekly": "ኩሉ እስቡዕ",
   "checklist-reset-interval-monthly": "ኩሉ ወርሕ",
   "board-view-distribution": "ምክፍፋል",
+  "board-view-created-resolved": "ዝተፈጥረ ምስ ዝተፈትሐ",
+  "board-view-net-flow": "ጽሩይ ፍሰት",
+  "report-created": "ተፈጥረ",
+  "report-arrivals": "ዝመጽኡ",
+  "report-departures": "ዝወጽኡ",
+  "report-net": "ጽሩይ",
   "report-share": "ብጽሒት %"
 }
