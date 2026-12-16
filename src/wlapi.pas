@@ -19531,7 +19531,8 @@ begin
       if not (Value is TJSONObject) then raise EConvertError.Create('Missing board export');
       Input:=TJSONObject(Value);
       if MatchStr(SourceFormat,['monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','trello']) then
-        ReadDescriptionPlanning(Input,SourceFormat,WorkbookScrum);
+        ReadDescriptionPlanning(Input,SourceFormat,WorkbookScrum and
+          ((SourceFormat<>'trello') or (aRequest.QueryFields.Values['omitScrum']<>'1')));
       Name:=Text(Input,'_format');
       if (Name<>'') and (Name<>'wekan-board-1.0.0') then raise EConvertError.Create('Invalid board export format');
       Title:=Text(Input,'title');

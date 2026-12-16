@@ -7684,6 +7684,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     var raw = form.dataset.trelloMapping === 'raw';
     var file = trelloImportFile(form);
     var text = form.querySelector('textarea').value;
+    var scrum = form.querySelector('[data-field="scrum"] input[type="checkbox"]');
+    if (scrum && !scrum.checked) url.searchParams.set('omitScrum', '1');
+
     if (raw && file && !form.querySelector('.js-import-zip-file').files[0]) {
       return file.text().then(function (json) {
         return request(null, json);
