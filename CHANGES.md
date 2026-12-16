@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Todoist CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/baaa073d19f932ff994bc95252871d5510e27f72). [Tests](https://github.com/wekan/weddy/commit/9c935fca1c84017ae1e965be8b279e898bb1eb06).
+
 - Azure DevOps CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/139424b283467700b825835b93fd4123f32d62fa). [Tests](https://github.com/wekan/weddy/commit/b6abbd8007ea003a86747de8dfdada8df6dd45b5).
 
 - Microsoft Lists CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/welite/commit/80c1eae6fddb62806ee900788d9d87e8fb247e2c). [Tests](https://github.com/wekan/weddy/commit/a3a3d2c9fca96283968b52263760ae6fea0c6c52).
