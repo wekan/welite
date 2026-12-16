@@ -3233,5 +3233,10 @@
   "report-net": "Сэбэр",
   "board-view-throughput-run": "Гарасын график",
   "report-median": "Медиана",
+  "board-view-due-date-performance": "Дүүргэхэ үдэрэй гүйсэдхэл",
+  "report-on-time": "Сагтаа",
+  "report-late": "Хожомдоһон",
+  "report-no-due-date": "Дүүргэхэ үдэр үгы",
+  "report-average-days-late": "Дунда хожомдолгын үдэр",
   "report-share": "Хуби %"
 }

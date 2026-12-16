@@ -3233,5 +3233,10 @@
   "report-net": "Čistý",
   "board-view-throughput-run": "Graf průtoku v čase",
   "report-median": "Medián",
+  "board-view-due-date-performance": "Dodržování termínů",
+  "report-on-time": "Včas",
+  "report-late": "Pozdě",
+  "report-no-due-date": "Bez termínu",
+  "report-average-days-late": "Průměrné dny zpoždění",
   "report-share": "Podíl %"
 }

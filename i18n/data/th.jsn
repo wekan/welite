@@ -3233,5 +3233,10 @@
   "report-net": "สุทธิ",
   "board-view-throughput-run": "แผนภูมิปริมาณงานตามเวลา",
   "report-median": "ค่ามัธยฐาน",
+  "board-view-due-date-performance": "ประสิทธิภาพตามวันครบกำหนด",
+  "report-on-time": "ตรงเวลา",
+  "report-late": "ล่าช้า",
+  "report-no-due-date": "ไม่มีวันครบกำหนด",
+  "report-average-days-late": "จำนวนวันที่ล่าช้าเฉลี่ย",
   "report-share": "สัดส่วน %"
 }

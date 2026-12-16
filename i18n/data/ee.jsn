@@ -3233,5 +3233,10 @@
   "report-net": "Ŋutɔŋutɔ",
   "board-view-throughput-run": "Nutata numedidi ƒe yiyi",
   "report-median": "Titina",
+  "board-view-due-date-performance": "Ŋkeke mamlɛtɔ ƒe dɔwɔwɔ",
+  "report-on-time": "Le ɣeyiɣi dzi",
+  "report-late": "Ewɔ megbe",
+  "report-no-due-date": "Ŋkeke mamlɛtɔ meli o",
+  "report-average-days-late": "Ŋkeke siwo wotsi megbe le titina",
   "report-share": "Akpa %"
 }

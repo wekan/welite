@@ -3233,5 +3233,10 @@
   "report-net": "Phambano",
   "board-view-throughput-run": "Tshati ya mbuelo nga tshifhinga",
   "report-median": "Vhukati",
+  "board-view-due-date-performance": "U tevhedza maḓuvha a u fhedza",
+  "report-on-time": "Nga tshifhinga",
+  "report-late": "Zwo lenga",
+  "report-no-due-date": "A hu na ḓuvha ḽa u fhedza",
+  "report-average-days-late": "Maḓuvha a u lenga a vhukati",
   "report-share": "Tshipiḓa %"
 }

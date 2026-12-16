@@ -3233,5 +3233,10 @@
   "report-net": "Саф",
   "board-view-throughput-run": "Вакыт буенча үткәрү сәләте диаграммасы",
   "report-median": "Медиана",
+  "board-view-due-date-performance": "Соңгы вакытларны үтәү",
+  "report-on-time": "Вакытында",
+  "report-late": "Соңга калган",
+  "report-no-due-date": "Соңгы вакыт юк",
+  "report-average-days-late": "Уртача соңгару (көннәр)",
   "report-share": "Өлеш %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Arassa",
   "board-view-throughput-run": "Öndürijilik wagt diagrammasy",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Möhletleriň berjaý edilişi",
+  "report-on-time": "Wagtynda",
+  "report-late": "Gijä galan",
+  "report-no-due-date": "Möhletsiz",
+  "report-average-days-late": "Ortaça gijikme (günler)",
   "report-share": "Paý %"
 }

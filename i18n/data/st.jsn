@@ -3256,5 +3256,10 @@
   "report-net": "Phapang",
   "board-view-throughput-run": "Setshwantsho sa tlhahiso ka nako",
   "report-median": "Bohareng",
+  "board-view-due-date-performance": "Ho boloka matsatsi a ho qetela",
+  "report-on-time": "Ka nako",
+  "report-late": "E diehile",
+  "report-no-due-date": "Ha ho letsatsi la ho qetela",
+  "report-average-days-late": "Karolelano ya matsatsi a ho dieha",
   "report-share": "Karolo %"
 }

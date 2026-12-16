@@ -3233,5 +3233,10 @@
   "report-net": "خالص",
   "board-view-throughput-run": "وقت کے ساتھ استعداد کا چارٹ",
   "report-median": "وسطانیہ",
+  "board-view-due-date-performance": "مقررہ تاریخ کی کارکردگی",
+  "report-on-time": "بروقت",
+  "report-late": "تاخیر سے",
+  "report-no-due-date": "کوئی مقررہ تاریخ نہیں",
+  "report-average-days-late": "تاخیر کے اوسط دن",
   "report-share": "حصہ %"
 }

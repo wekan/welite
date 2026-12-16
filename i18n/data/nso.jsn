@@ -3233,5 +3233,10 @@
   "report-net": "Phapano",
   "board-view-throughput-run": "Tšhate ya go sepela ga tšweletšo",
   "report-median": "Magareng",
+  "board-view-due-date-performance": "Phethagatšo ya letšatši la mafelelo",
+  "report-on-time": "Ka nako",
+  "report-late": "Morago ga nako",
+  "report-no-due-date": "Ga go na letšatši la mafelelo",
+  "report-average-days-late": "Matšatši a go diega a magareng",
   "report-share": "Seabe %"
 }

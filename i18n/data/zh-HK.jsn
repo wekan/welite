@@ -3233,5 +3233,10 @@
   "report-net": "淨值",
   "board-view-throughput-run": "產出運行圖",
   "report-median": "中位數",
+  "board-view-due-date-performance": "到期日達成情況",
+  "report-on-time": "準時",
+  "report-late": "逾期",
+  "report-no-due-date": "無到期日",
+  "report-average-days-late": "平均逾期天數",
   "report-share": "佔比 %"
 }

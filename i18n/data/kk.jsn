@@ -3233,5 +3233,10 @@
   "report-net": "Таза",
   "board-view-throughput-run": "Өткізу қабілетінің жүгіру диаграммасы",
   "report-median": "Медиана",
+  "board-view-due-date-performance": "Мерзімдердің орындалуы",
+  "report-on-time": "Уақытында",
+  "report-late": "Кешіккен",
+  "report-no-due-date": "Мерзімі жоқ",
+  "report-average-days-late": "Орташа кешігу күндері",
   "report-share": "Үлес %"
 }

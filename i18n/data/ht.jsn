@@ -3233,5 +3233,10 @@
   "report-net": "Nèt",
   "board-view-throughput-run": "Grafik kous pwodiktivite",
   "report-median": "Medyàn",
+  "board-view-due-date-performance": "Respè dat limit",
+  "report-on-time": "A lè",
+  "report-late": "An reta",
+  "report-no-due-date": "Pa gen dat limit",
+  "report-average-days-late": "Mwayèn jou an reta",
   "report-share": "Pòsyon %"
 }

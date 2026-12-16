@@ -3233,5 +3233,10 @@
   "report-net": "Чыста",
   "board-view-throughput-run": "Графік прапускной здольнасці",
   "report-median": "Медыяна",
+  "board-view-due-date-performance": "Выкананне тэрмінаў",
+  "report-on-time": "Своечасова",
+  "report-late": "Са спазненнем",
+  "report-no-due-date": "Без тэрміну",
+  "report-average-days-late": "Сярэдняе спазненне (дні)",
   "report-share": "Доля %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Puhtaz",
   "board-view-throughput-run": "Läbilaskendan grafik aigan mödhe",
   "report-median": "Keskmäine arv",
+  "board-view-due-date-performance": "Märaigan päivmärin pidand",
+  "report-on-time": "Aigan",
+  "report-late": "Möhäine",
+  "report-no-due-date": "Ei ole märaigan päivmärad",
+  "report-average-days-late": "Keskmäine möhästumine (päiväd)",
   "report-share": "Pala %"
 }

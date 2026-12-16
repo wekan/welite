@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Wëkres wëdajnotë w czasu",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Dotrzëmanié terminów",
+  "report-on-time": "W czas",
+  "report-late": "Spóznioné",
+  "report-no-due-date": "Bez terminu",
+  "report-average-days-late": "Westrzédno dni spóznieniô",
   "report-share": "Dzél %"
 }

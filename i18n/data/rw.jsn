@@ -3233,5 +3233,10 @@
   "report-net": "Itandukaniro",
   "board-view-throughput-run": "Igishushanyo cy'umusaruro mu gihe",
   "report-median": "Hagati",
+  "board-view-due-date-performance": "Kubahiriza itariki ntarengwa",
+  "report-on-time": "Ku gihe",
+  "report-late": "Byatinze",
+  "report-no-due-date": "Nta tariki ntarengwa",
+  "report-average-days-late": "Iminsi y'ubukererwe ugereranyije",
   "report-share": "Umugabane %"
 }

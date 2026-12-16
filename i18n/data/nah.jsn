@@ -3233,5 +3233,10 @@
   "report-net": "Melahuac",
   "board-view-throughput-run": "Ixiptlayotl ohtli tlachihualiztli",
   "report-median": "Tlanepantla",
+  "board-view-due-date-performance": "Tlamiliztonalli tlachihualiztli",
+  "report-on-time": "Ipan imman",
+  "report-late": "Huehcahua",
+  "report-no-due-date": "Ahmo tlamiliztonalli",
+  "report-average-days-late": "Tonaltin huehcahua tlanepantla",
   "report-share": "Itlahco %"
 }

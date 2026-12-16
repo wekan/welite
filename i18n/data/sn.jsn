@@ -3233,5 +3233,10 @@
   "report-net": "Musiyano",
   "board-view-throughput-run": "Chati yezvinobudiswa nekufamba kwenguva",
   "report-median": "Pakati",
+  "board-view-due-date-performance": "Kuchengetwa kwemazuva ekupedzisira",
+  "report-on-time": "Panguva",
+  "report-late": "Zvanonoka",
+  "report-no-due-date": "Hapana zuva rekupedzisira",
+  "report-average-days-late": "Avhareji yemazuva ekunonoka",
   "report-share": "Chikamu %"
 }

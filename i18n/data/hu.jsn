@@ -3233,5 +3233,10 @@
   "report-net": "Nettó",
   "board-view-throughput-run": "Átbocsátási futásdiagram",
   "report-median": "Medián",
+  "board-view-due-date-performance": "Határidő-teljesítés",
+  "report-on-time": "Időben",
+  "report-late": "Késve",
+  "report-no-due-date": "Nincs határidő",
+  "report-average-days-late": "Átlagos késés (nap)",
   "report-share": "Arány %"
 }

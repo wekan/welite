@@ -3233,5 +3233,10 @@
   "report-net": "நிகரம்",
   "board-view-throughput-run": "காலவாரி செயல்திறன் வரைபடம்",
   "report-median": "இடைநிலை",
+  "board-view-due-date-performance": "கெடு தேதி செயல்திறன்",
+  "report-on-time": "சரியான நேரத்தில்",
+  "report-late": "தாமதம்",
+  "report-no-due-date": "கெடு தேதி இல்லை",
+  "report-average-days-late": "சராசரி தாமத நாள்கள்",
   "report-share": "பங்கு %"
 }

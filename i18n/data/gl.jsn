@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Gráfico de execución do rendemento",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Cumprimento das datas de vencemento",
+  "report-on-time": "A tempo",
+  "report-late": "Con atraso",
+  "report-no-due-date": "Sen data de vencemento",
+  "report-average-days-late": "Media de días de atraso",
   "report-share": "Proporción %"
 }

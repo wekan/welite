@@ -3233,5 +3233,10 @@
   "report-net": "Hepyete",
   "board-view-throughput-run": "Ojejapo rechauka jeguata",
   "report-median": "Mbytegua",
+  "board-view-due-date-performance": "Ára paha ñemoañete",
+  "report-on-time": "Ára hápe",
+  "report-late": "Ojepyta",
+  "report-no-due-date": "Ndaipóri ára paha",
+  "report-average-days-late": "Ára ojepytáva mbytépe",
   "report-share": "Pehẽ %"
 }

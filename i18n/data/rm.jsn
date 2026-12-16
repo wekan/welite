@@ -3233,5 +3233,10 @@
   "report-net": "Saldo",
   "board-view-throughput-run": "Diagram da l'andament da la prestaziun",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Observanza da las datas da scadenza",
+  "report-on-time": "A temp",
+  "report-late": "Tard",
+  "report-no-due-date": "Nagina data da scadenza",
+  "report-average-days-late": "Dis da retard en media",
   "report-share": "Part %"
 }

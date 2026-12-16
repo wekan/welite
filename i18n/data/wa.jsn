@@ -3233,5 +3233,10 @@
   "report-net": "Nete",
   "board-view-throughput-run": "Grafike do rindmint e tins",
   "report-median": "Mediane",
+  "board-view-due-date-performance": "Respet des dates d' echeyance",
+  "report-on-time": "A tins",
+  "report-late": "E rtård",
+  "report-no-due-date": "Nole date d' echeyance",
+  "report-average-days-late": "Djoûs di rtåd moyén",
   "report-share": "Pårt %"
 }

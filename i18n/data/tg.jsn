@@ -3233,5 +3233,10 @@
   "report-net": "Соф",
   "board-view-throughput-run": "Диаграммаи тавонои дар вақт",
   "report-median": "Медиана",
+  "board-view-due-date-performance": "Риояи мӯҳлатҳо",
+  "report-on-time": "Сари вақт",
+  "report-late": "Дер",
+  "report-no-due-date": "Бе мӯҳлат",
+  "report-average-days-late": "Дерии миёна (рӯз)",
   "report-share": "Ҳисса %"
 }

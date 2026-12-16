@@ -3233,5 +3233,10 @@
   "report-net": "Mama",
   "board-view-throughput-run": "Ata o gaosiga i le taimi",
   "report-median": "Ogatotonu",
+  "board-view-due-date-performance": "Faatinoga o aso e tatau ai",
+  "report-on-time": "I le taimi",
+  "report-late": "Tuai",
+  "report-no-due-date": "Leai se aso e tatau ai",
+  "report-average-days-late": "Aso tuai averesi",
   "report-share": "Vaega %"
 }

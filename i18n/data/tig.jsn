@@ -3233,5 +3233,10 @@
   "report-net": "ጽሩይ",
   "board-view-throughput-run": "ናይ ምህርታውነት ቻርት ብወቅት",
   "report-median": "ማእከላይ",
+  "board-view-due-date-performance": "ፍጻመ አምዐል መዋዕድ",
+  "report-on-time": "ብወቅቱ",
+  "report-late": "ደንጒዩ",
+  "report-no-due-date": "አምዐል መዋዕድ የብሉ",
+  "report-average-days-late": "ማእከላይ አምዕል ምድንጓይ",
   "report-share": "ብጽሒት %"
 }

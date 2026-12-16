@@ -3233,5 +3233,10 @@
   "report-net": "Bersih",
   "board-view-throughput-run": "Diagram Jalannya Throughput",
   "report-median": "Nilai tengah",
+  "board-view-due-date-performance": "Kinerja Tanggal Jatuh Tempo",
+  "report-on-time": "Tepat waktu",
+  "report-late": "Terlambat",
+  "report-no-due-date": "Tanpa tanggal jatuh tempo",
+  "report-average-days-late": "Rata-rata hari terlambat",
   "report-share": "Porsi %"
 }

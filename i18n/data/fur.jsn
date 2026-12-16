@@ -3233,5 +3233,10 @@
   "report-net": "Salt",
   "board-view-throughput-run": "Grafic dal rindiment tal timp",
   "report-median": "Mediane",
+  "board-view-due-date-performance": "Rispiet de date di scjadence",
+  "report-on-time": "In timp",
+  "report-late": "In ritart",
+  "report-no-due-date": "Cence date di scjadence",
+  "report-average-days-late": "Dîs di ritart in medie",
   "report-share": "Part %"
 }

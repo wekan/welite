@@ -3233,5 +3233,10 @@
   "report-net": "Madio",
   "board-view-throughput-run": "Tabilaon'ny fandehan'ny famokarana",
   "report-median": "Medianina",
+  "board-view-due-date-performance": "Fanajana ny daty farany",
+  "report-on-time": "Ara-potoana",
+  "report-late": "Tara",
+  "report-no-due-date": "Tsy misy daty farany",
+  "report-average-days-late": "Andro tara antonony",
   "report-share": "Anjara %"
 }

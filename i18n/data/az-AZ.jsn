@@ -3233,5 +3233,10 @@
   "report-net": "Xalis",
   "board-view-throughput-run": "Məhsuldarlıq gedişi qrafiki",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Son tarix performansı",
+  "report-on-time": "Vaxtında",
+  "report-late": "Gecikmiş",
+  "report-no-due-date": "Son tarix yoxdur",
+  "report-average-days-late": "Orta gecikmə günləri",
   "report-share": "Pay %"
 }

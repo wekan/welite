@@ -3233,5 +3233,10 @@
   "report-net": "Nett",
   "board-view-throughput-run": "Grafika tal-andament tal-produttività",
   "report-median": "Medjan",
+  "board-view-due-date-performance": "Prestazzjoni tad-data ta' skadenza",
+  "report-on-time": "Fil-ħin",
+  "report-late": "Tard",
+  "report-no-due-date": "L-ebda data ta' skadenza",
+  "report-average-days-late": "Medja ta' jiem tard",
   "report-share": "Sehem %"
 }

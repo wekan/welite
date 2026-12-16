@@ -3233,5 +3233,10 @@
   "report-net": "Fark",
   "board-view-throughput-run": "Zamana Göre Verimlilik Grafiği",
   "report-median": "Medyan",
+  "board-view-due-date-performance": "Bitiş Tarihi Performansı",
+  "report-on-time": "Zamanında",
+  "report-late": "Gecikmiş",
+  "report-no-due-date": "Bitiş tarihi yok",
+  "report-average-days-late": "Ortalama gecikme (gün)",
   "report-share": "Pay %"
 }

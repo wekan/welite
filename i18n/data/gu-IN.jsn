@@ -3233,5 +3233,10 @@
   "report-net": "ચોખ્ખું",
   "board-view-throughput-run": "થ્રુપુટ રન ચાર્ટ",
   "report-median": "મધ્યક",
+  "board-view-due-date-performance": "નિયત તારીખ કામગીરી",
+  "report-on-time": "સમયસર",
+  "report-late": "મોડું",
+  "report-no-due-date": "કોઈ નિયત તારીખ નથી",
+  "report-average-days-late": "સરેરાશ મોડા દિવસો",
   "report-share": "હિસ્સો %"
 }

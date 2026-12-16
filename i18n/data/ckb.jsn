@@ -3233,5 +3233,10 @@
   "report-net": "پوخت",
   "board-view-throughput-run": "هێڵکاری ڕەوتی بەرهەمهێنان",
   "report-median": "ناوەندی",
+  "board-view-due-date-performance": "ئەدای بەرواری کۆتایی",
+  "report-on-time": "لە کاتی خۆیدا",
+  "report-late": "دواکەوتوو",
+  "report-no-due-date": "بەرواری کۆتایی نییە",
+  "report-average-days-late": "مامناوەندی ڕۆژانی دواکەوتن",
   "report-share": "بەش %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "純増減",
   "board-view-throughput-run": "スループット推移グラフ",
   "report-median": "中央値",
+  "board-view-due-date-performance": "期限日の達成状況",
+  "report-on-time": "期限内",
+  "report-late": "遅延",
+  "report-no-due-date": "期限日なし",
+  "report-average-days-late": "平均遅延日数",
   "report-share": "割合 %"
 }

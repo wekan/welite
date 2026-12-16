@@ -3233,5 +3233,10 @@
   "report-net": "Tonu",
   "board-view-throughput-run": "Fakatātā ngaue ʻi he taimi",
   "report-median": "Lotoloto",
+  "board-view-due-date-performance": "Fakahoko ʻo e ʻaho ngataʻanga",
+  "report-on-time": "ʻI he taimi",
+  "report-late": "Tōmui",
+  "report-no-due-date": "ʻIkai ha ʻaho ngataʻanga",
+  "report-average-days-late": "ʻAho tōmui lotoloto",
   "report-share": "Konga %"
 }

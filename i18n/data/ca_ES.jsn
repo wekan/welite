@@ -3233,5 +3233,10 @@
   "report-net": "Saldo",
   "board-view-throughput-run": "Gràfic de rendiment en el temps",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Compliment de la data de venciment",
+  "report-on-time": "A temps",
+  "report-late": "Amb retard",
+  "report-no-due-date": "Sense data de venciment",
+  "report-average-days-late": "Mitjana de dies de retard",
   "report-share": "Proporció %"
 }

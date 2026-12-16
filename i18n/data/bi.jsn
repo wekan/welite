@@ -3233,5 +3233,10 @@
   "report-net": "Stret namba",
   "board-view-throughput-run": "Pikja blong autput long taem",
   "report-median": "Medel",
+  "board-view-due-date-performance": "Wok blong Dedlaen",
+  "report-on-time": "Long taem",
+  "report-late": "Leit",
+  "report-no-due-date": "I no gat dedlaen",
+  "report-average-days-late": "Avrej dei we i leit",
   "report-share": "Sea %"
 }

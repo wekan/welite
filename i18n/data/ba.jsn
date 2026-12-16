@@ -3233,5 +3233,10 @@
   "report-net": "Саф",
   "board-view-throughput-run": "Үткәреү һәләтлеге графигы",
   "report-median": "Медиана",
+  "board-view-due-date-performance": "Тамамлау көнө башҡарылышы",
+  "report-on-time": "Ваҡытында",
+  "report-late": "Һуңлаған",
+  "report-no-due-date": "Тамамлау көнө юҡ",
+  "report-average-days-late": "Уртаса һуңлау көнө",
   "report-share": "Өлөш %"
 }

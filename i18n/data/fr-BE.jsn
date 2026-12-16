@@ -3233,5 +3233,10 @@
   "report-net": "Solde",
   "board-view-throughput-run": "Graphique de débit dans le temps",
   "report-median": "Médiane",
+  "board-view-due-date-performance": "Respect des dates d'échéance",
+  "report-on-time": "À temps",
+  "report-late": "En retard",
+  "report-no-due-date": "Sans date d'échéance",
+  "report-average-days-late": "Retard moyen (jours)",
   "report-share": "Part %"
 }

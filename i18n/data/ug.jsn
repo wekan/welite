@@ -3233,5 +3233,10 @@
   "report-net": "ساپ",
   "board-view-throughput-run": "ۋاقىت بويىچە ئۆتكۈزۈش ئىقتىدار دىئاگراممىسى",
   "report-median": "ئوتتۇرا قىممەت",
+  "board-view-due-date-performance": "قەرەل ئىجراسى",
+  "report-on-time": "ۋاقتىدا",
+  "report-late": "كېچىككەن",
+  "report-no-due-date": "قەرەل يوق",
+  "report-average-days-late": "ئوتتۇرىچە كېچىكىش كۈنى",
   "report-share": "ئۈلۈش %"
 }

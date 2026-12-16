@@ -3233,5 +3233,10 @@
   "report-net": "წმინდა",
   "board-view-throughput-run": "გამტარუნარიანობის დინამიკის დიაგრამა",
   "report-median": "მედიანა",
+  "board-view-due-date-performance": "ვადების დაცვა",
+  "report-on-time": "დროულად",
+  "report-late": "დაგვიანებული",
+  "report-no-due-date": "ვადის გარეშე",
+  "report-average-days-late": "დაგვიანების საშუალო დღეები",
   "report-share": "წილი %"
 }

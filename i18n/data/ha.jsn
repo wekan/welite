@@ -3233,5 +3233,10 @@
   "report-net": "Bambanci",
   "board-view-throughput-run": "Jadawalin gudanar aiki",
   "report-median": "Tsakiya",
+  "board-view-due-date-performance": "Aiwatar da ranar ƙarshe",
+  "report-on-time": "A kan lokaci",
+  "report-late": "An makara",
+  "report-no-due-date": "Babu ranar ƙarshe",
+  "report-average-days-late": "Matsakaicin kwanakin jinkiri",
   "report-share": "Kaso %"
 }

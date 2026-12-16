@@ -3233,5 +3233,10 @@
   "report-net": "Àpapọ̀",
   "board-view-throughput-run": "Àwòrán ìtòjade lórí àkókò",
   "report-median": "Àárín",
+  "board-view-due-date-performance": "Ìmúṣẹ Ọjọ Ipari",
+  "report-on-time": "Ní àkókò",
+  "report-late": "Pẹ́",
+  "report-no-due-date": "Kò sí Ọjọ Ipari",
+  "report-average-days-late": "Àròpín ọjọ́ ìpẹ́",
   "report-share": "Ìpín %"
 }

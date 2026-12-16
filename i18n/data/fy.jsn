@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Trochfier-rinkaart",
   "report-median": "Mediaan",
+  "board-view-due-date-performance": "Prestaasje ferfaldatum",
+  "report-on-time": "Op tiid",
+  "report-late": "Te let",
+  "report-no-due-date": "Gjin ferfaldatum",
+  "report-average-days-late": "Gemiddeld oantal dagen te let",
   "report-share": "Oandiel %"
 }

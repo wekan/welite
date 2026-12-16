@@ -3233,5 +3233,10 @@
   "report-net": "शुद्ध",
   "board-view-throughput-run": "थ्रूपुट रन चार्ट",
   "report-median": "माध्यिका",
+  "board-view-due-date-performance": "अंतिम तिथि प्रदर्शन",
+  "report-on-time": "समय पर",
+  "report-late": "देरीसँ",
+  "report-no-due-date": "कोनो अंतिम तिथि नहि",
+  "report-average-days-late": "औसत देरीक दिन",
   "report-share": "हिस्सा %"
 }

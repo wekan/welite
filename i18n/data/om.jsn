@@ -3233,5 +3233,10 @@
   "report-net": "Garaagarummaa",
   "board-view-throughput-run": "Chaartii adeemsa wax-soo-saaraa",
   "report-median": "Giddu-galeessa",
+  "board-view-due-date-performance": "Raawwii guyyaa dhumaa",
+  "report-on-time": "Yeroodhaan",
+  "report-late": "Tursiise",
+  "report-no-due-date": "Guyyaa dhumaa hin qabu",
+  "report-average-days-late": "Guyyoota turtii giddugaleessaa",
   "report-share": "Qooda %"
 }

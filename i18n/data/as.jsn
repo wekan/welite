@@ -3233,5 +3233,10 @@
   "report-net": "নিকা",
   "board-view-throughput-run": "থ্ৰুপুট ৰান চাৰ্ট",
   "report-median": "মধ্যমা",
+  "board-view-due-date-performance": "শেষ তাৰিখৰ কাৰ্যদক্ষতা",
+  "report-on-time": "সময়মতে",
+  "report-late": "পলম",
+  "report-no-due-date": "শেষ তাৰিখ নাই",
+  "report-average-days-late": "গড় পলম দিন",
   "report-share": "অংশ %"
 }

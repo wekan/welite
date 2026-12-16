@@ -3233,5 +3233,10 @@
   "report-net": "Καθαρό",
   "board-view-throughput-run": "Διάγραμμα εξέλιξης ρυθμού απόδοσης",
   "report-median": "Διάμεσος",
+  "board-view-due-date-performance": "Τήρηση προθεσμιών",
+  "report-on-time": "Εγκαίρως",
+  "report-late": "Καθυστερημένες",
+  "report-no-due-date": "Χωρίς προθεσμία",
+  "report-average-days-late": "Μέσες ημέρες καθυστέρησης",
   "report-share": "Μερίδιο %"
 }

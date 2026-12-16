@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Grafikon toka propusnosti",
   "report-median": "Medijana",
+  "board-view-due-date-performance": "Poštovanje rokova",
+  "report-on-time": "Na vrijeme",
+  "report-late": "Kasni",
+  "report-no-due-date": "Bez roka",
+  "report-average-days-late": "Prosječno dana kašnjenja",
   "report-share": "Udio %"
 }

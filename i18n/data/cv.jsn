@@ -3233,5 +3233,10 @@
   "report-net": "Таса",
   "board-view-throughput-run": "Тухӑҫлӑх графикӗ",
   "report-median": "Медиана",
+  "board-view-due-date-performance": "Вӗҫлев кунне пурнӑҫлани",
+  "report-on-time": "Вӑхӑтра",
+  "report-late": "Кая юлнӑ",
+  "report-no-due-date": "Вӗҫлев кунӗ ҫук",
+  "report-average-days-late": "Вӑтам кая юлнӑ кунсем",
   "report-share": "Пай %"
 }

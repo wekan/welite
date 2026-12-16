@@ -3233,5 +3233,10 @@
   "report-net": "ᎤᏙᏳᎯ",
   "board-view-throughput-run": "ᏧᎾᏓᎪᏗ ᎠᏓᏟᏌᏅᎯ ᎢᎪᎯᏛ",
   "report-median": "ᎠᏰᎵ ᎠᏎᏍᏗ",
+  "board-view-due-date-performance": "ᎠᎵᏍᏆᏗᏍᎬ ᎢᎦ ᎠᏛᏁᎵᏍᎬ",
+  "report-on-time": "ᎤᏙᏳᎯ ᎢᎪᎯᏛ",
+  "report-late": "ᎣᏂ ᎤᎷᏨ",
+  "report-no-due-date": "ᎥᏝ ᎠᎵᏍᏆᏗᏍᎬ ᎢᎦ",
+  "report-average-days-late": "ᎠᏰᎵ ᏧᏒᎯᏛ ᎣᏂ ᎤᎷᏨ",
   "report-share": "ᎤᏓᏗᏍᏗ %"
 }

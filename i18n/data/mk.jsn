@@ -3233,5 +3233,10 @@
   "report-net": "Нето",
   "board-view-throughput-run": "Дијаграм на текот на пропусноста",
   "report-median": "Медијана",
+  "board-view-due-date-performance": "Почитување на крајните рокови",
+  "report-on-time": "Навреме",
+  "report-late": "Доцни",
+  "report-no-due-date": "Без краен рок",
+  "report-average-days-late": "Просечни денови доцнење",
   "report-share": "Удел %"
 }

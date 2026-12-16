@@ -3233,5 +3233,10 @@
   "report-net": "Q'uma",
   "board-view-throughput-run": "Lurawin sarawi uñstayäwi",
   "report-median": "Taypi",
+  "board-view-due-date-performance": "Tukuyaña uru phuqhawi",
+  "report-on-time": "Pachaparu",
+  "report-late": "Qhipata",
+  "report-no-due-date": "Janiw tukuyaña uru utjkiti",
+  "report-average-days-late": "Taypi qhipat urunaka",
   "report-share": "Chiqa %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Umehluko",
   "board-view-throughput-run": "Lishadi lemkhicito ngesikhatsi",
   "report-median": "Lokuphakatsi",
+  "board-view-due-date-performance": "Kugcinwa kwelusuku lekugcina",
+  "report-on-time": "Ngesikhatsi",
+  "report-late": "Kwephuzile",
+  "report-no-due-date": "Kute lusuku lekugcina",
+  "report-average-days-late": "Emalanga lamaphakatsi ekwephuta",
   "report-share": "Sabelo %"
 }

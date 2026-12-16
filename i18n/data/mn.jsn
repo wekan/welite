@@ -3233,5 +3233,10 @@
   "report-net": "Цэвэр",
   "board-view-throughput-run": "Гүйцэтгэлийн явцын график",
   "report-median": "Медиан",
+  "board-view-due-date-performance": "Дуусах огноог биелүүлэлт",
+  "report-on-time": "Хугацаандаа",
+  "report-late": "Хоцорсон",
+  "report-no-due-date": "Дуусах огноогүй",
+  "report-average-days-late": "Дундаж хоцорсон өдөр",
   "report-share": "Хувь %"
 }

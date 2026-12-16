@@ -3233,5 +3233,10 @@
   "report-net": "Saafi",
   "board-view-throughput-run": "Jaantuska wax-soo-saarka ee waqtiga",
   "report-median": "Dhexdhexaad",
+  "board-view-due-date-performance": "Waxqabadka taariikhda ugu dambeysa",
+  "report-on-time": "Waqtigii",
+  "report-late": "Daahay",
+  "report-no-due-date": "Taariikh ugu dambeysa ma leh",
+  "report-average-days-late": "Celceliska maalmaha daahitaanka",
   "report-share": "Saami %"
 }

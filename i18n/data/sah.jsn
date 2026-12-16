@@ -3233,5 +3233,10 @@
   "report-net": "Араастаһыы",
   "board-view-throughput-run": "Ситимэ кэмҥэ диаграмма",
   "report-median": "Медиана",
+  "board-view-due-date-performance": "Болдьох тутуллуута",
+  "report-on-time": "Болдьоҕор",
+  "report-late": "Хойутаабыт",
+  "report-no-due-date": "Болдьоҕо суох",
+  "report-average-days-late": "Орто хойутааһын (хонук)",
   "report-share": "Өлүүтэ %"
 }

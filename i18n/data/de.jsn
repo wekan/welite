@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Durchsatz-Verlaufsdiagramm",
   "report-median": "Medianwert",
+  "board-view-due-date-performance": "Termintreue",
+  "report-on-time": "Pünktlich",
+  "report-late": "Verspätet",
+  "report-no-due-date": "Kein Fälligkeitsdatum",
+  "report-average-days-late": "Durchschnittliche Verspätung (Tage)",
   "report-share": "Anteil %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Stret namba",
   "board-view-throughput-run": "Piksa bilong autput long taim",
   "report-median": "Namba long namel",
+  "board-view-due-date-performance": "Holim de bilong pinisim",
+  "report-on-time": "Long taim",
+  "report-late": "Lusim taim",
+  "report-no-due-date": "Nogat de bilong pinisim",
+  "report-average-days-late": "Avaris de bilong lusim taim",
   "report-share": "Hap %"
 }

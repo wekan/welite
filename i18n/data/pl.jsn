@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Wykres przebiegu przepustowości",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Dotrzymywanie terminów",
+  "report-on-time": "Na czas",
+  "report-late": "Spóźnione",
+  "report-no-due-date": "Brak terminu",
+  "report-average-days-late": "Średnio dni opóźnienia",
   "report-share": "Udział %"
 }

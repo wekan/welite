@@ -3233,5 +3233,10 @@
   "report-net": "Líquido",
   "board-view-throughput-run": "Gráfico de evolução do rendimento",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Cumprimento das datas limite",
+  "report-on-time": "A tempo",
+  "report-late": "Atrasado",
+  "report-no-due-date": "Sem data limite",
+  "report-average-days-late": "Média de dias de atraso",
   "report-share": "Quota %"
 }

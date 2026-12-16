@@ -3233,5 +3233,10 @@
   "report-net": "Halisi",
   "board-view-throughput-run": "Chati ya uzalishaji kwa muda",
   "report-median": "Wastani wa kati",
+  "board-view-due-date-performance": "Utekelezaji wa tarehe za mwisho",
+  "report-on-time": "Kwa wakati",
+  "report-late": "Imechelewa",
+  "report-no-due-date": "Hakuna tarehe ya mwisho",
+  "report-average-days-late": "Wastani wa siku za kuchelewa",
   "report-share": "Sehemu %"
 }

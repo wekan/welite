@@ -3233,5 +3233,10 @@
   "report-net": "Glan",
   "board-view-throughput-run": "Chart resek dascorrans",
   "report-median": "Kresek",
+  "board-view-due-date-performance": "Gwrians dedhyas termyn",
+  "report-on-time": "Y'n termyn",
+  "report-late": "Diwedhes",
+  "report-no-due-date": "Heb dedhyas termyn",
+  "report-average-days-late": "Dydhyow diwedhes kres",
   "report-share": "Rann %"
 }

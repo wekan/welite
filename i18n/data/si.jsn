@@ -3233,5 +3233,10 @@
   "report-net": "ශුද්ධ",
   "board-view-throughput-run": "ප්‍රතිදාන කාල සටහන",
   "report-median": "මධ්‍යස්ථය",
+  "board-view-due-date-performance": "නියමිත දින කාර්ය සාධනය",
+  "report-on-time": "නියමිත වේලාවට",
+  "report-late": "ප්‍රමාද",
+  "report-no-due-date": "නියමිත දිනයක් නැත",
+  "report-average-days-late": "සාමාන්‍ය ප්‍රමාද දින",
   "report-share": "කොටස %"
 }

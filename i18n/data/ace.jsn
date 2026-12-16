@@ -3233,5 +3233,10 @@
   "report-net": "Beurseh",
   "board-view-throughput-run": "Grafik jalan hase kroh",
   "report-median": "Nilai teungoh",
+  "board-view-due-date-performance": "Hase Uroe bataih",
+  "report-on-time": "Teupat watèe",
+  "report-late": "Teulat",
+  "report-no-due-date": "Hana uroe bataih",
+  "report-average-days-late": "Rata-rata uroe teulat",
   "report-share": "Bagian %"
 }

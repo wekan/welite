@@ -3233,5 +3233,10 @@
   "report-net": "Glan",
   "board-view-throughput-run": "Cairt rith tréchuir",
   "report-median": "Airmheán",
+  "board-view-due-date-performance": "Feidhmíocht spriocdháta",
+  "report-on-time": "In am",
+  "report-late": "Déanach",
+  "report-no-due-date": "Gan spriocdháta",
+  "report-average-days-late": "Meánlaethanta déanach",
   "report-share": "Sciar %"
 }

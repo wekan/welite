@@ -3233,5 +3233,10 @@
   "report-net": "Разница",
   "board-view-throughput-run": "Диаграмма пропускной способности по времени",
   "report-median": "Медиана",
+  "board-view-due-date-performance": "Соблюдение сроков",
+  "report-on-time": "В срок",
+  "report-late": "С опозданием",
+  "report-no-due-date": "Без срока",
+  "report-average-days-late": "Среднее опоздание (дней)",
   "report-share": "Доля, %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "naQ",
   "board-view-throughput-run": "chenmoHmeH mI' poH",
   "report-median": "botlh mI'",
+  "board-view-due-date-performance": "qaSmeH jaj Qap",
+  "report-on-time": "poHDaq",
+  "report-late": "tlhoy' 'eb",
+  "report-no-due-date": "qaSmeH jaj Hutlh",
+  "report-average-days-late": "motlh jajmey tlhoy' 'eb",
   "report-share": "'ay' %"
 }

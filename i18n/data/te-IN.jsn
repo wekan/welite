@@ -3220,5 +3220,10 @@
   "report-net": "నికరం",
   "board-view-throughput-run": "కాలక్రమ థ్రూపుట్ చార్ట్",
   "report-median": "మధ్యగతం",
+  "board-view-due-date-performance": "గడువు తేదీ పనితీరు",
+  "report-on-time": "సమయానికి",
+  "report-late": "ఆలస్యం",
+  "report-no-due-date": "గడువు తేదీ లేదు",
+  "report-average-days-late": "సగటు ఆలస్య రోజులు",
   "report-share": "వాటా %"
 }

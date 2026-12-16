@@ -3233,5 +3233,10 @@
   "report-net": "Garbia",
   "board-view-throughput-run": "Errendimenduaren denbora-grafikoa",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Epemugak betetzea",
+  "report-on-time": "Garaiz",
+  "report-late": "Berandu",
+  "report-no-due-date": "Epemugarik ez",
+  "report-average-days-late": "Batez besteko atzerapen egunak",
   "report-share": "Zatia %"
 }

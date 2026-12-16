@@ -3233,5 +3233,10 @@
   "report-net": "Sof",
   "board-view-throughput-run": "Vaqt boʻyicha oʻtkazuvchanlik diagrammasi",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Muddatlarga rioya",
+  "report-on-time": "Oʻz vaqtida",
+  "report-late": "Kechikkan",
+  "report-no-due-date": "Muddatsiz",
+  "report-average-days-late": "Oʻrtacha kechikish (kunlar)",
   "report-share": "Ulush %"
 }

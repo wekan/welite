@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Läpivientikaavio",
   "report-median": "Mediaani",
+  "board-view-due-date-performance": "Eräpäivien pitävyys",
+  "report-on-time": "Ajallaan",
+  "report-late": "Myöhässä",
+  "report-no-due-date": "Ei eräpäivää",
+  "report-average-days-late": "Keskimäärin päiviä myöhässä",
   "report-share": "Osuus %"
 }

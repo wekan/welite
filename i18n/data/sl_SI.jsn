@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Diagram pretočnosti skozi čas",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Spoštovanje rokov",
+  "report-on-time": "Pravočasno",
+  "report-late": "Zamuda",
+  "report-no-due-date": "Brez roka",
+  "report-average-days-late": "Povprečna zamuda (dnevi)",
   "report-share": "Delež %"
 }

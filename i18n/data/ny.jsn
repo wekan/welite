@@ -3233,5 +3233,10 @@
   "report-net": "Kusiyana",
   "board-view-throughput-run": "Chati ya kayendedwe ka zotulutsa",
   "report-median": "Chapakati",
+  "board-view-due-date-performance": "Kukwaniritsa tsiku lomaliza",
+  "report-on-time": "Pa nthawi",
+  "report-late": "Mochedwa",
+  "report-no-due-date": "Palibe tsiku lomaliza",
+  "report-average-days-late": "Masiku ochedwa apakati",
   "report-share": "Gawo %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "ਸ਼ੁੱਧ",
   "board-view-throughput-run": "ਥ੍ਰੂਪੁੱਟ ਰਨ ਚਾਰਟ",
   "report-median": "ਮੱਧਕ",
+  "board-view-due-date-performance": "ਅਦਾਇਗੀ ਤਾਰੀਖ ਪ੍ਰਦਰਸ਼ਨ",
+  "report-on-time": "ਸਮੇਂ ਸਿਰ",
+  "report-late": "ਦੇਰੀ ਨਾਲ",
+  "report-no-due-date": "ਕੋਈ ਅਦਾਇਗੀ ਤਾਰੀਖ ਨਹੀਂ",
+  "report-average-days-late": "ਔਸਤ ਦੇਰੀ ਦੇ ਦਿਨ",
   "report-share": "ਹਿੱਸਾ %"
 }

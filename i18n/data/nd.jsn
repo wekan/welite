@@ -3233,5 +3233,10 @@
   "report-net": "Umehluko",
   "board-view-throughput-run": "Ishadi lokuqhubeka komkhiqizo",
   "report-median": "Okuphakathi",
+  "board-view-due-date-performance": "Ukuhlonipha ilanga lokucina",
+  "report-on-time": "Ngesikhathi",
+  "report-late": "Kephuzile",
+  "report-no-due-date": "Akulalanga lokucina",
+  "report-average-days-late": "Izinsuku zokuphuza ezilinganisiweyo",
   "report-share": "Isabelo %"
 }

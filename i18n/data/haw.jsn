@@ -3256,5 +3256,10 @@
   "report-net": "Koena maʻemaʻe",
   "board-view-throughput-run": "Kiʻi holo hana",
   "report-median": "Waena",
+  "board-view-due-date-performance": "Hoʻokō lā palena",
+  "report-on-time": "I ka manawa",
+  "report-late": "Lohi",
+  "report-no-due-date": "ʻAʻohe lā palena",
+  "report-average-days-late": "Awelika lā lohi",
   "report-share": "Māhele %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Piviusoq",
   "board-view-throughput-run": "Suliaqartitsinermi ingerlanerata nassuiaataa",
   "report-median": "Akunnattoq",
+  "board-view-due-date-performance": "Killiliussap ulluata eqquutsinneqarnera",
+  "report-on-time": "Piffissaq eqqorlugu",
+  "report-late": "Kingusinaartoq",
+  "report-no-due-date": "Killiliussaq ulloqanngitsoq",
+  "report-average-days-late": "Ullut kingusinaarfiit agguaqatigiissitat",
   "report-share": "Ilaa %"
 }

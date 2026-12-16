@@ -3233,5 +3233,10 @@
   "report-net": "Laaɓɗo",
   "board-view-throughput-run": "Nataal cuɓal e saanga",
   "report-median": "Hakkundeewal",
+  "board-view-due-date-performance": "Golle Ñalnde sakket",
+  "report-on-time": "E saanga",
+  "report-late": "Leeltii",
+  "report-no-due-date": "Alaa ñalnde sakket",
+  "report-average-days-late": "Ñalɗi leeltagol hakkunde",
   "report-share": "Geɗal %"
 }

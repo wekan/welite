@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Tsart han natapos nga buruhaton ha paglabay han panahon",
   "report-median": "Median nga bili",
+  "board-view-due-date-performance": "Pagtuman han takdang petsa",
+  "report-on-time": "Ha oras",
+  "report-late": "Ulahi",
+  "report-no-due-date": "Waray takdang petsa",
+  "report-average-days-late": "Kasagaran nga adlaw han pagkaulahi",
   "report-share": "Bahin %"
 }

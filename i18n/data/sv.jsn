@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Genomströmning över tid",
   "report-median": "Medianvärde",
+  "board-view-due-date-performance": "Efterlevnad av förfallodatum",
+  "report-on-time": "I tid",
+  "report-late": "Försenad",
+  "report-no-due-date": "Inget förfallodatum",
+  "report-average-days-late": "Genomsnittlig försening (dagar)",
   "report-share": "Andel %"
 }

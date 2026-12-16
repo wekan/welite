@@ -3233,5 +3233,10 @@
   "report-net": "خالص",
   "board-view-throughput-run": "تھرو پٹ رن چارٹ",
   "report-median": "وسطانیہ",
+  "board-view-due-date-performance": "آخری تٲریٖخ کارکردگی",
+  "report-on-time": "وقتس پیٹھ",
+  "report-late": "ژیر",
+  "report-no-due-date": "کانٛہہ آخری تٲریٖخ نہٕ",
+  "report-average-days-late": "اوسط ژیرِ دۄہ",
   "report-share": "حصہٕ %"
 }

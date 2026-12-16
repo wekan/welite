@@ -3233,5 +3233,10 @@
   "report-net": "Nea ɛkae pɛpɛɛpɛ",
   "board-view-throughput-run": "Nnwuma pii nkɔso mfonini",
   "report-median": "Mfinimfini",
+  "board-view-due-date-performance": "Da a ɛtwa toɔ ho dwumadi",
+  "report-on-time": "Bere pa mu",
+  "report-late": "Akyɛ",
+  "report-no-due-date": "Da a ɛtwa toɔ biara nni hɔ",
+  "report-average-days-late": "Nna dodow a akyɛ mfinimfini",
   "report-share": "Kyɛfa %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Gwahaniaeth",
   "board-view-throughput-run": "Siart rhediad trwybwn",
   "report-median": "Canolrif",
+  "board-view-due-date-performance": "Perfformiad Dyddiad Cwblhau",
+  "report-on-time": "Ar amser",
+  "report-late": "Hwyr",
+  "report-no-due-date": "Dim dyddiad cwblhau",
+  "report-average-days-late": "Dyddiau hwyr ar gyfartaledd",
   "report-share": "Cyfran %"
 }

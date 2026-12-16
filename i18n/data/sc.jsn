@@ -3233,5 +3233,10 @@
   "report-net": "Nette",
   "board-view-throughput-run": "Gràficu de rendimentu in su tempus",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Rispetu de sas datas de iscadèntzia",
+  "report-on-time": "In tempus",
+  "report-late": "In ritardu",
+  "report-no-due-date": "Chena data de iscadèntzia",
+  "report-average-days-late": "Dies de ritardu mèdios",
   "report-share": "Cuota %"
 }

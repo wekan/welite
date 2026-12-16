@@ -3233,5 +3233,10 @@
   "report-net": "নিট",
   "board-view-throughput-run": "থ্রুপুট রান চার্ট",
   "report-median": "মধ্যমা",
+  "board-view-due-date-performance": "নির্ধারিত তারিখের পারফরম্যান্স",
+  "report-on-time": "সময়মতো",
+  "report-late": "বিলম্বিত",
+  "report-no-due-date": "নির্ধারিত তারিখ নেই",
+  "report-average-days-late": "গড় বিলম্বের দিন",
   "report-share": "অংশ %"
 }

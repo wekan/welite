@@ -3233,5 +3233,10 @@
   "report-net": "ನಿವ್ವಳ",
   "board-view-throughput-run": "ಉತ್ಪಾದಕತೆ ರನ್ ಚಾರ್ಟ್",
   "report-median": "ಮಧ್ಯಮ",
+  "board-view-due-date-performance": "ಗಡುವು ದಿನಾಂಕ ಸಾಧನೆ",
+  "report-on-time": "ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ",
+  "report-late": "ತಡವಾಗಿ",
+  "report-no-due-date": "ಗಡುವು ದಿನಾಂಕವಿಲ್ಲ",
+  "report-average-days-late": "ಸರಾಸರಿ ತಡವಾದ ದಿನಗಳು",
   "report-share": "ಪಾಲು %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Klinik",
   "board-view-throughput-run": "Bilüd pladüla ma tim",
   "report-median": "Zänod",
+  "board-view-due-date-performance": "Kipäd tüpas",
+  "report-on-time": "Ün tim",
+  "report-late": "Latik",
+  "report-no-due-date": "Tüp nonik",
+  "report-average-days-late": "Dels latik zäneddik",
   "report-share": "Dil %"
 }

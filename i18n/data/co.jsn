@@ -3233,5 +3233,10 @@
   "report-net": "Nettu",
   "board-view-throughput-run": "Graficu di rendimentu in u tempu",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Rispettu di a data di scadenza",
+  "report-on-time": "À tempu",
+  "report-late": "In ritardu",
+  "report-no-due-date": "Senza data di scadenza",
+  "report-average-days-late": "Ghjorni di ritardu in media",
   "report-share": "Parte %"
 }

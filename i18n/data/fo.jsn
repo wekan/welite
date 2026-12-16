@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Frambingslinjurit",
   "report-median": "Miðgildi",
+  "board-view-due-date-performance": "Freistarhald",
+  "report-on-time": "Til tíðar",
+  "report-late": "Seint",
+  "report-no-due-date": "Eingin freist",
+  "report-average-days-late": "Miðal dagar seint",
   "report-share": "Partur %"
 }

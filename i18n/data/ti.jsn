@@ -3233,5 +3233,10 @@
   "report-net": "ንጹህ",
   "board-view-throughput-run": "ናይ ምህርታውነት ቻርት ብግዜ",
   "report-median": "ማእከላይ",
+  "board-view-due-date-performance": "ኣፈጻጽማ መወዳእታ ዕለት",
+  "report-on-time": "ብግዜኡ",
+  "report-late": "ዝደንጎየ",
+  "report-no-due-date": "መወዳእታ ዕለት የብሉን",
+  "report-average-days-late": "ማእከላይ መዓልታት ምድንጓይ",
   "report-share": "ብጽሒት %"
 }

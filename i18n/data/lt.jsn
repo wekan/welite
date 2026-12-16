@@ -3233,5 +3233,10 @@
   "report-net": "Grynasis",
   "board-view-throughput-run": "Pralaidumo eigos diagrama",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Terminų laikymasis",
+  "report-on-time": "Laiku",
+  "report-late": "Vėluoja",
+  "report-no-due-date": "Be termino",
+  "report-average-days-late": "Vidutiniškai dienų vėlavimo",
   "report-share": "Dalis %"
 }

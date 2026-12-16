@@ -3233,5 +3233,10 @@
   "report-net": "Tōtika",
   "board-view-throughput-run": "Kauwhata rere putanga",
   "report-median": "Waenga",
+  "board-view-due-date-performance": "Tutukitanga rā tika",
+  "report-on-time": "I te wā",
+  "report-late": "Tōmuri",
+  "report-no-due-date": "Kāore he rā tika",
+  "report-average-days-late": "Rā tōmuri toharite",
   "report-share": "Wāhanga %"
 }

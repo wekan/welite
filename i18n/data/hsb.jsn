@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Běžny diagram wukonosće",
   "report-median": "Srjedźna hódnota",
+  "board-view-due-date-performance": "Dodźerženje terminow",
+  "report-on-time": "Načasnje",
+  "report-late": "Zapozdźene",
+  "report-no-due-date": "Žadyn termin dospěća",
+  "report-average-days-late": "Přerězne dny zapozdźenja",
   "report-share": "Podźěl %"
 }

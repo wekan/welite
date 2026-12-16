@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Gennemløbskurve",
   "report-median": "Medianværdi",
+  "board-view-due-date-performance": "Overholdelse af forfaldsdato",
+  "report-on-time": "Til tiden",
+  "report-late": "For sent",
+  "report-no-due-date": "Ingen forfaldsdato",
+  "report-average-days-late": "Gennemsnitlige dage for sent",
   "report-share": "Andel %"
 }

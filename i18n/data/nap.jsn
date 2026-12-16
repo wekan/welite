@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Grafico 'e ll'andamento d'o rendimento",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Rispetto d'e scadenze",
+  "report-on-time": "'A tiempo",
+  "report-late": "'N ritardo",
+  "report-no-due-date": "Nisciuna scadenza",
+  "report-average-days-late": "Mmedia 'e juorne 'e ritardo",
   "report-share": "Quota %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Deurset-lopgrafiek",
   "report-median": "Mediaan",
+  "board-view-due-date-performance": "Sperdatum-prestasie",
+  "report-on-time": "Betyds",
+  "report-late": "Laat",
+  "report-no-due-date": "Geen sperdatum",
+  "report-average-days-late": "Gemiddelde dae laat",
   "report-share": "Aandeel %"
 }

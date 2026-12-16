@@ -3233,5 +3233,10 @@
   "report-net": "សុទ្ធ",
   "board-view-throughput-run": "តារាងដំណើរការទិន្នផល",
   "report-median": "មធ្យមភាគកណ្ដាល",
+  "board-view-due-date-performance": "ការអនុវត្តកាលបរិច្ឆេទផុតកំណត់",
+  "report-on-time": "ទាន់ពេល",
+  "report-late": "យឺត",
+  "report-no-due-date": "គ្មានកាលបរិច្ឆេទផុតកំណត់",
+  "report-average-days-late": "ចំនួនថ្ងៃយឺតជាមធ្យម",
   "report-share": "ចំណែក %"
 }

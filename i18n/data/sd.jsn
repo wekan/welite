@@ -3233,5 +3233,10 @@
   "report-net": "خالص",
   "board-view-throughput-run": "پيداواريت جو وقتي چارٽ",
   "report-median": "وچين",
+  "board-view-due-date-performance": "آخري تاريخ جي ڪارڪردگي",
+  "report-on-time": "وقت تي",
+  "report-late": "دير سان",
+  "report-no-due-date": "آخري تاريخ ناهي",
+  "report-average-days-late": "سراسري دير جا ڏينهن",
   "report-share": "حصو %"
 }

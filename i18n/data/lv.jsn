@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Caurlaidības gaitas diagramma",
   "report-median": "Mediāna",
+  "board-view-due-date-performance": "Termiņu ievērošana",
+  "report-on-time": "Laikā",
+  "report-late": "Kavēts",
+  "report-no-due-date": "Nav termiņa",
+  "report-average-days-late": "Vidēji kavētās dienas",
   "report-share": "Daļa %"
 }

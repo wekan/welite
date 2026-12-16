@@ -3233,5 +3233,10 @@
   "report-net": "Ch'uya",
   "board-view-throughput-run": "Ruway puriy rikuchiy",
   "report-median": "Chawpi",
+  "board-view-due-date-performance": "Tukuy pacha hunt'ay",
+  "report-on-time": "Pachanpi",
+  "report-late": "Qhipa",
+  "report-no-due-date": "Mana tukuy pachayuq",
+  "report-average-days-late": "Chawpi qhipa p'unchawkuna",
   "report-share": "Rak'i %"
 }

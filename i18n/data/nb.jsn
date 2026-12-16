@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Gjennomstrømningsforløp",
   "report-median": "Medianverdi",
+  "board-view-due-date-performance": "Overholdelse av forfallsdato",
+  "report-on-time": "I tide",
+  "report-late": "Forsinket",
+  "report-no-due-date": "Ingen forfallsdato",
+  "report-average-days-late": "Gjennomsnittlig antall dager forsinket",
   "report-share": "Andel %"
 }

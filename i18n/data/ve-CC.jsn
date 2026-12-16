@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Gràfego de produtività inte'l tenpo",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Rispeto de łe date de scadensa",
+  "report-on-time": "In tenpo",
+  "report-late": "In ritardo",
+  "report-no-due-date": "Sensa data de scadensa",
+  "report-average-days-late": "Zorni de ritardo medi",
   "report-share": "Parte %"
 }

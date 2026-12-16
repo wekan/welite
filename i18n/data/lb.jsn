@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Duerchsatz-Verlafsdiagramm",
   "report-median": "Medianwäert",
+  "board-view-due-date-performance": "Ahale vun de Fällegkeetsdatumen",
+  "report-on-time": "Pünktlech",
+  "report-late": "Ze spéit",
+  "report-no-due-date": "Kee Fällegkeetsdatum",
+  "report-average-days-late": "Duerchschnëttlech Deeg ze spéit",
   "report-share": "Undeel %"
 }

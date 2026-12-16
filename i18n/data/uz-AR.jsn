@@ -3233,5 +3233,10 @@
   "report-net": "سوف",
   "board-view-throughput-run": "وقت بۉیچه توگللنگن ایشلر گرافیگی",
   "report-median": "مدیانه",
+  "board-view-due-date-performance": "مدتلرگه رعایه",
+  "report-on-time": "ۉز وقتیده",
+  "report-late": "کیچیککن",
+  "report-no-due-date": "مدتسیز",
+  "report-average-days-late": "اورته‌چه کیچیکیش (کونلر)",
   "report-share": "اولوش %"
 }

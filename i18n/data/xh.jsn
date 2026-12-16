@@ -3233,5 +3233,10 @@
   "report-net": "Umahluko",
   "board-view-throughput-run": "Itshati yemveliso ngokuhamba kwexesha",
   "report-median": "Isiqingatha",
+  "board-view-due-date-performance": "Ukugcinwa kwemihla yokugqibela",
+  "report-on-time": "Ngexesha",
+  "report-late": "Emva kwexesha",
+  "report-no-due-date": "Akukho mhla wokugqibela",
+  "report-average-days-late": "Iintsuku eziphakathi zokulibaziseka",
   "report-share": "Isabelo %"
 }

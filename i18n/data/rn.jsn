@@ -3233,5 +3233,10 @@
   "report-net": "Igisigaye",
   "board-view-throughput-run": "Igishushanyo c'urugendo rw'umusaruro",
   "report-median": "Hagati",
+  "board-view-due-date-performance": "Kwubahiriza itariki ntarengwa",
+  "report-on-time": "Ku gihe",
+  "report-late": "Vyatinze",
+  "report-no-due-date": "Nta tariki ntarengwa",
+  "report-average-days-late": "Iminsi mpuzandengo yo gutinda",
   "report-share": "Umugabane %"
 }

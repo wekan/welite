@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Bargoleavttu áigediagrámma",
   "report-median": "Mediána",
+  "board-view-due-date-performance": "Áigemeriid čuovvun",
+  "report-on-time": "Áiggis",
+  "report-late": "Maŋŋonan",
+  "report-no-due-date": "Ii áigemearri",
+  "report-average-days-late": "Gaskamearálaš maŋŋoneapmi (beaivvit)",
   "report-share": "Oassi %"
 }

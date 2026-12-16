@@ -3233,5 +3233,10 @@
   "report-net": "အသားတင်",
   "board-view-throughput-run": "ထုတ်လုပ်နှုန်း လည်ပတ်ဇယား",
   "report-median": "အလယ်ကိန်း",
+  "board-view-due-date-performance": "သတ်မှတ်ရက် စွမ်းဆောင်ရည်",
+  "report-on-time": "အချိန်မီ",
+  "report-late": "နောက်ကျ",
+  "report-no-due-date": "သတ်မှတ်ရက် မရှိ",
+  "report-average-days-late": "ပျမ်းမျှ နောက်ကျရက်",
   "report-share": "ဝေစု %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Dina",
   "board-view-throughput-run": "Itaba ni cakacaka ena gauna",
   "report-median": "Loma",
+  "board-view-due-date-performance": "Cakacaka ni Siga ni iotioti",
+  "report-on-time": "Ena gauna",
+  "report-late": "Bera",
+  "report-no-due-date": "Sega na siga ni iotioti",
+  "report-average-days-late": "Siga bera ni loma",
   "report-share": "Tiki %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Glan",
   "board-view-throughput-run": "Grafik live embann",
   "report-median": "Kreiztenn",
+  "board-view-due-date-performance": "Doujañ an deiziadoù termen",
+  "report-on-time": "E pred",
+  "report-late": "Diwezhat",
+  "report-no-due-date": "Deiziad termen ebet",
+  "report-average-days-late": "Keidenn an devezhioù dale",
   "report-share": "Lodenn %"
 }

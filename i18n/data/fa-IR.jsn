@@ -3233,5 +3233,10 @@
   "report-net": "خالص",
   "board-view-throughput-run": "نمودار روند توان عملیاتی",
   "report-median": "میانه",
+  "board-view-due-date-performance": "عملکرد تاریخ اجرا",
+  "report-on-time": "به‌موقع",
+  "report-late": "با تأخیر",
+  "report-no-due-date": "بدون تاریخ اجرا",
+  "report-average-days-late": "میانگین روزهای تأخیر",
   "report-share": "سهم %"
 }

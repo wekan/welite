@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Läbilaske ajadiagramm",
   "report-median": "Mediaan",
+  "board-view-due-date-performance": "Tähtaegadest kinnipidamine",
+  "report-on-time": "Õigeaegselt",
+  "report-late": "Hilinenud",
+  "report-no-due-date": "Tähtaeg puudub",
+  "report-average-days-late": "Keskmine hilinemine (päevad)",
   "report-share": "Osakaal %"
 }

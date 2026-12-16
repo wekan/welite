@@ -3233,5 +3233,10 @@
   "report-net": "נעטאָ",
   "board-view-throughput-run": "פּראָדוקטיוויטעט־גראַפֿיק איבער צײַט",
   "report-median": "מעדיאַן",
+  "board-view-due-date-performance": "פֿעליק־טאָג אויספֿירונג",
+  "report-on-time": "אין צײַט",
+  "report-late": "שפּעט",
+  "report-no-due-date": "קיין פֿעליק טאָג",
+  "report-average-days-late": "דורכשניטלעכע טעג שפּעט",
   "report-share": "חלק %"
 }

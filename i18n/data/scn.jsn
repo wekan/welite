@@ -3233,5 +3233,10 @@
   "report-net": "Nettu",
   "board-view-throughput-run": "Gràficu di rennimentu ntô tempu",
   "report-median": "Midiana",
+  "board-view-due-date-performance": "Rispettu dî dati di scadenza",
+  "report-on-time": "N tempu",
+  "report-late": "N ritardu",
+  "report-no-due-date": "Senza data dâ scadenza",
+  "report-average-days-late": "Jorna di ritardu medi",
   "report-share": "Parti %"
 }

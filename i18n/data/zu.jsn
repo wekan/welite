@@ -3233,5 +3233,10 @@
   "report-net": "Umehluko",
   "board-view-throughput-run": "Ishadi lomkhiqizo ngokuhamba kwesikhathi",
   "report-median": "Okuphakathi",
+  "board-view-due-date-performance": "Ukusebenza kosuku olumisiwe",
+  "report-on-time": "Ngesikhathi",
+  "report-late": "Sekwephuzile",
+  "report-no-due-date": "Alukho usuku olumisiwe",
+  "report-average-days-late": "Izinsuku ezimaphakathi zokwephuza",
   "report-share": "Isabelo %"
 }

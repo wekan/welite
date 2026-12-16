@@ -3233,5 +3233,10 @@
   "report-net": "Net",
   "board-view-throughput-run": "Throughput Run Chart",
   "report-median": "Median",
+  "board-view-due-date-performance": "Due Date Performance",
+  "report-on-time": "On time",
+  "report-late": "Late",
+  "report-no-due-date": "No due date",
+  "report-average-days-late": "Average days late",
   "report-share": "Share %"
 }

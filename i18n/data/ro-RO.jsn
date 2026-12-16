@@ -3233,5 +3233,10 @@
   "report-net": "Valoare netă",
   "board-view-throughput-run": "Diagramă de evoluție a debitului",
   "report-median": "Mediană",
+  "board-view-due-date-performance": "Respectarea termenelor",
+  "report-on-time": "La timp",
+  "report-late": "Întârziate",
+  "report-no-due-date": "Fără termen",
+  "report-average-days-late": "Media zilelor de întârziere",
   "report-share": "Pondere %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Resik",
   "board-view-throughput-run": "Grafik Lakune Throughput",
   "report-median": "Nilai tengah",
+  "board-view-due-date-performance": "Kinerja Tanggal Wates",
+  "report-on-time": "Pas wektune",
+  "report-late": "Telat",
+  "report-no-due-date": "Ora ana tanggal wates",
+  "report-average-days-late": "Rata-rata dina telat",
   "report-share": "Bagean %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "Netîce",
   "board-view-throughput-run": "Nexşeya rêveçûna tîrbûnê",
   "report-median": "Medyan",
+  "board-view-due-date-performance": "Performansa dîroka dawî",
+  "report-on-time": "Di wextê de",
+  "report-late": "Dereng",
+  "report-no-due-date": "Dîroka dawî tune",
+  "report-average-days-late": "Rojên derengiyê yên navîn",
   "report-share": "Par %"
 }

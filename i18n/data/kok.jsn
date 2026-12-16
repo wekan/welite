@@ -3233,5 +3233,10 @@
   "report-net": "निव्वळ",
   "board-view-throughput-run": "थ्रूपुट रन चार्ट",
   "report-median": "मध्यक",
+  "board-view-due-date-performance": "निमाणी तारीख कामगिरी",
+  "report-on-time": "वेळार",
+  "report-late": "उशीर",
+  "report-no-due-date": "निमाणी तारीख ना",
+  "report-average-days-late": "सरासरी उशिराचे दीस",
   "report-share": "वांटो %"
 }

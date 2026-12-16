@@ -3233,5 +3233,10 @@
   "report-net": "खुद",
   "board-view-throughput-run": "थ्रुपुट रन चार्ट",
   "report-median": "मध्यिका",
+  "board-view-due-date-performance": "अन्तिम मिति कार्यसम्पादन",
+  "report-on-time": "समयमै",
+  "report-late": "ढिला",
+  "report-no-due-date": "अन्तिम मिति छैन",
+  "report-average-days-late": "औसत ढिलाइ दिन",
   "report-share": "हिस्सा %"
 }

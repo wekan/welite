@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Grafiku i kapacitetit në kohë",
   "report-median": "Mesorja",
+  "board-view-due-date-performance": "Respektimi i afateve",
+  "report-on-time": "Në kohë",
+  "report-late": "Me vonesë",
+  "report-no-due-date": "Pa afat",
+  "report-average-days-late": "Vonesa mesatare (ditë)",
   "report-share": "Pjesa %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "الصافي",
   "board-view-throughput-run": "مبيان تشغيل الإنتاجية",
   "report-median": "الوسيط",
+  "board-view-due-date-performance": "الأداء ديال تاريخ الاستحقاق",
+  "report-on-time": "فالوقت",
+  "report-late": "معطل",
+  "report-no-due-date": "بلا تاريخ الاستحقاق",
+  "report-average-days-late": "المتوسط ديال أيام التعطال",
   "report-share": "الحصة %"
 }

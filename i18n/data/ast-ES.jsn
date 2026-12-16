@@ -3233,5 +3233,10 @@
   "report-net": "Netu",
   "board-view-throughput-run": "Gráficu de rindimientu nel tiempu",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Rindimientu de la fecha de vencimientu",
+  "report-on-time": "A tiempu",
+  "report-late": "Tarde",
+  "report-no-due-date": "Ensin fecha de vencimientu",
+  "report-average-days-late": "Media de díes de retrasu",
   "report-share": "Parte %"
 }

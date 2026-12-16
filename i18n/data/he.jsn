@@ -3233,5 +3233,10 @@
   "report-net": "נטו",
   "board-view-throughput-run": "תרשים ריצה של תפוקה",
   "report-median": "חציון",
+  "board-view-due-date-performance": "עמידה במועדי סיום",
+  "report-on-time": "בזמן",
+  "report-late": "באיחור",
+  "report-no-due-date": "ללא מועד סיום",
+  "report-average-days-late": "ממוצע ימי איחור",
   "report-share": "נתח %"
 }

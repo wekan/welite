@@ -3233,5 +3233,10 @@
   "report-net": "Geeshsha",
   "board-view-throughput-run": "Wodiyan oosuwaa chaarte",
   "report-median": "Giddu",
+  "board-view-due-date-performance": "Wurssetta gallassaa polo",
+  "report-on-time": "Wodiyan",
+  "report-late": "Gam'iis",
+  "report-no-due-date": "Wurssetta gallassi baawa",
+  "report-average-days-late": "Gam'ida gallassata giddu",
   "report-share": "Shaahuwaa %"
 }

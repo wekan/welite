@@ -3233,5 +3233,10 @@
   "report-net": "የተጣራ",
   "board-view-throughput-run": "የምርታማነት ሂደት ገበታ",
   "report-median": "መካከለኛ",
+  "board-view-due-date-performance": "የመጨረሻ ቀን አፈጻጸም",
+  "report-on-time": "በሰዓቱ",
+  "report-late": "የዘገየ",
+  "report-no-due-date": "የመጨረሻ ቀን የለም",
+  "report-average-days-late": "አማካይ የዘገዩ ቀናት",
   "report-share": "ድርሻ %"
 }

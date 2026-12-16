@@ -3233,5 +3233,10 @@
   "report-net": "Нето",
   "board-view-throughput-run": "Диаграма на пропускателната способност",
   "report-median": "Медиана",
+  "board-view-due-date-performance": "Спазване на крайните срокове",
+  "report-on-time": "Навреме",
+  "report-late": "Закъснели",
+  "report-no-due-date": "Без краен срок",
+  "report-average-days-late": "Средно дни закъснение",
   "report-share": "Дял %"
 }

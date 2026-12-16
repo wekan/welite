@@ -3233,5 +3233,10 @@
   "report-net": "Enjawulo",
   "board-view-throughput-run": "Ekipande ky'omutindo gw'okukola",
   "report-median": "Ekya wakati",
+  "board-view-due-date-performance": "Okutuukiriza olunaku olusembayo",
+  "report-on-time": "Mu budde",
+  "report-late": "Kikeerezi",
+  "report-no-due-date": "Tewali lunaku lusembayo",
+  "report-average-days-late": "Ennaku z'okukeerewa eza wakati",
   "report-share": "Omugabo %"
 }

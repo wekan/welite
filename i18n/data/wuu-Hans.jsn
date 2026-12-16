@@ -3233,5 +3233,10 @@
   "report-net": "净值",
   "board-view-throughput-run": "吞吐量运行图",
   "report-median": "中位数",
+  "board-view-due-date-performance": "到期日达成情况",
+  "report-on-time": "准时",
+  "report-late": "延误",
+  "report-no-due-date": "呒没到期日",
+  "report-average-days-late": "平均延误天数",
   "report-share": "占比 %"
 }

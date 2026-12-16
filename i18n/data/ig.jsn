@@ -3233,5 +3233,10 @@
   "report-net": "Ọnụ ọcha",
   "board-view-throughput-run": "Chaatị ọsọ mmepụta",
   "report-median": "Etiti",
+  "board-view-due-date-performance": "Arụmọrụ oge ngwụcha",
+  "report-on-time": "N'oge",
+  "report-late": "Egbu oge",
+  "report-no-due-date": "Enweghị oge ngwụcha",
+  "report-average-days-late": "Nkezi ụbọchị egbu oge",
   "report-share": "Òkè %"
 }

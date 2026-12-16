@@ -3233,5 +3233,10 @@
   "report-net": "Nettó",
   "board-view-throughput-run": "Keyrslurit afkasta",
   "report-median": "Miðgildi",
+  "board-view-due-date-performance": "Frammistaða skiladaga",
+  "report-on-time": "Á tíma",
+  "report-late": "Seint",
+  "report-no-due-date": "Enginn skiladagur",
+  "report-average-days-late": "Meðaldagar of seint",
   "report-share": "Hlutdeild %"
 }

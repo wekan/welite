@@ -3233,5 +3233,10 @@
   "report-net": "خالص",
   "board-view-throughput-run": "د تولید د بهیر چارټ",
   "report-median": "منځنی",
+  "board-view-due-date-performance": "د پای نېټې ترسره کول",
+  "report-on-time": "په وخت",
+  "report-late": "ناوخته",
+  "report-no-due-date": "د پای نېټه نشته",
+  "report-average-days-late": "د ځنډ منځنۍ ورځې",
   "report-share": "برخه %"
 }

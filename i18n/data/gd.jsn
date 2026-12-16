@@ -3233,5 +3233,10 @@
   "report-net": "Glan",
   "board-view-throughput-run": "Clàr ruith cinneasachd",
   "report-median": "Meadhan",
+  "board-view-due-date-performance": "Coileanadh ceann-là crìche",
+  "report-on-time": "Ann an àm",
+  "report-late": "Fadalach",
+  "report-no-due-date": "Gun cheann-là crìche",
+  "report-average-days-late": "Làithean fadalach gu cuibheasach",
   "report-share": "Cuibhreann %"
 }

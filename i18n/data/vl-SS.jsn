@@ -3233,5 +3233,10 @@
   "report-net": "Netto",
   "board-view-throughput-run": "Doorvoer in de tijd",
   "report-median": "Mediaan",
+  "board-view-due-date-performance": "Prestaties op vervaldatum",
+  "report-on-time": "Op tijd",
+  "report-late": "Te laat",
+  "report-no-due-date": "Geen vervaldatum",
+  "report-average-days-late": "Gemiddeld aantal dagen te laat",
   "report-share": "Aandeel %"
 }

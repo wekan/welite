@@ -3233,5 +3233,10 @@
   "report-net": "Diferentsã",
   "board-view-throughput-run": "Grafic di randament tu chiro",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Pirformantsa a datãljei di scadentsã",
+  "report-on-time": "Tu chiro",
+  "report-late": "Amãnat",
+  "report-no-due-date": "Fãrã datã di scadentsã",
+  "report-average-days-late": "Dzãli di amãnari di mesi",
   "report-share": "Parti %"
 }

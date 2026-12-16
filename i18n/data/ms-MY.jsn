@@ -3233,5 +3233,10 @@
   "report-net": "Bersih",
   "board-view-throughput-run": "Carta Larian Truput",
   "report-median": "Nilai tengah",
+  "board-view-due-date-performance": "Prestasi Tarikh Akhir",
+  "report-on-time": "Tepat masa",
+  "report-late": "Lewat",
+  "report-no-due-date": "Tiada tarikh akhir",
+  "report-average-days-late": "Purata hari lewat",
   "report-share": "Bahagian %"
 }

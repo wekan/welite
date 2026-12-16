@@ -3233,5 +3233,10 @@
   "report-net": "Ròng",
   "board-view-throughput-run": "Biểu đồ thông lượng theo thời gian",
   "report-median": "Trung vị",
+  "board-view-due-date-performance": "Hiệu suất ngày đến hạn",
+  "report-on-time": "Đúng hạn",
+  "report-late": "Trễ hạn",
+  "report-no-due-date": "Không có ngày đến hạn",
+  "report-average-days-late": "Số ngày trễ trung bình",
   "report-share": "Tỷ lệ %"
 }

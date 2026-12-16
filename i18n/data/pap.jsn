@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Gráfiko di desaroyo di produktividat",
   "report-median": "Mediana",
+  "board-view-due-date-performance": "Kumplimentu di fecha limite",
+  "report-on-time": "Na tempu",
+  "report-late": "Laat",
+  "report-no-due-date": "Sin fecha limite",
+  "report-average-days-late": "Promedio di dia laat",
   "report-share": "Porshon %"
 }

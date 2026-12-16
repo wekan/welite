@@ -3233,5 +3233,10 @@
   "report-net": "Զուտ",
   "board-view-throughput-run": "Թողունակության ընթացքի գծապատկեր",
   "report-median": "Մեդիան",
+  "board-view-due-date-performance": "Վերջնաժամկետների կատարում",
+  "report-on-time": "Ժամանակին",
+  "report-late": "Ուշացած",
+  "report-no-due-date": "Վերջնաժամկետ չկա",
+  "report-average-days-late": "Ուշացման միջին օրեր",
   "report-share": "Բաժին %"
 }

@@ -3233,5 +3233,10 @@
   "report-net": "അറ്റം",
   "board-view-throughput-run": "ത്രൂപുട്ട് റൺ ചാർട്ട്",
   "report-median": "മധ്യാങ്കം",
+  "board-view-due-date-performance": "അവസാന തീയതി പ്രകടനം",
+  "report-on-time": "സമയത്ത്",
+  "report-late": "വൈകി",
+  "report-no-due-date": "അവസാന തീയതിയില്ല",
+  "report-average-days-late": "ശരാശരി വൈകിയ ദിവസങ്ങൾ",
   "report-share": "പങ്ക് %"
 }

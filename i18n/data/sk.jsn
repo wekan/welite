@@ -3233,5 +3233,10 @@
   "report-net": "Rozdiel",
   "board-view-throughput-run": "Graf priepustnosti v čase",
   "report-median": "Medián",
+  "board-view-due-date-performance": "Dodržiavanie termínov",
+  "report-on-time": "Načas",
+  "report-late": "Oneskorené",
+  "report-no-due-date": "Bez termínu",
+  "report-average-days-late": "Priemerné oneskorenie (dni)",
   "report-share": "Podiel %"
 }

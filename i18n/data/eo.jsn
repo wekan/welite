@@ -3233,5 +3233,10 @@
   "report-net": "Neta",
   "board-view-throughput-run": "Trapasa kurbo",
   "report-median": "Mediano",
+  "board-view-due-date-performance": "Plenumo de limdatoj",
+  "report-on-time": "Ĝustatempe",
+  "report-late": "Malfrue",
+  "report-no-due-date": "Sen limdato",
+  "report-average-days-late": "Mezaj tagoj de malfruo",
   "report-share": "Parto %"
 }

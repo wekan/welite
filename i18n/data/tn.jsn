@@ -3233,5 +3233,10 @@
   "report-net": "Pharologano",
   "board-view-throughput-run": "Setshwantsho sa tlhagiso ka nako",
   "report-median": "Magareng",
+  "board-view-due-date-performance": "Go tshegetsa matlha a bofelo",
+  "report-on-time": "Ka nako",
+  "report-late": "E diegile",
+  "report-no-due-date": "Ga go na letlha la bofelo",
+  "report-average-days-late": "Palogare ya malatsi a go diega",
   "report-share": "Seabe %"
 }

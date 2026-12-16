@@ -3233,5 +3233,10 @@
   "report-net": "Glen",
   "board-view-throughput-run": "Claare roie cur-magh",
   "report-median": "Mean",
+  "board-view-due-date-performance": "Jannoo traa jerrinagh",
+  "report-on-time": "Ayns traa",
+  "report-late": "Anmagh",
+  "report-no-due-date": "Gyn traa jerrinagh",
+  "report-average-days-late": "Laaghyn anmagh er y vean",
   "report-share": "Ayrn %"
 }

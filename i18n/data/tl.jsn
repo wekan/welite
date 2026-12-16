@@ -3233,5 +3233,10 @@
   "report-net": "Neto",
   "board-view-throughput-run": "Tsart ng Throughput sa Paglipas ng Panahon",
   "report-median": "Panggitna",
+  "board-view-due-date-performance": "Pagganap sa Takdang Petsa",
+  "report-on-time": "Nasa oras",
+  "report-late": "Huli",
+  "report-no-due-date": "Walang takdang petsa",
+  "report-average-days-late": "Karaniwang araw ng pagkahuli",
   "report-share": "Bahagi %"
 }

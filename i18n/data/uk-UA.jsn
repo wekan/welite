@@ -3233,5 +3233,10 @@
   "report-net": "Різниця",
   "board-view-throughput-run": "Діаграма пропускної здатності в часі",
   "report-median": "Медіана",
+  "board-view-due-date-performance": "Дотримання термінів",
+  "report-on-time": "Вчасно",
+  "report-late": "Із запізненням",
+  "report-no-due-date": "Без терміну",
+  "report-average-days-late": "Середнє запізнення (днів)",
   "report-share": "Частка %"
 }
