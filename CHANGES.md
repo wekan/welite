@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include card link expansion and a labeled card footer. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines card link and footer labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/668da7e957ec82b545d1a9b0f7cab6ecb5466df5). [Change](https://github.com/wekan/welite/commit/fc681a6045e4c925a099eb5b82668131c242ab1f).
+
 - Rules email compares the rendered Scrum details again before queuing, including the reference names and visible fields for the source and linking cards. The shared WebKit source-card and linked-board tests passed. [Change](https://github.com/wekan/welite/commit/e486a07e1221a020961a802b7d073730d373b1b8).
 
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card Scrum visibility labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/745c1a0070c7348fb09f999714c63167d8906b34).
