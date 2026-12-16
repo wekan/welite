@@ -86,6 +86,8 @@ with tempfile.TemporaryDirectory(prefix='wlroots-',dir=os.environ['TMPDIR']) as 
                     assert result.returncode==0,result.stderr
                     return result.stdout.strip() if mode!='query' else json.loads(result.stdout)
                 assert sql(mode='install')=='ok'
+                reset_plan=sql("EXPLAIN QUERY PLAN SELECT id FROM checklists WHERE resetInterval IN ('daily','weekly','monthly');")
+                assert any('_wl_checklists_reset' in row[-1] for row in reset_plan),reset_plan
                 assert sql("SELECT title,createdAt FROM boards WHERE id='board';")==[['Original','2026-11-16T12:34:56.789Z']]
                 assert sql("UPDATE boards SET title='Welite 日本語',archived=1 WHERE id='board';",'exec')=='ok'
                 board=client.find('boards','board')[0]

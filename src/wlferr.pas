@@ -259,6 +259,9 @@ begin
         end;
         Sql:=Sql+Body+',NULL AS _wl_source FROM '+Ident(TableName)+'; ';
       finally FreeAndNil(Roots);end;
+      if ViewName='checklists' then
+        Sql:=Sql+'CREATE INDEX IF NOT EXISTS '+Ident('_wl_checklists_reset')+' ON '+Ident(TableName)+
+          '('+Expr('resetInterval')+','+Expr('_id')+'); ';
       Sql:=Sql+'CREATE INDEX IF NOT EXISTS '+Ident('_wl_'+ViewName+'_id')+' ON '+Ident(TableName)+'('+Expr('_id')+'); '+
         'CREATE TRIGGER '+Ident('_wl_'+ViewName+'_i')+' INSTEAD OF INSERT ON '+Ident(ViewName)+' BEGIN '+
         ReferenceChecks(Model,'wl_model(COALESCE(NEW._wl_source,''''),json_object('+Columns+'),'+Q(Spec)+',''insert'')',Tables)+
