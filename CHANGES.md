@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit test verified that Control Chart drops the oldest sample when the sixth card completes and reports the rolling mean and population standard deviation for the five remaining samples. [Shared test](https://github.com/wekan/weddy/commit/0acb2d7a1cd00ee45164fbc162e3e2a49cae8c91).
+
 - Control Chart shows cycle time with a rolling mean and population standard deviation over up to five completed cards, with PDF and Excel downloads. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/welite/commit/bd0332c0c503095f9b9c8be7e8d89bfd42bd3664). [Shared test](https://github.com/wekan/weddy/commit/7e33434c0362474b927bd6580b280401bbb10280).
 
 - Lead Time and Cycle Time show completed cards and their durations in days, with PDF and Excel downloads. The shared macOS WebKit test verified the creation and start date calculations in both apps. [Change](https://github.com/wekan/welite/commit/bb2cd8497cafc63933bd91e1f8d5b631e9555835). [Shared test](https://github.com/wekan/weddy/commit/ca8ca11bb3dfa69ec13bb40de3f0128d277a3180).
