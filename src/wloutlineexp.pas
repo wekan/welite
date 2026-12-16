@@ -2392,10 +2392,10 @@ function RedmineBoard(Board:TJSONObject):string;
 const Headers:array[0..23] of string=('Unique ID','Project','Tracker','Status','Priority','Subject',
   'Description','Author','Assignee','Category','Target version','Start date','Due date','Estimated time',
   '% Done','Spent time','Created','Closed','Parent task','Related to','Blocks','Blocked by','Is duplicate of','Has duplicate');
-var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved:TStringList;
-  Cards,Definitions:TJSONArray; Card,Entry,Fields,Ids,SprintNames:TJSONObject; Values,Value:TJSONData;
+var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,PlanningLines,ReleaseIds:TStringList;
+  Cards,Definitions:TJSONArray; Card,Entry,Fields,Ids,SprintNames,ReleaseNames:TJSONObject; Values,Value:TJSONData;
   Rows:array of TJSONObject; Cells:TStringArray; Decimal:TFormatSettings;
-  I,J,Count,Column:Integer; Key,Name,Text,Creator,Owner,Team,Tracker,Title,Status:string;
+  I,J,Count,Column:Integer; Key,Name,Text,Creator,Owner,Team,Tracker,Title,Status,PlanningLine:string;
 
   function DateText(const PropertyName,Mask:string):string;
   var At:TDateTime;
@@ -2418,6 +2418,9 @@ begin
   UserNames:=TStringList.Create; LabelNames:=TStringList.Create;
   Columns:=TStringList.Create; Reserved:=TStringList.Create; Ids:=TJSONObject.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lines.LineBreak:=#13#10; ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True;
     UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
@@ -2470,7 +2473,14 @@ begin
       try
         for J:=0 to High(Cells) do Cells[J]:='';
         Cells[0]:=Card.Get('_id',''); Cells[1]:=Team; Cells[2]:=Tracker; Cells[3]:=Status;
-        Cells[4]:=Fields.Get('Priority',''); Cells[5]:=Title; Cells[6]:=AppendExportSprint(Card.Get('description',''),Card,SprintNames);
+        Cells[4]:=Fields.Get('Priority',''); Cells[5]:=Title; Cells[6]:=Card.Get('description','');
+        PlanningLines.Clear;
+        AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+        for PlanningLine in PlanningLines do
+        begin
+          if Cells[6]<>'' then Cells[6]:=Cells[6]+#10;
+          Cells[6]:=Cells[6]+PlanningLine;
+        end;
         Cells[7]:=Creator; Cells[8]:=Owner; Cells[9]:=Fields.Get('Category',''); Cells[10]:=Fields.Get('Target version','');
         Cells[11]:=DateText('startAt','yyyy-mm-dd'); Cells[12]:=DateText('dueAt','yyyy-mm-dd');
         Cells[13]:=NumericText(Fields.Get('Estimated time','')); Cells[14]:=NumericText(Fields.Get('% Done',''),True);
@@ -2498,7 +2508,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=#$EF#$BB#$BF+Lines.Text;
-  finally SprintNames.Free; Ids.Free; Reserved.Free; Columns.Free; LabelNames.Free; UserNames.Free;
+  finally ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Ids.Free; Reserved.Free; Columns.Free; LabelNames.Free; UserNames.Free;
     LaneNames.Free; ListNames.Free; Lines.Free;
   end;
 end;

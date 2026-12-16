@@ -1510,3 +1510,4 @@ import-export-format-audit.e2e.js: Azure DevOps CSV restores Scrum assignments o
 import-export-format-audit.e2e.js: Todoist CSV restores Scrum assignments on import
 import-export-format-audit.e2e.js: MeisterTask CSV restores Scrum assignments on import
 import-export-format-audit.e2e.js: Quire CSV restores Scrum assignments on import
+import-export-format-audit.e2e.js: Redmine CSV restores Scrum assignments on import
