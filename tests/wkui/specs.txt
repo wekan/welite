@@ -1521,3 +1521,6 @@ import-export-format-audit.e2e.js: Tasks.org JSON restores Scrum assignments on 
 import-export-format-audit.e2e.js: Kanboard JSON restores Scrum assignments on import
 import-export-format-audit.e2e.js: Deck JSON restores Scrum assignments on import
 import-export-format-audit.e2e.js: Vikunja ZIP restores Scrum assignments on import
+import-export-format-audit.e2e.js: github JSON restores Scrum assignments on import
+import-export-format-audit.e2e.js: gitea JSON restores Scrum assignments on import
+import-export-format-audit.e2e.js: forgejo JSON restores Scrum assignments on import

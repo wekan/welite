@@ -1947,7 +1947,8 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   Slash:SizeInt;
   TaskDone,TaskCount:Int64;
   Decimal:TFormatSettings;
-  SprintExports,ReleaseExports,SprintNames:TJSONObject;
+  SprintExports,ReleaseExports,SprintNames,ReleaseNames:TJSONObject;
+  PlanningLines,ReleaseIds:TStringList; PlanningLine:string;
 
   function SourcePlanningID(RecordData:TJSONObject):Int64;
   var Source:TJSONObject;
@@ -2048,7 +2049,14 @@ begin
   SprintExports:=TJSONObject.Create;
   ReleaseExports:=TJSONObject.Create;
   SprintNames:=nil;
-  if not GitLab then SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=nil;
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
+  if not GitLab then
+  begin
+    SprintNames:=ExportSprintNames(Board);
+    ReleaseNames:=ExportTextReleaseNames(Board);
+  end;
   ClosedList:=TRegExpr.Create('(?i)done|closed|complete|archiv|finished');
   try
     if GitLab then
@@ -2081,7 +2089,16 @@ begin
       Closed:=ClosedList.Exec(ListNames.Get(Key,''));
       Tags:=TJSONArray.Create;
       Text:=Card.Get('description','');
-      if not GitLab then Text:=AppendExportSprint(Text,Card,SprintNames);
+      if not GitLab then
+      begin
+        PlanningLines.Clear;
+        AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+        for PlanningLine in PlanningLines do
+        begin
+          if Text<>'' then Text:=Text+#10;
+          Text:=Text+PlanningLine;
+        end;
+      end;
       Issue:=TJSONObject.Create(['title',Card.Get('title',''),IfThen(GitLab,'description','body'),Text,'labels',Tags,'due_date',Card.Get('dueAt','')]);
       Issues.Add(Issue);
       if Closed then Issue.Add('state','closed') else Issue.Add('state',IfThen(GitLab,'opened','open'));
@@ -2208,7 +2225,7 @@ begin
     end;
     Result:=Issues.AsJSON;
   finally
-    SprintNames.Free; ReleaseExports.Free; SprintExports.Free; ClosedList.Free; ListNames.Free; UserNames.Free; LabelNames.Free; Issues.Free;
+    ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; ReleaseExports.Free; SprintExports.Free; ClosedList.Free; ListNames.Free; UserNames.Free; LabelNames.Free; Issues.Free;
   end;
 end;
 
