@@ -10492,9 +10492,10 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..23] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,3,3,3,3,3,3,2,3,3,2,3,3);
-    GroupKeys:array[0..3] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum','board-view-group-overview');
-    GroupLabels:array[0..3] of string=('Board','Calendar and time','Scrum','Overview');
+  const GroupOf:array[0..23] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4);
+    GroupKeys:array[0..4] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum',
+      'board-view-group-flow','board-view-group-overview');
+    GroupLabels:array[0..4] of string=('Board','Calendar and time','Scrum','Kanban flow','Overview');
   var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries:string; I,Group:Integer;
   begin
     Result:='';
