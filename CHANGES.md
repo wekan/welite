@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Scrum History shows the follow-up card count for events. The shared regression passed in macOS WebKit on both apps and verifies the count after adding a follow-up card and undoing the edit. [Change](https://github.com/wekan/welite/commit/ed628f1c777acab3eb5e05ed6359b3b0a464cb37). [Shared test](https://github.com/wekan/weddy/commit/385fe48cd90c43e652deb86dce4ed4afbe84dc9f).
+
 - Scrum History shows when a sprint was started, closed or cancelled. Shared macOS WebKit tests on both apps verify those timestamps and their removal after undoing a close or cancellation. [Change](https://github.com/wekan/welite/commit/d316d592527fd99a4ea33a739969dac8e4f61b32). [Shared test](https://github.com/wekan/weddy/commit/b8f06bf432c0d1621699abd82ab17a2d5d6a550b).
 
 - Shared macOS WebKit coverage verifies that Scrum History shows both event types when a named event changes from Sprint Review to Sprint Planning and shows the reverse transition after undo. [Shared test](https://github.com/wekan/weddy/commit/386d32c36404825aed363427df33902baaff0ce2).
