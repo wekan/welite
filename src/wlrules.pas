@@ -2326,8 +2326,25 @@ begin
   end;
 end;
 
+function RuleMailNotes(Db:TWLDb;const A:TActivity):string;
+var Notes:TJSONArray; Note:TJSONObject; Title:string; I:Integer;
+begin
+  Result:='';
+  Notes:=FindDocs(Db,'card_text_notes',DocField('cardId')+'='+Q(A.CardId)+
+    ' AND '+DocField('boardId')+'='+Q(A.BoardId)+' AND '+DocField('deletedAt')+' IS NULL',
+    DocField('createdAt')+','+DocField('_id'));
+  try
+    for I:=0 to Notes.Count-1 do
+    begin
+      Note:=Notes.Objects[I];
+      Title:=Str(Note,'title');
+      if Str(Note,'text')<>'' then Result:=Result+#10+IfThen(Title='','Note',Title)+': '+Str(Note,'text');
+    end;
+  finally Notes.Free; end;
+end;
+
 function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList; Admin:Boolean):string;
-var Rows:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Notes:TJSONArray; Note:TJSONObject; Title:string;
+var Rows:TWLRows; I:Integer; DateValue:TDateTime;
 const
   DateNames:array[0..7] of string=('Received','Start','Due','End','Created','Modified','Archived at','Last activity');
   ScalarNames:array[0..14] of string=('Card number','Color','Archived','Sort','Subtask sort','Last move reason',
@@ -2362,17 +2379,7 @@ begin
   Result:=Result+RuleMailCustomFields(Db,A,Admin);
 
   Result:=Result+RuleMailStickersAndLocations(Db,A);
-  Notes:=FindDocs(Db,'card_text_notes',DocField('cardId')+'='+Q(A.CardId)+
-    ' AND '+DocField('boardId')+'='+Q(A.BoardId)+' AND '+DocField('deletedAt')+' IS NULL',
-    DocField('createdAt')+','+DocField('_id'));
-  try
-    for I:=0 to Notes.Count-1 do
-    begin
-      Note:=Notes.Objects[I];
-      Title:=Str(Note,'title');
-      Add(IfThen(Title='','Note',Title),Str(Note,'text'));
-    end;
-  finally Notes.Free; end;
+  Result:=Result+RuleMailNotes(Db,A);
   Result:=Result+RuleMailLocalDetails(Db,A,True)+RuleMailPlanning(Db,A);
 end;
 
@@ -2743,7 +2750,7 @@ begin
             LocalFieldPolicy:=BoardRows[0][1];
             HasLocalFields:=True;
             LocalRelations:=RuleMailRelations(Db,Trigger);
-            Body:=Body+RuleMailPeople(Db,Trigger,True)+RuleMailStickersAndLocations(Db,Trigger)+RuleMailCustomFields(Db,Trigger,LocalAdmin)+LocalRelations;
+            Body:=Body+RuleMailPeople(Db,Trigger,True)+RuleMailStickersAndLocations(Db,Trigger)+RuleMailCustomFields(Db,Trigger,LocalAdmin)+RuleMailNotes(Db,Trigger)+LocalRelations;
           end;
         end;
       end;
