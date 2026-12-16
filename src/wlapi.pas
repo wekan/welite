@@ -131,7 +131,7 @@ type
 function ScrumWorkingDayCount(Sprint,CloseSnap:TJSONObject):TJSONData;
 procedure ScrumSnapshotTotals(StartRows,CloseRows:TJSONArray; Visible:TStrings; out Totals:TScrumReportTotals);
 procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
-procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
+procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardTimeReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardZip(aRequest: TRequest; aResponse: TResponse);
 type
@@ -5830,9 +5830,9 @@ begin
   finally Aliases.Free; Visible.Free; Output.Free; Report.Free; Words.Free; end;
 end;
 
-procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
+procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename: string;
-  AsPdf, Burnup, Anonymize: Boolean; Rows: TWLRows; Row: TWLRow; Report: TJSONArray; Output: TMemoryStream;
+  AsPdf, Burnup, Distribution, Anonymize: Boolean; Rows: TWLRows; Row: TWLRow; Report: TJSONArray; Output: TMemoryStream;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -5840,32 +5840,43 @@ begin
   begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
   AsPdf := AnsiEndsStr('/exportPDF', aRequest.PathInfo);
   Burnup := Pos('/charts/burnup/', aRequest.PathInfo) > 0;
-  Filename := IfThen(Burnup, 'burnup', 'burndown');
+  Distribution := Pos('/charts/distribution/', aRequest.PathInfo) > 0;
+  Filename := IfThen(Distribution, 'distribution', IfThen(Burnup, 'burnup', 'burndown'));
   Session := Default(TWLSession);
   Session.UserId := UserId;
   Words := TWLTranslator.Create(ViewerLanguage(T.Db, Session, aRequest));
   Report := TJSONArray.Create;
   Output := TMemoryStream.Create;
   try
-    if Burnup then
-      Report.Add(TJSONArray.Create([Words.Text('date', 'Date'), Words.Text('total', 'Total'), Words.Text('completed', 'Completed')]))
+    if Distribution then
+    begin
+      Report.Add(TJSONArray.Create([Words.Text('labels','Labels'), Words.Text('open','Open'),
+        Words.Text('done','Done'), Words.Text('report-share','Share')]));
+      for Row in BoardDistributionRows(T.Db,BoardId) do
+        Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3])]));
+    end
     else
-      Report.Add(TJSONArray.Create([Words.Text('date', 'Date'), Words.Text('board-view-burndown', 'Burndown'), 'Ideal']));
-    Rows := T.Db.Query('WITH RECURSIVE records AS (SELECT COALESCE(date(createdAt),date(''now'')) AS created,' +
-      'COALESCE(date(endAt),date(archivedAt)) AS done FROM cards WHERE deletedAt IS NULL AND boardId=' + QuotedStr(BoardId) + '), ' +
-      'events AS (SELECT day,sum(created) AS created,sum(done) AS done FROM (' +
-      'SELECT created AS day,count(*) AS created,0 AS done FROM records GROUP BY created UNION ALL ' +
-      'SELECT done,0,count(*) FROM records WHERE done IS NOT NULL GROUP BY done) GROUP BY day), ' +
-      'bounds AS (SELECT min(COALESCE(min(created),date(''now'')),date(''now'')) AS first,date(''now'') AS last FROM records), ' +
-      'days(day) AS (SELECT first FROM bounds UNION ALL SELECT date(day,''+1 day'') FROM days,bounds WHERE day<last), ' +
-      'series AS (SELECT day,sum(COALESCE(created,0)) OVER(ORDER BY day) AS total,' +
-      'sum(COALESCE(done,0)) OVER(ORDER BY day) AS completed,first_value(COALESCE(created,0)) OVER(ORDER BY day) AS initial ' +
-      'FROM days LEFT JOIN events USING(day)) ' +
-      'SELECT day,total,completed,max(0,total-completed),COALESCE(round(initial * (julianday(last)-julianday(day))' +
-      '/NULLIF(julianday(last)-julianday(first),0),2),0) FROM series,bounds ORDER BY day;');
-    for Row in Rows do
-      if Burnup then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2])]))
-      else Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[3]), GetJSON(Row[4])]));
+    begin
+      if Burnup then
+        Report.Add(TJSONArray.Create([Words.Text('date', 'Date'), Words.Text('total', 'Total'), Words.Text('completed', 'Completed')]))
+      else
+        Report.Add(TJSONArray.Create([Words.Text('date', 'Date'), Words.Text('board-view-burndown', 'Burndown'), 'Ideal']));
+      Rows := T.Db.Query('WITH RECURSIVE records AS (SELECT COALESCE(date(createdAt),date(''now'')) AS created,' +
+        'COALESCE(date(endAt),date(archivedAt)) AS done FROM cards WHERE deletedAt IS NULL AND boardId=' + QuotedStr(BoardId) + '), ' +
+        'events AS (SELECT day,sum(created) AS created,sum(done) AS done FROM (' +
+        'SELECT created AS day,count(*) AS created,0 AS done FROM records GROUP BY created UNION ALL ' +
+        'SELECT done,0,count(*) FROM records WHERE done IS NOT NULL GROUP BY done) GROUP BY day), ' +
+        'bounds AS (SELECT min(COALESCE(min(created),date(''now'')),date(''now'')) AS first,date(''now'') AS last FROM records), ' +
+        'days(day) AS (SELECT first FROM bounds UNION ALL SELECT date(day,''+1 day'') FROM days,bounds WHERE day<last), ' +
+        'series AS (SELECT day,sum(COALESCE(created,0)) OVER(ORDER BY day) AS total,' +
+        'sum(COALESCE(done,0)) OVER(ORDER BY day) AS completed,first_value(COALESCE(created,0)) OVER(ORDER BY day) AS initial ' +
+        'FROM days LEFT JOIN events USING(day)) ' +
+        'SELECT day,total,completed,max(0,total-completed),COALESCE(round(initial * (julianday(last)-julianday(day))' +
+        '/NULLIF(julianday(last)-julianday(first),0),2),0) FROM series,bounds ORDER BY day;');
+      for Row in Rows do
+        if Burnup then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2])]))
+        else Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[3]), GetJSON(Row[4])]));
+    end;
     try
       WriteBoardDocument(Output, nil, '', True, nil, '', '', nil, False, AsPdf, Report);
     except SendError(aResponse, 500, 'Could not export chart'); Exit; end;

@@ -118,6 +118,7 @@ procedure Html5LogoutEndpoint(Request: TRequest; Response: TResponse);
 procedure ResetViewState;
 
 // Localized summary and breakdown rows shared by the Time view and export.
+function BoardDistributionRows(Db:TWLDb; const BoardId:string):TWLRows;
 function TimeBreakdown(Db:TWLDb; Words:TWLTranslator; const BoardId,Filter:string;
   People:TJSONObject=nil; Mentions:TJSONObject=nil):TJSONObject;
 
@@ -8053,10 +8054,9 @@ begin
   finally Report.Free;end;
 end;
 
-function BoardDistributionView(Db:TWLDb; Words:TWLTranslator; const BoardId:string):string;
-var Rows:TWLRows; Row:TWLRow; Header:string; Scale,Index:Integer;
+function BoardDistributionRows(Db:TWLDb; const BoardId:string):TWLRows;
 begin
-  Rows:=Db.Query('WITH memberships AS (SELECT c.id, '+
+  Result:=Db.Query('WITH memberships AS (SELECT c.id, '+
     'CASE WHEN COALESCE(c.endAt,c.archivedAt,'''')='''' THEN 0 ELSE 1 END AS done, '+
     'COALESCE(NULLIF(l.name,''''),NULLIF(l.color,''''),cl.labelId,''-'') AS label '+
     'FROM cards c LEFT JOIN card_labels cl ON cl.cardId=c.id '+
@@ -8065,7 +8065,18 @@ begin
     'counts AS (SELECT label,SUM(1-done) AS opened,SUM(done) AS closed FROM memberships GROUP BY label) '+
     'SELECT label,opened,closed,COALESCE(round(100.0*opened/NULLIF(SUM(opened) OVER (),0),1),0) '+
     'FROM counts ORDER BY opened DESC,label;');
+end;
+
+function BoardDistributionView(Db:TWLDb; Words:TWLTranslator; const BoardId:string):string;
+var Rows:TWLRows; Row:TWLRow; Header:string; Scale,Index:Integer;
+begin
+  Rows:=BoardDistributionRows(Db,BoardId);
   Result:='<section class="weekly-flow-view"><h2>'+E(Words.Text('board-view-distribution','Distribution'))+'</h2>';
+  if not SharedSettingOn(Db, 'disableAllExport') then
+    Result := Result + '<button type="button" class="js-export-chart" data-chart-key="distribution" data-local-popup="distribution-export">' +
+      E(Words.Text('export', 'Export')) + '</button><template class="js-pop-over-template" data-pop="distribution-export"><ul class="pop-over-list">' +
+      '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/distribution/exportPDF" download>PDF</a></li>' +
+      '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/distribution/exportExcel" download>Excel</a></li></ul></template>';
   if Length(Rows)>0 then
   begin
     Scale:=Max(1,StrToIntDef(Rows[0][1],0));

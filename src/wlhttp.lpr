@@ -1022,10 +1022,12 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/calendar.ics', rmGet, @ApiBoardCalendar);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/csv', rmGet, @ApiBoardCsv);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/exportZip', rmGet, @ApiBoardZip);
-  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burndown/exportPDF', rmGet, @ApiBoardBurnReport);
-  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burndown/exportExcel', rmGet, @ApiBoardBurnReport);
-  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burnup/exportPDF', rmGet, @ApiBoardBurnReport);
-  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burnup/exportExcel', rmGet, @ApiBoardBurnReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burndown/exportPDF', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burndown/exportExcel', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burnup/exportPDF', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burnup/exportExcel', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/distribution/exportPDF', rmGet, @ApiBoardSeriesReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/distribution/exportExcel', rmGet, @ApiBoardSeriesReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/scrumVelocity/exportExcel', rmGet, @ApiScrumVelocityReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/scrumVelocity/exportPDF', rmGet, @ApiScrumVelocityReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/scrumSprint/exportExcel', rmGet, @ApiScrumVelocityReport);
