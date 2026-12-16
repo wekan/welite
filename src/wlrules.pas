@@ -2372,9 +2372,9 @@ begin
   finally Seen.Free; end;
 end;
 
-function RuleMailLinkedBoardVoting(Db:TWLDb;const Here,Target:string):string;
+function RuleMailVoting(Db:TWLDb;const A:TActivity;const LinkedBoard:string):string;
 const Choices:array[0..9] of string=('1','2','3','5','8','13','20','40','100','?');
-var Rows:TWLRows; Settings,Vote,Poker:TJSONObject; Data,Value:TJSONData; Deadline:TDateTime; I:Integer;
+var Rows:TWLRows; Settings,Vote,Poker:TJSONObject; Data,Value:TJSONData; Deadline:TDateTime; I:Integer; Target:string;
   procedure Add(const LabelText,Text:string);
   begin
     if Text<>'' then Result:=Result+#10+LabelText+': '+Text;
@@ -2411,14 +2411,21 @@ var Rows:TWLRows; Settings,Vote,Poker:TJSONObject; Data,Value:TJSONData; Deadlin
   end;
 begin
   Result:='';
-  Rows:=Db.Query('SELECT settings_json FROM boards WHERE id='+Q(Target)+' AND json_valid(settings_json);');
+  Target:=LinkedBoard;
+  if Target='' then
+  begin
+    Target:=A.BoardId;
+    Rows:=Db.Query('SELECT extra_json FROM cards WHERE id='+Q(A.CardId)+' AND boardId='+Q(Target)+
+      ' AND deletedAt IS NULL AND json_valid(extra_json);');
+  end
+  else Rows:=Db.Query('SELECT settings_json FROM boards WHERE id='+Q(Target)+' AND json_valid(settings_json);');
   if Length(Rows)<>1 then Exit;
   Data:=GetJSON(Rows[0][0]);
   try
     if not (Data is TJSONObject) then Exit;
     Settings:=TJSONObject(Data);
     Value:=Settings.Find('vote');
-    if (Value is TJSONObject) and BoardAllows(Db,Here,'allowsVote') and BoardAllows(Db,Target,'allowsVote') then
+    if (Value is TJSONObject) and BoardAllows(Db,A.BoardId,'allowsVote') and BoardAllows(Db,Target,'allowsVote') then
     begin
       Vote:=TJSONObject(Value);
       if Str(Vote,'question')<>'' then
@@ -2430,7 +2437,7 @@ begin
       end;
     end;
     Value:=Settings.Find('poker');
-    if (Value is TJSONObject) and BoardAllows(Db,Here,'allowsPoker') and BoardAllows(Db,Target,'allowsPoker') then
+    if (Value is TJSONObject) and BoardAllows(Db,A.BoardId,'allowsPoker') and BoardAllows(Db,Target,'allowsPoker') then
     begin
       Poker:=TJSONObject(Value);
       Value:=Poker.Find('question');
@@ -2505,12 +2512,9 @@ begin
     BoardVoting:='';
     if Act.Get('includeCardDetails',False) then
     begin
-      if LinkedBoard='' then Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)
-      else
-      begin
-        BoardVoting:=RuleMailLinkedBoardVoting(Db,A.BoardId,LinkedBoard);
-        Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description'])+BoardVoting;
-      end;
+      BoardVoting:=RuleMailVoting(Db,A,LinkedBoard);
+      if LinkedBoard='' then Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)+BoardVoting
+      else Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description'])+BoardVoting;
       if A.CardId<>Trigger.CardId then
       begin
         Discussion:=RuleMailLocalDetails(Db,Trigger);
@@ -2557,8 +2561,7 @@ begin
       end;
       if (Sql<>'') and ResolveRuleMailCard(Db,Trigger,Current,CurrentSlug,CurrentLinkedBoard) and
         (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) and
-        ((LinkedBoard='') or not Act.Get('includeCardDetails',False) or
-          (RuleMailLinkedBoardVoting(Db,A.BoardId,LinkedBoard)=BoardVoting)) then
+        (not Act.Get('includeCardDetails',False) or (RuleMailVoting(Db,A,LinkedBoard)=BoardVoting)) then
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
     finally Recipients.Free; AddressVars.Free; end;
   finally Vars.Free; end;
