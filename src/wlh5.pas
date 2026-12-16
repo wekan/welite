@@ -8317,8 +8317,8 @@ begin
       'COALESCE(julianday(startAt),julianday(createdAt),1721425.5) AS started '+
       'FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+' AND spentTime<>0), '+
       'hours AS (SELECT id,title,active,max((done-started)*24.0,active) AS total FROM completed WHERE done IS NOT NULL) '+
-      'SELECT title,printf(''%g'',CASE WHEN total>0 THEN round(min(100.0,100.0*active/total),2) ELSE 0 END),'+
-      'printf(''%g'',round(active,2)),printf(''%g'',round(total,2)) FROM hours ORDER BY title,id;'));
+      'SELECT title,rtrim(rtrim(printf(''%.2f'',CASE WHEN total>0 THEN min(100.0,100.0*active/total) ELSE 0 END),''0''),''.''),'+
+      'rtrim(rtrim(printf(''%.2f'',active),''0''),''.''),rtrim(rtrim(printf(''%.2f'',total),''0''),''.'') FROM hours ORDER BY title,id;'));
   if Chart='throughputHistogram' then
     Exit(Db.Query('WITH completed AS (SELECT COALESCE(date(endAt),date(archivedAt)) AS done '+
       'FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+') '+
