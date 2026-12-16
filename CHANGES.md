@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A shared macOS WebKit regression verifies that restoring a Scrum event from its creation row restores the event type, schedule, timebox and follow-up cards and records one restoration row on both apps. [Shared test](https://github.com/wekan/weddy/commit/6313543a79d2912e8458e67f230c6e8793116d60).
+
 - Scrum History reports the number of follow-up cards added or removed on simple edits as well as replacements. The regression passed in macOS WebKit on both apps and verifies the first addition and its removal after undo. [Change](https://github.com/wekan/welite/commit/54922abaa869b97c572f7c122ffac1d000e6a766). [Shared test](https://github.com/wekan/weddy/commit/a041601848ea07c588ecd70cea23f08a480ce028).
 
 - Scrum History reports additions and removals when an event edit replaces follow-up cards and changes the total at the same time. The shared regression passed in macOS WebKit on both apps and verifies the counts after the edit and undo. [Change](https://github.com/wekan/welite/commit/019a6275d375749a533a37837382184f5affa55c). [Shared test](https://github.com/wekan/weddy/commit/0664cfaecc22dfd42270aa8fa5a85914995c4566).
