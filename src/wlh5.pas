@@ -6908,14 +6908,26 @@ begin
   Result:=True;
 end;
 
-function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,Enabled:string):Integer;
-var Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
+function SaveGitHubSync(Db:TWLDb; const UserId,BoardId,ListId,Revision,Target,RequestedFilter,Enabled:string):Integer;
+var I,Slash:Integer;
+    Milestone,Project,Raw,TableName,Scope,InsertSql,UpdateSql,Lifetime,NextRevision:string;
     Doc,Credential,Fields,Source:TJSONObject;
     Existing:TJSONData;
     Guid:TGuid;
 begin
   if not BoardCanAdmin(Db,UserId,BoardId) then Exit(403);
   Project:=LowerCase(Trim(Target));
+  Milestone:=Trim(RequestedFilter);
+  Slash:=LastDelimiter('/',Project);
+  if Slash>Pos('/',Project) then
+  begin
+    if (Slash=Length(Project)) or ((Milestone<>'') and (Milestone<>Copy(Project,Slash+1,MaxInt))) then Exit(400);
+    Milestone:=Copy(Project,Slash+1,MaxInt);
+    SetLength(Project,Slash-1);
+  end;
+  if (Length(Milestone)>16) or ((Milestone<>'') and (Milestone[1]='0')) then Exit(400);
+  for I:=1 to Length(Milestone) do
+    if not (Milestone[I] in ['0'..'9']) then Exit(400);
   if (ListId='') or (Pos(#0,ListId+Revision+BoardId)>0) or not ValidGithubRepository(Project) or
     ((Enabled<>'true') and (Enabled<>'false')) then Exit(400);
   if not SharedStore(Db) or not CollectionTable(Db,'lists',Raw,TableName) then Exit(409);
@@ -6949,6 +6961,7 @@ begin
       Source:=TJSONObject.Create(['type','github','url','https://api.github.com','projectKey',Project,
         'enabled',Enabled='true','publicRepository',True,'createCards',True,'archiveCards',False]);
       Fields.Add('syncSource',Source);
+      if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title','description']));
       UpdateSql:=UpdateDocSql(Db,'lists',ListId,Fields,'{}');
     finally Fields.Free; end;
@@ -11221,7 +11234,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
         Exit;
       end;
       with TJSONObject(Source) do
-        Result := '<span hidden class="js-sync-source" data-public="' +
+        Result := '<span hidden class="js-sync-source" data-filter="' +
+          HtmlAttr(Get('filterId','')) + '" data-public="' +
           IfThen(Get('publicRepository',False),'true','false') + '" data-revision="' +
           HtmlAttr(TJSONObject(Doc).Get('syncRevision','')) + '" data-type="' + HtmlAttr(Get('type','')) +
           '" data-project="' + HtmlAttr(Get('projectKey','')) + '" data-enabled="' +
@@ -12270,8 +12284,11 @@ begin
       '</div>' + IfThen(BoardCanAdmin(Db,S.UserId,BoardId) and SharedStore(Db),
         '<form hidden class="js-github-sync" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/lists/github-sync"><label>GitHub (' + E(Words.Text('public','Public')) +
-        ')<input name="project" required maxlength="140" placeholder="' +
+        ')<input name="project" required maxlength="157" placeholder="' +
         HtmlAttr(Words.Text('list-sync-project-key-placeholder','PROJECT or owner/repo')) + '"></label>' +
+        '<label>' + E(Words.Text('vcs-milestones','Milestones')) +
+        ' #<input class="js-list-sync-filter-id" name="filterId" inputmode="numeric" maxlength="16" ' +
+        'pattern="[1-9][0-9]{0,15}" placeholder="' + HtmlAttr(Words.Text('predicate-all','All')) + '"></label>' +
         '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
         '</label><button class="primary" type="submit">' + E(Words.Text('save','Save')) +
         '</button><p role="alert" hidden>' + E(Words.Text('error','Error')) + '</p></form>', '') + '</template>';
@@ -21419,7 +21436,7 @@ begin
     if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
-        Request.ContentFields.Values['enabled'])
+        Request.ContentFields.Values['filterId'],Request.ContentFields.Values['enabled'])
     else Code := StopListSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
       Request.ContentFields.Values['revision']);
     if Code=204 then AnnounceToAll;
