@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Relambi de liurason",
   "board-view-cycle-time": "Temps de cicle",
   "board-view-control-chart": "Contraròtle",
+  "board-view-flow-efficiency": "Eficacitat del flux",
   "no-assignee": "Pas cap assignat",
   "no-label": "Pas cap d'etiqueta",
   "anonymized-user": "utilizaire",

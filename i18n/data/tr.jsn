@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Teslim Süresi",
   "board-view-cycle-time": "Döngü Süresi",
   "board-view-control-chart": "Kontrol",
+  "board-view-flow-efficiency": "Akış Verimliliği",
   "no-assignee": "Atanmayan",
   "no-label": "Etiket yok",
   "anonymized-user": "kullanıcı",

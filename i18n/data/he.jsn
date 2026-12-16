@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "זמן אספקה",
   "board-view-cycle-time": "זמן מחזור",
   "board-view-control-chart": "בקרה",
+  "board-view-flow-efficiency": "יעילות זרימה",
   "no-assignee": "אין אחראי",
   "no-label": "אין תווית",
   "anonymized-user": "משתמש",

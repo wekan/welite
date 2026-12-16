@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Thời gian giao hàng",
   "board-view-cycle-time": "Thời gian chu kỳ",
   "board-view-control-chart": "Kiểm soát",
+  "board-view-flow-efficiency": "Hiệu suất luồng",
   "no-assignee": "Không có người được giao",
   "no-label": "Không có nhãn",
   "anonymized-user": "người dùng",

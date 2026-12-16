@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Wektu Pengiriman",
   "board-view-cycle-time": "Wektu Siklus",
   "board-view-control-chart": "Kontrol",
+  "board-view-flow-efficiency": "Efisiensi Aliran",
   "no-assignee": "Ora ana sing ditugasi",
   "no-label": "Ora ana label",
   "anonymized-user": "pangguna",

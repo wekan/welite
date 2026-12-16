@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "เวลานำส่ง",
   "board-view-cycle-time": "เวลาต่อรอบ",
   "board-view-control-chart": "การควบคุม",
+  "board-view-flow-efficiency": "ประสิทธิภาพการไหล",
   "no-assignee": "ไม่มีผู้รับผิดชอบ",
   "no-label": "ไม่มีฉลาก",
   "anonymized-user": "ผู้ใช้",

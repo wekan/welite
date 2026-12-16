@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Doba dodání",
   "board-view-cycle-time": "Doba cyklu",
   "board-view-control-chart": "Kontrola",
+  "board-view-flow-efficiency": "Efektivita toku",
   "no-assignee": "Bez řešitele",
   "no-label": "Žádný štítek",
   "anonymized-user": "uživatel",

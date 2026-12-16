@@ -2590,9 +2590,9 @@ begin ApiBoardMembership(aRequest,aResponse,False);end;
 procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
 const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPrivateBoardView');
   VisibilityFields:array[0..1] of string=('showOnPublic','showOnPrivate');
-  SupportedViews:array[0..30] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
+  SupportedViews:array[0..31] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal',
     'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
-    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart');
+    'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency');
 var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation,ViewKey:string;
   Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Order:TJSONArray; Policy:TFieldPolicy;
   Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I,J:Integer; Defaults:array[0..1] of string;
@@ -5832,7 +5832,7 @@ end;
 
 procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header, ViewSlug: string;
-  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, LeadTime, CycleTime, ControlChart, Anonymize: Boolean; Rows: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream;
+  AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, LeadTime, CycleTime, ControlChart, FlowEfficiency, Anonymize: Boolean; Rows: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -5857,6 +5857,7 @@ begin
   LeadTime := Pos('/charts/leadTime/', aRequest.PathInfo) > 0;
   CycleTime := Pos('/charts/cycleTime/', aRequest.PathInfo) > 0;
   ControlChart := Pos('/charts/controlChart/', aRequest.PathInfo) > 0;
+  FlowEfficiency := Pos('/charts/flowEfficiency/', aRequest.PathInfo) > 0;
   Filename := IfThen(Burnup, 'burnup', 'burndown');
   if Distribution then Filename := 'distribution'
   else if CreatedResolved then Filename := 'createdResolved'
@@ -5874,9 +5875,11 @@ begin
   else if Histogram then Filename := 'throughputHistogram'
   else if LeadTime then Filename := 'leadTime'
   else if CycleTime then Filename := 'cycleTime'
-  else if ControlChart then Filename := 'controlChart';
+  else if ControlChart then Filename := 'controlChart'
+  else if FlowEfficiency then Filename := 'flowEfficiency';
   ViewSlug := Filename;
-  if ControlChart then ViewSlug := 'control-chart'
+  if FlowEfficiency then ViewSlug := 'flow-efficiency'
+  else if ControlChart then ViewSlug := 'control-chart'
   else if LeadTime then ViewSlug := 'lead-time'
   else if CycleTime then ViewSlug := 'cycle-time'
   else if Histogram then ViewSlug := 'throughput-histogram'
@@ -5935,7 +5938,7 @@ begin
         for Header in Copy(Row,1,24) do Cells.Add(GetJSON(Header));
       end;
     end
-    else if CreatedResolved or NetFlow or Throughput or DuePerformance or AverageAge or EpicProgress or DependencyMap or ReleaseBurndown or TimeInList or Histogram or LeadTime or CycleTime or ControlChart then
+    else if CreatedResolved or NetFlow or Throughput or DuePerformance or AverageAge or EpicProgress or DependencyMap or ReleaseBurndown or TimeInList or Histogram or LeadTime or CycleTime or ControlChart or FlowEfficiency then
     begin
       Headers:=TJSONArray.Create;
       Report.Add(Headers);

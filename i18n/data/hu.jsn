@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Átfutási idő",
   "board-view-cycle-time": "Ciklusidő",
   "board-view-control-chart": "Vezérlés",
+  "board-view-flow-efficiency": "Folyamathatékonyság",
   "no-assignee": "Nincs hozzárendelt",
   "no-label": "Nincs címke",
   "anonymized-user": "Felhasználó",

@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "交付週期",
   "board-view-cycle-time": "週期時間",
   "board-view-control-chart": "控制圖",
+  "board-view-flow-efficiency": "流動效率",
   "no-assignee": "無受讓人",
   "no-label": "無標籤",
   "anonymized-user": "使用者",

@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Ledtid",
   "board-view-cycle-time": "Cykeltid",
   "board-view-control-chart": "Styrdiagram",
+  "board-view-flow-efficiency": "Flödeseffektivitet",
   "no-assignee": "Inte tilldelad",
   "no-label": "Ingen etikett",
   "anonymized-user": "användare",

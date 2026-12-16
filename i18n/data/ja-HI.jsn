@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "リードタイム",
   "board-view-cycle-time": "サイクルタイム",
   "board-view-control-chart": "コントロール",
+  "board-view-flow-efficiency": "フロー効率",
   "no-assignee": "担当者なし",
   "no-label": "ラベルなし",
   "anonymized-user": "ユーザー",

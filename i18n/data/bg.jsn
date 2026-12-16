@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Време за изпълнение",
   "board-view-cycle-time": "Време на цикъл",
   "board-view-control-chart": "Контрол",
+  "board-view-flow-efficiency": "Ефективност на потока",
   "no-assignee": "Не е зададен изпълнител",
   "no-label": "без етикет",
   "anonymized-user": "потребител",

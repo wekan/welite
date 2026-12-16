@@ -1125,9 +1125,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..30] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..31] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -8311,6 +8311,14 @@ begin
     end;
     Exit;
   end;
+  if Chart='flowEfficiency' then
+    Exit(Db.Query('WITH completed AS (SELECT id,COALESCE(NULLIF(title,''''),id) AS title,spentTime AS active,'+
+      'COALESCE(julianday(endAt),julianday(archivedAt)) AS done,'+
+      'COALESCE(julianday(startAt),julianday(createdAt),1721425.5) AS started '+
+      'FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+' AND spentTime<>0), '+
+      'hours AS (SELECT id,title,active,max((done-started)*24.0,active) AS total FROM completed WHERE done IS NOT NULL) '+
+      'SELECT title,printf(''%g'',CASE WHEN total>0 THEN round(min(100.0,100.0*active/total),2) ELSE 0 END),'+
+      'printf(''%g'',round(active,2)),printf(''%g'',round(total,2)) FROM hours ORDER BY title,id;'));
   if Chart='throughputHistogram' then
     Exit(Db.Query('WITH completed AS (SELECT COALESCE(date(endAt),date(archivedAt)) AS done '+
       'FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+') '+
@@ -8364,7 +8372,8 @@ begin
     for Hour:=0 to 23 do Result[Hour+1]:=Format('%.2d',[Hour]);
     Exit;
   end;
-  if Chart='controlChart' then Result:=TWLRow.Create('card','completed','board-view-cycle-time','Average','StdDev')
+  if Chart='flowEfficiency' then Result:=TWLRow.Create('card','board-view-flow-efficiency','Active (h)','Total (h)')
+  else if Chart='controlChart' then Result:=TWLRow.Create('card','completed','board-view-cycle-time','Average','StdDev')
   else if MatchStr(Chart,['leadTime','cycleTime']) then Result:=TWLRow.Create('card','completed','board-view-lead-time','board-view-cycle-time')
   else if Chart='throughputHistogram' then Result:=TWLRow.Create('board-view-throughput-histogram','cards')
   else if Chart='dashboard' then Result:=TWLRow.Create('name','cards')
@@ -8423,6 +8432,7 @@ begin
     if View='lead-time' then Chart:='leadTime';
     if View='cycle-time' then Chart:='cycleTime';
     if View='control-chart' then Chart:='controlChart';
+    if View='flow-efficiency' then Chart:='flowEfficiency';
     Columns:=BoardFlowHeaders(Chart);
     if View='activity-heatmap' then
     begin
@@ -8445,7 +8455,7 @@ begin
       First:=0;
     end
     else if MatchStr(Chart,['averageAge','timeInList','leadTime','controlChart']) then Column:=2
-    else if not MatchStr(Chart,['throughputRun','dueDatePerformance','workload','burndown','burnup','throughputHistogram']) then Column:=3;
+    else if not MatchStr(Chart,['throughputRun','dueDatePerformance','workload','burndown','burnup','throughputHistogram','flowEfficiency']) then Column:=3;
   end;
   Heatmap:=Chart='activityHeatmap';
   Popup:=Chart+'-export';
@@ -8462,7 +8472,7 @@ begin
     Scale:=1;
     Fmt:=DefaultFormatSettings;
     Fmt.DecimalSeparator:='.';
-    if MatchStr(Chart,['dueDatePerformance','epicProgress']) then Scale:=100
+    if MatchStr(Chart,['dueDatePerformance','epicProgress','flowEfficiency']) then Scale:=100
     else
       for Index:=First to Last do
         if Heatmap then
@@ -8502,7 +8512,7 @@ begin
         Value:=Round(1000.0*OnTime/Max(1,Total))/10;
         Bar:=FormatFloat('0.#',Value,Fmt);
       end;
-      Result:=Result+'<li><span>'+E(LabelText+' '+Bar+IfThen(MatchStr(Chart,['dueDatePerformance','epicProgress']),'%',''))+'</span><meter min="0" max="'+FormatFloat('0.#',Scale,Fmt)+
+      Result:=Result+'<li><span>'+E(LabelText+' '+Bar+IfThen(MatchStr(Chart,['dueDatePerformance','epicProgress','flowEfficiency']),'%',''))+'</span><meter min="0" max="'+FormatFloat('0.#',Scale,Fmt)+
         '" value="'+FormatFloat('0.#',Value,Fmt)+'" aria-hidden="true"></meter></li>';
     end;
     finally Seen.Free; end;
@@ -10602,7 +10612,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..30] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3);
+  const GroupOf:array[0..31] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3,3);
     GroupKeys:array[0..4] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum',
       'board-view-group-flow','board-view-group-overview');
     GroupLabels:array[0..4] of string=('Board','Calendar and time','Scrum','Kanban flow','Overview');
@@ -10737,7 +10747,7 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
-  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
+  FlowView := MatchStr(SelectedView,['distribution','created-resolved','net-flow','throughput-run','due-date-performance','average-age','epic-progress','activity-heatmap','dependency-map','release-burndown','time-in-list','workload','burndown','burnup','dashboard','throughput-histogram','lead-time','cycle-time','control-chart','flow-efficiency']) and CanOpenSavedView('board-view-'+SelectedView) and (ViewAssignedOnly='');
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
@@ -11601,7 +11611,10 @@ begin
       IfThen(FlowView and (SelectedView='cycle-time'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-control-chart-view" href="'+ViewLink('control-chart')+
       '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-control-chart','Control Chart'))+
-      IfThen(FlowView and (SelectedView='control-chart'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(FlowView and (SelectedView='control-chart'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-flow-efficiency-view" href="'+ViewLink('flow-efficiency')+
+      '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-flow-efficiency','Flow Efficiency'))+
+      IfThen(FlowView and (SelectedView='flow-efficiency'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +

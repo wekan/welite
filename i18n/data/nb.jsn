@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Ledetid",
   "board-view-cycle-time": "Syklustid",
   "board-view-control-chart": "Kontroll",
+  "board-view-flow-efficiency": "Fliteffektivitet",
   "no-assignee": "Ingen tildelt",
   "no-label": "Ingen Etikett",
   "anonymized-user": "bruker",

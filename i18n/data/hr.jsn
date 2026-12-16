@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Vrijeme isporuke",
   "board-view-cycle-time": "Vrijeme ciklusa",
   "board-view-control-chart": "Kontrola",
+  "board-view-flow-efficiency": "Učinkovitost toka",
   "no-assignee": "Nema zadužene osobe",
   "no-label": "Bez oznake",
   "anonymized-user": "korisnik",

@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Levertijd",
   "board-view-cycle-time": "Doorlooptijd",
   "board-view-control-chart": "Controlediagram",
+  "board-view-flow-efficiency": "Stroomefficiëntie",
   "no-assignee": "Niemand toegewezen",
   "no-label": "Geen label",
   "anonymized-user": "Gebruiker",

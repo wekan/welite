@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Timp de livrare",
   "board-view-cycle-time": "Timp de ciclu",
   "board-view-control-chart": "Control (diagramă)",
+  "board-view-flow-efficiency": "Eficiența fluxului",
   "no-assignee": "Fără responsabil",
   "no-label": "Fără etichetă",
   "anonymized-user": "utilizator",

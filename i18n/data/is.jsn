@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Afgreiðslutími",
   "board-view-cycle-time": "Lotutími",
   "board-view-control-chart": "Stjórn",
+  "board-view-flow-efficiency": "Skilvirkni flæðis",
   "no-assignee": "Enginn tilnefndur",
   "no-label": "Ekkert merki",
   "anonymized-user": "notandi",

@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "리드 타임",
   "board-view-cycle-time": "사이클 타임",
   "board-view-control-chart": "관리도",
+  "board-view-flow-efficiency": "흐름 효율성",
   "no-assignee": "확인자 없음",
   "no-label": "라벨 없음",
   "anonymized-user": "사용자",

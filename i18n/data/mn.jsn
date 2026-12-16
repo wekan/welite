@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Хүргэх хугацаа",
   "board-view-cycle-time": "Мөчлөгийн хугацаа",
   "board-view-control-chart": "Хяналт",
+  "board-view-flow-efficiency": "Урсгалын үр ашиг",
   "no-assignee": "Хариуцагч байхгүй",
   "no-label": "Шошго байхгүй",
   "anonymized-user": "хэрэглэгч",

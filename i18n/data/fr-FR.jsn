@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Délai de livraison",
   "board-view-cycle-time": "Temps de cycle",
   "board-view-control-chart": "Contrôle",
+  "board-view-flow-efficiency": "Efficacité du flux",
   "no-assignee": "Pas de personne assignée",
   "no-label": "Aucune étiquette",
   "anonymized-user": "utilisateur",

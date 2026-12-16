@@ -3255,6 +3255,7 @@
   "board-view-lead-time": "Время выполнения",
   "board-view-cycle-time": "Время цикла",
   "board-view-control-chart": "Контроль",
+  "board-view-flow-efficiency": "Эффективность потока",
   "no-assignee": "Не применимо",
   "no-label": "Нет метки",
   "anonymized-user": "пользователь",
