@@ -10,10 +10,11 @@ function ZenkitExport(Board:TJSONObject):string;
 
 implementation
 
-uses wloutlineexp;
+uses Classes, wloutlineexp;
 
 function ZenkitExport(Board:TJSONObject):string;
-var Output, StagesById, UserNames, LabelNames, Definitions, Card, Task, Row, Fields, Definition, Settings, SprintNames:TJSONObject;
+var Output, StagesById, UserNames, LabelNames, Definitions, Card, Task, Row, Fields, Definition, Settings, SprintNames,ReleaseNames:TJSONObject;
+  PlanningLines,ReleaseIds:TStringList; Description,PlanningLine:string;
   Stages, Tasks, Cards, Comments, Checks, Items, Tags, People, Notes, Checklists, Entries, Choices, Mapped:TJSONArray;
   Values, Value:TJSONData;
   I,J,K:Integer;
@@ -60,6 +61,9 @@ begin
   StagesById:=TJSONObject.Create; UserNames:=TJSONObject.Create;
   LabelNames:=TJSONObject.Create; Definitions:=TJSONObject.Create;
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     IndexNames('lists','title',StagesById); IndexNames('users','username',UserNames);
     IndexNames('labels','name',LabelNames); IndexNames('customFields','name',Definitions);
@@ -70,7 +74,15 @@ begin
       Card:=Cards.Objects[I]; Id:=Card.Get('_id',''); Key:=Card.Get('listId','');
       if Card.Get('archived',False) or (StagesById.Find(Key)=nil) then Continue;
       Tags:=TJSONArray.Create;
-      Task:=TJSONObject.Create(['id',Id,'title',Card.Get('title',''),'description',AppendExportSprint(Card.Get('description',''),Card,SprintNames),
+      Description:=Card.Get('description','');
+      PlanningLines.Clear;
+      AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+      for PlanningLine in PlanningLines do
+      begin
+        if Description<>'' then Description:=Description+#10;
+        Description:=Description+PlanningLine;
+      end;
+      Task:=TJSONObject.Create(['id',Id,'title',Card.Get('title',''),'description',Description,
         'stage_name',StagesById.Get(Key,''),'tags',Tags]);
       Tasks.Add(Task);
       CopyText('dueAt','due'); CopyText('startAt','start'); CopyText('createdAt','created_at');
@@ -140,7 +152,7 @@ begin
     end;
     Result:=Output.AsJSON;
   finally
-    SprintNames.Free; Definitions.Free; LabelNames.Free; UserNames.Free; StagesById.Free; Output.Free;
+    ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Definitions.Free; LabelNames.Free; UserNames.Free; StagesById.Free; Output.Free;
   end;
 end;
 
