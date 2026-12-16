@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Standalone SQLite exports can load sprint and release names for formats that include Scrum assignments in notes. The native HTTP suite verified that an imported sprint appears in Markdown when Scrum is selected and is omitted when only Description is selected. [Change](https://github.com/wekan/welite/commit/b9c01ce81ab459782db962912aa25d464c1530af).
+
 - Workbook imports recognize Scrum markers with CRLF line endings and preserve the line breaks between ordinary notes. Five shared WebKit tests passed on WeLite. [Tests](https://github.com/wekan/weddy/commit/691a89f6cba5a17b377c40e42d03e46a0749882e).
 
 - monday.com, Teamwork.com, Businessmap, Microsoft Planner and Wrike workbook imports restore sprint assignments and ordered release assignments while preserving ordinary card notes. The import form can omit Scrum. All five shared macOS WebKit round-trip tests passed on each app. [Change](https://github.com/wekan/welite/commit/2ed860a5775d48ceb2809d7825f76ace23b0e024). [Tests](https://github.com/wekan/weddy/commit/b26e72dacd9a4ef8b68b16396dd4f7962000dedf).
