@@ -3017,7 +3017,8 @@ begin
 end;
 
 function TodoistBoard(Board:TJSONObject):string;
-var SprintNames:TJSONObject;
+var PlanningLines,ReleaseIds:TStringList; Description,PlanningLine:string;
+  SprintNames,ReleaseNames:TJSONObject;
   Lines, Sections, ListNames, Labels, Users:TStringList;
   Cards, Items, Comments, Definitions:TJSONArray;
   Card, Entry:TJSONObject;
@@ -3048,6 +3049,9 @@ begin
   ListNames:=TStringList.Create; Labels:=TStringList.Create; Users:=TStringList.Create;
   Spaces:=TRegExpr.Create('(?:'+WhiteSpace+')+');
   SprintNames:=ExportSprintNames(Board);
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  PlanningLines:=TStringList.Create;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
     Lines.LineBreak:=#13#10;
     Sections.CaseSensitive:=True; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True; Users.CaseSensitive:=True;
@@ -3106,7 +3110,15 @@ begin
           if StartDate='' then StartDate:=DueDate
           else begin Deadline:=DueDate; DeadlineLang:='en'; end;
         end;
-        Row(['task',Content,AppendExportSprint(OutlineCardBody(Card,Definitions),Card,SprintNames),Priority,'1','',Owner,StartDate,DateLang,Zone,'','',Deadline,DeadlineLang]);
+        Description:=OutlineCardBody(Card,Definitions);
+        PlanningLines.Clear;
+        AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
+        for PlanningLine in PlanningLines do
+        begin
+          if Description<>'' then Description:=Description+#10;
+          Description:=Description+PlanningLine;
+        end;
+        Row(['task',Content,Description,Priority,'1','',Owner,StartDate,DateLang,Zone,'','',Deadline,DeadlineLang]);
         for J:=0 to Items.Count-1 do
         begin
           Entry:=Items.Objects[J];
@@ -3123,7 +3135,7 @@ begin
       end;
     end;
     Result:=Lines.Text;
-  finally SprintNames.Free; Spaces.Free; Users.Free; Labels.Free; ListNames.Free; Sections.Free; Lines.Free; end;
+  finally ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Spaces.Free; Users.Free; Labels.Free; ListNames.Free; Sections.Free; Lines.Free; end;
 end;
 
 function TaskwarriorUUID(const CardId:string):string;
