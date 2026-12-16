@@ -8241,7 +8241,7 @@ begin
       'SUM(CASE WHEN COALESCE(julianday(c.endAt),julianday(c.archivedAt)) IS NULL THEN 0 ELSE 1 END) AS done '+
       'FROM cards p JOIN cards c ON c.parentId=p.id AND c.boardId=p.boardId AND c.deletedAt IS NULL '+
       'WHERE p.boardId='+QuotedStr(BoardId)+' AND p.deletedAt IS NULL GROUP BY p.id,p.title) '+
-      'SELECT title,total,done,total-done,round(100.0*done/total,1) AS percent FROM progress ORDER BY percent,id;'));
+      'SELECT title,total,done,total-done,round(100.0*done/total,1) AS percent FROM progress ORDER BY percent,title,id;'));
   if MatchStr(Chart,['burnup','burndown']) then Exit(BoardDailyBurnRows(Db,BoardId,Chart));
   if Chart='timeInList' then Exit(BoardTimeInList(Db,BoardId));
   if Chart='releaseBurndown' then Exit(BoardReleaseBurndown(Db,BoardId));
