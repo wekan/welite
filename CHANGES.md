@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include the linked board’s current title when rendering String Template fields in the linking card’s local details. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board String Template labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/e0eb13828cde869e27c19fe3812c76c5b5471a48). [Change](https://github.com/wekan/welite/commit/dacb07e026882866787f8ff372b6cabd1d56f52d).
+
 - Rules email details include the linking card’s color and primary location fields. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card color and primary location labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/31468e74336a3ce911c6201a977e11a4a6769f37). [Change](https://github.com/wekan/welite/commit/52a6527b541d98ae92286667790c525677c51abb).
 
 - Rules email details include the linking card’s own active text notes. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card text note labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/ffbdf79d27e715bdf339659830d22f799c965ccf). [Change](https://github.com/wekan/welite/commit/959dc2492741e9f2cc89978e83223de4349d1036).
