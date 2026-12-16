@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shared FerretDB stores index checklist reset intervals. The macOS linked SQLite query plan used the covering index for the schedule scan, and the shared WebKit checklist settings test passed against a live FerretDB store. [Change](https://github.com/wekan/welite/commit/aebee96aaacf155c607cb10437749c46d6e19e4d).
+
 - Standalone SQLite stores index scheduled checklists. SQLite query plan verification confirmed the hourly scan uses the index. Concurrent upgrades and subsequent opens preserved legacy rows and existing schedules on both SQLite backends. [Migration test](https://github.com/wekan/welite/commit/60cf04aa2c48cfb9c3549eaa09cb8420f04c665b). [Change](https://github.com/wekan/welite/commit/e651d9b1e286fb5c11d94b9d94031b977bdae30a).
 
 - All 27 shared checklist History cases passed without retries on macOS WebKit in both apps, including the checklist reset interval controls, restoration and redo conflict coverage. [Shared test](https://github.com/wekan/weddy/commit/c8857527).
