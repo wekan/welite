@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Enable Comments in public repository List Sync to import issue discussions with author names and dates. Repeated imports update edited comments by tracker ID and preserve local discussion. GitLab internal, confidential and system notes are skipped. [Change](https://github.com/wekan/welite/commit/23357e4506c8f4f6dcfbde171cb64f78a981996b). [Tests](https://github.com/wekan/weddy/commit/bb473d320b0c179440e4f31a3e836d56572b0c26).
+
 - Enable Labels in List Sync to preview repository labels and add them to linked cards. Imports reuse board labels by name and remove only assignments made by sync when the tracker supplies an updated list. [Change](https://github.com/wekan/welite/commit/4cf63f6d40562a7feaac18e3659c243d1685fdf5). [Tests](https://github.com/wekan/weddy/commit/861c8be7972d6e2d742dc760e8498360817d5266).
 
 - List Sync can show open and closed issues in the preview and save their status on linked cards without archiving them. Enable Status separately from Archive cards. [Change](https://github.com/wekan/welite/commit/2a339fb367c67d7e5cc17ec99baa1807559ca0b4). [Tests](https://github.com/wekan/weddy/commit/5fba04c51bd0e43c71e889007925b16fd14bb3ff).
