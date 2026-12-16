@@ -7680,13 +7680,61 @@ begin
   Error:=''; Result:=204;
 end;
 
-function BoardMap(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,FilterCond:string; Writable:Boolean):string;
-var Rows:TWLRows; Row:TWLRow; ImageId,X,Y,Unplaced,PositionUrl:string;
+function AvatarImageType(const Head:RawByteString):string; forward;
+
+function SaveMapImage(const T:TWLTenant;const UserId,BoardId:string;Request:TRequest;out Error:string):Integer;
+const MaxMapBytes=100*1024*1024;
+var Upload:TUploadedFile; Head:RawByteString; Kind,Id,Sql,Scope:string; Policy:TFieldPolicy; Settings,Blocked:TJSONData;
+begin
+  Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
+  try Scope:='id='+QuotedStr(BoardId)+' AND archived=0 AND ('+Policy.ScopeAdminExpression(False)+')';
+  finally Policy.Free; end;
+  if Length(T.Db.Query('SELECT 1 FROM boards WHERE '+Scope+';'))<>1 then
+  begin Error:='Board administration required'; Exit(403); end;
+  Sql:='json_remove(settings_json,''$.mapImageAttachmentId'')';
+  if Request.QueryFields.Values['remove']<>'1' then
+  begin
+    Settings:=nil;
+    try
+      try Settings:=GetJSON(SharedFirstDocument(T.Db,'attachmentStorageSettings')); except end;
+      if Settings is TJSONObject then
+      begin
+        Blocked:=TJSONObject(Settings).FindPath('limitSettings.attachmentsUploadBlocked');
+        if (Blocked<>nil) and (Blocked.JSONType=jtBoolean) and Blocked.AsBoolean then
+        begin Error:='Uploads are turned off'; Exit(403); end;
+      end;
+    finally Settings.Free; end;
+    if (Request.Files.Count<>1) or (Request.Files[0].FieldName<>'file') then
+    begin Error:='A map image is required'; Exit(400); end;
+    Upload:=Request.Files[0];
+    if (Upload.Size<=0) or (Upload.Size>MaxMapBytes) then
+    begin Error:='Invalid map image size'; Exit(400); end;
+    SetLength(Head,Min(Upload.Size,16)); Upload.Stream.Position:=0;
+    Upload.Stream.ReadBuffer(Head[1],Length(Head));
+    Kind:=AvatarImageType(Head);
+    if Kind='' then begin Error:='Unsupported map image'; Exit(400); end;
+    if not StoreAttachment(T,UserId,BoardId,'','','',ExtractFileName(Upload.FileName),Kind,Upload.Stream,Id) then
+    begin Error:='Could not store map image'; Exit(500); end;
+    Sql:='json_set(settings_json,''$.mapImageAttachmentId'','+QuotedStr(Id)+')';
+  end;
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM boards WHERE '+Scope+
+    ') THEN 1 ELSE json(''Board administration required'') END; UPDATE boards SET settings_json='+Sql+
+    ' WHERE '+Scope+'; COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;'); Error:='Could not save map image'; Exit(500); end;
+  Error:=''; Result:=204;
+end;
+
+function BoardMap(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,FilterCond:string; Writable,Admin:Boolean):string;
+var Rows:TWLRows; Row:TWLRow; ImageId,X,Y,Unplaced,PositionUrl,ImageUrl:string;
 begin
   Result:='<div class="map-view js-map-view nodragscroll"><p class="js-map-status" role="status"></p>';
+  ImageUrl:='/b/'+HTTPEncode(BoardId)+'/map-image';
   Rows:=Db.Query('SELECT json_extract(settings_json,''$.mapImageAttachmentId'') FROM boards WHERE id='+QuotedStr(BoardId)+';');
   if (Length(Rows)=0) or (Rows[0][0]='') then
-    Exit(Result+'<div class="map-view-empty"><p>'+E(Words.Text('map-view-empty','This board has no map image yet. A board admin can upload one - a floor plan, a site map or a drawing - and the cards can then be placed on it.'))+'</p></div></div>');
+    Exit(Result+'<div class="map-view-empty"><p>'+E(Words.Text('map-view-empty','This board has no map image yet. A board admin can upload one - a floor plan, a site map or a drawing - and the cards can then be placed on it.'))+'</p>'+
+      IfThen(Admin,'<input class="js-map-upload-input" type="file" hidden accept="image/png,image/jpeg,image/gif,image/webp" data-map-image="'+
+      HtmlAttr(ImageUrl)+'"><button class="primary js-map-upload-button" type="button">'+E(Words.Text('map-view-upload','Upload map image'))+
+      '</button>','')+'</div></div>');
   ImageId:=Rows[0][0];
   Result:=Result+'<div class="map-view-canvas js-map-canvas" style="position:relative;width:fit-content;max-width:100%">'+
     '<img class="map-view-image" draggable="false" style="display:block;max-width:100%" src="/cdn/storage/attachments/'+
@@ -7714,6 +7762,9 @@ begin
       '</h3><p class="quiet">'+IfThen(Unplaced='',E(Words.Text('map-view-all-placed','Every card is on the map.')),
       E(Words.Text('map-view-place-hint','Drag a card onto the map, or choose it and then click where it belongs.')))+
       '</p>'+IfThen(Unplaced='','','<ul>'+Unplaced+'</ul>')+'</aside>';
+  if Admin then
+    Result:=Result+'<button class="js-map-remove-image" type="button" data-map-image="'+HtmlAttr(ImageUrl+'?remove=1')+'">'+
+      E(Words.Text('map-view-remove-image','Remove map image'))+'</button>';
   Result:=Result+'</div>';
 end;
 
@@ -10156,7 +10207,7 @@ begin
   Canvas := '';
   if Velocity or ProductBacklog then SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,S.UserId,SettingsAttr);
   if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond,S.UserId,Query,Writable)
-  else if MapView then Canvas:=BoardMap(Db,Words,BoardId,Route,FilterCond,Writable)
+  else if MapView then Canvas:=BoardMap(Db,Words,BoardId,Route,FilterCond,Writable,BoardOwnAdmin(Db,S.UserId,BoardId))
   else if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
@@ -18083,8 +18134,11 @@ begin
   begin
     // Unaliased: LiveAttachmentSQL names attachments itself.
     Rows := T.Db.Query('SELECT attachments.boardId,COALESCE(attachments.name,''''),COALESCE(attachments.type,''''),attachments.cardId FROM attachments ' +
-      'JOIN cards c ON c.id=attachments.cardId AND c.boardId=attachments.boardId AND c.archived=0 AND c.deletedAt IS NULL ' +
-      'WHERE attachments.id=' + QuotedStr(P[3]) + ' AND ' +
+      'LEFT JOIN cards c ON c.id=attachments.cardId AND c.boardId=attachments.boardId AND c.archived=0 AND c.deletedAt IS NULL ' +
+      'JOIN boards b ON b.id=attachments.boardId AND b.archived=0 '+
+      'WHERE (c.id IS NOT NULL OR (COALESCE(attachments.cardId,'''')='''' '+
+      'AND json_extract(b.settings_json,''$.mapImageAttachmentId'')=attachments.id)) AND '+
+      'attachments.id=' + QuotedStr(P[3]) + ' AND ' +
       LiveAttachmentSQL(T.Db) + ';');
     if (Length(Rows) = 1) and not BoardCanRead(T.Db, S.UserId, Rows[0][0]) then
     begin
@@ -18092,7 +18146,7 @@ begin
       // another card's is refused and recorded (AssignedBleed).
       if AssignedOnlyMember(T.Db, S.UserId, Rows[0][0]) then
       begin
-        if not CardAssignedTo(T.Db, S.UserId, Rows[0][0], Rows[0][3]) then
+        if (Rows[0][3]<>'') and not CardAssignedTo(T.Db, S.UserId, Rows[0][0], Rows[0][3]) then
         begin
           try
             RecordSecurityEvent(T.Db, S.UserId, 'AssignedBleed', 'file-server:cdn', 'authz', 'medium', 'CWE-863', 'blocked',
@@ -19781,7 +19835,7 @@ begin
   P := PathParts(Path);
   n := Length(P);
   if (n < 3) or (P[0] <> 'b') or (P[1] = '') or
-    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and ((P[3] = 'title') or (P[3] = 'archive'))) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
+    not (((P[2] = 'map-image') and (n = 3)) or (P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and ((P[3] = 'title') or (P[3] = 'archive'))) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive') or (P[2] = 'list-counters') or (P[2] = 'tile-members')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
   BoardId := P[1]; CardId := ''; ChecklistId := ''; ItemId := '';
   Title := Request.ContentFields.Values['title'];
   if (n = 3) and (P[2] = 'lists') then Action := 'add-list'
@@ -19803,6 +19857,7 @@ begin
   else if (n = 3) and (P[2] = 'visibility') then Action := 'visibility'
   else if (n = 3) and (P[2] = 'members') then Action := 'add-member'
   else if (n = 5) and (P[2] = 'members') then Action := 'remove-member'
+  else if (n = 3) and (P[2] = 'map-image') then Action := 'map-image'
   else if n = 3 then Action := 'add-card'
   else if (n = 5) and (P[4] = 'map-position') then Action := 'map-position'
   else if (n = 5) and (P[4] = 'title') then Action := 'rename-card'
@@ -19856,6 +19911,15 @@ begin
   if not (ResolveTenant(Request, T) and TenantOpen(T)) then Exit;
   if not Html5User(T.Db, Request, S) then Exit;
   Result := True;
+  if Action = 'map-image' then
+  begin
+    Code:=SaveMapImage(T,S.UserId,BoardId,Request,Error);
+    if Code=204 then AnnounceToAll;
+    Response.Code:=Code;
+    Response.Content:=Error;
+    SendResponse(Response);
+    Exit;
+  end;
   if Action = 'map-position' then
   begin
     Code:=SaveMapPosition(T.Db,S.UserId,BoardId,CardId,Request.ContentFields.Values['x'],Request.ContentFields.Values['y'],Error);
