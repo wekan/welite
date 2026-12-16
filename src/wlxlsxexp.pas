@@ -6,6 +6,7 @@ uses Classes, Types, fpjson;
 type
   TAttachmentPreview = function(Attachment: TJSONObject; Output: TStream; out Size: TPoint): Boolean is nested;
 procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil; ReportNotes:TJSONArray = nil);
+function ReportSheetName(const Title: string): string;
 procedure WriteMondayDocument(Output:TStream; Board:TJSONObject);
 procedure WriteBusinessmapDocument(Output:TStream; Board:TJSONObject);
 procedure WriteTeamworkDocument(Output:TStream; Board:TJSONObject);
@@ -78,6 +79,22 @@ begin
     end;
   end;
 end;
+
+function ReportSheetName(const Title: string): string;
+var Name: UnicodeString; I: Integer;
+begin
+  Name := UTF8Decode(Title);
+  for I := 1 to Length(Name) do
+    if (Ord(Name[I]) < 32) or (Pos(Name[I], UnicodeString('\/?*[]:')) > 0) then Name[I] := ' ';
+  Name := Trim(Copy(Name, 1, 31));
+  if (Name <> '') and (Ord(Name[Length(Name)]) >= $D800) and (Ord(Name[Length(Name)]) <= $DBFF) then
+    SetLength(Name, Length(Name) - 1);
+  while (Name <> '') and (Name[1] = #39) do Name := Trim(Copy(Name, 2, MaxInt));
+  while (Name <> '') and (Name[Length(Name)] = #39) do Name := Trim(Copy(Name, 1, Length(Name) - 1));
+  if Name = '' then Name := 'Report';
+  Result := XmlText(UTF8Encode(Name));
+end;
+
 
 function ColumnName(Index: Integer): string;
 begin

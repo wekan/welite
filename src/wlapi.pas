@@ -5831,7 +5831,7 @@ begin
 end;
 
 procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header: string;
+var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header, ViewSlug: string;
   AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Anonymize: Boolean; Rows: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
@@ -5865,6 +5865,17 @@ begin
   else if ReleaseBurndown then Filename := 'releaseBurndown'
   else if TimeInList then Filename := 'timeInList'
   else if Workload then Filename := 'workload';
+  ViewSlug := Filename;
+  if CreatedResolved then ViewSlug := 'created-resolved'
+  else if NetFlow then ViewSlug := 'net-flow'
+  else if Throughput then ViewSlug := 'throughput-run'
+  else if DuePerformance then ViewSlug := 'due-date-performance'
+  else if AverageAge then ViewSlug := 'average-age'
+  else if EpicProgress then ViewSlug := 'epic-progress'
+  else if Heatmap then ViewSlug := 'activity-heatmap'
+  else if DependencyMap then ViewSlug := 'dependency-map'
+  else if ReleaseBurndown then ViewSlug := 'release-burndown'
+  else if TimeInList then ViewSlug := 'time-in-list';
   Session := Default(TWLSession);
   Session.UserId := UserId;
   Session.TenantDb := ExpandFileName(T.Db.Path);
@@ -5927,7 +5938,8 @@ begin
         Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2])]));
     end;
     try
-      WriteBoardDocument(Output, nil, '', True, nil, '', '', nil, False, AsPdf, Report);
+      WriteBoardDocument(Output, nil, '', True, nil, '', '', nil, False, AsPdf, Report,
+        ReportSheetName(Words.Text('board-view-'+ViewSlug,Filename)));
     except SendError(aResponse, 500, 'Could not export chart'); Exit; end;
     if AsPdf then
     begin
@@ -6019,7 +6031,8 @@ begin
     finally Adjustments.Free; end;
     AsPdf := AnsiEndsStr('/exportPDF', aRequest.PathInfo);
     try
-      WriteBoardDocument(Output, nil, '', True, nil, '', '', nil, False, AsPdf, Report);
+      WriteBoardDocument(Output, nil, '', True, nil, '', '', nil, False, AsPdf, Report,
+        ReportSheetName(Words.Text('board-view-time','Time')));
     except SendError(aResponse, 500, 'Could not export time report'); Exit; end;
     if AsPdf then
     begin
