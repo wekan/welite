@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared macOS WebKit regression verifies that bulk activity recovery completes eligible plans, skips paused plans, and reports the number still pending on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/16715c189040c61b9506775e937f639a6e65a8bf).
+
 - The shared macOS WebKit regression verifies that recovery completes an empty saved activity plan and replaces it with a compact receipt on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/32e8e786de06c7c605c04e1cec2b882d0385def9).
 
 - The shared macOS WebKit regression verifies that recovery completes an activity without a board or saved plan and records the checksum of the empty recipient plan on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/149f2dfe83101976bbd2f0bbcbcd9e04b27952b4).
