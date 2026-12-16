@@ -1192,9 +1192,9 @@ begin
       'json_extract(w.value,''$.level'') IN (''watching'',''tracking'') ELSE 0 END) OR '+
       'EXISTS(SELECT 1 FROM cards c,json_each(c.extra_json,''$.watchers'') w WHERE c.id='+Q(CardId)+
       ' AND c.boardId='+Q(BoardId)+' AND w.type=''text'' AND w.value=users.id)';
-    if (ListId<>'') and CollectionTable(Db,'lists',ListRaw,Lists) then
+    if ((ListId<>'') or (Activity.Get('oldListId','')<>'')) and CollectionTable(Db,'lists',ListRaw,Lists) then
       WatchGuard:=WatchGuard+' OR EXISTS(SELECT 1 FROM '+Lists+' l,json_each(l._ferretdb_sjson,''$.watchers'') w'+
-        ' WHERE json_extract(l._ferretdb_sjson,''$._id'')='+Q(ListId)+
+        ' WHERE json_extract(l._ferretdb_sjson,''$._id'') IN ('+Q(ListId)+','+Q(Activity.Get('oldListId',''))+')'+
         ' AND json_extract(l._ferretdb_sjson,''$.boardId'')='+Q(BoardId)+' AND w.type=''text'' AND w.value=users.id)';
     WatchGuard:=WatchGuard+')';
   end;
