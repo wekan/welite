@@ -2251,7 +2251,7 @@ begin
       Result:=Result+#10+Row[3]+': '+Row[2];
 end;
 
-function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList):string;
+function RuleMailBasicDetails(Db:TWLDb; const A:TActivity; Vars:TStringList; Admin:Boolean):string;
 var Rows,People:TWLRows; I:Integer; DateValue:TDateTime; Field:TWLRow; Items:TJSONData; Notes:TJSONArray; Note:TJSONObject; Title:string;
 const PeopleNames:array[0..3] of string=('Members','Assignees','Requesters','Assigners');
   PeopleFields:array[0..3] of string=('members','assignees','requesters','assigners');
@@ -2306,7 +2306,8 @@ begin
     'THEN strftime(''%Y-%m-%dT%H:%M:%fZ'',CAST(v.value AS REAL)/1000,''unixepoch'') END END '+
     'ELSE v.value END,f.type,f.stringtemplateFormat,f.stringtemplateSeparator FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
     'JOIN custom_field_boards b ON b.customFieldId=f.id WHERE v.cardId='+Q(A.CardId)+' AND b.boardId='+Q(A.BoardId)+
-    ' AND COALESCE(f.adminOnly,0)=0 AND f.type IN (''text'',''number'',''dropdown'',''dropdownMultiSelect'',''currency'',''checkbox'',''date'',''stringtemplate'') ORDER BY f.sort IS NULL,f.sort,f.name,f.id;') do
+    IfThen(Admin,'',' AND COALESCE(f.adminOnly,0)=0')+
+    ' AND f.type IN (''text'',''number'',''dropdown'',''dropdownMultiSelect'',''currency'',''checkbox'',''date'',''stringtemplate'') ORDER BY f.sort IS NULL,f.sort,f.name,f.id;') do
   begin
     if Field[2]<>'stringtemplate' then Add(Field[0],Field[1])
     else
@@ -2638,7 +2639,7 @@ end;
 
 procedure QueueRuleEmail(const T:TWLTenant; const Trigger:TActivity; Act:TJSONObject);
 var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,AddressVars,Vars:TStringList; A,Current:TActivity; Slug,CurrentSlug,LinkedBoard,CurrentLinkedBoard:string; BoardRows:TWLRows; Part,Address,Subject,Body,Discussion,Sql,Root,Link,BoardVoting,Relations:string;
-  Job:TJSONObject; Stamp:Int64;
+  Job:TJSONObject; Stamp:Int64; DetailsAdmin:Boolean;
   function Addresses(const Scope:string):string;
   var Row:TWLRow;
   begin
@@ -2646,6 +2647,11 @@ var Db:TWLDb; Files:TJSONArray; FileRows:TWLRows; Manifest:string; Recipients,Ad
     for Row in Db.Query('SELECT MIN(e.address) FROM users u JOIN user_emails e ON e.userId=u.id '+
       'WHERE '+Scope+' GROUP BY u.id ORDER BY u.id;') do
       if Row[0]<>'' then Result:=Result+IfThen(Result<>'',',','')+Row[0];
+  end;
+  function SourceBoardAdmin:Boolean;
+  begin
+    Result:=Length(Db.Query('SELECT 1 FROM board_members WHERE boardId='+Q(A.BoardId)+' AND userId='+Q(A.UserId)+
+      ' AND isActive=1 AND isAdmin=1 LIMIT 1;'))=1;
   end;
 begin
   Db:=T.Db; Files:=nil;
@@ -2667,14 +2673,15 @@ begin
     Subject:=Trim(StringReplace(StringReplace(SubstituteVars(Str(Act,'emailSubject'),Vars),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
     Body:=SubstituteVars(Str(Act,'emailMsg'),Vars)+#10#10+'Card: '+Vars.Values['card']+#10+
       Vars.Values['description']+#10+'Link: '+Link;
-    BoardVoting:=''; Relations:='';
+    BoardVoting:=''; Relations:=''; DetailsAdmin:=False;
     if Act.Get('includeCardDetails',False) then
     begin
       BoardVoting:=RuleMailVoting(Db,A,LinkedBoard);
       if LinkedBoard='' then
       begin
+        DetailsAdmin:=SourceBoardAdmin;
         Relations:=RuleMailRelations(Db,A);
-        Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars)+BoardVoting+Relations;
+        Body:=Body+#10#10+RuleMailBasicDetails(Db,A,Vars,DetailsAdmin)+BoardVoting+Relations;
       end
       else Body:=Body+#10#10+RuleMailLinkedBoardDetails(Db,LinkedBoard,Vars.Values['card'],Vars.Values['description'])+BoardVoting;
       if A.CardId<>Trigger.CardId then
@@ -2735,7 +2742,8 @@ begin
         (Current.CardId=A.CardId) and (Current.BoardId=A.BoardId) and (CurrentLinkedBoard=LinkedBoard) and
         (not Act.Get('includeCardDetails',False) or
           ((RuleMailVoting(Db,A,LinkedBoard)=BoardVoting) and
-           ((LinkedBoard<>'') or (RuleMailRelations(Db,A)=Relations)))) then
+           ((LinkedBoard<>'') or ((RuleMailRelations(Db,A)=Relations) and
+             (SourceBoardAdmin=DetailsAdmin))))) then
       begin
         if Files<>nil then Sql:=RuleMailAttachmentGuard(Db,A,FileRows)+Sql;
         if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
