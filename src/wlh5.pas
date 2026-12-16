@@ -6981,12 +6981,14 @@ begin
 end;
 
 function ImportGithubIssue(Db:TWLDb; const UserId,BoardId,ListId,Lane,Revision,Project,
-  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice:string; out Conflict:string):Integer;
+  FilterId,Number,Title,Body,Review,TitleChoice,DescriptionChoice,Detach:string; out Conflict:string):Integer;
 var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physical:string;
     Doc,Source,Fields:TJSONObject;
     I:Integer;
     Matches:TWLRows;
     Baseline,Snapshot,Conflicts,Reply:TJSONObject;
+    Duplicates:TJSONArray;
+    Selected:Boolean;
     function MergeText(const Field,Incoming:string):Boolean;
     var Local,Previous,Choice:string;
     begin
@@ -7049,8 +7051,45 @@ begin
       QuotedStr(ListId)+' AND wl_plain(json(_ferretdb_sjson))='+QuotedStr(Raw)+
       ' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+' AND boardId='+QuotedStr(BoardId)+
       ' AND archived=0) AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0);'))<>1 then Exit(409);
-    Matches:=Db.Query('SELECT wl_plain(json(_ferretdb_sjson)) FROM '+CardsTable+' WHERE '+Scope+' LIMIT 2;');
-    if (Length(Matches)>1) or ((Review<>'') and (Length(Matches)<>1)) then Exit(409);
+    Matches:=Db.Query('SELECT wl_plain(json(_ferretdb_sjson)) FROM '+CardsTable+' WHERE '+Scope+
+      ' ORDER BY json_extract(_ferretdb_sjson,''$._id'');');
+    if Length(Matches)>1 then
+    begin
+      Duplicates:=TJSONArray.Create;
+      Selected:=False;
+      try
+        for I:=0 to High(Matches) do
+        begin
+          Doc:=GetJSON(Matches[I][0]) as TJSONObject;
+          try
+            if Doc.Get('archived',False) or ((Doc.Find('deletedAt')<>nil) and not (Doc.Find('deletedAt') is TJSONNull)) or
+              (Doc.Get('syncSourceType','')<>'github') then Exit(409);
+            Duplicates.Add(TJSONObject.Create(['id',Doc.Strings['_id'],'title',Doc.Strings['title']]));
+            if Doc.Strings['_id']=Detach then Selected:=True;
+          finally Doc.Free; end;
+        end;
+        if (Review='') and (Detach='') then
+        begin
+          Reply:=TJSONObject.Create(['review',Duplicates.AsJSON]);
+          try
+            Reply.Add('duplicates',Duplicates.Clone);
+            Conflict:=Reply.AsJSON;
+          finally Reply.Free; end;
+          Exit(409);
+        end;
+        if not Selected or (Review<>Duplicates.AsJSON) then Exit(409);
+      finally Duplicates.Free; end;
+      Fields:=TJSONObject.Create(['modifiedAt',DateTimeToUnix(Now,False)*1000]);
+      try
+        for Key in ['syncSourceKey','syncExternalId','syncSourceType','syncLastSource',
+          'repositorySyncedMemberIds','syncClosedByWeKan','syncArchivedFromSourceAt'] do
+          Fields.Add(Key,TJSONNull.Create);
+        Sql:=UpdateDocSql(Db,'cards',Detach,Fields,'{"modifiedAt":"date"}');
+        if not Db.Exec(Sql+'COMMIT;') then Exit(500);
+        Exit(205);
+      finally Fields.Free; end;
+    end;
+    if (Detach<>'') or ((Review<>'') and (Length(Matches)<>1)) then Exit(409);
     if Length(Matches)=1 then
     begin
       Doc:=GetJSON(Matches[0][0]) as TJSONObject;
@@ -7097,7 +7136,7 @@ begin
     if not Db.Exec(Sql+'COMMIT;') then Exit(500);
     Result:=204;
   finally
-    if Result<>204 then Db.Exec('ROLLBACK;');
+    if (Result<>204) and (Result<>205) then Db.Exec('ROLLBACK;');
   end;
 end;
 
@@ -12413,7 +12452,9 @@ begin
         '<label><input name="enabled" type="checkbox"> ' + E(Words.Text('list-sync-enabled','Sync enabled')) +
         '</label><button class="primary" type="submit">' + E(Words.Text('save','Save')) +
         '</button><input class="js-github-preview" type="button" value="' + HtmlAttr(Words.Text('preview','Preview')) +
-        '"><div class="js-github-results" role="status" data-local="' + HtmlAttr(Words.Text('sync-conflict-keep-local','Keep WeKan value')) +
+        '"><div class="js-github-results" role="status" data-duplicate="' +
+        HtmlAttr(Words.Text('sync-conflict-duplicate','Duplicate Sync mapping')) + '" data-detach="' +
+        HtmlAttr(Words.Text('sync-conflict-detach','Keep duplicate as a local card')) + '" data-local="' + HtmlAttr(Words.Text('sync-conflict-keep-local','Keep WeKan value')) +
         '" data-source="' + HtmlAttr(Words.Text('sync-conflict-use-source','Use source value')) +
         '" data-title="' + HtmlAttr(Words.Text('title','Title')) + '" data-description="' + HtmlAttr(Words.Text('description','Description')) +
         '" data-apply="' + HtmlAttr(Words.Text('apply','Apply')) + '" data-import="' + HtmlAttr(Words.Text('import','Import')) + '" data-empty="' + HtmlAttr(Words.Text('no-results','No results')) +
@@ -21566,7 +21607,7 @@ begin
       with Request.ContentFields do
         Code := ImportGithubIssue(T.Db,S.UserId,BoardId,Values['list'],Values['lane'],Values['revision'],
           Values['project'],Values['filterId'],Values['number'],Values['title'],Values['body'],
-          Values['review'],Values['titleChoice'],Values['descriptionChoice'],Error)
+          Values['review'],Values['titleChoice'],Values['descriptionChoice'],Values['detach'],Error)
     else if Action = 'github-sync' then
       Code := SaveGitHubSync(T.Db,S.UserId,BoardId,Request.ContentFields.Values['list'],
         Request.ContentFields.Values['revision'],Request.ContentFields.Values['project'],
@@ -21578,7 +21619,7 @@ begin
       SendJsonAnswer(Response,Code,Error);
       Exit;
     end;
-    if Code=204 then AnnounceToAll;
+    if (Code=204) or (Code=205) then AnnounceToAll;
     Response.Code:=Code;
     SendResponse(Response);
     Exit;
