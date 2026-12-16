@@ -2368,7 +2368,8 @@ begin
     'json_extract(c.extra_json,''$.flowInterruptions''),json_extract(c.extra_json,''$.pomodoroPhase''),'+
     'json_extract(c.extra_json,''$.pomodoroCount''),json_extract(c.extra_json,''$.pomodoroWorkMinutes''),'+
     'COALESCE(NULLIF(json_extract(fu.profile_json,''$.fullname''),''''),fu.username),'+
-    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),pu.username),c.requestedBy,c.assignedBy FROM cards c JOIN boards b ON b.id=c.boardId '+
+    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),pu.username),c.requestedBy,c.assignedBy,'+
+    '(SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)) FROM cards c JOIN boards b ON b.id=c.boardId '+
     'LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id LEFT JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=b.id '+
     'LEFT JOIN users fu ON fu.id=json_extract(c.extra_json,''$.flowUserId'') '+
     'LEFT JOIN users pu ON pu.id=json_extract(c.extra_json,''$.pomodoroUserId'') '+
@@ -2392,7 +2393,11 @@ begin
   end;
   for I:=0 to High(ScalarNames) do
     if not ExtraOnly or ((I>=4) and (I<=10)) then Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
-  if not ExtraOnly then Result:=Result+RuleMailPlanning(Db,A);
+  if not ExtraOnly then
+  begin
+    Add('Labels',Rows[0][3+Length(DateNames)+Length(ScalarNames)]);
+    Result:=Result+RuleMailPlanning(Db,A);
+  end;
 end;
 
 function ResolveRuleMailCard(Db:TWLDb;const Trigger:TActivity;out Source:TActivity;out Slug,LinkedBoard:string):Boolean;
