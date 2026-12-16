@@ -79,14 +79,21 @@ with tempfile.TemporaryDirectory(prefix='wlegacy-',dir=os.environ['TMPDIR']) as 
         issue('idle');sql('UPDATE login_tokens SET expiresAt=? WHERE hashedToken=?',(iso(int(time.time()*1000)-1),digest('idle')))
         sql('UPDATE _wl_sweep SET lastAt=-600000')
         tick=int(time.time());sql("UPDATE _wl_enrol SET created=?,expires=? WHERE userId='v'",(tick-1,tick))
+        sql("INSERT INTO cards(id,userId,dateLastActivity,createdAt,modifiedAt) VALUES('reset-card','u','date','date','date')")
+        for checklist,interval in [('due','monthly'),('off','none')]:
+            sql("INSERT INTO checklists(id,cardId,sort,resetInterval,createdAt,modifiedAt) VALUES(?,'reset-card',0,?,'2020-01-31T12:00:00Z','date')",(checklist,interval))
+            sql("INSERT INTO checklist_items(id,checklistId,cardId,title,sort,isFinished,modifiedAt) VALUES(?,?,'reset-card','Item',0,1,'date')",(checklist,checklist))
         worker=subprocess.Popen([str(out/'maint/maint'),str(db)],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
         try:
             assert worker.stdout.readline().strip()=='ready'
             for _ in range(200):
-                if sql('SELECT count(*) FROM login_tokens WHERE hashedToken=?',(digest('idle'),))==[(0,)]:break
+                tokens_removed=sql('SELECT count(*) FROM login_tokens WHERE hashedToken=?',(digest('idle'),))==[(0,)]
+                items_reset=sql('SELECT id,isFinished FROM checklist_items ORDER BY id')==[('due',0),('off',1)]
+                if tokens_removed and items_reset:break
                 assert worker.poll() is None;time.sleep(.05)
             else:raise AssertionError('Idle legacy maintenance did not run')
             assert sql('SELECT count(*) FROM _wl_enrol')==[(0,)]
+            assert sql("SELECT lastResetAt IS NOT NULL FROM checklists ORDER BY id")==[(1,),(0,)]
             output,errors=worker.communicate('stop\n',timeout=10)
             assert worker.returncode==0 and output.strip()=='stopped',(output,errors)
         finally:

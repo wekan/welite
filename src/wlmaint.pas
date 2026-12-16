@@ -28,9 +28,26 @@ procedure WakeMaintenance;
 procedure StartMaintenance(const DataRoot:string='');
 procedure StopMaintenance;
 procedure RegisterMaintenanceDb(Db:TWLDb);
+function ResetDueChecklists(Db:TWLDb;Utc:TDateTime):Boolean;
 implementation
 uses DateUtils,wlshared,wlsweep,wldisc;
 var Worker:TWLMaintainer=nil;WorkerLock:TRTLCriticalSection;
+function ResetDueChecklists(Db:TWLDb;Utc:TDateTime):Boolean;
+var Clock,Due:string;
+begin
+  Clock:=QuotedStr(DateToISO8601(Utc,True));
+  // Construct the next monthly date from the first of the month, then add
+  // the original day offset so the 31st rolls forward like Date.setMonth.
+  Due:='SELECT id FROM (SELECT id,resetInterval,julianday(COALESCE(lastResetAt,createdAt)) AS base '+
+    'FROM checklists WHERE resetInterval IN (''daily'',''weekly'',''monthly'')) WHERE CASE resetInterval '+
+    'WHEN ''daily'' THEN base+1 WHEN ''weekly'' THEN base+7 ELSE '+
+    'julianday(base,''start of month'',''+1 month'')+CAST(strftime(''%d'',base) AS INTEGER)-1+'+
+    '(base-julianday(base,''start of day'')) END<=julianday('+Clock+')';
+  Result:=Db.Exec('BEGIN IMMEDIATE; UPDATE checklist_items SET isFinished=0 WHERE isFinished=1 AND checklistId IN ('+
+    Due+'); UPDATE checklists SET lastResetAt='+Clock+' WHERE id IN ('+Due+'); COMMIT;');
+  if not Result then Db.Exec('ROLLBACK;');
+end;
+
 constructor TWLMaintainer.Create(PollMs:LongWord;const DataRoot:string);
 begin
   inherited Create(True);FreeOnTerminate:=False;
@@ -57,10 +74,11 @@ end;
 function TWLMaintainer.FailedPasses:LongInt;
 begin Result:=InterlockedCompareExchange(FFailures,0,0);end;
 procedure TWLMaintainer.Execute;
-var Paths,LastMinute:TStringList;i:Integer;Db:TWLDb;Rows:TWLRows;Succeeded:Boolean;Minute,From_,m:Int64;Wait:Int64;
+var Paths,LastMinute,LastResetHour:TStringList;i:Integer;Db:TWLDb;Rows:TWLRows;Succeeded:Boolean;Minute,From_,m:Int64;Wait:Int64;
 begin
   Paths:=TStringList.Create;
   LastMinute:=TStringList.Create;
+  LastResetHour:=TStringList.Create;
   try
     while not Terminated do
     begin
@@ -89,11 +107,11 @@ begin
               if Rows[0][0]='view' then Succeeded:=SweepSharedTokens(Db,UnixMillis(Now))
               else if Rows[0][0]='table' then Succeeded:=SweepLegacyTokens(Db,UnixMillis(Now));
             end;
+            Minute:=Trunc(LocalTimeToUniversal(Now)*1440);
+            From_:=StrToInt64Def(LastMinute.Values[Paths[i]],Minute-1)+1;
             // The scheduled rules, each minute since this store's last pass.
             if (Length(Rows)=1) and ((Rows[0][0]='view') or (Rows[0][0]='table')) and Assigned(ScheduledHook) then
             begin
-              Minute:=Trunc(LocalTimeToUniversal(Now)*1440);
-              From_:=StrToInt64Def(LastMinute.Values[Paths[i]],Minute-1)+1;
               if From_<Minute-9 then From_:=Minute-9;
               m:=From_;
               while m<=Minute do
@@ -103,6 +121,13 @@ begin
                 Inc(m);
               end;
               LastMinute.Values[Paths[i]]:=IntToStr(Minute);
+            end;
+            if (Length(Rows)=1) and (LastResetHour.Values[Paths[i]]<>IntToStr(Minute div 60)) and
+              (Length(Db.Query('SELECT 1 FROM pragma_table_info(''checklists'') WHERE name=''resetInterval'';'))=1) then
+            begin
+              if ResetDueChecklists(Db,LocalTimeToUniversal(Now)) then
+                LastResetHour.Values[Paths[i]]:=IntToStr(Minute div 60)
+              else InterlockedIncrement(FFailures);
             end;
             if Assigned(MaintenanceHook) then MaintenanceHook(Db);
             if not Succeeded then InterlockedIncrement(FFailures);
@@ -118,7 +143,7 @@ begin
       end;
       if not Terminated then RTLEventWaitFor(FWake,Wait);
     end;
-  finally Paths.Free;LastMinute.Free;end;
+  finally Paths.Free;LastMinute.Free;LastResetHour.Free;end;
 end;
 procedure StartMaintenance(const DataRoot:string);
 begin
