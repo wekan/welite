@@ -5922,18 +5922,20 @@ begin
         Report.Add(TJSONArray.Create([Words.Text('date', 'Date'), Words.Text('total', 'Total'), Words.Text('completed', 'Completed')]))
       else
         Report.Add(TJSONArray.Create([Words.Text('date', 'Date'), Words.Text('board-view-burndown', 'Burndown'), 'Ideal']));
-      Rows := T.Db.Query('WITH RECURSIVE records AS (SELECT COALESCE(date(createdAt),date(''now'')) AS created,' +
+      Rows := T.Db.Query('WITH RECURSIVE records AS (SELECT date(createdAt) AS created,' +
         'COALESCE(date(endAt),date(archivedAt)) AS done FROM cards WHERE deletedAt IS NULL AND boardId=' + QuotedStr(BoardId) + '), ' +
-        'events AS (SELECT day,sum(created) AS created,sum(done) AS done FROM (' +
-        'SELECT created AS day,count(*) AS created,0 AS done FROM records GROUP BY created UNION ALL ' +
-        'SELECT done,0,count(*) FROM records WHERE done IS NOT NULL GROUP BY done) GROUP BY day), ' +
         'bounds AS (SELECT min(COALESCE(min(created),date(''now'')),date(''now'')) AS first,date(''now'') AS last FROM records), ' +
         'days(day) AS (SELECT first FROM bounds UNION ALL SELECT date(day,''+1 day'') FROM days,bounds WHERE day<last), ' +
-        'series AS (SELECT day,sum(COALESCE(created,0)) OVER(ORDER BY day) AS total,' +
-        'sum(COALESCE(done,0)) OVER(ORDER BY day) AS completed,first_value(COALESCE(created,0)) OVER(ORDER BY day) AS initial ' +
-        'FROM days LEFT JOIN events USING(day)) ' +
-        'SELECT day,total,completed,max(0,total-completed),COALESCE(round(initial * (julianday(last)-julianday(day))' +
-        '/NULLIF(julianday(last)-julianday(first),0),2),0) FROM series,bounds ORDER BY day;');
+        'events AS (SELECT COALESCE(created,first) AS day,1 AS added,0 AS done,0 AS removed FROM records,bounds '+
+        'UNION ALL SELECT max(done,first),0,1,0 FROM records,bounds WHERE done IS NOT NULL '+
+        'UNION ALL SELECT max(COALESCE(created,first),done,first),0,0,1 FROM records,bounds WHERE done IS NOT NULL), '+
+        'daily AS (SELECT day,sum(added) AS added,sum(done) AS done,sum(removed) AS removed FROM events GROUP BY day), '+
+        'series AS (SELECT day,sum(COALESCE(added,0)) OVER w AS total,sum(COALESCE(done,0)) OVER w AS completed,'+
+        'sum(COALESCE(added,0)-COALESCE(removed,0)) OVER w AS remaining FROM days LEFT JOIN daily USING(day) '+
+        'WINDOW w AS (ORDER BY day)) '+
+        'SELECT day,total,completed,remaining,COALESCE(round(first_value(total) OVER (ORDER BY day) * '+
+        '(julianday(last)-julianday(day))/NULLIF(julianday(last)-julianday(first),0),2),0) '+
+        'FROM series,bounds ORDER BY day;');
       for Row in Rows do
         if Burnup then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2])]))
         else Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[3]), GetJSON(Row[4])]));
