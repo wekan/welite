@@ -151,8 +151,26 @@ fi
 export WELITE_DATA="$WORK/data" WELITE_SHARED=1 WELITE_PORT="$PORT" \
   WELITE_SCHEMA="$ROOT/src/schema.sql" WELITE_DESIGNER="$ROOT/src/designer.sql" \
   WELITE_PUBLIC="$PUBLIC_DIR" WELITE_I18N="$ROOT/i18n"
+# Keep object-storage mail fixtures local and isolated from configured remotes.
+mkdir -p "$WORK/rule-object-bin"
+cat > "$WORK/rule-object-bin/rclone" <<'RULE_OBJECT'
+#!/bin/sh
+[ "$#" -eq 13 ] && [ "$1" = cat ] && [ "$2" = --count ] && [ "$3" -le 8388609 ] || exit 1
+for source do :; done
+case "$source" in
+  fixture-s3:release.txt) printf 'object s3' ;;
+  fixture-azure:release.txt) printf 'object azure' ;;
+  fixture-gcs:release.txt) printf 'object gcs' ;;
+  fixture-webdav:release.txt) printf 'object webdav' ;;
+  *) exit 1 ;;
+esac
+RULE_OBJECT
+chmod +x "$WORK/rule-object-bin/rclone"
+export WELITE_RULE_OBJECT_FIXTURE=1
 start_welite() {
-  ( cd "$WORK" && exec "$WORK/build/wlhttp" ) >> "$LOG_DIR/welite-server.log" 2>&1 &
+  ( cd "$WORK" && PATH="$WORK/rule-object-bin:$PATH" \
+    WELITE_WEKAN_OBJECT_REMOTES='{"tenants":{"local":{"s3":"fixture-s3:","azure":"fixture-azure:","gcs":"fixture-gcs:","webdav":"fixture-webdav:"}}}' \
+    exec "$WORK/build/wlhttp" ) >> "$LOG_DIR/welite-server.log" 2>&1 &
   WPID=$!
   for _ in $(seq 1 100); do
     curl -fsS -o /dev/null "http://127.0.0.1:$PORT/sign-in" 2>/dev/null && break
