@@ -1,5 +1,7 @@
 # ChangeLog
 
+- A shared macOS WebKit regression verifies that a regular member cannot open Admin Appearance or change the legal notice URL by submitting its form. Weddy and WeLite preserve the administrator’s saved link. [Shared test](https://github.com/wekan/weddy/commit/d311921b4e4e5a6ceb3b5a3e0d1154a7a680c873).
+
 - Admin Appearance can save and clear the authentication legal notice URL with JavaScript disabled. The shared regression passed in macOS WebKit on both apps and verifies the resulting link on sign-in and registration. [Change](https://github.com/wekan/welite/commit/b5228223335416cde53247d7ab01be1169039bec). [Shared test](https://github.com/wekan/weddy/commit/917e2d9b4995d804aa9a110318d0f59268239095).
 
 - The shared macOS WebKit regression verifies changing Support visibility from public to signed-in only to disabled with JavaScript off. Both Support save tests passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/46ea58765832eb7702a817f1adceda5c6d314717).
