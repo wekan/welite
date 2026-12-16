@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The WeLite WebKit runner can exercise Rules email with a local S3 server by enabling `WELITE_RULE_REAL_S3=1` and setting `WELITE_RULE_REAL_RCLONE`. The test passed with rclone 1.76.0 and verified the S3 and WebDAV file bytes in the email queue. [Change](https://github.com/wekan/welite/commit/e9959160acf180e60dbf1e1469bab8e7db7dddf3).
+
 - The WeLite WebKit runner can exercise Rules email with a real local WebDAV server using `WELITE_RULE_REAL_RCLONE`. The test passed with rclone 1.76.0 and verified the downloaded file bytes in the email queue. [Change](https://github.com/wekan/welite/commit/53057a5c8ac93968a042e40324d55a48315029df).
 
 - The shared macOS WebKit SMTP test on WeLite verified that Rules email combines missing object attachment labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/84df9cd46d3397d73059b58bdc0b0904cce3250f).
