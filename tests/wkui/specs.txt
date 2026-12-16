@@ -68,6 +68,7 @@ weddy-specs/global-search-help.e2e.js
 03-cards-operations.e2e.js: Cards – operations › add-to-bottom places the card last in the list
 05-admin-users.e2e.js
 06-views-layout.e2e.js: cards seeded in different lists appear in the correct list columns
+06-views-layout.e2e.js: swimlanes view renders all lists under the correct swimlane
 06-views-layout.e2e.js: scrolling down a long list reaches the last card
 07-attachments-links.e2e.js: attachment panel button opens from card details
 07-attachments-links.e2e.js: file input for attachments is present in the DOM
