@@ -2533,7 +2533,7 @@ begin
 end;
 
 function RuleMailAttachmentSelect(Db:TWLDb;const A:TActivity):string;
-var Raw,Tbl:string;
+var Raw,Tbl,Uploader:string;
 begin
   Result:='SELECT f.id,f.name,f.type,f.size,f.createdAt,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,f.userId),'+
     'CASE WHEN f.id=c.coverId THEN 1 ELSE 0 END,json_array(f.id,f.name,f.type,f.size,f.createdAt,f.userId,'+
@@ -2542,14 +2542,17 @@ begin
     'LEFT JOIN users u ON u.id=f.userId WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
     ' AND c.deletedAt IS NULL';
   if CollectionTable(Db,'attachments',Raw,Tbl) then
+  begin
+    Uploader:='COALESCE(NULLIF('+DocField('userId')+',''''),'+DocField('meta.userId')+')';
     Result:=Result+' UNION ALL SELECT '+DocField('_id')+','+DocField('name')+','+DocField('type')+','+
       DocField('size')+',COALESCE('+DocField('uploadedAt')+','+DocField('uploadedAtOstrio')+','+
-      DocField('createdAt')+'),COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,'+DocField('userId')+'),'+
+      DocField('createdAt')+'),COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,'+Uploader+'),'+
       'CASE WHEN '+DocField('_id')+'=c.coverId THEN 1 ELSE 0 END,json_array(json(_ferretdb_sjson),c.coverId,u.username,u.profile_json),'+
       'json(_ferretdb_sjson) FROM '+Tbl+' JOIN cards c ON c.id='+DocField('meta.cardId')+' AND c.boardId='+Q(A.BoardId)+
-      ' LEFT JOIN users u ON u.id='+DocField('userId')+' WHERE c.id='+Q(A.CardId)+' AND c.deletedAt IS NULL AND '+
+      ' LEFT JOIN users u ON u.id='+Uploader+' WHERE c.id='+Q(A.CardId)+' AND c.deletedAt IS NULL AND '+
       DocField('deletedAt')+' IS NULL AND '+DocField('versions.original.storage')+'=''gridfs'' AND ('+
       DocField('meta.boardId')+' IS NULL OR '+DocField('meta.boardId')+'=c.boardId)';
+  end;
   Result:='WITH sources AS ('+Result+') SELECT * FROM sources s WHERE s.gridDoc IS NOT NULL OR NOT EXISTS ('+
     'SELECT 1 FROM sources g WHERE g.id=s.id AND g.gridDoc IS NOT NULL) ORDER BY s.id LIMIT 101';
 end;
