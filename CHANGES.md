@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include linked-board voting and planning poker when both boards allow those features. The shared macOS WebKit SMTP test on Weddy and WeLite verified that linked-board Rules email shows a private vote’s count without voter names and includes the completed poker tally and voter name. [Shared test](https://github.com/wekan/weddy/commit/ebb234cadd15b2fd8883d19f12486fd60a4ec79a). [Change](https://github.com/wekan/welite/commit/73a245fd6ebb80c8b765d3dcaa99825570ffc5e7).
+
 - Rules email details for a linked board include its scheduling dates, spent time, archive status, completion and overtime. The shared macOS WebKit SMTP test on Weddy and WeLite verified the linked board’s due date, spent time and overtime flag. [Shared test](https://github.com/wekan/weddy/commit/0d9817ea6bf201b1e3503f005d26c53b6b6142f7). [Change](https://github.com/wekan/welite/commit/8185073050b86d4cb432ed073ffa7f1fe672cead).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email includes a readable linked-board card’s title and comment when discussion is enabled. [Shared test](https://github.com/wekan/weddy/commit/ea085cc8aa9083adbaf6b873b7bd440376901042). [Change](https://github.com/wekan/welite/commit/a6e7ff541853779ede9697f3c39fb801cf862911).
