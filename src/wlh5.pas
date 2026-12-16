@@ -6932,7 +6932,16 @@ end;
 function ValidPublicProject(const Provider,Project:string):Boolean;
 var I:Integer;
 begin
-  if MatchStr(Provider,['github','forgejo','gitea']) then Exit(ValidGithubRepository(Project));
+  if Provider='github' then Exit(ValidGithubRepository(Project));
+  if MatchStr(Provider,['forgejo','gitea']) then
+  begin
+    I:=Pos('/',Project);
+    if (I<2) or (I>101) or (Length(Project)<=I) or (Length(Project)>I+100) or
+      MatchStr(Copy(Project,1,I-1),['.','..']) or MatchStr(Copy(Project,I+1,100),['.','..']) then Exit(False);
+    for I:=1 to Length(Project) do
+      if (I<>Pos('/',Project)) and not (Project[I] in ['a'..'z','0'..'9','-','.','_']) then Exit(False);
+    Exit(True);
+  end;
   if (Provider<>'gitlab') or (Project='') or (Length(Project)>157) then Exit(False);
   if Pos('/',Project)=0 then
   begin
@@ -6961,8 +6970,8 @@ begin
   Milestone:=Trim(RequestedFilter);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
   Origin:=PublicRepositoryOrigin(Provider);
-  if Length(Project)>157 then Exit(400);
-  if Provider='gitlab' then Slash:=Pos('@',Project)
+  if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
+  if (Provider='gitlab') or (MatchStr(Provider,['forgejo','gitea']) and (Pos('@',Project)>0)) then Slash:=Pos('@',Project)
   else
   begin
     Slash:=LastDelimiter('/',Project);
@@ -12730,7 +12739,7 @@ begin
         '/lists/github-sync"><label>' + E(Words.Text('list-sync-source-type','Source')) + ' (' + E(Words.Text('public','Public')) +
         ')<select class="js-repository-provider" name="provider"><option value="github">GitHub</option>' +
         '<option value="gitlab">GitLab.com</option><option value="forgejo">Codeberg</option><option value="gitea">Gitea.com</option></select></label><label>' + E(Words.Text('list-sync-project-key','Project key')) +
-        '<input name="project" required maxlength="157" placeholder="' +
+        '<input name="project" required maxlength="218" placeholder="' +
         HtmlAttr(Words.Text('list-sync-project-key-placeholder','PROJECT or owner/repo')) + '"></label>' +
         '<label>' + E(Words.Text('vcs-milestones','Milestones')) +
         ' #<input class="js-list-sync-filter-id" name="filterId" inputmode="numeric" maxlength="16" ' +
@@ -17918,6 +17927,40 @@ begin
   finally Args.Free;end;
 end;
 
+function HasRepositoryCredential(Db:TWLDb; const ListId:string; Doc:TJSONObject):Boolean;
+var Src:TJSONObject;
+    Kind,Origin,Project,Raw,Tbl,Scope,Key,Field,Value:string;
+    Rows:TWLRows;
+begin
+  Result:=False;
+  if not (Doc.Find('syncSource') is TJSONObject) then Exit;
+  Src:=Doc.Objects['syncSource'];
+  Kind:=Src.Get('type','');
+  Project:=Src.Get('projectKey','');
+  Origin:=Src.Get('url','');
+  if (Origin='') and MatchStr(Kind,['github','gitlab']) then Origin:=PublicRepositoryOrigin(Kind);
+  if (Origin='') or (Origin<>PublicRepositoryOrigin(Kind)) or (Project='') or
+    (Pos(#0,Project)>0) or not CollectionTable(Db,'listSyncCredentials',Raw,Tbl) then Exit;
+  Scope:='json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
+    ' AND json_extract(_ferretdb_sjson,''$.sourceKey'')='+QuotedStr('["'+Kind+'","'+Origin+'","'+StringToJSONString(Project)+'"]');
+  for Key in ['syncRevision','syncCredentialIncarnation'] do
+  begin
+    Field:=IfThen(Key='syncRevision','configurationId','incarnation');
+    if not Assigned(Doc.Find(Key)) then
+      Scope:=Scope+' AND json_type(_ferretdb_sjson,''$.'+Field+''') IS NULL'
+    else
+    begin
+      Value:=Doc.Get(Key,'');
+      if (Value='') or (Pos(#0,Value)>0) or (Doc.Find(Key).JSONType<>jtString) then Exit;
+      Scope:=Scope+' AND json_extract(_ferretdb_sjson,''$.'+Field+''')='+QuotedStr(Value);
+      if Key='syncRevision' then Scope:=Scope+' AND json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Value);
+    end;
+  end;
+  Rows:=Db.Query('SELECT 1 FROM '+Tbl+' WHERE '+Scope+
+    ' AND json_type(_ferretdb_sjson,''$.token'')=''text'' AND json_extract(_ferretdb_sjson,''$.token'')<>'''' LIMIT 1;');
+  Result:=Length(Rows)=1;
+end;
+
 function ConfigurePublicRepository(Db:TWLDb; const UserId,BoardId,ListId,Revision:string; Config:TJSONObject):Integer;
 var I,J:Integer;
     Key,Provider,Origin:string;
@@ -18183,14 +18226,14 @@ begin
     finally Args.Free; end;
     Exit;
   end;
-  if Name='setListSyncSource' then
+  if (Name='setListSyncSource') or (Name='hasListSyncCredential') then
   begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content); except end;
-      if not (Args is TJSONArray) or (Args.Count<>2) or
+      if not (Args is TJSONArray) or (Args.Count<>IfThen(Name='hasListSyncCredential',1,2)) or
         (Args.Items[0].JSONType<>jtString) or (Args.Items[0].AsString='') or
-        (Pos(#0,Args.Items[0].AsString)>0) or not (Args.Items[1].JSONType in [jtNull,jtObject]) then
+        (Pos(#0,Args.Items[0].AsString)>0) or ((Args.Count=2) and not (Args.Items[1].JSONType in [jtNull,jtObject])) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected a list ID and configuration or null"}'); Exit; end;
       Id:=Args.Items[0].AsString;
       Error:=SharedDocument(T.Db,'lists',Id);
@@ -18203,6 +18246,13 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"list-not-found"}'); Exit; end;
         if not BoardCanAdmin(T.Db,S.UserId,NewBoard) or AssignedOnlyMember(T.Db,S.UserId,NewBoard) then
         begin SendJsonAnswer(Response,400,'{"error":"not-authorized"}'); Exit; end;
+        if Name='hasListSyncCredential' then
+        begin
+          if not BoardCanWrite(T.Db,S.UserId,NewBoard) then
+          begin SendJsonAnswer(Response,400,'{"error":"not-authorized"}'); Exit; end;
+          SendJsonAnswer(Response,200,'{"result":'+IfThen(HasRepositoryCredential(T.Db,Id,Selector),'true','false')+'}');
+          Exit;
+        end;
         if Args.Items[1] is TJSONObject then
         begin
           Code:=ConfigurePublicRepository(T.Db,S.UserId,NewBoard,Id,Selector.Get('syncRevision',''),TJSONObject(Args.Items[1]));
