@@ -1514,3 +1514,4 @@ import-export-format-audit.e2e.js: Redmine CSV restores Scrum assignments on imp
 import-export-format-audit.e2e.js: ClickUp CSV restores Scrum assignments on import
 import-export-format-audit.e2e.js: TickTick CSV restores Scrum assignments on import
 import-export-format-audit.e2e.js: Notion CSV restores Scrum assignments on import
+import-export-format-audit.e2e.js: Focalboard JSONL restores Scrum assignments on import
