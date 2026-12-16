@@ -3340,13 +3340,17 @@ var
               begin
                 if Atoms[BodyIndex].OptionalWidth=0 then
                 begin
-                  OptionalSequence:=(Atoms[BodyIndex].Minimum=0) and (Atoms[BodyIndex].Maximum=1)
-                    and not Atoms[BodyIndex].Assertion;
+                  // Assertions stay in the pattern but do not consume a scalar.
+                  OptionalSequence:=Atoms[BodyIndex].Assertion or
+                    ((Atoms[BodyIndex].Minimum=0) and (Atoms[BodyIndex].Maximum=1));
                   Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
                   Continue;
                 end;
-                OptionalSequence:=(BodyIndex+1<Length(Atoms)) and not Atoms[BodyIndex+1].Assertion and
-                  (Atoms[BodyIndex+1].Minimum>0) and (Atoms[BodyIndex+1].OptionalWidth=0);
+                MemberIndex:=BodyIndex+1;
+                while (MemberIndex<=BodyIndex+Atoms[BodyIndex].OptionalWidth) and
+                  Atoms[MemberIndex].Assertion do Inc(MemberIndex);
+                OptionalSequence:=(MemberIndex<=BodyIndex+Atoms[BodyIndex].OptionalWidth) and
+                  (Atoms[MemberIndex].Minimum>0) and (Atoms[MemberIndex].OptionalWidth=0);
                 Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth);
               end;
               MatchingStarts:=(LastPosition-1) div OptionalMinWidth;
