@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Scrum History shows when a sprint was started, closed or cancelled. Shared macOS WebKit tests on both apps verify those timestamps and their removal after undoing a close or cancellation. [Change](https://github.com/wekan/welite/commit/d316d592527fd99a4ea33a739969dac8e4f61b32). [Shared test](https://github.com/wekan/weddy/commit/b8f06bf432c0d1621699abd82ab17a2d5d6a550b).
+
 - Shared macOS WebKit coverage verifies that Scrum History shows both event types when a named event changes from Sprint Review to Sprint Planning and shows the reverse transition after undo. [Shared test](https://github.com/wekan/weddy/commit/386d32c36404825aed363427df33902baaff0ce2).
 
 - Scrum History shows the previous and new sprint capacity and estimate unit. The shared regression verifies changing 0 points to 12.5 hours and reversing the edit. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/welite/commit/f77ec3010b48f37d3b85727c845609c01d03c336). [Shared test](https://github.com/wekan/weddy/commit/16990e1518e1bca1628112dbf96ec3b11f31f00c).
