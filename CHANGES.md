@@ -1,5 +1,8 @@
 # ChangeLog
 
+- History shows translated Scrum workflow categories for lists and changes to swimlane purpose, sprint and release IDs. Undo shows the reverse changes. [Change](https://github.com/wekan/welite/commit/7c1a80059e4d58b3b4c0eb5f0c5beae92fc1519f). [Tests](https://github.com/wekan/weddy/commit/b7cf20e4664863953afd3d63bc5be8d5d607f48c).
+- List Sync now uses WeKan translations for setup, preview and conflict controls. [Translations](https://github.com/wekan/welite/commit/bb5dd8142def528204835e14858f4a6b93311698).
+
 - History shows changes to Scrum card fields with translated labels and before-and-after values. Rows include work item type, acceptance criteria, backlog rank and the recorded sprint, past sprint and release IDs. Undo shows the reverse changes. [Change](https://github.com/wekan/welite/commit/f4231c7f491d4f7ae15a3498f6c6d2f5e8c1f9e2). [Tests](https://github.com/wekan/weddy/commit/fb5e869222c82d4226ab30c56d0edd72df531520).
 
 - String Template fields preserve the last matching branch when a lazy optional capture contains nested literal alternatives. Tests cover 1,200 required repetitions, empty input before a delimiter and a missing suffix. [Change](https://github.com/wekan/welite/commit/fe2bc5b3e776744425dfe97841674be6cfc546bb). [Tests](https://github.com/wekan/weddy/commit/cfca8ec6dbb575e4c3374336acd66d03649bc823).
