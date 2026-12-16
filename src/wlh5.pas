@@ -20140,7 +20140,7 @@ end;
 
 function HistoryScrumSummary(Row, Values: TJSONObject; Words: TWLTranslator): string;
 var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSONObject;
-  I: Integer; Item, Name, OldName, State, OldState: string;
+  I: Integer; Item, Name, OldName, State, OldState, Notes, OldNotes: string;
   function RecordName(const RecordEntry, Snapshot: TJSONObject): string;
   var Kind, Caption: string;
   begin
@@ -20220,6 +20220,17 @@ begin
           AddDetail(Words.Text('scrum-state-' + OldState, OldState) + ' '#$E2#$86#$92' ' +
             Words.Text('scrum-state-' + State, State))
         else AddDetail(Words.Text('scrum-state-' + State, State));
+      end;
+      if MatchStr(TJSONObject(Entry).Get('type', ''), ['scrum-release', 'scrum-event']) then
+      begin
+        Notes := Document.Get('notes', '');
+        OldNotes := '';
+        if Before <> nil then OldNotes := Before.Get('notes', '');
+        if (Before <> nil) and (OldNotes <> Notes) then
+          AddDetail(Words.Text('scrum-notes', 'Notes and outcomes') + ': ' +
+            IfThen(OldNotes = '', #$E2#$80#$94, OldNotes) + ' '#$E2#$86#$92' ' +
+            IfThen(Notes = '', #$E2#$80#$94, Notes))
+        else if Notes <> '' then AddDetail(Words.Text('scrum-notes', 'Notes and outcomes') + ': ' + Notes);
       end;
       Detail := Document.Find('scrum');
       if (Detail <> nil) and (Detail.JSONType <> jtNull) then AddDetail(Detail.AsJSON);
