@@ -2546,19 +2546,27 @@ begin
   Result := Result + ']';
 end;
 
-function CommentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, UserId: string; Writable, CanComment, PlainLinks, PlainSource: Boolean): string;
-var R: TWLRows; i: Integer; Shown: string;
+function CommentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, UserId, LanguageTag: string; Writable, CanComment, PlainLinks, PlainSource: Boolean): string;
+var R: TWLRows; i: Integer; Shown, Hint: string;
 begin
   Result := '<h3 class="card-details-item-title js-toggle-card-section" data-section="comments"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
     '<i class="fa fa-comment-o" aria-hidden="true"></i> ' + E(Words.Text('comments', 'Comments')) + '</button></h3><div class="comments" data-copy-code-label="'+
     HtmlAttr(Words.Text('copy-to-clipboard','Copy to clipboard'))+'" data-copy-code-success="'+
     HtmlAttr(Words.Text('copied','Copied!'))+'" data-copy-code-error="'+HtmlAttr(Words.Text('error','Error'))+'">';
   if CanComment then
+  begin
+    Hint := SharedSettingText(Db, 'commentEditorHints.' + LanguageTag);
+    i := Pos('-', StringReplace(LanguageTag, '_', '-', [rfReplaceAll]));
+    if (Hint = '') and (i > 0) then Hint := SharedSettingText(Db, 'commentEditorHints.' + Copy(LanguageTag, 1, i - 1));
+    if Hint = '' then Hint := SharedSettingText(Db, 'commentEditorHints.default');
     Result := Result + '<div class="new-comment js-new-comment"><form class="js-new-comment-form" method="post" action="/b/' +
       HtmlAttr(HTTPEncode(BoardId)) + '/cards/' + HtmlAttr(HTTPEncode(CardId)) + '/comments" up-submit up-target=".board-wrapper">' +
+      IfThen(Hint <> '', '<p class="comment-editor-hint" id="comment-editor-hint-text">' + E(Hint) + '</p>', '') +
       '<textarea class="editor js-new-comment-input" name="comment" aria-label="' + HtmlAttr(Words.Text('comment', 'Comment')) +
-      '" data-mentions="' + E(MentionMembersJson(Db, BoardId)) + '" required></textarea><button class="primary confirm js-add-comment" type="submit">' + E(Words.Text('comment', 'Comment')) +
+      '" data-mentions="' + E(MentionMembersJson(Db, BoardId)) + '"' +
+      IfThen(Hint <> '', ' aria-describedby="comment-editor-hint-text"', '') + ' required></textarea><button class="primary confirm js-add-comment" type="submit">' + E(Words.Text('comment', 'Comment')) +
       '</button></form></div>';
+  end;
   R := Db.Query('SELECT c.id,c.text,COALESCE(c.createdAt,''''),COALESCE(u.username,''''),c.userId FROM card_comments c LEFT JOIN users u ON u.id=c.userId ' +
     'WHERE c.cardId=' + QuotedStr(CardId) + ' AND (c.boardId IS NULL OR c.boardId=' + QuotedStr(BoardId) + ') ORDER BY c.createdAt,c.id;');
   for i := 0 to High(R) do
@@ -9611,7 +9619,7 @@ begin
 end;
 
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
-  out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
+  out BoardTitle: string; out Found: Boolean; Query: TStrings = nil; const LanguageTag: string = 'en'): string;
 type TListFieldSummary = record
   ListId, LaneId: string;
   Sum, Lowest, Highest: Double;
@@ -10550,7 +10558,7 @@ begin
       PutSection(Sections, 'checklists', ChecklistsSection(Db, Words, BoardId, CardId, Writable, PlainLinks, PlainSource,
         ProfileFlag(Db, S.UserId, 'showDesktopDragHandles')));
     if BoardAllows(Db, BoardId, 'allowsComments') then
-      PutSection(Sections, 'comments', CommentsSection(Db, Words, BoardId, CardId, S.UserId, Writable,
+      PutSection(Sections, 'comments', CommentsSection(Db, Words, BoardId, CardId, S.UserId, LanguageTag, Writable,
         (S.UserId <> '') and BoardCanComment(Db, S.UserId, BoardId), PlainLinks, PlainSource));
     Details := Details + CardSectionsHtml(Db, Words, BoardId, Sections);
     Details := Details +
@@ -20011,7 +20019,7 @@ begin
     Found := False;
     if T.Db.BeginRead then
     try
-      Content := BoardContent(T.Db, S, Words, BoardId, CardId, BoardTitle, Found);
+      Content := BoardContent(T.Db, S, Words, BoardId, CardId, BoardTitle, Found, nil, Language.Tag);
     finally
       T.Db.EndRead;
     end;
@@ -21589,7 +21597,7 @@ begin
     if T.Db.BeginRead then
     try
       Content := BoardContent(T.Db, S, Words, Request.QueryFields.Values['id'],
-        IfThen(Path = '/board/card', Request.QueryFields.Values['card'], ''), BoardTitle, Found, Request.QueryFields);
+        IfThen(Path = '/board/card', Request.QueryFields.Values['card'], ''), BoardTitle, Found, Request.QueryFields, Language.Tag);
     finally
       T.Db.EndRead;
     end;
