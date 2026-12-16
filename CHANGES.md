@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Rules email details include the linking card’s own discussion alongside the linked board’s discussion. The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board card discussion labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/b97b7003941fd070aa590832abc28b05985fd88a). [Change](https://github.com/wekan/welite/commit/e8bab0d2c0026946a037d81a183031f169ec77f5).
+
 - Linked-board Rules email stops when the board has more than 1,000 live comments, including when those comments are on a single card. A SQLite check verified the limit and the shared WebKit test verified normal discussion in the queue. [Change](https://github.com/wekan/welite/commit/3f7599288e543e271bd3a45767d0e97a573044f7).
 
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines attachment opt-out labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/73428e45c150a630f08a3acc5c182dab8be74779).
