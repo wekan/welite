@@ -20223,6 +20223,26 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
     else if Value <> '' then AddDetail(LabelText + ': ' + Value);
   end;
 
+  procedure AppendFollowUpChanges;
+  var OldCards, NewCards: TJSONArray; K, J, Added: Integer;
+  begin
+    AppendText('followUpCardIds', Words.Text('scrum-follow-up-cards', 'Follow-up cards'));
+    if Before = nil then Exit;
+    OldCards := Before.Get('followUpCardIds', TJSONArray(nil));
+    NewCards := Document.Get('followUpCardIds', TJSONArray(nil));
+    if (OldCards = nil) or (NewCards = nil) or (OldCards.Count <> NewCards.Count) then Exit;
+    Added := 0;
+    for K := 0 to NewCards.Count - 1 do
+    begin
+      J := 0;
+      while (J < OldCards.Count) and (OldCards.Strings[J] <> NewCards.Strings[K]) do Inc(J);
+      if J = OldCards.Count then Inc(Added);
+    end;
+    if Added = 0 then Exit;
+    AddDetail(Words.Text('added', 'Added') + ': ' + IntToStr(Added));
+    AddDetail(Words.Text('history-change-removed', 'Removed') + ': ' + IntToStr(Added));
+  end;
+
 begin
   Result := '';
   if Values = nil then Exit;
@@ -20286,7 +20306,7 @@ begin
             AppendText('notes', Words.Text('scrum-notes', 'Notes and outcomes'));
             AppendText('startsAt', Words.Text('date', 'Date'));
             AppendText('timeboxMinutes', Words.Text('scrum-timebox', 'Timebox (minutes)'));
-            AppendText('followUpCardIds', Words.Text('scrum-follow-up-cards', 'Follow-up cards'));
+            AppendFollowUpChanges;
           end;
       end;
       Detail := Document.Find('scrum');
