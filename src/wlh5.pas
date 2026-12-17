@@ -24315,13 +24315,21 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
       'EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId='+QuotedStr(UserId)+'));');
     if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
   end;
-  function DateSnapshot(Key: string): string;
-  var Snapshot: TJSONData;
+  function DateSnapshot(const Key, MissingKind: string): string;
+  var Snapshot, DateValue: TJSONData;
   begin
     Result := '';
     Snapshot := Row.Find(Key);
-    if Snapshot is TJSONObject then Result := HistoryDate(TJSONObject(Snapshot).Find('value'), DateFormat);
-    if Result = '' then Result := #$E2#$80#$94;
+    if (Snapshot = nil) or (Snapshot is TJSONNull) then
+    begin
+      if Row.Get('changeType', '') = MissingKind then Result := '—';
+      Exit;
+    end;
+    if not (Snapshot is TJSONObject) or
+      (TJSONObject(Snapshot).Get('field', '') <> Values.Get('field', '')) then Exit;
+    DateValue := TJSONObject(Snapshot).Find('value');
+    if DateValue is TJSONNull then Exit('—');
+    Result := HistoryDate(DateValue, DateFormat);
   end;
   function WipSummary(Limit: TJSONObject): string;
   var Count: TJSONData; Format: TFormatSettings;
@@ -24409,8 +24417,10 @@ begin
     ((Row.Get('group', '') = 'lifecycle') and (Values.Get('field', '') = 'deletedAt') and
       MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane'])) then
   begin
-    Result := DateSnapshot('newContent');
-    Reason := DateSnapshot('previousContent');
+    Result := DateSnapshot('newContent', 'removed');
+    Reason := DateSnapshot('previousContent', 'added');
+    if Reason = '' then Exit;
+    if Result = '' then Exit(Reason);
     if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
     Exit;
   end;
