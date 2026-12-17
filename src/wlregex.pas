@@ -2283,6 +2283,9 @@ var
     Text:string;
     LiteralRuns:TLiteralRuns;
     LiteralSuffix,LiteralMatches:TPositions;
+    BranchMatches:array of TPositions;
+    SingleBranch:TLiteralBranches;
+    BranchIndex:SizeInt;
     MatchingStarts:SizeInt;
     OptionalSequence:Boolean;
     LiteralWork:Int64;
@@ -2429,6 +2432,18 @@ var
         end;
         for J:=0 to I-1 do
           if not CompatibleEnds(Branch,Branches[J]) then Exit(False);
+      end;
+      Result:=True;
+    end;
+
+    function FixedAlternatives(const Branches:TLiteralBranches):Boolean;
+    var One:TLiteralBranches; Branch:TPositions;
+    begin
+      SetLength(One,1);
+      for Branch in Branches do
+      begin
+        One[0]:=Branch;
+        if FixedBranchWidth(One)=0 then Exit(False);
       end;
       Result:=True;
     end;
@@ -3590,8 +3605,8 @@ var
               RepeatMax:=Min(RepeatMax,(LastPosition-1) div MinWidth)
             else if OptionalMinWidth>0 then
             begin
-              // Unambiguous branches have one possible successor per
-              // start. A lazy option can skip all leading empty slots.
+              // When the maximum cannot bind we can also resolve
+              // overlapping exact branches against the viable suffixes.
               if (Depth=0) and (CaptureIndex<0) and Atom.Lazy and
                  (GroupWidth=2) and Atoms[GroupStart].Lazy and
                  (Atoms[GroupStart+1].Kind='E') and
@@ -3601,10 +3616,13 @@ var
                  (Captures[High(Captures)].FirstAtom=GroupStart+1) and
                  (Captures[High(Captures)].AfterLastAtom=GroupStart+2) and
                  ((FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) or
-                  DistinctBranches(Atoms[GroupStart+1].Alternatives)) then
+                  DistinctBranches(Atoms[GroupStart+1].Alternatives) or
+                  ((RepeatMax>=(LastPosition-1) div OptionalMinWidth) and
+                   FixedAlternatives(Atoms[GroupStart+1].Alternatives))) then
               begin
                 Atom:=Atoms[GroupStart+1];
                 Atom.Kind:='J';
+                Atom.Minimum:=OptionalMinWidth;
                 Atom.Maximum:=RepeatMax;
                 Atoms[GroupStart]:=Atom;
                 SetLength(Atoms,GroupStart+1);
@@ -3883,7 +3901,19 @@ var
         SetLength(LiteralSuffix,LastPosition+1);
         for Index:=1 to LastPosition do LiteralSuffix[Index]:=Index;
         SetLength(SelectedBranches[AtomIndex],LastPosition+1);
-        if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches,SelectedBranches[AtomIndex]) then Exit;
+        BranchMatches:=nil;
+        if (Atom.Maximum>=(LastPosition-1) div Atom.Minimum) and
+           (FixedBranchWidth(Atom.Alternatives)=0) and FixedAlternatives(Atom.Alternatives) then
+        begin
+          SetLength(SingleBranch,1);
+          SetLength(BranchMatches,Length(Atom.Alternatives));
+          for BranchIndex:=0 to High(Atom.Alternatives) do
+          begin
+            SingleBranch[0]:=Atom.Alternatives[BranchIndex];
+            if not MatchLiteralBranches(SingleBranch,LiteralSuffix,BranchMatches[BranchIndex]) then Exit;
+          end;
+        end
+        else if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches,SelectedBranches[AtomIndex]) then Exit;
         // Remember the number of blocks and the final capture start.
         // Width alone cannot recover either for mixed-length branches.
         SetLength(FinalStarts[AtomIndex],LastPosition+1);
@@ -3893,7 +3923,22 @@ var
           Repeats[Index]:=0;
           if FollowingEnds[Index]=0 then
           begin
-            Finish:=LiteralMatches[Index];
+            if BranchMatches=nil then Finish:=LiteralMatches[Index]
+            else
+            begin
+              Finish:=0;
+              // Each branch advances, so the successor's result is known.
+              for BranchIndex:=0 to High(BranchMatches) do
+              begin
+                Finish:=BranchMatches[BranchIndex][Index];
+                if (Finish<>0) and (Choices[AtomIndex][Finish]<>0) then
+                begin
+                  SelectedBranches[AtomIndex][Index]:=BranchIndex+1;
+                  Break;
+                end;
+                Finish:=0;
+              end;
+            end;
             if Finish<>0 then
             begin
               Repeats[Index]:=Repeats[Finish]+1;
