@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Obsidian Kanban imports recognize daily, weekly and monthly repeats on open cards. Markdown exports include repeat markers when dates are selected and leave them out of labels-only exports. [Change](https://github.com/wekan/welite/commit/a717624cb9c90fd86c6095a3ceb0dae1fbb577fa). [Tests](https://github.com/wekan/weddy/commit/4f29836f68936f0fea03b9686c85ad7b01d58154).
+
 - Taskwarrior imports restore daily, weekly and monthly repeats from import time. Only the open instance with the latest due date repeats in each series. Completed tasks and tasks with unsupported or time-limited schedules import once. [Change](https://github.com/wekan/welite/commit/eea04dc370a856c76d57a14d2a1f6871fa08a833). [Tests](https://github.com/wekan/weddy/commit/1243ab4cc4c0cadb3a38cc6f2f739dce8e32640d).
 
 - TickTick CSV imports restore daily, weekly and monthly repeats, counting from import time. Finished tasks with a completion timestamp or unsupported repeat schedules import once and appear in the import report when a repeat is dropped. [Change](https://github.com/wekan/welite/commit/4b5b4ffe584ea94f33af44e4b84a8847b161c3c7). [Tests](https://github.com/wekan/weddy/commit/cd334eb81741a4ef59ea12c1b6bce271f0e930cb).
