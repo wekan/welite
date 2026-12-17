@@ -2284,6 +2284,7 @@ var
     NewlineScalar:Integer;
     Text:string;
     LiteralRuns:TLiteralRuns;
+    SuffixSteps:array of TPositions;
     LiteralSuffix,LiteralMatches:TPositions;
     BranchMatches:array of TPositions;
     RunWindows,RunCosts,AdvancingCosts,RunEndsByIndex,RunBoundaries:array of TPositions;
@@ -2490,7 +2491,7 @@ var
       Result:=Int64(Member.Minimum)*Member.GroupWidth;
     end;
 
-    function MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions; Winners:TPositions=nil):Boolean;
+    function MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions; Winners:TPositions=nil; SaveSteps:Boolean=False):Boolean;
     var Branch:TPositions; BranchNumber:SizeInt;
       Term:TLiteralRun;
       BranchEnds,RunEnds,Temp,NearestEnd:TPositions;
@@ -2560,6 +2561,9 @@ var
             if LiteralWork<LastPosition then Exit(False);
             Dec(LiteralWork,LastPosition);
             SetLength(RunEnds,LastPosition+1);
+            // The final endpoint alone cannot recover a greedy or lazy
+            // split between adjacent variable-width suffix terms.
+            if SaveSteps then SetLength(SuffixSteps[Branch[RunIndex]],LastPosition+1);
             Finish:=0;
             if Term.Lazy then
               for Index:=LastPosition downto 1 do
@@ -2588,7 +2592,10 @@ var
               if Term.Lazy then Finish:=NearestEnd[LowFinish]
               else Finish:=NearestEnd[HighFinish];
               if (Finish>=LowFinish) and (Finish<=HighFinish) then
+              begin
                 RunEnds[Index]:=BranchEnds[Finish];
+                if SaveSteps then SuffixSteps[Branch[RunIndex]][Index]:=Finish;
+              end;
             end;
           end;
           Temp:=BranchEnds;
@@ -3057,10 +3064,6 @@ var
         until False;
         if FoldedRun and (Depth=1) then
         begin
-          // The selected endpoint supplies the width of a single run.
-          // Multiple terms need fixed widths to recover inner boundaries.
-          for Branch in Branches do
-            if (Length(Branch)>1) and (FixedBranchWidth([Branch])=0) then Exit;
           Exit((Length(Captures)>SavedCaptures) and (Length(Branches)>1) and
             ((At=Length(Pattern)) or not (Pattern[At+1] in ['?','*','+','{'])));
         end;
@@ -3410,6 +3413,20 @@ var
               begin
                 VariantIndex:=SelectedBranches[Position][LastIterations[Position]]-1;
                 if VariantIndex<0 then Exit('');
+                if Atoms[Position].Kind='E' then
+                begin
+                  if VariantIndex+1<>Capture.BranchNumber then Exit('');
+                  AfterLast:=LastIterations[Position];
+                  First:=AfterLast;
+                  for OptionIndex:=0 to Capture.BranchEnd-1 do
+                  begin
+                    AfterLast:=SuffixSteps[Atoms[Position].Alternatives[VariantIndex][OptionIndex]][AfterLast];
+                    if OptionIndex<Capture.BranchStart then First:=AfterLast;
+                  end;
+                  First:=Offsets[First];
+                  AfterLast:=Offsets[AfterLast];
+                  Break;
+                end;
                 if BranchNumbers[Position]<>nil then
                 begin
                   if BranchNumbers[Position][VariantIndex]<>Capture.BranchNumber then Exit('');
@@ -4434,7 +4451,9 @@ var
         if FoldedRun then
         begin
           SetLength(SelectedBranches[AtomIndex],LastPosition+1);
-          if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches,SelectedBranches[AtomIndex]) then Exit;
+          SetLength(SuffixSteps,Length(LiteralRuns));
+          if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches,
+            SelectedBranches[AtomIndex],True) then Exit;
         end
         else if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches) then Exit;
         for Index:=1 to LastPosition do
