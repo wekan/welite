@@ -225,8 +225,7 @@ so a WeKan link opens the same page in WeLite.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).
-  Extend History coverage to selections spanning multiple entity types.
-  Continue with additional restore types, remaining row summaries and native
+  Extend History with additional restore types, remaining row summaries and native
   undo/redo for fields and entities beyond the verified field suite in
   [CHANGES.md](CHANGES.md).
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
