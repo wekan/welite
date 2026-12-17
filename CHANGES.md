@@ -1,5 +1,7 @@
 # ChangeLog
 
+- CSV and Excel column mapping supports assigning owners, members and assignees to existing accounts, disabled placeholders or the importer. Shared tests verify all three choices and retrying an invalid second-sheet username before either board is created. [Change](https://github.com/wekan/welite/commit/c6e0a99a86a300df332f0a07a11b4862c5d2ff1c). [UI tests](https://github.com/wekan/weddy/commit/13e8dc81362f6b0f3fbd612ebd4cacdafdbe1f74).
+
 - Selecting People in todo.txt exports writes one `wekan-assignee:` field per distinct card member or assignee. Import maps names to existing users, inactive placeholders or the importer. `@context` remains a label. [Change](https://github.com/wekan/welite/commit/146658077d4b566edf1b9822286cb334761ac8ba). [UI tests](https://github.com/wekan/weddy/commit/5752214f4aa570dda4f98ee12f40c7fe109b4314).
 
 - Markdown and Obsidian exports include distinct card member and assignee names in an indented HTML comment only when People is selected. Import can map those names to existing users, create inactive placeholders or assign cards to the importer. [Change](https://github.com/wekan/welite/commit/2f7f0bb8256ba373b4644df30b283b52e596c116). [UI tests](https://github.com/wekan/weddy/commit/d08382de75900cdc5f005c6f7dd3c13bb40daab1).
