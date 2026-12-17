@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields preserve named and numbered suffix captures following large finite repeats of a bounded character run. Tests cover nested, optional, counted and overlapping groups, including absent captures on subsequent matches. [Change](https://github.com/wekan/welite/commit/d18643a4352dd4a50a08816f8bba7875e65ac619). [Tests](https://github.com/wekan/weddy/commit/e5c2effb89d18e6aa521091f7ccc6864b3e61981).
+
 - String Template fields retain the final capture of a large finite repeated character run before literal words, digits, Unicode text, character classes and optional suffixes. Tests cover overlapping text, multiple replacements and missing suffixes. [Change](https://github.com/wekan/welite/commit/d6ed2f5cf6ef344cd2ab69d275e83bdc10e34452). [Tests](https://github.com/wekan/weddy/commit/58ce945e3d5c8a876355f04ef07d5bb8cba41f71).
 
 - String Template fields now preserve capture order when a bounded character run in a large finite repeat can consume its own trailing punctuation (`!`, `,`, `:`, `;`, `-`). Global replacements follow both inner and outer greedy or lazy choices within the matcher work limit. [Change](https://github.com/wekan/welite/commit/eb28909d75287ef3759ee3e960fc6b7f02e2e652). [Tests](https://github.com/wekan/weddy/commit/a11405f2da94c7b3441637ab96cbc1b60aaafbfc).
