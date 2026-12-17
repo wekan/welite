@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Saya menerima terma dan syarat",
   "shop-place-order": "Buat pesanan",
   "shop-order-placed": "Terima kasih! Pesanan anda __number__ telah diterima.",
-  "shop-decrement-stock": "Tolak produk yang dipesan daripada stok"
+  "shop-decrement-stock": "Tolak produk yang dipesan daripada stok",
+  "shop-email-subject": "Pesanan anda __number__ di __shop__",
+  "shop-confirmation-email": "Hantar pengesahan pesanan kepada pembeli melalui emel"
 }

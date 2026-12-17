@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "মই চৰ্তাৱলী গ্ৰহণ কৰিছোঁ",
   "shop-place-order": "অৰ্ডাৰ দিয়ক",
   "shop-order-placed": "ধন্যবাদ! আপোনাৰ অৰ্ডাৰ __number__ পোৱা গৈছে।",
-  "shop-decrement-stock": "অৰ্ডাৰ কৰা সামগ্ৰী মজুতৰ পৰা কমাওক"
+  "shop-decrement-stock": "অৰ্ডাৰ কৰা সামগ্ৰী মজুতৰ পৰা কমাওক",
+  "shop-email-subject": "__shop__ ত আপোনাৰ অৰ্ডাৰ __number__",
+  "shop-confirmation-email": "ক্ৰেতালৈ ইমেইলেৰে অৰ্ডাৰৰ নিশ্চিতকৰণ পঠিয়াওক"
 }

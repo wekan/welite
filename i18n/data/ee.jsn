@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Mexɔ ɖoɖowo kple sewo",
   "shop-place-order": "Bia nua",
   "shop-order-placed": "Akpe! Míexɔ wò nubiabia __number__.",
-  "shop-decrement-stock": "Ɖe nu siwo wobia la ɖa le nu siwo li me"
+  "shop-decrement-stock": "Ɖe nu siwo wobia la ɖa le nu siwo li me",
+  "shop-email-subject": "Wò nubiabia __number__ le __shop__",
+  "shop-confirmation-email": "Ɖo nubiabia ŋuti kpeɖodzinya ɖe nuƒlela le e-mail dzi"
 }

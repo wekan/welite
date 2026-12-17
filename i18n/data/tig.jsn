@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "ውዕላት ወኵነታት እትቀበል ኣነ",
   "shop-place-order": "ትእዛዝ ሀብ",
   "shop-order-placed": "የሐዜ! ትእዛዝካ __number__ ተቀበልናሁ።",
-  "shop-decrement-stock": "ፍርያት ልተኣዘዘ እም ክምችት ኣትርፍ"
+  "shop-decrement-stock": "ፍርያት ልተኣዘዘ እም ክምችት ኣትርፍ",
+  "shop-email-subject": "ትእዛዝካ __number__ ብ __shop__",
+  "shop-confirmation-email": "ኣረጋግጾ ትእዛዝ ለሻቃይ ብኢመይል ፈንቱ"
 }

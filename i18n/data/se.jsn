@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Mun dohkkehan eavttuid",
   "shop-place-order": "Diŋgo",
   "shop-order-placed": "Giitu! Du diŋgojupmi __number__ lea vuostáiváldon.",
-  "shop-decrement-stock": "Geahpet diŋgojuvvon buktagiid vurkkás"
+  "shop-decrement-stock": "Geahpet diŋgojuvvon buktagiid vurkkás",
+  "shop-email-subject": "Du diŋgojupmi __number__ gávppis __shop__",
+  "shop-confirmation-email": "Sádde oastái diŋgojumi duođaštusa e-boasttain"
 }

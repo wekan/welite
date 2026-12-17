@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Aku nampa syarat lan katemtuan",
   "shop-place-order": "Kirim pesenan",
   "shop-order-placed": "Matur nuwun! Pesenan sampeyan __number__ wis ditampa.",
-  "shop-decrement-stock": "Kurangi stok nganggo produk sing dipesen"
+  "shop-decrement-stock": "Kurangi stok nganggo produk sing dipesen",
+  "shop-email-subject": "Pesenan sampeyan __number__ ing __shop__",
+  "shop-confirmation-email": "Kirim konfirmasi pesenan marang panuku liwat layang elektronik"
 }

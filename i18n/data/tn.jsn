@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ke amogela melawana le mabaka",
   "shop-place-order": "Romela taelo",
   "shop-order-placed": "Re a leboga! Taelo ya gago __number__ e amogetswe.",
-  "shop-decrement-stock": "Ntsha dikumo tse di laetsweng mo polokelong"
+  "shop-decrement-stock": "Ntsha dikumo tse di laetsweng mo polokelong",
+  "shop-email-subject": "Taelo ya gago __number__ kwa __shop__",
+  "shop-confirmation-email": "Romela moreki tiiso ya taelo ka imeile"
 }

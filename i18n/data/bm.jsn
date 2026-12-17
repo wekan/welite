@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "N bɛ sariyaw ni cogoyaw sɔn",
   "shop-place-order": "Kòmandi ci",
   "shop-order-placed": "I ni ce! I ka kòmandi __number__ sɔrɔla.",
-  "shop-decrement-stock": "Fɛn minnu kòmandira, olu bɔ marafɛnw na"
+  "shop-decrement-stock": "Fɛn minnu kòmandira, olu bɔ marafɛnw na",
+  "shop-email-subject": "I ka kòmandi __number__ __shop__ la",
+  "shop-confirmation-email": "Kòmandi dafalen ci sanni kɛla ma imɛli fɛ"
 }

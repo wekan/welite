@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Mi agri long ol rul mo kondisen",
   "shop-place-order": "Sendem oda",
   "shop-order-placed": "Tankyu! Oda blong yu __number__ i kasem finis.",
-  "shop-decrement-stock": "Tekemaot ol samting we oli odarem long stok"
+  "shop-decrement-stock": "Tekemaot ol samting we oli odarem long stok",
+  "shop-email-subject": "Oda blong yu __number__ long __shop__",
+  "shop-confirmation-email": "Sendem konfemesen blong oda i go long man we i pem, long imel"
 }

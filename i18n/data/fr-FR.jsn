@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "J'accepte les conditions générales de vente",
   "shop-place-order": "Passer la commande",
   "shop-order-placed": "Merci ! Votre commande __number__ a bien été reçue.",
-  "shop-decrement-stock": "Retirer les produits commandés du stock"
+  "shop-decrement-stock": "Retirer les produits commandés du stock",
+  "shop-email-subject": "Votre commande __number__ chez __shop__",
+  "shop-confirmation-email": "Envoyer à l'acheteur une confirmation de commande par e-mail"
 }

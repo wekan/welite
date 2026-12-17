@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Mi akceptas la kondiĉojn",
   "shop-place-order": "Mendi",
   "shop-order-placed": "Dankon! Via mendo __number__ estis ricevita.",
-  "shop-decrement-stock": "Depreni menditajn produktojn el la stoko"
+  "shop-decrement-stock": "Depreni menditajn produktojn el la stoko",
+  "shop-email-subject": "Via mendo __number__ ĉe __shop__",
+  "shop-confirmation-email": "Sendi al la aĉetanto mendokonfirmon per retpoŝto"
 }

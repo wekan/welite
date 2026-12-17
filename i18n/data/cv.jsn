@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Условисене йышӑнатӑп",
   "shop-place-order": "Заказ пар",
   "shop-order-placed": "Тав! Сирӗн __number__ заказ йышӑннӑ.",
-  "shop-decrement-stock": "Заказланӑ таварсене складран кӑларса пыр"
+  "shop-decrement-stock": "Заказланӑ таварсене складран кӑларса пыр",
+  "shop-email-subject": "__shop__: Сирӗн __number__ заказ",
+  "shop-confirmation-email": "Туянна заказа ҫирӗплетнине электронлӑ почтӑпа яр"
 }

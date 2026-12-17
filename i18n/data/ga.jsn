@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Glacaim leis na téarmaí agus coinníollacha",
   "shop-place-order": "Déan ordú",
   "shop-order-placed": "Go raibh maith agat! Fuarthas d'ordú __number__.",
-  "shop-decrement-stock": "Bain na táirgí ordaithe den stoc"
+  "shop-decrement-stock": "Bain na táirgí ordaithe den stoc",
+  "shop-email-subject": "D'ordú __number__ ag __shop__",
+  "shop-confirmation-email": "Seol deimhniú ordaithe chuig an gceannaitheoir trí ríomhphost"
 }

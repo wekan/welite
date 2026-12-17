@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Rwy'n derbyn y telerau a'r amodau",
   "shop-place-order": "Cyflwyno archeb",
   "shop-order-placed": "Diolch! Mae eich archeb __number__ wedi dod i law.",
-  "shop-decrement-stock": "Tynnu cynhyrchion a archebwyd o'r stoc"
+  "shop-decrement-stock": "Tynnu cynhyrchion a archebwyd o'r stoc",
+  "shop-email-subject": "Eich archeb __number__ yn __shop__",
+  "shop-confirmation-email": "Anfon cadarnhad archeb at y prynwr drwy ebost"
 }

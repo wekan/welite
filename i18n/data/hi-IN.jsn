@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "मैं नियम और शर्तें स्वीकार करता/करती हूँ",
   "shop-place-order": "ऑर्डर दें",
   "shop-order-placed": "धन्यवाद! आपका ऑर्डर __number__ प्राप्त हो गया है।",
-  "shop-decrement-stock": "ऑर्डर किए गए उत्पाद स्टॉक से घटाएँ"
+  "shop-decrement-stock": "ऑर्डर किए गए उत्पाद स्टॉक से घटाएँ",
+  "shop-email-subject": "__shop__ पर आपका ऑर्डर __number__",
+  "shop-confirmation-email": "खरीदार को ईमेल द्वारा ऑर्डर की पुष्टि भेजें"
 }

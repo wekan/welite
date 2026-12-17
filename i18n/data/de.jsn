@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ich akzeptiere die Allgemeinen Geschäftsbedingungen",
   "shop-place-order": "Bestellung absenden",
   "shop-order-placed": "Vielen Dank! Ihre Bestellung __number__ ist eingegangen.",
-  "shop-decrement-stock": "Bestellte Produkte vom Lagerbestand abziehen"
+  "shop-decrement-stock": "Bestellte Produkte vom Lagerbestand abziehen",
+  "shop-email-subject": "Ihre Bestellung __number__ bei __shop__",
+  "shop-confirmation-email": "Dem Käufer eine Bestellbestätigung per E-Mail senden"
 }

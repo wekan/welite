@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ekeko ny fepetra sy fitsipika",
   "shop-place-order": "Alefaso ny kaomandy",
   "shop-order-placed": "Misaotra! Voaray ny kaomandinao __number__.",
-  "shop-decrement-stock": "Esory amin'ny tahiry ny vokatra nokaomandina"
+  "shop-decrement-stock": "Esory amin'ny tahiry ny vokatra nokaomandina",
+  "shop-email-subject": "Ny kaomandinao __number__ ao amin'ny __shop__",
+  "shop-confirmation-email": "Alefaso amin'ny mailaka ho an'ny mpividy ny fanamafisana ny kaomandy"
 }

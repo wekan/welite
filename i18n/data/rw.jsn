@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Nemeye amategeko n'amabwiriza",
   "shop-place-order": "Tumiza",
   "shop-order-placed": "Murakoze! Komande yanyu __number__ yakiriwe.",
-  "shop-decrement-stock": "Kuramo ibicuruzwa byatumijwe mu bubiko"
+  "shop-decrement-stock": "Kuramo ibicuruzwa byatumijwe mu bubiko",
+  "shop-email-subject": "Komande yanyu __number__ kuri __shop__",
+  "shop-confirmation-email": "Oherereza umuguzi kwemeza komande kuri imeyili"
 }

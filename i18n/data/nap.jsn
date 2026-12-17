@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Accetto 'e termene e 'e cundizzione",
   "shop-place-order": "Manna l'ordene",
   "shop-order-placed": "Grazie! L'ordene tuojo __number__ è arrivato.",
-  "shop-decrement-stock": "Leva 'e prudotte urdinate d' 'a scorta"
+  "shop-decrement-stock": "Leva 'e prudotte urdinate d' 'a scorta",
+  "shop-email-subject": "L'ordene tuojo __number__ addò __shop__",
+  "shop-confirmation-email": "Manna a chi accatta 'na cunferma 'e l'ordene pe posta elettronica"
 }

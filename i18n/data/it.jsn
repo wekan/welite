@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Accetto i termini e le condizioni",
   "shop-place-order": "Invia ordine",
   "shop-order-placed": "Grazie! Il tuo ordine __number__ è stato ricevuto.",
-  "shop-decrement-stock": "Scala i prodotti ordinati dalla giacenza"
+  "shop-decrement-stock": "Scala i prodotti ordinati dalla giacenza",
+  "shop-email-subject": "Il tuo ordine __number__ su __shop__",
+  "shop-confirmation-email": "Invia all'acquirente una conferma d'ordine via posta elettronica"
 }

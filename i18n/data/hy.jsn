@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ընդունում եմ պայմաններն ու դրույթները",
   "shop-place-order": "Կատարել պատվեր",
   "shop-order-placed": "Շնորհակալություն։ Ձեր __number__ պատվերը ստացվել է։",
-  "shop-decrement-stock": "Պատվիրված ապրանքները հանել պաշարից"
+  "shop-decrement-stock": "Պատվիրված ապրանքները հանել պաշարից",
+  "shop-email-subject": "Ձեր __number__ պատվերը – __shop__",
+  "shop-confirmation-email": "Գնորդին ուղարկել պատվերի հաստատում էլ. փոստով"
 }

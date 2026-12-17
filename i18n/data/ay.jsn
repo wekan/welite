@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Kamachinak katuqtwa",
   "shop-place-order": "Mayiwi apayaña",
   "shop-order-placed": "Yuspajarapxsmawa! Mayiwimax __number__ katuqatawa.",
-  "shop-decrement-stock": "Mayit yänak utjirinakat apaqaña"
+  "shop-decrement-stock": "Mayit yänak utjirinakat apaqaña",
+  "shop-email-subject": "Mayiwimax __number__ __shop__ ukana",
+  "shop-confirmation-email": "Alirirux mayiwit chiqanchañ aruskipäwi tuqi apayaña"
 }

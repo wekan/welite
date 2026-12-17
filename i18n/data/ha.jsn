@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Na yarda da sharuɗɗa da ka'idoji",
   "shop-place-order": "Yi oda",
   "shop-order-placed": "Na gode! An karɓi odarka __number__.",
-  "shop-decrement-stock": "Cire kayayyakin da aka yi oda daga ajiya"
+  "shop-decrement-stock": "Cire kayayyakin da aka yi oda daga ajiya",
+  "shop-email-subject": "Odarka __number__ a __shop__",
+  "shop-confirmation-email": "Aika wa mai saye tabbacin oda ta imel"
 }

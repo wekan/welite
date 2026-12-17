@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "ውሎቹን እና ሁኔታዎቹን እቀበላለሁ",
   "shop-place-order": "ትዕዛዝ አስገባ",
   "shop-order-placed": "እናመሰግናለን! ትዕዛዝዎ __number__ ደርሷል።",
-  "shop-decrement-stock": "የታዘዙ ምርቶችን ከክምችቱ ቀንስ"
+  "shop-decrement-stock": "የታዘዙ ምርቶችን ከክምችቱ ቀንስ",
+  "shop-email-subject": "ትዕዛዝዎ __number__ በ __shop__",
+  "shop-confirmation-email": "ለገዢው የትዕዛዝ ማረጋገጫ በኢሜይል ላክ"
 }

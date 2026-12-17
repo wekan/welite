@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Nõustun tingimustega",
   "shop-place-order": "Esita tellimus",
   "shop-order-placed": "Aitäh! Sinu tellimus __number__ on kätte saadud.",
-  "shop-decrement-stock": "Võta tellitud tooted laost maha"
+  "shop-decrement-stock": "Võta tellitud tooted laost maha",
+  "shop-email-subject": "Sinu tellimus __number__ – __shop__",
+  "shop-confirmation-email": "Saada ostjale tellimuse kinnitus e-postiga"
 }

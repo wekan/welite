@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Accepto os termins y condicions",
   "shop-place-order": "Fer a comanda",
   "shop-order-placed": "Gracias! S'ha recibiu a tuya comanda __number__.",
-  "shop-decrement-stock": "Sacar os productos demandaus d'as existencias"
+  "shop-decrement-stock": "Sacar os productos demandaus d'as existencias",
+  "shop-email-subject": "A tuya comanda __number__ en __shop__",
+  "shop-confirmation-email": "Ninviar a o comprador una confirmación d'a comanda por correu electronico"
 }

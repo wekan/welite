@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "म नियम र सर्तहरू स्वीकार गर्छु",
   "shop-place-order": "अर्डर गर्नुहोस्",
   "shop-order-placed": "धन्यवाद! तपाईंको अर्डर __number__ प्राप्त भयो।",
-  "shop-decrement-stock": "अर्डर गरिएका उत्पादनहरू मौज्दातबाट घटाउनुहोस्"
+  "shop-decrement-stock": "अर्डर गरिएका उत्पादनहरू मौज्दातबाट घटाउनुहोस्",
+  "shop-email-subject": "__shop__ मा तपाईंको अर्डर __number__",
+  "shop-confirmation-email": "खरिदकर्तालाई इमेलमार्फत अर्डर पुष्टि पठाउनुहोस्"
 }

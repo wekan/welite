@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Hyväksyn tilausehdot",
   "shop-place-order": "Tee tilaus",
   "shop-order-placed": "Kiitos! Tilauksesi __number__ on vastaanotettu.",
-  "shop-decrement-stock": "Vähennä tilatut tuotteet varastosta"
+  "shop-decrement-stock": "Vähennä tilatut tuotteet varastosta",
+  "shop-email-subject": "Tilauksesi __number__ – __shop__",
+  "shop-confirmation-email": "Lähetä ostajalle tilausvahvistus sähköpostilla"
 }

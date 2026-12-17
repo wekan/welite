@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Шартлар һәм кагыйдәләр белән килешәм",
   "shop-place-order": "Заказ бирү",
   "shop-order-placed": "Рәхмәт! Сезнең __number__ заказыгыз кабул ителде.",
-  "shop-decrement-stock": "Заказ ителгән товарларны запастан алу"
+  "shop-decrement-stock": "Заказ ителгән товарларны запастан алу",
+  "shop-email-subject": "Сезнең __number__ заказыгыз, __shop__",
+  "shop-confirmation-email": "Сатып алучыга заказ раслауны электрон почта аша җибәрү"
 }

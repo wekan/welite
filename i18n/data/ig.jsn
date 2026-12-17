@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Anabatara m usoro na ọnọdụ",
   "shop-place-order": "Tụọ ihe",
   "shop-order-placed": "Daalụ! Anatala ihe i tụrụ __number__.",
-  "shop-decrement-stock": "Wepụ ngwaahịa a tụrụ n'ime ngwaahịa dị"
+  "shop-decrement-stock": "Wepụ ngwaahịa a tụrụ n'ime ngwaahịa dị",
+  "shop-email-subject": "Ihe i tụrụ __number__ na __shop__",
+  "shop-confirmation-email": "Ziga onye na-azụ ihe nkwenye ihe ọ tụrụ site na ozi-e"
 }

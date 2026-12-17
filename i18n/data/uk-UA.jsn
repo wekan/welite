@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Я приймаю умови та положення",
   "shop-place-order": "Підтвердити замовлення",
   "shop-order-placed": "Дякуємо! Ваше замовлення __number__ отримано.",
-  "shop-decrement-stock": "Списувати замовлені товари із запасу"
+  "shop-decrement-stock": "Списувати замовлені товари із запасу",
+  "shop-email-subject": "Ваше замовлення __number__ у __shop__",
+  "shop-confirmation-email": "Надсилати покупцеві підтвердження замовлення електронною поштою"
 }

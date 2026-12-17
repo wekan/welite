@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "আমি শর্তাবলী মেনে নিচ্ছি",
   "shop-place-order": "অর্ডার দিন",
   "shop-order-placed": "ধন্যবাদ! আপনার অর্ডার __number__ পাওয়া গেছে।",
-  "shop-decrement-stock": "অর্ডার করা পণ্য মজুত থেকে কমান"
+  "shop-decrement-stock": "অর্ডার করা পণ্য মজুত থেকে কমান",
+  "shop-email-subject": "__shop__-এ আপনার অর্ডার __number__",
+  "shop-confirmation-email": "ক্রেতাকে ইমেইলে অর্ডারের নিশ্চিতকরণ পাঠান"
 }

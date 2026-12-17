@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Amoneĩ ñe'ẽme'ẽ ha tekorã",
   "shop-place-order": "Ejerure",
   "shop-order-placed": "Aguyje! Nde jejerure __number__ og̃uahẽma.",
-  "shop-decrement-stock": "Oñenohẽ mba'e ojerurévakuéra mba'e oĩvagui"
+  "shop-decrement-stock": "Oñenohẽ mba'e ojerurévakuéra mba'e oĩvagui",
+  "shop-email-subject": "Nde jejerure __number__ __shop__-pe",
+  "shop-confirmation-email": "Emondo pe ojoguávape jejerure ñemoneĩ ñanduti veve rupive"
 }

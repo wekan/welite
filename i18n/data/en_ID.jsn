@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "I accept the terms and conditions",
   "shop-place-order": "Place order",
   "shop-order-placed": "Thank you! Your order __number__ has been received.",
-  "shop-decrement-stock": "Take ordered products from the stock"
+  "shop-decrement-stock": "Take ordered products from the stock",
+  "shop-email-subject": "Your order __number__ at __shop__",
+  "shop-confirmation-email": "Send the buyer an order confirmation by email"
 }

@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ninakubali sheria na masharti",
   "shop-place-order": "Weka agizo",
   "shop-order-placed": "Asante! Agizo lako __number__ limepokelewa.",
-  "shop-decrement-stock": "Toa bidhaa zilizoagizwa kutoka kwenye akiba"
+  "shop-decrement-stock": "Toa bidhaa zilizoagizwa kutoka kwenye akiba",
+  "shop-email-subject": "Agizo lako __number__ katika __shop__",
+  "shop-confirmation-email": "Mtumie mnunuzi uthibitisho wa agizo kwa barua pepe"
 }

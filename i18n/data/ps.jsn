@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "زه شرطونه او شرايط منم",
   "shop-place-order": "فرمايش ورکړه",
   "shop-order-placed": "مننه! ستاسو فرمايش __number__ ترلاسه شو.",
-  "shop-decrement-stock": "فرمايش شوي توکي له زېرمې کم کړه"
+  "shop-decrement-stock": "فرمايش شوي توکي له زېرمې کم کړه",
+  "shop-email-subject": "په __shop__ کې ستاسو فرمايش __number__",
+  "shop-confirmation-email": "پیرودونکي ته د فرمايش تایید په برېښنالیک ولېږه"
 }

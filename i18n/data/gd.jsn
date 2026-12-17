@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Gabhaidh mi ris na teirmichean is cumhaichean",
   "shop-place-order": "Cuir an t-òrdugh",
   "shop-order-placed": "Mòran taing! Fhuair sinn an t-òrdugh agad __number__.",
-  "shop-decrement-stock": "Thoir na bathair a chaidh òrdachadh às an stoc"
+  "shop-decrement-stock": "Thoir na bathair a chaidh òrdachadh às an stoc",
+  "shop-email-subject": "An t-òrdugh agad __number__ aig __shop__",
+  "shop-confirmation-email": "Cuir dearbhadh an òrduigh chun a' cheannaiche air post-d"
 }

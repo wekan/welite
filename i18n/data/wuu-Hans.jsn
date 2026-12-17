@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "我接受条款搭条件",
   "shop-place-order": "提交订单",
   "shop-order-placed": "谢谢！侬个订单 __number__ 已经收到了。",
-  "shop-decrement-stock": "从库存里向扣脱订好个商品"
+  "shop-decrement-stock": "从库存里向扣脱订好个商品",
+  "shop-email-subject": "侬辣 __shop__ 个订单 __number__",
+  "shop-confirmation-email": "用电子邮件拨买家发订单确认"
 }

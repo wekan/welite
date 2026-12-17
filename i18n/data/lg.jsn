@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Nzikiriza obukwakkulizo",
   "shop-place-order": "Weereza oda",
   "shop-order-placed": "Webale! Oda yo __number__ efuniddwa.",
-  "shop-decrement-stock": "Ggya ebintu ebiragiddwa mu sitoowa"
+  "shop-decrement-stock": "Ggya ebintu ebiragiddwa mu sitoowa",
+  "shop-email-subject": "Oda yo __number__ ku __shop__",
+  "shop-confirmation-email": "Weereza omuguzi okukakasa oda ku imeyilo"
 }

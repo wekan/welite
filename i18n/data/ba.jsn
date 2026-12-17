@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Шарттарҙы ҡабул итәм",
   "shop-place-order": "Заказ биреү",
   "shop-order-placed": "Рәхмәт! Һеҙҙең __number__ заказығыҙ ҡабул ителде.",
-  "shop-decrement-stock": "Заказ ителгән тауарҙарҙы запастан алырға"
+  "shop-decrement-stock": "Заказ ителгән тауарҙарҙы запастан алырға",
+  "shop-email-subject": "__shop__: һеҙҙең __number__ заказығыҙ",
+  "shop-confirmation-email": "Һатып алыусыға заказды раҫлауҙы электрон почта аша ебәреү"
 }

@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Mi ta aseptá e términonan i kondishonnan",
   "shop-place-order": "Manda òrdu",
   "shop-order-placed": "Danki! Bo òrdu __number__ a wòrdu risibí.",
-  "shop-decrement-stock": "Saka e produktonan ordená for di e stòk"
+  "shop-decrement-stock": "Saka e produktonan ordená for di e stòk",
+  "shop-email-subject": "Bo òrdu __number__ na __shop__",
+  "shop-confirmation-email": "Manda e kumpradó un konfirmashon di òrdu pa e-mail"
 }

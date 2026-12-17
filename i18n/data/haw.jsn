@@ -3433,5 +3433,7 @@
   "shop-accept-terms": "Ke ʻae nei au i nā kuleana a me nā kūlana",
   "shop-place-order": "Kauoha",
   "shop-order-placed": "Mahalo! Ua loaʻa kou kauoha __number__.",
-  "shop-decrement-stock": "Lawe i nā huahana i kauoha ʻia mai ka waihona"
+  "shop-decrement-stock": "Lawe i nā huahana i kauoha ʻia mai ka waihona",
+  "shop-email-subject": "Kou kauoha __number__ ma __shop__",
+  "shop-confirmation-email": "E hoʻouna i ka hōʻoia kauoha i ka mea kūʻai ma ka leka uila"
 }

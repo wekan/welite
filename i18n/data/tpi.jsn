@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Mi orait long ol lo na kondisen",
   "shop-place-order": "Salim oda",
   "shop-order-placed": "Tenkyu! Oda bilong yu __number__ i kam pinis.",
-  "shop-decrement-stock": "Rausim ol samting ol i oda long stok"
+  "shop-decrement-stock": "Rausim ol samting ol i oda long stok",
+  "shop-email-subject": "Oda bilong yu __number__ long __shop__",
+  "shop-confirmation-email": "Salim tok orait bilong oda long man i baim long imel"
 }

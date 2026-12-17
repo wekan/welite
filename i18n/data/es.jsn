@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Acepto los términos y condiciones",
   "shop-place-order": "Realizar pedido",
   "shop-order-placed": "¡Gracias! Hemos recibido tu pedido __number__.",
-  "shop-decrement-stock": "Descontar los productos pedidos de las existencias"
+  "shop-decrement-stock": "Descontar los productos pedidos de las existencias",
+  "shop-email-subject": "Tu pedido __number__ en __shop__",
+  "shop-confirmation-email": "Enviar al comprador una confirmación del pedido por correo electrónico"
 }

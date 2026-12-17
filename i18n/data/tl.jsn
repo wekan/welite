@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Tinatanggap ko ang mga tuntunin at kondisyon",
   "shop-place-order": "Ilagay ang order",
   "shop-order-placed": "Salamat! Natanggap na ang iyong order na __number__.",
-  "shop-decrement-stock": "Ibawas sa stock ang mga inorder na produkto"
+  "shop-decrement-stock": "Ibawas sa stock ang mga inorder na produkto",
+  "shop-email-subject": "Ang iyong order na __number__ sa __shop__",
+  "shop-confirmation-email": "Padalhan ang mamimili ng kumpirmasyon ng order sa e-liham"
 }

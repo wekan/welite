@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Souhlasím s obchodními podmínkami",
   "shop-place-order": "Odeslat objednávku",
   "shop-order-placed": "Děkujeme! Vaše objednávka __number__ byla přijata.",
-  "shop-decrement-stock": "Odečítat objednané produkty ze skladu"
+  "shop-decrement-stock": "Odečítat objednané produkty ze skladu",
+  "shop-email-subject": "Vaše objednávka __number__ v obchodě __shop__",
+  "shop-confirmation-email": "Odeslat kupujícímu potvrzení objednávky e-mailem"
 }

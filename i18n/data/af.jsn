@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ek aanvaar die bepalings en voorwaardes",
   "shop-place-order": "Plaas bestelling",
   "shop-order-placed": "Dankie! Jou bestelling __number__ is ontvang.",
-  "shop-decrement-stock": "Neem bestelde produkte uit die voorraad"
+  "shop-decrement-stock": "Neem bestelde produkte uit die voorraad",
+  "shop-email-subject": "Jou bestelling __number__ by __shop__",
+  "shop-confirmation-email": "Stuur die koper 'n bestellingbevestiging per e-pos"
 }

@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "ខ្ញុំយល់ព្រមលើលក្ខខណ្ឌ",
   "shop-place-order": "បញ្ជាទិញ",
   "shop-order-placed": "សូមអរគុណ! ការបញ្ជាទិញ __number__ របស់អ្នកត្រូវបានទទួល។",
-  "shop-decrement-stock": "ដកផលិតផលដែលបានបញ្ជាទិញចេញពីស្តុក"
+  "shop-decrement-stock": "ដកផលិតផលដែលបានបញ្ជាទិញចេញពីស្តុក",
+  "shop-email-subject": "ការបញ្ជាទិញ __number__ របស់អ្នកនៅ __shop__",
+  "shop-confirmation-email": "ផ្ញើការបញ្ជាក់ការបញ្ជាទិញទៅអ្នកទិញតាមអ៊ីមែល"
 }

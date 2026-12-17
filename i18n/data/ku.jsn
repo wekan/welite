@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ez merc û şertan qebûl dikim",
   "shop-place-order": "Siparîş bide",
   "shop-order-placed": "Spas! Siparîşa te __number__ hat wergirtin.",
-  "shop-decrement-stock": "Berhemên siparîşkirî ji stokê kêm bike"
+  "shop-decrement-stock": "Berhemên siparîşkirî ji stokê kêm bike",
+  "shop-email-subject": "Siparîşa te __number__ li __shop__",
+  "shop-confirmation-email": "Piştrastkirina siparîşê bi e-nameyê ji kiriyar re bişîne"
 }

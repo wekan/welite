@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Accettu i termini è e cundizioni",
   "shop-place-order": "Mandà l'ordine",
   "shop-order-placed": "Grazie! U vostru ordine __number__ hè statu ricevutu.",
-  "shop-decrement-stock": "Caccià i prudutti urdinati da a pruvista"
+  "shop-decrement-stock": "Caccià i prudutti urdinati da a pruvista",
+  "shop-email-subject": "U vostru ordine __number__ ind'è __shop__",
+  "shop-confirmation-email": "Mandà à u cumpratore una cunfirmazione di l'ordine per posta elettronica"
 }

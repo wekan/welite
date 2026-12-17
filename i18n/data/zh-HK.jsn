@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "我接受條款及細則",
   "shop-place-order": "送出訂單",
   "shop-order-placed": "謝謝！我們已收到您的訂單 __number__。",
-  "shop-decrement-stock": "從庫存中扣除已訂購的商品"
+  "shop-decrement-stock": "從庫存中扣除已訂購的商品",
+  "shop-email-subject": "您在 __shop__ 的訂單 __number__",
+  "shop-confirmation-email": "以電子郵件向買家寄送訂單確認"
 }

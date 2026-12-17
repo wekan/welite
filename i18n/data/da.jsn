@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Jeg accepterer handelsbetingelserne",
   "shop-place-order": "Afgiv bestilling",
   "shop-order-placed": "Tak! Din ordre __number__ er modtaget.",
-  "shop-decrement-stock": "Træk bestilte produkter fra lageret"
+  "shop-decrement-stock": "Træk bestilte produkter fra lageret",
+  "shop-email-subject": "Din ordre __number__ hos __shop__",
+  "shop-confirmation-email": "Send køberen en ordrebekræftelse pr. e-mail"
 }

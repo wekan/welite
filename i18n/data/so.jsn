@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Waan aqbalay shuruudaha iyo xaaladaha",
   "shop-place-order": "Dir dalabka",
   "shop-order-placed": "Mahadsanid! Dalabkaaga __number__ waa la helay.",
-  "shop-decrement-stock": "Ka jar alaabta la dalbaday kaydka"
+  "shop-decrement-stock": "Ka jar alaabta la dalbaday kaydka",
+  "shop-email-subject": "Dalabkaaga __number__ ee __shop__",
+  "shop-confirmation-email": "U dir iibsadaha xaqiijinta dalabka iimayl ahaan"
 }

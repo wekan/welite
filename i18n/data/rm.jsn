@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Jau accept las cundiziuns generalas",
   "shop-place-order": "Empustar",
   "shop-order-placed": "Grazia fitg! Vossa empustaziun __number__ è vegnida retschavida.",
-  "shop-decrement-stock": "Deducir ils products empustads dal stock"
+  "shop-decrement-stock": "Deducir ils products empustads dal stock",
+  "shop-email-subject": "Vossa empustaziun __number__ tar __shop__",
+  "shop-confirmation-email": "Trametter al cumprader ina confermaziun da l'empustaziun per e-mail"
 }

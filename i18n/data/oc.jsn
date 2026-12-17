@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Accepti las condicions generalas",
   "shop-place-order": "Passar la comanda",
   "shop-order-placed": "Mercés! Vòstra comanda __number__ es estada recebuda.",
-  "shop-decrement-stock": "Levar los produches comandats de l'estòc"
+  "shop-decrement-stock": "Levar los produches comandats de l'estòc",
+  "shop-email-subject": "Vòstra comanda __number__ a __shop__",
+  "shop-confirmation-email": "Mandar a l'crompaire una confirmacion de comanda per corrièl"
 }

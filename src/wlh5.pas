@@ -12517,7 +12517,7 @@ const
   ShopKinds:array[0..7] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa');
   ShopLabels:array[0..7] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa');
 
-function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string):string;
+function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; out MailDetails:string):string;
 const
   Fields:array[0..8] of string=('billingIssuerName','billingIssuerBusinessID','billingIssuerCountry','billingIssuerEmail',
     'billingIssuerPhone','billingIssuerWebsite','paymentTermsDays','penaltyInterestPercent','billingIssuerVATID');
@@ -12527,6 +12527,7 @@ var Data:TJSONData; Fmt:TFormatSettings; Settings,Entry,Method:TJSONObject; Meth
     I,J:Integer; Value,Recipient,Details,BIC,Caption,Kind:string;
 begin
   Result:='';
+  MailDetails:='';
   Data:=GetJSON(Raw);
   try
     if not (Data is TJSONObject) then Exit(Summary);
@@ -12539,9 +12540,11 @@ begin
       else Value:=Settings.Get(Fields[I],'');
       if Value='' then Continue;
       if Fields[I]='penaltyInterestPercent' then Value:=Value+'%';
+      MailDetails:=MailDetails+Words.Text(Keys[I],Keys[I])+' '+Value+#10;
       Result:=Result+'<p>'+E(Words.Text(Keys[I],Keys[I]))+' '+E(Value)+'</p>';
     end;
     Value:=Settings.Get('billingIssuerAddress','');
+    if Value<>'' then MailDetails:=MailDetails+Value+#10;
     if Value<>'' then Result:=Result+'<pre>'+E(Value)+'</pre>';
     Result:=Result+'<section class="shop-checkout-review"><h2>'+E(Words.Text('shop-checkout','Check out'))+'</h2>'+Summary;
     Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
@@ -12582,12 +12585,16 @@ begin
               end;
           end;
           if Details='' then Break;
+          MailDetails:=MailDetails+Caption+#10;
+          if Recipient<>'' then MailDetails:=MailDetails+Recipient+#10;
+          MailDetails:=MailDetails+Details+#10;
           Result:=Result+'<h3>'+E(Caption)+'</h3>';
           if Recipient<>'' then Result:=Result+'<p>'+E(Recipient)+'</p>';
           Result:=Result+'<pre>'+E(Details)+'</pre>';
           Break;
         end;
     Value:=Settings.Get('billingFooter','');
+    if Value<>'' then MailDetails:=MailDetails+Value+#10;
     if Value<>'' then Result:=Result+'<pre>'+E(Value)+'</pre>';
     Result:=Result+'</section>';
   finally Data.Free; end;
@@ -12601,7 +12608,8 @@ end;
 
 type
   TShopSubmission=record
-    Quote,Description,Guard,Receipt,Terms,StockSql:string;
+    Quote,Description,Guard,Receipt,Terms,StockSql,ShopName,MailDetails:string;
+    Confirmation:Boolean;
   end;
   PShopSubmission=^TShopSubmission;
 
@@ -12660,7 +12668,7 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
   end;
   function FieldValue(const Key:string):string; forward;
   function CartView:string;
-  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse,CanReview:Boolean; Review,Terms,Totals,Guard,Lines,Quote,StockSql:string;
+  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse,CanReview:Boolean; Review,Terms,Totals,Guard,Lines,Quote,StockSql,MailDetails,TaxText:string;
   begin
     Cart:=ReadShopCart(Request,BoardId);
     try
@@ -12731,7 +12739,7 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
             Result:=Result+'<p><a href="'+HtmlAttr(Home+'&checkout=1')+'">'+E(Words.Text('shop-checkout','Check out'))+'</a></p>'
           else
           begin
-            Result:=ShopReviewDetails(Words,Settings[0][10],Currency,'<ul>'+Review+'</ul>'+Totals);
+            Result:=ShopReviewDetails(Words,Settings[0][10],Currency,'<ul>'+Review+'</ul>'+Totals,MailDetails);
             Terms:=Settings[0][9];
             if ShopTermsValid(Terms) then Result:=Result+'<p><a rel="noopener noreferrer" href="'+HtmlAttr(Terms)+'">'+
               E(Words.Text('shop-terms-url','Terms and conditions (link)'))+'</a></p>';
@@ -12745,6 +12753,13 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
               Submission^.Terms:=Terms;
               Submission^.Receipt:=Result;
               Submission^.StockSql:=StockSql;
+              Submission^.Confirmation:=Settings[0][13]<>'0';
+              Submission^.ShopName:=Title;
+              TaxText:='';
+              if Reverse then TaxText:=Words.Text('billing-reverse-charge','Reverse charge')+#10;
+              if Reverse or (Rate>0) then TaxText:=TaxText+Words.Text('billing-amount','Amount')+' '+ShopMoney(Net,Currency)+#10+
+                Words.Text('billing-vat','VAT')+' '+ShopMoney(Vat,Currency)+#10;
+              Submission^.MailDetails:=TaxText+MailDetails;
             end;
           end;
         end;
@@ -12768,7 +12783,8 @@ begin
     'AND l.deletedAt IS NULL AND dest.id=COALESCE(NULLIF(json_extract(boards.settings_json,''$.shopSettings.ordersBoardId''),''''),boards.id) '+
     'AND l.id=json_extract(boards.settings_json,''$.shopSettings.ordersListId'')),json_extract(settings_json,''$.shopSettings.guestCheckout''),'+
     'json_extract(settings_json,''$.shopSettings.termsUrl''),json_extract(settings_json,''$.shopSettings''),'+
-    'json_extract(settings_json,''$.shopSettings.decrementStock''),json_extract(settings_json,''$.shopSettings.stockFieldId'') FROM boards WHERE id='+QuotedStr(BoardId));
+    'json_extract(settings_json,''$.shopSettings.decrementStock''),json_extract(settings_json,''$.shopSettings.stockFieldId''),'+
+    'json_extract(settings_json,''$.shopSettings.confirmationEmail'') FROM boards WHERE id='+QuotedStr(BoardId));
   if Length(Settings)<>1 then Exit('');
   Home:=Route+'?view=shop';
   Title:=Settings[0][1]; if Title='' then Title:=BoardTitle;
@@ -23265,6 +23281,7 @@ const
   Keys:array[0..4] of string=('name','email','billing-phone','billing-address','shop-note');
   Limits:array[0..4] of Integer=(100,254,40,500,1000);
 var Order:TShopSubmission; Language:TWLLanguage; Words:TWLTranslator; Query:TStringList;
+    Job:TJSONObject; Recipient,Subject:string;
     Title,Nonce,Id,Sql,Contact,Value,Stamp,MessageText:string; Found:Boolean; I,J:Integer;
     Wide:UnicodeString; C:TCookie;
   procedure Invalid;
@@ -23296,6 +23313,7 @@ begin
         if (Ord(Wide[J]) in [0..31,127..159]) and not ((I>=3) and (Wide[J]=#10)) then begin Invalid; Exit; end;
       Value:=Trim(Value);
       if ((I=0) and (Value='')) or ((I=1) and not ViewEmailValid(Value)) then begin Invalid; Exit; end;
+      if I=1 then Recipient:=Value;
       if Value<>'' then Contact:=Contact+Words.Text(Keys[I],Keys[I])+': '+Value+#10;
     end;
     Id:='shop-'+Copy(Sha256Hex(BoardId+#0+Nonce),1,32);
@@ -23316,14 +23334,24 @@ begin
       Order.StockSql+'UPDATE boards SET settings_json=json_set(settings_json,''$.shopOrderPrivacy'',json(''true'')),modifiedAt='+Stamp+
       ' WHERE id=(SELECT boardId FROM cards WHERE id='+QuotedStr(Id)+'); '+
       'SELECT CASE WHEN EXISTS(SELECT 1 FROM boards JOIN cards ON cards.boardId=boards.id WHERE cards.id='+QuotedStr(Id)+
-      ' AND boards.permission=''private'' AND json_extract(boards.settings_json,''$.shopOrderPrivacy'')=1) THEN 1 ELSE json(''Privacy failed'') END; COMMIT;';
-    if not T.Db.Exec(Sql) then
+      ' AND boards.permission=''private'' AND json_extract(boards.settings_json,''$.shopOrderPrivacy'')=1) THEN 1 ELSE json(''Privacy failed'') END; ';
+    MessageText:=StringReplace(Words.Text('shop-order-placed','Thank you! Your order __number__ has been received.'),'__number__',Id,[rfReplaceAll]);
+    if Order.Confirmation and IsShared(T.Db) then
+    begin
+      Subject:=StringReplace(Words.Text('shop-email-subject','Your order __number__ at __shop__'),'__number__',Id,[rfReplaceAll]);
+      Subject:=StringReplace(Subject,'__shop__',Order.ShopName,[rfReplaceAll]);
+      for I:=1 to Length(Subject) do if Subject[I] in [#0..#31,#127] then Subject[I]:=' ';
+      Job:=TJSONObject.Create(['_id',Id,'to',Recipient,'subject',Subject,'text',MessageText+#10+Order.Description+#10+Order.MailDetails,
+        'state','pending','attempts',0,'nextAttemptAt',DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now)]);
+      try Sql:=Sql+InsertDocSql(T.Db,'ruleEmailJobs',Job,'{"nextAttemptAt":"date"}');
+      finally Job.Free; end;
+    end;
+    if not T.Db.Exec(Sql+'COMMIT;') then
     begin T.Db.Exec('ROLLBACK;'); SendJsonAnswer(Response,409,'{"error":"order-unavailable"}'); Exit; end;
     AnnounceToAll;
     C:=Response.Cookies.Add;
     C.Name:='welite-shop-'+BoardId; C.Value:=''; C.Path:='/b/'+BoardId+'/';
     C.HttpOnly:=True; C.SameSite:=ssLax; C.Expires:=Now-1;
-    MessageText:=StringReplace(Words.Text('shop-order-placed','Thank you! Your order __number__ has been received.'),'__number__',Id,[rfReplaceAll]);
     Response.Code:=201;
     Response.ContentType:='text/html; charset=utf-8';
     Response.Content:=Page(Request,Language,Words,S,Title,Title,'<main class="shop-view"><h1>'+E(MessageText)+'</h1>'+Order.Receipt+'</main>');
@@ -23425,7 +23453,8 @@ var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWL
         ',''$.shopSettings.termsUrl'','+QuotedStr(Terms)+',''$.shopSettings.guestCheckout'',json('+
         QuotedStr(IfThen(Request.ContentFields.Values['guestCheckout']='1','true','false'))+')';
       if Request.ContentFields.IndexOfName('catalogPresent')>=0 then
-        Sql:=Sql+',''$.shopSettings.decrementStock'',json('+QuotedStr(IfThen(Request.ContentFields.Values['decrementStock']='1','true','false'))+')';
+        Sql:=Sql+',''$.shopSettings.confirmationEmail'',json('+QuotedStr(IfThen(Request.ContentFields.Values['confirmationEmail']='1','true','false'))+')'+
+          ',''$.shopSettings.decrementStock'',json('+QuotedStr(IfThen(Request.ContentFields.Values['decrementStock']='1','true','false'))+')';
       Exit(True);
     end;
     Destinations:=T.Db.Query('SELECT b.id,l.id,b.title,l.title'+Source+' ORDER BY b.title,l.title,l.id');
@@ -23441,6 +23470,8 @@ var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWL
       IfThen(Rows[0][Length(Fields)+17]='1',' checked','')+'> '+E(Words.Text('shop-guest-checkout','Visitors without an account may order'))+
       '</label></p><p><label><input type="checkbox" name="decrementStock" value="1"'+
       IfThen(Rows[0][Length(Fields)+19]='0','',' checked')+'> '+E(Words.Text('shop-decrement-stock','Take ordered products from the stock'))+
+      '</label></p><p><label><input type="checkbox" name="confirmationEmail" value="1"'+
+      IfThen(Rows[0][Length(Fields)+20]='0','',' checked')+'> '+E(Words.Text('shop-confirmation-email','Send the buyer an order confirmation by email'))+
       '</label></p><p><label>'+E(Words.Text('shop-terms-url','Terms and conditions (link)'))+
       '<input type="url" name="termsUrl" maxlength="2000" value="'+HtmlAttr(Rows[0][Length(Fields)+18])+'"></label></p></fieldset>';
     Result:=True;
@@ -23661,7 +23692,7 @@ begin
       'COALESCE(json_extract(settings_json,''$.shopSettings.referenceType''),''rf''),json_extract(settings_json,''$.defaultPublicBoardView''),'+
       'json_extract(settings_json,''$.shopSettings.ordersBoardId''),json_extract(settings_json,''$.shopSettings.ordersListId''),'+
       'json_extract(settings_json,''$.shopSettings.guestCheckout''),json_extract(settings_json,''$.shopSettings.termsUrl''),'+
-      'json_extract(settings_json,''$.shopSettings.decrementStock'')';
+      'json_extract(settings_json,''$.shopSettings.decrementStock''),json_extract(settings_json,''$.shopSettings.confirmationEmail'')';
     Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
     if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
     Language:=ViewerLanguage(T.Db,S,Request);

@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Haalawwanii fi dambiiwwan nan fudhadha",
   "shop-place-order": "Ajaja ergi",
   "shop-order-placed": "Galatoomi! Ajajni kee __number__ nu ga'eera.",
-  "shop-decrement-stock": "Oomishaalee ajajaman kuusaa irraa hir'isi"
+  "shop-decrement-stock": "Oomishaalee ajajaman kuusaa irraa hir'isi",
+  "shop-email-subject": "Ajaja kee __number__ __shop__ irratti",
+  "shop-confirmation-email": "Bitataaf mirkaneessa ajajaa imeeliidhaan ergi"
 }

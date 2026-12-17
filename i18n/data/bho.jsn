@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "हम नियम आ शर्त मानत बानी",
   "shop-place-order": "ऑर्डर दीं",
   "shop-order-placed": "धन्यवाद! रउआ ऑर्डर __number__ मिल गइल बा।",
-  "shop-decrement-stock": "ऑर्डर कइल सामान स्टॉक से घटाईं"
+  "shop-decrement-stock": "ऑर्डर कइल सामान स्टॉक से घटाईं",
+  "shop-email-subject": "__shop__ पर रउआ ऑर्डर __number__",
+  "shop-confirmation-email": "खरीदार के ईमेल से ऑर्डर के पुष्टि भेजीं"
 }

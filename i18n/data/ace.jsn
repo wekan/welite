@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ulôn teurimong syarat ngon ketentuan",
   "shop-place-order": "Peugot pesanan",
   "shop-order-placed": "Teurimong geunaséh! Pesanan droeneuh __number__ ka geuteurimong.",
-  "shop-decrement-stock": "Cok barang nyang geupesan nibak stok"
+  "shop-decrement-stock": "Cok barang nyang geupesan nibak stok",
+  "shop-email-subject": "Pesanan droeneuh __number__ bak __shop__",
+  "shop-confirmation-email": "Kirém konfirmasi pesanan keu ureueng bloe rhôt emel"
 }

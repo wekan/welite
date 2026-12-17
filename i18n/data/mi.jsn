@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ka whakaae ahau ki ngā tikanga",
   "shop-place-order": "Tukua te ota",
   "shop-order-placed": "Kia ora! Kua tae mai tō ota __number__.",
-  "shop-decrement-stock": "Tangohia ngā hua kua otaina i te puranga"
+  "shop-decrement-stock": "Tangohia ngā hua kua otaina i te puranga",
+  "shop-email-subject": "Tō ota __number__ i __shop__",
+  "shop-confirmation-email": "Tukuna he whakaū ota ki te kaihoko mā te īmēra"
 }

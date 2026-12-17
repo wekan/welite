@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ndi ṱanganedza milayo na zwiimo",
   "shop-place-order": "Rumelani oda",
   "shop-order-placed": "Ndo livhuwa! Oda yaṋu __number__ yo ṱanganedzwa.",
-  "shop-decrement-stock": "Bvisa zwibveledzwa zwo odiwaho kha zwiṱoko"
+  "shop-decrement-stock": "Bvisa zwibveledzwa zwo odiwaho kha zwiṱoko",
+  "shop-email-subject": "Oda yaṋu __number__ kha __shop__",
+  "shop-confirmation-email": "Rumelani murengi khwaṱhisedzo ya oda nga imeiḽi"
 }

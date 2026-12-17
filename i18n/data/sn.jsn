@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ndinobvuma mitemo nemamiriro",
   "shop-place-order": "Tumira odha",
   "shop-order-placed": "Ndatenda! Odha yako __number__ yagamuchirwa.",
-  "shop-decrement-stock": "Bvisa zvigadzirwa zvaodhwa pane zviripo"
+  "shop-decrement-stock": "Bvisa zvigadzirwa zvaodhwa pane zviripo",
+  "shop-email-subject": "Odha yako __number__ ku__shop__",
+  "shop-confirmation-email": "Tumira mutengi chisimbiso cheodha netsamba yemagetsi"
 }

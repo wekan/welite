@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Aprochi termenjlji shi cundițiili",
   "shop-place-order": "Purunseashti",
   "shop-order-placed": "Haristo! Purunsirea a ta __number__ fu loatã.",
-  "shop-decrement-stock": "Scoati produsili purunsiti dit stoc"
+  "shop-decrement-stock": "Scoati produsili purunsiti dit stoc",
+  "shop-email-subject": "Purunsirea a ta __number__ la __shop__",
+  "shop-confirmation-email": "Pitreaţi a cumpãrãtorlui unã aprucheari a purunsiriljei pri postã electronicã"
 }

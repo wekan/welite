@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Tôi chấp nhận các điều khoản và điều kiện",
   "shop-place-order": "Đặt hàng",
   "shop-order-placed": "Cảm ơn bạn! Đơn hàng __number__ của bạn đã được nhận.",
-  "shop-decrement-stock": "Trừ sản phẩm đã đặt khỏi tồn kho"
+  "shop-decrement-stock": "Trừ sản phẩm đã đặt khỏi tồn kho",
+  "shop-email-subject": "Đơn hàng __number__ của bạn tại __shop__",
+  "shop-confirmation-email": "Gửi xác nhận đơn hàng cho người mua qua thư điện tử"
 }

@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Şərtləri və qaydaları qəbul edirəm",
   "shop-place-order": "Sifariş ver",
   "shop-order-placed": "Təşəkkür edirik! __number__ nömrəli sifarişiniz qəbul edildi.",
-  "shop-decrement-stock": "Sifariş edilən məhsulları ehtiyatdan çıx"
+  "shop-decrement-stock": "Sifariş edilən məhsulları ehtiyatdan çıx",
+  "shop-email-subject": "__shop__: __number__ nömrəli sifarişiniz",
+  "shop-confirmation-email": "Alıcıya sifariş təsdiqini e-poçtla göndər"
 }

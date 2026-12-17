@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Elfogadom az általános szerződési feltételeket",
   "shop-place-order": "Megrendelés",
   "shop-order-placed": "Köszönjük! A(z) __number__ számú rendelését megkaptuk.",
-  "shop-decrement-stock": "A megrendelt termékek levonása a készletből"
+  "shop-decrement-stock": "A megrendelt termékek levonása a készletből",
+  "shop-email-subject": "A(z) __number__ számú rendelése – __shop__",
+  "shop-confirmation-email": "Rendelés-visszaigazolás küldése a vevőnek e-mailben"
 }

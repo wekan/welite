@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "ვეთანხმები წესებსა და პირობებს",
   "shop-place-order": "შეკვეთის გაგზავნა",
   "shop-order-placed": "გმადლობთ! თქვენი შეკვეთა __number__ მიღებულია.",
-  "shop-decrement-stock": "შეკვეთილი პროდუქტების მარაგიდან ჩამოკლება"
+  "shop-decrement-stock": "შეკვეთილი პროდუქტების მარაგიდან ჩამოკლება",
+  "shop-email-subject": "თქვენი შეკვეთა __number__ — __shop__",
+  "shop-confirmation-email": "მყიდველისთვის შეკვეთის დადასტურების გაგზავნა ელ.ფოსტით"
 }

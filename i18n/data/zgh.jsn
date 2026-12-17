@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "ⵇⴱⵍⵖ ⵜⵉⵡⵜⵉⵍⵉⵏ ⴷ ⵜⵉⵎⵙⵜⴰⵢⵉⵏ",
   "shop-place-order": "ⴰⵣⵏ ⵜⵓⵜⵔⴰ",
   "shop-order-placed": "ⵜⴰⵏⵎⵎⵉⵔⵜ! ⵜⵓⵜⵔⴰ ⵏⵏⴽ __number__ ⵜⵜⵓⵔⵎⵙ.",
-  "shop-decrement-stock": "ⴽⴽⵙ ⵉⴼⴰⵔⵙⵏ ⵉⵜⵜⵓⵜⵔⴰⵏ ⵙⴳ ⵓⵙⵜⵓⴽ"
+  "shop-decrement-stock": "ⴽⴽⵙ ⵉⴼⴰⵔⵙⵏ ⵉⵜⵜⵓⵜⵔⴰⵏ ⵙⴳ ⵓⵙⵜⵓⴽ",
+  "shop-email-subject": "ⵜⵓⵜⵔⴰ ⵏⵏⴽ __number__ ⴳ __shop__",
+  "shop-confirmation-email": "ⴰⵣⵏ ⵉ ⵓⵎⵙⴰⵖ ⴰⵙⵙⵏⵜⵎ ⵏ ⵜⵓⵜⵔⴰ ⵙ ⵉⵎⴰⵢⵍ"
 }

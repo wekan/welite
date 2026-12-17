@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "මම නියම සහ කොන්දේසි පිළිගනිමි",
   "shop-place-order": "ඇණවුම තබන්න",
   "shop-order-placed": "ස්තූතියි! ඔබේ ඇණවුම __number__ ලැබී ඇත.",
-  "shop-decrement-stock": "ඇණවුම් කළ නිෂ්පාදන තොගයෙන් අඩු කරන්න"
+  "shop-decrement-stock": "ඇණවුම් කළ නිෂ්පාදන තොගයෙන් අඩු කරන්න",
+  "shop-email-subject": "__shop__ හි ඔබේ ඇණවුම __number__",
+  "shop-confirmation-email": "ගැනුම්කරුට විද්‍යුත් තැපෑලෙන් ඇණවුම් තහවුරු කිරීමක් යවන්න"
 }

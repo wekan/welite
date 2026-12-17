@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "أوافق على الشروط والأحكام",
   "shop-place-order": "تقديم الطلب",
   "shop-order-placed": "شكراً لك! تم استلام طلبك __number__.",
-  "shop-decrement-stock": "خصم المنتجات المطلوبة من المخزون"
+  "shop-decrement-stock": "خصم المنتجات المطلوبة من المخزون",
+  "shop-email-subject": "طلبك __number__ لدى __shop__",
+  "shop-confirmation-email": "إرسال تأكيد الطلب إلى المشتري عبر البريد الإلكتروني"
 }

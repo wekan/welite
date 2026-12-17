@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Şertleri we düzgünleri kabul edýärin",
   "shop-place-order": "Sargyt et",
   "shop-order-placed": "Sag boluň! __number__ belgili sargydyňyz kabul edildi.",
-  "shop-decrement-stock": "Sargyt edilen önümleri ammardan aýyr"
+  "shop-decrement-stock": "Sargyt edilen önümleri ammardan aýyr",
+  "shop-email-subject": "__shop__: __number__ belgili sargydyňyz",
+  "shop-confirmation-email": "Alyja sargydyň tassyklamasyny e-poçta arkaly iber"
 }

@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Sprejemam pogoje poslovanja",
   "shop-place-order": "Oddaj naročilo",
   "shop-order-placed": "Hvala! Vaše naročilo __number__ je bilo prejeto.",
-  "shop-decrement-stock": "Odštej naročene izdelke od zaloge"
+  "shop-decrement-stock": "Odštej naročene izdelke od zaloge",
+  "shop-email-subject": "Vaše naročilo __number__ pri __shop__",
+  "shop-confirmation-email": "Kupcu pošlji potrditev naročila po e-pošti"
 }

@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Condiciones accipio",
   "shop-place-order": "Ordinationem fac",
   "shop-order-placed": "Gratias! Ordinatio tua __number__ accepta est.",
-  "shop-decrement-stock": "Merces ordinatas e copia deme"
+  "shop-decrement-stock": "Merces ordinatas e copia deme",
+  "shop-email-subject": "Ordinatio tua __number__ apud __shop__",
+  "shop-confirmation-email": "Emptori confirmationem ordinationis litteris electronicis mitte"
 }

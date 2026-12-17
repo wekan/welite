@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Shartlar va qoidalarni qabul qilaman",
   "shop-place-order": "Buyurtma berish",
   "shop-order-placed": "Rahmat! __number__ raqamli buyurtmangiz qabul qilindi.",
-  "shop-decrement-stock": "Buyurtma qilingan mahsulotlarni zaxiradan ayirish"
+  "shop-decrement-stock": "Buyurtma qilingan mahsulotlarni zaxiradan ayirish",
+  "shop-email-subject": "__shop__ dagi __number__ raqamli buyurtmangiz",
+  "shop-confirmation-email": "Xaridorga buyurtma tasdigʻini elektron pochta orqali yuborish"
 }

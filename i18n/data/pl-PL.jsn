@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Akceptuję regulamin",
   "shop-place-order": "Złóż zamówienie",
   "shop-order-placed": "Dziękujemy! Twoje zamówienie __number__ zostało przyjęte.",
-  "shop-decrement-stock": "Odejmuj zamówione produkty od stanu magazynowego"
+  "shop-decrement-stock": "Odejmuj zamówione produkty od stanu magazynowego",
+  "shop-email-subject": "Twoje zamówienie __number__ w sklepie __shop__",
+  "shop-confirmation-email": "Wyślij kupującemu potwierdzenie zamówienia e-mailem"
 }

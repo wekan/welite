@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Acepto los términos y condiciones",
   "shop-place-order": "Facer el pidíu",
   "shop-order-placed": "¡Gracies! Recibióse'l to pidíu __number__.",
-  "shop-decrement-stock": "Quitar de les existencies los productos pidíos"
+  "shop-decrement-stock": "Quitar de les existencies los productos pidíos",
+  "shop-email-subject": "El to pidíu __number__ en __shop__",
+  "shop-confirmation-email": "Unviar al comprador una confirmación del pidíu per corréu electrónicu"
 }

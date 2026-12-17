@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Mi jaɓii sarɗiiji e kuule",
   "shop-place-order": "Neldu yamiroore",
   "shop-order-placed": "A jaaraama! Yamiroore maa __number__ heɓaama.",
-  "shop-decrement-stock": "Ittu kuuje yamiraaɗe e mawdi"
+  "shop-decrement-stock": "Ittu kuuje yamiraaɗe e mawdi",
+  "shop-email-subject": "Yamiroore maa __number__ e __shop__",
+  "shop-confirmation-email": "Neldu soodoowo teeŋtinol yamiroore e iimeel"
 }

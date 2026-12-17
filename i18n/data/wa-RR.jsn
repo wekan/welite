@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ginkakarawat ko an mga termino ngan kondisyon",
   "shop-place-order": "Ig-order",
   "shop-order-placed": "Salamat! Nakarawat na an imo order __number__.",
-  "shop-decrement-stock": "Kuhaa an mga gin-order nga produkto tikang ha stock"
+  "shop-decrement-stock": "Kuhaa an mga gin-order nga produkto tikang ha stock",
+  "shop-email-subject": "An imo order __number__ ha __shop__",
+  "shop-confirmation-email": "Padad-an an parapalit hin kumpirmasyon han order pinaagi han e-mail"
 }

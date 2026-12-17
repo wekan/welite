@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ég samþykki skilmálana",
   "shop-place-order": "Senda pöntun",
   "shop-order-placed": "Takk fyrir! Pöntun þín __number__ hefur borist.",
-  "shop-decrement-stock": "Draga pantaðar vörur frá birgðum"
+  "shop-decrement-stock": "Draga pantaðar vörur frá birgðum",
+  "shop-email-subject": "Pöntun þín __number__ hjá __shop__",
+  "shop-confirmation-email": "Senda kaupanda pöntunarstaðfestingu í tölvupósti"
 }

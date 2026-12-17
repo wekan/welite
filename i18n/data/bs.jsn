@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Prihvatam uslove korištenja",
   "shop-place-order": "Naruči",
   "shop-order-placed": "Hvala! Vaša narudžba __number__ je primljena.",
-  "shop-decrement-stock": "Oduzmi naručene proizvode sa zalihe"
+  "shop-decrement-stock": "Oduzmi naručene proizvode sa zalihe",
+  "shop-email-subject": "Vaša narudžba __number__ u prodavnici __shop__",
+  "shop-confirmation-email": "Pošalji kupcu potvrdu narudžbe e-poštom"
 }

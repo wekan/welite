@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "I azete les condiziuns",
   "shop-place-order": "Ordiné",
   "shop-order-placed": "Dilan! Tüa ordinaziun __number__ é rovada.",
-  "shop-decrement-stock": "Tò jö i prodoc ordinei dal magasin"
+  "shop-decrement-stock": "Tò jö i prodoc ordinei dal magasin",
+  "shop-email-subject": "Tüa ordinaziun __number__ pro __shop__",
+  "shop-confirmation-email": "Mané al compradú na confermaziun dl'ordinaziun por e-mail"
 }

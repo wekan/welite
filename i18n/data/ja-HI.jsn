@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "利用規約に同意します",
   "shop-place-order": "注文を確定",
   "shop-order-placed": "ありがとうございます！ご注文 __number__ を承りました。",
-  "shop-decrement-stock": "注文された商品を在庫から差し引く"
+  "shop-decrement-stock": "注文された商品を在庫から差し引く",
+  "shop-email-subject": "__shop__ での ごちゅうもん __number__",
+  "shop-confirmation-email": "こうにゅうしゃに ちゅうもん かくにんの メールを おくる"
 }

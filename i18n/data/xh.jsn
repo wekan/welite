@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ndiyayamkela imigaqo nemiqathango",
   "shop-place-order": "Faka iodolo",
   "shop-order-placed": "Enkosi! Iodolo yakho __number__ ifunyenwe.",
-  "shop-decrement-stock": "Susa iimveliso eziodolweyo kwisitokhwe"
+  "shop-decrement-stock": "Susa iimveliso eziodolweyo kwisitokhwe",
+  "shop-email-subject": "Iodolo yakho __number__ kwi-__shop__",
+  "shop-confirmation-email": "Thumela umthengi isiqinisekiso seodolo nge-imeyile"
 }

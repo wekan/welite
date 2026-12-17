@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Lasumob stipis e konditis",
   "shop-place-order": "Bonedön",
   "shop-order-placed": "Danö! Bonedam olik __number__ pegeton.",
-  "shop-decrement-stock": "Moükön prodädis pebonedöl se stok"
+  "shop-decrement-stock": "Moükön prodädis pebonedöl se stok",
+  "shop-email-subject": "Bonedam olik __number__ in __shop__",
+  "shop-confirmation-email": "Sedön remele fümedi bonedama me ladet leäktronik"
 }

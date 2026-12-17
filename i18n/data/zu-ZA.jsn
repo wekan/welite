@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ngiyayamukela imigomo nemibandela",
   "shop-place-order": "Faka i-oda",
   "shop-order-placed": "Siyabonga! I-oda lakho __number__ litholakele.",
-  "shop-decrement-stock": "Susa imikhiqizo e-odiwe esitokweni"
+  "shop-decrement-stock": "Susa imikhiqizo e-odiwe esitokweni",
+  "shop-email-subject": "I-oda lakho __number__ kwa-__shop__",
+  "shop-confirmation-email": "Thumela umthengi isiqinisekiso se-oda nge-imeyili"
 }

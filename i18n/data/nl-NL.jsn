@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Ik accepteer de algemene voorwaarden",
   "shop-place-order": "Bestelling plaatsen",
   "shop-order-placed": "Bedankt! Je bestelling __number__ is ontvangen.",
-  "shop-decrement-stock": "Bestelde producten van de voorraad afboeken"
+  "shop-decrement-stock": "Bestelde producten van de voorraad afboeken",
+  "shop-email-subject": "Je bestelling __number__ bij __shop__",
+  "shop-confirmation-email": "Stuur de koper een orderbevestiging per e-mail"
 }

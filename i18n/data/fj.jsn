@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Au vakadonuya na lawa kei na ivakarau",
   "shop-place-order": "Vakarau",
   "shop-order-placed": "Vinaka! Sa ciqomi na nomu ivakarau __number__.",
-  "shop-decrement-stock": "Kauta tani na iyaya e vakarautaki mai na iyaya e maroroi"
+  "shop-decrement-stock": "Kauta tani na iyaya e vakarautaki mai na iyaya e maroroi",
+  "shop-email-subject": "Nomu ivakarau __number__ mai __shop__",
+  "shop-confirmation-email": "Vakauta vua na dauvoli na vakadeitaki ni ivakarau ena imeli"
 }

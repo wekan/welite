@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "بہٕ چھُس شرائط تہٕ ضوابط قبول کران",
   "shop-place-order": "آرڈر دِیِو",
   "shop-order-placed": "شُکریہ! تُہُنٛد آرڈر __number__ چھُ مولمُت۔",
-  "shop-decrement-stock": "آرڈر کرنہٕ آمٕتۍ پیداوار سٹاکہٕ نِشہِ کٔڈِو"
+  "shop-decrement-stock": "آرڈر کرنہٕ آمٕتۍ پیداوار سٹاکہٕ نِشہِ کٔڈِو",
+  "shop-email-subject": "__shop__ پؠٹھ تُہُنٛد آرڈر __number__",
+  "shop-confirmation-email": "خریدارس آرڈرٕچ تصدیق ای میلہٕ ذریعہٕ سوزِو"
 }

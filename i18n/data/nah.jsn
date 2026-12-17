@@ -3410,5 +3410,7 @@
   "shop-accept-terms": "Nicselia in tlanahuatiltin",
   "shop-place-order": "Xitlaihtlani",
   "shop-order-placed": "Tlazohcamati! Omacic motlaihtlaniliz __number__.",
-  "shop-decrement-stock": "Xiquiquixti in tlamantli tlaihtlanilli tlapiyalpan"
+  "shop-decrement-stock": "Xiquiquixti in tlamantli tlaihtlanilli tlapiyalpan",
+  "shop-email-subject": "Motlaihtlaniliz __number__ ipan __shop__",
+  "shop-confirmation-email": "Xiquihuali in tlacohqui ce tlanahuatilli ica tlahcuilolli in omacic motlaihtlaniliz"
 }
