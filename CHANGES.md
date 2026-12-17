@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Settings → Login now controls self-registration. Shared stores require an unused invitation matching the signup address when registration is closed. The account, board memberships and code redemption commit together. Standalone SQLite blocks public signup after bootstrap when closed. [Change](https://github.com/wekan/welite/commit/62a8458f23030fab1e9c1ba287db9703376c7639). [Shared tests](https://github.com/wekan/weddy/commit/ab6b3500455b0d65d3d54ad47998c8019c7d3c1b).
+
 - Settings → Login lets site administrators allow or prevent member username changes. The member profile follows the saved setting independently of email changes. [Change](https://github.com/wekan/welite/commit/d3e8338325f6b62086d85d38a7cb7f521a8e0ea5). [Shared tests](https://github.com/wekan/weddy/commit/0a321618a2e2ea6e082cb4cf5af6f3cceb18ac3b).
 
 - Settings → Email lets site admins decide whether members may edit their email address. The member profile reflects the saved permission. Standalone SQLite supports the switch too. Domain invitations require shared storage. [Change](https://github.com/wekan/welite/commit/557f1e788a5837417f32371b098c266d3729e81f). [Shared tests](https://github.com/wekan/weddy/commit/a4d382b57456b2b010bb41514b3b9d120cff29f9).
