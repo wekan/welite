@@ -2319,7 +2319,9 @@ var
             if Minimum<>Maximum then Exit(0);
             Part:=1;
             if Branches<>nil then Part:=FixedBranchWidth(Branches);
-            if (Part=0) or (Minimum>(LastPosition-Width) div Part) then Exit(0);
+            // Even a branch longer than the subject has a fixed width.
+            // A lazy optional group can skip every such branch.
+            if (Part=0) or (Minimum>(High(SizeInt)-Width) div Part) then Exit(0);
             Inc(Width,Minimum*Part);
           end;
         if (Width=0) or ((Result<>0) and (Result<>Width)) then Exit(0);
