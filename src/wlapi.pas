@@ -28651,7 +28651,12 @@ function AccountSettingOn(Db:TWLDb;const Id:string):Boolean;
 var Rows:TWLRows;
 begin
   Result:=False;
-  if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE type=''table'' AND name=''_ferretdb_collections'';'))=0 then Exit;
+  if not IsShared(Db) then
+  begin
+    if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE type=''table'' AND name=''_wl_account_settings'';'))=0 then Exit;
+    Rows:=Db.Query('SELECT booleanValue FROM _wl_account_settings WHERE id='+QuotedStr(Id));
+    Exit((Length(Rows)=1) and (Rows[0][0]='1'));
+  end;
   Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''accountSettings'';');
   if Length(Rows)<>1 then Exit;
   Rows:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$.booleanValue'') FROM "'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+

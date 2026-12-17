@@ -1583,6 +1583,7 @@ begin
   if not ValidDateFormat(Format) then Format := DATE_FORMATS[0];
   Result := '<div class="setting-content admin-appearance" data-setting="' + HtmlAttr(Id) + '"><h1>' +
     E(Words.Text('admin-panel', 'Admin Panel')) + ': ' + E(Words.Text('layout', 'Layout')) + '</h1><ul class="admin-pane-list">' +
+    '<li><a href="/admin/settings/email">'+E(Words.Text('email','Email'))+'</a></li>' +
     '<li><a href="/admin/settings/features">'+E(Words.Text('features','Features'))+'</a></li>' +
     '<li><a href="/admin/settings/security">'+E(Words.Text('disable-all-import','Disable all import'))+'</a></li>' +
     '<li class="admin-avatar-names" data-setting="' + HtmlAttr(Id) + '"><h2>' +
@@ -1767,6 +1768,39 @@ begin
   Result:=not Config.Get('featureApprovalRequired',False) or Includes(Config.Get('featureKnownKeys',TJSONArray(nil)),'billing');
 end;
 
+function DomainInvitesForm(Words:TWLTranslator; Doc:TJSONObject):string;
+var Id:string;
+begin
+  Id:=Doc.Get('_id','');
+  Result:=
+      '<form class="js-admin-domain-invites" data-setting="'+HtmlAttr(Id)+
+      '" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
+      '<label><input id="allowDomainInvitations" type="checkbox" name="allowDomainInvitations"'+
+      IfThen(TJSONObject(Doc).Get('allowDomainInvitations',False),' checked','')+'>'+
+      E(Words.Text('email-domain-allowed-to-invite','Email domain allowed to invite people, when self-registration is disabled'))+'</label>'+
+      '<input id="mailDomainNamevalue" type="text" name="mailDomainName" value="'+HtmlAttr(TJSONObject(Doc).Get('mailDomainName',''))+
+      '" aria-label="'+HtmlAttr(Words.Text('email-domain-allowed-to-invite','Email domain allowed to invite people, when self-registration is disabled'))+'">'+
+      '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form>';
+end;
+
+function EmailSettingsContent(Db:TWLDb; Words:TWLTranslator):string;
+var Doc:TJSONObject;
+begin
+  Result:='<main class="setting-content"><a href="/admin/settings/appearance">'+E(Words.Text('settings','Settings'))+
+    '</a><h1>'+E(Words.Text('email','Email'))+'</h1>';
+  if IsShared(Db) then
+  begin
+    Doc:=TJSONObject(GetJSON(SharedFirstDocument(Db,'settings')));
+    try Result:=Result+DomainInvitesForm(Words,Doc); finally Doc.Free; end;
+  end;
+  Result:=Result+
+      '<form class="js-admin-email-change" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
+      '<label><input id="accounts-allowEmailChange" name="allowEmailChange" type="checkbox"'+
+      IfThen(AccountSettingOn(Db,'accounts-allowEmailChange'),' checked','')+'>'+
+      E(Words.Text('accounts-allowEmailChange','Allow Email Change'))+'</label>'+
+      '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form></main>';
+end;
+
 function MeetingFeaturesContent(Db:TWLDb; Words:TWLTranslator):string;
 var Doc:TJSONData; V:TJSONData; Id:string; EmptyUser:TJSONObject; Billing:Boolean;
   function Checkbox(const Name, Key, Caption, Flag:string):string;
@@ -1796,14 +1830,7 @@ begin
     try Billing:=BillingAllowed(TJSONObject(Doc),EmptyUser); finally EmptyUser.Free; end;
     Result:='<main class="setting-content"><a href="/admin/settings/appearance">'+E(Words.Text('settings','Settings'))+
       '</a><h1>'+E(Words.Text('features','Features'))+'</h1>'+
-      '<form class="js-admin-domain-invites" data-setting="'+HtmlAttr(Id)+
-      '" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
-      '<label><input id="allowDomainInvitations" type="checkbox" name="allowDomainInvitations"'+
-      IfThen(TJSONObject(Doc).Get('allowDomainInvitations',False),' checked','')+'>'+
-      E(Words.Text('email-domain-allowed-to-invite','Email domain allowed to invite people, when self-registration is disabled'))+'</label>'+
-      '<input id="mailDomainNamevalue" type="text" name="mailDomainName" value="'+HtmlAttr(TJSONObject(Doc).Get('mailDomainName',''))+
-      '" aria-label="'+HtmlAttr(Words.Text('email-domain-allowed-to-invite','Email domain allowed to invite people, when self-registration is disabled'))+'">'+
-      '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form>'+
+      DomainInvitesForm(Words,TJSONObject(Doc))+
       '<form class="js-admin-billing-feature" data-setting="'+HtmlAttr(Id)+
       '" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
       '<label><input type="checkbox" name="billing"'+IfThen(Billing,' checked','')+'>'+
@@ -1847,6 +1874,27 @@ begin
     '" aria-checked="'+IfThen(Enabled,'true','false')+'">'+Caption+'</button>'+
     '<p>'+E(Words.Text('disable-all-import-description','Disable all board imports.'))+'</p>'+
     '<p class="js-admin-import-error" role="alert" hidden></p></div>';
+end;
+
+function SaveEmailChange(Db:TWLDb; Enabled:Boolean):Boolean;
+const Id='accounts-allowEmailChange';
+var Fields:TJSONObject; Sql:string;
+begin
+  Result:=False;
+  if not IsShared(Db) then
+    Exit(Db.Exec('CREATE TABLE IF NOT EXISTS _wl_account_settings(id TEXT PRIMARY KEY,booleanValue INTEGER NOT NULL); '+
+      'INSERT OR REPLACE INTO _wl_account_settings VALUES('+QuotedStr(Id)+','+IntToStr(Ord(Enabled))+');'));
+  Fields:=TJSONObject.Create(['booleanValue',Enabled,'modifiedAt',DateTimeToUnix(Now,False)*1000]);
+  try
+    if SharedDocument(Db,'accountSettings',Id)='' then
+    begin
+      Fields.Add('_id',Id);
+      Fields.Add('sort',0);
+      Sql:=InsertDocSql(Db,'accountSettings',Fields,'{"modifiedAt":"date"}');
+    end
+    else Sql:=UpdateDocSql(Db,'accountSettings',Id,Fields,'{"modifiedAt":"date"}');
+    Result:=Db.Exec(Sql);
+  finally Fields.Free; end;
 end;
 
 // WeKan's /settings/update for a site admin, as Settings' allow rule lets it
@@ -21340,6 +21388,22 @@ begin
     SendJsonAnswer(Response, 200, '{"result":{"deleted":true,"batchId":"' + StringToJSONString(R[0][0]) + '"}}');
     Exit;
   end;
+  if Name = 'setAllowEmailChange' then
+  begin
+    if not IsSiteAdmin(T.Db,S.UserId) then
+    begin SendJsonAnswer(Response,403,'{"error":403,"reason":"Access denied"}'); Exit; end;
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except Args:=nil; end;
+      if not (Args is TJSONArray) or (Args.Count<>1) or (Args.Items[0].JSONType<>jtBoolean) then
+      begin SendJsonAnswer(Response,400,'{"error":400,"reason":"Expected a boolean"}'); Exit; end;
+      if not SaveEmailChange(T.Db,Args.Items[0].AsBoolean) then
+      begin SendJsonAnswer(Response,500,'{"error":500,"reason":"Could not save"}'); Exit; end;
+    finally Args.Free; end;
+    AnnounceToAll;
+    SendJsonAnswer(Response,200,'{"result":1}');
+    Exit;
+  end;
   if Name = '/settings/update' then
   begin
     Args := nil;
@@ -27500,7 +27564,7 @@ begin
     (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/shortcuts') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
     (Path = '/api/admin/export/password-length.csv') or (Path = '/api/admin/export/email-recovery.csv') or
-    (Path = '/api/admin/export/activity-notification-recovery.csv') or (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
+    (Path = '/api/admin/export/activity-notification-recovery.csv') or (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/email') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
     (Path = '/profile') or (Path = '/profile/password') or (Path = '/language/popup')) then Exit;
   // A session in the URL is the HTML4 view's: that page keeps its own view.
   if Request.QueryFields.Values['sessionId'] <> '' then Exit;
@@ -27639,7 +27703,7 @@ begin
           Words.Text('features-security', 'Security'))));
       Exit;
     end;
-    if Path='/admin/settings/features' then
+    if (Path='/admin/settings/email') or (Path='/admin/settings/features') then
     begin
       if not IsSiteAdmin(T.Db, S.UserId) then
       begin
@@ -27648,6 +27712,8 @@ begin
         Send(404, Page(Request, Language, Words, S, Title, '',
           '<div class="big-message quiet"><h1>' + E(Title) + '</h1></div>'));
       end
+      else if Path='/admin/settings/email' then
+        Send(200,Page(Request,Language,Words,S,Words.Text('email','Email'),'',EmailSettingsContent(T.Db,Words)))
       else Send(200,Page(Request,Language,Words,S,Words.Text('features','Features'),'',
         MeetingFeaturesContent(T.Db,Words)));
       Exit;

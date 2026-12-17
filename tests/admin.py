@@ -172,6 +172,19 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 con.execute('DELETE FROM user_emails WHERE address IN (?,?)', ('Member@example.invalid','member@example.invalid'))
             print('PASS: native email sign-in is case-insensitive and refuses ambiguous addresses')
 
+            def email_switch(session, value):
+                return request('POST', '/_methods/setAllowEmailChange', json.dumps([value]).encode(),
+                               extra_headers={'Cookie':'meteor_login_token='+session})[0]
+            assert email_switch(member, True) == 403
+            assert email_switch(admin, 'yes') == 400
+            for enabled in (True, False):
+                assert email_switch(admin, enabled) == 200
+                status, _, body = request('GET', '/admin/settings/email?ui=html5',
+                                          extra_headers={'Cookie':'meteor_login_token='+admin})
+                assert status == 200 and b'id="accounts-allowEmailChange"' in body
+                assert (b'name="allowEmailChange" type="checkbox" checked' in body) == enabled
+            print('PASS: only a site admin can switch member email changes')
+
             def site_delivery(session, change):
                 status, _, body = request('POST', '/_methods/setNotificationDelivery',
                                           json.dumps(['admin', None, 'tray', change]).encode(),
