@@ -1583,6 +1583,7 @@ begin
   if not ValidDateFormat(Format) then Format := DATE_FORMATS[0];
   Result := '<div class="setting-content admin-appearance" data-setting="' + HtmlAttr(Id) + '"><h1>' +
     E(Words.Text('admin-panel', 'Admin Panel')) + ': ' + E(Words.Text('layout', 'Layout')) + '</h1><ul class="admin-pane-list">' +
+    '<li><a href="/admin/settings/login">'+E(Words.Text('login','Login'))+'</a></li>' +
     '<li><a href="/admin/settings/email">'+E(Words.Text('email','Email'))+'</a></li>' +
     '<li><a href="/admin/settings/features">'+E(Words.Text('features','Features'))+'</a></li>' +
     '<li><a href="/admin/settings/security">'+E(Words.Text('disable-all-import','Disable all import'))+'</a></li>' +
@@ -1783,6 +1784,17 @@ begin
       '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form>';
 end;
 
+function LoginSettingsContent(Db:TWLDb; Words:TWLTranslator):string;
+begin
+  Result:='<main class="setting-content"><a href="/admin/settings/appearance">'+E(Words.Text('settings','Settings'))+
+    '</a><h1>'+E(Words.Text('login','Login'))+'</h1>'+
+    '<form class="js-admin-username-change" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
+    '<label><input id="accounts-allowUserNameChange" name="allowUserNameChange" type="checkbox"'+
+    IfThen(AccountSettingOn(Db,'accounts-allowUserNameChange'),' checked','')+'>'+
+    E(Words.Text('accounts-allowUserNameChange','Username Change'))+'</label>'+
+    '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form></main>';
+end;
+
 function EmailSettingsContent(Db:TWLDb; Words:TWLTranslator):string;
 var Doc:TJSONObject;
 begin
@@ -1876,10 +1888,10 @@ begin
     '<p class="js-admin-import-error" role="alert" hidden></p></div>';
 end;
 
-function SaveEmailChange(Db:TWLDb; Enabled:Boolean):Boolean;
-const Id='accounts-allowEmailChange';
-var Fields:TJSONObject; Sql:string;
+function SaveAccountChange(Db:TWLDb; Username,Enabled:Boolean):Boolean;
+var Fields:TJSONObject; Sql,Id:string;
 begin
+  Id:=IfThen(Username,'accounts-allowUserNameChange','accounts-allowEmailChange');
   Result:=False;
   if not IsShared(Db) then
     Exit(Db.Exec('CREATE TABLE IF NOT EXISTS _wl_account_settings(id TEXT PRIMARY KEY,booleanValue INTEGER NOT NULL); '+
@@ -1889,7 +1901,7 @@ begin
     if SharedDocument(Db,'accountSettings',Id)='' then
     begin
       Fields.Add('_id',Id);
-      Fields.Add('sort',0);
+      Fields.Add('sort',Ord(Username));
       Sql:=InsertDocSql(Db,'accountSettings',Fields,'{"modifiedAt":"date"}');
     end
     else Sql:=UpdateDocSql(Db,'accountSettings',Id,Fields,'{"modifiedAt":"date"}');
@@ -21388,7 +21400,7 @@ begin
     SendJsonAnswer(Response, 200, '{"result":{"deleted":true,"batchId":"' + StringToJSONString(R[0][0]) + '"}}');
     Exit;
   end;
-  if Name = 'setAllowEmailChange' then
+  if (Name='setAllowEmailChange') or (Name='setAllowUserNameChange') then
   begin
     if not IsSiteAdmin(T.Db,S.UserId) then
     begin SendJsonAnswer(Response,403,'{"error":403,"reason":"Access denied"}'); Exit; end;
@@ -21397,7 +21409,7 @@ begin
       try Args:=GetJSON(Request.Content); except Args:=nil; end;
       if not (Args is TJSONArray) or (Args.Count<>1) or (Args.Items[0].JSONType<>jtBoolean) then
       begin SendJsonAnswer(Response,400,'{"error":400,"reason":"Expected a boolean"}'); Exit; end;
-      if not SaveEmailChange(T.Db,Args.Items[0].AsBoolean) then
+      if not SaveAccountChange(T.Db,Name='setAllowUserNameChange',Args.Items[0].AsBoolean) then
       begin SendJsonAnswer(Response,500,'{"error":500,"reason":"Could not save"}'); Exit; end;
     finally Args.Free; end;
     AnnounceToAll;
@@ -27564,7 +27576,7 @@ begin
     (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/shortcuts') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
     (Path = '/api/admin/export/password-length.csv') or (Path = '/api/admin/export/email-recovery.csv') or
-    (Path = '/api/admin/export/activity-notification-recovery.csv') or (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/email') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
+    (Path = '/api/admin/export/activity-notification-recovery.csv') or (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/login') or (Path = '/admin/settings/email') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
     (Path = '/profile') or (Path = '/profile/password') or (Path = '/language/popup')) then Exit;
   // A session in the URL is the HTML4 view's: that page keeps its own view.
   if Request.QueryFields.Values['sessionId'] <> '' then Exit;
@@ -27703,7 +27715,7 @@ begin
           Words.Text('features-security', 'Security'))));
       Exit;
     end;
-    if (Path='/admin/settings/email') or (Path='/admin/settings/features') then
+    if (Path='/admin/settings/login') or (Path='/admin/settings/email') or (Path='/admin/settings/features') then
     begin
       if not IsSiteAdmin(T.Db, S.UserId) then
       begin
@@ -27712,6 +27724,8 @@ begin
         Send(404, Page(Request, Language, Words, S, Title, '',
           '<div class="big-message quiet"><h1>' + E(Title) + '</h1></div>'));
       end
+      else if Path='/admin/settings/login' then
+        Send(200,Page(Request,Language,Words,S,Words.Text('login','Login'),'',LoginSettingsContent(T.Db,Words)))
       else if Path='/admin/settings/email' then
         Send(200,Page(Request,Language,Words,S,Words.Text('email','Email'),'',EmailSettingsContent(T.Db,Words)))
       else Send(200,Page(Request,Language,Words,S,Words.Text('features','Features'),'',

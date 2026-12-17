@@ -172,18 +172,19 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 con.execute('DELETE FROM user_emails WHERE address IN (?,?)', ('Member@example.invalid','member@example.invalid'))
             print('PASS: native email sign-in is case-insensitive and refuses ambiguous addresses')
 
-            def email_switch(session, value):
-                return request('POST', '/_methods/setAllowEmailChange', json.dumps([value]).encode(),
-                               extra_headers={'Cookie':'meteor_login_token='+session})[0]
-            assert email_switch(member, True) == 403
-            assert email_switch(admin, 'yes') == 400
-            for enabled in (True, False):
-                assert email_switch(admin, enabled) == 200
-                status, _, body = request('GET', '/admin/settings/email?ui=html5',
-                                          extra_headers={'Cookie':'meteor_login_token='+admin})
-                assert status == 200 and b'id="accounts-allowEmailChange"' in body
-                assert (b'name="allowEmailChange" type="checkbox" checked' in body) == enabled
-            print('PASS: only a site admin can switch member email changes')
+            for pane, field in [('email', 'EmailChange'), ('login', 'UserNameChange')]:
+                def account_switch(session, value):
+                    return request('POST', '/_methods/setAllow' + field, json.dumps([value]).encode(),
+                                   extra_headers={'Cookie':'meteor_login_token='+session})[0]
+                assert account_switch(member, True) == 403
+                assert account_switch(admin, 'yes') == 400
+                for enabled in (True, False):
+                    assert account_switch(admin, enabled) == 200
+                    status, _, body = request('GET', '/admin/settings/' + pane + '?ui=html5',
+                                              extra_headers={'Cookie':'meteor_login_token='+admin})
+                    assert status == 200 and f'id="accounts-allow{field}"'.encode() in body
+                    assert (f'name="allow{field}" type="checkbox" checked'.encode() in body) == enabled
+                print('PASS: only a site admin can switch member changes for', pane)
 
             def site_delivery(session, change):
                 status, _, body = request('POST', '/_methods/setNotificationDelivery',
