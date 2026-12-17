@@ -44,6 +44,20 @@ with tempfile.TemporaryDirectory(prefix='wlenroll-',dir=os.environ['TMPDIR']) as
             con.executescript((root/'src/schema.sql').read_text())
             con.execute("INSERT INTO users(id,username,createdAt,modifiedAt,services_json) VALUES('user','user','now','now',?)",(json.dumps(credential),))
         assert run('cross','user','test-password',binding,'',str(twin))=='no','Enrollment proof crossed tenant databases'
+        assert run('ensure',database=twin)=='yes'
+        for name in ['_wl_enrol_cleanup','_wl_otp_cleanup']:
+            with sqlite3.connect(twin) as con:
+                definition=con.execute("SELECT sql FROM sqlite_master WHERE name=?",(name,)).fetchone()[0]
+                con.execute('DROP TRIGGER '+name)
+                con.execute(definition.replace('; END',';\n  END') if '; END' in definition else definition.replace(';\n  END','; END'))
+            assert run('ensure',database=twin)=='yes',name
+            with sqlite3.connect(twin) as con:
+                con.execute('DROP TRIGGER '+name)
+                con.execute(definition.replace('userId=OLD.id','userId<>OLD.id'))
+            assert run('ensure',database=twin)=='no',name
+            with sqlite3.connect(twin) as con:
+                con.execute('DROP TRIGGER '+name)
+                con.execute(definition)
         assert start(password='wrong') is None
         assert start(mode='twice') is not None,'A required account could not obtain its limited setup proof'
         token,secret=start()

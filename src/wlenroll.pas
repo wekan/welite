@@ -40,7 +40,7 @@ begin
   if Rows[0][0]<>'table' then Exit;
   if not Db.Exec(StringReplace(CleanupDDL,'CREATE TRIGGER ','CREATE TRIGGER IF NOT EXISTS ',[])) then Exit;
   Rows:=Db.Query('SELECT sql FROM sqlite_master WHERE name=''_wl_enrol_cleanup'' AND type=''trigger'' AND tbl_name=''users'';');
-  Result:=(Length(Rows)=1) and (Rows[0][0]=CleanupDDL);
+  Result:=(Length(Rows)=1) and MatchesOTPCleanup(Rows[0][0],CleanupDDL);
 end;
 function Account(Db:TWLDb;const Username:string):TWLRows;
 begin

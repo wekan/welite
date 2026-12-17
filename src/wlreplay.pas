@@ -3,6 +3,7 @@ unit wlreplay;
 interface
 uses SysUtils,wldb,wlcrypt,wltotp;
 const OTPReplayDDL='CREATE TABLE _wl_otp(userId TEXT NOT NULL,factorKey TEXT NOT NULL,counter INTEGER NOT NULL CHECK(counter>=0),PRIMARY KEY(userId,factorKey)) STRICT';
+function MatchesOTPCleanup(const Stored,Expected:string):Boolean;
 function EnsureOTPReplay(Db:TWLDb):Boolean;
 function OTPFactorKey(const Secret:string):string;
 function LastOTPCounter(Db:TWLDb;const UserId,FactorKey:string;out Counter:Int64):Boolean;
@@ -11,6 +12,13 @@ function LastOTPCounter(Db:TWLDb;const UserId,FactorKey:string;out Counter:Int64
 function OTPReplaySQL(const UserId,FactorKey,TokenKey:string;Counter:Int64):string;
 implementation
 const CleanupDDL='CREATE TRIGGER _wl_otp_cleanup AFTER DELETE ON users BEGIN DELETE FROM _wl_otp WHERE userId=OLD.id; END';
+// ScriptSql places the statement after a semicolon on its own line.
+// Stores may be opened by either backend, regardless of which created them.
+function MatchesOTPCleanup(const Stored,Expected:string):Boolean;
+begin
+  Result:=(Stored=Expected) or (Stored=StringReplace(Expected,'; END',';'#10'  END',[]));
+end;
+
 procedure Validate(const UserId,FactorKey:string);
 var i:Integer;
 begin
@@ -30,7 +38,7 @@ begin
   if Rows[0][0]<>'table' then Exit;
   if not Db.Exec(StringReplace(CleanupDDL,'CREATE TRIGGER ','CREATE TRIGGER IF NOT EXISTS ',[])) then Exit;
   Rows:=Db.Query('SELECT sql FROM sqlite_master WHERE type=''trigger'' AND name=''_wl_otp_cleanup'' AND tbl_name=''users'';');
-  Result:=(Length(Rows)=1) and (Rows[0][0]=CleanupDDL);
+  Result:=(Length(Rows)=1) and MatchesOTPCleanup(Rows[0][0],CleanupDDL);
 end;
 function OTPFactorKey(const Secret:string):string;
 var Canonical:string;
