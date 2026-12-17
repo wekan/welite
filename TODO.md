@@ -237,7 +237,7 @@ so a WeKan link opens the same page in WeLite.
   separate search budget for global alternatives.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
-  Extend large finite repeats to composite variable-width groups and suffixes that overlap the repeated character class.
+  Extend large finite repeats to composite variable-width groups and suffixes beyond the supported literal punctuation.
   Cover deeper capture layouts and nested alternation beyond the optional
   literal and character class branches covered in CHANGES.md;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
