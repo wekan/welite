@@ -1491,5 +1491,13 @@ begin
     '(?<last>a{1,2}){1,99999}(?:(b+(?:cd|ef)(?<tail>g+))|x)','g','[$1/$2/$3]','[a/bbefgg/gg]![aa//]');
   ExpectReplacement('aaabbcdegg!aabcg!aax',
     '(?<last>a{1,2}){1,99999}(?:(b+(?:c|cde|ef)(?<tail>g+))|x)','g','[$1/$2/$3]','[a/bbcdegg/gg]![aa/bcg/g]![aa//]');
+  ExpectReplacement('abxcdezzq!','^(?:(?:ab|x(?<outer>(?:(?<short>c)|(?<long>cde|ef))(?<inner>z{2}))q)??){1100,1200}?!$','','[$<outer>/$<short>/$<long>/$<inner>]','[cdezz//cde/zz]');
+  ExpectReplacement('xefzzqxczzq!','^(?:(?:ab|x(?<outer>(?:(?<short>c)|(?<long>cde|ef))(?<inner>z{2}))q)??){1100,1200}?!$','','[$<outer>/$<short>/$<long>/$<inner>]','[czz/c//zz]');
+  ExpectReplacement('xcdezzqab!','^(?:(?:ab|x(?<outer>(?:(?<short>c)|(?<long>cde|ef))(?<inner>z{2}))q)??){1100,1200}?!$','','[$<outer>/$<short>/$<long>/$<inner>]','[///]');
+  ExpectReplacement('xcdezzq?','^(?:(?:ab|x(?<outer>(?:(?<short>c)|(?<long>cde|ef))(?<inner>z{2}))q)??){1100,1200}?!$','','[$<outer>/$<short>/$<long>/$<inner>]','xcdezzq?');
+  ExpectReplacement('xcdezzq!xczzq!!','(?:(?:ab|x(?<outer>(?:(?<short>c)|(?<long>cde|ef))(?<inner>z{2}))q)??){1100,1200}?!','g','[$<outer>/$<short>/$<long>/$<inner>]','[cdezz//cde/zz][czz/c//zz][///]');
+  ExpectReplacement(RepeatUTF8('ab',1199)+'xcdezzq!','^(?:(?:ab|x(?<outer>(?:(?<short>c)|(?<long>cde|ef))(?<inner>z{2}))q)??){1100,1200}?!$','','[$1/$2/$3/$4]','[cdezz//cde/zz]');
+  ExpectReplacement(StringOfChar('a',2400)+'!','^(?:(?:b|(?<outer>(?:(?<one>a)|(?<two>aa))))??){1100,1200}?!$','','[$1/$2/$3]','[aa//aa]');
+  ExpectReplacement('aa!','^(?:(?:b|(?<outer>(?:(?<one>a)|(?<two>aa))))??){1100,1200}?!$','','[$1/$2/$3]','[a/a/]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

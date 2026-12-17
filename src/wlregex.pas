@@ -2256,6 +2256,7 @@ var
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
       RepeatedAt,BranchNumber,BranchStart,BranchEnd:SizeInt;
+      ChoiceStarts,ChoiceEnds:TPositions;
       Skipped, SkipEmptyIteration, RequiredNullableIteration, ResetInIteration:Boolean;
       IterationStart,IterationEnd,IterationOption:SizeInt;
       Earlier:SizeInt;
@@ -3560,6 +3561,132 @@ var
 
       // Store capture boundaries as run indices. The final block
       // determines the scalar offsets for delimited variable runs.
+      // A repeated branch may contain several alternatives of different
+      // widths. Distribute fixed runs in source order. Negative entries
+      // mark capture boundaries and consume no input.
+      function ReadChoicePaths(out Paths:TLiteralBranches; Level:SizeInt; var Budget:SizeInt):Boolean;
+      var Prefixes,Parts,Joined:TLiteralBranches;
+        Prefix,Part,Path:TPositions;
+        N,K,RunId,Cost:SizeInt;
+      begin
+        Result:=False;
+        Paths:=nil;
+        if Level>16 then Exit;
+        repeat
+          Prefixes:=nil;
+          SetLength(Prefixes,1);
+          while (At<=Length(Pattern)) and not (Pattern[At] in [')','|']) do
+          begin
+            Parts:=nil;
+            if Pattern[At]='(' then
+            begin
+              N:=-1;
+              if Copy(Pattern,At,3)='(?:' then Inc(At,3)
+              else
+              begin
+                N:=Length(Captures);
+                if (N>=99) or not ReadCaptureName then Exit;
+                SetLength(Captures,N+1);
+              end;
+              if not ReadChoicePaths(Parts,Level+1,Budget) then Exit;
+              Inc(At);
+              if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then Exit;
+              if N>=0 then
+                for K:=0 to High(Parts) do
+                  Parts[K]:=Concat(TPositions.Create(-2*N-1),Parts[K],TPositions.Create(-2*N-2));
+            end
+            else
+            begin
+              if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or
+                 not (Atom.Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) or
+                 (Atom.Minimum<>Atom.Maximum) then Exit;
+              if Atom.Maximum=0 then Continue;
+              RunId:=Length(LiteralRuns);
+              SetLength(LiteralRuns,RunId+1);
+              with LiteralRuns[RunId] do
+              begin
+                Matcher:=Atom;
+                Minimum:=Atom.Minimum;
+                Maximum:=Atom.Maximum;
+                BodyWidth:=1;
+              end;
+              SetLength(Parts,1,1);
+              Parts[0][0]:=RunId;
+            end;
+            if Length(Prefixes)>MaxExpandedAtoms div Length(Parts) then Exit;
+            SetLength(Joined,Length(Prefixes)*Length(Parts));
+            K:=0;
+            for Prefix in Prefixes do
+              for Part in Parts do
+              begin
+                Cost:=1+Length(Prefix)+Length(Part);
+                if Cost>Budget then Exit;
+                Dec(Budget,Cost);
+                Joined[K]:=Concat(Prefix,Part);
+                Inc(K);
+              end;
+            Prefixes:=Joined;
+            Joined:=nil;
+          end;
+          if (At>Length(Pattern)) or (Length(Paths)+Length(Prefixes)>MaxExpandedAtoms) then Exit;
+          for Path in Prefixes do
+            if Length(Path)=0 then Exit;
+          Paths:=Concat(Paths,Prefixes);
+          if Pattern[At]=')' then Exit(True);
+          Inc(At);
+        until False;
+      end;
+
+      function ReadMixedChoices:Boolean;
+      var Paths:TLiteralBranches; Budget,I,J,N,RunId,Count:SizeInt;
+      begin
+        Result:=False;
+        if (Depth<>2) or (OpenGroups[1]>=0) or (OpenGroups[0]>=0) then Exit;
+        Budget:=MaxExpandedCaptureRecords;
+        if not ReadChoicePaths(Paths,0,Budget) or (Length(Paths)<2) or
+           (Copy(Pattern,At,5)<>')??){') or (Length(Captures)=SavedCaptures) or
+           (Length(Captures)-SavedCaptures>MaxExpandedCaptureRecords div Length(Paths)) then Exit;
+        for N:=SavedCaptures to High(Captures) do
+          with Captures[N] do
+          begin
+            FirstAtom:=Length(Atoms);
+            AfterLastAtom:=FirstAtom+1;
+            RepeatedAt:=-1;
+            Earlier:=-1;
+            BranchNumber:=1;
+            SetLength(ChoiceStarts,Length(Paths));
+            SetLength(ChoiceEnds,Length(Paths));
+          end;
+        SetLength(Branches,Length(Paths));
+        Count:=0;
+        for I:=0 to High(Paths) do
+        begin
+          J:=0;
+          SetLength(Branches[I],Length(Paths[I]));
+          for RunId in Paths[I] do
+            if RunId<0 then
+            begin
+              N:=(-RunId-1) div 2;
+              if Odd(RunId) then Captures[N].ChoiceStarts[I]:=J+1
+              else Captures[N].ChoiceEnds[I]:=J;
+            end
+            else
+            begin
+              // Each continuation needs its own suffix cost table.
+              Inc(Count);
+              if Count>MaxExpandedCells div LastPosition then Exit;
+              N:=Length(LiteralRuns);
+              SetLength(LiteralRuns,N+1);
+              LiteralRuns[N]:=LiteralRuns[RunId];
+              Branches[I][J]:=N;
+              Inc(J);
+            end;
+          if J=0 then Exit;
+          SetLength(Branches[I],J);
+        end;
+        Result:=True;
+      end;
+
       function ReadBranches(out Parsed:TLiteralBranches; Nesting:Integer):Boolean; forward;
 
       function ReadCapturedBranches:Boolean;
@@ -3720,6 +3847,16 @@ var
       SavedCaptures:=Length(Captures);
       SavedNames:=Length(CaptureNames);
       if not ReadCapturedBranches then
+      begin
+        SetLength(Captures,SavedCaptures);
+        SetLength(CaptureNames,SavedNames);
+        At:=BeginAt;
+        SpecialCount:=SavedSpecialCount;
+        QuoteEnd:=SavedQuoteEnd;
+        SetLength(LiteralRuns,FirstRun);
+        Branches:=nil;
+      end;
+      if (Branches=nil) and not ReadMixedChoices then
       begin
         SetLength(Captures,SavedCaptures);
         SetLength(CaptureNames,SavedNames);
@@ -4001,6 +4138,15 @@ var
               begin
                 VariantIndex:=SelectedBranches[Position][LastIterations[Position]]-1;
                 if VariantIndex<0 then Exit('');
+                if Capture.ChoiceStarts<>nil then
+                begin
+                  Capture.BranchNumber:=VariantIndex+1;
+                  if BranchNumbers[Position]<>nil then
+                    Capture.BranchNumber:=BranchNumbers[Position][VariantIndex];
+                  Capture.BranchStart:=Capture.ChoiceStarts[Capture.BranchNumber-1]-1;
+                  if Capture.BranchStart<0 then Exit('');
+                  Capture.BranchEnd:=Capture.ChoiceEnds[Capture.BranchNumber-1];
+                end;
                 if Atoms[Position].Kind='E' then
                 begin
                   if VariantIndex+1<>Capture.BranchNumber then Exit('');
