@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Fixed two-factor enrollment and replay checks on legacy stores opened with the SQLite CLI. Both backends recognize each other’s cleanup trigger formatting and reject changed deletion conditions. [Change and tests](https://github.com/wekan/welite/commit/087aa299428cf1fb7e66dc63506513c50731f403).
+
 - Hourly maintenance creates daily, weekly and monthly card copies with the original title, description, labels and custom fields. Only the original repeats. Archived and deleted cards are skipped, and repeated scans do not duplicate a due copy. [Change and tests](https://github.com/wekan/welite/commit/d41eeeb501a676e6bbc55b08ed42f3f961881ba5).
 
 - Card actions let editors choose Off, Daily, Weekly or Monthly for card recurrence. Changes persist in History. [Change](https://github.com/wekan/welite/commit/d0ce317becd5f4e042bcebe7f86f174b1fbf382b). [Tests](https://github.com/wekan/weddy/commit/0db5a2514d6d5c5298c1390d7e853fb31a56a743).
