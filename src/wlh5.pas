@@ -6923,6 +6923,7 @@ end;
 function PublicRepositoryOrigin(const Provider:string):string;
 begin
   case Provider of
+    'ticktickapi': Result:='https://api.ticktick.com';
     'github': Result:='https://api.github.com';
     'gitlab': Result:='https://gitlab.com';
     'forgejo': Result:='https://codeberg.org';
@@ -6931,9 +6932,32 @@ begin
   end;
 end;
 
+function TickTickId(const Value:string):Boolean;
+var C:Char;
+begin
+  Result:=False;
+  if (Length(Value)<1) or (Length(Value)>128) then Exit;
+  for C in Value do if not (C in ['A'..'Z','a'..'z','0'..'9','-','_']) then Exit;
+  Result:=True;
+end;
+
+function RepositoryKey(const Kind,Origin,Project:string):string;
+var Id:string;
+begin
+  Id:=Project;
+  if (Kind='ticktickapi') and (Pos('/',Id)>0) then SetLength(Id,Pos('/',Id)-1);
+  Result:='["'+Kind+'","'+Origin+'","'+StringToJSONString(Id)+'"]';
+end;
+
 function ValidPublicProject(const Provider,Project:string):Boolean;
 var I:Integer;
 begin
+  if Provider='ticktickapi' then
+  begin
+    I:=Pos('/',Project);
+    if I=0 then Exit(TickTickId(Project));
+    Exit(TickTickId(Copy(Project,1,I-1)) and TickTickId(Copy(Project,I+1,MaxInt)));
+  end;
   if Provider='github' then Exit(ValidGithubRepository(Project));
   if MatchStr(Provider,['forgejo','gitea']) then
   begin
@@ -7002,7 +7026,14 @@ begin
   if SyncSprint and (RequestedProvider<>'gitlab') then Exit(400);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
   Origin:=PublicRepositoryOrigin(Provider);
-  if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
+  if Provider='ticktickapi' then
+  begin
+    if not FromMethod or (Milestone<>'') or (Releases='true') or (People='true') or
+       ArchiveCards or IssueDetails or SyncComments or SyncLabels or (Username<>'') then Exit(400);
+    Project:=Trim(Target);
+    SyncState:=True;
+  end
+  else if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
   if (Provider='gitlab') or (MatchStr(Provider,['forgejo','gitea']) and (Pos('@',Project)>0)) then Slash:=Pos('@',Project)
   else
   begin
@@ -7046,7 +7077,7 @@ begin
             if (Old.Get('runAsUserId','')<>UserId) or (Old.Get('configurationId','')<>Revision) or
               (Old.Get('listId','')<>ListId) or
               (Old.Get('incarnation','')<>Lifetime) or
-              (Old.Get('sourceKey','')<>'["'+Provider+'","'+Origin+'","'+Project+'"]') then Exit(409);
+              (Old.Get('sourceKey','')<>RepositoryKey(Provider,Origin,Project)) then Exit(409);
             Token:=Old.Get('token','');
             Username:=Old.Get('username','');
             if Token='' then Exit(409);
@@ -7055,6 +7086,7 @@ begin
       end
       else if not Source.Get('publicRepository',False) then Exit(409);
     end;
+    if (Provider='ticktickapi') and (Token='') then Exit(400);
     if Lifetime='' then
     begin
       if CreateGUID(Guid)<>0 then Exit(500);
@@ -7065,7 +7097,7 @@ begin
     Credential:=TJSONObject.Create(['_id',NextRevision,'configurationId',NextRevision,
       'listId',ListId,'generation',Doc.Get('syncCredentialGeneration',Int64(0)),
       'incarnation',Lifetime,'runAsUserId',UserId,'username',Username,
-      'sourceKey','["'+Provider+'","'+Origin+'","'+Project+'"]']);
+      'sourceKey',RepositoryKey(Provider,Origin,Project)]);
     try
       if Token<>'' then Credential.Add('token',Token);
       InsertSql:=InsertDocSql(Db,'listSyncCredentials',Credential,'{}');
@@ -7222,7 +7254,7 @@ begin
     Result:=(Credential.Get('runAsUserId','')=UserId) and
       (Credential.Get('configurationId','')=Revision) and (Credential.Get('listId','')=ListId) and
       (Credential.Get('incarnation','')=Lifetime) and (Credential.Get('token','')<>'') and
-      (Credential.Get('sourceKey','')='["'+Provider+'","'+Origin+'","'+Project+'"]');
+      (Credential.Get('sourceKey','')=RepositoryKey(Provider,Origin,Project));
   finally Credential.Free; end;
 end;
 
@@ -7501,10 +7533,17 @@ begin
   if not BoardCanAdmin(Db,UserId,BoardId) or not BoardCanWrite(Db,UserId,BoardId) then Exit(403);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
   Origin:=PublicRepositoryOrigin(Provider);
-  if (ListId='') or (Lane='') or (Revision='') or (Number='') or (Length(Number)>16) or
-    (Number[1]='0') or (Trim(Title)='') or (Length(Title)>4096) or (Length(Body)>262144) or
+  if (ListId='') or (Lane='') or (Revision='') or (Number='') or (Trim(Title)='') or (Length(Title)>4096) or (Length(Body)>262144) or
     (Pos(#0,ListId+Lane+Revision+BoardId+Title+Body)>0) or not ValidPublicProject(Provider,Project) then Exit(400);
-  for I:=1 to Length(Number) do if not (Number[I] in ['0'..'9']) then Exit(400);
+  if Provider='ticktickapi' then
+  begin
+    if not TickTickId(Number) then Exit(400);
+  end
+  else
+  begin
+    if (Length(Number)>16) or (Number[1]='0') then Exit(400);
+    for I:=1 to Length(Number) do if not (Number[I] in ['0'..'9']) then Exit(400);
+  end;
   if not SharedStore(Db) or not CollectionTable(Db,'lists',Physical,ListsTable) or
     not CollectionTable(Db,'cards',Physical,CardsTable) then Exit(409);
   Raw:=SharedDocument(Db,'lists',ListId);
@@ -7634,7 +7673,7 @@ begin
       finally Doc.Free; end;
     end;
   end;
-  Key:='["'+Provider+'","'+Origin+'","'+Project+'"]';
+  Key:=RepositoryKey(Provider,Origin,Project);
   Scope:='json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
     ' AND json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
     ' AND json_extract(_ferretdb_sjson,''$.syncSourceKey'')='+QuotedStr(Key)+
@@ -7642,7 +7681,8 @@ begin
   IssueUrl:=IfThen(Provider='gitlab',Origin+'/'+Project+'/-/issues/','https://github.com/'+Project+'/issues/');
   if MatchStr(Provider,['forgejo','gitea']) then IssueUrl:=Origin+'/'+Project+'/issues/';
   if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
-  if SyncDescription then Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number)
+  if SyncDescription and (Provider='ticktickapi') then Description:=Body
+  else if SyncDescription then Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number)
   else Description:='';
   if not Db.Exec('BEGIN IMMEDIATE;') then Exit(409);
   try
@@ -18428,7 +18468,7 @@ begin
   if (Origin='') or (Origin<>PublicRepositoryOrigin(Kind)) or (Project='') or
     (Pos(#0,Project)>0) or not CollectionTable(Db,'listSyncCredentials',Raw,Tbl) then Exit;
   Scope:='json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
-    ' AND json_extract(_ferretdb_sjson,''$.sourceKey'')='+QuotedStr('["'+Kind+'","'+Origin+'","'+StringToJSONString(Project)+'"]');
+    ' AND json_extract(_ferretdb_sjson,''$.sourceKey'')='+QuotedStr(RepositoryKey(Kind,Origin,Project));
   for Key in ['syncRevision','syncCredentialIncarnation'] do
   begin
     Field:=IfThen(Key='syncRevision','configurationId','incarnation');
@@ -18470,7 +18510,7 @@ begin
     'json_extract(_ferretdb_sjson,''$.syncExternalId'') FROM '+Tbl+' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
     ' AND json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
     ' AND json_extract(_ferretdb_sjson,''$.syncSourceType'')='+QuotedStr(Kind)+
-    ' AND json_extract(_ferretdb_sjson,''$.syncSourceKey'')='+QuotedStr('["'+Kind+'","'+Origin+'","'+Project+'"]')+
+    ' AND json_extract(_ferretdb_sjson,''$.syncSourceKey'')='+QuotedStr(RepositoryKey(Kind,Origin,Project))+
     ' AND COALESCE(json_extract(_ferretdb_sjson,''$.archived''),0)=0 AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL;');
   Cards:=TJSONArray.Create;
   try
@@ -18508,12 +18548,19 @@ begin
     if (Credential.Get('runAsUserId','')<>UserId) or (Credential.Get('listId','')<>ListId) or
       (Credential.Get('configurationId','')<>Revision) or
       (Credential.Get('incarnation','')<>Doc.Get('syncCredentialIncarnation','')) or
-      (Credential.Get('sourceKey','')<>'["'+Kind+'","'+Origin+'","'+Project+'"]') then Exit;
+      (Credential.Get('sourceKey','')<>RepositoryKey(Kind,Origin,Project)) then Exit;
     Token:=Credential.Get('token','');
     if Token='' then Exit;
   finally Credential.Free; end;
   Header:='Authorization: token '+Token;
-  if Kind='github' then
+  if Kind='ticktickapi' then
+  begin
+    if (Filter<>'') or (Issue<>'') or (Page<>1) then Exit;
+    Header:='Authorization: Bearer '+Token;
+    if Pos('/',Project)>0 then SetLength(Project,Pos('/',Project)-1);
+    Url:=Origin+'/open/v1/project/'+Project+'/data';
+  end
+  else if Kind='github' then
   begin
     Url:=Origin+'/repos/'+Project+'/issues?state=all&per_page=100';
     if Filter<>'' then Url:=Url+'&milestone='+Filter;
@@ -18535,11 +18582,22 @@ begin
       '/issues/'+Issue+'/notes?sort=asc&per_page=100'
     else Url:=Origin+'/api/v1/repos/'+Project+'/issues/'+Issue+'/comments?limit=100';
   end;
-  if not RepositoryGet(Url+'&page='+IntToStr(Page),Header,Body) then Exit;
+  if Kind<>'ticktickapi' then Url:=Url+'&page='+IntToStr(Page);
+  if not RepositoryGet(Url,Header,Body) then Exit;
   if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
     not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
   try Rows:=GetJSON(Body); except Exit; end;
   try
+    if Kind='ticktickapi' then
+    begin
+      if not (Rows is TJSONObject) or not (Rows.FindPath('project') is TJSONObject) or
+        (TJSONObject(Rows.FindPath('project')).Get('id','')<>Project) or
+        (Trim(TJSONObject(Rows.FindPath('project')).Get('name',''))='') or
+        not (Rows.FindPath('tasks') is TJSONArray) or (Rows.FindPath('tasks').Count>20000) or
+        (SharedDocument(Db,'listSyncCredentials',Revision)<>Raw) then Exit;
+      Answer:='{"result":'+Rows.AsJSON+'}';
+      Exit(True);
+    end;
     if not (Rows is TJSONArray) or (Rows.Count>100) then Exit;
     if (Issue<>'') and (Kind='gitlab') then
       for I:=0 to Rows.Count-1 do
