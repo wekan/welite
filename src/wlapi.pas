@@ -4518,7 +4518,7 @@ begin
     (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'), False, MatchStr(Format,['jira','openproject']));
   case Format of
     'mbox','enex': Result := NoteBoard(Payload,Format='enex',IncludeArchived);
-    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0,Pos(',description,',SelectedFields)>0,Pos(',checklists,',SelectedFields)>0);
+    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0,Pos(',description,',SelectedFields)>0,Pos(',checklists,',SelectedFields)>0,Pos(',dates,',SelectedFields)>0);
     'todoist': Result := TodoistBoard(Payload);
     'meistertask': Result := MeisterTaskBoard(Payload);
     'linear': Result := LinearBoard(Payload,IncludeArchived,(Fields='') or (Pos(',dates,',SelectedFields)>0));
@@ -17195,11 +17195,12 @@ begin
 end;
 
 function TodoTxtImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
-var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases,Assigned,Checks,Items:TJSONArray;
+var Board,Card,CurrentItem:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases,Assigned,Checks,Items:TJSONArray;
   Lines,Words:TStringArray;
   Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint,Notes,CheckId:string;
   Seen:TStringList;
   I,First,J,P,InvalidDates,N:Integer;
+  ItemDate:TDateTime;
   Done:Boolean;
 
   function IsDate(const DateText:string):Boolean;
@@ -17307,7 +17308,7 @@ begin
         Cards.Add(Card);
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         CardReleases:=TJSONArray.Create; Card.Add('todotxtReleases',CardReleases);
-        Assigned:=nil; Notes:=''; CheckId:='';
+        Assigned:=nil; Notes:=''; CheckId:=''; CurrentItem:=nil;
         for J:=First to High(Words) do
         begin
           Word:=Words[J];
@@ -17320,6 +17321,7 @@ begin
           P:=Pos(':',Word);
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
           if (Value<>'') and (Pos(':',Value)=0) and ((Key='wekan-description') or
+             ((CurrentItem<>nil) and MatchStr(Key,['wekan-item-due','wekan-item-assignee'])) or
              (Key='wekan-checklist') or ((CheckId<>'') and MatchStr(Key,['wekan-open','wekan-done'])) or
              ((Key='wekan-field') and (Pos('%3A',Value)>0))) then
           begin
@@ -17332,15 +17334,30 @@ begin
             Value:=StringReplace(Value,'%25','%',[rfReplaceAll]);
             if Key='wekan-checklist' then
             begin
+              CurrentItem:=nil;
               CheckId:='check-'+IntToStr(Checks.Count);
               Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Card.Get('_id',''),
                 'title',Trim(Value),'sort',Checks.Count]));
             end
             else if MatchStr(Key,['wekan-open','wekan-done']) then
             begin
+              CurrentItem:=nil;
               if Trim(Value)<>'' then
-                Items.Add(TJSONObject.Create(['_id','item-'+IntToStr(Items.Count),'checklistId',CheckId,
-                  'title',Trim(Value),'isFinished',Key='wekan-done','sort',Items.Count]));
+              begin
+                CurrentItem:=TJSONObject.Create(['_id','item-'+IntToStr(Items.Count),'checklistId',CheckId,
+                  'title',Trim(Value),'isFinished',Key='wekan-done','sort',Items.Count]);
+                Items.Add(CurrentItem);
+              end;
+            end
+            else if Key='wekan-item-due' then
+            begin
+              if TryISO8601ToDate(Value,ItemDate,True) then CurrentItem.Strings['dueAt']:=Value
+              else Inc(InvalidDates);
+            end
+            else if Key='wekan-item-assignee' then
+            begin
+              Value:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Trim(Value));
+              if Value<>'' then CurrentItem.Strings['assigneeId']:=Value;
             end
             else
             begin

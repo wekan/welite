@@ -35,7 +35,7 @@ function NotionBoard(Board:TJSONObject):string;
 function MicrosoftListsBoard(Board:TJSONObject):string;
 function AzureDevOpsBoard(Board:TJSONObject):string;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates: Boolean): string;
 function OrgModeBoard(Board: TJSONObject; IncludePeople: Boolean): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string; IncludePeople:Boolean): string;
 
@@ -3817,7 +3817,7 @@ begin
   end;
 end;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates: Boolean): string;
 var UserNames, Assigned, Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: TStringList;
   Spaces, ClosedList: TRegExpr;
   Cards, CardLabels, Definitions, Releases, AssignedReleases: TJSONArray;
@@ -3956,6 +3956,13 @@ begin
             if Item.Get('checklistId', '') <> Check.Get('_id', '') then Continue;
             Words.Add(IfThen(Item.Get('isFinished', False), 'wekan-done:', 'wekan-open:') +
               NoteValue(Item.Get('title', '')));
+            if IncludeDates and (Item.Get('dueAt', '') <> '') then
+              Words.Add('wekan-item-due:' + NoteValue(Item.Get('dueAt', '')));
+            if IncludePeople then
+            begin
+              Person := UserNames.Values[Item.Get('assigneeId', '')];
+              if Person <> '' then Words.Add('wekan-item-assignee:' + NoteValue(Person));
+            end;
           end;
         end;
       Words.AddStrings(Tags);
