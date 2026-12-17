@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop orders in shared storage now queue optional buyer confirmations in the order transaction. Weddy delivers them over SMTP. Verified delivery with FerretDB 8d2f73a2. [Change](https://github.com/wekan/welite/commit/c4f616e9c86ae5d51b55727d439b7d7839b5ebee). [Shared tests](https://github.com/wekan/weddy/commit/329960fd94cb966a8d765756c7d425a09b008256).
+
 - Shop checkout now deducts tracked stock and creates the private order card in one transaction. Administrators can disable deductions. [Change](https://github.com/wekan/welite/commit/b4a048fba7f745ea641f95c63147eb9a660350c1). [Shared tests](https://github.com/wekan/weddy/commit/857f17f33da0d5b760089cea304c205d956cd6d5).
 
 - Shop checkout validates contact details, terms and current prices, creates a private order card and clears the cart. Boards receiving orders stay private. Orders requiring stock deductions remain unavailable. [Change](https://github.com/wekan/welite/commit/44cec01b79ae6d3ea78bb010bc9f71f17006033f). [Shared tests](https://github.com/wekan/weddy/commit/bf4b2116d84cb0b2cec70d648adfc857f5997bb1).

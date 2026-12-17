@@ -242,7 +242,7 @@ so a WeKan link opens the same page in WeLite.
   types and row summaries described above;
   notifications for activity types beyond those documented in CHANGES.md;
   board views beyond those documented in CHANGES.md.
-  Extend Shop to confirmation email and billing.
+  Extend Shop to billing and standalone confirmation delivery. Verify shared mail delivery with newer FerretDB SQLite index functions (803f3406).
   Add SEPA QR codes at checkout, and the remaining payment methods.
 - **Admin Panel**: Automatic sign-in
   provider integration, and the remaining Settings and Problems panes. Completed group feature controls, board membership
