@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History shows added and removed card descriptions and comment text when only one side of the change is stored. Incomplete edits show the known text alone. [Change](https://github.com/wekan/welite/commit/d63a64d6b5aa02de67ecd39af9c24e0e48685d2e). [Tests](https://github.com/wekan/weddy/commit/e82cd78286f077e7ac3187013cdd80bbbbc42407).
+
 - History shows when a card, list or swimlane color was added or removed even if the row stores only the color. Edits with incomplete data show the known value alone. [Change](https://github.com/wekan/welite/commit/54506c61f044e840ec897cc96463fabb48c24586). [Tests](https://github.com/wekan/weddy/commit/a7069c5134c0db4b4d47f264681f528c4ed10cb8).
 
 - Card History shows both values when spent time is cleared or set from empty. An em dash marks empty hours and zero stays visible. [Change](https://github.com/wekan/welite/commit/b6710de31ddb66c390b6a4d3b2e910138e7582b1). [Tests](https://github.com/wekan/weddy/commit/8bf8b4f7a2265d5a0cdc8338a532d913af8ae7d2).
