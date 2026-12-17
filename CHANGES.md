@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop settings now save the VAT rate, whether prices include VAT and the reverse charge option. [Change](https://github.com/wekan/welite/commit/a07ba6539fdfea1be04de144020ab9c658a4d6d0). [Shared tests](https://github.com/wekan/weddy/commit/5746eb7a72216e42dc90a4fac3e9595bf79ab715).
+
 - Shop settings accept payment terms from 0 to 365 days and penalty interest from 0 to 100 percent. Clearing both restores 14 days and zero interest. [Change](https://github.com/wekan/welite/commit/c67ec19802298b30cae6a9535ab5f46be6d5e3a0). [Shared tests](https://github.com/wekan/weddy/commit/28524136ab8f12fbf0c804241decd2875f2188f1).
 
 - Shop issuer settings now include country, email, phone and website. Two-letter country codes are stored in uppercase. [Change](https://github.com/wekan/welite/commit/915565e948149bb65c9221693d3492aa8fc18c6b). [Shared tests](https://github.com/wekan/weddy/commit/45a76e888f2ca241d18622140ef6c3e1b7137d05).
