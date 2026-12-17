@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The member menu opens Templates. Legacy /templates and /remaining links redirect to All Boards. Visiting Templates creates no container, and starring a board keeps it in its original section. [Change](https://github.com/wekan/welite/commit/bb76057c7385367b07a5dcfdeb056aa0069e75aa). [Shared tests](https://github.com/wekan/weddy/commit/8fa1e37853839f2a459629be8a22f30c31c63995).
+
 - Aligned the placement controls in the swimlane popup. WebKit verified inserting above and below the selected lane and denying inserts to read-only members. [Change](https://github.com/wekan/welite/commit/64509926de6c9f798638bee909809de32c40fa7d).
 
 - Admins can archive selected boards and restore them from Archive. WebKit verified cancellation, preserved cards, ordinary member restrictions and two-board copies without source history. [Change](https://github.com/wekan/welite/commit/ab7a610201fd0045d2a5da2d6f04e519c025f1d7). [Shared tests](https://github.com/wekan/weddy/commit/a4ad2705fa631bb705f25102aaca6eac64003a2e).
