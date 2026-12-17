@@ -16838,7 +16838,9 @@ end;
 function TaskwarriorImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
 var Document,Entry,Notes,Note:TJSONData; Tasks,Lists,Cards,Labels,Comments,Tags,Dependencies,Sprints,Releases:TJSONArray;
   Task,Board,Card,Comment:TJSONObject;
-  ListNames,LabelNames,CardIds,Losses:TStringList;
+  ListNames,LabelNames,CardIds,Losses,Newest:TStringList;
+  Parent,Interval:string;
+  Previous:TJSONObject;
   Input,RawLine,Line,Id,Status,Stage,Title,Name,Ref,Path,Description,BodyLine,Kept:string;
   BodyLines:TStringArray;
   I,J:Integer;
@@ -16895,6 +16897,7 @@ begin
   if not (Source is TJSONString) then raise EConvertError.Create('Missing Taskwarrior export');
   Input:=Trim(Source.AsString);
   if Copy(Input,1,3)=#239#187#191 then Input:=Trim(Copy(Input,4,MaxInt));
+  Newest:=TStringList.Create; Newest.CaseSensitive:=True; Newest.Sorted:=True;
   Document:=nil;
   ListNames:=TStringList.Create; LabelNames:=TStringList.Create;
   CardIds:=TStringList.Create; Losses:=TStringList.Create;
@@ -16948,7 +16951,7 @@ begin
           case Name of
             'uuid','status','description','entry','due','scheduled','end','project','priority',
             'tags','annotations','depends','wekanlist','wekandescription','id','urgency','modified',
-            'mask','imask','start': ;
+            'mask','imask','start','recur': ;
             else Losses.Add(Path+'/'+Name+': unsupported Taskwarrior attribute');
           end;
         end;
@@ -16984,6 +16987,37 @@ begin
         AddDate(Card,Task,'startAt','scheduled');
         if Status='completed' then AddDate(Card,Task,'endAt','end')
         else if Task.Find('end')<>nil then ReadDate(Task,'end');
+        if Task.Find('recur')<>nil then
+        begin
+          case LowerCase(Trim(Task.Get('recur',''))) of
+            'daily','1d','p1d','day','days','1day','1days','1 day','1 days','every day': Interval:='daily';
+            'weekly','1w','p1w','week','weeks','1week','1weeks','1 week','1 weeks','every week': Interval:='weekly';
+            'monthly','1m','p1m','month','months','1month','1months','1 month','1 months','every month': Interval:='monthly';
+            else Interval:='';
+          end;
+          if (Interval='') or (Status='completed') or (Task.Get('until','')<>'') then
+            Losses.Add(Path+'/recur: unsupported, limited or completed Taskwarrior repeat imported once')
+          else
+          begin
+            Parent:=Task.Get('parent','');
+            if Parent<>'' then
+            begin
+              J:=Newest.IndexOf(Parent);
+              if J<0 then Newest.AddObject(Parent,Card)
+              else
+              begin
+                Previous:=TJSONObject(Newest.Objects[J]);
+                if Card.Get('dueAt','')>Previous.Get('dueAt','') then
+                begin
+                  Previous.Delete('recurrenceInterval');
+                  Newest.Objects[J]:=Card;
+                end
+                else Interval:='';
+              end;
+            end;
+            if Interval<>'' then Card.Add('recurrenceInterval',Interval);
+          end;
+        end;
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         Name:=Task.Get('project',''); if Name<>'' then AddTag('project:'+Name);
         Name:=Task.Get('priority','');
@@ -17016,7 +17050,7 @@ begin
       raise;
     end;
   finally
-    Losses.Free; CardIds.Free; LabelNames.Free; ListNames.Free; Document.Free;
+    Newest.Free; Losses.Free; CardIds.Free; LabelNames.Free; ListNames.Free; Document.Free;
   end;
 end;
 
@@ -18713,7 +18747,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if MatchStr(Key,['daily','weekly','monthly']) then
       begin
         Extra.Add('recurrenceInterval',Key);
-        if SourceFormat='ticktick' then Extra.Add('lastRecurrenceAt',NowIso);
+        if MatchStr(SourceFormat,['ticktick','taskwarrior']) then Extra.Add('lastRecurrenceAt',NowIso);
       end;
       Field:=Entry.Find('splitDone');
       if (Field is TJSONBoolean) and Field.AsBoolean then Extra.Add('splitDone',True);
