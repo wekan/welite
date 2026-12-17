@@ -3389,5 +3389,7 @@
   "shop-empty": "Noch gjin produkten. In kaart mei in priis yn in list yn de ferkeap is in produkt.",
   "billing-currency": "Faluta",
   "shop-continue": "Fierder winkelje",
-  "shop-sale-lists": "Listen yn de ferkeap (gjin ien oanfinkt: alle listen útsein de list Bestellingen)"
+  "shop-sale-lists": "Listen yn de ferkeap (gjin ien oanfinkt: alle listen útsein de list Bestellingen)",
+  "shop-category-labels": "Oantsjuttingsetiketten werjûn as kategoryen (gjin ien oanfinkt: alle etiketten)",
+  "shop-all-categories": "Alle"
 }

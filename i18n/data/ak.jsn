@@ -3389,5 +3389,7 @@
   "shop-empty": "Adetɔnneɛ biara nni hɔ ɛ. Kaad a ɛboɔ wɔ so wɔ nhwɛso a wɔtɔn mu yɛ adetɔnneɛ.",
   "billing-currency": "Sika ahorow",
   "shop-continue": "Kɔ so tɔ adeɛ",
-  "shop-sale-lists": "Nhwɛso a wɔtɔn (sɛ wɔanyi biara a: nhwɛso biara gye Orders nhwɛso)"
+  "shop-sale-lists": "Nhwɛso a wɔtɔn (sɛ wɔanyi biara a: nhwɛso biara gye Orders nhwɛso)",
+  "shop-category-labels": "Nsɛnkyerɛnne a ɛda adi sɛ akuo (sɛ wɔanyi biara a: nsɛnkyerɛnne biara)",
+  "shop-all-categories": "Ne nyinaa"
 }

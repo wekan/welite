@@ -3389,5 +3389,7 @@
   "shop-empty": "Ingen produkter ennå. Et kort med pris i en liste til salgs er et produkt.",
   "billing-currency": "Valuta",
   "shop-continue": "Fortsett å handle",
-  "shop-sale-lists": "Lister til salgs (ingen avkrysset: alle lister unntatt Bestillinger-listen)"
+  "shop-sale-lists": "Lister til salgs (ingen avkrysset: alle lister unntatt Bestillinger-listen)",
+  "shop-category-labels": "Etiketter vist som kategorier (ingen avkrysset: alle etiketter)",
+  "shop-all-categories": "Alle"
 }

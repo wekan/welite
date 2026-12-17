@@ -3389,5 +3389,7 @@
   "shop-empty": "Prekių dar nėra. Kortelė su kaina parduodamame sąraše yra prekė.",
   "billing-currency": "Valiuta",
   "shop-continue": "Tęsti apsipirkimą",
-  "shop-sale-lists": "Parduodami sąrašai (nepažymėjus: visi sąrašai, išskyrus užsakymų sąrašą)"
+  "shop-sale-lists": "Parduodami sąrašai (nepažymėjus: visi sąrašai, išskyrus užsakymų sąrašą)",
+  "shop-category-labels": "Etiketės, rodomos kaip kategorijos (nepažymėjus: visos etiketės)",
+  "shop-all-categories": "Visos"
 }

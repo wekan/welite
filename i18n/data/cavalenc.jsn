@@ -3318,5 +3318,7 @@
   "shop-empty": "Encara no hi ha productes. Una fitxa amb un preu en una llista a la venda és un producte.",
   "billing-currency": "Moneda",
   "shop-continue": "Continua comprant",
-  "shop-sale-lists": "Llistes a la venda (cap marcada: totes les llistes excepte la llista de Comandes)"
+  "shop-sale-lists": "Llistes a la venda (cap marcada: totes les llistes excepte la llista de Comandes)",
+  "shop-category-labels": "Etiquetes mostrades com a categories (cap marcada: totes les etiquetes)",
+  "shop-all-categories": "Totes"
 }

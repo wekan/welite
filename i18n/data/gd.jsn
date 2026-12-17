@@ -3389,5 +3389,7 @@
   "shop-empty": "Chan eil bathar ann fhathast. 'S e bathar a th' ann an cairt aig a bheil prìs ann an liosta ri reic.",
   "billing-currency": "Airgeadra",
   "shop-continue": "Lean air a' cheannach",
-  "shop-sale-lists": "Liostaichean ri reic (gun ghin cromagaichte: gach liosta ach an liosta Òrdughan)"
+  "shop-sale-lists": "Liostaichean ri reic (gun ghin cromagaichte: gach liosta ach an liosta Òrdughan)",
+  "shop-category-labels": "Leubailean a thèid a shealltainn mar roinnean-seòrsa (gun ghin cromagaichte: gach leubail)",
+  "shop-all-categories": "Na h-uile"
 }

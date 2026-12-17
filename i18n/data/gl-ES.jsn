@@ -3389,5 +3389,7 @@
   "shop-empty": "Aínda non hai produtos. Unha tarxeta con prezo nunha lista á venda é un produto.",
   "billing-currency": "Moeda",
   "shop-continue": "Seguir mercando",
-  "shop-sale-lists": "Listas á venda (ningunha marcada: todas as listas agás a lista Pedidos)"
+  "shop-sale-lists": "Listas á venda (ningunha marcada: todas as listas agás a lista Pedidos)",
+  "shop-category-labels": "Etiquetas amosadas como categorías (ningunha marcada: todas as etiquetas)",
+  "shop-all-categories": "Todas"
 }

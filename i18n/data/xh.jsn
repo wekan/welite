@@ -3389,5 +3389,7 @@
   "shop-empty": "Akukabikho mveliso. Ikhadi elinexabiso kuluhlu oluthengiswayo yimveliso.",
   "billing-currency": "Uhlobo lwemali",
   "shop-continue": "Qhubeka uthenga",
-  "shop-sale-lists": "Uluhlu oluthengiswayo (akukho nanye ikhethiweyo: lonke uluhlu ngaphandle koluhlu lwee-Odolo)"
+  "shop-sale-lists": "Uluhlu oluthengiswayo (akukho nanye ikhethiweyo: lonke uluhlu ngaphandle koluhlu lwee-Odolo)",
+  "shop-category-labels": "Iileyibhile eziboniswa njengeendidi (akukho nanye ikhethiweyo: zonke iileyibhile)",
+  "shop-all-categories": "Zonke"
 }

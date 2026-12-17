@@ -3389,5 +3389,7 @@
   "shop-empty": "Ùn ci hè ancu nisun pruduttu. Una carta cù un prezzu in una lista in vendita hè un pruduttu.",
   "billing-currency": "Muneta",
   "shop-continue": "Cuntinuà e compre",
-  "shop-sale-lists": "Liste in vendita (nisuna sceltu: tutte e liste fora di a lista Ordini)"
+  "shop-sale-lists": "Liste in vendita (nisuna sceltu: tutte e liste fora di a lista Ordini)",
+  "shop-category-labels": "Etichette mostrate cum'è categurie (nisuna sceltu: tutte l'etichette)",
+  "shop-all-categories": "Tuttu"
 }

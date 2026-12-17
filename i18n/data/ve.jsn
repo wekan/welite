@@ -3389,5 +3389,7 @@
   "shop-empty": "A hu athu u vha na zwibveledzwa. Khadi i re na mutengo kha mutevhe u rengiswaho ndi tshibveledzwa.",
   "billing-currency": "Lushaka lwa tshelede",
   "shop-continue": "Bvelani phanḓa ni tshi renga",
-  "shop-sale-lists": "Mitevhe i rengiswaho (arali hu si na yo nangiwaho: mutevhe muṅwe na muṅwe nga nnḓa ha mutevhe wa Dzioda)"
+  "shop-sale-lists": "Mitevhe i rengiswaho (arali hu si na yo nangiwaho: mutevhe muṅwe na muṅwe nga nnḓa ha mutevhe wa Dzioda)",
+  "shop-category-labels": "Dziḽeibuḽu dzi sumbedzwaho sa tshaka (arali hu si na yo nangiwaho: ḽeibuḽu iṅwe na iṅwe)",
+  "shop-all-categories": "Zwoṱhe"
 }

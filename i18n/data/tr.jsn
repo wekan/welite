@@ -3389,5 +3389,7 @@
   "shop-empty": "Henüz ürün yok. Satıştaki bir listede fiyatı olan bir kart üründür.",
   "billing-currency": "Para birimi",
   "shop-continue": "Alışverişe devam et",
-  "shop-sale-lists": "Satıştaki listeler (hiçbiri işaretli değilse: Siparişler listesi dışındaki tüm listeler)"
+  "shop-sale-lists": "Satıştaki listeler (hiçbiri işaretli değilse: Siparişler listesi dışındaki tüm listeler)",
+  "shop-category-labels": "Kategori olarak gösterilen etiketler (hiçbiri işaretli değilse: tüm etiketler)",
+  "shop-all-categories": "Tümü"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "Nach keng Produkter. Eng Kaart mat engem Präis an enger Lëscht am Verkaf ass e Produkt.",
   "billing-currency": "Wärung",
   "shop-continue": "Weider akafen",
-  "shop-sale-lists": "Lëschten am Verkaf (keng ugekräizt: all Lëscht ausser der Lëscht Bestellungen)"
+  "shop-sale-lists": "Lëschten am Verkaf (keng ugekräizt: all Lëscht ausser der Lëscht Bestellungen)",
+  "shop-category-labels": "Etiketten als Kategorien uweisen (keng ugekräizt: all Etikett)",
+  "shop-all-categories": "Alles"
 }

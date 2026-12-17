@@ -3389,5 +3389,7 @@
   "shop-empty": "Ii leat vel buktagat. Goarta mas lea haddi vuovdinlisttus lea buvtta.",
   "billing-currency": "Valuhtta",
   "shop-continue": "Joatkke oastima",
-  "shop-sale-lists": "Vuovdinlisttut (ii oktage merkejuvvon: buot listtut earret Diŋgojumit-listtu)"
+  "shop-sale-lists": "Vuovdinlisttut (ii oktage merkejuvvon: buot listtut earret Diŋgojumit-listtu)",
+  "shop-category-labels": "Gilkorat mat čájehuvvojit kategoriijan (ii oktage merkejuvvon: buot gilkorat)",
+  "shop-all-categories": "Buot"
 }

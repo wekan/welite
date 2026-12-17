@@ -3389,5 +3389,7 @@
   "shop-empty": "No products yet. A card with a price in a list on sale is a product.",
   "billing-currency": "Currency",
   "shop-continue": "Continue shopping",
-  "shop-sale-lists": "Lists on sale (none ticked: every list but the Orders list)"
+  "shop-sale-lists": "Lists on sale (none ticked: every list but the Orders list)",
+  "shop-category-labels": "Labels shown as categories (none ticked: every label)",
+  "shop-all-categories": "All"
 }

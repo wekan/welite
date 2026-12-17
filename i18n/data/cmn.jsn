@@ -3389,5 +3389,7 @@
   "shop-empty": "还没有商品。在售列表中带价格的卡片就是商品。",
   "billing-currency": "货币",
   "shop-continue": "继续购物",
-  "shop-sale-lists": "在售列表（未勾选：除订单列表外的所有列表）"
+  "shop-sale-lists": "在售列表（未勾选：除订单列表外的所有列表）",
+  "shop-category-labels": "作为分类显示的标签（未勾选：所有标签）",
+  "shop-all-categories": "全部"
 }

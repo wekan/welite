@@ -3389,5 +3389,7 @@
   "shop-empty": "Durung ana produk. Kertu sing ana regane ing dhaptar sing didol yaiku produk.",
   "billing-currency": "Mata uang",
   "shop-continue": "Terusake blanja",
-  "shop-sale-lists": "Dhaptar sing didol (ora ana sing dicenthang: kabeh dhaptar kajaba dhaptar Pesenan)"
+  "shop-sale-lists": "Dhaptar sing didol (ora ana sing dicenthang: kabeh dhaptar kajaba dhaptar Pesenan)",
+  "shop-category-labels": "Label sing ditampilake minangka kategori (ora ana sing dicenthang: kabeh label)",
+  "shop-all-categories": "Kabeh"
 }

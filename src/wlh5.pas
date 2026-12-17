@@ -12404,9 +12404,11 @@ begin
   Result:=True;
 end;
 
-function ShopCatalog(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,BoardTitle,Assigned,Product:string):string;
-var Settings,Products:TWLRows; Row:TWLRow; Home,Title,Items,Price,Unused,Scope:string; N:Double;
+function ShopCatalog(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,BoardTitle,Assigned,Product,Category:string):string;
+var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Unused,Scope:string; N:Double;
     PlainLinks,PlainSource:Boolean;
+    Used:TStringList; Tags:TJSONData; K,I:Integer; Navigation,Active,ImageSql:string;
+    Matches:array of Boolean;
   function FieldValue(const Key:string):string;
   begin
     Result:='(SELECT v.value FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
@@ -12430,19 +12432,58 @@ begin
   Result:=Result+MarkdownViewer(Settings[0][2],PlainLinks,PlainSource);
   Scope:=Assigned;
   if Pos(#0,Product)>0 then Exit(Result+'</main>');
-  if Product<>'' then Scope:=Scope+' AND c.id='+QuotedStr(Product);
+  // Determine available categories from all visible, priced cards, even on a detail page.
+  ImageSql:=' FROM attachments WHERE attachments.boardId=c.boardId AND attachments.cardId=c.id AND '+
+    LiveAttachmentSQL(Db)+' AND attachments.type IN (''image/png'',''image/jpeg'',''image/gif'',''image/webp'',''image/bmp'',''image/pjpeg'') ';
+  Labels:=Db.Query('SELECT l.id,COALESCE(NULLIF(l.name,''''),l.color) FROM board_labels l JOIN boards b ON b.id=l.boardId '+
+    'WHERE l.boardId='+QuotedStr(BoardId)+' AND (COALESCE(json_array_length(b.settings_json,''$.shopSettings.categoryLabelIds''),0)=0 '+
+    'OR l.id IN (SELECT value FROM json_each(b.settings_json,''$.shopSettings.categoryLabelIds'')))');
   Products:=Db.Query('SELECT c.id,c.title,'+FieldValue('priceFieldId')+','+FieldValue('skuFieldId')+','+FieldValue('stockFieldId')+
-    ',c.description FROM cards c JOIN boards b ON b.id=c.boardId JOIN lists l ON l.boardId=b.id AND l.id=c.listId '+
+    ',c.description,(SELECT json_group_array(labelId) FROM card_labels WHERE cardId=c.id),'+
+    'COALESCE((SELECT attachments.id'+ImageSql+'AND attachments.id=c.coverId),'+
+    '(SELECT attachments.id'+ImageSql+'ORDER BY createdAt,id LIMIT 1)) FROM cards c JOIN boards b ON b.id=c.boardId JOIN lists l ON l.boardId=b.id AND l.id=c.listId '+
     'JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE b.id='+QuotedStr(BoardId)+
     ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND s.archived=0 AND COALESCE(c.type,'''') IN ('''',''cardType-card'') '+
     'AND l.id<>COALESCE(json_extract(b.settings_json,''$.shopSettings.ordersListId''),'''') '+
     'AND (COALESCE(json_array_length(b.settings_json,''$.shopSettings.saleListIds''),0)=0 OR l.id IN '+
     '(SELECT value FROM json_each(b.settings_json,''$.shopSettings.saleListIds'')))'+Scope+' ORDER BY s.sort,l.sort,c.sort,c.id;');
+  Navigation:=''; Active:='';
+  SetLength(Matches,Length(Products));
+  Used:=TStringList.Create;
+  try
+    Used.Sorted:=True; Used.CaseSensitive:=True; Used.Duplicates:=dupIgnore;
+    for I:=0 to High(Products) do
+    begin
+      if not ShopAmount(Products[I][2],Settings[0][3],Price,N) then begin Products[I][2]:=''; Continue; end;
+      Products[I][2]:=Price;
+      Tags:=GetJSON(Products[I][6]);
+      try
+        for K:=0 to Tags.Count-1 do
+        begin
+          Used.Add(Tags.Items[K].AsString);
+          if Tags.Items[K].AsString=Category then Matches[I]:=True;
+        end;
+      finally Tags.Free; end;
+    end;
+    for Row in Labels do
+      if Used.IndexOf(Row[0])>=0 then
+      begin
+        if Category=Row[0] then Active:=Category;
+        Navigation:=Navigation+'<a href="'+HtmlAttr(Home+'&category='+HTTPEncode(Row[0]))+'">'+E(Row[1])+'</a>';
+      end;
+  finally Used.Free; end;
+  if Navigation<>'' then Result:=Result+'<nav class="shop-categories"><a href="'+HtmlAttr(Home)+'">'+
+    E(Words.Text('shop-all-categories','All'))+'</a>'+Navigation+'</nav>';
+  if Active<>'' then Home:=Home+'&category='+HTTPEncode(Active);
   Items:='';
-  for Row in Products do
+  for I:=0 to High(Products) do
   begin
-    if not ShopAmount(Row[2],Settings[0][3],Price,N) then Continue;
-    Items:=Items+'<article class="shop-product shop-tile"><h2><a class="js-shop-product" href="'+
+    Row:=Products[I];
+    if (Row[2]='') or ((Active<>'') and not Matches[I]) or ((Product<>'') and (Product<>Row[0])) then Continue;
+    Price:=Row[2];
+    Items:=Items+'<article class="shop-product shop-tile">';
+    if Row[7]<>'' then Items:=Items+'<img loading="lazy" src="/cdn/storage/attachments/'+HtmlAttr(HTTPEncode(Row[7]))+'" alt="">';
+    Items:=Items+'<h2><a class="js-shop-product" href="'+
       HtmlAttr(Home+'&product='+HTTPEncode(Row[0]))+'">'+E(Row[1])+'</a></h2><p class="shop-price">'+E(Price)+'</p>';
     if ShopAmount(Row[4],'EUR',Unused,N) and (N<1) then Items:=Items+'<p>'+E(Words.Text('shop-sold-out','Sold out'))+'</p>';
     if Product<>'' then Items:=Items+'<p>'+E(Row[3])+'</p><div class="shop-product-description viewer">'+
@@ -12848,8 +12889,8 @@ begin
   if (CardId='') and (SelectedView='shop') and CanOpenSavedView('board-view-shop') then
   begin
     Found:=True;
-    if Query=nil then Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,''));
-    Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,Query.Values['product']));
+    if Query=nil then Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,'',''));
+    Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,Query.Values['product'],Query.Values['category']));
   end;
   ListsView := (SelectedView='lists') and CanOpenSavedView('board-view-lists');
   TableView := SelectedView = 'table';
@@ -22934,13 +22975,18 @@ const
 var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWLLanguage;
     Methods:TJSONData; OriginalMethods:string;
     Permission,Sql,Value,Body,Title,Back,Attrs:string; Rows:TWLRows; I,J:Integer; Wide:UnicodeString;
-  function SaleLists(Save:Boolean):Boolean;
-  var Lists:TWLRows; Item:TWLRow; Selected:TJSONArray; K:Integer; Id:string; Valid:Boolean;
+  function CatalogChoices(Save,Categories:Boolean):Boolean;
+  var Lists:TWLRows; Item:TWLRow; Selected:TJSONArray; K:Integer; Id,Key,Caption:string; Valid:Boolean;
   begin
     Result:=False;
+    Key:=IfThen(Categories,'categoryLabelIds','saleListIds');
     if Save and (Request.ContentFields.IndexOfName('catalogPresent')<0) and
-      (Request.ContentFields.IndexOfName('saleListIds')<0) then Exit(True);
-    Lists:=T.Db.Query('SELECT l.id,l.title,l.id IN (SELECT value FROM json_each(b.settings_json,''$.shopSettings.saleListIds'')) '+
+      (Request.ContentFields.IndexOfName(Key)<0) then Exit(True);
+    if Categories then
+      Lists:=T.Db.Query('SELECT l.id,COALESCE(NULLIF(l.name,''''),l.color),l.id IN '+
+        '(SELECT value FROM json_each(b.settings_json,''$.shopSettings.categoryLabelIds'')) '+
+        'FROM board_labels l JOIN boards b ON b.id=l.boardId WHERE l.boardId='+QuotedStr(P[1]))
+    else Lists:=T.Db.Query('SELECT l.id,l.title,l.id IN (SELECT value FROM json_each(b.settings_json,''$.shopSettings.saleListIds'')) '+
       'FROM lists l JOIN boards b ON b.id=l.boardId WHERE l.boardId='+QuotedStr(P[1])+
       ' AND l.archived=0 AND l.id<>COALESCE(json_extract(b.settings_json,''$.shopSettings.ordersListId''),'''') ORDER BY l.sort,l.id');
     if Save then
@@ -22948,7 +22994,7 @@ var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWL
       Selected:=TJSONArray.Create;
       try
         for K:=0 to Request.ContentFields.Count-1 do
-          if Request.ContentFields.Names[K]='saleListIds' then
+          if Request.ContentFields.Names[K]=Key then
           begin
             Id:=Request.ContentFields.ValueFromIndex[K];
             Valid:=False;
@@ -22956,13 +23002,15 @@ var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWL
             if not Valid then Exit;
             Selected.Add(Id);
           end;
-        Sql:=Sql+',''$.shopSettings.saleListIds'',json('+QuotedStr(Selected.AsJSON)+')';
+        Sql:=Sql+','+QuotedStr('$.shopSettings.'+Key)+',json('+QuotedStr(Selected.AsJSON)+')';
       finally Selected.Free; end;
     end
     else
     begin
-      Body:=Body+'<fieldset><legend>'+E(Words.Text('shop-sale-lists','Lists on sale'))+'</legend>';
-      for Item in Lists do Body:=Body+'<p><label><input type="checkbox" name="saleListIds" value="'+HtmlAttr(Item[0])+'"'+
+      if Categories then Caption:=Words.Text('shop-category-labels','Categories')
+      else Caption:=Words.Text('shop-sale-lists','Lists on sale');
+      Body:=Body+'<fieldset><legend>'+E(Caption)+'</legend>';
+      for Item in Lists do Body:=Body+'<p><label><input type="checkbox" name="'+Key+'" value="'+HtmlAttr(Item[0])+'"'+
         IfThen(Item[2]='1',' checked','')+'> '+E(Item[1])+'</label></p>';
       Body:=Body+'</fieldset>';
     end;
@@ -23100,7 +23148,7 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"invalid-reverse-charge"}'); Exit; end;
         Sql:=Sql+',''$.shopSettings.reverseCharge'',json('+QuotedStr(IfThen(Request.ContentFields.Values['reverseCharge']='1','true','false'))+')';
       end;
-      if not CatalogSettings(True) or not SaleLists(True) then
+      if not CatalogSettings(True) or not CatalogChoices(True,False) or not CatalogChoices(True,True) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-catalog"}'); Exit; end;
       if not AddTerm('paymentTermsDays','14',365,True) or not AddTerm('penaltyInterestPercent','0',100,False) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-terms"}'); Exit; end;
@@ -23144,7 +23192,8 @@ begin
       Body:='<main class="website-view"><h1>'+E(Title)+'</h1><a href="'+HtmlAttr(Back)+'">'+E(Rows[0][0])+'</a> · <a href="'+
         HtmlAttr(Back+'?view=shop')+'">'+E(Words.Text('board-view-shop','Shop'))+'</a><form method="post">';
       CatalogSettings(False);
-      SaleLists(False);
+      CatalogChoices(False,False);
+      CatalogChoices(False,True);
       Body:=Body+'<h2>'+E(Words.Text('billing-issuer','Invoicer'))+'</h2>';
       for I:=0 to High(Fields) do
       begin

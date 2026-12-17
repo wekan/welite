@@ -3389,5 +3389,7 @@
   "shop-empty": "Entek önüm ýok. Satuwdaky sanawda bahasy bolan kart önümdir.",
   "billing-currency": "Pul birligi",
   "shop-continue": "Söwdany dowam et",
-  "shop-sale-lists": "Satuwdaky sanawlar (hiç biri bellenmedik bolsa: Sargytlar sanawyndan başga ähli sanawlar)"
+  "shop-sale-lists": "Satuwdaky sanawlar (hiç biri bellenmedik bolsa: Sargytlar sanawyndan başga ähli sanawlar)",
+  "shop-category-labels": "Kategoriýa hökmünde görkezilýän bellikler (hiç biri bellenmedik bolsa: ähli bellikler)",
+  "shop-all-categories": "Ählisi"
 }

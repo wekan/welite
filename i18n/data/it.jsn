@@ -3389,5 +3389,7 @@
   "shop-empty": "Ancora nessun prodotto. Una scheda con un prezzo in una lista in vendita è un prodotto.",
   "billing-currency": "Valuta",
   "shop-continue": "Continua gli acquisti",
-  "shop-sale-lists": "Liste in vendita (nessuna selezionata: tutte le liste tranne la lista Ordini)"
+  "shop-sale-lists": "Liste in vendita (nessuna selezionata: tutte le liste tranne la lista Ordini)",
+  "shop-category-labels": "Etichette mostrate come categorie (nessuna selezionata: tutte le etichette)",
+  "shop-all-categories": "Tutti"
 }

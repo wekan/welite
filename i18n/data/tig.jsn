@@ -3389,5 +3389,7 @@
   "shop-empty": "ፍርያት ገና ኣለ። ወረቀት ካርድ ዋጋ ቦቱ እት ዝርዝር ሸያጥ ፍርያት ቱ።",
   "billing-currency": "ባጤራ",
   "shop-continue": "ሻምት ቀጽል",
-  "shop-sale-lists": "ዝርዝራት ሸያጥ (ሐቴ ኢተሐርየት: ኵሉ ዝርዝር ብዘይ ዝርዝር ትእዛዛት)"
+  "shop-sale-lists": "ዝርዝራት ሸያጥ (ሐቴ ኢተሐርየት: ኵሉ ዝርዝር ብዘይ ዝርዝር ትእዛዛት)",
+  "shop-category-labels": "እሻራት ክም ምድባት ለትርኤ (ሐቴ ኢተሐርየት: ኵሉ እሻራ)",
+  "shop-all-categories": "ኵሉ"
 }

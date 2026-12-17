@@ -3389,5 +3389,7 @@
   "shop-empty": "Nog geen producten. Een kaart met een prijs in een lijst in de verkoop is een product.",
   "billing-currency": "Valuta",
   "shop-continue": "Verder winkelen",
-  "shop-sale-lists": "Lijsten in de verkoop (niets aangevinkt: elke lijst behalve de lijst Bestellingen)"
+  "shop-sale-lists": "Lijsten in de verkoop (niets aangevinkt: elke lijst behalve de lijst Bestellingen)",
+  "shop-category-labels": "Labels getoond als categorieën (niets aangevinkt: elk label)",
+  "shop-all-categories": "Alle"
 }

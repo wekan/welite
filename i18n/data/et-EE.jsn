@@ -3389,5 +3389,7 @@
   "shop-empty": "Tooteid veel pole. Hinnaga kaart müügil olevas loetelus on toode.",
   "billing-currency": "Valuuta",
   "shop-continue": "Jätka ostlemist",
-  "shop-sale-lists": "Müügil olevad loetelud (ühtegi märkimata: kõik loetelud peale tellimuste loetelu)"
+  "shop-sale-lists": "Müügil olevad loetelud (ühtegi märkimata: kõik loetelud peale tellimuste loetelu)",
+  "shop-category-labels": "Kategooriatena näidatavad märgised (ühtegi märkimata: kõik märgised)",
+  "shop-all-categories": "Kõik"
 }

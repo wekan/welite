@@ -3412,5 +3412,7 @@
   "shop-empty": "Ha ho dihlahiswa hajwale. Karete e nang le theko lenaneng le rekiswang ke sehlahiswa.",
   "billing-currency": "Mofuta wa chelete",
   "shop-continue": "Tswela pele ho reka",
-  "shop-sale-lists": "Manane a rekiswang (ha ho le leng le kgethilweng: manane wohle ntle le lenane la Diodara)"
+  "shop-sale-lists": "Manane a rekiswang (ha ho le leng le kgethilweng: manane wohle ntle le lenane la Diodara)",
+  "shop-category-labels": "Dileibole tse bontshwang e le mefuta (ha ho le leng le kgethilweng: dileibole tsohle)",
+  "shop-all-categories": "Tsohle"
 }

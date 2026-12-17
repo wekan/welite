@@ -3389,5 +3389,7 @@
   "shop-empty": "Nta bicuruzwa birahari. Ikarita ifite igiciro iri ku rutonde rugurishwa ni igicuruzwa.",
   "billing-currency": "Ifaranga",
   "shop-continue": "Komeza guhaha",
-  "shop-sale-lists": "Intonde zigurishwa (nta na rumwe rwatoranyijwe: intonde zose uretse urutonde rwa Komande)"
+  "shop-sale-lists": "Intonde zigurishwa (nta na rumwe rwatoranyijwe: intonde zose uretse urutonde rwa Komande)",
+  "shop-category-labels": "Ibirango byerekanwa nk'ibyiciro (nta na kimwe cyatoranyijwe: ibirango byose)",
+  "shop-all-categories": "Byose"
 }

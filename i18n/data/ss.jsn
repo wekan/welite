@@ -3389,5 +3389,7 @@
   "shop-empty": "Kute tintfo letitsengiswako okwamanje. Likhadi lelinentsengo eluhlwini lolutsengiswako yintfo letsengiswako.",
   "billing-currency": "Luhlobo lwemali",
   "shop-continue": "Chubeka utsenga",
-  "shop-sale-lists": "Tinhla letitsengiswako (kute lokhetsiwe: tinhla tonkhe ngaphandle kwalohla lwema-Oda)"
+  "shop-sale-lists": "Tinhla letitsengiswako (kute lokhetsiwe: tinhla tonkhe ngaphandle kwalohla lwema-Oda)",
+  "shop-category-labels": "Emalebula lavetwa njengemihlobo (kute lokhetsiwe: onkhe emalebula)",
+  "shop-all-categories": "Konkhe"
 }

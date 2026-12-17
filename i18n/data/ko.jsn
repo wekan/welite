@@ -3389,5 +3389,7 @@
   "shop-empty": "아직 상품이 없습니다. 판매 목록에 있는 가격이 있는 카드가 상품입니다.",
   "billing-currency": "통화",
   "shop-continue": "계속 쇼핑하기",
-  "shop-sale-lists": "판매 목록 (선택 없음: 주문 목록을 제외한 모든 목록)"
+  "shop-sale-lists": "판매 목록 (선택 없음: 주문 목록을 제외한 모든 목록)",
+  "shop-category-labels": "카테고리로 표시할 라벨 (선택 없음: 모든 라벨)",
+  "shop-all-categories": "전체"
 }

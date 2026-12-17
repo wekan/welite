@@ -3389,5 +3389,7 @@
   "shop-empty": "Tavaroid ei ole völ. Kart, kudamal om hind mändas olijas lugetišes, om tavar.",
   "billing-currency": "Valüt",
   "shop-continue": "Jatkta ostand",
-  "shop-sale-lists": "Mändas olijad lugetišed (ei ole valitud nimidä: kaik lugetišed paiči Zakazad-lugetišt)"
+  "shop-sale-lists": "Mändas olijad lugetišed (ei ole valitud nimidä: kaik lugetišed paiči Zakazad-lugetišt)",
+  "shop-category-labels": "Znamad, kudambad ozutadas kut kategorijad (ei ole valitud nimidä: kaik znamad)",
+  "shop-all-categories": "Kaik"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "A ku si va na swilo. Khadi leri nga na nxavo eka nxaxamelo lowu xavisiwaka i xilo xa ku xavisiwa.",
   "billing-currency": "Muxaka wa mali",
   "shop-continue": "Yisa emahlweni u xava",
-  "shop-sale-lists": "Minxaxamelo leyi xavisiwaka (loko ku nga hlawuriwanga nchumu: nxaxamelo wun'wana na wun'wana handle ka nxaxamelo wa Tioda)"
+  "shop-sale-lists": "Minxaxamelo leyi xavisiwaka (loko ku nga hlawuriwanga nchumu: nxaxamelo wun'wana na wun'wana handle ka nxaxamelo wa Tioda)",
+  "shop-category-labels": "Swikombiso leswi kombisiwaka tanihi mixaka (loko ku nga hlawuriwanga nchumu: xikombiso xin'wana na xin'wana)",
+  "shop-all-categories": "Hinkwaswo"
 }

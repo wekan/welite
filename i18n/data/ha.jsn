@@ -3389,5 +3389,7 @@
   "shop-empty": "Babu kayayyaki tukuna. Kati mai farashi a jerin sayarwa shi ne kaya.",
   "billing-currency": "Kuɗin ƙasa",
   "shop-continue": "Ci gaba da siyayya",
-  "shop-sale-lists": "Jerin abubuwa na sayarwa (babu zaɓi: kowane jeri banda jerin Odoji)"
+  "shop-sale-lists": "Jerin abubuwa na sayarwa (babu zaɓi: kowane jeri banda jerin Odoji)",
+  "shop-category-labels": "Alamomin da ake nunawa a matsayin rukunai (babu zaɓi: kowace alama)",
+  "shop-all-categories": "Duka"
 }

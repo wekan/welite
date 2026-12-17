@@ -3389,5 +3389,7 @@
   "shop-empty": "Nu aɖeke meli haɖe o. Agbalẽvi si asi le dzi le xexlẽdzesi si dzi wodzra nu le me la nye nu si wodzrana.",
   "billing-currency": "Gaƒomevi",
   "shop-continue": "Yi edzi le nuƒleƒle me",
-  "shop-sale-lists": "Xexlẽdzesi siwo dzi wodzra nu le (naneke medzesi o: xexlẽdzesiwo katã negbe Nubiabiawo ƒe xexlẽdzesi)"
+  "shop-sale-lists": "Xexlẽdzesi siwo dzi wodzra nu le (naneke medzesi o: xexlẽdzesiwo katã negbe Nubiabiawo ƒe xexlẽdzesi)",
+  "shop-category-labels": "Dzesi siwo woɖe fia abe hatsotsowo ene (naneke medzesi o: dzesiwo katã)",
+  "shop-all-categories": "Katã"
 }

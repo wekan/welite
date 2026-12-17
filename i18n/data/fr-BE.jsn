@@ -3389,5 +3389,7 @@
   "shop-empty": "Aucun produit pour l'instant. Une carte avec un prix dans une liste en vente est un produit.",
   "billing-currency": "Devise",
   "shop-continue": "Continuer mes achats",
-  "shop-sale-lists": "Listes en vente (aucune cochée : toutes les listes sauf la liste Commandes)"
+  "shop-sale-lists": "Listes en vente (aucune cochée : toutes les listes sauf la liste Commandes)",
+  "shop-category-labels": "Étiquettes affichées comme catégories (aucune cochée : toutes les étiquettes)",
+  "shop-all-categories": "Toutes"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "Kāore anō he hua. He hua te kāri he utu tōna kei tētahi rārangi e hokona ana.",
   "billing-currency": "Moni ā-motu",
   "shop-continue": "Haere tonu te hoko",
-  "shop-sale-lists": "Ngā rārangi e hokona ana (kāore he tohu: ia rārangi engari te rārangi Ngā Ota)"
+  "shop-sale-lists": "Ngā rārangi e hokona ana (kāore he tohu: ia rārangi engari te rārangi Ngā Ota)",
+  "shop-category-labels": "Ngā tapanga e whakaaturia ana hei kāwai (kāore he tohu: ia tapanga)",
+  "shop-all-categories": "Katoa"
 }

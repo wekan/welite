@@ -3389,5 +3389,7 @@
   "shop-empty": "尚無商品。銷售中清單裡有價格的卡片就是商品。",
   "billing-currency": "貨幣",
   "shop-continue": "繼續購物",
-  "shop-sale-lists": "銷售中的清單（未勾選任何項目：除「訂單」清單外的所有清單）"
+  "shop-sale-lists": "銷售中的清單（未勾選任何項目：除「訂單」清單外的所有清單）",
+  "shop-category-labels": "顯示為分類的標籤（未勾選任何項目：所有標籤）",
+  "shop-all-categories": "全部"
 }

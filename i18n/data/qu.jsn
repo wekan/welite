@@ -3389,5 +3389,7 @@
   "shop-empty": "Manaraq rantinakuna kanchu. Rantinapaq sutisuyupi chaniyuq kartaqa huk rantinam.",
   "billing-currency": "Qullqi laya",
   "shop-continue": "Rantillaytaraq",
-  "shop-sale-lists": "Rantinapaq sutisuyukuna (mana akllasqachu: llapan sutisuyukuna, Mañakuykuna sutisuyullamanta)"
+  "shop-sale-lists": "Rantinapaq sutisuyukuna (mana akllasqachu: llapan sutisuyukuna, Mañakuykuna sutisuyullamanta)",
+  "shop-category-labels": "Laya hina rikuchisqa unanchakuna (mana akllasqachu: llapan unanchakuna)",
+  "shop-all-categories": "Llapan"
 }

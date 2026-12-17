@@ -3389,5 +3389,7 @@
   "shop-empty": "Dochmey tu'lu'be'. ngevlu'bogh tetlh Daq 'echletHom'e' Huch ghajbogh Doch'e' ghaH.",
   "billing-currency": "Huch Segh",
   "shop-continue": "je'meH yIruch",
-  "shop-sale-lists": "ngevlu'bogh tetlhmey (pagh wIvlu'chugh: Hoch tetlh, ra'mey tetlh 'oHbe'bogh)"
+  "shop-sale-lists": "ngevlu'bogh tetlhmey (pagh wIvlu'chugh: Hoch tetlh, ra'mey tetlh 'oHbe'bogh)",
+  "shop-category-labels": "Segh rur 'anglu'bogh permey (pagh wIvlu'chugh: Hoch per)",
+  "shop-all-categories": "Hoch"
 }

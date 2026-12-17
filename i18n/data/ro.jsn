@@ -3389,5 +3389,7 @@
   "shop-empty": "Încă nu există produse. Un card cu preț într-o listă de vânzare este un produs.",
   "billing-currency": "Monedă",
   "shop-continue": "Continuă cumpărăturile",
-  "shop-sale-lists": "Liste de vânzare (niciuna bifată: toate listele, cu excepția listei Comenzi)"
+  "shop-sale-lists": "Liste de vânzare (niciuna bifată: toate listele, cu excepția listei Comenzi)",
+  "shop-category-labels": "Etichete afișate ca categorii (niciuna bifată: toate etichetele)",
+  "shop-all-categories": "Toate"
 }

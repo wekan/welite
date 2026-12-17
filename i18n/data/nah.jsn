@@ -3389,5 +3389,7 @@
   "shop-empty": "Ayamo onca tlamantli. Ce amatlapalli ica ipatiyo ipan ce tocatlahtolli tlanamacoh ce tlamantli.",
   "billing-currency": "Tomin tlamantli",
   "shop-continue": "Xiquitoca tlacohualiztli",
-  "shop-sale-lists": "Tocatlahtoltin tlanamacoh (ahtle tlamachiyotilli: mochi tocatlahtolli zan ahmo in tocatlahtolli Tlaihtlaniliztin)"
+  "shop-sale-lists": "Tocatlahtoltin tlanamacoh (ahtle tlamachiyotilli: mochi tocatlahtolli zan ahmo in tocatlahtolli Tlaihtlaniliztin)",
+  "shop-category-labels": "Machiotl monextia quen neneuhcayotl (ahtle tlamachiyotilli: mochi machiotl)",
+  "shop-all-categories": "Mochi"
 }

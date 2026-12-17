@@ -3389,5 +3389,7 @@
   "shop-empty": "Zatiaľ žiadne produkty. Karta s cenou v zozname na predaj je produkt.",
   "billing-currency": "Mena",
   "shop-continue": "Pokračovať v nákupe",
-  "shop-sale-lists": "Zoznamy na predaj (nič nezaškrtnuté: všetky zoznamy okrem zoznamu Objednávky)"
+  "shop-sale-lists": "Zoznamy na predaj (nič nezaškrtnuté: všetky zoznamy okrem zoznamu Objednávky)",
+  "shop-category-labels": "Štítky zobrazené ako kategórie (nič nezaškrtnuté: všetky štítky)",
+  "shop-all-categories": "Všetko"
 }

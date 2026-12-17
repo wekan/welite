@@ -3389,5 +3389,7 @@
   "shop-empty": "Brak produktów. Karta z ceną na liście w sprzedaży jest produktem.",
   "billing-currency": "Waluta",
   "shop-continue": "Kontynuuj zakupy",
-  "shop-sale-lists": "Listy w sprzedaży (nic nie zaznaczono: każda lista oprócz listy Zamówienia)"
+  "shop-sale-lists": "Listy w sprzedaży (nic nie zaznaczono: każda lista oprócz listy Zamówienia)",
+  "shop-category-labels": "Etykiety wyświetlane jako kategorie (nic nie zaznaczono: każda etykieta)",
+  "shop-all-categories": "Wszystkie"
 }

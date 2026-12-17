@@ -3389,5 +3389,7 @@
   "shop-empty": "Ei vielä tuotteita. Myynnissä olevan listan kortti, jolla on hinta, on tuote.",
   "billing-currency": "Valuutta",
   "shop-continue": "Jatka ostoksia",
-  "shop-sale-lists": "Myynnissä olevat listat (ei yhtään valittuna: kaikki listat paitsi Tilaukset-lista)"
+  "shop-sale-lists": "Myynnissä olevat listat (ei yhtään valittuna: kaikki listat paitsi Tilaukset-lista)",
+  "shop-category-labels": "Tuoteryhminä näytettävät nimilaput (ei yhtään valittuna: kaikki nimilaput)",
+  "shop-all-categories": "Kaikki"
 }

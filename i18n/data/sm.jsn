@@ -3389,5 +3389,7 @@
   "shop-empty": "E leai ni oloa i le taimi nei. O se pepa e iai lona tau i se lisi o loo faatau atu o se oloa.",
   "billing-currency": "Tupe",
   "shop-continue": "Faaauau le faatau",
-  "shop-sale-lists": "Lisi o loo faatau atu (leai se mea ua filifilia: o lisi uma vagana le lisi o Oka)"
+  "shop-sale-lists": "Lisi o loo faatau atu (leai se mea ua filifilia: o lisi uma vagana le lisi o Oka)",
+  "shop-category-labels": "Igoa faailoga e faaali o ni vaega (leai se mea ua filifilia: o igoa faailoga uma)",
+  "shop-all-categories": "Mea uma"
 }

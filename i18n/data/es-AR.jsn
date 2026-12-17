@@ -3389,5 +3389,7 @@
   "shop-empty": "Todavía no hay productos. Una tarjeta con precio en una lista en venta es un producto.",
   "billing-currency": "Moneda",
   "shop-continue": "Seguir comprando",
-  "shop-sale-lists": "Listas en venta (ninguna marcada: todas las listas excepto la lista Pedidos)"
+  "shop-sale-lists": "Listas en venta (ninguna marcada: todas las listas excepto la lista Pedidos)",
+  "shop-category-labels": "Etiquetas mostradas como categorías (ninguna marcada: todas las etiquetas)",
+  "shop-all-categories": "Todas"
 }

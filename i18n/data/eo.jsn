@@ -3389,5 +3389,7 @@
   "shop-empty": "Ankoraŭ neniuj produktoj. Karto kun prezo en vendata listo estas produkto.",
   "billing-currency": "Valuto",
   "shop-continue": "Daŭrigi aĉetadon",
-  "shop-sale-lists": "Listoj por vendo (neniu markita: ĉiuj listoj krom la listo Mendoj)"
+  "shop-sale-lists": "Listoj por vendo (neniu markita: ĉiuj listoj krom la listo Mendoj)",
+  "shop-category-labels": "Etikedoj montrataj kiel kategorioj (neniu markita: ĉiuj etikedoj)",
+  "shop-all-categories": "Ĉiuj"
 }

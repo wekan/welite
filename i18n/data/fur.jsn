@@ -3389,5 +3389,7 @@
   "shop-empty": "Ancjemò nissun prodot. Une cjarte cuntun presit intune liste in vendite e je un prodot.",
   "billing-currency": "Monede",
   "shop-continue": "Continue a comprâ",
-  "shop-sale-lists": "Listis in vendite (nissune segnade: dutis lis listis fûr che la liste Ordins)"
+  "shop-sale-lists": "Listis in vendite (nissune segnade: dutis lis listis fûr che la liste Ordins)",
+  "shop-category-labels": "Etichetis mostradis come categoriis (nissune segnade: dutis lis etichetis)",
+  "shop-all-categories": "Dutis"
 }

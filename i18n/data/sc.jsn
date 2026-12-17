@@ -3389,5 +3389,7 @@
   "shop-empty": "Galu nissunu produtu. Una carta cun unu prètziu in una lista in bèndida est unu produtu.",
   "billing-currency": "Muneda",
   "shop-continue": "Sighi a comporare",
-  "shop-sale-lists": "Listas in bèndida (peruna seletzionada: totu sas listas francu sa lista Òrdines)"
+  "shop-sale-lists": "Listas in bèndida (peruna seletzionada: totu sas listas francu sa lista Òrdines)",
+  "shop-category-labels": "Etichetas ammustradas comente categorias (peruna seletzionada: totu sas etichetas)",
+  "shop-all-categories": "Totus"
 }

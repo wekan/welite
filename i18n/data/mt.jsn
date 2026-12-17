@@ -3389,5 +3389,7 @@
   "shop-empty": "Għad m'hemmx prodotti. Karta bi prezz f'lista għall-bejgħ hija prodott.",
   "billing-currency": "Munita",
   "shop-continue": "Kompli x-xiri",
-  "shop-sale-lists": "Listi għall-bejgħ (xejn immarkat: kull lista ħlief il-lista tal-Ordnijiet)"
+  "shop-sale-lists": "Listi għall-bejgħ (xejn immarkat: kull lista ħlief il-lista tal-Ordnijiet)",
+  "shop-category-labels": "Tikketti murija bħala kategoriji (xejn immarkat: kull tikketta)",
+  "shop-all-categories": "Kollha"
 }

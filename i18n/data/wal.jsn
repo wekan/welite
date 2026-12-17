@@ -3389,5 +3389,7 @@
   "shop-empty": "Miishshay ha'i baawa. Bayzzettiya mazgabaa giddon waagay de'iya kaardiyaa miishsha.",
   "billing-currency": "Miishsha dumaa",
   "shop-continue": "Shammiyoogaa jaala",
-  "shop-sale-lists": "Bayzzettiya mazgabata (dooretti baynnaba: Ajajuwaa mazgabaappe attin mazgabaa ubbaa)"
+  "shop-sale-lists": "Bayzzettiya mazgabata (dooretti baynnaba: Ajajuwaa mazgabaappe attin mazgabaa ubbaa)",
+  "shop-category-labels": "Shaahuwa mala bettiya malaatata (dooretti baynnaba: malaataa ubbaa)",
+  "shop-all-categories": "Ubbaa"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "Wala pang produkto. Ang kard na may presyo sa isang listahang ibinebenta ay isang produkto.",
   "billing-currency": "Salapi",
   "shop-continue": "Magpatuloy sa pamimili",
-  "shop-sale-lists": "Mga listahang ibinebenta (kapag walang naka-tsek: lahat ng listahan maliban sa listahan ng Mga Order)"
+  "shop-sale-lists": "Mga listahang ibinebenta (kapag walang naka-tsek: lahat ng listahan maliban sa listahan ng Mga Order)",
+  "shop-category-labels": "Mga etiketang ipinapakita bilang kategorya (kapag walang naka-tsek: lahat ng etiketa)",
+  "shop-all-categories": "Lahat"
 }

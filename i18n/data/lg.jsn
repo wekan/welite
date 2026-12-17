@@ -3389,5 +3389,7 @@
   "shop-empty": "Tewannaba kubaawo bintu. Kaadi erina ebbeeyi mu lukalala oluli ku katale kye kintu.",
   "billing-currency": "Ensimbi",
   "shop-continue": "Weeyongere okugula",
-  "shop-sale-lists": "Enkalala eziri ku katale (tewali erondeddwa: buli lukalala okuggyako olukalala lwa Oda)"
+  "shop-sale-lists": "Enkalala eziri ku katale (tewali erondeddwa: buli lukalala okuggyako olukalala lwa Oda)",
+  "shop-category-labels": "Obubonero obulagibwa ng'ebika (tewali bulondeddwa: buli kabonero)",
+  "shop-all-categories": "Byonna"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "Ongar vørur enn. Eitt kort við prísi í einum lista til sølu er ein vøra.",
   "billing-currency": "Gjaldoyra",
   "shop-continue": "Halt fram at keypa",
-  "shop-sale-lists": "Listar til sølu (eingin krossaður: allir listar uttan listan Bíleggingar)"
+  "shop-sale-lists": "Listar til sølu (eingin krossaður: allir listar uttan listan Bíleggingar)",
+  "shop-category-labels": "Merki víst sum bólkar (eingin krossaður: øll merki)",
+  "shop-all-categories": "Øll"
 }

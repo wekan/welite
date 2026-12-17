@@ -3389,5 +3389,7 @@
   "shop-empty": "Ciamò degügn prodoc. Na ciarta cun n pretl te na lista en venüda é n prodot.",
   "billing-currency": "Valuta",
   "shop-continue": "Inant a cumprè",
-  "shop-sale-lists": "Listes en venüda (degöna sorantada: vignü lista fora che la lista Ordinaziuns)"
+  "shop-sale-lists": "Listes en venüda (degöna sorantada: vignü lista fora che la lista Ordinaziuns)",
+  "shop-category-labels": "Etichetes mostrades sciöche categories (degöna sorantada: vignü etiketa)",
+  "shop-all-categories": "Dut"
 }

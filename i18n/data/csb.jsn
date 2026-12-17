@@ -3389,5 +3389,7 @@
   "shop-empty": "Nie dzys produktów. Kôrta z cëną w lësce na przedôwk je produktã.",
   "billing-currency": "Waluta",
   "shop-continue": "Kùpùjë dali",
-  "shop-sale-lists": "Lëstë na przedôwk (żódnô nié zaznaczonô: wszëtczé lëstë òkróm lëstë Zamówienia)"
+  "shop-sale-lists": "Lëstë na przedôwk (żódnô nié zaznaczonô: wszëtczé lëstë òkróm lëstë Zamówienia)",
+  "shop-category-labels": "Etikétë pòkazywóné jakno kategòrie (żódnô nié zaznaczonô: wszëtczé etikétë)",
+  "shop-all-categories": "Wszëtkò"
 }

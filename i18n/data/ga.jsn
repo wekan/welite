@@ -3389,5 +3389,7 @@
   "shop-empty": "Níl aon táirgí fós. Is táirge é cárta a bhfuil praghas air i liosta ar díol.",
   "billing-currency": "Airgeadra",
   "shop-continue": "Lean ort ag siopadóireacht",
-  "shop-sale-lists": "Liostaí ar díol (gan aon cheann ticeáilte: gach liosta ach an liosta Orduithe)"
+  "shop-sale-lists": "Liostaí ar díol (gan aon cheann ticeáilte: gach liosta ach an liosta Orduithe)",
+  "shop-category-labels": "Lipéid a thaispeántar mar chatagóirí (gan aon cheann ticeáilte: gach lipéad)",
+  "shop-all-categories": "Gach ceann"
 }

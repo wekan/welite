@@ -3389,5 +3389,7 @@
   "shop-empty": "Ndaipóri gueteri mba'e ojeváva. Kuatia'i oguerekóva repy ysaja oñemuvápe ha'e mba'e ojeváva.",
   "billing-currency": "Viru",
   "shop-continue": "Ejogua jey",
-  "shop-sale-lists": "Ysaja oñemuva (ni peteĩ ndojeiporavói: opaite ysaja ndaha'éiramo ysaja Jejerurekuéra)"
+  "shop-sale-lists": "Ysaja oñemuva (ni peteĩ ndojeiporavói: opaite ysaja ndaha'éiramo ysaja Jejerurekuéra)",
+  "shop-category-labels": "Techaukaha ojehechaukáva mba'e ñemboja'o ramo (ni peteĩ ndojeiporavói: opaite techaukaha)",
+  "shop-all-categories": "Opavave"
 }

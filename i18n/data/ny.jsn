@@ -3389,5 +3389,7 @@
   "shop-empty": "Palibe zinthu pano. Khadi lokhala ndi mtengo mu mndandanda wogulitsa ndi chinthu.",
   "billing-currency": "Mtundu wa ndalama",
   "shop-continue": "Pitirizani kugula",
-  "shop-sale-lists": "Mindandanda yogulitsa (palibe yosankhidwa: mndandanda uliwonse kupatula mndandanda wa Ma oda)"
+  "shop-sale-lists": "Mindandanda yogulitsa (palibe yosankhidwa: mndandanda uliwonse kupatula mndandanda wa Ma oda)",
+  "shop-category-labels": "Zilembo zowonetsedwa ngati magulu (palibe chosankhidwa: chilembo chilichonse)",
+  "shop-all-categories": "Zonse"
 }

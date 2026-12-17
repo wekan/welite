@@ -3389,5 +3389,7 @@
   "shop-empty": "Prodäds nonik nog. Kad labü suäm in lised pöselöl binon prodäd.",
   "billing-currency": "Monasot",
   "shop-continue": "Fövön remami",
-  "shop-sale-lists": "Liseds pöselöl (nonik pevälöl: lised alik pläo lised: Bonedams)"
+  "shop-sale-lists": "Liseds pöselöl (nonik pevälöl: lised alik pläo lised: Bonedams)",
+  "shop-category-labels": "Ninädapenäds pajonöl as klads (nonik pevälöl: ninädapenäd alik)",
+  "shop-all-categories": "Valik"
 }

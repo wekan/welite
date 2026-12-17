@@ -3389,5 +3389,7 @@
   "shop-empty": "Ende nuk ka produkte. Një kartë me çmim në një listë në shitje është produkt.",
   "billing-currency": "Monedha",
   "shop-continue": "Vazhdo blerjet",
-  "shop-sale-lists": "Listat në shitje (asnjë e shënuar: të gjitha listat përveç listës Porositë)"
+  "shop-sale-lists": "Listat në shitje (asnjë e shënuar: të gjitha listat përveç listës Porositë)",
+  "shop-category-labels": "Etiketat që shfaqen si kategori (asnjë e shënuar: të gjitha etiketat)",
+  "shop-all-categories": "Të gjitha"
 }

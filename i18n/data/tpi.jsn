@@ -3389,5 +3389,7 @@
   "shop-empty": "I no gat samting yet. Kat i gat pe long lis bilong salim em i wanpela samting bilong salim.",
   "billing-currency": "Kain mani",
   "shop-continue": "Baim moa",
-  "shop-sale-lists": "Ol lis bilong salim (sapos i no makim wanpela: olgeta lis tasol i no lis bilong Ol Oda)"
+  "shop-sale-lists": "Ol lis bilong salim (sapos i no makim wanpela: olgeta lis tasol i no lis bilong Ol Oda)",
+  "shop-category-labels": "Ol mak i soim olsem ol kain (sapos i no makim wanpela: olgeta mak)",
+  "shop-all-categories": "Olgeta"
 }

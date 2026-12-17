@@ -3389,5 +3389,7 @@
   "shop-empty": "Amul marsandiis ba tey. Karta bu am njëg ci lim bu ñuy jaay ab marsandiis la.",
   "billing-currency": "Xeetu xaalis",
   "shop-continue": "Wéyal jënd",
-  "shop-sale-lists": "Lim yi ñuy jaay (dara tànnul: lim yépp lu dul limu Ndigal yi)"
+  "shop-sale-lists": "Lim yi ñuy jaay (dara tànnul: lim yépp lu dul limu Ndigal yi)",
+  "shop-category-labels": "Etiket yi ñuy wone ni xeet (dara tànnul: etiket yépp)",
+  "shop-all-categories": "Yépp"
 }

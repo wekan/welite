@@ -3389,5 +3389,7 @@
   "shop-empty": "Inga produkter än. Ett kort med ett pris i en lista till salu är en produkt.",
   "billing-currency": "Valuta",
   "shop-continue": "Fortsätt handla",
-  "shop-sale-lists": "Listor till salu (ingen markerad: alla listor utom listan Beställningar)"
+  "shop-sale-lists": "Listor till salu (ingen markerad: alla listor utom listan Beställningar)",
+  "shop-category-labels": "Etiketter som visas som kategorier (ingen markerad: alla etiketter)",
+  "shop-all-categories": "Alla"
 }

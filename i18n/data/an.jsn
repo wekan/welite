@@ -3389,5 +3389,7 @@
   "shop-empty": "Encara no i hai productos. Una tarcheta con un precio en una lista en venta ye un producto.",
   "billing-currency": "Moneda",
   "shop-continue": "Continar comprando",
-  "shop-sale-lists": "Listas en venta (garra marcada: todas as listas fueras d'a lista de Comandas)"
+  "shop-sale-lists": "Listas en venta (garra marcada: todas as listas fueras d'a lista de Comandas)",
+  "shop-category-labels": "Etiquetas amostradas como categorías (garra marcada: todas as etiquetas)",
+  "shop-all-categories": "Totz"
 }

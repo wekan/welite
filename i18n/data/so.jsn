@@ -3389,5 +3389,7 @@
   "shop-empty": "Weli alaab ma jirto. Kaar qiimo leh oo ku jira liis iib ah waa alaab.",
   "billing-currency": "Lacagta",
   "shop-continue": "Sii wad iibsashada",
-  "shop-sale-lists": "Liisaska iibka ah (midna lama calaamadin: dhammaan liisaska marka laga reebo liiska Dalabaadka)"
+  "shop-sale-lists": "Liisaska iibka ah (midna lama calaamadin: dhammaan liisaska marka laga reebo liiska Dalabaadka)",
+  "shop-category-labels": "Calaamadaha loo muujiyo qaybo ahaan (midna lama calaamadin: dhammaan calaamadaha)",
+  "shop-all-categories": "Dhammaan"
 }

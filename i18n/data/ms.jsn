@@ -3389,5 +3389,7 @@
   "shop-empty": "Belum ada produk. Kad yang mempunyai harga dalam senarai untuk dijual ialah produk.",
   "billing-currency": "Mata wang",
   "shop-continue": "Teruskan membeli-belah",
-  "shop-sale-lists": "Senarai untuk dijual (tiada yang ditanda: setiap senarai kecuali senarai Pesanan)"
+  "shop-sale-lists": "Senarai untuk dijual (tiada yang ditanda: setiap senarai kecuali senarai Pesanan)",
+  "shop-category-labels": "Label yang dipaparkan sebagai kategori (tiada yang ditanda: setiap label)",
+  "shop-all-categories": "Semua"
 }

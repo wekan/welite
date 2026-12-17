@@ -3389,5 +3389,7 @@
   "shop-empty": "Entá nun hai productos. Una tarxeta con preciu nuna llista en venta ye un productu.",
   "billing-currency": "Moneda",
   "shop-continue": "Siguir mercando",
-  "shop-sale-lists": "Llistes en venta (nenguna marcada: toles llistes sacante la llista de Pidíos)"
+  "shop-sale-lists": "Llistes en venta (nenguna marcada: toles llistes sacante la llista de Pidíos)",
+  "shop-category-labels": "Etiquetes amosaes como categoríes (nenguna marcada: toles etiquetes)",
+  "shop-all-categories": "Too"
 }

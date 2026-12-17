@@ -3389,5 +3389,7 @@
   "shop-empty": "Anc nagins products. Ina carta cun in pretsch en ina glista en vendita è in product.",
   "billing-currency": "Valuta",
   "shop-continue": "Cuntinuar a cumprar",
-  "shop-sale-lists": "Glistas en vendita (nagina tschernida: tut las glistas danor la glista Empustaziuns)"
+  "shop-sale-lists": "Glistas en vendita (nagina tschernida: tut las glistas danor la glista Empustaziuns)",
+  "shop-category-labels": "Etichettas mussadas sco categorias (nagina tschernida: tut las etichettas)",
+  "shop-all-categories": "Tut"
 }

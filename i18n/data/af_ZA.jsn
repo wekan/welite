@@ -3389,5 +3389,7 @@
   "shop-empty": "Nog geen produkte nie. 'n Kaart met 'n prys in 'n lys te koop is 'n produk.",
   "billing-currency": "Geldeenheid",
   "shop-continue": "Gaan voort met inkopies",
-  "shop-sale-lists": "Lyste te koop (niks gemerk nie: elke lys behalwe die Bestellings-lys)"
+  "shop-sale-lists": "Lyste te koop (niks gemerk nie: elke lys behalwe die Bestellings-lys)",
+  "shop-category-labels": "Etikette wat as kategorieë gewys word (niks gemerk nie: elke etiket)",
+  "shop-all-categories": "Alles"
 }

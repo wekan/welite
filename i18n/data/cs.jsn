@@ -3389,5 +3389,7 @@
   "shop-empty": "Zatím žádné produkty. Karta s cenou ve sloupci v prodeji je produkt.",
   "billing-currency": "Měna",
   "shop-continue": "Pokračovat v nákupu",
-  "shop-sale-lists": "Sloupce v prodeji (nic nezaškrtnuto: všechny sloupce kromě sloupce Objednávky)"
+  "shop-sale-lists": "Sloupce v prodeji (nic nezaškrtnuto: všechny sloupce kromě sloupce Objednávky)",
+  "shop-category-labels": "Štítky zobrazené jako kategorie (nic nezaškrtnuto: všechny štítky)",
+  "shop-all-categories": "Vše"
 }

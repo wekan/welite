@@ -3389,5 +3389,7 @@
   "shop-empty": "Poko gen pwodwi. Yon kat ki gen yon pri nan yon lis k ap vann se yon pwodwi.",
   "billing-currency": "Lajan",
   "shop-continue": "Kontinye fè makèt",
-  "shop-sale-lists": "Lis yo k ap vann (pa gen anyen ki make: tout lis eksepte lis Kòmand yo)"
+  "shop-sale-lists": "Lis yo k ap vann (pa gen anyen ki make: tout lis eksepte lis Kòmand yo)",
+  "shop-category-labels": "Etikèt yo montre kòm kategori (pa gen anyen ki make: tout etikèt)",
+  "shop-all-categories": "Tout"
 }

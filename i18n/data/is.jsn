@@ -3389,5 +3389,7 @@
   "shop-empty": "Engar vörur enn. Spjald með verði í lista í sölu er vara.",
   "billing-currency": "Gjaldmiðill",
   "shop-continue": "Halda áfram að versla",
-  "shop-sale-lists": "Listar í sölu (ekkert hakað: allir listar nema pantanalistinn)"
+  "shop-sale-lists": "Listar í sölu (ekkert hakað: allir listar nema pantanalistinn)",
+  "shop-category-labels": "Merki sýnd sem flokkar (ekkert hakað: öll merki)",
+  "shop-all-categories": "Allt"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "Gnancora prodoti. Na scheda co un prezo inte na lista in vendita ła xe un prodoto.",
   "billing-currency": "Moneda",
   "shop-continue": "Continua a far spesa",
-  "shop-sale-lists": "Liste in vendita (gnissuna segnà: tute łe liste fora che ła lista Ordini)"
+  "shop-sale-lists": "Liste in vendita (gnissuna segnà: tute łe liste fora che ła lista Ordini)",
+  "shop-category-labels": "Etichete mostrà come categorie (gnissuna segnà: tute łe etichete)",
+  "shop-all-categories": "Tuti"
 }

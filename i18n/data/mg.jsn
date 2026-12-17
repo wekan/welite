@@ -3389,5 +3389,7 @@
   "shop-empty": "Mbola tsy misy vokatra. Karatra misy vidiny ao amin'ny lisitra amidy dia vokatra.",
   "billing-currency": "Vola ampiasaina",
   "shop-continue": "Tohizo ny fividianana",
-  "shop-sale-lists": "Lisitra amidy (tsy misy voamarika: ny lisitra rehetra afa-tsy ny lisitra Kaomandy)"
+  "shop-sale-lists": "Lisitra amidy (tsy misy voamarika: ny lisitra rehetra afa-tsy ny lisitra Kaomandy)",
+  "shop-category-labels": "Marika aseho ho sokajy (tsy misy voamarika: ny marika rehetra)",
+  "shop-all-categories": "Rehetra"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "Ayikabikho imikhiqizo. Ikhadi elinentengo ohlwini oludayiswayo ngumkhiqizo.",
   "billing-currency": "Uhlobo lwemali",
   "shop-continue": "Qhubeka uthenga",
-  "shop-sale-lists": "Uhlu oludayiswayo (akukho okukhethiwe: lonke uhlu ngaphandle kohlu lwama-Oda)"
+  "shop-sale-lists": "Uhlu oludayiswayo (akukho okukhethiwe: lonke uhlu ngaphandle kohlu lwama-Oda)",
+  "shop-category-labels": "Amalebula aboniswa njengezigaba (akukho okukhethiwe: wonke amalebula)",
+  "shop-all-categories": "Konke"
 }

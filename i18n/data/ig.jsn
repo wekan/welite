@@ -3389,5 +3389,7 @@
   "shop-empty": "Enweghị ngwaahịa ka ugbu a. Kaadị nwere ọnụahịa na ndepụta a na-ere bụ ngwaahịa.",
   "billing-currency": "Ego mba",
   "shop-continue": "Gaa n'ihu na-azụ ahịa",
-  "shop-sale-lists": "Ndepụta a na-ere (ọ dịghị nke akara: ndepụta niile ma e wezụga ndepụta Ihe a tụrụ)"
+  "shop-sale-lists": "Ndepụta a na-ere (ọ dịghị nke akara: ndepụta niile ma e wezụga ndepụta Ihe a tụrụ)",
+  "shop-category-labels": "Aha egosiri dị ka ụdị (ọ dịghị nke akara: aha niile)",
+  "shop-all-categories": "Niile"
 }

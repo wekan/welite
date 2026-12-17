@@ -3389,5 +3389,7 @@
   "shop-empty": "Ancora nisciuno prudotto. Na carta cu nu prezzo dint' a na lista 'n vendita è nu prudotto.",
   "billing-currency": "Moneta",
   "shop-continue": "Cuntinua a accattà",
-  "shop-sale-lists": "Liste 'n vendita (nisciuna spuntata: ogne lista fora d' 'a lista Ordene)"
+  "shop-sale-lists": "Liste 'n vendita (nisciuna spuntata: ogne lista fora d' 'a lista Ordene)",
+  "shop-category-labels": "Etichette mustate comme categorie (nisciuna spuntata: ogne etichetta)",
+  "shop-all-categories": "Tutte"
 }

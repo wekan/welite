@@ -3389,5 +3389,7 @@
   "shop-empty": "Nyns eus taklow hwath. Karten gans pris yn rol dhe werth yw tra.",
   "billing-currency": "Mona",
   "shop-continue": "Pesya ow prena",
-  "shop-sale-lists": "Rolyow dhe werth (travyth merkys: pub rol marnas rol an arghadowyow)"
+  "shop-sale-lists": "Rolyow dhe werth (travyth merkys: pub rol marnas rol an arghadowyow)",
+  "shop-category-labels": "Labellow diskwedhys avel klassow (travyth merkys: pub label)",
+  "shop-all-categories": "Oll"
 }

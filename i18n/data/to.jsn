@@ -3389,5 +3389,7 @@
   "shop-empty": "ʻOku teʻeki ai ha koloa. Ko ha kaati ʻoku ʻi ai hono mahuʻinga ʻi ha lisi ʻoku fakatau atu ko ha koloa ia.",
   "billing-currency": "Faʻahinga paʻanga",
   "shop-continue": "Hoko atu hono fakatau",
-  "shop-sale-lists": "Ngaahi lisi ʻoku fakatau atu (kapau ʻoku ʻikai fili ha taha: ko e lisi kotoa pē tukukehe ʻa e lisi Ngaahi Oota)"
+  "shop-sale-lists": "Ngaahi lisi ʻoku fakatau atu (kapau ʻoku ʻikai fili ha taha: ko e lisi kotoa pē tukukehe ʻa e lisi Ngaahi Oota)",
+  "shop-category-labels": "Ngaahi fakaʻilonga ʻoku fakahaaʻi ko e faʻahinga (kapau ʻoku ʻikai fili ha taha: ko e fakaʻilonga kotoa pē)",
+  "shop-all-categories": "Kotoa"
 }

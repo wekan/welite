@@ -3389,5 +3389,7 @@
   "shop-empty": "Pas encara de produch. Una carta amb un prètz dins una tièra en venda es un produch.",
   "billing-currency": "Moneda",
   "shop-continue": "Contunhar las crompas",
-  "shop-sale-lists": "Tièras en venda (cap de marcada: totas las tièras levat la tièra Comandas)"
+  "shop-sale-lists": "Tièras en venda (cap de marcada: totas las tièras levat la tièra Comandas)",
+  "shop-category-labels": "Etiquetas mostradas coma categorias (cap de marcada: totas las etiquetas)",
+  "shop-all-categories": "Totas"
 }

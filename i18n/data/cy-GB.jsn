@@ -3389,5 +3389,7 @@
   "shop-empty": "Dim cynhyrchion eto. Cerdyn â phris mewn rhestr ar werth yw cynnyrch.",
   "billing-currency": "Arian cyfred",
   "shop-continue": "Parhau i siopa",
-  "shop-sale-lists": "Rhestrau ar werth (dim wedi'u ticio: pob rhestr ond y rhestr Archebion)"
+  "shop-sale-lists": "Rhestrau ar werth (dim wedi'u ticio: pob rhestr ond y rhestr Archebion)",
+  "shop-category-labels": "Labeli a ddangosir fel categorïau (dim wedi'u ticio: pob label)",
+  "shop-all-categories": "Y cyfan"
 }

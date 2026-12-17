@@ -3389,5 +3389,7 @@
   "shop-empty": "Ancora nuddu prodottu. Na carta cu un prezzu nta na lista 'n vinnita è un prodottu.",
   "billing-currency": "Muneta",
   "shop-continue": "Cuntinua a accattari",
-  "shop-sale-lists": "Listi 'n vinnita (nudda sinata: tutti li listi fora dâ lista Ordini)"
+  "shop-sale-lists": "Listi 'n vinnita (nudda sinata: tutti li listi fora dâ lista Ordini)",
+  "shop-category-labels": "Etichetti ammustrati comu catigurìi (nudda sinata: tutti l'etichetti)",
+  "shop-all-categories": "Tutti"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "Cha nel bleeaghyn ayn foast. She bleeaghey kaart lesh price ayns rolley er creck.",
   "billing-currency": "Argid",
   "shop-continue": "Tannaghtyn kionnaghey",
-  "shop-sale-lists": "Rolleeyn er creck (gyn unnane cowrit: dagh rolley agh y rolley Oarderyn)"
+  "shop-sale-lists": "Rolleeyn er creck (gyn unnane cowrit: dagh rolley agh y rolley Oarderyn)",
+  "shop-category-labels": "Lipaidyn er nyn soilshaghey myr ronnaghyn (gyn unnane cowrit: dagh lipaid)",
+  "shop-all-categories": "Ooilley"
 }

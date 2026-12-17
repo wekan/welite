@@ -3389,5 +3389,7 @@
   "shop-empty": "Goh na barang. Kad nyang na yum lam dapeuta nyang geupublôe nakeuh barang.",
   "billing-currency": "Mata peng",
   "shop-continue": "Lanjut beublòe",
-  "shop-sale-lists": "Dapeuta nyang geupublôe (hana nyang geutanda: mandum dapeuta keucuali dapeuta Pesanan)"
+  "shop-sale-lists": "Dapeuta nyang geupublôe (hana nyang geutanda: mandum dapeuta keucuali dapeuta Pesanan)",
+  "shop-category-labels": "Label nyang geupeuleumah lagèe kategori (hana nyang geutanda: mandum label)",
+  "shop-all-categories": "Mandum"
 }

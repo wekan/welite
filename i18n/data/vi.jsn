@@ -3389,5 +3389,7 @@
   "shop-empty": "Chưa có sản phẩm nào. Thẻ có giá trong một danh sách đang bán là một sản phẩm.",
   "billing-currency": "Tiền tệ",
   "shop-continue": "Tiếp tục mua sắm",
-  "shop-sale-lists": "Danh sách đang bán (không chọn: mọi danh sách trừ danh sách Đơn hàng)"
+  "shop-sale-lists": "Danh sách đang bán (không chọn: mọi danh sách trừ danh sách Đơn hàng)",
+  "shop-category-labels": "Nhãn hiển thị làm danh mục (không chọn: mọi nhãn)",
+  "shop-all-categories": "Tất cả"
 }

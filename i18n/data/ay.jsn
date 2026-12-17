@@ -3389,5 +3389,7 @@
   "shop-empty": "Janiw yänakax utjkiti. Aljañatak siqin chanipani kartax mä yäwa.",
   "billing-currency": "Qullqi kasta",
   "shop-continue": "Alasiñ sarantaña",
-  "shop-sale-lists": "Aljañatak siqinaka (janiw kunas chimpuntatäkiti: taqi siqinaka, Mayiwinak siqi janiwa)"
+  "shop-sale-lists": "Aljañatak siqinaka (janiw kunas chimpuntatäkiti: taqi siqinaka, Mayiwinak siqi janiwa)",
+  "shop-category-labels": "Kastanak ukham uñacht'ayat unanchanaka (janiw kunas chimpuntatäkiti: taqi unanchanaka)",
+  "shop-all-categories": "Taqi"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "Izdelkov še ni. Kartica s ceno v seznamu v prodaji je izdelek.",
   "billing-currency": "Valuta",
   "shop-continue": "Nadaljuj z nakupovanjem",
-  "shop-sale-lists": "Seznami v prodaji (nič označeno: vsi seznami razen seznama Naročila)"
+  "shop-sale-lists": "Seznami v prodaji (nič označeno: vsi seznami razen seznama Naročila)",
+  "shop-category-labels": "Oznake, prikazane kot kategorije (nič označeno: vse oznake)",
+  "shop-all-categories": "Vse"
 }

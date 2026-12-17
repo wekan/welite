@@ -3389,5 +3389,7 @@
   "shop-empty": "Hapana zvigadzirwa parizvino. Kadhi rine mutengo murondedzero iri kutengeswa chigadzirwa.",
   "billing-currency": "Mhando yemari",
   "shop-continue": "Ramba uchitenga",
-  "shop-sale-lists": "Marondedzero ari kutengeswa (hapana chakasarudzwa: marondedzero ese kunze kwerondedzero yeMaodha)"
+  "shop-sale-lists": "Marondedzero ari kutengeswa (hapana chakasarudzwa: marondedzero ese kunze kwerondedzero yeMaodha)",
+  "shop-category-labels": "Mareberu anoratidzwa semapoka (hapana chakasarudzwa: mareberu ese)",
+  "shop-all-categories": "Zvese"
 }

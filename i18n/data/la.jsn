@@ -3389,5 +3389,7 @@
   "shop-empty": "Nullae merces adhuc. Charta cum pretio in indice venali merx est.",
   "billing-currency": "Moneta",
   "shop-continue": "Perge emere",
-  "shop-sale-lists": "Indices venales (nullo signato: omnes indices praeter indicem Ordinationum)"
+  "shop-sale-lists": "Indices venales (nullo signato: omnes indices praeter indicem Ordinationum)",
+  "shop-category-labels": "Titelli ut genera ostensi (nullo signato: omnes titelli)",
+  "shop-all-categories": "Omnia"
 }

@@ -3389,5 +3389,7 @@
   "shop-empty": "Bado hakuna bidhaa. Kadi yenye bei kwenye orodha inayouzwa ni bidhaa.",
   "billing-currency": "Sarafu",
   "shop-continue": "Endelea kununua",
-  "shop-sale-lists": "Orodha zinazouzwa (hakuna iliyochaguliwa: kila orodha isipokuwa orodha ya Maagizo)"
+  "shop-sale-lists": "Orodha zinazouzwa (hakuna iliyochaguliwa: kila orodha isipokuwa orodha ya Maagizo)",
+  "shop-category-labels": "Lebo zinazoonyeshwa kama makundi (hakuna iliyochaguliwa: kila lebo)",
+  "shop-all-categories": "Zote"
 }

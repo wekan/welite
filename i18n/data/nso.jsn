@@ -3389,5 +3389,7 @@
   "shop-empty": "Ga go na ditšweletšwa ga bjale. Karata ye e nago le theko lelokelelong la thekišo ke setšweletšwa.",
   "billing-currency": "Seripa sa tšhelete",
   "shop-continue": "Tšwela pele o reka",
-  "shop-sale-lists": "Malokelelo a thekišo (ge go se le le kgethilwego: lelokelelo le lengwe le le lengwe ntle le lelokelelo la Diota)"
+  "shop-sale-lists": "Malokelelo a thekišo (ge go se le le kgethilwego: lelokelelo le lengwe le le lengwe ntle le lelokelelo la Diota)",
+  "shop-category-labels": "Diswayo tše di bontšhwago bjalo ka mehuta (ge go se le se kgethilwego: leswao le lengwe le le lengwe)",
+  "shop-all-categories": "Tšohle"
 }

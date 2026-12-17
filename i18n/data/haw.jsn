@@ -3412,5 +3412,7 @@
   "shop-empty": "ʻAʻohe huahana i kēia manawa. He huahana ke kāleka me ke kumukūʻai ma kekahi papa inoa kūʻai.",
   "billing-currency": "Kālā",
   "shop-continue": "Hoʻomau i ke kūʻai",
-  "shop-sale-lists": "Nā papa inoa kūʻai (ʻaʻohe i kaha ʻia: nā papa inoa a pau koe ka papa inoa Kauoha)"
+  "shop-sale-lists": "Nā papa inoa kūʻai (ʻaʻohe i kaha ʻia: nā papa inoa a pau koe ka papa inoa Kauoha)",
+  "shop-category-labels": "Nā lepili i hōʻike ʻia he mau māhele (ʻaʻohe i kaha ʻia: nā lepili a pau)",
+  "shop-all-categories": "Nā mea a pau"
 }
