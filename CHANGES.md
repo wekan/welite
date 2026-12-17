@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields retain nested captures from the final fixed-width group with finite repeat limits through 99,999. Tests cover greedy and lazy ranges, zero iterations, an impossible minimum and a missing suffix. [Change](https://github.com/wekan/welite/commit/259e14ae9b60aff1aaafc97bf3145b3752e240d9). [Tests](https://github.com/wekan/weddy/commit/96e888777574df00dc9aab72011c1eadda21de58).
+
 - String Template fields preserve final captures for lazy optional alternatives with finite outer repeat counts through 99,999. Tests cover exact counts, narrow and wide gaps, global resets and reversed bounds. [Change](https://github.com/wekan/welite/commit/b2c25a8845338ac8adba3afab2ed594f56d39c16). [Tests](https://github.com/wekan/weddy/commit/4d4ee08a988b7f9129c51e278207e15968320cd2).
 
 - String Template fields support wide lazy repeats over alternatives made of multiple unbounded runs that can all match empty text. Tests cover greedy and lazy captures, finite limits, long inputs and suffix-only matches. [Change](https://github.com/wekan/welite/commit/45ffe8bffb05eadc955392c458840e7ae7e4dc95). [Tests](https://github.com/wekan/weddy/commit/347dd81717015e411207115dfc706503d2417896).
