@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Bizimye (ntisubira mu buryo bwikora)",
   "card-recurrence-interval-daily": "Buri munsi",
   "card-recurrence-interval-weekly": "Buri cyumweru",
-  "card-recurrence-interval-monthly": "Buri kwezi"
+  "card-recurrence-interval-monthly": "Buri kwezi",
+  "billing-business-id": "Nomero y'ikigo",
+  "billing-issuer": "Utanga inyemezabuguzi",
+  "billing-issuer-name": "Ikigo cyangwa izina",
+  "billing-address": "Aderese",
+  "billing-vat-id": "Nomero ya TVA",
+  "billing-footer": "Hasi y'urupapuro",
+  "board-view-shop": "Iduka"
 }

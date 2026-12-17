@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Aasaali (aturaaqattaqanngittuq)",
   "card-recurrence-interval-daily": "ᖃᐅᑕᒫᑦ",
   "card-recurrence-interval-weekly": "ᐱᓇᓱᐊᕈᓯᑕᒫᑦ",
-  "card-recurrence-interval-monthly": "ᑕᖅᑭᑕᒫᑦ"
+  "card-recurrence-interval-monthly": "ᑕᖅᑭᑕᒫᑦ",
+  "billing-business-id": "ᓂᐅᕕᕐᕕᐅᑉ ᓈᓴᐅᑎᖓ",
+  "billing-issuer": "ᐊᑭᓕᒃᓴᓕᐅᖅᑎ",
+  "billing-issuer-name": "ᑎᒥᐅᔪᖅ ᐅᕝᕙᓘᓐᓃᑦ ᐊᑎᖓ",
+  "billing-address": "ᑐᑭᓕᐊ",
+  "billing-vat-id": "VAT ᓈᓴᐅᑎ",
+  "billing-footer": "ᐊᑖᓂ ᑎᑎᕋᖅᓯᒪᔪᖅ",
+  "board-view-shop": "ᓂᐅᕕᕐᕕᒃ"
 }

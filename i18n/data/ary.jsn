@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "مبوّر (ماكيتصفّرش وحدو)",
   "card-recurrence-interval-daily": "كل نهار",
   "card-recurrence-interval-weekly": "أسبوعياً",
-  "card-recurrence-interval-monthly": "كل شهر"
+  "card-recurrence-interval-monthly": "كل شهر",
+  "billing-business-id": "رقم الشركة",
+  "billing-issuer": "اللي كيدير الفاكتورة",
+  "billing-issuer-name": "الشركة ولا السمية",
+  "billing-address": "العنوان",
+  "billing-vat-id": "رقم TVA",
+  "billing-footer": "أسفل الصفحة",
+  "board-view-shop": "الحانوت"
 }

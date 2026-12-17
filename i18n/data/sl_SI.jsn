@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Izklopljeno (ne ponastavi samodejno)",
   "card-recurrence-interval-daily": "Dnevno",
   "card-recurrence-interval-weekly": "Tedensko",
-  "card-recurrence-interval-monthly": "Mesečno"
+  "card-recurrence-interval-monthly": "Mesečno",
+  "billing-business-id": "Matična številka",
+  "billing-issuer": "Izdajatelj računa",
+  "billing-issuer-name": "Podjetje ali ime",
+  "billing-address": "Naslov",
+  "billing-vat-id": "ID za DDV",
+  "billing-footer": "Noga",
+  "board-view-shop": "Trgovina"
 }

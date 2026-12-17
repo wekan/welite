@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ጠፊኡ (ገዛእ ርእሱ ኣይምለስን)",
   "card-recurrence-interval-daily": "ክል ዮማይ",
   "card-recurrence-interval-weekly": "ኩሉ እስቡዕ",
-  "card-recurrence-interval-monthly": "ኩሉ ወርሕ"
+  "card-recurrence-interval-monthly": "ኩሉ ወርሕ",
+  "billing-business-id": "ቁጽር ንግድ",
+  "billing-issuer": "ለፋቱራ ለውፅእ",
+  "billing-issuer-name": "ትካል ወለ ስሜት",
+  "billing-address": "አድራሻ",
+  "billing-vat-id": "ቁጽር ግብር ዋጋ",
+  "billing-footer": "ክፋል ታሕት",
+  "board-view-shop": "ድኳን"
 }

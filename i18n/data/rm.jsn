@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Deactivà (na sa repeta betg automaticamain)",
   "card-recurrence-interval-daily": "Mintga di",
   "card-recurrence-interval-weekly": "Mintga emna",
-  "card-recurrence-interval-monthly": "Mintga mais"
+  "card-recurrence-interval-monthly": "Mintga mais",
+  "billing-business-id": "Numer d'interpresa (UID)",
+  "billing-issuer": "Emittent dal quint",
+  "billing-issuer-name": "Interpresa u num",
+  "billing-address": "Adressa",
+  "billing-vat-id": "Numer TPV",
+  "billing-footer": "Pe da pagina",
+  "board-view-shop": "Butia"
 }

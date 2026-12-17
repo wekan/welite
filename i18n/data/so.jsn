@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Damiye (si otomaatig ah uma soo noqnoqdo)",
   "card-recurrence-interval-daily": "Maalin kasta",
   "card-recurrence-interval-weekly": "Toddobaad kasta",
-  "card-recurrence-interval-monthly": "Bil kasta"
+  "card-recurrence-interval-monthly": "Bil kasta",
+  "billing-business-id": "Lambarka ganacsiga",
+  "billing-issuer": "Bixiyaha qaansheegadka",
+  "billing-issuer-name": "Shirkad ama magac",
+  "billing-address": "Cinwaan",
+  "billing-vat-id": "Lambarka VAT",
+  "billing-footer": "Cagta bogga",
+  "board-view-shop": "Dukaan"
 }

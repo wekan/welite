@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Oʻchirilgan (avtomatik ravishda qayta tiklanmaydi)",
   "card-recurrence-interval-daily": "Kunlik",
   "card-recurrence-interval-weekly": "Haftalik",
-  "card-recurrence-interval-monthly": "Oylik"
+  "card-recurrence-interval-monthly": "Oylik",
+  "billing-business-id": "Korxona STIRi",
+  "billing-issuer": "Hisob-faktura beruvchi",
+  "billing-issuer-name": "Kompaniya yoki ism",
+  "billing-address": "Manzil",
+  "billing-vat-id": "QQS toʻlovchi raqami",
+  "billing-footer": "Pastki qism",
+  "board-view-shop": "Do'kon"
 }

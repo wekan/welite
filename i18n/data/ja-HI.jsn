@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "オフ（自動的にリセットしません）",
   "card-recurrence-interval-daily": "毎日",
   "card-recurrence-interval-weekly": "毎週",
-  "card-recurrence-interval-monthly": "毎月"
+  "card-recurrence-interval-monthly": "毎月",
+  "billing-business-id": "ほうじん ばんごう",
+  "billing-issuer": "せいきゅうしゃ",
+  "billing-issuer-name": "かいしゃめい または しめい",
+  "billing-address": "じゅうしょ",
+  "billing-vat-id": "とうろく ばんごう",
+  "billing-footer": "フッター",
+  "board-view-shop": "ショップ"
 }

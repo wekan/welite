@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Wupinjene (so awtomatisce njewospjetuje)",
   "card-recurrence-interval-daily": "Wšědnje",
   "card-recurrence-interval-weekly": "Kóždy tydźeń",
-  "card-recurrence-interval-monthly": "Kóždy měsac"
+  "card-recurrence-interval-monthly": "Kóždy měsac",
+  "billing-business-id": "Identifikaciske čisło předewzaća",
+  "billing-issuer": "Wudawar zličbowanki",
+  "billing-issuer-name": "Předewzaće abo mjeno",
+  "billing-address": "Adresa",
+  "billing-vat-id": "DPH-ID",
+  "billing-footer": "Nóžka",
+  "board-view-shop": "Wobchod"
 }

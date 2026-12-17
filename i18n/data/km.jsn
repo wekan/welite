@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "បិទ (មិនកំណត់ឡើងវិញដោយស្វ័យប្រវត្តិទេ)",
   "card-recurrence-interval-daily": "ប្រចាំថ្ងៃ",
   "card-recurrence-interval-weekly": "ប្រចាំសប្តាហ៍",
-  "card-recurrence-interval-monthly": "ប្រចាំខែ"
+  "card-recurrence-interval-monthly": "ប្រចាំខែ",
+  "billing-business-id": "លេខសម្គាល់អាជីវកម្ម",
+  "billing-issuer": "អ្នកចេញវិក្កយបត្រ",
+  "billing-issuer-name": "ក្រុមហ៊ុន ឬឈ្មោះ",
+  "billing-address": "អាសយដ្ឋាន",
+  "billing-vat-id": "លេខ អតប",
+  "billing-footer": "បាតកថា",
+  "board-view-shop": "ហាង"
 }

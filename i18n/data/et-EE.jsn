@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Väljas (ei lähtestata automaatselt)",
   "card-recurrence-interval-daily": "Iga päev",
   "card-recurrence-interval-weekly": "Iga nädal",
-  "card-recurrence-interval-monthly": "Iga kuu"
+  "card-recurrence-interval-monthly": "Iga kuu",
+  "billing-business-id": "Registrikood",
+  "billing-issuer": "Arve väljastaja",
+  "billing-issuer-name": "Ettevõte või nimi",
+  "billing-address": "Aadress",
+  "billing-vat-id": "KMKR number",
+  "billing-footer": "Jalus",
+  "board-view-shop": "Pood"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "A kashe (ba a sākewa ta atomatik)",
   "card-recurrence-interval-daily": "Kowace rana",
   "card-recurrence-interval-weekly": "Kowace mako",
-  "card-recurrence-interval-monthly": "Kowane wata"
+  "card-recurrence-interval-monthly": "Kowane wata",
+  "billing-business-id": "Lambar kasuwanci",
+  "billing-issuer": "Mai bayar da takardar kuɗi",
+  "billing-issuer-name": "Kamfani ko suna",
+  "billing-address": "Adireshi",
+  "billing-vat-id": "Lambar VAT",
+  "billing-footer": "Ƙasan shafi",
+  "board-view-shop": "Shago"
 }

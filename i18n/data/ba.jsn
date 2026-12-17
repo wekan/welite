@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Һүнгән (автоматик ташланмай)",
   "card-recurrence-interval-daily": "Көн һайын",
   "card-recurrence-interval-weekly": "Атна һайын",
-  "card-recurrence-interval-monthly": "Ай һайын"
+  "card-recurrence-interval-monthly": "Ай һайын",
+  "billing-business-id": "Ойошма номеры",
+  "billing-issuer": "Иҫәп-фактура биреүсе",
+  "billing-issuer-name": "Ойошма йәки исем",
+  "billing-address": "Адрес",
+  "billing-vat-id": "НДС номеры",
+  "billing-footer": "Аҫҡы колонтитул",
+  "board-view-shop": "Кибет"
 }

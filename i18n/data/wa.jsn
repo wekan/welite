@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Distindou (ni s' ripeter nén otomatikmint)",
   "card-recurrence-interval-daily": "Tchaeke djoû",
   "card-recurrence-interval-weekly": "Tchaeke samwinne",
-  "card-recurrence-interval-monthly": "Tchaeke moes"
+  "card-recurrence-interval-monthly": "Tchaeke moes",
+  "billing-business-id": "Limero d' intrepinse",
+  "billing-issuer": "Facturaedjeu",
+  "billing-issuer-name": "Intrepinse ou no",
+  "billing-address": "Adresse",
+  "billing-vat-id": "Limero di TVA",
+  "billing-footer": "Pî d' pådje",
+  "board-view-shop": "Botike"
 }

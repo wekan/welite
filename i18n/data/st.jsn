@@ -3364,5 +3364,12 @@
   "card-recurrence-interval-none": "E kwetswe (karete ha e iphete ka boiketsetso)",
   "card-recurrence-interval-daily": "Letsatsi le letsatsi",
   "card-recurrence-interval-weekly": "Beke le beke",
-  "card-recurrence-interval-monthly": "Khoeli le khoeli"
+  "card-recurrence-interval-monthly": "Khoeli le khoeli",
+  "billing-business-id": "Nomoro ya kgwebo",
+  "billing-issuer": "Mofani wa invoice",
+  "billing-issuer-name": "Khampani kapa lebitso",
+  "billing-address": "Aterese",
+  "billing-vat-id": "Nomoro ya VAT",
+  "billing-footer": "Botlaase ba leqephe",
+  "board-view-shop": "Lebenkele"
 }

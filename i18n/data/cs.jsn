@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Vypnuto (neresetuje se automaticky)",
   "card-recurrence-interval-daily": "Denně",
   "card-recurrence-interval-weekly": "Týdně",
-  "card-recurrence-interval-monthly": "Měsíčně"
+  "card-recurrence-interval-monthly": "Měsíčně",
+  "billing-business-id": "IČO",
+  "billing-issuer": "Fakturující",
+  "billing-issuer-name": "Firma nebo jméno",
+  "billing-address": "Adresa",
+  "billing-vat-id": "DIČ",
+  "billing-footer": "Zápatí",
+  "board-view-shop": "Obchod"
 }

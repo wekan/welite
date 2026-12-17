@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ጠፊኡ (ርእሰ ተግባር ኣይምለስን እዩ)",
   "card-recurrence-interval-daily": "መዓልታዊ",
   "card-recurrence-interval-weekly": "ሰሙናዊ",
-  "card-recurrence-interval-monthly": "ወርሓዊ"
+  "card-recurrence-interval-monthly": "ወርሓዊ",
+  "billing-business-id": "መለለዪ ቁጽሪ ንግዲ",
+  "billing-issuer": "ኣውጻኢ ፋቱራ",
+  "billing-issuer-name": "ትካል ወይ ስም",
+  "billing-address": "ኣድራሻ",
+  "billing-vat-id": "ቁጽሪ ግብሪ ተወሳኺ ዋጋ",
+  "billing-footer": "ታሕተዋይ ክፋል",
+  "board-view-shop": "ድኳን"
 }

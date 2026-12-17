@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Etsi (menyɔ ɖe eɖokui dzi o)",
   "card-recurrence-interval-daily": "Gbesiagbe",
   "card-recurrence-interval-weekly": "Kwasiɖasiaɖa",
-  "card-recurrence-interval-monthly": "Ɣletisiaɣleti"
+  "card-recurrence-interval-monthly": "Ɣletisiaɣleti",
+  "billing-business-id": "Dɔwɔƒe ƒe xexlẽdzesi",
+  "billing-issuer": "Fexegbalẽ ɖola",
+  "billing-issuer-name": "Dɔwɔƒe alo ŋkɔ",
+  "billing-address": "Adrɛs",
+  "billing-vat-id": "VAT adzɔ ƒe xexlẽdzesi",
+  "billing-footer": "Afɔ ƒe nuŋlɔɖi",
+  "board-view-shop": "Nudzraƒe"
 }

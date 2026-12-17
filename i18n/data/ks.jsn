@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "بند (خودکار طور ریسیٹ نہ تھِیہ)",
   "card-recurrence-interval-daily": "ہر روز",
   "card-recurrence-interval-weekly": "ہر ہفتہ",
-  "card-recurrence-interval-monthly": "ہر ماہ"
+  "card-recurrence-interval-monthly": "ہر ماہ",
+  "billing-business-id": "کاروباری شناخت",
+  "billing-issuer": "بِل دِنہٕ وول",
+  "billing-issuer-name": "کمپنی یا ناو",
+  "billing-address": "پتہٕ",
+  "billing-vat-id": "VAT شناخت",
+  "billing-footer": "فُٹَر",
+  "board-view-shop": "دُکان"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Өшірулі (автоматты түрде қалпына келтірілмейді)",
   "card-recurrence-interval-daily": "Күнделікті",
   "card-recurrence-interval-weekly": "Апта сайын",
-  "card-recurrence-interval-monthly": "Ай сайын"
+  "card-recurrence-interval-monthly": "Ай сайын",
+  "billing-business-id": "БСН",
+  "billing-issuer": "Шот-фактура беруші",
+  "billing-issuer-name": "Компания немесе аты",
+  "billing-address": "Мекенжай",
+  "billing-vat-id": "ҚҚС төлеуші нөмірі",
+  "billing-footer": "Төменгі колонтитул",
+  "board-view-shop": "Дүкен"
 }

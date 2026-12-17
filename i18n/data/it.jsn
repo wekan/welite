@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Disattivato (non si ripristina automaticamente)",
   "card-recurrence-interval-daily": "Giornaliero",
   "card-recurrence-interval-weekly": "Settimanale",
-  "card-recurrence-interval-monthly": "Mensile"
+  "card-recurrence-interval-monthly": "Mensile",
+  "billing-business-id": "Partita IVA / Codice fiscale",
+  "billing-issuer": "Emittente della fattura",
+  "billing-issuer-name": "Azienda o nome",
+  "billing-address": "Indirizzo",
+  "billing-vat-id": "Partita IVA",
+  "billing-footer": "Piè di pagina",
+  "board-view-shop": "Negozio"
 }

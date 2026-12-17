@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "关闭（不会自动重置）",
   "card-recurrence-interval-daily": "每天",
   "card-recurrence-interval-weekly": "每周",
-  "card-recurrence-interval-monthly": "每月"
+  "card-recurrence-interval-monthly": "每月",
+  "billing-business-id": "企业编号",
+  "billing-issuer": "开票方",
+  "billing-issuer-name": "公司或姓名",
+  "billing-address": "地址",
+  "billing-vat-id": "增值税号",
+  "billing-footer": "页脚",
+  "board-view-shop": "商店"
 }

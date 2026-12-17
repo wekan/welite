@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "As (ní atarlaíonn an cárta go huathoibríoch)",
   "card-recurrence-interval-daily": "Laethúil",
   "card-recurrence-interval-weekly": "Seachtainiúil",
-  "card-recurrence-interval-monthly": "Míosúil"
+  "card-recurrence-interval-monthly": "Míosúil",
+  "billing-business-id": "Uimhir chláraithe an ghnó",
+  "billing-issuer": "Eisitheoir an sonraisc",
+  "billing-issuer-name": "Comhlacht nó ainm",
+  "billing-address": "Seoladh",
+  "billing-vat-id": "Uimhir CBL",
+  "billing-footer": "Buntásc",
+  "board-view-shop": "Siopa"
 }

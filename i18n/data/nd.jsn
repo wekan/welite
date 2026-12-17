@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Kucinyiwe (akuqaliswa kabusha ngokuzenzakalelayo)",
   "card-recurrence-interval-daily": "Nsuku zonke",
   "card-recurrence-interval-weekly": "Amaviki wonke",
-  "card-recurrence-interval-monthly": "Zonke izinyanga"
+  "card-recurrence-interval-monthly": "Zonke izinyanga",
+  "billing-business-id": "Inombolo yebhizinisi",
+  "billing-issuer": "Okhipha i-invoyisi",
+  "billing-issuer-name": "Inkampani kumbe ibizo",
+  "billing-address": "Ikheli",
+  "billing-vat-id": "Inombolo ye-VAT",
+  "billing-footer": "Okungaphansi kwekhasi",
+  "board-view-shop": "Isitolo"
 }

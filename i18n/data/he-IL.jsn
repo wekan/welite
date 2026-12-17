@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "כבוי (לא מתאפס אוטומטית)",
   "card-recurrence-interval-daily": "יומי",
   "card-recurrence-interval-weekly": "שבועי",
-  "card-recurrence-interval-monthly": "חודשי"
+  "card-recurrence-interval-monthly": "חודשי",
+  "billing-business-id": "מספר עוסק",
+  "billing-issuer": "מנפיק החשבונית",
+  "billing-issuer-name": "חברה או שם",
+  "billing-address": "כתובת",
+  "billing-vat-id": "מספר עוסק מורשה",
+  "billing-footer": "כותרת תחתונה",
+  "board-view-shop": "חנות"
 }

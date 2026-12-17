@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Muñeel (du delloosi ci boppam)",
   "card-recurrence-interval-daily": "Bés bu nekk",
   "card-recurrence-interval-weekly": "Ayu-bes bu nekk",
-  "card-recurrence-interval-monthly": "Weer bu nekk"
+  "card-recurrence-interval-monthly": "Weer bu nekk",
+  "billing-business-id": "Nimerou sosete",
+  "billing-issuer": "Ki def faktiir bi",
+  "billing-issuer-name": "Sosete walla tur",
+  "billing-address": "Adrees",
+  "billing-vat-id": "Nimerou TVA",
+  "billing-footer": "Suufu xët",
+  "board-view-shop": "Bitig"
 }

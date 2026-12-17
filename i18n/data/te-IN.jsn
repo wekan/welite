@@ -3328,5 +3328,12 @@
   "card-recurrence-interval-none": "ఆఫ్ (స్వయంచాలకంగా రీసెట్ కాదు)",
   "card-recurrence-interval-daily": "రోజువారీ",
   "card-recurrence-interval-weekly": "వారానికి",
-  "card-recurrence-interval-monthly": "నెలవారీ"
+  "card-recurrence-interval-monthly": "నెలవారీ",
+  "billing-business-id": "వ్యాపార నమోదు సంఖ్య",
+  "billing-issuer": "ఇన్‌వాయిస్ జారీదారు",
+  "billing-issuer-name": "కంపెనీ లేదా పేరు",
+  "billing-address": "చిరునామా",
+  "billing-vat-id": "VAT సంఖ్య",
+  "billing-footer": "అడుగు భాగం",
+  "board-view-shop": "దుకాణం"
 }

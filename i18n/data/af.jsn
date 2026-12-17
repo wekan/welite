@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Af (herstel nie outomaties nie)",
   "card-recurrence-interval-daily": "Daagliks",
   "card-recurrence-interval-weekly": "Weekliks",
-  "card-recurrence-interval-monthly": "Maandeliks"
+  "card-recurrence-interval-monthly": "Maandeliks",
+  "billing-business-id": "Maatskappy-registrasienommer",
+  "billing-issuer": "Faktureerder",
+  "billing-issuer-name": "Maatskappy of naam",
+  "billing-address": "Adres",
+  "billing-vat-id": "BTW-nommer",
+  "billing-footer": "Voetskrif",
+  "board-view-shop": "Winkel"
 }

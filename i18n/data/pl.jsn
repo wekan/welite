@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Wyłączone (nie resetuje się automatycznie)",
   "card-recurrence-interval-daily": "Codziennie",
   "card-recurrence-interval-weekly": "Co tydzień",
-  "card-recurrence-interval-monthly": "Co miesiąc"
+  "card-recurrence-interval-monthly": "Co miesiąc",
+  "billing-business-id": "Identyfikator firmy",
+  "billing-issuer": "Wystawca faktury",
+  "billing-issuer-name": "Firma lub nazwa",
+  "billing-address": "Adres",
+  "billing-vat-id": "Numer VAT (NIP)",
+  "billing-footer": "Stopka",
+  "board-view-shop": "Sklep"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "बंद (अपने आप रीसेट ना होई)",
   "card-recurrence-interval-daily": "रोज",
   "card-recurrence-interval-weekly": "हर हफ्ता",
-  "card-recurrence-interval-monthly": "हर महीना"
+  "card-recurrence-interval-monthly": "हर महीना",
+  "billing-business-id": "कारोबार पंजीकरण नंबर",
+  "billing-issuer": "बिल जारी करे वाला",
+  "billing-issuer-name": "कंपनी भा नाम",
+  "billing-address": "पता",
+  "billing-vat-id": "वैट नंबर",
+  "billing-footer": "फुटर",
+  "board-view-shop": "दोकान"
 }

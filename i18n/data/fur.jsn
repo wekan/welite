@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Distudât (nol ven ripristinât in automatic)",
   "card-recurrence-interval-daily": "Ogni dì",
   "card-recurrence-interval-weekly": "Ogni setemane",
-  "card-recurrence-interval-monthly": "Ogni mês"
+  "card-recurrence-interval-monthly": "Ogni mês",
+  "billing-business-id": "Codiç de imprese",
+  "billing-issuer": "Emitent de fature",
+  "billing-issuer-name": "Imprese o non",
+  "billing-address": "Direzion",
+  "billing-vat-id": "Numar IVA",
+  "billing-footer": "Pît di pagjine",
+  "board-view-shop": "Buteghe"
 }

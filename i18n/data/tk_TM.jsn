@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Öçürilen (awtomatik täzeden başlamaýar)",
   "card-recurrence-interval-daily": "Her gün",
   "card-recurrence-interval-weekly": "Her hepde",
-  "card-recurrence-interval-monthly": "Her aý"
+  "card-recurrence-interval-monthly": "Her aý",
+  "billing-business-id": "Kärhananyň belgisi",
+  "billing-issuer": "Hasap-faktura beriji",
+  "billing-issuer-name": "Kompaniýa ýa-da at",
+  "billing-address": "Salgy",
+  "billing-vat-id": "GBS belgisi",
+  "billing-footer": "Aşaky bölüm",
+  "board-view-shop": "Dükan"
 }

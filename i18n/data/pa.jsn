@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ਬੰਦ (ਆਪਣੇ ਆਪ ਰੀਸੈੱਟ ਨਹੀਂ ਹੋਵੇਗਾ)",
   "card-recurrence-interval-daily": "ਰੋਜ਼ਾਨਾ",
   "card-recurrence-interval-weekly": "ਹਫ਼ਤਾਵਾਰ",
-  "card-recurrence-interval-monthly": "ਮਾਸਿਕ"
+  "card-recurrence-interval-monthly": "ਮਾਸਿਕ",
+  "billing-business-id": "ਕਾਰੋਬਾਰ ਪਛਾਣ ਨੰਬਰ",
+  "billing-issuer": "ਇਨਵੌਇਸ ਜਾਰੀਕਰਤਾ",
+  "billing-issuer-name": "ਕੰਪਨੀ ਜਾਂ ਨਾਮ",
+  "billing-address": "ਪਤਾ",
+  "billing-vat-id": "ਵੈਟ ਨੰਬਰ",
+  "billing-footer": "ਫੁੱਟਰ",
+  "board-view-shop": "ਦੁਕਾਨ"
 }

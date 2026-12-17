@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Izslēgts (automātiski neatiestatās)",
   "card-recurrence-interval-daily": "Ik dienu",
   "card-recurrence-interval-weekly": "Ik nedēļu",
-  "card-recurrence-interval-monthly": "Ik mēnesi"
+  "card-recurrence-interval-monthly": "Ik mēnesi",
+  "billing-business-id": "Reģistrācijas numurs",
+  "billing-issuer": "Rēķina izrakstītājs",
+  "billing-issuer-name": "Uzņēmums vai vārds",
+  "billing-address": "Adrese",
+  "billing-vat-id": "PVN numurs",
+  "billing-footer": "Kājene",
+  "board-view-shop": "Veikals"
 }

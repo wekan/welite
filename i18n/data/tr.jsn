@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Kapalı (otomatik olarak sıfırlanmaz)",
   "card-recurrence-interval-daily": "Günlük",
   "card-recurrence-interval-weekly": "Haftalık",
-  "card-recurrence-interval-monthly": "Aylık"
+  "card-recurrence-interval-monthly": "Aylık",
+  "billing-business-id": "Vergi numarası",
+  "billing-issuer": "Faturayı düzenleyen",
+  "billing-issuer-name": "Şirket veya ad",
+  "billing-address": "Adres",
+  "billing-vat-id": "KDV numarası",
+  "billing-footer": "Alt bilgi",
+  "board-view-shop": "Mağaza"
 }

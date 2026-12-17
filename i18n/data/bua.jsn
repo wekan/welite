@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Унтараатай (автоматаар аргалагдахагүй)",
   "card-recurrence-interval-daily": "Үдэр бүри",
   "card-recurrence-interval-weekly": "Долоо хоног бүри",
-  "card-recurrence-interval-monthly": "Һара бүри"
+  "card-recurrence-interval-monthly": "Һара бүри",
+  "billing-business-id": "Эмхи зургаанай дугаар",
+  "billing-issuer": "Нэхэмжэлэл гаргагша",
+  "billing-issuer-name": "Эмхи зургаан али нэрэ",
+  "billing-address": "Хаяг",
+  "billing-vat-id": "НДС-эй дугаар",
+  "billing-footer": "Доодо хэһэг",
+  "board-view-shop": "Лавка"
 }

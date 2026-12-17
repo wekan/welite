@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ක්‍රියාවිරහිත (ස්වයංක්‍රීයව නැවත සකසන්නේ නැත)",
   "card-recurrence-interval-daily": "දිනපතා",
   "card-recurrence-interval-weekly": "සතිපතා",
-  "card-recurrence-interval-monthly": "මාසිකව"
+  "card-recurrence-interval-monthly": "මාසිකව",
+  "billing-business-id": "ව්‍යාපාර ලියාපදිංචි අංකය",
+  "billing-issuer": "ඉන්වොයිස් නිකුත් කරන්නා",
+  "billing-issuer-name": "සමාගම හෝ නම",
+  "billing-address": "ලිපිනය",
+  "billing-vat-id": "VAT අංකය",
+  "billing-footer": "පාදකය",
+  "board-view-shop": "වෙළඳසැල"
 }

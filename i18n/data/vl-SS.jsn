@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Uit (reset niet automatisch)",
   "card-recurrence-interval-daily": "Dagelijks",
   "card-recurrence-interval-weekly": "Wekelijks",
-  "card-recurrence-interval-monthly": "Maandelijks"
+  "card-recurrence-interval-monthly": "Maandelijks",
+  "billing-business-id": "Ondernemingsnummer",
+  "billing-issuer": "Factuuruitgever",
+  "billing-issuer-name": "Bedrijf of naam",
+  "billing-address": "Adres",
+  "billing-vat-id": "Btw-nummer",
+  "billing-footer": "Voettekst",
+  "board-view-shop": "Winkel"
 }

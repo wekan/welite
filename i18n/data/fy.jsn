@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Út (wurdt net automatysk weromset)",
   "card-recurrence-interval-daily": "Deistich",
   "card-recurrence-interval-weekly": "Wykliks",
-  "card-recurrence-interval-monthly": "Moanliks"
+  "card-recurrence-interval-monthly": "Moanliks",
+  "billing-business-id": "KvK-nûmer",
+  "billing-issuer": "Faktuerder",
+  "billing-issuer-name": "Bedriuw of namme",
+  "billing-address": "Adres",
+  "billing-vat-id": "Btw-nûmer",
+  "billing-footer": "Fuottekst",
+  "board-view-shop": "Winkel"
 }

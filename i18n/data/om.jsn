@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Dhaame (ofiin hin haaromfamu)",
   "card-recurrence-interval-daily": "Guyyuma guyyaa",
   "card-recurrence-interval-weekly": "Torbanuma torbanii",
-  "card-recurrence-interval-monthly": "Jiʼuma jiʼaa"
+  "card-recurrence-interval-monthly": "Jiʼuma jiʼaa",
+  "billing-business-id": "Lakkoofsa daldalaa",
+  "billing-issuer": "Kan nagahee kennu",
+  "billing-issuer-name": "Dhaabbata ykn maqaa",
+  "billing-address": "Teessoo",
+  "billing-vat-id": "Lakkoofsa VAT",
+  "billing-footer": "Miila fuulaa",
+  "board-view-shop": "Suuqii"
 }

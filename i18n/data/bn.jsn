@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "বন্ধ (স্বয়ংক্রিয়ভাবে রিসেট হবে না)",
   "card-recurrence-interval-daily": "প্রতিদিন",
   "card-recurrence-interval-weekly": "সাপ্তাহিক",
-  "card-recurrence-interval-monthly": "মাসিক"
+  "card-recurrence-interval-monthly": "মাসিক",
+  "billing-business-id": "ব্যবসা নিবন্ধন নম্বর",
+  "billing-issuer": "চালান প্রদানকারী",
+  "billing-issuer-name": "প্রতিষ্ঠান বা নাম",
+  "billing-address": "ঠিকানা",
+  "billing-vat-id": "ভ্যাট নিবন্ধন নম্বর",
+  "billing-footer": "ফুটার",
+  "board-view-shop": "দোকান"
 }

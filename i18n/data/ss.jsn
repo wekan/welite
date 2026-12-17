@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Kucishiwe (akubuyiseli ngokutentakalelayo)",
   "card-recurrence-interval-daily": "Onke emalanga",
   "card-recurrence-interval-weekly": "Onke emaviki",
-  "card-recurrence-interval-monthly": "Onke emavikhi"
+  "card-recurrence-interval-monthly": "Onke emavikhi",
+  "billing-business-id": "Inombolo yelibhizinisi",
+  "billing-issuer": "Lonikela i-invoyisi",
+  "billing-issuer-name": "Inkampani nobe libito",
+  "billing-address": "Likheli",
+  "billing-vat-id": "Inombolo ye-VAT",
+  "billing-footer": "Ekugcineni kwelikhasi",
+  "board-view-shop": "Sitolo"
 }

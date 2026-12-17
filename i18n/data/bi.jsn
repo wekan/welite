@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "I of (i no statem bakegen",
   "card-recurrence-interval-daily": "Evri dei",
   "card-recurrence-interval-weekly": "Evri wik",
-  "card-recurrence-interval-monthly": "Evri manis"
+  "card-recurrence-interval-monthly": "Evri manis",
+  "billing-business-id": "Namba blong bisnes",
+  "billing-issuer": "Man we i mekem invois",
+  "billing-issuer-name": "Kampani o nem",
+  "billing-address": "Adres",
+  "billing-vat-id": "VAT namba",
+  "billing-footer": "Daon pej",
+  "board-view-shop": "Stoa"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Vemirandî (bixweber nayê nûavakirin)",
   "card-recurrence-interval-daily": "Rojane",
   "card-recurrence-interval-weekly": "Heftane",
-  "card-recurrence-interval-monthly": "Mehane"
+  "card-recurrence-interval-monthly": "Mehane",
+  "billing-business-id": "Nasnameya karsaziyê",
+  "billing-issuer": "Derxerê fatûreyê",
+  "billing-issuer-name": "Şirket an nav",
+  "billing-address": "Navnîşan",
+  "billing-vat-id": "Nasnameya KDV",
+  "billing-footer": "Binê rûpelê",
+  "board-view-shop": "Firotgeh"
 }

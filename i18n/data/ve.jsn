@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Yo dzimiswa (a i dovholowi nga u ḓiitela)",
   "card-recurrence-interval-daily": "Ḓuvha ḽiṅwe na ḽiṅwe",
   "card-recurrence-interval-weekly": "Vhege iṅwe na iṅwe",
-  "card-recurrence-interval-monthly": "Ṅwedzi muṅwe na muṅwe"
+  "card-recurrence-interval-monthly": "Ṅwedzi muṅwe na muṅwe",
+  "billing-business-id": "Nomboro ya bindu",
+  "billing-issuer": "Muṋetshedzi wa inivoisi",
+  "billing-issuer-name": "Khamphani kana dzina",
+  "billing-address": "Ḓiresi",
+  "billing-vat-id": "Nomboro ya VAT",
+  "billing-footer": "Tshipiḓa tsha fhasi",
+  "board-view-shop": "Vhengele"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Tsy mandeha (tsy miverimberina ho azy ny karatra)",
   "card-recurrence-interval-daily": "Isan'andro",
   "card-recurrence-interval-weekly": "Isan'herinandro",
-  "card-recurrence-interval-monthly": "Isam-bolana"
+  "card-recurrence-interval-monthly": "Isam-bolana",
+  "billing-business-id": "Laharan'ny orinasa",
+  "billing-issuer": "Mpamoaka faktiora",
+  "billing-issuer-name": "Orinasa na anarana",
+  "billing-address": "Adiresy",
+  "billing-vat-id": "Laharana TVA",
+  "billing-footer": "Fanamarihana ambany",
+  "board-view-shop": "Fivarotana"
 }

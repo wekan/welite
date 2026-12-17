@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Disattivata (ùn ripete micca a carta autumaticamente)",
   "card-recurrence-interval-daily": "Ogni ghjornu",
   "card-recurrence-interval-weekly": "Ogni settimana",
-  "card-recurrence-interval-monthly": "Ogni mese"
+  "card-recurrence-interval-monthly": "Ogni mese",
+  "billing-business-id": "Identificativu di l'impresa",
+  "billing-issuer": "Fatturatore",
+  "billing-issuer-name": "Impresa o nome",
+  "billing-address": "Indirizzu",
+  "billing-vat-id": "Numeru IVA",
+  "billing-footer": "Pede di pagina",
+  "board-view-shop": "Buttega"
 }

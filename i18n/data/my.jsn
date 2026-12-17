@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ပိတ် (အလိုအလျောက် ပြန်မသတ်မှတ်ပါ)",
   "card-recurrence-interval-daily": "နေ့စဉ်",
   "card-recurrence-interval-weekly": "အပတ်စဉ်",
-  "card-recurrence-interval-monthly": "လစဉ်"
+  "card-recurrence-interval-monthly": "လစဉ်",
+  "billing-business-id": "လုပ်ငန်းမှတ်ပုံတင်အမှတ်",
+  "billing-issuer": "ငွေတောင်းခံသူ",
+  "billing-issuer-name": "ကုမ္ပဏီ သို့မဟုတ် အမည်",
+  "billing-address": "လိပ်စာ",
+  "billing-vat-id": "အခွန်မှတ်ပုံတင်အမှတ်",
+  "billing-footer": "အောက်ခြေစာ",
+  "board-view-shop": "ဆိုင်"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Bibi (ena sega ni vakawereleitaki vakaikaikai)",
   "card-recurrence-interval-daily": "Veisiga",
   "card-recurrence-interval-weekly": "Veimacawa",
-  "card-recurrence-interval-monthly": "Veivula"
+  "card-recurrence-interval-monthly": "Veivula",
+  "billing-business-id": "Naba ni bisinisi",
+  "billing-issuer": "Dauvakarau ivola ni kerekere ivoli",
+  "billing-issuer-name": "Kabani se yaca",
+  "billing-address": "Tikotiko",
+  "billing-vat-id": "Naba ni VAT",
+  "billing-footer": "Ivakaotioti ni tabana",
+  "board-view-shop": "Sitoa"
 }

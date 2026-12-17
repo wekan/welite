@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Tāpuni (ʻoku ʻikai ke toe fakafoki fakaʻaʻau)",
   "card-recurrence-interval-daily": "ʻI he ʻaho kotoa",
   "card-recurrence-interval-weekly": "ʻI he uike kotoa",
-  "card-recurrence-interval-monthly": "ʻI he māhina kotoa"
+  "card-recurrence-interval-monthly": "ʻI he māhina kotoa",
+  "billing-business-id": "Fika ʻo e pisinisi",
+  "billing-issuer": "Tokotaha ʻoku ne ʻoatu ʻa e tohi totongi",
+  "billing-issuer-name": "Kautaha pe hingoa",
+  "billing-address": "Tuʻasila",
+  "billing-vat-id": "Fika VAT",
+  "billing-footer": "Konga ʻi lalo",
+  "board-view-shop": "Falekoloa"
 }

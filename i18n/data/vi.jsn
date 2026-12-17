@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Tắt (không tự động đặt lại)",
   "card-recurrence-interval-daily": "Hàng ngày",
   "card-recurrence-interval-weekly": "Hàng tuần",
-  "card-recurrence-interval-monthly": "Hàng tháng"
+  "card-recurrence-interval-monthly": "Hàng tháng",
+  "billing-business-id": "Mã số doanh nghiệp",
+  "billing-issuer": "Bên lập hóa đơn",
+  "billing-issuer-name": "Công ty hoặc tên",
+  "billing-address": "Địa chỉ",
+  "billing-vat-id": "Mã số thuế GTGT",
+  "billing-footer": "Chân trang",
+  "board-view-shop": "Cửa hàng"
 }

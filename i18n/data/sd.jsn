@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "بند (پاڻمرادو ري سيٽ نه ٿيندو)",
   "card-recurrence-interval-daily": "روزانو",
   "card-recurrence-interval-weekly": "هفتيوار",
-  "card-recurrence-interval-monthly": "مهيني وار"
+  "card-recurrence-interval-monthly": "مهيني وار",
+  "billing-business-id": "ڪاروباري نمبر",
+  "billing-issuer": "انوائس جاري ڪندڙ",
+  "billing-issuer-name": "ڪمپني يا نالو",
+  "billing-address": "پتو",
+  "billing-vat-id": "VAT نمبر",
+  "billing-footer": "فوٽر",
+  "board-view-shop": "دڪان"
 }

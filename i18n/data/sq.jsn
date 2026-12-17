@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Joaktive (nuk rivendoset automatikisht)",
   "card-recurrence-interval-daily": "Ditore",
   "card-recurrence-interval-weekly": "Javore",
-  "card-recurrence-interval-monthly": "Mujore"
+  "card-recurrence-interval-monthly": "Mujore",
+  "billing-business-id": "NIPT",
+  "billing-issuer": "Lëshuesi i faturës",
+  "billing-issuer-name": "Kompania ose emri",
+  "billing-address": "Adresa",
+  "billing-vat-id": "Numri i TVSH-së",
+  "billing-footer": "Fundi i faqes",
+  "board-view-shop": "Dyqan"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "オフ（自動的にリセットしません）",
   "card-recurrence-interval-daily": "毎日",
   "card-recurrence-interval-weekly": "毎週",
-  "card-recurrence-interval-monthly": "毎月"
+  "card-recurrence-interval-monthly": "毎月",
+  "billing-business-id": "法人番号",
+  "billing-issuer": "請求者",
+  "billing-issuer-name": "会社名または氏名",
+  "billing-address": "住所",
+  "billing-vat-id": "適格請求書発行事業者登録番号",
+  "billing-footer": "フッター",
+  "board-view-shop": "ショップ"
 }

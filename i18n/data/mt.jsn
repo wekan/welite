@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Mitfi (ma jerġax jiġi riset awtomatikament)",
   "card-recurrence-interval-daily": "Kuljum",
   "card-recurrence-interval-weekly": "Kull ġimgħa",
-  "card-recurrence-interval-monthly": "Kull xahar"
+  "card-recurrence-interval-monthly": "Kull xahar",
+  "billing-business-id": "Numru tan-negozju",
+  "billing-issuer": "Min joħroġ il-fattura",
+  "billing-issuer-name": "Kumpanija jew isem",
+  "billing-address": "Indirizz",
+  "billing-vat-id": "Numru tal-VAT",
+  "billing-footer": "Qiegħ il-paġna",
+  "board-view-shop": "Ħanut"
 }

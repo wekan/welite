@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ಆಫ್ (ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಹೊಂದಿಸುವುದಿಲ್ಲ)",
   "card-recurrence-interval-daily": "ಪ್ರತಿದಿನ",
   "card-recurrence-interval-weekly": "ಪ್ರತಿ ವಾರ",
-  "card-recurrence-interval-monthly": "ಪ್ರತಿ ತಿಂಗಳು"
+  "card-recurrence-interval-monthly": "ಪ್ರತಿ ತಿಂಗಳು",
+  "billing-business-id": "ವ್ಯಾಪಾರ ಗುರುತು ಸಂಖ್ಯೆ",
+  "billing-issuer": "ಇನ್‌ವಾಯ್ಸ್ ನೀಡುವವರು",
+  "billing-issuer-name": "ಕಂಪನಿ ಅಥವಾ ಹೆಸರು",
+  "billing-address": "ವಿಳಾಸ",
+  "billing-vat-id": "ವ್ಯಾಟ್ ಐಡಿ",
+  "billing-footer": "ಅಡಿಟಿಪ್ಪಣಿ",
+  "board-view-shop": "ಅಂಗಡಿ"
 }

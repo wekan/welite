@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Mati (tidak diset semula secara automatik)",
   "card-recurrence-interval-daily": "Harian",
   "card-recurrence-interval-weekly": "Mingguan",
-  "card-recurrence-interval-monthly": "Bulanan"
+  "card-recurrence-interval-monthly": "Bulanan",
+  "billing-business-id": "Nombor pendaftaran perniagaan",
+  "billing-issuer": "Pengeluar invois",
+  "billing-issuer-name": "Syarikat atau nama",
+  "billing-address": "Alamat",
+  "billing-vat-id": "Nombor cukai",
+  "billing-footer": "Pengaki",
+  "board-view-shop": "Kedai"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Сүндерелгән (автоматик рәвештә кабатланмый)",
   "card-recurrence-interval-daily": "Көн саен",
   "card-recurrence-interval-weekly": "Атна саен",
-  "card-recurrence-interval-monthly": "Ай саен"
+  "card-recurrence-interval-monthly": "Ай саен",
+  "billing-business-id": "Оешманың салым номеры",
+  "billing-issuer": "Хисап-фактура бирүче",
+  "billing-issuer-name": "Компания яки исем",
+  "billing-address": "Адрес",
+  "billing-vat-id": "ӨБС номеры",
+  "billing-footer": "Аскы өлеш",
+  "board-view-shop": "Кибет"
 }

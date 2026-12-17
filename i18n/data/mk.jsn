@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Исклучено (не се ресетира автоматски)",
   "card-recurrence-interval-daily": "Дневно",
   "card-recurrence-interval-weekly": "Неделно",
-  "card-recurrence-interval-monthly": "Месечно"
+  "card-recurrence-interval-monthly": "Месечно",
+  "billing-business-id": "Матичен број на субјект",
+  "billing-issuer": "Издавач на фактура",
+  "billing-issuer-name": "Компанија или име",
+  "billing-address": "Адреса",
+  "billing-vat-id": "ДДВ број",
+  "billing-footer": "Подножје",
+  "board-view-shop": "Продавница"
 }

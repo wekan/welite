@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Naka-off (hindi awtomatikong nagri-reset)",
   "card-recurrence-interval-daily": "Araw-araw",
   "card-recurrence-interval-weekly": "Lingguhan",
-  "card-recurrence-interval-monthly": "Buwanan"
+  "card-recurrence-interval-monthly": "Buwanan",
+  "billing-business-id": "Numero ng negosyo",
+  "billing-issuer": "Nagbibigay ng kuwenta",
+  "billing-issuer-name": "Kumpanya o pangalan",
+  "billing-address": "Tirahan",
+  "billing-vat-id": "Numero ng VAT",
+  "billing-footer": "Talababa",
+  "board-view-shop": "Tindahan"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Pinis (i no risetim yet awtomatik)",
   "card-recurrence-interval-daily": "Olgeta de",
   "card-recurrence-interval-weekly": "Olgeta wik",
-  "card-recurrence-interval-monthly": "Olgeta mun"
+  "card-recurrence-interval-monthly": "Olgeta mun",
+  "billing-business-id": "Namba bilong bisnis",
+  "billing-issuer": "Man i salim bil",
+  "billing-issuer-name": "Kampani o nem",
+  "billing-address": "Adres",
+  "billing-vat-id": "Namba bilong VAT",
+  "billing-footer": "Hap long as",
+  "board-view-shop": "Stoa"
 }

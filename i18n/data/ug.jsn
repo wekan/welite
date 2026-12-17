@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ئۆچۈك (ئاپتوماتىك ئەسلىگە قايتمايدۇ)",
   "card-recurrence-interval-daily": "ھەر كۈنى",
   "card-recurrence-interval-weekly": "ھەر ھەپتە",
-  "card-recurrence-interval-monthly": "ھەر ئاي"
+  "card-recurrence-interval-monthly": "ھەر ئاي",
+  "billing-business-id": "كارخانا نومۇرى",
+  "billing-issuer": "ھېسابات تالونى بەرگۈچى",
+  "billing-issuer-name": "شىركەت ياكى ئىسىم",
+  "billing-address": "ئادرېس",
+  "billing-vat-id": "قوشۇلما قىممەت بېجى نومۇرى",
+  "billing-footer": "بەت ئاستى",
+  "board-view-shop": "دۇكان"
 }

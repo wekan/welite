@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Desactivado (non se restablece automaticamente)",
   "card-recurrence-interval-daily": "Diario",
   "card-recurrence-interval-weekly": "Semanal",
-  "card-recurrence-interval-monthly": "Mensual"
+  "card-recurrence-interval-monthly": "Mensual",
+  "billing-business-id": "NIF da empresa",
+  "billing-issuer": "Emisor da factura",
+  "billing-issuer-name": "Empresa ou nome",
+  "billing-address": "Enderezo",
+  "billing-vat-id": "NIF-IVE",
+  "billing-footer": "Pé de páxina",
+  "board-view-shop": "Tenda"
 }

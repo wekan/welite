@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Aus (wird nicht automatisch zurückgesetzt)",
   "card-recurrence-interval-daily": "Täglich",
   "card-recurrence-interval-weekly": "Wöchentlich",
-  "card-recurrence-interval-monthly": "Monatlich"
+  "card-recurrence-interval-monthly": "Monatlich",
+  "billing-business-id": "Unternehmens-ID",
+  "billing-issuer": "Rechnungssteller",
+  "billing-issuer-name": "Firma oder Name",
+  "billing-address": "Adresse",
+  "billing-vat-id": "USt-IdNr.",
+  "billing-footer": "Fusszeile",
+  "board-view-shop": "Onlineshop"
 }

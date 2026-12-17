@@ -3364,5 +3364,12 @@
   "card-recurrence-interval-none": "Pio (ʻaʻole hoʻōla hou ʻokoʻa)",
   "card-recurrence-interval-daily": "I kēlā me kēia lā",
   "card-recurrence-interval-weekly": "I kēlā me kēia pule",
-  "card-recurrence-interval-monthly": "I kēlā me kēia mahina"
+  "card-recurrence-interval-monthly": "I kēlā me kēia mahina",
+  "billing-business-id": "Helu ʻoihana",
+  "billing-issuer": "Mea hoʻopuka pila",
+  "billing-issuer-name": "Hui ʻoihana a i ʻole inoa",
+  "billing-address": "Wahi noho",
+  "billing-vat-id": "Helu VAT",
+  "billing-footer": "Hope ʻaoʻao",
+  "board-view-shop": "Hale kūʻai"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Daaɗi (fuɗɗitagol jaajɗo alaa)",
   "card-recurrence-interval-daily": "Ñande kala",
   "card-recurrence-interval-weekly": "Yontere kala",
-  "card-recurrence-interval-monthly": "Lewru kala"
+  "card-recurrence-interval-monthly": "Lewru kala",
+  "billing-business-id": "Limoore isiyaas",
+  "billing-issuer": "Jom faktuur",
+  "billing-issuer-name": "Isiyaas walla innde",
+  "billing-address": "Ñiiɓirde",
+  "billing-vat-id": "Limoore TVA",
+  "billing-footer": "Les hello",
+  "board-view-shop": "Bitik"
 }

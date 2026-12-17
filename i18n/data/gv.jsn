@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Jeh (cha nel eh dol dy aath-hoiaghey emshynagh)",
   "card-recurrence-interval-daily": "Laa dy laa",
   "card-recurrence-interval-weekly": "Shiaghtin dy hiaghtin",
-  "card-recurrence-interval-monthly": "Mee dy vee"
+  "card-recurrence-interval-monthly": "Mee dy vee",
+  "billing-business-id": "Earroo yn ghellal",
+  "billing-issuer": "Fer y villey",
+  "billing-issuer-name": "Colught ny ennym",
+  "billing-address": "Enmys",
+  "billing-vat-id": "Earroo CBL",
+  "billing-footer": "Fo-chass",
+  "board-view-shop": "Shap"
 }

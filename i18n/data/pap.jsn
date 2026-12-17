@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Apagá (e no ta reset outomátikamente)",
   "card-recurrence-interval-daily": "Diariamente",
   "card-recurrence-interval-weekly": "Semanalmente",
-  "card-recurrence-interval-monthly": "Mensualmente"
+  "card-recurrence-interval-monthly": "Mensualmente",
+  "billing-business-id": "Número di negoshi",
+  "billing-issuer": "Emisor di faktura",
+  "billing-issuer-name": "Kompania òf nòmber",
+  "billing-address": "Adrès",
+  "billing-vat-id": "Número di IVA",
+  "billing-footer": "Pia di página",
+  "board-view-shop": "Tienda"
 }

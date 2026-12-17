@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Изключено (не се нулира автоматично)",
   "card-recurrence-interval-daily": "Ежедневно",
   "card-recurrence-interval-weekly": "Ежеседмично",
-  "card-recurrence-interval-monthly": "Ежемесечно"
+  "card-recurrence-interval-monthly": "Ежемесечно",
+  "billing-business-id": "ЕИК",
+  "billing-issuer": "Издател на фактурата",
+  "billing-issuer-name": "Фирма или име",
+  "billing-address": "Адрес",
+  "billing-vat-id": "ДДС номер",
+  "billing-footer": "Долен колонтитул",
+  "board-view-shop": "Магазин"
 }

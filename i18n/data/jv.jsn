@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Mati (ora reset otomatis)",
   "card-recurrence-interval-daily": "Saben dina",
   "card-recurrence-interval-weekly": "Saben minggu",
-  "card-recurrence-interval-monthly": "Saben sasi"
+  "card-recurrence-interval-monthly": "Saben sasi",
+  "billing-business-id": "Nomer usaha",
+  "billing-issuer": "Sing nerbitake faktur",
+  "billing-issuer-name": "Perusahaan utawa jeneng",
+  "billing-address": "Alamat",
+  "billing-vat-id": "ID PPN",
+  "billing-footer": "Sikil kaca",
+  "board-view-shop": "Toko"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "A tashɛ (a tɛ yɛlɛn a yɛrɛ ma)",
   "card-recurrence-interval-daily": "Don o don",
   "card-recurrence-interval-weekly": "Dɔgɔkun o dɔgɔkun",
-  "card-recurrence-interval-monthly": "Kalo o kalo"
+  "card-recurrence-interval-monthly": "Kalo o kalo",
+  "billing-business-id": "Baara nimɔrɔ",
+  "billing-issuer": "Jatebɔsɛbɛn dila",
+  "billing-issuer-name": "Jɛkulu walima tɔgɔ",
+  "billing-address": "Sigiyɔrɔ",
+  "billing-vat-id": "TVA nimɔrɔ",
+  "billing-footer": "Duguma sɛbɛn",
+  "board-view-shop": "Butiki"
 }

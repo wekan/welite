@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Weto (kāore e tautuhi anō aunoa)",
   "card-recurrence-interval-daily": "Ia rā",
   "card-recurrence-interval-weekly": "Ia wiki",
-  "card-recurrence-interval-monthly": "Ia marama"
+  "card-recurrence-interval-monthly": "Ia marama",
+  "billing-business-id": "Tau pakihi",
+  "billing-issuer": "Kaituku nama",
+  "billing-issuer-name": "Kamupene, ingoa rānei",
+  "billing-address": "Wāhitau",
+  "billing-vat-id": "Tau tāke hokohoko",
+  "billing-footer": "Hiku whārangi",
+  "board-view-shop": "Toa"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Kwụsịrị (a naghị atọgharị ya n'onwe ya)",
   "card-recurrence-interval-daily": "Kwa ụbọchị",
   "card-recurrence-interval-weekly": "Kwa izu",
-  "card-recurrence-interval-monthly": "Kwa ọnwa"
+  "card-recurrence-interval-monthly": "Kwa ọnwa",
+  "billing-business-id": "Nọmba azụmahịa",
+  "billing-issuer": "Onye na-enye akwụkwọ ụgwọ",
+  "billing-issuer-name": "Ụlọ ọrụ ma ọ bụ aha",
+  "billing-address": "Adreesị",
+  "billing-vat-id": "Nọmba VAT",
+  "billing-footer": "Ala peeji",
+  "board-view-shop": "Ụlọ ahịa"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Pheut (hana meuulang keudroe)",
   "card-recurrence-interval-daily": "Tiep uroe",
   "card-recurrence-interval-weekly": "Tiep minggu",
-  "card-recurrence-interval-monthly": "Tiep buleun"
+  "card-recurrence-interval-monthly": "Tiep buleun",
+  "billing-business-id": "Nomor usaha",
+  "billing-issuer": "Ureueng peugöt faktur",
+  "billing-issuer-name": "Peurusahaan atawa nan",
+  "billing-address": "Alamat",
+  "billing-vat-id": "Nomor PPN",
+  "billing-footer": "Bagian yub",
+  "board-view-shop": "Keude"
 }

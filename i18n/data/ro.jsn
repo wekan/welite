@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Dezactivat (nu se resetează automat)",
   "card-recurrence-interval-daily": "Zilnic",
   "card-recurrence-interval-weekly": "Săptămânal",
-  "card-recurrence-interval-monthly": "Lunar"
+  "card-recurrence-interval-monthly": "Lunar",
+  "billing-business-id": "Cod de identificare fiscală",
+  "billing-issuer": "Emitent",
+  "billing-issuer-name": "Firmă sau nume",
+  "billing-address": "Adresă",
+  "billing-vat-id": "Cod TVA",
+  "billing-footer": "Subsol",
+  "board-view-shop": "Magazin"
 }

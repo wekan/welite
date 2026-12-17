@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Yakadzimwa (haidzoreredzwe yega)",
   "card-recurrence-interval-daily": "Zuva nezuva",
   "card-recurrence-interval-weekly": "Vhiki nevhiki",
-  "card-recurrence-interval-monthly": "Mwedzi nemwedzi"
+  "card-recurrence-interval-monthly": "Mwedzi nemwedzi",
+  "billing-business-id": "Nhamba yebhizinesi",
+  "billing-issuer": "Anopa invhoisi",
+  "billing-issuer-name": "Kambani kana zita",
+  "billing-address": "Kero",
+  "billing-vat-id": "Nhamba yeVAT",
+  "billing-footer": "Pasi peperi",
+  "board-view-shop": "Chitoro"
 }

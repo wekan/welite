@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Diw (ny wra daspoellans omgemel)",
   "card-recurrence-interval-daily": "Pub jydh",
   "card-recurrence-interval-weekly": "Pub seythen",
-  "card-recurrence-interval-monthly": "Pub mis"
+  "card-recurrence-interval-monthly": "Pub mis",
+  "billing-business-id": "Niver negys",
+  "billing-issuer": "Dyller an reken",
+  "billing-issuer-name": "Kowethas po hanow",
+  "billing-address": "Trigva",
+  "billing-vat-id": "Niver TAV",
+  "billing-footer": "Goles",
+  "board-view-shop": "Gwerthji"
 }

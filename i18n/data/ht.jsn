@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Dezaktive (pa repete kat la otomatikman)",
   "card-recurrence-interval-daily": "Chak jou",
   "card-recurrence-interval-weekly": "Chak semèn",
-  "card-recurrence-interval-monthly": "Chak mwa"
+  "card-recurrence-interval-monthly": "Chak mwa",
+  "billing-business-id": "Nimewo biznis",
+  "billing-issuer": "Moun ki fè fakti a",
+  "billing-issuer-name": "Konpayi oswa non",
+  "billing-address": "Adrès",
+  "billing-vat-id": "Nimewo TVA",
+  "billing-footer": "Pye paj",
+  "board-view-shop": "Boutik"
 }

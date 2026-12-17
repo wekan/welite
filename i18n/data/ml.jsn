@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ഓഫ് (സ്വയമേ പുനഃക്രമീകരിക്കില്ല)",
   "card-recurrence-interval-daily": "ദിവസേന",
   "card-recurrence-interval-weekly": "ആഴ്ചതോറും",
-  "card-recurrence-interval-monthly": "മാസംതോറും"
+  "card-recurrence-interval-monthly": "മാസംതോറും",
+  "billing-business-id": "ബിസിനസ് ഐഡി",
+  "billing-issuer": "ഇൻവോയ്സ് നൽകുന്നയാൾ",
+  "billing-issuer-name": "കമ്പനി അല്ലെങ്കിൽ പേര്",
+  "billing-address": "വിലാസം",
+  "billing-vat-id": "വാറ്റ് ഐഡി",
+  "billing-footer": "അടിക്കുറിപ്പ്",
+  "board-view-shop": "കട"
 }

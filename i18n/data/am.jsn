@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ጠፍቷል (በራስ-ሰር አይደገምም)",
   "card-recurrence-interval-daily": "ዕለታዊ",
   "card-recurrence-interval-weekly": "ሳምንታዊ",
-  "card-recurrence-interval-monthly": "ወርሃዊ"
+  "card-recurrence-interval-monthly": "ወርሃዊ",
+  "billing-business-id": "የንግድ መለያ ቁጥር",
+  "billing-issuer": "ደረሰኝ አውጪ",
+  "billing-issuer-name": "ድርጅት ወይም ስም",
+  "billing-address": "አድራሻ",
+  "billing-vat-id": "የተ.እ.ታ ቁጥር",
+  "billing-footer": "ግርጌ",
+  "board-view-shop": "ሱቅ"
 }

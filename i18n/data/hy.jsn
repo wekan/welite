@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Անջատված (ավտոմատ կերպով չի վերակայվում)",
   "card-recurrence-interval-daily": "Ամենօրյա",
   "card-recurrence-interval-weekly": "Շաբաթական",
-  "card-recurrence-interval-monthly": "Ամսական"
+  "card-recurrence-interval-monthly": "Ամսական",
+  "billing-business-id": "Կազմակերպության ՀՎՀՀ",
+  "billing-issuer": "Հաշիվ դուրս գրող",
+  "billing-issuer-name": "Ընկերություն կամ անուն",
+  "billing-address": "Հասցե",
+  "billing-vat-id": "ԱԱՀ ՀՎՀՀ",
+  "billing-footer": "Էջատակ",
+  "board-view-shop": "Խանութ"
 }

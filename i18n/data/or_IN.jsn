@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ବନ୍ଦ (ସ୍ୱୟଂଚାଳିତ ଭାବରେ ରିସେଟ୍ ହେବ ନାହିଁ)",
   "card-recurrence-interval-daily": "ଦୈନିକ",
   "card-recurrence-interval-weekly": "ସାପ୍ତାହିକ",
-  "card-recurrence-interval-monthly": "ମାସିକ"
+  "card-recurrence-interval-monthly": "ମାସିକ",
+  "billing-business-id": "ବ୍ୟବସାୟ ପରିଚୟ ସଂଖ୍ୟା",
+  "billing-issuer": "ଇନଭଏସ ପ୍ରଦାନକାରୀ",
+  "billing-issuer-name": "କମ୍ପାନୀ କିମ୍ବା ନାମ",
+  "billing-address": "ଠିକଣା",
+  "billing-vat-id": "ଭାଟ ସଂଖ୍ୟା",
+  "billing-footer": "ପାଦଟୀକା",
+  "board-view-shop": "ଦୋକାନ"
 }

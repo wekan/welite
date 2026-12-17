@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Απενεργοποιημένο (δεν γίνεται αυτόματη επαναφορά)",
   "card-recurrence-interval-daily": "Καθημερινά",
   "card-recurrence-interval-weekly": "Εβδομαδιαία",
-  "card-recurrence-interval-monthly": "Μηνιαία"
+  "card-recurrence-interval-monthly": "Μηνιαία",
+  "billing-business-id": "Αριθμός ΓΕΜΗ",
+  "billing-issuer": "Εκδότης τιμολογίου",
+  "billing-issuer-name": "Εταιρεία ή όνομα",
+  "billing-address": "Διεύθυνση",
+  "billing-vat-id": "ΑΦΜ",
+  "billing-footer": "Υποσέλιδο",
+  "board-view-shop": "Κατάστημα"
 }

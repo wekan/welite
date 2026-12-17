@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "To'ettidayssa (bantta koyshsha zaaridenna)",
   "card-recurrence-interval-daily": "Gallassinne gallassinne",
   "card-recurrence-interval-weekly": "Saaminttaa saaminttaa",
-  "card-recurrence-interval-monthly": "Ageenaa ageenaa"
+  "card-recurrence-interval-monthly": "Ageenaa ageenaa",
+  "billing-business-id": "Daddaraa eranttaa",
+  "billing-issuer": "Qanxxiyo xuufiyaa kiittiya asa",
+  "billing-issuer-name": "Kubbaaniyaa woy sunttaa",
+  "billing-address": "Teessuwaa",
+  "billing-vat-id": "VAT qaraxaa qoodaa",
+  "billing-footer": "Garssa xuufiyaa",
+  "board-view-shop": "Suuqiya"
 }

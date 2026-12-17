@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "બંધ (આપમેળે રીસેટ થશે નહીં)",
   "card-recurrence-interval-daily": "દૈનિક",
   "card-recurrence-interval-weekly": "સાપ્તાહિક",
-  "card-recurrence-interval-monthly": "માસિક"
+  "card-recurrence-interval-monthly": "માસિક",
+  "billing-business-id": "વ્યવસાય ઓળખ નંબર",
+  "billing-issuer": "ઇન્વૉઇસ આપનાર",
+  "billing-issuer-name": "કંપની અથવા નામ",
+  "billing-address": "સરનામું",
+  "billing-vat-id": "વેટ નંબર",
+  "billing-footer": "ફૂટર",
+  "board-view-shop": "દુકાન"
 }

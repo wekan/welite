@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Wëłączoné (nie resetëje sã aùtomatno)",
   "card-recurrence-interval-daily": "Codniowò",
   "card-recurrence-interval-weekly": "Co tidzéń",
-  "card-recurrence-interval-monthly": "Co miesąc"
+  "card-recurrence-interval-monthly": "Co miesąc",
+  "billing-business-id": "Numer firmë",
+  "billing-issuer": "Wëstôwca fakturë",
+  "billing-issuer-name": "Firma abò miono",
+  "billing-address": "Adresa",
+  "billing-vat-id": "Numer VAT",
+  "billing-footer": "Stopka",
+  "board-view-shop": "Krom"
 }

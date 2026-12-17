@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "אויס (רעסעט נישט אויטאָמאַטיש)",
   "card-recurrence-interval-daily": "טעגלעך",
   "card-recurrence-interval-weekly": "וועכנטלעך",
-  "card-recurrence-interval-monthly": "חודשלעך"
+  "card-recurrence-interval-monthly": "חודשלעך",
+  "billing-business-id": "געשעפֿט־נומער",
+  "billing-issuer": "רעכענונג־אַרויסגעבער",
+  "billing-issuer-name": "פֿירמע אָדער נאָמען",
+  "billing-address": "אַדרעס",
+  "billing-vat-id": "מערווערט־שטייַער־נומער",
+  "billing-footer": "פֿוסנאָטע",
+  "board-view-shop": "קראָם"
 }

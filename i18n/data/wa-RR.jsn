@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Naka-off (diri awtomatiko nga utrohon)",
   "card-recurrence-interval-daily": "Kada adlaw",
   "card-recurrence-interval-weekly": "Kada semana",
-  "card-recurrence-interval-monthly": "Kada bulan"
+  "card-recurrence-interval-monthly": "Kada bulan",
+  "billing-business-id": "ID han negosyo",
+  "billing-issuer": "Nagsisingil",
+  "billing-issuer-name": "Kompanya o ngaran",
+  "billing-address": "Adres",
+  "billing-vat-id": "Numero han VAT",
+  "billing-footer": "Ubos nga bahin",
+  "board-view-shop": "Tindahan"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Lazhet (ne vez ket adderaouiet emgefreek)",
   "card-recurrence-interval-daily": "Bemdez",
   "card-recurrence-interval-weekly": "Bep sizhun",
-  "card-recurrence-interval-monthly": "Bep miz"
+  "card-recurrence-interval-monthly": "Bep miz",
+  "billing-business-id": "Niverenn an embregerezh",
+  "billing-issuer": "Fakturer",
+  "billing-issuer-name": "Embregerezh pe anv",
+  "billing-address": "Chomlec'h",
+  "billing-vat-id": "Niverenn TGO",
+  "billing-footer": "Traoñ ar bajenn",
+  "board-view-shop": "Stal"
 }

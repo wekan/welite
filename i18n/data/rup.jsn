@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Dizactivat (nu s-ahurheashti diznou automat)",
   "card-recurrence-interval-daily": "Cati dzua",
   "card-recurrence-interval-weekly": "Cati siptamana",
-  "card-recurrence-interval-monthly": "Cati mes"
+  "card-recurrence-interval-monthly": "Cati mes",
+  "billing-business-id": "Numirlu a firmãljei",
+  "billing-issuer": "Atsel tsi da factura",
+  "billing-issuer-name": "Firmã i numã",
+  "billing-address": "Adresã",
+  "billing-vat-id": "Numir TVA",
+  "billing-footer": "Partea di nghios",
+  "board-view-shop": "Dugheani"
 }

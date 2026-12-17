@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Nonaktif (tidak direset otomatis)",
   "card-recurrence-interval-daily": "Harian",
   "card-recurrence-interval-weekly": "Mingguan",
-  "card-recurrence-interval-monthly": "Bulanan"
+  "card-recurrence-interval-monthly": "Bulanan",
+  "billing-business-id": "Nomor induk berusaha",
+  "billing-issuer": "Penerbit faktur",
+  "billing-issuer-name": "Perusahaan atau nama",
+  "billing-address": "Alamat",
+  "billing-vat-id": "NPWP / ID PPN",
+  "billing-footer": "Kaki halaman",
+  "board-view-shop": "Toko"
 }

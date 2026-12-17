@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ناچالاک (بە ئۆتۆماتیکی ڕێک ناخرێتەوە)",
   "card-recurrence-interval-daily": "ڕۆژانە",
   "card-recurrence-interval-weekly": "هەفتانە",
-  "card-recurrence-interval-monthly": "مانگانە"
+  "card-recurrence-interval-monthly": "مانگانە",
+  "billing-business-id": "ناسنامەی کۆمپانیا",
+  "billing-issuer": "پسوولەدەر",
+  "billing-issuer-name": "کۆمپانیا یان ناو",
+  "billing-address": "ناونیشان",
+  "billing-vat-id": "ژمارەی باجی بەهای زیادکراو",
+  "billing-footer": "پەراوێزی خوارەوە",
+  "board-view-shop": "فرۆشگا"
 }

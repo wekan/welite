@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Desactiváu (nun se reanicia automáticamente)",
   "card-recurrence-interval-daily": "Diariu",
   "card-recurrence-interval-weekly": "Selmanal",
-  "card-recurrence-interval-monthly": "Mensual"
+  "card-recurrence-interval-monthly": "Mensual",
+  "billing-business-id": "NIF de la empresa",
+  "billing-issuer": "Emisor",
+  "billing-issuer-name": "Empresa o nome",
+  "billing-address": "Direición",
+  "billing-vat-id": "NIF-IVE",
+  "billing-footer": "Pie de páxina",
+  "board-view-shop": "Tienda"
 }

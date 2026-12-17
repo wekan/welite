@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Сунтарнă (автоматла упăтмасть)",
   "card-recurrence-interval-daily": "Кулленех",
   "card-recurrence-interval-weekly": "Эрнере",
-  "card-recurrence-interval-monthly": "Уйăхра"
+  "card-recurrence-interval-monthly": "Уйăхра",
+  "billing-business-id": "Предприяти номерӗ",
+  "billing-issuer": "Шут кӑларакан",
+  "billing-issuer-name": "Компани е ят",
+  "billing-address": "Адрес",
+  "billing-vat-id": "НДС номерӗ",
+  "billing-footer": "Аялти ҫыру",
+  "board-view-shop": "Лавкка"
 }

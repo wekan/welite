@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Desativà (ne repeté nia da së nstës)",
   "card-recurrence-interval-daily": "Uni di",
   "card-recurrence-interval-weekly": "Uni edema",
-  "card-recurrence-interval-monthly": "Uni mëns"
+  "card-recurrence-interval-monthly": "Uni mëns",
+  "billing-business-id": "Numer dla firma",
+  "billing-issuer": "Emetadëur dla fatura",
+  "billing-issuer-name": "Firma o inom",
+  "billing-address": "Adressa",
+  "billing-vat-id": "Numer IVA",
+  "billing-footer": "Pe dla plata",
+  "board-view-shop": "Botega"
 }

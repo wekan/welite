@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Qaangiutinneqarpoq (naammattumik allanngortinneqanngilaq)",
   "card-recurrence-interval-daily": "Ullut tamaasa",
   "card-recurrence-interval-weekly": "Sapaatit akunnerini tamaasa",
-  "card-recurrence-interval-monthly": "Qaammatit tamaasa"
+  "card-recurrence-interval-monthly": "Qaammatit tamaasa",
+  "billing-business-id": "Suliffeqarfiup normua",
+  "billing-issuer": "Akiligassiissummik nassiussisoq",
+  "billing-issuer-name": "Suliffeqarfik imaluunniit ateq",
+  "billing-address": "Najugaq",
+  "billing-vat-id": "MOMS-normu",
+  "billing-footer": "Quppernerup ataani",
+  "board-view-shop": "Pisiniarfik"
 }

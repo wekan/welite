@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Tapunia (e le toe faʻafoʻi otometi)",
   "card-recurrence-interval-daily": "I aso taʻitasi",
   "card-recurrence-interval-weekly": "I vaiaso taʻitasi",
-  "card-recurrence-interval-monthly": "I masina taʻitasi"
+  "card-recurrence-interval-monthly": "I masina taʻitasi",
+  "billing-business-id": "Numera o le pisinisi",
+  "billing-issuer": "Tagata e tuuina le pili",
+  "billing-issuer-name": "Kamupani po o igoa",
+  "billing-address": "Tuatusi",
+  "billing-vat-id": "Numera VAT",
+  "billing-footer": "Pito i lalo",
+  "board-view-shop": "Faleoloa"
 }

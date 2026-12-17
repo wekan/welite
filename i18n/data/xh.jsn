@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Icimile (ayiseti kwakhona ngokuzenzekelayo)",
   "card-recurrence-interval-daily": "Yonke imihla",
   "card-recurrence-interval-weekly": "Iveki nganye",
-  "card-recurrence-interval-monthly": "Inyanga nganye"
+  "card-recurrence-interval-monthly": "Inyanga nganye",
+  "billing-business-id": "Inombolo yeshishini",
+  "billing-issuer": "Okhupha i-invoyisi",
+  "billing-issuer-name": "Inkampani okanye igama",
+  "billing-address": "Idilesi",
+  "billing-vat-id": "Inombolo ye-VAT",
+  "billing-footer": "Umbhalo osezantsi",
+  "board-view-shop": "Ivenkile"
 }

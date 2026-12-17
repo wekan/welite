@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Ɛnnyɛ (ɛnnsan ankasa)",
   "card-recurrence-interval-daily": "Da biara",
   "card-recurrence-interval-weekly": "Dapɛn biara",
-  "card-recurrence-interval-monthly": "Bosome biara"
+  "card-recurrence-interval-monthly": "Bosome biara",
+  "billing-business-id": "Adwuma nɔma",
+  "billing-issuer": "Nea ɔyɛ ka krataa",
+  "billing-issuer-name": "Adwumakuw anaa din",
+  "billing-address": "Baabi a wote",
+  "billing-vat-id": "VAT nɔma",
+  "billing-footer": "Ase nsɛm",
+  "board-view-shop": "Sotɔɔ"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Söndürülüb (avtomatik sıfırlanmır)",
   "card-recurrence-interval-daily": "Gündəlik",
   "card-recurrence-interval-weekly": "Həftəlik",
-  "card-recurrence-interval-monthly": "Aylıq"
+  "card-recurrence-interval-monthly": "Aylıq",
+  "billing-business-id": "VÖEN",
+  "billing-issuer": "Hesab-faktura verən",
+  "billing-issuer-name": "Şirkət və ya ad",
+  "billing-address": "Ünvan",
+  "billing-vat-id": "ƏDV nömrəsi",
+  "billing-footer": "Altlıq",
+  "board-view-shop": "Mağaza"
 }

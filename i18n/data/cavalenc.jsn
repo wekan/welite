@@ -3270,5 +3270,12 @@
   "card-recurrence-interval-none": "Desactivat (no es restableix automàticament)",
   "card-recurrence-interval-daily": "Diària",
   "card-recurrence-interval-weekly": "Setmanal",
-  "card-recurrence-interval-monthly": "Mensual"
+  "card-recurrence-interval-monthly": "Mensual",
+  "billing-business-id": "NIF de l'empresa",
+  "billing-issuer": "Emissor",
+  "billing-issuer-name": "Empresa o nom",
+  "billing-address": "Adreça",
+  "billing-vat-id": "NIF-IVA",
+  "billing-footer": "Peu de pàgina",
+  "board-view-shop": "Botiga"
 }

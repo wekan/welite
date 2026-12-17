@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Jáddan (ii ođasmahttojuvvo automáhtalaččat)",
   "card-recurrence-interval-daily": "Beaivválaččat",
   "card-recurrence-interval-weekly": "Vahkkosaččat",
-  "card-recurrence-interval-monthly": "Mánnosaččat"
+  "card-recurrence-interval-monthly": "Mánnosaččat",
+  "billing-business-id": "Fitnodovddus",
+  "billing-issuer": "Fakturerejeaddji",
+  "billing-issuer-name": "Fitnodat dahje namma",
+  "billing-address": "Čujuhus",
+  "billing-vat-id": "MVA-nummir",
+  "billing-footer": "Vuolleoassi",
+  "board-view-shop": "Gávpi"
 }

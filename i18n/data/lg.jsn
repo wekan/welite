@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Kizikize (tekizzibwawo buggya kwokwokka)",
   "card-recurrence-interval-daily": "Buli lunaku",
   "card-recurrence-interval-weekly": "Buli wiiki",
-  "card-recurrence-interval-monthly": "Buli mwezi"
+  "card-recurrence-interval-monthly": "Buli mwezi",
+  "billing-business-id": "Ennamba ya bizinensi",
+  "billing-issuer": "Asindika olupapula lw'okusasula",
+  "billing-issuer-name": "Kampuni oba erinnya",
+  "billing-address": "Endagiriro",
+  "billing-vat-id": "Ennamba ya VAT",
+  "billing-footer": "Wansi w'olupapula",
+  "board-view-shop": "Edduuka"
 }

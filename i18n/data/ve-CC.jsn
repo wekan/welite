@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Destudà (no ripeterse da sola)",
   "card-recurrence-interval-daily": "Ogni zorno",
   "card-recurrence-interval-weekly": "Ogni setimana",
-  "card-recurrence-interval-monthly": "Ogni mese"
+  "card-recurrence-interval-monthly": "Ogni mese",
+  "billing-business-id": "Partìa IVA de l'aziénda",
+  "billing-issuer": "Chi che fa ła fatura",
+  "billing-issuer-name": "Dita o nome",
+  "billing-address": "Indiriso",
+  "billing-vat-id": "Partìa IVA",
+  "billing-footer": "Piè de pàjina",
+  "board-view-shop": "Botega"
 }

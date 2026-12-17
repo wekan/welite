@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Ndojekói (nomboykéiva ijeheguiete)",
   "card-recurrence-interval-daily": "Ára ha ára",
   "card-recurrence-interval-weekly": "Arateĩ ha arateĩ",
-  "card-recurrence-interval-monthly": "Jasy ha jasy"
+  "card-recurrence-interval-monthly": "Jasy ha jasy",
+  "billing-business-id": "Ñemuha papapy",
+  "billing-issuer": "Jehepyme'ẽ kuatia apohára",
+  "billing-issuer-name": "Ñemuha térã téra",
+  "billing-address": "Tendaguapy",
+  "billing-vat-id": "IVA papapy",
+  "billing-footer": "Kuatia py",
+  "board-view-shop": "Ñemuha"
 }

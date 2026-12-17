@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Wañusqa (mana kikinmanta kutichinchu)",
   "card-recurrence-interval-daily": "Sapa p'unchaw",
   "card-recurrence-interval-weekly": "Sapa simana",
-  "card-recurrence-interval-monthly": "Sapa killa"
+  "card-recurrence-interval-monthly": "Sapa killa",
+  "billing-business-id": "Llamkana wasip yupaynin",
+  "billing-issuer": "Chaninchay quq",
+  "billing-issuer-name": "Llamkana wasi utaq suti",
+  "billing-address": "Tiyana",
+  "billing-vat-id": "IVA yupay",
+  "billing-footer": "Uray kaq",
+  "board-view-shop": "Qhatu"
 }

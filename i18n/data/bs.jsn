@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Isključeno (ne resetuje se automatski)",
   "card-recurrence-interval-daily": "Dnevno",
   "card-recurrence-interval-weekly": "Sedmično",
-  "card-recurrence-interval-monthly": "Mjesečno"
+  "card-recurrence-interval-monthly": "Mjesečno",
+  "billing-business-id": "ID broj",
+  "billing-issuer": "Izdavalac fakture",
+  "billing-issuer-name": "Firma ili ime",
+  "billing-address": "Adresa",
+  "billing-vat-id": "PDV broj",
+  "billing-footer": "Podnožje",
+  "board-view-shop": "Prodavnica"
 }

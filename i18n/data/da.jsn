@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Fra (nulstilles ikke automatisk)",
   "card-recurrence-interval-daily": "Dagligt",
   "card-recurrence-interval-weekly": "Ugentligt",
-  "card-recurrence-interval-monthly": "Månedligt"
+  "card-recurrence-interval-monthly": "Månedligt",
+  "billing-business-id": "CVR-nummer",
+  "billing-issuer": "Fakturaudsteder",
+  "billing-issuer-name": "Firma eller navn",
+  "billing-address": "Adresse",
+  "billing-vat-id": "Momsnummer",
+  "billing-footer": "Sidefod",
+  "board-view-shop": "Butik"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Vyahagaritswe (ntibisubira ku busanzwe ubwabyo)",
   "card-recurrence-interval-daily": "Umusi ku musi",
   "card-recurrence-interval-weekly": "Indwi ku ndwi",
-  "card-recurrence-interval-monthly": "Ukwezi ku kwezi"
+  "card-recurrence-interval-monthly": "Ukwezi ku kwezi",
+  "billing-business-id": "Inomero y'ishirahamwe",
+  "billing-issuer": "Uwutanga inyemezabuguzi",
+  "billing-issuer-name": "Ishirahamwe canke izina",
+  "billing-address": "Aderese",
+  "billing-vat-id": "Inomero ya TVA",
+  "billing-footer": "Hepfo y'urupapuro",
+  "board-view-shop": "Iduka"
 }

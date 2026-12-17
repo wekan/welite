@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Desligado (não reinicia automaticamente)",
   "card-recurrence-interval-daily": "Diariamente",
   "card-recurrence-interval-weekly": "Semanalmente",
-  "card-recurrence-interval-monthly": "Mensalmente"
+  "card-recurrence-interval-monthly": "Mensalmente",
+  "billing-business-id": "NIF da empresa",
+  "billing-issuer": "Emitente",
+  "billing-issuer-name": "Empresa ou nome",
+  "billing-address": "Morada",
+  "billing-vat-id": "Número de IVA",
+  "billing-footer": "Rodapé",
+  "board-view-shop": "Loja"
 }

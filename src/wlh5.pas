@@ -5498,6 +5498,9 @@ begin
     // Board Settings / Card (sidebar.jade boardMenuPopup), for a member.
     IfThen(S.UserId <> '', '<li><a class="js-open-board-card-settings" href="#" title="' + HtmlAttr(Words.Text('card-settings', 'Card Settings')) +
       '"><i class="fa fa-id-card-o"></i> ' + E(Words.Text('card-settings', 'Card Settings')) + '</a></li>', '') +
+    IfThen(BoardCanAdmin(Db,S.UserId,BoardId),'<li><a class="js-open-shop-settings" href="'+
+      HtmlAttr(BoardRoute(BoardId,BoardSlug(Db,BoardId))+'/shop/settings')+'">'+
+      E(Words.Text('board-view-shop','Shop'))+' · '+E(Words.Text('billing-issuer','Invoicer'))+'</a></li>','')+
     // Board Settings / Date (sidebar.jade boardMenuPopup).
     IfThen(BoardCanAdmin(Db,S.UserId,BoardId),'<li><a class="js-open-board-notifications" href="'+
       HtmlAttr(BoardRoute(BoardId,BoardSlug(Db,BoardId))+'/notifications')+'">'+
@@ -22658,6 +22661,72 @@ begin
   SendResponse(Response);
 end;
 
+function ServeShopIssuer(Request: TRequest; Response: TResponse): Boolean;
+const
+  Fields: array[0..4] of string = ('billingIssuerName','billingIssuerBusinessID','billingIssuerVATID','billingIssuerAddress','billingFooter');
+  Keys: array[0..4] of string = ('billing-issuer-name','billing-business-id','billing-vat-id','billing-address','billing-footer');
+  Limits: array[0..4] of Integer = (200,50,100,500,1000);
+var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWLLanguage;
+    Permission,Sql,Value,Body,Title,Back,Attrs:string; Rows:TWLRows; I,J:Integer; Wide:UnicodeString;
+begin
+  Result:=False;
+  if (Copy(Request.PathInfo,1,3)<>'/b/') or not MatchStr(Request.Method,['GET','POST']) then Exit;
+  P:=PathParts(Request.PathInfo);
+  if (Length(P)<>5) or (P[3]<>'shop') or (P[4]<>'settings') then Exit;
+  Result:=True;
+  if (P[1]='') or (Pos(#0,P[1])>0) or not ResolveTenant(Request,T) or not TenantOpen(T) or
+    not Html5User(T.Db,Request,S) or not BoardAdminPermission(T.Db,S.UserId,P[1],Permission) then
+  begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
+  Response.SetCustomHeader('Cache-Control','no-store');
+  Back:=BoardRoute(P[1],BoardSlug(T.Db,P[1]));
+  if Request.Method='POST' then
+  begin
+    Sql:='UPDATE boards SET settings_json=json_set(COALESCE(settings_json,''{}'')';
+    for I:=0 to High(Fields) do
+    begin
+      if Request.ContentFields.IndexOfName(Fields[I])<0 then Continue;
+      Value:=Request.ContentFields.Values[Fields[I]];
+      if Pos(#0,Value)>0 then begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
+      Value:=Trim(StringReplace(Value,#13#10,#10,[rfReplaceAll]));
+      Wide:=UTF8Decode(Value);
+      if Length(Wide)>Limits[I] then begin SendJsonAnswer(Response,400,'{"error":"invalid-length"}'); Exit; end;
+      for J:=1 to Length(Wide) do
+        if (Ord(Wide[J]) in [0..31,127..159]) and not ((I>=3) and (Wide[J]=#10)) then
+        begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
+      Sql:=Sql+','+QuotedStr('$.shopSettings.'+Fields[I])+','+QuotedStr(Value);
+    end;
+    Rows:=T.Db.Query(Sql+'),modifiedAt=strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'') WHERE id='+QuotedStr(P[1])+
+      ' AND ('+Permission+') RETURNING id;');
+    if Length(Rows)<>1 then begin SendJsonAnswer(Response,409,'{"error":"not-saved"}'); Exit; end;
+    AnnounceToAll;
+    Response.Code:=303;
+    Response.SetCustomHeader('Location',Back+'/shop/settings');
+    SendResponse(Response);
+    Exit;
+  end;
+  Sql:='SELECT title';
+  for I:=0 to High(Fields) do
+    Sql:=Sql+',COALESCE(json_extract(settings_json,'+QuotedStr('$.shopSettings.'+Fields[I])+'),'''')';
+  Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
+  if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
+  Language:=ViewerLanguage(T.Db,S,Request);
+  Words:=TWLTranslator.Create(Language);
+  try
+    Title:=Words.Text('board-view-shop','Shop')+' · '+Words.Text('billing-issuer','Invoicer');
+    Body:='<main class="website-view"><h1>'+E(Title)+'</h1><a href="'+HtmlAttr(Back)+'">'+E(Rows[0][0])+'</a><form method="post">';
+    for I:=0 to High(Fields) do
+    begin
+      Attrs:=' name="'+Fields[I]+'" maxlength="'+IntToStr(Limits[I])+'"';
+      Body:=Body+'<p><label>'+E(Words.Text(Keys[I],Keys[I]));
+      if I>=3 then Body:=Body+'<textarea'+Attrs+' rows="3">'+E(Rows[0][I+1])+'</textarea>'
+      else Body:=Body+'<input type="text"'+Attrs+' value="'+HtmlAttr(Rows[0][I+1])+'">';
+      Body:=Body+'</label></p>';
+    end;
+    Body:=Body+'<button type="submit" class="primary">'+E(Words.Text('save','Save'))+'</button></form></main>';
+    SendPage(Response,200,Page(Request,Language,Words,S,Title,'',Body));
+  finally Words.Free; end;
+end;
+
 function ServeChecklistTextPage(Request: TRequest; Response: TResponse): Boolean;
 var P: TStringArray; T: TWLTenant; S: TWLSession; Words: TWLTranslator; Language: TWLLanguage;
     Data, Preview, Removed: TJSONData; Output: TJSONObject; Row: TWLRows;
@@ -22994,6 +23063,7 @@ var LinkBody:TJSONData; T: TWLTenant; S: TWLSession; Language: TWLLanguage; Word
 begin
   ReadBoardView(Request);
   if ServeFilterPresets(Request, Response) then Exit(True);
+  if ServeShopIssuer(Request, Response) then Exit(True);
   if ServeChecklistTextPage(Request, Response) then Exit(True);
   Result := False;
   if Request.Method='GET' then

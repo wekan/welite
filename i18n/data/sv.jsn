@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Av (återställs inte automatiskt)",
   "card-recurrence-interval-daily": "Dagligen",
   "card-recurrence-interval-weekly": "Veckovis",
-  "card-recurrence-interval-monthly": "Månadsvis"
+  "card-recurrence-interval-monthly": "Månadsvis",
+  "billing-business-id": "Organisationsnummer",
+  "billing-issuer": "Fakturautställare",
+  "billing-issuer-name": "Företag eller namn",
+  "billing-address": "Adress",
+  "billing-vat-id": "Momsregistreringsnummer",
+  "billing-footer": "Sidfot",
+  "board-view-shop": "Butik"
 }

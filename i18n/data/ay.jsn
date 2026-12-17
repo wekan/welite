@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Jan (janiw kikinjama qalltasa)",
   "card-recurrence-interval-daily": "Sapa uru",
   "card-recurrence-interval-weekly": "Sapa semana",
-  "card-recurrence-interval-monthly": "Sapa phaxsi"
+  "card-recurrence-interval-monthly": "Sapa phaxsi",
+  "billing-business-id": "Irnaqawi chimpu",
+  "billing-issuer": "Factura luriri",
+  "billing-issuer-name": "Empresa jan ukax suti",
+  "billing-address": "Utjawi",
+  "billing-vat-id": "IVA jakhu",
+  "billing-footer": "Manqha qillqa",
+  "board-view-shop": "Aljañ uta"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Pois päältä (ei nollaudu automaattisesti)",
   "card-recurrence-interval-daily": "Päivittäin",
   "card-recurrence-interval-weekly": "Viikoittain",
-  "card-recurrence-interval-monthly": "Kuukausittain"
+  "card-recurrence-interval-monthly": "Kuukausittain",
+  "billing-business-id": "Y-tunnus",
+  "billing-issuer": "Laskuttaja",
+  "billing-issuer-name": "Yritys tai nimi",
+  "billing-address": "Osoite",
+  "billing-vat-id": "ALV-numero",
+  "billing-footer": "Alatunniste",
+  "board-view-shop": "Kauppa"
 }

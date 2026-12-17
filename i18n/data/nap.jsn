@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Astutato (nun se ripristina 'e sulo)",
   "card-recurrence-interval-daily": "Ogne ghiuorno",
   "card-recurrence-interval-weekly": "Ogne semmana",
-  "card-recurrence-interval-monthly": "Ogne mese"
+  "card-recurrence-interval-monthly": "Ogne mese",
+  "billing-business-id": "Codece 'e ll'impresa",
+  "billing-issuer": "Chi fa 'a fattura",
+  "billing-issuer-name": "Ditta o nomme",
+  "billing-address": "Indirizzo",
+  "billing-vat-id": "Partita IVA",
+  "billing-footer": "Piè 'e paggena",
+  "board-view-shop": "Puteca"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Dheth (cha dèanar a’ chairt a-rithist gu fèin-obrachail)",
   "card-recurrence-interval-daily": "Gach latha",
   "card-recurrence-interval-weekly": "Gach seachdain",
-  "card-recurrence-interval-monthly": "Gach mìos"
+  "card-recurrence-interval-monthly": "Gach mìos",
+  "billing-business-id": "Àireamh a' ghnìomhachais",
+  "billing-issuer": "Neach-fàirdealaidh",
+  "billing-issuer-name": "Companaidh no ainm",
+  "billing-address": "Seòladh",
+  "billing-vat-id": "Àireamh CLL",
+  "billing-footer": "Bann-coise",
+  "board-view-shop": "Bùth"
 }

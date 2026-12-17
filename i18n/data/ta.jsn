@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "நிறுத்தப்பட்டது (தானாக மீட்டமைக்கப்படாது)",
   "card-recurrence-interval-daily": "தினசரி",
   "card-recurrence-interval-weekly": "வாராந்திரம்",
-  "card-recurrence-interval-monthly": "மாதாந்திரம்"
+  "card-recurrence-interval-monthly": "மாதாந்திரம்",
+  "billing-business-id": "வணிகப் பதிவு எண்",
+  "billing-issuer": "விலைப்பட்டியல் வழங்குநர்",
+  "billing-issuer-name": "நிறுவனம் அல்லது பெயர்",
+  "billing-address": "முகவரி",
+  "billing-vat-id": "VAT எண்",
+  "billing-footer": "அடிக்குறிப்பு",
+  "board-view-shop": "கடை"
 }

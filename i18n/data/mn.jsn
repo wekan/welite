@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Унтраасан (автоматаар шинэчлэгдэхгүй)",
   "card-recurrence-interval-daily": "Өдөр бүр",
   "card-recurrence-interval-weekly": "Долоо хоног бүр",
-  "card-recurrence-interval-monthly": "Сар бүр"
+  "card-recurrence-interval-monthly": "Сар бүр",
+  "billing-business-id": "Регистрийн дугаар",
+  "billing-issuer": "Нэхэмжлэгч",
+  "billing-issuer-name": "Компани эсвэл нэр",
+  "billing-address": "Хаяг",
+  "billing-vat-id": "НӨАТ-ын дугаар",
+  "billing-footer": "Хөл хэсэг",
+  "board-view-shop": "Дэлгүүр"
 }

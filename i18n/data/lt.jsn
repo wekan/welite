@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Išjungta (automatiškai neatstatoma)",
   "card-recurrence-interval-daily": "Kasdien",
   "card-recurrence-interval-weekly": "Kas savaitę",
-  "card-recurrence-interval-monthly": "Kas mėnesį"
+  "card-recurrence-interval-monthly": "Kas mėnesį",
+  "billing-business-id": "Įmonės kodas",
+  "billing-issuer": "Sąskaitos išrašytojas",
+  "billing-issuer-name": "Įmonė arba vardas",
+  "billing-address": "Adresas",
+  "billing-vat-id": "PVM mokėtojo kodas",
+  "billing-footer": "Poraštė",
+  "board-view-shop": "Parduotuvė"
 }

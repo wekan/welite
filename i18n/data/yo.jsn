@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Pípa (kì í tún ṣe àtúntò fúnra rẹ̀)",
   "card-recurrence-interval-daily": "Lojoojumọ",
   "card-recurrence-interval-weekly": "Ni ọsẹ",
-  "card-recurrence-interval-monthly": "Ni oṣu"
+  "card-recurrence-interval-monthly": "Ni oṣu",
+  "billing-business-id": "Nọmba ìdánimọ̀ iṣẹ́ òwò",
+  "billing-issuer": "Olùfúnni ní ìwé-owó",
+  "billing-issuer-name": "Ilé-iṣẹ́ tàbí orúkọ",
+  "billing-address": "Àdírẹ́sì",
+  "billing-vat-id": "Nọmba VAT",
+  "billing-footer": "Ìsàlẹ̀ ojú-ewé",
+  "board-view-shop": "Ṣọ́ọ̀bù"
 }

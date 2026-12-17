@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Disativadu (non si ripetit a sa sola)",
   "card-recurrence-interval-daily": "Dogna die",
   "card-recurrence-interval-weekly": "Dogna chida",
-  "card-recurrence-interval-monthly": "Dogna mese"
+  "card-recurrence-interval-monthly": "Dogna mese",
+  "billing-business-id": "Còdighe de s'impresa",
+  "billing-issuer": "Emitente",
+  "billing-issuer-name": "Impresa o nòmine",
+  "billing-address": "Indiritzu",
+  "billing-vat-id": "Partida IVA",
+  "billing-footer": "Pè de pàgina",
+  "board-view-shop": "Butega"
 }

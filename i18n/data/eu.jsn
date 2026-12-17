@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Desaktibatuta (ez da automatikoki berrezartzen)",
   "card-recurrence-interval-daily": "Egunero",
   "card-recurrence-interval-weekly": "Astero",
-  "card-recurrence-interval-monthly": "Hilero"
+  "card-recurrence-interval-monthly": "Hilero",
+  "billing-business-id": "Enpresaren IFZ",
+  "billing-issuer": "Fakturatzailea",
+  "billing-issuer-name": "Enpresa edo izena",
+  "billing-address": "Helbidea",
+  "billing-vat-id": "BEZ IFZ",
+  "billing-footer": "Orri-oina",
+  "board-view-shop": "Denda"
 }

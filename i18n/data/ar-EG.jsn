@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "إيقاف (لا يُعاد الضبط تلقائيًا)",
   "card-recurrence-interval-daily": "يومياً",
   "card-recurrence-interval-weekly": "أسبوعياً",
-  "card-recurrence-interval-monthly": "شهرياً"
+  "card-recurrence-interval-monthly": "شهرياً",
+  "billing-business-id": "رقم السجل التجاري",
+  "billing-issuer": "مُصدر الفاتورة",
+  "billing-issuer-name": "الشركة أو الاسم",
+  "billing-address": "العنوان",
+  "billing-vat-id": "الرقم الضريبي",
+  "billing-footer": "التذييل",
+  "board-view-shop": "المتجر"
 }

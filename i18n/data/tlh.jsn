@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "chu'Ha' (nIteb qaSqa'be')",
   "card-recurrence-interval-daily": "Hoch jaj",
   "card-recurrence-interval-weekly": "Hoch Hogh",
-  "card-recurrence-interval-monthly": "Hoch jar"
+  "card-recurrence-interval-monthly": "Hoch jar",
+  "billing-business-id": "malja' mI'",
+  "billing-issuer": "DIlmeH ghItlh ngeHwI'",
+  "billing-issuer-name": "malja' ghap pong",
+  "billing-address": "Daq",
+  "billing-vat-id": "wo' Huch mI'",
+  "billing-footer": "bIng tlhegh",
+  "board-view-shop": "Suq Daq"
 }

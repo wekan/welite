@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "خاموش (به‌صورت خودکار بازنشانی نمی‌شود)",
   "card-recurrence-interval-daily": "روزانه",
   "card-recurrence-interval-weekly": "هفتگی",
-  "card-recurrence-interval-monthly": "ماهانه"
+  "card-recurrence-interval-monthly": "ماهانه",
+  "billing-business-id": "شناسه ملی شرکت",
+  "billing-issuer": "صادرکننده صورت‌حساب",
+  "billing-issuer-name": "شرکت یا نام",
+  "billing-address": "نشانی",
+  "billing-vat-id": "شناسه مالیاتی",
+  "billing-footer": "پانویس",
+  "board-view-shop": "فروشگاه"
 }

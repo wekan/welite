@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "꺼짐 (자동으로 재설정되지 않음)",
   "card-recurrence-interval-daily": "매일",
   "card-recurrence-interval-weekly": "매주",
-  "card-recurrence-interval-monthly": "매월"
+  "card-recurrence-interval-monthly": "매월",
+  "billing-business-id": "사업자 등록 번호",
+  "billing-issuer": "청구인",
+  "billing-issuer-name": "회사명 또는 이름",
+  "billing-address": "주소",
+  "billing-vat-id": "부가가치세 등록 번호",
+  "billing-footer": "바닥글",
+  "board-view-shop": "쇼핑몰"
 }

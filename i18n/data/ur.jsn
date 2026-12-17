@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "بند (خودکار طور پر دہرایا نہیں جائے گا)",
   "card-recurrence-interval-daily": "روزانہ",
   "card-recurrence-interval-weekly": "ہفتہ وار",
-  "card-recurrence-interval-monthly": "ماہانہ"
+  "card-recurrence-interval-monthly": "ماہانہ",
+  "billing-business-id": "کاروباری رجسٹریشن نمبر",
+  "billing-issuer": "انوائس جاری کنندہ",
+  "billing-issuer-name": "کمپنی یا نام",
+  "billing-address": "پتہ",
+  "billing-vat-id": "ویلیو ایڈڈ ٹیکس نمبر",
+  "billing-footer": "فوٹر",
+  "board-view-shop": "دکان"
 }

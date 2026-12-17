@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Exstinctum (non automatice restituitur)",
   "card-recurrence-interval-daily": "Cotidie",
   "card-recurrence-interval-weekly": "Quaque hebdomade",
-  "card-recurrence-interval-monthly": "Quoque mense"
+  "card-recurrence-interval-monthly": "Quoque mense",
+  "billing-business-id": "Numerus negotii",
+  "billing-issuer": "Rationem faciens",
+  "billing-issuer-name": "Societas aut nomen",
+  "billing-address": "Inscriptio",
+  "billing-vat-id": "Numerus vectigalis",
+  "billing-footer": "Pes paginae",
+  "board-view-shop": "Taberna"
 }

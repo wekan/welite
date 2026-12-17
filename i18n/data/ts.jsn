@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Yi tsemile (a yi sunguli nakambe hi ku tiendlela)",
   "card-recurrence-interval-daily": "Siku na siku",
   "card-recurrence-interval-weekly": "Vhiki na vhiki",
-  "card-recurrence-interval-monthly": "N'hweti na n'hweti"
+  "card-recurrence-interval-monthly": "N'hweti na n'hweti",
+  "billing-business-id": "Nomboro ya bindzu",
+  "billing-issuer": "Murhumeri wa inivoyisi",
+  "billing-issuer-name": "Khampani kumbe vito",
+  "billing-address": "Adirese",
+  "billing-vat-id": "Nomboro ya VAT",
+  "billing-footer": "Xiphemu xa le hansi",
+  "board-view-shop": "Xitolo"
 }

@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Kikapcsolva (nem áll vissza automatikusan)",
   "card-recurrence-interval-daily": "Naponta",
   "card-recurrence-interval-weekly": "Hetente",
-  "card-recurrence-interval-monthly": "Havonta"
+  "card-recurrence-interval-monthly": "Havonta",
+  "billing-business-id": "Cégjegyzékszám",
+  "billing-issuer": "Számlakibocsátó",
+  "billing-issuer-name": "Cég vagy név",
+  "billing-address": "Cím",
+  "billing-vat-id": "Közösségi adószám",
+  "billing-footer": "Lábléc",
+  "board-view-shop": "Bolt"
 }

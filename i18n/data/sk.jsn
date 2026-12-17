@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Vypnuté (automaticky sa neresetuje)",
   "card-recurrence-interval-daily": "Denne",
   "card-recurrence-interval-weekly": "Týždenne",
-  "card-recurrence-interval-monthly": "Mesačne"
+  "card-recurrence-interval-monthly": "Mesačne",
+  "billing-business-id": "IČO",
+  "billing-issuer": "Dodávateľ",
+  "billing-issuer-name": "Firma alebo meno",
+  "billing-address": "Adresa",
+  "billing-vat-id": "IČ DPH",
+  "billing-footer": "Päta",
+  "board-view-shop": "Obchod"
 }

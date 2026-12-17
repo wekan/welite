@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "გამორთული (ავტომატურად არ განულდება)",
   "card-recurrence-interval-daily": "ყოველდღიური",
   "card-recurrence-interval-weekly": "ყოველკვირეული",
-  "card-recurrence-interval-monthly": "ყოველთვიური"
+  "card-recurrence-interval-monthly": "ყოველთვიური",
+  "billing-business-id": "საიდენტიფიკაციო კოდი",
+  "billing-issuer": "ინვოისის გამცემი",
+  "billing-issuer-name": "კომპანია ან სახელი",
+  "billing-address": "მისამართი",
+  "billing-vat-id": "დღგ-ს გადამხდელის ნომერი",
+  "billing-footer": "ქვედა კოლონტიტული",
+  "board-view-shop": "მაღაზია"
 }

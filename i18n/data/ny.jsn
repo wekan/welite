@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Yazimitsidwa (siyambiranso yokha)",
   "card-recurrence-interval-daily": "Tsiku ndi tsiku",
   "card-recurrence-interval-weekly": "Sabata ndi sabata",
-  "card-recurrence-interval-monthly": "Mwezi ndi mwezi"
+  "card-recurrence-interval-monthly": "Mwezi ndi mwezi",
+  "billing-business-id": "Nambala ya bizinesi",
+  "billing-issuer": "Wopereka invoyisi",
+  "billing-issuer-name": "Kampani kapena dzina",
+  "billing-address": "Adilesi",
+  "billing-vat-id": "Nambala ya VAT",
+  "billing-footer": "Pansi pa tsamba",
+  "board-view-shop": "Sitolo"
 }

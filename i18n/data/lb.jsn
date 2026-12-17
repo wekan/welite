@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Aus (gëtt net automatesch widderholl)",
   "card-recurrence-interval-daily": "Deeglech",
   "card-recurrence-interval-weekly": "Wöchentlech",
-  "card-recurrence-interval-monthly": "Monatlech"
+  "card-recurrence-interval-monthly": "Monatlech",
+  "billing-business-id": "Firmennummer",
+  "billing-issuer": "Rechnungssteller",
+  "billing-issuer-name": "Firma oder Numm",
+  "billing-address": "Adress",
+  "billing-vat-id": "TVA-Nummer",
+  "billing-footer": "Fousszeil",
+  "board-view-shop": "Buttek"
 }

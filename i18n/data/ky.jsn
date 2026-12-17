@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Өчүк (автоматтык түрдө калыбына келтирилбейт)",
   "card-recurrence-interval-daily": "Күн сайын",
   "card-recurrence-interval-weekly": "Жума сайын",
-  "card-recurrence-interval-monthly": "Ай сайын"
+  "card-recurrence-interval-monthly": "Ай сайын",
+  "billing-business-id": "ИСН",
+  "billing-issuer": "Эсеп-фактура берүүчү",
+  "billing-issuer-name": "Компания же аты",
+  "billing-address": "Дарек",
+  "billing-vat-id": "КНС төлөөчү номери",
+  "billing-footer": "Төмөнкү колонтитул",
+  "board-view-shop": "Дүкөн"
 }

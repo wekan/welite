@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "Malŝaltita (ne restariĝas aŭtomate)",
   "card-recurrence-interval-daily": "Ĉiutage",
   "card-recurrence-interval-weekly": "Ĉiusemajne",
-  "card-recurrence-interval-monthly": "Ĉiumonate"
+  "card-recurrence-interval-monthly": "Ĉiumonate",
+  "billing-business-id": "Firma identigilo",
+  "billing-issuer": "Fakturanto",
+  "billing-issuer-name": "Firmao aŭ nomo",
+  "billing-address": "Adreso",
+  "billing-vat-id": "AVI-numero",
+  "billing-footer": "Piedlinio",
+  "board-view-shop": "Butiko"
 }

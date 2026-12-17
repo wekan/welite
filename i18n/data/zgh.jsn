@@ -3341,5 +3341,12 @@
   "card-recurrence-interval-none": "ⵢⵓⴽⵙ (ⵓⵔ ⵢⵜⴻⵜⵜⵉⵔⵎⴰⴹ ⵓⵜⵓⵎⴰⵜⵉⴽ)",
   "card-recurrence-interval-daily": "ⴽⵓⵍ ⴰⵙⵙ",
   "card-recurrence-interval-weekly": "ⴽⵓⵍ ⴷⴷⵓⵕⵜ",
-  "card-recurrence-interval-monthly": "ⴽⵓⵍ ⴰⵢⵓⵔ"
+  "card-recurrence-interval-monthly": "ⴽⵓⵍ ⴰⵢⵓⵔ",
+  "billing-business-id": "ⵓⵟⵟⵓⵏ ⵏ ⵜⵙⵏⵓⵔⴰⵢⵜ",
+  "billing-issuer": "ⴰⵎⴼⴰⴽⵜⵓⵔ",
+  "billing-issuer-name": "ⵜⴰⵙⵏⵓⵔⴰⵢⵜ ⵏⵖ ⵉⵙⵎ",
+  "billing-address": "ⴰⵏⵙⴰ",
+  "billing-vat-id": "ⵓⵟⵟⵓⵏ ⵏ ⵜⵊⴱⴰⵢⵜ ⵅⴼ ⵜⵏⴰⴼⵍⵓⵜ",
+  "billing-footer": "ⴰⴹⴰⵕ ⵏ ⵜⴰⵙⵏⴰ",
+  "board-view-shop": "ⵜⴰⵃⴰⵏⵓⵜ"
 }
