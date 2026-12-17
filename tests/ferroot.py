@@ -148,21 +148,25 @@ with tempfile.TemporaryDirectory(prefix='wlroots-',dir=os.environ['TMPDIR']) as 
                 assert client.command({'update':'checklists','updates':[{
                     'q':{'_id':'check'}, 'u':{'$set':{'resetInterval':'daily','lastResetAt':DateMs(0)}},
                 }]})['n']==1
+                assert sql("INSERT INTO cards(id,title,boardId,userId,createdAt,modifiedAt,dateLastActivity,extra_json) VALUES('repeat','Daily','new','author','2020-01-01T00:00:00Z','2020-01-01T00:00:00Z','2020-01-01T00:00:00Z',json_object('recurrenceInterval','daily'));",'exec')=='ok'
                 reset_worker=subprocess.Popen([str(out/'maint/maint'),str(db)],env=settings,
                     stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
                 try:
                     assert reset_worker.stdout.readline().strip()=='ready'
                     for _ in range(100):
                         checklist=client.find('checklists','check')[0]
-                        if isinstance(checklist['lastResetAt'],DateMs) and int(checklist['lastResetAt'])>0:
+                        if isinstance(checklist['lastResetAt'],DateMs) and int(checklist['lastResetAt'])>0 and client.find('cards','repeat')[0].get('lastRecurrenceAt'):
                             break
                         time.sleep(.05)
                     else:
-                        raise AssertionError('Shared checklist reset was not recorded')
+                        raise AssertionError((checklist,client.find('cards','repeat'),sql("SELECT id,archived,extra_json FROM cards;")))
                     assert client.find('checklistItems','item')[0]['isFinished'] is False
                 finally:
                     reset_worker.communicate('stop\n',timeout=10)
                 assert reset_worker.returncode==0
+                # The worker also advanced the expiry checkpoint. Reset it before the fixed-clock tests.
+                assert sql('UPDATE _wl_sweep SET lastAt=-600000;','exec')=='ok'
+                assert sql("SELECT count(*) FROM cards WHERE json_extract(extra_json,'$.recurrenceSourceId')='repeat';")==[['1']]
                 assert client.find('users','author')[0]['profile']=={'language':'fi'}
                 assert client.find('activities','activity')[0]['other'] is None
                 # All generated child views map to the actual embedded model paths.

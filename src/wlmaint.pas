@@ -48,6 +48,34 @@ begin
   if not Result then Db.Exec('ROLLBACK;');
 end;
 
+// Materialize the due set under the write lock. The source alone continues
+// the schedule, so yesterday's copy cannot start a second series.
+function RecurDueCards(Db:TWLDb;Utc:TDateTime):Boolean;
+var Clock:string;
+begin
+  Clock:=QuotedStr(DateToISO8601(Utc,True));
+  Result:=Db.Exec('BEGIN IMMEDIATE; CREATE TEMP TABLE due_cards(source TEXT PRIMARY KEY,copy TEXT UNIQUE); '+
+    'INSERT INTO due_cards SELECT id,lower(hex(randomblob(16))) FROM ('+
+    'SELECT c.id,json_extract(c.extra_json,''$.recurrenceInterval'') AS period,'+
+    'CASE WHEN json_type(c.extra_json,''$.lastRecurrenceAt'') IN (''integer'',''real'') THEN '+
+    'julianday(json_extract(c.extra_json,''$.lastRecurrenceAt'')/1000.0,''unixepoch'') ELSE '+
+    'julianday(COALESCE(json_extract(c.extra_json,''$.lastRecurrenceAt''),c.createdAt)) END AS base '+
+    'FROM cards c JOIN boards b ON b.id=c.boardId WHERE c.archived=0 AND c.deletedAt IS NULL AND b.archived=0) '+
+    'WHERE CASE period WHEN ''daily'' THEN base+1 WHEN ''weekly'' THEN base+7 '+
+    'WHEN ''monthly'' THEN julianday(base,''+1 month'') END<=julianday('+Clock+'); '+
+    'INSERT INTO cards(id,boardId,listId,swimlaneId,title,description,userId,sort,cardNumber,createdAt,modifiedAt,dateLastActivity,extra_json) '+
+    'SELECT d.copy,c.boardId,c.listId,c.swimlaneId,c.title,c.description,c.userId,c.sort,'+
+    '(SELECT coalesce(max(cardNumber),0) FROM cards WHERE boardId=c.boardId)+'+
+    'row_number() OVER (PARTITION BY c.boardId ORDER BY c.id),'+Clock+','+Clock+','+Clock+','+
+    'json_object(''recurrenceSourceId'',c.id) FROM due_cards d JOIN cards c ON c.id=d.source; '+
+    'INSERT INTO card_labels(cardId,labelId) SELECT d.copy,l.labelId FROM due_cards d JOIN card_labels l ON l.cardId=d.source; '+
+    'INSERT INTO card_custom_field_values(cardId,customFieldId,value) SELECT d.copy,f.customFieldId,f.value '+
+    'FROM due_cards d JOIN card_custom_field_values f ON f.cardId=d.source; '+
+    'UPDATE cards SET extra_json=json_set(extra_json,''$.lastRecurrenceAt'','+Clock+') WHERE id IN (SELECT source FROM due_cards); '+
+    'DROP TABLE due_cards; COMMIT;');
+  if not Result then Db.Exec('ROLLBACK;');
+end;
+
 constructor TWLMaintainer.Create(PollMs:LongWord;const DataRoot:string);
 begin
   inherited Create(True);FreeOnTerminate:=False;
@@ -125,7 +153,8 @@ begin
             if (Length(Rows)=1) and (LastResetHour.Values[Paths[i]]<>IntToStr(Minute div 60)) and
               (Length(Db.Query('SELECT 1 FROM pragma_table_info(''checklists'') WHERE name=''resetInterval'';'))=1) then
             begin
-              if ResetDueChecklists(Db,LocalTimeToUniversal(Now)) then
+              if ResetDueChecklists(Db,LocalTimeToUniversal(Now)) and
+                RecurDueCards(Db,LocalTimeToUniversal(Now)) then
                 LastResetHour.Values[Paths[i]]:=IntToStr(Minute div 60)
               else InterlockedIncrement(FFailures);
             end;
