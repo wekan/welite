@@ -3353,5 +3353,8 @@
   "billing-phone": "Телефон",
   "billing-website": "Веб-сайт",
   "billing-payment-terms": "Түләү шартлары көннәрдә",
-  "billing-penalty-interest": "Штраф процентлары"
+  "billing-penalty-interest": "Штраф процентлары",
+  "billing-reverse-charge": "Кире салым: ӨБС сатып алучы түли",
+  "billing-vat": "ӨБС",
+  "shop-prices-include-vat": "Бәяләргә ӨБС кертелгән"
 }

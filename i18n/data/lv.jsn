@@ -3353,5 +3353,8 @@
   "billing-phone": "Tālrunis",
   "billing-website": "Tīmekļa vietne",
   "billing-payment-terms": "Apmaksas termiņš dienās",
-  "billing-penalty-interest": "Nokavējuma procenti"
+  "billing-penalty-interest": "Nokavējuma procenti",
+  "billing-reverse-charge": "Apgrieztā maksāšana: PVN maksā pircējs",
+  "billing-vat": "PVN",
+  "shop-prices-include-vat": "Cenas ietver PVN"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "ဖုန်း",
   "billing-website": "ဝဘ်ဆိုက်",
   "billing-payment-terms": "ငွေပေးချေရမည့် ရက်အရေအတွက်",
-  "billing-penalty-interest": "ဒဏ်ကြေးအတိုး"
+  "billing-penalty-interest": "ဒဏ်ကြေးအတိုး",
+  "billing-reverse-charge": "ပြောင်းပြန်ကောက်ခံမှု: တန်ဖိုးမြင့်အခွန်ကို ဝယ်သူက ပေးဆောင်သည်",
+  "billing-vat": "တန်ဖိုးမြင့်အခွန်",
+  "shop-prices-include-vat": "စျေးနှုန်းများတွင် တန်ဖိုးမြင့်အခွန် ပါဝင်သည်"
 }

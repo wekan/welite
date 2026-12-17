@@ -3353,5 +3353,8 @@
   "billing-phone": "ফোন",
   "billing-website": "ৱেবছাইট",
   "billing-payment-terms": "দিনত পৰিশোধৰ চৰ্ত",
-  "billing-penalty-interest": "বিলম্ব জৰিমনা সুত"
+  "billing-penalty-interest": "বিলম্ব জৰিমনা সুত",
+  "billing-reverse-charge": "বিপৰীত মাচুল: মূল্য সংযোজিত কৰ ক্ৰেতাই পৰিশোধ কৰে",
+  "billing-vat": "মূল্য সংযোজিত কৰ",
+  "shop-prices-include-vat": "দামত মূল্য সংযোজিত কৰ অন্তৰ্ভুক্ত"
 }

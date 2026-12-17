@@ -3353,5 +3353,8 @@
   "billing-phone": "Телефон",
   "billing-website": "Веб-сайт",
   "billing-payment-terms": "Срок оплаты в днях",
-  "billing-penalty-interest": "Пеня за просрочку"
+  "billing-penalty-interest": "Пеня за просрочку",
+  "billing-reverse-charge": "Обратное начисление: НДС уплачивает покупатель",
+  "billing-vat": "НДС",
+  "shop-prices-include-vat": "Цены включают НДС"
 }

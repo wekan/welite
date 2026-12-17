@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefono",
   "billing-website": "Sito web",
   "billing-payment-terms": "Termine 'e pagamento 'n juorne",
-  "billing-penalty-interest": "Interesse 'e mora"
+  "billing-penalty-interest": "Interesse 'e mora",
+  "billing-reverse-charge": "Inversione contabile: l'IVA 'a paga chi accatta",
+  "billing-vat": "IVA",
+  "shop-prices-include-vat": "'E prezze cumprendono l'IVA"
 }

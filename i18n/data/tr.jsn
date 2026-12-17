@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Web sitesi",
   "billing-payment-terms": "Gün olarak ödeme vadesi",
-  "billing-penalty-interest": "Gecikme faizi"
+  "billing-penalty-interest": "Gecikme faizi",
+  "billing-reverse-charge": "Sorumlu sıfatıyla: KDV alıcı tarafından ödenir",
+  "billing-vat": "KDV",
+  "shop-prices-include-vat": "Fiyatlara KDV dahildir"
 }

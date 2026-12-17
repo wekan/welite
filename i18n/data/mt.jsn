@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Sit web",
   "billing-payment-terms": "Termini tal-ħlas f'jiem",
-  "billing-penalty-interest": "Imgħax tal-penali"
+  "billing-penalty-interest": "Imgħax tal-penali",
+  "billing-reverse-charge": "Inverżjoni tal-ħlas: il-VAT titħallas mix-xerrej",
+  "billing-vat": "Taxxa VAT",
+  "shop-prices-include-vat": "Il-prezzijiet jinkludu l-VAT"
 }

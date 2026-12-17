@@ -3353,5 +3353,8 @@
   "billing-phone": "الهاتف",
   "billing-website": "الموقع الإلكتروني",
   "billing-payment-terms": "شروط الدفع بالأيام",
-  "billing-penalty-interest": "فائدة التأخير"
+  "billing-penalty-interest": "فائدة التأخير",
+  "billing-reverse-charge": "الاحتساب العكسي: يدفع المشتري ضريبة القيمة المضافة",
+  "billing-vat": "ضريبة القيمة المضافة",
+  "shop-prices-include-vat": "الأسعار شاملة ضريبة القيمة المضافة"
 }

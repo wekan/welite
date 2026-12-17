@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Malper",
   "billing-payment-terms": "Mercên dayînê bi rojan",
-  "billing-penalty-interest": "Faîza cezayê"
+  "billing-penalty-interest": "Faîza cezayê",
+  "billing-reverse-charge": "Barkirina berevajî: KDV ji aliyê kiriyar ve tê dayîn",
+  "billing-vat": "KDV",
+  "shop-prices-include-vat": "KDV di bihayan de heye"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Nettsted",
   "billing-payment-terms": "Betalingsfrist i dager",
-  "billing-penalty-interest": "Forsinkelsesrente"
+  "billing-penalty-interest": "Forsinkelsesrente",
+  "billing-reverse-charge": "Omvendt avgiftsplikt: mva. betales av kjøper",
+  "billing-vat": "MVA",
+  "shop-prices-include-vat": "Prisene inkluderer MVA"
 }

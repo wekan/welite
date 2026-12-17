@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefoon",
   "billing-website": "Bogga internetka",
   "billing-payment-terms": "Muddada lacag bixinta maalmo",
-  "billing-penalty-interest": "Ribada ganaaxa"
+  "billing-penalty-interest": "Ribada ganaaxa",
+  "billing-reverse-charge": "Lacag rogan: VAT-ka waxaa bixiya iibsadaha",
+  "billing-vat": "Cashuurta VAT",
+  "shop-prices-include-vat": "Qiimayaashu waxay ku jiraan Cashuurta VAT"
 }

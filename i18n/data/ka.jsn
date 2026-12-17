@@ -3353,5 +3353,8 @@
   "billing-phone": "ტელეფონი",
   "billing-website": "ვებსაიტი",
   "billing-payment-terms": "გადახდის ვადა დღეებში",
-  "billing-penalty-interest": "საურავი"
+  "billing-penalty-interest": "საურავი",
+  "billing-reverse-charge": "საპირისპირო დაბეგვრა: დღგ-ს იხდის მყიდველი",
+  "billing-vat": "დღგ",
+  "shop-prices-include-vat": "ფასები შეიცავს დღგ-ს"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "Fon",
   "billing-website": "Websaet",
   "billing-payment-terms": "Hamas dei blong pem",
-  "billing-penalty-interest": "Intres blong panis"
+  "billing-penalty-interest": "Intres blong panis",
+  "billing-reverse-charge": "Tanem jaj: man we i pem i pem VAT",
+  "billing-vat": "VAT takis",
+  "shop-prices-include-vat": "Ol praes oli gat VAT takis insaed"
 }

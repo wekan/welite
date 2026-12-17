@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefoni",
   "billing-website": "Faqja e internetit",
   "billing-payment-terms": "Afati i pagesës në ditë",
-  "billing-penalty-interest": "Kamatë vonese"
+  "billing-penalty-interest": "Kamatë vonese",
+  "billing-reverse-charge": "Ngarkesë e kundërt: TVSH-në e paguan blerësi",
+  "billing-vat": "TVSH",
+  "shop-prices-include-vat": "Çmimet përfshijnë TVSH"
 }

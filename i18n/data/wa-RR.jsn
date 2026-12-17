@@ -3353,5 +3353,8 @@
   "billing-phone": "Telepono",
   "billing-website": "Websayt",
   "billing-payment-terms": "Termino han pagbayad ha mga adlaw",
-  "billing-penalty-interest": "Interes nga multa"
+  "billing-penalty-interest": "Interes nga multa",
+  "billing-reverse-charge": "Baliskad nga pagsingil: an VAT ginbabayaran han pumapalit",
+  "billing-vat": "VAT (buhis)",
+  "shop-prices-include-vat": "Upod na an VAT ha mga presyo"
 }

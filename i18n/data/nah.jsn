@@ -3353,5 +3353,8 @@
   "billing-phone": "Teponaztli",
   "billing-website": "Página web",
   "billing-payment-terms": "Quezqui tonalli ic tlaxtlahuiz",
-  "billing-penalty-interest": "Tlatzacuiltiliztli tomin"
+  "billing-penalty-interest": "Tlatzacuiltiliztli tomin",
+  "billing-reverse-charge": "Tlacuepaliztli: tlacohuani quitlaxtlahua IVA",
+  "billing-vat": "IVA tequitl",
+  "shop-prices-include-vat": "In patiyotl quipiya IVA tequitl"
 }

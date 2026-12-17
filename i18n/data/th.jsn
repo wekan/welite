@@ -3353,5 +3353,8 @@
   "billing-phone": "โทรศัพท์",
   "billing-website": "เว็บไซต์",
   "billing-payment-terms": "เงื่อนไขการชำระเงิน (วัน)",
-  "billing-penalty-interest": "ดอกเบี้ยผิดนัด"
+  "billing-penalty-interest": "ดอกเบี้ยผิดนัด",
+  "billing-reverse-charge": "กลไกย้อนกลับ: ผู้ซื้อเป็นผู้ชำระภาษีมูลค่าเพิ่ม",
+  "billing-vat": "ภาษีมูลค่าเพิ่ม",
+  "shop-prices-include-vat": "ราคารวมภาษีมูลค่าเพิ่มแล้ว"
 }

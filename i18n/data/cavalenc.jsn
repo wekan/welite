@@ -3282,5 +3282,8 @@
   "billing-phone": "Telèfon",
   "billing-website": "Lloc web",
   "billing-payment-terms": "Termini de pagament en dies",
-  "billing-penalty-interest": "Interès de demora"
+  "billing-penalty-interest": "Interès de demora",
+  "billing-reverse-charge": "Inversió del subjecte passiu: l'IVA el paga el comprador",
+  "billing-vat": "IVA",
+  "shop-prices-include-vat": "Els preus inclouen l'IVA"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "تېلېفون",
   "billing-website": "تور بېكەت",
   "billing-payment-terms": "پۇل تۆلەش مۆھلىتى (كۈن)",
-  "billing-penalty-interest": "جەرىمانە ئۆسۈمى"
+  "billing-penalty-interest": "جەرىمانە ئۆسۈمى",
+  "billing-reverse-charge": "تەتۈر باج: قوشۇلما قىممەت بېجىنى سېتىۋالغۇچى تۆلەيدۇ",
+  "billing-vat": "قوشۇلما قىممەت بېجى",
+  "shop-prices-include-vat": "باھاغا قوشۇلما قىممەت بېجى كىرگۈزۈلگەن"
 }

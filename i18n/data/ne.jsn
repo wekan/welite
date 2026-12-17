@@ -3353,5 +3353,8 @@
   "billing-phone": "फोन",
   "billing-website": "वेबसाइट",
   "billing-payment-terms": "भुक्तानी अवधि दिनमा",
-  "billing-penalty-interest": "हर्जाना ब्याज"
+  "billing-penalty-interest": "हर्जाना ब्याज",
+  "billing-reverse-charge": "रिभर्स चार्ज: मू.अ.कर खरिदकर्ताले तिर्छ",
+  "billing-vat": "मू.अ.कर",
+  "shop-prices-include-vat": "मूल्यहरूमा मू.अ.कर समावेश छ"
 }

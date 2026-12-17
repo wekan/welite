@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefoon",
   "billing-website": "Website van het bedrijf",
   "billing-payment-terms": "Betalingstermijn in dagen",
-  "billing-penalty-interest": "Nalatigheidsintrest"
+  "billing-penalty-interest": "Nalatigheidsintrest",
+  "billing-reverse-charge": "Verlegging van heffing: btw te voldoen door de koper",
+  "billing-vat": "Btw",
+  "shop-prices-include-vat": "Prijzen inclusief btw"
 }

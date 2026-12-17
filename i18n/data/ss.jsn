@@ -3353,5 +3353,8 @@
   "billing-phone": "Lucingo",
   "billing-website": "Iwebhusayithi",
   "billing-payment-terms": "Emalanga ekukhokha",
-  "billing-penalty-interest": "Inzalo yekujeziswa"
+  "billing-penalty-interest": "Inzalo yekujeziswa",
+  "billing-reverse-charge": "Kukhokhiswa lokubuyiselwe emuva: i-VAT ikhokhwa ngumtsengi",
+  "billing-vat": "Intsela ye-VAT",
+  "shop-prices-include-vat": "Tintsengo tifaka ne-VAT"
 }

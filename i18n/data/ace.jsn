@@ -3353,5 +3353,8 @@
   "billing-phone": "Telepon",
   "billing-website": "Situs web",
   "billing-payment-terms": "Watèe bayeue lam uroe",
-  "billing-penalty-interest": "Bunga denda"
+  "billing-penalty-interest": "Bunga denda",
+  "billing-reverse-charge": "Tanggöng balék: PPN geubayeue lé ureueng bloe",
+  "billing-vat": "PPN",
+  "shop-prices-include-vat": "Yum ka meuhat PPN"
 }

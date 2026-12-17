@@ -22721,6 +22721,18 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
       Sql:=Sql+','+QuotedStr('$.shopSettings.'+Fields[I])+','+QuotedStr(Value);
     end;
+    if Request.ContentFields.IndexOfName('vatPercent')>=0 then
+    begin
+      if (Trim(Request.ContentFields.Values['vatPercent'])='') or not AddTerm('vatPercent','0',100,False) then
+      begin SendJsonAnswer(Response,400,'{"error":"invalid-vat"}'); Exit; end;
+      Sql:=Sql+',''$.shopSettings.pricesIncludeVat'',json('+QuotedStr(IfThen(Request.ContentFields.Values['pricesIncludeVat']='1','true','false'))+')';
+    end;
+    if (Request.ContentFields.IndexOfName('reverseChargePresent')>=0) or (Request.ContentFields.IndexOfName('reverseCharge')>=0) then
+    begin
+      if (Request.ContentFields.IndexOfName('reverseCharge')>=0) and (Request.ContentFields.Values['reverseCharge']<>'1') then
+      begin SendJsonAnswer(Response,400,'{"error":"invalid-reverse-charge"}'); Exit; end;
+      Sql:=Sql+',''$.shopSettings.reverseCharge'',json('+QuotedStr(IfThen(Request.ContentFields.Values['reverseCharge']='1','true','false'))+')';
+    end;
     if not AddTerm('paymentTermsDays','14',365,True) or not AddTerm('penaltyInterestPercent','0',100,False) then
     begin SendJsonAnswer(Response,400,'{"error":"invalid-terms"}'); Exit; end;
     Rows:=T.Db.Query(Sql+'),modifiedAt=strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'') WHERE id='+QuotedStr(P[1])+
@@ -22736,6 +22748,9 @@ begin
     'COALESCE(json_extract(settings_json,''$.shopSettings.penaltyInterestPercent''),0)';
   for I:=0 to High(Fields) do
     Sql:=Sql+',COALESCE(json_extract(settings_json,'+QuotedStr('$.shopSettings.'+Fields[I])+'),'''')';
+  Sql:=Sql+',COALESCE(json_extract(settings_json,''$.shopSettings.vatPercent''),0),'+
+    'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),'+
+    'COALESCE(json_extract(settings_json,''$.shopSettings.reverseCharge''),0)';
   Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
   if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
   Language:=ViewerLanguage(T.Db,S,Request);
@@ -22751,7 +22766,14 @@ begin
       else Body:=Body+'<input type="text"'+Attrs+' value="'+HtmlAttr(Rows[0][I+3])+'">';
       Body:=Body+'</label></p>';
     end;
-    Body:=Body+'<p><label>'+E(Words.Text('billing-payment-terms','Payment terms in days'))+
+    Body:=Body+'<p><label>'+E(Words.Text('billing-vat','VAT'))+
+      ' (%)<input type="number" name="vatPercent" required min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][Length(Fields)+3])+'"></label></p>'+
+      '<p><label><input type="checkbox" name="pricesIncludeVat" value="1"'+IfThen(Rows[0][Length(Fields)+4]='1',' checked','')+'> '+
+      E(Words.Text('shop-prices-include-vat','Prices include VAT'))+'</label></p>'+
+      '<input type="hidden" name="reverseChargePresent" value="1">'+
+      '<p><label><input type="checkbox" name="reverseCharge" value="1"'+IfThen(Rows[0][Length(Fields)+5]='1',' checked','')+'> '+
+      E(Words.Text('billing-reverse-charge','Reverse charge'))+'</label></p>'+
+      '<p><label>'+E(Words.Text('billing-payment-terms','Payment terms in days'))+
       '<input type="number" name="paymentTermsDays" min="0" max="365" step="1" value="'+HtmlAttr(Rows[0][1])+'"></label></p>'+
       '<p><label>'+E(Words.Text('billing-penalty-interest','Penalty interest'))+
       ' %<input type="number" name="penaltyInterestPercent" min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][2])+'"></label></p>'+

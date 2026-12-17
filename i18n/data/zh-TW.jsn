@@ -3353,5 +3353,8 @@
   "billing-phone": "電話",
   "billing-website": "網站",
   "billing-payment-terms": "付款期限（天）",
-  "billing-penalty-interest": "遲延利息"
+  "billing-penalty-interest": "遲延利息",
+  "billing-reverse-charge": "反向課稅：營業稅由買方繳納",
+  "billing-vat": "營業稅",
+  "shop-prices-include-vat": "價格含營業稅"
 }

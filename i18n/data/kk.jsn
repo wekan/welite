@@ -3353,5 +3353,8 @@
   "billing-phone": "Телефон",
   "billing-website": "Веб-сайт",
   "billing-payment-terms": "Төлем мерзімі (күнмен)",
-  "billing-penalty-interest": "Өсімпұл"
+  "billing-penalty-interest": "Өсімпұл",
+  "billing-reverse-charge": "Кері салық салу: ҚҚС-ты сатып алушы төлейді",
+  "billing-vat": "ҚҚС",
+  "shop-prices-include-vat": "Бағаларға ҚҚС кіреді"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "ଫୋନ",
   "billing-website": "ୱେବସାଇଟ",
   "billing-payment-terms": "ଦିନରେ ଦେୟ ସର୍ତ୍ତ",
-  "billing-penalty-interest": "ଜରିମାନା ସୁଧ"
+  "billing-penalty-interest": "ଜରିମାନା ସୁଧ",
+  "billing-reverse-charge": "ରିଭର୍ସ ଚାର୍ଜ: ଭାଟ କ୍ରେତା ଦେୟ କରନ୍ତି",
+  "billing-vat": "ଭାଟ",
+  "shop-prices-include-vat": "ମୂଲ୍ୟରେ ଭାଟ ଅନ୍ତର୍ଭୁକ୍ତ"
 }

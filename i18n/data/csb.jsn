@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefón",
   "billing-website": "Starna internetowô",
   "billing-payment-terms": "Termin płacënkù w dniach",
-  "billing-penalty-interest": "Òdsetczi za zwłokã"
+  "billing-penalty-interest": "Òdsetczi za zwłokã",
+  "billing-reverse-charge": "Òdwrotné òbcążenié: VAT płacy kùpc",
+  "billing-vat": "Pòdatk VAT",
+  "shop-prices-include-vat": "Cénë mają w se pòdatk VAT"
 }

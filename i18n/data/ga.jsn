@@ -3353,5 +3353,8 @@
   "billing-phone": "Fón",
   "billing-website": "Suíomh gréasáin",
   "billing-payment-terms": "Téarmaí íocaíochta i laethanta",
-  "billing-penalty-interest": "Ús pionóis"
+  "billing-penalty-interest": "Ús pionóis",
+  "billing-reverse-charge": "Muirear droim ar ais: íocann an ceannaitheoir an CBL",
+  "billing-vat": "CBL",
+  "shop-prices-include-vat": "Áirítear CBL sna praghsanna"
 }

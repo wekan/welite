@@ -3353,5 +3353,8 @@
   "billing-phone": "Riqingho",
   "billing-website": "Websayiti",
   "billing-payment-terms": "Swiletelo swa ntsengo hi masiku",
-  "billing-penalty-interest": "Ntswalo wa nxupulo"
+  "billing-penalty-interest": "Ntswalo wa nxupulo",
+  "billing-reverse-charge": "Ntsengo wo tlherisela: VAT yi hakeriwa hi muxavi",
+  "billing-vat": "Xibalo xa VAT",
+  "shop-prices-include-vat": "Minxavo yi katsa VAT"
 }

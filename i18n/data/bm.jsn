@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefɔni",
   "billing-website": "Ɛntɛrinɛti yɔrɔ",
   "billing-payment-terms": "Sarali waati tile la",
-  "billing-penalty-interest": "Ɲangili tɔnɔ"
+  "billing-penalty-interest": "Ɲangili tɔnɔ",
+  "billing-reverse-charge": "Kɔsegin sara: sannikɛla de bɛ TVA sara",
+  "billing-vat": "TVA",
+  "shop-prices-include-vat": "Sɔngɔw bɛ TVA kɔnɔ"
 }

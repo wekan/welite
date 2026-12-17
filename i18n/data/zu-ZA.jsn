@@ -3353,5 +3353,8 @@
   "billing-phone": "Ucingo",
   "billing-website": "Iwebhusayithi",
   "billing-payment-terms": "Isikhathi sokukhokha ngezinsuku",
-  "billing-penalty-interest": "Inzalo yenhlawulo"
+  "billing-penalty-interest": "Inzalo yenhlawulo",
+  "billing-reverse-charge": "Ukukhokhiswa okuphindiwe: i-VAT ikhokhwa ngumthengi",
+  "billing-vat": "I-VAT (intela)",
+  "shop-prices-include-vat": "Amanani afaka i-VAT"
 }

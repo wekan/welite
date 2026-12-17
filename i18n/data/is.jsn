@@ -3353,5 +3353,8 @@
   "billing-phone": "Sími",
   "billing-website": "Vefsíða",
   "billing-payment-terms": "Greiðslufrestur í dögum",
-  "billing-penalty-interest": "Dráttarvextir"
+  "billing-penalty-interest": "Dráttarvextir",
+  "billing-reverse-charge": "Öfug skattskylda: kaupandi greiðir virðisaukaskatt",
+  "billing-vat": "VSK",
+  "shop-prices-include-vat": "Verð eru með VSK"
 }

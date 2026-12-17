@@ -3353,5 +3353,8 @@
   "billing-phone": "Puhelin",
   "billing-website": "Verkkosivusto",
   "billing-payment-terms": "Maksuehto päivinä",
-  "billing-penalty-interest": "Viivästyskorko"
+  "billing-penalty-interest": "Viivästyskorko",
+  "billing-reverse-charge": "Käännetty verovelvollisuus: ostaja maksaa arvonlisäveron",
+  "billing-vat": "ALV",
+  "shop-prices-include-vat": "Hinnat sisältävät ALV:n"
 }

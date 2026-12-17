@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Situ web",
   "billing-payment-terms": "Diiru fey ci fan",
-  "billing-penalty-interest": "Teral bu yéex"
+  "billing-penalty-interest": "Teral bu yéex",
+  "billing-reverse-charge": "Juuti bu dellu: jëndkat bi moo fey TVA bi",
+  "billing-vat": "TVA (juuti)",
+  "shop-prices-include-vat": "Njëg yi boole nañu TVA"
 }

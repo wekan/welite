@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Veb-sayt",
   "billing-payment-terms": "Toʻlov muddati kunlarda",
-  "billing-penalty-interest": "Penya"
+  "billing-penalty-interest": "Penya",
+  "billing-reverse-charge": "Teskari soliq: QQSni xaridor toʻlaydi",
+  "billing-vat": "QQS",
+  "shop-prices-include-vat": "Narxlarga QQS kiritilgan"
 }

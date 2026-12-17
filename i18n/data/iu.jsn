@@ -3353,5 +3353,8 @@
   "billing-phone": "ᐅᖃᓘᑎ",
   "billing-website": "ᖃᕆᓴᐅᔭᒃᑯᑦ ᑐᑭᓕᐊ",
   "billing-payment-terms": "ᐊᑭᓕᐅᕐᓂᕐᒧᑦ ᐅᓪᓗᒃᓴᐃᑦ",
-  "billing-penalty-interest": "ᑭᖑᕙᕐᓂᕐᒧᑦ ᐃᓚᓯᒃᑲᓐᓂᕈᑎ"
+  "billing-penalty-interest": "ᑭᖑᕙᕐᓂᕐᒧᑦ ᐃᓚᓯᒃᑲᓐᓂᕈᑎ",
+  "billing-reverse-charge": "ᐊᑭᓕᖅᓱᐃᓂᖅ ᐅᑎᖅᑎᑦᑕᐅᔪᖅ: VAT ᐊᑭᓕᐅᑎᒋᔭᐅᔪᖅ ᓂᐅᕕᖅᑎᒧᑦ",
+  "billing-vat": "VAT ᑖᒃᓯ",
+  "shop-prices-include-vat": "ᐊᑭᖏᑦ ᐃᓗᓕᖃᖅᑐᑦ VAT ᑖᒃᓯᒥᒃ"
 }

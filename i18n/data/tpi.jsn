@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Websait",
   "billing-payment-terms": "Hamas de bilong pei",
-  "billing-penalty-interest": "Intres bilong pei lait"
+  "billing-penalty-interest": "Intres bilong pei lait",
+  "billing-reverse-charge": "Pei i go bek: man i baim i peim VAT",
+  "billing-vat": "Takis VAT",
+  "shop-prices-include-vat": "Ol pe i gat VAT insait"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "ስልክ",
   "billing-website": "ድር ጣቢያ",
   "billing-payment-terms": "የክፍያ ጊዜ በቀናት",
-  "billing-penalty-interest": "የቅጣት ወለድ"
+  "billing-penalty-interest": "የቅጣት ወለድ",
+  "billing-reverse-charge": "የተገላቢጦሽ ክፍያ፦ ተ.እ.ታ በገዢው ይከፈላል",
+  "billing-vat": "ተ.እ.ታ",
+  "shop-prices-include-vat": "ዋጋዎች ተ.እ.ታ ያካትታሉ"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Strona internetowa",
   "billing-payment-terms": "Termin płatności w dniach",
-  "billing-penalty-interest": "Odsetki za zwłokę"
+  "billing-penalty-interest": "Odsetki za zwłokę",
+  "billing-reverse-charge": "Odwrotne obciążenie: VAT płaci nabywca",
+  "billing-vat": "Podatek VAT",
+  "shop-prices-include-vat": "Ceny zawierają VAT"
 }

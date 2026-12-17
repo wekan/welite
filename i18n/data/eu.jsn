@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefonoa",
   "billing-website": "Webgunea",
   "billing-payment-terms": "Ordainketa-epea egunetan",
-  "billing-penalty-interest": "Berandutze-interesa"
+  "billing-penalty-interest": "Berandutze-interesa",
+  "billing-reverse-charge": "Subjektu pasiboaren inbertsioa: BEZa erosleak ordaintzen du",
+  "billing-vat": "BEZ",
+  "shop-prices-include-vat": "Prezioek BEZa barne hartzen dute"
 }

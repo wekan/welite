@@ -3353,5 +3353,8 @@
   "billing-phone": "Телефон",
   "billing-website": "Вебсайт",
   "billing-payment-terms": "Төлөө мөөнөтү (күн менен)",
-  "billing-penalty-interest": "Айып пайыз"
+  "billing-penalty-interest": "Айып пайыз",
+  "billing-reverse-charge": "Тескери салык салуу: КНС сатып алуучу төлөйт",
+  "billing-vat": "КНС",
+  "shop-prices-include-vat": "Бааларга КНС кирет"
 }

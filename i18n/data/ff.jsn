@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefoon",
   "billing-website": "Lowre geese",
   "billing-payment-terms": "Sakket yoɓgol e balɗe",
-  "billing-penalty-interest": "Ɓeydital leelannde"
+  "billing-penalty-interest": "Ɓeydital leelannde",
+  "billing-reverse-charge": "Ruttingol: TVA yoɓetee ko soodoowo",
+  "billing-vat": "Lempo TVA",
+  "shop-prices-include-vat": "Cogguuji ina njeyi Lempo TVA"
 }

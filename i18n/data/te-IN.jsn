@@ -3340,5 +3340,8 @@
   "billing-phone": "ఫోన్",
   "billing-website": "వెబ్‌సైట్",
   "billing-payment-terms": "చెల్లింపు నిబంధనలు (రోజుల్లో)",
-  "billing-penalty-interest": "జరిమానా వడ్డీ"
+  "billing-penalty-interest": "జరిమానా వడ్డీ",
+  "billing-reverse-charge": "రివర్స్ ఛార్జ్: VAT ను కొనుగోలుదారు చెల్లిస్తారు",
+  "billing-vat": "విలువ ఆధారిత పన్ను",
+  "shop-prices-include-vat": "ధరలలో విలువ ఆధారిత పన్ను చేరి ఉంది"
 }

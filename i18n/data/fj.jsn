@@ -3353,5 +3353,8 @@
   "billing-phone": "Talevoni",
   "billing-website": "Mataveilawa",
   "billing-payment-terms": "Siga ni saumi",
-  "billing-penalty-interest": "Ilavo ni saumi bera"
+  "billing-penalty-interest": "Ilavo ni saumi bera",
+  "billing-reverse-charge": "Vakalesui: na VAT e saumi ena dauvoli",
+  "billing-vat": "Ivakacavacava VAT",
+  "shop-prices-include-vat": "E okati kina na VAT ena isau"
 }

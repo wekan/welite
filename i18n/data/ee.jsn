@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Webgunu",
   "billing-payment-terms": "Fexexe ƒe ŋkekewo",
-  "billing-penalty-interest": "Tɔtrɔ ƒe dzidzime fe"
+  "billing-penalty-interest": "Tɔtrɔ ƒe dzidzime fe",
+  "billing-reverse-charge": "Fe trɔtrɔ: nuƒlela xea VAT adzɔ",
+  "billing-vat": "VAT adzɔ",
+  "shop-prices-include-vat": "Asiawo me VAT adzɔ le"
 }

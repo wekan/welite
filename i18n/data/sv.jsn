@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Webbplats",
   "billing-payment-terms": "Betalningsvillkor i dagar",
-  "billing-penalty-interest": "Dröjsmålsränta"
+  "billing-penalty-interest": "Dröjsmålsränta",
+  "billing-reverse-charge": "Omvänd skattskyldighet: momsen betalas av köparen",
+  "billing-vat": "Moms",
+  "shop-prices-include-vat": "Priserna inkluderar moms"
 }

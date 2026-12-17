@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefovdna",
   "billing-website": "Neahttasiidu",
   "billing-payment-terms": "Máksoáigi beivviin",
-  "billing-penalty-interest": "Maŋŋonanreantu"
+  "billing-penalty-interest": "Maŋŋonanreantu",
+  "billing-reverse-charge": "Jorgalan vearuhus: oastti máksá MVA",
+  "billing-vat": "MVA",
+  "shop-prices-include-vat": "Hattiin lea MVA mielde"
 }

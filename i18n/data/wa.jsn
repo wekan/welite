@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefone",
   "billing-website": "Waibe",
   "billing-payment-terms": "Delai di payemint e djoûs",
-  "billing-penalty-interest": "Interesse di rtård"
+  "billing-penalty-interest": "Interesse di rtård",
+  "billing-reverse-charge": "Autoliquidåcion: li TVA est payeye pa l' atchteu",
+  "billing-vat": "TVA",
+  "shop-prices-include-vat": "Les pris comprindèt l' TVA"
 }

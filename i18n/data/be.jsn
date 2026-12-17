@@ -3353,5 +3353,8 @@
   "billing-phone": "Тэлефон",
   "billing-website": "Вэб-сайт",
   "billing-payment-terms": "Тэрмін аплаты ў днях",
-  "billing-penalty-interest": "Пеня"
+  "billing-penalty-interest": "Пеня",
+  "billing-reverse-charge": "Зваротнае спагнанне: ПДВ плаціць пакупнік",
+  "billing-vat": "ПДВ",
+  "shop-prices-include-vat": "Цэны ўключаюць ПДВ"
 }

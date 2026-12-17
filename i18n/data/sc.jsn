@@ -3353,5 +3353,8 @@
   "billing-phone": "Telèfonu",
   "billing-website": "Situ web",
   "billing-payment-terms": "Tèrmines de pagamentu in dies",
-  "billing-penalty-interest": "Interessos de mora"
+  "billing-penalty-interest": "Interessos de mora",
+  "billing-reverse-charge": "Inversione contàbile: s'IVA la pagat su cumparadore",
+  "billing-vat": "IVA (impostu)",
+  "shop-prices-include-vat": "Sos prètzios incluint s'IVA"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefono",
   "billing-website": "Web k'iti",
   "billing-payment-terms": "Pagana p'unchawkuna",
-  "billing-penalty-interest": "Qhipasqa mirachiy"
+  "billing-penalty-interest": "Qhipasqa mirachiy",
+  "billing-reverse-charge": "Kutichisqa cobro: IVA-ta rantiqmi pagan",
+  "billing-vat": "IVA impuesto",
+  "shop-prices-include-vat": "Chanikunaqa IVA impuestoyuqmi"
 }

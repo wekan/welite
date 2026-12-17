@@ -3353,5 +3353,8 @@
   "billing-phone": "Foni",
   "billing-website": "Webusayiti",
   "billing-payment-terms": "Masiku olipirira",
-  "billing-penalty-interest": "Chiwongola dzanja cha chilango"
+  "billing-penalty-interest": "Chiwongola dzanja cha chilango",
+  "billing-reverse-charge": "Kubweza msonkho: VAT imalipidwa ndi wogula",
+  "billing-vat": "Msonkho wa VAT",
+  "shop-prices-include-vat": "Mitengo ikuphatikizapo VAT"
 }

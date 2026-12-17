@@ -3353,5 +3353,8 @@
   "billing-phone": "Телефон",
   "billing-website": "Веб-страница",
   "billing-payment-terms": "Рок на плаќање во денови",
-  "billing-penalty-interest": "Затезна камата"
+  "billing-penalty-interest": "Затезна камата",
+  "billing-reverse-charge": "Пренесување на даночна обврска: ДДВ го плаќа купувачот",
+  "billing-vat": "ДДВ",
+  "shop-prices-include-vat": "Цените вклучуваат ДДВ"
 }

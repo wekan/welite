@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefoan",
   "billing-website": "Webside",
   "billing-payment-terms": "Betelterm yn dagen",
-  "billing-penalty-interest": "Fertragingsrinte"
+  "billing-penalty-interest": "Fertragingsrinte",
+  "billing-reverse-charge": "Ferliede heffing: de btw wurdt betelle troch de keaper",
+  "billing-vat": "Btw",
+  "shop-prices-include-vat": "Prizen binne ynklusyf btw"
 }

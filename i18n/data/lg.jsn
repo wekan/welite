@@ -3353,5 +3353,8 @@
   "billing-phone": "Essimu",
   "billing-website": "Omukutu",
   "billing-payment-terms": "Ennaku z'okusasula",
-  "billing-penalty-interest": "Amagoba ag'ekibonerezo"
+  "billing-penalty-interest": "Amagoba ag'ekibonerezo",
+  "billing-reverse-charge": "Okukyusa omusolo: omusolo gwa VAT gusasulwa omuguzi",
+  "billing-vat": "Omusolo gwa VAT",
+  "shop-prices-include-vat": "Ebbeeyi zirimu omusolo gwa VAT"
 }

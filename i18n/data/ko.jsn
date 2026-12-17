@@ -3353,5 +3353,8 @@
   "billing-phone": "전화",
   "billing-website": "웹사이트",
   "billing-payment-terms": "결제 기한 (일)",
-  "billing-penalty-interest": "연체 이자"
+  "billing-penalty-interest": "연체 이자",
+  "billing-reverse-charge": "대리납부: 부가가치세는 구매자가 납부합니다",
+  "billing-vat": "부가가치세",
+  "shop-prices-include-vat": "가격에 부가가치세 포함"
 }

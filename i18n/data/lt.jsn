@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefonas",
   "billing-website": "Svetainė",
   "billing-payment-terms": "Mokėjimo terminas dienomis",
-  "billing-penalty-interest": "Delspinigiai"
+  "billing-penalty-interest": "Delspinigiai",
+  "billing-reverse-charge": "Atvirkštinis apmokestinimas: PVM moka pirkėjas",
+  "billing-vat": "PVM",
+  "shop-prices-include-vat": "Kainos su PVM"
 }

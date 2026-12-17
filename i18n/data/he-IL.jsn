@@ -3353,5 +3353,8 @@
   "billing-phone": "טלפון",
   "billing-website": "אתר אינטרנט",
   "billing-payment-terms": "תנאי תשלום בימים",
-  "billing-penalty-interest": "ריבית פיגורים"
+  "billing-penalty-interest": "ריבית פיגורים",
+  "billing-reverse-charge": "חיוב הפוך: המע״מ משולם על ידי הקונה",
+  "billing-vat": "מע״מ",
+  "shop-prices-include-vat": "המחירים כוללים מע״מ"
 }

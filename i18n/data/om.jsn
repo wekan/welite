@@ -3353,5 +3353,8 @@
   "billing-phone": "Bilbila",
   "billing-website": "Marsariitii",
   "billing-payment-terms": "Haala kaffaltii guyyaadhaan",
-  "billing-penalty-interest": "Dhala adabbii"
+  "billing-penalty-interest": "Dhala adabbii",
+  "billing-reverse-charge": "Kaffaltii garagalchaa: VAT kan kaffalu bitaa dha",
+  "billing-vat": "Gibira VAT",
+  "shop-prices-include-vat": "Gatiin VAT of keessaa qaba"
 }

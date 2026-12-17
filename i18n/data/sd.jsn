@@ -3353,5 +3353,8 @@
   "billing-phone": "فون",
   "billing-website": "ويب سائيٽ",
   "billing-payment-terms": "ادائگي جي مدت ڏينهن ۾",
-  "billing-penalty-interest": "دير جو ڏنڊ سود"
+  "billing-penalty-interest": "دير جو ڏنڊ سود",
+  "billing-reverse-charge": "ريورس چارج: VAT خريدار ادا ڪري ٿو",
+  "billing-vat": "VAT (ويليو ايڊيڊ ٽيڪس)",
+  "shop-prices-include-vat": "قيمتن ۾ VAT شامل آهي"
 }

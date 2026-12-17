@@ -3353,5 +3353,8 @@
   "billing-phone": "Điện thoại",
   "billing-website": "Trang web",
   "billing-payment-terms": "Thời hạn thanh toán (ngày)",
-  "billing-penalty-interest": "Lãi chậm trả"
+  "billing-penalty-interest": "Lãi chậm trả",
+  "billing-reverse-charge": "Tự tính thuế ngược: người mua nộp thuế GTGT",
+  "billing-vat": "Thuế GTGT",
+  "shop-prices-include-vat": "Giá đã bao gồm thuế GTGT"
 }

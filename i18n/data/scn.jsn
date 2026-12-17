@@ -3353,5 +3353,8 @@
   "billing-phone": "Telèfunu",
   "billing-website": "Situ web",
   "billing-payment-terms": "Tèrmini di pagamentu n jorna",
-  "billing-penalty-interest": "Ntiressi di mora"
+  "billing-penalty-interest": "Ntiressi di mora",
+  "billing-reverse-charge": "Nvirsioni cuntàbbili: l'IVA la paga l'accattaturi",
+  "billing-vat": "IVA (tassa)",
+  "shop-prices-include-vat": "Li prezzi cumprènnunu l'IVA"
 }

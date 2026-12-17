@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Site web",
   "billing-payment-terms": "Termenlu di plãtiri tu dzãli",
-  "billing-penalty-interest": "Dobândã di ntãrdzãiri"
+  "billing-penalty-interest": "Dobândã di ntãrdzãiri",
+  "billing-reverse-charge": "Taxari anapuda: TVA u plãteashti acumpãrãtorlu",
+  "billing-vat": "TVA",
+  "shop-prices-include-vat": "Pretsurli au TVA"
 }

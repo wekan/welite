@@ -3353,5 +3353,8 @@
   "billing-phone": "Telpon",
   "billing-website": "Situs web",
   "billing-payment-terms": "Wektu mbayar ing dina",
-  "billing-penalty-interest": "Bunga denda"
+  "billing-penalty-interest": "Bunga denda",
+  "billing-reverse-charge": "Beban walik: PPN dibayar dening sing tuku",
+  "billing-vat": "PPN",
+  "shop-prices-include-vat": "Rega wis kalebu PPN"
 }

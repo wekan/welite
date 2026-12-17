@@ -3376,5 +3376,8 @@
   "billing-phone": "Mohala",
   "billing-website": "Webosaete",
   "billing-payment-terms": "Matsatsi a tefo",
-  "billing-penalty-interest": "Tswala ya kotlo"
+  "billing-penalty-interest": "Tswala ya kotlo",
+  "billing-reverse-charge": "Tefiso e kgutliseditsweng: VAT e lefuwa ke moreki",
+  "billing-vat": "Lekgetho la VAT",
+  "shop-prices-include-vat": "Ditheko di kenyeletsa VAT"
 }

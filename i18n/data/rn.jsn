@@ -3353,5 +3353,8 @@
   "billing-phone": "Terefone",
   "billing-website": "Urubuga",
   "billing-payment-terms": "Igihe co kuriha mu minsi",
-  "billing-penalty-interest": "Inyungu y'igihano"
+  "billing-penalty-interest": "Inyungu y'igihano",
+  "billing-reverse-charge": "Kwishura guhindutse: TVA irihwa n'uwuguze",
+  "billing-vat": "TVA",
+  "shop-prices-include-vat": "Ibiciro birimwo TVA"
 }

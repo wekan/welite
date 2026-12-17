@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefaona",
   "billing-website": "Tranonkala",
   "billing-payment-terms": "Fe-potoana fandoavana amin'ny andro",
-  "billing-penalty-interest": "Zana-bola sazy"
+  "billing-penalty-interest": "Zana-bola sazy",
+  "billing-reverse-charge": "Famerenana hetra: ny mpividy no mandoa ny TVA",
+  "billing-vat": "TVA",
+  "shop-prices-include-vat": "Efa ao anatin'ny vidiny ny TVA"
 }

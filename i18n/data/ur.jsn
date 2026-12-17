@@ -3353,5 +3353,8 @@
   "billing-phone": "فون",
   "billing-website": "ویب سائٹ",
   "billing-payment-terms": "ادائیگی کی شرائط (دنوں میں)",
-  "billing-penalty-interest": "تاخیری سود"
+  "billing-penalty-interest": "تاخیری سود",
+  "billing-reverse-charge": "ریورس چارج: ویلیو ایڈڈ ٹیکس خریدار ادا کرتا ہے",
+  "billing-vat": "ویلیو ایڈڈ ٹیکس",
+  "shop-prices-include-vat": "قیمتوں میں ویلیو ایڈڈ ٹیکس شامل ہے"
 }

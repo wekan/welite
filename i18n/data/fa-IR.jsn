@@ -3353,5 +3353,8 @@
   "billing-phone": "تلفن",
   "billing-website": "وب‌سایت",
   "billing-payment-terms": "مهلت پرداخت به روز",
-  "billing-penalty-interest": "جریمه تأخیر"
+  "billing-penalty-interest": "جریمه تأخیر",
+  "billing-reverse-charge": "معکوس‌سازی مالیات: مالیات بر ارزش افزوده را خریدار می‌پردازد",
+  "billing-vat": "مالیات بر ارزش افزوده",
+  "shop-prices-include-vat": "قیمت‌ها شامل مالیات بر ارزش افزوده است"
 }

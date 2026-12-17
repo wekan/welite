@@ -3353,5 +3353,8 @@
   "billing-phone": "ተሌፎን",
   "billing-website": "መርበብ ሓበሬታ",
   "billing-payment-terms": "ኩነታት ክፍሊት ብመዓልቲ",
-  "billing-penalty-interest": "ወለድ መቕጻዕቲ"
+  "billing-penalty-interest": "ወለድ መቕጻዕቲ",
+  "billing-reverse-charge": "ግልባጥ ክፍሊት፡ ግብሪ ተወሳኺ ዋጋ ብዓዳጊ ይኽፈል",
+  "billing-vat": "ግብሪ ተወሳኺ ዋጋ",
+  "shop-prices-include-vat": "ዋጋታት ግብሪ ተወሳኺ ዋጋ የጠቓልሉ"
 }

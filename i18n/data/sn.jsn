@@ -3353,5 +3353,8 @@
   "billing-phone": "Runhare",
   "billing-website": "Webhusaiti",
   "billing-payment-terms": "Mazuva ekubhadhara",
-  "billing-penalty-interest": "Mubereko wechirango"
+  "billing-penalty-interest": "Mubereko wechirango",
+  "billing-reverse-charge": "Mubhadharo wakadzokororwa: VAT inobhadharwa nemutengi",
+  "billing-vat": "Mutero weVAT",
+  "shop-prices-include-vat": "Mitengo inosanganisira VAT"
 }

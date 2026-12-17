@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Veebileht",
   "billing-payment-terms": "Maksetähtaeg päevades",
-  "billing-penalty-interest": "Viivis"
+  "billing-penalty-interest": "Viivis",
+  "billing-reverse-charge": "Pöördmaksustamine: käibemaksu tasub ostja",
+  "billing-vat": "Käibemaks",
+  "shop-prices-include-vat": "Hinnad sisaldavad käibemaksu"
 }

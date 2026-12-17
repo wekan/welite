@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Heimasíða",
   "billing-payment-terms": "Gjaldfreist í døgum",
-  "billing-penalty-interest": "Dráttarrenta"
+  "billing-penalty-interest": "Dráttarrenta",
+  "billing-reverse-charge": "Umvend avgjaldsskylda: MVG verður goldið av keyparanum",
+  "billing-vat": "MVG",
+  "shop-prices-include-vat": "Prísirnir eru við MVG"
 }

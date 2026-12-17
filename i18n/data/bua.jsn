@@ -3353,5 +3353,8 @@
   "billing-phone": "Телефон",
   "billing-website": "Веб сайт",
   "billing-payment-terms": "Түлэхэ болзор (үдэрөөр)",
-  "billing-penalty-interest": "Торгуулиин хүү"
+  "billing-penalty-interest": "Торгуулиин хүү",
+  "billing-reverse-charge": "Урбуу татабари: НДС-ые худалдан абагша түлэнэ",
+  "billing-vat": "НДС",
+  "shop-prices-include-vat": "Сэнүүд соо НДС оролсоно"
 }

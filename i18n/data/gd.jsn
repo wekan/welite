@@ -3353,5 +3353,8 @@
   "billing-phone": "Fòn",
   "billing-website": "Làrach-lìn",
   "billing-payment-terms": "Cumhaichean pàighidh ann an làithean",
-  "billing-penalty-interest": "Riadh peanais"
+  "billing-penalty-interest": "Riadh peanais",
+  "billing-reverse-charge": "Cosgais air ais: pàighidh an ceannaiche a' CLL",
+  "billing-vat": "CLL",
+  "shop-prices-include-vat": "Tha CLL sna prìsean"
 }

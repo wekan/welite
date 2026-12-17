@@ -3353,5 +3353,8 @@
   "billing-phone": "ghogh HablI'",
   "billing-website": "Internet Daq",
   "billing-payment-terms": "DIlmeH jajmey",
-  "billing-penalty-interest": "paS jIp Huch"
+  "billing-penalty-interest": "paS jIp Huch",
+  "billing-reverse-charge": "DIl yIghoSHa': wo' Huch DIl je'wI'",
+  "billing-vat": "wo' Huch",
+  "shop-prices-include-vat": "wo' Huch ghaj Huchmey"
 }

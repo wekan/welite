@@ -3353,5 +3353,8 @@
   "billing-phone": "Mogala",
   "billing-website": "Weposaete",
   "billing-payment-terms": "Matšatši a go lefa",
-  "billing-penalty-interest": "Tswala ya kotlo"
+  "billing-penalty-interest": "Tswala ya kotlo",
+  "billing-reverse-charge": "Go fetoša motšhelo: VAT e lefša ke moreki",
+  "billing-vat": "Motšhelo wa VAT",
+  "shop-prices-include-vat": "Ditheko di akaretša VAT"
 }

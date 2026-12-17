@@ -3353,5 +3353,8 @@
   "billing-phone": "फोन",
   "billing-website": "वेबसायट",
   "billing-payment-terms": "भरपाची मुदत दिसांनी",
-  "billing-penalty-interest": "दंड व्याज"
+  "billing-penalty-interest": "दंड व्याज",
+  "billing-reverse-charge": "रिव्हर्स चार्ज: वॅट गिरायक भरता",
+  "billing-vat": "वॅट",
+  "shop-prices-include-vat": "मोलांत वॅट आस्पावता"
 }

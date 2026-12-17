@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Laman web",
   "billing-payment-terms": "Terma pembayaran dalam hari",
-  "billing-penalty-interest": "Faedah lewat bayar"
+  "billing-penalty-interest": "Faedah lewat bayar",
+  "billing-reverse-charge": "Caj balikan: cukai nilai tambah dibayar oleh pembeli",
+  "billing-vat": "Cukai nilai tambah",
+  "shop-prices-include-vat": "Harga termasuk cukai nilai tambah"
 }

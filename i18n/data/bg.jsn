@@ -3353,5 +3353,8 @@
   "billing-phone": "Телефон",
   "billing-website": "Уебсайт",
   "billing-payment-terms": "Срок за плащане в дни",
-  "billing-penalty-interest": "Лихва за забава"
+  "billing-penalty-interest": "Лихва за забава",
+  "billing-reverse-charge": "Обратно начисляване: ДДС се плаща от купувача",
+  "billing-vat": "ДДС",
+  "shop-prices-include-vat": "Цените включват ДДС"
 }

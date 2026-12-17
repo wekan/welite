@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Veb-sait",
   "billing-payment-terms": "Maksandan aig päivil",
-  "billing-penalty-interest": "Štrafprocentad"
+  "billing-penalty-interest": "Štrafprocentad",
+  "billing-reverse-charge": "Kääntäd nalog: arvon kazvandan nalogan maksab ostai",
+  "billing-vat": "Arvon kazvandan nalog",
+  "shop-prices-include-vat": "Hindoihe om mülütadud arvon kazvandan nalog"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "Mogala",
   "billing-website": "Webosaete",
   "billing-payment-terms": "Mabaka a tuelo ka malatsi",
-  "billing-penalty-interest": "Morokotso wa kotlhao"
+  "billing-penalty-interest": "Morokotso wa kotlhao",
+  "billing-reverse-charge": "Tuelo e e boelang morago: VAT e duelwa ke moreki",
+  "billing-vat": "Lekgetho la VAT",
+  "shop-prices-include-vat": "Ditlhwatlhwa di akaretsa VAT"
 }

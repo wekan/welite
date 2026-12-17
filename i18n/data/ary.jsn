@@ -3353,5 +3353,8 @@
   "billing-phone": "التيليفون",
   "billing-website": "الموقع",
   "billing-payment-terms": "مدة الخلاص بالأيام",
-  "billing-penalty-interest": "فايدة التأخير"
+  "billing-penalty-interest": "فايدة التأخير",
+  "billing-reverse-charge": "الاحتساب العكسي: TVA كيخلصها المشتري",
+  "billing-vat": "TVA",
+  "shop-prices-include-vat": "الأثمنة فيها TVA"
 }

@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Veb sayt",
   "billing-payment-terms": "Ödəniş müddəti (gün)",
-  "billing-penalty-interest": "Cərimə faizi"
+  "billing-penalty-interest": "Cərimə faizi",
+  "billing-reverse-charge": "Əks vergiqoyma: ƏDV-ni alıcı ödəyir",
+  "billing-vat": "ƏDV",
+  "shop-prices-include-vat": "Qiymətlərə ƏDV daxildir"
 }

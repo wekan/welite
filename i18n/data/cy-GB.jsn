@@ -3353,5 +3353,8 @@
   "billing-phone": "Ffôn",
   "billing-website": "Gwefan",
   "billing-payment-terms": "Telerau talu mewn diwrnodau",
-  "billing-penalty-interest": "Llog cosb"
+  "billing-penalty-interest": "Llog cosb",
+  "billing-reverse-charge": "Tâl gwrthdro: y prynwr sy'n talu TAW",
+  "billing-vat": "TAW",
+  "shop-prices-include-vat": "Mae'r prisiau'n cynnwys TAW"
 }

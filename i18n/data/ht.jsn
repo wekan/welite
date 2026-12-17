@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefòn",
   "billing-website": "Sit entènèt",
   "billing-payment-terms": "Delè pèman an jou",
-  "billing-penalty-interest": "Enterè pou reta"
+  "billing-penalty-interest": "Enterè pou reta",
+  "billing-reverse-charge": "Chaj ranvèse: se achtè a ki peye TVA",
+  "billing-vat": "TVA",
+  "shop-prices-include-vat": "Pri yo gen TVA ladan yo"
 }

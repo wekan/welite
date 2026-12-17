@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefono",
   "billing-website": "Retejo",
   "billing-payment-terms": "Pagkondiĉoj en tagoj",
-  "billing-penalty-interest": "Prokrasta interezo"
+  "billing-penalty-interest": "Prokrasta interezo",
+  "billing-reverse-charge": "Inversa imposto: la aĉetanto pagas la AVI",
+  "billing-vat": "AVI",
+  "shop-prices-include-vat": "Prezoj inkluzivas AVI"
 }

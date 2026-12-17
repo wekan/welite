@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefon",
   "billing-website": "Hjemmeside",
   "billing-payment-terms": "Betalingsbetingelser i dage",
-  "billing-penalty-interest": "Morarente"
+  "billing-penalty-interest": "Morarente",
+  "billing-reverse-charge": "Omvendt betalingspligt: moms betales af køberen",
+  "billing-vat": "Moms",
+  "shop-prices-include-vat": "Priserne er inkl. moms"
 }

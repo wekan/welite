@@ -3353,5 +3353,8 @@
   "billing-phone": "Telefón",
   "billing-website": "Webová stránka",
   "billing-payment-terms": "Splatnosť v dňoch",
-  "billing-penalty-interest": "Úrok z omeškania"
+  "billing-penalty-interest": "Úrok z omeškania",
+  "billing-reverse-charge": "Prenesenie daňovej povinnosti: DPH platí kupujúci",
+  "billing-vat": "DPH",
+  "shop-prices-include-vat": "Ceny sú vrátane DPH"
 }

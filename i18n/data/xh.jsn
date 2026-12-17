@@ -3353,5 +3353,8 @@
   "billing-phone": "Umnxeba",
   "billing-website": "Iwebhusayithi",
   "billing-payment-terms": "Ixesha lokuhlawula ngeentsuku",
-  "billing-penalty-interest": "Inzala yesohlwayo"
+  "billing-penalty-interest": "Inzala yesohlwayo",
+  "billing-reverse-charge": "Uhlawuliso olubuyiselweyo: i-VAT ihlawulwa ngumthengi",
+  "billing-vat": "I-VAT (irhafu)",
+  "shop-prices-include-vat": "Amaxabiso aquka i-VAT"
 }
