@@ -2842,6 +2842,65 @@ var
     var N,I,J,Limit,Width:SizeInt; Stable,Bounded:Boolean;
         NextLast,NextEnd,ThisLast,ThisEnd,Allowed:TPositions;
 
+      // A single viable suffix fixes the run length. When all terms
+      // accept the same input scalars, every intermediate block width
+      // is possible, so the count interval gives the final capture.
+      function UniformBlocks:Boolean;
+      var P,K,Last,First,Maximum,Count,Least,Most,FinalWidth,FinishAt:SizeInt;
+          Variable,Lazy,Accepts:Boolean;
+      begin
+        Result:=False;
+        Last:=0;
+        for P:=1 to LastPosition do
+          if FollowingEnds[P]<>0 then
+          begin
+            if Last<>0 then Exit;
+            Last:=P;
+          end;
+        if Last=0 then Exit(True);
+        Maximum:=0;
+        Variable:=False;
+        Lazy:=False;
+        for K:=0 to BlockSize-1 do
+        begin
+          Inc(Maximum,Min(LastPosition,Atoms[K].Maximum));
+          if Atoms[K].Minimum=Atoms[K].Maximum then Continue;
+          if Variable and (Lazy<>Atoms[K].Lazy) then Exit;
+          Lazy:=Atoms[K].Lazy;
+          Variable:=True;
+        end;
+        if not Variable or (Last>LiteralWork div BlockSize) then Exit;
+        First:=Last;
+        while First>1 do
+        begin
+          Accepts:=MatchesAtom(Atoms[0],First-1);
+          for K:=1 to BlockSize-1 do
+            if MatchesAtom(Atoms[K],First-1)<>Accepts then Exit;
+          if not Accepts then Break;
+          Dec(First);
+        end;
+        Dec(LiteralWork,(Last-First)*BlockSize);
+        FinishAt:=FollowingEnds[Last];
+        FollowingEnds[Last]:=0;
+        for P:=First to Last do
+        begin
+          Count:=Last-P;
+          Least:=Max(BlockRepeat.Minimum,(Count+Maximum-1) div Maximum);
+          Most:=Min(Limit,Count div Width);
+          if Least>Most then Continue;
+          FinalWidth:=0;
+          if Count>0 then
+          begin
+            if Lazy then FinalWidth:=Min(Maximum,Count-(Most-1)*Width)
+            else FinalWidth:=Max(Width,Count-(Least-1)*Maximum);
+          end;
+          BlockLast[P]:=Last-FinalWidth;
+          Nearest[P]:=Last;
+          FollowingEnds[P]:=FinishAt;
+        end;
+        Result:=True;
+      end;
+
       // Leave Steps[BlockSize][P] unset until a consuming iteration
       // or the suffix succeeds. This excludes empty optional iterations.
       function OptionalBlocks:Boolean;
@@ -2937,6 +2996,8 @@ var
         FillChar(FollowingEnds[0],Length(FollowingEnds)*SizeOf(SizeInt),0);
         Exit(True);
       end;
+      if (Width>0) and (Limit>LiteralWork div LastPosition div (BlockSize+1)) and
+         UniformBlocks then Exit(True);
       SetLength(NextLast,LastPosition+1);
       SetLength(NextEnd,LastPosition+1);
       SetLength(ThisLast,LastPosition+1);
