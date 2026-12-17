@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Administrators using WeLite with a shared store can change Weddy’s Forgot password setting under Settings → Login. [Change](https://github.com/wekan/welite/commit/adf6b2461cb2ee308e526baab590c75ff9296959). [Shared tests](https://github.com/wekan/weddy/commit/a5cb6e7db1e9bf2ab3c4e226bada483f685922c3).
+
 - Settings → Login now controls self-registration. Shared stores require an unused invitation matching the signup address when registration is closed. The account, board memberships and code redemption commit together. Standalone SQLite blocks public signup after bootstrap when closed. [Change](https://github.com/wekan/welite/commit/62a8458f23030fab1e9c1ba287db9703376c7639). [Shared tests](https://github.com/wekan/weddy/commit/ab6b3500455b0d65d3d54ad47998c8019c7d3c1b).
 
 - Settings → Login lets site administrators allow or prevent member username changes. The member profile follows the saved setting independently of email changes. [Change](https://github.com/wekan/welite/commit/d3e8338325f6b62086d85d38a7cb7f521a8e0ea5). [Shared tests](https://github.com/wekan/weddy/commit/0a321618a2e2ea6e082cb4cf5af6f3cceb18ac3b).

@@ -244,9 +244,8 @@ so a WeKan link opens the same page in WeLite.
   board views beyond those documented in CHANGES.md.
   Verify SEPA QR scanning with banking apps.
 - **Admin Panel**: Automatic sign-in
-  provider integration, and the remaining Settings and Problems panes. Completed group feature controls, board membership
-  propagation and the administrator group-sync method are in [CHANGES.md](CHANGES.md),
-  along with billing, registration, domain invitation, email and username change controls and completed Appearance, Support, Accessibility and Problems work.
+  provider integration, and the remaining Settings and Problems panes. Add password recovery for standalone SQLite.
+  Completed work is in [CHANGES.md](CHANGES.md).
   Each is Weddy's template ported to `src/wlh5.pas` over WeLite's data, each
   write through the REST API's own checks (as `CreateViewCard`), each Meteor
   method weddy.js calls answered at `/_methods/`. Add a spec line to
