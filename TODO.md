@@ -225,8 +225,6 @@ so a WeKan link opens the same page in WeLite.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).
-  Implement automatic card recurrence in the scheduler. Verify due copies,
-  archived cards and duplicate prevention across repeated runs.
   Extend History with additional restore types, remaining row summaries and native
   undo/redo for fields and entities beyond the verified field suite in
   [CHANGES.md](CHANGES.md).

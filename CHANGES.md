@@ -1,6 +1,8 @@
 # ChangeLog
 
-- Card actions let editors choose Off, Daily, Weekly or Monthly for card recurrence. Changes persist in History. Scheduled copy creation remains pending. [Change](https://github.com/wekan/welite/commit/d0ce317becd5f4e042bcebe7f86f174b1fbf382b). [Tests](https://github.com/wekan/weddy/commit/0db5a2514d6d5c5298c1390d7e853fb31a56a743).
+- Hourly maintenance creates daily, weekly and monthly card copies with the original title, description, labels and custom fields. Only the original repeats. Archived and deleted cards are skipped, and repeated scans do not duplicate a due copy. [Change and tests](https://github.com/wekan/welite/commit/d41eeeb501a676e6bbc55b08ed42f3f961881ba5).
+
+- Card actions let editors choose Off, Daily, Weekly or Monthly for card recurrence. Changes persist in History. [Change](https://github.com/wekan/welite/commit/d0ce317becd5f4e042bcebe7f86f174b1fbf382b). [Tests](https://github.com/wekan/weddy/commit/0db5a2514d6d5c5298c1390d7e853fb31a56a743).
 
 - Card updates accept daily, weekly, monthly and disabled recurrence intervals. Card History records edits and supports restore, undo and redo. Replay checks for conflicting interval changes. [Change](https://github.com/wekan/welite/commit/1d5cef056772e715977b582b892ee9c02bb52e84). [Tests](https://github.com/wekan/weddy/commit/2e82a837c19670291b314d089b63fe23c33bc7c9).
 
