@@ -1,6 +1,8 @@
 unit wlshopqr;
 {$mode objfpc}{$H+}
 interface
+function Platba(const IBAN,BIC,Amount,Id,Reference:string):string;
+function ZBP(const Account,Holder,NIP,Amount,Id:string):string;
 function VietQR(const Bank,Account,Amount,Id:string):string;
 function FPS(const Proxy,Holder,Amount,Id:string):string;
 function PromptPay(const Target,Amount:string):string;
@@ -15,7 +17,7 @@ function PixPayload(const Key,Holder,City,Amount,Id:string):string;
 function FinnishCode(const IBAN,Amount,Reference,Kind:string):string;
 function FinnishImage(const Digits:string):string;
 implementation
-uses UnicodeData,SysUtils,Classes,fpqrcodegen,fpimage,fpwritepng,base64;
+uses UnicodeData,Math,SysUtils,Classes,fpqrcodegen,fpimage,fpwritepng,base64;
 
 function AsciiText(const S:string; Limit:Integer):string;
 var Wide:UnicodeString; K:Integer;
@@ -46,6 +48,38 @@ begin
       else CRC:=(CRC shl 1) and $FFFF;
   end;
   Result:=Body+IntToHex(CRC,4);
+end;
+
+// The caller checks the IBAN checksum and BIC before building these payloads.
+function Platba(const IBAN,BIC,Amount,Id,Reference:string):string;
+var Ch:Char;
+begin
+  Result:='SPD*1.0*ACC:'+IBAN;
+  if BIC<>'' then Result:=Result+'+'+BIC;
+  Result:=Result+'*AM:'+Amount+'*CC:CZK';
+  if Id<>'' then Result:=Result+'*MSG:'+StringReplace(AsciiText(Id,60),'*','%2A',[rfReplaceAll]);
+  for Ch in Reference do if not (Ch in ['0'..'9']) then Exit;
+  if Reference<>'' then Result:=Result+'*X-VS:'+Copy(Reference,Max(1,Length(Reference)-9),10);
+end;
+
+function ZBP(const Account,Holder,NIP,Amount,Id:string):string;
+var NRB,Tax,Cents:string; Ch:Char;
+  function Clean(const Value:string):string;
+  begin
+    Result:=StringReplace(StringReplace(Value,'|',' ',[rfReplaceAll]),#92,' ',[rfReplaceAll]);
+  end;
+begin
+  Result:='';
+  NRB:=Account;
+  if Copy(NRB,1,2)='PL' then Delete(NRB,1,2);
+  if (Length(NRB)<>26) or (Holder='') or (Amount='0.00') or (Length(Amount)>7) then Exit;
+  Tax:=StringReplace(StringReplace(NIP,'-','',[rfReplaceAll]),' ','',[rfReplaceAll]);
+  if not (Length(Tax) in [0,10]) then Exit;
+  for Ch in NRB+Tax do if not (Ch in ['0'..'9']) then Exit;
+  Cents:=StringReplace(Amount,'.','',[]);
+  if Length(Cents)>6 then Exit;
+  Result:=Tax+'|PL|'+NRB+'|'+StringOfChar('0',6-Length(Cents))+Cents+'|'+
+    UTF8Encode(Copy(UTF8Decode(Clean(Holder)),1,20))+'|'+Copy(Clean(Id),1,32)+'|||';
 end;
 
 function VietQR(const Bank,Account,Amount,Id:string):string;
