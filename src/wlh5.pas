@@ -24012,6 +24012,31 @@ begin
   finally Date.Free; end;
 end;
 
+function HistoryBoardLabelSummary(Row: TJSONObject; Words: TWLTranslator): string;
+var Previous, Current: string;
+  function Caption(const Key: string): string;
+  var Snapshot, LabelData: TJSONData; Color: string;
+  begin
+    Result := '';
+    Snapshot := Row.Find(Key);
+    if not (Snapshot is TJSONObject) then Exit;
+    LabelData := TJSONObject(Snapshot).Find('label');
+    if not (LabelData is TJSONObject) then Exit;
+    Result := Trim(TJSONObject(LabelData).Get('name',''));
+    if Result <> '' then Exit;
+    Color := Trim(TJSONObject(LabelData).Get('color',''));
+    if Color <> '' then Result := Words.Text('color-' + Color, Color);
+  end;
+begin
+  Previous := Caption('previousContent');
+  Current := Caption('newContent');
+  if (Previous <> '') and (Current <> '') and (Previous <> Current) then
+    Exit(Previous + ' '#$E2#$86#$92' ' + Current);
+  if Current <> '' then Exit(Current);
+  if Previous <> '' then Exit(Previous);
+  Result := Row.Get('entityId','');
+end;
+
 function HistoryRuleSummary(Row: TJSONObject; Words: TWLTranslator): string;
 var Current, Previous: TJSONObject; OldSummary: string;
   function ObjectField(Parent: TJSONObject; const Key: string): TJSONObject;
@@ -25318,9 +25343,8 @@ begin
           if not (Row.Find('newContent') is TJSONObject) then Label_:=Words.Text('r-moved-from','Moved from')
           else if not (Row.Find('previousContent') is TJSONObject) then Label_:=Words.Text('r-moved-to','Moved to');
         end;
-        if (Row.Get('entityType','')='board') and (RowGroup='labels') and
-          (Values<>nil) and (Values.Find('label') is TJSONObject) then
-          Summary:=Values.Objects['label'].Get('name',Values.Objects['label'].Get('color',''));
+        if (Row.Get('entityType','')='board') and (RowGroup='labels') then
+          Summary := HistoryBoardLabelSummary(Row, Words);
         SourceLabel:='';
         case Row.Get('source','') of
           'rest': SourceLabel:='REST API';
