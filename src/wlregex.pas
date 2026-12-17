@@ -2255,7 +2255,7 @@ var
     TPositions=array of SizeInt;
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
-      RepeatedAt,BranchNumber:SizeInt;
+      RepeatedAt,BranchNumber,BranchStart,BranchEnd:SizeInt;
       Skipped, SkipEmptyIteration, RequiredNullableIteration, ResetInIteration:Boolean;
       IterationStart,IterationEnd,IterationOption:SizeInt;
       Earlier:SizeInt;
@@ -2795,28 +2795,39 @@ var
     var BeginAt, SavedSpecialCount, SavedQuoteEnd, FirstRun, SavedCaptures,SavedNames:SizeInt;
       Branches:TLiteralBranches;
 
-      // A capture spanning a whole branch shares the final block's
-      // boundaries. Keep its branch number for replacement.
+      // Capture offsets count Unicode scalars from the start of the
+      // winning branch. Only exact runs have known offsets here.
       function ReadCapturedBranches:Boolean;
-      var N,RunIndex:SizeInt; Branch:TPositions; Term:TLiteralRun;
-      begin
-        Result:=False;
-        if (Depth<>2) or (OpenGroups[1]>=0) or (OpenGroups[0]>=0) then Exit;
-        repeat
-          N:=Length(Captures);
-          if (N>=99) or (At>Length(Pattern)) or (Pattern[At]<>'(') or not ReadCaptureName then Exit;
-          SetLength(Captures,N+1);
-          Captures[N].FirstAtom:=Length(Atoms);
-          Captures[N].AfterLastAtom:=Length(Atoms)+1;
-          Captures[N].RepeatedAt:=-1;
-          Captures[N].Earlier:=-1;
-          Captures[N].BranchNumber:=Length(Branches)+1;
-          Branch:=nil;
-          while (At<=Length(Pattern)) and (Pattern[At]<>')') do
+      var Width:SizeInt; Branch:TPositions;
+
+        function ReadSequence(Nesting:SizeInt):Boolean;
+        var N,RunIndex:SizeInt; Term:TLiteralRun;
+        begin
+          Result:=False;
+          if Nesting>16 then Exit;
+          while (At<=Length(Pattern)) and not (Pattern[At] in [')','|']) do
           begin
+            if Pattern[At]='(' then
+            begin
+              N:=Length(Captures);
+              if (N>=99) or not ReadCaptureName then Exit;
+              SetLength(Captures,N+1);
+              Captures[N].FirstAtom:=Length(Atoms);
+              Captures[N].AfterLastAtom:=Length(Atoms)+1;
+              Captures[N].RepeatedAt:=-1;
+              Captures[N].Earlier:=-1;
+              Captures[N].BranchNumber:=Length(Branches)+1;
+              Captures[N].BranchStart:=Width;
+              if not ReadSequence(Nesting+1) or (At>Length(Pattern)) or (Pattern[At]<>')') then Exit;
+              Captures[N].BranchEnd:=Width;
+              Inc(At);
+              if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then Exit;
+              Continue;
+            end;
             if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or
                not (Atom.Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) or
                (Atom.Minimum=0) or (Atom.Minimum<>Atom.Maximum) then Exit;
+            Inc(Width,Atom.Minimum);
             Term.Matcher:=Atom;
             Term.Minimum:=Atom.Minimum;
             Term.Maximum:=Atom.Maximum;
@@ -2828,15 +2839,23 @@ var
             SetLength(Branch,Length(Branch)+1);
             Branch[High(Branch)]:=RunIndex;
           end;
-          if (Branch=nil) or (At>=Length(Pattern)) then Exit;
-          Inc(At);
+          Result:=True;
+        end;
+
+      begin
+        Result:=False;
+        if (Depth<>2) or (OpenGroups[1]>=0) or (OpenGroups[0]>=0) then Exit;
+        repeat
+          Width:=0;
+          Branch:=nil;
+          if not ReadSequence(0) or (Branch=nil) or (At>Length(Pattern)) then Exit;
           SetLength(Branches,Length(Branches)+1);
           Branches[High(Branches)]:=Branch;
           if Pattern[At]=')' then Break;
-          if Pattern[At]<>'|' then Exit;
           Inc(At);
         until False;
-        Result:=(Length(Branches)>1) and (Copy(Pattern,At,5)=')??){') and
+        Result:=(Length(Captures)>SavedCaptures) and (Length(Branches)>1) and
+          (Copy(Pattern,At,5)=')??){') and
           ((FixedBranchWidth(Branches)>0) or DistinctBranches(Branches));
       end;
 
@@ -3073,8 +3092,13 @@ var
           begin
             if Atoms[Position].Kind='J' then
             begin
-              if (Capture.BranchNumber<>0) and
-                 (SelectedBranches[Position][LastIterations[Position]]<>Capture.BranchNumber) then Exit('');
+              if Capture.BranchNumber<>0 then
+              begin
+                if SelectedBranches[Position][LastIterations[Position]]<>Capture.BranchNumber then Exit('');
+                First:=Offsets[LastIterations[Position]+Capture.BranchStart];
+                AfterLast:=Offsets[LastIterations[Position]+Capture.BranchEnd];
+                Break;
+              end;
               AfterLast:=Boundaries[Position+1];
               First:=Offsets[LastIterations[Position]];
               Break;
@@ -3499,7 +3523,7 @@ var
                  (Atoms[GroupStart+1].Kind='E') and
                  (Length(Captures)>GroupCaptures[Depth]) and
                  ((Length(Captures)=GroupCaptures[Depth]+1) or
-                  (Captures[GroupCaptures[Depth]].BranchNumber=1)) and
+                  (Captures[GroupCaptures[Depth]].BranchNumber<>0)) and
                  (Captures[High(Captures)].FirstAtom=GroupStart+1) and
                  (Captures[High(Captures)].AfterLastAtom=GroupStart+2) and
                  ((FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) or
