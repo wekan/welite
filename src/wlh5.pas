@@ -33,6 +33,9 @@ interface
 uses
   SysUtils, Classes, HTTPDefs, fpjson, wldb, wlauth, wli18n;
 
+type TTaskListFetch=function(const Url,Header:string;out Body:string):Boolean;
+function DiscoverTaskLists(Args:TJSONData;out Answer:string;Fetch:TTaskListFetch):Boolean;
+
 function MoveCardToAnotherBoard(Db: TWLDb; const UserId, Source, CardId, Destination, LaneId, ListId,
   Reason: string; out Error: string; const BeforeMove:string=''; const ReplaySort:string=''): Integer;
 function CrossBoardCardScrumSql(Db:TWLDb; const Source,Destination:string;
@@ -20053,32 +20056,44 @@ begin
   finally Rows.Free; end;
 end;
 
-function DiscoverTaskLists(Args:TJSONData;out Answer:string):Boolean;
-const Endpoint='https://graph.microsoft.com/v1.0/me/todo/lists';
+function DiscoverTaskLists(Args:TJSONData;out Answer:string;Fetch:TTaskListFetch):Boolean;
+const Workspaces='https://app.asana.com/api/1.0/workspaces?limit=100';
       GoogleEndpoint='https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100';
-var Token,Url,Body,Id,Caption,Provider,Cursor:string; Seen,Ids:TStringList; Page,I:Integer; Data,Items,Entry:TJSONData; Lists:TJSONArray;
+var Token,Url,Body,Id,Caption,Provider,Cursor,Endpoint,Key:string; Seen,Ids,Pending:TStringList; Page,I:Integer; Data,Items,Entry:TJSONData; Lists:TJSONArray;
 begin
   Result:=False;
   if not (Args is TJSONArray) or (Args.Count<>2) or not (Args.Items[0] is TJSONString) or
-    not MatchStr(Args.Items[0].AsString,['mstodo','googletasks']) or not (Args.Items[1] is TJSONObject) or (Args.Items[1].Count<>1) or
+    not MatchStr(Args.Items[0].AsString,['mstodo','googletasks','plannerapi','ticktickapi','todoistapi','asana']) or not (Args.Items[1] is TJSONObject) or (Args.Items[1].Count<>1) or
     not (Args.Items[1].FindPath('token') is TJSONString) then Exit;
   Token:=Args.Items[1].FindPath('token').AsString;
   if (Trim(Token)='') or (Length(Token)>16384) then Exit;
   Provider:=Args.Items[0].AsString;
-  Url:=IfThen(Provider='googletasks',GoogleEndpoint,Endpoint);
+  case Provider of
+    'googletasks': Endpoint:=GoogleEndpoint;
+    'plannerapi': Endpoint:='https://graph.microsoft.com/v1.0/me/planner/plans';
+    'ticktickapi': Endpoint:='https://api.ticktick.com/open/v1/project';
+    'todoistapi': Endpoint:='https://api.todoist.com/api/v1/projects?limit=200';
+    'asana': Endpoint:=Workspaces;
+    else Endpoint:='https://graph.microsoft.com/v1.0/me/todo/lists';
+  end;
+  Url:=Endpoint;
+  Pending:=TStringList.Create;
   Seen:=TStringList.Create; Seen.CaseSensitive:=True;
   Ids:=TStringList.Create; Ids.CaseSensitive:=True; Ids.Sorted:=True;
   Lists:=TJSONArray.Create;
   try
-    for Page:=1 to 10 do
+    for Page:=1 to IfThen(MatchStr(Provider,['asana','todoistapi']),32,10) do
     begin
       if Seen.IndexOf(Url)>=0 then Exit;
       Seen.Add(Url);
-      if not RepositoryGet(Url,'Authorization: Bearer '+Token,Body) then Exit;
+      if not Fetch(Url,'Authorization: Bearer '+Token,Body) then Exit;
       try Data:=GetJSON(Body); except Exit;end;
       try
-        if not (Data is TJSONObject) then Exit;
-        if Provider='googletasks' then
+        if Provider='ticktickapi' then Items:=Data
+        else if not (Data is TJSONObject) then Exit
+        else if Provider='asana' then Items:=Data.FindPath('data')
+        else if Provider='todoistapi' then Items:=Data.FindPath('results')
+        else if Provider='googletasks' then
         begin
           if not MatchStr(TJSONObject(Data).Get('kind',''),['','tasks#taskLists']) then Exit;
           Items:=Data.FindPath('items');
@@ -20089,19 +20104,59 @@ begin
           end;
         end
         else Items:=Data.FindPath('value');
-        if not (Items is TJSONArray) or (Items.Count+Lists.Count>2000) then Exit;
+        if not (Items is TJSONArray) or (Items.Count+Ids.Count>2000) then Exit;
         for I:=0 to Items.Count-1 do
         begin
           Entry:=Items.Items[I];
-          if not (Entry is TJSONObject) or not (Entry.FindPath('id') is TJSONString) then Exit;
-          Id:=Entry.FindPath('id').AsString;
-          if (Id='all') or not TaskSourceId(Provider,Id) or (Ids.IndexOf(Id)>=0) then Exit;
-          Ids.Add(Id);
-          Caption:=Trim(TJSONObject(Entry).Get(IfThen(Provider='googletasks','title','displayName'),''));
+          Key:=IfThen(Provider='asana','gid','id');
+          if not (Entry is TJSONObject) or not (Entry.FindPath(Key) is TJSONString) then Exit;
+          Id:=Entry.FindPath(Key).AsString;
+          if (Pos('/',Id)>0) or not ValidPublicProject(Provider,Id) then Exit;
+          Key:=IfThen(Endpoint=Workspaces,'workspace:','')+Id;
+          if Ids.IndexOf(Key)>=0 then Exit;
+          Ids.Add(Key);
+          if Endpoint=Workspaces then
+          begin
+            Pending.Add('https://app.asana.com/api/1.0/projects?workspace='+Id+'&archived=false&limit=100');
+            Continue;
+          end;
+          case Provider of
+            'googletasks','plannerapi': Key:='title';
+            'mstodo': Key:='displayName';
+            else Key:='name';
+          end;
+          Caption:=Trim(TJSONObject(Entry).Get(Key,''));
+          if MatchStr(Provider,['ticktickapi','plannerapi']) and (Caption='') then Exit;
+          if (Provider='ticktickapi') and TJSONObject(Entry).Get('closed',False) then Continue;
+          if (Provider='todoistapi') and (TJSONObject(Entry).Get('is_archived',False) or
+            TJSONObject(Entry).Get('is_deleted',False)) then Continue;
           if Caption='' then Caption:=Id;
           Lists.Add(TJSONObject.Create(['id',Id,'name',Caption]));
         end;
-        if Provider='googletasks' then
+        if Provider='ticktickapi' then Url:=''
+        else if MatchStr(Provider,['asana','todoistapi']) then
+        begin
+          Entry:=TJSONObject(Data).Find(IfThen(Provider='asana','next_page','next_cursor'));
+          if Entry=nil then Exit;
+          if not (Entry is TJSONNull) then
+          begin
+            if Provider='asana' then Entry:=Entry.FindPath('offset');
+            if not (Entry is TJSONString) then Exit;
+            Cursor:=Entry.AsString;
+            if (Cursor='') or (Length(Cursor)>4096) then Exit;
+            Url:=Endpoint+IfThen(Provider='asana','&offset=','&cursor=')+HTTPEncode(Cursor);
+            Continue;
+          end;
+          if Pending.Count>0 then
+          begin
+            Endpoint:=Pending[0];
+            Pending.Delete(0);
+            Url:=Endpoint;
+            Continue;
+          end;
+          Url:='';
+        end
+        else if Provider='googletasks' then
         begin
           Entry:=TJSONObject(Data).Find('nextPageToken');
           if Assigned(Entry) and not (Entry is TJSONString) then Exit;
@@ -20120,7 +20175,7 @@ begin
           (Pos('#',Url)+Pos(#13,Url)+Pos(#10,Url)+Pos(#0,Url)>0) then Exit;
       finally Data.Free;end;
     end;
-  finally Ids.Free; Seen.Free; Lists.Free;end;
+  finally Pending.Free; Ids.Free; Seen.Free; Lists.Free;end;
 end;
 
 function ConfigurePublicRepository(Db:TWLDb; const UserId,BoardId,ListId,Revision:string; Config:TJSONObject):Integer;
@@ -20592,7 +20647,7 @@ begin
     Response.SetCustomHeader('Cache-Control','private, no-store');
     try
       try Args:=GetJSON(Request.Content);except end;
-      if DiscoverTaskLists(Args,RepositoryAnswer) then SendJsonAnswer(Response,200,RepositoryAnswer)
+      if DiscoverTaskLists(Args,RepositoryAnswer,@RepositoryGet) then SendJsonAnswer(Response,200,RepositoryAnswer)
       else SendJsonAnswer(Response,400,'{"error":"sync-fetch-failed"}');
     finally Args.Free;end;
     Exit;
