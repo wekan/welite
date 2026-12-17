@@ -4048,7 +4048,8 @@ begin
   RoleSetting := '';
   if (Field = 'requesters') and (Str(Row, 'group') = 'members') then RoleSetting := 'allowsRequestedBy'
   else if (Field = 'assigners') and (Str(Row, 'group') = 'assignees') then RoleSetting := 'allowsAssignedBy';
-  if ((Field = 'labelIds') and (Str(Row, 'group') = 'labels')) or
+  if ((Field = 'cardDependencies') and (Str(Row, 'group') = 'dependencies')) or
+    ((Field = 'labelIds') and (Str(Row, 'group') = 'labels')) or
     ((Field = Str(Row, 'group')) and ((Field = 'members') or (Field = 'assignees'))) or (RoleSetting <> '') then
   begin
     EmptyList := nil;
@@ -4066,29 +4067,26 @@ begin
       if not (ExpectedIds is TJSONArray) then Exit;
       CardId := Str(Row, 'entityId');
       BoardId := Str(Row, 'boardId');
-      if (RoleSetting <> '') and
-        (not BoardCanEditCardText(Db, UserId, BoardId) or not BoardAllows(Db, BoardId, RoleSetting)) then
-      begin Error := 'not-authorized'; Exit; end;
-      Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(BoardId) + ' AND deletedAt IS NULL';
-      Result := RestoreCardIdSet(Db, UserId, BoardId, CardId, Str(Row, '_id'),
-        Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds)) = 1;
+      if Field = 'cardDependencies' then
+      begin
+        if not BoardCanWrite(Db, UserId, BoardId) then
+        begin Error := 'not-authorized'; Exit; end;
+        Result := RestoreCardDependencies(Db, UserId, BoardId, CardId, Str(Row, '_id'),
+          TJSONObject(Put), TJSONObject(Expect)) = 1;
+      end
+      else
+      begin
+        if (RoleSetting <> '') and
+          (not BoardCanEditCardText(Db, UserId, BoardId) or not BoardAllows(Db, BoardId, RoleSetting)) then
+        begin Error := 'not-authorized'; Exit; end;
+        Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(BoardId) + ' AND deletedAt IS NULL';
+        Result := RestoreCardIdSet(Db, UserId, BoardId, CardId, Str(Row, '_id'),
+          Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds)) = 1;
+      end;
       if not Result then Error := 'history-conflict';
     finally
       EmptyList.Free;
     end;
-    Exit;
-  end;
-  if (Field = 'cardDependencies') and (Str(Row, 'group') = 'dependencies') then
-  begin
-    if not (Put is TJSONObject) or not (Expect is TJSONObject) or
-      (Str(TJSONObject(Expect), 'field') <> Field) then Exit;
-    CardId := Str(Row, 'entityId');
-    BoardId := Str(Row, 'boardId');
-    if not BoardCanWrite(Db, UserId, BoardId) then
-    begin Error := 'not-authorized'; Exit; end;
-    Result := RestoreCardDependencies(Db, UserId, BoardId, CardId, Str(Row, '_id'),
-      TJSONObject(Put), TJSONObject(Expect)) = 1;
-    if not Result then Error := 'history-conflict';
     Exit;
   end;
   if (Field = 'customFields') and (Str(Row, 'group') = 'customFields') then
