@@ -12614,8 +12614,8 @@ begin
 end;
 
 const
-  ShopKinds:array[0..14] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank','swiss-qr','promptpay','paynow');
-  ShopLabels:array[0..14] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank','billing-method-swiss-qr','billing-method-promptpay','billing-method-paynow');
+  ShopKinds:array[0..16] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank','swiss-qr','promptpay','paynow','vietqr','fps');
+  ShopLabels:array[0..16] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank','billing-method-swiss-qr','billing-method-promptpay','billing-method-paynow','billing-method-vietqr','billing-method-fps');
 
 function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
@@ -12676,6 +12676,17 @@ begin
                 if BIC<>'' then Details:=Details+#10+BIC;
                 if Kind='sepa' then Caption:='SEPA'
                 else if not FinnishAccount(Method.Get('iban','')) then Break;
+              end;
+            'vietqr':
+              begin
+                Details:=Method.Get('account','');
+                Recipient:=Method.Get('bin','');
+                if (Currency<>'VND') or (VietQR(Recipient,Details,'1','')='') then Break;
+              end;
+            'fps':
+              begin
+                Details:=Method.Get('proxy','');
+                if (Currency<>'HKD') or (FPS(Details,Recipient,'1.00','')='') then Break;
               end;
             'promptpay':
               begin
@@ -23300,7 +23311,7 @@ end;
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Fields:array[0..14] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN','swissIBAN','promptpayTarget','paynowProxy');
+  Fields:array[0..16] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN','swissIBAN','promptpayTarget','paynowProxy','vietqrAccount','fpsProxy');
 var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC,City:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
@@ -23325,6 +23336,8 @@ begin
     else if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
     else if ShopKinds[I]='fi-bank' then begin ValueKey:='iban'; Toggle:='fiBank'; end
     else if ShopKinds[I]='link' then ValueKey:='url'
+    else if ShopKinds[I]='vietqr' then begin ValueKey:='account'; Toggle:='vietqr'; end
+    else if ShopKinds[I]='fps' then begin ValueKey:='proxy'; Toggle:='fps'; end
     else if ShopKinds[I]='promptpay' then begin ValueKey:='target'; Toggle:='promptpay'; end
     else if ShopKinds[I]='paynow' then begin ValueKey:='proxy'; Toggle:='paynow'; end
     else if ShopKinds[I]='pix' then begin ValueKey:='key'; Toggle:='pix'; end
@@ -23345,8 +23358,10 @@ begin
     Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
     if (ValueKey='iban') and (Toggle<>'swiss') then
     begin Extra:=Toggle+'Name'; ExtraKey:='name'; Caption:='billing-field-name'; end
-    else if ShopKinds[I]='paynow' then
-    begin Extra:='paynowName'; ExtraKey:='name'; Caption:='billing-field-name'; end
+    else if ShopKinds[I]='vietqr' then
+    begin Extra:='vietqrBIN'; ExtraKey:='bin'; Caption:='billing-field-bank-bin'; end
+    else if ValueKey='proxy' then
+    begin Extra:=Toggle+'Name'; ExtraKey:='name'; Caption:='billing-field-name'; end
     else if ShopKinds[I]='pix' then
     begin Extra:='pixName'; ExtraKey:='name'; Caption:='billing-field-name'; end
     else if ShopKinds[I]='upi' then
@@ -23374,7 +23389,7 @@ begin
         '<label><input type="checkbox" name="'+Toggle+'Enabled" value="1"'+IfThen(Enabled,' checked','')+'> '+
         E(Words.Text('active','Active'))+'</label>';
       if Extra<>'' then Body:=Body+'<p><label>'+E(Words.Text(Caption,Caption))+
-        '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70',IfThen(ValueKey='vpa','99',IfThen((ValueKey='key') or (ValueKey='proxy'),'25','200')))+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
+        '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70',IfThen(ValueKey='vpa','99',IfThen((ValueKey='key') or (ValueKey='proxy'),'25',IfThen(ValueKey='account','6','200'))))+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
       if Toggle='swiss' then
       begin
         for J:=0 to High(SwissKeys) do
@@ -23394,11 +23409,12 @@ begin
       else if ValueKey='url' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-method-link','Payment link'))+
           '<input type="text" name="paymentLink" maxlength="2000" value="'+HtmlAttr(Details)+'"></label></p>'
-      else if (ValueKey='target') or (ValueKey='proxy') then
+      else if (ValueKey='target') or (ValueKey='proxy') or (ValueKey='account') then
       begin
         Caption:=IfThen(ValueKey='target','billing-field-promptpay-target','billing-field-proxy');
+        if ValueKey='account' then Caption:='billing-field-account';
         Body:=Body+'<p><label>'+E(Words.Text(Caption,Caption))+
-          '<input type="text" name="'+Field+'" maxlength="32" value="'+HtmlAttr(Details)+'"></label></p>';
+          '<input type="text" name="'+Field+'" maxlength="'+IfThen(Toggle='fps','64','32')+'" value="'+HtmlAttr(Details)+'"></label></p>';
       end
       else if ValueKey='key' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-pix-key','Pix key'))+
@@ -23462,14 +23478,17 @@ begin
     if (ValueKey='user') and (Details<>'') and not ValidShopPayPal(Details) then Exit;
     if (ValueKey='url') and (Details<>'') and not ValidShopPaymentLink(Details) then Exit;
     if (Extra<>'') and ((ValueKey<>'url') or (Request.ContentFields.IndexOfName(Extra)>=0)) then
-      if not ReadText(Extra,200,False,ExtraValue) or ((ValueKey<>'url') and ((ExtraValue='')<>(Details=''))) then Exit;
+      if not ReadText(Extra,200,False,ExtraValue) or ((ValueKey<>'url') and (Toggle<>'fps') and ((ExtraValue='')<>(Details=''))) then Exit;
     if ValueKey='key' then
     begin
       if not ReadText('pixCity',15,False,City) or (Length(UTF8Decode(ExtraValue))>25) then Exit;
       if ((Details<>'') or (City<>'')) and (PixPayload(Details,ExtraValue,City,'','')='') then Exit;
     end;
     if (ValueKey='target') and (Details<>'') and ((Length(Details)>32) or (PromptPay(Details,'1.00')='')) then Exit;
-    if (ValueKey='proxy') and (Details<>'') and ((Length(Details)>32) or (Length(UTF8Decode(ExtraValue))>25) or
+    if (ValueKey='account') and (Details<>'') and ((Length(Details)>32) or (VietQR(ExtraValue,Details,'1','')='')) then Exit;
+    if (Toggle='fps') and ((Details<>'') or (ExtraValue<>'')) and
+      ((Length(Details)>64) or (Length(UTF8Decode(ExtraValue))>25) or (FPS(Details,ExtraValue,'1.00','')='')) then Exit;
+    if (Toggle='paynow') and (Details<>'') and ((Length(Details)>32) or (Length(UTF8Decode(ExtraValue))>25) or
       (PayNow(Details,ExtraValue,'1.00','')='')) then Exit;
     if (ValueKey='vpa') and (Details<>'') and not ValidShopUPI(Details,ExtraValue) then Exit;
     if (ValueKey='iban') and ((Details<>'') or (BIC<>'')) and
@@ -23573,7 +23592,8 @@ begin
     Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
     if Methods=nil then Exit;
     ShopOnlinePayments(Words,Methods,Id,Reference,Order);
-    if ((Order.Currency='SGD') or (Order.Currency='THB')) and (Order.Amount<>'0.00') then
+    if ((Order.Currency='SGD') or (Order.Currency='THB') or (Order.Currency='HKD') or (Order.Currency='VND'))
+       and (Order.Amount<>'0.00') and (Order.Amount<>'0') then
       for I:=0 to Methods.Count-1 do
       begin
         if not (Methods.Items[I] is TJSONObject) then Continue;
@@ -23581,7 +23601,19 @@ begin
         if not Entry.Get('enabled',True) then Continue;
         Method:=Entry.Get('method',TJSONObject(nil));
         if Method=nil then Continue;
-        if Order.Currency='THB' then
+        if Order.Currency='VND' then
+        begin
+          if Method.Get('type','')<>'vietqr' then Continue;
+          Payload:=VietQR(Method.Get('bin',''),Method.Get('account',''),Order.Amount,Id);
+          LabelText:=Words.Text('billing-method-vietqr','VietQR (Vietnam)');
+        end
+        else if Order.Currency='HKD' then
+        begin
+          if Method.Get('type','')<>'fps' then Continue;
+          Payload:=FPS(Method.Get('proxy',''),Method.Get('name',''),Order.Amount,Id);
+          LabelText:=Words.Text('billing-method-fps','FPS (Hong Kong)');
+        end
+        else if Order.Currency='THB' then
         begin
           if Method.Get('type','')<>'promptpay' then Continue;
           Payload:=PromptPay(Method.Get('target',''),Order.Amount);

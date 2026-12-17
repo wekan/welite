@@ -1,6 +1,8 @@
 unit wlshopqr;
 {$mode objfpc}{$H+}
 interface
+function VietQR(const Bank,Account,Amount,Id:string):string;
+function FPS(const Proxy,Holder,Amount,Id:string):string;
 function PromptPay(const Target,Amount:string):string;
 function PayNow(const Proxy,Holder,Amount,Id:string):string;
 function SwissCheckDigit(const Body:string):Integer;
@@ -44,6 +46,58 @@ begin
       else CRC:=(CRC shl 1) and $FFFF;
   end;
   Result:=Body+IntToHex(CRC,4);
+end;
+
+function VietQR(const Bank,Account,Amount,Id:string):string;
+var Value,Body:string; Ch:Char;
+begin
+  Result:='';
+  if Length(Bank)<>6 then Exit;
+  for Ch in Bank do if not (Ch in ['0'..'9']) then Exit;
+  Value:=StringReplace(Account,' ','',[rfReplaceAll]);
+  if not (Length(Value) in [1..19]) then Exit;
+  for Ch in Value do if not (Ch in ['0'..'9','A'..'Z','a'..'z']) then Exit;
+  Value:='0010A000000727'+Field('01',Field('00',Bank)+Field('01',Value))+'0208QRIBFTTA';
+  Body:='000201010212'+Field('38',Value)+'5303704'+Field('54',Amount)+'5802VN';
+  if Id<>'' then Body:=Body+Field('62',Field('08',AsciiText(Id,25)));
+  Result:=EMVCRC(Body+'6304');
+end;
+
+function FPS(const Proxy,Holder,Amount,Id:string):string;
+var Value,Name,Body,Sub:string; AtPos,DotPos:Integer;
+  function Digits(const S:string):Boolean;
+  var Ch:Char;
+  begin
+    for Ch in S do if not (Ch in ['0'..'9']) then Exit(False);
+    Result:=S<>'';
+  end;
+begin
+  Result:='';
+  if (Length(Proxy) in [7..9]) and Digits(Proxy) then Sub:=Field('02',Proxy)
+  else if Pos('@',Proxy)>0 then
+  begin
+    AtPos:=Pos('@',Proxy);
+    DotPos:=LastDelimiter('.',Proxy);
+    if (Length(Proxy)>64) or (AsciiText(Proxy,64)<>Proxy) or (Pos(' ',Proxy)>0) or
+      (AtPos<2) or (LastDelimiter('@',Proxy)<>AtPos) or (DotPos<=AtPos+1) or (DotPos=Length(Proxy)) then Exit;
+    Sub:=Field('04',Proxy);
+  end
+  else
+  begin
+    Value:=StringReplace(Proxy,' ','',[rfReplaceAll]);
+    if Copy(Value,1,1)='+' then Delete(Value,1,1);
+    if Copy(Value,1,3)<>'852' then Exit;
+    Delete(Value,1,3);
+    if Copy(Value,1,1)='-' then Delete(Value,1,1);
+    if (Length(Value)<>8) or not Digits(Value) then Exit;
+    Sub:=Field('03','+852-'+Value);
+  end;
+  Name:=AsciiText(Holder,25);
+  if Name='' then Name:='NA';
+  Body:='000201010212'+Field('26','0012hk.com.hkicl'+Sub)+'520400005303344'+Field('54',Amount)+
+    '5802HK'+Field('59',Name)+'6002HK';
+  if Id<>'' then Body:=Body+Field('62',Field('05',AsciiText(Id,25)));
+  Result:=EMVCRC(Body+'6304');
 end;
 
 function PromptPay(const Target,Amount:string):string;
