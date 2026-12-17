@@ -7042,7 +7042,7 @@ begin
   Origin:=PublicRepositoryOrigin(Provider);
   if MatchStr(Provider,['ticktickapi','asana']) then
   begin
-    if not FromMethod or (Milestone<>'') or (Releases='true') or (People='true') or
+    if not FromMethod or (Milestone<>'') or (Releases='true') or ((People='true') and (Provider<>'asana')) or
        ArchiveCards or IssueDetails or SyncComments or SyncLabels or (Username<>'') then Exit(400);
     Project:=Trim(Target);
     SyncState:=True;
@@ -7141,7 +7141,7 @@ begin
       end;
       if SyncSprint then Source.Arrays['fields'].Add('sprint');
       if Releases='true' then Source.Arrays['fields'].Add('releases');
-      if People='true' then Source.Arrays['fields'].Add('repositoryPeople');
+      if People='true' then Source.Arrays['fields'].Add(IfThen(Provider='asana','asanaPeople','repositoryPeople'));
       UpdateSql:=UpdateDocSql(Db,'lists',ListId,Fields,'{}');
     finally Fields.Free; end;
     // Compare the entire original list inside the transaction before replacing it.
@@ -7209,7 +7209,7 @@ end;
 
 // Match GitHub public profile addresses only against verified addresses of
 // active members. Incomplete profiles cannot remove existing assignments.
-function MergeGithubPeople(Db:TWLDb; const BoardId,Emails:string; Card,Changes:TJSONObject):Boolean;
+function MergeGithubPeople(Db:TWLDb; const BoardId,Emails,Provider:string; Card,Changes:TJSONObject):Boolean;
 var Input:TJSONData;
     Rows:TWLRows;
     UsersTable:string;
@@ -7224,7 +7224,7 @@ begin
   ByEmail:=TJSONObject.Create;
   Wanted:=TJSONArray.Create;
   try
-    if not (Input is TJSONArray) or (Input.Count>100) then Exit;
+    if not (Input is TJSONArray) or (Input.Count>100) or ((Provider='asana') and (Input.Count>1)) then Exit;
     Complete:=True;
     if Input.Count>0 then
     begin
@@ -7257,7 +7257,8 @@ begin
       if Id='' then Complete:=False
       else if not ContainsId(Wanted,Id) then Wanted.Add(Id);
     end;
-    MergeRepositoryIds(Card,Changes,Wanted,Complete,'members','repositorySyncedMemberIds');
+    MergeRepositoryIds(Card,Changes,Wanted,Complete,'members',
+      IfThen(Provider='asana','asanaSyncedMemberIds','repositorySyncedMemberIds'));
     Result:=True;
   finally Input.Free; ByEmail.Free; Wanted.Free; end;
 end;
@@ -7664,7 +7665,7 @@ begin
       if GithubFieldSelected(Source,'dueComplete') then TaskDone:=Form.Values['dueComplete'];
     end;
     SyncDescription:=GithubFieldSelected(Source,'description');
-    People:=GithubFieldSelected(Source,'repositoryPeople') and (Emails<>'');
+    People:=GithubFieldSelected(Source,IfThen(Provider='asana','asanaPeople','repositoryPeople')) and (Emails<>'');
     UseSprint:=IsOpen and (Provider='gitlab') and GithubFieldSelected(Source,'sprint') and (IterationId<>'');
     Plan:=not Closed and GithubFieldSelected(Source,'releases') and (MilestoneId<>'');
     if Source.Get('credentialedRepository',False) then
@@ -7845,7 +7846,7 @@ begin
       Fields:=TJSONObject.Create(['modifiedAt',DateTimeToUnix(Now,False)*1000]);
       try
         for Key in ['syncSourceKey','syncExternalId','syncSourceType','syncLastSource',
-          'syncLabelIds','syncIssueState','repositorySyncedMemberIds','syncClosedByWeKan','syncArchivedFromSourceAt'] do
+          'syncLabelIds','syncIssueState','repositorySyncedMemberIds','asanaSyncedMemberIds','syncClosedByWeKan','syncArchivedFromSourceAt'] do
           Fields.Add(Key,TJSONNull.Create);
         Sql:=UpdateDocSql(Db,'cards',Detach,Fields,'{"modifiedAt":"date"}');
         if not Db.Exec(Sql+'COMMIT;') then Exit(500);
@@ -7866,7 +7867,7 @@ begin
         if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
         if UseSprint then MergeSprint(Fields,Fields.Objects['syncLastSource'],Fields);
         if UseLabels and not MergeIssueLabels(Db,BoardId,IssueLabels,Fields,Fields) then Exit(400);
-        if People and not MergeGithubPeople(Db,BoardId,Emails,Fields,Fields) then Exit(400);
+        if People and not MergeGithubPeople(Db,BoardId,Emails,Provider,Fields,Fields) then Exit(400);
         Patch:='wl_sjson(json_patch(wl_plain(json(_ferretdb_sjson)),'+QuotedStr(Fields.AsJSON)+
           '),json(_ferretdb_sjson),''{"startAt":"date","dueAt":"date"}'')';
       finally Fields.Free; end;
@@ -7926,7 +7927,7 @@ begin
         if Plan then MergeRelease(Doc,Baseline,Fields);
         if UseSprint then MergeSprint(Doc,Baseline,Fields);
         if UseLabels and not MergeIssueLabels(Db,BoardId,IssueLabels,Doc,Fields) then Exit(400);
-        if People and not MergeGithubPeople(Db,BoardId,Emails,Doc,Fields) then Exit(400);
+        if People and not MergeGithubPeople(Db,BoardId,Emails,Provider,Doc,Fields) then Exit(400);
         CardId:=Doc.Strings['_id'];
         if (Fields.Count=0) and not SprintChanged and not EstimateChanged and not TaskChanged and (Review='') and not UseComments then
         begin
@@ -12234,7 +12235,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
           IfThen(Get('syncState',False),'true','false') + '" data-archive="' +
           IfThen(Get('archiveCards',False),'true','false') + '" data-create="' +
           IfThen(Get('createCards',True),'true','false') + '" data-people="' +
-          IfThen(GithubFieldSelected(TJSONObject(Source),'repositoryPeople'),'true','false') + '" data-description="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),IfThen(Get('type','')='asana','asanaPeople','repositoryPeople')),'true','false') + '" data-description="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'description'),'true','false') + '" data-estimate-source="' +
           HtmlAttr(Get('estimateSourceField','')) + '" data-estimate-field="' +
           HtmlAttr(Get('estimateCustomFieldId','')) + '" data-sprint="' +
@@ -18662,6 +18663,7 @@ begin
       3: Url:=Url+'/tasks?limit=100&opt_fields=name,completed,notes,memberships.project.gid,memberships.section.gid,start_on,start_at,due_on,due_at';
       else Exit;
     end;
+    if (Page=3) and GithubFieldSelected(Src,'asanaPeople') then Url:=Url+',assignee.email';
     if Issue<>'' then Url:=Url+'&offset='+HTTPEncode(Issue);
   end
   else if Kind='ticktickapi' then
@@ -18776,7 +18778,8 @@ begin
               'description': HasDescription:=True;
               'startDate','dueDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana']) then Exit;
               'dueComplete': if Config.Get('type','')<>'ticktickapi' then Exit;
-              'repositoryPeople': People:=True;
+              'asanaPeople': if Config.Get('type','')='asana' then People:=True else Exit;
+              'repositoryPeople': if Config.Get('type','')='asana' then Exit else People:=True;
               'estimate': Estimate:=True;
               'sprint': Sprint:=True;
               'releases': Releases:=True;
