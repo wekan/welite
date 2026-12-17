@@ -1309,6 +1309,12 @@ begin
   ExpectReplacement('aaa123!aa44', '(?<last>a{1,2}){1,99999}[0-9]+','g','[$<last>]','[a]![aa]');
   ExpectReplacement('aaabaaa', '(?<last>a{1,2}){1,99999}b?','g','[$<last>]','[a][a]');
   ExpectReplacement('zaaaaa', '(?<last>a{1,3}){1,99999}end','g','[$<last>]','zaaaaa');
+  ExpectReplacement('zaaa123!aa45', '(?<last>a{1,2}){1,99999}(?<tail>[0-9]+)','g','[$<last>/$2/$<tail>]','z[a/123/123]![aa/45/45]');
+  ExpectReplacement('zaaabc!aa', '(?<last>a{1,2}){1,99999}(?<tail>bc)?','g','[$<last>/$2/$<tail>]','z[a/bc/bc]![aa//]');
+  ExpectReplacement('zaaabbc', '(?<last>a{1,2}){1,99999}((?<tail>b+)c)','g','[$<last>/$2/$<tail>]','z[a/bbc/bb]');
+  ExpectReplacement('1abcdeend', '(?<last>[a-z]{2,3}){1,99999}(?<tail>end)','g','[$<last>/$2/$<tail>]','1[de/end/end]');
+  ExpectReplacement('aaabcbc', '(?<last>a{1,2}){1,99999}(?<tail>bc){2}','g','[$<last>/$2/$<tail>]','[a/bc/bc]');
+  ExpectReplacement('zaaaa', '(?<last>a{1,2}){1,99999}(?<tail>bc)','g','[$<last>/$2/$<tail>]','zaaaa');
   ExpectReplacement(StringOfChar('a',2400)+'!', '^(?:(?<last>a{2}|a{3})??){1200,}?!$','','[$<last>]','[aa]');
   ExpectReplacement(StringOfChar('a',2399)+'!', '^(?:(?:(?<left>a{2})|(?<right>a{3}))??){1200,}?!$','','[$<left>/$<right>]','[/aaa]');
   ExpectReplacement(StringOfChar('a',2401)+'!', '^(?:(?:(?<right>a{3})|(?<left>a{2}))??){1200,}?!$','','[$<left>/$<right>]','[aa/]');

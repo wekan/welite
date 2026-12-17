@@ -2764,10 +2764,9 @@ var
     begin
       Result:=False;
       if Atom.Maximum=MaxInt then Exit;
-      // The ordinary suffix rows supply all viable endpoints. Groups
-      // need separate capture bookkeeping and alternatives their own rows.
+      // Suffix groups retain their own ordinary capture boundaries.
       for I:=At to Length(Pattern) do
-        if Pattern[I] in ['(','|'] then Exit;
+        if Pattern[I]='|' then Exit;
       BareRun:=At>Length(Pattern);
       OverlapRun:=not BareRun and (Copy(Pattern,At,MaxInt)<>'$');
       // Check gaps between feasible counts after matching the scalar run.
@@ -3384,7 +3383,7 @@ var
           begin
             First:=Boundaries[Capture.FirstAtom];
             AfterLast:=Boundaries[Capture.AfterLastAtom];
-            if FoldedRun then
+            if FoldedRun and (Number=1) then
             begin
               Position:=Choices[0][Found];
               First:=Offsets[Position-LastRunWidth(Position-Found)];
