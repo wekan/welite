@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The complete WeKan selective board duplication suite now covers attachment bytes and covers. Gallery uploads and board copies record the stored original in Meteor-Files metadata. [Change](https://github.com/wekan/welite/commit/41c03512198028a5cc33510929c6156b4b0324a1). [Shared tests](https://github.com/wekan/weddy/commit/9aacbb1b462db1befa9ac66df656653cffef0dd3).
+
 - Board admins can select boards on All Boards and choose which sections to duplicate. WebKit verified all sections, cards only, no sections and swimlanes only. [Change](https://github.com/wekan/welite/commit/a26309aed6c28fb7ce8a5e74fce9f3738de2147d).
 
 - Board duplication handles labels and custom fields independently. Copied cards retain selected labels and dropdown choices linked to new field definitions. [Change](https://github.com/wekan/welite/commit/ff70a33c773283ff797f8a5788fe1f04e57d91ab). [Shared tests](https://github.com/wekan/weddy/commit/c0e989622b72036eba45b4c496fdf2cd133595c4).
