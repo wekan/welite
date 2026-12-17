@@ -22314,13 +22314,22 @@ function CopyBoardChildrenSql(const Source,Destination:string; const Cards:TWLRo
 var Row:TWLRow; Board,Target:string;
 begin
   Result:='';
-  if (Length(Cards)=0) or (Parts*[bcComments,bcChecklists]=[]) then Exit;
+  if Length(Cards)=0 then Exit;
   Board:=QuotedStr(Source);
   Target:=QuotedStr(Destination);
   // Build the maps in the board transaction so child order is immaterial.
   Result:='CREATE TEMP TABLE wl_copy_cards(src TEXT PRIMARY KEY,dst TEXT); ';
   for Row in Cards do
     Result:=Result+'INSERT INTO wl_copy_cards VALUES('+QuotedStr(Row[0])+','+QuotedStr(CardMap.Values[Row[0]])+'); ';
+  // Both ends must belong to this copy. Resolve links only after all cards exist.
+  Result:=Result+'UPDATE cards SET parentId=links.parent FROM ('+
+    'SELECT child.dst AS copied,parent.dst AS parent FROM cards c JOIN wl_copy_cards child ON child.src=c.id '+
+    'JOIN wl_copy_cards parent ON parent.src=c.parentId AND parent.src<>child.src '+
+    'WHERE c.boardId='+Board+' AND c.deletedAt IS NULL) links WHERE cards.id=links.copied AND cards.boardId='+Target+'; '+
+    'INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) '+
+    'SELECT a.dst,b.dst,d.type,d.color,d.icon FROM card_dependencies d '+
+    'JOIN wl_copy_cards a ON a.src=d.cardId JOIN wl_copy_cards b ON b.src=d.targetCardId AND b.src<>a.src '+
+    'JOIN cards c ON c.id=a.src AND c.boardId='+Board+' AND c.deletedAt IS NULL; ';
   if bcChecklists in Parts then
     Result:=Result+'CREATE TEMP TABLE wl_copy_checks AS SELECT c.id AS src,lower(hex(randomblob(16))) AS dst,'+
       'm.src AS oldCard,m.dst AS newCard FROM checklists c JOIN wl_copy_cards m ON m.src=c.cardId '+
