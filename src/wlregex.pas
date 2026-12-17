@@ -2757,6 +2757,46 @@ var
       Result:=True;
     end;
 
+    function FoldAnchoredRun:Boolean;
+    var N,Lo,Hi,P,Q,Width,I:SizeInt;
+    begin
+      Result:=False;
+      I:=At;
+      while (I<=Length(Pattern)) and (Pattern[I] in ['!',',',':',';','-']) do Inc(I);
+      if (I<>Length(Pattern)) or (Pattern[I]<>'$') or (Atom.Maximum=MaxInt) then Exit;
+      N:=LastPosition-1-(I-At);
+      P:=Atoms[0].Minimum;
+      Q:=Atoms[0].Maximum;
+      Lo:=Max(Atom.Minimum,(N+Q-1) div Q);
+      Hi:=Min(Atom.Maximum,N div P);
+      // Split the run at its final iteration so ordinary capture
+      // boundaries work even for multibyte characters.
+      if (N<0) or (Lo>Hi) then
+      begin
+        Atoms[0].Minimum:=LastPosition;
+        Atoms[0].Maximum:=LastPosition;
+      end
+      else if N=0 then
+      begin
+        Atoms[0].Minimum:=0;
+        Atoms[0].Maximum:=0;
+      end
+      else
+      begin
+        if Atoms[0].Lazy then Width:=Min(Q,N-(Hi-1)*P)
+        else Width:=Max(P,N-(Lo-1)*Q);
+        SetLength(Atoms,2);
+        Atoms[1]:=Atoms[0];
+        Atoms[0].Minimum:=N-Width;
+        Atoms[0].Maximum:=N-Width;
+        Atoms[1].Minimum:=Width;
+        Atoms[1].Maximum:=Width;
+        Captures[CaptureIndex].FirstAtom:=1;
+        Captures[CaptureIndex].AfterLastAtom:=2;
+      end;
+      Result:=True;
+    end;
+
     function ReadAtom:Boolean;
     var ByteValue,PropertyKind:Char; StartAt:SizeInt; HexScalar:Integer;
     begin
@@ -3553,6 +3593,16 @@ var
           if FixedWidth and (Depth=0) then
           begin
             if not ReadQuantifier(99999) then Exit;
+          end
+          else if StartAnchor and not MultilineMode and (Depth=0) and
+             (GroupStart=0) and (GroupWidth=1) and (CaptureIndex=0) and
+             (Length(Captures)=1) and (Atoms[0].Kind in ['L','[','.','d','D','s','S','w','W']) and
+             (Atoms[0].Minimum>0) and (Atoms[0].Maximum>Atoms[0].Minimum) and
+             (Atoms[0].Maximum<MaxInt) and (Atoms[0].OptionalWidth=0) then
+          begin
+            if not ReadQuantifier(99999) then Exit;
+            if FoldAnchoredRun then Continue;
+            if (Atom.Maximum>10000) and (Atom.Maximum<MaxInt) then Exit;
           end
           else if (Depth=0) and (CaptureIndex<0) and (GroupStart=0) and
              (GroupWidth=2) and Atoms[GroupStart].Lazy and
