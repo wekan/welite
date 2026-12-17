@@ -206,7 +206,13 @@ function CsvImportPreview(const Text:string):TJSONObject;
 function ExcelImportPreview(const Encoded:string):TJSONObject;
 procedure ApiCreateBoard(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);     // POST copy board
-function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; IncludeCards,IncludeScrum,IncludeAttachments:Boolean;
+type
+  TBoardCopyPart=(bcSwimlanes,bcLists,bcLabels,bcCustomFields,bcRules,bcIntegrations,
+    bcCards,bcChecklists,bcComments,bcAttachments,bcScrum);
+  TBoardCopyParts=set of TBoardCopyPart;
+const AllBoardParts=[Low(TBoardCopyPart)..High(TBoardCopyPart)];
+function BoardCopyParts(Options:TJSONData; WithoutCards:Boolean; out Parts:TBoardCopyParts):Boolean;
+function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Parts:TBoardCopyParts;
   out NewBoard,Error:string):Integer;
 procedure ApiSwimlaneMove(aRequest:TRequest;aResponse:TResponse);
 procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);
@@ -21932,7 +21938,7 @@ begin
   ImportBoardRequest(aRequest,aResponse,Tenant,Actor,Args.Items[0].AsJSON,Args.Items[2].AsString);
 end;
 
-function CopyBoardWorkflows(Db:TWLDb;const Source,Destination,Actor:string):string;
+function CopyBoardWorkflows(Db:TWLDb;const Source,Destination,Actor:string;Parts:TBoardCopyParts):string;
 const Collections:array[0..3] of string=('triggers','actions','rules','integrations');
 var Graph,Part:TJSONObject;Copies:TJSONArray;Rows:TWLRows;Raw,TableName,Physical,Storage,Payload,
   Key,Mapped,Guards:string;Maps:array[0..1] of TJSONObject;I,J:Integer;
@@ -21966,10 +21972,14 @@ begin
   try
     if not Db.BeginRead then raise Exception.Create('Could not pin board workflow source');
     try
-      ReadExportWorkflows(Db,Source,Graph);
+      if bcRules in Parts then ReadExportWorkflows(Db,Source,Graph);
       for I:=0 to High(Collections) do
       begin
         TableName:=Collections[I];
+        if TableName='integrations' then
+        begin
+          if not (bcIntegrations in Parts) then Continue;
+        end else if not (bcRules in Parts) then Continue;
         Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(TableName)+';');
         if Length(Rows)>1 then raise Exception.Create('Ambiguous board workflow source');
         if Length(Rows)=0 then
@@ -22271,7 +22281,35 @@ end;
 
 // POST copy board — structural deep copy: board + members + swimlanes + lists + cards, with
 // remapped ids. (Labels/checklists/comments copy is TODO.)
-function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; IncludeCards,IncludeScrum,IncludeAttachments:Boolean;
+function BoardCopyParts(Options:TJSONData; WithoutCards:Boolean; out Parts:TBoardCopyParts):Boolean;
+const Names:array[TBoardCopyPart] of string=('swimlanes','lists','labels','customFields','rules','integrations',
+  'cards','checklists','comments','attachments','scrum');
+var Part:TBoardCopyPart; Value:TJSONData; Count:Integer;
+begin
+  Result:=False;
+  Parts:=AllBoardParts;
+  if Options<>nil then
+  begin
+    if not (Options is TJSONObject) then Exit;
+    Count:=0;
+    for Part in TBoardCopyPart do
+    begin
+      Value:=TJSONObject(Options).Find(Names[Part]);
+      if Value=nil then Continue;
+      if Value.JSONType<>jtBoolean then Exit;
+      Inc(Count);
+      if not Value.AsBoolean then Exclude(Parts,Part);
+    end;
+    if Count<>Options.Count then Exit;
+  end;
+  if not (bcSwimlanes in Parts) then Exclude(Parts,bcLists);
+  if WithoutCards or not (bcLists in Parts) then Exclude(Parts,bcCards);
+  if not (bcCards in Parts) then Parts:=Parts-[bcChecklists,bcComments,bcAttachments];
+  if not (bcCustomFields in Parts) then Exclude(Parts,bcScrum);
+  Result:=True;
+end;
+
+function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Parts:TBoardCopyParts;
   out NewBoard,Error:string):Integer;
 var
   CopyTitle,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
@@ -22318,14 +22356,15 @@ begin
      Visibility, QuotedStr(B[0][2]), QuotedStr(B[0][3]),
      QuotedStr(NowIso), QuotedStr(NowIso)]);
 
-  if IncludeScrum then Sql:=Sql+'UPDATE boards SET settings_json=(SELECT json_object(''scrum'',json(CASE '+
+  if (bcScrum in Parts) then Sql:=Sql+'UPDATE boards SET settings_json=(SELECT json_object(''scrum'',json(CASE '+
     'WHEN json_extract(settings_json,''$.scrum.estimateSource'')=''customField'' THEN '+
     'json_set(json_remove(json_extract(settings_json,''$.scrum''),''$.estimateCustomFieldId''),''$.estimateSource'',''poker'') '+
     'ELSE json_extract(settings_json,''$.scrum'') END),''scrumRevision'',1) FROM boards WHERE id='+QuotedStr(SrcId)+
     ') WHERE id='+QuotedStr(NewBoard)+' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(SrcId)+
     ' AND json_type(settings_json,''$.scrum'')=''object''); ';
 
-  EstimateRows:=T.Db.Query('SELECT f.id FROM custom_fields f JOIN custom_field_boards fb ON fb.customFieldId=f.id'+
+  EstimateRows:=nil;
+  if bcCustomFields in Parts then EstimateRows:=T.Db.Query('SELECT f.id FROM custom_fields f JOIN custom_field_boards fb ON fb.customFieldId=f.id'+
     ' WHERE fb.boardId='+QuotedStr(SrcId)+' AND f.type=''number'' AND (json_extract(f.settings_json,''$.jiraTimeField'') IN (''original'',''remaining'') OR json_type(f.settings_json,''$.jiraEstimateFieldId'')=''text'');');
   for FieldIndex:=0 to High(EstimateRows) do
   begin
@@ -22336,7 +22375,7 @@ begin
       'showSumAtTopOfList,adminOnly,readOnly,createdAt,modifiedAt,settings_json FROM custom_fields WHERE id='+OldField+'; '+
       'INSERT INTO custom_field_boards(customFieldId,boardId) VALUES('+NewField+','+QuotedStr(NewBoard)+'); '+
       'INSERT INTO custom_field_card_kinds(customFieldId,kind) SELECT '+NewField+',kind FROM custom_field_card_kinds WHERE customFieldId='+OldField+'; ';
-    if IncludeScrum then
+    if (bcScrum in Parts) then
       Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.estimateSource'',''customField'','+
         '''$.scrum.estimateCustomFieldId'','+NewField+') WHERE id='+QuotedStr(NewBoard)+
         ' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(SrcId)+
@@ -22359,24 +22398,26 @@ begin
   SprintIds:=TJSONObject.Create; ReleaseIds:=TJSONObject.Create;
   try
     try
-      ListRows:=T.Db.Query('SELECT id,title,COALESCE(sort,0),swimlaneId,scrum_category FROM lists WHERE boardId='+
+      ListRows:=nil;
+      if bcLists in Parts then ListRows:=T.Db.Query('SELECT id,title,COALESCE(sort,0),swimlaneId,scrum_category FROM lists WHERE boardId='+
         QuotedStr(SrcId)+' AND deletedAt IS NULL;');
       CardRows:=nil;
-      if IncludeCards then CardRows:=T.Db.Query('SELECT id,title,description,listId,swimlaneId,userId,color,COALESCE(sort,0),'+
+      if (bcCards in Parts) then CardRows:=T.Db.Query('SELECT id,title,description,listId,swimlaneId,userId,color,COALESCE(sort,0),'+
         'CASE WHEN json_type(extra_json,''$.scrum'')=''object'' THEN json_extract(extra_json,''$.scrum'') END '+
         ',COALESCE(spentTime,0) FROM cards WHERE boardId='+QuotedStr(SrcId)+' AND deletedAt IS NULL;');
       for i:=0 to High(ListRows) do listMap.Values[ListRows[i][0]]:=NewId;
       for i:=0 to High(CardRows) do cardMap.Values[CardRows[i][0]]:=NewId;
-      if IncludeScrum then Sql:=Sql+CopyScrumPlanningSql(T.Db,SrcId,NewBoard,UserId,SprintIds,ReleaseIds,cardMap,listMap);
+      if (bcScrum in Parts) then Sql:=Sql+CopyScrumPlanningSql(T.Db,SrcId,NewBoard,UserId,SprintIds,ReleaseIds,cardMap,listMap);
       // swimlanes
-      Rows := T.Db.Query(Format('SELECT id,title,COALESCE(sort,0) FROM swimlanes WHERE boardId=%s;', [QuotedStr(SrcId)]));
+      Rows:=nil;
+      if bcSwimlanes in Parts then Rows := T.Db.Query(Format('SELECT id,title,COALESCE(sort,0) FROM swimlanes WHERE boardId=%s;', [QuotedStr(SrcId)]));
       for i := 0 to High(Rows) do
         if Length(Rows[i]) >= 3 then
         begin
           newSw := NewId; swMap.Values[Rows[i][0]] := newSw;
           Sql:=Sql+Format('INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES(%s,%s,%s,%s,%s);',
             [QuotedStr(newSw), QuotedStr(NewBoard), QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(NowIso)]);
-          if IncludeScrum then Sql:=Sql+CopySwimlaneScrumSql(T.Db,SrcId,NewBoard,Rows[i][0],newSw,SprintIds,ReleaseIds);
+          if (bcScrum in Parts) then Sql:=Sql+CopySwimlaneScrumSql(T.Db,SrcId,NewBoard,Rows[i][0],newSw,SprintIds,ReleaseIds);
         end;
       ListStorage:='';
       if IsShared(T.Db) then
@@ -22393,8 +22434,8 @@ begin
           Sql:=Sql+Format('INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,scrum_category) VALUES(%s,%s,%s,%s,%s,%s,%s);',
             [QuotedStr(newList), QuotedStr(NewBoard), QuotedStr(swMap.Values[Rows[i][3]]),
              QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(NowIso),
-             IfThen(IncludeScrum and (Rows[i][4]<>''),QuotedStr(Rows[i][4]),'NULL')]);
-          if IncludeScrum then Sql:=Sql+CloneScrumContainerSql(T.Db,'list',SrcId,Rows[i][0],newList,NewBoard);
+             IfThen((bcScrum in Parts) and (Rows[i][4]<>''),QuotedStr(Rows[i][4]),'NULL')]);
+          if (bcScrum in Parts) then Sql:=Sql+CloneScrumContainerSql(T.Db,'list',SrcId,Rows[i][0],newList,NewBoard);
           if ListStorage<>'' then
           begin
             Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.syncCredentialIncarnation'','+
@@ -22424,9 +22465,9 @@ begin
             Sql:=Sql+'INSERT INTO card_custom_field_values(cardId,customFieldId,value) SELECT '+QuotedStr(newCard)+','+
               EstimateRow[1]+',value FROM card_custom_field_values WHERE cardId='+QuotedStr(Rows[i][0])+
               ' AND customFieldId='+QuotedStr(EstimateRow[0])+'; ';
-          if IncludeScrum then Sql:=Sql+CopyCardScrumSql(Rows[i][8],newCard,NewBoard,SprintIds,ReleaseIds);
+          if (bcScrum in Parts) then Sql:=Sql+CopyCardScrumSql(Rows[i][8],newCard,NewBoard,SprintIds,ReleaseIds);
         end;
-      if IncludeCards and IncludeAttachments then
+      if (bcCards in Parts) and (bcAttachments in Parts) then
         for FileRow in T.Db.Query('SELECT a.id,a.cardId FROM attachments a JOIN cards c ON c.id=a.cardId AND c.boardId=a.boardId '+
           'WHERE a.boardId='+QuotedStr(SrcId)+' AND c.deletedAt IS NULL AND COALESCE(a.storageBackend,''filesystem'')=''filesystem'';') do
         begin
@@ -22454,7 +22495,7 @@ begin
             ' AND EXISTS(SELECT 1 FROM cards WHERE boardId='+QuotedStr(SrcId)+' AND id='+QuotedStr(FileRow[1])+
             ' AND coverId='+QuotedStr(FileRow[0])+'); ';
         end;
-      Sql:=Sql+CopyBoardWorkflows(T.Db,SrcId,NewBoard,UserId)+'COMMIT;';
+      Sql:=Sql+CopyBoardWorkflows(T.Db,SrcId,NewBoard,UserId,Parts)+'COMMIT;';
       if not T.Db.Exec(Sql) then raise Exception.Create('Board copy failed');
     except
       T.Db.Exec('ROLLBACK;');
@@ -22471,7 +22512,7 @@ procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);
 var T:TWLTenant; UserId,NewBoard,Error:string; Code:Integer;
 begin
   if not ApiTenant(aRequest,aResponse,T) or not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  Code:=CopyViewBoard(T,UserId,aRequest.RouteParams['boardId'],BodyField(aRequest,'title'),True,True,True,NewBoard,Error);
+  Code:=CopyViewBoard(T,UserId,aRequest.RouteParams['boardId'],BodyField(aRequest,'title'),AllBoardParts,NewBoard,Error);
   if Code=200 then SendJson(aResponse,'"'+StringToJSONString(NewBoard)+'"')
   else SendError(aResponse,Code,Error);
 end;
