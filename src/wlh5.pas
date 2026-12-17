@@ -24409,22 +24409,33 @@ end;
 
 function HistoryCustomFields(Db: TWLDb; Row: TJSONObject): string;
 var OldFields, NewFields, FieldIds: TJSONObject; I: Integer; Id, LabelText: string; OldValue, NewValue: TJSONData;
-  procedure ReadFields(const Key: string; Fields: TJSONObject);
+    OldComplete, NewComplete, OldKnown, NewKnown: Boolean;
+    OldUnknown, NewUnknown: TJSONObject;
+  function ReadFields(const Key, Action: string; Fields, Unknown: TJSONObject): Boolean;
   var Snapshot, Entries, Entry, FieldId, Value: TJSONData; K: Integer;
   begin
+    Result := False;
     Snapshot := Row.Find(Key);
+    if (Snapshot = nil) or (Snapshot is TJSONNull) then Exit(Row.Get('changeType','') = Action);
     if not (Snapshot is TJSONObject) or (TJSONObject(Snapshot).Get('field', '') <> 'customFields') then Exit;
     Entries := TJSONObject(Snapshot).Find('value');
+    if Entries is TJSONNull then Exit(True);
     if not (Entries is TJSONArray) then Exit;
+    Result := True;
     for K := 0 to Entries.Count - 1 do
     begin
       Entry := Entries.Items[K];
       if not (Entry is TJSONObject) then Continue;
       FieldId := TJSONObject(Entry).Find('_id');
       Value := TJSONObject(Entry).Find('value');
-      if not (FieldId is TJSONString) or (FieldId.AsString = '') or (Value = nil) then Continue;
+      if not (FieldId is TJSONString) or (FieldId.AsString = '') then Continue;
       if FieldIds.Find(FieldId.AsString) = nil then FieldIds.Add(FieldId.AsString, FieldId.Clone);
-      if Fields.Find(FieldId.AsString) = nil then Fields.Add(FieldId.AsString, Value.Clone);
+      if (Value = nil) or (Fields.Find(FieldId.AsString) <> nil) then
+      begin
+        if Unknown.Find(FieldId.AsString) = nil then Unknown.Add(FieldId.AsString, True);
+        Continue;
+      end;
+      Fields.Add(FieldId.AsString, Value.Clone);
     end;
   end;
   function Display(Value: TJSONData): string;
@@ -24438,21 +24449,32 @@ begin
   OldFields := TJSONObject.Create;
   NewFields := TJSONObject.Create;
   FieldIds := TJSONObject.Create;
+  OldUnknown := TJSONObject.Create;
+  NewUnknown := TJSONObject.Create;
   try
-    ReadFields('previousContent', OldFields);
-    ReadFields('newContent', NewFields);
+    OldComplete := ReadFields('previousContent', 'added', OldFields, OldUnknown);
+    NewComplete := ReadFields('newContent', 'removed', NewFields, NewUnknown);
     for I := 0 to FieldIds.Count - 1 do
     begin
       Id := FieldIds.Names[I];
       OldValue := OldFields.Find(Id);
       NewValue := NewFields.Find(Id);
-      if (OldValue <> nil) and (NewValue <> nil) and (OldValue.AsJSON = NewValue.AsJSON) then Continue;
-      if ((OldValue = nil) or (OldValue is TJSONNull)) and ((NewValue = nil) or (NewValue is TJSONNull)) then Continue;
+      OldKnown := OldComplete and (OldUnknown.Find(Id) = nil);
+      NewKnown := NewComplete and (NewUnknown.Find(Id) = nil);
+      if not (OldKnown or NewKnown) then Continue;
+      if OldKnown and NewKnown then
+      begin
+        if ((OldValue = nil) or (OldValue is TJSONNull)) and ((NewValue = nil) or (NewValue is TJSONNull)) then Continue;
+        if CanonicalHistoryValue(OldValue) = CanonicalHistoryValue(NewValue) then Continue;
+      end;
       LabelText := HistoryItemText(Db, FieldIds.Items[I], 'customFields', Row.Get('boardId', ''));
       if Result <> '' then Result := Result + '; ';
-      Result := Result + LabelText + ': ' + Display(OldValue) + ' '#$E2#$86#$92' ' + Display(NewValue);
+      Result := Result + LabelText + ': ';
+      if OldKnown then Result := Result + Display(OldValue);
+      if OldKnown and NewKnown then Result := Result + ' '#$E2#$86#$92' ';
+      if NewKnown then Result := Result + Display(NewValue);
     end;
-  finally FieldIds.Free; NewFields.Free; OldFields.Free; end;
+  finally OldUnknown.Free; NewUnknown.Free; FieldIds.Free; NewFields.Free; OldFields.Free; end;
 end;
 
 function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTranslator;
@@ -24767,7 +24789,8 @@ begin
   if (Row.Get('entityType','')='card') and (ListId='customFields') then
   begin
     Result := HistoryCustomFields(Db, Row);
-    if Result <> '' then Exit;
+    if Result = '' then Result := #$E2#$80#$94;
+    Exit;
   end;
   if (Row.Get('entityType','')='card') and MatchStr(ListId,
     ['labelIds','members','assignees','requesters','assigners','cardDependencies']) then
