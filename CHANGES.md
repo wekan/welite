@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Settings → Email lets site admins decide whether members may edit their email address. The member profile reflects the saved permission. Standalone SQLite supports the switch too. Domain invitations require shared storage. [Change](https://github.com/wekan/welite/commit/557f1e788a5837417f32371b098c266d3729e81f). [Shared tests](https://github.com/wekan/weddy/commit/a4d382b57456b2b010bb41514b3b9d120cff29f9).
+
 - Site administrators can switch Budget and billing on or off under Settings → Features. A separate form controls domain invitations and the allowed email domain. Each form preserves the other settings. [Change](https://github.com/wekan/welite/commit/67fa1220e6f2ae24820b2d076e094b421df05ed2). [Shared tests](https://github.com/wekan/weddy/commit/20199e038c44e5558405b2007de44a9b93b7f5fa).
 
 - Shop issues numbered invoices for eligible owners and includes the number on the private card, receipt and confirmation. The invoice uses the board billing profile and order payment reference. Save older Shop settings once to record the owner. Standalone SQLite stores invoices in `_wl_billing_invoices`. [Change](https://github.com/wekan/welite/commit/f27487b5033ccb7733d6f9cb237fc58126529698). [Shared tests](https://github.com/wekan/weddy/commit/12e1534eb0fa8beef9e67febe6ec969bf109dab3).
