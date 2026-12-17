@@ -1244,15 +1244,7 @@ attachment-range-streaming.e2e.js
 45-axe-accessibility.e2e.js: a board, and a card opened on it
 45-axe-accessibility.e2e.js: keyboard focus is never hidden
 45-axe-accessibility.e2e.js: Board View popup moves keyboard focus
-attachment-thumbnail.e2e.js: = an image attachment has a small thumbnail with the same access rules
-attachment-thumbnail.e2e.js: = a private attachment is private and revalidated in every response
-attachment-thumbnail.e2e.js: = generic JFIF and JPE attachments get thumbnails and Excel previews
-attachment-thumbnail.e2e.js: = BMP uploads get previews with generic and Windows bitmap MIME types
-attachment-thumbnail.e2e.js: = legacy TIFF MIME type supports thumbnails and Excel previews
-attachment-thumbnail.e2e.js: = legacy PNG MIME type supports thumbnails and Excel previews
-attachment-thumbnail.e2e.js: = legacy JPEG MIME type supports thumbnails and Excel previews
-attachment-thumbnail.e2e.js: = invalid uploads with image MIME types remain downloadable without previews
-attachment-thumbnail.e2e.js: = standard PNG JPEG GIF and BMP uploads preserve their Excel previews
+attachment-thumbnail.e2e.js
 
 board-drag-settings.e2e.js
 
@@ -1525,14 +1517,6 @@ weddy-specs/17-export-tools.e2e.js: Teamwork workbook maps selected priority est
 weddy-specs/17-export-tools.e2e.js: Businessmap workbook exports selected typed fields and parent IDs
 weddy-specs/17-export-tools.e2e.js: Wrike workbook exports selected priority duration and typed fields
 weddy-specs/17-export-tools.e2e.js: Vikunja archive maps selected completion fields and retains custom notes
-attachment-thumbnail.e2e.js: = documents without rendered thumbnails show their extension on the card
-attachment-thumbnail.e2e.js: = the card displays a private PDF thumbnail and falls back for a damaged document
-attachment-thumbnail.e2e.js: = generic PDF uploads render a card thumbnail and retain their original bytes
-attachment-thumbnail.e2e.js: = DXF model geometry renders in the card gallery and binary DXF falls back
-attachment-thumbnail.e2e.js: = oversized documents keep their original downloads when thumbnails are declined
-attachment-thumbnail.e2e.js: = legacy Word documents show private card thumbnails and encrypted files fall back
-attachment-thumbnail.e2e.js: = legacy Excel workbooks show private first-sheet thumbnails
-attachment-thumbnail.e2e.js: = legacy PowerPoint presentations show private first-slide thumbnails
 issue-type-badge.e2e.js
 minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: the reporter's card (#6919)
 minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: the second of two checklists (#6919)
