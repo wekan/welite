@@ -7064,6 +7064,7 @@ begin
        ArchiveCards or IssueDetails or SyncComments or SyncLabels or (Username<>'') then Exit(400);
     Project:=Trim(Target);
     SyncState:=True;
+    if (Provider='todoistapi') and Assigned(Config) then SyncComments:=GithubFieldSelected(Config,'comments');
   end
   else if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
   if MatchStr(Provider,['asana','ticktickapi','todoistapi']) then Slash:=0
@@ -7147,6 +7148,7 @@ begin
       if SyncDescription then Source.Arrays['fields'].Add('description');
       if MatchStr(Provider,['ticktickapi','asana','todoistapi']) and Assigned(Config) then
       begin
+        if SyncComments then Source.Arrays['fields'].Add('comments');
         if GithubFieldSelected(Config,'subtasks') then Source.Arrays['fields'].Add('subtasks');
         if GithubFieldSelected(Config,'startDate') then Source.Arrays['fields'].Add('startDate');
         if GithubFieldSelected(Config,'dueDate') then Source.Arrays['fields'].Add('dueDate');
@@ -7358,7 +7360,7 @@ begin
   finally Board.Free; Wanted.Free; Input.Free; end;
 end;
 
-function MergeIssueComments(Db:TWLDb; const BoardId,CardId,UserId,Payload:string):Boolean;
+function MergeIssueComments(Db:TWLDb; const BoardId,CardId,UserId,Payload,Provider:string):Boolean;
 var Input:TJSONData;
     Note,Fields:TJSONObject;
     Raw,Tbl,Id,Body,Sql:string;
@@ -7379,9 +7381,16 @@ begin
       Id:=Note.Get('id','');
       Body:=Note.Get('text','');
       Stamp:=Note.Get('created',Int64(0));
-      if (Id='') or (Length(Id)>16) or (Id[1]='0') or (Trim(Body)='') or
-        (Pos(#0,Body)>0) or (Stamp<0) or (Stamp>253402300799999) then Exit;
-      for J:=1 to Length(Id) do if not (Id[J] in ['0'..'9']) then Exit;
+      if (Trim(Body)='') or (Pos(#0,Body)>0) or (Stamp<0) or (Stamp>253402300799999) then Exit;
+      if Provider='todoistapi' then
+      begin
+        if not TaskSourceId(Provider,Id) then Exit;
+      end
+      else
+      begin
+        if (Id='') or (Length(Id)>16) or (Id[1]='0') then Exit;
+        for J:=1 to Length(Id) do if not (Id[J] in ['0'..'9']) then Exit;
+      end;
       Rows:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id''),json_extract(_ferretdb_sjson,''$.text'') FROM '+Tbl+
         ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
         ' AND json_extract(_ferretdb_sjson,''$.cardId'')='+QuotedStr(CardId)+
@@ -7684,7 +7693,8 @@ begin
   end
   else if MatchStr(Provider,['asana','todoistapi']) then
   begin
-    if not TaskSourceId(Provider,Number) then Exit(400);
+    if not TaskSourceId(Provider,Number) and not ((Provider='todoistapi') and
+       (Pos('/',Project)=0) and (Number='todoist-project:'+Project)) then Exit(400);
   end
   else
   begin
@@ -7711,6 +7721,8 @@ begin
       if not Source.Get('archiveCards',False) then Closed:=False;
     end;
     if Closed and not Source.Get('archiveCards',False) then Exit(409);
+    if (Provider='todoistapi') and (Number='todoist-project:'+Project) and
+       not GithubFieldSelected(Source,'comments') then Exit(409);
     UseComments:=Source.Get('syncComments',False) and (IssueComments<>'') and (IssueComments<>'[]');
     UseLabels:=Source.Get('syncLabels',False) and (IssueLabels<>'');
     CreateCards:=Source.Get('createCards',True);
@@ -8023,7 +8035,7 @@ begin
       end;
     end;
     if (SprintSql+ReleaseSql+Sql<>'') and not Db.Exec(SprintSql+ReleaseSql+Sql) then Exit(500);
-    if UseComments and not MergeIssueComments(Db,BoardId,CardId,UserId,IssueComments) then Exit(400);
+    if UseComments and not MergeIssueComments(Db,BoardId,CardId,UserId,IssueComments,Provider) then Exit(400);
     if not Db.Exec('COMMIT;') then Exit(500);
     Result:=204;
   finally
@@ -18690,7 +18702,7 @@ end;
 function RepositoryIssuePage(Db:TWLDb; const UserId,ListId,Revision,Issue:string; Page:Integer;
   Doc:TJSONObject; const Original:string; out Answer:string):Boolean;
 var Src,Credential:TJSONObject;
-    Raw,BoardId,Kind,Origin,Project,Filter,Url,Header,Token,Body,Cursor,ParentGid:string;
+    Raw,BoardId,Kind,Origin,Project,Filter,Url,Header,Token,Body,Cursor,ParentGid,SectionId:string;
     Rows:TJSONData;
     I:Integer;
 begin
@@ -18722,13 +18734,14 @@ begin
   Header:='Authorization: token '+Token;
   if Kind='todoistapi' then
   begin
-    if (Filter<>'') or (Length(Issue)>4096) then Exit;
+    if (Filter<>'') or (Length(Issue)>4225) then Exit;
     Header:='Authorization: Bearer '+Token;
     I:=Pos('/',Project);
-    Cursor:='';
+    Cursor:=Issue;
+    SectionId:='';
     if I>0 then
     begin
-      Cursor:=Copy(Project,I+1,MaxInt);
+      SectionId:=Copy(Project,I+1,MaxInt);
       SetLength(Project,I-1);
     end;
     Url:=Origin+'/api/v1/';
@@ -18740,15 +18753,35 @@ begin
       2: Url:=Url+'sections?limit=200&project_id='+Project;
       3: begin
            Url:=Url+'tasks?limit=200&project_id='+Project;
-           if Cursor<>'' then Url:=Url+'&section_id='+Cursor;
+           if SectionId<>'' then Url:=Url+'&section_id='+SectionId;
          end;
       4: begin
            if not GithubFieldSelected(Src,'todoistPeople') then Exit;
            Url:=Url+'projects/'+Project+'/collaborators?limit=200';
          end;
+      5: begin
+           if (SectionId<>'') or not GithubFieldSelected(Src,'comments') then Exit;
+           Url:=Url+'comments?limit=200&project_id='+Project;
+         end;
+      6: begin
+           I:=Pos(':',Cursor);
+           if (I=0) or not GithubFieldSelected(Src,'comments') then Exit;
+           ParentGid:=Copy(Cursor,1,I-1);
+           Delete(Cursor,1,I);
+           if not TaskSourceId(Kind,ParentGid) or not RepositoryGet(Url+'tasks/'+ParentGid,Header,Body) then Exit;
+           try Rows:=GetJSON(Body); except Exit; end;
+           try
+             if not (Rows is TJSONObject) then Exit;
+             with TJSONObject(Rows) do
+               if (Get('id','')<>ParentGid) or (Get('project_id','')<>Project) or Get('is_deleted',False) or
+                 ((SectionId<>'') and (Get('section_id','')<>SectionId)) then Exit;
+           finally Rows.Free; end;
+           Url:=Url+'comments?limit=200&task_id='+ParentGid;
+         end;
       else Exit;
     end;
-    if Issue<>'' then Url:=Url+'&cursor='+HTTPEncode(Issue);
+    if Length(Cursor)>4096 then Exit;
+    if Cursor<>'' then Url:=Url+'&cursor='+HTTPEncode(Cursor);
   end
   else if Kind='asana' then
   begin
@@ -18898,6 +18931,7 @@ begin
               'dueComplete': if Config.Get('type','')<>'ticktickapi' then Exit;
               'subtasks': if not MatchStr(Config.Get('type',''),['asana','todoistapi']) then Exit;
               'asanaPeople': if Config.Get('type','')='asana' then People:=True else Exit;
+              'comments': if Config.Get('type','')<>'todoistapi' then Exit;
               'todoistPeople': if Config.Get('type','')='todoistapi' then People:=True else Exit;
               'repositoryPeople': if MatchStr(Config.Get('type',''),['asana','todoistapi']) then Exit else People:=True;
               'estimate': Estimate:=True;
