@@ -1438,6 +1438,7 @@ saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the a
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (iu)
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (tig)
 haitian-bulk-export.e2e.js
+weddy-specs/17-export-tools.e2e.js: TickTick CSV keeps the board name and unmapped priority values
 weddy-specs/17-export-tools.e2e.js: TickTick CSV round trips selected people without changing standard backups
 weddy-specs/17-export-tools.e2e.js: TickTick CSV imports assignees in map mode
 weddy-specs/17-export-tools.e2e.js: TickTick CSV imports assignees in placeholder mode

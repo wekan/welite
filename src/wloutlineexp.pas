@@ -1903,7 +1903,7 @@ var UserNames,People,Lines,ListNames,Labels,PlanningLines,ReleaseIds:TStringList
   Card,Entry,Ids,Fields,SprintNames,ReleaseNames:TJSONObject; Values:TJSONData;
   I,J,Count,ColumnOrder,Width:Integer;
   Name,Id,Title,ColumnTitle,Content,Kind,Check,Tags,Tag,State,StartAt,DueAt,Completed,AllDay,
-    RepeatRule,Priority,Folder,PlanningLine:string;
+    RepeatRule,Priority,Folder,PlanningLine,BoardTitle:string;
 
   procedure CollectPeople;
   var Key, Person:string; IdList:TJSONArray; K:Integer;
@@ -1968,7 +1968,7 @@ begin
     IndexNames(ListNames,Board.Arrays['lists'],'title');
     IndexNames(Labels,Board.Get('labels',TJSONArray(nil)),'name');
     Definitions:=Board.Arrays['customFields'];
-    Name:=Board.Get('title',''); if Name='' then Name:='WeKan board';
+    BoardTitle:=Board.Get('title',''); if BoardTitle='' then BoardTitle:='WeKan board';
     Cards:=Board.Arrays['cards']; Items:=Board.Arrays['checklistItems'];
     SetLength(Rows,Cards.Count); Count:=0;
     for I:=0 to Cards.Count-1 do
@@ -2014,7 +2014,7 @@ begin
         for J:=0 to Fields.Count-1 do
         begin
           Name:=Fields.Names[J];
-          if (Name='Folder') or (Name='Priority') then Continue;
+          if (Name='Folder') or ((Name='Priority') and (Priority<>'0')) then Continue;
           if Content<>'' then Content:=Content+#10;
           Content:=Content+Name+': '+Fields.Items[J].AsString;
         end;
@@ -2059,7 +2059,7 @@ begin
           'monthly':RepeatRule:='RRULE:FREQ=MONTHLY;INTERVAL=1';
         end;
       CollectPeople;
-      Row([Folder,Name,Title,Kind,Tags,Content,Check,StartAt,DueAt,'',RepeatRule,Priority,State,Stamp('createdAt'),
+      Row([Folder,BoardTitle,Title,Kind,Tags,Content,Check,StartAt,DueAt,'',RepeatRule,Priority,State,Stamp('createdAt'),
         Completed,IntToStr(Int64(I)*1099511627776),'UTC',AllDay,'false',ColumnTitle,IntToStr(ColumnOrder),'kanban',
         Ids.Get(Id,''),Ids.Get(Card.Get('parentId',''),''),'TASK']);
     end;
