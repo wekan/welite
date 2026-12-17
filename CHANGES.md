@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History can undo and redo checklist visibility, reset intervals, item completion and assignees recorded with only one snapshot, preserving the checklist and its items. [Change](https://github.com/wekan/welite/commit/03e46a91ff1abe7a5066095456a6288812de5d5c). [UI tests](https://github.com/wekan/weddy/commit/6114ef6fc05b2aec9d16f3d07324983309a3ac52).
+
 - History can undo and redo checklist and item deadlines recorded with only one snapshot, preserving the checklist and its items. [Change](https://github.com/wekan/welite/commit/0f951a54cc79f6cd6395e05dabf075e8bb38aaea). [UI tests](https://github.com/wekan/weddy/commit/682f84cc752a1572c972adf101c46aa892867beb).
 
 - History can undo and redo changes to overtime, due completion, the minicard list title and recurrence when an addition or removal has only one snapshot. [Change](https://github.com/wekan/welite/commit/89587e9b38e4ce60201f623c0ef70d9b1a972f9f). [UI tests](https://github.com/wekan/weddy/commit/b0e46eb47f9542cf959431dd871619431dede823).
