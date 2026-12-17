@@ -18079,23 +18079,25 @@ begin
   Result:=StrToInt(List[Left])-StrToInt(List[Right]);
 end;
 
-function InitializeCardRelationSql(Db:TWLDb; const Board,Id,RelationTable,Path:string):string;
+function InitializeRelationSql(Db:TWLDb; const Board,Id,RelationTable,Path:string):string;
 var Models:TWLRows; Relations:TJSONArray; Relation:TJSONObject; N:Integer;
   Physical,Document,Match,Applied:string;
 begin
-  Models:=Db.Query('SELECT m.table_name FROM _wl_models m JOIN _ferretdb_collections c ON c.table_name=m.table_name '+
+  if RelationTable='board_labels' then
+    Models:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''boards'';')
+  else Models:=Db.Query('SELECT m.table_name FROM _wl_models m JOIN _ferretdb_collections c ON c.table_name=m.table_name '+
     'WHERE m.name=''cards'' AND c.name=''cards'';');
-  if Length(Models)<>1 then raise EConvertError.Create('Missing card projection');
+  if Length(Models)<>1 then raise EConvertError.Create('Missing relation source');
   Physical:='"'+StringReplace(Models[0][0],'"','""',[rfReplaceAll])+'"';
   Document:='"_ferretdb_sjson"';
-  Match:='json_extract('+Document+',''$._id'')='+QuotedStr(Id)+
-    ' AND json_extract('+Document+',''$.boardId'')='+Board;
+  Match:='json_extract('+Document+',''$._id'')='+QuotedStr(Id);
+  if RelationTable<>'board_labels' then Match:=Match+' AND json_extract('+Document+',''$.boardId'')='+Board;
   Relations:=TJSONArray(GetJSON(RelationJson));
   try
     Relation:=nil;
     for N:=0 to Relations.Count-1 do
       if Relations.Objects[N].Get('table','')=RelationTable then Relation:=Relations.Objects[N];
-    if Relation=nil then raise EConvertError.Create('Missing card custom field projection');
+    if Relation=nil then raise EConvertError.Create('Missing relation projection');
     Applied:='wl_relation(json('+Document+'),''{"op":"init","old":{},"values":{}}'','+QuotedStr(Relation.AsJSON)+')';
     Result:='UPDATE '+Physical+' SET '+Document+'=CASE WHEN wl_storage('+QuotedStr(Models[0][0])+')=''blob'' '+
       'THEN jsonb('+Applied+') ELSE '+Applied+' END WHERE '+Match+' AND json_type('+Document+','+QuotedStr('$.'+Path)+') IS NULL; ';
@@ -19545,7 +19547,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     if (Fields=nil) or (Fields.JSONType=jtNull) then Exit;
     if not (Fields is TJSONArray) then raise EConvertError.Create('Invalid imported custom-field values');
     if (Fields.Count=0) and IsShared(T.Db) then
-      Sql:=Sql+InitializeCardRelationSql(T.Db,Board,Id,'card_custom_field_values','customFields');
+      Sql:=Sql+InitializeRelationSql(T.Db,Board,Id,'card_custom_field_values','customFields');
     Seen:=TStringList.Create;
     try
       Seen.CaseSensitive:=True;
@@ -20713,7 +20715,7 @@ begin
         ImportCardFields(Row,CardId);
         ImportCardLabels(Row,CardId);
         if (SourceFormat='jira') and (Row.Find('labelIds')=nil) and IsShared(T.Db) then
-          Sql:=Sql+InitializeCardRelationSql(T.Db,Board,CardId,'card_labels','labelIds');
+          Sql:=Sql+InitializeRelationSql(T.Db,Board,CardId,'card_labels','labelIds');
         ImportCardDependencies(Row,CardId);
         ImportAttachedCards(Row,CardId);
       end;
@@ -22359,10 +22361,11 @@ function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Parts
 var
   CopyTitle,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
   Policy:TFieldPolicy;
-  B, Rows, ListRows, CardRows, EstimateRows: TWLRows;
-  EstimateRow:TWLRow;
+  B, Rows, ListRows, CardRows, FieldRows: TWLRows;
+  FieldRow:TWLRow;
   FieldIndex:Integer;
-  OldField,NewField:string;
+  OldField,NewField,FieldId,DropdownGuard:string;
+  Definition:TJSONObject;
   swMap, listMap, cardMap, CopiedFiles: TStringList;
   FileRow:TWLRow;
   FileId,FilePath,TargetCard,Scope:string;
@@ -22408,25 +22411,38 @@ begin
     ') WHERE id='+QuotedStr(NewBoard)+' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(SrcId)+
     ' AND json_type(settings_json,''$.scrum'')=''object''); ';
 
-  EstimateRows:=nil;
-  if bcCustomFields in Parts then EstimateRows:=T.Db.Query('SELECT f.id FROM custom_fields f JOIN custom_field_boards fb ON fb.customFieldId=f.id'+
-    ' WHERE fb.boardId='+QuotedStr(SrcId)+' AND f.type=''number'' AND (json_extract(f.settings_json,''$.jiraTimeField'') IN (''original'',''remaining'') OR json_type(f.settings_json,''$.jiraEstimateFieldId'')=''text'');');
-  for FieldIndex:=0 to High(EstimateRows) do
+  if IsShared(T.Db) then Sql:=Sql+InitializeRelationSql(T.Db,'',NewBoard,'board_labels','labels');
+  if bcLabels in Parts then
+    Sql:=Sql+'INSERT INTO board_labels(boardId,id,name,color,jira_component_json) SELECT '+QuotedStr(NewBoard)+
+      ',id,name,color,jira_component_json FROM board_labels WHERE boardId='+QuotedStr(SrcId)+'; ';
+  FieldRows:=nil;
+  if bcCustomFields in Parts then FieldRows:=T.Db.Query('SELECT DISTINCT customFieldId FROM custom_field_boards WHERE boardId='+QuotedStr(SrcId)+';');
+  for FieldIndex:=0 to High(FieldRows) do
   begin
-    OldField:=QuotedStr(EstimateRows[FieldIndex][0]); NewField:=QuotedStr(NewId);
+    OldField:=QuotedStr(FieldRows[FieldIndex][0]); FieldId:=NewId; NewField:=QuotedStr(FieldId);
     Sql:=Sql+'INSERT INTO custom_fields(id,name,sort,type,showOnCard,automaticallyOnCard,alwaysOnCard,'+
-      'showLabelOnMiniCard,showSumAtTopOfList,adminOnly,readOnly,createdAt,modifiedAt,settings_json) '+
+      'showLabelOnMiniCard,showSumAtTopOfList,adminOnly,readOnly,createdAt,modifiedAt,currencyCode,stringtemplateFormat,stringtemplateSeparator,settings_json) '+
       'SELECT '+NewField+',name,sort,type,showOnCard,automaticallyOnCard,alwaysOnCard,showLabelOnMiniCard,'+
-      'showSumAtTopOfList,adminOnly,readOnly,createdAt,modifiedAt,settings_json FROM custom_fields WHERE id='+OldField+'; '+
+      'showSumAtTopOfList,COALESCE(adminOnly,0),COALESCE(readOnly,0),createdAt,COALESCE(modifiedAt,'+QuotedStr(NowIso)+
+      '),currencyCode,stringtemplateFormat,stringtemplateSeparator,COALESCE(settings_json,''{}'') FROM custom_fields WHERE id='+OldField+
+      ' AND EXISTS(SELECT 1 FROM custom_field_boards WHERE boardId='+QuotedStr(SrcId)+' AND customFieldId='+OldField+'); '+
       'INSERT INTO custom_field_boards(customFieldId,boardId) VALUES('+NewField+','+QuotedStr(NewBoard)+'); '+
       'INSERT INTO custom_field_card_kinds(customFieldId,kind) SELECT '+NewField+',kind FROM custom_field_card_kinds WHERE customFieldId='+OldField+'; ';
+    Definition:=ReadDefinition(T.Db,FieldRows[FieldIndex][0]);
+    try
+      if (Definition<>nil) and (Definition.FindPath('settings.dropdownItems') is TJSONArray) then
+      begin
+        Sql:=Sql+DropdownScript(T.Db,FieldId,Definition.Objects['settings'],DropdownGuard);
+        Sql:=Sql+DropdownGuard;
+      end;
+    finally Definition.Free; end;
     if (bcScrum in Parts) then
       Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.estimateSource'',''customField'','+
         '''$.scrum.estimateCustomFieldId'','+NewField+') WHERE id='+QuotedStr(NewBoard)+
         ' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(SrcId)+
         ' AND json_extract(settings_json,''$.scrum.estimateCustomFieldId'')='+OldField+'); ';
-    SetLength(EstimateRows[FieldIndex],2);
-    EstimateRows[FieldIndex][1]:=NewField;
+    SetLength(FieldRows[FieldIndex],2);
+    FieldRows[FieldIndex][1]:=NewField;
   end;
 
   // members
@@ -22504,12 +22520,18 @@ begin
              QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(Rows[i][5]),
              QuotedStr(Rows[i][6]), QuotedStr(Rows[i][7]),
              QuotedStr(NowIso), QuotedStr(NowIso), QuotedStr(NowIso), QuotedStr(Rows[i][9])]);
-          if (Length(EstimateRows)>0) and IsShared(T.Db) then
-            Sql:=Sql+InitializeCardRelationSql(T.Db,QuotedStr(NewBoard),newCard,'card_custom_field_values','customFields');
-          for EstimateRow in EstimateRows do
+          if IsShared(T.Db) then
+          begin
+            Sql:=Sql+InitializeRelationSql(T.Db,QuotedStr(NewBoard),newCard,'card_labels','labelIds');
+            Sql:=Sql+InitializeRelationSql(T.Db,QuotedStr(NewBoard),newCard,'card_custom_field_values','customFields');
+          end;
+          if bcLabels in Parts then
+            Sql:=Sql+'INSERT INTO card_labels(cardId,labelId) SELECT '+QuotedStr(newCard)+',cl.labelId FROM card_labels cl '+
+              'JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId='+QuotedStr(NewBoard)+' WHERE cl.cardId='+QuotedStr(Rows[i][0])+'; ';
+          for FieldRow in FieldRows do
             Sql:=Sql+'INSERT INTO card_custom_field_values(cardId,customFieldId,value) SELECT '+QuotedStr(newCard)+','+
-              EstimateRow[1]+',value FROM card_custom_field_values WHERE cardId='+QuotedStr(Rows[i][0])+
-              ' AND customFieldId='+QuotedStr(EstimateRow[0])+'; ';
+              FieldRow[1]+',value FROM card_custom_field_values WHERE cardId='+QuotedStr(Rows[i][0])+
+              ' AND customFieldId='+QuotedStr(FieldRow[0])+'; ';
           if (bcScrum in Parts) then Sql:=Sql+CopyCardScrumSql(Rows[i][8],newCard,NewBoard,SprintIds,ReleaseIds);
         end;
       Sql:=Sql+CopyBoardChildrenSql(SrcId,NewBoard,CardRows,cardMap,Parts);
