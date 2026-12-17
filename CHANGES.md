@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields handle long bounded composite repeats ending in optional terms when the upper count cannot limit the match. Tests cover skipped terms, mixed greedy and lazy choices, nullable groups and missing suffixes on inputs over 3,000 characters. [Change](https://github.com/wekan/welite/commit/8bd870d766a332b13665f30c1e672f703b2ed928). [Tests](https://github.com/wekan/weddy/commit/1f9313ed98e95a434cbcf789c621d292a25af9a6).
+
 - String Template fields resolve long ambiguous repeats of bounded terms ending in a mandatory character in one backward pass over optional iterations when the upper count cannot limit the match. Tests cover greedy and lazy captures, short tails and missing suffixes on 3,000 and 3,001 characters. [Change](https://github.com/wekan/welite/commit/aa72cd833f0fd76c1233cdbc01cec3b5e5c9f7f1). [Tests](https://github.com/wekan/weddy/commit/52d541696c3c216c277dffc62ba4a8c5da04f32f).
 
 - String Template fields skip redundant repeat counts once every match endpoint and final capture is unchanged. Tests cover 3,000-character inputs with required and optional iterations, lazy matching, a missing suffix and a minimum of 10,001 nullable iterations. [Change](https://github.com/wekan/welite/commit/fcfa35749800b6d63329ecb32b81ba3b85274609). [Tests](https://github.com/wekan/weddy/commit/108cde6f2ef803fcdc1cd8000a7785c61aae5bc9).
