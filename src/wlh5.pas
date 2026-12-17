@@ -1719,8 +1719,56 @@ begin
   Result := Result + AccessibilityForm(Db, Words) + AnnouncementForm(Db, Words);
 end;
 
+function BillingAllowed(const Config,User:TJSONObject):Boolean;
+var Profiles,Groups:TJSONArray; Profile,Group:TJSONObject; Field,Key,Id:string;
+    Matched:Boolean; I,J:Integer; State:TJSONData;
+  function Includes(List:TJSONArray; const Value:string):Boolean;
+  var N:Integer;
+  begin
+    if (List<>nil) and (Value<>'') then
+      for N:=0 to List.Count-1 do if List.Strings[N]=Value then Exit(True);
+    Result:=False;
+  end;
+begin
+  Profiles:=Config.Get('featureProfiles',TJSONArray(nil));
+  Profile:=nil;
+  if Profiles<>nil then
+    for Field in ['featureProfileId','teamId','orgId'] do
+    begin
+      for I:=0 to Profiles.Count-1 do
+      begin
+        if not (Profiles.Items[I] is TJSONObject) then Continue;
+        Profile:=Profiles.Objects[I];
+        Id:=Profile.Get('_id','');
+        if (Field='featureProfileId') and (Id<>'') and (Id=User.Get(Field,'')) then Break;
+        if Field<>'featureProfileId' then
+        begin
+          if Field='teamId' then Key:='teams' else Key:='orgs';
+          Matched:=False;
+          Groups:=User.Get(Key,TJSONArray(nil));
+          if Groups<>nil then
+            for J:=0 to Groups.Count-1 do
+            begin
+              if not (Groups.Items[J] is TJSONObject) then Continue;
+              Group:=Groups.Objects[J];
+              if Includes(Profile.Get(Field+'s',TJSONArray(nil)),Group.Get(Field,'')) then
+                Matched:=True;
+            end;
+          if Matched then Break;
+        end;
+        Profile:=nil;
+      end;
+      if Profile<>nil then Break;
+    end;
+  if (Profile<>nil) and Includes(Profile.Get('hidden',TJSONArray(nil)),'billing') then Exit(False);
+  if User.Get('featurePreview',False) or (User.Get('isAdmin',False) and Config.Get('featurePreviewAdmins',False)) then Exit(True);
+  State:=Config.FindPath('featureStates.billing');
+  if (State<>nil) and (State.JSONType=jtBoolean) then Exit(State.AsBoolean);
+  Result:=not Config.Get('featureApprovalRequired',False) or Includes(Config.Get('featureKnownKeys',TJSONArray(nil)),'billing');
+end;
+
 function MeetingFeaturesContent(Db:TWLDb; Words:TWLTranslator):string;
-var Doc:TJSONData; V:TJSONData; Id:string;
+var Doc:TJSONData; V:TJSONData; Id:string; EmptyUser:TJSONObject; Billing:Boolean;
   function Checkbox(const Name, Key, Caption, Flag:string):string;
   begin
     V:=Doc.FindPath('featureStates.'+Flag);
@@ -1744,8 +1792,24 @@ begin
     Doc:=GetJSON(SharedFirstDocument(Db,'settings'));
     if not (Doc is TJSONObject) then Exit;
     Id:=TJSONObject(Doc).Get('_id','');
+    EmptyUser:=TJSONObject.Create;
+    try Billing:=BillingAllowed(TJSONObject(Doc),EmptyUser); finally EmptyUser.Free; end;
     Result:='<main class="setting-content"><a href="/admin/settings/appearance">'+E(Words.Text('settings','Settings'))+
-      '</a><h1>'+E(Words.Text('features','Features'))+'</h1><form class="js-admin-meeting-features" data-setting="'+HtmlAttr(Id)+
+      '</a><h1>'+E(Words.Text('features','Features'))+'</h1>'+
+      '<form class="js-admin-domain-invites" data-setting="'+HtmlAttr(Id)+
+      '" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
+      '<label><input id="allowDomainInvitations" type="checkbox" name="allowDomainInvitations"'+
+      IfThen(TJSONObject(Doc).Get('allowDomainInvitations',False),' checked','')+'>'+
+      E(Words.Text('email-domain-allowed-to-invite','Email domain allowed to invite people, when self-registration is disabled'))+'</label>'+
+      '<input id="mailDomainNamevalue" type="text" name="mailDomainName" value="'+HtmlAttr(TJSONObject(Doc).Get('mailDomainName',''))+
+      '" aria-label="'+HtmlAttr(Words.Text('email-domain-allowed-to-invite','Email domain allowed to invite people, when self-registration is disabled'))+'">'+
+      '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form>'+
+      '<form class="js-admin-billing-feature" data-setting="'+HtmlAttr(Id)+
+      '" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
+      '<label><input type="checkbox" name="billing"'+IfThen(Billing,' checked','')+'>'+
+      E(Words.Text('billing-title','Budget and billing'))+'</label>'+
+      '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form>'+
+      '<form class="js-admin-meeting-features" data-setting="'+HtmlAttr(Id)+
       '" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
       Checkbox('standup','daily-standup','Daily standup','standup-timer')+
       Checkbox('retrospective','retrospective-board','Retrospective board','retrospective-board')+
@@ -1842,10 +1906,11 @@ begin
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'webhooksDisabled') and
-          (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
+          (Name <> 'allowDomainInvitations') and (Name <> 'mailDomainName') and
+          (Name <> 'featureStates.billing') and (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
-        else if (Name = 'customPrivateBoardDesc') or (Name = 'customPublicBoardDesc') or (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or (Name = 'customHelpLinkUrl') or (Name = 'legalNotice') or (Name = 'productName') or
+        else if (Name = 'mailDomainName') or (Name = 'customPrivateBoardDesc') or (Name = 'customPublicBoardDesc') or (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or (Name = 'customHelpLinkUrl') or (Name = 'legalNotice') or (Name = 'productName') or
           (Name = 'customLoginLogoLinkUrl') or (Name = 'customTopLeftCornerLogoLinkUrl') or (Name = 'customTopLeftCornerLogoHeight') or
           (Name = 'customLoginLogoImageUrl') or (Name = 'customTopLeftCornerLogoImageUrl') then
         begin
@@ -23919,54 +23984,6 @@ begin
       Break;
     end;
   finally Settings.Free; end;
-end;
-
-function BillingAllowed(const Config,User:TJSONObject):Boolean;
-var Profiles,Groups:TJSONArray; Profile,Group:TJSONObject; Field,Key,Id:string;
-    Matched:Boolean; I,J:Integer; State:TJSONData;
-  function Includes(List:TJSONArray; const Value:string):Boolean;
-  var N:Integer;
-  begin
-    if (List<>nil) and (Value<>'') then
-      for N:=0 to List.Count-1 do if List.Strings[N]=Value then Exit(True);
-    Result:=False;
-  end;
-begin
-  Profiles:=Config.Get('featureProfiles',TJSONArray(nil));
-  Profile:=nil;
-  if Profiles<>nil then
-    for Field in ['featureProfileId','teamId','orgId'] do
-    begin
-      for I:=0 to Profiles.Count-1 do
-      begin
-        if not (Profiles.Items[I] is TJSONObject) then Continue;
-        Profile:=Profiles.Objects[I];
-        Id:=Profile.Get('_id','');
-        if (Field='featureProfileId') and (Id<>'') and (Id=User.Get(Field,'')) then Break;
-        if Field<>'featureProfileId' then
-        begin
-          if Field='teamId' then Key:='teams' else Key:='orgs';
-          Matched:=False;
-          Groups:=User.Get(Key,TJSONArray(nil));
-          if Groups<>nil then
-            for J:=0 to Groups.Count-1 do
-            begin
-              if not (Groups.Items[J] is TJSONObject) then Continue;
-              Group:=Groups.Objects[J];
-              if Includes(Profile.Get(Field+'s',TJSONArray(nil)),Group.Get(Field,'')) then
-                Matched:=True;
-            end;
-          if Matched then Break;
-        end;
-        Profile:=nil;
-      end;
-      if Profile<>nil then Break;
-    end;
-  if (Profile<>nil) and Includes(Profile.Get('hidden',TJSONArray(nil)),'billing') then Exit(False);
-  if User.Get('featurePreview',False) or (User.Get('isAdmin',False) and Config.Get('featurePreviewAdmins',False)) then Exit(True);
-  State:=Config.FindPath('featureStates.billing');
-  if (State<>nil) and (State.JSONType=jtBoolean) then Exit(State.AsBoolean);
-  Result:=not Config.Get('featureApprovalRequired',False) or Includes(Config.Get('featureKnownKeys',TJSONArray(nil)),'billing');
 end;
 
 function PrepareShopInvoice(Db:TWLDb; Words:TWLTranslator; const BoardId,Id,Buyer:string;
