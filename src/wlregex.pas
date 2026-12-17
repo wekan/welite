@@ -3548,7 +3548,13 @@ var
           Atom.Assertion:=False;
           Atom.Minimum:=1;
           Atom.Maximum:=1;
-          if (Depth=0) and (CaptureIndex<0) and (GroupStart=0) and
+          // Fixed groups use the run table directly. The subject bounds
+          // their iteration count, so large limits require no expansion.
+          if FixedWidth and (Depth=0) then
+          begin
+            if not ReadQuantifier(99999) then Exit;
+          end
+          else if (Depth=0) and (CaptureIndex<0) and (GroupStart=0) and
              (GroupWidth=2) and Atoms[GroupStart].Lazy and
              (Atoms[GroupStart].OptionalWidth=1) and (Atoms[GroupStart+1].Kind='E') and
              RunSequences(Atoms[GroupStart+1].Alternatives) then
