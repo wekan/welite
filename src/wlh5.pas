@@ -13319,7 +13319,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
   function ListSyncSummary(const ListId: string): string;
   var Doc, Source: TJSONData;
-      Raw: string;
+      Raw,Field,Selected: string;
   begin
     Result := '';
     Raw := SharedDocument(Db, 'lists', ListId);
@@ -13333,8 +13333,16 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
           HtmlAttr(TJSONObject(Doc).Get('syncRevision','')) + '"></span>';
         Exit;
       end;
+      Selected:='';
+      for Field in ['description','startDate','dueDate','reminderDate','dueComplete','labels','comments',
+        'subtasks','asanaPeople','plannerPeople','todoistPeople'] do
+        if GithubFieldSelected(TJSONObject(Source),Field) then
+        begin
+          if Selected<>'' then Selected:=Selected+',';
+          Selected:=Selected+Field;
+        end;
       with TJSONObject(Source) do
-        Result := '<span hidden class="js-sync-source" data-private="' +
+        Result := '<span hidden class="js-sync-source" data-fields="'+Selected+'" data-private="' +
           IfThen(Get('credentialedRepository',False),'true','false') + '" data-details="' +
           IfThen(Get('issueDetails',False),'true','false') + '" data-comments="' +
           IfThen(Get('syncComments',False),'true','false') + '" data-labels="' +
@@ -14406,7 +14414,7 @@ begin
       '</div>' + IfThen(BoardCanAdmin(Db,S.UserId,BoardId) and SharedStore(Db),
         '<form hidden class="js-github-sync" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/lists/github-sync"><label>' + E(Words.Text('list-sync-source-type','Source')) +
-        '<select class="js-repository-provider" name="provider" data-subtasks="' + HtmlAttr(Words.Text('subtasks','Subtasks')) + '" data-comments="' + HtmlAttr(Words.Text('comments','Comments')) + '" data-assignees="' + HtmlAttr(Words.Text('assignees','Assignees')) + '" data-due-complete="' + HtmlAttr(Words.Text('due-complete','Due complete')) + '" data-api-import-token="' + HtmlAttr(Words.Text('api-import-token','Access token')) + '" data-search="' + HtmlAttr(Words.Text('search','Search')) + '" data-title="' + HtmlAttr(Words.Text('title','Title')) + '" data-description="' + HtmlAttr(Words.Text('description','Description')) + '" data-cloud-start-date="' + HtmlAttr(Words.Text('cloud-start-date','Start Date')) + '" data-due-date="' + HtmlAttr(Words.Text('due-date','Due Date')) + '" data-date="' + HtmlAttr(Words.Text('date','Date')) + '" data-labels="' + HtmlAttr(Words.Text('labels','Labels')) + '" data-save="' + HtmlAttr(Words.Text('save','Save')) + '" data-error="' + HtmlAttr(Words.Text('error','Error')) + '" data-list-sync-project-key="' + HtmlAttr(Words.Text('list-sync-project-key','Project key')) + '"><option value="github">GitHub</option>' +
+        '<select class="js-repository-provider" name="provider" data-edit="' + HtmlAttr(Words.Text('edit','Edit')) + '" data-create="' + HtmlAttr(Words.Text('sync-preview-create','Create cards')) + '" data-enabled="' + HtmlAttr(Words.Text('list-sync-enabled','Sync enabled')) + '" data-subtasks="' + HtmlAttr(Words.Text('subtasks','Subtasks')) + '" data-comments="' + HtmlAttr(Words.Text('comments','Comments')) + '" data-assignees="' + HtmlAttr(Words.Text('assignees','Assignees')) + '" data-due-complete="' + HtmlAttr(Words.Text('due-complete','Due complete')) + '" data-api-import-token="' + HtmlAttr(Words.Text('api-import-token','Access token')) + '" data-search="' + HtmlAttr(Words.Text('search','Search')) + '" data-title="' + HtmlAttr(Words.Text('title','Title')) + '" data-description="' + HtmlAttr(Words.Text('description','Description')) + '" data-cloud-start-date="' + HtmlAttr(Words.Text('cloud-start-date','Start Date')) + '" data-due-date="' + HtmlAttr(Words.Text('due-date','Due Date')) + '" data-date="' + HtmlAttr(Words.Text('date','Date')) + '" data-labels="' + HtmlAttr(Words.Text('labels','Labels')) + '" data-save="' + HtmlAttr(Words.Text('save','Save')) + '" data-error="' + HtmlAttr(Words.Text('error','Error')) + '" data-list-sync-project-key="' + HtmlAttr(Words.Text('list-sync-project-key','Project key')) + '"><option value="github">GitHub</option>' +
         '<option value="gitlab">GitLab.com</option><option value="forgejo">Codeberg</option><option value="gitea">Gitea.com</option></select></label><label>' + E(Words.Text('list-sync-project-key','Project key')) +
         '<input name="project" required maxlength="218" placeholder="' +
         HtmlAttr(Words.Text('list-sync-project-key-placeholder','PROJECT or owner/repo')) + '"></label>' +
@@ -20133,6 +20141,11 @@ begin
     Key:=Config.Names[I];
     Item:=Config.Items[I];
     case Key of
+      'expectedRevision':
+        begin
+          if Item.JSONType<>jtString then Exit;
+          if Item.AsString<>Revision then Exit(409);
+        end;
       'type','projectKey','url','filterId','estimateSourceField','estimateCustomFieldId': if Item.JSONType<>jtString then Exit;
       'enabled': if Item.JSONType<>jtBoolean then Exit;
       'createCards','archiveCards','syncState','syncLabels','syncComments','issueDetails': if Item.JSONType<>jtBoolean then Exit;
