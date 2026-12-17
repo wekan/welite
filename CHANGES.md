@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template replacements preserve named and numbered empty captures at the boundaries of consuming alternatives in wide lazy repeats. Global tests cover empty groups, zero-count terms and suffix-only matches. [Change](https://github.com/wekan/welite/commit/b3d289889cf1c0efc0527d727eeb1dfb7e051a23). [Tests](https://github.com/wekan/weddy/commit/39b74df8a410aff696ea61bb759c4448557f940d).
+
 - String Template searches now select the leftmost viable start for finite lazy repeats with overlapping fixed-length alternatives and separate captures. Global replacements clear skipped captures, including when only the suffix matches. Multiline searches preserve unmatched lines. [Change](https://github.com/wekan/welite/commit/8ef813748250a3fa6d9172dde12856518fa3b7a2). [Tests](https://github.com/wekan/weddy/commit/3c5eca52f05c721ca79d48e8eb289fe0b64badf3).
 
 - Anchored String Template patterns with one lazy optional capture over overlapping fixed-length alternatives now respect finite repeat limits. Tests cover required and optional slots, reversed branch order and overflow. [Change](https://github.com/wekan/welite/commit/31d58ef13a6713f2377a995110c26c45b8cee5c6). [Tests](https://github.com/wekan/weddy/commit/5b08a4f275c12230993e92d37742b42f93454a56).
