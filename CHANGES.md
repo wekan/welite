@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields retain the final capture of a large finite repeated character run before literal words, digits, Unicode text, character classes and optional suffixes. Tests cover overlapping text, multiple replacements and missing suffixes. [Change](https://github.com/wekan/welite/commit/d6ed2f5cf6ef344cd2ab69d275e83bdc10e34452). [Tests](https://github.com/wekan/weddy/commit/58ce945e3d5c8a876355f04ef07d5bb8cba41f71).
+
 - String Template fields now preserve capture order when a bounded character run in a large finite repeat can consume its own trailing punctuation (`!`, `,`, `:`, `;`, `-`). Global replacements follow both inner and outer greedy or lazy choices within the matcher work limit. [Change](https://github.com/wekan/welite/commit/eb28909d75287ef3759ee3e960fc6b7f02e2e652). [Tests](https://github.com/wekan/weddy/commit/a11405f2da94c7b3441637ab96cbc1b60aaafbfc).
 
 - String Template fields now match large finite repeats of a bounded character run with positive minimum width without a trailing delimiter or anchor. Global replacements respect greedy and lazy choices at both levels, preserve short tails and advance past empty matches. [Change](https://github.com/wekan/welite/commit/25b8b182d63372309de1411cd8526e2441c6742f). [Tests](https://github.com/wekan/weddy/commit/60b5f47dc87bb1aa43788a1de877524e9718abc1).
