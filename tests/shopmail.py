@@ -75,6 +75,10 @@ def checkout(db, path):
 
     status, body = submit()
     assert status == 201, (status, body[-400:])
+    snapshot = json.loads(db.execute("SELECT extra_json FROM cards WHERE boardId='private'").fetchone()[0])["shopOrder"]
+    assert snapshot["netMinor"] == snapshot["totalMinor"] == 2400 and snapshot["vatMinor"] == 0
+    assert snapshot["invoiceLines"] == [dict(kind="product", cardId="item", title="2 × Buyer’s tea",
+                                             quantity=2, amountMinor=2400, unitMinor=1200)], snapshot
     assert db.execute("SELECT count(*) FROM _wl_shop_mail").fetchone() == (1,)
     db.execute("CREATE TRIGGER reject_mail BEFORE INSERT ON _wl_shop_mail BEGIN SELECT RAISE(ABORT,'full'); END")
     db.commit()

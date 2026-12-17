@@ -12798,7 +12798,7 @@ end;
 
 type
   TShopSubmission=record
-    Quote,Description,Guard,Receipt,Terms,StockSql,ShopName,MailDetails,Settings,Amount,Currency:string;
+    Quote,Description,Guard,Receipt,Terms,StockSql,ShopName,MailDetails,Settings,Amount,Currency,Snapshot:string;
     Confirmation:Boolean;
   end;
   PShopSubmission=^TShopSubmission;
@@ -12857,11 +12857,75 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
       'UPDATE cards SET modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE id='+QuotedStr(Card)+';';
   end;
   function FieldValue(const Key:string):string; forward;
+  // Exact rounded A*B/D for nonnegative cart totals, without an Int64 product.
+  function NetShare(A,B,D:Int64):Int64;
+  var Bit,R:Int64;
+  begin
+    Result:=0; R:=0;
+    if D=0 then Exit;
+    Bit:=1;
+    while Bit<A do Bit:=Bit*2;
+    while Bit>0 do
+    begin
+      R:=R*2;
+      if (A and Bit)<>0 then R:=R+B;
+      Result:=Result*2+R div D;
+      R:=R mod D;
+      Bit:=Bit div 2;
+    end;
+    if R*2>=D then Inc(Result);
+  end;
+
+  function OrderSnapshot(Items:TJSONArray; const Currency:string; Net,Vat,Total,Rate:Int64):string;
+  var Doc,Item,Product:TJSONObject; Invoice:TJSONArray; K,Qty:Integer;
+      Gross,Remaining,Share:Int64; Caption,SKU:string; Wide:UnicodeString;
+  begin
+    Doc:=TJSONObject.Create;
+    try
+      Doc.Add('currency',Currency);
+      Doc.Add('netMinor',Net);
+      Doc.Add('vatMinor',Vat);
+      Doc.Add('totalMinor',Total);
+      Doc.Add('vatPercent',Rate/100);
+      Doc.Add('lines',Items.Clone);
+      Invoice:=TJSONArray.Create;
+      Doc.Add('invoiceLines',Invoice);
+      Gross:=0;
+      for K:=0 to Items.Count-1 do Inc(Gross,Items.Objects[K].Int64s['lineMinor']);
+      Remaining:=Net;
+      for K:=0 to Items.Count-1 do
+      begin
+        Item:=Items.Objects[K];
+        Qty:=Item.Integers['quantity'];
+        Share:=Remaining;
+        if K<Items.Count-1 then Share:=Min(Share,NetShare(Item.Int64s['lineMinor'],Net,Gross));
+        Dec(Remaining,Share);
+        Caption:=IntToStr(Qty)+' '+UTF8Encode(WideChar($00D7))+' '+Trim(Item.Strings['title']);
+        SKU:=Item.Strings['sku'];
+        if SKU<>'' then Caption:=Caption+' ('+Trim(SKU)+')';
+        Wide:=UTF8Decode(Caption);
+        if Length(Wide)>500 then
+        begin
+          SetLength(Wide,500);
+          if (Ord(Wide[500])>=$D800) and (Ord(Wide[500])<=$DBFF) then SetLength(Wide,499);
+          Caption:=UTF8Encode(Wide);
+        end;
+        Product:=TJSONObject.Create(['kind','product','cardId',Item.Strings['cardId'],
+          'title',Caption,'quantity',Qty,'amountMinor',Share]);
+        Invoice.Add(Product);
+        if Share mod Qty=0 then Product.Add('unitMinor',Share div Qty);
+      end;
+      Result:=Doc.AsJSON;
+    finally Doc.Free; end;
+  end;
+
   function CartView:string;
-  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse,CanReview:Boolean; Review,Terms,Totals,Guard,Lines,Quote,StockSql,MailDetails,TaxText:string;
+  var Items:TJSONArray; Item:TJSONObject; Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse,CanReview:Boolean; Review,Terms,Totals,Guard,Lines,Quote,StockSql,MailDetails,TaxText:string;
   begin
     Cart:=ReadShopCart(Request,BoardId);
+    Items:=nil;
     try
+      if Submission<>nil then Items:=TJSONArray.Create;
       Currency:=Settings[0][3];
       CanReview:=(Cart.Count>0) and (Settings[0][7]='1');
       Review:=''; Totals:=''; Lines:=''; StockSql:='';
@@ -12885,6 +12949,13 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
               Inc(Total,Line);
               if (Submission<>nil) and (R[4]<>'') and (Settings[0][11]<>'0') then
                 StockSql:=StockSql+StockChange(Id,R[4],Q);
+              if Items<>nil then
+              begin
+                Item:=TJSONObject.Create(['cardId',Id,'title',R[1],'sku',R[3],'quantity',Q,
+                  'unitMinor',UnitPrice,'lineMinor',Line]);
+                Items.Add(Item);
+                if R[4]<>'' then Item.Add('stockFieldId',Settings[0][12]);
+              end;
               Lines:=Lines+R[1]+' '+R[3]+' '+IntToStr(Q)+' x '+R[2]+' = '+ShopMoney(Line,Currency)+#10;
               Guard:=Guard+' AND EXISTS(SELECT 1'+ProductScope+' AND c.id='+QuotedStr(Id)+
                 ' AND c.title='+QuotedStr(R[1])+' AND CAST('+FieldValue('priceFieldId')+' AS TEXT)='+QuotedStr(R[9])+
@@ -12903,6 +12974,7 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
       if Cart.Count=0 then Result:='<p>'+E(Words.Text('shop-cart-empty','Your cart is empty.'))+'</p>'
       else
       begin
+        Net:=Total; Vat:=0;
         Rate:=StrToInt64Def(Settings[0][4],0);
         Included:=Settings[0][5]='1';
         Reverse:=Settings[0][6]='1';
@@ -12937,6 +13009,7 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
             if Submission=nil then Result:=Result+ShopBuyerForm(Words,Route,Quote,ShopTermsValid(Terms))
             else
             begin
+              Submission^.Snapshot:=OrderSnapshot(Items,Currency,Net,Vat,Total,Rate);
               Submission^.Quote:=Quote;
               Submission^.Guard:=Guard;
               Submission^.Description:=Lines+Words.Text('billing-total','Total')+' '+ShopMoney(Total,Currency);
@@ -12958,7 +13031,7 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
         end;
       end;
       Result:=Result+'<a href="'+HtmlAttr(Home)+'">'+E(Words.Text('shop-continue','Continue shopping'))+'</a></main>';
-    finally Cart.Free; end;
+    finally Items.Free; Cart.Free; end;
   end;
 
   function FieldValue(const Key:string):string;
@@ -23905,6 +23978,7 @@ begin
       'WHERE src.id='+QuotedStr(BoardId)+' AND src.archived=0 AND d.permission=''private'' AND d.archived=0 '+
       'AND s.archived=0 AND l.archived=0 AND l.deletedAt IS NULL AND '+Order.Guard+
       ' ORDER BY s.sort,s.id LIMIT 1; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(Id)+') THEN 1 ELSE json(''Order unavailable'') END; '+
+      'UPDATE cards SET extra_json=json_set(extra_json,''$.shopOrder'',json('+QuotedStr(Order.Snapshot)+')) WHERE id='+QuotedStr(Id)+'; '+
       Order.StockSql+'UPDATE boards SET settings_json=json_set(settings_json,''$.shopOrderPrivacy'',json(''true'')),modifiedAt='+Stamp+
       ' WHERE id=(SELECT boardId FROM cards WHERE id='+QuotedStr(Id)+'); '+
       'SELECT CASE WHEN EXISTS(SELECT 1 FROM boards JOIN cards ON cards.boardId=boards.id WHERE cards.id='+QuotedStr(Id)+
