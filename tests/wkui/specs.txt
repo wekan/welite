@@ -193,6 +193,10 @@ checklist-item-reorder.e2e.js: #6723 third-position drop follows placeholder (ha
 31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › /templates shows template-container boards and hides regular boards
 31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › /remaining shows regular boards and hides template-container boards
 31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › member-menu Templates link navigates to the Templates section
+31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › ensureTemplatesBoard creates the templates container and is idempotent
+31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › opening /templates does NOT auto-create an empty Template Container
+31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › Add Template Container wires the user's templates profile pointers
+31-templates-allboards.e2e.js: Corsican template container action shows corrected wording
 35-list-sort-permissions.e2e.js
 36-fixed-bug-regressions.e2e.js: Fixed-bug regressions › #5892 a collapsed list with a custom width still shrinks to the rail
 36-fixed-bug-regressions.e2e.js: Fixed-bug regressions › #6420 voting buttons render without a currentUser ReferenceError

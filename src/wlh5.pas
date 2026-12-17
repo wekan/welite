@@ -2475,6 +2475,13 @@ begin
   finally
     StarredIds.Free;
   end;
+  if (Sec='templates') and MayCreateBoard(Db,S.UserId) then
+    Items:=Items+'<li class="js-add-board"><a class="board-list-item is-template-container" href="#" title="'+
+      HtmlAttr(Words.Text('add-template-container','Add Template Container'))+'" data-name="'+HtmlAttr(Words.Text('templates','Templates'))+
+      '" data-card="'+HtmlAttr(Words.Text('card-templates-swimlane','Card Templates'))+
+      '" data-list="'+HtmlAttr(Words.Text('list-templates-swimlane','List Templates'))+
+      '" data-board="'+HtmlAttr(Words.Text('board-templates-swimlane','Board Templates'))+'">'+
+      E(Words.Text('add-template-container','Add Template Container'))+'</a></li>';
   Result := '<div class="board-list-wrapper"><h1 class="board-list-title">' + E(Words.Text('all-boards', 'All Boards')) + '</h1>' +
     '<ul class="board-list-menu js-board-sections">' +
     MenuItem('starred', 'fa-star', 'starred-boards', 'Starred Boards', Starred) +
@@ -19489,6 +19496,20 @@ begin
     finally Args.Free; end;
     Exit;
   end;
+  if Name='ensureTemplatesBoard' then
+  begin
+    RulesWords:=TWLTranslator.Create(ViewerLanguage(T.Db,S,Request));
+    Args:=TJSONArray.Create;
+    try
+      TJSONArray(Args).Add(TJSONObject.Create(['role','card','sort',1,'title',RulesWords.Text('card-templates-swimlane','Card Templates')]));
+      TJSONArray(Args).Add(TJSONObject.Create(['role','list','sort',2,'title',RulesWords.Text('list-templates-swimlane','List Templates')]));
+      TJSONArray(Args).Add(TJSONObject.Create(['role','board','sort',3,'title',RulesWords.Text('board-templates-swimlane','Board Templates')]));
+      Code:=CreateViewBoardWithLists(T,S.UserId,RulesWords.Text('templates','Templates'),'Default',[],Id,Error,'private',Args,True,True);
+      if Code=200 then SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}')
+      else SendJsonAnswer(Response,Code,'{"error":"creation-failed","reason":"'+StringToJSONString(Error)+'"}');
+    finally Args.Free; RulesWords.Free; end;
+    Exit;
+  end;
   if Name='createBoardWithInitialSwimlanes' then
   begin
     Args:=nil;
@@ -19498,10 +19519,10 @@ begin
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
       Selector:=TJSONObject(Args.Items[0]);
       CardTitle:=Selector.Get('title','');
-      if (Selector.Get('type','board')<>'board') or (Length(CardTitle)>1000) then
+      if not MatchStr(Selector.Get('type','board'),['board','template-container']) or (Length(CardTitle)>1000) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
       Code:=CreateViewBoardWithLists(T,S.UserId,CardTitle,'Default',[],Id,Error,
-        Selector.Get('permission','private'),Selector.Find('swimlanes'));
+        Selector.Get('permission','private'),Selector.Find('swimlanes'),Selector.Get('type','board')='template-container');
       if Code=200 then SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}')
       else SendJsonAnswer(Response,Code,'{"error":"creation-failed","reason":"'+StringToJSONString(Error)+'"}');
     finally Args.Free; end;

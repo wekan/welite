@@ -536,7 +536,7 @@ function CreateBoardFromViewCard(const T:TWLTenant;const UserId,CardId,Title,Def
 // swimlane, unless Admin Panel lets only admins make boards; MayCreateBoard
 // answers whether they may, for the header's Create Board.
 function CreateViewBoard(const T:TWLTenant;const UserId,Title,DefaultLane:string;out BoardId,Error:string):Integer;
-function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string;Visibility:string='private';Lanes:TJSONData=nil):Integer;
+function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string;Visibility:string='private';Lanes:TJSONData=nil;Container:Boolean=False;EnsureContainer:Boolean=False):Integer;
 function PrivateBoardsOnly(Db: TWLDb): Boolean;
 function BoardCreationAdminOnly(Db: TWLDb): Boolean;
 function MayCreateBoard(Db:TWLDb;const UserId:string):Boolean;
@@ -7152,15 +7152,34 @@ begin
   Result:=CreateViewBoardWithLists(T,UserId,Title,DefaultLane,[],BoardId,Error);
 end;
 
-function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string;Visibility:string;Lanes:TJSONData):Integer;
-var BoardTitle,Board,Lane,Stamp,Sql,AdminOnly,PrivateOnly,RegistryGuard,Actor,Permission,ListSql,LaneSql,LaneTitle,LaneSort:string; I:Integer; Item:TJSONObject;
+function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string;Visibility:string;Lanes:TJSONData;Container,EnsureContainer:Boolean):Integer;
+var BoardTitle,Board,Lane,Stamp,Sql,AdminOnly,PrivateOnly,RegistryGuard,Actor,Permission,ListSql,LaneSql,LaneTitle,LaneSort,BoardKind,LaneKind,Roles,Role,Lookup:string; I:Integer; Item:TJSONObject;
+  function ExistingContainer:Boolean;
+  var Rows:TWLRows;
+  begin
+    Rows:=T.Db.Query(Lookup+';');
+    Result:=Length(Rows)=1;
+    if Result then BoardId:=Rows[0][0];
+  end;
 begin
   Error:='';BoardId:='';
+  Actor:=QuotedStr(UserId);
+  BoardKind:='board'; LaneKind:='swimlane'; Roles:='';
+  if Container then
+  begin
+    BoardKind:='template-container'; LaneKind:=BoardKind;
+    if EnsureContainer then
+    begin
+      Lookup:='SELECT b.id FROM boards b JOIN users u ON u.id='+Actor+
+        ' AND json_extract(u.profile_json,''$.templatesBoardId'')=b.id JOIN board_members m ON m.boardId=b.id AND m.userId=u.id '+
+        'WHERE b.type=''template-container'' AND b.archived=0 AND m.isActive=1 AND m.isAdmin=1 AND COALESCE(u.loginDisabled,0)=0';
+      if ExistingContainer then Exit(200);
+    end;
+  end;
   BoardTitle:=Trim(Title);
   if (BoardTitle='') or (Pos(#0,BoardTitle)>0) then begin Error:='a board needs a title';Exit(400);end;
   try BoardCreationSettings(T.Db,AdminOnly,PrivateOnly,RegistryGuard);
   except Error:='Could not read board creation policy';Exit(500);end;
-  Actor:=QuotedStr(UserId);
   // CreateBleed: Admin Panel may let only admins make boards.
   Permission:='EXISTS(SELECT 1 FROM users WHERE id='+Actor+' AND COALESCE(loginDisabled,0)=0 AND (isAdmin=1 OR NOT '+AdminOnly+'))';
   if T.Db.Query('SELECT '+Permission+';')[0][0]<>'1' then begin Error:='Board creation is restricted to admins';Exit(403);end;
@@ -7184,23 +7203,36 @@ begin
         LaneSort:=Item.Find('sort').AsJSON;
       end;
       if I>0 then Lane:=QuotedStr(NewId);
-      LaneSql:=LaneSql+'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES('+Lane+','+Board+','+QuotedStr(LaneTitle)+','+LaneSort+','+Stamp+'); ';
+      Role:=Item.Get('role','');
+      if Container and MatchStr(Role,['card','list','board']) then
+        Roles:=Roles+',''$.'+Role+'TemplatesSwimlaneId'','+Lane;
+      LaneSql:=LaneSql+'INSERT INTO swimlanes(id,boardId,title,sort,createdAt,type) VALUES('+Lane+','+Board+','+QuotedStr(LaneTitle)+','+LaneSort+','+Stamp+','+QuotedStr(LaneKind)+'); ';
     end;
     Error:='';
   end;
   if LaneSql='' then LaneSql:='INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES('+Lane+','+Board+','+QuotedStr(DefaultLane)+',0,'+Stamp+'); ';
+  if EnsureContainer then Permission:=Permission+' AND NOT EXISTS('+Lookup+')';
+  if Container then
+    LaneSql:=LaneSql+'UPDATE users SET profile_json=json_set(json_remove(COALESCE(profile_json,''{}''),'+
+      '''$.cardTemplatesSwimlaneId'',''$.listTemplatesSwimlaneId'',''$.boardTemplatesSwimlaneId''),''$.templatesBoardId'','+
+      Board+Roles+') WHERE id='+Actor+'; ';
   ListSql:='';
   for I:=0 to High(ListTitles) do
     ListSql:=ListSql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt) VALUES('+
       QuotedStr(NewId)+','+Board+','''','+QuotedStr(ListTitles[I])+','+IntToStr(I)+','+Stamp+','+Stamp+'); ';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+RegistryGuard+' AND '+Permission+' THEN 1 ELSE json(''Board creation policy changed'') END; '+
-    'INSERT INTO boards(id,title,slug,permission,color,createdAt,modifiedAt) VALUES('+Board+','+QuotedStr(BoardTitle)+','+
+    'INSERT INTO boards(id,type,title,slug,permission,color,createdAt,modifiedAt) VALUES('+Board+','+QuotedStr(BoardKind)+','+QuotedStr(BoardTitle)+','+
     QuotedStr(Slugify(BoardTitle))+',CASE WHEN '+PrivateOnly+' THEN ''private'' ELSE '+QuotedStr(Visibility)+' END,''belize'','+Stamp+','+Stamp+'); '+
     'INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker) VALUES('+Board+','+Actor+',1,1,0,0,0); '+
     LaneSql+
     'SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+') THEN 1 ELSE json(''Board creation incomplete'') END; '+
     ListSql+BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
-  if not T.Db.Exec(Sql) then begin T.Db.Exec('ROLLBACK;');BoardId:='';Error:='Could not create board';Exit(500);end;
+  if not T.Db.Exec(Sql) then
+  begin
+    T.Db.Exec('ROLLBACK;');
+    if EnsureContainer and ExistingContainer then Exit(200);
+    BoardId:='';Error:='Could not create board';Exit(500);
+  end;
   Result:=200;
 end;
 
