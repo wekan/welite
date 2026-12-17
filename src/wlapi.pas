@@ -4525,7 +4525,7 @@ begin
     'pivotal': Result := PivotalBoard(Payload);
     'redmine': Result := RedmineBoard(Payload);
     'clickup': Result := ClickUpBoard(Payload);
-    'ticktick': Result := TickTickBoard(Payload);
+    'ticktick': Result := TickTickBoard(Payload,Pos(',people,',SelectedFields)>0);
     'notion': Result := NotionBoard(Payload);
     'azuredevops': Result := AzureDevOpsBoard(Payload);
     'mslists': Result := MicrosoftListsBoard(Payload);
@@ -13417,8 +13417,8 @@ end;
 
 function TickTickImport(const Source:TJSONData):TJSONObject;
 const CheckedMark: UTF8String = '▪'; UncheckedMark: UTF8String = '▫';
-var Csv:TCSVDocument; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Checks,Items,Definitions,Fields:TJSONArray;
-  Header,I,J,Offset:Integer; Id,Title,Stage,Lane,Parent,Name,Part,Content,Description,CheckId,Due,Status:string;
+var Csv:TCSVDocument; People:TJSONArray; PeopleColumns:array of Integer; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Checks,Items,Definitions,Fields:TJSONArray;
+  Header,I,J,K,Offset:Integer; Id,Title,Stage,Lane,Parent,Name,Part,Content,Description,CheckId,Due,Status:string;
   Checked:Boolean;
   function Cell(const Column:string):string;
   var C:Integer;
@@ -13458,6 +13458,12 @@ begin
         Inc(Header);
       end;
       if Header>=Csv.RowCount then raise EConvertError.Create('Missing TickTick CSV header');
+      for J:=0 to Csv.ColCount[Header]-1 do
+      begin
+        Name:='Assignee';
+        if Length(PeopleColumns)>0 then Name:=Name+' '+IntToStr(Length(PeopleColumns)+1);
+        if SameText(Trim(Csv.Cells[J,Header]),Name) then PeopleColumns:=Concat(PeopleColumns,[J]);
+      end;
       Board:=TJSONObject.Create(['title','TickTick tasks']); Result.Add('board',Board);
       Result.Add('importedAuthors',TJSONObject.Create);
       Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
@@ -13478,8 +13484,17 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'title',Title,'listId',Stage,'swimlaneId',Lane,'sort',I,
           'archived',Status='2','dueComplete',Status='1']);
         Cards.Add(Card);
-        Name:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Cell('Assignee'));
-        if Name<>'' then Card.Add('assignees',TJSONArray.Create([Name]));
+        People:=nil;
+        for J in PeopleColumns do
+        begin
+          if J>=Csv.ColCount[I] then Continue;
+          Name:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Trim(Csv.Cells[J,I]));
+          if Name='' then Continue;
+          if People=nil then begin People:=TJSONArray.Create; Card.Add('assignees',People); end;
+          K:=0;
+          while (K<People.Count) and (People.Strings[K]<>Name) do Inc(K);
+          if K=People.Count then People.Add(Name);
+        end;
         Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
         AddField('Folder',Cell('Folder Name'));
         case Cell('Priority') of

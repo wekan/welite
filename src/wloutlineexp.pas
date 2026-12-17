@@ -25,7 +25,7 @@ function QuireBoard(Board:TJSONObject):string;
 function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
 function ClickUpBoard(Board:TJSONObject):string;
-function TickTickBoard(Board:TJSONObject):string;
+function TickTickBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 function TaigaBoard(Board:TJSONObject):string;
 function FocalboardBoard(Board:TJSONObject):string;
 function SuperProductivityBoard(Board:TJSONObject):string;
@@ -1897,22 +1897,50 @@ begin
   end;
 end;
 
-function TickTickBoard(Board:TJSONObject):string;
-var Lines,ListNames,Labels,PlanningLines,ReleaseIds:TStringList;
+function TickTickBoard(Board:TJSONObject; IncludePeople:Boolean):string;
+var UserNames,People,Lines,ListNames,Labels,PlanningLines,ReleaseIds:TStringList;
   Cards,Items,Definitions:TJSONArray; Rows:array of TJSONObject;
   Card,Entry,Ids,Fields,SprintNames,ReleaseNames:TJSONObject; Values:TJSONData;
-  I,J,Count,ColumnOrder:Integer;
+  I,J,Count,ColumnOrder,Width:Integer;
   Name,Id,Title,ColumnTitle,Content,Kind,Check,Tags,Tag,State,StartAt,DueAt,Completed,AllDay,
     RepeatRule,Priority,Folder,PlanningLine:string;
 
-  procedure Row(const Cells:array of string);
-  var Text:string; K:Integer;
+  procedure CollectPeople;
+  var Key, Person:string; IdList:TJSONArray; K:Integer;
+  begin
+    People.Clear;
+    if not IncludePeople then Exit;
+    for Key in ['assignees','members'] do
+    begin
+      IdList:=Card.Get(Key,TJSONArray(nil));
+      if IdList=nil then Continue;
+      for K:=0 to IdList.Count-1 do
+      begin
+        Person:=UserNames.Values[IdList.Strings[K]];
+        if (Person<>'') and (People.IndexOf(Person)<0) then People.Add(Person);
+      end;
+    end;
+  end;
+
+  procedure Row(const Cells:array of string; Header:Boolean=False);
+  var Text,Person:string; K:Integer;
   begin
     Text:='';
     for K:=0 to High(Cells) do
     begin
       if K>0 then Text:=Text+',';
       Text:=Text+'"'+StringReplace(Cells[K],'"','""',[rfReplaceAll])+'"';
+    end;
+    for K:=0 to Width-1 do
+    begin
+      Person:='';
+      if Header then
+      begin
+        Person:='Assignee';
+        if K>0 then Person:=Person+' '+IntToStr(K+1);
+      end
+      else if K<People.Count then Person:=People[K];
+      Text:=Text+',"'+StringReplace(Person,'"','""',[rfReplaceAll])+'"';
     end;
     Lines.Add(Text);
   end;
@@ -1931,7 +1959,11 @@ begin
   ReleaseNames:=ExportTextReleaseNames(Board);
   PlanningLines:=TStringList.Create;
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
+  People:=TStringList.Create; UserNames:=TStringList.Create;
   try
+    People.CaseSensitive:=True; UserNames.CaseSensitive:=True;
+    if IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
+    Width:=0;
     Lines.LineBreak:=#10; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title');
     IndexNames(Labels,Board.Get('labels',TJSONArray(nil)),'name');
@@ -1948,9 +1980,19 @@ begin
     end;
     Row(['Date: '+FormatDateTime('yyyy-mm-dd',LocalTimeToUniversal(Now))+'+0000']);
     Row(['Version: 7.2']); Row(['Status: '+#10+'0 Normal'+#10+'1 Completed'+#10+'2 Archived']);
+    if IncludePeople then
+    begin
+      Width:=1;
+      for I:=0 to Count-1 do
+      begin
+        Card:=Rows[I];
+        CollectPeople;
+        Width:=Max(Width,People.Count);
+      end;
+    end;
     Row(['Folder Name','List Name','Title','Kind','Tags','Content','Is Check list','Start Date','Due Date','Reminder',
       'Repeat','Priority','Status','Created Time','Completed Time','Order','Timezone','Is All Day','Is Floating',
-      'Column Name','Column Order','View Mode','taskId','parentId','projectKind']);
+      'Column Name','Column Order','View Mode','taskId','parentId','projectKind'],True);
     for I:=0 to Count-1 do
     begin
       Card:=Rows[I]; Id:=Card.Get('_id','');
@@ -2016,12 +2058,13 @@ begin
           'weekly':RepeatRule:='RRULE:FREQ=WEEKLY;INTERVAL=1';
           'monthly':RepeatRule:='RRULE:FREQ=MONTHLY;INTERVAL=1';
         end;
+      CollectPeople;
       Row([Folder,Name,Title,Kind,Tags,Content,Check,StartAt,DueAt,'',RepeatRule,Priority,State,Stamp('createdAt'),
         Completed,IntToStr(Int64(I)*1099511627776),'UTC',AllDay,'false',ColumnTitle,IntToStr(ColumnOrder),'kanban',
         Ids.Get(Id,''),Ids.Get(Card.Get('parentId',''),''),'TASK']);
     end;
     Result:=Lines.Text;
-  finally ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Ids.Free; Labels.Free; ListNames.Free; Lines.Free; end;
+  finally People.Free; UserNames.Free; ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free; Ids.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText; PreserveTypes:Boolean):TJSONObject;
