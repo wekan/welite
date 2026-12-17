@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop supports Czech QR Platba in CZK and Polish bank QR codes for orders up to 9,999.99 PLN. Numeric references supply the Czech variable symbol. Polish orders above the limit retain the account details without a QR code. [Change](https://github.com/wekan/welite/commit/6fd29e541f344468b7738b0ce9239aef0a5f4670). [Shared tests](https://github.com/wekan/weddy/commit/504d958e011977afe4aa8841a283e5cde2add53b).
+
 - Shop supports VietQR for Vietnamese dong and FPS for Hong Kong dollars. Receipt codes include the total and the first 25 characters of the order ID. FPS accepts an ID, a Hong Kong mobile number or an email address. [Change](https://github.com/wekan/welite/commit/81c32e7f06cca60ac1b9a2868522e71a39b98a37). [Shared tests](https://github.com/wekan/weddy/commit/ef3339fb9ed9c8d15c8178a9202c1b0f5f4862ee).
 
 - Shop supports PromptPay for Thai baht and PayNow for Singapore dollars. Receipts show a QR code with the order amount. PayNow also includes the first 25 characters of the order ID. [Change](https://github.com/wekan/welite/commit/70a3c605d2689d78aae68fb234b878fd8ede44b4). [Shared tests](https://github.com/wekan/weddy/commit/518298a273aba947033b746774e521530afb721c).
