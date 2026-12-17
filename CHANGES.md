@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board administrators can edit the Shop issuer name, business ID, VAT ID, address and receipt footer in Board Settings. [Change](https://github.com/wekan/welite/commit/2cc05f1b4d505de93f8ea053d90db5fc32379c8f). [Shared tests](https://github.com/wekan/weddy/commit/72ad56706a8fd656a3a308da64c209026405c159).
+
 - Board History shows label renames and uses translated colors for unnamed labels. When neither a name nor a color is available, the row shows the label ID. [Change](https://github.com/wekan/welite/commit/739a14123b22d97debc9d979333a9279134d139c). [Shared tests](https://github.com/wekan/weddy/commit/204c0ee2cc733ff0709892e554272ded137a76d5).
 
 - The Create Board menu can search active board templates and copy a template with its custom fields into a regular board. Enabled the full All Boards and Templates browser spec. [Change](https://github.com/wekan/welite/commit/33e9b6106b2ad834276bac6ad025310e2f72e1b1). [Shared tests](https://github.com/wekan/weddy/commit/cb06ad2bd291facce83ccfffefe172576d9c045d).
