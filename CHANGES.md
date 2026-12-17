@@ -1,5 +1,7 @@
 # ChangeLog
 
+- TickTick CSV imports restore daily, weekly and monthly repeats, counting from import time. Finished tasks with a completion timestamp or unsupported repeat schedules import once and appear in the import report when a repeat is dropped. [Change](https://github.com/wekan/welite/commit/4b5b4ffe584ea94f33af44e4b84a8847b161c3c7). [Tests](https://github.com/wekan/weddy/commit/cd334eb81741a4ef59ea12c1b6bce271f0e930cb).
+
 - TickTick CSV imports preserve creation, start, due and completion times. [Change](https://github.com/wekan/welite/commit/f151075cc5ad8afdaf2623a006cf21ef5d2b5c5e). Verified date exports after import, all-day dates across daylight saving, UTC fallback for unknown zones and stale completion times on open tasks. [Tests](https://github.com/wekan/weddy/commit/922e72852b980c12d7530609998f6acb2c4ff7fe).
 
 - TickTick CSV exports keep custom priorities outside Low, Medium and High in task notes when custom fields are selected. Custom field names no longer replace the board title in the List Name column. [Change](https://github.com/wekan/welite/commit/4fb0019ae7998c5dc336da8e0cd2c3f3c0ed1f5a). [Tests](https://github.com/wekan/weddy/commit/0fc7352975e7e556c786ddf08a80b873597f2c14).
