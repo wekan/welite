@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Mailbox and Evernote exports include assigned releases in card order when Scrum is selected. Notes list the primary release first, skip duplicates and cancelled releases, and keep descriptions independently selectable. [Change](https://github.com/wekan/welite/commit/7a7760289d8cf82f1a3476cb6ebfc96ca349ef23). [Tests](https://github.com/wekan/weddy/commit/7ad75c710361dbf90104367513a468baed64a1e3).
+
 - History shows added and removed card descriptions and comment text when only one side of the change is stored. Incomplete edits show the known text alone. [Change](https://github.com/wekan/welite/commit/d63a64d6b5aa02de67ecd39af9c24e0e48685d2e). [Tests](https://github.com/wekan/weddy/commit/e82cd78286f077e7ac3187013cdd80bbbbc42407).
 
 - History shows when a card, list or swimlane color was added or removed even if the row stores only the color. Edits with incomplete data show the known value alone. [Change](https://github.com/wekan/welite/commit/54506c61f044e840ec897cc96463fabb48c24586). [Tests](https://github.com/wekan/weddy/commit/a7069c5134c0db4b4d47f264681f528c4ed10cb8).
