@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields capture variable-length digit ranges and negated classes before excluded delimiters in repeated branches. Tests cover Unicode, missing delimiters and global resets. WeLite also initializes matcher limits for empty input. [Change](https://github.com/wekan/welite/commit/42d160bf2b6187f3ad20dc75f0acfdf6ad474d55). [Tests](https://github.com/wekan/weddy/commit/c936a8f39172f169935bd172c910ef5ab5fcc891).
+
 - String Template fields capture variable-length literal runs ending at distinct delimiters inside repeated branches. Shared tests cover Unicode, numbered captures, global replacements and missing delimiters. [Change](https://github.com/wekan/welite/commit/32cb88bdcee930d3e687b513c8c859d678c12351). [Tests](https://github.com/wekan/weddy/commit/124e2f6df4a60e339cb4722ac3ec2e7db71d9557).
 
 - String Template fields preserve nested and partial captures within fixed-length branches of lazy optional repeats. Shared tests verify that prefixes and suffixes stay outside captures and skipped groups clear between matches. [Change](https://github.com/wekan/welite/commit/bbe565d0283499854949fd7e59414a99756301f6). [Tests](https://github.com/wekan/weddy/commit/9d4405f34219ebc517b20fe4d4e42bf16ed9f177).
