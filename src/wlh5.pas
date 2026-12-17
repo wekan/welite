@@ -24415,7 +24415,7 @@ end;
 
 function HistoryCustomFields(Db: TWLDb; Row: TJSONObject; Words: TWLTranslator; const UserId, DateFormat: string): string;
 var OldFields, NewFields, FieldIds: TJSONObject; I: Integer; Id, LabelText: string; OldValue, NewValue: TJSONData;
-    Options, Definition: TWLRows; Kind, BoardId: string;
+    Options, Definition: TWLRows; Kind, BoardId, OldText, NewText: string;
     OldComplete, NewComplete, OldKnown, NewKnown: Boolean;
     OldUnknown, NewUnknown: TJSONObject;
   function ReadFields(const Key, Action: string; Fields, Unknown: TJSONObject): Boolean;
@@ -24456,6 +24456,13 @@ var OldFields, NewFields, FieldIds: TJSONObject; I: Integer; Id, LabelText: stri
   var K: Integer;
   begin
     if (Value = nil) or (Value is TJSONNull) then Exit('—');
+    if (Kind = 'stringtemplate') and (Value is TJSONArray) then
+    begin
+      // History has no snapshots of the placement titles.
+      Result := RenderStringTemplate(nil, '', '', Definition[0][3], Definition[0][4], TJSONArray(Value));
+      if Result = '' then Result := '—';
+      Exit;
+    end;
     if (Kind = 'checkbox') and (Value is TJSONBoolean) then
       Exit(IfThen(Value.AsBoolean, Words.Text('yes','Yes'), Words.Text('no','No')));
     if (Kind = 'currency') and (Value.JSONType in [jtNumber,jtString]) then
@@ -24519,7 +24526,9 @@ begin
       Kind := '';
       if (BoardId <> '') and (Pos(#0,Id+BoardId) = 0) then
       begin
-        Definition := Db.Query('SELECT f.name,f.type,COALESCE(f.currencyCode,'''') FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+        Definition := Db.Query('SELECT f.name,f.type,COALESCE(f.currencyCode,'''') ,'+
+          'COALESCE(NULLIF(f.stringtemplateFormat,''''),''%{value}''),COALESCE(f.stringtemplateSeparator,'' '') '+
+          'FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
           'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.id='+QuotedStr(Id)+';');
         if Length(Definition) <> 1 then Continue;
         if Definition[0][0] <> '' then LabelText := Definition[0][0];
@@ -24529,9 +24538,16 @@ begin
       else Continue;
       if Result <> '' then Result := Result + '; ';
       Result := Result + LabelText + ': ';
-      if OldKnown then Result := Result + Display(OldValue);
+      if OldKnown then OldText := Display(OldValue);
+      if NewKnown then NewText := Display(NewValue);
+      if (Kind = 'stringtemplate') and OldKnown and NewKnown and (OldText = NewText) then
+      begin
+        OldText := CanonicalHistoryValue(OldValue);
+        NewText := CanonicalHistoryValue(NewValue);
+      end;
+      if OldKnown then Result := Result + OldText;
       if OldKnown and NewKnown then Result := Result + ' '#$E2#$86#$92' ';
-      if NewKnown then Result := Result + Display(NewValue);
+      if NewKnown then Result := Result + NewText;
     end;
   finally OldUnknown.Free; NewUnknown.Free; FieldIds.Free; NewFields.Free; OldFields.Free; end;
 end;

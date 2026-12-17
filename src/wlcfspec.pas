@@ -23,6 +23,7 @@ var Titles:TWLRows; Item:TJSONData; i, StartAt, EndAt, Cursor, TokenIndex:Intege
   begin
     if Loaded then Exit;
     Loaded:=True;
+    if Db=nil then Exit;
     Titles:=Db.Query('SELECT c.title,b.title,COALESCE(l.title,''''),COALESCE(s.title,''''),l.id IS NOT NULL,s.id IS NOT NULL FROM cards c'+
       ' JOIN boards b ON b.id=c.boardId LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id'+
       ' LEFT JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE c.id='+QuotedStr(CardId)+
