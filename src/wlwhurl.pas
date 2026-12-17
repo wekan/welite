@@ -2,6 +2,7 @@ unit wlwhurl;
 {$mode objfpc}{$H+}
 interface
 
+function PublicDownloadAddress(const Host:string):string;
 // Write-time destination validation. Delivery must independently pin a checked address.
 function PublicWebhookUrl(const Value:string):Boolean;
 
@@ -38,10 +39,11 @@ begin
     not ((B[0]=$3f) and (B[1]=$ff));
 end;
 
-function ResolvePublicHost(const Host:string):Boolean;
+function ResolvePublicHost(const Host:string; out Address:string):Boolean;
 var Hints:TAddrInfo;Addresses,Current:PAddrInfo;
 begin
   Result:=False;
+  Address:='';
   FillChar(Hints,SizeOf(Hints),0);
   Hints.ai_socktype:=SOCK_STREAM;
   Addresses:=nil;
@@ -59,12 +61,14 @@ begin
           not PublicV6(Sockets.PInetSockAddr6(Current^.ai_addr)^.sin6_addr) then Exit;
         else Exit;
       end;
+      if (Address='') and (Current^.ai_family=AF_INET) then
+        Address:=Sockets.NetAddrToStr(Sockets.PInetSockAddr(Current^.ai_addr)^.sin_addr);
       Current:=Current^.ai_next;
     end;
     Result:=True;
   finally freeaddrinfo(Addresses);end;
 end;
-function PublicHost(const Host:string):Boolean;
+function PublicHost(const Host:string; out Address:string):Boolean;
 {$IFDEF WINDOWS}
 var SocketData:Winsock2.TWSAData;
 {$ENDIF}
@@ -72,17 +76,25 @@ begin
   {$IFDEF WINDOWS}
   if Winsock2.WSAStartup($0202,SocketData)<>0 then Exit(False);
   try
-    Result:=ResolvePublicHost(Host);
+    Result:=ResolvePublicHost(Host,Address);
   finally Winsock2.WSACleanup;end;
   {$ELSE}
-  Result:=ResolvePublicHost(Host);
+  Result:=ResolvePublicHost(Host,Address);
   {$ENDIF}
 end;
 {$ENDIF}
 
+function PublicDownloadAddress(const Host:string):string;
+begin
+  Result:='';
+  {$IFDEF WL_WEBHOOK_DNS}
+  if not PublicHost(Host,Result) then Result:='';
+  {$ENDIF}
+end;
+
 function PublicWebhookUrl(const Value:string):Boolean;
 {$IFDEF WL_WEBHOOK_DNS}
-var Host,Authority,PortText:string;I,Start,Delim,Port:Integer;C:Char;
+var Address,Host,Authority,PortText:string;I,Start,Delim,Port:Integer;C:Char;
 {$ENDIF}
 begin
   Result:=False;
@@ -120,7 +132,7 @@ begin
     for C in PortText do if not (C in ['0'..'9']) then Exit;
     if not TryStrToInt(PortText,Port) or (Port<1) or (Port>65535) then Exit;
   end;
-  Result:=PublicHost(Host);
+  Result:=PublicHost(Host,Address);
   {$ENDIF}
 end;
 end.

@@ -20567,9 +20567,10 @@ end;
 
 // cardAttachmentsPopup's upload: one file, onto a live card of a board the
 // user may change, stored as the HTML4 view's upload stores it.
-function ImportRepositoryFile(const T:TWLTenant; const UserId,BoardId:string; Request:TRequest):Integer;
+function ImportRepositoryFile(const T:TWLTenant; const UserId,BoardId:string; Request:TRequest;
+  Download:TStream=nil; const ExpectedCard:string=''):Integer;
 var ListId,Revision,Number,Url,Raw,TableName,Physical,Provider,Origin,Project,Key,Id,Name:string;
-    Doc,Source:TJSONObject; Rows:TWLRows; I:Integer; Upload:TUploadedFile; Blocked:TJSONData;
+    Doc,Source:TJSONObject; Rows:TWLRows; I:Integer; Upload:TUploadedFile; Blocked:TJSONData; Data:string; Stream:TStream;
 begin
   if not BoardCanAdmin(T.Db,UserId,BoardId) or not BoardCanWrite(T.Db,UserId,BoardId) or
      AssignedOnlyMember(T.Db,UserId,BoardId) then Exit(403);
@@ -20621,15 +20622,33 @@ begin
   if not EnsureSharedCollection(T.Db,'attachments') or not CollectionTable(T.Db,'attachments',Physical,TableName) then Exit(500);
   if Length(T.Db.Query('SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,''$.meta.cardId'')='+QuotedStr(Rows[0][0])+
     ' AND json_extract(_ferretdb_sjson,''$.meta.syncUrl'')='+QuotedStr(Url)+' AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL'))>0 then Exit(204);
-  if Request.Files.Count=0 then Exit(200);
-  if Request.Files.Count<>1 then Exit(400);
-  Upload:=Request.Files[0];
-  Name:=Upload.FileName;
-  if (Upload.FieldName<>'file') or (Upload.Size>10*1024*1024) or MatchStr(Name,['','.','..']) or
+  Name:=Request.QueryFields.Values['download'];
+  if Name='' then
+  begin
+    if Request.Files.Count=0 then Exit(200);
+    if Request.Files.Count<>1 then Exit(400);
+    Upload:=Request.Files[0];
+    Name:=Upload.FileName;
+    if (Upload.FieldName<>'file') or (Upload.Size>10*1024*1024) then Exit(400);
+    Stream:=Upload.Stream;
+  end
+  else Stream:=Download;
+  if MatchStr(Name,['','.','..']) or
     (Length(Name)>255) or (Pos('/',Name)>0) or (Pos(#92,Name)>0) then Exit(400);
   for I:=1 to Length(Name) do if Ord(Name[I])<32 then Exit(400);
+  if Stream=nil then
+  begin
+    if not DownloadRepositoryAsset(Provider,Url,Data) then Exit(502);
+    Stream:=TStringStream.Create(Data);
+    try
+      // Recheck the revision, owner and linked card after the download.
+      Result:=ImportRepositoryFile(T,UserId,BoardId,Request,Stream,Rows[0][0]);
+    finally Stream.Free; end;
+    Exit;
+  end;
+  if (ExpectedCard<>'') and (ExpectedCard<>Rows[0][0]) then Exit(409);
   if not StoreAttachment(T,UserId,BoardId,Rows[0][1],ListId,Rows[0][0],Name,'application/octet-stream',
-    Upload.Stream,Id,True,Url) then Exit(500);
+    Stream,Id,True,Url) then Exit(500);
   Result:=204;
 end;
 
