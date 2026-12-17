@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card History renders String Template inputs using the current format and separator. Title placeholders stay literal because the original card, board, list and swimlane titles are unavailable. If two versions render identically, History shows the original inputs. [Change](https://github.com/wekan/welite/commit/14fda7ea3720ed3033586cb921df3232dd9fb614). [UI tests](https://github.com/wekan/weddy/commit/1d19178eca0134de36de04041dcc0890fbbeff62).
+
 - Card History uses the configured date format for custom dates, shows the current currency code with amounts and translates checkbox values as Yes or No. Zero and unchecked values remain visible when a field is cleared. [Change](https://github.com/wekan/welite/commit/c1d9e1c80604653597ddebc94b883a084541f329). [UI tests](https://github.com/wekan/weddy/commit/f7044dcf804848e84da1baf4810cf337efce7507).
 
 - Card History shows current names for dropdown and multi-select choices in selection order. Removed options keep their saved IDs. The summary omits fields belonging to other boards. [Change](https://github.com/wekan/welite/commit/c2344631c283cfd4745197c2952eac2deb747804). [UI tests](https://github.com/wekan/weddy/commit/3e17f0485181c7e1a6995299bba27f7f80e44258).
