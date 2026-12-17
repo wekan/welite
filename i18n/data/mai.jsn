@@ -3419,5 +3419,6 @@
   "billing-field-vpa": "UPI पता",
   "billing-method-pix": "पिक्स",
   "billing-field-pix-key": "Pix कुंजी",
-  "billing-field-town": "शहर"
+  "billing-field-town": "शहर",
+  "billing-method-fi-bank": "फिनिश बैंक बारकोड"
 }

@@ -3419,5 +3419,6 @@
   "billing-field-vpa": "Adres UPI",
   "billing-method-pix": "Pix (płatność brazylijska)",
   "billing-field-pix-key": "Klucz Pix",
-  "billing-field-town": "Miejscowość"
+  "billing-field-town": "Miejscowość",
+  "billing-method-fi-bank": "Fiński kod kreskowy banku"
 }

@@ -3419,5 +3419,6 @@
   "billing-field-vpa": "UPI manzili",
   "billing-method-pix": "Pix bilan toʻlov",
   "billing-field-pix-key": "Pix kaliti",
-  "billing-field-town": "Shahar"
+  "billing-field-town": "Shahar",
+  "billing-method-fi-bank": "Finlyandiya bank shtrix-kodi"
 }

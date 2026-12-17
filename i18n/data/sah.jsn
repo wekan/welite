@@ -3419,5 +3419,6 @@
   "billing-field-vpa": "UPI аадырыһа",
   "billing-method-pix": "Pix төлөбүр",
   "billing-field-pix-key": "Pix күлүүһэ",
-  "billing-field-town": "Куорат"
+  "billing-field-town": "Куорат",
+  "billing-method-fi-bank": "Финляндия баанын штрих-куода"
 }

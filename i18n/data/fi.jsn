@@ -3419,5 +3419,6 @@
   "billing-field-vpa": "UPI-osoite",
   "billing-method-pix": "Pix-maksu",
   "billing-field-pix-key": "Pix-avain",
-  "billing-field-town": "Postitoimipaikka"
+  "billing-field-town": "Postitoimipaikka",
+  "billing-method-fi-bank": "Suomalainen pankkiviivakoodi"
 }

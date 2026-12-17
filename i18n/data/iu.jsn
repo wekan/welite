@@ -3419,5 +3419,6 @@
   "billing-field-vpa": "UPI ᑐᑭᓕᐊ",
   "billing-method-pix": "Pix ᐊᑭᓕᐅᕐᓂᖅ",
   "billing-field-pix-key": "Pix ᐃᒪᕐᕆᐅᑎ",
-  "billing-field-town": "ᓄᓇᓕᒃ"
+  "billing-field-town": "ᓄᓇᓕᒃ",
+  "billing-method-fi-bank": "ᐱᓐᓛᓐᑦ ᑮᓇᐅᔭᓕᕆᕝᕕᐊᑕ ᓈᓴᐅᑎᖓ"
 }

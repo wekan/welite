@@ -6,6 +6,8 @@ function TransferQR(const Payload:string):string;
 
 function PaymentQR(const Payload:string):string;
 function PixPayload(const Key,Holder,City,Amount,Id:string):string;
+function FinnishCode(const IBAN,Amount,Reference,Kind:string):string;
+function FinnishImage(const Digits:string):string;
 implementation
 uses UnicodeData,SysUtils,Classes,fpqrcodegen,fpimage,fpwritepng,base64;
 
@@ -49,6 +51,80 @@ begin
       else CRC:=(CRC shl 1) and $FFFF;
   end;
   Result:=Body+IntToHex(CRC,4);
+end;
+
+function EncodePNG(Image:TFPMemoryImage):string;
+var Writer:TFPWriterPNG; Stream:TMemoryStream; Raw:RawByteString;
+begin
+  Writer:=nil; Stream:=nil;
+  try
+    Writer:=TFPWriterPNG.Create;
+    Writer.GrayScale:=True;
+    Writer.WordSized:=False;
+    Stream:=TMemoryStream.Create;
+    Image.SaveToStream(Stream,Writer);
+    SetString(Raw,PAnsiChar(Stream.Memory),Stream.Size);
+    Result:='data:image/png;base64,'+EncodeStringBase64(Raw);
+  finally Stream.Free; Writer.Free; end;
+end;
+
+// Shop orders have no invoice due date. References come from ShopReference.
+function FinnishCode(const IBAN,Amount,Reference,Kind:string):string;
+var Cents,Common:string; I:Integer;
+begin
+  Result:='';
+  if (Length(IBAN)<>18) or (Copy(IBAN,1,2)<>'FI') or (Amount='0.00') or (Reference='') then Exit;
+  for I:=3 to 18 do if not (IBAN[I] in ['0'..'9']) then Exit;
+  Cents:=StringReplace(Amount,'.','',[]);
+  if Length(Cents)>8 then Cents:='00000000';
+  Common:=Copy(IBAN,3,16)+StringOfChar('0',8-Length(Cents))+Cents;
+  if (Copy(Reference,1,2)='RF') and (Length(Reference) in [5..25]) then
+    Result:='5'+Common+Copy(Reference,3,2)+StringOfChar('0',25-Length(Reference))+Copy(Reference,5,21)+'000000'
+  else if (Kind='fi') and (Length(Reference)<=20) then
+    Result:='4'+Common+'000'+StringOfChar('0',20-Length(Reference))+Reference+'000000';
+end;
+
+function FinnishImage(const Digits:string):string;
+// Code 128 C patterns from WeKan paymentCodes.js.
+const Pattern:array[0..106] of string=(
+  '11011001100','11001101100','11001100110','10010011000','10010001100','10001001100','10011001000',
+  '10011000100','10001100100','11001001000','11001000100','11000100100','10110011100','10011011100',
+  '10011001110','10111001100','10011101100','10011100110','11001110010','11001011100','11001001110',
+  '11011100100','11001110100','11101101110','11101001100','11100101100','11100100110','11101100100',
+  '11100110100','11100110010','11011011000','11011000110','11000110110','10100011000','10001011000',
+  '10001000110','10110001000','10001101000','10001100010','11010001000','11000101000','11000100010',
+  '10110111000','10110001110','10001101110','10111011000','10111000110','10001110110','11101110110',
+  '11010001110','11000101110','11011101000','11011100010','11011101110','11101011000','11101000110',
+  '11100010110','11101101000','11101100010','11100011010','11101111010','11001000010','11110001010',
+  '10100110000','10100001100','10010110000','10010000110','10000101100','10000100110','10110010000',
+  '10110000100','10011010000','10011000010','10000110100','10000110010','11000010010','11001010000',
+  '11110111010','11000010100','10001111010','10100111100','10010111100','10010011110','10111100100',
+  '10011110100','10011110010','11110100100','11110010100','11110010010','11011011110','11011110110',
+  '11110110110','10101111000','10100011110','10001011110','10111101000','10111100010','11110101000',
+  '11110100010','10111011110','10111101110','11101011110','11110101110','11010000100','11010010000',
+  '11010011100','1100011101011');
+var Bits:string; I,J,X,Y,Sum:Integer; Image:TFPMemoryImage;
+begin
+  Result:='';
+  if Length(Digits)<>54 then Exit;
+  Bits:='0000000000'+Pattern[105];
+  Sum:=105;
+  for I:=1 to 27 do
+  begin
+    J:=StrToIntDef(Copy(Digits,2*I-1,2),-1);
+    if not (J in [0..99]) then Exit;
+    Bits:=Bits+Pattern[J];
+    Inc(Sum,I*J);
+  end;
+  Bits:=Bits+Pattern[Sum mod 103]+Pattern[106]+'0000000000';
+  Image:=TFPMemoryImage.Create(Length(Bits)*3,204);
+  try
+    for Y:=0 to Image.Height-1 do
+      for X:=0 to Image.Width-1 do
+        if (Y>=30) and (Y<174) and (Bits[X div 3+1]='1') then Image.Colors[X,Y]:=colBlack
+        else Image.Colors[X,Y]:=colWhite;
+    Result:=EncodePNG(Image);
+  finally Image.Free; end;
 end;
 
 function ShopReference(Year,Number:Int64; const Kind:string):string;
@@ -99,7 +175,6 @@ end;
 function PaymentQR(const Payload:string):string;
 const Scale=4; Margin=4;
 var Buf,Code:TBytes; Size,X,Y,N:Integer; Image:TFPMemoryImage;
-    Writer:TFPWriterPNG; Stream:TMemoryStream; Raw:RawByteString;
 begin
   Result:='';
   if (Payload='') or (Length(Payload)>2331) then Exit;
@@ -110,20 +185,13 @@ begin
   N:=QRGetSize(Code);
   Size:=(N+2*Margin)*Scale;
   Image:=TFPMemoryImage.Create(Size,Size);
-  Writer:=nil; Stream:=nil;
   try
-    Writer:=TFPWriterPNG.Create;
-    Writer.GrayScale:=True;
-    Writer.WordSized:=False;
-    Stream:=TMemoryStream.Create;
     for Y:=0 to Size-1 do
       for X:=0 to Size-1 do
         if (X>=Margin*Scale) and (Y>=Margin*Scale) and (X<(N+Margin)*Scale) and (Y<(N+Margin)*Scale)
           and QRGetModule(Code,X div Scale-Margin,Y div Scale-Margin) then Image.Colors[X,Y]:=colBlack
         else Image.Colors[X,Y]:=colWhite;
-    Image.SaveToStream(Stream,Writer);
-    SetString(Raw,PAnsiChar(Stream.Memory),Stream.Size);
-    Result:='data:image/png;base64,'+EncodeStringBase64(Raw);
-  finally Stream.Free; Writer.Free; Image.Free; end;
+    Result:=EncodePNG(Image);
+  finally Image.Free; end;
 end;
 end.

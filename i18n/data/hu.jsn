@@ -3419,5 +3419,6 @@
   "billing-field-vpa": "UPI-cím",
   "billing-method-pix": "Pix-fizetés",
   "billing-field-pix-key": "Pix-kulcs",
-  "billing-field-town": "Település"
+  "billing-field-town": "Település",
+  "billing-method-fi-bank": "Finn banki vonalkód"
 }

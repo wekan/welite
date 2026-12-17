@@ -12482,6 +12482,15 @@ begin
     if not (C in [#9..#13,' ']) then Result:=Result+UpCase(C);
 end;
 
+function FinnishAccount(const Value:string):Boolean;
+var I:Integer; IBAN:string;
+begin
+  IBAN:=ShopBankCode(Value);
+  if (Length(IBAN)<>18) or (Copy(IBAN,1,2)<>'FI') then Exit(False);
+  for I:=3 to 18 do if not (IBAN[I] in ['0'..'9']) then Exit(False);
+  Result:=True;
+end;
+
 function ValidShopSEPA(const Recipient,IBAN,BIC:string):Boolean;
 var I,Remainder:Integer; C:Char;
 begin
@@ -12552,8 +12561,8 @@ begin
 end;
 
 const
-  ShopKinds:array[0..10] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix');
-  ShopLabels:array[0..10] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix');
+  ShopKinds:array[0..11] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank');
+  ShopLabels:array[0..11] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank');
 
 function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
@@ -12601,13 +12610,14 @@ begin
           Details:=Method.Get('details','');
           case Kind of
             'other': Recipient:=Method.Get('label','');
-            'sepa':
+            'sepa','fi-bank':
               begin
                 Details:=ShopBankCode(Method.Get('iban',''));
                 BIC:=ShopBankCode(Method.Get('bic',''));
                 if (Currency<>'EUR') or not ValidShopSEPA(Recipient,Details,BIC) then Break;
                 if BIC<>'' then Details:=Details+#10+BIC;
-                Caption:='SEPA';
+                if Kind='sepa' then Caption:='SEPA'
+                else if not FinnishAccount(Method.Get('iban','')) then Break;
               end;
             'pix':
               begin
@@ -23221,7 +23231,7 @@ end;
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Fields:array[0..10] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey');
+  Fields:array[0..11] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN');
 var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC,City:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
@@ -23243,6 +23253,7 @@ begin
     Toggle:=Field; BIC:=''; City:='';
     ValueKey:='details';
     if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
+    else if ShopKinds[I]='fi-bank' then begin ValueKey:='iban'; Toggle:='fiBank'; end
     else if ShopKinds[I]='link' then ValueKey:='url'
     else if ShopKinds[I]='pix' then begin ValueKey:='key'; Toggle:='pix'; end
     else if ShopKinds[I]='upi' then begin ValueKey:='vpa'; Toggle:='upi'; end
@@ -23260,8 +23271,8 @@ begin
       if Entry.Get('enabled',True) then Break;
     end;
     Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
-    if ShopKinds[I]='sepa' then
-    begin Extra:='sepaName'; ExtraKey:='name'; Caption:='billing-field-name'; end
+    if ValueKey='iban' then
+    begin Extra:=Toggle+'Name'; ExtraKey:='name'; Caption:='billing-field-name'; end
     else if ShopKinds[I]='pix' then
     begin Extra:='pixName'; ExtraKey:='name'; Caption:='billing-field-name'; end
     else if ShopKinds[I]='upi' then
@@ -23292,9 +23303,9 @@ begin
         '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70',IfThen(ValueKey='vpa','99',IfThen(ValueKey='key','25','200')))+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
       if ValueKey='iban' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-iban','IBAN'))+
-          '<input type="text" name="sepaIBAN" dir="ltr" maxlength="42" value="'+HtmlAttr(Details)+'"></label></p>'+
+          '<input type="text" name="' + Field + '" dir="ltr" maxlength="42" value="'+HtmlAttr(Details)+'"></label></p>'+
           '<p><label>'+E(Words.Text('billing-field-bic','BIC'))+
-          '<input type="text" name="sepaBIC" dir="ltr" maxlength="14" value="'+HtmlAttr(BIC)+'"></label></p>'
+          '<input type="text" name="' + Toggle + 'BIC" dir="ltr" maxlength="14" value="'+HtmlAttr(BIC)+'"></label></p>'
       else if ValueKey='url' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-method-link','Payment link'))+
           '<input type="text" name="paymentLink" maxlength="2000" value="'+HtmlAttr(Details)+'"></label></p>'
@@ -23320,7 +23331,7 @@ begin
     if ValueKey='iban' then
     begin
       Details:=ShopBankCode(Request.ContentFields.Values[Field]);
-      BIC:=ShopBankCode(Request.ContentFields.Values['sepaBIC']);
+      BIC:=ShopBankCode(Request.ContentFields.Values[Toggle+'BIC']);
     end
     else if not ReadText(Field,2000,ValueKey='details',Details) then Exit;
     if (ValueKey='payee') and (Details<>'') then
@@ -23340,6 +23351,7 @@ begin
     if (ValueKey='vpa') and (Details<>'') and not ValidShopUPI(Details,ExtraValue) then Exit;
     if (ValueKey='iban') and ((Details<>'') or (BIC<>'')) and
       not ValidShopSEPA(ExtraValue,Details,BIC) then Exit;
+    if (Toggle='fiBank') and (Details<>'') and not FinnishAccount(Details) then Exit;
     if Details='' then
     begin
       if Index>=0 then Methods.Delete(Index);
@@ -23440,6 +23452,23 @@ begin
     ShopOnlinePayments(Words,Methods,Id,Reference,Order);
     if (Order.Amount='0.00') or ((Order.Currency<>'EUR') and (Order.Currency<>'SEK') and (Order.Currency<>'BRL')) then Exit;
     if (Order.Currency='EUR') and (Length(Order.Amount)>12) then Exit;
+    if Order.Currency='EUR' then
+      for I:=0 to Methods.Count-1 do
+      begin
+        if not (Methods.Items[I] is TJSONObject) then Continue;
+        Entry:=Methods.Objects[I];
+        if not Entry.Get('enabled',True) then Continue;
+        Method:=Entry.Get('method',TJSONObject(nil));
+        if (Method=nil) or (Method.Get('type','')<>'fi-bank') then Continue;
+        IBAN:=ShopBankCode(Method.Get('iban',''));
+        if not ValidShopSEPA(Method.Get('name',''),IBAN,ShopBankCode(Method.Get('bic',''))) then Break;
+        Payload:=FinnishCode(IBAN,Order.Amount,Reference,Settings.Get('referenceType','rf'));
+        Image:=FinnishImage(Payload);
+        if Image<>'' then Order.Receipt:=Order.Receipt+'<img class="shop-bank-barcode" style="max-width:100%;height:auto" alt="'+
+          HtmlAttr(Words.Text('billing-method-fi-bank','Finnish bank barcode'))+'" src="'+HtmlAttr(Image)+'">'+
+          '<p dir="ltr" style="overflow-wrap:anywhere">'+E(Payload)+'</p>';
+        Break;
+      end;
     for I:=0 to Methods.Count-1 do
     begin
       if not (Methods.Items[I] is TJSONObject) then Continue;
