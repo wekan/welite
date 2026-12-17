@@ -2361,7 +2361,8 @@ begin
   Add('List',Vars.Values['list']);
   Add('Swimlane',Vars.Values['swimlanename']);
   Rows:=Db.Query('SELECT c.receivedAt,c.startAt,c.dueAt,c.endAt,c.createdAt,c.modifiedAt,c.archivedAt,c.dateLastActivity,'+
-    'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,''''),'+
+    'CASE WHEN c.userId<>'''' THEN '+
+    'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),NULLIF(u.username,''''),''Unknown user'') END,'+
     '(SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name FROM card_labels cl '+
     'JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)), '+
     'c.cardNumber,c.color,CASE c.archived WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,c.sort,c.subtaskSort,'+
@@ -2391,7 +2392,7 @@ const DateNames:array[0..7] of string=('Created','Modified','Archived at','Last 
   ScalarNames:array[0..19] of string=('Archived','Sort','Subtask sort','Last move reason','Recurrence',
     'Flowtime interruptions','Pomodoro phase','Pomodoro completed intervals','Pomodoro work interval (minutes)','Flowtime user','Pomodoro user','Requested by','Assigned by','Card number','Created by',
     'Color','Location','Address','Latitude','Longitude');
-var Rows:TWLRows; I:Integer; DateValue:TDateTime; Millis:Int64;
+var Rows:TWLRows; I:Integer; DateValue:TDateTime; Millis:Int64; LinkedCard:Boolean;
   procedure Add(const LabelText,Value:string);
   begin
     if Value<>'' then Result:=Result+#10+LabelText+': '+Value;
@@ -2405,11 +2406,14 @@ begin
     'json_extract(c.extra_json,''$.lastMoveReason''),json_extract(c.extra_json,''$.recurrenceInterval''),'+
     'json_extract(c.extra_json,''$.flowInterruptions''),json_extract(c.extra_json,''$.pomodoroPhase''),'+
     'json_extract(c.extra_json,''$.pomodoroCount''),json_extract(c.extra_json,''$.pomodoroWorkMinutes''),'+
-    'COALESCE(NULLIF(json_extract(fu.profile_json,''$.fullname''),''''),fu.username),'+
-    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),pu.username),c.requestedBy,c.assignedBy,c.cardNumber,'+
-    'COALESCE(NULLIF(json_extract(creator.profile_json,''$.fullname''),''''),creator.username,c.userId),'+
+    'CASE WHEN json_type(c.extra_json,''$.flowUserId'')=''text'' AND json_extract(c.extra_json,''$.flowUserId'')<>'''' THEN '+
+    'COALESCE(NULLIF(json_extract(fu.profile_json,''$.fullname''),''''),NULLIF(fu.username,''''),''Unknown user'') END,'+
+    'CASE WHEN json_type(c.extra_json,''$.pomodoroUserId'')=''text'' AND json_extract(c.extra_json,''$.pomodoroUserId'')<>'''' THEN '+
+    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),NULLIF(pu.username,''''),''Unknown user'') END,c.requestedBy,c.assignedBy,c.cardNumber,'+
+    'CASE WHEN c.userId<>'''' THEN '+
+    'COALESCE(NULLIF(json_extract(creator.profile_json,''$.fullname''),''''),NULLIF(creator.username,''''),''Unknown user'') END,'+
     'c.color,c.locationName,c.locationAddress,c.locationLatitude,c.locationLongitude,'+
-    '(SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)) FROM cards c JOIN boards b ON b.id=c.boardId '+
+    '(SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)),c.type FROM cards c JOIN boards b ON b.id=c.boardId '+
     'LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id LEFT JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=b.id '+
     'LEFT JOIN users creator ON creator.id=c.userId '+
     'LEFT JOIN users fu ON fu.id=json_extract(c.extra_json,''$.flowUserId'') '+
@@ -2417,6 +2421,7 @@ begin
     'WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+' AND c.deletedAt IS NULL'+
     IfThen(ExtraOnly,'',' AND c.type IN (''cardType-linkedCard'',''cardType-linkedBoard'')')+';');
   if Length(Rows)<>1 then Exit;
+  LinkedCard:=Rows[0][High(Rows[0])]='cardType-linkedCard';
   if not ExtraOnly then
   begin
     Result:='Linked card local details:';
@@ -2433,8 +2438,9 @@ begin
     Add(DateNames[I],FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',DateValue));
   end;
   for I:=0 to High(ScalarNames) do
-    if not ExtraOnly or ((I>=4) and (I<=10)) then Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
-  if not ExtraOnly then
+    if (not ExtraOnly or (I>=4)) and ((I<=10) or (not ExtraOnly and not LinkedCard)) then
+      Add(ScalarNames[I],Rows[0][3+Length(DateNames)+I]);
+  if not ExtraOnly and not LinkedCard then
   begin
     Add('Labels',Rows[0][3+Length(DateNames)+Length(ScalarNames)]);
   end;
