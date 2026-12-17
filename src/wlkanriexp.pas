@@ -6,7 +6,7 @@ interface
 
 uses fpjson;
 
-function KanriExport(Board: TJSONObject; const CreatedAt, ModifiedAt: string): string;
+function KanriExport(Board: TJSONObject; const CreatedAt, ModifiedAt: string; IncludePeople:Boolean): string;
 
 implementation
 
@@ -72,10 +72,10 @@ begin
     Result := FormatDateTime('yyyy-mm-dd"T"hh":"nn":"ss"."zzz"Z"', At);
 end;
 
-function KanriExport(Board: TJSONObject; const CreatedAt, ModifiedAt: string): string;
+function KanriExport(Board: TJSONObject; const CreatedAt, ModifiedAt: string; IncludePeople:Boolean): string;
 var Output, Entry, Card, Checklist, Item, Definition, Tag, Column, SprintNames, ReleaseNames: TJSONObject;
   Columns, Cards, Lists, Checklists, Items, Labels, CardLabels, ColumnCards, Tasks, Tags, GlobalTags, Definitions: TJSONArray;
-  ListIndex, LabelIndex, Used, PlanningLines, ReleaseIds: TStringList;
+  UserNames, ListIndex, LabelIndex, Used, PlanningLines, ReleaseIds: TStringList;
   CardId, ListId, Name, Hex, Due, Edited, Created, Description, Line: string;
   I, J, K, N, Index: Integer;
 
@@ -99,6 +99,7 @@ begin
   Output := TJSONObject.Create(['id', Board.Get('_id', 'wekan-board'), 'title', Name,
     'columns', Columns, 'background', TJSONNull.Create, 'globalTags', GlobalTags,
     'lastEdited', Edited, 'createdAt', Created]);
+  UserNames:=TStringList.Create; UserNames.CaseSensitive:=True;
   ListIndex := TStringList.Create;
   LabelIndex := TStringList.Create;
   Used := TStringList.Create;
@@ -107,6 +108,7 @@ begin
   PlanningLines:=TStringList.Create;
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
+    if IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
     ListIndex.CaseSensitive := True;
     LabelIndex.CaseSensitive := True;
     Used.CaseSensitive := True;
@@ -154,6 +156,7 @@ begin
       Entry := TJSONObject.Create(['id', CardId, 'name', Name, 'description', Description,
         'color', CardColor(Card.Get('color',''))]);
       ColumnCards.Add(Entry);
+      WriteBoardAssignees(Card,Entry,UserNames);
       if Due = '' then Entry.Add('dueDate', TJSONNull.Create) else Entry.Add('dueDate', Due);
       Entry.Add('isDueDateCounterRelative', False);
       Entry.Add('isDueDateCompleted', (Due <> '') and Card.Get('dueComplete', False));
@@ -212,7 +215,7 @@ begin
     PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
     Used.Free;
     LabelIndex.Free;
-    ListIndex.Free;
+    UserNames.Free; ListIndex.Free;
     Output.Free;
   end;
 end;

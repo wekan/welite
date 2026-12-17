@@ -37,11 +37,14 @@ function AzureDevOpsBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject; IncludePeople: Boolean): string;
-function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
+function NullboardExport(Board: TJSONObject; const CreatedAt: string; IncludePeople:Boolean): string;
 
 procedure AddTextPlanning(Lines:TStrings; Card,SprintNames,ReleaseNames:TJSONObject;
   ReleaseIds:TStringList; const Indent:string; Marked:Boolean=True);
 function ExportTextReleaseNames(Board:TJSONObject):TJSONObject;
+
+procedure IndexNames(Output: TStringList; Rows: TJSONArray; const NameKey: string);
+procedure WriteBoardAssignees(Card,Target:TJSONObject; UserNames:TStringList);
 
 implementation
 
@@ -151,8 +154,23 @@ begin
     end;
 end;
 
-procedure IndexNames(Output: TStringList; Rows: TJSONArray; const NameKey: string); forward;
+
 procedure CollectExportPeople(Card:TJSONObject; UserNames,People:TStringList; IncludePeople:Boolean); forward;
+
+procedure WriteBoardAssignees(Card,Target:TJSONObject; UserNames:TStringList);
+var Names:TStringList; Assigned:TJSONArray; Name:string;
+begin
+  if UserNames.Count=0 then Exit;
+  Names:=TStringList.Create;
+  try
+    Names.CaseSensitive:=True;
+    CollectExportPeople(Card,UserNames,Names,True);
+    if Names.Count=0 then Exit;
+    Assigned:=TJSONArray.Create;
+    Target.Add('wekanAssignees',Assigned);
+    for Name in Names do Assigned.Add(Name);
+  finally Names.Free; end;
+end;
 
 function OutlinePeopleAttrs(Card:TJSONObject; UserNames,Assigned:TStringList; IncludePeople:Boolean):string;
 var I:Integer;
@@ -4154,10 +4172,10 @@ begin
   end;
 end;
 
-function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
+function NullboardExport(Board: TJSONObject; const CreatedAt: string; IncludePeople:Boolean): string;
 var Output, List, Card, Check, Item, SprintNames, ReleaseNames: TJSONObject;
   Lists, Cards, Labels, Checklists, Items, Notes, OutputLists, CardLabels, Fallback, Definitions: TJSONArray;
-  ListNotes, LabelNames, PlanningLines, ReleaseIds: TStringList;
+  UserNames, ListNotes, LabelNames, PlanningLines, ReleaseIds: TStringList;
   FoldLines, TrimEdges, TrimEnd: TRegExpr;
   At: TDateTime;
   Id: Int64;
@@ -4184,6 +4202,7 @@ begin
   if Title = '' then Title := 'WeKan board';
   OutputLists := TJSONArray.Create;
   Output := TJSONObject.Create(['format', 20190412, 'id', Id, 'revision', 1, 'title', Title, 'lists', OutputLists]);
+  UserNames:=TStringList.Create; UserNames.CaseSensitive:=True;
   ListNotes := TStringList.Create;
   LabelNames := TStringList.Create;
   FoldLines := TRegExpr.Create('(' + WhiteSpace + ')*[\r\n]+(' + WhiteSpace + ')*');
@@ -4194,6 +4213,7 @@ begin
   PlanningLines:=TStringList.Create;
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
+    if IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
     ListNotes.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
     Lists := Board.Arrays['lists'];
@@ -4258,6 +4278,7 @@ begin
             Break;
           end;
       Notes.Add(TJSONObject.Create(['text', Text, 'raw', Raw, 'min', False]));
+      WriteBoardAssignees(Card,Notes.Objects[Notes.Count-1],UserNames);
     end;
     Result := Output.FormatJSON(AsCompressedJSON) + #10;
   finally
@@ -4266,7 +4287,7 @@ begin
     TrimEdges.Free;
     FoldLines.Free;
     LabelNames.Free;
-    ListNotes.Free;
+    UserNames.Free; ListNotes.Free;
     Output.Free;
   end;
 end;

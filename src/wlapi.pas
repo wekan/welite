@@ -4549,8 +4549,8 @@ begin
     'taskwarrior': Result := TaskwarriorBoard(Payload,Pos(',people,',SelectedFields)>0);
     'orgmode': Result := OrgModeBoard(Payload,Pos(',people,',SelectedFields)>0);
     'leo': Result := LeoBoard(Payload,Pos(',people,',SelectedFields)>0);
-    'nullboard': Result := NullboardExport(Payload, CreatedAt);
-    'kanri': Result := KanriExport(Payload, CreatedAt, ModifiedAt);
+    'nullboard': Result := NullboardExport(Payload, CreatedAt,Pos(',people,',SelectedFields)>0);
+    'kanri': Result := KanriExport(Payload, CreatedAt, ModifiedAt,Pos(',people,',SelectedFields)>0);
     'trello': Result := TrelloExport(Payload);
     'deck': Result := DeckExport(Payload);
     'asana': Result := AsanaExport(Payload);
@@ -11844,7 +11844,25 @@ begin
   except Result.Free; raise; end;
 end;
 
-function KanriImport(const Source: TJSONData): TJSONObject;
+procedure ReadBoardAssignees(Source,Card,Authors:TJSONObject);
+var Entries,Assigned:TJSONArray; I,J:Integer; Person:string;
+begin
+  Entries:=Source.Get('wekanAssignees',TJSONArray(nil));
+  if Entries=nil then Exit;
+  Assigned:=nil;
+  for I:=0 to Entries.Count-1 do
+  begin
+    if not (Entries.Items[I] is TJSONString) then Continue;
+    Person:=ImportAuthorIdentity(Authors,Trim(Entries.Strings[I]));
+    if Person='' then Continue;
+    if Assigned=nil then begin Assigned:=TJSONArray.Create; Card.Add('assignees',Assigned); end;
+    J:=0;
+    while (J<Assigned.Count) and (Assigned.Strings[J]<>Person) do Inc(J);
+    if J=Assigned.Count then Assigned.Add(Person);
+  end;
+end;
+
+function KanriImport(const Source: TJSONData; Authors:TJSONObject=nil): TJSONObject;
 var Input, Board, Column, Entry, Card, Tag, Task: TJSONObject;
   Lists, Cards, Labels, Checks, Items, Tags: TJSONArray;
   Columns, ColumnCards, Data: TJSONData; I,J,K: Integer;
@@ -11879,7 +11897,11 @@ begin
   Result:=TJSONObject.Create;
   try
     Board:=TJSONObject.Create(['title',Input.Get('title','')]); Result.Add('board',Board);
-    Result.Add('importedAuthors',TJSONObject.Create);
+    if Authors=nil then
+    begin
+      Authors:=TJSONObject.Create;
+      Result.Add('importedAuthors',Authors);
+    end;
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
@@ -11904,6 +11926,7 @@ begin
         Card:=TJSONObject.Create(['_id',CardId,'listId',ListId,'title',Entry.Get('name',''),
           'description',Entry.Get('description',''),'sort',J,'dueComplete',Entry.Get('isDueDateCompleted',False)]);
         Cards.Add(Card);
+        ReadBoardAssignees(Entry,Card,Authors);
         Color:=KanriColor(Entry.Get('color','')); if Color<>'' then Card.Add('color',Color);
         if Entry.Get('dueDate','')<>'' then Card.Add('dueAt',Entry.Get('dueDate',''));
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
@@ -11949,7 +11972,7 @@ begin
     for Section in Sections do Board.Add(Section,TJSONArray.Create);
     for I:=0 to Projects.Count-1 do
     begin
-      Converted:=KanriImport(Projects.Items[I]);
+      Converted:=KanriImport(Projects.Items[I],Result.Objects['importedAuthors']);
       try
         Project:=Converted.Objects['board']; Prefix:='project-'+IntToStr(I)+':';
         Lanes.Add(TJSONObject.Create(['_id',Prefix,'title',Project.Get('title',''),'sort',I]));
@@ -13808,6 +13831,7 @@ begin
         if Title='' then Continue;
         Card:=TJSONObject.Create(['_id',Id+':note:'+IntToStr(J),'listId',Id,'title',Title,'description',Description,'sort',J]);
         Cards.Add(Card);
+        ReadBoardAssignees(Note,Card,Result.Objects['importedAuthors']);
         Lines:=Description.Split([#10]); Kept:='';
         for Line in Lines do
           if not ReadTextPlanning(Card,Sprints,Releases,TrimRight(Line),'nullboard',IncludeScrum) then
@@ -21121,6 +21145,30 @@ end;
 procedure ImportBoardMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
 var Projects, Options, FileData, Mapping: TJSONData; Workbook,Part,Doc,SheetMapping,WorkbookPeople,SheetPeople,SelectedPeople:TJSONObject; EffectiveMapping:TJSONData; BatchSql: TStringList; Ids: TJSONArray; Reply: TJSONObject; I,J: Integer;
   Files, Members, Results: TJSONArray; PlanningRows:TJSONData; FileRow, ResultRow: TJSONObject; Filename, Text, Encoded, PeopleMode, Identity: string; PreviewPeople:Boolean;
+  procedure MapBatchPeople;
+  var J:Integer;
+  begin
+    if PeopleMode<>'' then
+    begin
+      SheetPeople:=Doc.Objects['importedAuthors'];
+      for J:=0 to SheetPeople.Count-1 do
+        Identity:=ImportAuthorIdentity(WorkbookPeople,SheetPeople.Names[J]);
+      Doc.Add('importPeopleAsActor',PeopleMode='me');
+      Doc.Add('importPeopleAsPlaceholders',PeopleMode<>'me');
+      Doc.Add('importUniquePlaceholderNames',True);
+      if (PeopleMode='map') and not PreviewPeople then
+      begin
+        SelectedPeople:=TJSONObject.Create;
+        Doc.Add('importPeopleMapping',SelectedPeople);
+        for J:=0 to SheetPeople.Count-1 do
+        begin
+          Identity:=WorkbookPeople.Get(SheetPeople.Names[J],'');
+          FileData:=TJSONObject(Options).Objects['peopleMapping'].Find(Identity);
+          if FileData<>nil then SelectedPeople.Add(SheetPeople.Items[J].AsString,FileData.Clone);
+        end;
+      end;
+    end;
+  end;
   function ReadJira: TJSONObject;
   var Board, Card, Choice:TJSONObject; Cards:TJSONArray; N:Integer;
   begin
@@ -21205,26 +21253,7 @@ begin
               EffectiveMapping:=Mapping;
             Doc:=CsvMappedBoard(Part.Arrays['rows'],EffectiveMapping,Part.Get('title',''),True,Workbook.Get('date1904',False));
             try
-              if PeopleMode<>'' then
-              begin
-                SheetPeople:=Doc.Objects['importedAuthors'];
-                for J:=0 to SheetPeople.Count-1 do
-                  Identity:=ImportAuthorIdentity(WorkbookPeople,SheetPeople.Names[J]);
-                Doc.Add('importPeopleAsActor',PeopleMode='me');
-                Doc.Add('importPeopleAsPlaceholders',PeopleMode<>'me');
-                Doc.Add('importUniquePlaceholderNames',True);
-                if (PeopleMode='map') and not PreviewPeople then
-                begin
-                  SelectedPeople:=TJSONObject.Create;
-                  Doc.Add('importPeopleMapping',SelectedPeople);
-                  for J:=0 to SheetPeople.Count-1 do
-                  begin
-                    Identity:=WorkbookPeople.Get(SheetPeople.Names[J],'');
-                    FileData:=TJSONObject(Options).Objects['peopleMapping'].Find(Identity);
-                    if FileData<>nil then SelectedPeople.Add(SheetPeople.Items[J].AsString,FileData.Clone);
-                  end;
-                end;
-              end;
+              MapBatchPeople;
               if not PreviewPeople then
               begin
                 ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','excel',BatchSql,Ids,False,Doc);
@@ -21503,13 +21532,29 @@ begin
       begin
         if not (Projects is TJSONArray) or (Projects.Count=0) then
         begin SendJson(aResponse,'{"error":"invalid-import-format","reason":"Invalid Kanri backup"}',400); Exit; end;
-        BatchSql:=TStringList.Create; Ids:=TJSONArray.Create;
+        PeopleMode:=TJSONObject(Options).Get('membersMode','');
+        PreviewPeople:=(PeopleMode='map') and TJSONObject(Options).Get('previewPeople',False);
+        if (PeopleMode='map') and not PreviewPeople and
+          not (TJSONObject(Options).Find('peopleMapping') is TJSONObject) then
+        begin SendError(aResponse,400,'Invalid member mapping'); Exit; end;
+        BatchSql:=TStringList.Create; Ids:=TJSONArray.Create; WorkbookPeople:=TJSONObject.Create;
         try
           for I:=0 to Projects.Count-1 do
           begin
-            ImportBoardRequest(aRequest,aResponse,Tenant,Actor,Projects.Items[I].AsJSON,'kanri',BatchSql,Ids);
-            if Ids.Count<>I+1 then Exit;
+            try
+              Doc:=KanriPlanningImport(Projects.Items[I],TJSONObject(Options).Get('scrum',True));
+            except
+              on E:EConvertError do begin SendError(aResponse,400,'Invalid Kanri backup'); Exit; end;
+            end;
+            try
+              MapBatchPeople;
+              if PreviewPeople then Continue;
+              ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','kanri',BatchSql,Ids,False,Doc);
+              if Ids.Count<>I+1 then Exit;
+            finally Doc.Free; end;
           end;
+          if PreviewPeople then
+          begin SendJson(aResponse,'{"result":{"people":'+WorkbookPeople.AsJSON+'}}'); Exit; end;
           if not Tenant.Db.Exec('BEGIN IMMEDIATE; '+BatchSql.Text+'COMMIT;') then
           begin
             Tenant.Db.Exec('ROLLBACK;');
@@ -21521,13 +21566,13 @@ begin
             Reply.Add('boardIds',Ids.Clone);
             SendJson(aResponse,'{"result":'+Reply.AsJSON+'}');
           finally Reply.Free; end;
-        finally Ids.Free; BatchSql.Free; end;
+        finally WorkbookPeople.Free; Ids.Free; BatchSql.Free; end;
         Exit;
       end;
     end;
   end;
   if MatchStr(Args.Items[2].AsString,['todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
-    not (MatchStr(Args.Items[2].AsString,['taskwarrior','orgmode','opml','leo']) and MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map'])) then
+    not (MatchStr(Args.Items[2].AsString,['taskwarrior','orgmode','opml','leo','kanri','nullboard']) and MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map'])) then
   begin
     try
       if Args.Items[2].AsString='taskwarrior' then Doc:=TaskwarriorImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
@@ -21544,7 +21589,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','opml','leo','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','opml','leo','kanri','nullboard','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -21557,6 +21602,8 @@ begin
       else if Args.Items[2].AsString='orgmode' then Doc:=OrgModeImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='taskwarrior' then Doc:=TaskwarriorImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if MatchStr(Args.Items[2].AsString,['opml','leo']) then Doc:=XmlOutlineImport(Args.Items[0],Args.Items[2].AsString='leo',TJSONObject(Args.Items[3]).Get('scrum',True))
+      else if Args.Items[2].AsString='kanri' then Doc:=KanriPlanningImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
+      else if Args.Items[2].AsString='nullboard' then Doc:=NullboardImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='ticktick' then Doc:=TickTickImport(Args.Items[0])
       else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
