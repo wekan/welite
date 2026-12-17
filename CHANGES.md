@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Verified that private-only mode keeps new instance-wide boards private and refuses an existing board’s switch to instance visibility. WeLite now accepts createBoardWithInitialSwimlanes for ordinary boards. [Change](https://github.com/wekan/welite/commit/8eeb6b3c6704f177e54b7d58fd20611b93d73f5a). [Tests](https://github.com/wekan/weddy/commit/b7b87b919a7fdd44bd45087f8b497e32197b8925).
+
 - Registration invitations check each board and custom role before granting access. Non-admins need closed registration, explicit domain invitation permission and a verified address on the configured domain. WeLite stores invitation codes and queues messages together in the shared FerretDB store for the mail worker. Set ROOT_URL for absolute sign-up links. [Change](https://github.com/wekan/welite/commit/dca0355965e1a607b83410b4379a52fac4896020). [Tests](https://github.com/wekan/weddy/commit/4ad885f241caa63c3addc14747f2cce1135fd6a1).
 
 - Fixed two-factor enrollment and replay checks on legacy stores opened with the SQLite CLI. Both backends recognize each other’s cleanup trigger formatting and reject changed deletion conditions. [Change and tests](https://github.com/wekan/welite/commit/087aa299428cf1fb7e66dc63506513c50731f403).
