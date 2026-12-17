@@ -2760,21 +2760,16 @@ var
     end;
 
     function FoldRepeatedRun:Boolean;
-    var I:SizeInt; Delimiter:TAtom;
+    var I:SizeInt;
     begin
       Result:=False;
-      I:=At;
-      while (I<=Length(Pattern)) and (Pattern[I] in ['!',',',':',';','-']) do Inc(I);
       if Atom.Maximum=MaxInt then Exit;
-      OverlapRun:=False;
+      // The ordinary suffix rows supply all viable endpoints. Groups
+      // need separate capture bookkeeping and alternatives their own rows.
+      for I:=At to Length(Pattern) do
+        if Pattern[I] in ['(','|'] then Exit;
       BareRun:=At>Length(Pattern);
-      if not BareRun and (I=Length(Pattern)+1) and (I>At) then
-      begin
-        Delimiter.Kind:='L';
-        Delimiter.Literal:=Ord(Pattern[At]);
-        OverlapRun:=not IsRunDelimiter(Atoms[0],Delimiter);
-      end
-      else if not BareRun and ((I<>Length(Pattern)) or (Pattern[I]<>'$')) then Exit;
+      OverlapRun:=not BareRun and (Copy(Pattern,At,MaxInt)<>'$');
       // Check gaps between feasible counts after matching the scalar run.
       InnerRun:=Atoms[0];
       OuterRun:=Atom;
