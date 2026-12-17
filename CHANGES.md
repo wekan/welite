@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop checkout validates contact details, terms and current prices, creates a private order card and clears the cart. Boards receiving orders stay private. Orders requiring stock deductions remain unavailable. [Change](https://github.com/wekan/welite/commit/44cec01b79ae6d3ea78bb010bc9f71f17006033f). [Shared tests](https://github.com/wekan/weddy/commit/bf4b2116d84cb0b2cec70d648adfc857f5997bb1).
+
 - Shop checkout now shows merchant contacts, payment terms, enabled manual instructions and online payment labels. SEPA instructions appear for euro orders. [Change](https://github.com/wekan/welite/commit/57dbdc07d6249a0295f76c57fad560dc36395ebe). [Shared tests](https://github.com/wekan/weddy/commit/3835eb1d563591a72b40f38148a25195155efa7d).
 
 - Shop administrators can choose a private order list, guest access and terms link. Buyers can review cart totals, issuer name and terms while stock and the order destination remain available. [Change](https://github.com/wekan/welite/commit/f7c7c9bd958f65fbe3c7472c120819f795af5e76). [Shared tests](https://github.com/wekan/weddy/commit/5759bd4d086594958a7b0f8bc0c5aa2766159bbe).
