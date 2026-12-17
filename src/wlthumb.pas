@@ -1052,6 +1052,111 @@ end;
 
 function ReadPFM(Stream: TStream; out Size: TPoint; out Image: TFPMemoryImage): Boolean; forward;
 
+function ReadSGI(Input:TStream; out Size:TPoint; out Pixels:TBytes):Boolean;
+var Data,Row:TBytes;
+  Bpc,Planes,Rows,I,X,Y,Channel,Target,Offset:Integer;
+  Start,Count:Cardinal;
+
+  function BigWord(At:Integer):Integer;
+  begin
+    Result:=Integer(Data[At]) shl 8 or Data[At+1];
+  end;
+
+  function BigCardinal(At:Integer):Cardinal;
+  begin
+    Result:=Cardinal(BigWord(At)) shl 16 or BigWord(At+2);
+  end;
+
+  function Unpack(Pos,Limit:Integer):Boolean;
+  var Code,N,J,Written:Integer;
+  begin
+    Result:=False;
+    Written:=0;
+    while Pos+Bpc<=Limit do
+    begin
+      Code:=Data[Pos+Bpc-1];
+      Inc(Pos,Bpc);
+      N:=Code and 127;
+      if N=0 then Exit((Written=Size.X) and (Pos=Limit));
+      if (Written+N>Size.X) or (Pos+Bpc>Limit) then Exit;
+      if (Code and 128)<>0 then
+      begin
+        if Pos+N*Bpc>Limit then Exit;
+        for J:=0 to N-1 do Row[Written+J]:=Data[Pos+J*Bpc];
+        Inc(Pos,N*Bpc);
+      end
+      else
+      begin
+        FillChar(Row[Written],N,Data[Pos]);
+        Inc(Pos,Bpc);
+      end;
+      Inc(Written,N);
+    end;
+  end;
+
+begin
+  Result:=False;
+  if (Input.Size<512) or (Input.Size>MaxInputBytes) then Exit;
+  SetLength(Data,Input.Size);
+  Input.ReadBuffer(Data[0],Length(Data));
+  if (BigWord(0)<>474) or (Data[2]>1) or (BigCardinal(104)<>0) then Exit;
+  Bpc:=Data[3];
+  Size:=Point(BigWord(6),BigWord(8));
+  Planes:=BigWord(10);
+  if not (Bpc in [1,2]) or (BigWord(4)<1) or (BigWord(4)>3) or
+     not ValidSize(Size) or (Planes<1) or (Planes>4) then Exit;
+  Rows:=Size.Y*Planes;
+  if Data[2]=0 then
+  begin
+    if Length(Data)<>512+Size.X*Rows*Bpc then Exit;
+  end
+  else if Length(Data)<512+8*Rows then Exit;
+  SetLength(Pixels,Size.X*Size.Y*4);
+  FillChar(Pixels[0],Length(Pixels),255);
+  SetLength(Row,Size.X);
+  // SGI stores separate planes, each starting at the bottom of the image.
+  for I:=0 to Rows-1 do
+  begin
+    if Data[2]=1 then
+    begin
+      Start:=BigCardinal(512+4*I);
+      Count:=BigCardinal(512+4*(Rows+I));
+      if (Start<512+8*Rows) or (Start>Length(Data)) or (Count>Length(Data)-Start) then Exit;
+      if not Unpack(Start,Start+Count) then Exit;
+    end
+    else
+    begin
+      Offset:=512+I*Size.X*Bpc;
+      for X:=0 to Size.X-1 do Row[X]:=Data[Offset+X*Bpc];
+    end;
+    Channel:=I div Size.Y;
+    if (Planes=2) and (Channel=1) then Channel:=3;
+    Y:=Size.Y-1-I mod Size.Y;
+    Target:=Y*Size.X*4;
+    for X:=0 to Size.X-1 do
+    begin
+      Pixels[Target+Channel]:=Row[X];
+      if (Planes<=2) and (Channel=0) then
+      begin
+        Pixels[Target+1]:=Row[X];
+        Pixels[Target+2]:=Row[X];
+      end;
+      Inc(Target,4);
+    end;
+  end;
+  Result:=True;
+end;
+
+function IsSGI(const MediaType:string):Boolean;
+begin
+  Result:=(MediaType='image/sgi') or (MediaType='image/x-sgi') or (MediaType='image/rgb');
+end;
+
+function SGIExtension(const Ext:string):Boolean;
+begin
+  Result:=(Ext='.sgi') or (Ext='.rgb') or (Ext='.rgba') or (Ext='.bw');
+end;
+
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType, StoredPath: string): string;
 var MediaType, Ext: string; Position: Int64; Stride, Depth, Format, MapLength: Cardinal; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
 begin
@@ -1059,7 +1164,7 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
-  if not IsSunRasterExtension(Ext) and (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
+  if not SGIExtension(Ext) and not IsSunRasterExtension(Ext) and (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
     (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.cur') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
     (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') and
     (Ext <> '.pfm') and (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg') and (Ext <> '.jpe') and (Ext <> '.jfif')
@@ -1166,6 +1271,10 @@ begin
     begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadPCX(Input, Size, Pixels) then
         Result := 'image/vnd.zbrush.pcx';
+    end
+    else if SGIExtension(Ext) then
+    begin
+      if ReadSGI(Input,Size,Pixels) then Result:='image/sgi';
     end
     else if IsSunRasterExtension(Ext) then
     begin
@@ -1291,7 +1400,7 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsSunRaster(MediaType) or IsFarbfeld(MediaType) or IsXBM(MediaType) or IsWBMP(MediaType) or IsPAM(MediaType) or IsPFM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
+    IsSGI(MediaType) or IsSunRaster(MediaType) or IsFarbfeld(MediaType) or IsXBM(MediaType) or IsWBMP(MediaType) or IsPAM(MediaType) or IsPFM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
     {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -1943,6 +2052,10 @@ begin
       else if IsIcon(MediaType) then
       begin
         if not ReadIcon(Input, Size, Source, Pixels) then Exit;
+      end
+      else if IsSGI(MediaType) then
+      begin
+        if not ReadSGI(Input,Size,Pixels) then Exit;
       end
       else if IsSunRaster(MediaType) then
       begin
