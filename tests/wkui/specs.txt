@@ -241,6 +241,7 @@ import-export-format-audit.e2e.js: csv: empty imports fail without creating a bo
 import-export-format-audit.e2e.js: markdown: empty imports fail without creating a board
 import-export-format-audit.e2e.js: excel: empty imports fail without creating a board
 instance-board-visibility.e2e.js: the owner can make a board visible to signed-in users
+instance-board-visibility.e2e.js: "private boards only" refuses an instance-wide board too
 invite-member-email-case.e2e.js: negative: a similar but different address is not taken for the colleague
 issue-6793-comments-follow-card-move.e2e.js
 keyboard-nonlatin-once.e2e.js: a shortcut runs once for the d key on a Latin, a Farsi and a Cyrillic layout

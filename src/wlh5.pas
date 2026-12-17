@@ -19263,6 +19263,24 @@ begin
     finally Args.Free; end;
     Exit;
   end;
+  if Name='createBoardWithInitialSwimlanes' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<>1) or not (Args.Items[0] is TJSONObject) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+      Selector:=TJSONObject(Args.Items[0]);
+      CardTitle:=Selector.Get('title','');
+      if (Selector.Get('type','board')<>'board') or (Length(CardTitle)>1000) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+      Code:=CreateViewBoardWithLists(T,S.UserId,CardTitle,'Default',[],Id,Error,
+        Selector.Get('permission','private'),Selector.Find('swimlanes'));
+      if Code=200 then SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}')
+      else SendJsonAnswer(Response,Code,'{"error":"creation-failed","reason":"'+StringToJSONString(Error)+'"}');
+    finally Args.Free; end;
+    Exit;
+  end;
   if Name='copySwimlane' then
   begin
     Args:=nil;
