@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync supports manual Google Tasks imports. Configure `setListSyncSource` with type `googletasks`, an access token and a single list ID as `projectKey`. Select `title` and optionally `description`, `dueDate` and `subtasks`. Preview checks the list ID and pagination before import. [Change](https://github.com/wekan/welite/commit/5ea1a9299893687c7af7a2cd93462ce863da608b). [UI tests](https://github.com/wekan/weddy/commit/68d7103d3c9bb3c5429e7a0b64dbad2b24f0d64c).
+
 - todo.txt exports parent links and typed dependencies independently using file-local numbers. Import restores links after task lines are reordered and skips missing targets, self-links and circular parent chains. [Change](https://github.com/wekan/welite/commit/9b395cc40ca42afad8a3146f960c43b824f43606). [UI tests](https://github.com/wekan/weddy/commit/f9cb7f0e068581adde4fbd16c22a5cee5a92985f).
 
 - Selecting comments in todo.txt export preserves multiline comments and replies using card-local numbers. Select People to map authors on import and Dates to retain timestamps. [Change](https://github.com/wekan/welite/commit/299602646889400b92cb542419d57096d81ef160). [UI tests](https://github.com/wekan/weddy/commit/cc70707279cdbb36240417e92bcbc11ef103aa10).
