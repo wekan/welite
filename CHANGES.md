@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Taskwarrior imports accept one name in the custom assigned text attribute. Map names to existing users, keep inactive placeholders or assign all named tasks to yourself. Blank values leave tasks unassigned. [Change](https://github.com/wekan/welite/commit/ab900e594a301506d735962db803f7941ef76c5f). [UI tests](https://github.com/wekan/weddy/commit/953b4103b3cb0fcbb39c8c05925a2a54f25b33ab).
+
 - History shows the previous and new sort values when a card changes order within the same list and swimlane. It keeps the move reason and omits the comparison for missing, nonnumeric or unchanged values. [Change](https://github.com/wekan/welite/commit/e465c345c6938f08af4df8a0d1a1609a1a181618). [UI tests](https://github.com/wekan/weddy/commit/98aa3d460946d28104d0860b81fb673a04317a81).
 
 - History distinguishes incomplete edits from additions and removals for checklist assignments, checklist moves, item moves, card covers and board backgrounds. It skips unrelated snapshot fields when looking up names. [Change](https://github.com/wekan/welite/commit/8eae2ddbb28adc140cf7af96c36b131502cecc32). [UI tests](https://github.com/wekan/weddy/commit/45b4fbee3244729d1fbf1d7d10ce228dceffa90e).
