@@ -10,10 +10,10 @@ function AsanaExport(Board:TJSONObject):string;
 
 implementation
 
-uses RegExpr;
+uses RegExpr, wloutlineexp;
 
 function AsanaExport(Board:TJSONObject):string;
-var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Field, Options:TJSONObject;
+var SprintNames, Plan, Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Field, Options:TJSONObject;
   Tasks, Cards, Tags, Subtasks, Stories, Fields, Items, Comments, Blockers:TJSONArray;
   Values, Value:TJSONData;
   ClosedList:TRegExpr;
@@ -181,8 +181,10 @@ begin
   Index:=TJSONObject.Create;
   Sections:=TJSONObject.Create; People:=TJSONObject.Create;
   Labels:=TJSONObject.Create; Definitions:=TJSONObject.Create;
+  SprintNames:=nil;
   ClosedList:=TRegExpr.Create('(?i)done|closed|complete|archiv|finished');
   try
+    SprintNames:=ExportSprintNames(Board);
     IndexRows('lists',Sections); IndexRows('users',People);
     IndexRows('labels',Labels); IndexRows('customFields',Definitions);
     Cards:=Board.Arrays['cards']; Items:=Board.Arrays['checklistItems']; Comments:=Board.Arrays['comments'];
@@ -196,6 +198,13 @@ begin
         'completed',Card.Get('_asanaCompleted',Card.Get('dueComplete',ClosedList.Exec(Section))),'memberships',TJSONArray.Create([
           TJSONObject.Create(['section',TJSONObject.Create(['gid',Card.Get('listId',''),'name',Section])])]),'tags',Tags]);
       Tasks.Add(Task);
+      Plan:=Card.Get('scrum',TJSONObject(nil));
+      if Plan<>nil then
+      begin
+        Key:=Plan.Get('sprintId','');
+        Name:=SprintNames.Get(Key,'');
+        if Name<>'' then Task.Add('wekan_sprint',TJSONObject.Create(['gid',Key,'name',Name]));
+      end;
       Index.Add(Id,Tasks.Count-1);
       if Task.Get('completed',False) then CopyText('endAt','completed_at');
       CopyText('dueAt','due_on'); CopyText('startAt','start_on'); CopyText('createdAt','created_at');
@@ -293,7 +302,7 @@ begin
     AddMilestones;
     Result:=Document.AsJSON;
   finally
-    ClosedList.Free; Definitions.Free; Labels.Free; People.Free; Sections.Free; Index.Free; Document.Free;
+    SprintNames.Free; ClosedList.Free; Definitions.Free; Labels.Free; People.Free; Sections.Free; Index.Free; Document.Free;
   end;
 end;
 

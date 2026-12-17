@@ -7905,7 +7905,7 @@ end;
 function AsanaImport(const Source: TJSONData; IncludeScrum:Boolean=True): TJSONObject;
 var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Dependencies: TJSONArray;
-  Transfer, Release, TaskIndex, Assignments, ReverseDependencies: TJSONObject;
+  SprintIndex, Transfer, Release, TaskIndex, Assignments, ReverseDependencies: TJSONObject;
   Releases, PlanningCards, DependentTasks: TJSONArray;
   Tasks, Data, Value, Child: TJSONData; Minutes:Double; I,J: Integer; Id, ListId, Title, Name, CheckId, FieldId, Kind: string;
   StartText, EndText, Description, SourceUrl, PlanningLosses: string; StartDate, EndDate: TDateTime; Decimal: TFormatSettings;
@@ -8019,11 +8019,13 @@ begin
   if not (Tasks is TJSONArray) then raise EConvertError.Create('Invalid Asana task export');
   Result:=TJSONObject.Create;
   TaskIndex:=nil;
+  SprintIndex:=nil;
   Assignments:=nil;
   ReverseDependencies:=nil;
   try
   try
     TaskIndex:=TJSONObject.Create;
+    SprintIndex:=TJSONObject.Create;
     Assignments:=TJSONObject.Create;
     ReverseDependencies:=TJSONObject.Create;
     Board:=TJSONObject.Create; Result.Add('board',Board);
@@ -8253,19 +8255,38 @@ begin
         for J:=0 to DependentTasks.Count-1 do AssignRelease(DependentTasks.Strings[J],Id);
       end;
     end;
+    if IncludeScrum then for I:=0 to Tasks.Count-1 do
+    begin
+      Task:=TJSONObject(Tasks.Items[I]);
+      Id:=Task.Get('gid','');
+      Entry:=ChildObject(Task,'wekan_sprint');
+      if (Entry=nil) or Task.Get('wekan_release_only',False) or (TaskIndex.Get(Id,-1)<>I) then Continue;
+      FieldId:=Entry.Get('gid','');
+      Name:=Copy(Trim(Entry.Get('name','')),1,200);
+      if (FieldId='') or (Length(FieldId)>200) or (Name='') then Continue;
+      if SprintIndex.Find(FieldId)=nil then
+      begin
+        SprintIndex.Add(FieldId,True);
+        Transfer.Arrays['sprints'].Add(TJSONObject.Create(['_id',FieldId,'name',Name,'state','planned',
+          'provenance',TJSONObject.Create(['system','asana','recordId',FieldId])]));
+      end;
+      if Assignments.Find(Id)=nil then Assignments.Add(Id,TJSONObject.Create);
+      Assignments.Objects[Id].Add('sprintId',FieldId);
+    end;
     for I:=0 to Assignments.Count-1 do
     begin
       OrderReleases(Assignments.Names[I],TJSONObject(Assignments.Items[I]));
       PlanningCards.Add(TJSONObject.Create(['_id',Assignments.Names[I],
         'scrum',Assignments.Items[I].Clone]));
     end;
-    if Releases.Count=0 then Board.Delete('scrumTransfer');
+    if (Releases.Count=0) and (SprintIndex.Count=0) then Board.Delete('scrumTransfer');
     if Title='' then Title:='Asana tasks';
     Board.Add('title',Title);
     if PlanningLosses<>'' then Result.Add('importLosses',Trim(PlanningLosses));
   except Result.Free; raise; end;
   finally
     ReverseDependencies.Free;
+    SprintIndex.Free;
     Assignments.Free;
     TaskIndex.Free;
   end;
