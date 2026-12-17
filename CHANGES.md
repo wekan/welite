@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields preserve branch order when a wide lazy repeat has one lazy optional capture around alternatives of different fixed lengths and the repeat limit cannot bind. Tests cover reversed branch order, shared prefixes and missing suffixes. [Change](https://github.com/wekan/welite/commit/54b0b5341e0969b72d52030782ecd6d0995da256). [Tests](https://github.com/wekan/weddy/commit/a12a9b55a92389fca945f26e904952d1c33a4557).
+
 - String Template fields can capture runs ending in a delimiter fully inside the character class when the next branch and required suffix begin outside that class. Tests cover early delimiter occurrences, global resets and missing required digits. [Change](https://github.com/wekan/welite/commit/2efe0fc1b0de2b575c2b7076a04904c4cbd4941f). [Tests](https://github.com/wekan/weddy/commit/359e3787a8b4991b3779b50ce4c20436777356b2).
 
 - String Template fields exclude a matching prefix of a literal delimiter from a repeated character class capture when a later delimiter character falls outside the class. Shared tests cover Unicode, numbered captures, global replacements and missing required digits. [Change](https://github.com/wekan/welite/commit/047ebfe1403aac366b4674d3499a141e1346449f). [Tests](https://github.com/wekan/weddy/commit/785ca9f59906d2491055567f962514942e02b750).
