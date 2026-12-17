@@ -14377,7 +14377,7 @@ var Files,Issues,Lists,Lanes,Cards,Labels,Definitions,Fields,Tags,People,Comment
   function IsListField(const Key:string):Boolean;
   begin
     case Key of
-      'assignees','subscribers','labels','cycles','modules','links','relations','comments': Exit(True);
+      'assignees','subscribers','labels','cycles','modules','releases','links','relations','comments': Exit(True);
     end;
     Result:=False;
   end;
@@ -14445,7 +14445,7 @@ var Files,Issues,Lists,Lanes,Cards,Labels,Definitions,Fields,Tags,People,Comment
           Continue;
         end;
         Data:=nil;
-        if Workbook and MatchStr(Key,['assignees','subscribers','labels','cycles','modules']) then
+        if Workbook and MatchStr(Key,['assignees','subscribers','labels','cycles','modules','releases']) then
         begin
           Data:=TJSONArray.Create;
           for Person in Text.Split([', ']) do
@@ -14654,6 +14654,14 @@ begin
           if IncludeScrum and (Name<>'') then
             ReadTextPlanning(Card,Sprints,Releases,'Sprint: '+Name+' <!-- wekan:sprint -->','plane',True);
         end;
+        Links:=ListOf(Issue,'releases');
+        if IncludeScrum and (Links<>nil) then
+          for J:=0 to Links.Count-1 do
+          begin
+            Name:=ItemName(Links.Items[J]);
+            if Name<>'' then
+              ReadTextPlanning(Card,Sprints,Releases,'Release: '+Name+' <!-- wekan:release -->','plane',True);
+          end;
         Value:=JoinNames(ListOf(Issue,'modules')); if Value<>'' then AddField('Module','text',TJSONString.Create(Value));
         ReadPeople(ListOf(Issue,'assignees'),'assignees');
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
