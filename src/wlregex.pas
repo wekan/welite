@@ -2946,6 +2946,107 @@ var
         Result:=True;
       end;
 
+      // Count intervals are exact only when the possible counts touch.
+      // Store counts plus one so zero means unreachable. Build the rows
+      // backwards and follow quantifier order only for selected matches.
+      function CountIntervals:Boolean;
+      type TSpan=record Low,High:SizeInt; end;
+      var Rows:array of array of TSpan;
+          Runs:TPositions;
+          P,K,C,Start,Posn,Chosen,Used,Remaining,Previous,Budget:SizeInt;
+          Span,R:TSpan;
+          CanStop:Boolean;
+      begin
+        Result:=False;
+        Budget:=LiteralWork;
+        if LastPosition>Budget div (BlockSize+1) then Exit;
+        SetLength(Rows,BlockSize+1,LastPosition+1);
+        SetLength(Runs,BlockSize);
+        for P:=LastPosition downto 1 do
+        begin
+          for K:=BlockSize-1 downto 0 do
+          begin
+            if (P<LastPosition) and MatchesAtom(Atoms[K],P) then Inc(Runs[K])
+            else Runs[K]:=0;
+            Span.Low:=0;
+            Span.High:=0;
+            for C:=P+Atoms[K].Minimum to P+Min(Runs[K],Atoms[K].Maximum) do
+            begin
+              Dec(Budget);
+              if Budget<0 then Exit;
+              R:=Rows[K+1][C];
+              if R.High=0 then Continue;
+              if Span.High=0 then Span:=R
+              else
+              begin
+                if (R.Low>Span.High+1) or (Span.Low>R.High+1) then Exit;
+                Span.Low:=Min(Span.Low,R.Low);
+                Span.High:=Max(Span.High,R.High);
+              end;
+            end;
+            Rows[K][P]:=Span;
+          end;
+          if Span.High>0 then
+          begin
+            Rows[BlockSize][P].Low:=Span.Low+1;
+            Rows[BlockSize][P].High:=Span.High+1;
+          end;
+          if FollowingEnds[P]<>0 then
+          begin
+            if Rows[BlockSize][P].Low>2 then Exit;
+            Rows[BlockSize][P].Low:=1;
+            Rows[BlockSize][P].High:=Max(1,Rows[BlockSize][P].High);
+          end;
+        end;
+        Start:=1;
+        while Start<=LastPosition do
+        begin
+          R:=Rows[BlockSize][Start];
+          if (Offsets[Start]<SearchByte) or (R.High<=BlockRepeat.Minimum) or (R.Low>Limit+1) then
+          begin
+            Inc(Start);
+            Continue;
+          end;
+          Posn:=Start;
+          Previous:=Start;
+          Used:=0;
+          while True do
+          begin
+            CanStop:=(Used>=BlockRepeat.Minimum) and (FollowingEnds[Posn]<>0);
+            R:=Rows[0][Posn];
+            Remaining:=Limit-Used;
+            if CanStop and (BlockRepeat.Lazy or (Remaining=0) or (R.High=0) or (R.Low>Remaining)) then Break;
+            if Remaining<=0 then Exit;
+            Previous:=Posn;
+            for K:=0 to BlockSize-1 do
+            begin
+              Chosen:=0;
+              for C:=Posn to Min(LastPosition,Posn+Atoms[K].Maximum) do
+              begin
+                Dec(Budget);
+                if Budget<0 then Exit;
+                if (C>Posn) and not MatchesAtom(Atoms[K],C-1) then Break;
+                R:=Rows[K+1][C];
+                if (C-Posn>=Atoms[K].Minimum) and (R.High>0) and
+                   (R.High>=BlockRepeat.Minimum-Used) and (R.Low<=Remaining) then
+                begin
+                  Chosen:=C;
+                  if Atoms[K].Lazy then Break;
+                end;
+              end;
+              if Chosen=0 then Exit;
+              Posn:=Chosen;
+            end;
+            Inc(Used);
+          end;
+          NextLast[Start]:=Previous;
+          NextEnd[Start]:=Posn;
+          Start:=Max(Start+1,FollowingEnds[Posn]);
+        end;
+        LiteralWork:=Budget;
+        Result:=True;
+      end;
+
       // Leave Steps[BlockSize][P] unset until a consuming iteration
       // or the suffix succeeds. This excludes empty optional iterations.
       function OptionalBlocks:Boolean;
@@ -3049,7 +3150,17 @@ var
       SetLength(ThisEnd,LastPosition+1);
       SetLength(Allowed,LastPosition+1);
       N:=Limit;
-      if Bounded and (Limit>BlockRepeat.Minimum) and
+      if Bounded and (Width>0) and (Atoms[BlockSize-1].Minimum>0) and
+         (Limit>LiteralWork div LastPosition div (BlockSize+1)) then
+      begin
+        if CountIntervals then N:=-1
+        else
+        begin
+          FillChar(NextLast[0],Length(NextLast)*SizeOf(SizeInt),0);
+          FillChar(NextEnd[0],Length(NextEnd)*SizeOf(SizeInt),0);
+        end;
+      end;
+      if (N>=0) and Bounded and (Limit>BlockRepeat.Minimum) and
          (((Width>0) and (Limit=(LastPosition-1) div Width)) or
           ((Width=0) and (Limit-BlockRepeat.Minimum>=LastPosition-1))) and
          (Limit>LiteralWork div LastPosition div (BlockSize+1)) then
