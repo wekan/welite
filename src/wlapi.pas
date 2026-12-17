@@ -4518,7 +4518,7 @@ begin
     (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'), False, MatchStr(Format,['jira','openproject']));
   case Format of
     'mbox','enex': Result := NoteBoard(Payload,Format='enex',IncludeArchived);
-    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0);
+    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0,Pos(',description,',SelectedFields)>0);
     'todoist': Result := TodoistBoard(Payload);
     'meistertask': Result := MeisterTaskBoard(Payload);
     'linear': Result := LinearBoard(Payload,IncludeArchived,(Fields='') or (Pos(',dates,',SelectedFields)>0));
@@ -17317,7 +17317,8 @@ begin
           end;
           P:=Pos(':',Word);
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
-          if (Key='wekan-field') and (Pos('%3A',Value)>0) and (Pos(':',Value)=0) then
+          if (Value<>'') and (Pos(':',Value)=0) and ((Key='wekan-description') or
+             ((Key='wekan-field') and (Pos('%3A',Value)>0))) then
           begin
             Value:=StringReplace(Value,'%0D',#13,[rfReplaceAll]);
             Value:=StringReplace(Value,'%0A',#10,[rfReplaceAll]);

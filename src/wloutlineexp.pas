@@ -35,7 +35,7 @@ function NotionBoard(Board:TJSONObject):string;
 function MicrosoftListsBoard(Board:TJSONObject):string;
 function AzureDevOpsBoard(Board:TJSONObject):string;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription: Boolean): string;
 function OrgModeBoard(Board: TJSONObject; IncludePeople: Boolean): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string; IncludePeople:Boolean): string;
 
@@ -3817,7 +3817,7 @@ begin
   end;
 end;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription: Boolean): string;
 var UserNames, Assigned, Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: TStringList;
   Spaces, ClosedList: TRegExpr;
   Cards, CardLabels, Definitions, Releases, AssignedReleases: TJSONArray;
@@ -3837,6 +3837,19 @@ var UserNames, Assigned, Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: 
   function Respace(const Value: string): string;
   begin
     Result := StringReplace(Trim(Spaces.Replace(Value, ' ')), ' ', '_', [rfReplaceAll]);
+  end;
+
+  function NoteValue(const Value: string): string;
+  begin
+    Result := Value;
+    Result := StringReplace(Result, '%', '%25', [rfReplaceAll]);
+    Result := StringReplace(Result, '_', '%5F', [rfReplaceAll]);
+    Result := StringReplace(Result, ':', '%3A', [rfReplaceAll]);
+    Result := StringReplace(Result, ' ', '%20', [rfReplaceAll]);
+    Result := StringReplace(Result, #9, '%09', [rfReplaceAll]);
+    Result := StringReplace(Result, #13, '%0D', [rfReplaceAll]);
+    Result := StringReplace(Result, #10, '%0A', [rfReplaceAll]);
+    Result := Respace(Result);
   end;
 
   function MetadataValue(const Value:string):string;
@@ -3907,14 +3920,7 @@ begin
             if (Fields.Names[J] = 'Priority') and (Length(FieldPriority) = 1) and
               (FieldPriority[1] in ['A'..'Z']) then Continue;
             Tag := Fields.Names[J] + ': ' + Fields.Items[J].AsString;
-            Tag := StringReplace(Tag, '%', '%25', [rfReplaceAll]);
-            Tag := StringReplace(Tag, '_', '%5F', [rfReplaceAll]);
-            Tag := StringReplace(Tag, ':', '%3A', [rfReplaceAll]);
-            Tag := StringReplace(Tag, ' ', '%20', [rfReplaceAll]);
-            Tag := StringReplace(Tag, #9, '%09', [rfReplaceAll]);
-            Tag := StringReplace(Tag, #13, '%0D', [rfReplaceAll]);
-            Tag := StringReplace(Tag, #10, '%0A', [rfReplaceAll]);
-            Tags.Add('wekan-field:' + Respace(Tag));
+            Tags.Add('wekan-field:' + NoteValue(Tag));
           end;
         finally Fields.Free; end;
       end;
@@ -3931,6 +3937,8 @@ begin
       Title := Trim(Spaces.Replace(Card.Get('title', ''), ' '));
       if Title = '' then Title := 'Untitled';
       Words.Add(Title);
+      if IncludeDescription and (Card.Get('description', '') <> '') then
+        Words.Add('wekan-description:' + NoteValue(Card.Get('description', '')));
       Words.AddStrings(Tags);
       if Done and (Priority <> '') then Words.Add('pri:' + Priority);
       if Due <> '' then Words.Add('due:' + Due);
