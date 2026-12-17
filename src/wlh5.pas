@@ -12515,6 +12515,43 @@ begin
     IBAN+#10'EUR999999999.99'#10#10#10)+32<=331);
 end;
 
+const
+  SwissKeys:array[0..6] of string=('iban','name','street','building','postcode','town','country');
+  SwissInputs:array[0..6] of string=('swissIBAN','swissName','swissStreet','swissBuilding','swissPostcode','swissTown','swissCountry');
+  SwissLabels:array[0..6] of string=('billing-field-iban','billing-field-name','billing-field-street','billing-field-building',
+    'billing-field-postcode','billing-field-town','billing-country');
+  SwissLimits:array[0..6] of Integer=(42,70,70,16,16,35,2);
+
+function SwissPayment(Method:TJSONObject; const Currency,Amount,Reference,Id:string):string;
+const NL=#13#10;
+var IBAN,Value,Body:string; I,J:Integer; Wide:UnicodeString;
+begin
+  Result:='';
+  if ((Currency<>'CHF') and (Currency<>'EUR')) or (Amount='0.00') or (Length(Amount)>12) then Exit;
+  IBAN:=ShopBankCode(Method.Get('iban',''));
+  if (Length(IBAN)<>21) or ((Copy(IBAN,1,2)<>'CH') and (Copy(IBAN,1,2)<>'LI')) or
+    not ValidShopSEPA(Method.Get('name',''),IBAN,'') then Exit;
+  for I:=5 to 9 do if not (IBAN[I] in ['0'..'9']) then Exit;
+  // QR-IBANs require a QRR reference that Shop does not issue.
+  if (Copy(IBAN,5,5)>='30000') and (Copy(IBAN,5,5)<='31999') then Exit;
+  Body:='SPC'+NL+'0200'+NL+'1'+NL+IBAN+NL+'S';
+  for I:=1 to High(SwissKeys) do
+  begin
+    Value:=Trim(Method.Get(SwissKeys[I],''));
+    Wide:=UTF8Decode(Value);
+    if ((Value='') and not (I in [2,3])) or (Length(Wide)>SwissLimits[I]) then Exit;
+    for J:=1 to Length(Wide) do if Ord(Wide[J]) in [0..31,127..159] then Exit;
+    if (I=6) and ((Length(Value)<>2) or not (Value[1] in ['A'..'Z']) or not (Value[2] in ['A'..'Z'])) then Exit;
+    Body:=Body+NL+Value;
+  end;
+  for I:=1 to 7 do Body:=Body+NL;
+  Body:=Body+NL+Amount+NL+Currency;
+  for I:=1 to 7 do Body:=Body+NL;
+  if StartsStr('RF',Reference) then Body:=Body+NL+'SCOR'+NL+Reference
+  else Body:=Body+NL+'NON'+NL;
+  Result:=Body+NL+Id+NL+'EPD'+NL;
+end;
+
 function ValidShopUPI(const Address,Holder:string):Boolean;
 const Letters=['a'..'z','A'..'Z'];
 var AtPos,I:Integer; Wide:UnicodeString;
@@ -12561,8 +12598,8 @@ begin
 end;
 
 const
-  ShopKinds:array[0..11] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank');
-  ShopLabels:array[0..11] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank');
+  ShopKinds:array[0..12] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank','swiss-qr');
+  ShopLabels:array[0..12] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank','billing-method-swiss-qr');
 
 function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
@@ -12610,6 +12647,11 @@ begin
           Details:=Method.Get('details','');
           case Kind of
             'other': Recipient:=Method.Get('label','');
+            'swiss-qr':
+              begin
+                if SwissPayment(Method,Currency,'1.00','','')='' then Break;
+                Details:=ShopBankCode(Method.Get('iban',''));
+              end;
             'sepa','fi-bank':
               begin
                 Details:=ShopBankCode(Method.Get('iban',''));
@@ -23231,7 +23273,7 @@ end;
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Fields:array[0..11] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN');
+  Fields:array[0..12] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN','swissIBAN');
 var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC,City:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
@@ -23252,7 +23294,8 @@ begin
     Field:=Fields[I];
     Toggle:=Field; BIC:=''; City:='';
     ValueKey:='details';
-    if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
+    if ShopKinds[I]='swiss-qr' then begin ValueKey:='iban'; Toggle:='swiss'; end
+    else if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
     else if ShopKinds[I]='fi-bank' then begin ValueKey:='iban'; Toggle:='fiBank'; end
     else if ShopKinds[I]='link' then ValueKey:='url'
     else if ShopKinds[I]='pix' then begin ValueKey:='key'; Toggle:='pix'; end
@@ -23271,7 +23314,7 @@ begin
       if Entry.Get('enabled',True) then Break;
     end;
     Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
-    if ValueKey='iban' then
+    if (ValueKey='iban') and (Toggle<>'swiss') then
     begin Extra:=Toggle+'Name'; ExtraKey:='name'; Caption:='billing-field-name'; end
     else if ShopKinds[I]='pix' then
     begin Extra:='pixName'; ExtraKey:='name'; Caption:='billing-field-name'; end
@@ -23301,7 +23344,18 @@ begin
         E(Words.Text('active','Active'))+'</label>';
       if Extra<>'' then Body:=Body+'<p><label>'+E(Words.Text(Caption,Caption))+
         '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70',IfThen(ValueKey='vpa','99',IfThen(ValueKey='key','25','200')))+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
-      if ValueKey='iban' then
+      if Toggle='swiss' then
+      begin
+        for J:=0 to High(SwissKeys) do
+        begin
+          Details:='';
+          if Index>=0 then Details:=Method.Get(SwissKeys[J],'');
+          Body:=Body+'<p><label>'+E(Words.Text(SwissLabels[J],SwissLabels[J]))+
+            '<input type="text" name="'+SwissInputs[J]+'" maxlength="'+IntToStr(SwissLimits[J])+
+            '" value="'+HtmlAttr(Details)+'"></label></p>';
+        end;
+      end
+      else if ValueKey='iban' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-iban','IBAN'))+
           '<input type="text" name="' + Field + '" dir="ltr" maxlength="42" value="'+HtmlAttr(Details)+'"></label></p>'+
           '<p><label>'+E(Words.Text('billing-field-bic','BIC'))+
@@ -23326,6 +23380,35 @@ begin
       else Body:=Body+'<p><label>'+E(Words.Text('billing-field-details','Instructions'))+
         '<textarea name="'+Field+'" maxlength="2000" rows="4">'+E(Details)+'</textarea></label></p>';
       Body:=Body+'</fieldset>';
+      Continue;
+    end;
+    if Toggle='swiss' then
+    begin
+      if Index<0 then
+      begin
+        Entry:=TJSONObject.Create(['id',NewId]);
+        Methods.Add(Entry);
+        Method:=TJSONObject.Create(['type','swiss-qr']);
+        Entry.Add('method',Method);
+        Index:=Methods.Count-1;
+      end;
+      ExtraValue:='';
+      for J:=0 to High(SwissKeys) do
+      begin
+        if not ReadText(SwissInputs[J],SwissLimits[J],False,Details) then Exit;
+        if J=0 then Details:=ShopBankCode(Details);
+        if J=6 then Details:=UpperCase(Details);
+        Method.Strings[SwissKeys[J]]:=Details;
+        ExtraValue:=ExtraValue+Details;
+      end;
+      if ExtraValue='' then Methods.Delete(Index)
+      else
+      begin
+        if SwissPayment(Method,'CHF','1.00','','')='' then Exit;
+        if Request.ContentFields.IndexOfName('swissEnabledPresent')>=0 then
+          Enabled:=Request.ContentFields.Values['swissEnabled']='1';
+        Entry.Booleans['enabled']:=Enabled;
+      end;
       Continue;
     end;
     if ValueKey='iban' then
@@ -23450,6 +23533,19 @@ begin
     Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
     if Methods=nil then Exit;
     ShopOnlinePayments(Words,Methods,Id,Reference,Order);
+    if (Order.Currency='CHF') or (Order.Currency='EUR') then
+      for I:=0 to Methods.Count-1 do
+      begin
+        if not (Methods.Items[I] is TJSONObject) then Continue;
+        Entry:=Methods.Objects[I];
+        if not Entry.Get('enabled',True) then Continue;
+        Method:=Entry.Get('method',TJSONObject(nil));
+        if (Method=nil) or (Method.Get('type','')<>'swiss-qr') then Continue;
+        Image:=PaymentQR(SwissPayment(Method,Order.Currency,Order.Amount,Reference,Id));
+        if Image<>'' then Order.Receipt:=Order.Receipt+'<img class="shop-payment-qr" alt="'+
+          HtmlAttr(Words.Text('billing-method-swiss-qr','Swiss QR-bill'))+'" src="'+HtmlAttr(Image)+'">';
+        Break;
+      end;
     if (Order.Amount='0.00') or ((Order.Currency<>'EUR') and (Order.Currency<>'SEK') and (Order.Currency<>'BRL')) then Exit;
     if (Order.Currency='EUR') and (Length(Order.Amount)>12) then Exit;
     if Order.Currency='EUR' then

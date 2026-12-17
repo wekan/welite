@@ -174,7 +174,7 @@ end;
 
 function PaymentQR(const Payload:string):string;
 const Scale=4; Margin=4;
-var Buf,Code:TBytes; Size,X,Y,N:Integer; Image:TFPMemoryImage;
+var Buf,Code:TBytes; Size,X,Y,N,Side,Mid:Integer; Image:TFPMemoryImage;
 begin
   Result:='';
   if (Payload='') or (Length(Payload)>2331) then Exit;
@@ -191,6 +191,17 @@ begin
         if (X>=Margin*Scale) and (Y>=Margin*Scale) and (X<(N+Margin)*Scale) and (Y<(N+Margin)*Scale)
           and QRGetModule(Code,X div Scale-Margin,Y div Scale-Margin) then Image.Colors[X,Y]:=colBlack
         else Image.Colors[X,Y]:=colWhite;
+    if Copy(Payload,1,11)='SPC'#13#10'0200'#13#10 then
+    begin
+      Side:=N*Scale*7 div 46;
+      Mid:=Size div 2;
+      for Y:=-Side div 2 to Side div 2-1 do
+        for X:=-Side div 2 to Side div 2-1 do
+          if (Abs(X)>=Side*44 div 100) or (Abs(Y)>=Side*44 div 100) or
+             ((Abs(X)<Side div 10) and (Abs(Y)<Side*3 div 10)) or
+             ((Abs(Y)<Side div 10) and (Abs(X)<Side*3 div 10)) then Image.Colors[Mid+X,Mid+Y]:=colWhite
+          else Image.Colors[Mid+X,Mid+Y]:=colBlack;
+    end;
     Result:=EncodePNG(Image);
   finally Image.Free; end;
 end;
