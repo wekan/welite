@@ -1,5 +1,7 @@
 # ChangeLog
 
+- todo.txt exports selected custom fields as wekan-field metadata. Import places the names and values in card descriptions, preserving multiline text, zero and false. Single-letter Priority values use standard todo.txt syntax. [Change](https://github.com/wekan/welite/commit/b2946b0177dc6e766d206bdbeef2b9b938cda71b). [UI tests](https://github.com/wekan/weddy/commit/dc683313df96287bfb03402d315a11572e09aa0b).
+
 - Undo and redo preserve newer comment edits and can be retried once the expected text returns. Only entries in the comments group can change comment text. [Change](https://github.com/wekan/welite/commit/d4065c6a2f1008e45121069a477be2b5f80f6b3a). [UI tests](https://github.com/wekan/weddy/commit/aebf5c09b6cd489ebd4baedb273e03f8f878a8b6).
 
 - Undo and redo preserve newer checklist and item titles, item completion and checklist visibility settings, including visibility on minicards. A blocked change can be retried after the expected value returns. [Change](https://github.com/wekan/welite/commit/6926d825aa71b12e0c12345e060438c560e670aa). [UI tests](https://github.com/wekan/weddy/commit/bd8823a8605b5428aa100852e31f4350ac9f616f).
