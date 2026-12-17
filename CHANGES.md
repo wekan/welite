@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields handle restrictive repeat counts with differing character sets and multiple possible suffix positions when feasible counts form continuous ranges and the last term is mandatory. Tests cover greedy and lazy matches, a restrictive upper limit and missing matches. [Change](https://github.com/wekan/welite/commit/b41874a483f20d0871ed578dfcc0248e62c0a439). [Tests](https://github.com/wekan/weddy/commit/54ed499975615a7d4b698c28ffc8c8f5bdd7b8c9).
+
 - String Template fields preserve final nested captures when a long repeated group mixes greedy and lazy terms that accept the same characters and the suffix fixes the endpoint. Tests cover both term orders and restrictive count limits on inputs up to 5,501 characters before the suffix. [Change](https://github.com/wekan/welite/commit/d31b67658508361d82b64df75a7a6d87cadae8e4). [Tests](https://github.com/wekan/weddy/commit/562bbfdb050d8ee852fccfbd7294118d84d9f51c).
 
 - String Template fields calculate feasible repetition counts directly for long composite runs with a single suffix position, positive minimum width and uniformly greedy or lazy terms accepting the same input characters. Tests cover large minimums, restrictive upper limits, exact counts and impossible lengths. [Change](https://github.com/wekan/welite/commit/f869e7d6e1d19fea439fecaeba3a287f83f13d45). [Tests](https://github.com/wekan/weddy/commit/ac2bf1c2e7201a47cc9892c9bacaf5129b82f798).
