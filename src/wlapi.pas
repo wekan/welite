@@ -22309,6 +22309,42 @@ begin
   Result:=True;
 end;
 
+function CopyBoardChildrenSql(const Source,Destination:string; const Cards:TWLRows;
+  CardMap:TStringList; Parts:TBoardCopyParts):string;
+var Row:TWLRow; Board,Target:string;
+begin
+  Result:='';
+  if (Length(Cards)=0) or (Parts*[bcComments,bcChecklists]=[]) then Exit;
+  Board:=QuotedStr(Source);
+  Target:=QuotedStr(Destination);
+  // Build the maps in the board transaction so child order is immaterial.
+  Result:='CREATE TEMP TABLE wl_copy_cards(src TEXT PRIMARY KEY,dst TEXT); ';
+  for Row in Cards do
+    Result:=Result+'INSERT INTO wl_copy_cards VALUES('+QuotedStr(Row[0])+','+QuotedStr(CardMap.Values[Row[0]])+'); ';
+  if bcChecklists in Parts then
+    Result:=Result+'CREATE TEMP TABLE wl_copy_checks AS SELECT c.id AS src,lower(hex(randomblob(16))) AS dst,'+
+      'm.src AS oldCard,m.dst AS newCard FROM checklists c JOIN wl_copy_cards m ON m.src=c.cardId '+
+      'WHERE c.boardId IS NULL OR c.boardId='+Board+'; '+
+      'INSERT INTO checklists(id,cardId,boardId,title,sort,finishedAt,dueAt,hideCheckedChecklistItems,'+
+      'hideAllChecklistItems,showChecklistAtMinicard,resetInterval,lastResetAt,createdAt,modifiedAt) '+
+      'SELECT m.dst,m.newCard,'+Target+',c.title,c.sort,c.finishedAt,c.dueAt,c.hideCheckedChecklistItems,'+
+      'c.hideAllChecklistItems,c.showChecklistAtMinicard,c.resetInterval,c.lastResetAt,c.createdAt,c.modifiedAt '+
+      'FROM checklists c JOIN wl_copy_checks m ON m.src=c.id AND m.oldCard=c.cardId; '+
+      'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) '+
+      'SELECT lower(hex(randomblob(16))),m.dst,m.newCard,'+Target+',i.title,i.sort,i.isFinished,i.createdAt,i.dueAt,i.assigneeId,i.modifiedAt '+
+      'FROM checklist_items i JOIN wl_copy_checks m ON m.src=i.checklistId AND m.oldCard=i.cardId '+
+      'WHERE i.boardId IS NULL OR i.boardId='+Board+'; DROP TABLE temp.wl_copy_checks; ';
+  if bcComments in Parts then
+    Result:=Result+'CREATE TEMP TABLE wl_copy_comments AS SELECT c.id AS src,lower(hex(randomblob(16))) AS dst,'+
+      'm.dst AS newCard FROM card_comments c JOIN wl_copy_cards m ON m.src=c.cardId WHERE c.boardId='+Board+'; '+
+      'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) '+
+      'SELECT m.dst,'+Target+',m.newCard,c.userId,c.text,p.dst,c.createdAt,c.modifiedAt '+
+      'FROM card_comments c JOIN wl_copy_comments m ON m.src=c.id '+
+      'LEFT JOIN wl_copy_comments p ON p.src=c.parentId AND p.newCard=m.newCard AND p.src<>m.src '+
+      'WHERE c.boardId='+Board+'; DROP TABLE temp.wl_copy_comments; ';
+  Result:=Result+'DROP TABLE temp.wl_copy_cards; ';
+end;
+
 function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Parts:TBoardCopyParts;
   out NewBoard,Error:string):Integer;
 var
@@ -22467,6 +22503,7 @@ begin
               ' AND customFieldId='+QuotedStr(EstimateRow[0])+'; ';
           if (bcScrum in Parts) then Sql:=Sql+CopyCardScrumSql(Rows[i][8],newCard,NewBoard,SprintIds,ReleaseIds);
         end;
+      Sql:=Sql+CopyBoardChildrenSql(SrcId,NewBoard,CardRows,cardMap,Parts);
       if (bcCards in Parts) and (bcAttachments in Parts) then
         for FileRow in T.Db.Query('SELECT a.id,a.cardId FROM attachments a JOIN cards c ON c.id=a.cardId AND c.boardId=a.boardId '+
           'WHERE a.boardId='+QuotedStr(SrcId)+' AND c.deletedAt IS NULL AND COALESCE(a.storageBackend,''filesystem'')=''filesystem'';') do
