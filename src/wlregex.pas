@@ -2262,7 +2262,7 @@ var
     end;
   var
     InnerRun,OuterRun,BlockRepeat:TAtom;
-    BlockSize:SizeInt;
+    BlockSize,BlockBase:SizeInt;
     BlockNext,BlockLast:TPositions;
     FoldedRun,BareRun,OverlapRun:Boolean;
     Atoms:array of TAtom;
@@ -2768,49 +2768,65 @@ var
       Result:=True;
     end;
 
-    // A variable run followed by a disjoint mandatory term has only
-    // one possible endpoint. Check disjointness on the actual subject.
+    // A mandatory delimiter fixes the block boundary if none of the
+    // terms since the last boundary can consume it. Inside that span
+    // the terms may overlap and must retain their quantifier order.
     function UniqueBlock:Boolean;
-    var I,J:SizeInt;
+    var I,J,K,First:SizeInt; Separate:Boolean;
     begin
       Result:=False;
+      First:=-1;
       for I:=0 to High(Atoms) do
       begin
         if not (Atoms[I].Kind in ['L','[','.','d','D','s','S','w','W']) or
            (Atoms[I].GroupWidth<>1) or (Atoms[I].OptionalWidth<>0) then Exit;
-        if Atoms[I].Minimum=Atoms[I].Maximum then Continue;
-        if (I=High(Atoms)) or (Atoms[I+1].Minimum=0) then Exit;
-        if LiteralWork<LastPosition then Exit;
-        Dec(LiteralWork,LastPosition);
-        for J:=1 to LastPosition-1 do
-          if MatchesAtom(Atoms[I],J) and MatchesAtom(Atoms[I+1],J) then Exit;
+        if (First>=0) and (Atoms[I].Minimum>0) then
+        begin
+          Separate:=True;
+          for K:=First to I-1 do
+          begin
+            if LiteralWork<LastPosition then Exit;
+            Dec(LiteralWork,LastPosition);
+            for J:=1 to LastPosition-1 do
+              if MatchesAtom(Atoms[K],J) and MatchesAtom(Atoms[I],J) then
+              begin
+                Separate:=False;
+                Break;
+              end;
+            if not Separate then Break;
+          end;
+          if Separate then First:=-1;
+        end;
+        if (First<0) and (Atoms[I].Minimum<>Atoms[I].Maximum) then First:=I;
       end;
-      Result:=Atoms[High(Atoms)].Minimum>0;
+      Result:=(First<0) and (Atoms[High(Atoms)].Minimum>0);
     end;
 
-    // Compose the term endpoints once, then walk complete blocks until
-    // the suffix matches in the outer quantifier's preferred order.
+    // Solve the terms backwards once for all starts. Store their
+    // selected endpoints to reconstruct the final iteration's captures.
     function MatchBlocks:Boolean;
-    var I,J,K,N,Previous,Run:SizeInt;
+    var I,J,K,N,Previous:SizeInt; Blocks:TLiteralBranches;
     begin
       Result:=False;
-      SetLength(BlockNext,LastPosition+1);
       SetLength(BlockLast,LastPosition+1);
-      for I:=1 to LastPosition do BlockNext[I]:=I;
+      BlockBase:=Length(LiteralRuns);
+      SetLength(LiteralRuns,BlockBase+BlockSize);
+      SetLength(SuffixSteps,Length(LiteralRuns));
+      SetLength(Blocks,1,BlockSize);
       for K:=0 to BlockSize-1 do
       begin
-        if LiteralWork<LastPosition then Exit;
-        Dec(LiteralWork,LastPosition);
-        Run:=0;
-        for I:=LastPosition downto 1 do
+        Blocks[0][K]:=BlockBase+K;
+        with LiteralRuns[BlockBase+K] do
         begin
-          if (I<LastPosition) and MatchesAtom(Atoms[K],I) then Inc(Run)
-          else Run:=0;
-          if Run<Atoms[K].Minimum then Repeats[I]:=0
-          else Repeats[I]:=I+Min(Run,Atoms[K].Maximum);
+          Matcher:=Atoms[K];
+          Minimum:=Matcher.Minimum;
+          Maximum:=Matcher.Maximum;
+          Lazy:=Matcher.Lazy;
+          BodyWidth:=1;
         end;
-        for I:=1 to LastPosition do BlockNext[I]:=Repeats[BlockNext[I]];
       end;
+      for I:=1 to LastPosition do Repeats[I]:=I;
+      if not MatchLiteralBranches(Blocks,Repeats,BlockNext,nil,True) then Exit;
       for I:=1 to LastPosition do
       begin
         J:=I;
@@ -4729,13 +4745,8 @@ var
             while AtomIndex<BlockSize do
             begin
               Boundaries[AtomIndex]:=Offsets[Position];
-              Iteration:=0;
-              while (Position<Nearest[Found]) and (Iteration<Atoms[AtomIndex].Maximum) and
-                    MatchesAtom(Atoms[AtomIndex],Position) do
-              begin
-                Inc(Position);
-                Inc(Iteration);
-              end;
+              if Position<Nearest[Found] then
+                Position:=SuffixSteps[BlockBase+AtomIndex][Position];
               Inc(AtomIndex);
             end;
             Boundaries[BlockSize]:=Offsets[Position];
