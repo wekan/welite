@@ -2261,7 +2261,9 @@ var
       Earlier:SizeInt;
     end;
   var
-    InnerRun,OuterRun:TAtom;
+    InnerRun,OuterRun,BlockRepeat:TAtom;
+    BlockSize:SizeInt;
+    BlockNext,BlockLast:TPositions;
     FoldedRun,BareRun,OverlapRun:Boolean;
     Atoms:array of TAtom;
     Atom:TAtom;
@@ -2763,6 +2765,76 @@ var
         if Atom.Lazy then Inc(At);
         Inc(SpecialCount);
       end;
+      Result:=True;
+    end;
+
+    // A variable run followed by a disjoint mandatory term has only
+    // one possible endpoint. Check disjointness on the actual subject.
+    function UniqueBlock:Boolean;
+    var I,J:SizeInt;
+    begin
+      Result:=False;
+      for I:=0 to High(Atoms) do
+      begin
+        if not (Atoms[I].Kind in ['L','[','.','d','D','s','S','w','W']) or
+           (Atoms[I].GroupWidth<>1) or (Atoms[I].OptionalWidth<>0) then Exit;
+        if Atoms[I].Minimum=Atoms[I].Maximum then Continue;
+        if (I=High(Atoms)) or (Atoms[I+1].Minimum=0) then Exit;
+        if LiteralWork<LastPosition then Exit;
+        Dec(LiteralWork,LastPosition);
+        for J:=1 to LastPosition-1 do
+          if MatchesAtom(Atoms[I],J) and MatchesAtom(Atoms[I+1],J) then Exit;
+      end;
+      Result:=Atoms[High(Atoms)].Minimum>0;
+    end;
+
+    // Compose the term endpoints once, then walk complete blocks until
+    // the suffix matches in the outer quantifier's preferred order.
+    function MatchBlocks:Boolean;
+    var I,J,K,N,Previous,Run:SizeInt;
+    begin
+      Result:=False;
+      SetLength(BlockNext,LastPosition+1);
+      SetLength(BlockLast,LastPosition+1);
+      for I:=1 to LastPosition do BlockNext[I]:=I;
+      for K:=0 to BlockSize-1 do
+      begin
+        if LiteralWork<LastPosition then Exit;
+        Dec(LiteralWork,LastPosition);
+        Run:=0;
+        for I:=LastPosition downto 1 do
+        begin
+          if (I<LastPosition) and MatchesAtom(Atoms[K],I) then Inc(Run)
+          else Run:=0;
+          if Run<Atoms[K].Minimum then Repeats[I]:=0
+          else Repeats[I]:=I+Min(Run,Atoms[K].Maximum);
+        end;
+        for I:=1 to LastPosition do BlockNext[I]:=Repeats[BlockNext[I]];
+      end;
+      for I:=1 to LastPosition do
+      begin
+        J:=I;
+        Previous:=I;
+        N:=0;
+        while (J>0) and (N<=BlockRepeat.Maximum) do
+        begin
+          if LiteralWork<=0 then Exit;
+          Dec(LiteralWork);
+          if (N>=BlockRepeat.Minimum) and (FollowingEnds[J]<>0) then
+          begin
+            BlockLast[I]:=Previous;
+            Nearest[I]:=J;
+            if BlockRepeat.Lazy then Break;
+          end;
+          Previous:=J;
+          J:=BlockNext[J];
+          Inc(N);
+        end;
+        if StartAnchor then Break;
+      end;
+      for I:=1 to LastPosition do
+        if BlockLast[I]=0 then FollowingEnds[I]:=0
+        else FollowingEnds[I]:=FollowingEnds[Nearest[I]];
       Result:=True;
     end;
 
@@ -3602,6 +3674,7 @@ var
       Inc(SpecialCount);
     end;
     AbsoluteStart:=Copy(Pattern,At,2)=#92+'A';
+    BlockSize:=0;
     FoldedRun:=False;
     BareRun:=False;
     StartAnchor:=AbsoluteStart or (Copy(Pattern,At,1)='^');
@@ -3682,6 +3755,17 @@ var
           if FixedWidth and (Depth=0) then
           begin
             if not ReadQuantifier(99999) then Exit;
+          end
+          else if not MultilineMode and (Depth=0) and (GroupStart=0) and
+             (GroupWidth>1) and (CaptureIndex=0) and (Pattern[At]='{') and UniqueBlock then
+          begin
+            if not ReadQuantifier(99999) then Exit;
+            if (Atom.Maximum>1000) and (Atom.Maximum<MaxInt) then
+            begin
+              BlockSize:=GroupWidth;
+              BlockRepeat:=Atom;
+              Continue;
+            end;
           end
           else if not MultilineMode and (Depth=0) and
              (GroupStart=0) and (GroupWidth=1) and (CaptureIndex=0) and
@@ -4191,6 +4275,11 @@ var
       if Length(OptionalSuffixes[SuffixIndex])>0 then
         Move(FollowingEnds[0],OptionalSuffixes[SuffixIndex][0],Length(FollowingEnds)*SizeOf(SizeInt));
       AtomIndex:=SuffixIndex-1;
+      if SuffixIndex=BlockSize then
+      begin
+        if not MatchBlocks then Exit;
+        Break;
+      end;
       Atom:=Atoms[AtomIndex];
       GroupWidth:=Atom.GroupWidth;
       if GroupWidth=0 then Continue;
@@ -4634,6 +4723,23 @@ var
           Position:=Found;
           Boundaries[0]:=ByteAt;
           AtomIndex:=0;
+          if BlockSize>0 then
+          begin
+            Position:=BlockLast[Found];
+            while AtomIndex<BlockSize do
+            begin
+              Boundaries[AtomIndex]:=Offsets[Position];
+              Iteration:=0;
+              while (Position<Nearest[Found]) and (Iteration<Atoms[AtomIndex].Maximum) and
+                    MatchesAtom(Atoms[AtomIndex],Position) do
+              begin
+                Inc(Position);
+                Inc(Iteration);
+              end;
+              Inc(AtomIndex);
+            end;
+            Boundaries[BlockSize]:=Offsets[Position];
+          end;
           while AtomIndex<Length(Atoms) do
           begin
             Atom:=Atoms[AtomIndex];
