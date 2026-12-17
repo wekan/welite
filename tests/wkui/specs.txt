@@ -1449,6 +1449,7 @@ weddy-specs/17-export-tools.e2e.js: Taskwarrior repeats only the latest open ins
 weddy-specs/17-export-tools.e2e.js: TickTick CSV restores supported repeat rules and skips finished or restricted schedules
 weddy-specs/17-export-tools.e2e.js: TickTick CSV preserves timed dates and ignores stale completion timestamps
 weddy-specs/17-export-tools.e2e.js: TickTick CSV keeps the board name and unmapped priority values
+weddy-specs/17-export-tools.e2e.js: todo.txt round trips selected checklists and item completion
 weddy-specs/17-export-tools.e2e.js: todo.txt preserves selected descriptions and custom fields without changing task titles
 weddy-specs/17-export-tools.e2e.js: todo.txt round trips selected people without changing standard backups
 weddy-specs/17-export-tools.e2e.js: todo.txt imports assignees in map mode

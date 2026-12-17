@@ -35,7 +35,7 @@ function NotionBoard(Board:TJSONObject):string;
 function MicrosoftListsBoard(Board:TJSONObject):string;
 function AzureDevOpsBoard(Board:TJSONObject):string;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists: Boolean): string;
 function OrgModeBoard(Board: TJSONObject; IncludePeople: Boolean): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string; IncludePeople:Boolean): string;
 
@@ -3817,12 +3817,14 @@ begin
   end;
 end;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists: Boolean): string;
 var UserNames, Assigned, Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: TStringList;
   Spaces, ClosedList: TRegExpr;
   Cards, CardLabels, Definitions, Releases, AssignedReleases: TJSONArray;
   Card, Fields, SprintNames, ReleaseNames, Planning, Release: TJSONObject;
-  I, J: Integer;
+  I, J, K: Integer;
+  Checks, Items: TJSONArray;
+  Check, Item: TJSONObject;
   ReleaseId, Person: string;
   ListTitle, Title, Created, Finished, Due, StartDay, Tag, Priority, FieldPriority, Sprint: string;
   Done: Boolean;
@@ -3886,6 +3888,8 @@ begin
     IndexNames(ListNames, Board.Arrays['lists'], 'title');
     IndexNames(LabelNames, Board.Get('labels', TJSONArray(nil)), 'name');
     Definitions := Board.Get('customFields', TJSONArray(nil));
+    Checks := Board.Get('checklists', TJSONArray(nil));
+    Items := Board.Get('checklistItems', TJSONArray(nil));
     Cards := Board.Arrays['cards'];
     for I := 0 to Cards.Count - 1 do
     begin
@@ -3939,6 +3943,21 @@ begin
       Words.Add(Title);
       if IncludeDescription and (Card.Get('description', '') <> '') then
         Words.Add('wekan-description:' + NoteValue(Card.Get('description', '')));
+      if IncludeChecklists and (Checks <> nil) then
+        for J := 0 to Checks.Count - 1 do
+        begin
+          Check := Checks.Objects[J];
+          if Check.Get('cardId', '') <> Card.Get('_id', '') then Continue;
+          Words.Add('wekan-checklist:' + NoteValue(Check.Get('title', 'Checklist')));
+          if Items = nil then Continue;
+          for K := 0 to Items.Count - 1 do
+          begin
+            Item := Items.Objects[K];
+            if Item.Get('checklistId', '') <> Check.Get('_id', '') then Continue;
+            Words.Add(IfThen(Item.Get('isFinished', False), 'wekan-done:', 'wekan-open:') +
+              NoteValue(Item.Get('title', '')));
+          end;
+        end;
       Words.AddStrings(Tags);
       if Done and (Priority <> '') then Words.Add('pri:' + Priority);
       if Due <> '' then Words.Add('due:' + Due);

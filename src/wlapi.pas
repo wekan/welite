@@ -4518,7 +4518,7 @@ begin
     (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'), False, MatchStr(Format,['jira','openproject']));
   case Format of
     'mbox','enex': Result := NoteBoard(Payload,Format='enex',IncludeArchived);
-    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0,Pos(',description,',SelectedFields)>0);
+    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0,Pos(',description,',SelectedFields)>0,Pos(',checklists,',SelectedFields)>0);
     'todoist': Result := TodoistBoard(Payload);
     'meistertask': Result := MeisterTaskBoard(Payload);
     'linear': Result := LinearBoard(Payload,IncludeArchived,(Fields='') or (Pos(',dates,',SelectedFields)>0));
@@ -17195,9 +17195,9 @@ begin
 end;
 
 function TodoTxtImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
-var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases,Assigned:TJSONArray;
+var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases,Assigned,Checks,Items:TJSONArray;
   Lines,Words:TStringArray;
-  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint,Notes:string;
+  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint,Notes,CheckId:string;
   Seen:TStringList;
   I,First,J,P,InvalidDates,N:Integer;
   Done:Boolean;
@@ -17274,6 +17274,8 @@ begin
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
       Sprints:=TJSONArray.Create; Board.Add('todotxtSprints',Sprints);
       Releases:=TJSONArray.Create; Board.Add('todotxtReleases',Releases);
+      Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
+      Items:=TJSONArray.Create; Board.Add('checklistItems',Items);
       InvalidDates:=0;
       for I:=0 to High(Lines) do
       begin
@@ -17305,7 +17307,7 @@ begin
         Cards.Add(Card);
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         CardReleases:=TJSONArray.Create; Card.Add('todotxtReleases',CardReleases);
-        Assigned:=nil; Notes:='';
+        Assigned:=nil; Notes:=''; CheckId:='';
         for J:=First to High(Words) do
         begin
           Word:=Words[J];
@@ -17318,16 +17320,33 @@ begin
           P:=Pos(':',Word);
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
           if (Value<>'') and (Pos(':',Value)=0) and ((Key='wekan-description') or
+             (Key='wekan-checklist') or ((CheckId<>'') and MatchStr(Key,['wekan-open','wekan-done'])) or
              ((Key='wekan-field') and (Pos('%3A',Value)>0))) then
           begin
             Value:=StringReplace(Value,'%0D',#13,[rfReplaceAll]);
             Value:=StringReplace(Value,'%0A',#10,[rfReplaceAll]);
-            if Notes<>'' then Notes:=Notes+#10;
             Value:=StringReplace(Value,'%09',#9,[rfReplaceAll]);
             Value:=StringReplace(Value,'%20',' ',[rfReplaceAll]);
             Value:=StringReplace(Unspace(Value),'%5F','_',[rfReplaceAll]);
             Value:=StringReplace(Value,'%3A',':',[rfReplaceAll]);
-            Notes:=Notes+StringReplace(Value,'%25','%',[rfReplaceAll]);
+            Value:=StringReplace(Value,'%25','%',[rfReplaceAll]);
+            if Key='wekan-checklist' then
+            begin
+              CheckId:='check-'+IntToStr(Checks.Count);
+              Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Card.Get('_id',''),
+                'title',Trim(Value),'sort',Checks.Count]));
+            end
+            else if MatchStr(Key,['wekan-open','wekan-done']) then
+            begin
+              if Trim(Value)<>'' then
+                Items.Add(TJSONObject.Create(['_id','item-'+IntToStr(Items.Count),'checklistId',CheckId,
+                  'title',Trim(Value),'isFinished',Key='wekan-done','sort',Items.Count]));
+            end
+            else
+            begin
+              if Notes<>'' then Notes:=Notes+#10;
+              Notes:=Notes+Value;
+            end;
             Continue;
           end;
           if (Key='wekan-assignee') and (Value<>'') and (Pos(':',Value)=0) then
