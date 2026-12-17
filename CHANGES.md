@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields honor a 1,200-block maximum across 1,201 equal-width alternatives. A start anchor preserves the unmatched input, while an unanchored replacement leaves the first block intact. [Change](https://github.com/wekan/welite/commit/38cf734be698d00aa976369bbbd700f738af2056). [Tests](https://github.com/wekan/weddy/commit/6b00a2089d4d8d7842ba4aae090654740089b7dc).
+
 - String Template fields preserve final captures across 1,200 uninterrupted equal-width alternatives in lazy optional repeats. Shared tests cover an extra consuming iteration, global matches, finite limits and missing delimiters. [Change](https://github.com/wekan/welite/commit/51ba2f28adc48c689b74023072b49cdf49ffedcb). [Tests](https://github.com/wekan/weddy/commit/76461aa0112ca7f38db7edac9c5ff1da89a05fd1).
 
 - String Template fields support nested alternatives with ranges, negated classes, digits and whitespace in lazy optional repeats. Shared tests verify final captures after a long prefix and unchanged input when the suffix fails. [Change](https://github.com/wekan/welite/commit/b4be21b4ddcc3124e5ea31aa6af842b014429616). [Tests](https://github.com/wekan/weddy/commit/e54b08430cb19e05ab97a5d4bdbbf5f1b562ab3e).
