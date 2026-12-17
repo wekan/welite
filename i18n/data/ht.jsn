@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vizitè ki pa gen kont ka kòmande",
   "shop-terms-url": "Tèm ak kondisyon (lyen)",
   "shop-checkout": "Peye",
-  "shop-login-to-order": "Konekte pou kòmande."
+  "shop-login-to-order": "Konekte pou kòmande.",
+  "shop-privacy-note": "Non ou ak enfòmasyon kontak ou ekri sou kòmand lan pou boutik la ka livre l, e okenn lòt kote.",
+  "shop-note": "Mesaj pou boutik la",
+  "shop-accept-terms": "Mwen aksepte tèm ak kondisyon yo",
+  "shop-place-order": "Pase kòmand",
+  "shop-order-placed": "Mèsi! Nou resevwa kòmand ou __number__."
 }

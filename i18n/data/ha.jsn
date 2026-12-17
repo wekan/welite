@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Baƙi marasa asusu za su iya yin oda",
   "shop-terms-url": "Sharuɗɗa da ka'idoji (mahaɗi)",
   "shop-checkout": "Je wurin biya",
-  "shop-login-to-order": "Shiga don yin oda."
+  "shop-login-to-order": "Shiga don yin oda.",
+  "shop-privacy-note": "Ana rubuta sunanka da bayanan tuntuɓarka a kan odar don shagon ya kawo maka ita, ba a wani wuri ba.",
+  "shop-note": "Saƙo zuwa ga shago",
+  "shop-accept-terms": "Na yarda da sharuɗɗa da ka'idoji",
+  "shop-place-order": "Yi oda",
+  "shop-order-placed": "Na gode! An karɓi odarka __number__."
 }

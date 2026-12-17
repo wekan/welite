@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "冇帳戶嘅訪客都可以落單",
   "shop-terms-url": "條款及細則（連結）",
   "shop-checkout": "去結帳",
-  "shop-login-to-order": "登入之後先可以落單。"
+  "shop-login-to-order": "登入之後先可以落單。",
+  "shop-privacy-note": "你嘅姓名同聯絡資料只會寫喺訂單上面，俾商店送貨用，唔會出現喺其他地方。",
+  "shop-note": "俾商店嘅留言",
+  "shop-accept-terms": "我接受條款及細則",
+  "shop-place-order": "落單",
+  "shop-order-placed": "多謝！我哋已經收到你嘅訂單 __number__。"
 }

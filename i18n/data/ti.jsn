@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "ኣካውንት ዘይብሎም በጻሕቲ ክእዝዙ ይኽእሉ",
   "shop-terms-url": "ውዕላትን ኩነታትን (መላግቦ)",
   "shop-checkout": "ናብ ክፍሊት ኪድ",
-  "shop-login-to-order": "ንምእዛዝ እቶ።"
+  "shop-login-to-order": "ንምእዛዝ እቶ።",
+  "shop-privacy-note": "ስምካን ናይ ርክብ ሓበሬታኻን እቲ ድኳን ትእዛዝካ ምእንቲ ከብጽሖ ኣብቲ ትእዛዝ ጥራይ ይጽሓፍ፣ ኣብ ካልእ ቦታ ኣይጽሓፍን።",
+  "shop-note": "መልእኽቲ ናብቲ ድኳን",
+  "shop-accept-terms": "ውዕላትን ኩነታትን እቕበል እየ",
+  "shop-place-order": "ትእዛዝ ኣቕርብ",
+  "shop-order-placed": "የቐንየለይ! ትእዛዝካ __number__ ተቐቢልናዮ።"
 }

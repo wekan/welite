@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Abagenyi abatalina akawunti basobola okuragira",
   "shop-terms-url": "Obukwakkulizo (enkolagana)",
   "shop-checkout": "Sasula",
-  "shop-login-to-order": "Yingira okuragira."
+  "shop-login-to-order": "Yingira okuragira.",
+  "shop-privacy-note": "Erinnya lyo n'ebikukwatako biwandiikibwa ku oda edduuka lisobole okugituusa, so si walala.",
+  "shop-note": "Obubaka eri edduuka",
+  "shop-accept-terms": "Nzikiriza obukwakkulizo",
+  "shop-place-order": "Weereza oda",
+  "shop-order-placed": "Webale! Oda yo __number__ efuniddwa."
 }

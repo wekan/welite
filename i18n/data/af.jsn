@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Besoekers sonder 'n rekening mag bestel",
   "shop-terms-url": "Bepalings en voorwaardes (skakel)",
   "shop-checkout": "Betaal",
-  "shop-login-to-order": "Meld aan om te bestel."
+  "shop-login-to-order": "Meld aan om te bestel.",
+  "shop-privacy-note": "Jou naam en kontakbesonderhede word op die bestelling geskryf sodat die winkel dit kan aflewer, en nêrens anders nie.",
+  "shop-note": "Boodskap aan die winkel",
+  "shop-accept-terms": "Ek aanvaar die bepalings en voorwaardes",
+  "shop-place-order": "Plaas bestelling",
+  "shop-order-placed": "Dankie! Jou bestelling __number__ is ontvang."
 }

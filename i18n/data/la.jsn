@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Visitatores sine ratione ordinare possunt",
   "shop-terms-url": "Condiciones (nexus)",
   "shop-checkout": "Ad solutionem",
-  "shop-login-to-order": "Inscribe te ut ordines."
+  "shop-login-to-order": "Inscribe te ut ordines.",
+  "shop-privacy-note": "Nomen tuum et notitiae contactus in ordinatione scribuntur ut taberna eam tradat, nec alibi.",
+  "shop-note": "Nuntius ad tabernam",
+  "shop-accept-terms": "Condiciones accipio",
+  "shop-place-order": "Ordinationem fac",
+  "shop-order-placed": "Gratias! Ordinatio tua __number__ accepta est."
 }

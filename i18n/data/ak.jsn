@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Ahɔhoɔ a wɔnni akawnt betumi ato adeɛ",
   "shop-terms-url": "Nhyehyɛeɛ ne mmara (link)",
   "shop-checkout": "Kɔ tua ka",
-  "shop-login-to-order": "Kɔ mu na woato adeɛ."
+  "shop-login-to-order": "Kɔ mu na woato adeɛ.",
+  "shop-privacy-note": "Wɔkyerɛw wo din ne wo nkitahodi nsɛm wɔ order no so sɛdeɛ sotɔɔ no de bɛbrɛ wo, na ɛnyɛ baabi foforɔ.",
+  "shop-note": "Nkra ma sotɔɔ no",
+  "shop-accept-terms": "Mepene nhyehyɛeɛ ne mmara no so",
+  "shop-place-order": "Fa order no kɔ",
+  "shop-order-placed": "Meda wo ase! Yɛanya wo order __number__."
 }

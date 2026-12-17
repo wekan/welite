@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Konturik gabeko bisitariek eskaera egin dezakete",
   "shop-terms-url": "Baldintzak (esteka)",
   "shop-checkout": "Ordaindu",
-  "shop-login-to-order": "Hasi saioa eskaera egiteko."
+  "shop-login-to-order": "Hasi saioa eskaera egiteko.",
+  "shop-privacy-note": "Zure izena eta harremanetarako datuak eskaeran idazten dira, dendak entregatu ahal izateko, eta ez beste inon.",
+  "shop-note": "Mezua dendarentzat",
+  "shop-accept-terms": "Baldintzak onartzen ditut",
+  "shop-place-order": "Egin eskaera",
+  "shop-order-placed": "Eskerrik asko! Zure __number__ eskaera jaso dugu."
 }

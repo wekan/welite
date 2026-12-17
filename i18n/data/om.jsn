@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Daawwattoonni herrega hin qabne ajajuu danda'u",
   "shop-terms-url": "Haalawwanii fi dambiiwwan (geessituu)",
   "shop-checkout": "Kaffali",
-  "shop-login-to-order": "Ajajuuf seeni."
+  "shop-login-to-order": "Ajajuuf seeni.",
+  "shop-privacy-note": "Maqaan keetii fi odeeffannoon quunnamtii kee akka suuqiin geessuuf ajaja irratti barreeffama, iddoo biraa hin barreeffamu.",
+  "shop-note": "Ergaa suuqiif",
+  "shop-accept-terms": "Haalawwanii fi dambiiwwan nan fudhadha",
+  "shop-place-order": "Ajaja ergi",
+  "shop-order-placed": "Galatoomi! Ajajni kee __number__ nu ga'eera."
 }

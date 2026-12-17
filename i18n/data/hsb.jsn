@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Wopytowarjo bjez konta směja skazać",
   "shop-terms-url": "Wobchodne wuměnjenja (wotkaz)",
   "shop-checkout": "K pokładźe",
-  "shop-login-to-order": "Přizjewće so, zo byšće skazali."
+  "shop-login-to-order": "Přizjewće so, zo byšće skazali.",
+  "shop-privacy-note": "Waše mjeno a kontaktne daty so na skazanku pisaja, zo by wobchod ju dodał, a nihdźe hinak.",
+  "shop-note": "Powěsć wobchodej",
+  "shop-accept-terms": "Akceptuju wobchodne wuměnjenja",
+  "shop-place-order": "Skazać",
+  "shop-order-placed": "Wulki dźak! Waša skazanka __number__ je so přijała."
 }

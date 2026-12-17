@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Los visitantes ensin cuenta puen facer pidíos",
   "shop-terms-url": "Términos y condiciones (enllaz)",
   "shop-checkout": "Tramitar la compra",
-  "shop-login-to-order": "Anicia sesión pa facer un pidíu."
+  "shop-login-to-order": "Anicia sesión pa facer un pidíu.",
+  "shop-privacy-note": "El to nome y los tos datos de contactu escríbense nel pidíu pa que la tienda lu entregue, y en nengún otru llugar.",
+  "shop-note": "Mensaxe pa la tienda",
+  "shop-accept-terms": "Acepto los términos y condiciones",
+  "shop-place-order": "Facer el pidíu",
+  "shop-order-placed": "¡Gracies! Recibióse'l to pidíu __number__."
 }

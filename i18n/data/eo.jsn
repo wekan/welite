@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vizitantoj sen konto rajtas mendi",
   "shop-terms-url": "Kondiĉoj (ligilo)",
   "shop-checkout": "Al la kaso",
-  "shop-login-to-order": "Ensalutu por mendi."
+  "shop-login-to-order": "Ensalutu por mendi.",
+  "shop-privacy-note": "Via nomo kaj kontaktinformoj estas skribataj sur la mendo, por ke la butiko liveru ĝin, kaj nenie alie.",
+  "shop-note": "Mesaĝo al la butiko",
+  "shop-accept-terms": "Mi akceptas la kondiĉojn",
+  "shop-place-order": "Mendi",
+  "shop-order-placed": "Dankon! Via mendo __number__ estis ricevita."
 }

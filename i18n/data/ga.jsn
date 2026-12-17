@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Is féidir le cuairteoirí gan chuntas ordú a dhéanamh",
   "shop-terms-url": "Téarmaí agus coinníollacha (nasc)",
   "shop-checkout": "Chuig an tseiceáil amach",
-  "shop-login-to-order": "Logáil isteach chun ordú a dhéanamh."
+  "shop-login-to-order": "Logáil isteach chun ordú a dhéanamh.",
+  "shop-privacy-note": "Scríobhtar d'ainm agus do shonraí teagmhála ar an ordú ionas gur féidir leis an siopa é a sheachadadh, agus níl siad áit ar bith eile.",
+  "shop-note": "Teachtaireacht chuig an siopa",
+  "shop-accept-terms": "Glacaim leis na téarmaí agus coinníollacha",
+  "shop-place-order": "Déan ordú",
+  "shop-order-placed": "Go raibh maith agat! Fuarthas d'ordú __number__."
 }

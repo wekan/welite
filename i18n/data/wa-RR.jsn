@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "An mga bisita nga waray account mahimo mag-order",
   "shop-terms-url": "Mga termino ngan kondisyon (link)",
   "shop-checkout": "Magbayad",
-  "shop-login-to-order": "Sumulod para maka-order."
+  "shop-login-to-order": "Sumulod para maka-order.",
+  "shop-privacy-note": "An imo ngaran ngan detalye han kontak iginsusurat ha order para maipadara ito han tindahan, ngan waray ha iba nga lugar.",
+  "shop-note": "Mensahe ha tindahan",
+  "shop-accept-terms": "Ginkakarawat ko an mga termino ngan kondisyon",
+  "shop-place-order": "Ig-order",
+  "shop-order-placed": "Salamat! Nakarawat na an imo order __number__."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vaendzi lava nga riki na akhawunti va nga oda",
   "shop-terms-url": "Swipimelo na swiyimo (xihlanganisi)",
   "shop-checkout": "Hakela",
-  "shop-login-to-order": "Nghena leswaku u oda."
+  "shop-login-to-order": "Nghena leswaku u oda.",
+  "shop-privacy-note": "Vito ra wena na vuxokoxoko bya ku tihlanganisa na wena swi tsariwa eka oda leswaku xitolo xi yi yisa, naswona a swi tsariwi kun'wana.",
+  "shop-note": "Rungula eka xitolo",
+  "shop-accept-terms": "Ndza amukela swipimelo na swiyimo",
+  "shop-place-order": "Rhumela oda",
+  "shop-order-placed": "Inkomu! Oda ya wena __number__ yi amukeriwile."
 }

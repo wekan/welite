@@ -3427,5 +3427,10 @@
   "shop-guest-checkout": "Hiki i nā malihini ʻaʻohe moʻokāki ke kauoha",
   "shop-terms-url": "Nā kuleana a me nā kūlana (loulou)",
   "shop-checkout": "Uku",
-  "shop-login-to-order": "E komo no ke kauoha."
+  "shop-login-to-order": "E komo no ke kauoha.",
+  "shop-privacy-note": "Kākau ʻia kou inoa a me kou ʻike hoʻokaʻaʻike ma ke kauoha i hiki i ka hale kūʻai ke hāʻawi aku, ʻaʻole ma kahi ʻē aʻe.",
+  "shop-note": "Leka i ka hale kūʻai",
+  "shop-accept-terms": "Ke ʻae nei au i nā kuleana a me nā kūlana",
+  "shop-place-order": "Kauoha",
+  "shop-order-placed": "Mahalo! Ua loaʻa kou kauoha __number__."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vhadali vha si na akhaunthe vha nga oda",
   "shop-terms-url": "Milayo na zwiimo (vhukwamani)",
   "shop-checkout": "Badelani",
-  "shop-login-to-order": "Dzhenani u itela u oda."
+  "shop-login-to-order": "Dzhenani u itela u oda.",
+  "shop-privacy-note": "Dzina ḽaṋu na zwidodombedzwa zwa u kwamana zwi ṅwalwa kha oda uri vhengele ḽi i ise, nahone a zwi ṅwalwi huṅwe.",
+  "shop-note": "Mulaedza kha vhengele",
+  "shop-accept-terms": "Ndi ṱanganedza milayo na zwiimo",
+  "shop-place-order": "Rumelani oda",
+  "shop-order-placed": "Ndo livhuwa! Oda yaṋu __number__ yo ṱanganedzwa."
 }

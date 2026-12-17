@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "መለያ የሌላቸው ጎብኚዎች ማዘዝ ይችላሉ",
   "shop-terms-url": "ውሎች እና ሁኔታዎች (አገናኝ)",
   "shop-checkout": "ወደ ክፍያ ቀጥል",
-  "shop-login-to-order": "ለማዘዝ ይግቡ።"
+  "shop-login-to-order": "ለማዘዝ ይግቡ።",
+  "shop-privacy-note": "ስምዎ እና የአድራሻ ዝርዝሮችዎ ሱቁ እንዲያደርስልዎ በትዕዛዙ ላይ ብቻ ይጻፋሉ፣ ሌላ ቦታ አይጻፉም።",
+  "shop-note": "ለሱቁ መልእክት",
+  "shop-accept-terms": "ውሎቹን እና ሁኔታዎቹን እቀበላለሁ",
+  "shop-place-order": "ትዕዛዝ አስገባ",
+  "shop-order-placed": "እናመሰግናለን! ትዕዛዝዎ __number__ ደርሷል።"
 }

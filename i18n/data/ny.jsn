@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Alendo opanda akaunti akhoza kuoda",
   "shop-terms-url": "Malamulo ndi zikhalidwe (ulalo)",
   "shop-checkout": "Lipirani",
-  "shop-login-to-order": "Lowani kuti muode."
+  "shop-login-to-order": "Lowani kuti muode.",
+  "shop-privacy-note": "Dzina lanu ndi njira zolumikizirana nanu zimalembedwa pa oda kuti sitolo ibweretse, osati kwina kulikonse.",
+  "shop-note": "Uthenga kwa sitolo",
+  "shop-accept-terms": "Ndikuvomereza malamulo ndi zikhalidwe",
+  "shop-place-order": "Tumizani oda",
+  "shop-order-placed": "Zikomo! Oda yanu __number__ yalandiridwa."
 }

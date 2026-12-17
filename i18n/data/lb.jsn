@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Visiteuren ouni Kont däerfe bestellen",
   "shop-terms-url": "Geschäftsbedingungen (Link)",
   "shop-checkout": "Bezuelen",
-  "shop-login-to-order": "Mell dech un fir ze bestellen."
+  "shop-login-to-order": "Mell dech un fir ze bestellen.",
+  "shop-privacy-note": "Däin Numm an deng Kontaktdetailer ginn op d'Bestellung geschriwwen, fir datt de Buttek se liwwere kann, an néierens soss.",
+  "shop-note": "Message un de Buttek",
+  "shop-accept-terms": "Ech akzeptéieren d'Geschäftsbedingungen",
+  "shop-place-order": "Bestellen",
+  "shop-order-placed": "Merci! Deng Bestellung __number__ ass ukomm."
 }

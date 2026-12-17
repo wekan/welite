@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Takornariat konto-qanngitsut inniminniisinnaapput",
   "shop-terms-url": "Atugassarititaasut (link)",
   "shop-checkout": "Akiligassanut ingerlagit",
-  "shop-login-to-order": "Inniminniiniaruit iserit."
+  "shop-login-to-order": "Inniminniiniaruit iserit.",
+  "shop-privacy-note": "Atit attavigiuminartullu inniminniinermut allanneqartarput pisiniarfiup tunniussinnaaqqullugu, allamilu allanneqarneq ajorput.",
+  "shop-note": "Pisiniarfimmut allagaq",
+  "shop-accept-terms": "Atugassarititaasut akuerivakka",
+  "shop-place-order": "Inniminniigit",
+  "shop-order-placed": "Qujanaq! Inniminniinerit __number__ tigusaavoq."
 }

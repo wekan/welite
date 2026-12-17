@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "I visitadori sensa account i pol ordinar",
   "shop-terms-url": "Termini e condision (cołegamento)",
   "shop-checkout": "Va a ła cassa",
-  "shop-login-to-order": "Intra par ordinar."
+  "shop-login-to-order": "Intra par ordinar.",
+  "shop-privacy-note": "El to nome e i to contati i vien scriti soło so l'ordine, parché ła botega ła possa consegnarlo, e da gnissuna altra parte.",
+  "shop-note": "Mesajo par ła botega",
+  "shop-accept-terms": "Acèto i termini e łe condision",
+  "shop-place-order": "Manda l'ordine",
+  "shop-order-placed": "Grasie! El to ordine __number__ el xe stà ricevesto."
 }

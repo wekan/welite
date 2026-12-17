@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Umi ohóva ndorekóiva mba'ete ikatu ojerure",
   "shop-terms-url": "Ñe'ẽme'ẽ ha tekorã (juajuha)",
   "shop-checkout": "Ehepyme'ẽ",
-  "shop-login-to-order": "Eike ejerure hag̃ua."
+  "shop-login-to-order": "Eike ejerure hag̃ua.",
+  "shop-privacy-note": "Nde réra ha nde jehupytyrã ojehai jejeruréme añoite, ñemuha ogueru hag̃ua ndéve, ha mamove.",
+  "shop-note": "Marandu ñemuhápe",
+  "shop-accept-terms": "Amoneĩ ñe'ẽme'ẽ ha tekorã",
+  "shop-place-order": "Ejerure",
+  "shop-order-placed": "Aguyje! Nde jejerure __number__ og̃uahẽma."
 }

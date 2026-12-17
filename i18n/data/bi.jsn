@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Ol visita we oli no gat akaon oli save odarem",
   "shop-terms-url": "Ol rul mo kondisen (link)",
   "shop-checkout": "Go pem",
-  "shop-login-to-order": "Log in blong odarem."
+  "shop-login-to-order": "Log in blong odarem.",
+  "shop-privacy-note": "Nem blong yu mo ol infomesen blong kontaktem yu oli raetem long oda nomo blong stoa i save sendem i kam long yu, i no long narafala ples.",
+  "shop-note": "Mesej i go long stoa",
+  "shop-accept-terms": "Mi agri long ol rul mo kondisen",
+  "shop-place-order": "Sendem oda",
+  "shop-order-placed": "Tankyu! Oda blong yu __number__ i kasem finis."
 }

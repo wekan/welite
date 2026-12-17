@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Ena rawa ni ra vakarau na vulagi e sega ni nodra akaude",
   "shop-terms-url": "Lawa kei na ivakarau (isema)",
   "shop-checkout": "Lako ki na saumi",
-  "shop-login-to-order": "Curu mai mo vakarau."
+  "shop-login-to-order": "Curu mai mo vakarau.",
+  "shop-privacy-note": "Na yacamu kei na nomu ivakamacala ni veitaratara e vola ga ena ivakarau me rawa ni kauta yani na sitoa, ka sega ni vola e dua tale na vanua.",
+  "shop-note": "iTukutuku vua na sitoa",
+  "shop-accept-terms": "Au vakadonuya na lawa kei na ivakarau",
+  "shop-place-order": "Vakarau",
+  "shop-order-placed": "Vinaka! Sa ciqomi na nomu ivakarau __number__."
 }

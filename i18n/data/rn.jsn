@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Abashitsi badafise konti barashobora gutumiza",
   "shop-terms-url": "Amategeko n'ingingo (umurongo)",
   "shop-checkout": "Ja kuriha",
-  "shop-login-to-order": "Injira kugira utumize."
+  "shop-login-to-order": "Injira kugira utumize.",
+  "shop-privacy-note": "Izina ryawe n'amakuru yo kukuronka vyandikwa kuri komande kugira iduka riyikuzanire, kandi ntaho ahandi.",
+  "shop-note": "Ubutumwa ku iduka",
+  "shop-accept-terms": "Nemeye amategeko n'ingingo",
+  "shop-place-order": "Tumiza",
+  "shop-order-placed": "Urakoze! Komande yawe __number__ yashitse."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Cuentani janïri visitantenakax mayipxaspawa",
   "shop-terms-url": "Kamachinaka (link)",
   "shop-checkout": "Payllañar saraña",
-  "shop-login-to-order": "Mayiñatakix mantam."
+  "shop-login-to-order": "Mayiñatakix mantam.",
+  "shop-privacy-note": "Sutimampi jikisiñ yatiyawinakamampix mayiwiruw qillqata, aljañ utax apayañapataki, janiw yaqha chiqarux qillqatäkiti.",
+  "shop-note": "Aljañ utatak yatiyawi",
+  "shop-accept-terms": "Kamachinak katuqtwa",
+  "shop-place-order": "Mayiwi apayaña",
+  "shop-order-placed": "Yuspajarapxsmawa! Mayiwimax __number__ katuqatawa."
 }

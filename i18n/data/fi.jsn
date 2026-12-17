@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vierailijat ilman tiliä voivat tilata",
   "shop-terms-url": "Tilausehdot (linkki)",
   "shop-checkout": "Kassalle",
-  "shop-login-to-order": "Kirjaudu sisään tilataksesi."
+  "shop-login-to-order": "Kirjaudu sisään tilataksesi.",
+  "shop-privacy-note": "Nimesi ja yhteystietosi kirjoitetaan tilaukseen, jotta kauppa voi toimittaa sen, eikä mihinkään muualle.",
+  "shop-note": "Viesti kaupalle",
+  "shop-accept-terms": "Hyväksyn tilausehdot",
+  "shop-place-order": "Tee tilaus",
+  "shop-order-placed": "Kiitos! Tilauksesi __number__ on vastaanotettu."
 }

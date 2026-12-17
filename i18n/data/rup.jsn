@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vizitatorlji fãrã cont pot s-purunseascã",
   "shop-terms-url": "Termeni shi cundiții (ligãturã)",
   "shop-checkout": "Plãteashti",
-  "shop-login-to-order": "Intrã ta s-purunseshti."
+  "shop-login-to-order": "Intrã ta s-purunseshti.",
+  "shop-privacy-note": "Numa shi datili di contact a tali suntu scriati pi purunsiri ta s-u da dughenea, shi tu vãrnã altã loc.",
+  "shop-note": "Zbor ti dugheani",
+  "shop-accept-terms": "Aprochi termenjlji shi cundițiili",
+  "shop-place-order": "Purunseashti",
+  "shop-order-placed": "Haristo! Purunsirea a ta __number__ fu loatã."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Besøkende uten konto kan bestille",
   "shop-terms-url": "Vilkår og betingelser (lenke)",
   "shop-checkout": "Til kassen",
-  "shop-login-to-order": "Logg inn for å bestille."
+  "shop-login-to-order": "Logg inn for å bestille.",
+  "shop-privacy-note": "Navnet og kontaktopplysningene dine skrives på bestillingen slik at butikken kan levere den, og ingen andre steder.",
+  "shop-note": "Melding til butikken",
+  "shop-accept-terms": "Jeg godtar vilkårene og betingelsene",
+  "shop-place-order": "Send bestilling",
+  "shop-order-placed": "Takk! Bestillingen din __number__ er mottatt."
 }

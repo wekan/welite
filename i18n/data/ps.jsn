@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "هغه ليدونکي چې حساب نه لري فرمايش ورکولی شي",
   "shop-terms-url": "شرطونه او شرايط (تړنه)",
   "shop-checkout": "حساب ته لاړ شه",
-  "shop-login-to-order": "د فرمايش لپاره ننوځئ."
+  "shop-login-to-order": "د فرمايش لپاره ننوځئ.",
+  "shop-privacy-note": "ستاسو نوم او د اړيکې معلومات په فرمايش ليکل کېږي څو هټۍ يې ورسوي، او بل چېرې نه.",
+  "shop-note": "هټۍ ته پيغام",
+  "shop-accept-terms": "زه شرطونه او شرايط منم",
+  "shop-place-order": "فرمايش ورکړه",
+  "shop-order-placed": "مننه! ستاسو فرمايش __number__ ترلاسه شو."
 }

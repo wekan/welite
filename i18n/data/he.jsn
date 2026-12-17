@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "מבקרים ללא חשבון רשאים להזמין",
   "shop-terms-url": "תנאים והגבלות (קישור)",
   "shop-checkout": "מעבר לתשלום",
-  "shop-login-to-order": "יש להתחבר כדי להזמין."
+  "shop-login-to-order": "יש להתחבר כדי להזמין.",
+  "shop-privacy-note": "שמך ופרטי הקשר שלך נכתבים בהזמנה כדי שהחנות תוכל לספק אותה, ובשום מקום אחר.",
+  "shop-note": "הודעה לחנות",
+  "shop-accept-terms": "אני מקבל/ת את התנאים וההגבלות",
+  "shop-place-order": "ביצוע הזמנה",
+  "shop-order-placed": "תודה! ההזמנה שלך __number__ התקבלה."
 }

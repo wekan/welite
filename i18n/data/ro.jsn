@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vizitatorii fără cont pot comanda",
   "shop-terms-url": "Termeni și condiții (link)",
   "shop-checkout": "Finalizează comanda",
-  "shop-login-to-order": "Autentifică-te pentru a comanda."
+  "shop-login-to-order": "Autentifică-te pentru a comanda.",
+  "shop-privacy-note": "Numele și datele tale de contact sunt scrise pe comandă pentru ca magazinul să o livreze, și nicăieri altundeva.",
+  "shop-note": "Mesaj pentru magazin",
+  "shop-accept-terms": "Accept termenii și condițiile",
+  "shop-place-order": "Plasează comanda",
+  "shop-order-placed": "Mulțumim! Comanda ta __number__ a fost primită."
 }

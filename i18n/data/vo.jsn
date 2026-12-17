@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Visitans nen kal dalons bonedön",
   "shop-terms-url": "Stips e kondits (yüm)",
   "shop-checkout": "Pelön",
-  "shop-login-to-order": "Nunädolös oki ad bonedön."
+  "shop-login-to-order": "Nunädolös oki ad bonedön.",
+  "shop-privacy-note": "Nem e nüns kontaka olik papenons su bonedam, dat selidöp kanon blünön oni, e nonöpo votik.",
+  "shop-note": "Nun lü selidöp",
+  "shop-accept-terms": "Lasumob stipis e konditis",
+  "shop-place-order": "Bonedön",
+  "shop-order-placed": "Danö! Bonedam olik __number__ pegeton."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Fiók nélküli látogatók is rendelhetnek",
   "shop-terms-url": "Általános szerződési feltételek (hivatkozás)",
   "shop-checkout": "Pénztár",
-  "shop-login-to-order": "Jelentkezzen be a rendeléshez."
+  "shop-login-to-order": "Jelentkezzen be a rendeléshez.",
+  "shop-privacy-note": "A neve és elérhetőségei a rendelésre kerülnek, hogy a bolt kiszállíthassa, és sehova máshova.",
+  "shop-note": "Üzenet a boltnak",
+  "shop-accept-terms": "Elfogadom az általános szerződési feltételeket",
+  "shop-place-order": "Megrendelés",
+  "shop-order-placed": "Köszönjük! A(z) __number__ számú rendelését megkaptuk."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Maaaring mag-order ang mga bisitang walang account",
   "shop-terms-url": "Mga tuntunin at kondisyon (link)",
   "shop-checkout": "Mag-checkout",
-  "shop-login-to-order": "Mag-login para mag-order."
+  "shop-login-to-order": "Mag-login para mag-order.",
+  "shop-privacy-note": "Ang iyong pangalan at mga detalye ng kontak ay isinusulat sa order para maihatid ito ng tindahan, at wala nang iba pang lugar.",
+  "shop-note": "Mensahe sa tindahan",
+  "shop-accept-terms": "Tinatanggap ko ang mga tuntunin at kondisyon",
+  "shop-place-order": "Ilagay ang order",
+  "shop-order-placed": "Salamat! Natanggap na ang iyong order na __number__."
 }

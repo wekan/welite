@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Tivakashi letingenayo i-akhawunti tingenta i-oda",
   "shop-terms-url": "Imibandzela (sichumanisi)",
   "shop-checkout": "Ya ekukhokheni",
-  "shop-login-to-order": "Ngena kuze wente i-oda."
+  "shop-login-to-order": "Ngena kuze wente i-oda.",
+  "shop-privacy-note": "Libito lakho nemininingwane yekukutsintsa kubhalwa ku-oda kuze sitolo siyiletse, akubhalwa kulenye indzawo.",
+  "shop-note": "Umlayeto esitolo",
+  "shop-accept-terms": "Ngiyayemukela imibandzela",
+  "shop-place-order": "Tfumela i-oda",
+  "shop-order-placed": "Ngiyabonga! I-oda yakho __number__ yemukelekile."
 }

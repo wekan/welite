@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Os visitants sin cuenta pueden fer comandas",
   "shop-terms-url": "Termins y condicions (vinclo)",
   "shop-checkout": "Tramitar a compra",
-  "shop-login-to-order": "Dentra pa fer una comanda."
+  "shop-login-to-order": "Dentra pa fer una comanda.",
+  "shop-privacy-note": "O tuyo nombre y os tuyos datos de contacto s'escriben en a comanda pa que a botiga la entregue, y en garra atro puesto.",
+  "shop-note": "Mensache pa la botiga",
+  "shop-accept-terms": "Accepto os termins y condicions",
+  "shop-place-order": "Fer a comanda",
+  "shop-order-placed": "Gracias! S'ha recibiu a tuya comanda __number__."
 }

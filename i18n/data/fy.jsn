@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Besikers sûnder account meie bestelle",
   "shop-terms-url": "Betingsten (keppeling)",
   "shop-checkout": "Ofrekkenje",
-  "shop-login-to-order": "Meld jo oan om te bestellen."
+  "shop-login-to-order": "Meld jo oan om te bestellen.",
+  "shop-privacy-note": "Jo namme en kontaktgegevens wurde op de bestelling skreaun, sadat de winkel dy leverje kin, en nearne oars.",
+  "shop-note": "Berjocht oan de winkel",
+  "shop-accept-terms": "Ik gean akkoart mei de betingsten",
+  "shop-place-order": "Bestelling pleatse",
+  "shop-order-placed": "Tank! Jo bestelling __number__ is ûntfongen."
 }

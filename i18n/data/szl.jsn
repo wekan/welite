@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Goście bez kōnta mogōm zamŏwiać",
   "shop-terms-url": "Warunki (link)",
   "shop-checkout": "Do kasy",
-  "shop-login-to-order": "Wloguj sie, coby zamōwić."
+  "shop-login-to-order": "Wloguj sie, coby zamōwić.",
+  "shop-privacy-note": "Twoje miano i dane kōntaktowe sōm zapisowane na zamōwiyniu, coby sklep mōg je dostarczić, i nikaj indzij.",
+  "shop-note": "Wiadōmość do sklepu",
+  "shop-accept-terms": "Akceptuja warunki",
+  "shop-place-order": "Zamōw",
+  "shop-order-placed": "Dziynkujymy! Twoje zamōwiynie __number__ zostało przijmniynte."
 }

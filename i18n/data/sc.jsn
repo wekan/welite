@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Sos bisitadores chene contu podent ordinare",
   "shop-terms-url": "Tèrmines e cunditziones (ligòngiu)",
   "shop-checkout": "Andare a sa cassa",
-  "shop-login-to-order": "Intra pro ordinare."
+  "shop-login-to-order": "Intra pro ordinare.",
+  "shop-privacy-note": "Su nòmine tuo e sos datos de cuntatu sunt iscritos in s'òrdine pro chi sa butega lu potzat cunsignare, e in nessunu àteru logu.",
+  "shop-note": "Messàgiu a sa butega",
+  "shop-accept-terms": "Atzeto sos tèrmines e sas cunditziones",
+  "shop-place-order": "Faghe s'òrdine",
+  "shop-order-placed": "Gràtzias! S'òrdine tuo __number__ est istadu retzidu."
 }

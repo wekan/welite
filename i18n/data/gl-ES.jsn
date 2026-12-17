@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Os visitantes sen conta poden facer pedidos",
   "shop-terms-url": "Termos e condicións (ligazón)",
   "shop-checkout": "Pagar",
-  "shop-login-to-order": "Inicia sesión para facer un pedido."
+  "shop-login-to-order": "Inicia sesión para facer un pedido.",
+  "shop-privacy-note": "O teu nome e os teus datos de contacto escríbense no pedido para que a tenda o poida entregar, e en ningún outro lugar.",
+  "shop-note": "Mensaxe para a tenda",
+  "shop-accept-terms": "Acepto os termos e condicións",
+  "shop-place-order": "Facer o pedido",
+  "shop-order-placed": "Grazas! Recibimos o teu pedido __number__."
 }

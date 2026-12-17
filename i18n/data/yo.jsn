@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Àwọn àlejò tí kò ní àkọọ́lẹ̀ lè paṣẹ",
   "shop-terms-url": "Àwọn òfin àti àdéhùn (ìsopọ̀)",
   "shop-checkout": "Sanwó",
-  "shop-login-to-order": "Wọlé láti paṣẹ."
+  "shop-login-to-order": "Wọlé láti paṣẹ.",
+  "shop-privacy-note": "A ń kọ orúkọ rẹ àti àlàyé ìbánisọ̀rọ̀ rẹ sórí àṣẹ náà kí ṣọ́ọ̀bù lè fi jíṣẹ́, kò sì sí níbòmíràn.",
+  "shop-note": "Ìfiránṣẹ́ sí ṣọ́ọ̀bù",
+  "shop-accept-terms": "Mo gba àwọn òfin àti àdéhùn",
+  "shop-place-order": "Paṣẹ",
+  "shop-order-placed": "O ṣeun! A ti gba àṣẹ rẹ __number__."
 }

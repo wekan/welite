@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "I visitatori senza account possono ordinare",
   "shop-terms-url": "Termini e condizioni (link)",
   "shop-checkout": "Vai alla cassa",
-  "shop-login-to-order": "Accedi per ordinare."
+  "shop-login-to-order": "Accedi per ordinare.",
+  "shop-privacy-note": "Il tuo nome e i tuoi recapiti vengono scritti sull'ordine perché il negozio possa consegnarlo, e da nessun'altra parte.",
+  "shop-note": "Messaggio al negozio",
+  "shop-accept-terms": "Accetto i termini e le condizioni",
+  "shop-place-order": "Invia ordine",
+  "shop-order-placed": "Grazie! Il tuo ordine __number__ è stato ricevuto."
 }

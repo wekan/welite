@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Gan yi amul kont man nañu ndigal",
   "shop-terms-url": "Sart ak tëralin (lëkkalekaay)",
   "shop-checkout": "Fey",
-  "shop-login-to-order": "Duggal ngir ndigal."
+  "shop-login-to-order": "Duggal ngir ndigal.",
+  "shop-privacy-note": "Sa tur ak sa xibaari jokkoo dañu leen di bind ci ndigal bi ngir bitig bi man koo yóbbu, du feneen.",
+  "shop-note": "Bataaxal ci bitig bi",
+  "shop-accept-terms": "Nangu naa sart yi ak tëralin yi",
+  "shop-place-order": "Yónnee ndigal",
+  "shop-order-placed": "Jërëjëf! Sa ndigal __number__ agsi na."
 }

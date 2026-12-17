@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Mêvanên bê hesab dikarin siparîş bidin",
   "shop-terms-url": "Merc û şert (girêdan)",
   "shop-checkout": "Biçe dravdanê",
-  "shop-login-to-order": "Ji bo siparîşê têkeve."
+  "shop-login-to-order": "Ji bo siparîşê têkeve.",
+  "shop-privacy-note": "Nav û agahiyên têkiliyê yên te li ser siparîşê tên nivîsandin da ku firotgeh wê bigihîne, û li tu cihekî din na.",
+  "shop-note": "Peyam ji firotgehê re",
+  "shop-accept-terms": "Ez merc û şertan qebûl dikim",
+  "shop-place-order": "Siparîş bide",
+  "shop-order-placed": "Spas! Siparîşa te __number__ hat wergirtin."
 }

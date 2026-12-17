@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Les visiteurs sans compte peuvent commander",
   "shop-terms-url": "Conditions générales de vente (lien)",
   "shop-checkout": "Passer à la caisse",
-  "shop-login-to-order": "Connectez-vous pour commander."
+  "shop-login-to-order": "Connectez-vous pour commander.",
+  "shop-privacy-note": "Votre nom et vos coordonnées sont écrits sur la commande pour que la boutique puisse la livrer, et nulle part ailleurs.",
+  "shop-note": "Message à la boutique",
+  "shop-accept-terms": "J'accepte les conditions générales de vente",
+  "shop-place-order": "Passer la commande",
+  "shop-order-placed": "Merci ! Votre commande __number__ a bien été reçue."
 }

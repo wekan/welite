@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Ka taea e ngā manuhiri kāore he pūkete te ota",
   "shop-terms-url": "Ngā tikanga (hononga)",
   "shop-checkout": "Utu",
-  "shop-login-to-order": "Takiuru kia ota ai."
+  "shop-login-to-order": "Takiuru kia ota ai.",
+  "shop-privacy-note": "Ka tuhia tō ingoa me ō taipitopito whakapā ki te ota kia taea ai e te toa te tuku, ā, kāore ki wāhi kē.",
+  "shop-note": "Karere ki te toa",
+  "shop-accept-terms": "Ka whakaae ahau ki ngā tikanga",
+  "shop-place-order": "Tukua te ota",
+  "shop-order-placed": "Kia ora! Kua tae mai tō ota __number__."
 }

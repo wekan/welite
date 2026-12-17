@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "I visitadôrs cence account a puedin ordenâ",
   "shop-terms-url": "Tiermins e condizions (colegament)",
   "shop-checkout": "Va ae cassis",
-  "shop-login-to-order": "Jentre par ordenâ."
+  "shop-login-to-order": "Jentre par ordenâ.",
+  "shop-privacy-note": "Il to non e i tiei contats a vegnin scrits sul ordin par che la buteghe lu consegni, e in nissun altri puest.",
+  "shop-note": "Messaç pe buteghe",
+  "shop-accept-terms": "O aceti i tiermins e lis condizions",
+  "shop-place-order": "Fâs l'ordin",
+  "shop-order-placed": "Graciis! Il to ordin __number__ al è stât ricevût."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "mI' ghajbe'bogh SuchwI'pu' ra'laH",
   "shop-terms-url": "ra'mey 'ej mIwmey (rar)",
   "shop-checkout": "yIDIl",
-  "shop-login-to-order": "ra'meH yI'el."
+  "shop-login-to-order": "ra'meH yI'el.",
+  "shop-privacy-note": "ra'Daq neH ponglIj 'ej De' rarmeH ghItlhlu', Suq Daq ngeHmeH, 'ej latlh Daq ghItlhlu'be'.",
+  "shop-note": "Suq DaqvaD QIn",
+  "shop-accept-terms": "ra'mey 'ej mIwmey vIlaj",
+  "shop-place-order": "ra' yIngeH",
+  "shop-order-placed": "qatlho'! ra'lIj __number__ Hevlu'."
 }

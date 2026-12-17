@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "እንዳ መጸአ ሔሳብ ኢቦቶም ልእዘዙ ቀድሮ",
   "shop-terms-url": "ውዕላት ወኵነታት (መላግቦ)",
   "shop-checkout": "ለክፍሊት ጊስ",
-  "shop-login-to-order": "ትእዛዝ ሀበ ለኢትከ እቶ።"
+  "shop-login-to-order": "ትእዛዝ ሀበ ለኢትከ እቶ።",
+  "shop-privacy-note": "ስሜትካ ወሓበሬታ ርክብካ ድኳን ትእዛዝካ ሊብጽሕ እት ትእዛዝ ሌጠ ልትከተብ፣ እት ካልኣይ መካን ኢልትከተብ።",
+  "shop-note": "ረሳይል ለድኳን",
+  "shop-accept-terms": "ውዕላት ወኵነታት እትቀበል ኣነ",
+  "shop-place-order": "ትእዛዝ ሀብ",
+  "shop-order-placed": "የሐዜ! ትእዛዝካ __number__ ተቀበልናሁ።"
 }

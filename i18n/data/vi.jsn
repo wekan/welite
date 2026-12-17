@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Khách không có tài khoản cũng có thể đặt hàng",
   "shop-terms-url": "Điều khoản và điều kiện (liên kết)",
   "shop-checkout": "Thanh toán",
-  "shop-login-to-order": "Đăng nhập để đặt hàng."
+  "shop-login-to-order": "Đăng nhập để đặt hàng.",
+  "shop-privacy-note": "Tên và thông tin liên hệ của bạn được ghi trên đơn hàng để cửa hàng giao hàng, và không ở nơi nào khác.",
+  "shop-note": "Lời nhắn cho cửa hàng",
+  "shop-accept-terms": "Tôi chấp nhận các điều khoản và điều kiện",
+  "shop-place-order": "Đặt hàng",
+  "shop-order-placed": "Cảm ơn bạn! Đơn hàng __number__ của bạn đã được tiếp nhận."
 }

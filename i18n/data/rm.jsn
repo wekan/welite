@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Visitaders senza conto pon empustar",
   "shop-terms-url": "Cundiziuns generalas (link)",
   "shop-checkout": "A la cassa",
-  "shop-login-to-order": "S'annunziar per empustar."
+  "shop-login-to-order": "S'annunziar per empustar.",
+  "shop-privacy-note": "Voss num e vossas datas da contact vegnan scrits sin l'empustaziun per che la butia la possia furnir, e nagliur auter.",
+  "shop-note": "Messadi a la butia",
+  "shop-accept-terms": "Jau accept las cundiziuns generalas",
+  "shop-place-order": "Empustar",
+  "shop-order-placed": "Grazia fitg! Vossa empustaziun __number__ è vegnida retschavida."
 }

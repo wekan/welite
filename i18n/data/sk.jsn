@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Návštevníci bez účtu môžu objednávať",
   "shop-terms-url": "Obchodné podmienky (odkaz)",
   "shop-checkout": "K pokladni",
-  "shop-login-to-order": "Na objednanie sa prihláste."
+  "shop-login-to-order": "Na objednanie sa prihláste.",
+  "shop-privacy-note": "Vaše meno a kontaktné údaje sa zapíšu na objednávku, aby ju obchod mohol doručiť, a nikam inam.",
+  "shop-note": "Správa pre obchod",
+  "shop-accept-terms": "Súhlasím s obchodnými podmienkami",
+  "shop-place-order": "Odoslať objednávku",
+  "shop-order-placed": "Ďakujeme! Vaša objednávka __number__ bola prijatá."
 }

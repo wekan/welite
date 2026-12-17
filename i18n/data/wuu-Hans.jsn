@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "呒没账户个访客也可以下单",
   "shop-terms-url": "条款搭条件（链接）",
   "shop-checkout": "去结账",
-  "shop-login-to-order": "登录以后好下单。"
+  "shop-login-to-order": "登录以后好下单。",
+  "shop-privacy-note": "侬个名字搭联系方式只写勒订单浪，拨商店送货用，别个地方侪勿写。",
+  "shop-note": "拨商店个留言",
+  "shop-accept-terms": "我接受条款搭条件",
+  "shop-place-order": "提交订单",
+  "shop-order-placed": "谢谢！侬个订单 __number__ 已经收到了。"
 }

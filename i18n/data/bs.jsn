@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Posjetioci bez računa mogu naručiti",
   "shop-terms-url": "Uslovi korištenja (link)",
   "shop-checkout": "Na plaćanje",
-  "shop-login-to-order": "Prijavite se da naručite."
+  "shop-login-to-order": "Prijavite se da naručite.",
+  "shop-privacy-note": "Vaše ime i kontakt podaci upisuju se na narudžbu da bi je prodavnica dostavila, i nigdje drugdje.",
+  "shop-note": "Poruka prodavnici",
+  "shop-accept-terms": "Prihvatam uslove korištenja",
+  "shop-place-order": "Naruči",
+  "shop-order-placed": "Hvala! Vaša narudžba __number__ je primljena."
 }

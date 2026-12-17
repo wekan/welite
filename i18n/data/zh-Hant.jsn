@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "沒有帳號的訪客也可以下單",
   "shop-terms-url": "條款及細則（連結）",
   "shop-checkout": "前往結帳",
-  "shop-login-to-order": "登入後即可下單。"
+  "shop-login-to-order": "登入後即可下單。",
+  "shop-privacy-note": "您的姓名和聯絡資料只會寫在訂單上，供商店出貨使用，不會出現在其他任何地方。",
+  "shop-note": "給商店的留言",
+  "shop-accept-terms": "我接受條款及細則",
+  "shop-place-order": "送出訂單",
+  "shop-order-placed": "謝謝！我們已收到您的訂單 __number__。"
 }

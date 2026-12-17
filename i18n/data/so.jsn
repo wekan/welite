@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Booqdayaasha aan akoon lahayn way dalban karaan",
   "shop-terms-url": "Shuruudaha iyo xaaladaha (xiriir)",
   "shop-checkout": "U gudub lacag bixinta",
-  "shop-login-to-order": "Gal si aad u dalbato."
+  "shop-login-to-order": "Gal si aad u dalbato.",
+  "shop-privacy-note": "Magacaaga iyo faahfaahinta xiriirkaaga waxaa lagu qoraa dalabka si dukaanku u keeno, meel kalena ma aha.",
+  "shop-note": "Fariin dukaanka",
+  "shop-accept-terms": "Waan aqbalay shuruudaha iyo xaaladaha",
+  "shop-place-order": "Dir dalabka",
+  "shop-order-placed": "Mahadsanid! Dalabkaaga __number__ waa la helay."
 }

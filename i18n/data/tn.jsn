@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Baeti ba ba senang akhaonto ba ka laela",
   "shop-terms-url": "Melawana le mabaka (kgolagano)",
   "shop-checkout": "Duela",
-  "shop-login-to-order": "Tsena gore o laele."
+  "shop-login-to-order": "Tsena gore o laele.",
+  "shop-privacy-note": "Leina la gago le dintlha tsa go ikgolaganya le wena di kwalwa mo taelong gore lebenkele le e romele, mme ga di kwalwe gope gape.",
+  "shop-note": "Molaetsa go lebenkele",
+  "shop-accept-terms": "Ke amogela melawana le mabaka",
+  "shop-place-order": "Romela taelo",
+  "shop-order-placed": "Re a leboga! Taelo ya gago __number__ e amogetswe."
 }

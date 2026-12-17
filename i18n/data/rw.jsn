@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Abashyitsi badafite konti bashobora gutumiza",
   "shop-terms-url": "Amategeko n'amabwiriza (ihuza)",
   "shop-checkout": "Jya kwishyura",
-  "shop-login-to-order": "Injira kugira ngo utumize."
+  "shop-login-to-order": "Injira kugira ngo utumize.",
+  "shop-privacy-note": "Izina ryawe n'amakuru yo kukugeraho byandikwa kuri komande kugira ngo iduka riyikugezeho, nta handi.",
+  "shop-note": "Ubutumwa ku iduka",
+  "shop-accept-terms": "Nemeye amategeko n'amabwiriza",
+  "shop-place-order": "Tumiza",
+  "shop-order-placed": "Murakoze! Komande yanyu __number__ yakiriwe."
 }

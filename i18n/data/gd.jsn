@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Faodaidh aoighean gun chunntas òrdachadh",
   "shop-terms-url": "Teirmichean is cumhaichean (ceangal)",
   "shop-checkout": "Pàigh",
-  "shop-login-to-order": "Clàraich a-steach airson òrdachadh."
+  "shop-login-to-order": "Clàraich a-steach airson òrdachadh.",
+  "shop-privacy-note": "Thèid d' ainm is d' fhiosrachadh conaltraidh a sgrìobhadh air an òrdugh airson 's gun lìbhrig a' bhùth e, agus chan ann an àite sam bith eile.",
+  "shop-note": "Teachdaireachd dhan bhùth",
+  "shop-accept-terms": "Gabhaidh mi ris na teirmichean is cumhaichean",
+  "shop-place-order": "Cuir an t-òrdugh",
+  "shop-order-placed": "Mòran taing! Fhuair sinn an t-òrdugh agad __number__."
 }

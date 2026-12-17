@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Pelawat tanpa akaun boleh membuat pesanan",
   "shop-terms-url": "Terma dan syarat (pautan)",
   "shop-checkout": "Daftar keluar",
-  "shop-login-to-order": "Log masuk untuk membuat pesanan."
+  "shop-login-to-order": "Log masuk untuk membuat pesanan.",
+  "shop-privacy-note": "Nama dan butiran hubungan anda ditulis pada pesanan supaya kedai dapat menghantarnya, dan tidak di tempat lain.",
+  "shop-note": "Mesej kepada kedai",
+  "shop-accept-terms": "Saya menerima terma dan syarat",
+  "shop-place-order": "Buat pesanan",
+  "shop-order-placed": "Terima kasih! Pesanan anda __number__ telah diterima."
 }

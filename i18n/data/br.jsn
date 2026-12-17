@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Ar weladennerien hep kont a c'hall urzhiañ",
   "shop-terms-url": "Termenoù ha divizoù (liamm)",
   "shop-checkout": "Paeañ",
-  "shop-login-to-order": "Kevreit evit urzhiañ."
+  "shop-login-to-order": "Kevreit evit urzhiañ.",
+  "shop-privacy-note": "Skrivet e vez hoc'h anv hag ho titouroù darempred war an urzhiadenn evit ma c'hallfe ar stal he degas deoc'h, ha nergen all.",
+  "shop-note": "Kemennadenn d'ar stal",
+  "shop-accept-terms": "Asantiñ a ran an termenoù hag an divizoù",
+  "shop-place-order": "Kas an urzhiadenn",
+  "shop-order-placed": "Trugarez! Resevet eo bet hoc'h urzhiadenn __number__."
 }

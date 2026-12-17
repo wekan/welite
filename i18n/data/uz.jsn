@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Hisobi yo'q tashrif buyuruvchilar ham buyurtma berishi mumkin",
   "shop-terms-url": "Shartlar va qoidalar (havola)",
   "shop-checkout": "To'lovga o'tish",
-  "shop-login-to-order": "Buyurtma berish uchun tizimga kiring."
+  "shop-login-to-order": "Buyurtma berish uchun tizimga kiring.",
+  "shop-privacy-note": "Ismingiz va aloqa ma'lumotlaringiz do'kon yetkazib berishi uchun faqat buyurtmaga yoziladi, boshqa hech qayerga emas.",
+  "shop-note": "Do'konga xabar",
+  "shop-accept-terms": "Shartlar va qoidalarni qabul qilaman",
+  "shop-place-order": "Buyurtma berish",
+  "shop-order-placed": "Rahmat! __number__ raqamli buyurtmangiz qabul qilindi."
 }

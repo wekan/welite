@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "アカウントのない訪問者も注文できる",
   "shop-terms-url": "利用規約（リンク）",
   "shop-checkout": "レジに進む",
-  "shop-login-to-order": "注文するにはログインしてください。"
+  "shop-login-to-order": "注文するにはログインしてください。",
+  "shop-privacy-note": "お名前と連絡先は、ショップが商品をお届けするために注文にのみ記載され、他の場所には記載されません。",
+  "shop-note": "ショップへのメッセージ",
+  "shop-accept-terms": "利用規約に同意します",
+  "shop-place-order": "注文を確定",
+  "shop-order-placed": "ありがとうございます！ご注文 __number__ を承りました。"
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Ndị ọbịa na-enweghị akaụntụ nwere ike ịtụ",
   "shop-terms-url": "Usoro na ọnọdụ (njikọ)",
   "shop-checkout": "Gaa kwụọ ụgwọ",
-  "shop-login-to-order": "Banye ka ị tụọ ihe."
+  "shop-login-to-order": "Banye ka ị tụọ ihe.",
+  "shop-privacy-note": "A na-ede aha gị na nkọwa kọntaktị gị n'ihe a tụrụ ka ụlọ ahịa wee nyefee ya, ọ bụghịkwa ebe ọzọ.",
+  "shop-note": "Ozi nye ụlọ ahịa",
+  "shop-accept-terms": "Anabatara m usoro na ọnọdụ",
+  "shop-place-order": "Tụọ ihe",
+  "shop-order-placed": "Daalụ! Anatala ihe i tụrụ __number__."
 }

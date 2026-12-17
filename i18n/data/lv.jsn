@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Apmeklētāji bez konta var pasūtīt",
   "shop-terms-url": "Noteikumi un nosacījumi (saite)",
   "shop-checkout": "Noformēt pirkumu",
-  "shop-login-to-order": "Piesakieties, lai pasūtītu."
+  "shop-login-to-order": "Piesakieties, lai pasūtītu.",
+  "shop-privacy-note": "Jūsu vārds un kontaktinformācija tiek ierakstīta pasūtījumā, lai veikals to varētu piegādāt, un nekur citur.",
+  "shop-note": "Ziņa veikalam",
+  "shop-accept-terms": "Es piekrītu noteikumiem un nosacījumiem",
+  "shop-place-order": "Veikt pasūtījumu",
+  "shop-order-placed": "Paldies! Jūsu pasūtījums __number__ ir saņemts."
 }

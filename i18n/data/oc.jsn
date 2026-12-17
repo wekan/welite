@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Los visitaires sens compte pòdon comandar",
   "shop-terms-url": "Condicions generalas (ligam)",
   "shop-checkout": "Pagar",
-  "shop-login-to-order": "Connectatz-vos per comandar."
+  "shop-login-to-order": "Connectatz-vos per comandar.",
+  "shop-privacy-note": "Vòstre nom e vòstras coordenadas son escriches sus la comanda per que la botiga la pòsca liurar, e enlòc mai.",
+  "shop-note": "Messatge a la botiga",
+  "shop-accept-terms": "Accepti las condicions generalas",
+  "shop-place-order": "Passar la comanda",
+  "shop-order-placed": "Mercés! Vòstra comanda __number__ es estada recebuda."
 }

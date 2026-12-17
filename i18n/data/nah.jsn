@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Calaquinimeh ahmo quipiyah cuenta hueliz tlaihtlanizqueh",
   "shop-terms-url": "Tlanahuatiltin (tlailpiliztli)",
   "shop-checkout": "Xitlaxtlahua",
-  "shop-login-to-order": "Xicalaqui inic titlaihtlaniz."
+  "shop-login-to-order": "Xicalaqui inic titlaihtlaniz.",
+  "shop-privacy-note": "Motoca ihuan monemachiliz mihcuiloa ipan tlaihtlaniliztli inic in tlanamacoyan quihuicaz, ihuan ahcampa occe.",
+  "shop-note": "Tlahtolli tlanamacoyan",
+  "shop-accept-terms": "Nicselia in tlanahuatiltin",
+  "shop-place-order": "Xitlaihtlani",
+  "shop-order-placed": "Tlazohcamati! Omacic motlaihtlaniliz __number__."
 }

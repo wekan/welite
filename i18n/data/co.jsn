@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "I visitatori senza contu ponu urdinà",
   "shop-terms-url": "Termini è cundizioni (ligame)",
   "shop-checkout": "Passà à a cassa",
-  "shop-login-to-order": "Cunnittitevi per urdinà."
+  "shop-login-to-order": "Cunnittitevi per urdinà.",
+  "shop-privacy-note": "U vostru nome è i vostri cuntatti sò scritti nant'à l'ordine per chì a buttega u possi rimette, è in nisun altru locu.",
+  "shop-note": "Messaghju à a buttega",
+  "shop-accept-terms": "Accettu i termini è e cundizioni",
+  "shop-place-order": "Mandà l'ordine",
+  "shop-order-placed": "Grazie! U vostru ordine __number__ hè statu ricevutu."
 }

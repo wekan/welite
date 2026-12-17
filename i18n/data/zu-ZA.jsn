@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Izivakashi ezingenayo i-akhawunti zingakwazi uku-oda",
   "shop-terms-url": "Imigomo nemibandela (isixhumanisi)",
   "shop-checkout": "Khokha",
-  "shop-login-to-order": "Ngena ngemvume ukuze u-ode."
+  "shop-login-to-order": "Ngena ngemvume ukuze u-ode.",
+  "shop-privacy-note": "Igama lakho nemininingwane yokuxhumana kubhalwa ku-oda ukuze isitolo sikulethe, futhi akukho kwenye indawo.",
+  "shop-note": "Umlayezo oya esitolo",
+  "shop-accept-terms": "Ngiyayamukela imigomo nemibandela",
+  "shop-place-order": "Faka i-oda",
+  "shop-order-placed": "Siyabonga! I-oda lakho __number__ litholakele."
 }

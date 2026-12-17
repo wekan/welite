@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Besökare utan konto får beställa",
   "shop-terms-url": "Villkor (länk)",
   "shop-checkout": "Till kassan",
-  "shop-login-to-order": "Logga in för att beställa."
+  "shop-login-to-order": "Logga in för att beställa.",
+  "shop-privacy-note": "Ditt namn och dina kontaktuppgifter skrivs på beställningen så att butiken kan leverera den, och ingen annanstans.",
+  "shop-note": "Meddelande till butiken",
+  "shop-accept-terms": "Jag godkänner villkoren",
+  "shop-place-order": "Skicka beställning",
+  "shop-order-placed": "Tack! Din beställning __number__ har tagits emot."
 }

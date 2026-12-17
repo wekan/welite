@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Iindwendwe ezingenayo i-akhawunti zingaodola",
   "shop-terms-url": "Imigaqo nemiqathango (ikhonkco)",
   "shop-checkout": "Hlawula",
-  "shop-login-to-order": "Ngena ukuze uodole."
+  "shop-login-to-order": "Ngena ukuze uodole.",
+  "shop-privacy-note": "Igama lakho neenkcukacha zoqhagamshelwano zibhalwa kwiodolo ukuze ivenkile iyihambise, kwaye akukho kwenye indawo.",
+  "shop-note": "Umyalezo kwivenkile",
+  "shop-accept-terms": "Ndiyayamkela imigaqo nemiqathango",
+  "shop-place-order": "Faka iodolo",
+  "shop-order-placed": "Enkosi! Iodolo yakho __number__ ifunyenwe."
 }

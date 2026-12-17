@@ -615,6 +615,7 @@ function ActivityNotificationsUnmutedSql(const ActivityType:string):string;
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
   const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject=nil; const AssigneeId:string=''; const OldSwimlaneId:string=''):TStringArray;
 
+function ViewEmailValid(const Email:string):Boolean;
 implementation
 uses wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
@@ -28753,15 +28754,24 @@ begin
 end;
 
 function SetViewBoardVisibility(const T:TWLTenant;const UserId,BoardId,Visibility:string;out Error:string):Integer;
+var Privacy:string;
 begin
   Error:='';
   if (Visibility<>'private') and (Visibility<>'instance') and (Visibility<>'public') then begin Error:='Invalid visibility';Exit(400);end;
   if (BoardId='') or (Pos(#0,BoardId)>0) or not BoardCanRead(T.Db,UserId,BoardId) then begin Error:='Board not found';Exit(404);end;
   if not BoardCanAdmin(T.Db,UserId,BoardId) then begin Error:='Board administration required';Exit(403);end;
+  Privacy:='COALESCE(json_extract(settings_json,''$.shopOrderPrivacy''),0)=1 OR EXISTS('+
+    'SELECT 1 FROM boards shop WHERE shop.archived=0 AND json_extract(shop.settings_json,''$.shopSettings.enabled'')=1 '+
+    'AND COALESCE(json_extract(shop.settings_json,''$.shopSettings.ordersListId''),'''')<>'''' '+
+    'AND COALESCE(NULLIF(json_extract(shop.settings_json,''$.shopSettings.ordersBoardId''),''''),shop.id)='+QuotedStr(BoardId)+')';
+  if (Visibility<>'private') and (Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
+    ' AND ('+Privacy+')'))>0) then
+  begin Error:='Shop orders require a private board'; Exit(409); end;
   if (Visibility <> 'private') and PrivateBoardsOnly(T.Db) then
   begin Error := 'Only private boards are allowed'; Exit(403); end;
   if not T.Db.Exec('BEGIN IMMEDIATE; UPDATE boards SET permission='+QuotedStr(Visibility)+',modifiedAt='+QuotedStr(NowIso)+' WHERE id='+
-    QuotedStr(BoardId)+'; SELECT CASE WHEN (SELECT permission FROM boards WHERE id='+QuotedStr(BoardId)+')='+QuotedStr(Visibility)+
+    QuotedStr(BoardId)+' AND ('+QuotedStr(Visibility)+'=''private'' OR NOT ('+Privacy+'))'+
+    '; SELECT CASE WHEN (SELECT permission FROM boards WHERE id='+QuotedStr(BoardId)+')='+QuotedStr(Visibility)+
     ' THEN 1 ELSE json(''Visibility failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not change visibility';Exit(500);end;
   Result:=200;

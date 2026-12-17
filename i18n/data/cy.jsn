@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Caiff ymwelwyr heb gyfrif archebu",
   "shop-terms-url": "Telerau ac amodau (dolen)",
   "shop-checkout": "Talu",
-  "shop-login-to-order": "Mewngofnodwch i archebu."
+  "shop-login-to-order": "Mewngofnodwch i archebu.",
+  "shop-privacy-note": "Mae eich enw a'ch manylion cyswllt yn cael eu hysgrifennu ar yr archeb er mwyn i'r siop ei danfon, a nunlle arall.",
+  "shop-note": "Neges i'r siop",
+  "shop-accept-terms": "Rwy'n derbyn y telerau a'r amodau",
+  "shop-place-order": "Cyflwyno archeb",
+  "shop-order-placed": "Diolch! Mae eich archeb __number__ wedi dod i law."
 }

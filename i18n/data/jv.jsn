@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Tamu tanpa akun oleh pesen",
   "shop-terms-url": "Syarat lan katemtuan (pranala)",
   "shop-checkout": "Mbayar",
-  "shop-login-to-order": "Mlebu kanggo pesen."
+  "shop-login-to-order": "Mlebu kanggo pesen.",
+  "shop-privacy-note": "Jeneng lan rincian kontak sampeyan ditulis ing pesenan supaya toko bisa ngirim, lan ora ing panggonan liya.",
+  "shop-note": "Pesen kanggo toko",
+  "shop-accept-terms": "Aku nampa syarat lan katemtuan",
+  "shop-place-order": "Kirim pesenan",
+  "shop-order-placed": "Matur nuwun! Pesenan sampeyan __number__ wis ditampa."
 }

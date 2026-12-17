@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Gòscë bez kònta mògą zamawiac",
   "shop-terms-url": "Warënczi (lënk)",
   "shop-checkout": "Do kasë",
-  "shop-login-to-order": "Wlogùjë sã, żebë zamówic."
+  "shop-login-to-order": "Wlogùjë sã, żebë zamówic.",
+  "shop-privacy-note": "Twòje miono ë kòntaktowé dóné są pisóné na zamówienim, żebë krom mógł je dowiezc, ë nigdze jinak.",
+  "shop-note": "Wiadło do kromù",
+  "shop-accept-terms": "Akceptujã warënczi",
+  "shop-place-order": "Złóżë zamówienié",
+  "shop-order-placed": "Dzãkùjemë! Twòje zamówienié __number__ òstało przëjãté."
 }

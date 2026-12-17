@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Ol visita i no gat akaun i ken oda",
   "shop-terms-url": "Ol lo na kondisen (link)",
   "shop-checkout": "Go long peim",
-  "shop-login-to-order": "Go insait bilong oda."
+  "shop-login-to-order": "Go insait bilong oda.",
+  "shop-privacy-note": "Nem bilong yu na ol rot bilong toktok wantaim yu i stap long oda tasol bai stoa i ken salim i kam, na i no long narapela hap.",
+  "shop-note": "Tok long stoa",
+  "shop-accept-terms": "Mi orait long ol lo na kondisen",
+  "shop-place-order": "Salim oda",
+  "shop-order-placed": "Tenkyu! Oda bilong yu __number__ i kam pinis."
 }

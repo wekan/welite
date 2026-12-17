@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Izivakatshi ezingelayo i-akhawunti zingenza i-oda",
   "shop-terms-url": "Imigomo lemibandela (ilinki)",
   "shop-checkout": "Hlawula",
-  "shop-login-to-order": "Ngena ukuze wenze i-oda."
+  "shop-login-to-order": "Ngena ukuze wenze i-oda.",
+  "shop-privacy-note": "Ibizo lakho lemininingwane yokuxhumana ibhalwa ku-oda ukuze isitolo siyilethe, hatshi kwenye indawo.",
+  "shop-note": "Umlayezo kusitolo",
+  "shop-accept-terms": "Ngiyayamukela imigomo lemibandela",
+  "shop-place-order": "Yenza i-oda",
+  "shop-order-placed": "Siyabonga! I-oda lakho __number__ selitholakele."
 }

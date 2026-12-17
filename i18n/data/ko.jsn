@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "계정이 없는 방문자도 주문 가능",
   "shop-terms-url": "이용약관 (링크)",
   "shop-checkout": "결제하기",
-  "shop-login-to-order": "주문하려면 로그인하세요."
+  "shop-login-to-order": "주문하려면 로그인하세요.",
+  "shop-privacy-note": "이름과 연락처는 쇼핑몰이 배송할 수 있도록 주문서에만 기록되며 다른 곳에는 기록되지 않습니다.",
+  "shop-note": "쇼핑몰에 보내는 메시지",
+  "shop-accept-terms": "이용약관에 동의합니다",
+  "shop-place-order": "주문하기",
+  "shop-order-placed": "감사합니다! 주문 __number__이(가) 접수되었습니다."
 }

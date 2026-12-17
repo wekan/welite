@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Jillotooɓe alaa konte ena mbaawi yamirde",
   "shop-terms-url": "Sarɗiiji e kuule (jokkol)",
   "shop-checkout": "Yob",
-  "shop-login-to-order": "Seŋo ngam yamirde."
+  "shop-login-to-order": "Seŋo ngam yamirde.",
+  "shop-privacy-note": "Innde maa e ko jokkondirta e maa ena mbinndee e yamiroore ngam bitik nden waawa addude ɗum, e nokku goɗɗo alaa.",
+  "shop-note": "Mesaas to bitik",
+  "shop-accept-terms": "Mi jaɓii sarɗiiji e kuule",
+  "shop-place-order": "Neldu yamiroore",
+  "shop-order-placed": "A jaaraama! Yamiroore maa __number__ heɓaama."
 }

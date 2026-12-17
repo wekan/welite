@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Les viziteus sins conte polèt comander",
   "shop-terms-url": "Termes et condicions (loyén)",
   "shop-checkout": "Payî",
-  "shop-login-to-order": "Elodjîz-vs po comander."
+  "shop-login-to-order": "Elodjîz-vs po comander.",
+  "shop-privacy-note": "Vosse no et vos detays di contake sont scrits so l' comande po k' li botike el poye evoyî, et nole pårt ôte.",
+  "shop-note": "Messaedje pol botike",
+  "shop-accept-terms": "Dji prind les termes et condicions",
+  "shop-place-order": "Comander",
+  "shop-order-placed": "Merci! Vosse comande __number__ a stî rçuvowe."
 }

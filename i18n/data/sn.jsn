@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vashanyi vasina akaundi vanogona kuodha",
   "shop-terms-url": "Mitemo nemamiriro (link)",
   "shop-checkout": "Enda kunobhadhara",
-  "shop-login-to-order": "Pinda kuti uodhe."
+  "shop-login-to-order": "Pinda kuti uodhe.",
+  "shop-privacy-note": "Zita rako neruzivo rwekukubata zvinonyorwa paodha kuti chitoro chikuunzire, uye hapana kumwe kunhu.",
+  "shop-note": "Meseji kuchitoro",
+  "shop-accept-terms": "Ndinobvuma mitemo nemamiriro",
+  "shop-place-order": "Tumira odha",
+  "shop-order-placed": "Ndatenda! Odha yako __number__ yagamuchirwa."
 }

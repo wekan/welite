@@ -12599,10 +12599,31 @@ begin
     (StartsStr('http://',Terms) and ValidShopPaymentLink('https://'+Copy(Terms,8,MaxInt))));
 end;
 
-function ShopCatalog(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,BoardTitle,Assigned,Product,Category:string; Request:TRequest; ShowCart:Boolean):string;
+type
+  TShopSubmission=record
+    Quote,Description,Guard,Receipt,Terms:string;
+  end;
+  PShopSubmission=^TShopSubmission;
+
+function ShopBuyerForm(Words:TWLTranslator; const Route,Quote:string; Terms:Boolean):string;
+begin
+  Result:='<form method="post" action="'+HtmlAttr(Route+'/shop/order')+'">'+
+    '<input type="hidden" name="id" value="'+HtmlAttr(NewId)+'"><input type="hidden" name="quote" value="'+Quote+'">'+
+    '<p>'+E(Words.Text('shop-privacy-note','Your contact details are written on the order.'))+'</p>'+
+    '<p><label>'+E(Words.Text('name','Name'))+'<input name="name" maxlength="100" required></label></p>'+
+    '<p><label>'+E(Words.Text('email','Email'))+'<input type="email" name="email" maxlength="254" required></label></p>'+
+    '<p><label>'+E(Words.Text('billing-phone','Phone'))+'<input type="tel" name="phone" maxlength="40"></label></p>'+
+    '<p><label>'+E(Words.Text('billing-address','Address'))+'<textarea name="address" maxlength="500"></textarea></label></p>'+
+    '<p><label>'+E(Words.Text('shop-note','Message to the shop'))+'<textarea name="note" maxlength="1000"></textarea></label></p>';
+  if Terms then Result:=Result+'<label><input type="checkbox" name="acceptTerms" value="1" required> '+
+    E(Words.Text('shop-accept-terms','I accept the terms and conditions'))+'</label>';
+  Result:=Result+'<p><button type="submit">'+E(Words.Text('shop-place-order','Place order'))+'</button></p></form>';
+end;
+
+function ShopCatalog(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,BoardTitle,Assigned,Product,Category:string; Request:TRequest; ShowCart:Boolean; Submission:PShopSubmission=nil):string;
 var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:string; N:Double; Minor:Int64;
     PlainLinks,PlainSource:Boolean;
-    Used:TStringList; Tags:TJSONData; K,I:Integer; Navigation,Active,ImageSql:string;
+    Used:TStringList; Tags:TJSONData; K,I:Integer; Navigation,Active,ImageSql,ProductScope:string;
     Matches:array of Boolean;
   function Stock(const Raw:string):Integer;
   var M:Int64; V:Double; Dummy:string;
@@ -12622,14 +12643,16 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
     Result:=Result+'</button></form>';
   end;
 
+  function FieldValue(const Key:string):string; forward;
   function CartView:string;
-  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse,CanReview:Boolean; Review,Terms,Totals:string;
+  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse,CanReview:Boolean; Review,Terms,Totals,Guard,Lines,Quote:string; Tracked:Boolean;
   begin
     Cart:=ReadShopCart(Request,BoardId);
     try
       Currency:=Settings[0][3];
       CanReview:=(Cart.Count>0) and (Settings[0][7]='1');
-      Review:=''; Totals:='';
+      Review:=''; Totals:=''; Lines:=''; Tracked:=False;
+      Guard:='json_extract(src.settings_json,''$.shopSettings'')='+QuotedStr(Settings[0][10]);
       Result:='<ul>';
       Total:=0;
       for J:=0 to Cart.Count-1 do
@@ -12647,6 +12670,12 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
             begin
               Line:=UnitPrice*Q;
               Inc(Total,Line);
+              Tracked:=Tracked or (R[4]<>'');
+              Lines:=Lines+R[1]+' '+R[3]+' '+IntToStr(Q)+' x '+R[2]+' = '+ShopMoney(Line,Currency)+#10;
+              Guard:=Guard+' AND EXISTS(SELECT 1'+ProductScope+' AND c.id='+QuotedStr(Id)+
+                ' AND c.title='+QuotedStr(R[1])+' AND CAST('+FieldValue('priceFieldId')+' AS TEXT)='+QuotedStr(R[9])+
+                ' AND COALESCE(CAST('+FieldValue('stockFieldId')+' AS TEXT),'''')='+QuotedStr(R[4])+
+                ' AND COALESCE(CAST('+FieldValue('skuFieldId')+' AS TEXT),'''')='+QuotedStr(R[3])+')';
               Review:=Review+'<li>'+E(R[1])+' &middot; '+IntToStr(Q)+' &times; '+E(R[2])+' &middot; '+E(ShopMoney(Line,Currency))+'</li>';
               Result:=Result+'<p>'+E(ShopMoney(Line,Currency))+'</p>';
             end;
@@ -12682,7 +12711,7 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
         begin
           if (UserId='') and (Settings[0][8]<>'1') then
             Result:=Result+'<p><a href="/sign-in">'+E(Words.Text('shop-login-to-order','Log in to order.'))+'</a></p>'
-          else if Request.QueryFields.Values['checkout']<>'1' then
+          else if (Submission=nil) and (Request.QueryFields.Values['checkout']<>'1') then
             Result:=Result+'<p><a href="'+HtmlAttr(Home+'&checkout=1')+'">'+E(Words.Text('shop-checkout','Check out'))+'</a></p>'
           else
           begin
@@ -12690,6 +12719,19 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
             Terms:=Settings[0][9];
             if ShopTermsValid(Terms) then Result:=Result+'<p><a rel="noopener noreferrer" href="'+HtmlAttr(Terms)+'">'+
               E(Words.Text('shop-terms-url','Terms and conditions (link)'))+'</a></p>';
+            if not Tracked or (Settings[0][11]='0') then
+            begin
+              Quote:=Sha256Hex(BoardId+#0+UserId+#0+Cart.Text+#0+Guard+#0+IntToStr(Total));
+              if Submission=nil then Result:=Result+ShopBuyerForm(Words,Route,Quote,ShopTermsValid(Terms))
+              else
+              begin
+                Submission^.Quote:=Quote;
+                Submission^.Guard:=Guard;
+                Submission^.Description:=Lines+Words.Text('billing-total','Total')+' '+ShopMoney(Total,Currency);
+                Submission^.Terms:=Terms;
+                Submission^.Receipt:=Result;
+              end;
+            end;
           end;
         end;
       end;
@@ -12709,9 +12751,10 @@ begin
     'CAST(round(json_extract(settings_json,''$.shopSettings.vatPercent'')*100) AS INTEGER),'+
     'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),json_extract(settings_json,''$.shopSettings.reverseCharge''),'+
     'EXISTS(SELECT 1 FROM boards dest JOIN lists l ON l.boardId=dest.id WHERE dest.permission=''private'' AND dest.archived=0 AND l.archived=0 '+
-    'AND dest.id=COALESCE(NULLIF(json_extract(boards.settings_json,''$.shopSettings.ordersBoardId''),''''),boards.id) '+
+    'AND l.deletedAt IS NULL AND dest.id=COALESCE(NULLIF(json_extract(boards.settings_json,''$.shopSettings.ordersBoardId''),''''),boards.id) '+
     'AND l.id=json_extract(boards.settings_json,''$.shopSettings.ordersListId'')),json_extract(settings_json,''$.shopSettings.guestCheckout''),'+
-    'json_extract(settings_json,''$.shopSettings.termsUrl''),json_extract(settings_json,''$.shopSettings'') FROM boards WHERE id='+QuotedStr(BoardId));
+    'json_extract(settings_json,''$.shopSettings.termsUrl''),json_extract(settings_json,''$.shopSettings''),'+
+    'json_extract(settings_json,''$.shopSettings.decrementStock'') FROM boards WHERE id='+QuotedStr(BoardId));
   if Length(Settings)<>1 then Exit('');
   Home:=Route+'?view=shop';
   Title:=Settings[0][1]; if Title='' then Title:=BoardTitle;
@@ -12731,15 +12774,16 @@ begin
   Labels:=Db.Query('SELECT l.id,COALESCE(NULLIF(l.name,''''),l.color) FROM board_labels l JOIN boards b ON b.id=l.boardId '+
     'WHERE l.boardId='+QuotedStr(BoardId)+' AND (COALESCE(json_array_length(b.settings_json,''$.shopSettings.categoryLabelIds''),0)=0 '+
     'OR l.id IN (SELECT value FROM json_each(b.settings_json,''$.shopSettings.categoryLabelIds'')))');
+  ProductScope:=' FROM cards c JOIN boards b ON b.id=c.boardId JOIN lists l ON l.boardId=b.id AND l.id=c.listId '+
+    'JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE b.id='+QuotedStr(BoardId)+
+    ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND l.deletedAt IS NULL AND s.archived=0 AND COALESCE(c.type,'''') IN ('''',''cardType-card'') '+
+    'AND l.id<>COALESCE(json_extract(b.settings_json,''$.shopSettings.ordersListId''),'''') '+
+    'AND (COALESCE(json_array_length(b.settings_json,''$.shopSettings.saleListIds''),0)=0 OR l.id IN '+
+    '(SELECT value FROM json_each(b.settings_json,''$.shopSettings.saleListIds'')))'+Scope;
   Products:=Db.Query('SELECT c.id,c.title,'+FieldValue('priceFieldId')+','+FieldValue('skuFieldId')+','+FieldValue('stockFieldId')+
     ',c.description,(SELECT json_group_array(labelId) FROM card_labels WHERE cardId=c.id),'+
     'COALESCE((SELECT attachments.id'+ImageSql+'AND attachments.id=c.coverId),'+
-    '(SELECT attachments.id'+ImageSql+'ORDER BY createdAt,id LIMIT 1)) FROM cards c JOIN boards b ON b.id=c.boardId JOIN lists l ON l.boardId=b.id AND l.id=c.listId '+
-    'JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE b.id='+QuotedStr(BoardId)+
-    ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND s.archived=0 AND COALESCE(c.type,'''') IN ('''',''cardType-card'') '+
-    'AND l.id<>COALESCE(json_extract(b.settings_json,''$.shopSettings.ordersListId''),'''') '+
-    'AND (COALESCE(json_array_length(b.settings_json,''$.shopSettings.saleListIds''),0)=0 OR l.id IN '+
-    '(SELECT value FROM json_each(b.settings_json,''$.shopSettings.saleListIds'')))'+Scope+' ORDER BY s.sort,l.sort,c.sort,c.id;');
+    '(SELECT attachments.id'+ImageSql+'ORDER BY createdAt,id LIMIT 1))' +ProductScope+' ORDER BY s.sort,l.sort,c.sort,c.id;');
   Navigation:=''; Active:='';
   SetLength(Matches,Length(Products));
   Used:=TStringList.Create;
@@ -12748,8 +12792,9 @@ begin
     for I:=0 to High(Products) do
     begin
       if not ShopAmount(Products[I][2],Settings[0][3],Price,Minor,N) then begin Products[I][2]:=''; Continue; end;
+      SetLength(Products[I],10);
+      Products[I][9]:=Products[I][2];
       Products[I][2]:=Price;
-      SetLength(Products[I],9);
       Products[I][8]:=IntToStr(Minor);
       Tags:=GetJSON(Products[I][6]);
       try
@@ -12768,7 +12813,7 @@ begin
       end;
   finally Used.Free; end;
   Result:=Result+'<a href="'+HtmlAttr(Home+'&cart=1')+'">'+E(Words.Text('shop-cart','Cart'))+'</a>';
-  if ShowCart or ((Request<>nil) and (Request.QueryFields.Values['checkout']='1')) then Exit(Result+CartView);
+  if ShowCart or (Submission<>nil) or ((Request<>nil) and (Request.QueryFields.Values['checkout']='1')) then Exit(Result+CartView);
   if Navigation<>'' then Result:=Result+'<nav class="shop-categories"><a href="'+HtmlAttr(Home)+'">'+
     E(Words.Text('shop-all-categories','All'))+'</a>'+Navigation+'</nav>';
   if Active<>'' then Home:=Home+'&category='+HTTPEncode(Active);
@@ -12793,7 +12838,7 @@ begin
 end;
 
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
-  out BoardTitle: string; out Found: Boolean; Query: TStrings = nil; const LanguageTag: string = 'en'; Request:TRequest=nil): string;
+  out BoardTitle: string; out Found: Boolean; Query: TStrings = nil; const LanguageTag: string = 'en'; Request:TRequest=nil; Submission:PShopSubmission=nil): string;
 type TListFieldSummary = record
   ListId, LaneId: string;
   Sum, Lowest, Highest: Double;
@@ -13188,7 +13233,7 @@ begin
   begin
     Found:=True;
     if Query=nil then Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,'','',Request,False));
-    Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,Query.Values['product'],Query.Values['category'],Request,Query.Values['cart']='1'));
+    Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,Query.Values['product'],Query.Values['category'],Request,Query.Values['cart']='1',Submission));
   end;
   ListsView := (SelectedView='lists') and CanOpenSavedView('board-view-lists');
   TableView := SelectedView = 'table';
@@ -23200,6 +23245,78 @@ begin
   Result:=Methods.Count<=20;
 end;
 
+procedure SubmitShopOrder(Request:TRequest; Response:TResponse; const T:TWLTenant; const S:TWLSession; const BoardId:string);
+const
+  Fields:array[0..4] of string=('name','email','phone','address','note');
+  Keys:array[0..4] of string=('name','email','billing-phone','billing-address','shop-note');
+  Limits:array[0..4] of Integer=(100,254,40,500,1000);
+var Order:TShopSubmission; Language:TWLLanguage; Words:TWLTranslator; Query:TStringList;
+    Title,Nonce,Id,Sql,Contact,Value,Stamp,MessageText:string; Found:Boolean; I,J:Integer;
+    Wide:UnicodeString; C:TCookie;
+  procedure Invalid;
+  begin SendJsonAnswer(Response,400,'{"error":"invalid-order"}'); end;
+begin
+  Response.SetCustomHeader('Cache-Control','private, no-store');
+  Nonce:=Request.ContentFields.Values['id'];
+  if (Request.ContentLength>16384) or not ShopId(Nonce) then begin Invalid; Exit; end;
+  Language:=ViewerLanguage(T.Db,S,Request);
+  Words:=TWLTranslator.Create(Language);
+  Query:=TStringList.Create;
+  try
+    Query.Values['view']:='shop';
+    Query.Values['checkout']:='1';
+    if not T.Db.BeginRead then begin SendJsonAnswer(Response,503,'{"error":"busy"}'); Exit; end;
+    try
+      BoardContent(T.Db,S,Words,BoardId,'',Title,Found,Query,Language.Tag,Request,@Order);
+    finally T.Db.EndRead; end;
+    if (Order.Quote='') or (Order.Quote<>Request.ContentFields.Values['quote']) then
+    begin SendJsonAnswer(Response,409,'{"error":"shop-price-changed"}'); Exit; end;
+    if ShopTermsValid(Order.Terms) and (Request.ContentFields.Values['acceptTerms']<>'1') then begin Invalid; Exit; end;
+    Contact:='';
+    for I:=0 to High(Fields) do
+    begin
+      Value:=StringReplace(Request.ContentFields.Values[Fields[I]],#13#10,#10,[rfReplaceAll]);
+      Wide:=UTF8Decode(Value);
+      if Length(Wide)>Limits[I] then begin Invalid; Exit; end;
+      for J:=1 to Length(Wide) do
+        if (Ord(Wide[J]) in [0..31,127..159]) and not ((I>=3) and (Wide[J]=#10)) then begin Invalid; Exit; end;
+      Value:=Trim(Value);
+      if ((I=0) and (Value='')) or ((I=1) and not ViewEmailValid(Value)) then begin Invalid; Exit; end;
+      if Value<>'' then Contact:=Contact+Words.Text(Keys[I],Keys[I])+': '+Value+#10;
+    end;
+    Id:='shop-'+Copy(Sha256Hex(BoardId+#0+Nonce),1,32);
+    Stamp:='strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')';
+    // Lock the private destination and create exactly one card for this checkout.
+    Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(Id)+
+      ') THEN json(''Duplicate order'') ELSE 1 END; INSERT INTO cards(id,boardId,listId,swimlaneId,title,description,userId,sort,cardNumber,createdAt,modifiedAt,dateLastActivity) '+
+      'SELECT '+QuotedStr(Id)+',d.id,l.id,s.id,'+QuotedStr('Order '+Id)+','+
+      QuotedStr('    '+StringReplace(Contact+#10+Order.Description,#10,#10'    ',[rfReplaceAll]))+','+QuotedStr(S.UserId)+
+      ',(SELECT COALESCE(max(sort),-1)+1 FROM cards WHERE listId=l.id AND swimlaneId=s.id),'+
+      '(SELECT COALESCE(max(cardNumber),0)+1 FROM cards WHERE boardId=d.id),'+Stamp+','+Stamp+','+Stamp+
+      ' FROM boards src JOIN boards d ON d.id=COALESCE(NULLIF(json_extract(src.settings_json,''$.shopSettings.ordersBoardId''),''''),src.id) '+
+      'JOIN lists l ON l.boardId=d.id AND l.id=json_extract(src.settings_json,''$.shopSettings.ordersListId'') '+
+      'JOIN swimlanes s ON s.boardId=d.id AND (COALESCE(l.swimlaneId,'''')='''' OR l.swimlaneId=s.id) '+
+      'WHERE src.id='+QuotedStr(BoardId)+' AND src.archived=0 AND d.permission=''private'' AND d.archived=0 '+
+      'AND s.archived=0 AND l.archived=0 AND l.deletedAt IS NULL AND '+Order.Guard+
+      ' ORDER BY s.sort,s.id LIMIT 1; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(Id)+') THEN 1 ELSE json(''Order unavailable'') END; '+
+      'UPDATE boards SET settings_json=json_set(settings_json,''$.shopOrderPrivacy'',json(''true'')),modifiedAt='+Stamp+
+      ' WHERE id=(SELECT boardId FROM cards WHERE id='+QuotedStr(Id)+'); '+
+      'SELECT CASE WHEN EXISTS(SELECT 1 FROM boards JOIN cards ON cards.boardId=boards.id WHERE cards.id='+QuotedStr(Id)+
+      ' AND boards.permission=''private'' AND json_extract(boards.settings_json,''$.shopOrderPrivacy'')=1) THEN 1 ELSE json(''Privacy failed'') END; COMMIT;';
+    if not T.Db.Exec(Sql) then
+    begin T.Db.Exec('ROLLBACK;'); SendJsonAnswer(Response,409,'{"error":"order-unavailable"}'); Exit; end;
+    AnnounceToAll;
+    C:=Response.Cookies.Add;
+    C.Name:='welite-shop-'+BoardId; C.Value:=''; C.Path:='/b/'+BoardId+'/';
+    C.HttpOnly:=True; C.SameSite:=ssLax; C.Expires:=Now-1;
+    MessageText:=StringReplace(Words.Text('shop-order-placed','Thank you! Your order __number__ has been received.'),'__number__',Id,[rfReplaceAll]);
+    Response.Code:=201;
+    Response.ContentType:='text/html; charset=utf-8';
+    Response.Content:=Page(Request,Language,Words,S,Title,Title,'<main class="shop-view"><h1>'+E(MessageText)+'</h1>'+Order.Receipt+'</main>');
+    SendResponse(Response);
+  finally Query.Free; Words.Free; end;
+end;
+
 function ServeShopCart(Request:TRequest; Response:TResponse):Boolean;
 var P:TStringArray; T:TWLTenant; S:TWLSession; Cart:TStringList; C:TCookie;
     Id,Raw,Origin,Actor:string; Qty,I:Integer;
@@ -23207,7 +23324,7 @@ begin
   Result:=False;
   if (Request.Method<>'POST') or (Copy(Request.PathInfo,1,3)<>'/b/') then Exit;
   P:=PathParts(Request.PathInfo);
-  if (Length(P)<>5) or (P[3]<>'shop') or (P[4]<>'cart') then Exit;
+  if (Length(P)<>5) or (P[3]<>'shop') or not MatchStr(P[4],['cart','order']) then Exit;
   Result:=True;
   Origin:=Request.GetCustomHeader('Origin');
   if not (SameText(Origin,'http://'+Request.Host) or SameText(Origin,'https://'+Request.Host)) then
@@ -23218,6 +23335,12 @@ begin
   if Html5User(T.Db,Request,S) then Actor:=S.UserId;
   if not BoardCanRead(T.Db,Actor,P[1]) then
   begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
+  if P[4]='order' then
+  begin
+    if Actor='' then S:=Default(TWLSession);
+    SubmitShopOrder(Request,Response,T,S,P[1]);
+    Exit;
+  end;
   Id:=Request.ContentFields.Values['product'];
   if (Request.ContentLength>2048) or not ShopId(Id) or not ShopQuantity(Request.ContentFields.Values['quantity'],Qty) then
   begin SendJsonAnswer(Response,400,'{"error":"invalid-cart"}'); Exit; end;

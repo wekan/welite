@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Lankytojai be paskyros gali užsisakyti",
   "shop-terms-url": "Taisyklės ir sąlygos (nuoroda)",
   "shop-checkout": "Apmokėti",
-  "shop-login-to-order": "Prisijunkite, kad užsisakytumėte."
+  "shop-login-to-order": "Prisijunkite, kad užsisakytumėte.",
+  "shop-privacy-note": "Jūsų vardas ir kontaktiniai duomenys įrašomi į užsakymą, kad parduotuvė galėtų jį pristatyti, ir niekur kitur.",
+  "shop-note": "Žinutė parduotuvei",
+  "shop-accept-terms": "Sutinku su taisyklėmis ir sąlygomis",
+  "shop-place-order": "Pateikti užsakymą",
+  "shop-order-placed": "Ačiū! Jūsų užsakymas __number__ gautas."
 }

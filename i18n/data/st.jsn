@@ -3427,5 +3427,10 @@
   "shop-guest-checkout": "Baeti ba se nang akhaonte ba ka odara",
   "shop-terms-url": "Melao le dipehelo (sehokelo)",
   "shop-checkout": "Eya ho lefa",
-  "shop-login-to-order": "Kena ho odara."
+  "shop-login-to-order": "Kena ho odara.",
+  "shop-privacy-note": "Lebitso la hao le dintlha tsa ho ikopanya le wena di ngolwa odareng e le hore lebenkele le e tlise, eseng kae kapa kae hape.",
+  "shop-note": "Molaetsa ho lebenkele",
+  "shop-accept-terms": "Ke amohela melao le dipehelo",
+  "shop-place-order": "Romela odara",
+  "shop-order-placed": "Re a leboha! Odara ya hao __number__ e amohetswe."
 }

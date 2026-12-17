@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Baeti bao ba se nago akhaonte ba ka dira oda",
   "shop-terms-url": "Melao le dipeelo (kgokagano)",
   "shop-checkout": "Lefa",
-  "shop-login-to-order": "Tsena gore o dire oda."
+  "shop-login-to-order": "Tsena gore o dire oda.",
+  "shop-privacy-note": "Leina la gago le dintlha tša go ikgokaganya le wena di ngwalwa go oda gore lebenkele le e iše, e sego felo gongwe.",
+  "shop-note": "Molaetša go lebenkele",
+  "shop-accept-terms": "Ke amogela melao le dipeelo",
+  "shop-place-order": "Romela oda",
+  "shop-order-placed": "Re a leboga! Oda ya gago __number__ e amogetšwe."
 }

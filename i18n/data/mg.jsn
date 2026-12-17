@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Afaka mikaomandy ny mpitsidika tsy manana kaonty",
   "shop-terms-url": "Fepetra sy fitsipika (rohy)",
   "shop-checkout": "Handoa",
-  "shop-login-to-order": "Midira raha hikaomandy."
+  "shop-login-to-order": "Midira raha hikaomandy.",
+  "shop-privacy-note": "Ny anaranao sy ny fifandraisana aminao dia soratana amin'ny kaomandy mba hahafahan'ny fivarotana manatitra azy, ary tsy amin'ny toerana hafa.",
+  "shop-note": "Hafatra ho an'ny fivarotana",
+  "shop-accept-terms": "Ekeko ny fepetra sy fitsipika",
+  "shop-place-order": "Alefaso ny kaomandy",
+  "shop-order-placed": "Misaotra! Voaray ny kaomandinao __number__."
 }

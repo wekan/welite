@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Li visitatura senza cuntu ponnu urdinari",
   "shop-terms-url": "Tèrmini e cundizzioni (lìnk)",
   "shop-checkout": "Va â cassa",
-  "shop-login-to-order": "Trasi pi urdinari."
+  "shop-login-to-order": "Trasi pi urdinari.",
+  "shop-privacy-note": "Lu to nomu e li to dati di cuntattu sunnu scritti supra l'ordini pi fari ca la putìa lu cunsigna, e n'nuddu àutru postu.",
+  "shop-note": "Missaggiu â putìa",
+  "shop-accept-terms": "Accettu li tèrmini e li cundizzioni",
+  "shop-place-order": "Fai l'ordini",
+  "shop-order-placed": "Grazzi! Lu to ordini __number__ arrivau."
 }

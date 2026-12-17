@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vizitorët pa llogari mund të porosisin",
   "shop-terms-url": "Kushtet e përdorimit (lidhje)",
   "shop-checkout": "Vazhdo te pagesa",
-  "shop-login-to-order": "Hyni për të porositur."
+  "shop-login-to-order": "Hyni për të porositur.",
+  "shop-privacy-note": "Emri dhe të dhënat tuaja të kontaktit shkruhen në porosi që dyqani ta dorëzojë, dhe askund tjetër.",
+  "shop-note": "Mesazh për dyqanin",
+  "shop-accept-terms": "Pranoj kushtet e përdorimit",
+  "shop-place-order": "Bëj porosinë",
+  "shop-order-placed": "Faleminderit! Porosia juaj __number__ u mor."
 }

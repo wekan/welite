@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vysytoryon heb akont a yll arghadow",
   "shop-terms-url": "Termow ha diwysyow (kevren)",
   "shop-checkout": "Mos dhe'n arghantti",
-  "shop-login-to-order": "Omgelmi dhe arghadow."
+  "shop-login-to-order": "Omgelmi dhe arghadow.",
+  "shop-privacy-note": "Dha hanow ha'th manylyon kestav yw skrifys war an arghadow rag may hallo an gwerthji y dhelivra, ha le vyth aral.",
+  "shop-note": "Messach dhe'n gwerthji",
+  "shop-accept-terms": "Akordya gans an termow ha diwysyow a wrav",
+  "shop-place-order": "Arghadow",
+  "shop-order-placed": "Meur ras! Dha arghadow __number__ re beu degemerys."
 }

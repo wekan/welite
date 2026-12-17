@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Akawuntiyaa baynna xoqqu oottiyaageeti ajajana danda'oosona",
   "shop-terms-url": "Wogaanne higgiyaa (liinkiya)",
   "shop-checkout": "Miishshaa qanxxa",
-  "shop-login-to-order": "Ajajanaw gela."
+  "shop-login-to-order": "Ajajanaw gela.",
+  "shop-privacy-note": "Ne sunttaynne ne gaytettaa odoy suuqiyaa kiittana mala ajajuwaa bolla xalla xaafettees, hara sohuwan baawa.",
+  "shop-note": "Suuqiyaassi kiitaa",
+  "shop-accept-terms": "Wogaanne higgiyaa ekkays",
+  "shop-place-order": "Ajaja kiitta",
+  "shop-order-placed": "Galatays! Ne ajajoy __number__ ekettiis."
 }

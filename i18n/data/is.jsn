@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Gestir án aðgangs mega panta",
   "shop-terms-url": "Skilmálar (tengill)",
   "shop-checkout": "Ganga frá kaupum",
-  "shop-login-to-order": "Skráðu þig inn til að panta."
+  "shop-login-to-order": "Skráðu þig inn til að panta.",
+  "shop-privacy-note": "Nafn þitt og samskiptaupplýsingar eru skráð á pöntunina svo verslunin geti afhent hana, og hvergi annars staðar.",
+  "shop-note": "Skilaboð til verslunarinnar",
+  "shop-accept-terms": "Ég samþykki skilmálana",
+  "shop-place-order": "Senda pöntun",
+  "shop-order-placed": "Takk fyrir! Pöntun þín __number__ hefur borist."
 }

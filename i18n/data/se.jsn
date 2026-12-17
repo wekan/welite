@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Guossit geain ii leat kontu sáhttet diŋgot",
   "shop-terms-url": "Eavttut (liŋka)",
   "shop-checkout": "Mana mákset",
-  "shop-login-to-order": "Loggejuvvo sisa vai sáhtát diŋgot."
+  "shop-login-to-order": "Loggejuvvo sisa vai sáhtát diŋgot.",
+  "shop-privacy-note": "Du namma ja oktavuođadieđut čállojuvvojit diŋgojupmái vai gávpi sáhttá dan doalvut, ja ii makkárge eará sadjái.",
+  "shop-note": "Dieđáhus gávpái",
+  "shop-accept-terms": "Mun dohkkehan eavttuid",
+  "shop-place-order": "Diŋgo",
+  "shop-order-placed": "Giitu! Du diŋgojupmi __number__ lea vuostáiváldon."
 }

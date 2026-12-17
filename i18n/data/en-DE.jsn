@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Visitors without an account may order",
   "shop-terms-url": "Terms and conditions (link)",
   "shop-checkout": "Check out",
-  "shop-login-to-order": "Log in to order."
+  "shop-login-to-order": "Log in to order.",
+  "shop-privacy-note": "Your name and contact details are written on the order for the shop to deliver it, and nowhere else.",
+  "shop-note": "Message to the shop",
+  "shop-accept-terms": "I accept the terms and conditions",
+  "shop-place-order": "Place order",
+  "shop-order-placed": "Thank you! Your order __number__ has been received."
 }

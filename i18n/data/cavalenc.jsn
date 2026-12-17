@@ -3333,5 +3333,10 @@
   "shop-guest-checkout": "Els visitants sense compte poden fer comandes",
   "shop-terms-url": "Termes i condicions (enllaç)",
   "shop-checkout": "Tramita la compra",
-  "shop-login-to-order": "Inicia la sessió per a fer una comanda."
+  "shop-login-to-order": "Inicia la sessió per a fer una comanda.",
+  "shop-privacy-note": "El vostre nom i les dades de contacte s'escriuen en la comanda perquè la botiga la lliure, i enlloc més.",
+  "shop-note": "Missatge a la botiga",
+  "shop-accept-terms": "Accepte els termes i condicions",
+  "shop-place-order": "Fes la comanda",
+  "shop-order-placed": "Gràcies! Hem rebut la vostra comanda __number__."
 }

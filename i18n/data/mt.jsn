@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Viżitaturi mingħajr kont jistgħu jordnaw",
   "shop-terms-url": "Termini u kundizzjonijiet (link)",
   "shop-checkout": "Ħallas",
-  "shop-login-to-order": "Idħol biex tordna."
+  "shop-login-to-order": "Idħol biex tordna.",
+  "shop-privacy-note": "Ismek u d-dettalji ta' kuntatt tiegħek jinkitbu fuq l-ordni biex il-ħanut ikun jista' jwasslu, u mkien ieħor.",
+  "shop-note": "Messaġġ lill-ħanut",
+  "shop-accept-terms": "Naċċetta t-termini u l-kundizzjonijiet",
+  "shop-place-order": "Ibgħat l-ordni",
+  "shop-order-placed": "Grazzi! L-ordni tiegħek __number__ waslet."
 }

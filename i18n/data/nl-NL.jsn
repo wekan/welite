@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Bezoekers zonder account mogen bestellen",
   "shop-terms-url": "Algemene voorwaarden (link)",
   "shop-checkout": "Afrekenen",
-  "shop-login-to-order": "Log in om te bestellen."
+  "shop-login-to-order": "Log in om te bestellen.",
+  "shop-privacy-note": "Je naam en contactgegevens worden op de bestelling geschreven zodat de winkel die kan leveren, en nergens anders.",
+  "shop-note": "Bericht aan de winkel",
+  "shop-accept-terms": "Ik accepteer de algemene voorwaarden",
+  "shop-place-order": "Bestelling plaatsen",
+  "shop-order-placed": "Bedankt! Je bestelling __number__ is ontvangen."
 }

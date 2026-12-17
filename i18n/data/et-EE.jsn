@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Kontota külastajad võivad tellida",
   "shop-terms-url": "Tingimused (link)",
   "shop-checkout": "Mine kassasse",
-  "shop-login-to-order": "Tellimiseks logi sisse."
+  "shop-login-to-order": "Tellimiseks logi sisse.",
+  "shop-privacy-note": "Sinu nimi ja kontaktandmed kirjutatakse tellimusele, et pood saaks selle kohale toimetada, ja mitte kuhugi mujale.",
+  "shop-note": "Sõnum poele",
+  "shop-accept-terms": "Nõustun tingimustega",
+  "shop-place-order": "Esita tellimus",
+  "shop-order-placed": "Aitäh! Sinu tellimus __number__ on kätte saadud."
 }

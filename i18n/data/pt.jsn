@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Os visitantes sem conta podem encomendar",
   "shop-terms-url": "Termos e condições (ligação)",
   "shop-checkout": "Finalizar compra",
-  "shop-login-to-order": "Inicie sessão para encomendar."
+  "shop-login-to-order": "Inicie sessão para encomendar.",
+  "shop-privacy-note": "O seu nome e os seus contactos são registados na encomenda para que a loja a possa entregar, e em mais nenhum lugar.",
+  "shop-note": "Mensagem para a loja",
+  "shop-accept-terms": "Aceito os termos e condições",
+  "shop-place-order": "Fazer encomenda",
+  "shop-order-placed": "Obrigado! A sua encomenda __number__ foi recebida."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Vitjandi uttan konto kunnu bíleggja",
   "shop-terms-url": "Treytir (leinki)",
   "shop-checkout": "Til kassan",
-  "shop-login-to-order": "Rita inn fyri at bíleggja."
+  "shop-login-to-order": "Rita inn fyri at bíleggja.",
+  "shop-privacy-note": "Navn títt og samskiftisupplýsingar verða skrivaðar á bíleggingina, so handilin kann senda hana, og ongastaðni annars.",
+  "shop-note": "Boð til handilin",
+  "shop-accept-terms": "Eg góðtaki treytirnar",
+  "shop-place-order": "Send bílegging",
+  "shop-order-placed": "Takk fyri! Bílegging tín __number__ er móttikin."
 }

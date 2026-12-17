@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "ⵉⵎⵔⵣⴰⵢⵏ ⵓⵔ ⵖⵓⵔⵙⵏ ⴰⵎⵉⴹⴰⵏ ⵣⵎⵔⵏ ⴰⴷ ⵜⵜⵔⵏ",
   "shop-terms-url": "ⵜⵉⵡⵜⵉⵍⵉⵏ ⴷ ⵜⵉⵎⵙⵜⴰⵢⵉⵏ (ⴰⵙⵖⵡⵏ)",
   "shop-checkout": "ⵅⵍⵍⵚ",
-  "shop-login-to-order": "ⴽⵛⵎ ⴰⴼⴰⴷ ⴰⴷ ⵜⵜⵔⵜ."
+  "shop-login-to-order": "ⴽⵛⵎ ⴰⴼⴰⴷ ⴰⴷ ⵜⵜⵔⵜ.",
+  "shop-privacy-note": "ⵉⵙⵎ ⵏⵏⴽ ⴷ ⵉⵙⴼⴽⴰ ⵏ ⵓⵎⵢⴰⵡⴰⴹ ⵜⵜⵓⵢⴰⵔⴰⵏ ⴳ ⵜⵓⵜⵔⴰ ⴰⴼⴰⴷ ⴰⴷ ⵜⵜ ⵜⴰⵡⵉ ⵜⵃⴰⵏⵓⵜ, ⵓⵔ ⴳ ⵢⴰⵏ ⵓⵎⴽⴰⵏ ⵢⴰⴹⵏ.",
+  "shop-note": "ⵜⵓⵣⵉⵏⵜ ⵉ ⵜⵃⴰⵏⵓⵜ",
+  "shop-accept-terms": "ⵇⴱⵍⵖ ⵜⵉⵡⵜⵉⵍⵉⵏ ⴷ ⵜⵉⵎⵙⵜⴰⵢⵉⵏ",
+  "shop-place-order": "ⴰⵣⵏ ⵜⵓⵜⵔⴰ",
+  "shop-order-placed": "ⵜⴰⵏⵎⵎⵉⵔⵜ! ⵜⵓⵜⵔⴰ ⵏⵏⴽ __number__ ⵜⵜⵓⵔⵎⵙ."
 }

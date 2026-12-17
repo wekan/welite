@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Besucher ohne Konto dürfen bestellen",
   "shop-terms-url": "Allgemeine Geschäftsbedingungen (Link)",
   "shop-checkout": "Zur Kasse",
-  "shop-login-to-order": "Melden Sie sich an, um zu bestellen."
+  "shop-login-to-order": "Melden Sie sich an, um zu bestellen.",
+  "shop-privacy-note": "Ihr Name und Ihre Kontaktdaten werden auf die Bestellung geschrieben, damit der Shop sie liefern kann, und nirgendwo sonst.",
+  "shop-note": "Nachricht an den Shop",
+  "shop-accept-terms": "Ich akzeptiere die Allgemeinen Geschäftsbedingungen",
+  "shop-place-order": "Bestellung absenden",
+  "shop-order-placed": "Vielen Dank! Ihre Bestellung __number__ ist eingegangen."
 }

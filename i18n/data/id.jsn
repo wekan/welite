@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Pengunjung tanpa akun boleh memesan",
   "shop-terms-url": "Syarat dan ketentuan (tautan)",
   "shop-checkout": "Checkout",
-  "shop-login-to-order": "Masuk untuk memesan."
+  "shop-login-to-order": "Masuk untuk memesan.",
+  "shop-privacy-note": "Nama dan detail kontak Anda ditulis pada pesanan agar toko dapat mengirimkannya, dan tidak di tempat lain.",
+  "shop-note": "Pesan untuk toko",
+  "shop-accept-terms": "Saya menerima syarat dan ketentuan",
+  "shop-place-order": "Buat pesanan",
+  "shop-order-placed": "Terima kasih! Pesanan Anda __number__ telah diterima."
 }

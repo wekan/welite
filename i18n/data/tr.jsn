@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Hesabı olmayan ziyaretçiler sipariş verebilir",
   "shop-terms-url": "Şartlar ve koşullar (bağlantı)",
   "shop-checkout": "Ödemeye geç",
-  "shop-login-to-order": "Sipariş vermek için giriş yapın."
+  "shop-login-to-order": "Sipariş vermek için giriş yapın.",
+  "shop-privacy-note": "Adınız ve iletişim bilgileriniz, mağazanın teslim edebilmesi için yalnızca siparişe yazılır, başka hiçbir yere yazılmaz.",
+  "shop-note": "Mağazaya mesaj",
+  "shop-accept-terms": "Şartları ve koşulları kabul ediyorum",
+  "shop-place-order": "Siparişi ver",
+  "shop-order-placed": "Teşekkürler! __number__ numaralı siparişiniz alındı."
 }

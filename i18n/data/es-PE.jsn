@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Los visitantes sin cuenta pueden hacer pedidos",
   "shop-terms-url": "Términos y condiciones (enlace)",
   "shop-checkout": "Pagar",
-  "shop-login-to-order": "Inicia sesión para hacer un pedido."
+  "shop-login-to-order": "Inicia sesión para hacer un pedido.",
+  "shop-privacy-note": "Tu nombre y tus datos de contacto se escriben en el pedido para que la tienda pueda entregarlo, y en ningún otro lugar.",
+  "shop-note": "Mensaje para la tienda",
+  "shop-accept-terms": "Acepto los términos y condiciones",
+  "shop-place-order": "Realizar pedido",
+  "shop-order-placed": "¡Gracias! Hemos recibido tu pedido __number__."
 }

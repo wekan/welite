@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Wageni wasio na akaunti wanaweza kuagiza",
   "shop-terms-url": "Sheria na masharti (kiungo)",
   "shop-checkout": "Lipia",
-  "shop-login-to-order": "Ingia ili kuagiza."
+  "shop-login-to-order": "Ingia ili kuagiza.",
+  "shop-privacy-note": "Jina lako na maelezo yako ya mawasiliano yanaandikwa kwenye agizo ili duka liliwasilishe, na si mahali pengine popote.",
+  "shop-note": "Ujumbe kwa duka",
+  "shop-accept-terms": "Ninakubali sheria na masharti",
+  "shop-place-order": "Weka agizo",
+  "shop-order-placed": "Asante! Agizo lako __number__ limepokelewa."
 }

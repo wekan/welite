@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "ʻE lava ke ʻoota ʻa e kau ʻaʻahi ʻoku ʻikai hanau ʻakauni",
   "shop-terms-url": "Ngaahi tuʻutuʻuni mo e ngaahi aleapau (fehokotaki)",
   "shop-checkout": "ʻAlu ʻo totongi",
-  "shop-login-to-order": "Hū ki loto ke ʻoota."
+  "shop-login-to-order": "Hū ki loto ke ʻoota.",
+  "shop-privacy-note": "ʻOku tohi ho hingoa mo hoʻo ngaahi fakaikiiki fetuʻutaki ʻi he oota ke lava ʻe he falekoloa ʻo ʻave ia, pea ʻikai ha feituʻu kehe.",
+  "shop-note": "Pōpoaki ki he falekoloa",
+  "shop-accept-terms": "ʻOku ou tali ʻa e ngaahi tuʻutuʻuni mo e ngaahi aleapau",
+  "shop-place-order": "ʻOota",
+  "shop-order-placed": "Mālō! Kuo maʻu hoʻo oota __number__."
 }

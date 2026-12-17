@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "E mafai e tagata asiasi e leai se teugatupe ona oka",
   "shop-terms-url": "Aiaiga ma tuutuuga (sootaga)",
   "shop-checkout": "Alu e totogi",
-  "shop-login-to-order": "Ulufale ina ia oka."
+  "shop-login-to-order": "Ulufale ina ia oka.",
+  "shop-privacy-note": "E tusi lou igoa ma faamatalaga e faafesootai ai oe i le oka ina ia momoli e le faleoloa, ae le o se isi mea.",
+  "shop-note": "Savali i le faleoloa",
+  "shop-accept-terms": "Ou te talia aiaiga ma tuutuuga",
+  "shop-place-order": "Tuuina le oka",
+  "shop-order-placed": "Faafetai! Ua maua lau oka __number__."
 }

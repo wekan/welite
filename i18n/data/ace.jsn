@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Ureueng teuka nyang hana akun jeuet meupesan",
   "shop-terms-url": "Syarat ngon ketentuan (link)",
   "shop-checkout": "Bayeue",
-  "shop-login-to-order": "Tamong mangat jeuet meupesan."
+  "shop-login-to-order": "Tamong mangat jeuet meupesan.",
+  "shop-privacy-note": "Nan droeneuh ngon keterangan kontak geutuléh bak pesanan mangat keude jeuet jikirém, ngon hana geutuléh bak teumpat laen.",
+  "shop-note": "Haba keu keude",
+  "shop-accept-terms": "Ulôn teurimong syarat ngon ketentuan",
+  "shop-place-order": "Peugot pesanan",
+  "shop-order-placed": "Teurimong geunaséh! Pesanan droeneuh __number__ ka geuteurimong."
 }

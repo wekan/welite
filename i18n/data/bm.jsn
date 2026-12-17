@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Bisigi minnu tɛ jate sɔrɔ, olu bɛ se ka kòmandi kɛ",
   "shop-terms-url": "Sariyaw ni cogoyaw (siriwa)",
   "shop-checkout": "Taa sara la",
-  "shop-login-to-order": "Don walasa ka kòmandi kɛ."
+  "shop-login-to-order": "Don walasa ka kòmandi kɛ.",
+  "shop-privacy-note": "I tɔgɔ ni i ka kunnafoni ɲɔgɔnsɔrɔlenw bɛ sɛbɛn kòmandi kan walasa butiki ka a lase i ma, yɔrɔ wɛrɛ tɛ.",
+  "shop-note": "Cikan butiki ma",
+  "shop-accept-terms": "N bɛ sariyaw ni cogoyaw sɔn",
+  "shop-place-order": "Kòmandi ci",
+  "shop-order-placed": "I ni ce! I ka kòmandi __number__ sɔrɔla."
 }

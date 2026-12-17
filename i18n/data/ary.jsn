@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "الزوار اللي ما عندهومش حساب يقدرو يطلبو",
   "shop-terms-url": "الشروط والأحكام (رابط)",
   "shop-checkout": "خلّص",
-  "shop-login-to-order": "دخل باش تطلب."
+  "shop-login-to-order": "دخل باش تطلب.",
+  "shop-privacy-note": "السمية ديالك ومعلومات الاتصال كيتكتبو فالطلبية باش الحانوت يوصلها ليك، وما كيتكتبو فحتى بلاصة أخرى.",
+  "shop-note": "رسالة للحانوت",
+  "shop-accept-terms": "كنقبل الشروط والأحكام",
+  "shop-place-order": "دير الطلبية",
+  "shop-order-placed": "شكرا! الطلبية ديالك __number__ وصلات."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Mana yupayniyuq watukuqkunapas mañakuyta atinku",
   "shop-terms-url": "Kamachikuykuna (t'inki)",
   "shop-checkout": "Paganaman riy",
-  "shop-login-to-order": "Mañakunaykipaq yaykuy."
+  "shop-login-to-order": "Mañakunaykipaq yaykuy.",
+  "shop-privacy-note": "Sutiyki, willanakuy willakuykunaykipas mañakuypim qillqasqa kanku qhatu apachinanpaq, manataq maypipas.",
+  "shop-note": "Qhatuman willakuy",
+  "shop-accept-terms": "Kamachikuykunata chaskini",
+  "shop-place-order": "Mañakuyta kachay",
+  "shop-order-placed": "¡Sulpayki! __number__ mañakuyniykiqa chaskisqañam."
 }

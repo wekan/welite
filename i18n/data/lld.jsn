@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "I vijitadus zënza conto po ordiné",
   "shop-terms-url": "Condiziuns (link)",
   "shop-checkout": "Paié",
-  "shop-login-to-order": "Ji ite por ordiné."
+  "shop-login-to-order": "Ji ite por ordiné.",
+  "shop-privacy-note": "Tü inom y tües informaziuns de contat vëgn scrites sön l'ordinaziun, acioche la botega la posses consegné, y ingn'olache d'ater.",
+  "shop-note": "Messaje ala botega",
+  "shop-accept-terms": "I azete les condiziuns",
+  "shop-place-order": "Ordiné",
+  "shop-order-placed": "Dilan! Tüa ordinaziun __number__ é rovada."
 }

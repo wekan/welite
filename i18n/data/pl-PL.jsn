@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Odwiedzający bez konta mogą składać zamówienia",
   "shop-terms-url": "Regulamin (link)",
   "shop-checkout": "Przejdź do kasy",
-  "shop-login-to-order": "Zaloguj się, aby złożyć zamówienie."
+  "shop-login-to-order": "Zaloguj się, aby złożyć zamówienie.",
+  "shop-privacy-note": "Twoje imię i nazwisko oraz dane kontaktowe są zapisywane w zamówieniu, aby sklep mógł je dostarczyć, i nigdzie indziej.",
+  "shop-note": "Wiadomość do sklepu",
+  "shop-accept-terms": "Akceptuję regulamin",
+  "shop-place-order": "Złóż zamówienie",
+  "shop-order-placed": "Dziękujemy! Twoje zamówienie __number__ zostało przyjęte."
 }

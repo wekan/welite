@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Bishitantenan sin kuenta por ordená",
   "shop-terms-url": "Términonan i kondishonnan (link)",
   "shop-checkout": "Paga",
-  "shop-login-to-order": "Drenta pa ordená."
+  "shop-login-to-order": "Drenta pa ordená.",
+  "shop-privacy-note": "Bo nòmber i bo datonan di kontakto ta wòrdu skirbí riba e òrdu pa e tienda por entregá esaki, i na ningun otro kaminda.",
+  "shop-note": "Mensahe pa e tienda",
+  "shop-accept-terms": "Mi ta aseptá e términonan i kondishonnan",
+  "shop-place-order": "Manda òrdu",
+  "shop-order-placed": "Danki! Bo òrdu __number__ a wòrdu risibí."
 }

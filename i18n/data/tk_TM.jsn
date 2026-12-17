@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Hasaby bolmadyk gelýänler sargyt edip biler",
   "shop-terms-url": "Şertler we düzgünler (salgylanma)",
   "shop-checkout": "Töleg etmek",
-  "shop-login-to-order": "Sargyt etmek üçin giriň."
+  "shop-login-to-order": "Sargyt etmek üçin giriň.",
+  "shop-privacy-note": "Adyňyz we habarlaşmak maglumatlaryňyz dükan sargydy eltip berer ýaly diňe sargyda ýazylýar, başga hiç ýere ýazylmaýar.",
+  "shop-note": "Dükana hat",
+  "shop-accept-terms": "Şertleri we düzgünleri kabul edýärin",
+  "shop-place-order": "Sargyt et",
+  "shop-order-placed": "Sag boluň! __number__ belgili sargydyňyz kabul edildi."
 }

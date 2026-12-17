@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Amedzro siwo si akɔnta mele o ate ŋu abia nu",
   "shop-terms-url": "Ɖoɖowo kple sewo (kadodo)",
   "shop-checkout": "Yi fexexe",
-  "shop-login-to-order": "Ge ɖe eme be nàbia nu."
+  "shop-login-to-order": "Ge ɖe eme be nàbia nu.",
+  "shop-privacy-note": "Woŋlɔa wò ŋkɔ kple wò kadodonyatakakawo ɖe nubiabia la dzi be nudzraƒe la natsɔe vɛ na wò, eye womeŋlɔnɛ ɖe teƒe bubu o.",
+  "shop-note": "Gbedasi na nudzraƒe la",
+  "shop-accept-terms": "Mexɔ ɖoɖowo kple sewo",
+  "shop-place-order": "Bia nua",
+  "shop-order-placed": "Akpe! Míexɔ wò nubiabia __number__."
 }

@@ -3404,5 +3404,10 @@
   "shop-guest-checkout": "Foddee cuirtee gyn coontey oarder y yannoo",
   "shop-terms-url": "Coardaghyn as cummaghyn (kiangley)",
   "shop-checkout": "Eeck",
-  "shop-login-to-order": "Jean loggal stiagh dy oardral."
+  "shop-login-to-order": "Jean loggal stiagh dy oardral.",
+  "shop-privacy-note": "Ta dty ennym as dty vanylyn teiy scruit er yn oarder son dy vod y shap eh y livrey, as cha nel ayns ynnyd erbee elley.",
+  "shop-note": "Çhaghteraght gys y shap",
+  "shop-accept-terms": "Ta mee goaill rish ny coardaghyn as cummaghyn",
+  "shop-place-order": "Cur yn oarder",
+  "shop-order-placed": "Gura mie ayd! Ta dty oarder __number__ er ve geddyn."
 }
