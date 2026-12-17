@@ -35,7 +35,7 @@ function NotionBoard(Board:TJSONObject):string;
 function MicrosoftListsBoard(Board:TJSONObject):string;
 function AzureDevOpsBoard(Board:TJSONObject):string;
 
-function TodoTxtBoard(Board: TJSONObject): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople: Boolean): string;
 function OrgModeBoard(Board: TJSONObject; IncludePeople: Boolean): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string; IncludePeople:Boolean): string;
 
@@ -3817,13 +3817,13 @@ begin
   end;
 end;
 
-function TodoTxtBoard(Board: TJSONObject): string;
-var Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: TStringList;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople: Boolean): string;
+var UserNames, Assigned, Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: TStringList;
   Spaces, ClosedList: TRegExpr;
   Cards, CardLabels, Definitions, Releases, AssignedReleases: TJSONArray;
   Card, Fields, SprintNames, ReleaseNames, Planning, Release: TJSONObject;
   I, J: Integer;
-  ReleaseId: string;
+  ReleaseId, Person: string;
   ListTitle, Title, Created, Finished, Due, StartDay, Tag, Priority, FieldPriority, Sprint: string;
   Done: Boolean;
 
@@ -3837,6 +3837,13 @@ var Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: TStringList;
   function Respace(const Value: string): string;
   begin
     Result := StringReplace(Trim(Spaces.Replace(Value, ' ')), ' ', '_', [rfReplaceAll]);
+  end;
+
+  function MetadataValue(const Value:string):string;
+  begin
+    Result:=StringReplace(Value,'%','%25',[rfReplaceAll]);
+    Result:=StringReplace(Result,'_','%5F',[rfReplaceAll]);
+    Result:=Respace(StringReplace(Result,':','%3A',[rfReplaceAll]));
   end;
 
 begin
@@ -3857,7 +3864,10 @@ begin
       Release:=Releases.Objects[I];
       if Release.Get('_id','')<>'' then ReleaseNames.Add(Release.Get('_id',''),Release.Get('name',''));
     end;
+  UserNames:=TStringList.Create; UserNames.CaseSensitive:=True;
+  Assigned:=TStringList.Create; Assigned.CaseSensitive:=True;
   try
+    if IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
     ListNames.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
     IndexNames(ListNames, Board.Arrays['lists'], 'title');
@@ -3913,12 +3923,12 @@ begin
       if StartDay <> '' then Words.Add('t:' + StartDay);
       if ListTitle <> '' then Words.Add('list:' + Respace(ListTitle));
       Planning := Card.Get('scrum',TJSONObject(nil));
+      CollectExportPeople(Card,UserNames,Assigned,IncludePeople);
+      for Person in Assigned do Words.Add('wekan-assignee:'+MetadataValue(Person));
       if Planning<>nil then
       begin
         Sprint := SprintNames.Get(Planning.Get('sprintId',''),'');
-        Sprint := StringReplace(Sprint,'%','%25',[rfReplaceAll]);
-        Sprint := StringReplace(Sprint,'_','%5F',[rfReplaceAll]);
-        Sprint := Respace(StringReplace(Sprint,':','%3A',[rfReplaceAll]));
+        Sprint:=MetadataValue(Sprint);
         if Sprint<>'' then Words.Add('sprint:'+Sprint);
         ReleaseIds.Clear;
         ReleaseId:=Planning.Get('releaseId','');
@@ -3933,9 +3943,7 @@ begin
         for ReleaseId in ReleaseIds do
         begin
           Sprint:=ReleaseNames.Get(ReleaseId,'');
-          Sprint:=StringReplace(Sprint,'%','%25',[rfReplaceAll]);
-          Sprint:=StringReplace(Sprint,'_','%5F',[rfReplaceAll]);
-          Sprint:=Respace(StringReplace(Sprint,':','%3A',[rfReplaceAll]));
+          Sprint:=MetadataValue(Sprint);
           if Sprint<>'' then Words.Add('release:'+Sprint);
         end;
       end;
@@ -3947,6 +3955,7 @@ begin
     Result := Lines.Text;
   finally
     ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
+    Assigned.Free; UserNames.Free;
     ClosedList.Free;
     Spaces.Free;
     Tags.Free;

@@ -4518,7 +4518,7 @@ begin
     (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'), False, MatchStr(Format,['jira','openproject']));
   case Format of
     'mbox','enex': Result := NoteBoard(Payload,Format='enex',IncludeArchived);
-    'todotxt': Result := TodoTxtBoard(Payload);
+    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0);
     'todoist': Result := TodoistBoard(Payload);
     'meistertask': Result := MeisterTaskBoard(Payload);
     'linear': Result := LinearBoard(Payload,IncludeArchived,(Fields='') or (Pos(',dates,',SelectedFields)>0));
@@ -17195,7 +17195,7 @@ begin
 end;
 
 function TodoTxtImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
-var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases:TJSONArray;
+var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases,Assigned:TJSONArray;
   Lines,Words:TStringArray;
   Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint:string;
   Seen:TStringList;
@@ -17234,12 +17234,17 @@ var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardRelease
     Lists.Add(TJSONObject.Create(['_id',Name,'title',Name,'sort',Lists.Count]));
   end;
 
-  function PlanningName(const Value:string):string;
+  function MetadataName(const Value:string):string;
   begin
     Result:=Unspace(Value);
     Result:=StringReplace(Result,'%5F','_',[rfReplaceAll]);
     Result:=StringReplace(Result,'%3A',':',[rfReplaceAll]);
-    Result:=Copy(Trim(StringReplace(Result,'%25','%',[rfReplaceAll])),1,200);
+    Result:=Trim(StringReplace(Result,'%25','%',[rfReplaceAll]));
+  end;
+
+  function PlanningName(const Value:string):string;
+  begin
+    Result:=Copy(MetadataName(Value),1,200);
   end;
 
   procedure AddRecord(Records:TJSONArray; const Name:string);
@@ -17263,6 +17268,7 @@ begin
   try
     try
       Board:=TJSONObject.Create(['title','Imported todo.txt']); Result.Add('board',Board);
+      Result.Add('importedAuthors',TJSONObject.Create);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
@@ -17299,6 +17305,7 @@ begin
         Cards.Add(Card);
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         CardReleases:=TJSONArray.Create; Card.Add('todotxtReleases',CardReleases);
+        Assigned:=nil;
         for J:=First to High(Words) do
         begin
           Word:=Words[J];
@@ -17310,6 +17317,16 @@ begin
           end;
           P:=Pos(':',Word);
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
+          if (Key='wekan-assignee') and (Value<>'') and (Pos(':',Value)=0) then
+          begin
+            Value:=ImportAuthorIdentity(Result.Objects['importedAuthors'],MetadataName(Value));
+            if Value='' then Continue;
+            if Assigned=nil then begin Assigned:=TJSONArray.Create; Card.Add('assignees',Assigned); end;
+            N:=0;
+            while (N<Assigned.Count) and (Assigned.Strings[N]<>Value) do Inc(N);
+            if N=Assigned.Count then Assigned.Add(Value);
+            Continue;
+          end;
           if (Key='release') and (Value<>'') and (Pos(':',Value)=0) then
           begin
             if not IncludeScrum then Continue;
@@ -21592,7 +21609,7 @@ begin
     end;
   end;
   if MatchStr(Args.Items[2].AsString,['todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
-    not (MatchStr(Args.Items[2].AsString,['taskwarrior','orgmode','opml','leo','kanri','nullboard','markdown','obsidian']) and MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map'])) then
+    not (MatchStr(Args.Items[2].AsString,['taskwarrior','orgmode','opml','leo','kanri','nullboard','markdown','obsidian','todotxt']) and MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map'])) then
   begin
     try
       if Args.Items[2].AsString='taskwarrior' then Doc:=TaskwarriorImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
@@ -21609,7 +21626,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','opml','leo','kanri','nullboard','tasksorg','superproductivity','markdown','obsidian','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','opml','leo','kanri','nullboard','tasksorg','superproductivity','markdown','obsidian','todotxt','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -21627,6 +21644,7 @@ begin
       else if Args.Items[2].AsString='tasksorg' then Doc:=TasksOrgImport(Args.Items[0])
       else if Args.Items[2].AsString='superproductivity' then Doc:=SuperProductivityImport(Args.Items[0])
       else if MatchStr(Args.Items[2].AsString,['markdown','obsidian']) then Doc:=MarkdownBoardImport(Args.Items[0],Args.Items[2].AsString='obsidian',TJSONObject(Args.Items[3]).Get('scrum',True))
+      else if Args.Items[2].AsString='todotxt' then Doc:=TodoTxtImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='ticktick' then Doc:=TickTickImport(Args.Items[0])
       else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
