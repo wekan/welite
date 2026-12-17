@@ -24375,19 +24375,8 @@ begin
   if (Row.Get('entityType','')='checklist') and (Values.Get('field','')='checklistCard') then
     Exit(ChecklistLocationName(Row.Find('previousContent'),True)+' '#$E2#$86#$92' '+ChecklistLocationName(Values,True));
   if ((Row.Get('entityType', '') = 'attachment') and (Values.Get('field', '') = 'name')) or
-    (MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem', 'list', 'swimlane', 'card']) and (Values.Get('field', '') = 'title')) then
-  begin
-    Document := Row.Find('previousContent');
-    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = Values.Get('field', '')) then
-    begin
-      Value := TJSONObject(Document).Find('value');
-      Item := Values.Find('value');
-      if (Value is TJSONString) and (Item is TJSONString) and
-        (Value.AsString <> '') and (Item.AsString <> '') and (Value.AsString <> Item.AsString) then
-        Exit(Value.AsString + ' '#$E2#$86#$92' ' + Item.AsString);
-    end;
-  end;
-  if ((Values.Get('field', '') = 'color') and MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane'])) or
+    (MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem', 'list', 'swimlane', 'card']) and (Values.Get('field', '') = 'title')) or
+    ((Values.Get('field', '') = 'color') and MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane'])) or
     ((Row.Get('entityType', '') = 'card') and (Values.Get('field', '') = 'description')) or
     ((Row.Get('entityType', '') = 'comment') and (Values.Get('field', '') = 'text')) then
   begin
