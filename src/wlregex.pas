@@ -2842,10 +2842,11 @@ var
     var N,I,J,Limit,Width:SizeInt; Stable,Bounded:Boolean;
         NextLast,NextEnd,ThisLast,ThisEnd,Allowed:TPositions;
 
-      // A mandatory last term means every block advances. With enough
-      // optional slots for the whole input, later positions are final.
+      // Leave Steps[BlockSize][P] unset until a consuming iteration
+      // or the suffix succeeds. This excludes empty optional iterations.
       function OptionalBlocks:Boolean;
       var Steps:array of TPositions;
+          Consumed:array of Boolean;
           Runs:TPositions;
           P,K,Low,HighPos,Candidate,AfterBlock:SizeInt;
       begin
@@ -2853,12 +2854,14 @@ var
         if LastPosition>LiteralWork div BlockSize then Exit;
         SetLength(Steps,BlockSize+1,LastPosition+1);
         SetLength(Runs,BlockSize);
+        SetLength(Consumed,BlockSize);
         for P:=LastPosition downto 1 do
         begin
           for K:=BlockSize-1 downto 0 do
           begin
             if (P<LastPosition) and MatchesAtom(Atoms[K],P) then Inc(Runs[K])
             else Runs[K]:=0;
+            Consumed[K]:=False;
             Low:=P+Atoms[K].Minimum;
             HighPos:=P+Min(Runs[K],Atoms[K].Maximum);
             while Low<=HighPos do
@@ -2878,6 +2881,7 @@ var
               if Steps[K+1][Candidate]<>0 then
               begin
                 Steps[K][P]:=Steps[K+1][Candidate];
+                Consumed[K]:=Candidate>P;
                 Break;
               end;
             end;
@@ -2894,6 +2898,14 @@ var
           begin
             Steps[BlockSize][P]:=P;
             Allowed[P]:=P;
+            // Earlier starts can reach P after consuming text and
+            // finish here by skipping the trailing optional terms.
+            for K:=BlockSize-1 downto 0 do
+            begin
+              if Atoms[K].Minimum>0 then Break;
+              if Atoms[K].Lazy or not Consumed[K] then
+                Steps[K][P]:=Steps[K+1][P];
+            end;
           end;
         end;
         Result:=True;
@@ -2931,8 +2943,9 @@ var
       SetLength(ThisEnd,LastPosition+1);
       SetLength(Allowed,LastPosition+1);
       N:=Limit;
-      if Bounded and (Width>0) and (Atoms[BlockSize-1].Minimum>0) and
-         (Limit=(LastPosition-1) div Width) and (Limit>BlockRepeat.Minimum) and
+      if Bounded and (Limit>BlockRepeat.Minimum) and
+         (((Width>0) and (Limit=(LastPosition-1) div Width)) or
+          ((Width=0) and (Limit-BlockRepeat.Minimum>=LastPosition-1))) and
          (Limit>LiteralWork div LastPosition div (BlockSize+1)) then
       begin
         if not OptionalBlocks then Exit;
