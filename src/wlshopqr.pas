@@ -1,6 +1,7 @@
 unit wlshopqr;
 {$mode objfpc}{$H+}
 interface
+function DanishLine(const Creditor,Reference:string; Number:Int64):string;
 function MNBPayload(const IBAN,BIC,Holder,Amount,Due,Id:string):string;
 function IPSAccount(const Raw:string):string;
 function IPSPayload(const Account,Holder,Amount,Id,Reference:string):string;
@@ -345,6 +346,37 @@ begin
   finally Image.Free; end;
 end;
 
+function LuhnReference(const Base:string):string;
+var I,D,Sum:Integer;
+begin
+  Sum:=0;
+  for I:=Length(Base) downto 1 do
+  begin
+    D:=Ord(Base[I])-48;
+    if not Odd(Length(Base)-I) then D:=D*2;
+    if D>9 then Dec(D,9);
+    Inc(Sum,D);
+  end;
+  Result:=Base+IntToStr((10-Sum mod 10) mod 10);
+end;
+
+function DanishLine(const Creditor,Reference:string; Number:Int64):string;
+var Base:string; Ch:Char;
+begin
+  Result:='';
+  if Length(Creditor)<>8 then Exit;
+  for Ch in Creditor do if not (Ch in ['0'..'9']) then Exit;
+  Base:='';
+  for Ch in Reference do if Ch in ['0'..'9'] then Base:=Base+Ch;
+  if Base='' then
+  begin
+    if Number<1 then Exit;
+    Base:=IntToStr(Number);
+  end;
+  Base:=Copy(Base,Max(1,Length(Base)-13),14);
+  Result:='+71<'+StringOfChar('0',14-Length(Base))+LuhnReference(Base)+'+'+Creditor+'<';
+end;
+
 function ShopReference(Year,Number:Int64; const Kind:string):string;
 const Weights:array[0..2] of Integer=(7,3,1);
 var Base:string; I,Sum,D:Integer;
@@ -369,15 +401,10 @@ begin
   end;
   if Kind='se' then Base:=Base+IntToStr((Length(Base)+2) mod 10);
   if Length(Base)>19 then Exit;
+  if (Kind='no') or (Kind='se') then Exit(LuhnReference(Base));
   for I:=Length(Base) downto 1 do
   begin
-    D:=Ord(Base[I])-48;
-    if (Kind='no') or (Kind='se') then
-    begin
-      if not Odd(Length(Base)-I) then D:=D*2;
-      if D>9 then Dec(D,9);
-    end
-    else D:=D*Weights[(Length(Base)-I) mod 3];
+    D:=(Ord(Base[I])-48)*Weights[(Length(Base)-I) mod 3];
     Inc(Sum,D);
   end;
   Result:=Base+IntToStr((10-Sum mod 10) mod 10);

@@ -12633,8 +12633,8 @@ begin
 end;
 
 const
-  ShopKinds:array[0..20] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank','swiss-qr','promptpay','paynow','vietqr','fps','spayd','zbp','mnb','ips');
-  ShopLabels:array[0..20] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank','billing-method-swiss-qr','billing-method-promptpay','billing-method-paynow','billing-method-vietqr','billing-method-fps','billing-method-spayd','billing-method-zbp','billing-method-mnb','billing-method-ips');
+  ShopKinds:array[0..21] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank','swiss-qr','promptpay','paynow','vietqr','fps','spayd','zbp','mnb','ips','dk-fik');
+  ShopLabels:array[0..21] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank','billing-method-swiss-qr','billing-method-promptpay','billing-method-paynow','billing-method-vietqr','billing-method-fps','billing-method-spayd','billing-method-zbp','billing-method-mnb','billing-method-ips','billing-method-dk-fik');
 
 function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
@@ -12695,6 +12695,13 @@ begin
                 if BIC<>'' then Details:=Details+#10+BIC;
                 if Kind='sepa' then Caption:='SEPA'
                 else if not FinnishAccount(Method.Get('iban','')) then Break;
+              end;
+            'dk-fik':
+              begin
+                Value:=Method.Get('creditor','');
+                if not Preview or (Currency<>'DKK') or (DanishLine(Value,'',1)='') then Break;
+                Recipient:='';
+                Details:=Words.Text('billing-field-creditor','Creditor number')+' '+Value;
               end;
             'mnb':
               begin
@@ -23353,7 +23360,7 @@ end;
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Fields:array[0..20] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN','swissIBAN','promptpayTarget','paynowProxy','vietqrAccount','fpsProxy','spaydIBAN','zbpAccount','mnbIBAN','ipsAccount');
+  Fields:array[0..21] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN','swissIBAN','promptpayTarget','paynowProxy','vietqrAccount','fpsProxy','spaydIBAN','zbpAccount','mnbIBAN','ipsAccount','fikCreditor');
 var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC,City,NIP:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
@@ -23378,6 +23385,7 @@ begin
     else if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
     else if ShopKinds[I]='fi-bank' then begin ValueKey:='iban'; Toggle:='fiBank'; end
     else if ShopKinds[I]='link' then ValueKey:='url'
+    else if ShopKinds[I]='dk-fik' then begin ValueKey:='creditor'; Toggle:='dk-fik'; end
     else if ShopKinds[I]='mnb' then begin ValueKey:='iban'; Toggle:='mnb'; end
     else if ShopKinds[I]='ips' then begin ValueKey:='account'; Toggle:='ips'; end
     else if ShopKinds[I]='spayd' then begin ValueKey:='iban'; Toggle:='spayd'; end
@@ -23458,6 +23466,9 @@ begin
       else if ValueKey='url' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-method-link','Payment link'))+
           '<input type="text" name="paymentLink" maxlength="2000" value="'+HtmlAttr(Details)+'"></label></p>'
+      else if ValueKey='creditor' then
+        Body:=Body+'<p><label>'+E(Words.Text('billing-field-creditor','Creditor number'))+
+          '<input type="text" name="fikCreditor" dir="ltr" maxlength="8" pattern="[0-9]{8}" value="'+HtmlAttr(Details)+'"></label></p>'
       else if Toggle='zbp' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-account','Account number'))+
           '<input type="text" name="zbpAccount" maxlength="42" value="'+HtmlAttr(Details)+'"></label></p>'+
@@ -23529,6 +23540,7 @@ begin
       Details:=ShopSwishNumber(Details);
       if Details='' then Exit;
     end;
+    if (ValueKey='creditor') and (Details<>'') and (DanishLine(Details,'',1)='') then Exit;
     if (ValueKey='user') and (Details<>'') and not ValidShopPayPal(Details) then Exit;
     if (ValueKey='url') and (Details<>'') and not ValidShopPaymentLink(Details) then Exit;
     if (Extra<>'') and ((ValueKey<>'url') or (Request.ContentFields.IndexOfName(Extra)>=0)) then
@@ -23661,6 +23673,22 @@ begin
     Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
     if Methods=nil then Exit;
     ShopOnlinePayments(Words,Methods,Id,Reference,Order);
+    if Order.Currency='DKK' then
+      for I:=0 to Methods.Count-1 do
+      begin
+        if not (Methods.Items[I] is TJSONObject) then Continue;
+        Entry:=Methods.Objects[I];
+        if not Entry.Get('enabled',True) then Continue;
+        Method:=Entry.Get('method',TJSONObject(nil));
+        if (Method=nil) or (Method.Get('type','')<>'dk-fik') then Continue;
+        Payload:=DanishLine(Method.Get('creditor',''),Reference,Number);
+        if Payload='' then Break;
+        if Reference='' then Order.Guard:=Order.Guard+' AND '+NumberSql+'='+IntToStr(Number);
+        LabelText:=Words.Text('billing-method-dk-fik','FI card +71 (Denmark)');
+        Order.Description:=Order.Description+#10+LabelText+#10+Payload;
+        Order.Receipt:=Order.Receipt+'<h3>'+E(LabelText)+'</h3><pre dir="ltr">'+E(Payload)+'</pre>';
+        Break;
+      end;
     if ((Order.Currency='SGD') or (Order.Currency='THB') or (Order.Currency='HKD') or (Order.Currency='VND')
        or (Order.Currency='CZK') or (Order.Currency='PLN') or (Order.Currency='HUF') or (Order.Currency='RSD'))
        and (Order.Amount<>'0.00') and (Order.Amount<>'0') then
