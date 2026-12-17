@@ -16230,7 +16230,14 @@ begin
         Name:=ImportAuthorIdentity(Authors,Person('RESPONSIBLE'));
         if Name<>'' then Card.Add('members',TJSONArray.Create([Name]));
         TimeZone:=Cell('TIMEZONE');
-        Due:=ReadDate('DATE'); Deadline:=ReadDate('DEADLINE');
+        Name:=ImportTextRecurrence(Cell('DATE'));
+        if Name='' then Due:=ReadDate('DATE')
+        else
+        begin
+          Card.Add('recurrenceInterval',Name);
+          Due:='';
+        end;
+        Deadline:=ReadDate('DEADLINE');
         if Deadline<>'' then
         begin
           if Due<>'' then Card.Add('startAt',Due);
@@ -18780,7 +18787,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if MatchStr(Key,['daily','weekly','monthly']) then
       begin
         Extra.Add('recurrenceInterval',Key);
-        if MatchStr(SourceFormat,['ticktick','taskwarrior','obsidian','orgmode']) then Extra.Add('lastRecurrenceAt',NowIso);
+        if MatchStr(SourceFormat,['ticktick','taskwarrior','obsidian','orgmode','todoist']) then Extra.Add('lastRecurrenceAt',NowIso);
       end;
       Field:=Entry.Find('splitDone');
       if (Field is TJSONBoolean) and Field.AsBoolean then Extra.Add('splitDone',True);

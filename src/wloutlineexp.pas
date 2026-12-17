@@ -3310,13 +3310,16 @@ begin
         end;
         StartDate:=TodoistDate(Card.Get('startAt','')); DueDate:=TodoistDate(Card.Get('dueAt',''));
         DateLang:=''; Zone:=''; Deadline:=''; DeadlineLang:='';
-        if DueDate='' then StartDate:=''
-        else
-        begin
-          DateLang:='en'; Zone:='UTC';
-          if StartDate='' then StartDate:=DueDate
-          else begin Deadline:=DueDate; DeadlineLang:='en'; end;
-        end;
+        if StartDate='' then
+          case Card.Get('recurrenceInterval','') of
+            'daily': StartDate:='every day';
+            'weekly': StartDate:='every week';
+            'monthly': StartDate:='every month';
+          end
+        else if (DueDate='') and (Card.Get('recurrenceInterval','')='') then StartDate:='';
+        if StartDate='' then StartDate:=DueDate
+        else if DueDate<>'' then begin Deadline:=DueDate; DeadlineLang:='en'; end;
+        if StartDate<>'' then begin DateLang:='en'; Zone:='UTC'; end;
         Description:=OutlineCardBody(Card,Definitions);
         PlanningLines.Clear;
         AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
