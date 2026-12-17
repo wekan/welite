@@ -2284,7 +2284,9 @@ var
     LiteralRuns:TLiteralRuns;
     LiteralSuffix,LiteralMatches:TPositions;
     BranchMatches:array of TPositions;
-    RunWindows:array of TPositions;
+    RunWindows,RunCosts,RunEndsByIndex,RunBoundaries:array of TPositions;
+    NextCosts,RunSequence:TPositions;
+    TermIndex,RunId:SizeInt;
     RunHeads,RunTails:TPositions;
     RunSearch:Boolean;
     BranchNumbers:array of TPositions;
@@ -2443,14 +2445,15 @@ var
       Result:=True;
     end;
 
-    function SingleRunBranches(const Branches:TLiteralBranches):Boolean;
-    var Branch:TPositions;
+    function RunSequences(const Branches:TLiteralBranches):Boolean;
+    var Branch:TPositions; R:SizeInt;
     begin
       for Branch in Branches do
       begin
-        if Length(Branch)<>1 then Exit(False);
-        with LiteralRuns[Branch[0]] do
-          if Branches<>nil then Exit(False);
+        if Length(Branch)=0 then Exit(False);
+        if (Length(Branch)>1) and (LiteralBranchWidth(Branches)=0) then Exit(False);
+        for R in Branch do
+          if LiteralRuns[R].Branches<>nil then Exit(False);
       end;
       Result:=True;
     end;
@@ -2964,7 +2967,7 @@ var
           Inc(At);
         until False;
         Result:=(Length(Captures)>SavedCaptures) and (Length(Branches)>1) and
-          ((LiteralBranchWidth(Branches)>0) or ScalarRanges(Branches) or SingleRunBranches(Branches)) and
+          ((LiteralBranchWidth(Branches)>0) or ScalarRanges(Branches) or RunSequences(Branches)) and
           (Copy(Pattern,At,5)=')??){');
       end;
 
@@ -3309,6 +3312,12 @@ var
                   end;
                 end
                 else if VariantIndex+1<>Capture.BranchNumber then Exit('');
+                if (Position=0) and (RunBoundaries<>nil) then
+                begin
+                  First:=Offsets[RunBoundaries[LastIterations[Position]][Capture.BranchStart]];
+                  AfterLast:=Offsets[RunBoundaries[LastIterations[Position]][Capture.BranchEnd]];
+                  Break;
+                end;
                 if Length(Atoms[Position].Alternatives[Capture.BranchNumber-1])=1 then
                 begin
                   if Capture.BranchStart=Capture.BranchEnd then Exit('');
@@ -3699,7 +3708,7 @@ var
                ((Length(Captures)=GroupCaptures[Depth]+1) or
                 (Captures[GroupCaptures[Depth]].BranchNumber<>0)) and
                (ScalarRanges(Atoms[GroupStart+1].Alternatives) or
-                ((GroupStart=0) and SingleRunBranches(Atoms[GroupStart+1].Alternatives))) then OptionalMinWidth:=1;
+                ((GroupStart=0) and RunSequences(Atoms[GroupStart+1].Alternatives))) then OptionalMinWidth:=1;
             if (RepeatMax>0) and ((RepeatMin<>RepeatMax) or GroupSearchAnchor) then
             begin
               // Look for a required consuming atom. Other bodies need
@@ -3758,7 +3767,7 @@ var
                  (Captures[High(Captures)].AfterLastAtom=GroupStart+2) and
                  ((FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) or
                   DistinctBranches(Atoms[GroupStart+1].Alternatives) or
-                  ((GroupStart=0) and SingleRunBranches(Atoms[GroupStart+1].Alternatives)) or
+                  ((GroupStart=0) and RunSequences(Atoms[GroupStart+1].Alternatives)) or
                   (((RepeatMax>=(LastPosition-1) div OptionalMinWidth) or
                     (GroupStart=0)) and
                    (FixedAlternatives(Atoms[GroupStart+1].Alternatives) or
@@ -4049,7 +4058,7 @@ var
         for Index:=1 to LastPosition do LiteralSuffix[Index]:=Index;
         SetLength(SelectedBranches[AtomIndex],LastPosition+1);
         BranchMatches:=nil;
-        RunSearch:=(AtomIndex=0) and SingleRunBranches(Atom.Alternatives);
+        RunSearch:=(AtomIndex=0) and RunSequences(Atom.Alternatives);
         if RunSearch then
         begin
           // At most one consuming iteration per input scalar. Leave
@@ -4060,25 +4069,32 @@ var
             Atom.RequiredSlots:=0;
           end;
           SetLength(BranchMatches,Length(Atom.Alternatives));
-          SetLength(RunWindows,Length(Atom.Alternatives));
-          SetLength(RunHeads,Length(Atom.Alternatives));
-          SetLength(RunTails,Length(Atom.Alternatives));
-          for BranchIndex:=0 to High(BranchMatches) do
-          begin
-            if LiteralWork<LastPosition then Exit;
-            Dec(LiteralWork,LastPosition);
-            SetLength(BranchMatches[BranchIndex],LastPosition+1);
-            SetLength(RunWindows[BranchIndex],LastPosition+1);
-            BranchMatches[BranchIndex][LastPosition]:=LastPosition;
-            for Index:=LastPosition-1 downto 1 do
-              if MatchesAtom(LiteralRuns[Atom.Alternatives[BranchIndex][0]].Matcher,Index) then
-                BranchMatches[BranchIndex][Index]:=BranchMatches[BranchIndex][Index+1]
-              else BranchMatches[BranchIndex][Index]:=Index;
-            with LiteralRuns[Atom.Alternatives[BranchIndex][0]] do
-              if Maximum<LastPosition then
-                for Index:=1 to LastPosition do
-                  BranchMatches[BranchIndex][Index]:=Min(BranchMatches[BranchIndex][Index],Index+Maximum);
-          end;
+          SetLength(RunWindows,Length(LiteralRuns));
+          SetLength(RunCosts,Length(LiteralRuns));
+          SetLength(RunEndsByIndex,Length(LiteralRuns));
+          SetLength(RunHeads,Length(LiteralRuns));
+          SetLength(RunTails,Length(LiteralRuns));
+          SetLength(RunBoundaries,LastPosition+1);
+          for RunSequence in Atom.Alternatives do
+            for RunId in RunSequence do
+            begin
+              if LiteralWork<LastPosition then Exit;
+              Dec(LiteralWork,LastPosition);
+              SetLength(RunEndsByIndex[RunId],LastPosition+1);
+              SetLength(RunWindows[RunId],LastPosition+1);
+              SetLength(RunCosts[RunId],LastPosition+1);
+              RunEndsByIndex[RunId][LastPosition]:=LastPosition;
+              with LiteralRuns[RunId] do
+              begin
+                for Index:=LastPosition-1 downto 1 do
+                  if MatchesAtom(Matcher,Index) then
+                    RunEndsByIndex[RunId][Index]:=RunEndsByIndex[RunId][Index+1]
+                  else RunEndsByIndex[RunId][Index]:=Index;
+                if Maximum<LastPosition then
+                  for Index:=1 to LastPosition do
+                    RunEndsByIndex[RunId][Index]:=Min(RunEndsByIndex[RunId][Index],Index+Maximum);
+              end;
+            end;
         end
         else if ((Atom.Maximum>=(LastPosition-1) div Atom.Minimum) or
             (AtomIndex=0)) and
@@ -4103,27 +4119,49 @@ var
             else if not RunSearch then Continue;
             for BranchIndex:=0 to High(BranchMatches) do
             begin
-              Finish:=BranchMatches[BranchIndex][Index];
-              if RunSearch then
+              if not RunSearch then
               begin
-                // Keep endpoints in decreasing position order with the
-                // fewest remaining slots at the head of the window.
-                LowFinish:=Index+Max(1,LiteralRuns[Atom.Alternatives[BranchIndex][0]].Minimum);
-                while (RunHeads[BranchIndex]<RunTails[BranchIndex]) and
-                      (RunWindows[BranchIndex][RunHeads[BranchIndex]]>Finish) do
-                  Inc(RunHeads[BranchIndex]);
+                Finish:=BranchMatches[BranchIndex][Index];
+                if Finish<>0 then Repeats[Index]:=Min(Repeats[Index],1+Repeats[Finish]);
+                Continue;
+              end;
+              // Work backwards through the branch. Each window keeps
+              // the cheapest reachable continuation at its head.
+              RunSequence:=Atom.Alternatives[BranchIndex];
+              NextCosts:=Repeats;
+              for TermIndex:=High(RunSequence) downto 0 do
+              begin
+                RunId:=RunSequence[TermIndex];
+                Finish:=RunEndsByIndex[RunId][Index];
+                LowFinish:=Index+Max(1,LiteralRuns[RunId].Minimum);
+                while (RunHeads[RunId]<RunTails[RunId]) and
+                      (RunWindows[RunId][RunHeads[RunId]]>Finish) do Inc(RunHeads[RunId]);
+                RunCosts[RunId][Index]:=Atom.Maximum+1;
                 if LowFinish<=Finish then
                 begin
-                  while (RunHeads[BranchIndex]<RunTails[BranchIndex]) and
-                        (Repeats[RunWindows[BranchIndex][RunTails[BranchIndex]-1]]>=Repeats[LowFinish]) do
-                    Dec(RunTails[BranchIndex]);
-                  RunWindows[BranchIndex][RunTails[BranchIndex]]:=LowFinish;
-                  Inc(RunTails[BranchIndex]);
-                  Repeats[Index]:=Min(Repeats[Index],1+Repeats[RunWindows[BranchIndex][RunHeads[BranchIndex]]]);
+                  while (RunHeads[RunId]<RunTails[RunId]) and
+                        (NextCosts[RunWindows[RunId][RunTails[RunId]-1]]>=NextCosts[LowFinish]) do
+                    Dec(RunTails[RunId]);
+                  RunWindows[RunId][RunTails[RunId]]:=LowFinish;
+                  Inc(RunTails[RunId]);
+                  RunCosts[RunId][Index]:=NextCosts[RunWindows[RunId][RunHeads[RunId]]];
                 end;
-              end
-              else if Finish<>0 then Repeats[Index]:=Min(Repeats[Index],1+Repeats[Finish]);
+                if (Length(RunSequence)>1) and (LiteralRuns[RunId].Minimum=0) then
+                  RunCosts[RunId][Index]:=Min(RunCosts[RunId][Index],NextCosts[Index]);
+                NextCosts:=RunCosts[RunId];
+              end;
+              Repeats[Index]:=Min(Repeats[Index],1+NextCosts[Index]);
             end;
+            // Publish the cost of skipping the optional tail only after
+            // every branch has contributed its cost at this position.
+            if RunSearch then
+              for RunSequence in Atom.Alternatives do
+                for TermIndex:=High(RunSequence) downto 0 do
+                begin
+                  RunId:=RunSequence[TermIndex];
+                  if (Length(RunSequence)=1) or (LiteralRuns[RunId].Minimum>0) then Break;
+                  RunCosts[RunId][Index]:=Min(RunCosts[RunId][Index],Repeats[Index]);
+                end;
           end;
           FillChar(Ends[0],Length(Ends)*SizeOf(SizeInt),0);
           // Only reconstruct disjoint matches. Replaying a long run
@@ -4145,23 +4183,34 @@ var
               NextPosition:=0;
               for BranchIndex:=0 to High(BranchMatches) do
               begin
-                NextPosition:=BranchMatches[BranchIndex][Finish];
-                if RunSearch then
-                  with LiteralRuns[Atom.Alternatives[BranchIndex][0]] do
+                if not RunSearch then NextPosition:=BranchMatches[BranchIndex][Finish]
+                else
+                begin
+                  RunSequence:=Atom.Alternatives[BranchIndex];
+                  if RunCosts[RunSequence[0]][Finish]>=Slots then Continue;
+                  SetLength(RunBoundaries[Finish],Length(RunSequence)+1);
+                  RunBoundaries[Finish][0]:=Finish;
+                  NextPosition:=Finish;
+                  for TermIndex:=0 to High(RunSequence) do
                   begin
-                    LowFinish:=Finish+Max(1,Minimum);
-                    HighFinish:=NextPosition;
-                    NextPosition:=0;
+                    RunId:=RunSequence[TermIndex];
+                    NextCosts:=Repeats;
+                    if TermIndex<High(RunSequence) then NextCosts:=RunCosts[RunSequence[TermIndex+1]];
+                    LowFinish:=NextPosition+LiteralRuns[RunId].Minimum;
+                    if Length(RunSequence)=1 then LowFinish:=Max(NextPosition+1,LowFinish);
+                    HighFinish:=RunEndsByIndex[RunId][NextPosition];
                     while LowFinish<=HighFinish do
                     begin
                       Dec(LiteralWork);
                       if LiteralWork<0 then Exit;
-                      if Matcher.Lazy then NextPosition:=LowFinish else NextPosition:=HighFinish;
-                      if Repeats[NextPosition]<Slots then Break;
-                      NextPosition:=0;
-                      if Matcher.Lazy then Inc(LowFinish) else Dec(HighFinish);
+                      if LiteralRuns[RunId].Matcher.Lazy then NextPosition:=LowFinish else NextPosition:=HighFinish;
+                      if NextCosts[NextPosition]<Slots then Break;
+                      if LiteralRuns[RunId].Matcher.Lazy then Inc(LowFinish) else Dec(HighFinish);
                     end;
+                    if LowFinish>HighFinish then Exit;
+                    RunBoundaries[Finish][TermIndex+1]:=NextPosition;
                   end;
+                end;
                 if (NextPosition<>0) and (Repeats[NextPosition]<Slots) then
                 begin
                   SelectedBranches[AtomIndex][Finish]:=BranchIndex+1;
