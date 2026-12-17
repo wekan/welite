@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History can undo and redo archive changes to cards, lists and swimlanes when an older entry omits the active state. [Change](https://github.com/wekan/welite/commit/777c064f453824f37ee84a2e3bfb91abdb8a6cff). [UI tests](https://github.com/wekan/weddy/commit/cfcc2fec40d04fc9c848f3bd7d8cdcdcb600f831).
+
 - History can undo and redo card cover and board background changes when an older entry omits the empty image. [Change](https://github.com/wekan/welite/commit/a0027a746e7a722ccf72a49a5f5a20d0f5b08515). [UI tests](https://github.com/wekan/weddy/commit/3281130b6ebf08f754bdb8be2daec271297c3bb6).
 
 - History can undo and redo custom field changes when an older entry omits the empty list. [Change](https://github.com/wekan/welite/commit/3819d3c1436bd78fe67e7050b9ea85194ad7fd64). [UI tests](https://github.com/wekan/weddy/commit/0364727d1cbaf0cadf3dce0144ac378b1b104148).
