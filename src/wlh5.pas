@@ -24193,6 +24193,24 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
     Result:=Words.Text(Prefix+Interval,Interval);
   end;
 
+  function ScalarLabel(Snapshot:TJSONObject; const Field:string):string;
+  var V:TJSONData;
+  begin
+    Result:='';
+    if (Snapshot.Get('field','')<>Field) or Snapshot.Get('isDate',False) then Exit;
+    V:=Snapshot.Find('value');
+    if V=nil then Exit;
+    if V is TJSONNull then Exit('—');
+    case Field of
+      'resetInterval','recurrenceInterval': Result:=IntervalLabel(Snapshot,Field);
+      'sort','spentTime': if V.JSONType=jtNumber then Result:=CanonicalHistoryValue(V);
+    else
+      if V.JSONType=jtBoolean then
+        if V.AsBoolean then Result:=Words.Text('yes','Yes')
+        else Result:=Words.Text('no','No');
+    end;
+  end;
+
   function VotingValue(Snapshot: TJSONObject; const Field: string): string;
   var Settings, Entry: TJSONData; Format: TFormatSettings;
   begin
@@ -24406,16 +24424,23 @@ begin
   Value := Values.Find('value');
   ListId := Values.Get('field', '');
   if ((Row.Get('entityType','')='checklist') and (ListId='resetInterval')) or
-     ((Row.Get('entityType','')='card') and (ListId='recurrenceInterval')) then
+     ((Row.Get('entityType','')='card') and MatchStr(ListId,['recurrenceInterval','spentTime'])) or
+     ((Row.Get('entityType','')='checklistItem') and (ListId='sort')) or
+     MatchStr(ListId,['dueComplete','isOvertime','showListOnMinicard','isFinished',
+       'hideCheckedChecklistItems','hideAllChecklistItems','showChecklistAtMinicard','archived']) then
   begin
-    Result:=IntervalLabel(Values,ListId);
-    Document:=Row.Find('previousContent');
-    if (Document is TJSONObject) and (TJSONObject(Document).Get('field','')=ListId) then
+    Result:=ScalarLabel(Values,ListId);
+    if Result<>'' then
     begin
-      Reason:=IntervalLabel(TJSONObject(Document),ListId);
-      if Reason<>Result then Result:=Reason+' '#$E2#$86#$92' '+Result;
+      Reason:='';
+      Document:=Row.Find('previousContent');
+      Item:=Row.Find('newContent');
+      if Document is TJSONObject then Reason:=ScalarLabel(TJSONObject(Document),ListId)
+      else if ((Document=nil) or (Document is TJSONNull)) and (Row.Get('changeType','')='added') then Reason:='—';
+      if ((Item=nil) or (Item is TJSONNull)) and (Row.Get('changeType','')='removed') and (Reason<>'') then Result:='—';
+      if (Reason<>'') and (Reason<>Result) then Result:=Reason+' '#$E2#$86#$92' '+Result;
+      Exit;
     end;
-    Exit;
   end;
   if (Row.Get('entityType', '') = 'card') and MatchStr(ListId, ['vote', 'poker']) then
   begin
@@ -24430,59 +24455,11 @@ begin
   end;
   if Value <> nil then
   begin
-    if (ListId = 'spentTime') and (Row.Get('entityType', '') = 'card') and
-      (Value.JSONType in [jtNumber, jtNull]) and not Values.Get('isDate', False) then
-    begin
-      if Value.JSONType = jtNull then Result := '—' else Result := CanonicalHistoryValue(Value);
-      Document := Row.Find('previousContent');
-      if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = ListId) then
-      begin
-        Item := TJSONObject(Document).Find('value');
-        if (Item <> nil) and (Item.JSONType in [jtNumber, jtNull]) then
-        begin
-          if Item.JSONType = jtNull then Reason := '—' else Reason := CanonicalHistoryValue(Item);
-          if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
-        end;
-      end;
-      Exit;
-    end;
     if Value.JSONType = jtNull then Exit('—');
     if Values.Get('isDate', False) then
     begin
       if Value.JSONType = jtNumber then Exit(HistoryDate(Value, DateFormat));
       Exit('');
-    end;
-    if Value.JSONType = jtBoolean then
-      case Values.Get('field', '') of
-        'dueComplete', 'isOvertime', 'showListOnMinicard', 'isFinished', 'hideCheckedChecklistItems', 'hideAllChecklistItems', 'showChecklistAtMinicard', 'archived':
-          begin
-            if Value.AsBoolean then Result := Words.Text('yes', 'Yes')
-            else Result := Words.Text('no', 'No');
-            Document := Row.Find('previousContent');
-            if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = Values.Get('field', '')) then
-            begin
-              Item := TJSONObject(Document).Find('value');
-              if (Item <> nil) and (Item.JSONType = jtBoolean) and (Item.AsBoolean <> Value.AsBoolean) then
-              begin
-                if Item.AsBoolean then Reason := Words.Text('yes', 'Yes')
-                else Reason := Words.Text('no', 'No');
-                Result := Reason + ' '#$E2#$86#$92' ' + Result;
-              end;
-            end;
-            Exit;
-          end;
-      end;
-    if (Value.JSONType = jtNumber) and (Row.Get('entityType', '') = 'checklistItem') and (ListId = 'sort') then
-    begin
-      Result := CanonicalHistoryValue(Value);
-      Document := Row.Find('previousContent');
-      if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = Values.Get('field', '')) then
-      begin
-        Item := TJSONObject(Document).Find('value');
-        if (Item <> nil) and (Item.JSONType = jtNumber) and (Item.AsFloat <> Value.AsFloat) then
-          Result := CanonicalHistoryValue(Item) + ' '#$E2#$86#$92' ' + Result;
-      end;
-      Exit;
     end;
     if (Values.Get('field', '') = 'wipLimit') and (Value is TJSONObject) then
     begin
