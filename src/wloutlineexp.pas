@@ -36,7 +36,7 @@ function MicrosoftListsBoard(Board:TJSONObject):string;
 function AzureDevOpsBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
-function OrgModeBoard(Board: TJSONObject): string;
+function OrgModeBoard(Board: TJSONObject; IncludePeople: Boolean): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
 
 procedure AddTextPlanning(Lines:TStrings; Card,SprintNames,ReleaseNames:TJSONObject;
@@ -3926,8 +3926,8 @@ begin
   if Active then Result := '<' + Result + '>' else Result := '[' + Result + ']';
 end;
 
-function OrgModeBoard(Board: TJSONObject): string;
-var Lines, ListNames, LabelNames, ListTitles, ReleaseIds: TStringList;
+function OrgModeBoard(Board: TJSONObject; IncludePeople: Boolean): string;
+var Lines, ListNames, LabelNames, ListTitles, ReleaseIds, UserNames, Assigned: TStringList;
   Spaces, ClosedList, PropertySeparators: TRegExpr;
   Lists, Cards, CardLabels, Checklists, Items, Fields, Values, Options: TJSONArray;
   Card, Checklist, Item, Field, Entry, Settings, SprintNames, ReleaseNames: TJSONObject;
@@ -3950,6 +3950,8 @@ var Lines, ListNames, LabelNames, ListTitles, ReleaseIds: TStringList;
   end;
 
 begin
+  UserNames := TStringList.Create;
+  Assigned := TStringList.Create;
   Lines := TStringList.Create;
   ListNames := TStringList.Create;
   LabelNames := TStringList.Create;
@@ -3961,6 +3963,9 @@ begin
   ReleaseNames:=ExportTextReleaseNames(Board);
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
+    UserNames.CaseSensitive := True;
+    Assigned.CaseSensitive := True;
+    if IncludePeople then IndexNames(UserNames, Board.Arrays['users'], 'username');
     ListNames.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
     ListTitles.CaseSensitive := True;
@@ -4035,6 +4040,9 @@ begin
         if Done then AddPlan('CLOSED', OrgStamp(Card.Get('endAt',''), False));
         if Plan <> '' then Lines.Add('   ' + Plan);
         PropertyStart := Lines.Count;
+        CollectExportPeople(Card, UserNames, Assigned, IncludePeople);
+        for K := 0 to Assigned.Count - 1 do
+          Lines.Add('   :ASSIGNEE' + IfThen(K > 0, '+', '') + ': ' + OneLine(Assigned[K]));
         Stamp := OrgStamp(Card.Get('createdAt', ''), False);
         if Stamp <> '' then Lines.Add('   :CREATED:  ' + Stamp);
         Values := Card.Get('customFields', TJSONArray(nil));
@@ -4049,6 +4057,7 @@ begin
               Field := Fields.Objects[N];
               if Field.Get('_id','') <> Entry.Get('_id','') then Continue;
               Name := PropertySeparators.Replace(Trim(Field.Get('name','')), '_');
+              if SameText(Name, 'ASSIGNEE') or SameText(Name, 'ASSIGNEE+') then Name := 'CUSTOM_' + Name;
               if (Name = '') or SameText(Name, 'CREATED') or SameText(Name, 'ID') or SameText(Name, 'CUSTOM_ID') then Break;
               Settings := Field.Get('settings', TJSONObject(nil));
               Options := nil;
@@ -4107,6 +4116,7 @@ begin
     Lines.LineBreak := #10;
     Result := Lines.Text;
   finally
+    Assigned.Free; UserNames.Free;
     ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
     PropertySeparators.Free;
     ClosedList.Free;
