@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History can undo and redo card cover and board background changes when an older entry omits the empty image. [Change](https://github.com/wekan/welite/commit/a0027a746e7a722ccf72a49a5f5a20d0f5b08515). [UI tests](https://github.com/wekan/weddy/commit/3281130b6ebf08f754bdb8be2daec271297c3bb6).
+
 - History can undo and redo custom field changes when an older entry omits the empty list. [Change](https://github.com/wekan/welite/commit/3819d3c1436bd78fe67e7050b9ea85194ad7fd64). [UI tests](https://github.com/wekan/weddy/commit/0364727d1cbaf0cadf3dce0144ac378b1b104148).
 
 - History can undo and redo card dependency changes when an older entry omits the empty list. [Change](https://github.com/wekan/welite/commit/55f16efe5b1861cabadd0f996ab6282b203d9c87). [UI tests](https://github.com/wekan/weddy/commit/10c11b340c43fc4c4287bfb38e63f7af603b9e00).
