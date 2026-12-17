@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History shows localized card recurrence and checklist reset intervals, with a single value when unchanged. Corrected the Khmer, Russian and Portuguese catalog links. [Change](https://github.com/wekan/welite/commit/7c00f29bb5230d808086776a482945af2589551d). [Tests](https://github.com/wekan/weddy/commit/1c5539cc14c8ebaab2ca073ad5f464cd454fd072).
+
 - Todoist CSV imports and date exports preserve daily, weekly and monthly repeats alongside separate deadlines. When a start date and a repeat compete for the DATE column, the start date takes precedence. [Change](https://github.com/wekan/welite/commit/652f825bb71e33391070600bf780414a8e899a22). [Tests](https://github.com/wekan/weddy/commit/a8c51ba0324936f9e406c3cdf88ffb2971b21693).
 
 - Org mode imports restore daily, weekly and monthly repeaters on open headings. Date exports put the repeater on the deadline or, when there is no deadline, on the scheduled date. [Change](https://github.com/wekan/welite/commit/6f287f3a1fe8ba59050f440596a150addc517af7). [Tests](https://github.com/wekan/weddy/commit/d2e9cfa23266da428c1aad83691d01df655997be).
