@@ -2247,7 +2247,7 @@ var
     end;
     TLiteralRun=record
       Matcher:TAtom;
-      Minimum,Maximum,BodyWidth:SizeInt;
+      Minimum,Maximum,BodyWidth,DelimiterPrefix:SizeInt;
       Lazy:Boolean;
       Branches:TLiteralBranches;
     end;
@@ -2341,6 +2341,31 @@ var
       Result:=True;
     end;
 
+    // A literal outside the run fixes the delimiter's position.
+    // Count preceding delimiter scalars that the run can also consume.
+    function FindRunDelimiter(const Branch:TPositions; K:SizeInt):Boolean;
+    var I,Prefix:SizeInt; Member,Delimiter:TAtom;
+    begin
+      Member:=LiteralRuns[Branch[K]].Matcher;
+      Prefix:=0;
+      for I:=K+1 to High(Branch) do
+      begin
+        Delimiter:=LiteralRuns[Branch[I]].Matcher;
+        if Delimiter.Kind<>'L' then Exit(False);
+        if IsRunDelimiter(Member,Delimiter) then
+        begin
+          LiteralRuns[Branch[K]].DelimiterPrefix:=Prefix;
+          Exit(True);
+        end;
+        // Case variants may differ in class membership. A variable
+        // prefix would also prevent recovering the capture boundary.
+        if CaselessMode or (LiteralRuns[Branch[I]].Minimum<>LiteralRuns[Branch[I]].Maximum) or
+           (LiteralWork<LastPosition) then Exit(False);
+        Inc(Prefix,LiteralRuns[Branch[I]].Minimum);
+      end;
+      Result:=False;
+    end;
+
     // Compare mandatory runs at the same scalar offset. Different
     // literals anywhere in the shared span rule out a common match.
     function DistinctBranches(const Branches:TLiteralBranches):Boolean;
@@ -2385,8 +2410,7 @@ var
           with LiteralRuns[RunIndex] do
           begin
             if (Minimum=0) or (Branches<>nil) then Exit(False);
-            if (Minimum<>Maximum) and ((K=High(Branch)) or
-               not IsRunDelimiter(Matcher,LiteralRuns[Branch[K+1]].Matcher)) then Exit(False);
+            if (Minimum<>Maximum) and not FindRunDelimiter(Branch,K) then Exit(False);
           end;
         end;
         for J:=0 to I-1 do
@@ -3090,8 +3114,11 @@ var
         begin
           RunStart:=Result;
           Inc(Result,Minimum);
-          while (Result-RunStart<Maximum) and (Result<LastPosition) and
-                MatchesAtom(Matcher,Result) do Inc(Result);
+          if Minimum<>Maximum then
+          begin
+            while (Result<LastPosition) and MatchesAtom(Matcher,Result) do Inc(Result);
+            Result:=Min(Result-DelimiterPrefix,Int64(RunStart)+Maximum);
+          end;
         end;
     end;
 
