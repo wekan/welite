@@ -3351,5 +3351,7 @@
   "board-view-shop": "دُکان",
   "billing-country": "مُلک (زٕ حرف)",
   "billing-phone": "فون",
-  "billing-website": "ویب سائٹ"
+  "billing-website": "ویب سائٹ",
+  "billing-payment-terms": "ادایگی شرائط دۄہن منٛز",
+  "billing-penalty-interest": "جُرمانہٕ سوٗد"
 }

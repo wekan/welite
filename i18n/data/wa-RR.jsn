@@ -3351,5 +3351,7 @@
   "board-view-shop": "Tindahan",
   "billing-country": "Nasud (duha nga letra)",
   "billing-phone": "Telepono",
-  "billing-website": "Websayt"
+  "billing-website": "Websayt",
+  "billing-payment-terms": "Termino han pagbayad ha mga adlaw",
+  "billing-penalty-interest": "Interes nga multa"
 }

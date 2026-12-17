@@ -3351,5 +3351,7 @@
   "board-view-shop": "دۉکان",
   "billing-country": "مملکت (ایککی حرف)",
   "billing-phone": "تېلېفون",
-  "billing-website": "وېب-سایت"
+  "billing-website": "وېب-سایت",
+  "billing-payment-terms": "تۉلاو مدتی کونلرده",
+  "billing-penalty-interest": "پېنیه"
 }

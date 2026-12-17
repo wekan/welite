@@ -3351,5 +3351,7 @@
   "board-view-shop": "Puteca",
   "billing-country": "Paese (doje lettere)",
   "billing-phone": "Telefono",
-  "billing-website": "Sito web"
+  "billing-website": "Sito web",
+  "billing-payment-terms": "Termine 'e pagamento 'n juorne",
+  "billing-penalty-interest": "Interesse 'e mora"
 }

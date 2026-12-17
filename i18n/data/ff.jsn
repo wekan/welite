@@ -3351,5 +3351,7 @@
   "board-view-shop": "Bitik",
   "billing-country": "Leydi (alkule ɗiɗi)",
   "billing-phone": "Telefoon",
-  "billing-website": "Lowre geese"
+  "billing-website": "Lowre geese",
+  "billing-payment-terms": "Sakket yoɓgol e balɗe",
+  "billing-penalty-interest": "Ɓeydital leelannde"
 }

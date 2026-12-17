@@ -3351,5 +3351,7 @@
   "board-view-shop": "Botike",
   "billing-country": "Payis (deus letes)",
   "billing-phone": "Telefone",
-  "billing-website": "Waibe"
+  "billing-website": "Waibe",
+  "billing-payment-terms": "Delai di payemint e djoûs",
+  "billing-penalty-interest": "Interesse di rtård"
 }

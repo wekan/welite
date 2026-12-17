@@ -3351,5 +3351,7 @@
   "board-view-shop": "Winkel",
   "billing-country": "Land (twee letters)",
   "billing-phone": "Telefoon",
-  "billing-website": "Websiteadres"
+  "billing-website": "Websiteadres",
+  "billing-payment-terms": "Betalingstermijn in dagen",
+  "billing-penalty-interest": "Vertragingsrente"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Vhengele",
   "billing-country": "Shango (maḽeḓere mavhili)",
   "billing-phone": "Luṱingo",
-  "billing-website": "Webusaithi"
+  "billing-website": "Webusaithi",
+  "billing-payment-terms": "Maḓuvha a mbadelo",
+  "billing-penalty-interest": "Mbuelo ya khaṱhulo"
 }

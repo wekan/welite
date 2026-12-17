@@ -3351,5 +3351,7 @@
   "board-view-shop": "Winkel",
   "billing-country": "Lân (twa letters)",
   "billing-phone": "Telefoan",
-  "billing-website": "Webside"
+  "billing-website": "Webside",
+  "billing-payment-terms": "Betelterm yn dagen",
+  "billing-penalty-interest": "Fertragingsrinte"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Pood",
   "billing-country": "Riik (kaks tähte)",
   "billing-phone": "Telefon",
-  "billing-website": "Veebileht"
+  "billing-website": "Veebileht",
+  "billing-payment-terms": "Maksetähtaeg päevades",
+  "billing-penalty-interest": "Viivis"
 }

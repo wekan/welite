@@ -3351,5 +3351,7 @@
   "board-view-shop": "Toko",
   "billing-country": "Negara (rong aksara)",
   "billing-phone": "Telpon",
-  "billing-website": "Situs web"
+  "billing-website": "Situs web",
+  "billing-payment-terms": "Wektu mbayar ing dina",
+  "billing-penalty-interest": "Bunga denda"
 }

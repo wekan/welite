@@ -3351,5 +3351,7 @@
   "board-view-shop": "Mağaza",
   "billing-country": "Ülke (iki harf)",
   "billing-phone": "Telefon",
-  "billing-website": "Web sitesi"
+  "billing-website": "Web sitesi",
+  "billing-payment-terms": "Gün olarak ödeme vadesi",
+  "billing-penalty-interest": "Gecikme faizi"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Ivenkile",
   "billing-country": "Ilizwe (oonobumba ababini)",
   "billing-phone": "Umnxeba",
-  "billing-website": "Iwebhusayithi"
+  "billing-website": "Iwebhusayithi",
+  "billing-payment-terms": "Ixesha lokuhlawula ngeentsuku",
+  "billing-penalty-interest": "Inzala yesohlwayo"
 }

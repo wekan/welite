@@ -3351,5 +3351,7 @@
   "board-view-shop": "Suuqii",
   "billing-country": "Biyya (qubee lama)",
   "billing-phone": "Bilbila",
-  "billing-website": "Marsariitii"
+  "billing-website": "Marsariitii",
+  "billing-payment-terms": "Haala kaffaltii guyyaadhaan",
+  "billing-penalty-interest": "Dhala adabbii"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "חנות",
   "billing-country": "מדינה (שתי אותיות)",
   "billing-phone": "טלפון",
-  "billing-website": "אתר אינטרנט"
+  "billing-website": "אתר אינטרנט",
+  "billing-payment-terms": "תנאי תשלום בימים",
+  "billing-penalty-interest": "ריבית פיגורים"
 }

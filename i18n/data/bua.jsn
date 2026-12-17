@@ -3351,5 +3351,7 @@
   "board-view-shop": "Лавка",
   "billing-country": "Орон (хоёр үзэг)",
   "billing-phone": "Телефон",
-  "billing-website": "Веб сайт"
+  "billing-website": "Веб сайт",
+  "billing-payment-terms": "Түлэхэ болзор (үдэрөөр)",
+  "billing-penalty-interest": "Торгуулиин хүү"
 }

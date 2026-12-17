@@ -3351,5 +3351,7 @@
   "board-view-shop": "Siopa",
   "billing-country": "Tír (dhá litir)",
   "billing-phone": "Fón",
-  "billing-website": "Suíomh gréasáin"
+  "billing-website": "Suíomh gréasáin",
+  "billing-payment-terms": "Téarmaí íocaíochta i laethanta",
+  "billing-penalty-interest": "Ús pionóis"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Tienda",
   "billing-country": "Pais (dos lèter)",
   "billing-phone": "Telefòn",
-  "billing-website": "Wèpsait"
+  "billing-website": "Wèpsait",
+  "billing-payment-terms": "Término di pago na dia",
+  "billing-penalty-interest": "Interes di atraso"
 }

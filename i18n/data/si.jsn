@@ -3351,5 +3351,7 @@
   "board-view-shop": "වෙළඳසැල",
   "billing-country": "රට (අකුරු දෙකක්)",
   "billing-phone": "දුරකථනය",
-  "billing-website": "වෙබ් අඩවිය"
+  "billing-website": "වෙබ් අඩවිය",
+  "billing-payment-terms": "ගෙවීම් කාලය දින වලින්",
+  "billing-penalty-interest": "ප්‍රමාද දඩ පොලිය"
 }

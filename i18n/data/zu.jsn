@@ -3351,5 +3351,7 @@
   "board-view-shop": "Isitolo",
   "billing-country": "Izwe (izinhlamvu ezimbili)",
   "billing-phone": "Ucingo",
-  "billing-website": "Iwebhusayithi"
+  "billing-website": "Iwebhusayithi",
+  "billing-payment-terms": "Isikhathi sokukhokha ngezinsuku",
+  "billing-penalty-interest": "Inzalo yenhlawulo"
 }

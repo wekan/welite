@@ -3351,5 +3351,7 @@
   "board-view-shop": "Verslun",
   "billing-country": "Land (tveir stafir)",
   "billing-phone": "Sími",
-  "billing-website": "Vefsíða"
+  "billing-website": "Vefsíða",
+  "billing-payment-terms": "Greiðslufrestur í dögum",
+  "billing-penalty-interest": "Dráttarvextir"
 }

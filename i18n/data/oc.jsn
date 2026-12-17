@@ -3351,5 +3351,7 @@
   "board-view-shop": "Botiga",
   "billing-country": "País (doas letras)",
   "billing-phone": "Telefòn",
-  "billing-website": "Site web"
+  "billing-website": "Site web",
+  "billing-payment-terms": "Tèrmes de pagament en jorns",
+  "billing-penalty-interest": "Interès de retard"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "الحانوت",
   "billing-country": "البلاد (جوج حروف)",
   "billing-phone": "التيليفون",
-  "billing-website": "الموقع"
+  "billing-website": "الموقع",
+  "billing-payment-terms": "مدة الخلاص بالأيام",
+  "billing-penalty-interest": "فايدة التأخير"
 }

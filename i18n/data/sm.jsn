@@ -3351,5 +3351,7 @@
   "board-view-shop": "Faleoloa",
   "billing-country": "Atunuu (mataitusi e lua)",
   "billing-phone": "Telefoni",
-  "billing-website": "Upega tafaigaluega"
+  "billing-website": "Upega tafaigaluega",
+  "billing-payment-terms": "Aso e totogi ai",
+  "billing-penalty-interest": "Tului mo le tuai"
 }

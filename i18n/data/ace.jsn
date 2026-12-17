@@ -3351,5 +3351,7 @@
   "board-view-shop": "Keude",
   "billing-country": "Nanggroe (dua haraih)",
   "billing-phone": "Telepon",
-  "billing-website": "Situs web"
+  "billing-website": "Situs web",
+  "billing-payment-terms": "Watèe bayeue lam uroe",
+  "billing-penalty-interest": "Bunga denda"
 }

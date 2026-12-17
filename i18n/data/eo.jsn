@@ -3351,5 +3351,7 @@
   "board-view-shop": "Butiko",
   "billing-country": "Lando (du literoj)",
   "billing-phone": "Telefono",
-  "billing-website": "Retejo"
+  "billing-website": "Retejo",
+  "billing-payment-terms": "Pagkondiĉoj en tagoj",
+  "billing-penalty-interest": "Prokrasta interezo"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Buttek",
   "billing-country": "Land (zwee Buschtawen)",
   "billing-phone": "Telefon",
-  "billing-website": "Websäit"
+  "billing-website": "Websäit",
+  "billing-payment-terms": "Bezuelfrist an Deeg",
+  "billing-penalty-interest": "Verzugszënsen"
 }

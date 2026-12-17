@@ -3351,5 +3351,7 @@
   "board-view-shop": "Veikals",
   "billing-country": "Valsts (divi burti)",
   "billing-phone": "Tālrunis",
-  "billing-website": "Tīmekļa vietne"
+  "billing-website": "Tīmekļa vietne",
+  "billing-payment-terms": "Apmaksas termiņš dienās",
+  "billing-penalty-interest": "Nokavējuma procenti"
 }

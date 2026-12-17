@@ -3351,5 +3351,7 @@
   "board-view-shop": "Дэлгүүр",
   "billing-country": "Улс (хоёр үсэг)",
   "billing-phone": "Утас",
-  "billing-website": "Вэбсайт"
+  "billing-website": "Вэбсайт",
+  "billing-payment-terms": "Төлбөрийн хугацаа (хоногоор)",
+  "billing-penalty-interest": "Алданги"
 }

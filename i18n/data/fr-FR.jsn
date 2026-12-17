@@ -3351,5 +3351,7 @@
   "board-view-shop": "Boutique",
   "billing-country": "Pays (deux lettres)",
   "billing-phone": "Téléphone",
-  "billing-website": "Site web"
+  "billing-website": "Site web",
+  "billing-payment-terms": "Délai de paiement en jours",
+  "billing-penalty-interest": "Pénalités de retard"
 }

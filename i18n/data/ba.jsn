@@ -3351,5 +3351,7 @@
   "board-view-shop": "Кибет",
   "billing-country": "Ил (ике хәреф)",
   "billing-phone": "Телефон",
-  "billing-website": "Веб-сайт"
+  "billing-website": "Веб-сайт",
+  "billing-payment-terms": "Түләү срогы (көндәрҙә)",
+  "billing-penalty-interest": "Штраф проценты"
 }

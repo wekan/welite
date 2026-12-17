@@ -3351,5 +3351,7 @@
   "board-view-shop": "Butia",
   "billing-country": "Pajais (duas letras)",
   "billing-phone": "Telefon",
-  "billing-website": "Pagina d'internet"
+  "billing-website": "Pagina d'internet",
+  "billing-payment-terms": "Termin da pajament en dis",
+  "billing-penalty-interest": "Tschains da retard"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Sklep",
   "billing-country": "Kraj (dwie litery)",
   "billing-phone": "Telefon",
-  "billing-website": "Strona internetowa"
+  "billing-website": "Strona internetowa",
+  "billing-payment-terms": "Termin płatności w dniach",
+  "billing-penalty-interest": "Odsetki za zwłokę"
 }

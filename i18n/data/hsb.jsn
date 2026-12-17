@@ -3351,5 +3351,7 @@
   "board-view-shop": "Wobchod",
   "billing-country": "Kraj (dwaj pismikaj)",
   "billing-phone": "Telefon",
-  "billing-website": "Websydło"
+  "billing-website": "Websydło",
+  "billing-payment-terms": "Płaćenski termin w dnjach",
+  "billing-penalty-interest": "Procenty za zakomdźenje"
 }

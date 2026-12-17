@@ -22668,6 +22668,26 @@ const
   Limits: array[0..8] of Integer = (200,2,200,50,200,50,100,500,1000);
 var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWLLanguage;
     Permission,Sql,Value,Body,Title,Back,Attrs:string; Rows:TWLRows; I,J:Integer; Wide:UnicodeString;
+  function AddTerm(const Key, Fallback:string; MaxValue:Integer; Whole:Boolean):Boolean;
+  var Raw:string; K,Dot:Integer; Number:Double; Fmt:TFormatSettings;
+  begin
+    if Request.ContentFields.IndexOfName(Key)<0 then Exit(True);
+    Result:=False;
+    Raw:=Trim(Request.ContentFields.Values[Key]);
+    if Raw='' then Raw:=Fallback;
+    Raw:=StringReplace(Raw,',','.',[rfReplaceAll]);
+    Dot:=Pos('.',Raw);
+    if (Dot=1) or (Dot>11) or ((Dot>0) and ((Dot=Length(Raw)) or (Length(Raw)-Dot>8))) or
+       ((Dot=0) and (Length(Raw)>10)) then Exit;
+    for K:=1 to Length(Raw) do
+      if (K<>Dot) and not (Raw[K] in ['0'..'9']) then Exit;
+    Fmt:=DefaultFormatSettings;
+    Fmt.DecimalSeparator:='.';
+    if not TryStrToFloat(Raw,Number,Fmt) or (Number<0) or (Number>MaxValue) then Exit;
+    if Whole and (Frac(Number)<>0) then Exit;
+    Sql:=Sql+','+QuotedStr('$.shopSettings.'+Key)+','+FloatToStr(Floor(Number*100+0.5)/100,Fmt);
+    Result:=True;
+  end;
 begin
   Result:=False;
   if (Copy(Request.PathInfo,1,3)<>'/b/') or not MatchStr(Request.Method,['GET','POST']) then Exit;
@@ -22701,6 +22721,8 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
       Sql:=Sql+','+QuotedStr('$.shopSettings.'+Fields[I])+','+QuotedStr(Value);
     end;
+    if not AddTerm('paymentTermsDays','14',365,True) or not AddTerm('penaltyInterestPercent','0',100,False) then
+    begin SendJsonAnswer(Response,400,'{"error":"invalid-terms"}'); Exit; end;
     Rows:=T.Db.Query(Sql+'),modifiedAt=strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'') WHERE id='+QuotedStr(P[1])+
       ' AND ('+Permission+') RETURNING id;');
     if Length(Rows)<>1 then begin SendJsonAnswer(Response,409,'{"error":"not-saved"}'); Exit; end;
@@ -22710,7 +22732,8 @@ begin
     SendResponse(Response);
     Exit;
   end;
-  Sql:='SELECT title';
+  Sql:='SELECT title,COALESCE(json_extract(settings_json,''$.shopSettings.paymentTermsDays''),14),'+
+    'COALESCE(json_extract(settings_json,''$.shopSettings.penaltyInterestPercent''),0)';
   for I:=0 to High(Fields) do
     Sql:=Sql+',COALESCE(json_extract(settings_json,'+QuotedStr('$.shopSettings.'+Fields[I])+'),'''')';
   Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
@@ -22724,11 +22747,15 @@ begin
     begin
       Attrs:=' name="'+Fields[I]+'" maxlength="'+IntToStr(Limits[I])+'"';
       Body:=Body+'<p><label>'+E(Words.Text(Keys[I],Keys[I]));
-      if I>=High(Fields)-1 then Body:=Body+'<textarea'+Attrs+' rows="3">'+E(Rows[0][I+1])+'</textarea>'
-      else Body:=Body+'<input type="text"'+Attrs+' value="'+HtmlAttr(Rows[0][I+1])+'">';
+      if I>=High(Fields)-1 then Body:=Body+'<textarea'+Attrs+' rows="3">'+E(Rows[0][I+3])+'</textarea>'
+      else Body:=Body+'<input type="text"'+Attrs+' value="'+HtmlAttr(Rows[0][I+3])+'">';
       Body:=Body+'</label></p>';
     end;
-    Body:=Body+'<button type="submit" class="primary">'+E(Words.Text('save','Save'))+'</button></form></main>';
+    Body:=Body+'<p><label>'+E(Words.Text('billing-payment-terms','Payment terms in days'))+
+      '<input type="number" name="paymentTermsDays" min="0" max="365" step="1" value="'+HtmlAttr(Rows[0][1])+'"></label></p>'+
+      '<p><label>'+E(Words.Text('billing-penalty-interest','Penalty interest'))+
+      ' %<input type="number" name="penaltyInterestPercent" min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][2])+'"></label></p>'+
+      '<button type="submit" class="primary">'+E(Words.Text('save','Save'))+'</button></form></main>';
     SendPage(Response,200,Page(Request,Language,Words,S,Title,'',Body));
   finally Words.Free; end;
 end;

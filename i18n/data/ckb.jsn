@@ -3351,5 +3351,7 @@
   "board-view-shop": "فرۆشگا",
   "billing-country": "وڵات (دوو پیت)",
   "billing-phone": "تەلەفۆن",
-  "billing-website": "ماڵپەڕ"
+  "billing-website": "ماڵپەڕ",
+  "billing-payment-terms": "ماوەی پارەدان بە ڕۆژ",
+  "billing-penalty-interest": "سوودی دواکەوتن"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Tlanamacoyan",
   "billing-country": "Tlatocayotl (ome tlahcuilolli)",
   "billing-phone": "Teponaztli",
-  "billing-website": "Página web"
+  "billing-website": "Página web",
+  "billing-payment-terms": "Quezqui tonalli ic tlaxtlahuiz",
+  "billing-penalty-interest": "Tlatzacuiltiliztli tomin"
 }

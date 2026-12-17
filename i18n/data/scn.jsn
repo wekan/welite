@@ -3351,5 +3351,7 @@
   "board-view-shop": "Putìa",
   "billing-country": "Paisi (dui lìttiri)",
   "billing-phone": "Telèfunu",
-  "billing-website": "Situ web"
+  "billing-website": "Situ web",
+  "billing-payment-terms": "Tèrmini di pagamentu n jorna",
+  "billing-penalty-interest": "Ntiressi di mora"
 }

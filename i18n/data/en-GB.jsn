@@ -3351,5 +3351,7 @@
   "board-view-shop": "Shop",
   "billing-country": "Country (two letters)",
   "billing-phone": "Phone",
-  "billing-website": "Website"
+  "billing-website": "Website",
+  "billing-payment-terms": "Payment terms in days",
+  "billing-penalty-interest": "Penalty interest"
 }

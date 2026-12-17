@@ -3351,5 +3351,7 @@
   "board-view-shop": "Siop",
   "billing-country": "Gwlad (dwy lythyren)",
   "billing-phone": "Ffôn",
-  "billing-website": "Gwefan"
+  "billing-website": "Gwefan",
+  "billing-payment-terms": "Telerau talu mewn diwrnodau",
+  "billing-penalty-interest": "Llog cosb"
 }

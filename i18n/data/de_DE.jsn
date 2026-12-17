@@ -3351,5 +3351,7 @@
   "board-view-shop": "Onlineshop",
   "billing-country": "Land (zwei Buchstaben)",
   "billing-phone": "Telefon",
-  "billing-website": "Webseite"
+  "billing-website": "Webseite",
+  "billing-payment-terms": "Zahlungsziel in Tagen",
+  "billing-penalty-interest": "Verzugszinsen"
 }

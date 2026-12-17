@@ -3351,5 +3351,7 @@
   "board-view-shop": "Edduuka",
   "billing-country": "Eggwanga (ennukuta bbiri)",
   "billing-phone": "Essimu",
-  "billing-website": "Omukutu"
+  "billing-website": "Omukutu",
+  "billing-payment-terms": "Ennaku z'okusasula",
+  "billing-penalty-interest": "Amagoba ag'ekibonerezo"
 }

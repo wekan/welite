@@ -3351,5 +3351,7 @@
   "board-view-shop": "Botiga",
   "billing-country": "País (dos letras)",
   "billing-phone": "Telefono",
-  "billing-website": "Pachina web"
+  "billing-website": "Pachina web",
+  "billing-payment-terms": "Plazo de pago en días",
+  "billing-penalty-interest": "Interés de demora"
 }

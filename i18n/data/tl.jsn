@@ -3351,5 +3351,7 @@
   "board-view-shop": "Tindahan",
   "billing-country": "Bansa (dalawang titik)",
   "billing-phone": "Telepono",
-  "billing-website": "Websayt"
+  "billing-website": "Websayt",
+  "billing-payment-terms": "Palugit ng pagbabayad sa araw",
+  "billing-penalty-interest": "Multang interes"
 }

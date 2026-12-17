@@ -3351,5 +3351,7 @@
   "board-view-shop": "ሱቅ",
   "billing-country": "አገር (ሁለት ፊደላት)",
   "billing-phone": "ስልክ",
-  "billing-website": "ድር ጣቢያ"
+  "billing-website": "ድር ጣቢያ",
+  "billing-payment-terms": "የክፍያ ጊዜ በቀናት",
+  "billing-penalty-interest": "የቅጣት ወለድ"
 }

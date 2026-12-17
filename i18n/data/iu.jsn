@@ -3351,5 +3351,7 @@
   "board-view-shop": "ᓂᐅᕕᕐᕕᒃ",
   "billing-country": "ᓄᓇ (ᒪᕐᕉᒃ ᓴᓂᕋᐅᑎᒃ)",
   "billing-phone": "ᐅᖃᓘᑎ",
-  "billing-website": "ᖃᕆᓴᐅᔭᒃᑯᑦ ᑐᑭᓕᐊ"
+  "billing-website": "ᖃᕆᓴᐅᔭᒃᑯᑦ ᑐᑭᓕᐊ",
+  "billing-payment-terms": "ᐊᑭᓕᐅᕐᓂᕐᒧᑦ ᐅᓪᓗᒃᓴᐃᑦ",
+  "billing-penalty-interest": "ᑭᖑᕙᕐᓂᕐᒧᑦ ᐃᓚᓯᒃᑲᓐᓂᕈᑎ"
 }

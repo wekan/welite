@@ -3351,5 +3351,7 @@
   "board-view-shop": "Lebenkele",
   "billing-country": "Naga (ditlhaka di le pedi)",
   "billing-phone": "Mogala",
-  "billing-website": "Webosaete"
+  "billing-website": "Webosaete",
+  "billing-payment-terms": "Mabaka a tuelo ka malatsi",
+  "billing-penalty-interest": "Morokotso wa kotlhao"
 }

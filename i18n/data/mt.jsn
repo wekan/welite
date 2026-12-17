@@ -3351,5 +3351,7 @@
   "board-view-shop": "Ħanut",
   "billing-country": "Pajjiż (żewġ ittri)",
   "billing-phone": "Telefon",
-  "billing-website": "Sit web"
+  "billing-website": "Sit web",
+  "billing-payment-terms": "Termini tal-ħlas f'jiem",
+  "billing-penalty-interest": "Imgħax tal-penali"
 }

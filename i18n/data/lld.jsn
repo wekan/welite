@@ -3351,5 +3351,7 @@
   "board-view-shop": "Botega",
   "billing-country": "Paisc (doi letres)",
   "billing-phone": "Telefon",
-  "billing-website": "Sit web"
+  "billing-website": "Sit web",
+  "billing-payment-terms": "Condizions de paiament en dis",
+  "billing-penalty-interest": "Nteresc de mora"
 }

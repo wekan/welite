@@ -3351,5 +3351,7 @@
   "board-view-shop": "Do'kon",
   "billing-country": "Mamlakat (ikki harf)",
   "billing-phone": "Telefon",
-  "billing-website": "Veb-sayt"
+  "billing-website": "Veb-sayt",
+  "billing-payment-terms": "Toʻlov muddati kunlarda",
+  "billing-penalty-interest": "Penya"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Boutik",
   "billing-country": "Peyi (de lèt)",
   "billing-phone": "Telefòn",
-  "billing-website": "Sit entènèt"
+  "billing-website": "Sit entènèt",
+  "billing-payment-terms": "Delè pèman an jou",
+  "billing-penalty-interest": "Enterè pou reta"
 }

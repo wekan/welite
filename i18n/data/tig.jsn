@@ -3351,5 +3351,7 @@
   "board-view-shop": "ድኳን",
   "billing-country": "ዐድ (ክልኤ ፊደላት)",
   "billing-phone": "ተለፎን",
-  "billing-website": "መውቅዕ"
+  "billing-website": "መውቅዕ",
+  "billing-payment-terms": "ሸርጣት ክፍሊት ብዮም",
+  "billing-penalty-interest": "ወለድ ቅጽዐት"
 }

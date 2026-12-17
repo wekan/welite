@@ -3374,5 +3374,7 @@
   "board-view-shop": "Lebenkele",
   "billing-country": "Naha (ditlhaku tse pedi)",
   "billing-phone": "Mohala",
-  "billing-website": "Webosaete"
+  "billing-website": "Webosaete",
+  "billing-payment-terms": "Matsatsi a tefo",
+  "billing-penalty-interest": "Tswala ya kotlo"
 }

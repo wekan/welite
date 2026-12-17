@@ -3351,5 +3351,7 @@
   "board-view-shop": "Butiki",
   "billing-country": "Jamana (sɛbɛnni fila)",
   "billing-phone": "Telefɔni",
-  "billing-website": "Ɛntɛrinɛti yɔrɔ"
+  "billing-website": "Ɛntɛrinɛti yɔrɔ",
+  "billing-payment-terms": "Sarali waati tile la",
+  "billing-penalty-interest": "Ɲangili tɔnɔ"
 }

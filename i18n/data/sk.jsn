@@ -3351,5 +3351,7 @@
   "board-view-shop": "Obchod",
   "billing-country": "Krajina (dve písmená)",
   "billing-phone": "Telefón",
-  "billing-website": "Webová stránka"
+  "billing-website": "Webová stránka",
+  "billing-payment-terms": "Splatnosť v dňoch",
+  "billing-penalty-interest": "Úrok z omeškania"
 }

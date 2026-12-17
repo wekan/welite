@@ -3351,5 +3351,7 @@
   "board-view-shop": "Xitolo",
   "billing-country": "Tiko (maletere mambirhi)",
   "billing-phone": "Riqingho",
-  "billing-website": "Websayiti"
+  "billing-website": "Websayiti",
+  "billing-payment-terms": "Swiletelo swa ntsengo hi masiku",
+  "billing-penalty-interest": "Ntswalo wa nxupulo"
 }

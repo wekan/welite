@@ -3351,5 +3351,7 @@
   "board-view-shop": "ဆိုင်",
   "billing-country": "နိုင်ငံ (စာလုံးနှစ်လုံး)",
   "billing-phone": "ဖုန်း",
-  "billing-website": "ဝဘ်ဆိုက်"
+  "billing-website": "ဝဘ်ဆိုက်",
+  "billing-payment-terms": "ငွေပေးချေရမည့် ရက်အရေအတွက်",
+  "billing-penalty-interest": "ဒဏ်ကြေးအတိုး"
 }

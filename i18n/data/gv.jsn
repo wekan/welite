@@ -3351,5 +3351,7 @@
   "board-view-shop": "Shap",
   "billing-country": "Çheer (daa lettyr)",
   "billing-phone": "Chellvane",
-  "billing-website": "Ynnyd-eggey"
+  "billing-website": "Ynnyd-eggey",
+  "billing-payment-terms": "Traa eeckee ayns laaghyn",
+  "billing-penalty-interest": "Ush kerraghey"
 }

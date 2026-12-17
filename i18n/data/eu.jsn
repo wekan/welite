@@ -3351,5 +3351,7 @@
   "board-view-shop": "Denda",
   "billing-country": "Herrialdea (bi letra)",
   "billing-phone": "Telefonoa",
-  "billing-website": "Webgunea"
+  "billing-website": "Webgunea",
+  "billing-payment-terms": "Ordainketa-epea egunetan",
+  "billing-penalty-interest": "Berandutze-interesa"
 }

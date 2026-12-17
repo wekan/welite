@@ -3351,5 +3351,7 @@
   "board-view-shop": "Kedai",
   "billing-country": "Negara (dua huruf)",
   "billing-phone": "Telefon",
-  "billing-website": "Laman web"
+  "billing-website": "Laman web",
+  "billing-payment-terms": "Terma pembayaran dalam hari",
+  "billing-penalty-interest": "Faedah lewat bayar"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "فروشگاه",
   "billing-country": "کشور (دو حرف)",
   "billing-phone": "تلفن",
-  "billing-website": "وب‌سایت"
+  "billing-website": "وب‌سایت",
+  "billing-payment-terms": "مهلت پرداخت به روز",
+  "billing-penalty-interest": "جریمه تأخیر"
 }

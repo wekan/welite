@@ -3351,5 +3351,7 @@
   "board-view-shop": "Магазин",
   "billing-country": "Країна (дві літери)",
   "billing-phone": "Телефон",
-  "billing-website": "Вебсайт"
+  "billing-website": "Вебсайт",
+  "billing-payment-terms": "Термін оплати в днях",
+  "billing-penalty-interest": "Пеня"
 }

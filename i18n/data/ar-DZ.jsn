@@ -3351,5 +3351,7 @@
   "board-view-shop": "المتجر",
   "billing-country": "الدولة (حرفان)",
   "billing-phone": "الهاتف",
-  "billing-website": "الموقع الإلكتروني"
+  "billing-website": "الموقع الإلكتروني",
+  "billing-payment-terms": "شروط الدفع بالأيام",
+  "billing-penalty-interest": "فائدة التأخير"
 }

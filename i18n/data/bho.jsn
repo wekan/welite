@@ -3351,5 +3351,7 @@
   "board-view-shop": "दोकान",
   "billing-country": "देश (दू अक्षर)",
   "billing-phone": "फोन",
-  "billing-website": "वेबसाइट"
+  "billing-website": "वेबसाइट",
+  "billing-payment-terms": "दिन में भुगतान के शर्त",
+  "billing-penalty-interest": "देरी पर जुर्माना ब्याज"
 }

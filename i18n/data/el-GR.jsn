@@ -3351,5 +3351,7 @@
   "board-view-shop": "Κατάστημα",
   "billing-country": "Χώρα (δύο γράμματα)",
   "billing-phone": "Τηλέφωνο",
-  "billing-website": "Ιστότοπος"
+  "billing-website": "Ιστότοπος",
+  "billing-payment-terms": "Όροι πληρωμής σε ημέρες",
+  "billing-penalty-interest": "Τόκοι υπερημερίας"
 }

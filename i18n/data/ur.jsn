@@ -3351,5 +3351,7 @@
   "board-view-shop": "دکان",
   "billing-country": "ملک (دو حروف)",
   "billing-phone": "فون",
-  "billing-website": "ویب سائٹ"
+  "billing-website": "ویب سائٹ",
+  "billing-payment-terms": "ادائیگی کی شرائط (دنوں میں)",
+  "billing-penalty-interest": "تاخیری سود"
 }

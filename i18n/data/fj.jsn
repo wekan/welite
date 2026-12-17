@@ -3351,5 +3351,7 @@
   "board-view-shop": "Sitoa",
   "billing-country": "Vanua (rua na matanivola)",
   "billing-phone": "Talevoni",
-  "billing-website": "Mataveilawa"
+  "billing-website": "Mataveilawa",
+  "billing-payment-terms": "Siga ni saumi",
+  "billing-penalty-interest": "Ilavo ni saumi bera"
 }

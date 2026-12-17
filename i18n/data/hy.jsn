@@ -3351,5 +3351,7 @@
   "board-view-shop": "Խանութ",
   "billing-country": "Երկիր (երկու տառ)",
   "billing-phone": "Հեռախոս",
-  "billing-website": "Կայք"
+  "billing-website": "Կայք",
+  "billing-payment-terms": "Վճարման պայմաններ (օրերով)",
+  "billing-penalty-interest": "Տույժի տոկոս"
 }

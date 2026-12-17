@@ -3351,5 +3351,7 @@
   "board-view-shop": "Лавкка",
   "billing-country": "Ҫӗршыв (икӗ саспалли)",
   "billing-phone": "Телефон",
-  "billing-website": "Сайт"
+  "billing-website": "Сайт",
+  "billing-payment-terms": "Тӳлев срокӗ кунпа",
+  "billing-penalty-interest": "Пени"
 }

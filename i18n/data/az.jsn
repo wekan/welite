@@ -3351,5 +3351,7 @@
   "board-view-shop": "Mağaza",
   "billing-country": "Ölkə (iki hərf)",
   "billing-phone": "Telefon",
-  "billing-website": "Veb sayt"
+  "billing-website": "Veb sayt",
+  "billing-payment-terms": "Ödəniş müddəti (gün)",
+  "billing-penalty-interest": "Cərimə faizi"
 }

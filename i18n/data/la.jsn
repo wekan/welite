@@ -3351,5 +3351,7 @@
   "board-view-shop": "Taberna",
   "billing-country": "Terra (duae litterae)",
   "billing-phone": "Telephonum",
-  "billing-website": "Situs interretialis"
+  "billing-website": "Situs interretialis",
+  "billing-payment-terms": "Condiciones solutionis in diebus",
+  "billing-penalty-interest": "Usura poenalis"
 }

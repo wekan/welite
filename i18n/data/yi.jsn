@@ -3351,5 +3351,7 @@
   "board-view-shop": "קראָם",
   "billing-country": "לאַנד (צוויי אותיות)",
   "billing-phone": "טעלעפֿאָן",
-  "billing-website": "וועבזייַטל"
+  "billing-website": "וועבזייַטל",
+  "billing-payment-terms": "צאָל־טערמין אין טעג",
+  "billing-penalty-interest": "שטראָף־פּראָצענט"
 }

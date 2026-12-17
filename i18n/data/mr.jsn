@@ -3351,5 +3351,7 @@
   "board-view-shop": "दुकान",
   "billing-country": "देश (दोन अक्षरे)",
   "billing-phone": "फोन",
-  "billing-website": "संकेतस्थळ"
+  "billing-website": "संकेतस्थळ",
+  "billing-payment-terms": "देयक अटी दिवसांत",
+  "billing-penalty-interest": "दंड व्याज"
 }

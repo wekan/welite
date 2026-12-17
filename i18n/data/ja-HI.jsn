@@ -3351,5 +3351,7 @@
   "board-view-shop": "ショップ",
   "billing-country": "くに（2もじ）",
   "billing-phone": "でんわ",
-  "billing-website": "ウェブサイト"
+  "billing-website": "ウェブサイト",
+  "billing-payment-terms": "しはらい じょうけん（にっすう）",
+  "billing-penalty-interest": "えんたい りそく"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Pisiniarfik",
   "billing-country": "Nuna (naqinnerit marluk)",
   "billing-phone": "Oqarasuaat",
-  "billing-website": "Nittartagaq"
+  "billing-website": "Nittartagaq",
+  "billing-payment-terms": "Akiliinissamut piffissaq ullunik",
+  "billing-penalty-interest": "Kinguaattoornermut erniaq"
 }

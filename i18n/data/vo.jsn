@@ -3351,5 +3351,7 @@
   "board-view-shop": "Selidöp",
   "billing-country": "Län (tonats tel)",
   "billing-phone": "Telefon",
-  "billing-website": "Bevüresodatopäd"
+  "billing-website": "Bevüresodatopäd",
+  "billing-payment-terms": "Tim pelama in dels",
+  "billing-penalty-interest": "Nedadivid"
 }

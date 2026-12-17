@@ -3351,5 +3351,7 @@
   "board-view-shop": "Sotɔɔ",
   "billing-country": "Ɔman (nkyerɛwde mmienu)",
   "billing-phone": "Fon",
-  "billing-website": "Wɛbsaet"
+  "billing-website": "Wɛbsaet",
+  "billing-payment-terms": "Ka tua bere wɔ nna mu",
+  "billing-penalty-interest": "Asotwe mfɛntom"
 }

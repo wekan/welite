@@ -3351,5 +3351,7 @@
   "board-view-shop": "دۇكان",
   "billing-country": "دۆلەت (ئىككى ھەرپ)",
   "billing-phone": "تېلېفون",
-  "billing-website": "تور بېكەت"
+  "billing-website": "تور بېكەت",
+  "billing-payment-terms": "پۇل تۆلەش مۆھلىتى (كۈن)",
+  "billing-penalty-interest": "جەرىمانە ئۆسۈمى"
 }

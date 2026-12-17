@@ -3351,5 +3351,7 @@
   "board-view-shop": "Dyqan",
   "billing-country": "Shteti (dy shkronja)",
   "billing-phone": "Telefoni",
-  "billing-website": "Faqja e internetit"
+  "billing-website": "Faqja e internetit",
+  "billing-payment-terms": "Afati i pagesës në ditë",
+  "billing-penalty-interest": "Kamatë vonese"
 }

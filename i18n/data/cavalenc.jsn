@@ -3280,5 +3280,7 @@
   "board-view-shop": "Botiga",
   "billing-country": "País (dues lletres)",
   "billing-phone": "Telèfon",
-  "billing-website": "Lloc web"
+  "billing-website": "Lloc web",
+  "billing-payment-terms": "Termini de pagament en dies",
+  "billing-penalty-interest": "Interès de demora"
 }

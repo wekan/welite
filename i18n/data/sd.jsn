@@ -3351,5 +3351,7 @@
   "board-view-shop": "دڪان",
   "billing-country": "ملڪ (ٻه اکر)",
   "billing-phone": "فون",
-  "billing-website": "ويب سائيٽ"
+  "billing-website": "ويب سائيٽ",
+  "billing-payment-terms": "ادائگي جي مدت ڏينهن ۾",
+  "billing-penalty-interest": "دير جو ڏنڊ سود"
 }

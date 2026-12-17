@@ -3351,5 +3351,7 @@
   "board-view-shop": "Bitig",
   "billing-country": "Réew (ñaari araf)",
   "billing-phone": "Telefon",
-  "billing-website": "Situ web"
+  "billing-website": "Situ web",
+  "billing-payment-terms": "Diiru fey ci fan",
+  "billing-penalty-interest": "Teral bu yéex"
 }

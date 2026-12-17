@@ -3351,5 +3351,7 @@
   "board-view-shop": "Duka",
   "billing-country": "Nchi (herufi mbili)",
   "billing-phone": "Simu",
-  "billing-website": "Tovuti"
+  "billing-website": "Tovuti",
+  "billing-payment-terms": "Masharti ya malipo kwa siku",
+  "billing-penalty-interest": "Riba ya adhabu"
 }

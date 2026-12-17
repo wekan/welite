@@ -3351,5 +3351,7 @@
   "board-view-shop": "商店",
   "billing-country": "國家（兩個字母）",
   "billing-phone": "電話",
-  "billing-website": "網站"
+  "billing-website": "網站",
+  "billing-payment-terms": "付款期限（天）",
+  "billing-penalty-interest": "遲延利息"
 }

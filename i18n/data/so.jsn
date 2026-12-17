@@ -3351,5 +3351,7 @@
   "board-view-shop": "Dukaan",
   "billing-country": "Dal (laba xaraf)",
   "billing-phone": "Telefoon",
-  "billing-website": "Bogga internetka"
+  "billing-website": "Bogga internetka",
+  "billing-payment-terms": "Muddada lacag bixinta maalmo",
+  "billing-penalty-interest": "Ribada ganaaxa"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Kauppa",
   "billing-country": "Maa (kaksi kirjainta)",
   "billing-phone": "Puhelin",
-  "billing-website": "Verkkosivusto"
+  "billing-website": "Verkkosivusto",
+  "billing-payment-terms": "Maksuehto päivinä",
+  "billing-penalty-interest": "Viivästyskorko"
 }

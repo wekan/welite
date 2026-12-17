@@ -3351,5 +3351,7 @@
   "board-view-shop": "Bùth",
   "billing-country": "Dùthaich (dà litir)",
   "billing-phone": "Fòn",
-  "billing-website": "Làrach-lìn"
+  "billing-website": "Làrach-lìn",
+  "billing-payment-terms": "Cumhaichean pàighidh ann an làithean",
+  "billing-penalty-interest": "Riadh peanais"
 }

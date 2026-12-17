@@ -3351,5 +3351,7 @@
   "board-view-shop": "கடை",
   "billing-country": "நாடு (இரண்டு எழுத்துகள்)",
   "billing-phone": "தொலைபேசி",
-  "billing-website": "இணையதளம்"
+  "billing-website": "இணையதளம்",
+  "billing-payment-terms": "கட்டண நிபந்தனைகள் (நாட்களில்)",
+  "billing-penalty-interest": "தாமத வட்டி"
 }

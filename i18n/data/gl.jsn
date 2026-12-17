@@ -3351,5 +3351,7 @@
   "board-view-shop": "Tenda",
   "billing-country": "País (dúas letras)",
   "billing-phone": "Teléfono",
-  "billing-website": "Sitio web"
+  "billing-website": "Sitio web",
+  "billing-payment-terms": "Prazo de pagamento en días",
+  "billing-penalty-interest": "Xuros de mora"
 }

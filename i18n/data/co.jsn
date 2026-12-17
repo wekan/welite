@@ -3351,5 +3351,7 @@
   "board-view-shop": "Buttega",
   "billing-country": "Paese (duie lettere)",
   "billing-phone": "Telefonu",
-  "billing-website": "Situ web"
+  "billing-website": "Situ web",
+  "billing-payment-terms": "Termine di pagamentu in ghjorni",
+  "billing-penalty-interest": "Interessi di mora"
 }

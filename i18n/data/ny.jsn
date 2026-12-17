@@ -3351,5 +3351,7 @@
   "board-view-shop": "Sitolo",
   "billing-country": "Dziko (zilembo ziwiri)",
   "billing-phone": "Foni",
-  "billing-website": "Webusayiti"
+  "billing-website": "Webusayiti",
+  "billing-payment-terms": "Masiku olipirira",
+  "billing-penalty-interest": "Chiwongola dzanja cha chilango"
 }

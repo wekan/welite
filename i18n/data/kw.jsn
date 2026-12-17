@@ -3351,5 +3351,7 @@
   "board-view-shop": "Gwerthji",
   "billing-country": "Pow (diw lytherenn)",
   "billing-phone": "Pellgowser",
-  "billing-website": "Gwiasva"
+  "billing-website": "Gwiasva",
+  "billing-payment-terms": "Termyn tyli yn dydhyow",
+  "billing-penalty-interest": "Oker kessydh"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Butik",
   "billing-country": "Land (to bogstaver)",
   "billing-phone": "Telefon",
-  "billing-website": "Hjemmeside"
+  "billing-website": "Hjemmeside",
+  "billing-payment-terms": "Betalingsbetingelser i dage",
+  "billing-penalty-interest": "Morarente"
 }

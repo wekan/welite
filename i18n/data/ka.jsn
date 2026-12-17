@@ -3351,5 +3351,7 @@
   "board-view-shop": "მაღაზია",
   "billing-country": "ქვეყანა (ორი ასო)",
   "billing-phone": "ტელეფონი",
-  "billing-website": "ვებსაიტი"
+  "billing-website": "ვებსაიტი",
+  "billing-payment-terms": "გადახდის ვადა დღეებში",
+  "billing-penalty-interest": "საურავი"
 }

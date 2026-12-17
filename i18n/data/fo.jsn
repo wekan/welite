@@ -3351,5 +3351,7 @@
   "board-view-shop": "Handil",
   "billing-country": "Land (tveir bókstavir)",
   "billing-phone": "Telefon",
-  "billing-website": "Heimasíða"
+  "billing-website": "Heimasíða",
+  "billing-payment-terms": "Gjaldfreist í døgum",
+  "billing-penalty-interest": "Dráttarrenta"
 }

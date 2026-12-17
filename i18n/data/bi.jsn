@@ -3351,5 +3351,7 @@
   "board-view-shop": "Stoa",
   "billing-country": "Kantri (tu leta)",
   "billing-phone": "Fon",
-  "billing-website": "Websaet"
+  "billing-website": "Websaet",
+  "billing-payment-terms": "Hamas dei blong pem",
+  "billing-penalty-interest": "Intres blong panis"
 }

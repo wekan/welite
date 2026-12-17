@@ -3351,5 +3351,7 @@
   "board-view-shop": "Tienda",
   "billing-country": "País (dos lletres)",
   "billing-phone": "Teléfonu",
-  "billing-website": "Sitiu web"
+  "billing-website": "Sitiu web",
+  "billing-payment-terms": "Plazu de pagu en díes",
+  "billing-penalty-interest": "Interés de mora"
 }

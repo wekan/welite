@@ -3351,5 +3351,7 @@
   "board-view-shop": "ร้านค้า",
   "billing-country": "ประเทศ (อักษรสองตัว)",
   "billing-phone": "โทรศัพท์",
-  "billing-website": "เว็บไซต์"
+  "billing-website": "เว็บไซต์",
+  "billing-payment-terms": "เงื่อนไขการชำระเงิน (วัน)",
+  "billing-penalty-interest": "ดอกเบี้ยผิดนัด"
 }

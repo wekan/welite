@@ -3351,5 +3351,7 @@
   "board-view-shop": "Botega",
   "billing-country": "Paeze (do łetare)",
   "billing-phone": "Tełèfono",
-  "billing-website": "Sito web"
+  "billing-website": "Sito web",
+  "billing-payment-terms": "Tèrmini de pagamento in dì",
+  "billing-penalty-interest": "Interesi de mora"
 }

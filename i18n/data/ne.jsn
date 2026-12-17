@@ -3351,5 +3351,7 @@
   "board-view-shop": "पसल",
   "billing-country": "देश (दुई अक्षर)",
   "billing-phone": "फोन",
-  "billing-website": "वेबसाइट"
+  "billing-website": "वेबसाइट",
+  "billing-payment-terms": "भुक्तानी अवधि दिनमा",
+  "billing-penalty-interest": "हर्जाना ब्याज"
 }

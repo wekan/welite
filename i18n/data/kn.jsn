@@ -3351,5 +3351,7 @@
   "board-view-shop": "ಅಂಗಡಿ",
   "billing-country": "ದೇಶ (ಎರಡು ಅಕ್ಷರಗಳು)",
   "billing-phone": "ಫೋನ್",
-  "billing-website": "ಜಾಲತಾಣ"
+  "billing-website": "ಜಾಲತಾಣ",
+  "billing-payment-terms": "ಪಾವತಿ ಅವಧಿ (ದಿನಗಳಲ್ಲಿ)",
+  "billing-penalty-interest": "ದಂಡ ಬಡ್ಡಿ"
 }

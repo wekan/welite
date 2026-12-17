@@ -3351,5 +3351,7 @@
   "board-view-shop": "Chitoro",
   "billing-country": "Nyika (mavara maviri)",
   "billing-phone": "Runhare",
-  "billing-website": "Webhusaiti"
+  "billing-website": "Webhusaiti",
+  "billing-payment-terms": "Mazuva ekubhadhara",
+  "billing-penalty-interest": "Mubereko wechirango"
 }

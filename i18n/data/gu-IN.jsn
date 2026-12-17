@@ -3351,5 +3351,7 @@
   "board-view-shop": "દુકાન",
   "billing-country": "દેશ (બે અક્ષર)",
   "billing-phone": "ફોન",
-  "billing-website": "વેબસાઇટ"
+  "billing-website": "વેબસાઇટ",
+  "billing-payment-terms": "દિવસોમાં ચુકવણીની શરતો",
+  "billing-penalty-interest": "દંડ વ્યાજ"
 }

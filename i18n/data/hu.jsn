@@ -3351,5 +3351,7 @@
   "board-view-shop": "Bolt",
   "billing-country": "Ország (két betű)",
   "billing-phone": "Telefon",
-  "billing-website": "Weboldal"
+  "billing-website": "Weboldal",
+  "billing-payment-terms": "Fizetési határidő napokban",
+  "billing-penalty-interest": "Késedelmi kamat"
 }

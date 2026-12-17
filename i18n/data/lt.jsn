@@ -3351,5 +3351,7 @@
   "board-view-shop": "Parduotuvė",
   "billing-country": "Šalis (dvi raidės)",
   "billing-phone": "Telefonas",
-  "billing-website": "Svetainė"
+  "billing-website": "Svetainė",
+  "billing-payment-terms": "Mokėjimo terminas dienomis",
+  "billing-penalty-interest": "Delspinigiai"
 }

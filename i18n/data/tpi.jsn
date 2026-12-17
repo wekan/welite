@@ -3351,5 +3351,7 @@
   "board-view-shop": "Stoa",
   "billing-country": "Kantri (tupela leta)",
   "billing-phone": "Telefon",
-  "billing-website": "Websait"
+  "billing-website": "Websait",
+  "billing-payment-terms": "Hamas de bilong pei",
+  "billing-penalty-interest": "Intres bilong pei lait"
 }

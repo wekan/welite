@@ -3351,5 +3351,7 @@
   "board-view-shop": "Toa",
   "billing-country": "Whenua (kia rua ngā pū)",
   "billing-phone": "Waea",
-  "billing-website": "Paetukutuku"
+  "billing-website": "Paetukutuku",
+  "billing-payment-terms": "Ngā rā hei utu",
+  "billing-penalty-interest": "Huamoni whiu"
 }

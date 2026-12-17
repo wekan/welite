@@ -3351,5 +3351,7 @@
   "board-view-shop": "Dükan",
   "billing-country": "Ýurt (iki harp)",
   "billing-phone": "Telefon",
-  "billing-website": "Web sahypa"
+  "billing-website": "Web sahypa",
+  "billing-payment-terms": "Töleg şertleri günlerde",
+  "billing-penalty-interest": "Jerime göterimi"
 }

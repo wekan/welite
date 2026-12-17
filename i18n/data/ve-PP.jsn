@@ -3351,5 +3351,7 @@
   "board-view-shop": "Lavk",
   "billing-country": "Ma (kaks' kirjamut)",
   "billing-phone": "Telefon",
-  "billing-website": "Veb-sait"
+  "billing-website": "Veb-sait",
+  "billing-payment-terms": "Maksandan aig päivil",
+  "billing-penalty-interest": "Štrafprocentad"
 }

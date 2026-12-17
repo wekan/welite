@@ -3351,5 +3351,7 @@
   "board-view-shop": "Ụlọ ahịa",
   "billing-country": "Obodo (mkpụrụedemede abụọ)",
   "billing-phone": "Ekwentị",
-  "billing-website": "Weebụsaịtị"
+  "billing-website": "Weebụsaịtị",
+  "billing-payment-terms": "Oge ịkwụ ụgwọ n'ụbọchị",
+  "billing-penalty-interest": "Ọmụrụnwa ntaramahụhụ"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Qhatu",
   "billing-country": "Suyu (iskay qillqa)",
   "billing-phone": "Telefono",
-  "billing-website": "Web k'iti"
+  "billing-website": "Web k'iti",
+  "billing-payment-terms": "Pagana p'unchawkuna",
+  "billing-penalty-interest": "Qhipasqa mirachiy"
 }

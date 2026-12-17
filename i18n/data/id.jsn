@@ -3351,5 +3351,7 @@
   "board-view-shop": "Toko",
   "billing-country": "Negara (dua huruf)",
   "billing-phone": "Telepon",
-  "billing-website": "Situs web"
+  "billing-website": "Situs web",
+  "billing-payment-terms": "Jangka waktu pembayaran dalam hari",
+  "billing-penalty-interest": "Bunga denda"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Gávpi",
   "billing-country": "Riika (guokte bustáva)",
   "billing-phone": "Telefovdna",
-  "billing-website": "Neahttasiidu"
+  "billing-website": "Neahttasiidu",
+  "billing-payment-terms": "Máksoáigi beivviin",
+  "billing-penalty-interest": "Maŋŋonanreantu"
 }

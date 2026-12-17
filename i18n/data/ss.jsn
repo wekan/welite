@@ -3351,5 +3351,7 @@
   "board-view-shop": "Sitolo",
   "billing-country": "Live (tinhlavu letimbili)",
   "billing-phone": "Lucingo",
-  "billing-website": "Iwebhusayithi"
+  "billing-website": "Iwebhusayithi",
+  "billing-payment-terms": "Emalanga ekukhokha",
+  "billing-penalty-interest": "Inzalo yekujeziswa"
 }

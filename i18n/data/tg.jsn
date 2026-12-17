@@ -3351,5 +3351,7 @@
   "board-view-shop": "Мағоза",
   "billing-country": "Кишвар (ду ҳарф)",
   "billing-phone": "Телефон",
-  "billing-website": "Вебсайт"
+  "billing-website": "Вебсайт",
+  "billing-payment-terms": "Шартҳои пардохт бо рӯз",
+  "billing-penalty-interest": "Фоизи ҷарима"
 }

@@ -3338,5 +3338,7 @@
   "board-view-shop": "దుకాణం",
   "billing-country": "దేశం (రెండు అక్షరాలు)",
   "billing-phone": "ఫోన్",
-  "billing-website": "వెబ్‌సైట్"
+  "billing-website": "వెబ్‌సైట్",
+  "billing-payment-terms": "చెల్లింపు నిబంధనలు (రోజుల్లో)",
+  "billing-penalty-interest": "జరిమానా వడ్డీ"
 }

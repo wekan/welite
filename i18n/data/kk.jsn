@@ -3351,5 +3351,7 @@
   "board-view-shop": "Дүкен",
   "billing-country": "Ел (екі әріп)",
   "billing-phone": "Телефон",
-  "billing-website": "Веб-сайт"
+  "billing-website": "Веб-сайт",
+  "billing-payment-terms": "Төлем мерзімі (күнмен)",
+  "billing-penalty-interest": "Өсімпұл"
 }

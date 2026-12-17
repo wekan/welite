@@ -3351,5 +3351,7 @@
   "board-view-shop": "ਦੁਕਾਨ",
   "billing-country": "ਦੇਸ਼ (ਦੋ ਅੱਖਰ)",
   "billing-phone": "ਫ਼ੋਨ",
-  "billing-website": "ਵੈੱਬਸਾਈਟ"
+  "billing-website": "ਵੈੱਬਸਾਈਟ",
+  "billing-payment-terms": "ਦਿਨਾਂ ਵਿੱਚ ਭੁਗਤਾਨ ਸ਼ਰਤਾਂ",
+  "billing-penalty-interest": "ਜੁਰਮਾਨਾ ਵਿਆਜ"
 }

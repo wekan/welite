@@ -3351,5 +3351,7 @@
   "board-view-shop": "Продавница",
   "billing-country": "Држава (две букви)",
   "billing-phone": "Телефон",
-  "billing-website": "Веб-страница"
+  "billing-website": "Веб-страница",
+  "billing-payment-terms": "Рок на плаќање во денови",
+  "billing-penalty-interest": "Затезна камата"
 }

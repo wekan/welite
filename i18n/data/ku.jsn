@@ -3351,5 +3351,7 @@
   "board-view-shop": "Firotgeh",
   "billing-country": "Welat (du tîp)",
   "billing-phone": "Telefon",
-  "billing-website": "Malper"
+  "billing-website": "Malper",
+  "billing-payment-terms": "Mercên dayînê bi rojan",
+  "billing-penalty-interest": "Faîza cezayê"
 }

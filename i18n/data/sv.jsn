@@ -3351,5 +3351,7 @@
   "board-view-shop": "Butik",
   "billing-country": "Land (två bokstäver)",
   "billing-phone": "Telefon",
-  "billing-website": "Webbplats"
+  "billing-website": "Webbplats",
+  "billing-payment-terms": "Betalningsvillkor i dagar",
+  "billing-penalty-interest": "Dröjsmålsränta"
 }

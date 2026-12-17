@@ -3351,5 +3351,7 @@
   "board-view-shop": "ድኳን",
   "billing-country": "ሃገር (ክልተ ፊደላት)",
   "billing-phone": "ተሌፎን",
-  "billing-website": "መርበብ ሓበሬታ"
+  "billing-website": "መርበብ ሓበሬታ",
+  "billing-payment-terms": "ኩነታት ክፍሊት ብመዓልቲ",
+  "billing-penalty-interest": "ወለድ መቕጻዕቲ"
 }

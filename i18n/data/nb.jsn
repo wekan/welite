@@ -3351,5 +3351,7 @@
   "board-view-shop": "Butikk",
   "billing-country": "Land (to bokstaver)",
   "billing-phone": "Telefon",
-  "billing-website": "Nettsted"
+  "billing-website": "Nettsted",
+  "billing-payment-terms": "Betalingsfrist i dager",
+  "billing-penalty-interest": "Forsinkelsesrente"
 }

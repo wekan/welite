@@ -3351,5 +3351,7 @@
   "board-view-shop": "দোকান",
   "billing-country": "দেশ (দুটা আখৰ)",
   "billing-phone": "ফোন",
-  "billing-website": "ৱেবছাইট"
+  "billing-website": "ৱেবছাইট",
+  "billing-payment-terms": "দিনত পৰিশোধৰ চৰ্ত",
+  "billing-penalty-interest": "বিলম্ব জৰিমনা সুত"
 }

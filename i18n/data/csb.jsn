@@ -3351,5 +3351,7 @@
   "board-view-shop": "Krom",
   "billing-country": "Krôj (dwie lëterë)",
   "billing-phone": "Telefón",
-  "billing-website": "Starna internetowô"
+  "billing-website": "Starna internetowô",
+  "billing-payment-terms": "Termin płacënkù w dniach",
+  "billing-penalty-interest": "Òdsetczi za zwłokã"
 }

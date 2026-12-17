@@ -3351,5 +3351,7 @@
   "board-view-shop": "هټۍ",
   "billing-country": "هېواد (دوه توري)",
   "billing-phone": "تلیفون",
-  "billing-website": "وېبپاڼه"
+  "billing-website": "وېبپاڼه",
+  "billing-payment-terms": "د تادیې شرایط په ورځو کې",
+  "billing-penalty-interest": "د جریمې سود"
 }

@@ -3351,5 +3351,7 @@
   "board-view-shop": "Aljañ uta",
   "billing-country": "Suyu (pä qillqa)",
   "billing-phone": "Telefono",
-  "billing-website": "Web utjawi"
+  "billing-website": "Web utjawi",
+  "billing-payment-terms": "Payllañ uru (urunakan)",
+  "billing-penalty-interest": "Qhipt'at multa interés"
 }

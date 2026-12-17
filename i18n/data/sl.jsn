@@ -3351,5 +3351,7 @@
   "board-view-shop": "Trgovina",
   "billing-country": "Država (dve črki)",
   "billing-phone": "Telefon",
-  "billing-website": "Spletna stran"
+  "billing-website": "Spletna stran",
+  "billing-payment-terms": "Plačilni rok v dneh",
+  "billing-penalty-interest": "Zamudne obresti"
 }

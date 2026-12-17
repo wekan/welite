@@ -3374,5 +3374,7 @@
   "board-view-shop": "Hale kūʻai",
   "billing-country": "ʻĀina (ʻelua hua palapala)",
   "billing-phone": "Kelepona",
-  "billing-website": "Pūnaewele"
+  "billing-website": "Pūnaewele",
+  "billing-payment-terms": "Nā lā e uku ai",
+  "billing-penalty-interest": "Ukupanee hoʻopaʻi"
 }
