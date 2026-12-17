@@ -2262,7 +2262,7 @@ var
     end;
   var
     InnerRun,OuterRun:TAtom;
-    FoldedRun,BareRun:Boolean;
+    FoldedRun,BareRun,OverlapRun:Boolean;
     Atoms:array of TAtom;
     Atom:TAtom;
     Captures:array of TCapture;
@@ -2766,17 +2766,19 @@ var
       I:=At;
       while (I<=Length(Pattern)) and (Pattern[I] in ['!',',',':',';','-']) do Inc(I);
       if Atom.Maximum=MaxInt then Exit;
+      OverlapRun:=False;
       BareRun:=At>Length(Pattern);
       if not BareRun and (I=Length(Pattern)+1) and (I>At) then
       begin
         Delimiter.Kind:='L';
         Delimiter.Literal:=Ord(Pattern[At]);
-        if not IsRunDelimiter(Atoms[0],Delimiter) then Exit;
+        OverlapRun:=not IsRunDelimiter(Atoms[0],Delimiter);
       end
       else if not BareRun and ((I<>Length(Pattern)) or (Pattern[I]<>'$')) then Exit;
       // Check gaps between feasible counts after matching the scalar run.
       InnerRun:=Atoms[0];
       OuterRun:=Atom;
+      if OverlapRun then Atoms[0].Lazy:=True;
       Atoms[0].Minimum:=Min(Int64(Atom.Minimum)*InnerRun.Minimum,LastPosition);
       Atoms[0].Maximum:=Min(Int64(Atom.Maximum)*InnerRun.Maximum,LastPosition);
       Result:=True;
@@ -2799,6 +2801,47 @@ var
       Tail:=(Available-Result) mod Q;
       Result:=Available;
       if Tail<P then Dec(Result,Tail);
+    end;
+
+    // Compare the preferred partitions in regex order. Skip equal
+    // stretches of minimum or maximum widths in a single step.
+    function PreferRunLength(A,B:SizeInt):Boolean;
+    var P,Q,X,Y,U,V,K:SizeInt;
+    begin
+      P:=InnerRun.Minimum;
+      Q:=InnerRun.Maximum;
+      if InnerRun.Lazy then
+      begin
+        X:=Min(OuterRun.Maximum,A div P);
+        Y:=Min(OuterRun.Maximum,B div P);
+      end
+      else
+      begin
+        X:=Max(OuterRun.Minimum,(A+Q-1) div Q);
+        Y:=Max(OuterRun.Minimum,(B+Q-1) div Q);
+      end;
+      while (X>0) and (Y>0) do
+      begin
+        if InnerRun.Lazy then
+        begin
+          U:=Max(P,A-(X-1)*Q);
+          V:=Max(P,B-(Y-1)*Q);
+        end
+        else
+        begin
+          U:=Min(Q,A-(X-1)*P);
+          V:=Min(Q,B-(Y-1)*P);
+        end;
+        if U<>V then Exit((U<V)=InnerRun.Lazy);
+        K:=1;
+        if U=P then K:=Min((X*Q-A) div (Q-P),(Y*Q-B) div (Q-P))
+        else if U=Q then K:=Min((A-X*P) div (Q-P),(B-Y*P) div (Q-P));
+        Dec(A,K*U);
+        Dec(B,K*V);
+        Dec(X,K);
+        Dec(Y,K);
+      end;
+      Result:=(X<Y)=OuterRun.Lazy;
     end;
 
     function LastRunWidth(N:SizeInt):SizeInt;
@@ -4507,7 +4550,22 @@ var
         else
         begin
           HighFinish:=Index+Min(Repeats[Index],Atom.Maximum)*GroupWidth;
-          if Atom.Lazy then Finish:=Nearest[LowFinish]
+          if FoldedRun and OverlapRun and (AtomIndex=0) then
+          begin
+            Finish:=0;
+            MemberIndex:=Nearest[LowFinish];
+            while (MemberIndex>0) and (MemberIndex<=HighFinish) do
+            begin
+              if LiteralWork<=0 then Exit;
+              Dec(LiteralWork);
+              if (LastRunWidth(MemberIndex-Index)>=0) and
+                 ((Finish=0) or PreferRunLength(MemberIndex-Index,Finish-Index)) then
+                Finish:=MemberIndex;
+              if MemberIndex=LastPosition then Break;
+              MemberIndex:=Nearest[MemberIndex+1];
+            end;
+          end
+          else if Atom.Lazy then Finish:=Nearest[LowFinish]
           else Finish:=Nearest[HighFinish];
           if (Finish<LowFinish) or (Finish>HighFinish) then Continue;
         end;
