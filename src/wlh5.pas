@@ -12522,18 +12522,16 @@ const
     'billing-field-postcode','billing-field-town','billing-country');
   SwissLimits:array[0..6] of Integer=(42,70,70,16,16,35,2);
 
-function SwissPayment(Method:TJSONObject; const Currency,Amount,Reference,Id:string):string;
+function SwissCreditor(Method:TJSONObject; const Currency:string):string;
 const NL=#13#10;
 var IBAN,Value,Body:string; I,J:Integer; Wide:UnicodeString;
 begin
   Result:='';
-  if ((Currency<>'CHF') and (Currency<>'EUR')) or (Amount='0.00') or (Length(Amount)>12) then Exit;
+  if (Currency<>'CHF') and (Currency<>'EUR') then Exit;
   IBAN:=ShopBankCode(Method.Get('iban',''));
   if (Length(IBAN)<>21) or ((Copy(IBAN,1,2)<>'CH') and (Copy(IBAN,1,2)<>'LI')) or
     not ValidShopSEPA(Method.Get('name',''),IBAN,'') then Exit;
   for I:=5 to 9 do if not (IBAN[I] in ['0'..'9']) then Exit;
-  // QR-IBANs require a QRR reference that Shop does not issue.
-  if (Copy(IBAN,5,5)>='30000') and (Copy(IBAN,5,5)<='31999') then Exit;
   Body:='SPC'+NL+'0200'+NL+'1'+NL+IBAN+NL+'S';
   for I:=1 to High(SwissKeys) do
   begin
@@ -12544,10 +12542,28 @@ begin
     if (I=6) and ((Length(Value)<>2) or not (Value[1] in ['A'..'Z']) or not (Value[2] in ['A'..'Z'])) then Exit;
     Body:=Body+NL+Value;
   end;
+  Result:=Body;
+end;
+
+function SwissPayment(Method:TJSONObject; const Currency,Amount,Reference,Id:string; out QRR:string):string;
+const NL=#13#10;
+var Body,IID:string; I:Integer;
+begin
+  Result:='';
+  QRR:='';
+  Body:=SwissCreditor(Method,Currency);
+  if (Body='') or (Amount='0.00') or (Length(Amount)>12) then Exit;
+  IID:=Copy(ShopBankCode(Method.Get('iban','')),5,5);
   for I:=1 to 7 do Body:=Body+NL;
   Body:=Body+NL+Amount+NL+Currency;
   for I:=1 to 7 do Body:=Body+NL;
-  if StartsStr('RF',Reference) then Body:=Body+NL+'SCOR'+NL+Reference
+  if (IID>='30000') and (IID<='31999') then
+  begin
+    QRR:=SwissReference(Id);
+    if QRR='' then Exit;
+    Body:=Body+NL+'QRR'+NL+QRR;
+  end
+  else if StartsStr('RF',Reference) then Body:=Body+NL+'SCOR'+NL+Reference
   else Body:=Body+NL+'NON'+NL;
   Result:=Body+NL+Id+NL+'EPD'+NL;
 end;
@@ -12649,7 +12665,7 @@ begin
             'other': Recipient:=Method.Get('label','');
             'swiss-qr':
               begin
-                if SwissPayment(Method,Currency,'1.00','','')='' then Break;
+                if SwissCreditor(Method,Currency)='' then Break;
                 Details:=ShopBankCode(Method.Get('iban',''));
               end;
             'sepa','fi-bank':
@@ -23404,7 +23420,7 @@ begin
       if ExtraValue='' then Methods.Delete(Index)
       else
       begin
-        if SwissPayment(Method,'CHF','1.00','','')='' then Exit;
+        if SwissCreditor(Method,'CHF')='' then Exit;
         if Request.ContentFields.IndexOfName('swissEnabledPresent')>=0 then
           Enabled:=Request.ContentFields.Values['swissEnabled']='1';
         Entry.Booleans['enabled']:=Enabled;
@@ -23510,7 +23526,7 @@ end;
 
 function ShopPaymentReceipt(Db:TWLDb; Words:TWLTranslator; const BoardId,Id:string; var Order:TShopSubmission):Boolean;
 var Settings,Entry,Method:TJSONObject; Methods:TJSONArray; Rows:TWLRows;
-    Destination,Reference,LabelText,Name,IBAN,BIC,Payload,Image,NumberSql:string; Number:Int64; I:Integer; Ch:Char;
+    Destination,Reference,QRR,LabelText,Name,IBAN,BIC,Payload,Image,NumberSql:string; Number:Int64; I:Integer; Ch:Char;
 begin
   Result:=False;
   Settings:=TJSONObject(GetJSON(Order.Settings));
@@ -23541,7 +23557,12 @@ begin
         if not Entry.Get('enabled',True) then Continue;
         Method:=Entry.Get('method',TJSONObject(nil));
         if (Method=nil) or (Method.Get('type','')<>'swiss-qr') then Continue;
-        Image:=PaymentQR(SwissPayment(Method,Order.Currency,Order.Amount,Reference,Id));
+        Image:=PaymentQR(SwissPayment(Method,Order.Currency,Order.Amount,Reference,Id,QRR));
+        if QRR<>'' then
+        begin
+          Order.Description:=Order.Description+#10+'QRR: '+QRR;
+          Order.Receipt:=Order.Receipt+'<p dir="ltr">QRR: '+E(QRR)+'</p>';
+        end;
         if Image<>'' then Order.Receipt:=Order.Receipt+'<img class="shop-payment-qr" alt="'+
           HtmlAttr(Words.Text('billing-method-swiss-qr','Swiss QR-bill'))+'" src="'+HtmlAttr(Image)+'">';
         Break;

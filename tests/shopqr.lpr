@@ -17,5 +17,7 @@ begin
   if FinnishCode('FI7944052020036082','1000000.00','RF18539007547034','rf')<>
     '579440520200360820000000018000000000539007547034000000' then Halt(13);
   if FinnishCode('FI7944052020036082','1.00','1232','no')<>'' then Halt(14);
+  if SwissCheckDigit('21000000000313947143000901')<>7 then Halt(15);
+  if SwissReference('bad')<>'' then Halt(16);
   Writeln(TransferQR('BCD'#10'002'#10'1'#10'SCT'#10'COBADEFF'#10'Test Shop'#10'DE89370400440532013000'#10'EUR12.50'#10#10'RF242026000422'));
 end.

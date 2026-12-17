@@ -1,6 +1,8 @@
 unit wlshopqr;
 {$mode objfpc}{$H+}
 interface
+function SwissCheckDigit(const Body:string):Integer;
+function SwissReference(const Id:string):string;
 function ShopReference(Year,Number:Int64; const Kind:string):string;
 function TransferQR(const Payload:string):string;
 
@@ -51,6 +53,27 @@ begin
       else CRC:=(CRC shl 1) and $FFFF;
   end;
   Result:=Body+IntToHex(CRC,4);
+end;
+
+// SIX QR-bill guidelines, Annex B: recursive modulo 10.
+function SwissCheckDigit(const Body:string):Integer;
+const Table:array[0..9] of Integer=(0,9,4,6,8,2,7,1,3,5);
+var Carry:Integer; Digit:Char;
+begin
+  Carry:=0;
+  for Digit in Body do Carry:=Table[(Carry+Ord(Digit)-48) mod 10];
+  Result:=(10-Carry) mod 10;
+end;
+
+function SwissReference(const Id:string):string;
+var A,B:Int64; Body:string;
+begin
+  Result:='';
+  // Two 40-bit chunks of the order digest after the shop- prefix.
+  if (Length(Id)<>37) or (Copy(Id,1,5)<>'shop-') or
+     not TryStrToInt64('$'+Copy(Id,6,10),A) or not TryStrToInt64('$'+Copy(Id,16,10),B) then Exit;
+  Body:=Format('%.13d%.13d',[A,B]);
+  Result:=Body+IntToStr(SwissCheckDigit(Body));
 end;
 
 function EncodePNG(Image:TFPMemoryImage):string;
