@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History can undo and redo label, member, assignee, requester and assigner changes when an older entry omits the empty list. [Change](https://github.com/wekan/welite/commit/7baa0173a2badb212889f36823e45301d1957d8a). [UI tests](https://github.com/wekan/weddy/commit/fee1b3cddbf1ac9103f2de846845119bf9dfc48a).
+
 - History can undo and redo checklist visibility, reset intervals, item completion and assignees recorded with only one snapshot, preserving the checklist and its items. [Change](https://github.com/wekan/welite/commit/03e46a91ff1abe7a5066095456a6288812de5d5c). [UI tests](https://github.com/wekan/weddy/commit/6114ef6fc05b2aec9d16f3d07324983309a3ac52).
 
 - History can undo and redo checklist and item deadlines recorded with only one snapshot, preserving the checklist and its items. [Change](https://github.com/wekan/welite/commit/0f951a54cc79f6cd6395e05dabf075e8bb38aaea). [UI tests](https://github.com/wekan/weddy/commit/682f84cc752a1572c972adf101c46aa892867beb).
