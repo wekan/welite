@@ -6929,6 +6929,7 @@ end;
 function PublicRepositoryOrigin(const Provider:string):string;
 begin
   case Provider of
+    'googlekeep': Result:='https://keep.googleapis.com';
     'mstodo': Result:='https://graph.microsoft.com';
     'googletasks': Result:='https://tasks.googleapis.com';
     'todoistapi': Result:='https://api.todoist.com';
@@ -6953,6 +6954,12 @@ function TaskSourceId(const Provider,Id:string):Boolean;
 var I:Integer;
 begin
   if Provider='asana' then Exit(AsanaGid(Id));
+  if Provider='googlekeep' then
+  begin
+    if (Copy(Id,1,6)<>'notes/') or (Length(Id)<7) or (Length(Id)>518) then Exit(False);
+    for I:=7 to Length(Id) do if not (Id[I] in ['0'..'9','a'..'z','A'..'Z','-','_']) then Exit(False);
+    Exit(True);
+  end;
   if Provider='mstodo' then
   begin
     I:=Length(Id);
@@ -7005,6 +7012,7 @@ end;
 function ValidPublicProject(const Provider,Project:string):Boolean;
 var I:Integer;
 begin
+  if Provider='googlekeep' then Exit(Project='all');
   if MatchStr(Provider,['googletasks','mstodo']) then Exit((Project<>'all') and TaskSourceId(Provider,Project));
   if MatchStr(Provider,['asana','todoistapi']) then
   begin
@@ -7086,7 +7094,7 @@ begin
   if SyncSprint and (RequestedProvider<>'gitlab') then Exit(400);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
   Origin:=PublicRepositoryOrigin(Provider);
-  if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) then
+  if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo','googlekeep']) then
   begin
     if not FromMethod or (Milestone<>'') or (Releases='true') or ((People='true') and not MatchStr(Provider,['asana','todoistapi'])) or
        ArchiveCards or IssueDetails or SyncComments or SyncLabels or (Username<>'') then Exit(400);
@@ -7095,7 +7103,7 @@ begin
     if (Provider='todoistapi') and Assigned(Config) then SyncComments:=GithubFieldSelected(Config,'comments');
   end
   else if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
-  if MatchStr(Provider,['asana','ticktickapi','todoistapi','googletasks','mstodo']) then Slash:=0
+  if MatchStr(Provider,['asana','ticktickapi','todoistapi','googletasks','mstodo','googlekeep']) then Slash:=0
   else if (Provider='gitlab') or (MatchStr(Provider,['forgejo','gitea']) and (Pos('@',Project)>0)) then Slash:=Pos('@',Project)
   else
   begin
@@ -7148,7 +7156,7 @@ begin
       end
       else if not Source.Get('publicRepository',False) then Exit(409);
     end;
-    if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) and (Token='') then Exit(400);
+    if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo','googlekeep']) and (Token='') then Exit(400);
     if Lifetime='' then
     begin
       if CreateGUID(Guid)<>0 then Exit(500);
@@ -7174,7 +7182,7 @@ begin
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title']));
       if SyncDescription then Source.Arrays['fields'].Add('description');
-      if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) and Assigned(Config) then
+      if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo','googlekeep']) and Assigned(Config) then
       begin
         if SyncComments then Source.Arrays['fields'].Add('comments');
         if GithubFieldSelected(Config,'subtasks') then Source.Arrays['fields'].Add('subtasks');
@@ -7721,7 +7729,7 @@ begin
   begin
     if not TickTickId(Number) then Exit(400);
   end
-  else if MatchStr(Provider,['asana','todoistapi','googletasks','mstodo']) then
+  else if MatchStr(Provider,['asana','todoistapi','googletasks','mstodo','googlekeep']) then
   begin
     if not TaskSourceId(Provider,Number) and not ((Provider='todoistapi') and
        (Pos('/',Project)=0) and (Number='todoist-project:'+Project)) then Exit(400);
@@ -7769,7 +7777,7 @@ begin
     if (ParentRef<>'') and (not MatchStr(Provider,['asana','todoistapi','googletasks']) or not GithubFieldSelected(Source,'subtasks') or
        (ParentRef=Number) or ((ParentRef<>'-') and not TaskSourceId(Provider,ParentRef))) then Exit(400);
     TaskChanged:=False;
-    if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) then
+    if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo','googlekeep']) then
     begin
       if GithubFieldSelected(Source,'startDate') then TaskStart:=Form.Values['startDate'];
       if GithubFieldSelected(Source,'dueDate') then TaskDue:=Form.Values['dueDate'];
@@ -7882,7 +7890,7 @@ begin
   IssueUrl:=IfThen(Provider='gitlab',Origin+'/'+Project+'/-/issues/','https://github.com/'+Project+'/issues/');
   if MatchStr(Provider,['forgejo','gitea']) then IssueUrl:=Origin+'/'+Project+'/issues/';
   if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
-  if SyncDescription and MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) then Description:=Body
+  if SyncDescription and MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo','googlekeep']) then Description:=Body
   else if SyncDescription then Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number)
   else Description:='';
   if not Db.Exec('BEGIN IMMEDIATE;') then Exit(409);
@@ -18765,7 +18773,14 @@ begin
     if Token='' then Exit;
   finally Credential.Free; end;
   Header:='Authorization: token '+Token;
-  if Kind='mstodo' then
+  if Kind='googlekeep' then
+  begin
+    if (Filter<>'') or (Page<>1) or (Length(Issue)>4096) then Exit;
+    Header:='Authorization: Bearer '+Token;
+    Url:=Origin+'/v1/notes?pageSize=100';
+    if Issue<>'' then Url:=Url+'&pageToken='+HTTPEncode(Issue);
+  end
+  else if Kind='mstodo' then
   begin
     if (Filter<>'') or (Length(Issue)>4096) then Exit;
     Header:='Authorization: Bearer '+Token;
@@ -18906,7 +18921,7 @@ begin
     Url:=Url+'/issues?per_page=100';
   end
   else Url:=Origin+'/api/v1/repos/'+Project+'/issues?state=all&type=issues&limit=100';
-  if not MatchStr(Kind,['asana','todoistapi','googletasks','mstodo']) and (Issue<>'') then
+  if not MatchStr(Kind,['asana','todoistapi','googletasks','mstodo','googlekeep']) and (Issue<>'') then
   begin
     if not Src.Get('syncComments',False) or (Length(Issue)>16) or (Issue[1]='0') then Exit;
     for I:=1 to Length(Issue) do if not (Issue[I] in ['0'..'9']) then Exit;
@@ -18915,13 +18930,13 @@ begin
       '/issues/'+Issue+'/notes?sort=asc&per_page=100'
     else Url:=Origin+'/api/v1/repos/'+Project+'/issues/'+Issue+'/comments?limit=100';
   end;
-  if not MatchStr(Kind,['asana','ticktickapi','todoistapi','googletasks','mstodo']) then Url:=Url+'&page='+IntToStr(Page);
+  if not MatchStr(Kind,['asana','ticktickapi','todoistapi','googletasks','mstodo','googlekeep']) then Url:=Url+'&page='+IntToStr(Page);
   if not RepositoryGet(Url,Header,Body) then Exit;
   if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
     not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
   try Rows:=GetJSON(Body); except Exit; end;
   try
-    if MatchStr(Kind,['asana','todoistapi','googletasks','mstodo']) then
+    if MatchStr(Kind,['asana','todoistapi','googletasks','mstodo','googlekeep']) then
     begin
       if not (Rows is TJSONObject) or (MatchStr(Kind,['googletasks','mstodo']) and (Page=1) and (TJSONObject(Rows).Get('id','')<>Project)) or
         ((Kind='asana') and (Rows.FindPath('data')=nil)) or
@@ -19005,7 +19020,7 @@ begin
               'asanaPeople': if Config.Get('type','')='asana' then People:=True else Exit;
               'comments': if Config.Get('type','')<>'todoistapi' then Exit;
               'todoistPeople': if Config.Get('type','')='todoistapi' then People:=True else Exit;
-              'repositoryPeople': if MatchStr(Config.Get('type',''),['asana','todoistapi','googletasks','mstodo']) then Exit else People:=True;
+              'repositoryPeople': if MatchStr(Config.Get('type',''),['asana','todoistapi','googletasks','mstodo','googlekeep']) then Exit else People:=True;
               'estimate': Estimate:=True;
               'sprint': Sprint:=True;
               'releases': Releases:=True;
