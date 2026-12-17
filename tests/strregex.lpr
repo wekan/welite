@@ -1479,5 +1479,17 @@ begin
     '^(?:(?<left>a\Rb)|(?<right>c\Rd))$','gm','[$<left>/$<right>]$',
     #1#2#3#4#5#6#7#8#9#10#11#12#13#14#15#16#17#18#19#20#21#22#23#24#25#26#27#28#29#30#31+
     #10+'[a'+#13#10+'b/]$');
+  ExpectReplacement(RepeatUTF8('ab',1199)+'xefzzq!',
+    '^(?:(?:ab|x(?<outer>(?:c{2}|(?:d{2}|[e-f]{2}))(?<inner>z{2}))q)??){1100,1200}?!$','','[$<outer>/$<inner>]','[efzz/zz]');
+  ExpectReplacement('xddzzq!xcczzqab!!',
+    '(?:(?:ab|x(?<outer>(?:c{2}|(?:d{2}|[e-f]{2}))(?<inner>z{2}))q)??){1100,}?!','g','[$1/$2]','[ddzz/zz][/][/]');
+  ExpectReplacement('xccdfzzq!',
+    '^(?:(?:ab|x(?<outer>(?:c{2}|(?:d{2}|[e-f]{2})){2}(?<inner>z{2}))q)??){1100,1200}?!$','','[$1/$2]','xccdfzzq!');
+  ExpectReplacement('xccddzzq!',
+    '^(?:(?:ab|x(?<outer>(?:c{2}|(?:d{2}|[e-f]{2})){2}(?<inner>z{2}))q)??){1100,1200}?!$','','[$1/$2]','[ccddzz/zz]');
+  ExpectReplacement('aaabbefgg!aax',
+    '(?<last>a{1,2}){1,99999}(?:(b+(?:cd|ef)(?<tail>g+))|x)','g','[$1/$2/$3]','[a/bbefgg/gg]![aa//]');
+  ExpectReplacement('aaabbcdegg!aabcg!aax',
+    '(?<last>a{1,2}){1,99999}(?:(b+(?:c|cde|ef)(?<tail>g+))|x)','g','[$1/$2/$3]','[a/bbcdegg/gg]![aa/bcg/g]![aa//]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

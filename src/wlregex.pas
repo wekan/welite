@@ -2535,6 +2535,12 @@ var
             else
             begin
               RepeatedEnds:=Copy(BranchEnds);
+              // Represent viable continuations by their start while
+              // matching the group. This retains the exact capture split
+              // even if several choices lead to the same final endpoint.
+              if SaveSteps then
+                for Index:=1 to LastPosition do
+                  if RepeatedEnds[Index]<>0 then RepeatedEnds[Index]:=Index;
               for RepeatIndex:=RepeatLimit downto 1 do
               begin
                 if not MatchLiteralBranches(Term.Branches,RepeatedEnds,IterationEnds) then Exit(False);
@@ -2563,6 +2569,12 @@ var
               end;
               RunEnds:=RepeatedEnds;
               RepeatedEnds:=nil;
+            end;
+            if SaveSteps then
+            begin
+              SuffixSteps[Branch[RunIndex]]:=Copy(RunEnds);
+              for Index:=1 to LastPosition do
+                if RunEnds[Index]<>0 then RunEnds[Index]:=BranchEnds[RunEnds[Index]];
             end;
           end
           else
@@ -3548,6 +3560,8 @@ var
 
       // Store capture boundaries as run indices. The final block
       // determines the scalar offsets for delimited variable runs.
+      function ReadBranches(out Parsed:TLiteralBranches; Nesting:Integer):Boolean; forward;
+
       function ReadCapturedBranches:Boolean;
       var Branch:TPositions;
 
@@ -3558,6 +3572,36 @@ var
           if Nesting>16 then Exit;
           while (At<=Length(Pattern)) and not (Pattern[At] in [')','|']) do
           begin
+            Term.Branches:=nil;
+            // Repeated branch captures use fixed offsets. Suffix
+            // captures can instead follow the selected run endpoints.
+            if Copy(Pattern,At,3)='(?:' then
+            begin
+              Inc(At,3);
+              if not ReadBranches(Term.Branches,Nesting+1) then Exit;
+              Inc(At);
+              if FoldedRun and (Depth=1) then
+                Term.BodyWidth:=LiteralBranchWidth(Term.Branches)
+              else Term.BodyWidth:=FixedBranchWidth(Term.Branches);
+              if (Term.BodyWidth=0) or (Term.BodyWidth>LastPosition) then Exit;
+              Atom.Minimum:=1;
+              Atom.Maximum:=1;
+              Atom.Lazy:=False;
+              Atom.Quantified:=False;
+              Atom.Assertion:=False;
+              if not ReadQuantifier or (Atom.Minimum<>Atom.Maximum) or
+                 (Atom.Minimum>LastPosition div Term.BodyWidth) then Exit;
+              if Atom.Minimum=0 then Continue;
+              Term.Minimum:=Atom.Minimum;
+              Term.Maximum:=Atom.Maximum;
+              Term.Lazy:=False;
+              RunIndex:=Length(LiteralRuns);
+              SetLength(LiteralRuns,RunIndex+1);
+              LiteralRuns[RunIndex]:=Term;
+              SetLength(Branch,Length(Branch)+1);
+              Branch[High(Branch)]:=RunIndex;
+              Continue;
+            end;
             if Pattern[At]='(' then
             begin
               N:=Length(Captures);
@@ -3906,7 +3950,7 @@ var
         with LiteralRuns[Branch[K]] do
         begin
           RunStart:=Result;
-          Inc(Result,Minimum);
+          Inc(Result,Minimum*BodyWidth);
           if Minimum<>Maximum then
           begin
             while (Result<LastPosition) and MatchesAtom(Matcher,Result) do Inc(Result);
