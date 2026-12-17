@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card History shows changes to ballot visibility and participation by people outside the board when both WeKan snapshots include those settings. Vote and Planning Poker summaries omit voter identities. [Change](https://github.com/wekan/welite/commit/e9f5c113f3de22ac59c7b197d8f23fa515e0ab79). [Shared tests](https://github.com/wekan/weddy/commit/dacb1c69c307ec5a95e1d633eb2f3c902be62fca).
+
 - Both standalone sign-in views now offer [password recovery](https://github.com/wekan/welite/commit/89a9a0bf046a9f2340a6817646887b31fedccbf8) when configured with a public origin and the [mail worker](README.md#standalone-password-recovery-and-shop-confirmations). Administrators can stop new requests under Settings → Login. Links expire after three days and work once. Resetting a password signs out existing sessions.
 
 - Administrators using WeLite with a shared store can change Weddy’s Forgot password setting under Settings → Login. [Change](https://github.com/wekan/welite/commit/adf6b2461cb2ee308e526baab590c75ff9296959). [Shared tests](https://github.com/wekan/weddy/commit/a5cb6e7db1e9bf2ab3c4e226bada483f685922c3).
