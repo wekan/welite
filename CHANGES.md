@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Todoist CSV imports and date exports preserve daily, weekly and monthly repeats alongside separate deadlines. When a start date and a repeat compete for the DATE column, the start date takes precedence. [Change](https://github.com/wekan/welite/commit/652f825bb71e33391070600bf780414a8e899a22). [Tests](https://github.com/wekan/weddy/commit/a8c51ba0324936f9e406c3cdf88ffb2971b21693).
+
 - Org mode imports restore daily, weekly and monthly repeaters on open headings. Date exports put the repeater on the deadline or, when there is no deadline, on the scheduled date. [Change](https://github.com/wekan/welite/commit/6f287f3a1fe8ba59050f440596a150addc517af7). [Tests](https://github.com/wekan/weddy/commit/d2e9cfa23266da428c1aad83691d01df655997be).
 
 - Obsidian Kanban imports recognize daily, weekly and monthly repeats on open cards. Markdown exports include repeat markers when dates are selected and leave them out of labels-only exports. [Change](https://github.com/wekan/welite/commit/a717624cb9c90fd86c6095a3ceb0dae1fbb577fa). [Tests](https://github.com/wekan/weddy/commit/4f29836f68936f0fea03b9686c85ad7b01d58154).
