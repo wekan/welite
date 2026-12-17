@@ -3412,5 +3412,7 @@
   "shop-order-placed": "谢谢！侬个订单 __number__ 已经收到了。",
   "shop-decrement-stock": "从库存里向扣脱订好个商品",
   "shop-email-subject": "侬辣 __shop__ 个订单 __number__",
-  "shop-confirmation-email": "用电子邮件拨买家发订单确认"
+  "shop-confirmation-email": "用电子邮件拨买家发订单确认",
+  "billing-method-swish": "Swish 支付",
+  "billing-field-payee": "Swish 号码"
 }

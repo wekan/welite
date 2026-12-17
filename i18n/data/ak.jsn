@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Meda wo ase! Yɛanya wo order __number__.",
   "shop-decrement-stock": "Yi nneɛma a wɔato no fi nneɛma a ɛwɔ hɔ no mu",
   "shop-email-subject": "Wo order __number__ wɔ __shop__",
-  "shop-confirmation-email": "Fa order no ho adansedi mena ɔtɔfoɔ no wɔ ɛmɛl so"
+  "shop-confirmation-email": "Fa order no ho adansedi mena ɔtɔfoɔ no wɔ ɛmɛl so",
+  "billing-method-swish": "Swish (Sweden)",
+  "billing-field-payee": "Swish nɔma"
 }

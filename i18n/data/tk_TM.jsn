@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Sag boluň! __number__ belgili sargydyňyz kabul edildi.",
   "shop-decrement-stock": "Sargyt edilen önümleri ammardan aýyr",
   "shop-email-subject": "__shop__: __number__ belgili sargydyňyz",
-  "shop-confirmation-email": "Alyja sargydyň tassyklamasyny e-poçta arkaly iber"
+  "shop-confirmation-email": "Alyja sargydyň tassyklamasyny e-poçta arkaly iber",
+  "billing-method-swish": "Swish bilen töleg",
+  "billing-field-payee": "Swish belgisi"
 }

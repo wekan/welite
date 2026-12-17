@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Galatoomi! Ajajni kee __number__ nu ga'eera.",
   "shop-decrement-stock": "Oomishaalee ajajaman kuusaa irraa hir'isi",
   "shop-email-subject": "Ajaja kee __number__ __shop__ irratti",
-  "shop-confirmation-email": "Bitataaf mirkaneessa ajajaa imeeliidhaan ergi"
+  "shop-confirmation-email": "Bitataaf mirkaneessa ajajaa imeeliidhaan ergi",
+  "billing-method-swish": "Swish (kaffaltii Swiidin)",
+  "billing-field-payee": "Lakkoofsa Swish"
 }

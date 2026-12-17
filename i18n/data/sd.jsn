@@ -3412,5 +3412,7 @@
   "shop-order-placed": "مهرباني! توهان جو آرڊر __number__ ملي ويو آهي.",
   "shop-decrement-stock": "آرڊر ڪيل شيون اسٽاڪ مان گهٽايو",
   "shop-email-subject": "__shop__ تي توهان جو آرڊر __number__",
-  "shop-confirmation-email": "خريدار کي اي ميل ذريعي آرڊر جي تصديق موڪليو"
+  "shop-confirmation-email": "خريدار کي اي ميل ذريعي آرڊر جي تصديق موڪليو",
+  "billing-method-swish": "Swish ادائگي",
+  "billing-field-payee": "Swish نمبر"
 }

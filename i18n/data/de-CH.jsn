@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Vielen Dank! Ihre Bestellung __number__ ist eingegangen.",
   "shop-decrement-stock": "Bestellte Produkte vom Lagerbestand abziehen",
   "shop-email-subject": "Ihre Bestellung __number__ bei __shop__",
-  "shop-confirmation-email": "Dem Käufer eine Bestellbestätigung per E-Mail senden"
+  "shop-confirmation-email": "Dem Käufer eine Bestellbestätigung per E-Mail senden",
+  "billing-method-swish": "Swish-Zahlung",
+  "billing-field-payee": "Swish-Nummer"
 }

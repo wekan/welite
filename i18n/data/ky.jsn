@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Рахмат! Сиздин __number__ буйрутмаңыз кабыл алынды.",
   "shop-decrement-stock": "Буйрутма кылынган товарларды кампадан кемитүү",
   "shop-email-subject": "__shop__ дүкөнүндөгү __number__ буйрутмаңыз",
-  "shop-confirmation-email": "Сатып алуучуга буйрутманын тастыктамасын электрондук почта аркылуу жөнөтүү"
+  "shop-confirmation-email": "Сатып алуучуга буйрутманын тастыктамасын электрондук почта аркылуу жөнөтүү",
+  "billing-method-swish": "Swish төлөмү",
+  "billing-field-payee": "Swish номери"
 }

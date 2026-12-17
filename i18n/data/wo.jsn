@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Jërëjëf! Sa ndigal __number__ agsi na.",
   "shop-decrement-stock": "Wàññi marsandiis yi ñu ndigal ci stok bi",
   "shop-email-subject": "Sa ndigal __number__ ci __shop__",
-  "shop-confirmation-email": "Yónnee jëndkat bi dëggal ndigal ci e-mail"
+  "shop-confirmation-email": "Yónnee jëndkat bi dëggal ndigal ci e-mail",
+  "billing-method-swish": "Fey ak Swish",
+  "billing-field-payee": "Nimerou Swish"
 }

@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Urakoze! Komande yawe __number__ yashitse.",
   "shop-decrement-stock": "Kuramwo ibidandazwa vyatumijwe mu bubiko",
   "shop-email-subject": "Komande yawe __number__ kuri __shop__",
-  "shop-confirmation-email": "Rungikira umuguzi ivyemeza komande ku imeyili"
+  "shop-confirmation-email": "Rungikira umuguzi ivyemeza komande ku imeyili",
+  "billing-method-swish": "Kuriha na Swish",
+  "billing-field-payee": "Inomero ya Swish"
 }

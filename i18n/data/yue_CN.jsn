@@ -3412,5 +3412,7 @@
   "shop-order-placed": "多謝！我哋已經收到你嘅訂單 __number__。",
   "shop-decrement-stock": "喺庫存度扣除已經訂咗嘅商品",
   "shop-email-subject": "你喺 __shop__ 嘅訂單 __number__",
-  "shop-confirmation-email": "用電子郵件向買家發送訂單確認"
+  "shop-confirmation-email": "用電子郵件向買家發送訂單確認",
+  "billing-method-swish": "Swish 付款",
+  "billing-field-payee": "Swish 號碼"
 }

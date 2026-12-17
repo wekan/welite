@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Рақмет! Сіздің __number__ тапсырысыңыз қабылданды.",
   "shop-decrement-stock": "Тапсырыс берілген тауарларды қоймадан шегеру",
   "shop-email-subject": "__shop__ дүкеніндегі __number__ тапсырысыңыз",
-  "shop-confirmation-email": "Сатып алушыға тапсырыс растауын электрондық поштамен жіберу"
+  "shop-confirmation-email": "Сатып алушыға тапсырыс растауын электрондық поштамен жіберу",
+  "billing-method-swish": "Swish төлемі",
+  "billing-field-payee": "Swish нөмірі"
 }

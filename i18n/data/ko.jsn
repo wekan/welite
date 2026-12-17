@@ -3412,5 +3412,7 @@
   "shop-order-placed": "감사합니다! 주문 __number__이(가) 접수되었습니다.",
   "shop-decrement-stock": "주문된 상품을 재고에서 차감",
   "shop-email-subject": "__shop__ 주문 __number__",
-  "shop-confirmation-email": "구매자에게 주문 확인 이메일 보내기"
+  "shop-confirmation-email": "구매자에게 주문 확인 이메일 보내기",
+  "billing-method-swish": "Swish 결제",
+  "billing-field-payee": "Swish 번호"
 }

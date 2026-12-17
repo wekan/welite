@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Děkujeme! Vaše objednávka __number__ byla přijata.",
   "shop-decrement-stock": "Odečítat objednané produkty ze skladu",
   "shop-email-subject": "Vaše objednávka __number__ v obchodě __shop__",
-  "shop-confirmation-email": "Odeslat kupujícímu potvrzení objednávky e-mailem"
+  "shop-confirmation-email": "Odeslat kupujícímu potvrzení objednávky e-mailem",
+  "billing-method-swish": "Platba Swish",
+  "billing-field-payee": "Číslo Swish"
 }

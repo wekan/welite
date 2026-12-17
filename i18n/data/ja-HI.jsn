@@ -3412,5 +3412,7 @@
   "shop-order-placed": "ありがとうございます！ご注文 __number__ を承りました。",
   "shop-decrement-stock": "注文された商品を在庫から差し引く",
   "shop-email-subject": "__shop__ での ごちゅうもん __number__",
-  "shop-confirmation-email": "こうにゅうしゃに ちゅうもん かくにんの メールを おくる"
+  "shop-confirmation-email": "こうにゅうしゃに ちゅうもん かくにんの メールを おくる",
+  "billing-method-swish": "Swish けっさい",
+  "billing-field-payee": "Swish ばんごう"
 }

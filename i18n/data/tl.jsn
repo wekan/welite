@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Salamat! Natanggap na ang iyong order na __number__.",
   "shop-decrement-stock": "Ibawas sa stock ang mga inorder na produkto",
   "shop-email-subject": "Ang iyong order na __number__ sa __shop__",
-  "shop-confirmation-email": "Padalhan ang mamimili ng kumpirmasyon ng order sa e-liham"
+  "shop-confirmation-email": "Padalhan ang mamimili ng kumpirmasyon ng order sa e-liham",
+  "billing-method-swish": "Bayad sa Swish",
+  "billing-field-payee": "Numero ng Swish"
 }

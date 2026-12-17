@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Mahadsanid! Dalabkaaga __number__ waa la helay.",
   "shop-decrement-stock": "Ka jar alaabta la dalbaday kaydka",
   "shop-email-subject": "Dalabkaaga __number__ ee __shop__",
-  "shop-confirmation-email": "U dir iibsadaha xaqiijinta dalabka iimayl ahaan"
+  "shop-confirmation-email": "U dir iibsadaha xaqiijinta dalabka iimayl ahaan",
+  "billing-method-swish": "Lacag bixin Swish",
+  "billing-field-payee": "Lambarka Swish"
 }

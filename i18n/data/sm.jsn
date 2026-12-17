@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Faafetai! Ua maua lau oka __number__.",
   "shop-decrement-stock": "Toese oloa ua oka mai le oloa o loo totoe",
   "shop-email-subject": "Lau oka __number__ i __shop__",
-  "shop-confirmation-email": "Auina i le tagata faatau se faamaoniga o le oka i le imeli"
+  "shop-confirmation-email": "Auina i le tagata faatau se faamaoniga o le oka i le imeli",
+  "billing-method-swish": "Totogi Swish",
+  "billing-field-payee": "Numera Swish"
 }

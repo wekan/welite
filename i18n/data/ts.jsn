@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Inkomu! Oda ya wena __number__ yi amukeriwile.",
   "shop-decrement-stock": "Susa swilo leswi odariweke eka ntsengo lowu nga kona",
   "shop-email-subject": "Oda ya wena __number__ eka __shop__",
-  "shop-confirmation-email": "Rhumela muxavi xitiyisekiso xa oda hi imeyili"
+  "shop-confirmation-email": "Rhumela muxavi xitiyisekiso xa oda hi imeyili",
+  "billing-method-swish": "Ntsengo hi Swish",
+  "billing-field-payee": "Nomboro ya Swish"
 }

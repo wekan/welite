@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Matur nuwun! Pesenan sampeyan __number__ wis ditampa.",
   "shop-decrement-stock": "Kurangi stok nganggo produk sing dipesen",
   "shop-email-subject": "Pesenan sampeyan __number__ ing __shop__",
-  "shop-confirmation-email": "Kirim konfirmasi pesenan marang panuku liwat layang elektronik"
+  "shop-confirmation-email": "Kirim konfirmasi pesenan marang panuku liwat layang elektronik",
+  "billing-method-swish": "Pambayaran Swish",
+  "billing-field-payee": "Nomer Swish"
 }

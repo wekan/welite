@@ -3412,5 +3412,7 @@
   "shop-order-placed": "رحمت! __number__ رقملی بویورتمه‌نگیز قبول قیلیندی.",
   "shop-decrement-stock": "بویورتمه قیلینگن محصولاتلرنی زخیره‌دن آیریش",
   "shop-email-subject": "__shop__ داگی __number__ رقملی بویورتمه‌نگیز",
-  "shop-confirmation-email": "خریدارگه بویورتمه تصدیقینی الکترون پاچته آرقلی یوباریش"
+  "shop-confirmation-email": "خریدارگه بویورتمه تصدیقینی الکترون پاچته آرقلی یوباریش",
+  "billing-method-swish": "Swish بیلن تۉلاو",
+  "billing-field-payee": "Swish رقمی"
 }

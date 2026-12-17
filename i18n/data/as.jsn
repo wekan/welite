@@ -3412,5 +3412,7 @@
   "shop-order-placed": "ধন্যবাদ! আপোনাৰ অৰ্ডাৰ __number__ পোৱা গৈছে।",
   "shop-decrement-stock": "অৰ্ডাৰ কৰা সামগ্ৰী মজুতৰ পৰা কমাওক",
   "shop-email-subject": "__shop__ ত আপোনাৰ অৰ্ডাৰ __number__",
-  "shop-confirmation-email": "ক্ৰেতালৈ ইমেইলেৰে অৰ্ডাৰৰ নিশ্চিতকৰণ পঠিয়াওক"
+  "shop-confirmation-email": "ক্ৰেতালৈ ইমেইলেৰে অৰ্ডাৰৰ নিশ্চিতকৰণ পঠিয়াওক",
+  "billing-method-swish": "Swish (ছুইডেন)",
+  "billing-field-payee": "Swish নম্বৰ"
 }

@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Dilan! Tüa ordinaziun __number__ é rovada.",
   "shop-decrement-stock": "Tò jö i prodoc ordinei dal magasin",
   "shop-email-subject": "Tüa ordinaziun __number__ pro __shop__",
-  "shop-confirmation-email": "Mané al compradú na confermaziun dl'ordinaziun por e-mail"
+  "shop-confirmation-email": "Mané al compradú na confermaziun dl'ordinaziun por e-mail",
+  "billing-method-swish": "Swish (paiament svedeis)",
+  "billing-field-payee": "Numer Swish"
 }

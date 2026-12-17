@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Bedankt! Je bestelling __number__ is ontvangen.",
   "shop-decrement-stock": "Bestelde producten van de voorraad afboeken",
   "shop-email-subject": "Je bestelling __number__ bij __shop__",
-  "shop-confirmation-email": "Stuur de koper een orderbevestiging per e-mail"
+  "shop-confirmation-email": "Stuur de koper een orderbevestiging per e-mail",
+  "billing-method-swish": "Swish (Zweedse betaling)",
+  "billing-field-payee": "Swish-nummer"
 }

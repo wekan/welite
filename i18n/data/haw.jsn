@@ -3435,5 +3435,7 @@
   "shop-order-placed": "Mahalo! Ua loaʻa kou kauoha __number__.",
   "shop-decrement-stock": "Lawe i nā huahana i kauoha ʻia mai ka waihona",
   "shop-email-subject": "Kou kauoha __number__ ma __shop__",
-  "shop-confirmation-email": "E hoʻouna i ka hōʻoia kauoha i ka mea kūʻai ma ka leka uila"
+  "shop-confirmation-email": "E hoʻouna i ka hōʻoia kauoha i ka mea kūʻai ma ka leka uila",
+  "billing-method-swish": "Uku Swish",
+  "billing-field-payee": "Helu Swish"
 }

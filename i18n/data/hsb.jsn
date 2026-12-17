@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Wulki dźak! Waša skazanka __number__ je so přijała.",
   "shop-decrement-stock": "Skazane produkty ze składa wotćahnyć",
   "shop-email-subject": "Waša skazanka __number__ pola __shop__",
-  "shop-confirmation-email": "Kupcej wobkrućenje skazanki z e-mejlom pósłać"
+  "shop-confirmation-email": "Kupcej wobkrućenje skazanki z e-mejlom pósłać",
+  "billing-method-swish": "Swish-płaćenje",
+  "billing-field-payee": "Swish-čisło"
 }

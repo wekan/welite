@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Merci! Deng Bestellung __number__ ass ukomm.",
   "shop-decrement-stock": "Bestallt Produkter vum Stock ofzéien",
   "shop-email-subject": "Deng Bestellung __number__ bei __shop__",
-  "shop-confirmation-email": "Dem Keefer eng Bestellbestätegung per E-Mail schécken"
+  "shop-confirmation-email": "Dem Keefer eng Bestellbestätegung per E-Mail schécken",
+  "billing-method-swish": "Swish (schwedesch Bezuelung)",
+  "billing-field-payee": "Swish-Nummer"
 }

@@ -3412,5 +3412,7 @@
   "shop-order-placed": "ᏩᏙ! ᎠᏔᏲᎯᏍᏗ __number__ ᎣᎩᏁᏒ.",
   "shop-decrement-stock": "ᎠᏔᏲᎯᏍᏗ ᎠᏩᏒᏗ ᏗᏅᎡᏗ ᎢᎦᎢ ᎡᎯ",
   "shop-email-subject": "ᎠᏔᏲᎯᏍᏗ __number__ ᎠᏩᏒᏗᏱ __shop__",
-  "shop-confirmation-email": "ᎠᏩᏒᎯ ᏫᏯᏅᎥᏍᏗ ᎠᏔᏲᎯᏍᏗ ᎤᏙᎯᏳᎯ ᏗᎦᎵᏦᏙᏗ ᎬᏗ"
+  "shop-confirmation-email": "ᎠᏩᏒᎯ ᏫᏯᏅᎥᏍᏗ ᎠᏔᏲᎯᏍᏗ ᎤᏙᎯᏳᎯ ᏗᎦᎵᏦᏙᏗ ᎬᏗ",
+  "billing-method-swish": "Swish ᎠᎫᏴᏗ",
+  "billing-field-payee": "Swish ᏗᏎᏍᏗ"
 }

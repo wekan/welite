@@ -3412,5 +3412,7 @@
   "shop-order-placed": "سوپاس! داواکارییەکەت __number__ وەرگیرا.",
   "shop-decrement-stock": "بەرهەمە داواکراوەکان لە کۆگا کەم بکەرەوە",
   "shop-email-subject": "داواکارییەکەت __number__ لە __shop__",
-  "shop-confirmation-email": "ناردنی پشتڕاستکردنەوەی داواکاری بۆ کڕیار بە ئیمەیل"
+  "shop-confirmation-email": "ناردنی پشتڕاستکردنەوەی داواکاری بۆ کڕیار بە ئیمەیل",
+  "billing-method-swish": "پارەدان بە Swish",
+  "billing-field-payee": "ژمارەی Swish"
 }

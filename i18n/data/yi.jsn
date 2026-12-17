@@ -3412,5 +3412,7 @@
   "shop-order-placed": "אַ דאַנק! דײַן באַשטעלונג __number__ איז באַקומען געוואָרן.",
   "shop-decrement-stock": "נעמען די באַשטעלטע פּראָדוקטן פֿונעם זאַפּאַס",
   "shop-email-subject": "דײַן באַשטעלונג __number__ בײַ __shop__",
-  "shop-confirmation-email": "שיקן דעם קויפֿער אַ באַשטעטיקונג פֿון דער באַשטעלונג דורך בליצפּאָסט"
+  "shop-confirmation-email": "שיקן דעם קויפֿער אַ באַשטעטיקונג פֿון דער באַשטעלונג דורך בליצפּאָסט",
+  "billing-method-swish": "באַצאָלן מיט Swish",
+  "billing-field-payee": "Swish־נומער"
 }

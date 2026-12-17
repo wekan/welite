@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Thank you! Your order __number__ has been received.",
   "shop-decrement-stock": "Take ordered products from the stock",
   "shop-email-subject": "Your order __number__ at __shop__",
-  "shop-confirmation-email": "Send the buyer an order confirmation by email"
+  "shop-confirmation-email": "Send the buyer an order confirmation by email",
+  "billing-method-swish": "Swish",
+  "billing-field-payee": "Swish number"
 }

@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Hvala! Vaše naročilo __number__ je bilo prejeto.",
   "shop-decrement-stock": "Odštej naročene izdelke od zaloge",
   "shop-email-subject": "Vaše naročilo __number__ pri __shop__",
-  "shop-confirmation-email": "Kupcu pošlji potrditev naročila po e-pošti"
+  "shop-confirmation-email": "Kupcu pošlji potrditev naročila po e-pošti",
+  "billing-method-swish": "Plačilo s Swish",
+  "billing-field-payee": "Številka Swish"
 }

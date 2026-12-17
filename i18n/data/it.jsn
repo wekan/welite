@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Grazie! Il tuo ordine __number__ è stato ricevuto.",
   "shop-decrement-stock": "Scala i prodotti ordinati dalla giacenza",
   "shop-email-subject": "Il tuo ordine __number__ su __shop__",
-  "shop-confirmation-email": "Invia all'acquirente una conferma d'ordine via posta elettronica"
+  "shop-confirmation-email": "Invia all'acquirente una conferma d'ordine via posta elettronica",
+  "billing-method-swish": "Pagamento Swish",
+  "billing-field-payee": "Numero Swish"
 }

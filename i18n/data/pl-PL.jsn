@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Dziękujemy! Twoje zamówienie __number__ zostało przyjęte.",
   "shop-decrement-stock": "Odejmuj zamówione produkty od stanu magazynowego",
   "shop-email-subject": "Twoje zamówienie __number__ w sklepie __shop__",
-  "shop-confirmation-email": "Wyślij kupującemu potwierdzenie zamówienia e-mailem"
+  "shop-confirmation-email": "Wyślij kupującemu potwierdzenie zamówienia e-mailem",
+  "billing-method-swish": "Swish (płatność szwedzka)",
+  "billing-field-payee": "Numer Swish"
 }

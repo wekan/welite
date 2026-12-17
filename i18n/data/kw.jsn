@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Meur ras! Dha arghadow __number__ re beu degemerys.",
   "shop-decrement-stock": "Kemeres an taklow arghadys a'n stokk",
   "shop-email-subject": "Dha arghadow __number__ orth __shop__",
-  "shop-confirmation-email": "Danvon dhe'n prenyer kadarnheans an arghadow dre ebost"
+  "shop-confirmation-email": "Danvon dhe'n prenyer kadarnheans an arghadow dre ebost",
+  "billing-method-swish": "Tyli Swish",
+  "billing-field-payee": "Niver Swish"
 }

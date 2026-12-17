@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Ви благодариме! Вашата нарачка __number__ е примена.",
   "shop-decrement-stock": "Одземи ги нарачаните производи од залихата",
   "shop-email-subject": "Вашата нарачка __number__ во __shop__",
-  "shop-confirmation-email": "Испрати му на купувачот потврда за нарачката по имејл"
+  "shop-confirmation-email": "Испрати му на купувачот потврда за нарачката по имејл",
+  "billing-method-swish": "Swish (шведско плаќање)",
+  "billing-field-payee": "Swish број"
 }

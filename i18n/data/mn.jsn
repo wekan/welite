@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Баярлалаа! Таны __number__ дугаартай захиалгыг хүлээн авлаа.",
   "shop-decrement-stock": "Захиалсан бүтээгдэхүүнийг нөөцөөс хасах",
   "shop-email-subject": "__shop__ дэх таны __number__ дугаартай захиалга",
-  "shop-confirmation-email": "Худалдан авагчид захиалгын баталгаажуулалтыг имэйлээр илгээх"
+  "shop-confirmation-email": "Худалдан авагчид захиалгын баталгаажуулалтыг имэйлээр илгээх",
+  "billing-method-swish": "Swish (Шведийн төлбөр)",
+  "billing-field-payee": "Swish дугаар"
 }

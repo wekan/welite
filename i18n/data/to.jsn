@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Mālō! Kuo maʻu hoʻo oota __number__.",
   "shop-decrement-stock": "Toʻo ʻa e ngaahi koloa kuo ʻoota mei he koloa ʻoku toe",
   "shop-email-subject": "Hoʻo oota __number__ ʻi __shop__",
-  "shop-confirmation-email": "Fekau ki he tokotaha fakatau ha fakapapau ʻo e oota ʻi he ʻīmeili"
+  "shop-confirmation-email": "Fekau ki he tokotaha fakatau ha fakapapau ʻo e oota ʻi he ʻīmeili",
+  "billing-method-swish": "Totongi ʻaki ʻa e Swish",
+  "billing-field-payee": "Fika Swish"
 }

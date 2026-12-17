@@ -3412,5 +3412,7 @@
   "shop-order-placed": "ありがとうございます！ご注文 __number__ を承りました。",
   "shop-decrement-stock": "注文された商品を在庫から差し引く",
   "shop-email-subject": "__shop__ でのご注文 __number__",
-  "shop-confirmation-email": "購入者に注文確認メールを送信する"
+  "shop-confirmation-email": "購入者に注文確認メールを送信する",
+  "billing-method-swish": "Swish 決済",
+  "billing-field-payee": "Swish 番号"
 }

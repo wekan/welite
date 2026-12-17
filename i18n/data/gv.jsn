@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Gura mie ayd! Ta dty oarder __number__ er ve geddyn.",
   "shop-decrement-stock": "Goaill ny bleeaghyn oardrit ass y stock",
   "shop-email-subject": "Dty oarder __number__ ec __shop__",
-  "shop-confirmation-email": "Cur feddyn jeh'n oarder gys y chionneyder liorish post-l"
+  "shop-confirmation-email": "Cur feddyn jeh'n oarder gys y chionneyder liorish post-l",
+  "billing-method-swish": "Eeckey Swish",
+  "billing-field-payee": "Earroo Swish"
 }

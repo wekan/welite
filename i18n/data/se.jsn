@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Giitu! Du diŋgojupmi __number__ lea vuostáiváldon.",
   "shop-decrement-stock": "Geahpet diŋgojuvvon buktagiid vurkkás",
   "shop-email-subject": "Du diŋgojupmi __number__ gávppis __shop__",
-  "shop-confirmation-email": "Sádde oastái diŋgojumi duođaštusa e-boasttain"
+  "shop-confirmation-email": "Sádde oastái diŋgojumi duođaštusa e-boasttain",
+  "billing-method-swish": "Swish-máksu",
+  "billing-field-payee": "Swish-nummir"
 }

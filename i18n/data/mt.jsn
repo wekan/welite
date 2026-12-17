@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Grazzi! L-ordni tiegħek __number__ waslet.",
   "shop-decrement-stock": "Naqqas il-prodotti ordnati mill-istokk",
   "shop-email-subject": "L-ordni tiegħek __number__ għand __shop__",
-  "shop-confirmation-email": "Ibgħat lix-xerrej konferma tal-ordni bil-posta elettronika"
+  "shop-confirmation-email": "Ibgħat lix-xerrej konferma tal-ordni bil-posta elettronika",
+  "billing-method-swish": "Swish (ħlas Svediż)",
+  "billing-field-payee": "Numru Swish"
 }

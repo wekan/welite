@@ -3412,5 +3412,7 @@
   "shop-order-placed": "תודה! ההזמנה שלך __number__ התקבלה.",
   "shop-decrement-stock": "הורדת המוצרים שהוזמנו מהמלאי",
   "shop-email-subject": "ההזמנה שלך __number__ ב־__shop__",
-  "shop-confirmation-email": "שליחת אישור הזמנה לקונה בדוא״ל"
+  "shop-confirmation-email": "שליחת אישור הזמנה לקונה בדוא״ל",
+  "billing-method-swish": "תשלום Swish",
+  "billing-field-payee": "מספר Swish"
 }

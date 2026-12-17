@@ -3412,5 +3412,7 @@
   "shop-order-placed": "سپاسگزاریم! سفارش __number__ شما دریافت شد.",
   "shop-decrement-stock": "کسر محصولات سفارش‌داده‌شده از موجودی",
   "shop-email-subject": "سفارش __number__ شما در __shop__",
-  "shop-confirmation-email": "ارسال تأییدیهٔ سفارش برای خریدار از طریق پست الکترونیک"
+  "shop-confirmation-email": "ارسال تأییدیهٔ سفارش برای خریدار از طریق پست الکترونیک",
+  "billing-method-swish": "پرداخت با Swish",
+  "billing-field-payee": "شماره Swish"
 }

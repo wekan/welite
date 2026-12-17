@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Faleminderit! Porosia juaj __number__ u mor.",
   "shop-decrement-stock": "Zbrit produktet e porositura nga magazina",
   "shop-email-subject": "Porosia juaj __number__ te __shop__",
-  "shop-confirmation-email": "Dërgoji blerësit një konfirmim të porosisë me email"
+  "shop-confirmation-email": "Dërgoji blerësit një konfirmim të porosisë me email",
+  "billing-method-swish": "Pagesë me Swish",
+  "billing-field-payee": "Numri Swish"
 }

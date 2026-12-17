@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Asante! Agizo lako __number__ limepokelewa.",
   "shop-decrement-stock": "Toa bidhaa zilizoagizwa kutoka kwenye akiba",
   "shop-email-subject": "Agizo lako __number__ katika __shop__",
-  "shop-confirmation-email": "Mtumie mnunuzi uthibitisho wa agizo kwa barua pepe"
+  "shop-confirmation-email": "Mtumie mnunuzi uthibitisho wa agizo kwa barua pepe",
+  "billing-method-swish": "Malipo ya Swish",
+  "billing-field-payee": "Nambari ya Swish"
 }

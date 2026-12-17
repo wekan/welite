@@ -3412,5 +3412,7 @@
   "shop-order-placed": "የቐንየለይ! ትእዛዝካ __number__ ተቐቢልናዮ።",
   "shop-decrement-stock": "ዝተኣዘዙ ፍርያት ካብ ክምችት ኣጉድል",
   "shop-email-subject": "ትእዛዝካ __number__ ኣብ __shop__",
-  "shop-confirmation-email": "ንዓዳጊ ምርግጋጽ ትእዛዝ ብኢመይል ስደደሉ"
+  "shop-confirmation-email": "ንዓዳጊ ምርግጋጽ ትእዛዝ ብኢመይል ስደደሉ",
+  "billing-method-swish": "ክፍሊት ብ Swish",
+  "billing-field-payee": "ቁጽሪ Swish"
 }

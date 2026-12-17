@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Ačiū! Jūsų užsakymas __number__ gautas.",
   "shop-decrement-stock": "Užsakytas prekes nurašyti iš atsargų",
   "shop-email-subject": "Jūsų užsakymas __number__ parduotuvėje __shop__",
-  "shop-confirmation-email": "Siųsti pirkėjui užsakymo patvirtinimą el. paštu"
+  "shop-confirmation-email": "Siųsti pirkėjui užsakymo patvirtinimą el. paštu",
+  "billing-method-swish": "Swish (Švedijos mokėjimas)",
+  "billing-field-payee": "Swish numeris"
 }

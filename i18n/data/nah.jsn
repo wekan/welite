@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Tlazohcamati! Omacic motlaihtlaniliz __number__.",
   "shop-decrement-stock": "Xiquiquixti in tlamantli tlaihtlanilli tlapiyalpan",
   "shop-email-subject": "Motlaihtlaniliz __number__ ipan __shop__",
-  "shop-confirmation-email": "Xiquihuali in tlacohqui ce tlanahuatilli ica tlahcuilolli in omacic motlaihtlaniliz"
+  "shop-confirmation-email": "Xiquihuali in tlacohqui ce tlanahuatilli ica tlahcuilolli in omacic motlaihtlaniliz",
+  "billing-method-swish": "Swish (tlaxtlahuilli Suecia)",
+  "billing-field-payee": "Tlapohualli Swish"
 }

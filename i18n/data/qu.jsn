@@ -3412,5 +3412,7 @@
   "shop-order-placed": "¡Sulpayki! __number__ mañakuyniykiqa chaskisqañam.",
   "shop-decrement-stock": "Mañakusqa rantinakunata waqaychasqamanta qichuy",
   "shop-email-subject": "__shop__ qhatupi __number__ mañakuyniyki",
-  "shop-confirmation-email": "Rantiqman mañakuy takyachiyta elektroniku chaskiwan kachay"
+  "shop-confirmation-email": "Rantiqman mañakuy takyachiyta elektroniku chaskiwan kachay",
+  "billing-method-swish": "Swish pagay",
+  "billing-field-payee": "Swish yupay"
 }

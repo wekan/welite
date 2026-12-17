@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Благодарим ви! Поръчката ви __number__ е получена.",
   "shop-decrement-stock": "Изваждане на поръчаните продукти от наличността",
   "shop-email-subject": "Вашата поръчка __number__ в __shop__",
-  "shop-confirmation-email": "Изпращане на потвърждение на поръчката до купувача по имейл"
+  "shop-confirmation-email": "Изпращане на потвърждение на поръчката до купувача по имейл",
+  "billing-method-swish": "Swish (Швеция)",
+  "billing-field-payee": "Swish номер"
 }

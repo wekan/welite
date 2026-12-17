@@ -3412,5 +3412,7 @@
   "shop-order-placed": "ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಆರ್ಡರ್ __number__ ಸ್ವೀಕರಿಸಲಾಗಿದೆ.",
   "shop-decrement-stock": "ಆರ್ಡರ್ ಮಾಡಿದ ಉತ್ಪನ್ನಗಳನ್ನು ದಾಸ್ತಾನಿನಿಂದ ಕಳೆಯಿರಿ",
   "shop-email-subject": "__shop__ ನಲ್ಲಿ ನಿಮ್ಮ ಆರ್ಡರ್ __number__",
-  "shop-confirmation-email": "ಖರೀದಿದಾರರಿಗೆ ಇಮೇಲ್ ಮೂಲಕ ಆರ್ಡರ್ ದೃಢೀಕರಣ ಕಳುಹಿಸಿ"
+  "shop-confirmation-email": "ಖರೀದಿದಾರರಿಗೆ ಇಮೇಲ್ ಮೂಲಕ ಆರ್ಡರ್ ದೃಢೀಕರಣ ಕಳುಹಿಸಿ",
+  "billing-method-swish": "Swish ಪಾವತಿ",
+  "billing-field-payee": "Swish ಸಂಖ್ಯೆ"
 }

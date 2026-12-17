@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Рәхмәт! Һеҙҙең __number__ заказығыҙ ҡабул ителде.",
   "shop-decrement-stock": "Заказ ителгән тауарҙарҙы запастан алырға",
   "shop-email-subject": "__shop__: һеҙҙең __number__ заказығыҙ",
-  "shop-confirmation-email": "Һатып алыусыға заказды раҫлауҙы электрон почта аша ебәреү"
+  "shop-confirmation-email": "Һатып алыусыға заказды раҫлауҙы электрон почта аша ебәреү",
+  "billing-method-swish": "Swish (Швеция)",
+  "billing-field-payee": "Swish номеры"
 }

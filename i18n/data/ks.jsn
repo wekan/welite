@@ -3412,5 +3412,7 @@
   "shop-order-placed": "شُکریہ! تُہُنٛد آرڈر __number__ چھُ مولمُت۔",
   "shop-decrement-stock": "آرڈر کرنہٕ آمٕتۍ پیداوار سٹاکہٕ نِشہِ کٔڈِو",
   "shop-email-subject": "__shop__ پؠٹھ تُہُنٛد آرڈر __number__",
-  "shop-confirmation-email": "خریدارس آرڈرٕچ تصدیق ای میلہٕ ذریعہٕ سوزِو"
+  "shop-confirmation-email": "خریدارس آرڈرٕچ تصدیق ای میلہٕ ذریعہٕ سوزِو",
+  "billing-method-swish": "Swish ادایگی",
+  "billing-field-payee": "Swish نمبر"
 }

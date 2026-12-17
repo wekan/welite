@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Tankyu! Oda blong yu __number__ i kasem finis.",
   "shop-decrement-stock": "Tekemaot ol samting we oli odarem long stok",
   "shop-email-subject": "Oda blong yu __number__ long __shop__",
-  "shop-confirmation-email": "Sendem konfemesen blong oda i go long man we i pem, long imel"
+  "shop-confirmation-email": "Sendem konfemesen blong oda i go long man we i pem, long imel",
+  "billing-method-swish": "Swish (Swiden)",
+  "billing-field-payee": "Swish namba"
 }

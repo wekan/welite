@@ -3435,5 +3435,7 @@
   "shop-order-placed": "Re a leboha! Odara ya hao __number__ e amohetswe.",
   "shop-decrement-stock": "Ntsha dihlahiswa tse odaruweng setokong",
   "shop-email-subject": "Odara ya hao __number__ ho __shop__",
-  "shop-confirmation-email": "Romela moreki netefatso ya odara ka imeile"
+  "shop-confirmation-email": "Romela moreki netefatso ya odara ka imeile",
+  "billing-method-swish": "Tefo ka Swish",
+  "billing-field-payee": "Nomoro ya Swish"
 }

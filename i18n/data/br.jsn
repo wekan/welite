@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Trugarez! Resevet eo bet hoc'h urzhiadenn __number__.",
   "shop-decrement-stock": "Lemel ar produioù urzhiet diouzh ar stok",
   "shop-email-subject": "Hoc'h urzhiadenn __number__ e __shop__",
-  "shop-confirmation-email": "Kas d'ar prener ur gadarnadenn urzhiadenn dre e-mail"
+  "shop-confirmation-email": "Kas d'ar prener ur gadarnadenn urzhiadenn dre e-mail",
+  "billing-method-swish": "Swish (Sveden)",
+  "billing-field-payee": "Niverenn Swish"
 }

@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Mercés! Vòstra comanda __number__ es estada recebuda.",
   "shop-decrement-stock": "Levar los produches comandats de l'estòc",
   "shop-email-subject": "Vòstra comanda __number__ a __shop__",
-  "shop-confirmation-email": "Mandar a l'crompaire una confirmacion de comanda per corrièl"
+  "shop-confirmation-email": "Mandar a l'crompaire una confirmacion de comanda per corrièl",
+  "billing-method-swish": "Swish (pagament suedés)",
+  "billing-field-payee": "Numèro Swish"
 }

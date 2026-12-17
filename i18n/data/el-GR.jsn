@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Ευχαριστούμε! Η παραγγελία σας __number__ ελήφθη.",
   "shop-decrement-stock": "Αφαίρεση των παραγγελθέντων προϊόντων από το απόθεμα",
   "shop-email-subject": "Η παραγγελία σας __number__ στο __shop__",
-  "shop-confirmation-email": "Αποστολή επιβεβαίωσης παραγγελίας στον αγοραστή μέσω ηλεκτρονικού ταχυδρομείου"
+  "shop-confirmation-email": "Αποστολή επιβεβαίωσης παραγγελίας στον αγοραστή μέσω ηλεκτρονικού ταχυδρομείου",
+  "billing-method-swish": "Πληρωμή με Swish",
+  "billing-field-payee": "Αριθμός Swish"
 }

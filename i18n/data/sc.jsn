@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Gràtzias! S'òrdine tuo __number__ est istadu retzidu.",
   "shop-decrement-stock": "Bogare sos produtos ordinados dae su magasinu",
   "shop-email-subject": "S'òrdine tuo __number__ in __shop__",
-  "shop-confirmation-email": "Imbia a su comporadore una cunfirma de s'òrdine pro posta eletrònica"
+  "shop-confirmation-email": "Imbia a su comporadore una cunfirma de s'òrdine pro posta eletrònica",
+  "billing-method-swish": "Pagamentu Swish",
+  "billing-field-payee": "Nùmeru Swish"
 }

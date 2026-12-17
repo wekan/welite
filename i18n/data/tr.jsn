@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Teşekkürler! __number__ numaralı siparişiniz alındı.",
   "shop-decrement-stock": "Sipariş edilen ürünleri stoktan düş",
   "shop-email-subject": "__shop__ - __number__ numaralı siparişiniz",
-  "shop-confirmation-email": "Alıcıya e-posta ile sipariş onayı gönder"
+  "shop-confirmation-email": "Alıcıya e-posta ile sipariş onayı gönder",
+  "billing-method-swish": "Swish ile ödeme",
+  "billing-field-payee": "Swish numarası"
 }

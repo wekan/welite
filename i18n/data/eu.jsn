@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Eskerrik asko! Zure __number__ eskaera jaso dugu.",
   "shop-decrement-stock": "Kendu eskatutako produktuak stocketik",
   "shop-email-subject": "Zure __number__ eskaera – __shop__",
-  "shop-confirmation-email": "Bidali erosleari eskaeraren berrespena posta elektronikoz"
+  "shop-confirmation-email": "Bidali erosleari eskaeraren berrespena posta elektronikoz",
+  "billing-method-swish": "Swish bidezko ordainketa",
+  "billing-field-payee": "Swish zenbakia"
 }

@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Salamat! Nakarawat na an imo order __number__.",
   "shop-decrement-stock": "Kuhaa an mga gin-order nga produkto tikang ha stock",
   "shop-email-subject": "An imo order __number__ ha __shop__",
-  "shop-confirmation-email": "Padad-an an parapalit hin kumpirmasyon han order pinaagi han e-mail"
+  "shop-confirmation-email": "Padad-an an parapalit hin kumpirmasyon han order pinaagi han e-mail",
+  "billing-method-swish": "Pagbayad ha Swish",
+  "billing-field-payee": "Numero han Swish"
 }

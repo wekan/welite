@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Mòran taing! Fhuair sinn an t-òrdugh agad __number__.",
   "shop-decrement-stock": "Thoir na bathair a chaidh òrdachadh às an stoc",
   "shop-email-subject": "An t-òrdugh agad __number__ aig __shop__",
-  "shop-confirmation-email": "Cuir dearbhadh an òrduigh chun a' cheannaiche air post-d"
+  "shop-confirmation-email": "Cuir dearbhadh an òrduigh chun a' cheannaiche air post-d",
+  "billing-method-swish": "Pàigheadh Swish",
+  "billing-field-payee": "Àireamh Swish"
 }

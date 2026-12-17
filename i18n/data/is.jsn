@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Takk fyrir! Pöntun þín __number__ hefur borist.",
   "shop-decrement-stock": "Draga pantaðar vörur frá birgðum",
   "shop-email-subject": "Pöntun þín __number__ hjá __shop__",
-  "shop-confirmation-email": "Senda kaupanda pöntunarstaðfestingu í tölvupósti"
+  "shop-confirmation-email": "Senda kaupanda pöntunarstaðfestingu í tölvupósti",
+  "billing-method-swish": "Swish-greiðsla",
+  "billing-field-payee": "Swish-númer"
 }

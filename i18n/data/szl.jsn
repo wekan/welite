@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Dziynkujymy! Twoje zamōwiynie __number__ zostało przijmniynte.",
   "shop-decrement-stock": "Ôdejmuj zamōwiōne produkty ze stanu magazynu",
   "shop-email-subject": "Twoje zamōwiynie __number__ w __shop__",
-  "shop-confirmation-email": "Wyślij kupcowi potwierdzynie zamōwiynio mejlym"
+  "shop-confirmation-email": "Wyślij kupcowi potwierdzynie zamōwiynio mejlym",
+  "billing-method-swish": "Płatność Swish",
+  "billing-field-payee": "Numer Swish"
 }

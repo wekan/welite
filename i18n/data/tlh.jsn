@@ -3412,5 +3412,7 @@
   "shop-order-placed": "qatlho'! ra'lIj __number__ Hevlu'.",
   "shop-decrement-stock": "ra'lu'bogh Dochmey yIteq",
   "shop-email-subject": "__shop__ Daq ra'lIj __number__",
-  "shop-confirmation-email": "je'wI'vaD ra' 'ol jabbI'ID yIngeH"
+  "shop-confirmation-email": "je'wI'vaD ra' 'ol jabbI'ID yIngeH",
+  "billing-method-swish": "Swish DIl",
+  "billing-field-payee": "Swish mI'"
 }

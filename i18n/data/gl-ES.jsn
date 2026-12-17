@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Grazas! Recibimos o teu pedido __number__.",
   "shop-decrement-stock": "Descontar das existencias os produtos pedidos",
   "shop-email-subject": "O teu pedido __number__ en __shop__",
-  "shop-confirmation-email": "Enviar ao comprador unha confirmación do pedido por correo electrónico"
+  "shop-confirmation-email": "Enviar ao comprador unha confirmación do pedido por correo electrónico",
+  "billing-method-swish": "Pagamento con Swish",
+  "billing-field-payee": "Número de Swish"
 }

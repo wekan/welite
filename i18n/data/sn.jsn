@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Ndatenda! Odha yako __number__ yagamuchirwa.",
   "shop-decrement-stock": "Bvisa zvigadzirwa zvaodhwa pane zviripo",
   "shop-email-subject": "Odha yako __number__ ku__shop__",
-  "shop-confirmation-email": "Tumira mutengi chisimbiso cheodha netsamba yemagetsi"
+  "shop-confirmation-email": "Tumira mutengi chisimbiso cheodha netsamba yemagetsi",
+  "billing-method-swish": "Kubhadhara neSwish",
+  "billing-field-payee": "Nhamba yeSwish"
 }

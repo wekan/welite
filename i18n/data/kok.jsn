@@ -3412,5 +3412,7 @@
   "shop-order-placed": "देव बरें करूं! तुमची ऑर्डर __number__ मेळ्ळ्या.",
   "shop-decrement-stock": "ऑर्डर केल्लीं उत्पादनां सांठ्यांतल्यान उणीं करात",
   "shop-email-subject": "__shop__ हांगाची तुमची ऑर्डर __number__",
-  "shop-confirmation-email": "गिरायकाक ईमेलान ऑर्डराची खात्री धाडात"
+  "shop-confirmation-email": "गिरायकाक ईमेलान ऑर्डराची खात्री धाडात",
+  "billing-method-swish": "Swish भरपाय",
+  "billing-field-payee": "Swish क्रमांक"
 }

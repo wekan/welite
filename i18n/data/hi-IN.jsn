@@ -3412,5 +3412,7 @@
   "shop-order-placed": "धन्यवाद! आपका ऑर्डर __number__ प्राप्त हो गया है।",
   "shop-decrement-stock": "ऑर्डर किए गए उत्पाद स्टॉक से घटाएँ",
   "shop-email-subject": "__shop__ पर आपका ऑर्डर __number__",
-  "shop-confirmation-email": "खरीदार को ईमेल द्वारा ऑर्डर की पुष्टि भेजें"
+  "shop-confirmation-email": "खरीदार को ईमेल द्वारा ऑर्डर की पुष्टि भेजें",
+  "billing-method-swish": "Swish भुगतान",
+  "billing-field-payee": "Swish नंबर"
 }

@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Grazzi! Lu to ordini __number__ arrivau.",
   "shop-decrement-stock": "Leva li prodotti urdinati dô magazzinu",
   "shop-email-subject": "Lu to ordini __number__ nni __shop__",
-  "shop-confirmation-email": "Manna a l'accattaturi na cunferma di l'ordini pi posta elettronica"
+  "shop-confirmation-email": "Manna a l'accattaturi na cunferma di l'ordini pi posta elettronica",
+  "billing-method-swish": "Pagamentu Swish",
+  "billing-field-payee": "Nùmmuru Swish"
 }

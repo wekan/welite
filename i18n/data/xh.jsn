@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Enkosi! Iodolo yakho __number__ ifunyenwe.",
   "shop-decrement-stock": "Susa iimveliso eziodolweyo kwisitokhwe",
   "shop-email-subject": "Iodolo yakho __number__ kwi-__shop__",
-  "shop-confirmation-email": "Thumela umthengi isiqinisekiso seodolo nge-imeyile"
+  "shop-confirmation-email": "Thumela umthengi isiqinisekiso seodolo nge-imeyile",
+  "billing-method-swish": "Hlawula nge-Swish",
+  "billing-field-payee": "Inombolo ye-Swish"
 }

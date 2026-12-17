@@ -3412,5 +3412,7 @@
   "shop-order-placed": "A jaaraama! Yamiroore maa __number__ heɓaama.",
   "shop-decrement-stock": "Ittu kuuje yamiraaɗe e mawdi",
   "shop-email-subject": "Yamiroore maa __number__ e __shop__",
-  "shop-confirmation-email": "Neldu soodoowo teeŋtinol yamiroore e iimeel"
+  "shop-confirmation-email": "Neldu soodoowo teeŋtinol yamiroore e iimeel",
+  "billing-method-swish": "Yoɓgol Swish",
+  "billing-field-payee": "Limoore Swish"
 }

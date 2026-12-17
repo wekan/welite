@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Webale! Oda yo __number__ efuniddwa.",
   "shop-decrement-stock": "Ggya ebintu ebiragiddwa mu sitoowa",
   "shop-email-subject": "Oda yo __number__ ku __shop__",
-  "shop-confirmation-email": "Weereza omuguzi okukakasa oda ku imeyilo"
+  "shop-confirmation-email": "Weereza omuguzi okukakasa oda ku imeyilo",
+  "billing-method-swish": "Swish (okusasula kwa Sweden)",
+  "billing-field-payee": "Ennamba ya Swish"
 }

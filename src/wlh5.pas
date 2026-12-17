@@ -12506,6 +12506,19 @@ begin
     IBAN+#10'EUR999999999.99'#10#10#10)+32<=331);
 end;
 
+function ShopSwishNumber(const Raw:string):string;
+var Ch:Char;
+begin
+  Result:='';
+  for Ch in Raw do
+    case Ch of
+      '0'..'9': Result:=Result+Ch;
+      ' ',#9,#10,#13,'-': Continue;
+      else Exit('');
+    end;
+  if (Length(Result)<6) or (Length(Result)>15) then Result:='';
+end;
+
 function ValidShopPayPal(const Value:string):Boolean;
 var C:Char;
 begin
@@ -12514,8 +12527,8 @@ begin
 end;
 
 const
-  ShopKinds:array[0..7] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa');
-  ShopLabels:array[0..7] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa');
+  ShopKinds:array[0..8] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish');
+  ShopLabels:array[0..8] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish');
 
 function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
@@ -12570,6 +12583,12 @@ begin
                 if (Currency<>'EUR') or not ValidShopSEPA(Recipient,Details,BIC) then Break;
                 if BIC<>'' then Details:=Details+#10+BIC;
                 Caption:='SEPA';
+              end;
+            'swish':
+              begin
+                if Currency<>'SEK' then Break;
+                Recipient:='';
+                Details:=ShopSwishNumber(Method.Get('payee',''));
               end;
             'link','paypal':
               begin
@@ -23167,7 +23186,7 @@ end;
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Fields:array[0..7] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN');
+  Fields:array[0..8] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee');
 var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
@@ -23190,6 +23209,7 @@ begin
     ValueKey:='details';
     if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
     else if ShopKinds[I]='link' then ValueKey:='url'
+    else if ShopKinds[I]='swish' then begin ValueKey:='payee'; Toggle:='swish'; end
     else if ShopKinds[I]='paypal' then begin ValueKey:='user'; Toggle:='paypal'; end;
     if (Words=nil) and (Request.ContentFields.IndexOfName(Field)<0) then Continue;
     Index:=-1;
@@ -23236,6 +23256,9 @@ begin
       else if ValueKey='url' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-method-link','Payment link'))+
           '<input type="text" name="paymentLink" maxlength="2000" value="'+HtmlAttr(Details)+'"></label></p>'
+      else if ValueKey='payee' then
+        Body:=Body+'<p><label>'+E(Words.Text('billing-field-payee','Swish number'))+
+          '<input type="tel" name="swishPayee" maxlength="32" value="'+HtmlAttr(Details)+'"></label></p>'
       else if ValueKey='user' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-paypal-user','PayPal.Me'))+
           '<input type="text" name="paypalUser" maxlength="20" pattern="[A-Za-z0-9]{1,20}" value="'+HtmlAttr(Details)+'"></label></p>'
@@ -23250,6 +23273,11 @@ begin
       BIC:=ShopBankCode(Request.ContentFields.Values['sepaBIC']);
     end
     else if not ReadText(Field,2000,ValueKey='details',Details) then Exit;
+    if (ValueKey='payee') and (Details<>'') then
+    begin
+      Details:=ShopSwishNumber(Details);
+      if Details='' then Exit;
+    end;
     if (ValueKey='user') and (Details<>'') and not ValidShopPayPal(Details) then Exit;
     if (ValueKey='url') and (Details<>'') and not ValidShopPaymentLink(Details) then Exit;
     if (Extra<>'') and ((ValueKey<>'url') or (Request.ContentFields.IndexOfName(Extra)>=0)) then
@@ -23344,14 +23372,26 @@ begin
     Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
     if Methods=nil then Exit;
     ShopOnlinePayments(Words,Methods,Id,Reference,Order);
-    if (Order.Currency<>'EUR') or (Order.Amount='0.00') or (Length(Order.Amount)>12) then Exit;
+    if (Order.Amount='0.00') or ((Order.Currency<>'EUR') and (Order.Currency<>'SEK')) then Exit;
+    if (Order.Currency='EUR') and (Length(Order.Amount)>12) then Exit;
     for I:=0 to Methods.Count-1 do
     begin
       if not (Methods.Items[I] is TJSONObject) then Continue;
       Entry:=Methods.Objects[I];
       if not Entry.Get('enabled',True) then Continue;
       Method:=Entry.Get('method',TJSONObject(nil));
-      if (Method=nil) or (Method.Get('type','')<>'sepa') then Continue;
+      if Method=nil then Continue;
+      if Order.Currency='SEK' then
+      begin
+        if Method.Get('type','')<>'swish' then Continue;
+        Name:=ShopSwishNumber(Method.Get('payee',''));
+        if Name='' then Exit;
+        Image:=PaymentQR('C'+Name+';'+Order.Amount+';'+Id+';0');
+        if Image<>'' then Order.Receipt:=Order.Receipt+'<img class="shop-payment-qr" alt="'+
+          HtmlAttr(Words.Text('billing-method-swish','Swish'))+'" src="'+HtmlAttr(Image)+'">';
+        Break;
+      end;
+      if Method.Get('type','')<>'sepa' then Continue;
       Name:=Method.Get('name','');
       for Ch in Name do if Ord(Ch)<32 then Exit;
       IBAN:=ShopBankCode(Method.Get('iban',''));
@@ -23416,7 +23456,7 @@ begin
     Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(Id)+
       ') THEN json(''Duplicate order'') ELSE 1 END; INSERT INTO cards(id,boardId,listId,swimlaneId,title,description,userId,sort,cardNumber,createdAt,modifiedAt,dateLastActivity) '+
       'SELECT '+QuotedStr(Id)+',d.id,l.id,s.id,'+QuotedStr('Order '+Id)+','+
-      QuotedStr('    '+StringReplace(Contact+#10+Order.Description,#10,#10'    ',[rfReplaceAll]))+','+QuotedStr(S.UserId)+
+      QuotedStr('    '+StringReplace(Contact+#10+Order.Description+#10+Order.MailDetails,#10,#10'    ',[rfReplaceAll]))+','+QuotedStr(S.UserId)+
       ',(SELECT COALESCE(max(sort),-1)+1 FROM cards WHERE listId=l.id AND swimlaneId=s.id),'+
       '(SELECT COALESCE(max(cardNumber),0)+1 FROM cards WHERE boardId=d.id),'+Stamp+','+Stamp+','+Stamp+
       ' FROM boards src JOIN boards d ON d.id=COALESCE(NULLIF(json_extract(src.settings_json,''$.shopSettings.ordersBoardId''),''''),src.id) '+

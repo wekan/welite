@@ -3412,5 +3412,7 @@
   "shop-order-placed": "رەھمەت! __number__ نومۇرلۇق زاكازىڭىز تاپشۇرۇۋېلىندى.",
   "shop-decrement-stock": "زاكاز قىلىنغان مەھسۇلاتلارنى زاپاستىن چىقىرىش",
   "shop-email-subject": "__shop__ دىكى __number__ نومۇرلۇق زاكازىڭىز",
-  "shop-confirmation-email": "سېتىۋالغۇچىغا زاكاز جەزملەشتۈرۈشنى ئېلخەت ئارقىلىق ئەۋەتىش"
+  "shop-confirmation-email": "سېتىۋالغۇچىغا زاكاز جەزملەشتۈرۈشنى ئېلخەت ئارقىلىق ئەۋەتىش",
+  "billing-method-swish": "Swish بىلەن تۆلەش",
+  "billing-field-payee": "Swish نومۇرى"
 }

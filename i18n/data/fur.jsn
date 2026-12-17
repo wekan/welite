@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Graciis! Il to ordin __number__ al è stât ricevût.",
   "shop-decrement-stock": "Gjave i prodots ordenâts de scorte",
   "shop-email-subject": "Il to ordin __number__ li di __shop__",
-  "shop-confirmation-email": "Mande al compradôr une conferme dal ordin par e-mail"
+  "shop-confirmation-email": "Mande al compradôr une conferme dal ordin par e-mail",
+  "billing-method-swish": "Paiament Swish",
+  "billing-field-payee": "Numar Swish"
 }

@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Tack! Din beställning __number__ har tagits emot.",
   "shop-decrement-stock": "Dra av beställda produkter från lagret",
   "shop-email-subject": "Din beställning __number__ hos __shop__",
-  "shop-confirmation-email": "Skicka köparen en beställningsbekräftelse via e-post"
+  "shop-confirmation-email": "Skicka köparen en beställningsbekräftelse via e-post",
+  "billing-method-swish": "Swish-betalning",
+  "billing-field-payee": "Swish-nummer"
 }

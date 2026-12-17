@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Zikomo! Oda yanu __number__ yalandiridwa.",
   "shop-decrement-stock": "Chotsani zinthu zoodedwa mu katundu wotsala",
   "shop-email-subject": "Oda yanu __number__ ku __shop__",
-  "shop-confirmation-email": "Tumizirani wogula chitsimikizo cha oda kudzera pa imelo"
+  "shop-confirmation-email": "Tumizirani wogula chitsimikizo cha oda kudzera pa imelo",
+  "billing-method-swish": "Swish (malipiro a ku Sweden)",
+  "billing-field-payee": "Nambala ya Swish"
 }

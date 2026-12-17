@@ -3412,5 +3412,7 @@
   "shop-order-placed": "Aitäh! Sinu tellimus __number__ on kätte saadud.",
   "shop-decrement-stock": "Võta tellitud tooted laost maha",
   "shop-email-subject": "Sinu tellimus __number__ – __shop__",
-  "shop-confirmation-email": "Saada ostjale tellimuse kinnitus e-postiga"
+  "shop-confirmation-email": "Saada ostjale tellimuse kinnitus e-postiga",
+  "billing-method-swish": "Swishi makse",
+  "billing-field-payee": "Swishi number"
 }

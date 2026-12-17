@@ -3412,5 +3412,7 @@
   "shop-order-placed": "O ṣeun! A ti gba àṣẹ rẹ __number__.",
   "shop-decrement-stock": "Yọ àwọn ọjà tí wọ́n paṣẹ kúrò nínú ọjà tó wà nílẹ̀",
   "shop-email-subject": "Àṣẹ rẹ __number__ ní __shop__",
-  "shop-confirmation-email": "Fi ìmúdájú àṣẹ ránṣẹ́ sí olùrà nípasẹ̀ imeeli"
+  "shop-confirmation-email": "Fi ìmúdájú àṣẹ ránṣẹ́ sí olùrà nípasẹ̀ imeeli",
+  "billing-method-swish": "Sanwó pẹ̀lú Swish",
+  "billing-field-payee": "Nọmba Swish"
 }
