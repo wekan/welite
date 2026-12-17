@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Explicitly selecting People adds Assignee and numbered assignee columns to TickTick CSV exports. Reimport maps each person once, including people listed as both card members and assignees. Default downloads retain the standard backup layout. [Change](https://github.com/wekan/welite/commit/53b69309b94e06a23f3178a91207a685011d2433). [Tests](https://github.com/wekan/weddy/commit/c1ec7c428e15e54b0edcde5a01f2351c5ca99662).
+
 - TickTick CSV imports accept an optional Assignee column. Map names to existing users, create inactive placeholders or assign tasks to yourself. Blank cells leave tasks unassigned. [Change](https://github.com/wekan/welite/commit/078330d439e6e9ca950a5d324f499c8f6bb3eefa). [Tests](https://github.com/wekan/weddy/commit/495569477db46a9e30a9556952e3070a2560143b).
 
 - Verified release order and Scrum selection through member mapping for Plane CSV, Excel and mixed ZIP uploads. [Change](https://github.com/wekan/welite/commit/f07489abe89cd41f4e12e3fed0315f637177a427). [Tests](https://github.com/wekan/weddy/commit/d317c6b65e0592d351e55b8184ba0ef7cc2645d1).
