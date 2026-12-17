@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop settings now support payment links with a fixed HTTPS host and PayPal.Me names. Each can be disabled without losing its settings. [Change](https://github.com/wekan/welite/commit/2509e6c4d5f41e927ad049017fc088ee4afdc65b). [Shared tests](https://github.com/wekan/weddy/commit/219739f32a6d462959ba329377be056e589af8c7).
+
 - Shop settings now support bank transfer, cash, cheque, invoice and custom instructions. Disabling a method retains its details. [Change](https://github.com/wekan/welite/commit/9b48d288913410d3c36b5014f256ce0fef71e7ed). [Shared tests](https://github.com/wekan/weddy/commit/eae3d000bc5ccfd8fda537c4e00fcc4ef628f90b).
 
 - Shop settings now save the VAT rate, whether prices include VAT and the reverse charge option. [Change](https://github.com/wekan/welite/commit/a07ba6539fdfea1be04de144020ab9c658a4d6d0). [Shared tests](https://github.com/wekan/weddy/commit/5746eb7a72216e42dc90a4fac3e9595bf79ab715).
