@@ -14406,7 +14406,7 @@ begin
       '</div>' + IfThen(BoardCanAdmin(Db,S.UserId,BoardId) and SharedStore(Db),
         '<form hidden class="js-github-sync" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/lists/github-sync"><label>' + E(Words.Text('list-sync-source-type','Source')) +
-        '<select class="js-repository-provider" name="provider" data-api-import-token="' + HtmlAttr(Words.Text('api-import-token','Access token')) + '" data-search="' + HtmlAttr(Words.Text('search','Search')) + '" data-title="' + HtmlAttr(Words.Text('title','Title')) + '" data-description="' + HtmlAttr(Words.Text('description','Description')) + '" data-cloud-start-date="' + HtmlAttr(Words.Text('cloud-start-date','Start Date')) + '" data-due-date="' + HtmlAttr(Words.Text('due-date','Due Date')) + '" data-date="' + HtmlAttr(Words.Text('date','Date')) + '" data-labels="' + HtmlAttr(Words.Text('labels','Labels')) + '" data-save="' + HtmlAttr(Words.Text('save','Save')) + '" data-error="' + HtmlAttr(Words.Text('error','Error')) + '" data-list-sync-project-key="' + HtmlAttr(Words.Text('list-sync-project-key','Project key')) + '"><option value="github">GitHub</option>' +
+        '<select class="js-repository-provider" name="provider" data-subtasks="' + HtmlAttr(Words.Text('subtasks','Subtasks')) + '" data-comments="' + HtmlAttr(Words.Text('comments','Comments')) + '" data-assignees="' + HtmlAttr(Words.Text('assignees','Assignees')) + '" data-due-complete="' + HtmlAttr(Words.Text('due-complete','Due complete')) + '" data-api-import-token="' + HtmlAttr(Words.Text('api-import-token','Access token')) + '" data-search="' + HtmlAttr(Words.Text('search','Search')) + '" data-title="' + HtmlAttr(Words.Text('title','Title')) + '" data-description="' + HtmlAttr(Words.Text('description','Description')) + '" data-cloud-start-date="' + HtmlAttr(Words.Text('cloud-start-date','Start Date')) + '" data-due-date="' + HtmlAttr(Words.Text('due-date','Due Date')) + '" data-date="' + HtmlAttr(Words.Text('date','Date')) + '" data-labels="' + HtmlAttr(Words.Text('labels','Labels')) + '" data-save="' + HtmlAttr(Words.Text('save','Save')) + '" data-error="' + HtmlAttr(Words.Text('error','Error')) + '" data-list-sync-project-key="' + HtmlAttr(Words.Text('list-sync-project-key','Project key')) + '"><option value="github">GitHub</option>' +
         '<option value="gitlab">GitLab.com</option><option value="forgejo">Codeberg</option><option value="gitea">Gitea.com</option></select></label><label>' + E(Words.Text('list-sync-project-key','Project key')) +
         '<input name="project" required maxlength="218" placeholder="' +
         HtmlAttr(Words.Text('list-sync-project-key-placeholder','PROJECT or owner/repo')) + '"></label>' +
@@ -20045,44 +20045,74 @@ begin
   finally Rows.Free; end;
 end;
 
-function MicrosoftTaskLists(Args:TJSONData;out Answer:string):Boolean;
+function DiscoverTaskLists(Args:TJSONData;out Answer:string):Boolean;
 const Endpoint='https://graph.microsoft.com/v1.0/me/todo/lists';
-var Token,Url,Body,Id,Caption:string; Page,I:Integer; Data,Items,Entry:TJSONData; Lists:TJSONArray;
+      GoogleEndpoint='https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100';
+var Token,Url,Body,Id,Caption,Provider,Cursor:string; Seen,Ids:TStringList; Page,I:Integer; Data,Items,Entry:TJSONData; Lists:TJSONArray;
 begin
   Result:=False;
   if not (Args is TJSONArray) or (Args.Count<>2) or not (Args.Items[0] is TJSONString) or
-    (Args.Items[0].AsString<>'mstodo') or not (Args.Items[1] is TJSONObject) or (Args.Items[1].Count<>1) or
+    not MatchStr(Args.Items[0].AsString,['mstodo','googletasks']) or not (Args.Items[1] is TJSONObject) or (Args.Items[1].Count<>1) or
     not (Args.Items[1].FindPath('token') is TJSONString) then Exit;
   Token:=Args.Items[1].FindPath('token').AsString;
   if (Trim(Token)='') or (Length(Token)>16384) then Exit;
-  Url:=Endpoint;
+  Provider:=Args.Items[0].AsString;
+  Url:=IfThen(Provider='googletasks',GoogleEndpoint,Endpoint);
+  Seen:=TStringList.Create; Seen.CaseSensitive:=True;
+  Ids:=TStringList.Create; Ids.CaseSensitive:=True; Ids.Sorted:=True;
   Lists:=TJSONArray.Create;
   try
     for Page:=1 to 10 do
     begin
+      if Seen.IndexOf(Url)>=0 then Exit;
+      Seen.Add(Url);
       if not RepositoryGet(Url,'Authorization: Bearer '+Token,Body) then Exit;
       try Data:=GetJSON(Body); except Exit;end;
       try
         if not (Data is TJSONObject) then Exit;
-        Items:=Data.FindPath('value');
+        if Provider='googletasks' then
+        begin
+          if not MatchStr(TJSONObject(Data).Get('kind',''),['','tasks#taskLists']) then Exit;
+          Items:=Data.FindPath('items');
+          if (Items=nil) and (TJSONObject(Data).Get('kind','')='tasks#taskLists') then
+          begin
+            Items:=TJSONArray.Create;
+            TJSONObject(Data).Add('items',Items);
+          end;
+        end
+        else Items:=Data.FindPath('value');
         if not (Items is TJSONArray) or (Items.Count+Lists.Count>2000) then Exit;
         for I:=0 to Items.Count-1 do
         begin
           Entry:=Items.Items[I];
           if not (Entry is TJSONObject) or not (Entry.FindPath('id') is TJSONString) then Exit;
           Id:=Entry.FindPath('id').AsString;
-          if (Id='all') or not TaskSourceId('mstodo',Id) then Exit;
-          Caption:=TJSONObject(Entry).Get('displayName','');
+          if (Id='all') or not TaskSourceId(Provider,Id) or (Ids.IndexOf(Id)>=0) then Exit;
+          Ids.Add(Id);
+          Caption:=Trim(TJSONObject(Entry).Get(IfThen(Provider='googletasks','title','displayName'),''));
           if Caption='' then Caption:=Id;
           Lists.Add(TJSONObject.Create(['id',Id,'name',Caption]));
         end;
-        Url:=TJSONObject(Data).Get('@odata.nextLink','');
+        if Provider='googletasks' then
+        begin
+          Entry:=TJSONObject(Data).Find('nextPageToken');
+          if Assigned(Entry) and not (Entry is TJSONString) then Exit;
+          Cursor:=TJSONObject(Data).Get('nextPageToken','');
+          if Length(Cursor)>4096 then Exit;
+          if Cursor<>'' then
+          begin
+            Url:=GoogleEndpoint+'&pageToken='+HTTPEncode(Cursor);
+            Continue;
+          end;
+          Url:='';
+        end
+        else Url:=TJSONObject(Data).Get('@odata.nextLink','');
         if Url='' then begin Answer:='{"result":'+Lists.AsJSON+'}'; Exit(True);end;
         if not StartsStr(Endpoint+'?',Url) or (Length(Url)>4096) or
           (Pos('#',Url)+Pos(#13,Url)+Pos(#10,Url)+Pos(#0,Url)>0) then Exit;
       finally Data.Free;end;
     end;
-  finally Lists.Free;end;
+  finally Ids.Free; Seen.Free; Lists.Free;end;
 end;
 
 function ConfigurePublicRepository(Db:TWLDb; const UserId,BoardId,ListId,Revision:string; Config:TJSONObject):Integer;
@@ -20549,7 +20579,7 @@ begin
     Response.SetCustomHeader('Cache-Control','private, no-store');
     try
       try Args:=GetJSON(Request.Content);except end;
-      if MicrosoftTaskLists(Args,RepositoryAnswer) then SendJsonAnswer(Response,200,RepositoryAnswer)
+      if DiscoverTaskLists(Args,RepositoryAnswer) then SendJsonAnswer(Response,200,RepositoryAnswer)
       else SendJsonAnswer(Response,400,'{"error":"sync-fetch-failed"}');
     finally Args.Free;end;
     Exit;
