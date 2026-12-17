@@ -240,6 +240,8 @@ hook-bleed.e2e.js: moving a card with a webhook enabled is no HookBleed, and the
 import-export-format-audit.e2e.js: csv: empty imports fail without creating a board
 import-export-format-audit.e2e.js: markdown: empty imports fail without creating a board
 import-export-format-audit.e2e.js: excel: empty imports fail without creating a board
+67-private-only-board-policy.e2e.js
+weddy-specs/card-conversion.e2e.js
 instance-board-visibility.e2e.js: the owner can make a board visible to signed-in users
 instance-board-visibility.e2e.js: "private boards only" refuses an instance-wide board too
 invite-member-email-case.e2e.js: negative: a similar but different address is not taken for the colleague

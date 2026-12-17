@@ -984,7 +984,7 @@ begin
   finally Doc.Free; end;
   if Result then Exit;
   RecordSecurityEvent(Db,UserId,'ListLockBleed',Source,'authz','medium','CWE-863','blocked',
-    'The list refuses checklist writes for the caller''s board role.');
+    'The list refuses writes for the caller''s board role.');
   if Response<>nil then SendError(Response,403,'List write forbidden');
 end;
 
@@ -7025,6 +7025,8 @@ begin
     end;
     Error:='not-authorized';Exit(403);
   end;
+  if not ChecklistListAllowsWrite(T.Db,nil,UserId,Src,CardId,'method:createBoardFromCard') then
+    begin Error:='not-authorized';Exit(403);end;
   BoardTitle:=Trim(Title);
   if BoardTitle='' then BoardTitle:=Trim(R[0][1]);
   if BoardTitle='' then begin Error:='invalid-title';Exit(400);end;
