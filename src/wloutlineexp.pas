@@ -28,8 +28,8 @@ function ClickUpBoard(Board:TJSONObject):string;
 function TickTickBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 function TaigaBoard(Board:TJSONObject):string;
 function FocalboardBoard(Board:TJSONObject):string;
-function SuperProductivityBoard(Board:TJSONObject):string;
-function TasksOrgBoard(Board:TJSONObject):string;
+function SuperProductivityBoard(Board:TJSONObject; IncludePeople:Boolean):string;
+function TasksOrgBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 function ObsidianBoard(Board:TJSONObject):string;
 function NotionBoard(Board:TJSONObject):string;
 function MicrosoftListsBoard(Board:TJSONObject):string;
@@ -1210,12 +1210,12 @@ begin
   end;
 end;
 
-function SuperProductivityBoard(Board:TJSONObject):string;
+function SuperProductivityBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 var Backup,Data,Projects,Tasks,Tags,Notes,Boards,Project,Task,Panel,
   Config,Row,Parent,DayTimes,Archive,Theme,Advanced,Fields,SprintNames,ReleaseNames:TJSONObject;
   TasksIds,Panels,PanelIds,ProjectTaskIds,Selected,Checks,Items,
   Cards,Lists,Lanes,Labels,Ids,Definitions:TJSONArray;
-  ListNames,LaneNames,LabelNames,ProjectKeys,TagNames,CardKeys,UsedLanes,Seen,PlanningLines,ReleaseIds:TStringList;
+  ListNames,LaneNames,LabelNames,ProjectKeys,TagNames,CardKeys,UsedLanes,Seen,PlanningLines,ReleaseIds,UserNames:TStringList;
   I,J,K,Root,Number,DoneState,BacklogState:Integer;
   Id,ProjectId,ParentId,Title,BoardTitle,LaneId,ListTitle,Kind,Text,CardId,CheckId,Key,PlanningLine:string;
   NowMs,Created,Ended,Due,Spent,Estimate:Int64;
@@ -1309,7 +1309,9 @@ begin
   ReleaseNames:=ExportTextReleaseNames(Board);
   PlanningLines:=TStringList.Create;
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
+  UserNames:=TStringList.Create; UserNames.CaseSensitive:=True;
   try
+    if IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
     ProjectKeys.CaseSensitive:=True; TagNames.CaseSensitive:=True; CardKeys.CaseSensitive:=True;
     UsedLanes.CaseSensitive:=True; Seen.CaseSensitive:=True;
@@ -1445,6 +1447,7 @@ begin
         'timeSpent',Spent,'timeSpentOnDay',DayTimes,'timeEstimate',Estimate,'attachments',TJSONArray.Create]);
       if Priority<>0 then Task.Add('priority',Priority);
       AddEntity(Tasks,CardId,Task);
+      WriteBoardAssignees(Row,Task,UserNames);
       if Done then
       begin
         if Ended=0 then Ended:=NowMs;
@@ -1525,16 +1528,16 @@ begin
     if Panels.Count=0 then Boards.Arrays['boardCfgs'].Clear;
     Result:=Backup.FormatJSON([],2);
   finally
-    ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free;
+    UserNames.Free; ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free;
     Seen.Free; UsedLanes.Free; CardKeys.Free; TagNames.Free; ProjectKeys.Free;
     LabelNames.Free; LaneNames.Free; ListNames.Free; Advanced.Free; Theme.Free; Backup.Free;
   end;
 end;
 
-function TasksOrgBoard(Board:TJSONObject):string;
+function TasksOrgBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 var Backup,Data,Task,Card,Entry,Parent,Tag,Fields,SprintNames,ReleaseNames:TJSONObject;
   Tasks,Calendars,Tags,Cards,Comments,Items,Rows,Ids,Values,Definitions:TJSONArray;
-  Lists,Labels,CardLists,TagNames,PlanningLines,ReleaseIds:TStringList;
+  Lists,Labels,CardLists,TagNames,PlanningLines,ReleaseIds,UserNames:TStringList;
   Account,CardId,ListId,Calendar,RemoteId,ParentId,Name,Text,PlanningLine:string;
   I,J:Integer;
   Fmt:TFormatSettings;
@@ -1603,7 +1606,9 @@ begin
   ReleaseNames:=ExportTextReleaseNames(Board);
   PlanningLines:=TStringList.Create;
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
+  UserNames:=TStringList.Create; UserNames.CaseSensitive:=True;
   try
+    if IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
     Lists.CaseSensitive:=True; Labels.CaseSensitive:=True;
     CardLists.CaseSensitive:=True; TagNames.CaseSensitive:=True;
     IndexNames(Lists,Board.Arrays['lists'],'title');
@@ -1635,6 +1640,7 @@ begin
       Name:=Trim(Card.Get('title',''));
       Entry:=AddTask(RemoteId,ParentId,IfThen(Name='','Untitled',Name),Completed);
       Task:=Entry.Objects['task'];
+      WriteBoardAssignees(Card,Task,UserNames);
       AddDate('dueAt','dueDate',True);
       AddDate('startAt','hideUntil',True);
       Text:=Card.Get('description','');
@@ -1709,7 +1715,7 @@ begin
     end;
     Result:=Backup.FormatJSON([],2);
   finally
-    ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free;
+    UserNames.Free; ReleaseIds.Free; PlanningLines.Free; ReleaseNames.Free; SprintNames.Free;
     TagNames.Free; CardLists.Free; Labels.Free; Lists.Free; Backup.Free;
   end;
 end;

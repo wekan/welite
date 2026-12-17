@@ -4543,8 +4543,8 @@ begin
           (Fields='') or (Pos(',dates,',SelectedFields)>0));
       end;
     'focalboard': Result := FocalboardBoard(Payload);
-    'tasksorg': Result := TasksOrgBoard(Payload);
-    'superproductivity': Result := SuperProductivityBoard(Payload);
+    'tasksorg': Result := TasksOrgBoard(Payload,Pos(',people,',SelectedFields)>0);
+    'superproductivity': Result := SuperProductivityBoard(Payload,Pos(',people,',SelectedFields)>0);
     'obsidian': Result := ObsidianBoard(Payload);
     'taskwarrior': Result := TaskwarriorBoard(Payload,Pos(',people,',SelectedFields)>0);
     'orgmode': Result := OrgModeBoard(Payload,Pos(',people,',SelectedFields)>0);
@@ -13011,6 +13011,7 @@ begin
       AddNamed(Lists,ListId,'title','Tasks','');
       Card:=TJSONObject.Create(['_id',Id,'title',Name,'description',Task.Get('notes',''),'listId',ListId,'sort',I]);
       Cards.Add(Card);
+      ReadBoardAssignees(Task,Card,Result.Objects['importedAuthors']);
       if (ParentId<>'') and (ParentId<>Id) then Card.Add('parentId',ParentId);
       DateField('creationDate','createdAt',False); DateField('dueDate','dueAt',True);
       DateField('startDate','startAt',True); DateField('completionDate','endAt',False);
@@ -13118,6 +13119,7 @@ begin
         if Done then Stage:='done';
         Card:=TJSONObject.Create(['_id',Id,'title',Name,'description',Entry.Get('notes',''),'sort',I,'listId',Stage,'dueComplete',Done]);
         Cards.Add(Card); Card.Add('labelIds',Tags);
+        ReadBoardAssignees(Entry,Card,Result.Objects['importedAuthors']);
         Lane:=Entry.Get('projectId','');
         if (Projects<>nil) and (Projects.Find(Lane) is TJSONObject) then Card.Add('swimlaneId',Lane);
         Parent:=Entry.Get('parentId',Parents.Get(Id,''));
@@ -21589,7 +21591,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','opml','leo','kanri','nullboard','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','opml','leo','kanri','nullboard','tasksorg','superproductivity','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -21604,6 +21606,8 @@ begin
       else if MatchStr(Args.Items[2].AsString,['opml','leo']) then Doc:=XmlOutlineImport(Args.Items[0],Args.Items[2].AsString='leo',TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='kanri' then Doc:=KanriPlanningImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='nullboard' then Doc:=NullboardImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
+      else if Args.Items[2].AsString='tasksorg' then Doc:=TasksOrgImport(Args.Items[0])
+      else if Args.Items[2].AsString='superproductivity' then Doc:=SuperProductivityImport(Args.Items[0])
       else if Args.Items[2].AsString='ticktick' then Doc:=TickTickImport(Args.Items[0])
       else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
