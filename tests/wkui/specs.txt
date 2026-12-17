@@ -1453,6 +1453,12 @@ weddy-specs/17-export-tools.e2e.js: todo.txt round trips selected people without
 weddy-specs/17-export-tools.e2e.js: todo.txt imports assignees in map mode
 weddy-specs/17-export-tools.e2e.js: todo.txt imports assignees in placeholder mode
 weddy-specs/17-export-tools.e2e.js: todo.txt imports assignees in me mode
+weddy-specs/17-export-tools.e2e.js: csv column mapping imports owners and participants in map mode
+weddy-specs/17-export-tools.e2e.js: csv column mapping imports owners and participants in placeholder mode
+weddy-specs/17-export-tools.e2e.js: csv column mapping imports owners and participants in me mode
+weddy-specs/17-export-tools.e2e.js: excel column mapping imports owners and participants in map mode
+weddy-specs/17-export-tools.e2e.js: excel column mapping imports owners and participants in placeholder mode
+weddy-specs/17-export-tools.e2e.js: excel column mapping imports owners and participants in me mode
 weddy-specs/17-export-tools.e2e.js: Markdown round trips selected people without changing standard backups
 weddy-specs/17-export-tools.e2e.js: Markdown imports assignees in map mode
 weddy-specs/17-export-tools.e2e.js: Markdown imports assignees in placeholder mode
