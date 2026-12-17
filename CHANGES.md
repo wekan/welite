@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History shows the previous and new sort values when a card changes order within the same list and swimlane. It keeps the move reason and omits the comparison for missing, nonnumeric or unchanged values. [Change](https://github.com/wekan/welite/commit/e465c345c6938f08af4df8a0d1a1609a1a181618). [UI tests](https://github.com/wekan/weddy/commit/98aa3d460946d28104d0860b81fb673a04317a81).
+
 - History distinguishes incomplete edits from additions and removals for checklist assignments, checklist moves, item moves, card covers and board backgrounds. It skips unrelated snapshot fields when looking up names. [Change](https://github.com/wekan/welite/commit/8eae2ddbb28adc140cf7af96c36b131502cecc32). [UI tests](https://github.com/wekan/weddy/commit/45b4fbee3244729d1fbf1d7d10ce228dceffa90e).
 
 - History shows the known date alone for incomplete edits. Explicit additions, removals and cleared values still show the direction of change for card dates, checklist deadlines, voting deadlines and deletion timestamps. [Change](https://github.com/wekan/welite/commit/c44e428644764a685a842f8518568ce832872fa5). [UI tests](https://github.com/wekan/weddy/commit/83161569f3abc6105712f2ef50672aae7d4d99e9).
