@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop issues numbered invoices for eligible owners and includes the number on the private card, receipt and confirmation. The invoice uses the board billing profile and order payment reference. Save older Shop settings once to record the owner. Standalone SQLite stores invoices in `_wl_billing_invoices`. [Change](https://github.com/wekan/welite/commit/f27487b5033ccb7733d6f9cb237fc58126529698). [Shared tests](https://github.com/wekan/weddy/commit/12e1534eb0fa8beef9e67febe6ec969bf109dab3).
+
 - Private Shop order cards retain invoice product lines with quantities and net amounts. VAT rounding leaves the remainder on the last line. Unit prices are included only when the line amount divides exactly by the quantity. [Change](https://github.com/wekan/welite/commit/39759af10622820856855e81227d208169086bf4). [Shared tests](https://github.com/wekan/weddy/commit/a9870f33690c9b50c32cf63708f263518b3cc9c3).
 
 - Standalone SQLite shops can queue buyer confirmations in the order transaction with `WELITE_SHOP_MAIL=1`. Schedule `releases/shopmail.py` to deliver via SMTP and retry failures. See [setup](README.md#standalone-shop-confirmations). [Change and tests](https://github.com/wekan/welite/commit/5ba22dfd1a73fd83ecf8d8a33cb66216470c43a5).

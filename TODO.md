@@ -242,7 +242,6 @@ so a WeKan link opens the same page in WeLite.
   types and row summaries described above;
   notifications for activity types beyond those documented in CHANGES.md;
   board views beyond those documented in CHANGES.md.
-  Issue numbered Shop invoices for eligible owners in Budget and billing. Link the invoice number to the order card and receipt.
   Verify SEPA QR scanning with banking apps.
 - **Admin Panel**: Automatic sign-in
   provider integration, and the remaining Settings and Problems panes. Completed group feature controls, board membership
