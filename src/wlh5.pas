@@ -7129,6 +7129,7 @@ begin
       if SyncDescription then Source.Arrays['fields'].Add('description');
       if MatchStr(Provider,['ticktickapi','asana']) and Assigned(Config) then
       begin
+        if GithubFieldSelected(Config,'subtasks') then Source.Arrays['fields'].Add('subtasks');
         if GithubFieldSelected(Config,'startDate') then Source.Arrays['fields'].Add('startDate');
         if GithubFieldSelected(Config,'dueDate') then Source.Arrays['fields'].Add('dueDate');
         if GithubFieldSelected(Config,'dueComplete') then Source.Arrays['fields'].Add('dueComplete');
@@ -7409,8 +7410,55 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     DueMs,ClosedMs:Int64;
     UseSprint,SprintChanged,UseEstimate,EstimateChanged:Boolean;
     EstimateSource,EstimateField,Mapping,LocalEstimate:string;
-    TaskStart,TaskDue,TaskDone:string;
+    TaskStart,TaskDue,TaskDone,ParentRef,ParentScope:string;
     TaskChanged:Boolean;
+    function MergeAsanaParent(Card:TJSONObject):Boolean;
+    var Found:TWLRows; Parents:TJSONArray; Old,Wanted,Primary,KeyId:string; J:Integer;
+    begin
+      if ParentRef='' then Exit(True);
+      Wanted:='';
+      if ParentRef<>'none' then
+      begin
+        Found:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id'') FROM '+CardsTable+
+          ' WHERE '+ParentScope+QuotedStr(ParentRef)+' AND json_extract(_ferretdb_sjson,''$.syncSourceType'')=''asana'''+
+          ' AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL AND COALESCE(json_extract(_ferretdb_sjson,''$.archived''),0)=0;');
+        if Length(Found)<>1 then Exit(False);
+        Wanted:=Found[0][0];
+      end;
+      Old:=Card.Get('syncParentId','');
+      Parents:=TJSONArray.Create;
+      try
+        Primary:=Card.Get('parentId','');
+        if (Primary<>'') and ((Primary<>Old) or (Old=Wanted)) then Parents.Add(Primary);
+        if Card.Find('parentIds') is TJSONArray then
+          for J:=0 to Card.Arrays['parentIds'].Count-1 do
+          begin
+            KeyId:=Card.Arrays['parentIds'].Strings[J];
+            if (KeyId<>'') and ((KeyId<>Old) or (Old=Wanted)) and not ContainsId(Parents,KeyId) then Parents.Add(KeyId);
+          end;
+        if (Wanted<>'') and not ContainsId(Parents,Wanted) then
+        begin
+          if Card<>Fields then
+          begin
+            Found:=Db.Query('WITH RECURSIVE ancestors(id) AS (SELECT '+QuotedStr(Wanted)+
+              ' UNION SELECT p.value FROM ancestors a JOIN '+CardsTable+' c ON json_extract(c._ferretdb_sjson,''$._id'')=a.id '+
+              'JOIN json_each(json_insert(COALESCE(json_extract(c._ferretdb_sjson,''$.parentIds''),''[]''),''$[#]'','+
+              'json_extract(c._ferretdb_sjson,''$.parentId''))) p WHERE p.value IS NOT NULL) '+
+              'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM ancestors WHERE id='+QuotedStr(Card.Strings['_id'])+');');
+            if Length(Found)<>1 then Exit(False);
+          end;
+          Parents.Add(Wanted);
+          Fields.Add('syncParentId',Wanted);
+        end
+        else if (Old<>'') and (Old<>Wanted) then Fields.Add('syncParentId',TJSONNull.Create)
+        else Exit(True);
+        Primary:='';
+        if Parents.Count>0 then Primary:=Parents.Strings[0];
+        Fields.Add('parentId',Primary);
+        Fields.Add('parentIds',Parents.Clone);
+        Result:=True;
+      finally Parents.Free; end;
+    end;
     function MergeTask(const Field,Key,Incoming:string; Creating:Boolean):Boolean;
     var Local,Old,Choice:string; Ms:Int64; Known,Done:Boolean;
     begin
@@ -7657,6 +7705,9 @@ begin
       if not ValidGitlabEstimate(Db,BoardId,Provider,EstimateSource,EstimateField) then Exit(409);
       Mapping:='["'+StringToJSONString(EstimateField)+'","gitlab:'+EstimateSource+'","'+IfThen(EstimateSource='weight','points','hours')+'"]';
     end;
+    ParentRef:=Form.Values['asanaParent'];
+    if (ParentRef<>'') and ((Provider<>'asana') or not GithubFieldSelected(Source,'subtasks') or
+       (ParentRef=Number) or ((ParentRef<>'none') and not AsanaGid(ParentRef))) then Exit(400);
     TaskChanged:=False;
     if MatchStr(Provider,['ticktickapi','asana']) then
     begin
@@ -7762,10 +7813,11 @@ begin
     end;
   end;
   Key:=RepositoryKey(Provider,Origin,Project);
-  Scope:='json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
+  ParentScope:='json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
     ' AND json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(ListId)+
     ' AND json_extract(_ferretdb_sjson,''$.syncSourceKey'')='+QuotedStr(Key)+
-    ' AND json_extract(_ferretdb_sjson,''$.syncExternalId'')='+QuotedStr(Number);
+    ' AND json_extract(_ferretdb_sjson,''$.syncExternalId'')=';
+  Scope:=ParentScope+QuotedStr(Number);
   IssueUrl:=IfThen(Provider='gitlab',Origin+'/'+Project+'/-/issues/','https://github.com/'+Project+'/issues/');
   if MatchStr(Provider,['forgejo','gitea']) then IssueUrl:=Origin+'/'+Project+'/issues/';
   if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
@@ -7846,7 +7898,7 @@ begin
       Fields:=TJSONObject.Create(['modifiedAt',DateTimeToUnix(Now,False)*1000]);
       try
         for Key in ['syncSourceKey','syncExternalId','syncSourceType','syncLastSource',
-          'syncLabelIds','syncIssueState','repositorySyncedMemberIds','asanaSyncedMemberIds','syncClosedByWeKan','syncArchivedFromSourceAt'] do
+          'syncLabelIds','syncIssueState','repositorySyncedMemberIds','asanaSyncedMemberIds','syncParentId','syncClosedByWeKan','syncArchivedFromSourceAt'] do
           Fields.Add(Key,TJSONNull.Create);
         Sql:=UpdateDocSql(Db,'cards',Detach,Fields,'{"modifiedAt":"date"}');
         if not Db.Exec(Sql+'COMMIT;') then Exit(500);
@@ -7862,6 +7914,7 @@ begin
         if IssueState<>'' then Fields.Add('syncIssueState',IssueState);
         Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
         Baseline:=Fields.Objects['syncLastSource'];
+        if not MergeAsanaParent(Fields) then Exit(409);
         if not MergeTaskFields(True) then Exit(400);
         if UseEstimate and not MergeEstimate(Fields,Fields.Objects['syncLastSource'],Fields,True) then Exit(400);
         if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
@@ -7900,6 +7953,7 @@ begin
           'incomingDescription',Description]);
         Conflicts:=TJSONObject.Create;
         try
+          if not MergeAsanaParent(Doc) then Exit(409);
           if not MergeTaskFields(False) then Exit(400);
           if UseEstimate and not MergeEstimate(Doc,Baseline,Fields,False) then Exit(409);
           if (Review<>'') and (Review<>Snapshot.AsJSON) then Exit(409);
@@ -12234,7 +12288,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
           IfThen(Get('syncLabels',False),'true','false') + '" data-status="' +
           IfThen(Get('syncState',False),'true','false') + '" data-archive="' +
           IfThen(Get('archiveCards',False),'true','false') + '" data-create="' +
-          IfThen(Get('createCards',True),'true','false') + '" data-people="' +
+          IfThen(Get('createCards',True),'true','false') + '" data-subtasks="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),'subtasks'),'true','false') + '" data-people="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),IfThen(Get('type','')='asana','asanaPeople','repositoryPeople')),'true','false') + '" data-description="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'description'),'true','false') + '" data-estimate-source="' +
           HtmlAttr(Get('estimateSourceField','')) + '" data-estimate-field="' +
@@ -18617,7 +18672,7 @@ end;
 function RepositoryIssuePage(Db:TWLDb; const UserId,ListId,Revision,Issue:string; Page:Integer;
   Doc:TJSONObject; const Original:string; out Answer:string):Boolean;
 var Src,Credential:TJSONObject;
-    Raw,BoardId,Kind,Origin,Project,Filter,Url,Header,Token,Body:string;
+    Raw,BoardId,Kind,Origin,Project,Filter,Url,Header,Token,Body,Cursor,ParentGid:string;
     Rows:TJSONData;
     I:Integer;
 begin
@@ -18649,7 +18704,17 @@ begin
   Header:='Authorization: token '+Token;
   if Kind='asana' then
   begin
-    if (Filter<>'') or (Length(Issue)>4096) then Exit;
+    if Filter<>'' then Exit;
+    Cursor:=Issue;
+    if Page=4 then
+    begin
+      I:=Pos(':',Cursor);
+      if (I=0) or not GithubFieldSelected(Src,'subtasks') then Exit;
+      ParentGid:=Copy(Cursor,1,I-1);
+      if not AsanaGid(ParentGid) then Exit;
+      Delete(Cursor,1,I);
+    end;
+    if Length(Cursor)>4096 then Exit;
     Header:='Authorization: Bearer '+Token;
     if (Page=2) and (Pos('/',Project)=0) then Exit;
     if Pos('/',Project)>0 then SetLength(Project,Pos('/',Project)-1);
@@ -18660,11 +18725,16 @@ begin
            Url:=Url+'?opt_fields=name';
          end;
       2: Url:=Url+'/sections?limit=100&opt_fields=name';
-      3: Url:=Url+'/tasks?limit=100&opt_fields=name,completed,notes,memberships.project.gid,memberships.section.gid,start_on,start_at,due_on,due_at';
+      3,4: begin
+        if Page=4 then Url:=Origin+'/api/1.0/tasks/'+ParentGid+'/subtasks'
+        else Url:=Url+'/tasks';
+        Url:=Url+'?limit=100&opt_fields=name,completed,notes,memberships.project.gid,memberships.section.gid,start_on,start_at,due_on,due_at';
+        if GithubFieldSelected(Src,'subtasks') then Url:=Url+',parent.gid,num_subtasks';
+        if GithubFieldSelected(Src,'asanaPeople') then Url:=Url+',assignee.email';
+      end;
       else Exit;
     end;
-    if (Page=3) and GithubFieldSelected(Src,'asanaPeople') then Url:=Url+',assignee.email';
-    if Issue<>'' then Url:=Url+'&offset='+HTTPEncode(Issue);
+    if Cursor<>'' then Url:=Url+'&offset='+HTTPEncode(Cursor);
   end
   else if Kind='ticktickapi' then
   begin
@@ -18778,6 +18848,7 @@ begin
               'description': HasDescription:=True;
               'startDate','dueDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana']) then Exit;
               'dueComplete': if Config.Get('type','')<>'ticktickapi' then Exit;
+              'subtasks': if Config.Get('type','')<>'asana' then Exit;
               'asanaPeople': if Config.Get('type','')='asana' then People:=True else Exit;
               'repositoryPeople': if Config.Get('type','')='asana' then Exit else People:=True;
               'estimate': Estimate:=True;
