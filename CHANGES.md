@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Preview SGI raster attachments on cards and in Excel exports. Both uncompressed and run-length encoded images retain transparency. Damaged scanline offsets suppress the preview while leaving the original available for download. [Change](https://github.com/wekan/welite/commit/57e1bff4e1c259cb738c63bc80070ce8adfb1be9). [UI tests](https://github.com/wekan/weddy/commit/b258ed1e19f9576fdc5d0e283ea36d578b51e84d).
+
 - CSV and Excel column mapping supports assigning owners, members and assignees to existing accounts, disabled placeholders or the importer. Shared tests verify all three choices and retrying an invalid second-sheet username before either board is created. [Change](https://github.com/wekan/welite/commit/c6e0a99a86a300df332f0a07a11b4862c5d2ff1c). [UI tests](https://github.com/wekan/weddy/commit/13e8dc81362f6b0f3fbd612ebd4cacdafdbe1f74).
 
 - Selecting People in todo.txt exports writes one `wekan-assignee:` field per distinct card member or assignee. Import maps names to existing users, inactive placeholders or the importer. `@context` remains a label. [Change](https://github.com/wekan/welite/commit/146658077d4b566edf1b9822286cb334761ac8ba). [UI tests](https://github.com/wekan/weddy/commit/5752214f4aa570dda4f98ee12f40c7fe109b4314).
