@@ -3348,5 +3348,8 @@
   "billing-address": "주소",
   "billing-vat-id": "부가가치세 등록 번호",
   "billing-footer": "바닥글",
-  "board-view-shop": "쇼핑몰"
+  "board-view-shop": "쇼핑몰",
+  "billing-country": "국가 (두 글자)",
+  "billing-phone": "전화",
+  "billing-website": "웹사이트"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "じゅうしょ",
   "billing-vat-id": "とうろく ばんごう",
   "billing-footer": "フッター",
-  "board-view-shop": "ショップ"
+  "board-view-shop": "ショップ",
+  "billing-country": "くに（2もじ）",
+  "billing-phone": "でんわ",
+  "billing-website": "ウェブサイト"
 }

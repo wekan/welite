@@ -3348,5 +3348,8 @@
   "billing-address": "Cyfeiriad",
   "billing-vat-id": "Rhif TAW",
   "billing-footer": "Troedyn",
-  "board-view-shop": "Siop"
+  "board-view-shop": "Siop",
+  "billing-country": "Gwlad (dwy lythyren)",
+  "billing-phone": "Ffôn",
+  "billing-website": "Gwefan"
 }

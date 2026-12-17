@@ -3348,5 +3348,8 @@
   "billing-address": "כתובת",
   "billing-vat-id": "מספר עוסק מורשה",
   "billing-footer": "כותרת תחתונה",
-  "board-view-shop": "חנות"
+  "board-view-shop": "חנות",
+  "billing-country": "מדינה (שתי אותיות)",
+  "billing-phone": "טלפון",
+  "billing-website": "אתר אינטרנט"
 }

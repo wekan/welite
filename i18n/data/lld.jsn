@@ -3348,5 +3348,8 @@
   "billing-address": "Adressa",
   "billing-vat-id": "Numer IVA",
   "billing-footer": "Pe dla plata",
-  "board-view-shop": "Botega"
+  "board-view-shop": "Botega",
+  "billing-country": "Paisc (doi letres)",
+  "billing-phone": "Telefon",
+  "billing-website": "Sit web"
 }

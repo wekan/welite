@@ -3348,5 +3348,8 @@
   "billing-address": "पत्तो",
   "billing-vat-id": "वॅट ओळख",
   "billing-footer": "तळटीप",
-  "board-view-shop": "दुकान"
+  "board-view-shop": "दुकान",
+  "billing-country": "देश (दोन अक्षरां)",
+  "billing-phone": "फोन",
+  "billing-website": "वेबसायट"
 }

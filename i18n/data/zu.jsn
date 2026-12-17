@@ -3348,5 +3348,8 @@
   "billing-address": "Ikheli",
   "billing-vat-id": "Inombolo ye-VAT",
   "billing-footer": "Okungezansi",
-  "board-view-shop": "Isitolo"
+  "board-view-shop": "Isitolo",
+  "billing-country": "Izwe (izinhlamvu ezimbili)",
+  "billing-phone": "Ucingo",
+  "billing-website": "Iwebhusayithi"
 }

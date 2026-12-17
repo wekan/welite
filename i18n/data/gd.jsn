@@ -3348,5 +3348,8 @@
   "billing-address": "Seòladh",
   "billing-vat-id": "Àireamh CLL",
   "billing-footer": "Bann-coise",
-  "board-view-shop": "Bùth"
+  "board-view-shop": "Bùth",
+  "billing-country": "Dùthaich (dà litir)",
+  "billing-phone": "Fòn",
+  "billing-website": "Làrach-lìn"
 }

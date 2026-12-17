@@ -3348,5 +3348,8 @@
   "billing-address": "Adresă",
   "billing-vat-id": "Cod TVA",
   "billing-footer": "Subsol",
-  "board-view-shop": "Magazin"
+  "board-view-shop": "Magazin",
+  "billing-country": "Țară (două litere)",
+  "billing-phone": "Telefon",
+  "billing-website": "Site web"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "വിലാസം",
   "billing-vat-id": "വാറ്റ് ഐഡി",
   "billing-footer": "അടിക്കുറിപ്പ്",
-  "board-view-shop": "കട"
+  "board-view-shop": "കട",
+  "billing-country": "രാജ്യം (രണ്ട് അക്ഷരങ്ങൾ)",
+  "billing-phone": "ഫോൺ",
+  "billing-website": "വെബ്സൈറ്റ്"
 }

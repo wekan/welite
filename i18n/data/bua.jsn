@@ -3348,5 +3348,8 @@
   "billing-address": "Хаяг",
   "billing-vat-id": "НДС-эй дугаар",
   "billing-footer": "Доодо хэһэг",
-  "board-view-shop": "Лавка"
+  "board-view-shop": "Лавка",
+  "billing-country": "Орон (хоёр үзэг)",
+  "billing-phone": "Телефон",
+  "billing-website": "Веб сайт"
 }

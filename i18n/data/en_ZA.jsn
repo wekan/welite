@@ -3348,5 +3348,8 @@
   "billing-address": "Address",
   "billing-vat-id": "VAT ID",
   "billing-footer": "Footer",
-  "board-view-shop": "Shop"
+  "board-view-shop": "Shop",
+  "billing-country": "Country (two letters)",
+  "billing-phone": "Phone",
+  "billing-website": "Website"
 }

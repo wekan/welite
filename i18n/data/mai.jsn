@@ -3348,5 +3348,8 @@
   "billing-address": "पता",
   "billing-vat-id": "वैट संख्या",
   "billing-footer": "पादलेख",
-  "board-view-shop": "दोकान"
+  "board-view-shop": "दोकान",
+  "billing-country": "देश (दू अक्षर)",
+  "billing-phone": "फोन",
+  "billing-website": "वेबसाइट"
 }

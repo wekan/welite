@@ -3348,5 +3348,8 @@
   "billing-address": "Địa chỉ",
   "billing-vat-id": "Mã số thuế GTGT",
   "billing-footer": "Chân trang",
-  "board-view-shop": "Cửa hàng"
+  "board-view-shop": "Cửa hàng",
+  "billing-country": "Quốc gia (hai chữ cái)",
+  "billing-phone": "Điện thoại",
+  "billing-website": "Trang web"
 }

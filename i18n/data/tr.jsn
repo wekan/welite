@@ -3348,5 +3348,8 @@
   "billing-address": "Adres",
   "billing-vat-id": "KDV numarası",
   "billing-footer": "Alt bilgi",
-  "board-view-shop": "Mağaza"
+  "board-view-shop": "Mağaza",
+  "billing-country": "Ülke (iki harf)",
+  "billing-phone": "Telefon",
+  "billing-website": "Web sitesi"
 }

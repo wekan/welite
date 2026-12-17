@@ -3348,5 +3348,8 @@
   "billing-address": "Adresa",
   "billing-vat-id": "IČ DPH",
   "billing-footer": "Päta",
-  "board-view-shop": "Obchod"
+  "board-view-shop": "Obchod",
+  "billing-country": "Krajina (dve písmená)",
+  "billing-phone": "Telefón",
+  "billing-website": "Webová stránka"
 }

@@ -3371,5 +3371,8 @@
   "billing-address": "Aterese",
   "billing-vat-id": "Nomoro ya VAT",
   "billing-footer": "Botlaase ba leqephe",
-  "board-view-shop": "Lebenkele"
+  "board-view-shop": "Lebenkele",
+  "billing-country": "Naha (ditlhaku tse pedi)",
+  "billing-phone": "Mohala",
+  "billing-website": "Webosaete"
 }

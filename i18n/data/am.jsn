@@ -3348,5 +3348,8 @@
   "billing-address": "አድራሻ",
   "billing-vat-id": "የተ.እ.ታ ቁጥር",
   "billing-footer": "ግርጌ",
-  "board-view-shop": "ሱቅ"
+  "board-view-shop": "ሱቅ",
+  "billing-country": "አገር (ሁለት ፊደላት)",
+  "billing-phone": "ስልክ",
+  "billing-website": "ድር ጣቢያ"
 }

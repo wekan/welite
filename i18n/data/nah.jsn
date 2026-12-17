@@ -3348,5 +3348,8 @@
   "billing-address": "Ichan ohtli",
   "billing-vat-id": "Tlapohualli IVA",
   "billing-footer": "Tlatzintlan",
-  "board-view-shop": "Tlanamacoyan"
+  "board-view-shop": "Tlanamacoyan",
+  "billing-country": "Tlatocayotl (ome tlahcuilolli)",
+  "billing-phone": "Teponaztli",
+  "billing-website": "Página web"
 }

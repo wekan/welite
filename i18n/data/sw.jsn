@@ -3348,5 +3348,8 @@
   "billing-address": "Anwani",
   "billing-vat-id": "Nambari ya VAT",
   "billing-footer": "Sehemu ya chini",
-  "board-view-shop": "Duka"
+  "board-view-shop": "Duka",
+  "billing-country": "Nchi (herufi mbili)",
+  "billing-phone": "Simu",
+  "billing-website": "Tovuti"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "អាសយដ្ឋាន",
   "billing-vat-id": "លេខ អតប",
   "billing-footer": "បាតកថា",
-  "board-view-shop": "ហាង"
+  "board-view-shop": "ហាង",
+  "billing-country": "ប្រទេស (អក្សរពីរ)",
+  "billing-phone": "ទូរសព្ទ",
+  "billing-website": "គេហទំព័រ"
 }

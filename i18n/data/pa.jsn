@@ -3348,5 +3348,8 @@
   "billing-address": "ਪਤਾ",
   "billing-vat-id": "ਵੈਟ ਨੰਬਰ",
   "billing-footer": "ਫੁੱਟਰ",
-  "board-view-shop": "ਦੁਕਾਨ"
+  "board-view-shop": "ਦੁਕਾਨ",
+  "billing-country": "ਦੇਸ਼ (ਦੋ ਅੱਖਰ)",
+  "billing-phone": "ਫ਼ੋਨ",
+  "billing-website": "ਵੈੱਬਸਾਈਟ"
 }

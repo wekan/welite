@@ -3348,5 +3348,8 @@
   "billing-address": "მისამართი",
   "billing-vat-id": "დღგ-ს გადამხდელის ნომერი",
   "billing-footer": "ქვედა კოლონტიტული",
-  "board-view-shop": "მაღაზია"
+  "board-view-shop": "მაღაზია",
+  "billing-country": "ქვეყანა (ორი ასო)",
+  "billing-phone": "ტელეფონი",
+  "billing-website": "ვებსაიტი"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Aadress",
   "billing-vat-id": "KMKR number",
   "billing-footer": "Jalus",
-  "board-view-shop": "Pood"
+  "board-view-shop": "Pood",
+  "billing-country": "Riik (kaks tähte)",
+  "billing-phone": "Telefon",
+  "billing-website": "Veebileht"
 }

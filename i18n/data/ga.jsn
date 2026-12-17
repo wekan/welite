@@ -3348,5 +3348,8 @@
   "billing-address": "Seoladh",
   "billing-vat-id": "Uimhir CBL",
   "billing-footer": "Buntásc",
-  "board-view-shop": "Siopa"
+  "board-view-shop": "Siopa",
+  "billing-country": "Tír (dhá litir)",
+  "billing-phone": "Fón",
+  "billing-website": "Suíomh gréasáin"
 }

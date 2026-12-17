@@ -3348,5 +3348,8 @@
   "billing-address": "Adresas",
   "billing-vat-id": "PVM mokėtojo kodas",
   "billing-footer": "Poraštė",
-  "board-view-shop": "Parduotuvė"
+  "board-view-shop": "Parduotuvė",
+  "billing-country": "Šalis (dvi raidės)",
+  "billing-phone": "Telefonas",
+  "billing-website": "Svetainė"
 }

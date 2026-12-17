@@ -3348,5 +3348,8 @@
   "billing-address": "Adresã",
   "billing-vat-id": "Numir TVA",
   "billing-footer": "Partea di nghios",
-  "board-view-shop": "Dugheani"
+  "board-view-shop": "Dugheani",
+  "billing-country": "Vãsilie (dauã grãmati)",
+  "billing-phone": "Telefon",
+  "billing-website": "Site web"
 }

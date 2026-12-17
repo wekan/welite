@@ -3348,5 +3348,8 @@
   "billing-address": "ᏗᏁᎸᎢ",
   "billing-vat-id": "ᎠᏩᎯᏍᏗ ᏗᎫᏴᏗ ᏗᏎᏍᏗ",
   "billing-footer": "ᎡᎳᏗ ᏗᎪᏪᎵ",
-  "board-view-shop": "ᎠᏩᏒᏗᏱ"
+  "board-view-shop": "ᎠᏩᏒᏗᏱ",
+  "billing-country": "ᎦᏙᎯ (ᏔᎵ ᏗᎪᏪᎶᏗ)",
+  "billing-phone": "ᏗᎦᏬᏂᏍᏗ",
+  "billing-website": "ᎤᎵᏍᏓᏴᏗ"
 }

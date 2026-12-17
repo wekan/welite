@@ -3348,5 +3348,8 @@
   "billing-address": "地址",
   "billing-vat-id": "增值税号",
   "billing-footer": "页脚",
-  "board-view-shop": "商店"
+  "board-view-shop": "商店",
+  "billing-country": "国家（两个字母）",
+  "billing-phone": "电话",
+  "billing-website": "网站"
 }

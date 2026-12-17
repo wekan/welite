@@ -3348,5 +3348,8 @@
   "billing-address": "ኣድራሻ",
   "billing-vat-id": "ቁጽሪ ግብሪ ተወሳኺ ዋጋ",
   "billing-footer": "ታሕተዋይ ክፋል",
-  "board-view-shop": "ድኳን"
+  "board-view-shop": "ድኳን",
+  "billing-country": "ሃገር (ክልተ ፊደላት)",
+  "billing-phone": "ተሌፎን",
+  "billing-website": "መርበብ ሓበሬታ"
 }

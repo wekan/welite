@@ -3348,5 +3348,8 @@
   "billing-address": "ঠিকনা",
   "billing-vat-id": "মূল্য সংযোজিত কৰ নম্বৰ",
   "billing-footer": "পাদটীকা",
-  "board-view-shop": "দোকান"
+  "board-view-shop": "দোকান",
+  "billing-country": "দেশ (দুটা আখৰ)",
+  "billing-phone": "ফোন",
+  "billing-website": "ৱেবছাইট"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Adres",
   "billing-vat-id": "VAT namba",
   "billing-footer": "Daon pej",
-  "board-view-shop": "Stoa"
+  "board-view-shop": "Stoa",
+  "billing-country": "Kantri (tu leta)",
+  "billing-phone": "Fon",
+  "billing-website": "Websaet"
 }

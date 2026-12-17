@@ -3348,5 +3348,8 @@
   "billing-address": "Суроға",
   "billing-vat-id": "Рақами ААИ",
   "billing-footer": "Поёнварақ",
-  "board-view-shop": "Мағоза"
+  "board-view-shop": "Мағоза",
+  "billing-country": "Кишвар (ду ҳарф)",
+  "billing-phone": "Телефон",
+  "billing-website": "Вебсайт"
 }

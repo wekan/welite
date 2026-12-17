@@ -3348,5 +3348,8 @@
   "billing-address": "Alamat",
   "billing-vat-id": "Nomor PPN",
   "billing-footer": "Bagian yub",
-  "board-view-shop": "Keude"
+  "board-view-shop": "Keude",
+  "billing-country": "Nanggroe (dua haraih)",
+  "billing-phone": "Telepon",
+  "billing-website": "Situs web"
 }

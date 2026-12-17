@@ -3348,5 +3348,8 @@
   "billing-address": "Salgy",
   "billing-vat-id": "GBS belgisi",
   "billing-footer": "Aşaky bölüm",
-  "board-view-shop": "Dükan"
+  "board-view-shop": "Dükan",
+  "billing-country": "Ýurt (iki harp)",
+  "billing-phone": "Telefon",
+  "billing-website": "Web sahypa"
 }

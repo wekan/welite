@@ -3348,5 +3348,8 @@
   "billing-address": "Adresa",
   "billing-vat-id": "Numer VAT",
   "billing-footer": "Stopka",
-  "board-view-shop": "Krom"
+  "board-view-shop": "Krom",
+  "billing-country": "Krôj (dwie lëterë)",
+  "billing-phone": "Telefón",
+  "billing-website": "Starna internetowô"
 }

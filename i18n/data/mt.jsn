@@ -3348,5 +3348,8 @@
   "billing-address": "Indirizz",
   "billing-vat-id": "Numru tal-VAT",
   "billing-footer": "Qiegħ il-paġna",
-  "board-view-shop": "Ħanut"
+  "board-view-shop": "Ħanut",
+  "billing-country": "Pajjiż (żewġ ittri)",
+  "billing-phone": "Telefon",
+  "billing-website": "Sit web"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Trigva",
   "billing-vat-id": "Niver TAV",
   "billing-footer": "Goles",
-  "board-view-shop": "Gwerthji"
+  "board-view-shop": "Gwerthji",
+  "billing-country": "Pow (diw lytherenn)",
+  "billing-phone": "Pellgowser",
+  "billing-website": "Gwiasva"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Àdírẹ́sì",
   "billing-vat-id": "Nọmba VAT",
   "billing-footer": "Ìsàlẹ̀ ojú-ewé",
-  "board-view-shop": "Ṣọ́ọ̀bù"
+  "board-view-shop": "Ṣọ́ọ̀bù",
+  "billing-country": "Orílẹ̀-èdè (lẹ́tà méjì)",
+  "billing-phone": "Fóònù",
+  "billing-website": "Ojú òpó wẹ́ẹ̀bù"
 }

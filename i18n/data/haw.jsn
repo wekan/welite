@@ -3371,5 +3371,8 @@
   "billing-address": "Wahi noho",
   "billing-vat-id": "Helu VAT",
   "billing-footer": "Hope ʻaoʻao",
-  "board-view-shop": "Hale kūʻai"
+  "board-view-shop": "Hale kūʻai",
+  "billing-country": "ʻĀina (ʻelua hua palapala)",
+  "billing-phone": "Kelepona",
+  "billing-website": "Pūnaewele"
 }

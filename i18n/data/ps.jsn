@@ -3348,5 +3348,8 @@
   "billing-address": "پته",
   "billing-vat-id": "د مالیې شمېره",
   "billing-footer": "لاندنۍ برخه",
-  "board-view-shop": "هټۍ"
+  "board-view-shop": "هټۍ",
+  "billing-country": "هېواد (دوه توري)",
+  "billing-phone": "تلیفون",
+  "billing-website": "وېبپاڼه"
 }

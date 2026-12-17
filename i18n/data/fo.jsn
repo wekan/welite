@@ -3348,5 +3348,8 @@
   "billing-address": "Bústaður",
   "billing-vat-id": "MVG-nummar",
   "billing-footer": "Fótur",
-  "board-view-shop": "Handil"
+  "board-view-shop": "Handil",
+  "billing-country": "Land (tveir bókstavir)",
+  "billing-phone": "Telefon",
+  "billing-website": "Heimasíða"
 }

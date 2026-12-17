@@ -3348,5 +3348,8 @@
   "billing-address": "Wāhitau",
   "billing-vat-id": "Tau tāke hokohoko",
   "billing-footer": "Hiku whārangi",
-  "board-view-shop": "Toa"
+  "board-view-shop": "Toa",
+  "billing-country": "Whenua (kia rua ngā pū)",
+  "billing-phone": "Waea",
+  "billing-website": "Paetukutuku"
 }

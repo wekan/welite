@@ -3348,5 +3348,8 @@
   "billing-address": "Adrès",
   "billing-vat-id": "Número di IVA",
   "billing-footer": "Pia di página",
-  "board-view-shop": "Tienda"
+  "board-view-shop": "Tienda",
+  "billing-country": "Pais (dos lèter)",
+  "billing-phone": "Telefòn",
+  "billing-website": "Wèpsait"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "منزیل",
   "billing-vat-id": "قۉشیلگن قیمت سالیغی رقمی",
   "billing-footer": "پستکی قسم",
-  "board-view-shop": "دۉکان"
+  "board-view-shop": "دۉکان",
+  "billing-country": "مملکت (ایککی حرف)",
+  "billing-phone": "تېلېفون",
+  "billing-website": "وېب-سایت"
 }

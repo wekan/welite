@@ -3348,5 +3348,8 @@
   "billing-address": "Tuʻasila",
   "billing-vat-id": "Fika VAT",
   "billing-footer": "Konga ʻi lalo",
-  "board-view-shop": "Falekoloa"
+  "board-view-shop": "Falekoloa",
+  "billing-country": "Fonua (mataʻitohi ʻe ua)",
+  "billing-phone": "Telefoni",
+  "billing-website": "Uepisaiti"
 }

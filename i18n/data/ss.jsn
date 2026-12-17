@@ -3348,5 +3348,8 @@
   "billing-address": "Likheli",
   "billing-vat-id": "Inombolo ye-VAT",
   "billing-footer": "Ekugcineni kwelikhasi",
-  "board-view-shop": "Sitolo"
+  "board-view-shop": "Sitolo",
+  "billing-country": "Live (tinhlavu letimbili)",
+  "billing-phone": "Lucingo",
+  "billing-website": "Iwebhusayithi"
 }

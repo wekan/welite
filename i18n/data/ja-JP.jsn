@@ -3348,5 +3348,8 @@
   "billing-address": "住所",
   "billing-vat-id": "適格請求書発行事業者登録番号",
   "billing-footer": "フッター",
-  "board-view-shop": "ショップ"
+  "board-view-shop": "ショップ",
+  "billing-country": "国（2文字）",
+  "billing-phone": "電話",
+  "billing-website": "ウェブサイト"
 }

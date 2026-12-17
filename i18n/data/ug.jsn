@@ -3348,5 +3348,8 @@
   "billing-address": "ئادرېس",
   "billing-vat-id": "قوشۇلما قىممەت بېجى نومۇرى",
   "billing-footer": "بەت ئاستى",
-  "board-view-shop": "دۇكان"
+  "board-view-shop": "دۇكان",
+  "billing-country": "دۆلەت (ئىككى ھەرپ)",
+  "billing-phone": "تېلېفون",
+  "billing-website": "تور بېكەت"
 }

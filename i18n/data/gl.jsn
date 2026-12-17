@@ -3348,5 +3348,8 @@
   "billing-address": "Enderezo",
   "billing-vat-id": "NIF-IVE",
   "billing-footer": "Pé de páxina",
-  "board-view-shop": "Tenda"
+  "board-view-shop": "Tenda",
+  "billing-country": "País (dúas letras)",
+  "billing-phone": "Teléfono",
+  "billing-website": "Sitio web"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Tirahan",
   "billing-vat-id": "Numero ng VAT",
   "billing-footer": "Talababa",
-  "board-view-shop": "Tindahan"
+  "board-view-shop": "Tindahan",
+  "billing-country": "Bansa (dalawang titik)",
+  "billing-phone": "Telepono",
+  "billing-website": "Websayt"
 }

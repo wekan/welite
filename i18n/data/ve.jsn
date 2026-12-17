@@ -3348,5 +3348,8 @@
   "billing-address": "Ḓiresi",
   "billing-vat-id": "Nomboro ya VAT",
   "billing-footer": "Tshipiḓa tsha fhasi",
-  "board-view-shop": "Vhengele"
+  "board-view-shop": "Vhengele",
+  "billing-country": "Shango (maḽeḓere mavhili)",
+  "billing-phone": "Luṱingo",
+  "billing-website": "Webusaithi"
 }

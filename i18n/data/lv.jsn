@@ -3348,5 +3348,8 @@
   "billing-address": "Adrese",
   "billing-vat-id": "PVN numurs",
   "billing-footer": "Kājene",
-  "board-view-shop": "Veikals"
+  "board-view-shop": "Veikals",
+  "billing-country": "Valsts (divi burti)",
+  "billing-phone": "Tālrunis",
+  "billing-website": "Tīmekļa vietne"
 }

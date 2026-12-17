@@ -3348,5 +3348,8 @@
   "billing-address": "Indirizzo",
   "billing-vat-id": "Partita IVA",
   "billing-footer": "Piè 'e paggena",
-  "board-view-shop": "Puteca"
+  "board-view-shop": "Puteca",
+  "billing-country": "Paese (doje lettere)",
+  "billing-phone": "Telefono",
+  "billing-website": "Sito web"
 }

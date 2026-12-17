@@ -3348,5 +3348,8 @@
   "billing-address": "Indirizzu",
   "billing-vat-id": "Numeru IVA",
   "billing-footer": "Pede di pagina",
-  "board-view-shop": "Buttega"
+  "board-view-shop": "Buttega",
+  "billing-country": "Paese (duie lettere)",
+  "billing-phone": "Telefonu",
+  "billing-website": "Situ web"
 }

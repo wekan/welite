@@ -3348,5 +3348,8 @@
   "billing-address": "Հասցե",
   "billing-vat-id": "ԱԱՀ ՀՎՀՀ",
   "billing-footer": "Էջատակ",
-  "board-view-shop": "Խանութ"
+  "board-view-shop": "Խանութ",
+  "billing-country": "Երկիր (երկու տառ)",
+  "billing-phone": "Հեռախոս",
+  "billing-website": "Կայք"
 }

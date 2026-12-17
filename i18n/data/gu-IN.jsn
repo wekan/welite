@@ -3348,5 +3348,8 @@
   "billing-address": "સરનામું",
   "billing-vat-id": "વેટ નંબર",
   "billing-footer": "ફૂટર",
-  "board-view-shop": "દુકાન"
+  "board-view-shop": "દુકાન",
+  "billing-country": "દેશ (બે અક્ષર)",
+  "billing-phone": "ફોન",
+  "billing-website": "વેબસાઇટ"
 }

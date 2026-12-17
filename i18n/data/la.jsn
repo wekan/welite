@@ -3348,5 +3348,8 @@
   "billing-address": "Inscriptio",
   "billing-vat-id": "Numerus vectigalis",
   "billing-footer": "Pes paginae",
-  "board-view-shop": "Taberna"
+  "board-view-shop": "Taberna",
+  "billing-country": "Terra (duae litterae)",
+  "billing-phone": "Telephonum",
+  "billing-website": "Situs interretialis"
 }

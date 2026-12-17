@@ -3335,5 +3335,8 @@
   "billing-address": "చిరునామా",
   "billing-vat-id": "VAT సంఖ్య",
   "billing-footer": "అడుగు భాగం",
-  "board-view-shop": "దుకాణం"
+  "board-view-shop": "దుకాణం",
+  "billing-country": "దేశం (రెండు అక్షరాలు)",
+  "billing-phone": "ఫోన్",
+  "billing-website": "వెబ్‌సైట్"
 }

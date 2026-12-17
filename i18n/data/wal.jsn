@@ -3348,5 +3348,8 @@
   "billing-address": "Teessuwaa",
   "billing-vat-id": "VAT qaraxaa qoodaa",
   "billing-footer": "Garssa xuufiyaa",
-  "board-view-shop": "Suuqiya"
+  "board-view-shop": "Suuqiya",
+  "billing-country": "Biittaa (pidalaa naa'u)",
+  "billing-phone": "Silkkiyaa",
+  "billing-website": "Websaytiyaa"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Adilesi",
   "billing-vat-id": "Nambala ya VAT",
   "billing-footer": "Pansi pa tsamba",
-  "board-view-shop": "Sitolo"
+  "board-view-shop": "Sitolo",
+  "billing-country": "Dziko (zilembo ziwiri)",
+  "billing-phone": "Foni",
+  "billing-website": "Webusayiti"
 }

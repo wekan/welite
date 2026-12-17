@@ -3348,5 +3348,8 @@
   "billing-address": "אַדרעס",
   "billing-vat-id": "מערווערט־שטייַער־נומער",
   "billing-footer": "פֿוסנאָטע",
-  "board-view-shop": "קראָם"
+  "board-view-shop": "קראָם",
+  "billing-country": "לאַנד (צוויי אותיות)",
+  "billing-phone": "טעלעפֿאָן",
+  "billing-website": "וועבזייַטל"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Navnîşan",
   "billing-vat-id": "Nasnameya KDV",
   "billing-footer": "Binê rûpelê",
-  "board-view-shop": "Firotgeh"
+  "board-view-shop": "Firotgeh",
+  "billing-country": "Welat (du tîp)",
+  "billing-phone": "Telefon",
+  "billing-website": "Malper"
 }

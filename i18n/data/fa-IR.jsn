@@ -3348,5 +3348,8 @@
   "billing-address": "نشانی",
   "billing-vat-id": "شناسه مالیاتی",
   "billing-footer": "پانویس",
-  "board-view-shop": "فروشگاه"
+  "board-view-shop": "فروشگاه",
+  "billing-country": "کشور (دو حرف)",
+  "billing-phone": "تلفن",
+  "billing-website": "وب‌سایت"
 }

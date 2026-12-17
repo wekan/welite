@@ -3348,5 +3348,8 @@
   "billing-address": "پتو",
   "billing-vat-id": "VAT نمبر",
   "billing-footer": "فوٽر",
-  "board-view-shop": "دڪان"
+  "board-view-shop": "دڪان",
+  "billing-country": "ملڪ (ٻه اکر)",
+  "billing-phone": "فون",
+  "billing-website": "ويب سائيٽ"
 }

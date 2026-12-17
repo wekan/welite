@@ -3348,5 +3348,8 @@
   "billing-address": "Adres",
   "billing-vat-id": "Numer VAT (NIP)",
   "billing-footer": "Stopka",
-  "board-view-shop": "Sklep"
+  "board-view-shop": "Sklep",
+  "billing-country": "Kraj (dwie litery)",
+  "billing-phone": "Telefon",
+  "billing-website": "Strona internetowa"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Adres",
   "billing-vat-id": "Namba bilong VAT",
   "billing-footer": "Hap long as",
-  "board-view-shop": "Stoa"
+  "board-view-shop": "Stoa",
+  "billing-country": "Kantri (tupela leta)",
+  "billing-phone": "Telefon",
+  "billing-website": "Websait"
 }

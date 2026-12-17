@@ -3348,5 +3348,8 @@
   "billing-address": "Adresa",
   "billing-vat-id": "DIČ",
   "billing-footer": "Zápatí",
-  "board-view-shop": "Obchod"
+  "board-view-shop": "Obchod",
+  "billing-country": "Země (dvě písmena)",
+  "billing-phone": "Telefon",
+  "billing-website": "Webové stránky"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Адрес",
   "billing-vat-id": "НДС номерӗ",
   "billing-footer": "Аялти ҫыру",
-  "board-view-shop": "Лавкка"
+  "board-view-shop": "Лавкка",
+  "billing-country": "Ҫӗршыв (икӗ саспалли)",
+  "billing-phone": "Телефон",
+  "billing-website": "Сайт"
 }

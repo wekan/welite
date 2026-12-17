@@ -3348,5 +3348,8 @@
   "billing-address": "Utjawi",
   "billing-vat-id": "IVA jakhu",
   "billing-footer": "Manqha qillqa",
-  "board-view-shop": "Aljañ uta"
+  "board-view-shop": "Aljañ uta",
+  "billing-country": "Suyu (pä qillqa)",
+  "billing-phone": "Telefono",
+  "billing-website": "Web utjawi"
 }

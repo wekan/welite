@@ -3348,5 +3348,8 @@
   "billing-address": "Ünvan",
   "billing-vat-id": "ƏDV nömrəsi",
   "billing-footer": "Altlıq",
-  "board-view-shop": "Mağaza"
+  "board-view-shop": "Mağaza",
+  "billing-country": "Ölkə (iki hərf)",
+  "billing-phone": "Telefon",
+  "billing-website": "Veb sayt"
 }

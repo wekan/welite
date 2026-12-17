@@ -3348,5 +3348,8 @@
   "billing-address": "Cinwaan",
   "billing-vat-id": "Lambarka VAT",
   "billing-footer": "Cagta bogga",
-  "board-view-shop": "Dukaan"
+  "board-view-shop": "Dukaan",
+  "billing-country": "Dal (laba xaraf)",
+  "billing-phone": "Telefoon",
+  "billing-website": "Bogga internetka"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Adresse",
   "billing-vat-id": "MVA-nummer",
   "billing-footer": "Bunntekst",
-  "board-view-shop": "Butikk"
+  "board-view-shop": "Butikk",
+  "billing-country": "Land (to bokstaver)",
+  "billing-phone": "Telefon",
+  "billing-website": "Nettsted"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Adrès",
   "billing-vat-id": "Nimewo TVA",
   "billing-footer": "Pye paj",
-  "board-view-shop": "Boutik"
+  "board-view-shop": "Boutik",
+  "billing-country": "Peyi (de lèt)",
+  "billing-phone": "Telefòn",
+  "billing-website": "Sit entènèt"
 }

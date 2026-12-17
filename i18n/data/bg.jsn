@@ -3348,5 +3348,8 @@
   "billing-address": "Адрес",
   "billing-vat-id": "ДДС номер",
   "billing-footer": "Долен колонтитул",
-  "board-view-shop": "Магазин"
+  "board-view-shop": "Магазин",
+  "billing-country": "Държава (две букви)",
+  "billing-phone": "Телефон",
+  "billing-website": "Уебсайт"
 }

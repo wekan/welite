@@ -3348,5 +3348,8 @@
   "billing-address": "Chomlec'h",
   "billing-vat-id": "Niverenn TGO",
   "billing-footer": "Traoñ ar bajenn",
-  "board-view-shop": "Stal"
+  "board-view-shop": "Stal",
+  "billing-country": "Bro (div lizherenn)",
+  "billing-phone": "Pellgomz",
+  "billing-website": "Lec'hienn"
 }

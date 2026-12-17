@@ -3348,5 +3348,8 @@
   "billing-address": "Aderese",
   "billing-vat-id": "Nomero ya TVA",
   "billing-footer": "Hasi y'urupapuro",
-  "board-view-shop": "Iduka"
+  "board-view-shop": "Iduka",
+  "billing-country": "Igihugu (indome zibiri)",
+  "billing-phone": "Terefone",
+  "billing-website": "Urubuga"
 }

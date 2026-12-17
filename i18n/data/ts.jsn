@@ -3348,5 +3348,8 @@
   "billing-address": "Adirese",
   "billing-vat-id": "Nomboro ya VAT",
   "billing-footer": "Xiphemu xa le hansi",
-  "board-view-shop": "Xitolo"
+  "board-view-shop": "Xitolo",
+  "billing-country": "Tiko (maletere mambirhi)",
+  "billing-phone": "Riqingho",
+  "billing-website": "Websayiti"
 }

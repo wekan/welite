@@ -3348,5 +3348,8 @@
   "billing-address": "Sigiyɔrɔ",
   "billing-vat-id": "TVA nimɔrɔ",
   "billing-footer": "Duguma sɛbɛn",
-  "board-view-shop": "Butiki"
+  "board-view-shop": "Butiki",
+  "billing-country": "Jamana (sɛbɛnni fila)",
+  "billing-phone": "Telefɔni",
+  "billing-website": "Ɛntɛrinɛti yɔrɔ"
 }

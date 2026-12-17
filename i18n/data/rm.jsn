@@ -3348,5 +3348,8 @@
   "billing-address": "Adressa",
   "billing-vat-id": "Numer TPV",
   "billing-footer": "Pe da pagina",
-  "board-view-shop": "Butia"
+  "board-view-shop": "Butia",
+  "billing-country": "Pajais (duas letras)",
+  "billing-phone": "Telefon",
+  "billing-website": "Pagina d'internet"
 }

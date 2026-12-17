@@ -3348,5 +3348,8 @@
   "billing-address": "پتہٕ",
   "billing-vat-id": "VAT شناخت",
   "billing-footer": "فُٹَر",
-  "board-view-shop": "دُکان"
+  "board-view-shop": "دُکان",
+  "billing-country": "مُلک (زٕ حرف)",
+  "billing-phone": "فون",
+  "billing-website": "ویب سائٹ"
 }

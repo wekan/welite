@@ -3348,5 +3348,8 @@
   "billing-address": "Adiresy",
   "billing-vat-id": "Laharana TVA",
   "billing-footer": "Fanamarihana ambany",
-  "board-view-shop": "Fivarotana"
+  "board-view-shop": "Fivarotana",
+  "billing-country": "Firenena (litera roa)",
+  "billing-phone": "Telefaona",
+  "billing-website": "Tranonkala"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Adrees",
   "billing-vat-id": "Nimerou TVA",
   "billing-footer": "Suufu xët",
-  "board-view-shop": "Bitig"
+  "board-view-shop": "Bitig",
+  "billing-country": "Réew (ñaari araf)",
+  "billing-phone": "Telefon",
+  "billing-website": "Situ web"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Adreso",
   "billing-vat-id": "AVI-numero",
   "billing-footer": "Piedlinio",
-  "board-view-shop": "Butiko"
+  "board-view-shop": "Butiko",
+  "billing-country": "Lando (du literoj)",
+  "billing-phone": "Telefono",
+  "billing-website": "Retejo"
 }

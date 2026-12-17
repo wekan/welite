@@ -3348,5 +3348,8 @@
   "billing-address": "Helbidea",
   "billing-vat-id": "BEZ IFZ",
   "billing-footer": "Orri-oina",
-  "board-view-shop": "Denda"
+  "board-view-shop": "Denda",
+  "billing-country": "Herrialdea (bi letra)",
+  "billing-phone": "Telefonoa",
+  "billing-website": "Webgunea"
 }

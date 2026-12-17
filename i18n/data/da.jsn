@@ -3348,5 +3348,8 @@
   "billing-address": "Adresse",
   "billing-vat-id": "Momsnummer",
   "billing-footer": "Sidefod",
-  "board-view-shop": "Butik"
+  "board-view-shop": "Butik",
+  "billing-country": "Land (to bogstaver)",
+  "billing-phone": "Telefon",
+  "billing-website": "Hjemmeside"
 }

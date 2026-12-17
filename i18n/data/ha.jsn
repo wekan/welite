@@ -3348,5 +3348,8 @@
   "billing-address": "Adireshi",
   "billing-vat-id": "Lambar VAT",
   "billing-footer": "Ƙasan shafi",
-  "board-view-shop": "Shago"
+  "board-view-shop": "Shago",
+  "billing-country": "Ƙasa (haruffa biyu)",
+  "billing-phone": "Waya",
+  "billing-website": "Shafin yanar gizo"
 }

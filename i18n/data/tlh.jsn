@@ -3348,5 +3348,8 @@
   "billing-address": "Daq",
   "billing-vat-id": "wo' Huch mI'",
   "billing-footer": "bIng tlhegh",
-  "board-view-shop": "Suq Daq"
+  "board-view-shop": "Suq Daq",
+  "billing-country": "Sep (cha' ngutlh)",
+  "billing-phone": "ghogh HablI'",
+  "billing-website": "Internet Daq"
 }

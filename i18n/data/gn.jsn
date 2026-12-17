@@ -3348,5 +3348,8 @@
   "billing-address": "Tendaguapy",
   "billing-vat-id": "IVA papapy",
   "billing-footer": "Kuatia py",
-  "board-view-shop": "Ñemuha"
+  "board-view-shop": "Ñemuha",
+  "billing-country": "Tetã (mokõi tai)",
+  "billing-phone": "Pumbyry",
+  "billing-website": "Ñanduti renda"
 }

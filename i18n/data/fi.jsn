@@ -3348,5 +3348,8 @@
   "billing-address": "Osoite",
   "billing-vat-id": "ALV-numero",
   "billing-footer": "Alatunniste",
-  "board-view-shop": "Kauppa"
+  "board-view-shop": "Kauppa",
+  "billing-country": "Maa (kaksi kirjainta)",
+  "billing-phone": "Puhelin",
+  "billing-website": "Verkkosivusto"
 }

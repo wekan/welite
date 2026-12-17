@@ -3348,5 +3348,8 @@
   "billing-address": "Direición",
   "billing-vat-id": "NIF-IVE",
   "billing-footer": "Pie de páxina",
-  "board-view-shop": "Tienda"
+  "board-view-shop": "Tienda",
+  "billing-country": "País (dos lletres)",
+  "billing-phone": "Teléfonu",
+  "billing-website": "Sitiu web"
 }

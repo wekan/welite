@@ -3348,5 +3348,8 @@
   "billing-address": "Idilesi",
   "billing-vat-id": "Inombolo ye-VAT",
   "billing-footer": "Umbhalo osezantsi",
-  "board-view-shop": "Ivenkile"
+  "board-view-shop": "Ivenkile",
+  "billing-country": "Ilizwe (oonobumba ababini)",
+  "billing-phone": "Umnxeba",
+  "billing-website": "Iwebhusayithi"
 }

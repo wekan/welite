@@ -22663,9 +22663,9 @@ end;
 
 function ServeShopIssuer(Request: TRequest; Response: TResponse): Boolean;
 const
-  Fields: array[0..4] of string = ('billingIssuerName','billingIssuerBusinessID','billingIssuerVATID','billingIssuerAddress','billingFooter');
-  Keys: array[0..4] of string = ('billing-issuer-name','billing-business-id','billing-vat-id','billing-address','billing-footer');
-  Limits: array[0..4] of Integer = (200,50,100,500,1000);
+  Fields: array[0..8] of string = ('billingIssuerName','billingIssuerCountry','billingIssuerEmail','billingIssuerPhone','billingIssuerWebsite','billingIssuerBusinessID','billingIssuerVATID','billingIssuerAddress','billingFooter');
+  Keys: array[0..8] of string = ('billing-issuer-name','billing-country','email','billing-phone','billing-website','billing-business-id','billing-vat-id','billing-address','billing-footer');
+  Limits: array[0..8] of Integer = (200,2,200,50,200,50,100,500,1000);
 var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWLLanguage;
     Permission,Sql,Value,Body,Title,Back,Attrs:string; Rows:TWLRows; I,J:Integer; Wide:UnicodeString;
 begin
@@ -22688,10 +22688,16 @@ begin
       Value:=Request.ContentFields.Values[Fields[I]];
       if Pos(#0,Value)>0 then begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
       Value:=Trim(StringReplace(Value,#13#10,#10,[rfReplaceAll]));
+      if (Fields[I]='billingIssuerCountry') and (Value<>'') then
+      begin
+        Value:=UpperCase(Value);
+        if (Length(Value)<>2) or not (Value[1] in ['A'..'Z']) or not (Value[2] in ['A'..'Z']) then
+        begin SendJsonAnswer(Response,400,'{"error":"invalid-country"}'); Exit; end;
+      end;
       Wide:=UTF8Decode(Value);
       if Length(Wide)>Limits[I] then begin SendJsonAnswer(Response,400,'{"error":"invalid-length"}'); Exit; end;
       for J:=1 to Length(Wide) do
-        if (Ord(Wide[J]) in [0..31,127..159]) and not ((I>=3) and (Wide[J]=#10)) then
+        if (Ord(Wide[J]) in [0..31,127..159]) and not ((I>=High(Fields)-1) and (Wide[J]=#10)) then
         begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
       Sql:=Sql+','+QuotedStr('$.shopSettings.'+Fields[I])+','+QuotedStr(Value);
     end;
@@ -22718,7 +22724,7 @@ begin
     begin
       Attrs:=' name="'+Fields[I]+'" maxlength="'+IntToStr(Limits[I])+'"';
       Body:=Body+'<p><label>'+E(Words.Text(Keys[I],Keys[I]));
-      if I>=3 then Body:=Body+'<textarea'+Attrs+' rows="3">'+E(Rows[0][I+1])+'</textarea>'
+      if I>=High(Fields)-1 then Body:=Body+'<textarea'+Attrs+' rows="3">'+E(Rows[0][I+1])+'</textarea>'
       else Body:=Body+'<input type="text"'+Attrs+' value="'+HtmlAttr(Rows[0][I+1])+'">';
       Body:=Body+'</label></p>';
     end;

@@ -3348,5 +3348,8 @@
   "billing-address": "Хаяг",
   "billing-vat-id": "НӨАТ-ын дугаар",
   "billing-footer": "Хөл хэсэг",
-  "board-view-shop": "Дэлгүүр"
+  "board-view-shop": "Дэлгүүр",
+  "billing-country": "Улс (хоёр үсэг)",
+  "billing-phone": "Утас",
+  "billing-website": "Вэбсайт"
 }

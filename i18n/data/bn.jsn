@@ -3348,5 +3348,8 @@
   "billing-address": "ঠিকানা",
   "billing-vat-id": "ভ্যাট নিবন্ধন নম্বর",
   "billing-footer": "ফুটার",
-  "board-view-shop": "দোকান"
+  "board-view-shop": "দোকান",
+  "billing-country": "দেশ (দুই অক্ষর)",
+  "billing-phone": "ফোন",
+  "billing-website": "ওয়েবসাইট"
 }

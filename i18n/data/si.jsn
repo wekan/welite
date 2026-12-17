@@ -3348,5 +3348,8 @@
   "billing-address": "ලිපිනය",
   "billing-vat-id": "VAT අංකය",
   "billing-footer": "පාදකය",
-  "board-view-shop": "වෙළඳසැල"
+  "board-view-shop": "වෙළඳසැල",
+  "billing-country": "රට (අකුරු දෙකක්)",
+  "billing-phone": "දුරකථනය",
+  "billing-website": "වෙබ් අඩවිය"
 }

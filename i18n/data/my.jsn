@@ -3348,5 +3348,8 @@
   "billing-address": "လိပ်စာ",
   "billing-vat-id": "အခွန်မှတ်ပုံတင်အမှတ်",
   "billing-footer": "အောက်ခြေစာ",
-  "board-view-shop": "ဆိုင်"
+  "board-view-shop": "ဆိုင်",
+  "billing-country": "နိုင်ငံ (စာလုံးနှစ်လုံး)",
+  "billing-phone": "ဖုန်း",
+  "billing-website": "ဝဘ်ဆိုက်"
 }

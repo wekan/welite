@@ -3348,5 +3348,8 @@
   "billing-address": "Adresa",
   "billing-vat-id": "DPH-ID",
   "billing-footer": "Nóžka",
-  "board-view-shop": "Wobchod"
+  "board-view-shop": "Wobchod",
+  "billing-country": "Kraj (dwaj pismikaj)",
+  "billing-phone": "Telefon",
+  "billing-website": "Websydło"
 }

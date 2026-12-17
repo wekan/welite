@@ -3348,5 +3348,8 @@
   "billing-address": "ناونیشان",
   "billing-vat-id": "ژمارەی باجی بەهای زیادکراو",
   "billing-footer": "پەراوێزی خوارەوە",
-  "board-view-shop": "فرۆشگا"
+  "board-view-shop": "فرۆشگا",
+  "billing-country": "وڵات (دوو پیت)",
+  "billing-phone": "تەلەفۆن",
+  "billing-website": "ماڵپەڕ"
 }

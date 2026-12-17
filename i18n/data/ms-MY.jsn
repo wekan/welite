@@ -3348,5 +3348,8 @@
   "billing-address": "Alamat",
   "billing-vat-id": "Nombor cukai",
   "billing-footer": "Pengaki",
-  "board-view-shop": "Kedai"
+  "board-view-shop": "Kedai",
+  "billing-country": "Negara (dua huruf)",
+  "billing-phone": "Telefon",
+  "billing-website": "Laman web"
 }

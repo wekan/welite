@@ -3348,5 +3348,8 @@
   "billing-address": "Najugaq",
   "billing-vat-id": "MOMS-normu",
   "billing-footer": "Quppernerup ataani",
-  "board-view-shop": "Pisiniarfik"
+  "board-view-shop": "Pisiniarfik",
+  "billing-country": "Nuna (naqinnerit marluk)",
+  "billing-phone": "Oqarasuaat",
+  "billing-website": "Nittartagaq"
 }

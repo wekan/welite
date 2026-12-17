@@ -3348,5 +3348,8 @@
   "billing-address": "Nnirizzu",
   "billing-vat-id": "Partita IVA (nùmmaru)",
   "billing-footer": "Pedi di pàggina",
-  "board-view-shop": "Putìa"
+  "board-view-shop": "Putìa",
+  "billing-country": "Paisi (dui lìttiri)",
+  "billing-phone": "Telèfunu",
+  "billing-website": "Situ web"
 }

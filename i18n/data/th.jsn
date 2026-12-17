@@ -3348,5 +3348,8 @@
   "billing-address": "ที่อยู่",
   "billing-vat-id": "เลขประจำตัวผู้เสียภาษี",
   "billing-footer": "ส่วนท้าย",
-  "board-view-shop": "ร้านค้า"
+  "board-view-shop": "ร้านค้า",
+  "billing-country": "ประเทศ (อักษรสองตัว)",
+  "billing-phone": "โทรศัพท์",
+  "billing-website": "เว็บไซต์"
 }

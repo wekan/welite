@@ -3348,5 +3348,8 @@
   "billing-address": "Indiriso",
   "billing-vat-id": "Partìa IVA",
   "billing-footer": "Piè de pàjina",
-  "board-view-shop": "Botega"
+  "board-view-shop": "Botega",
+  "billing-country": "Paeze (do łetare)",
+  "billing-phone": "Tełèfono",
+  "billing-website": "Sito web"
 }

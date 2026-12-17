@@ -3348,5 +3348,8 @@
   "billing-address": "Naslov",
   "billing-vat-id": "ID za DDV",
   "billing-footer": "Noga",
-  "board-view-shop": "Trgovina"
+  "board-view-shop": "Trgovina",
+  "billing-country": "Država (dve črki)",
+  "billing-phone": "Telefon",
+  "billing-website": "Spletna stran"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Direzion",
   "billing-vat-id": "Numar IVA",
   "billing-footer": "Pît di pagjine",
-  "board-view-shop": "Buteghe"
+  "board-view-shop": "Buteghe",
+  "billing-country": "Paîs (dôs letaris)",
+  "billing-phone": "Telefon",
+  "billing-website": "Sît web"
 }

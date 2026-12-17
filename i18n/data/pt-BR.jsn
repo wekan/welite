@@ -3348,5 +3348,8 @@
   "billing-address": "Endereço",
   "billing-vat-id": "Inscrição fiscal (IVA)",
   "billing-footer": "Rodapé",
-  "board-view-shop": "Loja"
+  "board-view-shop": "Loja",
+  "billing-country": "País (duas letras)",
+  "billing-phone": "Telefone",
+  "billing-website": "Site"
 }

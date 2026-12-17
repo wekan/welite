@@ -3348,5 +3348,8 @@
   "billing-address": "Διεύθυνση",
   "billing-vat-id": "ΑΦΜ",
   "billing-footer": "Υποσέλιδο",
-  "board-view-shop": "Κατάστημα"
+  "board-view-shop": "Κατάστημα",
+  "billing-country": "Χώρα (δύο γράμματα)",
+  "billing-phone": "Τηλέφωνο",
+  "billing-website": "Ιστότοπος"
 }

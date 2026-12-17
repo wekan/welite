@@ -3348,5 +3348,8 @@
   "billing-address": "Адреса",
   "billing-vat-id": "ДДВ број",
   "billing-footer": "Подножје",
-  "board-view-shop": "Продавница"
+  "board-view-shop": "Продавница",
+  "billing-country": "Држава (две букви)",
+  "billing-phone": "Телефон",
+  "billing-website": "Веб-страница"
 }

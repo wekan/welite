@@ -3348,5 +3348,8 @@
   "billing-address": "Tuatusi",
   "billing-vat-id": "Numera VAT",
   "billing-footer": "Pito i lalo",
-  "board-view-shop": "Faleoloa"
+  "board-view-shop": "Faleoloa",
+  "billing-country": "Atunuu (mataitusi e lua)",
+  "billing-phone": "Telefoni",
+  "billing-website": "Upega tafaigaluega"
 }

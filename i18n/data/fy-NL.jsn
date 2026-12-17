@@ -3348,5 +3348,8 @@
   "billing-address": "Adres",
   "billing-vat-id": "Btw-nûmer",
   "billing-footer": "Fuottekst",
-  "board-view-shop": "Winkel"
+  "board-view-shop": "Winkel",
+  "billing-country": "Lân (twa letters)",
+  "billing-phone": "Telefoan",
+  "billing-website": "Webside"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Manzil",
   "billing-vat-id": "QQS toʻlovchi raqami",
   "billing-footer": "Pastki qism",
-  "board-view-shop": "Do'kon"
+  "board-view-shop": "Do'kon",
+  "billing-country": "Mamlakat (ikki harf)",
+  "billing-phone": "Telefon",
+  "billing-website": "Veb-sayt"
 }

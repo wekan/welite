@@ -3348,5 +3348,8 @@
   "billing-address": "Adresa",
   "billing-vat-id": "Numri i TVSH-së",
   "billing-footer": "Fundi i faqes",
-  "board-view-shop": "Dyqan"
+  "board-view-shop": "Dyqan",
+  "billing-country": "Shteti (dy shkronja)",
+  "billing-phone": "Telefoni",
+  "billing-website": "Faqja e internetit"
 }

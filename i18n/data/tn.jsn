@@ -3348,5 +3348,8 @@
   "billing-address": "Aterese",
   "billing-vat-id": "Nomoro ya VAT",
   "billing-footer": "Karolo ya tlase",
-  "board-view-shop": "Lebenkele"
+  "board-view-shop": "Lebenkele",
+  "billing-country": "Naga (ditlhaka di le pedi)",
+  "billing-phone": "Mogala",
+  "billing-website": "Webosaete"
 }

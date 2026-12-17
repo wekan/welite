@@ -3348,5 +3348,8 @@
   "billing-address": "முகவரி",
   "billing-vat-id": "VAT எண்",
   "billing-footer": "அடிக்குறிப்பு",
-  "board-view-shop": "கடை"
+  "board-view-shop": "கடை",
+  "billing-country": "நாடு (இரண்டு எழுத்துகள்)",
+  "billing-phone": "தொலைபேசி",
+  "billing-website": "இணையதளம்"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "ವಿಳಾಸ",
   "billing-vat-id": "ವ್ಯಾಟ್ ಐಡಿ",
   "billing-footer": "ಅಡಿಟಿಪ್ಪಣಿ",
-  "board-view-shop": "ಅಂಗಡಿ"
+  "board-view-shop": "ಅಂಗಡಿ",
+  "billing-country": "ದೇಶ (ಎರಡು ಅಕ್ಷರಗಳು)",
+  "billing-phone": "ಫೋನ್",
+  "billing-website": "ಜಾಲತಾಣ"
 }

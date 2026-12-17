@@ -3348,5 +3348,8 @@
   "billing-address": "Kero",
   "billing-vat-id": "Nhamba yeVAT",
   "billing-footer": "Pasi peperi",
-  "board-view-shop": "Chitoro"
+  "board-view-shop": "Chitoro",
+  "billing-country": "Nyika (mavara maviri)",
+  "billing-phone": "Runhare",
+  "billing-website": "Webhusaiti"
 }

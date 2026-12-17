@@ -3348,5 +3348,8 @@
   "billing-address": "ଠିକଣା",
   "billing-vat-id": "ଭାଟ ସଂଖ୍ୟା",
   "billing-footer": "ପାଦଟୀକା",
-  "board-view-shop": "ଦୋକାନ"
+  "board-view-shop": "ଦୋକାନ",
+  "billing-country": "ଦେଶ (ଦୁଇଟି ଅକ୍ଷର)",
+  "billing-phone": "ଫୋନ",
+  "billing-website": "ୱେବସାଇଟ"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Tiyana",
   "billing-vat-id": "IVA yupay",
   "billing-footer": "Uray kaq",
-  "board-view-shop": "Qhatu"
+  "board-view-shop": "Qhatu",
+  "billing-country": "Suyu (iskay qillqa)",
+  "billing-phone": "Telefono",
+  "billing-website": "Web k'iti"
 }

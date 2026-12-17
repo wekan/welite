@@ -3348,5 +3348,8 @@
   "billing-address": "Аадырыс",
   "billing-vat-id": "НДС нүөмэрэ",
   "billing-footer": "Аллараа өттө",
-  "board-view-shop": "Маҕаһыын"
+  "board-view-shop": "Маҕаһыын",
+  "billing-country": "Дойду (икки буукуба)",
+  "billing-phone": "Төлөпүөн",
+  "billing-website": "Саайт"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Adrɛs",
   "billing-vat-id": "VAT adzɔ ƒe xexlẽdzesi",
   "billing-footer": "Afɔ ƒe nuŋlɔɖi",
-  "board-view-shop": "Nudzraƒe"
+  "board-view-shop": "Nudzraƒe",
+  "billing-country": "Dukɔ (nuŋɔŋlɔ eve)",
+  "billing-phone": "Telefon",
+  "billing-website": "Webgunu"
 }

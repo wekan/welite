@@ -3348,5 +3348,8 @@
   "billing-address": "Baabi a wote",
   "billing-vat-id": "VAT nɔma",
   "billing-footer": "Ase nsɛm",
-  "board-view-shop": "Sotɔɔ"
+  "board-view-shop": "Sotɔɔ",
+  "billing-country": "Ɔman (nkyerɛwde mmienu)",
+  "billing-phone": "Fon",
+  "billing-website": "Wɛbsaet"
 }

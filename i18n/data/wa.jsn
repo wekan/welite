@@ -3348,5 +3348,8 @@
   "billing-address": "Adresse",
   "billing-vat-id": "Limero di TVA",
   "billing-footer": "Pî d' pådje",
-  "board-view-shop": "Botike"
+  "board-view-shop": "Botike",
+  "billing-country": "Payis (deus letes)",
+  "billing-phone": "Telefone",
+  "billing-website": "Waibe"
 }

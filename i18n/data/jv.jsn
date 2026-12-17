@@ -3348,5 +3348,8 @@
   "billing-address": "Alamat",
   "billing-vat-id": "ID PPN",
   "billing-footer": "Sikil kaca",
-  "board-view-shop": "Toko"
+  "board-view-shop": "Toko",
+  "billing-country": "Negara (rong aksara)",
+  "billing-phone": "Telpon",
+  "billing-website": "Situs web"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Čujuhus",
   "billing-vat-id": "MVA-nummir",
   "billing-footer": "Vuolleoassi",
-  "board-view-shop": "Gávpi"
+  "board-view-shop": "Gávpi",
+  "billing-country": "Riika (guokte bustáva)",
+  "billing-phone": "Telefovdna",
+  "billing-website": "Neahttasiidu"
 }

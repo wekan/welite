@@ -3348,5 +3348,8 @@
   "billing-address": "Adreesị",
   "billing-vat-id": "Nọmba VAT",
   "billing-footer": "Ala peeji",
-  "board-view-shop": "Ụlọ ahịa"
+  "board-view-shop": "Ụlọ ahịa",
+  "billing-country": "Obodo (mkpụrụedemede abụọ)",
+  "billing-phone": "Ekwentị",
+  "billing-website": "Weebụsaịtị"
 }

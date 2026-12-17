@@ -3348,5 +3348,8 @@
   "billing-address": "Дарек",
   "billing-vat-id": "КНС төлөөчү номери",
   "billing-footer": "Төмөнкү колонтитул",
-  "board-view-shop": "Дүкөн"
+  "board-view-shop": "Дүкөн",
+  "billing-country": "Өлкө (эки тамга)",
+  "billing-phone": "Телефон",
+  "billing-website": "Вебсайт"
 }

@@ -3348,5 +3348,8 @@
   "billing-address": "Адрас",
   "billing-vat-id": "Нумар плацельшчыка ПДВ",
   "billing-footer": "Ніжні калантытул",
-  "board-view-shop": "Крама"
+  "board-view-shop": "Крама",
+  "billing-country": "Краіна (дзве літары)",
+  "billing-phone": "Тэлефон",
+  "billing-website": "Вэб-сайт"
 }

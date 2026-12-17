@@ -3348,5 +3348,8 @@
   "billing-address": "Адреса",
   "billing-vat-id": "Номер платника ПДВ",
   "billing-footer": "Нижній колонтитул",
-  "board-view-shop": "Магазин"
+  "board-view-shop": "Магазин",
+  "billing-country": "Країна (дві літери)",
+  "billing-phone": "Телефон",
+  "billing-website": "Вебсайт"
 }

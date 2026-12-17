@@ -3348,5 +3348,8 @@
   "billing-address": "Adreça",
   "billing-vat-id": "Numèro de TVA",
   "billing-footer": "Pè de pagina",
-  "board-view-shop": "Botiga"
+  "board-view-shop": "Botiga",
+  "billing-country": "País (doas letras)",
+  "billing-phone": "Telefòn",
+  "billing-website": "Site web"
 }

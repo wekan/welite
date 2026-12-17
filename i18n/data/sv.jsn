@@ -3348,5 +3348,8 @@
   "billing-address": "Adress",
   "billing-vat-id": "Momsregistreringsnummer",
   "billing-footer": "Sidfot",
-  "board-view-shop": "Butik"
+  "board-view-shop": "Butik",
+  "billing-country": "Land (två bokstäver)",
+  "billing-phone": "Telefon",
+  "billing-website": "Webbplats"
 }

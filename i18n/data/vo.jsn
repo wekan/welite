@@ -3348,5 +3348,8 @@
   "billing-address": "Ladet",
   "billing-vat-id": "Num tripa läükumavöla",
   "billing-footer": "Futakad",
-  "board-view-shop": "Selidöp"
+  "board-view-shop": "Selidöp",
+  "billing-country": "Län (tonats tel)",
+  "billing-phone": "Telefon",
+  "billing-website": "Bevüresodatopäd"
 }

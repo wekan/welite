@@ -3348,5 +3348,8 @@
   "billing-address": "العنوان",
   "billing-vat-id": "رقم TVA",
   "billing-footer": "أسفل الصفحة",
-  "board-view-shop": "الحانوت"
+  "board-view-shop": "الحانوت",
+  "billing-country": "البلاد (جوج حروف)",
+  "billing-phone": "التيليفون",
+  "billing-website": "الموقع"
 }

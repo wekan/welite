@@ -3348,5 +3348,8 @@
   "billing-address": "ठेगाना",
   "billing-vat-id": "मू.अ.कर दर्ता नम्बर",
   "billing-footer": "पादटिप्पणी",
-  "board-view-shop": "पसल"
+  "board-view-shop": "पसल",
+  "billing-country": "देश (दुई अक्षर)",
+  "billing-phone": "फोन",
+  "billing-website": "वेबसाइट"
 }

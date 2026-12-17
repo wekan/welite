@@ -3348,5 +3348,8 @@
   "billing-address": "العنوان",
   "billing-vat-id": "الرقم الضريبي",
   "billing-footer": "التذييل",
-  "board-view-shop": "المتجر"
+  "board-view-shop": "المتجر",
+  "billing-country": "الدولة (حرفان)",
+  "billing-phone": "الهاتف",
+  "billing-website": "الموقع الإلكتروني"
 }

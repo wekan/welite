@@ -3348,5 +3348,8 @@
   "billing-address": "Tikotiko",
   "billing-vat-id": "Naba ni VAT",
   "billing-footer": "Ivakaotioti ni tabana",
-  "board-view-shop": "Sitoa"
+  "board-view-shop": "Sitoa",
+  "billing-country": "Vanua (rua na matanivola)",
+  "billing-phone": "Talevoni",
+  "billing-website": "Mataveilawa"
 }

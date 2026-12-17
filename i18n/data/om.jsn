@@ -3348,5 +3348,8 @@
   "billing-address": "Teessoo",
   "billing-vat-id": "Lakkoofsa VAT",
   "billing-footer": "Miila fuulaa",
-  "board-view-shop": "Suuqii"
+  "board-view-shop": "Suuqii",
+  "billing-country": "Biyya (qubee lama)",
+  "billing-phone": "Bilbila",
+  "billing-website": "Marsariitii"
 }

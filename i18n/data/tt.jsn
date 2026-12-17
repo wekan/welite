@@ -3348,5 +3348,8 @@
   "billing-address": "Адрес",
   "billing-vat-id": "ӨБС номеры",
   "billing-footer": "Аскы өлеш",
-  "board-view-shop": "Кибет"
+  "board-view-shop": "Кибет",
+  "billing-country": "Ил (ике хәреф)",
+  "billing-phone": "Телефон",
+  "billing-website": "Веб-сайт"
 }

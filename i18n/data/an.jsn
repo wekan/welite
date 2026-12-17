@@ -3348,5 +3348,8 @@
   "billing-address": "Adreza",
   "billing-vat-id": "NIF-IVA",
   "billing-footer": "Piet de pachina",
-  "board-view-shop": "Botiga"
+  "board-view-shop": "Botiga",
+  "billing-country": "País (dos letras)",
+  "billing-phone": "Telefono",
+  "billing-website": "Pachina web"
 }

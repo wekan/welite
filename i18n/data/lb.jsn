@@ -3348,5 +3348,8 @@
   "billing-address": "Adress",
   "billing-vat-id": "TVA-Nummer",
   "billing-footer": "Fousszeil",
-  "board-view-shop": "Buttek"
+  "board-view-shop": "Buttek",
+  "billing-country": "Land (zwee Buschtawen)",
+  "billing-phone": "Telefon",
+  "billing-website": "Websäit"
 }

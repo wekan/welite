@@ -3348,5 +3348,8 @@
   "billing-address": "پتہ",
   "billing-vat-id": "ویلیو ایڈڈ ٹیکس نمبر",
   "billing-footer": "فوٹر",
-  "board-view-shop": "دکان"
+  "board-view-shop": "دکان",
+  "billing-country": "ملک (دو حروف)",
+  "billing-phone": "فون",
+  "billing-website": "ویب سائٹ"
 }
