@@ -1741,6 +1741,12 @@ begin
         Start:=Stamp('startAt','yyyy-mm-dd');
         if Start<>'' then Title:=Title+' 🛫 '+Start;
         if Finished<>'' then Title:=Title+' ✅ '+Finished;
+        if not Done then
+          case Card.Get('recurrenceInterval','') of
+            'daily': Title:=Title+string(' 🔁 every day');
+            'weekly': Title:=Title+string(' 🔁 every week');
+            'monthly': Title:=Title+string(' 🔁 every month');
+          end;
         Lines.Add(IfThen(Done,'- [x] ','- [ ] ')+Title);
         Body.Text:=Card.Get('description','');
         for Line in Body do Lines.Add('    '+Line);

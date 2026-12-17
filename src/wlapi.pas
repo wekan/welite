@@ -12037,9 +12037,19 @@ begin
   except Result.Free; raise; end;
 end;
 
+function ImportTextRecurrence(const Rule:string):string;
+begin
+  case LowerCase(Trim(Rule)) of
+    'daily','1d','p1d','day','days','1day','1days','1 day','1 days','every day': Result:='daily';
+    'weekly','1w','p1w','week','weeks','1week','1weeks','1 week','1 weeks','every week': Result:='weekly';
+    'monthly','1m','p1m','month','months','1month','1months','1 month','1 months','every month': Result:='monthly';
+    else Result:='';
+  end;
+end;
+
 function MarkdownBoardImport(const Source: TJSONData; Obsidian: Boolean = False; IncludeScrum: Boolean = True): TJSONObject;
 var Lines: TStringList; Board, Card, ListRow: TJSONObject; Lists, Cards, Labels, Tags, Sprints, Releases: TJSONArray;
-  Line, Title, ListId, Name, Word, CardTitle, Due: string; I, P, Limit: Integer; Done, CompleteLane, FrontMatter: Boolean;
+  Line, Title, ListId, Name, Word, CardTitle, Due, Rule, Interval, Marker, Losses: string; I, P, Limit, Stop, Next: Integer; Done, CompleteLane, FrontMatter: Boolean;
   procedure AddLabel(const Name: string);
   var J: Integer;
   begin
@@ -12105,6 +12115,23 @@ begin
           if Obsidian then
           begin
             Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
+            P:=Pos(string('🔁'),Name);
+            if P>0 then
+            begin
+              Stop:=Length(Name)+1;
+              for Marker in ['#','@{','📅','🛫','➕','✅','⏳','❌','🆔','⛔'] do
+              begin
+                Next:=PosEx(Marker,Name,P);
+                if (Next>0) and (Next<Stop) then Stop:=Next;
+              end;
+              Rule:=Copy(Name,P+Length(string('🔁')),Stop-P-Length(string('🔁')));
+              Delete(Name,P,Stop-P);
+              if AnsiStartsStr('️',Rule) then Delete(Rule,1,Length(string('️')));
+              Interval:=ImportTextRecurrence(Rule);
+              if (Interval<>'') and not Done and (Pos(string('✅'),Name)=0) then
+                Card.Add('recurrenceInterval',Interval)
+              else Losses:=Losses+'Line '+IntToStr(I+1)+': recurrence '+Trim(Rule)+' imported once'+LineEnding;
+            end;
             Due:=''; CardTitle:='';
             for Word in Name.Split([' '],TStringSplitOptions.ExcludeEmpty) do
             begin
@@ -12130,6 +12157,7 @@ begin
           Card.Delete('description'); Card.Add('description',Name+Line);
         end;
       end;
+      if Losses<>'' then Result.Add('importLosses',Trim(Losses));
       if Obsidian and (Title='') and (Lists.Count>0) then Title:='Obsidian Kanban';
       if Title='' then raise EConvertError.Create('Missing Markdown board title');
       Board.Add('title',Title);
@@ -16989,12 +17017,7 @@ begin
         else if Task.Find('end')<>nil then ReadDate(Task,'end');
         if Task.Find('recur')<>nil then
         begin
-          case LowerCase(Trim(Task.Get('recur',''))) of
-            'daily','1d','p1d','day','days','1day','1days','1 day','1 days','every day': Interval:='daily';
-            'weekly','1w','p1w','week','weeks','1week','1weeks','1 week','1 weeks','every week': Interval:='weekly';
-            'monthly','1m','p1m','month','months','1month','1months','1 month','1 months','every month': Interval:='monthly';
-            else Interval:='';
-          end;
+          Interval:=ImportTextRecurrence(Task.Get('recur',''));
           if (Interval='') or (Status='completed') or (Task.Get('until','')<>'') then
             Losses.Add(Path+'/recur: unsupported, limited or completed Taskwarrior repeat imported once')
           else
@@ -18747,7 +18770,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if MatchStr(Key,['daily','weekly','monthly']) then
       begin
         Extra.Add('recurrenceInterval',Key);
-        if MatchStr(SourceFormat,['ticktick','taskwarrior']) then Extra.Add('lastRecurrenceAt',NowIso);
+        if MatchStr(SourceFormat,['ticktick','taskwarrior','obsidian']) then Extra.Add('lastRecurrenceAt',NowIso);
       end;
       Field:=Entry.Find('splitDone');
       if (Field is TJSONBoolean) and Field.AsBoolean then Extra.Add('splitDone',True);

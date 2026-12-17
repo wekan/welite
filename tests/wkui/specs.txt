@@ -1438,6 +1438,7 @@ saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the a
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (iu)
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (tig)
 haitian-bulk-export.e2e.js
+weddy-specs/17-export-tools.e2e.js: Obsidian exports imported repeats only with dates and only for open cards
 weddy-specs/17-export-tools.e2e.js: Taskwarrior repeats only the latest open instance of each series
 weddy-specs/17-export-tools.e2e.js: TickTick CSV restores supported repeat rules and skips finished or restricted schedules
 weddy-specs/17-export-tools.e2e.js: TickTick CSV preserves timed dates and ignores stale completion timestamps
