@@ -3416,5 +3416,8 @@
   "billing-method-swish": "Swish (Швеци)",
   "billing-field-payee": "Swish дугаар",
   "billing-method-upi": "UPI (Энэдхэг)",
-  "billing-field-vpa": "UPI хаяг"
+  "billing-field-vpa": "UPI хаяг",
+  "billing-method-pix": "Pix (Бразили)",
+  "billing-field-pix-key": "Pix түлхюур",
+  "billing-field-town": "Хото"
 }

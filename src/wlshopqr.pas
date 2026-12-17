@@ -5,8 +5,51 @@ function ShopReference(Year,Number:Int64; const Kind:string):string;
 function TransferQR(const Payload:string):string;
 
 function PaymentQR(const Payload:string):string;
+function PixPayload(const Key,Holder,City,Amount,Id:string):string;
 implementation
-uses SysUtils,Classes,fpqrcodegen,fpimage,fpwritepng,base64;
+uses UnicodeData,SysUtils,Classes,fpqrcodegen,fpimage,fpwritepng,base64;
+
+function PixPayload(const Key,Holder,City,Amount,Id:string):string;
+var Body,Name,Town,Tx:string; Ch:Char; I,J:Integer; CRC:Cardinal;
+  function AsciiText(const S:string; Limit:Integer):string;
+  var Wide:UnicodeString; K:Integer;
+  begin
+    Result:='';
+    Wide:=NormalizeNFD(UTF8Decode(S));
+    for K:=1 to Length(Wide) do
+      if Ord(Wide[K]) in [32..126] then
+      begin
+        Result:=Result+Char(Ord(Wide[K]));
+        if Length(Result)=Limit then Break;
+      end;
+  end;
+  function Field(const Tag,Value:string):string;
+  begin
+    Result:=Tag+Format('%.2d',[Length(Value)])+Value;
+  end;
+begin
+  Result:='';
+  if (Key='') or (Length(Key)>77) then Exit;
+  for Ch in Key do if not (Ord(Ch) in [33..126]) then Exit;
+  Name:=AsciiText(Holder,25);
+  Town:=AsciiText(City,15);
+  if (Trim(Name)='') or (Trim(Town)='') then Exit;
+  Tx:='';
+  for Ch in AsciiText(Id,25) do if Ch in ['0'..'9','A'..'Z','a'..'z','*'] then Tx:=Tx+Ch;
+  if Tx='' then Tx:='***';
+  Body:='000201'+Field('26','0014br.gov.bcb.pix'+Field('01',Key))+'520400005303986';
+  if Amount<>'' then Body:=Body+Field('54',Amount);
+  Body:=Body+'5802BR'+Field('59',Name)+Field('60',Town)+Field('62',Field('05',Tx))+'6304';
+  CRC:=$FFFF;
+  for I:=1 to Length(Body) do
+  begin
+    CRC:=CRC xor (Ord(Body[I]) shl 8);
+    for J:=1 to 8 do
+      if (CRC and $8000)<>0 then CRC:=((CRC shl 1) xor $1021) and $FFFF
+      else CRC:=(CRC shl 1) and $FFFF;
+  end;
+  Result:=Body+IntToHex(CRC,4);
+end;
 
 function ShopReference(Year,Number:Int64; const Kind:string):string;
 const Weights:array[0..2] of Integer=(7,3,1);

@@ -12552,8 +12552,8 @@ begin
 end;
 
 const
-  ShopKinds:array[0..9] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi');
-  ShopLabels:array[0..9] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi');
+  ShopKinds:array[0..10] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix');
+  ShopLabels:array[0..10] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix');
 
 function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
@@ -12608,6 +12608,11 @@ begin
                 if (Currency<>'EUR') or not ValidShopSEPA(Recipient,Details,BIC) then Break;
                 if BIC<>'' then Details:=Details+#10+BIC;
                 Caption:='SEPA';
+              end;
+            'pix':
+              begin
+                Details:=Method.Get('key','');
+                if (Currency<>'BRL') or (PixPayload(Details,Recipient,Method.Get('city',''),'','')='') then Break;
               end;
             'upi':
               begin
@@ -23216,8 +23221,8 @@ end;
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Fields:array[0..9] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA');
-var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC:string; Enabled:Boolean;
+  Fields:array[0..10] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey');
+var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC,City:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
   begin
@@ -23235,10 +23240,11 @@ begin
   for I:=0 to High(ShopKinds) do
   begin
     Field:=Fields[I];
-    Toggle:=Field; BIC:='';
+    Toggle:=Field; BIC:=''; City:='';
     ValueKey:='details';
     if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
     else if ShopKinds[I]='link' then ValueKey:='url'
+    else if ShopKinds[I]='pix' then begin ValueKey:='key'; Toggle:='pix'; end
     else if ShopKinds[I]='upi' then begin ValueKey:='vpa'; Toggle:='upi'; end
     else if ShopKinds[I]='swish' then begin ValueKey:='payee'; Toggle:='swish'; end
     else if ShopKinds[I]='paypal' then begin ValueKey:='user'; Toggle:='paypal'; end;
@@ -23256,6 +23262,8 @@ begin
     Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
     if ShopKinds[I]='sepa' then
     begin Extra:='sepaName'; ExtraKey:='name'; Caption:='billing-field-name'; end
+    else if ShopKinds[I]='pix' then
+    begin Extra:='pixName'; ExtraKey:='name'; Caption:='billing-field-name'; end
     else if ShopKinds[I]='upi' then
     begin Extra:='upiName'; ExtraKey:='name'; Caption:='billing-field-name'; end
     else if ShopKinds[I]='bank-transfer' then
@@ -23270,6 +23278,7 @@ begin
       Method:=Entry.Objects['method'];
       Enabled:=Entry.Get('enabled',True);
       Details:=Method.Get(ValueKey,'');
+      if ValueKey='key' then City:=Method.Get('city','');
       if ValueKey='iban' then BIC:=Method.Get('bic','');
       if Extra<>'' then ExtraValue:=Method.Get(ExtraKey,'');
     end;
@@ -23280,7 +23289,7 @@ begin
         '<label><input type="checkbox" name="'+Toggle+'Enabled" value="1"'+IfThen(Enabled,' checked','')+'> '+
         E(Words.Text('active','Active'))+'</label>';
       if Extra<>'' then Body:=Body+'<p><label>'+E(Words.Text(Caption,Caption))+
-        '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70',IfThen(ValueKey='vpa','99','200'))+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
+        '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70',IfThen(ValueKey='vpa','99',IfThen(ValueKey='key','25','200')))+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
       if ValueKey='iban' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-iban','IBAN'))+
           '<input type="text" name="sepaIBAN" dir="ltr" maxlength="42" value="'+HtmlAttr(Details)+'"></label></p>'+
@@ -23289,6 +23298,11 @@ begin
       else if ValueKey='url' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-method-link','Payment link'))+
           '<input type="text" name="paymentLink" maxlength="2000" value="'+HtmlAttr(Details)+'"></label></p>'
+      else if ValueKey='key' then
+        Body:=Body+'<p><label>'+E(Words.Text('billing-field-pix-key','Pix key'))+
+          '<input type="text" name="pixKey" dir="ltr" maxlength="77" value="'+HtmlAttr(Details)+'"></label></p>'+
+          '<p><label>'+E(Words.Text('billing-field-town','Town'))+
+          '<input type="text" name="pixCity" maxlength="15" value="'+HtmlAttr(City)+'"></label></p>'
       else if ValueKey='vpa' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-vpa','UPI address'))+
           '<input type="text" name="upiVPA" dir="ltr" maxlength="321" value="'+HtmlAttr(Details)+'"></label></p>'
@@ -23318,6 +23332,11 @@ begin
     if (ValueKey='url') and (Details<>'') and not ValidShopPaymentLink(Details) then Exit;
     if (Extra<>'') and ((ValueKey<>'url') or (Request.ContentFields.IndexOfName(Extra)>=0)) then
       if not ReadText(Extra,200,False,ExtraValue) or ((ValueKey<>'url') and ((ExtraValue='')<>(Details=''))) then Exit;
+    if ValueKey='key' then
+    begin
+      if not ReadText('pixCity',15,False,City) or (Length(UTF8Decode(ExtraValue))>25) then Exit;
+      if ((Details<>'') or (City<>'')) and (PixPayload(Details,ExtraValue,City,'','')='') then Exit;
+    end;
     if (ValueKey='vpa') and (Details<>'') and not ValidShopUPI(Details,ExtraValue) then Exit;
     if (ValueKey='iban') and ((Details<>'') or (BIC<>'')) and
       not ValidShopSEPA(ExtraValue,Details,BIC) then Exit;
@@ -23337,6 +23356,7 @@ begin
     end;
     Entry.Booleans['enabled']:=Enabled;
     Method.Strings[ValueKey]:=Details;
+    if ValueKey='key' then Method.Strings['city']:=City;
     if ValueKey='iban' then Method.Strings['bic']:=BIC;
     if Extra<>'' then Method.Strings[ExtraKey]:=ExtraValue;
   end;
@@ -23418,7 +23438,7 @@ begin
     Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
     if Methods=nil then Exit;
     ShopOnlinePayments(Words,Methods,Id,Reference,Order);
-    if (Order.Amount='0.00') or ((Order.Currency<>'EUR') and (Order.Currency<>'SEK')) then Exit;
+    if (Order.Amount='0.00') or ((Order.Currency<>'EUR') and (Order.Currency<>'SEK') and (Order.Currency<>'BRL')) then Exit;
     if (Order.Currency='EUR') and (Length(Order.Amount)>12) then Exit;
     for I:=0 to Methods.Count-1 do
     begin
@@ -23427,6 +23447,15 @@ begin
       if not Entry.Get('enabled',True) then Continue;
       Method:=Entry.Get('method',TJSONObject(nil));
       if Method=nil then Continue;
+      if Order.Currency='BRL' then
+      begin
+        if Method.Get('type','')<>'pix' then Continue;
+        Payload:=PixPayload(Method.Get('key',''),Method.Get('name',''),Method.Get('city',''),Order.Amount,Id);
+        Image:=PaymentQR(Payload);
+        if Image<>'' then Order.Receipt:=Order.Receipt+'<img class="shop-payment-qr" alt="'+
+          HtmlAttr(Words.Text('billing-method-pix','Pix'))+'" src="'+HtmlAttr(Image)+'">';
+        Break;
+      end;
       if Order.Currency='SEK' then
       begin
         if Method.Get('type','')<>'swish' then Continue;

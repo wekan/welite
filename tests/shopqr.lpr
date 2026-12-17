@@ -10,5 +10,7 @@ begin
   if TransferQR(StringOfChar('x',331))='' then Halt(8);
   if PaymentQR(StringOfChar('x',2331))='' then Halt(9);
   if PaymentQR(StringOfChar('x',2332))<>'' then Halt(10);
+  if PixPayload('123e4567-e12b-12d1-a456-426655440000','Fulano de Tal','BRASILIA','','')<>
+    '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D' then Halt(11);
   Writeln(TransferQR('BCD'#10'002'#10'1'#10'SCT'#10'COBADEFF'#10'Test Shop'#10'DE89370400440532013000'#10'EUR12.50'#10#10'RF242026000422'));
 end.
