@@ -1383,6 +1383,11 @@ begin
   ExpectReplacement(RepeatUTF8('a',3000)+'!', '^(?<pair>(?<letter>a{1,3})a){1400,1500}a+!$','','[$<pair>/$<letter>]','[aa/a]');
   ExpectReplacement(RepeatUTF8('a',4500)+'!', '^(?<pair>(?<letter>a{1,3})a){2,1100}a+!$','','[$<pair>/$<letter>]','[aaaa/aaa]');
   ExpectReplacement(RepeatUTF8('a',3000)+'b!', '^(?<pair>(?<letter>[ab]{1,3})a){1400,99999}!$','','[$<pair>/$<letter>]',RepeatUTF8('a',3000)+'b!');
+  ExpectReplacement(RepeatUTF8('a',1399)+'bab!', '^(?<pair>(?<letter>[ab])c?){1400}b.*$','','[$<pair>/$<letter>]',RepeatUTF8('a',1399)+'bab!');
+  ExpectReplacement(RepeatUTF8('a',1399)+'bcb!', '^(?<pair>(?<letter>[abc])d?){1399,1401}b.*$','','[$<pair>/$<letter>]','[c/c]');
+  ExpectReplacement(RepeatUTF8('a',1399)+'bcb!', '^(?<pair>(?<letter>[abc])d?){1399,1401}?b.*$','','[$<pair>/$<letter>]','[a/a]');
+  ExpectReplacement(RepeatUTF8('a',1399)+'bcb!', '^(?<pair>(?<letter>[ab])c?){1400}b.*$','','[$<pair>/$<letter>]','[bc/b]');
+  ExpectReplacement(RepeatUTF8('a',1399)+'bcdb!', '^(?<pair>(?<letter>[ab])c?d?){1400}b.*$','','[$<pair>/$<letter>]','[bcd/b]');
   ExpectReplacement(StringOfChar('a',2400)+'!', '^(?:(?<last>a{2}|a{3})??){1200,}?!$','','[$<last>]','[aa]');
   ExpectReplacement(StringOfChar('a',2399)+'!', '^(?:(?:(?<left>a{2})|(?<right>a{3}))??){1200,}?!$','','[$<left>/$<right>]','[/aaa]');
   ExpectReplacement(StringOfChar('a',2401)+'!', '^(?:(?:(?<right>a{3})|(?<left>a{2}))??){1200,}?!$','','[$<left>/$<right>]','[aa/]');

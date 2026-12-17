@@ -2946,16 +2946,61 @@ var
         Result:=True;
       end;
 
-      // Count intervals are exact only when the possible counts touch.
-      // Store counts plus one so zero means unreachable. Build the rows
-      // backwards and follow quantifier order only for selected matches.
+      // Preserve gaps between reachable counts. Each published set is
+      // sorted and immutable so adjacent terms can share its storage.
       function CountIntervals:Boolean;
       type TSpan=record Low,High:SizeInt; end;
-      var Rows:array of array of TSpan;
+           TSpans=array of TSpan;
+      var Rows:array of array of TSpans;
           Runs:TPositions;
           P,K,C,Start,Posn,Chosen,Used,Remaining,Previous,Budget:SizeInt;
-          Span,R:TSpan;
+          Span,R,More:TSpans;
           CanStop:Boolean;
+
+        function Viable(const Values:TSpans; MinCount,MaxCount:SizeInt):Boolean;
+        var Item:TSpan;
+        begin
+          for Item in Values do
+          begin
+            if Item.Low>MaxCount then Break;
+            if Item.High>=MinCount then Exit(True);
+          end;
+          Result:=False;
+        end;
+
+        function Merge(const A,B:TSpans):TSpans;
+        var X,Y,N:SizeInt; Item:TSpan;
+        begin
+          if A=nil then Exit(B);
+          if B=nil then Exit(A);
+          Dec(Budget,Length(A)+Length(B));
+          Result:=nil;
+          SetLength(Result,Length(A)+Length(B));
+          X:=0;
+          Y:=0;
+          N:=0;
+          while (X<Length(A)) or (Y<Length(B)) do
+          begin
+            if (Y=Length(B)) or ((X<Length(A)) and (A[X].Low<=B[Y].Low)) then
+            begin
+              Item:=A[X];
+              Inc(X);
+            end
+            else
+            begin
+              Item:=B[Y];
+              Inc(Y);
+            end;
+            if (N>0) and (Item.Low<=Result[N-1].High+1) then
+              Result[N-1].High:=Max(Result[N-1].High,Item.High)
+            else
+            begin
+              Result[N]:=Item;
+              Inc(N);
+            end;
+          end;
+          SetLength(Result,N);
+        end;
       begin
         Result:=False;
         Budget:=LiteralWork;
@@ -2968,41 +3013,40 @@ var
           begin
             if (P<LastPosition) and MatchesAtom(Atoms[K],P) then Inc(Runs[K])
             else Runs[K]:=0;
-            Span.Low:=0;
-            Span.High:=0;
+            Span:=nil;
             for C:=P+Atoms[K].Minimum to P+Min(Runs[K],Atoms[K].Maximum) do
             begin
               Dec(Budget);
               if Budget<0 then Exit;
-              R:=Rows[K+1][C];
-              if R.High=0 then Continue;
-              if Span.High=0 then Span:=R
-              else
-              begin
-                if (R.Low>Span.High+1) or (Span.Low>R.High+1) then Exit;
-                Span.Low:=Min(Span.Low,R.Low);
-                Span.High:=Max(Span.High,R.High);
-              end;
+              Span:=Merge(Span,Rows[K+1][C]);
             end;
             Rows[K][P]:=Span;
           end;
-          if Span.High>0 then
+          if FollowingEnds[P]<>0 then SetLength(Rows[BlockSize][P],1);
+          More:=nil;
+          SetLength(More,Length(Span));
+          C:=0;
+          while (C<Length(Span)) and (Span[C].Low<Limit) do
           begin
-            Rows[BlockSize][P].Low:=Span.Low+1;
-            Rows[BlockSize][P].High:=Span.High+1;
+            More[C].Low:=Span[C].Low+1;
+            More[C].High:=Min(Limit,Span[C].High+1);
+            Inc(C);
           end;
-          if FollowingEnds[P]<>0 then
+          SetLength(More,C);
+          Rows[BlockSize][P]:=Merge(Rows[BlockSize][P],More);
+          // Earlier starts may finish at P by skipping optional terms.
+          for K:=BlockSize-1 downto 0 do
           begin
-            if Rows[BlockSize][P].Low>2 then Exit;
-            Rows[BlockSize][P].Low:=1;
-            Rows[BlockSize][P].High:=Max(1,Rows[BlockSize][P].High);
+            if Atoms[K].Minimum>0 then Break;
+            Rows[K][P]:=Merge(Rows[K][P],Rows[BlockSize][P]);
           end;
+          if Budget<0 then Exit;
         end;
         Start:=1;
         while Start<=LastPosition do
         begin
           R:=Rows[BlockSize][Start];
-          if (Offsets[Start]<SearchByte) or (R.High<=BlockRepeat.Minimum) or (R.Low>Limit+1) then
+          if (Offsets[Start]<SearchByte) or not Viable(R,BlockRepeat.Minimum,Limit) then
           begin
             Inc(Start);
             Continue;
@@ -3015,7 +3059,7 @@ var
             CanStop:=(Used>=BlockRepeat.Minimum) and (FollowingEnds[Posn]<>0);
             R:=Rows[0][Posn];
             Remaining:=Limit-Used;
-            if CanStop and (BlockRepeat.Lazy or (Remaining=0) or (R.High=0) or (R.Low>Remaining)) then Break;
+            if CanStop and (BlockRepeat.Lazy or (Remaining=0) or not Viable(R,0,Remaining-1)) then Break;
             if Remaining<=0 then Exit;
             Previous:=Posn;
             for K:=0 to BlockSize-1 do
@@ -3027,8 +3071,8 @@ var
                 if Budget<0 then Exit;
                 if (C>Posn) and not MatchesAtom(Atoms[K],C-1) then Break;
                 R:=Rows[K+1][C];
-                if (C-Posn>=Atoms[K].Minimum) and (R.High>0) and
-                   (R.High>=BlockRepeat.Minimum-Used) and (R.Low<=Remaining) then
+                if (C-Posn>=Atoms[K].Minimum) and
+                   Viable(R,BlockRepeat.Minimum-Used-1,Remaining-1) then
                 begin
                   Chosen:=C;
                   if Atoms[K].Lazy then Break;
@@ -3150,7 +3194,7 @@ var
       SetLength(ThisEnd,LastPosition+1);
       SetLength(Allowed,LastPosition+1);
       N:=Limit;
-      if Bounded and (Width>0) and (Atoms[BlockSize-1].Minimum>0) and
+      if Bounded and (Width>0) and
          (Limit>LiteralWork div LastPosition div (BlockSize+1)) then
       begin
         if CountIntervals then N:=-1
