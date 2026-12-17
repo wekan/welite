@@ -3455,7 +3455,7 @@ end;
 // the moveCardPopup, copyCardPopup and cardArchivePopup it opens.
 function CardMenuPopups(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, Slug, CardId, Title,
   LaneId, ListId, CurrentColor: string; CanExport: Boolean): string;
-var Lanes, Lists, Boards, Preference, KindRows: TWLRows; Base, BoardOptions, CopyBoards, PrefBoard, PrefCard, PrefItem, KindTitle, CurrentKind, KindItem, KindPopup, ColorPopup, Color: string; i: Integer;
+var Lanes, Lists, Boards, Preference, KindRows: TWLRows; Base, BoardOptions, CopyBoards, PrefBoard, PrefCard, PrefItem, KindTitle, CurrentKind, KindItem, KindPopup, ColorPopup, Color, Interval: string; i: Integer;
   function Target(const Kind, Action, Extra, ButtonText: string; const Choices: string): string;
   begin
     Result := '<template class="js-pop-over-template" data-pop="' + Kind + '" data-title="' + HtmlAttr(ButtonText) + '">' +
@@ -3495,7 +3495,7 @@ begin
         '" aria-hidden="true"></i> ' + E(Words.Text('show-list-on-minicard', 'Show List on Minicard')) + '</button></li>';
   end;
   KindItem := ''; KindPopup := '';
-  KindRows := Db.Query('SELECT COALESCE(json_extract(extra_json,''$.cardKind''),'''') FROM cards WHERE id=' +
+  KindRows := Db.Query('SELECT COALESCE(json_extract(extra_json,''$.cardKind''),''''),'+HistoryRecurrenceSql+' FROM cards WHERE id=' +
     QuotedStr(CardId) + ' AND boardId=' + QuotedStr(BoardId) +
     ' AND archived=0 AND deletedAt IS NULL AND COALESCE(type,''cardType-card'')=''cardType-card'';');
   if Length(KindRows) = 1 then
@@ -3504,6 +3504,12 @@ begin
     if (CurrentKind <> 'story') and (CurrentKind <> 'task') then CurrentKind := '';
     KindTitle := Words.Text('cardKindPopup-title', 'Card Kind');
     KindItem := '<li><button class="js-open-card-kind" type="button">' + E(KindTitle) + '</button></li>';
+    KindItem := KindItem + '<li><label>' + E(Words.Text('card-recurrence-interval','Card recurrence')) +
+      '<select class="js-card-recurrence" data-card="' + HtmlAttr(CardId) + '">';
+    for Interval in ['none','daily','weekly','monthly'] do
+      KindItem := KindItem + '<option value="' + Interval + '"' + IfThen(KindRows[0][1]=Interval,' selected','') +
+        '>' + E(Words.Text('card-recurrence-interval-'+Interval,Interval)) + '</option>';
+    KindItem := KindItem + '</select></label></li>';
     KindPopup := '<template class="js-pop-over-template" data-pop="card-kind" data-title="' + HtmlAttr(KindTitle) +
       '"><form class="js-card-kind-form" method="post" action="' + HtmlAttr(Base + '/kind') +
       '"><label>' + E(KindTitle) + '<select name="kind">' +
@@ -19502,6 +19508,9 @@ begin
         else if (Selector.Count = 1) and (Selector.Names[0] = 'archived') and
           (Selector.Items[0].JSONType = jtBoolean) then
           Code := SetViewCardArchived(T, S.UserId, R[0][0], Id, Selector.Items[0].AsBoolean, Error)
+        else if (Selector.Count = 1) and (Selector.Names[0] = 'recurrenceInterval') and
+          (Selector.Items[0].JSONType = jtString) then
+          Code := SetViewCardRecurrence(T, S.UserId, R[0][0], Id, Selector.Items[0].AsString, Error)
         else if (Selector.Count = 1) and (Selector.Names[0] = 'showListOnMinicard') and
           (Selector.Items[0].JSONType = jtBoolean) then
         begin

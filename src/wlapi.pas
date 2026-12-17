@@ -395,6 +395,7 @@ function ToggleViewCardMember(const T:TWLTenant;const UserId,BoardId,CardId,Memb
 function ViewCardSource(Db:TWLDb;const BoardId,CardId:string;out TargetBoard,TargetCard:string):Boolean;
 function SetViewCardPerson(const T:TWLTenant;const UserId,BoardId,CardId,Field,Value:string;out Error:string):Integer;
 // The card's description, from the HTML5 view's description editor.
+function SetViewCardRecurrence(const T:TWLTenant;const UserId,BoardId,CardId,Interval:string;out Error:string):Integer;
 function SetViewCardMinicardList(const T:TWLTenant;const UserId,BoardId,CardId:string;Enabled:Boolean;out Error:string):Integer;
 function SetViewCardDescription(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out Error:string):Integer;
 // A board label from a view (WeKan's createLabelPopup), with the checks and
@@ -28700,6 +28701,27 @@ begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
   Result:=ArchiveCheckedCard(T,UserId,BoardId,CardId,Error);
+end;
+
+function SetViewCardRecurrence(const T:TWLTenant;const UserId,BoardId,CardId,Interval:string;out Error:string):Integer;
+var Scope:string; Rows:TWLRows; BeforeValue,AfterValue:TJSONObject;
+begin
+  Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
+  if Result<>200 then Exit;
+  if not MatchStr(Interval,['none','daily','weekly','monthly']) then
+  begin Error:='Invalid recurrenceInterval';Exit(400);end;
+  Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
+  Rows:=T.Db.Query('SELECT '+HistoryRecurrenceSql+' FROM cards WHERE '+Scope+';');
+  if Length(Rows)<>1 then begin Error:='Card not found';Exit(404);end;
+  if Rows[0][0]=Interval then Exit;
+  if not T.Db.Exec('UPDATE cards SET extra_json=json_set(extra_json,''$.recurrenceInterval'','+QuotedStr(Interval)+
+    '),modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+';') then
+  begin Error:='Could not update card recurrence';Exit(500);end;
+  BeforeValue:=CardHistoryDateValue('recurrenceInterval',Rows[0][0]);
+  AfterValue:=CardHistoryDateValue('recurrenceInterval',Interval);
+  try
+    RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'dates','edited',BeforeValue,AfterValue);
+  finally BeforeValue.Free;AfterValue.Free;end;
 end;
 
 function SetViewCardMinicardList(const T:TWLTenant;const UserId,BoardId,CardId:string;Enabled:Boolean;out Error:string):Integer;
