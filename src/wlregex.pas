@@ -3390,12 +3390,12 @@ var
                  (Length(Captures)=GroupCaptures[Depth]+1) and
                  (Captures[High(Captures)].FirstAtom=GroupStart+1) and
                  (Captures[High(Captures)].AfterLastAtom=GroupStart+2) and
-                 (FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) and
-                 (RepeatMax>=(LastPosition-1) div OptionalMinWidth) then
+                 (FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) then
               begin
                 Atom:=Atoms[GroupStart+1];
                 Atom.Kind:='J';
                 Atom.BranchWidth:=OptionalMinWidth;
+                Atom.Maximum:=RepeatMax;
                 Atoms[GroupStart]:=Atom;
                 SetLength(Atoms,GroupStart+1);
                 Dec(Captures[High(Captures)].FirstAtom);
@@ -3675,6 +3675,8 @@ var
           begin
             Finish:=LiteralMatches[Index];
             if Finish<>0 then Finish:=Choices[AtomIndex][Finish];
+            // If the nearest suffix is too far, all later ones are too.
+            if (Finish>Index) and ((Finish-Index) div Atom.BranchWidth>Atom.Maximum) then Finish:=0;
           end;
           Choices[AtomIndex][Index]:=Finish;
           Ends[Index]:=FollowingEnds[Finish];
