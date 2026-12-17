@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History shows additions and removals of voting questions and Planning Poker estimates. Clearing an estimate while keeping the question now shows the old estimate followed by an em dash. Incomplete edits show the known value alone. [Change](https://github.com/wekan/welite/commit/bf02efdf26e5b254b7f81d35dbbb6e847cdc90a5). [UI tests](https://github.com/wekan/weddy/commit/be00bacc1aef87f064a1fbe9c61b9fb9b9a2cb19).
+
 - Select `plannerPeople` in Microsoft Planner List Sync to match assignees by verified email to active board members. Only assignments added by Planner are removed when the source changes. Incomplete profile lookups preserve previous assignments. [Change](https://github.com/wekan/welite/commit/defbc527b28e755fba0899f6a154a75096513a1e). [UI tests](https://github.com/wekan/weddy/commit/fdc630b9c970580689d64e3f9945922d91b95a1a).
 
 - List Sync supports manual Microsoft Planner imports. Configure `setListSyncSource` with type `plannerapi`, a Graph access token and `projectKey` set to a plan ID or `planId/bucketId`. Select `title` and optionally `description`, `labels`, `startDate`, `dueDate` and `dueComplete`. Tasks keep their card identity across bucket changes within a plan. Preview supports up to 900 task description requests. [Change](https://github.com/wekan/welite/commit/242a42e2de44fc15cf9b7fe3213e13b25154bc64). [UI tests](https://github.com/wekan/weddy/commit/368aca403b294b885fa5bf9f30305ca0284306a0).
