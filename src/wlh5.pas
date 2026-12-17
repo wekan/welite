@@ -1791,7 +1791,14 @@ begin
   if not IsShared(Db) then SettingId:='local';
   Result:='<main class="setting-content"><a href="/admin/settings/appearance">'+E(Words.Text('settings','Settings'))+
     '</a><h1>'+E(Words.Text('login','Login'))+'</h1>'+
-    '<h2>'+E(Words.Text('login-allow','Login: Allow'))+'</h2>'+
+    '<h2>'+E(Words.Text('login-allow','Login: Allow'))+'</h2>';
+  if IsShared(Db) then
+    Result:=Result+
+    '<form class="js-admin-forgot" data-setting="'+HtmlAttr(SettingId)+'" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
+    '<label><input name="forgot" type="checkbox"'+IfThen(SharedSettingOn(Db,'disableForgotPassword'),'',' checked')+'>'+
+    E(Words.Text('forgot-password','Forgot password'))+'</label>'+
+    '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form>';
+  Result:=Result+
     '<form class="js-admin-registration" data-setting="'+HtmlAttr(SettingId)+'" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
     '<label><input name="registration" type="checkbox"'+IfThen(RegistrationDisabled(Db),'',' checked')+'>'+
     E(Words.Text('self-registration','Self-Registration'))+'</label>'+
@@ -1975,7 +1982,7 @@ begin
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'webhooksDisabled') and
-          (Name <> 'disableRegistration') and (Name <> 'allowDomainInvitations') and (Name <> 'mailDomainName') and
+          (Name <> 'disableForgotPassword') and (Name <> 'disableRegistration') and (Name <> 'allowDomainInvitations') and (Name <> 'mailDomainName') and
           (Name <> 'featureStates.billing') and (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
