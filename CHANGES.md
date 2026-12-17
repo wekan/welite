@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop settings accept payment terms from 0 to 365 days and penalty interest from 0 to 100 percent. Clearing both restores 14 days and zero interest. [Change](https://github.com/wekan/welite/commit/c67ec19802298b30cae6a9535ab5f46be6d5e3a0). [Shared tests](https://github.com/wekan/weddy/commit/28524136ab8f12fbf0c804241decd2875f2188f1).
+
 - Shop issuer settings now include country, email, phone and website. Two-letter country codes are stored in uppercase. [Change](https://github.com/wekan/welite/commit/915565e948149bb65c9221693d3492aa8fc18c6b). [Shared tests](https://github.com/wekan/weddy/commit/45a76e888f2ca241d18622140ef6c3e1b7137d05).
 
 - Board administrators can edit the Shop issuer name, business ID, VAT ID, address and receipt footer in Board Settings. [Change](https://github.com/wekan/welite/commit/2cc05f1b4d505de93f8ea053d90db5fc32379c8f). [Shared tests](https://github.com/wekan/weddy/commit/72ad56706a8fd656a3a308da64c209026405c159).
