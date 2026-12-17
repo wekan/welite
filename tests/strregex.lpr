@@ -1201,6 +1201,11 @@ begin
     '(?:(?:x(?<left>[0-9]+)00y|z(?<right>[^q]+)bq)??){1100,1200}?!','g','[$<left>/$<right>]','[/a3b][3456/][/]');
   ExpectReplacement(StringReplace(StringOfChar('z',600),'z','x1200yza3bbq',[rfReplaceAll])+'x1200y!',
     '(?:(?:x(?<left>[0-9]+)00y|z(?<right>[^q]+)bq)??){1100,1200}?!','','[$1/$2]','x1200y[12/]');
+  ExpectReplacement(StringReplace(StringOfChar('z',600),'z','x1200za3bbb',[rfReplaceAll])+'!x345600!!',
+    '(?:(?:x(?<left>[0-9]+)00|z(?<right>[a-c0-9]+)bb)??){1100,1200}?!','g','[$<left>/$<right>]','[/a3b][3456/][/]');
+  ExpectReplacement(StringReplace(StringOfChar('z',600),'z','x1200za3bbb',[rfReplaceAll])+'x1200!',
+    '(?:(?:x(?<left>[0-9]+)00|z(?<right>[a-c0-9]+)bb)??){1100,1200}?!','','[$1/$2]','x1200[12/]');
+  ExpectReplacement('x1002300!', '^(?:(?:x(?<left>[0-9]+?)00|z(?<right>[a-c0-9]+)bb)??){1100,}?!$','','[$<left>/$<right>]','[10023/]');
   ExpectReplacement('aaa!', '^(?:(?<left>a{3}|(?:b{2}|c{2})x)??){1200,10000}?!$','','[$<left>]','[aaa]');
   ExpectReplacement('bbx!', '^(?:(?<left>a{3}|(?:b{2}|c{2})x)??){1200,}?!$','','[$<left>]','[bbx]');
   ExpectReplacement('aaaccxbbx!', '^(?:(?<left>a{3}|(?:b{2}|c{2})x)??){1200,10000}?!$','','[$<left>]','[bbx]');

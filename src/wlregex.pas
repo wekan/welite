@@ -2343,8 +2343,8 @@ var
 
     // A literal outside the run fixes the delimiter's position.
     // Count preceding delimiter scalars that the run can also consume.
-    function FindRunDelimiter(const Branch:TPositions; K:SizeInt):Boolean;
-    var I,Prefix:SizeInt; Member,Delimiter:TAtom;
+    function FindRunDelimiter(const Branch:TPositions; K:SizeInt; const AllBranches:TLiteralBranches):Boolean;
+    var I,Prefix:SizeInt; Member,Delimiter:TAtom; Other:TPositions;
     begin
       Member:=LiteralRuns[Branch[K]].Matcher;
       Prefix:=0;
@@ -2363,7 +2363,21 @@ var
            (LiteralWork<LastPosition) then Exit(False);
         Inc(Prefix,LiteralRuns[Branch[I]].Minimum);
       end;
-      Result:=False;
+      // The entire delimiter belongs to the class. Only accept it when
+      // neither another branch nor the mandatory suffix can extend it.
+      if (Prefix=0) or (At>Length(Pattern)) or not (Pattern[At] in ['!',',',':',';','-']) or
+         ((At<Length(Pattern)) and (Pattern[At+1] in ['?','*','{'])) then Exit(False);
+      Delimiter.Kind:='L';
+      Delimiter.Literal:=Ord(Pattern[At]);
+      if not IsRunDelimiter(Member,Delimiter) then Exit(False);
+      for Other in AllBranches do
+        if (Length(Other)=0) or (LiteralRuns[Other[0]].Branches<>nil) or
+           not IsRunDelimiter(Member,LiteralRuns[Other[0]].Matcher) then Exit(False);
+      // An earlier occurrence inside the run cannot start a successor
+      // or the suffix. Only the last occurrence can finish this block.
+      LiteralRuns[Branch[K]].Lazy:=False;
+      LiteralRuns[Branch[K]].DelimiterPrefix:=Prefix;
+      Result:=True;
     end;
 
     // Compare mandatory runs at the same scalar offset. Different
@@ -2410,7 +2424,7 @@ var
           with LiteralRuns[RunIndex] do
           begin
             if (Minimum=0) or (Branches<>nil) then Exit(False);
-            if (Minimum<>Maximum) and not FindRunDelimiter(Branch,K) then Exit(False);
+            if (Minimum<>Maximum) and not FindRunDelimiter(Branch,K,Branches) then Exit(False);
           end;
         end;
         for J:=0 to I-1 do
@@ -2901,8 +2915,7 @@ var
           Inc(At);
         until False;
         Result:=(Length(Captures)>SavedCaptures) and (Length(Branches)>1) and
-          (Copy(Pattern,At,5)=')??){') and
-          ((FixedBranchWidth(Branches)>0) or DistinctBranches(Branches));
+          (Copy(Pattern,At,5)=')??){');
       end;
 
       function ReadBranches(out Parsed:TLiteralBranches; Nesting:Integer):Boolean;
