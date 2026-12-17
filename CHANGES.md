@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop settings now validate SEPA recipient names, IBAN checksums and optional BICs, and support six payment reference choices. [Change](https://github.com/wekan/welite/commit/89da5388d7cc5989b000554fc7e0709173a42c4c). [Shared tests](https://github.com/wekan/weddy/commit/45540aab53a7993b0544f59f1ed1f877f048e01a).
+
 - Shop settings now support payment links with a fixed HTTPS host and PayPal.Me names. Each can be disabled without losing its settings. [Change](https://github.com/wekan/welite/commit/2509e6c4d5f41e927ad049017fc088ee4afdc65b). [Shared tests](https://github.com/wekan/weddy/commit/219739f32a6d462959ba329377be056e589af8c7).
 
 - Shop settings now support bank transfer, cash, cheque, invoice and custom instructions. Disabling a method retains its details. [Change](https://github.com/wekan/welite/commit/9b48d288913410d3c36b5014f256ce0fef71e7ed). [Shared tests](https://github.com/wekan/weddy/commit/eae3d000bc5ccfd8fda537c4e00fcc4ef628f90b).
