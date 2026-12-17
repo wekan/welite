@@ -3997,13 +3997,22 @@ end;
 
 function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
 var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting: string; R: TWLRows;
-  function ValueOf(Content: TJSONData): string;
+  ExpectedText, TargetText: string;
+  function SnapshotText(Content: TJSONData; out Text: string): Boolean;
   var V: TJSONData;
   begin
-    Result := '';
-    if not (Content is TJSONObject) then Exit;
+    Text := '';
+    Result := False;
+    if (Content = nil) or (Content.JSONType = jtNull) then
+      Exit((Field <> 'title') and (((Content = Prev) and (Str(Row, 'changeType') = 'added')) or
+        ((Content = Next) and (Str(Row, 'changeType') = 'removed'))));
+    if not (Content is TJSONObject) or (Str(TJSONObject(Content), 'field') <> Field) then Exit;
     V := TJSONObject(Content).Find('value');
-    if (V <> nil) and (V.JSONType = jtString) then Result := V.AsString;
+    if V = nil then Exit;
+    if (Field <> 'title') and (V.JSONType = jtNull) then Exit(True);
+    if V.JSONType <> jtString then Exit;
+    Text := V.AsString;
+    Result := Pos(#0, Text) = 0;
   end;
 begin
   Result := False; Error := '';
@@ -4111,16 +4120,20 @@ begin
     if not Result then Db.Exec('ROLLBACK;');
     Exit;
   end;
-  if (Field <> 'title') and (Field <> 'description') and
-    ((Field <> 'color') or (Str(Row, 'group') <> 'title')) then Exit;
+  if Field = 'description' then
+  begin
+    if Str(Row, 'group') <> 'description' then Exit;
+  end
+  else if not MatchStr(Field, ['title', 'color']) or (Str(Row, 'group') <> 'title') then Exit;
+  if not SnapshotText(Put, TargetText) or not SnapshotText(Expect, ExpectedText) then Exit;
   CardId := Str(Row, 'entityId');
   Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(Str(Row, 'boardId')) + ' AND deletedAt IS NULL';
   R := Db.Query('SELECT COALESCE(' + Field + ','''') FROM cards WHERE ' + Scope + ';');
   if Length(R) <> 1 then Exit;
-  if R[0][0] <> ValueOf(Expect) then begin Error := 'history-conflict'; Exit; end;
+  if R[0][0] <> ExpectedText then begin Error := 'history-conflict'; Exit; end;
   Result := Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' +
-    Scope + ' AND COALESCE(' + Field + ','''')=' + Q(ValueOf(Expect)) +
-    ') THEN 1 ELSE json(''Card field changed'') END; UPDATE cards SET ' + Field + '=' + Q(ValueOf(Put)) +
+    Scope + ' AND COALESCE(' + Field + ','''')=' + Q(ExpectedText) +
+    ') THEN 1 ELSE json(''Card field changed'') END; UPDATE cards SET ' + Field + '=' + Q(TargetText) +
     ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; COMMIT;');
   if not Result then Db.Exec('ROLLBACK;');
 end;
