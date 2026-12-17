@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Both standalone sign-in views now offer [password recovery](https://github.com/wekan/welite/commit/89a9a0bf046a9f2340a6817646887b31fedccbf8) when configured with a public origin and the [mail worker](README.md#standalone-password-recovery-and-shop-confirmations). Administrators can stop new requests under Settings → Login. Links expire after three days and work once. Resetting a password signs out existing sessions.
+
 - Administrators using WeLite with a shared store can change Weddy’s Forgot password setting under Settings → Login. [Change](https://github.com/wekan/welite/commit/adf6b2461cb2ee308e526baab590c75ff9296959). [Shared tests](https://github.com/wekan/weddy/commit/a5cb6e7db1e9bf2ab3c4e226bada483f685922c3).
 
 - Settings → Login now controls self-registration. Shared stores require an unused invitation matching the signup address when registration is closed. The account, board memberships and code redemption commit together. Standalone SQLite blocks public signup after bootstrap when closed. [Change](https://github.com/wekan/welite/commit/62a8458f23030fab1e9c1ba287db9703376c7639). [Shared tests](https://github.com/wekan/weddy/commit/ab6b3500455b0d65d3d54ad47998c8019c7d3c1b).

@@ -244,7 +244,7 @@ so a WeKan link opens the same page in WeLite.
   board views beyond those documented in CHANGES.md.
   Verify SEPA QR scanning with banking apps.
 - **Admin Panel**: Automatic sign-in
-  provider integration, and the remaining Settings and Problems panes. Add password recovery for standalone SQLite.
+  provider integration, and the remaining Settings and Problems panes.
   Completed work is in [CHANGES.md](CHANGES.md).
   Each is Weddy's template ported to `src/wlh5.pas` over WeLite's data, each
   write through the REST API's own checks (as `CreateViewCard`), each Meteor
