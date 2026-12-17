@@ -7180,6 +7180,7 @@ begin
         if GithubFieldSelected(Config,'subtasks') then Source.Arrays['fields'].Add('subtasks');
         if GithubFieldSelected(Config,'startDate') then Source.Arrays['fields'].Add('startDate');
         if GithubFieldSelected(Config,'dueDate') then Source.Arrays['fields'].Add('dueDate');
+        if GithubFieldSelected(Config,'reminderDate') then Source.Arrays['fields'].Add('reminderDate');
         if GithubFieldSelected(Config,'dueComplete') then Source.Arrays['fields'].Add('dueComplete');
       end;
       if EstimateSource<>'' then
@@ -7465,7 +7466,7 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     DueMs,ClosedMs:Int64;
     UseSprint,SprintChanged,UseEstimate,EstimateChanged:Boolean;
     EstimateSource,EstimateField,Mapping,LocalEstimate:string;
-    TaskStart,TaskDue,TaskDone,ParentRef,ParentScope:string;
+    TaskStart,TaskDue,TaskReminder,TaskDone,ParentRef,ParentScope:string;
     TaskChanged:Boolean;
     function MergeTaskParent(Card:TJSONObject):Boolean;
     var Found:TWLRows; Parents:TJSONArray; Old,Wanted,Primary,KeyId:string; J:Integer;
@@ -7565,6 +7566,7 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     begin
       Result:=MergeTask('startDate','startAt',TaskStart,Creating) and
         MergeTask('dueDate','dueAt',TaskDue,Creating) and
+        MergeTask('reminderDate','reminderAt',TaskReminder,Creating) and
         MergeTask('dueComplete','dueComplete',TaskDone,Creating);
     end;
     function EstimateText(Value:TJSONData):string;
@@ -7771,6 +7773,7 @@ begin
     begin
       if GithubFieldSelected(Source,'startDate') then TaskStart:=Form.Values['startDate'];
       if GithubFieldSelected(Source,'dueDate') then TaskDue:=Form.Values['dueDate'];
+      if GithubFieldSelected(Source,'reminderDate') then TaskReminder:=Form.Values['reminderDate'];
       if GithubFieldSelected(Source,'dueComplete') then TaskDone:=Form.Values['dueComplete'];
     end;
     SyncDescription:=GithubFieldSelected(Source,'description');
@@ -7980,7 +7983,7 @@ begin
         if UseLabels and not MergeIssueLabels(Db,BoardId,IssueLabels,Fields,Fields) then Exit(400);
         if People and not MergeGithubPeople(Db,BoardId,Emails,Provider,Fields,Fields) then Exit(400);
         Patch:='wl_sjson(json_patch(wl_plain(json(_ferretdb_sjson)),'+QuotedStr(Fields.AsJSON)+
-          '),json(_ferretdb_sjson),''{"startAt":"date","dueAt":"date"}'')';
+          '),json(_ferretdb_sjson),''{"startAt":"date","dueAt":"date","reminderAt":"date"}'')';
       finally Fields.Free; end;
       Sort:='(SELECT coalesce(max(sort),-1)+1 FROM cards WHERE boardId='+QuotedStr(BoardId)+
         ' AND listId='+QuotedStr(ListId)+' AND swimlaneId='+QuotedStr(Lane)+')';
@@ -8023,6 +8026,7 @@ begin
               Reply.Add('local',TJSONObject.Create(['title',Doc.Strings['title'],'description',Doc.Strings['description']]));
               if Snapshot.Find('startDate')<>nil then Reply.Objects['local'].Add('startDate',StringReplace(Snapshot.Strings['startDate'],'clear','',[]));
               if Snapshot.Find('dueDate')<>nil then Reply.Objects['local'].Add('dueDate',StringReplace(Snapshot.Strings['dueDate'],'clear','',[]));
+              if Snapshot.Find('reminderDate')<>nil then Reply.Objects['local'].Add('reminderDate',StringReplace(Snapshot.Strings['reminderDate'],'clear','',[]));
               if Snapshot.Find('dueComplete')<>nil then Reply.Objects['local'].Add('dueComplete',Snapshot.Strings['dueComplete']);
               if UseEstimate then Reply.Objects['local'].Add('estimate',LocalEstimate);
               Reply.Add('conflicts',Conflicts.Clone);
@@ -8051,7 +8055,7 @@ begin
         begin
           Fields.Add('syncLastSource',Baseline.Clone);
           Fields.Add('modifiedAt',DateTimeToUnix(Now,False)*1000);
-          Sql:=UpdateDocSql(Db,'cards',Doc.Strings['_id'],Fields,'{"modifiedAt":"date","startAt":"date","dueAt":"date"}');
+          Sql:=UpdateDocSql(Db,'cards',Doc.Strings['_id'],Fields,'{"modifiedAt":"date","startAt":"date","dueAt":"date","reminderAt":"date"}');
           if Doc.Get('archived',False) then
             Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
               'SELECT '+QuotedStr(NewId)+',''restoredCard'','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,modifiedAt,modifiedAt,'+
@@ -13399,7 +13403,7 @@ begin
       E(Words.Text('list-sync-enabled','Sync enabled')) + '</label>' +
       IfThen(BoardCanAdmin(Db,S.UserId,BoardId),
         '<button class="js-private-preview" type="button" hidden>' + E(Words.Text('preview','Preview')) + '</button>' +
-        '<div class="js-private-results" role="status" data-start-date="' + HtmlAttr(Words.Text('cloud-start-date','Start Date')) + '" data-due-date="' + HtmlAttr(Words.Text('due-date','Due Date')) + '" data-due-complete="' + HtmlAttr(Words.Text('due-complete','Due complete')) + '" data-empty="' + HtmlAttr(Words.Text('no-results','No results')) + '"></div>' +
+        '<div class="js-private-results" role="status" data-start-date="' + HtmlAttr(Words.Text('cloud-start-date','Start Date')) + '" data-reminder-date="&#128276; ' + HtmlAttr(Words.Text('date','Date')) + '" data-due-date="' + HtmlAttr(Words.Text('due-date','Due Date')) + '" data-due-complete="' + HtmlAttr(Words.Text('due-complete','Due complete')) + '" data-empty="' + HtmlAttr(Words.Text('no-results','No results')) + '"></div>' +
         '<button class="js-list-sync-clear negate" type="button" data-url="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/lists/stop-sync">' + E(Words.Text('list-sync-clear','Stop syncing')) + '</button>' +
         '<p class="js-list-sync-error" role="alert" hidden>' + E(Words.Text('error','Error')) + '</p>', '') +
@@ -18995,6 +18999,7 @@ begin
               'description': HasDescription:=True;
               'startDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi','mstodo']) then Exit;
               'dueDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi','googletasks','mstodo']) then Exit;
+              'reminderDate': if Config.Get('type','')<>'mstodo' then Exit;
               'dueComplete': if Config.Get('type','')<>'ticktickapi' then Exit;
               'subtasks': if not MatchStr(Config.Get('type',''),['asana','todoistapi','googletasks']) then Exit;
               'asanaPeople': if Config.Get('type','')='asana' then People:=True else Exit;
