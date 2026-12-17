@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Org mode imports read ASSIGNEE and ASSIGNEE+ in card property drawers. Map names to existing users, keep inactive placeholders or assign all named tasks to yourself. Selecting People exports distinct members and assignees as these properties. Custom fields with those names receive a CUSTOM_ prefix. [Change](https://github.com/wekan/welite/commit/0b8cc6ffe2aa7f50cc0a71f1a320b0f389501de7). [UI tests](https://github.com/wekan/weddy/commit/9af870b892a209d328e659394b16d2980d999af2).
+
 - Selecting People on Taskwarrior exports writes each distinct assignee and member once, using the custom text attributes assigned, assigned2 and so on. Reimport reads consecutive names as assignees. Default exports omit these attributes. [Change](https://github.com/wekan/welite/commit/6bba4fc53a3d05c1499535cb43b9dd27ac40c535). [UI tests](https://github.com/wekan/weddy/commit/62c341d9ded0ac0552bc30a085ea0a876510526f).
 
 - Taskwarrior imports accept one name in the custom assigned text attribute. Map names to existing users, keep inactive placeholders or assign all named tasks to yourself. Blank values leave tasks unassigned. [Change](https://github.com/wekan/welite/commit/ab900e594a301506d735962db803f7941ef76c5f). [UI tests](https://github.com/wekan/weddy/commit/953b4103b3cb0fcbb39c8c05925a2a54f25b33ab).
