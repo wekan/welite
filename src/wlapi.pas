@@ -16994,6 +16994,7 @@ begin
       raise EConvertError.Create('Invalid Taskwarrior export');
     Result:=TJSONObject.Create;
     try
+      Result.Add('importedAuthors',TJSONObject.Create);
       Board:=TJSONObject.Create(['title','Imported Taskwarrior']); Result.Add('board',Board);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
@@ -17020,6 +17021,7 @@ begin
         for J:=0 to Task.Count-1 do
         begin
           Name:=Task.Names[J];
+          if (Name='assigned') and (Task.Items[J] is TJSONString) then Continue;
           case Name of
             'uuid','status','description','entry','due','scheduled','end','project','priority',
             'tags','annotations','depends','wekanlist','wekandescription','id','urgency','modified',
@@ -17048,6 +17050,11 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'title',Title,'description',Task.Get('wekandescription',''),
           'listId',Stage,'sort',Cards.Count]);
         Cards.Add(Card);
+        if Task.Find('assigned') is TJSONString then
+        begin
+          Name:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Trim(Task.Get('assigned','')));
+          if Name<>'' then Card.Add('assignees',TJSONArray.Create([Name]));
+        end;
         Description:=Card.Get('description',''); BodyLines:=Description.Split([#10]); Kept:='';
         for BodyLine in BodyLines do
           if not ReadTextPlanning(Card,Sprints,Releases,BodyLine,'taskwarrior',IncludeScrum) then
@@ -21476,7 +21483,8 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) then
+  if MatchStr(Args.Items[2].AsString,['todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+    not ((Args.Items[2].AsString='taskwarrior') and MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map'])) then
   begin
     try
       if Args.Items[2].AsString='taskwarrior' then Doc:=TaskwarriorImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
@@ -21493,7 +21501,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -21503,6 +21511,7 @@ begin
       else if Args.Items[2].AsString='jira' then Doc:=ReadJira
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
+      else if Args.Items[2].AsString='taskwarrior' then Doc:=TaskwarriorImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='ticktick' then Doc:=TickTickImport(Args.Items[0])
       else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])

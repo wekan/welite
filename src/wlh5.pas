@@ -25861,7 +25861,7 @@ begin
       '<label for="import-textarea">' + E(Instruction) +
       IfThen(Source='trello','<br>'+E(Words.Text('import-board-instruction-about-errors','')),'')+
       '</label><textarea id="import-textarea"></textarea>'  +
-      IfThen(MatchStr(Source,['trello','clickup','linear','meistertask','ticktick','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']),'<div class="import-members-mode">'+
+      IfThen(MatchStr(Source,['trello','clickup','linear','meistertask','ticktick','taskwarrior','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']),'<div class="import-members-mode">'+
         '<input type="hidden" class="js-import-members-mode-value" name="membersMode" value="">'+
         '<a href="#" class="js-import-members-mode" data-mode="map"><span class="materialCheckBox"></span> '+
         E(Words.Text('import-members-mode-map','Choose an existing user for each of them'))+'</a>'+
@@ -25917,7 +25917,7 @@ begin
         E(Words.Text('import','Import'))+'</button>')+
       IfThen(Source='trello','<button class="primary js-trello-skip-mapping" type="submit">'+
         E(Words.Text('import-without-mapping-members','Import without mapping members'))+'</button>','')+
-      '</form>'+IfThen(MatchStr(Source,['clickup','linear','meistertask','ticktick','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']),'<section class="map-members" hidden><form><div class="js-import-people-fields"></div>'+
+      '</form>'+IfThen(MatchStr(Source,['clickup','linear','meistertask','ticktick','taskwarrior','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']),'<section class="map-members" hidden><form><div class="js-import-people-fields"></div>'+
         '<input type="submit" value="'+HtmlAttr(Words.Text('import','Import'))+'"></form></section>','')+IfThen((Source='csv') or (Source='excel'),CsvMappingForm,'')+'<section class="js-import-report" hidden><h2>'+
       E(Words.Text('import-report-heading','Import report'))+'</h2><p>'+
       E(Words.Text('import-report-description','The board was created, but some parts of the file could not be brought over. The same report is kept in Admin Panel → Problems → Recovery.'))+
