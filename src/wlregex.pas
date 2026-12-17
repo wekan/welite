@@ -2264,6 +2264,8 @@ var
     InnerRun,OuterRun,BlockRepeat:TAtom;
     BlockSize,BlockBase:SizeInt;
     BlockNext,BlockLast:TPositions;
+    AmbiguousBlock:Boolean;
+    BlockTerms:TLiteralBranches;
     FoldedRun,BareRun,OverlapRun:Boolean;
     Atoms:array of TAtom;
     Atom:TAtom;
@@ -2771,7 +2773,7 @@ var
     // A mandatory delimiter fixes the block boundary if none of the
     // terms since the last boundary can consume it. Inside that span
     // the terms may overlap and must retain their quantifier order.
-    function UniqueBlock:Boolean;
+    function ReadableBlock:Boolean;
     var I,J,K,First:SizeInt; Separate:Boolean;
     begin
       Result:=False;
@@ -2799,23 +2801,81 @@ var
         end;
         if (First<0) and (Atoms[I].Minimum<>Atoms[I].Maximum) then First:=I;
       end;
-      Result:=(First<0) and (Atoms[High(Atoms)].Minimum>0);
+      AmbiguousBlock:=First>=0;
+      for I:=0 to High(Atoms) do
+        if Atoms[I].Minimum>0 then Exit(True);
+    end;
+
+    // At depth N, an iteration may end only where the remaining
+    // iterations and suffix succeed. Keep the final block's start and
+    // end, so the chosen captures can be reconstructed without storing
+    // every layer of the search.
+    function MatchBlockLayers:Boolean;
+    var N,I,J,Limit,Width:SizeInt;
+        NextLast,NextEnd,ThisLast,ThisEnd,Allowed:TPositions;
+    begin
+      Result:=False;
+      Width:=0;
+      for I:=0 to BlockSize-1 do Inc(Width,Atoms[I].Minimum);
+      Limit:=Min(BlockRepeat.Maximum,(LastPosition-1) div Width);
+      if Limit<BlockRepeat.Minimum then
+      begin
+        FillChar(FollowingEnds[0],Length(FollowingEnds)*SizeOf(SizeInt),0);
+        Exit(True);
+      end;
+      SetLength(NextLast,LastPosition+1);
+      SetLength(NextEnd,LastPosition+1);
+      SetLength(ThisLast,LastPosition+1);
+      SetLength(ThisEnd,LastPosition+1);
+      SetLength(Allowed,LastPosition+1);
+      for N:=Limit downto 0 do
+      begin
+        if N<Limit then
+          if not MatchLiteralBranches(BlockTerms,Allowed,BlockNext) then Exit;
+        for I:=1 to LastPosition do
+        begin
+          J:=0;
+          if N<Limit then J:=BlockNext[I];
+          ThisLast[I]:=0;
+          ThisEnd[I]:=0;
+          if (N>=BlockRepeat.Minimum) and (FollowingEnds[I]<>0) and
+             (BlockRepeat.Lazy or (J=0)) then ThisEnd[I]:=I
+          else if J<>0 then
+          begin
+            ThisEnd[I]:=NextEnd[J];
+            ThisLast[I]:=NextLast[J];
+            if ThisLast[I]=0 then ThisLast[I]:=I;
+          end;
+          if ThisEnd[I]<>0 then Allowed[I]:=I else Allowed[I]:=0;
+        end;
+        Swap:=NextEnd; NextEnd:=ThisEnd; ThisEnd:=Swap;
+        Swap:=NextLast; NextLast:=ThisLast; ThisLast:=Swap;
+        Swap:=nil;
+      end;
+      for I:=1 to LastPosition do
+      begin
+        Nearest[I]:=NextEnd[I];
+        BlockLast[I]:=NextLast[I];
+        if BlockLast[I]=0 then BlockLast[I]:=I;
+        FollowingEnds[I]:=FollowingEnds[Nearest[I]];
+      end;
+      Result:=True;
     end;
 
     // Solve the terms backwards once for all starts. Store their
     // selected endpoints to reconstruct the final iteration's captures.
     function MatchBlocks:Boolean;
-    var I,J,K,N,Previous:SizeInt; Blocks:TLiteralBranches;
+    var I,J,K,N,Previous:SizeInt;
     begin
       Result:=False;
       SetLength(BlockLast,LastPosition+1);
       BlockBase:=Length(LiteralRuns);
       SetLength(LiteralRuns,BlockBase+BlockSize);
       SetLength(SuffixSteps,Length(LiteralRuns));
-      SetLength(Blocks,1,BlockSize);
+      SetLength(BlockTerms,1,BlockSize);
       for K:=0 to BlockSize-1 do
       begin
-        Blocks[0][K]:=BlockBase+K;
+        BlockTerms[0][K]:=BlockBase+K;
         with LiteralRuns[BlockBase+K] do
         begin
           Matcher:=Atoms[K];
@@ -2825,8 +2885,9 @@ var
           BodyWidth:=1;
         end;
       end;
+      if AmbiguousBlock then Exit(MatchBlockLayers);
       for I:=1 to LastPosition do Repeats[I]:=I;
-      if not MatchLiteralBranches(Blocks,Repeats,BlockNext,nil,True) then Exit;
+      if not MatchLiteralBranches(BlockTerms,Repeats,BlockNext,nil,True) then Exit;
       for I:=1 to LastPosition do
       begin
         J:=I;
@@ -3773,7 +3834,7 @@ var
             if not ReadQuantifier(99999) then Exit;
           end
           else if not MultilineMode and (Depth=0) and (GroupStart=0) and
-             (GroupWidth>1) and (CaptureIndex=0) and (Pattern[At]='{') and UniqueBlock then
+             (GroupWidth>1) and (CaptureIndex=0) and (Pattern[At]='{') and ReadableBlock then
           begin
             if not ReadQuantifier(99999) then Exit;
             if (Atom.Maximum>1000) and (Atom.Maximum<MaxInt) then
@@ -4742,6 +4803,12 @@ var
           if BlockSize>0 then
           begin
             Position:=BlockLast[Found];
+            if AmbiguousBlock and (Position<Nearest[Found]) then
+            begin
+              FillChar(Repeats[0],Length(Repeats)*SizeOf(SizeInt),0);
+              Repeats[Nearest[Found]]:=Nearest[Found];
+              if not MatchLiteralBranches(BlockTerms,Repeats,BlockNext,nil,True) then Exit;
+            end;
             while AtomIndex<BlockSize do
             begin
               Boundaries[AtomIndex]:=Offsets[Position];
