@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History restores each selected row once, oldest first, even when submitted in reverse order. [Change](https://github.com/wekan/welite/commit/a26534aa77ba7b95ff3982ea0f4753b0804bad41). Shared WebKit tests verify that restoring a card title and description preserves its color, records both displaced values and rejects a missing row before changing either field. [Tests](https://github.com/wekan/weddy/commit/f9058f2c5021ee6b582404f4ff5f72fe720cd3d8).
+
 - String Template fields keep disjoint ranges of feasible repeat counts separate and allow trailing optional terms after a mandatory term. Tests cover a suffix reachable after 1,399 or 1,401 iterations but not 1,400, greedy and lazy choices, and multiple optional terms. [Change](https://github.com/wekan/welite/commit/4add4d341326cf10d2a2d95946c7aee6a633d78e). [Tests](https://github.com/wekan/weddy/commit/6f16d756c78b0724d144ad059e0dc6363d3cb5ac).
 
 - String Template fields handle restrictive repeat counts with differing character sets and multiple possible suffix positions when feasible counts form continuous ranges and the last term is mandatory. Tests cover greedy and lazy matches, a restrictive upper limit and missing matches. [Change](https://github.com/wekan/welite/commit/b41874a483f20d0871ed578dfcc0248e62c0a439). [Tests](https://github.com/wekan/weddy/commit/54ed499975615a7d4b698c28ffc8c8f5bdd7b8c9).
