@@ -2244,6 +2244,7 @@ var
       Minimum,Maximum,GroupWidth:SizeInt;
       Lazy:Boolean;
       OptionalWidth,FirstCapture,AfterLastCapture:SizeInt;
+      BranchWidth:SizeInt;
     end;
     TLiteralRun=record
       Matcher:TAtom;
@@ -2299,6 +2300,27 @@ var
         for RunIndex in Branch do
           Inc(Width,Int64(LiteralRuns[RunIndex].Minimum)*LiteralRuns[RunIndex].BodyWidth);
         Result:=Min(Result,Width);
+      end;
+    end;
+
+    function FixedBranchWidth(const Branches:TLiteralBranches):SizeInt;
+    var Branch:TPositions; RunIndex,Width,Part:SizeInt;
+    begin
+      Result:=0;
+      for Branch in Branches do
+      begin
+        Width:=0;
+        for RunIndex in Branch do
+          with LiteralRuns[RunIndex] do
+          begin
+            if Minimum<>Maximum then Exit(0);
+            Part:=1;
+            if Branches<>nil then Part:=FixedBranchWidth(Branches);
+            if (Part=0) or (Minimum>(LastPosition-Width) div Part) then Exit(0);
+            Inc(Width,Minimum*Part);
+          end;
+        if (Width=0) or ((Result<>0) and (Result<>Width)) then Exit(0);
+        Result:=Width;
       end;
     end;
 
@@ -2941,6 +2963,12 @@ var
           end
           else
           begin
+            if Atoms[Position].Kind='J' then
+            begin
+              AfterLast:=Boundaries[Position+1];
+              First:=Offsets[LastIterations[Position]+1-Atoms[Position].BranchWidth];
+              Break;
+            end;
             First:=Offsets[LastIterations[Position]+Capture.FirstAtom-Position];
             AfterLast:=Offsets[LastIterations[Position]+Capture.AfterLastAtom-Position];
           end;
@@ -3354,6 +3382,27 @@ var
               RepeatMax:=Min(RepeatMax,(LastPosition-1) div MinWidth)
             else if OptionalMinWidth>0 then
             begin
+              // Equal-width alternatives have one possible successor per
+              // start. A lazy option can skip all leading empty slots.
+              if (Depth=0) and (CaptureIndex<0) and Atom.Lazy and
+                 (GroupWidth=2) and Atoms[GroupStart].Lazy and
+                 (Atoms[GroupStart+1].Kind='E') and
+                 (Length(Captures)=GroupCaptures[Depth]+1) and
+                 (Captures[High(Captures)].FirstAtom=GroupStart+1) and
+                 (Captures[High(Captures)].AfterLastAtom=GroupStart+2) and
+                 (FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) and
+                 (RepeatMax>=(LastPosition-1) div OptionalMinWidth) then
+              begin
+                Atom:=Atoms[GroupStart+1];
+                Atom.Kind:='J';
+                Atom.BranchWidth:=OptionalMinWidth;
+                Atoms[GroupStart]:=Atom;
+                SetLength(Atoms,GroupStart+1);
+                Dec(Captures[High(Captures)].FirstAtom);
+                Dec(Captures[High(Captures)].AfterLastAtom);
+                Captures[High(Captures)].RepeatedAt:=GroupStart;
+                Continue;
+              end;
               // A consuming iteration starts at a distinct position.
               // Count viable starts for a single literal-alternative atom
               // when the width bound would create a large expansion.
@@ -3605,6 +3654,30 @@ var
             if Length(Choices)>0 then Choices[AtomIndex][Index]:=1;
           end
           else Ends[Index]:=Finish;
+        end;
+        Swap:=FollowingEnds;
+        FollowingEnds:=Ends;
+        Ends:=Swap;
+        Swap:=nil;
+        Continue;
+      end;
+      if Atom.Kind='J' then
+      begin
+        SetLength(LiteralSuffix,LastPosition+1);
+        for Index:=1 to LastPosition do LiteralSuffix[Index]:=Index;
+        if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches) then Exit;
+        // Prefer stopping here. Otherwise reuse the first viable suffix
+        // after the next block, retaining its boundary for the capture.
+        for Index:=LastPosition downto 1 do
+        begin
+          Finish:=Index;
+          if FollowingEnds[Index]=0 then
+          begin
+            Finish:=LiteralMatches[Index];
+            if Finish<>0 then Finish:=Choices[AtomIndex][Finish];
+          end;
+          Choices[AtomIndex][Index]:=Finish;
+          Ends[Index]:=FollowingEnds[Finish];
         end;
         Swap:=FollowingEnds;
         FollowingEnds:=Ends;
