@@ -1,6 +1,8 @@
 unit wlshopqr;
 {$mode objfpc}{$H+}
 interface
+function PromptPay(const Target,Amount:string):string;
+function PayNow(const Proxy,Holder,Amount,Id:string):string;
 function SwissCheckDigit(const Body:string):Integer;
 function SwissReference(const Id:string):string;
 function ShopReference(Year,Number:Int64; const Kind:string):string;
@@ -13,24 +15,96 @@ function FinnishImage(const Digits:string):string;
 implementation
 uses UnicodeData,SysUtils,Classes,fpqrcodegen,fpimage,fpwritepng,base64;
 
+function AsciiText(const S:string; Limit:Integer):string;
+var Wide:UnicodeString; K:Integer;
+begin
+  Result:='';
+  Wide:=NormalizeNFD(UTF8Decode(S));
+  for K:=1 to Length(Wide) do
+    if Ord(Wide[K]) in [32..126] then
+    begin
+      Result:=Result+Char(Ord(Wide[K]));
+      if Length(Result)=Limit then Break;
+    end;
+end;
+function Field(const Tag,Value:string):string;
+begin
+  Result:=Tag+Format('%.2d',[Length(Value)])+Value;
+end;
+
+function EMVCRC(const Body:string):string;
+var I,J:Integer; CRC:Cardinal;
+begin
+  CRC:=$FFFF;
+  for I:=1 to Length(Body) do
+  begin
+    CRC:=CRC xor (Ord(Body[I]) shl 8);
+    for J:=1 to 8 do
+      if (CRC and $8000)<>0 then CRC:=((CRC shl 1) xor $1021) and $FFFF
+      else CRC:=(CRC shl 1) and $FFFF;
+  end;
+  Result:=Body+IntToHex(CRC,4);
+end;
+
+function PromptPay(const Target,Amount:string):string;
+var Digits,Tag,Account:string; Ch:Char; I:Integer;
+begin
+  Result:='';
+  Digits:='';
+  for I:=1 to Length(Target) do
+  begin
+    Ch:=Target[I];
+    if Ch in ['0'..'9'] then Digits:=Digits+Ch
+    else if not ((Ch in [' ','-','(',')']) or ((Ch='+') and (I=1))) then Exit;
+  end;
+  case Length(Digits) of
+    15: Tag:='03';
+    13: Tag:='02';
+    else begin
+      Tag:='01';
+      if Copy(Digits,1,2)='66' then Delete(Digits,1,2);
+      if Copy(Digits,1,1)='0' then Delete(Digits,1,1);
+      if Length(Digits)<>9 then Exit;
+      Digits:='0066'+Digits;
+    end;
+  end;
+  Account:='0016A000000677010111'+Field(Tag,Digits);
+  Result:=EMVCRC('000201010212'+Field('29',Account)+'5303764'+Field('54',Amount)+'5802TH6304');
+end;
+
+function PayNow(const Proxy,Holder,Amount,Id:string):string;
+var Value,Name,Kind,Account,Body,Digits:string; Ch:Char; Mobile:Boolean;
+begin
+  Result:='';
+  Value:=StringReplace(Proxy,' ','',[rfReplaceAll]);
+  Digits:=Value;
+  if Copy(Digits,1,1)='+' then Delete(Digits,1,1);
+  Mobile:=((Length(Digits)=10) and (Copy(Digits,1,2)='65')) or
+    ((Length(Value)=8) and (Value[1] in ['8','9']));
+  for Ch in Digits do if not (Ch in ['0'..'9']) then Mobile:=False;
+  if Mobile then
+  begin
+    Kind:='0';
+    Value:='+65'+Copy(Digits,Length(Digits)-7,8);
+  end
+  else
+  begin
+    if not (Length(Value) in [9,10]) then Exit;
+    for Ch in Value do if not (Ch in ['0'..'9','A'..'Z','a'..'z']) then Exit;
+    Kind:='2';
+    Value:=UpperCase(Value);
+  end;
+  Name:=AsciiText(Holder,25);
+  if Trim(Name)='' then Exit;
+  Account:='0009SG.PAYNOW0101'+Kind+Field('02',Value)+'03010';
+  Body:='000201010212'+Field('26',Account)+'520400005303702'+Field('54',Amount)+'5802SG'+
+    Field('59',Name)+'6009Singapore';
+  if Id<>'' then Body:=Body+Field('62',Field('01',AsciiText(Id,25)));
+  Result:=EMVCRC(Body+'6304');
+end;
+
 function PixPayload(const Key,Holder,City,Amount,Id:string):string;
-var Body,Name,Town,Tx:string; Ch:Char; I,J:Integer; CRC:Cardinal;
-  function AsciiText(const S:string; Limit:Integer):string;
-  var Wide:UnicodeString; K:Integer;
-  begin
-    Result:='';
-    Wide:=NormalizeNFD(UTF8Decode(S));
-    for K:=1 to Length(Wide) do
-      if Ord(Wide[K]) in [32..126] then
-      begin
-        Result:=Result+Char(Ord(Wide[K]));
-        if Length(Result)=Limit then Break;
-      end;
-  end;
-  function Field(const Tag,Value:string):string;
-  begin
-    Result:=Tag+Format('%.2d',[Length(Value)])+Value;
-  end;
+var Body,Name,Town,Tx:string; Ch:Char;
 begin
   Result:='';
   if (Key='') or (Length(Key)>77) then Exit;
@@ -44,15 +118,7 @@ begin
   Body:='000201'+Field('26','0014br.gov.bcb.pix'+Field('01',Key))+'520400005303986';
   if Amount<>'' then Body:=Body+Field('54',Amount);
   Body:=Body+'5802BR'+Field('59',Name)+Field('60',Town)+Field('62',Field('05',Tx))+'6304';
-  CRC:=$FFFF;
-  for I:=1 to Length(Body) do
-  begin
-    CRC:=CRC xor (Ord(Body[I]) shl 8);
-    for J:=1 to 8 do
-      if (CRC and $8000)<>0 then CRC:=((CRC shl 1) xor $1021) and $FFFF
-      else CRC:=(CRC shl 1) and $FFFF;
-  end;
-  Result:=Body+IntToHex(CRC,4);
+  Result:=EMVCRC(Body);
 end;
 
 // SIX QR-bill guidelines, Annex B: recursive modulo 10.
