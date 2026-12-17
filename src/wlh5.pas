@@ -23787,9 +23787,31 @@ function HistoryItemText(Db:TWLDb; Entry:TJSONData;const Field,BoardId:string):s
     if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
   end;
 
-function HistoryScrumSummary(Db:TWLDb; Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat: string): string;
+type THistoryPlanningNames = record
+  BoardId: string;
+  Sprints, Releases: TWLRows;
+end;
+
+function HistoryScrumSummary(Db:TWLDb; var Planning: THistoryPlanningNames; Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat: string): string;
 var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSONObject;
   I: Integer; Item, Name, OldName, State, OldState: string;
+  function PlanningName(const Field, Id: string): string;
+  var BoardId: string; Entries: TWLRows; Entry: TWLRow;
+  begin
+    Result := Id;
+    BoardId := Row.Get('boardId', '');
+    if (Id = '') or (BoardId = '') or (Pos(#0, BoardId) > 0) then Exit;
+    if Planning.BoardId <> BoardId then
+    begin
+      Planning.BoardId := BoardId;
+      Planning.Sprints := ScrumRecordNames(Db, BoardId, 'scrumSprints', '_wl_scrum_sprints');
+      Planning.Releases := ScrumRecordNames(Db, BoardId, 'scrumReleases', '_wl_scrum_releases');
+    end;
+    if MatchStr(Field, ['releaseId', 'releaseIds']) then Entries := Planning.Releases
+    else Entries := Planning.Sprints;
+    for Entry in Entries do
+      if (Entry[0] = Id) and (Entry[1] <> '') then Exit(Entry[1]);
+  end;
   function RecordName(const RecordEntry, Snapshot: TJSONObject): string;
   var Kind, Caption: string;
   begin
@@ -23874,13 +23896,15 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
           'doing': Exit(Words.Text('scrum-category-doing', 'In progress'));
           'done': Exit(Words.Text('scrum-category-done', 'Done'));
         end;
+      if MatchStr(Field, ['sprintId', 'releaseId']) and (Data is TJSONString) then
+        Exit(PlanningName(Field, Data.AsString));
       if MatchStr(Field, ['productOwnerId', 'scrumMasterId']) and (Data is TJSONString) then
         Exit(HistoryItemText(Db, Data, Field, Row.Get('boardId', '')));
       if MatchStr(Field, ['releaseIds', 'pastSprintIds', 'developerIds', 'workingDays']) then
       begin
         Legacy := '';
         if Field = 'releaseIds' then Legacy := Snapshot.Get('releaseId', '');
-        Result := Legacy;
+        Result := PlanningName(Field, Legacy);
         if Data is TJSONArray then
           for K := 0 to Data.Count - 1 do
           begin
@@ -23889,6 +23913,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
             Id := Data.Items[K].AsString;
             if (Id = '') or (Id = Legacy) then Continue;
             if Result <> '' then Result := Result + ', ';
+            if MatchStr(Field, ['releaseIds', 'pastSprintIds']) then Id := PlanningName(Field, Id);
             if Field = 'developerIds' then Id := HistoryItemText(Db, Data.Items[K], Field, Row.Get('boardId', ''));
             Result := Result + Id;
           end;
@@ -24640,6 +24665,7 @@ var Board, AuthorRows: TWLRows; Args, Rows, Contributors: TJSONArray; Options, D
   Reply: TJSONData; Answer, Route, CardId, ListId, LaneId, ScopeKind, ScopeId, ScopeFields, Who, Search, Group, Label_, Summary, When_, Back, Name, DateFormat, GroupLabel, GroupOption, RowField, RowGroup, BackTitle: string;
   I, PageNumber, PageCount, Size: Integer;
   CanRestoreCard, CanRestoreRule, CanRestoreList, ShowRestore: Boolean;
+  Planning: THistoryPlanningNames;
   RowBoard, Author, SourceLabel, AuthorId: string;
   procedure RestorePermissions(const Id: string);
   begin
@@ -24788,7 +24814,7 @@ begin
         else if Row.Find('previousContent') is TJSONObject then Values := Row.Objects['previousContent'];
         case Row.Get('entityType', '') of
           'rule': Summary := HistoryRuleSummary(Row, Words);
-          'scrum': Summary := HistoryScrumSummary(T.Db, Row, Values, Words, DateFormat);
+          'scrum': Summary := HistoryScrumSummary(T.Db, Planning, Row, Values, Words, DateFormat);
         else Summary := HistoryContentSummary(T.Db, Row, Values, Words, DateFormat, S.UserId);
         end;
         RowGroup := Row.Get('group', '');
