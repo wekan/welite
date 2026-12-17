@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lijsten in de verkoop (niets aangevinkt: elke lijst behalve de lijst Bestellingen)",
   "shop-category-labels": "Aanduidingsmarkeringen getoond als categorieën (niets aangevinkt: elke markering)",
   "shop-all-categories": "Alle",
-  "shop-show-on-public": "De Winkel tonen in plaats van het publieke bord"
+  "shop-show-on-public": "De Winkel tonen in plaats van het publieke bord",
+  "shop-add-to-cart": "In winkelmandje",
+  "shop-cart": "Winkelmandje",
+  "shop-cart-empty": "Uw winkelmandje is leeg.",
+  "shop-quantity": "Aantal",
+  "billing-total": "Totaal",
+  "billing-amount": "Bedrag"
 }

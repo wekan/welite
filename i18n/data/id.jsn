@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Daftar yang dijual (tidak ada yang dicentang: semua daftar kecuali daftar Pesanan)",
   "shop-category-labels": "Label yang ditampilkan sebagai kategori (tidak ada yang dicentang: semua label)",
   "shop-all-categories": "Semua",
-  "shop-show-on-public": "Tampilkan Toko sebagai ganti papan publik"
+  "shop-show-on-public": "Tampilkan Toko sebagai ganti papan publik",
+  "shop-add-to-cart": "Tambah ke keranjang",
+  "shop-cart": "Keranjang",
+  "shop-cart-empty": "Keranjang Anda kosong.",
+  "shop-quantity": "Jumlah",
+  "billing-total": "Jumlah total",
+  "billing-amount": "Jumlah"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Sɛbɛn minnu bɛ feere la (foyi ma sugandi: sɛbɛnw bɛɛ ni Kòmandiw sɛbɛn tɛ)",
   "shop-category-labels": "Taamasiyɛn minnu bɛ jira i n'a fɔ suguyaw (foyi ma sugandi: taamasiyɛnw bɛɛ)",
   "shop-all-categories": "Bɛɛ",
-  "shop-show-on-public": "Butiki jira jamana walan nɔ na"
+  "shop-show-on-public": "Butiki jira jamana walan nɔ na",
+  "shop-add-to-cart": "Fara pànye kan",
+  "shop-cart": "Pànye",
+  "shop-cart-empty": "I ka pànye lankolon don.",
+  "shop-quantity": "Hakɛ",
+  "billing-total": "A bɛɛ lajɛlen",
+  "billing-amount": "Hakɛ"
 }

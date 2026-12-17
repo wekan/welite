@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listar í sölu (ekkert hakað: allir listar nema pantanalistinn)",
   "shop-category-labels": "Merki sýnd sem flokkar (ekkert hakað: öll merki)",
   "shop-all-categories": "Allt",
-  "shop-show-on-public": "Sýna verslunina í stað opinberu töflunnar"
+  "shop-show-on-public": "Sýna verslunina í stað opinberu töflunnar",
+  "shop-add-to-cart": "Setja í körfu",
+  "shop-cart": "Karfa",
+  "shop-cart-empty": "Karfan þín er tóm.",
+  "shop-quantity": "Magn",
+  "billing-total": "Samtals",
+  "billing-amount": "Upphæð"
 }

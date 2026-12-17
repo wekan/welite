@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liste de vânzare (niciuna bifată: toate listele, cu excepția listei Comenzi)",
   "shop-category-labels": "Etichete afișate ca categorii (niciuna bifată: toate etichetele)",
   "shop-all-categories": "Toate",
-  "shop-show-on-public": "Afișează Magazinul în locul panoului public"
+  "shop-show-on-public": "Afișează Magazinul în locul panoului public",
+  "shop-add-to-cart": "Adaugă în coș",
+  "shop-cart": "Coș",
+  "shop-cart-empty": "Coșul tău este gol.",
+  "shop-quantity": "Cantitate",
+  "billing-total": "Totalul",
+  "billing-amount": "Sumă"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Parduodami sąrašai (nepažymėjus: visi sąrašai, išskyrus užsakymų sąrašą)",
   "shop-category-labels": "Etiketės, rodomos kaip kategorijos (nepažymėjus: visos etiketės)",
   "shop-all-categories": "Visos",
-  "shop-show-on-public": "Rodyti parduotuvę vietoj viešos lentos"
+  "shop-show-on-public": "Rodyti parduotuvę vietoj viešos lentos",
+  "shop-add-to-cart": "Į krepšelį",
+  "shop-cart": "Krepšelis",
+  "shop-cart-empty": "Jūsų krepšelis tuščias.",
+  "shop-quantity": "Kiekis",
+  "billing-total": "Iš viso",
+  "billing-amount": "Suma"
 }

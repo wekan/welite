@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Satuwdaky sanawlar (hiç biri bellenmedik bolsa: Sargytlar sanawyndan başga ähli sanawlar)",
   "shop-category-labels": "Kategoriýa hökmünde görkezilýän bellikler (hiç biri bellenmedik bolsa: ähli bellikler)",
   "shop-all-categories": "Ählisi",
-  "shop-show-on-public": "Köpçülik tagtasynyň ýerine dükany görkez"
+  "shop-show-on-public": "Köpçülik tagtasynyň ýerine dükany görkez",
+  "shop-add-to-cart": "Sebede goş",
+  "shop-cart": "Sebet",
+  "shop-cart-empty": "Sebediňiz boş.",
+  "shop-quantity": "Mukdar",
+  "billing-total": "Jemi",
+  "billing-amount": "Möçber"
 }

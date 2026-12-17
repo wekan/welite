@@ -12375,8 +12375,67 @@ begin
   Result:=Result+'</section>';
 end;
 
-function ShopAmount(const Raw,Currency:string; out Amount:string; out Number:Double):Boolean;
-var Digits,I,Dot:Integer; Text:string; Fmt:TFormatSettings; Minor:Int64;
+function ShopId(const Id:string):Boolean;
+var Ch:Char;
+begin
+  Result:=(Length(Id)>0) and (Length(Id)<=128);
+  for Ch in Id do if not (Ch in ['a'..'z','A'..'Z','0'..'9','-','_']) then Exit(False);
+end;
+
+function ShopQuantity(const Value:string; out Qty:Integer):Boolean;
+var Ch:Char;
+begin
+  Result:=False;
+  if (Length(Value)>3) or (Value='') then Exit;
+  for Ch in Value do if not (Ch in ['0'..'9']) then Exit;
+  Result:=TryStrToInt(Value,Qty);
+end;
+
+function ReadShopCart(Request:TRequest; const BoardId:string):TStringList;
+var Raw,Pair,Id,Value:string; Qty,Split:Integer;
+begin
+  Result:=TStringList.Create;
+  Result.CaseSensitive:=True;
+  Result.NameValueSeparator:=':';
+  if Request=nil then Exit;
+  Raw:=Request.CookieFields.Values['welite-shop-'+BoardId];
+  if Length(Raw)>3600 then Exit;
+  for Pair in Raw.Split(['.']) do
+  begin
+    Split:=Pos(':',Pair);
+    if Split=0 then Continue;
+    Id:=Copy(Pair,1,Split-1);
+    Value:=Copy(Pair,Split+1,MaxInt);
+    if ShopId(Id) and ShopQuantity(Value,Qty) and (Qty>0) then Result.Values[Id]:=IntToStr(Qty);
+    if Result.Count>=100 then Break;
+  end;
+end;
+
+function ShopDigits(const Currency:string):Integer;
+begin
+  case Currency of
+    'BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','UYI','VND','VUV','XAF','XOF','XPF': Result:=0;
+    'BHD','IQD','JOD','KWD','LYD','OMR','TND': Result:=3;
+    'CLF','UYW': Result:=4;
+    'BTC','LTC','ETH': Result:=8;
+  else Result:=2; end;
+end;
+
+function ShopMoney(Minor:Int64; const Currency:string):string;
+var Digits:Integer;
+begin
+  Digits:=ShopDigits(Currency);
+  Result:=IntToStr(Minor);
+  if Digits>0 then
+  begin
+    while Length(Result)<=Digits do Result:='0'+Result;
+    Insert('.',Result,Length(Result)-Digits+1);
+  end;
+  Result:=Result+' '+Currency;
+end;
+
+function ShopAmount(const Raw,Currency:string; out Amount:string; out Minor:Int64; out Number:Double):Boolean;
+var Digits,I,Dot:Integer; Text:string; Fmt:TFormatSettings;
 begin
   Result:=False;
   Text:=StringReplace(Trim(Raw),',','.',[rfReplaceAll]);
@@ -12386,29 +12445,92 @@ begin
   for I:=1 to Length(Text) do if (I<>Dot) and not (Text[I] in ['0'..'9']) then Exit;
   Fmt:=DefaultFormatSettings; Fmt.DecimalSeparator:='.';
   if not TryStrToFloat(Text,Number,Fmt) or (Number>1E9) then Exit;
-  case Currency of
-    'BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','UYI','VND','VUV','XAF','XOF','XPF': Digits:=0;
-    'BHD','IQD','JOD','KWD','LYD','OMR','TND': Digits:=3;
-    'CLF','UYW': Digits:=4;
-    'BTC','LTC','ETH': Digits:=8;
-  else Digits:=2; end;
+  Digits:=ShopDigits(Currency);
   Minor:=Trunc(Number*IntPower(10,Digits)+0.5);
   if Minor>9007199254740991 then Exit;
-  Amount:=IntToStr(Minor);
-  if Digits>0 then
-  begin
-    while Length(Amount)<=Digits do Amount:='0'+Amount;
-    Insert('.',Amount,Length(Amount)-Digits+1);
-  end;
-  Amount:=Amount+' '+Currency;
+  Amount:=ShopMoney(Minor,Currency);
   Result:=True;
 end;
 
-function ShopCatalog(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,BoardTitle,Assigned,Product,Category:string):string;
-var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Unused,Scope:string; N:Double;
+function ShopCatalog(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,BoardTitle,Assigned,Product,Category:string; Request:TRequest; ShowCart:Boolean):string;
+var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:string; N:Double; Minor:Int64;
     PlainLinks,PlainSource:Boolean;
     Used:TStringList; Tags:TJSONData; K,I:Integer; Navigation,Active,ImageSql:string;
     Matches:array of Boolean;
+  function Stock(const Raw:string):Integer;
+  var M:Int64; V:Double; Dummy:string;
+  begin
+    Result:=999;
+    if ShopAmount(Raw,'EUR',Dummy,M,V) and (V<999) then Result:=Trunc(V);
+  end;
+
+  function CartForm(const Id:string; Qty,Limit:Integer; Add:Boolean):string;
+  begin
+    Result:='<form method="post" action="'+HtmlAttr(Route+'/shop/cart')+'"><input type="hidden" name="product" value="'+HtmlAttr(Id)+'">';
+    if Add then Result:=Result+'<input type="hidden" name="add" value="1">';
+    if Qty=0 then Result:=Result+'<input type="hidden" name="quantity" value="0"><button type="submit">'+E(Words.Text('delete','Delete'))
+    else Result:=Result+'<label>'+E(Words.Text('shop-quantity','Quantity'))+
+      '<input type="number" name="quantity" required min="'+IntToStr(Ord(Add))+'" max="'+IntToStr(Limit)+'" value="'+IntToStr(Qty)+
+      '"></label><button type="submit">'+E(IfThen(Add,Words.Text('shop-add-to-cart','Add to cart'),Words.Text('save','Save')));
+    Result:=Result+'</button></form>';
+  end;
+
+  function CartView:string;
+  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse:Boolean;
+  begin
+    Cart:=ReadShopCart(Request,BoardId);
+    try
+      Currency:=Settings[0][3];
+      Result:='<ul>';
+      Total:=0;
+      for J:=0 to Cart.Count-1 do
+      begin
+        Id:=Cart.Names[J]; Q:=StrToInt(Cart.ValueFromIndex[J]);
+        Available:=False;
+        Result:=Result+'<li>';
+        for R in Products do
+          if (R[0]=Id) and (R[2]<>'') then
+          begin
+            Result:=Result+'<strong>'+E(R[1])+'</strong><p>'+E(R[2])+'</p>';
+            UnitPrice:=StrToInt64(R[8]);
+            Available:=(Q<=Stock(R[4])) and (UnitPrice<=(9007199254740991-Total) div Q);
+            if Available then
+            begin
+              Line:=UnitPrice*Q;
+              Inc(Total,Line);
+              Result:=Result+'<p>'+E(ShopMoney(Line,Currency))+'</p>';
+            end;
+            Break;
+          end;
+        if not Available then Result:=Result+'<p>'+E(Words.Text('shop-sold-out','Sold out'))+'</p>';
+        Result:=Result+CartForm(Id,Q,999,False)+CartForm(Id,0,0,False)+'</li>';
+      end;
+      Result:=Result+'</ul>';
+      if Cart.Count=0 then Result:='<p>'+E(Words.Text('shop-cart-empty','Your cart is empty.'))+'</p>'
+      else
+      begin
+        Rate:=StrToInt64Def(Settings[0][4],0);
+        Included:=Settings[0][5]='1';
+        Reverse:=Settings[0][6]='1';
+        if Reverse or (Rate<0) or (Rate>10000) then Rate:=0;
+        if Reverse then Result:=Result+'<p>'+E(Words.Text('billing-reverse-charge','Reverse charge'))+'</p>';
+        if Reverse or (Rate>0) then
+        begin
+          Den:=10000;
+          if Included then Inc(Den,Rate);
+          // Round once on the cart sum, splitting the product to avoid overflow.
+          Vat:=(Total div Den)*Rate+((Total mod Den)*Rate+Den div 2) div Den;
+          if not Included then Inc(Total,Vat);
+          Net:=Total-Vat;
+          Result:=Result+'<p>'+E(Words.Text('billing-amount','Amount'))+' '+E(ShopMoney(Net,Currency))+'</p>'+
+            '<p>'+E(Words.Text('billing-vat','VAT'))+' '+E(ShopMoney(Vat,Currency))+'</p>';
+        end;
+        Result:=Result+'<p class="shop-price">'+E(Words.Text('billing-total','Total'))+' '+E(ShopMoney(Total,Currency))+'</p>';
+      end;
+      Result:=Result+'<a href="'+HtmlAttr(Home)+'">'+E(Words.Text('shop-continue','Continue shopping'))+'</a></main>';
+    finally Cart.Free; end;
+  end;
+
   function FieldValue(const Key:string):string;
   begin
     Result:='(SELECT v.value FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
@@ -12417,7 +12539,9 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Unused,
   end;
 begin
   Settings:=Db.Query('SELECT json_extract(settings_json,''$.shopSettings.enabled''),json_extract(settings_json,''$.shopSettings.title''),'+
-    'json_extract(settings_json,''$.shopSettings.intro''),COALESCE(json_extract(settings_json,''$.shopSettings.currency''),''EUR'') '+
+    'json_extract(settings_json,''$.shopSettings.intro''),COALESCE(json_extract(settings_json,''$.shopSettings.currency''),''EUR''),'+
+    'CAST(round(json_extract(settings_json,''$.shopSettings.vatPercent'')*100) AS INTEGER),'+
+    'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),json_extract(settings_json,''$.shopSettings.reverseCharge'') '+
     'FROM boards WHERE id='+QuotedStr(BoardId));
   if Length(Settings)<>1 then Exit('');
   Home:=Route+'?view=shop';
@@ -12454,8 +12578,10 @@ begin
     Used.Sorted:=True; Used.CaseSensitive:=True; Used.Duplicates:=dupIgnore;
     for I:=0 to High(Products) do
     begin
-      if not ShopAmount(Products[I][2],Settings[0][3],Price,N) then begin Products[I][2]:=''; Continue; end;
+      if not ShopAmount(Products[I][2],Settings[0][3],Price,Minor,N) then begin Products[I][2]:=''; Continue; end;
       Products[I][2]:=Price;
+      SetLength(Products[I],9);
+      Products[I][8]:=IntToStr(Minor);
       Tags:=GetJSON(Products[I][6]);
       try
         for K:=0 to Tags.Count-1 do
@@ -12472,6 +12598,8 @@ begin
         Navigation:=Navigation+'<a href="'+HtmlAttr(Home+'&category='+HTTPEncode(Row[0]))+'">'+E(Row[1])+'</a>';
       end;
   finally Used.Free; end;
+  Result:=Result+'<a href="'+HtmlAttr(Home+'&cart=1')+'">'+E(Words.Text('shop-cart','Cart'))+'</a>';
+  if ShowCart then Exit(Result+CartView);
   if Navigation<>'' then Result:=Result+'<nav class="shop-categories"><a href="'+HtmlAttr(Home)+'">'+
     E(Words.Text('shop-all-categories','All'))+'</a>'+Navigation+'</nav>';
   if Active<>'' then Home:=Home+'&category='+HTTPEncode(Active);
@@ -12485,9 +12613,10 @@ begin
     if Row[7]<>'' then Items:=Items+'<img loading="lazy" src="/cdn/storage/attachments/'+HtmlAttr(HTTPEncode(Row[7]))+'" alt="">';
     Items:=Items+'<h2><a class="js-shop-product" href="'+
       HtmlAttr(Home+'&product='+HTTPEncode(Row[0]))+'">'+E(Row[1])+'</a></h2><p class="shop-price">'+E(Price)+'</p>';
-    if ShopAmount(Row[4],'EUR',Unused,N) and (N<1) then Items:=Items+'<p>'+E(Words.Text('shop-sold-out','Sold out'))+'</p>';
+    if Stock(Row[4])=0 then Items:=Items+'<p>'+E(Words.Text('shop-sold-out','Sold out'))+'</p>';
     if Product<>'' then Items:=Items+'<p>'+E(Row[3])+'</p><div class="shop-product-description viewer">'+
       MarkdownViewer(Row[5],PlainLinks,PlainSource)+'</div><a href="'+HtmlAttr(Home)+'">'+E(Words.Text('shop-continue','Continue shopping'))+'</a>';
+    if (Product<>'') and (Stock(Row[4])>0) then Items:=Items+CartForm(Row[0],1,Stock(Row[4]),True);
     Items:=Items+'</article>';
   end;
   if Items='' then Items:='<p>'+E(Words.Text('shop-empty','No products yet.'))+'</p>';
@@ -12495,7 +12624,7 @@ begin
 end;
 
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
-  out BoardTitle: string; out Found: Boolean; Query: TStrings = nil; const LanguageTag: string = 'en'): string;
+  out BoardTitle: string; out Found: Boolean; Query: TStrings = nil; const LanguageTag: string = 'en'; Request:TRequest=nil): string;
 type TListFieldSummary = record
   ListId, LaneId: string;
   Sum, Lowest, Highest: Double;
@@ -12889,8 +13018,8 @@ begin
   if (CardId='') and (SelectedView='shop') and CanOpenSavedView('board-view-shop') then
   begin
     Found:=True;
-    if Query=nil then Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,'',''));
-    Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,Query.Values['product'],Query.Values['category']));
+    if Query=nil then Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,'','',Request,False));
+    Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,Query.Values['product'],Query.Values['category'],Request,Query.Values['cart']='1'));
   end;
   ListsView := (SelectedView='lists') and CanOpenSavedView('board-view-lists');
   TableView := SelectedView = 'table';
@@ -22963,6 +23092,50 @@ begin
   Result:=Methods.Count<=20;
 end;
 
+function ServeShopCart(Request:TRequest; Response:TResponse):Boolean;
+var P:TStringArray; T:TWLTenant; S:TWLSession; Cart:TStringList; C:TCookie;
+    Id,Raw,Origin,Actor:string; Qty,I:Integer;
+begin
+  Result:=False;
+  if (Request.Method<>'POST') or (Copy(Request.PathInfo,1,3)<>'/b/') then Exit;
+  P:=PathParts(Request.PathInfo);
+  if (Length(P)<>5) or (P[3]<>'shop') or (P[4]<>'cart') then Exit;
+  Result:=True;
+  Origin:=Request.GetCustomHeader('Origin');
+  if not (SameText(Origin,'http://'+Request.Host) or SameText(Origin,'https://'+Request.Host)) then
+  begin SendJsonAnswer(Response,403,'{"error":"forbidden"}'); Exit; end;
+  if not ShopId(P[1]) or not ResolveTenant(Request,T) or not TenantOpen(T) then
+  begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
+  Actor:='';
+  if Html5User(T.Db,Request,S) then Actor:=S.UserId;
+  if not BoardCanRead(T.Db,Actor,P[1]) then
+  begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
+  Id:=Request.ContentFields.Values['product'];
+  if (Request.ContentLength>2048) or not ShopId(Id) or not ShopQuantity(Request.ContentFields.Values['quantity'],Qty) then
+  begin SendJsonAnswer(Response,400,'{"error":"invalid-cart"}'); Exit; end;
+  Cart:=ReadShopCart(Request,P[1]);
+  try
+    if Request.ContentFields.Values['add']='1' then Inc(Qty,StrToIntDef(Cart.Values[Id],0));
+    Cart.Values[Id]:=IfThen(Qty=0,'',IntToStr(Qty));
+    Raw:='';
+    for I:=0 to Cart.Count-1 do
+    begin
+      if I>0 then Raw:=Raw+'.';
+      Raw:=Raw+Cart[I];
+    end;
+    if (Qty>999) or (Cart.Count>100) or (Length(Raw)>3600) then
+    begin SendJsonAnswer(Response,400,'{"error":"invalid-cart"}'); Exit; end;
+    C:=Response.Cookies.Add;
+    C.Name:='welite-shop-'+P[1]; C.Value:=Raw; C.Path:='/b/'+P[1]+'/';
+    C.HttpOnly:=True; C.SameSite:=ssLax; C.Secure:=StartsText('https://',Origin);
+    C.Expires:=Now+30;
+    Response.Code:=303;
+    Response.SetCustomHeader('Cache-Control','no-store');
+    Response.SetCustomHeader('Location',BoardRoute(P[1],BoardSlug(T.Db,P[1]))+'?view=shop&cart=1');
+    SendResponse(Response);
+  finally Cart.Free; end;
+end;
+
 function ServeShopSettings(Request: TRequest; Response: TResponse): Boolean;
 const
   CatalogKeys:array[0..2] of string=('title','intro','currency');
@@ -23571,6 +23744,7 @@ var LinkBody:TJSONData; T: TWLTenant; S: TWLSession; Language: TWLLanguage; Word
 begin
   ReadBoardView(Request);
   if ServeFilterPresets(Request, Response) then Exit(True);
+  if ServeShopCart(Request, Response) then Exit(True);
   if ServeShopSettings(Request, Response) then Exit(True);
   if ServeChecklistTextPage(Request, Response) then Exit(True);
   Result := False;
@@ -24513,7 +24687,7 @@ begin
     Found := False;
     if T.Db.BeginRead then
     try
-      Content := BoardContent(T.Db, S, Words, BoardId, CardId, BoardTitle, Found, nil, Language.Tag);
+      Content := BoardContent(T.Db, S, Words, BoardId, CardId, BoardTitle, Found, nil, Language.Tag, Request);
     finally
       T.Db.EndRead;
     end;
@@ -26530,7 +26704,7 @@ begin
     if T.Db.BeginRead then
     try
       Content := BoardContent(T.Db, S, Words, Request.QueryFields.Values['id'],
-        IfThen(Path = '/board/card', Request.QueryFields.Values['card'], ''), BoardTitle, Found, Request.QueryFields, Language.Tag);
+        IfThen(Path = '/board/card', Request.QueryFields.Values['card'], ''), BoardTitle, Found, Request.QueryFields, Language.Tag, Request);
     finally
       T.Db.EndRead;
     end;
@@ -26572,6 +26746,7 @@ begin
       Exit;
     end;
     Title := BoardTitle;
+    if Request.QueryFields.Values['cart']='1' then Response.SetCustomHeader('Cache-Control','private, no-store');
     Send(200, Page(Request, Language, Words, S, Title, BoardTitle, Content,
       BoardQuickAccess(T.Db, Words, S, Request.QueryFields.Values['id'], BoardTitle)));
   finally

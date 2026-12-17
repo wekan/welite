@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lëstë na przedôwk (żódnô nié zaznaczonô: wszëtczé lëstë òkróm lëstë Zamówienia)",
   "shop-category-labels": "Etikétë pòkazywóné jakno kategòrie (żódnô nié zaznaczonô: wszëtczé etikétë)",
   "shop-all-categories": "Wszëtkò",
-  "shop-show-on-public": "Pòkażë Krom zamiast pùbliczny tôflë"
+  "shop-show-on-public": "Pòkażë Krom zamiast pùbliczny tôflë",
+  "shop-add-to-cart": "Dodôj do kòszika",
+  "shop-cart": "Kòszik",
+  "shop-cart-empty": "Twój kòszik je pùsti.",
+  "shop-quantity": "Wielëna",
+  "billing-total": "Rëzem",
+  "billing-amount": "Kwòta"
 }

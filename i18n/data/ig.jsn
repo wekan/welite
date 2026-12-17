@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Ndepụta a na-ere (ọ dịghị nke akara: ndepụta niile ma e wezụga ndepụta Ihe a tụrụ)",
   "shop-category-labels": "Aha egosiri dị ka ụdị (ọ dịghị nke akara: aha niile)",
   "shop-all-categories": "Niile",
-  "shop-show-on-public": "Gosi ụlọ ahịa kama bọọdụ ọha"
+  "shop-show-on-public": "Gosi ụlọ ahịa kama bọọdụ ọha",
+  "shop-add-to-cart": "Tinye n'ụgbọ ahịa",
+  "shop-cart": "Ụgbọ ahịa",
+  "shop-cart-empty": "Ụgbọ ahịa gị tọgbọ chakoo.",
+  "shop-quantity": "Ọnụọgụ",
+  "billing-total": "Ngụkọta",
+  "billing-amount": "Ego"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Intonde zigurishwa (nta na rumwe rwatoranyijwe: intonde zose uretse urutonde rwa Komande)",
   "shop-category-labels": "Ibirango byerekanwa nk'ibyiciro (nta na kimwe cyatoranyijwe: ibirango byose)",
   "shop-all-categories": "Byose",
-  "shop-show-on-public": "Erekana Iduka aho kwerekana ikibaho rusange"
+  "shop-show-on-public": "Erekana Iduka aho kwerekana ikibaho rusange",
+  "shop-add-to-cart": "Shyira mu gitebo",
+  "shop-cart": "Igitebo",
+  "shop-cart-empty": "Igitebo cyawe kirimo ubusa.",
+  "shop-quantity": "Ingano",
+  "billing-total": "Igiteranyo",
+  "billing-amount": "Amafaranga"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listen yn de ferkeap (gjin ien oanfinkt: alle listen útsein de list Bestellingen)",
   "shop-category-labels": "Oantsjuttingsetiketten werjûn as kategoryen (gjin ien oanfinkt: alle etiketten)",
   "shop-all-categories": "Alle",
-  "shop-show-on-public": "De Winkel sjen litte ynstee fan it iepenbiere board"
+  "shop-show-on-public": "De Winkel sjen litte ynstee fan it iepenbiere board",
+  "shop-add-to-cart": "Taheakje oan winkelweinsje",
+  "shop-cart": "Winkelweinsje",
+  "shop-cart-empty": "Jo winkelweinsje is leech.",
+  "shop-quantity": "Oantal",
+  "billing-total": "Totaal",
+  "billing-amount": "Bedrach"
 }

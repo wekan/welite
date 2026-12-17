@@ -3415,5 +3415,11 @@
   "shop-sale-lists": "Manane a rekiswang (ha ho le leng le kgethilweng: manane wohle ntle le lenane la Diodara)",
   "shop-category-labels": "Dileibole tse bontshwang e le mefuta (ha ho le leng le kgethilweng: dileibole tsohle)",
   "shop-all-categories": "Tsohle",
-  "shop-show-on-public": "Bontsha Lebenkele sebakeng sa boto ya setjhaba"
+  "shop-show-on-public": "Bontsha Lebenkele sebakeng sa boto ya setjhaba",
+  "shop-add-to-cart": "Kenya kariking",
+  "shop-cart": "Kariki",
+  "shop-cart-empty": "Kariki ya hao ha e na letho.",
+  "shop-quantity": "Bongata",
+  "billing-total": "Kakaretso",
+  "billing-amount": "Chelete"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "銷售中的清單（未勾選任何項目：除「訂單」清單外的所有清單）",
   "shop-category-labels": "顯示為分類的標籤（未勾選任何項目：所有標籤）",
   "shop-all-categories": "全部",
-  "shop-show-on-public": "顯示商店而非公開看板"
+  "shop-show-on-public": "顯示商店而非公開看板",
+  "shop-add-to-cart": "加入購物車",
+  "shop-cart": "購物車",
+  "shop-cart-empty": "您的購物車是空的。",
+  "shop-quantity": "數量",
+  "billing-total": "合計",
+  "billing-amount": "金額"
 }

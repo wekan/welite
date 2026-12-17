@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Tièras en venda (cap de marcada: totas las tièras levat la tièra Comandas)",
   "shop-category-labels": "Etiquetas mostradas coma categorias (cap de marcada: totas las etiquetas)",
   "shop-all-categories": "Totas",
-  "shop-show-on-public": "Mostrar la Botiga en plaça del tablèu public"
+  "shop-show-on-public": "Mostrar la Botiga en plaça del tablèu public",
+  "shop-add-to-cart": "Apondre al panièr",
+  "shop-cart": "Panièr",
+  "shop-cart-empty": "Vòstre panièr es void.",
+  "shop-quantity": "Quantitat",
+  "billing-total": "Total general",
+  "billing-amount": "Montant"
 }

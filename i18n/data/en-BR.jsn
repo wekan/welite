@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lists on sale (none ticked: every list but the Orders list)",
   "shop-category-labels": "Labels shown as categories (none ticked: every label)",
   "shop-all-categories": "All",
-  "shop-show-on-public": "Show the Shop instead of the public board"
+  "shop-show-on-public": "Show the Shop instead of the public board",
+  "shop-add-to-cart": "Add to cart",
+  "shop-cart": "Cart",
+  "shop-cart-empty": "Your cart is empty.",
+  "shop-quantity": "Quantity",
+  "billing-total": "Total",
+  "billing-amount": "Amount"
 }

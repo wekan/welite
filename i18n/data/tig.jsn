@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "ዝርዝራት ሸያጥ (ሐቴ ኢተሐርየት: ኵሉ ዝርዝር ብዘይ ዝርዝር ትእዛዛት)",
   "shop-category-labels": "እሻራት ክም ምድባት ለትርኤ (ሐቴ ኢተሐርየት: ኵሉ እሻራ)",
   "shop-all-categories": "ኵሉ",
-  "shop-show-on-public": "ድኳን ምን ምዱድ ናይ ገቢል ተከ ኣርኤ"
+  "shop-show-on-public": "ድኳን ምን ምዱድ ናይ ገቢል ተከ ኣርኤ",
+  "shop-add-to-cart": "ዲብ ዘንቢል ወስክ",
+  "shop-cart": "ዘንቢል",
+  "shop-cart-empty": "ዘንቢልካ ባዶ ቱ።",
+  "shop-quantity": "ብዝሒ",
+  "billing-total": "ድምር",
+  "billing-amount": "ምጠን"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Izinhlu ezithengiswayo (kungakhethwanga lutho: lonke uhlu ngaphandle kohlu lwama-Oda)",
   "shop-category-labels": "Amalebula atshengiswa njengezigaba (kungakhethwanga lutho: wonke amalebula)",
   "shop-all-categories": "Konke",
-  "shop-show-on-public": "Tshengisa iSitolo esikhundleni sebhodi lomphakathi"
+  "shop-show-on-public": "Tshengisa iSitolo esikhundleni sebhodi lomphakathi",
+  "shop-add-to-cart": "Faka enqoleni",
+  "shop-cart": "Inqola",
+  "shop-cart-empty": "Inqola yakho ayilalutho.",
+  "shop-quantity": "Inani",
+  "billing-total": "Isamba",
+  "billing-amount": "Inani lemali"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Tocatlahtoltin tlanamacoh (ahtle tlamachiyotilli: mochi tocatlahtolli zan ahmo in tocatlahtolli Tlaihtlaniliztin)",
   "shop-category-labels": "Machiotl monextia quen neneuhcayotl (ahtle tlamachiyotilli: mochi machiotl)",
   "shop-all-categories": "Mochi",
-  "shop-show-on-public": "Xicnexti in Tlanamacoyan ipan ixquichtin huapalli"
+  "shop-show-on-public": "Xicnexti in Tlanamacoyan ipan ixquichtin huapalli",
+  "shop-add-to-cart": "Xictlali ipan chiquihuitl",
+  "shop-cart": "Chiquihuitl",
+  "shop-cart-empty": "Mochiquihuiuh ahtle quipiya.",
+  "shop-quantity": "Quezqui",
+  "billing-total": "Mochi tlapohualli",
+  "billing-amount": "Tomin"
 }

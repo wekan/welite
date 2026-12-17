@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Ol lis blong salem (sapos i no gat wan we yu makem: evri lis be i no lis blong Ol Oda)",
   "shop-category-labels": "Ol mak we oli soemaot olsem ol kaen (sapos i no gat wan we yu makem: evri mak)",
   "shop-all-categories": "Evriwan",
-  "shop-show-on-public": "Soemaot Stoa i no pablik bod"
+  "shop-show-on-public": "Soemaot Stoa i no pablik bod",
+  "shop-add-to-cart": "Putum long kat",
+  "shop-cart": "Kat",
+  "shop-cart-empty": "Kat blong yu i emti.",
+  "shop-quantity": "Hamas",
+  "billing-total": "Totol",
+  "billing-amount": "Hamas mane"
 }

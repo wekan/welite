@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listor till salu (ingen markerad: alla listor utom listan Beställningar)",
   "shop-category-labels": "Etiketter som visas som kategorier (ingen markerad: alla etiketter)",
   "shop-all-categories": "Alla",
-  "shop-show-on-public": "Visa butiken i stället för den offentliga tavlan"
+  "shop-show-on-public": "Visa butiken i stället för den offentliga tavlan",
+  "shop-add-to-cart": "Lägg i varukorgen",
+  "shop-cart": "Varukorg",
+  "shop-cart-empty": "Din varukorg är tom.",
+  "shop-quantity": "Antal",
+  "billing-total": "Totalt",
+  "billing-amount": "Belopp"
 }

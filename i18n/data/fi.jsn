@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Myynnissä olevat listat (ei yhtään valittuna: kaikki listat paitsi Tilaukset-lista)",
   "shop-category-labels": "Tuoteryhminä näytettävät nimilaput (ei yhtään valittuna: kaikki nimilaput)",
   "shop-all-categories": "Kaikki",
-  "shop-show-on-public": "Näytä Kauppa julkisen taulun sijaan"
+  "shop-show-on-public": "Näytä Kauppa julkisen taulun sijaan",
+  "shop-add-to-cart": "Lisää ostoskoriin",
+  "shop-cart": "Ostoskori",
+  "shop-cart-empty": "Ostoskorisi on tyhjä.",
+  "shop-quantity": "Määrä",
+  "billing-total": "Yhteensä",
+  "billing-amount": "Summa"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lëschten am Verkaf (keng ugekräizt: all Lëscht ausser der Lëscht Bestellungen)",
   "shop-category-labels": "Etiketten als Kategorien uweisen (keng ugekräizt: all Etikett)",
   "shop-all-categories": "Alles",
-  "shop-show-on-public": "De Buttek amplaz vum ëffentleche Board weisen"
+  "shop-show-on-public": "De Buttek amplaz vum ëffentleche Board weisen",
+  "shop-add-to-cart": "An de Kuerf",
+  "shop-cart": "Kuerf",
+  "shop-cart-empty": "Däi Kuerf ass eidel.",
+  "shop-quantity": "Quantitéit",
+  "billing-total": "Gesamtzomm",
+  "billing-amount": "Betrag"
 }

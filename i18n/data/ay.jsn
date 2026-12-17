@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Aljañatak siqinaka (janiw kunas chimpuntatäkiti: taqi siqinaka, Mayiwinak siqi janiwa)",
   "shop-category-labels": "Kastanak ukham uñacht'ayat unanchanaka (janiw kunas chimpuntatäkiti: taqi unanchanaka)",
   "shop-all-categories": "Taqi",
-  "shop-show-on-public": "Taqinitak pirqa lantix Aljañ uta uñacht'ayaña"
+  "shop-show-on-public": "Taqinitak pirqa lantix Aljañ uta uñacht'ayaña",
+  "shop-add-to-cart": "Q'ipir yapaña",
+  "shop-cart": "Q'ipi",
+  "shop-cart-empty": "Q'ipimax ch'usawa.",
+  "shop-quantity": "Qhawqha",
+  "billing-total": "Taqpacha",
+  "billing-amount": "Qullqi jakhu"
 }

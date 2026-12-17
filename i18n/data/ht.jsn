@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lis yo k ap vann (pa gen anyen ki make: tout lis eksepte lis Kòmand yo)",
   "shop-category-labels": "Etikèt yo montre kòm kategori (pa gen anyen ki make: tout etikèt)",
   "shop-all-categories": "Tout",
-  "shop-show-on-public": "Montre boutik la olye tablo piblik la"
+  "shop-show-on-public": "Montre boutik la olye tablo piblik la",
+  "shop-add-to-cart": "Mete nan panye",
+  "shop-cart": "Panye",
+  "shop-cart-empty": "Panye ou vid.",
+  "shop-quantity": "Kantite",
+  "billing-total": "Total jeneral",
+  "billing-amount": "Kantite lajan"
 }

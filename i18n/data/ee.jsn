@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Xexlẽdzesi siwo dzi wodzra nu le (naneke medzesi o: xexlẽdzesiwo katã negbe Nubiabiawo ƒe xexlẽdzesi)",
   "shop-category-labels": "Dzesi siwo woɖe fia abe hatsotsowo ene (naneke medzesi o: dzesiwo katã)",
   "shop-all-categories": "Katã",
-  "shop-show-on-public": "Ɖe Nudzraƒe la fia le kpekpeɖeŋu si le ame sia ame ŋu teƒe"
+  "shop-show-on-public": "Ɖe Nudzraƒe la fia le kpekpeɖeŋu si le ame sia ame ŋu teƒe",
+  "shop-add-to-cart": "Tsɔe de nuƒlekusi me",
+  "shop-cart": "Nuƒlekusi",
+  "shop-cart-empty": "Wò nuƒlekusi me ƒuƒlu.",
+  "shop-quantity": "Agbɔsɔsɔ",
+  "billing-total": "Katã",
+  "billing-amount": "Ga home"
 }

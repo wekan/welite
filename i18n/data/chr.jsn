@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "ᏗᎠᏎᏊᎢ ᎠᏩᏒᏗ (ᎥᏝ ᏳᏑᏰᏛ: ᏂᎦᏛ ᏗᎠᏎᏊᎢ ᎠᏔᏲᎯᏍᏗ ᎠᏎᏊᎢ ᏂᎨᏒᎾ)",
   "shop-category-labels": "ᏗᎪᏪᎳᏅᎯ ᏧᏓᎴᏅᏛ ᎠᎪᏩᏛᏗ (ᎥᏝ ᏳᏑᏰᏛ: ᏂᎦᏛ ᏗᎪᏪᎳᏅᎯ)",
   "shop-all-categories": "ᏂᎦᏛ",
-  "shop-show-on-public": "ᎠᏩᏒᏗᏱ ᎠᎪᏩᏛᏗ ᏂᎦᏛ ᏗᎪᏩᏛᏗ ᎦᏍᎩᎸ ᎤᏓᏁᏟᏴᏍᏗ"
+  "shop-show-on-public": "ᎠᏩᏒᏗᏱ ᎠᎪᏩᏛᏗ ᏂᎦᏛ ᏗᎪᏩᏛᏗ ᎦᏍᎩᎸ ᎤᏓᏁᏟᏴᏍᏗ",
+  "shop-add-to-cart": "ᏔᎷᏣ ᏫᏂᏯ",
+  "shop-cart": "ᏔᎷᏣ",
+  "shop-cart-empty": "ᏔᎷᏣ ᎠᏒᎭ.",
+  "shop-quantity": "ᎢᎦᎢ",
+  "billing-total": "ᏂᎦᏛ ᎢᎦᎢ",
+  "billing-amount": "ᎢᎳᎪ ᎢᎦᎢ"
 }

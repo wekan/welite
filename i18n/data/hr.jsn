@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liste u prodaji (ništa označeno: sve liste osim liste narudžbi)",
   "shop-category-labels": "Oznake prikazane kao kategorije (ništa označeno: sve oznake)",
   "shop-all-categories": "Sve",
-  "shop-show-on-public": "Prikaži trgovinu umjesto javne ploče"
+  "shop-show-on-public": "Prikaži trgovinu umjesto javne ploče",
+  "shop-add-to-cart": "Dodaj u košaricu",
+  "shop-cart": "Košarica",
+  "shop-cart-empty": "Vaša košarica je prazna.",
+  "shop-quantity": "Količina",
+  "billing-total": "Ukupno",
+  "billing-amount": "Iznos"
 }

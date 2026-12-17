@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Doggi e coorgal (hay gootel suɓaaka: doggi fof si wonaa doggol Yamirooje)",
   "shop-category-labels": "Maandeeji hollitteeɗi hono fedde (hay gooto suɓaaka: maandeeji fof)",
   "shop-all-categories": "Fof",
-  "shop-show-on-public": "Hollit Bitik nden e nokku alluwal udditiingal"
+  "shop-show-on-public": "Hollit Bitik nden e nokku alluwal udditiingal",
+  "shop-add-to-cart": "Ɓeydu e kaddu",
+  "shop-cart": "Kaddu",
+  "shop-cart-empty": "Kaddu maa ko meho.",
+  "shop-quantity": "Limoore",
+  "billing-total": "Fof kawrital",
+  "billing-amount": "Limoore kaalis"
 }

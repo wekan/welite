@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listoj por vendo (neniu markita: ĉiuj listoj krom la listo Mendoj)",
   "shop-category-labels": "Etikedoj montrataj kiel kategorioj (neniu markita: ĉiuj etikedoj)",
   "shop-all-categories": "Ĉiuj",
-  "shop-show-on-public": "Montri la Butikon anstataŭ la publikan tabulon"
+  "shop-show-on-public": "Montri la Butikon anstataŭ la publikan tabulon",
+  "shop-add-to-cart": "Aldoni al ĉaro",
+  "shop-cart": "Aĉetĉaro",
+  "shop-cart-empty": "Via ĉaro estas malplena.",
+  "shop-quantity": "Kvanto",
+  "billing-total": "Entute",
+  "billing-amount": "Sumo"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "د پلور لړليکونه (هېڅ نه دي ټاکل شوي: ټول لړليکونه پرته د فرمايشونو له لړليک)",
   "shop-category-labels": "هغه نښې چې د کټګوريو په توګه ښودل کېږي (هېڅ نه دي ټاکل شوي: ټولې نښې)",
   "shop-all-categories": "ټول",
-  "shop-show-on-public": "د عامې تختې پر ځای هټۍ وښيه"
+  "shop-show-on-public": "د عامې تختې پر ځای هټۍ وښيه",
+  "shop-add-to-cart": "ګاډي ته ورزيات کړه",
+  "shop-cart": "د پېرلو ګاډی",
+  "shop-cart-empty": "ستاسو ګاډی تش دی.",
+  "shop-quantity": "شمېر",
+  "billing-total": "ټولټال",
+  "billing-amount": "مقدار"
 }

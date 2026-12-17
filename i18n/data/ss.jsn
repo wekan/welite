@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Tinhla letitsengiswako (kute lokhetsiwe: tinhla tonkhe ngaphandle kwalohla lwema-Oda)",
   "shop-category-labels": "Emalebula lavetwa njengemihlobo (kute lokhetsiwe: onkhe emalebula)",
   "shop-all-categories": "Konkhe",
-  "shop-show-on-public": "Khombisa Sitolo esikhundleni selibhodi lebantfu bonkhe"
+  "shop-show-on-public": "Khombisa Sitolo esikhundleni selibhodi lebantfu bonkhe",
+  "shop-add-to-cart": "Faka engoloyini",
+  "shop-cart": "Ingoloyi",
+  "shop-cart-empty": "Ingoloyi yakho ayinalutfo.",
+  "shop-quantity": "Linani",
+  "billing-total": "Lonkhe",
+  "billing-amount": "Imali"
 }

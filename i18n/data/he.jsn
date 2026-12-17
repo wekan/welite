@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "רשימות למכירה (אם לא סומן דבר: כל הרשימות מלבד רשימת ההזמנות)",
   "shop-category-labels": "תוויות המוצגות כקטגוריות (אם לא סומן דבר: כל התוויות)",
   "shop-all-categories": "הכול",
-  "shop-show-on-public": "הצגת החנות במקום הלוח הציבורי"
+  "shop-show-on-public": "הצגת החנות במקום הלוח הציבורי",
+  "shop-add-to-cart": "הוספה לעגלה",
+  "shop-cart": "עגלה",
+  "shop-cart-empty": "העגלה שלך ריקה.",
+  "shop-quantity": "כמות",
+  "billing-total": "סה״כ",
+  "billing-amount": "סכום"
 }

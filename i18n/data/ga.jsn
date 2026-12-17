@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liostaí ar díol (gan aon cheann ticeáilte: gach liosta ach an liosta Orduithe)",
   "shop-category-labels": "Lipéid a thaispeántar mar chatagóirí (gan aon cheann ticeáilte: gach lipéad)",
   "shop-all-categories": "Gach ceann",
-  "shop-show-on-public": "Taispeáin an Siopa in ionad an chláir phoiblí"
+  "shop-show-on-public": "Taispeáin an Siopa in ionad an chláir phoiblí",
+  "shop-add-to-cart": "Cuir sa chairt",
+  "shop-cart": "Cairt",
+  "shop-cart-empty": "Tá do chairt folamh.",
+  "shop-quantity": "Cainníocht",
+  "billing-total": "Iomlán",
+  "billing-amount": "Méid"
 }

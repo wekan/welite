@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liisaska iibka ah (midna lama calaamadin: dhammaan liisaska marka laga reebo liiska Dalabaadka)",
   "shop-category-labels": "Calaamadaha loo muujiyo qaybo ahaan (midna lama calaamadin: dhammaan calaamadaha)",
   "shop-all-categories": "Dhammaan",
-  "shop-show-on-public": "Muuji Dukaanka halkii sabuuradda dadweynaha"
+  "shop-show-on-public": "Muuji Dukaanka halkii sabuuradda dadweynaha",
+  "shop-add-to-cart": "Ku dar gaariga",
+  "shop-cart": "Gaariga iibka",
+  "shop-cart-empty": "Gaarigaagu waa madhan yahay.",
+  "shop-quantity": "Tirada",
+  "billing-total": "Wadarta",
+  "billing-amount": "Qadarka"
 }

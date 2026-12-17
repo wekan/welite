@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Ngā rārangi e hokona ana (kāore he tohu: ia rārangi engari te rārangi Ngā Ota)",
   "shop-category-labels": "Ngā tapanga e whakaaturia ana hei kāwai (kāore he tohu: ia tapanga)",
   "shop-all-categories": "Katoa",
-  "shop-show-on-public": "Whakaaturia te Toa hei whakakapi i te papa tūmatanui"
+  "shop-show-on-public": "Whakaaturia te Toa hei whakakapi i te papa tūmatanui",
+  "shop-add-to-cart": "Tāpiri ki te kete",
+  "shop-cart": "Kete",
+  "shop-cart-empty": "Kei te kau tō kete.",
+  "shop-quantity": "Rahinga",
+  "billing-total": "Tapeke",
+  "billing-amount": "Moni"
 }

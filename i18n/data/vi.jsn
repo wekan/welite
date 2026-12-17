@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Danh sách đang bán (không chọn: mọi danh sách trừ danh sách Đơn hàng)",
   "shop-category-labels": "Nhãn hiển thị làm danh mục (không chọn: mọi nhãn)",
   "shop-all-categories": "Tất cả",
-  "shop-show-on-public": "Hiển thị Cửa hàng thay cho bảng công khai"
+  "shop-show-on-public": "Hiển thị Cửa hàng thay cho bảng công khai",
+  "shop-add-to-cart": "Thêm vào giỏ hàng",
+  "shop-cart": "Giỏ hàng",
+  "shop-cart-empty": "Giỏ hàng của bạn đang trống.",
+  "shop-quantity": "Số lượng",
+  "billing-total": "Tổng cộng",
+  "billing-amount": "Số tiền"
 }

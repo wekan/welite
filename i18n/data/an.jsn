@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listas en venta (garra marcada: todas as listas fueras d'a lista de Comandas)",
   "shop-category-labels": "Etiquetas amostradas como categorías (garra marcada: todas as etiquetas)",
   "shop-all-categories": "Totz",
-  "shop-show-on-public": "Amostrar a Botiga en cuenta d'o tablero publico"
+  "shop-show-on-public": "Amostrar a Botiga en cuenta d'o tablero publico",
+  "shop-add-to-cart": "Adhibir a o carro",
+  "shop-cart": "Carro",
+  "shop-cart-empty": "O tuyo carro ye vuedo.",
+  "shop-quantity": "Cantidat",
+  "billing-total": "Suma total",
+  "billing-amount": "Importe"
 }

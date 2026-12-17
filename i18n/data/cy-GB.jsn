@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Rhestrau ar werth (dim wedi'u ticio: pob rhestr ond y rhestr Archebion)",
   "shop-category-labels": "Labeli a ddangosir fel categorïau (dim wedi'u ticio: pob label)",
   "shop-all-categories": "Y cyfan",
-  "shop-show-on-public": "Dangos y Siop yn lle'r bwrdd cyhoeddus"
+  "shop-show-on-public": "Dangos y Siop yn lle'r bwrdd cyhoeddus",
+  "shop-add-to-cart": "Ychwanegu at y fasged",
+  "shop-cart": "Basged",
+  "shop-cart-empty": "Mae eich basged yn wag.",
+  "shop-quantity": "Nifer",
+  "billing-total": "Cyfanswm",
+  "billing-amount": "Swm"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Enkalala eziri ku katale (tewali erondeddwa: buli lukalala okuggyako olukalala lwa Oda)",
   "shop-category-labels": "Obubonero obulagibwa ng'ebika (tewali bulondeddwa: buli kabonero)",
   "shop-all-categories": "Byonna",
-  "shop-show-on-public": "Laga Edduuka mu kifo ky'olubaawo olw'olukale"
+  "shop-show-on-public": "Laga Edduuka mu kifo ky'olubaawo olw'olukale",
+  "shop-add-to-cart": "Teeka mu kagaali",
+  "shop-cart": "Akagaali",
+  "shop-cart-empty": "Akagaali ko kalimu bwereere.",
+  "shop-quantity": "Omuwendo",
+  "billing-total": "Omugatte",
+  "billing-amount": "Omuwendo gw'ensimbi"
 }

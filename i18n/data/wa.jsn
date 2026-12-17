@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Djivêyes al vinte (nouk di clitchî: totes les djivêyes foû del djivêye Comandes)",
   "shop-category-labels": "Etiketes mostrêyes come categoreyes (nouk di clitchî: totes les etiketes)",
   "shop-all-categories": "Tot",
-  "shop-show-on-public": "Mostrer l' Botike el plaece do tåvlea publik"
+  "shop-show-on-public": "Mostrer l' Botike el plaece do tåvlea publik",
+  "shop-add-to-cart": "Mete el panî",
+  "shop-cart": "Panî",
+  "shop-cart-empty": "Vosse panî est vude.",
+  "shop-quantity": "Cwantité",
+  "billing-total": "Totå",
+  "billing-amount": "Montant"
 }

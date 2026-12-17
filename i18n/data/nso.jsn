@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Malokelelo a thekišo (ge go se le le kgethilwego: lelokelelo le lengwe le le lengwe ntle le lelokelelo la Diota)",
   "shop-category-labels": "Diswayo tše di bontšhwago bjalo ka mehuta (ge go se le se kgethilwego: leswao le lengwe le le lengwe)",
   "shop-all-categories": "Tšohle",
-  "shop-show-on-public": "Bontšha Lebenkele go e na le boto ya setšhaba"
+  "shop-show-on-public": "Bontšha Lebenkele go e na le boto ya setšhaba",
+  "shop-add-to-cart": "Tsenya ka kariking",
+  "shop-cart": "Kariki",
+  "shop-cart-empty": "Kariki ya gago ga e na selo.",
+  "shop-quantity": "Bontši",
+  "billing-total": "Palomoka",
+  "billing-amount": "Palo ya tšhelete"
 }

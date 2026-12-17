@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Uluhlu oluthengiswayo (akukho nanye ikhethiweyo: lonke uluhlu ngaphandle koluhlu lwee-Odolo)",
   "shop-category-labels": "Iileyibhile eziboniswa njengeendidi (akukho nanye ikhethiweyo: zonke iileyibhile)",
   "shop-all-categories": "Zonke",
-  "shop-show-on-public": "Bonisa iVenkile endaweni yebhodi yoluntu"
+  "shop-show-on-public": "Bonisa iVenkile endaweni yebhodi yoluntu",
+  "shop-add-to-cart": "Yongeza enqwelweni",
+  "shop-cart": "Inqwelo",
+  "shop-cart-empty": "Inqwelo yakho ayinanto.",
+  "shop-quantity": "Ubungakanani",
+  "billing-total": "Iyonke",
+  "billing-amount": "Isixa"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listy na przedaż (żŏdno niy ôznaczōno: kożdo lista ôprōcz listy Zamōwiynia)",
   "shop-category-labels": "Etykety pokazowane jako kategoryje (żŏdno niy ôznaczōno: kożdo etykieta)",
   "shop-all-categories": "Wszyjske",
-  "shop-show-on-public": "Pokazuj sklep zamiast publicznyj tabule"
+  "shop-show-on-public": "Pokazuj sklep zamiast publicznyj tabule",
+  "shop-add-to-cart": "Dej do kŏsza",
+  "shop-cart": "Kŏsz",
+  "shop-cart-empty": "Twōj kŏsz je prōzny.",
+  "shop-quantity": "Wielość",
+  "billing-total": "Razym",
+  "billing-amount": "Kwota"
 }

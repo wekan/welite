@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Pārdošanā esošie saraksti (nav atzīmēts neviens: visi saraksti, izņemot pasūtījumu sarakstu)",
   "shop-category-labels": "Birkas, kas parādītas kā kategorijas (nav atzīmēta neviena: visas birkas)",
   "shop-all-categories": "Visas",
-  "shop-show-on-public": "Rādīt veikalu publiskā dēļa vietā"
+  "shop-show-on-public": "Rādīt veikalu publiskā dēļa vietā",
+  "shop-add-to-cart": "Pievienot grozam",
+  "shop-cart": "Grozs",
+  "shop-cart-empty": "Jūsu grozs ir tukšs.",
+  "shop-quantity": "Daudzums",
+  "billing-total": "Kopā",
+  "billing-amount": "Summa"
 }

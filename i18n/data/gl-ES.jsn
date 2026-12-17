@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listas á venda (ningunha marcada: todas as listas agás a lista Pedidos)",
   "shop-category-labels": "Etiquetas amosadas como categorías (ningunha marcada: todas as etiquetas)",
   "shop-all-categories": "Todas",
-  "shop-show-on-public": "Amosar a Tenda no canto do taboleiro público"
+  "shop-show-on-public": "Amosar a Tenda no canto do taboleiro público",
+  "shop-add-to-cart": "Engadir ao carro",
+  "shop-cart": "Carro",
+  "shop-cart-empty": "O teu carro está baleiro.",
+  "shop-quantity": "Cantidade",
+  "billing-total": "Importe total",
+  "billing-amount": "Importe"
 }

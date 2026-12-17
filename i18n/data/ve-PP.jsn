@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Mändas olijad lugetišed (ei ole valitud nimidä: kaik lugetišed paiči Zakazad-lugetišt)",
   "shop-category-labels": "Znamad, kudambad ozutadas kut kategorijad (ei ole valitud nimidä: kaik znamad)",
   "shop-all-categories": "Kaik",
-  "shop-show-on-public": "Ozutada Lavk üleižen laudan sijas"
+  "shop-show-on-public": "Ozutada Lavk üleižen laudan sijas",
+  "shop-add-to-cart": "Ližada korzinha",
+  "shop-cart": "Korzin",
+  "shop-cart-empty": "Teiden korzin om tühj.",
+  "shop-quantity": "Lugu",
+  "billing-total": "Kaik ühtes",
+  "billing-amount": "Summ"
 }

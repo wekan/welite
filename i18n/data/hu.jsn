@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Eladó listák (ha nincs bejelölve: minden lista a Rendelések lista kivételével)",
   "shop-category-labels": "Kategóriaként megjelenített címkék (ha nincs bejelölve: minden címke)",
   "shop-all-categories": "Összes",
-  "shop-show-on-public": "A bolt megjelenítése a nyilvános tábla helyett"
+  "shop-show-on-public": "A bolt megjelenítése a nyilvános tábla helyett",
+  "shop-add-to-cart": "Kosárba",
+  "shop-cart": "Kosár",
+  "shop-cart-empty": "A kosara üres.",
+  "shop-quantity": "Mennyiség",
+  "billing-total": "Összesen",
+  "billing-amount": "Összeg"
 }

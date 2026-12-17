@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listi ti vindeari (nitsiunã sãmnatã: tuti listili afoarã di lista Purunsiri)",
   "shop-category-labels": "Etichete aspusi ca categorii (nitsiunã sãmnatã: tuti etichetili)",
   "shop-all-categories": "Tuti",
-  "shop-show-on-public": "Aspuni Dughenea tu loc di tabela publicã"
+  "shop-show-on-public": "Aspuni Dughenea tu loc di tabela publicã",
+  "shop-add-to-cart": "Bagã tu coshu",
+  "shop-cart": "Coshu",
+  "shop-cart-empty": "Coshlu a tãu easti goal.",
+  "shop-quantity": "Cantitati",
+  "billing-total": "Totalu",
+  "billing-amount": "Sumã"
 }

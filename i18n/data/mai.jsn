@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "बिक्री पर सूची (कोनो नहि चुनल: ऑर्डर सूची छोड़ि सभ सूची)",
   "shop-category-labels": "श्रेणी रूपमे देखाओल लेबल (कोनो नहि चुनल: सभ लेबल)",
   "shop-all-categories": "सभ",
-  "shop-show-on-public": "सार्वजनिक बोर्डक बदला दोकान देखाउ"
+  "shop-show-on-public": "सार्वजनिक बोर्डक बदला दोकान देखाउ",
+  "shop-add-to-cart": "टोकरीमे जोड़ू",
+  "shop-cart": "टोकरी",
+  "shop-cart-empty": "अहाँक टोकरी खाली अछि।",
+  "shop-quantity": "मात्रा",
+  "billing-total": "कुल",
+  "billing-amount": "राशि"
 }

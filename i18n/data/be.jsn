@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Спісы ў продажы (нічога не адзначана: усе спісы, акрамя спісу Заказы)",
   "shop-category-labels": "Меткі, што паказваюцца як катэгорыі (нічога не адзначана: усе меткі)",
   "shop-all-categories": "Усе",
-  "shop-show-on-public": "Паказваць Краму замест публічнай дошкі"
+  "shop-show-on-public": "Паказваць Краму замест публічнай дошкі",
+  "shop-add-to-cart": "Дадаць у кошык",
+  "shop-cart": "Кошык",
+  "shop-cart-empty": "Ваш кошык пусты.",
+  "shop-quantity": "Колькасць",
+  "billing-total": "Усяго",
+  "billing-amount": "Сума"
 }

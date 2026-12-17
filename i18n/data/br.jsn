@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Rolloù da werzhañ (netra merket: an holl rolloù nemet ar roll Urzhiadennoù)",
   "shop-category-labels": "Tikedennoù diskouezet evel rummadoù (netra merket: an holl dikedennoù)",
   "shop-all-categories": "Pep tra",
-  "shop-show-on-public": "Diskouez ar Stal e-lec'h an daolenn foran"
+  "shop-show-on-public": "Diskouez ar Stal e-lec'h an daolenn foran",
+  "shop-add-to-cart": "Ouzhpennañ d'ar baner",
+  "shop-cart": "Paner",
+  "shop-cart-empty": "Goullo eo ho paner.",
+  "shop-quantity": "Kementad",
+  "billing-total": "Hollad",
+  "billing-amount": "Sammad"
 }

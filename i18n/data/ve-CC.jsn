@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liste in vendita (gnissuna segnà: tute łe liste fora che ła lista Ordini)",
   "shop-category-labels": "Etichete mostrà come categorie (gnissuna segnà: tute łe etichete)",
   "shop-all-categories": "Tuti",
-  "shop-show-on-public": "Mostra ła Botega invese del quadro pùblico"
+  "shop-show-on-public": "Mostra ła Botega invese del quadro pùblico",
+  "shop-add-to-cart": "Zonta al careło",
+  "shop-cart": "Careło",
+  "shop-cart-empty": "El to careło el xe vodo.",
+  "shop-quantity": "Quantità",
+  "billing-total": "Totałe",
+  "billing-amount": "Inporto"
 }

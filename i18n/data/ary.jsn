@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "القائمات اللي للبيع (إلا ما تعلم والو: كاع القائمات من غير القائمة ديال الطلبيات)",
   "shop-category-labels": "العلامات اللي كيبانو كأصناف (إلا ما تعلم والو: كاع العلامات)",
   "shop-all-categories": "كلشي",
-  "shop-show-on-public": "بيّن الحانوت فبلاصة اللوحة العمومية"
+  "shop-show-on-public": "بيّن الحانوت فبلاصة اللوحة العمومية",
+  "shop-add-to-cart": "زيد للقفة",
+  "shop-cart": "القفة",
+  "shop-cart-empty": "القفة ديالك خاوية.",
+  "shop-quantity": "الكمية",
+  "billing-total": "المجموع",
+  "billing-amount": "المبلغ"
 }

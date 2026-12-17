@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Tarreewwan gurgurtaa irra jiran (homtuu yoo hin filatamne: tarree Ajajootaa malee tarree hunda)",
   "shop-category-labels": "Mallattoowwan akka ramaddiitti agarsiifaman (homtuu yoo hin filatamne: mallattoo hunda)",
   "shop-all-categories": "Hunda",
-  "shop-show-on-public": "Bakka gabatee ummataa Suuqii agarsiisi"
+  "shop-show-on-public": "Bakka gabatee ummataa Suuqii agarsiisi",
+  "shop-add-to-cart": "Gaariitti dabali",
+  "shop-cart": "Gaarii",
+  "shop-cart-empty": "Gaariin kee duwwaadha.",
+  "shop-quantity": "Baay'ina",
+  "billing-total": "Waliigala",
+  "billing-amount": "Hanga maallaqaa"
 }

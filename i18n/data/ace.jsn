@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Dapeuta nyang geupublôe (hana nyang geutanda: mandum dapeuta keucuali dapeuta Pesanan)",
   "shop-category-labels": "Label nyang geupeuleumah lagèe kategori (hana nyang geutanda: mandum label)",
   "shop-all-categories": "Mandum",
-  "shop-show-on-public": "Peuleumah Keude meusigoe papan umum"
+  "shop-show-on-public": "Peuleumah Keude meusigoe papan umum",
+  "shop-add-to-cart": "Tamah u karanjang",
+  "shop-cart": "Karanjang",
+  "shop-cart-empty": "Karanjang droeneuh soh.",
+  "shop-quantity": "Jumlah",
+  "billing-total": "Jumlah mandum",
+  "billing-amount": "Jumlah"
 }

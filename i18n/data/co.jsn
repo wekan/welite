@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liste in vendita (nisuna sceltu: tutte e liste fora di a lista Ordini)",
   "shop-category-labels": "Etichette mostrate cum'è categurie (nisuna sceltu: tutte l'etichette)",
   "shop-all-categories": "Tuttu",
-  "shop-show-on-public": "Mustrà a Buttega invece di a tavula publica"
+  "shop-show-on-public": "Mustrà a Buttega invece di a tavula publica",
+  "shop-add-to-cart": "Aghjunghje à u carrettu",
+  "shop-cart": "Carrettu",
+  "shop-cart-empty": "U vostru carrettu hè viotu.",
+  "shop-quantity": "Quantità",
+  "billing-total": "Totale",
+  "billing-amount": "Muntante"
 }

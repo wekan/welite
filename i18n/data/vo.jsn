@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liseds pöselöl (nonik pevälöl: lised alik pläo lised: Bonedams)",
   "shop-category-labels": "Ninädapenäds pajonöl as klads (nonik pevälöl: ninädapenäd alik)",
   "shop-all-categories": "Valik",
-  "shop-show-on-public": "Jonön Selidöpi pläo tab notidik"
+  "shop-show-on-public": "Jonön Selidöpi pläo tab notidik",
+  "shop-add-to-cart": "Läükön lü remavabil",
+  "shop-cart": "Remavabil",
+  "shop-cart-empty": "Remavabil olik binon vagik.",
+  "shop-quantity": "Num",
+  "billing-total": "Lölasuäm",
+  "billing-amount": "Suäm"
 }

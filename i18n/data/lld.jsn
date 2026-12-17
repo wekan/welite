@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listes en venüda (degöna sorantada: vignü lista fora che la lista Ordinaziuns)",
   "shop-category-labels": "Etichetes mostrades sciöche categories (degöna sorantada: vignü etiketa)",
   "shop-all-categories": "Dut",
-  "shop-show-on-public": "Mostrè la Botega impede la tofla publica"
+  "shop-show-on-public": "Mostrè la Botega impede la tofla publica",
+  "shop-add-to-cart": "Mët tl ciarel",
+  "shop-cart": "Ciarel",
+  "shop-cart-empty": "Tü ciarel é vöt.",
+  "shop-quantity": "Cuantité",
+  "billing-total": "Soma",
+  "billing-amount": "Mont"
 }

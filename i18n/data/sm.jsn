@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lisi o loo faatau atu (leai se mea ua filifilia: o lisi uma vagana le lisi o Oka)",
   "shop-category-labels": "Igoa faailoga e faaali o ni vaega (leai se mea ua filifilia: o igoa faailoga uma)",
   "shop-all-categories": "Mea uma",
-  "shop-show-on-public": "Faaali le Faleoloa nai lo le laupapa lautele"
+  "shop-show-on-public": "Faaali le Faleoloa nai lo le laupapa lautele",
+  "shop-add-to-cart": "Faaopoopo i le ato",
+  "shop-cart": "Ato faatau",
+  "shop-cart-empty": "E leai se mea i lau ato faatau.",
+  "shop-quantity": "Aofai",
+  "billing-total": "Aofai atoa",
+  "billing-amount": "Aofaiga"
 }

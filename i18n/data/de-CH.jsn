@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listen im Verkauf (keine angehakt: alle Listen ausser der Liste Bestellungen)",
   "shop-category-labels": "Als Kategorien angezeigte Kennzeichnungen (keine angehakt: alle Kennzeichnungen)",
   "shop-all-categories": "Alle",
-  "shop-show-on-public": "Den Shop statt des öffentlichen Boards anzeigen"
+  "shop-show-on-public": "Den Shop statt des öffentlichen Boards anzeigen",
+  "shop-add-to-cart": "In den Warenkorb",
+  "shop-cart": "Warenkorb",
+  "shop-cart-empty": "Ihr Warenkorb ist leer.",
+  "shop-quantity": "Menge",
+  "billing-total": "Gesamt",
+  "billing-amount": "Betrag"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "विक्रीवरील याद्या (काहीही निवडले नाही: ऑर्डर्स यादी सोडून प्रत्येक यादी)",
   "shop-category-labels": "श्रेणी म्हणून दाखवलेली लेबल्स (काहीही निवडले नाही: प्रत्येक लेबल)",
   "shop-all-categories": "सर्व",
-  "shop-show-on-public": "सार्वजनिक फलकाऐवजी दुकान दाखवा"
+  "shop-show-on-public": "सार्वजनिक फलकाऐवजी दुकान दाखवा",
+  "shop-add-to-cart": "कार्टमध्ये जोडा",
+  "shop-cart": "कार्ट",
+  "shop-cart-empty": "तुमची कार्ट रिकामी आहे.",
+  "shop-quantity": "प्रमाण",
+  "billing-total": "एकूण",
+  "billing-amount": "रक्कम"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "القائمات المعروضة للبيع (إن لم يُحدد شيء: كل القائمات عدا قائمة الطلبات)",
   "shop-category-labels": "العلامات المعروضة كفئات (إن لم يُحدد شيء: كل العلامات)",
   "shop-all-categories": "الكل",
-  "shop-show-on-public": "عرض المتجر بدلاً من اللوحة العامة"
+  "shop-show-on-public": "عرض المتجر بدلاً من اللوحة العامة",
+  "shop-add-to-cart": "أضف إلى السلة",
+  "shop-cart": "السلة",
+  "shop-cart-empty": "سلتك فارغة.",
+  "shop-quantity": "الكمية",
+  "billing-total": "الإجمالي",
+  "billing-amount": "المبلغ"
 }

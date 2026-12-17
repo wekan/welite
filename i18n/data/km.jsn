@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "បញ្ជីដែលកំពុងលក់ (មិនបានធីក៖ គ្រប់បញ្ជីលើកលែងតែបញ្ជីការបញ្ជាទិញ)",
   "shop-category-labels": "ស្លាកដែលបង្ហាញជាប្រភេទ (មិនបានធីក៖ គ្រប់ស្លាក)",
   "shop-all-categories": "ទាំងអស់",
-  "shop-show-on-public": "បង្ហាញហាងជំនួសឱ្យក្តារសាធារណៈ"
+  "shop-show-on-public": "បង្ហាញហាងជំនួសឱ្យក្តារសាធារណៈ",
+  "shop-add-to-cart": "បន្ថែមទៅកន្ត្រក",
+  "shop-cart": "កន្ត្រក",
+  "shop-cart-empty": "កន្ត្រករបស់អ្នកទទេ។",
+  "shop-quantity": "បរិមាណ",
+  "billing-total": "សរុប",
+  "billing-amount": "ចំនួនទឹកប្រាក់"
 }

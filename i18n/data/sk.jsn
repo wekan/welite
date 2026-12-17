@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Zoznamy na predaj (nič nezaškrtnuté: všetky zoznamy okrem zoznamu Objednávky)",
   "shop-category-labels": "Štítky zobrazené ako kategórie (nič nezaškrtnuté: všetky štítky)",
   "shop-all-categories": "Všetko",
-  "shop-show-on-public": "Zobraziť Obchod namiesto verejnej nástenky"
+  "shop-show-on-public": "Zobraziť Obchod namiesto verejnej nástenky",
+  "shop-add-to-cart": "Pridať do košíka",
+  "shop-cart": "Košík",
+  "shop-cart-empty": "Váš košík je prázdny.",
+  "shop-quantity": "Množstvo",
+  "billing-total": "Spolu",
+  "billing-amount": "Suma"
 }

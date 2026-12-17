@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lister til salg (ingen markeret: alle lister undtagen listen Ordrer)",
   "shop-category-labels": "Etiketter vist som kategorier (ingen markeret: alle etiketter)",
   "shop-all-categories": "Alle",
-  "shop-show-on-public": "Vis butikken i stedet for den offentlige tavle"
+  "shop-show-on-public": "Vis butikken i stedet for den offentlige tavle",
+  "shop-add-to-cart": "Læg i kurv",
+  "shop-cart": "Kurv",
+  "shop-cart-empty": "Din kurv er tom.",
+  "shop-quantity": "Antal",
+  "billing-total": "I alt",
+  "billing-amount": "Beløb"
 }

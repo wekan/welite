@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Ol lis bilong salim (sapos i no makim wanpela: olgeta lis tasol i no lis bilong Ol Oda)",
   "shop-category-labels": "Ol mak i soim olsem ol kain (sapos i no makim wanpela: olgeta mak)",
   "shop-all-categories": "Olgeta",
-  "shop-show-on-public": "Soim Stoa i senisim bot bilong olgeta"
+  "shop-show-on-public": "Soim Stoa i senisim bot bilong olgeta",
+  "shop-add-to-cart": "Putim long basket",
+  "shop-cart": "Basket",
+  "shop-cart-empty": "Basket bilong yu i nating.",
+  "shop-quantity": "Hamas",
+  "billing-total": "Olgeta",
+  "billing-amount": "Hamas mani"
 }

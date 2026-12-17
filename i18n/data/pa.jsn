@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "ਵਿਕਰੀ ਲਈ ਸੂਚੀਆਂ (ਕੋਈ ਨਹੀਂ ਚੁਣੀ: ਆਰਡਰ ਸੂਚੀ ਤੋਂ ਇਲਾਵਾ ਹਰ ਸੂਚੀ)",
   "shop-category-labels": "ਸ਼੍ਰੇਣੀਆਂ ਵਜੋਂ ਦਿਖਾਏ ਲੇਬਲ (ਕੋਈ ਨਹੀਂ ਚੁਣਿਆ: ਹਰ ਲੇਬਲ)",
   "shop-all-categories": "ਸਾਰੀਆਂ",
-  "shop-show-on-public": "ਜਨਤਕ ਬੋਰਡ ਦੀ ਥਾਂ ਦੁਕਾਨ ਦਿਖਾਓ"
+  "shop-show-on-public": "ਜਨਤਕ ਬੋਰਡ ਦੀ ਥਾਂ ਦੁਕਾਨ ਦਿਖਾਓ",
+  "shop-add-to-cart": "ਕਾਰਟ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ",
+  "shop-cart": "ਕਾਰਟ",
+  "shop-cart-empty": "ਤੁਹਾਡੀ ਕਾਰਟ ਖਾਲੀ ਹੈ।",
+  "shop-quantity": "ਮਾਤਰਾ",
+  "billing-total": "ਕੁੱਲ",
+  "billing-amount": "ਰਕਮ"
 }

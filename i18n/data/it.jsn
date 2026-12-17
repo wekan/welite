@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liste in vendita (nessuna selezionata: tutte le liste tranne la lista Ordini)",
   "shop-category-labels": "Etichette mostrate come categorie (nessuna selezionata: tutte le etichette)",
   "shop-all-categories": "Tutti",
-  "shop-show-on-public": "Mostra il negozio al posto della bacheca pubblica"
+  "shop-show-on-public": "Mostra il negozio al posto della bacheca pubblica",
+  "shop-add-to-cart": "Aggiungi al carrello",
+  "shop-cart": "Carrello",
+  "shop-cart-empty": "Il tuo carrello è vuoto.",
+  "shop-quantity": "Quantità",
+  "billing-total": "Totale",
+  "billing-amount": "Importo"
 }

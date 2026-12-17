@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listi 'n vinnita (nudda sinata: tutti li listi fora dâ lista Ordini)",
   "shop-category-labels": "Etichetti ammustrati comu catigurìi (nudda sinata: tutti l'etichetti)",
   "shop-all-categories": "Tutti",
-  "shop-show-on-public": "Ammustra la Putìa nveci dâ tàvula pùbbrica"
+  "shop-show-on-public": "Ammustra la Putìa nveci dâ tàvula pùbbrica",
+  "shop-add-to-cart": "Metti ntô carrozzu",
+  "shop-cart": "Carrozzu",
+  "shop-cart-empty": "Lu to carrozzu è vacanti.",
+  "shop-quantity": "Quantitati",
+  "billing-total": "Tutali",
+  "billing-amount": "Mpurtu"
 }

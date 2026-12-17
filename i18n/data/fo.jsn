@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listar til sølu (eingin krossaður: allir listar uttan listan Bíleggingar)",
   "shop-category-labels": "Merki víst sum bólkar (eingin krossaður: øll merki)",
   "shop-all-categories": "Øll",
-  "shop-show-on-public": "Vís Handilin í staðin fyri almennu talvuna"
+  "shop-show-on-public": "Vís Handilin í staðin fyri almennu talvuna",
+  "shop-add-to-cart": "Legg í keypikurvin",
+  "shop-cart": "Keypikurvur",
+  "shop-cart-empty": "Keypikurvurin hjá tær er tómur.",
+  "shop-quantity": "Nøgd",
+  "billing-total": "Tilsamans",
+  "billing-amount": "Upphædd"
 }

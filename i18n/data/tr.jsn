@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Satıştaki listeler (hiçbiri işaretli değilse: Siparişler listesi dışındaki tüm listeler)",
   "shop-category-labels": "Kategori olarak gösterilen etiketler (hiçbiri işaretli değilse: tüm etiketler)",
   "shop-all-categories": "Tümü",
-  "shop-show-on-public": "Herkese açık pano yerine Mağazayı göster"
+  "shop-show-on-public": "Herkese açık pano yerine Mağazayı göster",
+  "shop-add-to-cart": "Sepete ekle",
+  "shop-cart": "Sepet",
+  "shop-cart-empty": "Sepetiniz boş.",
+  "shop-quantity": "Adet",
+  "billing-total": "Toplam",
+  "billing-amount": "Tutar"
 }

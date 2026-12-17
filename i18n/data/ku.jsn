@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lîsteyên ji bo firotinê (tu tişt nehatibe nîşankirin: hemû lîste ji bilî lîsteya Siparîşan)",
   "shop-category-labels": "Etîketên wek kategorî tên nîşandan (tu tişt nehatibe nîşankirin: hemû etîket)",
   "shop-all-categories": "Hemû",
-  "shop-show-on-public": "Li şûna depoya giştî Firotgehê nîşan bide"
+  "shop-show-on-public": "Li şûna depoya giştî Firotgehê nîşan bide",
+  "shop-add-to-cart": "Têxe selikê",
+  "shop-cart": "Selik",
+  "shop-cart-empty": "Selika te vala ye.",
+  "shop-quantity": "Hejmar",
+  "billing-total": "Giştî",
+  "billing-amount": "Mîqdar"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liste 'n vendita (nisciuna spuntata: ogne lista fora d' 'a lista Ordene)",
   "shop-category-labels": "Etichette mustate comme categorie (nisciuna spuntata: ogne etichetta)",
   "shop-all-categories": "Tutte",
-  "shop-show-on-public": "Fa vedé 'a Puteca mmece d' 'a tavula pubbleca"
+  "shop-show-on-public": "Fa vedé 'a Puteca mmece d' 'a tavula pubbleca",
+  "shop-add-to-cart": "Miette dint' 'o carrello",
+  "shop-cart": "Carrello",
+  "shop-cart-empty": "'O carrello tuojo è vacante.",
+  "shop-quantity": "Quantità",
+  "billing-total": "Totale",
+  "billing-amount": "Importo"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Vuovdinlisttut (ii oktage merkejuvvon: buot listtut earret Diŋgojumit-listtu)",
   "shop-category-labels": "Gilkorat mat čájehuvvojit kategoriijan (ii oktage merkejuvvon: buot gilkorat)",
   "shop-all-categories": "Buot",
-  "shop-show-on-public": "Čájet Gávpi almmolaš távvala sajis"
+  "shop-show-on-public": "Čájet Gávpi almmolaš távvala sajis",
+  "shop-add-to-cart": "Lasit oastinvovdnii",
+  "shop-cart": "Oastinvovdna",
+  "shop-cart-empty": "Du oastinvovdna lea guorus.",
+  "shop-quantity": "Mearri",
+  "billing-total": "Oktiibuot",
+  "billing-amount": "Supmi"
 }

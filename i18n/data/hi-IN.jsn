@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "बिक्री वाली सूचियाँ (कोई चयनित नहीं: ऑर्डर सूची को छोड़कर हर सूची)",
   "shop-category-labels": "श्रेणियों के रूप में दिखाए गए नामपत्र (कोई चयनित नहीं: हर नामपत्र)",
   "shop-all-categories": "सभी",
-  "shop-show-on-public": "सार्वजनिक बोर्ड के बजाय दुकान दिखाएँ"
+  "shop-show-on-public": "सार्वजनिक बोर्ड के बजाय दुकान दिखाएँ",
+  "shop-add-to-cart": "कार्ट में डालें",
+  "shop-cart": "कार्ट",
+  "shop-cart-empty": "आपका कार्ट खाली है।",
+  "shop-quantity": "मात्रा",
+  "billing-total": "कुल",
+  "billing-amount": "राशि"
 }

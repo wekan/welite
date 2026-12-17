@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Glistas en vendita (nagina tschernida: tut las glistas danor la glista Empustaziuns)",
   "shop-category-labels": "Etichettas mussadas sco categorias (nagina tschernida: tut las etichettas)",
   "shop-all-categories": "Tut",
-  "shop-show-on-public": "Mussar la Butia empè da la tabella publica"
+  "shop-show-on-public": "Mussar la Butia empè da la tabella publica",
+  "shop-add-to-cart": "Metter en il chanaster",
+  "shop-cart": "Chanaster",
+  "shop-cart-empty": "Voss chanaster è vid.",
+  "shop-quantity": "Quantitad",
+  "billing-total": "Totalsumma",
+  "billing-amount": "Import"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lyste te koop (niks gemerk nie: elke lys behalwe die Bestellings-lys)",
   "shop-category-labels": "Etikette wat as kategorieë gewys word (niks gemerk nie: elke etiket)",
   "shop-all-categories": "Alles",
-  "shop-show-on-public": "Wys die Winkel in plaas van die openbare bord"
+  "shop-show-on-public": "Wys die Winkel in plaas van die openbare bord",
+  "shop-add-to-cart": "Voeg by mandjie",
+  "shop-cart": "Mandjie",
+  "shop-cart-empty": "Jou mandjie is leeg.",
+  "shop-quantity": "Hoeveelheid",
+  "billing-total": "Totaal",
+  "billing-amount": "Bedrag"
 }

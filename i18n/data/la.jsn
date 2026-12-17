@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Indices venales (nullo signato: omnes indices praeter indicem Ordinationum)",
   "shop-category-labels": "Titelli ut genera ostensi (nullo signato: omnes titelli)",
   "shop-all-categories": "Omnia",
-  "shop-show-on-public": "Tabernam pro tabula publica ostende"
+  "shop-show-on-public": "Tabernam pro tabula publica ostende",
+  "shop-add-to-cart": "In corbem adde",
+  "shop-cart": "Corbis",
+  "shop-cart-empty": "Corbis tuus vacuus est.",
+  "shop-quantity": "Quantitas",
+  "billing-total": "Summa tota",
+  "billing-amount": "Summa"
 }

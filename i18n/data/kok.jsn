@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "विक्रेच्यो वळेऱ्यो (कांयच निवडूंक ना: ऑर्डर वळेर सोडून दरेक वळेर)",
   "shop-category-labels": "वर्ग म्हूण दाखयल्लीं लेबलां (कांयच निवडूंक ना: दरेक लेबल)",
   "shop-all-categories": "सगळीं",
-  "shop-show-on-public": "सार्वजनीक फळ्या बदला दुकान दाखयात"
+  "shop-show-on-public": "सार्वजनीक फळ्या बदला दुकान दाखयात",
+  "shop-add-to-cart": "कार्टांत घालात",
+  "shop-cart": "कार्ट",
+  "shop-cart-empty": "तुमचें कार्ट रिकामें आसा.",
+  "shop-quantity": "संख्या",
+  "billing-total": "एकूण",
+  "billing-amount": "रक्कम"
 }

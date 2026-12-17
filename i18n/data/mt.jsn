@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listi għall-bejgħ (xejn immarkat: kull lista ħlief il-lista tal-Ordnijiet)",
   "shop-category-labels": "Tikketti murija bħala kategoriji (xejn immarkat: kull tikketta)",
   "shop-all-categories": "Kollha",
-  "shop-show-on-public": "Uri l-Ħanut minflok il-bord pubbliku"
+  "shop-show-on-public": "Uri l-Ħanut minflok il-bord pubbliku",
+  "shop-add-to-cart": "Żid mal-karrettun",
+  "shop-cart": "Karrettun",
+  "shop-cart-empty": "Il-karrettun tiegħek vojt.",
+  "shop-quantity": "Kwantità",
+  "billing-total": "Total ġenerali",
+  "billing-amount": "Ammont"
 }

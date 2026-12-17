@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "판매 목록 (선택 없음: 주문 목록을 제외한 모든 목록)",
   "shop-category-labels": "카테고리로 표시할 라벨 (선택 없음: 모든 라벨)",
   "shop-all-categories": "전체",
-  "shop-show-on-public": "공개 보드 대신 쇼핑몰 표시"
+  "shop-show-on-public": "공개 보드 대신 쇼핑몰 표시",
+  "shop-add-to-cart": "장바구니에 담기",
+  "shop-cart": "장바구니",
+  "shop-cart-empty": "장바구니가 비어 있습니다.",
+  "shop-quantity": "수량",
+  "billing-total": "합계",
+  "billing-amount": "금액"
 }

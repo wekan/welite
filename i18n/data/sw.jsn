@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Orodha zinazouzwa (hakuna iliyochaguliwa: kila orodha isipokuwa orodha ya Maagizo)",
   "shop-category-labels": "Lebo zinazoonyeshwa kama makundi (hakuna iliyochaguliwa: kila lebo)",
   "shop-all-categories": "Zote",
-  "shop-show-on-public": "Onyesha Duka badala ya bodi ya hadharani"
+  "shop-show-on-public": "Onyesha Duka badala ya bodi ya hadharani",
+  "shop-add-to-cart": "Weka kwenye kikapu",
+  "shop-cart": "Kikapu",
+  "shop-cart-empty": "Kikapu chako ni tupu.",
+  "shop-quantity": "Idadi",
+  "billing-total": "Jumla",
+  "billing-amount": "Kiasi"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Listanan na benta (niun marká: tur lista ku eksepshon di e lista di Òrdunan)",
   "shop-category-labels": "Etiketanan mustrá komo kategoria (niun marká: tur etiketa)",
   "shop-all-categories": "Tur",
-  "shop-show-on-public": "Mustra e Tienda en bes di e tabla públiko"
+  "shop-show-on-public": "Mustra e Tienda en bes di e tabla públiko",
+  "shop-add-to-cart": "Pone den karèchi",
+  "shop-cart": "Karèchi",
+  "shop-cart-empty": "Bo karèchi ta bashí.",
+  "shop-quantity": "Kantidat",
+  "billing-total": "Total general",
+  "billing-amount": "Suma"
 }

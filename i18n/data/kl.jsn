@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Allattorsimaffiit tunisassat (nalunaaqutsersugaqanngippat: allattorsimaffiit tamarmik inniminniinerit allattorsimaffiat pinnagu)",
   "shop-category-labels": "Nalunaaqutsersuutit immikkoortutut takutinneqartut (nalunaaqutsersugaqanngippat: nalunaaqutsersuutit tamarmik)",
   "shop-all-categories": "Tamarmik",
-  "shop-show-on-public": "Pisiniarfik takutiguk ilisarnaatip tamanut ammasup taarsiullugu"
+  "shop-show-on-public": "Pisiniarfik takutiguk ilisarnaatip tamanut ammasup taarsiullugu",
+  "shop-add-to-cart": "Pisiassanut ilanngutiguk",
+  "shop-cart": "Pisiassat",
+  "shop-cart-empty": "Pisiassaqanngilatit.",
+  "shop-quantity": "Amerassusia",
+  "billing-total": "Katillugit",
+  "billing-amount": "Aningaasat"
 }

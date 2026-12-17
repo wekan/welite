@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "ବିକ୍ରି ପାଇଁ ତାଲିକା (କିଛି ବଛା ନ ଗଲେ: ଅର୍ଡର ତାଲିକା ଛଡ଼ା ସମସ୍ତ ତାଲିକା)",
   "shop-category-labels": "ବର୍ଗ ଭାବରେ ଦେଖାଯାଉଥିବା ଲେବଲ୍ (କିଛି ବଛା ନ ଗଲେ: ସମସ୍ତ ଲେବଲ୍)",
   "shop-all-categories": "ସମସ୍ତ",
-  "shop-show-on-public": "ସାର୍ବଜନୀନ ବୋର୍ଡ ବଦଳରେ ଦୋକାନ ଦେଖାନ୍ତୁ"
+  "shop-show-on-public": "ସାର୍ବଜନୀନ ବୋର୍ଡ ବଦଳରେ ଦୋକାନ ଦେଖାନ୍ତୁ",
+  "shop-add-to-cart": "କାର୍ଟରେ ଯୋଡ଼ନ୍ତୁ",
+  "shop-cart": "କାର୍ଟ",
+  "shop-cart-empty": "ଆପଣଙ୍କ କାର୍ଟ ଖାଲି ଅଛି।",
+  "shop-quantity": "ପରିମାଣ",
+  "billing-total": "ମୋଟ",
+  "billing-amount": "ରାଶି"
 }

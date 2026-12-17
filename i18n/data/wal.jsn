@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Bayzzettiya mazgabata (dooretti baynnaba: Ajajuwaa mazgabaappe attin mazgabaa ubbaa)",
   "shop-category-labels": "Shaahuwa mala bettiya malaatata (dooretti baynnaba: malaataa ubbaa)",
   "shop-all-categories": "Ubbaa",
-  "shop-show-on-public": "Asa ubbaassi bookkiyaa sohuwan Suuqiyaa bessa"
+  "shop-show-on-public": "Asa ubbaassi bookkiyaa sohuwan Suuqiyaa bessa",
+  "shop-add-to-cart": "Gaarriyaa gujja",
+  "shop-cart": "Gaarriyaa",
+  "shop-cart-empty": "Ne gaarriyaa mullaa.",
+  "shop-quantity": "Paydaa",
+  "billing-total": "Ubbaa",
+  "billing-amount": "Miishsha"
 }

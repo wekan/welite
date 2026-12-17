@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Liostaichean ri reic (gun ghin cromagaichte: gach liosta ach an liosta Òrdughan)",
   "shop-category-labels": "Leubailean a thèid a shealltainn mar roinnean-seòrsa (gun ghin cromagaichte: gach leubail)",
   "shop-all-categories": "Na h-uile",
-  "shop-show-on-public": "Seall a' Bhùth an àite a' bhùird phoblaich"
+  "shop-show-on-public": "Seall a' Bhùth an àite a' bhùird phoblaich",
+  "shop-add-to-cart": "Cuir ris a' chairt",
+  "shop-cart": "Cairt-cheannaich",
+  "shop-cart-empty": "Tha a' chairt agad falamh.",
+  "shop-quantity": "Uiread",
+  "billing-total": "Iomlan",
+  "billing-amount": "Suim"
 }

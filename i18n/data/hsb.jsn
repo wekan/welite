@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lisćiny na předań (ničo markěrowane: kóžda lisćina chibu lisćiny skazankow)",
   "shop-category-labels": "Etikety pokazane jako kategorije (ničo markěrowane: kóžda etiketa)",
   "shop-all-categories": "Wšě",
-  "shop-show-on-public": "Wobchod město zjawneje tafle pokazać"
+  "shop-show-on-public": "Wobchod město zjawneje tafle pokazać",
+  "shop-add-to-cart": "Do nakupneho koška",
+  "shop-cart": "Nakupny košik",
+  "shop-cart-empty": "Waš nakupny košik je prózdny.",
+  "shop-quantity": "Mnóstwo",
+  "billing-total": "Dohromady",
+  "billing-amount": "Suma"
 }

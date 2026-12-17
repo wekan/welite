@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "ngevlu'bogh tetlhmey (pagh wIvlu'chugh: Hoch tetlh, ra'mey tetlh 'oHbe'bogh)",
   "shop-category-labels": "Segh rur 'anglu'bogh permey (pagh wIvlu'chugh: Hoch per)",
   "shop-all-categories": "Hoch",
-  "shop-show-on-public": "HochvaD 'anglu'bogh raS 'agh Suq Daq"
+  "shop-show-on-public": "HochvaD 'anglu'bogh raS 'agh Suq Daq",
+  "shop-add-to-cart": "DoQ Dochmey Daq yIchel",
+  "shop-cart": "DoQ Dochmey",
+  "shop-cart-empty": "chIm DoQ DochmeyliS.",
+  "shop-quantity": "mI'",
+  "billing-total": "Hoch boq",
+  "billing-amount": "Huch mI'"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Rantinapaq sutisuyukuna (mana akllasqachu: llapan sutisuyukuna, Mañakuykuna sutisuyullamanta)",
   "shop-category-labels": "Laya hina rikuchisqa unanchakuna (mana akllasqachu: llapan unanchakuna)",
   "shop-all-categories": "Llapan",
-  "shop-show-on-public": "Llapanpaq pirqa rantinpi Qhatuta rikuchiy"
+  "shop-show-on-public": "Llapanpaq pirqa rantinpi Qhatuta rikuchiy",
+  "shop-add-to-cart": "Q'epiman yapay",
+  "shop-cart": "Rantina q'epi",
+  "shop-cart-empty": "Rantina q'epiykiqa ch'usaqmi.",
+  "shop-quantity": "Hayk'a",
+  "billing-total": "Llapan",
+  "billing-amount": "Hayk'a"
 }

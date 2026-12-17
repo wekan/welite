@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Satışda olan siyahılar (heç biri seçilməyibsə: Sifarişlər siyahısından başqa bütün siyahılar)",
   "shop-category-labels": "Kateqoriya kimi göstərilən etiketlər (heç biri seçilməyibsə: bütün etiketlər)",
   "shop-all-categories": "Hamısı",
-  "shop-show-on-public": "İctimai lövhənin yerinə Mağazanı göstər"
+  "shop-show-on-public": "İctimai lövhənin yerinə Mağazanı göstər",
+  "shop-add-to-cart": "Səbətə əlavə et",
+  "shop-cart": "Səbət",
+  "shop-cart-empty": "Səbətiniz boşdur.",
+  "shop-quantity": "Miqdar",
+  "billing-total": "Cəmi",
+  "billing-amount": "Məbləğ"
 }

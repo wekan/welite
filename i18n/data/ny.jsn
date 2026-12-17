@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Mindandanda yogulitsa (palibe yosankhidwa: mndandanda uliwonse kupatula mndandanda wa Ma oda)",
   "shop-category-labels": "Zilembo zowonetsedwa ngati magulu (palibe chosankhidwa: chilembo chilichonse)",
   "shop-all-categories": "Zonse",
-  "shop-show-on-public": "Onetsani Sitolo m'malo mwa bolodi la anthu onse"
+  "shop-show-on-public": "Onetsani Sitolo m'malo mwa bolodi la anthu onse",
+  "shop-add-to-cart": "Onjezani mu ngolo",
+  "shop-cart": "Ngolo",
+  "shop-cart-empty": "Ngolo yanu ilibe kanthu.",
+  "shop-quantity": "Kuchuluka",
+  "billing-total": "Zonse pamodzi",
+  "billing-amount": "Ndalama zonse"
 }

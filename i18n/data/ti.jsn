@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "ዝሽየጡ ዝርዝራት (ዋላ ሓደ እንተዘይተመሪጹ: ኩሉ ዝርዝር ብዘይካ ዝርዝር ትእዛዛት)",
   "shop-category-labels": "ከም ምድባት ዝርኣዩ ምልክታት (ዋላ ሓደ እንተዘይተመሪጹ: ኩሉ ምልክት)",
   "shop-all-categories": "ኩሉ",
-  "shop-show-on-public": "ኣብ ክንዲ ህዝባዊ ሰሌዳ እቲ ድኳን ኣርኢ"
+  "shop-show-on-public": "ኣብ ክንዲ ህዝባዊ ሰሌዳ እቲ ድኳን ኣርኢ",
+  "shop-add-to-cart": "ናብ ዘንቢል ወስኽ",
+  "shop-cart": "ዘንቢል",
+  "shop-cart-empty": "ዘንቢልካ ባዶ እዩ።",
+  "shop-quantity": "ብዝሒ",
+  "billing-total": "ድምር",
+  "billing-amount": "መጠን"
 }

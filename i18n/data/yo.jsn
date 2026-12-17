@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Àwọn àkójọ tí wọ́n ń tà (kò sí èyí tí a yàn: gbogbo àkójọ àyàfi àkójọ Àwọn Àṣẹ)",
   "shop-category-labels": "Àwọn akole tí a fihàn gẹ́gẹ́ bí ẹ̀ka (kò sí èyí tí a yàn: gbogbo akole)",
   "shop-all-categories": "Gbogbo",
-  "shop-show-on-public": "Fi Ṣọ́ọ̀bù hàn dípò board gbangba"
+  "shop-show-on-public": "Fi Ṣọ́ọ̀bù hàn dípò board gbangba",
+  "shop-add-to-cart": "Fi kún kẹ̀kẹ́ ọjà",
+  "shop-cart": "Kẹ̀kẹ́ ọjà",
+  "shop-cart-empty": "Kẹ̀kẹ́ ọjà rẹ ṣófo.",
+  "shop-quantity": "Iye",
+  "billing-total": "Àpapọ̀",
+  "billing-amount": "Iye owó"
 }

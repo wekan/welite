@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "বিক্ৰীৰ বাবে তালিকা (একো চিহ্নিত নহ'লে: অৰ্ডাৰ তালিকাৰ বাহিৰে সকলো তালিকা)",
   "shop-category-labels": "শ্ৰেণী হিচাপে দেখুওৱা লেবেল (একো চিহ্নিত নহ'লে: সকলো লেবেল)",
   "shop-all-categories": "সকলো",
-  "shop-show-on-public": "ৰাজহুৱা ফলকৰ সলনি দোকান দেখুৱাওক"
+  "shop-show-on-public": "ৰাজহুৱা ফলকৰ সলনি দোকান দেখুৱাওক",
+  "shop-add-to-cart": "কাৰ্টত যোগ কৰক",
+  "shop-cart": "কাৰ্ট",
+  "shop-cart-empty": "আপোনাৰ কাৰ্ট খালী।",
+  "shop-quantity": "পৰিমাণ",
+  "billing-total": "মুঠ",
+  "billing-amount": "পৰিমাণ"
 }

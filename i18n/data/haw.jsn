@@ -3415,5 +3415,11 @@
   "shop-sale-lists": "Nā papa inoa kūʻai (ʻaʻohe i kaha ʻia: nā papa inoa a pau koe ka papa inoa Kauoha)",
   "shop-category-labels": "Nā lepili i hōʻike ʻia he mau māhele (ʻaʻohe i kaha ʻia: nā lepili a pau)",
   "shop-all-categories": "Nā mea a pau",
-  "shop-show-on-public": "Hōʻike i ka hale kūʻai ma kahi o ka papa ākea"
+  "shop-show-on-public": "Hōʻike i ka hale kūʻai ma kahi o ka papa ākea",
+  "shop-add-to-cart": "Hoʻokomo i ke kaʻa kūʻai",
+  "shop-cart": "Kaʻa kūʻai",
+  "shop-cart-empty": "ʻAʻohe mea i loko o kou kaʻa kūʻai.",
+  "shop-quantity": "Ka nui",
+  "billing-total": "Huina",
+  "billing-amount": "Huina kālā"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "Lim yi ñuy jaay (dara tànnul: lim yépp lu dul limu Ndigal yi)",
   "shop-category-labels": "Etiket yi ñuy wone ni xeet (dara tànnul: etiket yépp)",
   "shop-all-categories": "Yépp",
-  "shop-show-on-public": "Wone Bitig bi ci barab tablo bu ñépp a ko man a gis"
+  "shop-show-on-public": "Wone Bitig bi ci barab tablo bu ñépp a ko man a gis",
+  "shop-add-to-cart": "Yokk ci pañe bi",
+  "shop-cart": "Pañe",
+  "shop-cart-empty": "Sa pañe amul dara.",
+  "shop-quantity": "Lim",
+  "billing-total": "Mbooleem",
+  "billing-amount": "Limu xaalis"
 }

@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "فروخت کے لیے فہرستیں (کوئی نشان زد نہ ہو تو: آرڈرز کی فہرست کے سوا ہر فہرست)",
   "shop-category-labels": "زمروں کے طور پر دکھائے جانے والے لیبل (کوئی نشان زد نہ ہو تو: ہر لیبل)",
   "shop-all-categories": "سب",
-  "shop-show-on-public": "عوامی بورڈ کے بجائے دکان دکھائیں"
+  "shop-show-on-public": "عوامی بورڈ کے بجائے دکان دکھائیں",
+  "shop-add-to-cart": "ٹوکری میں ڈالیں",
+  "shop-cart": "ٹوکری",
+  "shop-cart-empty": "آپ کی ٹوکری خالی ہے۔",
+  "shop-quantity": "مقدار",
+  "billing-total": "کل",
+  "billing-amount": "رقم"
 }

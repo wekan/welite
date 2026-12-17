@@ -3392,5 +3392,11 @@
   "shop-sale-lists": "販売中のリスト（未選択時: 注文リスト以外のすべてのリスト）",
   "shop-category-labels": "カテゴリとして表示するラベル（未選択時: すべてのラベル）",
   "shop-all-categories": "すべて",
-  "shop-show-on-public": "公開ボードの代わりにショップを表示"
+  "shop-show-on-public": "公開ボードの代わりにショップを表示",
+  "shop-add-to-cart": "カートに入れる",
+  "shop-cart": "カート",
+  "shop-cart-empty": "カートは空です。",
+  "shop-quantity": "数量",
+  "billing-total": "合計",
+  "billing-amount": "金額"
 }
