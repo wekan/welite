@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All Boards honors the saved table view. Users who can create boards can open the form from Remaining or Starred and dismiss it with Escape. Home shows the accessible default board. Home and Archive omit the creation control. [Change](https://github.com/wekan/welite/commit/c61566690c44bc2dde9eaa7bcd8309352eac08fd). [Shared tests](https://github.com/wekan/weddy/commit/230b91dcbf0c3e8b0958263a1f35c80fd3e5406c).
+
 - Deleting a template container clears matching profile references and leaves newer containers intact. Board removal preserves custom fields shared with other boards. [Change](https://github.com/wekan/welite/commit/9d13376b567ffef80537414dfa74ff1164f0bd9d). [Shared tests](https://github.com/wekan/weddy/commit/4cac05356e71df16ba4cf8936a31e7c36c816e4c).
 
 - Add Template Container creates a private board with card, list and board template swimlanes. The profile tracks their IDs. Repeated requests reuse the active container and replace archived containers. [Change](https://github.com/wekan/welite/commit/0310a4b3f3c227b755d4b6a3a7d074340d500d5f). [Shared tests](https://github.com/wekan/weddy/commit/4284e434ab54c87f45b8d76579551f9fd2164f97).
