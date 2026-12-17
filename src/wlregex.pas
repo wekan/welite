@@ -2880,14 +2880,15 @@ var
       end;
     end;
 
-    // Count only scalars that the repeated literals can consume.
-    function LiteralBudget(First,Limit:SizeInt):SizeInt;
+    // Count only scalars that the repeated terms can consume.
+    function ScalarBudget(First,Limit:SizeInt):SizeInt;
     var I,J:SizeInt;
     begin
       Result:=LastPosition-1;
       if (Limit-First)*Result>MaxExpandedCells then Exit;
       for J:=First to Limit-1 do
-        if (Atoms[J].OptionalWidth=0) and (Atoms[J].Kind<>'L') then Exit;
+        if (Atoms[J].OptionalWidth=0) and not Atoms[J].Assertion and
+           not (Atoms[J].Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) then Exit;
       Result:=0;
       for I:=1 to LastPosition-1 do
         for J:=First to Limit-1 do
@@ -3372,7 +3373,7 @@ var
               if OptionalSequence then
               begin
                 if MatchingStarts>16 then
-                  MatchingStarts:=LiteralBudget(GroupStart,Length(Atoms)) div OptionalMinWidth;
+                  MatchingStarts:=ScalarBudget(GroupStart,Length(Atoms)) div OptionalMinWidth;
                 RepeatMin:=Min(RepeatMin,MatchingStarts+1);
               end;
               RepeatMax:=Min(RepeatMax,MatchingStarts+RepeatMin);
