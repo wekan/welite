@@ -4,6 +4,7 @@ interface
 function ShopReference(Year,Number:Int64; const Kind:string):string;
 function TransferQR(const Payload:string):string;
 
+function PaymentQR(const Payload:string):string;
 implementation
 uses SysUtils,Classes,fpqrcodegen,fpimage,fpwritepng,base64;
 
@@ -47,16 +48,22 @@ begin
 end;
 
 function TransferQR(const Payload:string):string;
+begin
+  if Length(Payload)>331 then Exit('');
+  Result:=PaymentQR(Payload);
+end;
+
+function PaymentQR(const Payload:string):string;
 const Scale=4; Margin=4;
 var Buf,Code:TBytes; Size,X,Y,N:Integer; Image:TFPMemoryImage;
     Writer:TFPWriterPNG; Stream:TMemoryStream; Raw:RawByteString;
 begin
   Result:='';
-  if (Payload='') or (Length(Payload)>331) then Exit;
+  if (Payload='') or (Length(Payload)>2331) then Exit;
   SetLength(Buf,QRBUFFER_LEN_MAX);
   SetLength(Code,QRBUFFER_LEN_MAX);
   Move(Payload[1],Buf[0],Length(Payload));
-  if not QREncodeBinary(Buf,Length(Payload),Code,EccMEDIUM,1,13,mpAuto,False) then Exit;
+  if not QREncodeBinary(Buf,Length(Payload),Code,EccMEDIUM,1,40,mpAuto,False) then Exit;
   N:=QRGetSize(Code);
   Size:=(N+2*Margin)*Scale;
   Image:=TFPMemoryImage.Create(Size,Size);

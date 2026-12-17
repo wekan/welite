@@ -12517,7 +12517,7 @@ const
   ShopKinds:array[0..7] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa');
   ShopLabels:array[0..7] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa');
 
-function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; out MailDetails:string):string;
+function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
   Fields:array[0..8] of string=('billingIssuerName','billingIssuerBusinessID','billingIssuerCountry','billingIssuerEmail',
     'billingIssuerPhone','billingIssuerWebsite','paymentTermsDays','penaltyInterestPercent','billingIssuerVATID');
@@ -12580,7 +12580,7 @@ begin
                   if Value<>'' then Caption:=Value;
                 end
                 else if not ValidShopPayPal(Method.Get('user','')) then Break;
-                Result:=Result+'<p>'+E(Caption)+'</p>';
+                if Preview then Result:=Result+'<p>'+E(Caption)+'</p>';
                 Break;
               end;
           end;
@@ -12739,7 +12739,7 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
             Result:=Result+'<p><a href="'+HtmlAttr(Home+'&checkout=1')+'">'+E(Words.Text('shop-checkout','Check out'))+'</a></p>'
           else
           begin
-            Result:=ShopReviewDetails(Words,Settings[0][10],Currency,'<ul>'+Review+'</ul>'+Totals,MailDetails);
+            Result:=ShopReviewDetails(Words,Settings[0][10],Currency,'<ul>'+Review+'</ul>'+Totals,Submission=nil,MailDetails);
             Terms:=Settings[0][9];
             if ShopTermsValid(Terms) then Result:=Result+'<p><a rel="noopener noreferrer" href="'+HtmlAttr(Terms)+'">'+
               E(Words.Text('shop-terms-url','Terms and conditions (link)'))+'</a></p>';
@@ -23278,6 +23278,47 @@ begin
   Result:=Methods.Count<=20;
 end;
 
+procedure ShopOnlinePayments(Words:TWLTranslator; Methods:TJSONArray; const Id,Reference:string; var Order:TShopSubmission);
+var Entry,Method:TJSONObject; Kind,Link,Caption,User,Image:string; I:Integer;
+begin
+  if Length(Order.Currency)<>3 then Exit;
+  for I:=1 to 3 do if not (Order.Currency[I] in ['A'..'Z']) then Exit;
+  for Kind in ['link','paypal'] do
+    for I:=0 to Methods.Count-1 do
+    begin
+      if not (Methods.Items[I] is TJSONObject) then Continue;
+      Entry:=Methods.Objects[I];
+      if not Entry.Get('enabled',True) then Continue;
+      Method:=Entry.Get('method',TJSONObject(nil));
+      if (Method=nil) or (Method.Get('type','')<>Kind) then Continue;
+      if Kind='paypal' then
+      begin
+        User:=Method.Get('user','');
+        if not ValidShopPayPal(User) then Break;
+        Link:='https://paypal.me/'+User+'/'+Order.Amount+Order.Currency;
+        Caption:=Words.Text('billing-method-paypal','PayPal');
+      end
+      else
+      begin
+        Link:=Method.Get('url','');
+        // Validate the authority before substitution so placeholders cannot choose a host.
+        if (Length(UTF8Decode(Link))>2000) or not ValidShopPaymentLink(Link) then Break;
+        Link:=StringReplace(Link,'{amount}',HTTPEncode(Order.Amount),[rfReplaceAll]);
+        Link:=StringReplace(Link,'{currency}',HTTPEncode(Order.Currency),[rfReplaceAll]);
+        Link:=StringReplace(Link,'{number}',HTTPEncode(Id),[rfReplaceAll]);
+        Link:=StringReplace(Link,'{reference}',HTTPEncode(Reference),[rfReplaceAll]);
+        if not ValidShopPaymentLink(Link) then Break;
+        Caption:=Method.Get('label','');
+        if Caption='' then Caption:=Words.Text('billing-method-link','Payment link');
+      end;
+      Order.Description:=Order.Description+#10+Caption+#10+Link;
+      Order.Receipt:=Order.Receipt+'<p><a rel="noopener noreferrer" href="'+HtmlAttr(Link)+'">'+E(Caption)+'</a></p>';
+      Image:=PaymentQR(Link);
+      if Image<>'' then Order.Receipt:=Order.Receipt+'<img class="shop-payment-qr" alt="'+HtmlAttr(Caption)+'" src="'+HtmlAttr(Image)+'">';
+      Break;
+    end;
+end;
+
 function ShopPaymentReceipt(Db:TWLDb; Words:TWLTranslator; const BoardId,Id:string; var Order:TShopSubmission):Boolean;
 var Settings,Entry,Method:TJSONObject; Methods:TJSONArray; Rows:TWLRows;
     Destination,Reference,LabelText,Name,IBAN,BIC,Payload,Image,NumberSql:string; Number:Int64; I:Integer; Ch:Char;
@@ -23300,9 +23341,10 @@ begin
       Order.Receipt:=Order.Receipt+'<p>'+E(LabelText)+'</p>';
     end;
     Result:=True;
-    if (Order.Currency<>'EUR') or (Order.Amount='0.00') or (Length(Order.Amount)>12) then Exit;
     Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
     if Methods=nil then Exit;
+    ShopOnlinePayments(Words,Methods,Id,Reference,Order);
+    if (Order.Currency<>'EUR') or (Order.Amount='0.00') or (Length(Order.Amount)>12) then Exit;
     for I:=0 to Methods.Count-1 do
     begin
       if not (Methods.Items[I] is TJSONObject) then Continue;
