@@ -2901,6 +2901,16 @@ begin
     '</button></form></div></template>';
 end;
 
+function FieldDropdownOptions(Db: TWLDb; const Id: string): TWLRows;
+begin
+  if IsShared(Db) then
+    Result := Db.Query('SELECT json_extract(value,''$._id''),json_extract(value,''$.name'') FROM json_each(' +
+        'wl_plain(' + QuotedStr(ReadModelSjson(Db,'custom_fields','customFields',Id)) +
+        '),''$.settings.dropdownItems'') WHERE type=''object'' ORDER BY CAST(key AS INTEGER);')
+  else
+    Result := Db.Query('SELECT id,name FROM custom_field_dropdown_items WHERE customFieldId=' + QuotedStr(Id) + ' ORDER BY sort,id;');
+end;
+
 // _cardsec_customFields.pug: for whoever may change the card, on a board that
 // uses custom fields, one section - its hamburger the picker of the board's
 // fields (cardCustomFieldsPopup), its layout toggle (toggleCustomFieldsGrid)
@@ -2942,12 +2952,8 @@ begin
     Id := R[i][0]; Name := R[i][1]; Kind := R[i][2]; Value := R[i][3];
     if not ViewFieldAllowed(Db, S.UserId, BoardId, CardId, Id, False) then Continue;
     Editable := Writable and ViewFieldAllowed(Db, S.UserId, BoardId, CardId, Id, True);
-    if IsShared(Db) and ((Kind='dropdown') or (Kind='dropdownMultiSelect')) then
-      Items := Db.Query('SELECT json_extract(value,''$._id''),json_extract(value,''$.name'') FROM json_each(' +
-        'wl_plain(' + QuotedStr(ReadModelSjson(Db,'custom_fields','customFields',Id)) +
-        '),''$.settings.dropdownItems'') WHERE type=''object'' ORDER BY CAST(key AS INTEGER);')
-    else
-      Items := Db.Query('SELECT id,name FROM custom_field_dropdown_items WHERE customFieldId=' + QuotedStr(Id) + ' ORDER BY sort,id;');
+    if MatchStr(Kind,['dropdown','dropdownMultiSelect']) then Items := FieldDropdownOptions(Db, Id)
+    else Items := nil;
     // The value as it is shown.
     Shown := Value;
     Arr := nil;
@@ -24407,8 +24413,9 @@ begin
   if (Length(Rows) = 1) and (Rows[0][0] <> '') then Result := Rows[0][0];
 end;
 
-function HistoryCustomFields(Db: TWLDb; Row: TJSONObject): string;
+function HistoryCustomFields(Db: TWLDb; Row: TJSONObject; const UserId: string): string;
 var OldFields, NewFields, FieldIds: TJSONObject; I: Integer; Id, LabelText: string; OldValue, NewValue: TJSONData;
+    Options, Definition: TWLRows; Kind, BoardId: string;
     OldComplete, NewComplete, OldKnown, NewKnown: Boolean;
     OldUnknown, NewUnknown: TJSONObject;
   function ReadFields(const Key, Action: string; Fields, Unknown: TJSONObject): Boolean;
@@ -24438,14 +24445,40 @@ var OldFields, NewFields, FieldIds: TJSONObject; I: Integer; Id, LabelText: stri
       Fields.Add(FieldId.AsString, Value.Clone);
     end;
   end;
+  function Choice(const Key: string): string;
+  var Option: TWLRow;
+  begin
+    Result := Key;
+    for Option in Options do
+      if (Option[0] = Key) and (Option[1] <> '') then Exit(Option[1]);
+  end;
   function Display(Value: TJSONData): string;
+  var K: Integer;
   begin
     if (Value = nil) or (Value is TJSONNull) then Exit('—');
-    if Value is TJSONString then Exit(IfThen(Value.AsString = '', '—', Value.AsString));
+    if Value is TJSONString then
+    begin
+      if Value.AsString = '' then Exit('—');
+      if Kind = 'dropdown' then Exit(Choice(Value.AsString));
+      Exit(Value.AsString);
+    end;
+    if (Kind = 'dropdownMultiSelect') and (Value is TJSONArray) then
+    begin
+      Result := '';
+      for K := 0 to Value.Count - 1 do
+      begin
+        if K > 0 then Result := Result + ', ';
+        if Value.Items[K] is TJSONString then Result := Result + Choice(Value.Items[K].AsString)
+        else Result := Result + Value.Items[K].AsJSON;
+      end;
+      if Result = '' then Result := '—';
+      Exit;
+    end;
     Result := Value.AsJSON;
   end;
 begin
   Result := '';
+  BoardId := Row.Get('boardId','');
   OldFields := TJSONObject.Create;
   NewFields := TJSONObject.Create;
   FieldIds := TJSONObject.Create;
@@ -24467,7 +24500,19 @@ begin
         if ((OldValue = nil) or (OldValue is TJSONNull)) and ((NewValue = nil) or (NewValue is TJSONNull)) then Continue;
         if CanonicalHistoryValue(OldValue) = CanonicalHistoryValue(NewValue) then Continue;
       end;
-      LabelText := HistoryItemText(Db, FieldIds.Items[I], 'customFields', Row.Get('boardId', ''));
+      if not ViewFieldAllowed(Db, UserId, BoardId, Row.Get('entityId',''), Id, False) then Continue;
+      LabelText := Id;
+      Kind := '';
+      if (BoardId <> '') and (Pos(#0,Id+BoardId) = 0) then
+      begin
+        Definition := Db.Query('SELECT f.name,f.type FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+          'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.id='+QuotedStr(Id)+';');
+        if Length(Definition) <> 1 then Continue;
+        if Definition[0][0] <> '' then LabelText := Definition[0][0];
+        Kind := Definition[0][1];
+        if MatchStr(Kind,['dropdown','dropdownMultiSelect']) then Options := FieldDropdownOptions(Db, Id);
+      end
+      else Continue;
       if Result <> '' then Result := Result + '; ';
       Result := Result + LabelText + ': ';
       if OldKnown then Result := Result + Display(OldValue);
@@ -24788,7 +24833,7 @@ begin
   ListId := Values.Get('field', '');
   if (Row.Get('entityType','')='card') and (ListId='customFields') then
   begin
-    Result := HistoryCustomFields(Db, Row);
+    Result := HistoryCustomFields(Db, Row, UserId);
     if Result = '' then Result := #$E2#$80#$94;
     Exit;
   end;
