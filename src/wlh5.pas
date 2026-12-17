@@ -10878,9 +10878,10 @@ const ScrumSettingsDefaults='{"enabled":false,"productGoal":"","definitionOfDone
   '"estimateCustomFieldId":null,"estimateUnit":"points","completionPolicy":"dueComplete",'+
   '"productOwnerId":null,"scrumMasterId":null,"developerIds":[],"workingDays":[1,2,3,4,5],"standupTimer":true,"standupMinutes":2,"retrospectiveBoard":true,"visibility":{}}';
 
+const ScrumWeekdays:array[1..7] of string=('monday','tuesday','wednesday','thursday','friday','saturday','sunday');
+  ScrumDayLabels:array[1..7] of string=('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday');
+
 function ScrumSettingsPanel(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId:string; out RevisionAttr:string):string;
-const Days:array[1..7] of string=('monday','tuesday','wednesday','thursday','friday','saturday','sunday');
-  DayLabels:array[1..7] of string=('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday');
 var Rows,Members,Fields:TWLRows; Row:TWLRow; Stored,Settings:TJSONObject; V:TJSONData;
   Tbl,Col,Key,Options,Caption,Value:string; I:Integer;
 
@@ -10958,7 +10959,7 @@ begin
       Result:=Result+'<label>'+Caption+'<select name="'+Key+'"'+IfThen(Key='developerIds',' multiple','')+'>'+Options+'</select></label>';
     end;
     Options:='';
-    for I:=1 to 7 do Options:=Options+OptionHtml(IntToStr(I),Words.Text(Days[I],DayLabels[I]),Contains(Settings.Find('workingDays'),IntToStr(I)));
+    for I:=1 to 7 do Options:=Options+OptionHtml(IntToStr(I),Words.Text(ScrumWeekdays[I],ScrumDayLabels[I]),Contains(Settings.Find('workingDays'),IntToStr(I)));
     Value:=Settings.Get('estimateSource','poker');
     Result:=Result+'<label>'+LabelText('scrum-working-days','Working days')+'<select name="workingDays" multiple required>'+Options+
       '</select></label><label>'+LabelText('scrum-estimate-source','Estimate source')+'<select name="estimateSource">'+
@@ -23779,6 +23780,9 @@ function HistoryItemText(Db:TWLDb; Entry:TJSONData;const Field,BoardId:string):s
     case Field of
       'labelIds':
         Names:=Db.Query('SELECT COALESCE(NULLIF(name,''''),color) FROM board_labels WHERE '+Scope+' AND id='+QuotedStr(Id)+';');
+      'customFields','estimateCustomFieldId':
+        Names:=Db.Query('SELECT f.name FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+          'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.id='+QuotedStr(Id)+';');
       'members','assignees','requesters','assigners','developerIds','productOwnerId','scrumMasterId':
         Names:=Db.Query('SELECT u.username FROM users u WHERE u.id='+QuotedStr(Id)+
           ' AND EXISTS(SELECT 1 FROM board_members WHERE '+Scope+' AND userId=u.id AND isActive=1);');
@@ -23872,7 +23876,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
   procedure AppendText(const Field, LabelText: string; ScrumMetadata: Boolean = False; ChangesOnly: Boolean = False);
   var Value, OldValue: string;
     function FieldValue(Snapshot: TJSONObject): string;
-    var Data: TJSONData; Fmt: TFormatSettings; K: Integer; Legacy, Id: string;
+    var Data: TJSONData; Fmt: TFormatSettings; K, Day: Integer; Legacy, Id: string;
     begin
       Result := '';
       if Snapshot = nil then Exit;
@@ -23911,7 +23915,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
         end;
       if MatchStr(Field, ['sprintId', 'releaseId']) and (Data is TJSONString) then
         Exit(PlanningName(Field, Data.AsString));
-      if MatchStr(Field, ['productOwnerId', 'scrumMasterId']) and (Data is TJSONString) then
+      if MatchStr(Field, ['productOwnerId', 'scrumMasterId', 'estimateCustomFieldId']) and (Data is TJSONString) then
         Exit(HistoryItemText(Db, Data, Field, Row.Get('boardId', '')));
       if MatchStr(Field, ['releaseIds', 'pastSprintIds', 'developerIds', 'workingDays']) then
       begin
@@ -23927,6 +23931,11 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
             if (Id = '') or (Id = Legacy) then Continue;
             if Result <> '' then Result := Result + ', ';
             if MatchStr(Field, ['releaseIds', 'pastSprintIds']) then Id := PlanningName(Field, Id);
+            if Field = 'workingDays' then
+            begin
+              Day := StrToIntDef(Id, 0);
+              if Day in [1..7] then Id := Words.Text(ScrumWeekdays[Day], ScrumDayLabels[Day]);
+            end;
             if Field = 'developerIds' then Id := HistoryItemText(Db, Data.Items[K], Field, Row.Get('boardId', ''));
             Result := Result + Id;
           end;
@@ -24224,6 +24233,54 @@ begin
   if (Length(Rows) = 1) and (Rows[0][0] <> '') then Result := Rows[0][0];
 end;
 
+function HistoryCustomFields(Db: TWLDb; Row: TJSONObject): string;
+var OldFields, NewFields, FieldIds: TJSONObject; I: Integer; Id, LabelText: string; OldValue, NewValue: TJSONData;
+  procedure ReadFields(const Key: string; Fields: TJSONObject);
+  var Snapshot, Entries, Entry, FieldId, Value: TJSONData; K: Integer;
+  begin
+    Snapshot := Row.Find(Key);
+    if not (Snapshot is TJSONObject) or (TJSONObject(Snapshot).Get('field', '') <> 'customFields') then Exit;
+    Entries := TJSONObject(Snapshot).Find('value');
+    if not (Entries is TJSONArray) then Exit;
+    for K := 0 to Entries.Count - 1 do
+    begin
+      Entry := Entries.Items[K];
+      if not (Entry is TJSONObject) then Continue;
+      FieldId := TJSONObject(Entry).Find('_id');
+      Value := TJSONObject(Entry).Find('value');
+      if not (FieldId is TJSONString) or (FieldId.AsString = '') or (Value = nil) then Continue;
+      if FieldIds.Find(FieldId.AsString) = nil then FieldIds.Add(FieldId.AsString, FieldId.Clone);
+      if Fields.Find(FieldId.AsString) = nil then Fields.Add(FieldId.AsString, Value.Clone);
+    end;
+  end;
+  function Display(Value: TJSONData): string;
+  begin
+    if (Value = nil) or (Value is TJSONNull) then Exit('—');
+    if Value is TJSONString then Exit(IfThen(Value.AsString = '', '—', Value.AsString));
+    Result := Value.AsJSON;
+  end;
+begin
+  Result := '';
+  OldFields := TJSONObject.Create;
+  NewFields := TJSONObject.Create;
+  FieldIds := TJSONObject.Create;
+  try
+    ReadFields('previousContent', OldFields);
+    ReadFields('newContent', NewFields);
+    for I := 0 to FieldIds.Count - 1 do
+    begin
+      Id := FieldIds.Names[I];
+      OldValue := OldFields.Find(Id);
+      NewValue := NewFields.Find(Id);
+      if (OldValue <> nil) and (NewValue <> nil) and (OldValue.AsJSON = NewValue.AsJSON) then Continue;
+      if ((OldValue = nil) or (OldValue is TJSONNull)) and ((NewValue = nil) or (NewValue is TJSONNull)) then Continue;
+      LabelText := HistoryItemText(Db, FieldIds.Items[I], 'customFields', Row.Get('boardId', ''));
+      if Result <> '' then Result := Result + '; ';
+      Result := Result + LabelText + ': ' + Display(OldValue) + ' '#$E2#$86#$92' ' + Display(NewValue);
+    end;
+  finally FieldIds.Free; NewFields.Free; OldFields.Free; end;
+end;
+
 function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTranslator;
   const DateFormat, UserId: string): string;
 var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Reason, SourceBoard, FromLane, ToLane: string;
@@ -24504,6 +24561,11 @@ begin
   end;
   Value := Values.Find('value');
   ListId := Values.Get('field', '');
+  if (Row.Get('entityType','')='card') and (ListId='customFields') then
+  begin
+    Result := HistoryCustomFields(Db, Row);
+    if Result <> '' then Exit;
+  end;
   if (Row.Get('entityType','')='card') and MatchStr(ListId,
     ['labelIds','members','assignees','requesters','assigners','cardDependencies']) then
   begin
