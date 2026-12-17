@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "الوزن (النقط)",
   "sync-estimate-source-time": "تقدير الوقت (الساعات)",
   "sync-estimate-field-gitlab": "خانة التقدير فهاد اللوحة",
+  "sync-issue-details": "التعليقات، التسميات، الحالة والفيشيات",
   "scrum-issue-type": "النوع ديال عنصر الخدمة",
   "scrum-past-sprints": "السبرينتات اللي فاتو",
   "scrum-release": "الإصدار",

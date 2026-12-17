@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Pisu (punti)",
   "sync-estimate-source-time": "Stima dû tempu (uri)",
   "sync-estimate-field-gitlab": "Campu di stima nta sta tàvula",
+  "sync-issue-details": "Cummenti, etichetti, statu e file",
   "scrum-issue-type": "Tipu d'elementu di travagghiu",
   "scrum-past-sprints": "Iterazzioni passati",
   "scrum-release": "Virsioni",

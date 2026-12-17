@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Trọng số (điểm)",
   "sync-estimate-source-time": "Ước tính thời gian (giờ)",
   "sync-estimate-field-gitlab": "Trường ước tính trên bảng này",
+  "sync-issue-details": "Bình luận, nhãn, trạng thái và tệp",
   "scrum-issue-type": "Loại công việc",
   "scrum-past-sprints": "Các đợt phát triển trước",
   "scrum-release": "Bản phát hành",

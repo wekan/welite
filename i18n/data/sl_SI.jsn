@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Teža (točke)",
   "sync-estimate-source-time": "Časovna ocena (ure)",
   "sync-estimate-field-gitlab": "Polje za oceno na tej tabli",
+  "sync-issue-details": "Komentarji, oznake, stanje in datoteke",
   "scrum-issue-type": "Vrsta delovne postavke",
   "scrum-past-sprints": "Pretekli sprinti",
   "scrum-release": "Izdaja",

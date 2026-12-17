@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "가중치(포인트)",
   "sync-estimate-source-time": "예상 시간(시간)",
   "sync-estimate-field-gitlab": "이 보드의 추정치 필드",
+  "sync-issue-details": "댓글, 레이블, 상태 및 파일",
   "scrum-issue-type": "작업 항목 유형",
   "scrum-past-sprints": "이전 스프린트",
   "scrum-release": "릴리스",

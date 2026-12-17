@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "အလေးချိန် (အမှတ်)",
   "sync-estimate-source-time": "အချိန်ခန့်မှန်းချက် (နာရီ)",
   "sync-estimate-field-gitlab": "ဤဘုတ်ရှိ ခန့်မှန်းချက်အကွက်",
+  "sync-issue-details": "မှတ်ချက်များ၊ အညွှန်းများ၊ အခြေအနေနှင့် ဖိုင်များ",
   "scrum-issue-type": "အလုပ်အမျိုးအစား",
   "scrum-past-sprints": "ယခင်စပရင့်များ",
   "scrum-release": "ထုတ်ဝေမှု",

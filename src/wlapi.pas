@@ -565,7 +565,7 @@ function DeleteViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Comment
 function EditViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId,Input:string;out Error:string):Integer;
 procedure ApiCardComment(aRequest: TRequest; aResponse: TResponse);    // GET one / DELETE one
 function StoreAttachment(const T:TWLTenant;const UserId,BoardId,Sw,Lst,Crd,FileName,FileType:string; Content:TStream;
-  out Id:string;RequireLiveCard:Boolean=False):Boolean;
+  out Id:string;RequireLiveCard:Boolean=False;const SyncUrl:string=''):Boolean;
 procedure ApiAttachmentUpload(aRequest: TRequest; aResponse: TResponse);   // POST /api/attachment/upload
 procedure ApiAttachmentDownload(aRequest: TRequest; aResponse: TResponse); // GET  /api/attachment/download/:id
 procedure ApiAttachmentInfo(aRequest: TRequest; aResponse: TResponse);     // GET  /api/attachment/info/:id
@@ -28941,8 +28941,8 @@ begin
 end;
 
 function StoreAttachment(const T:TWLTenant;const UserId,BoardId,Sw,Lst,Crd,FileName,FileType:string; Content:TStream;
-  out Id:string;RequireLiveCard:Boolean):Boolean;
-var Path,Sql,Guard,SearchText,MediaType:string;Policy:TFieldPolicy;OwnsPath:Boolean;FileSize,OriginalPosition:Int64;Destination:TFileStream;
+  out Id:string;RequireLiveCard:Boolean;const SyncUrl:string):Boolean;
+var Physical,TableName,Patch,Path,Sql,Guard,SearchText,MediaType:string;Policy:TFieldPolicy;OwnsPath:Boolean;FileSize,OriginalPosition:Int64;Destination:TFileStream;
   Preview,Snapshot:TJSONObject;Stamp:TDateTime;
 begin
   Id:=NewId;
@@ -28984,6 +28984,17 @@ begin
     if Crd<>'' then
       Sql:=Sql+CardChildActivitySql(T.Db,UserId,BoardId,Crd,QuotedStr(NowIso),'addAttachment','attachments',
         'entry.id='+QuotedStr(Id),'json_object(''attachmentId'',entry.id,''attachmentName'',entry.name)');
+    if SyncUrl<>'' then
+    begin
+      if not CollectionTable(T.Db,'attachments',Physical,TableName) then raise EInOutError.Create('Missing attachment collection');
+      Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,''$.meta.cardId'')='+QuotedStr(Crd)+
+        ' AND json_extract(_ferretdb_sjson,''$.meta.syncUrl'')='+QuotedStr(SyncUrl)+
+        ' AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL AND json_extract(_ferretdb_sjson,''$._id'')<>'+QuotedStr(Id)+')';
+      Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.meta.syncUrl'','+QuotedStr(SyncUrl)+
+        ',''$.meta.source'',''import''),json(_ferretdb_sjson),''{}'')';
+      Sql:=Sql+'UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+Patch+') ELSE '+
+        Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Missing attachment'') END; ';
+    end;
     if Crd<>'' then SearchText:=AttachmentSearchText(Content,FileName,MediaType);
     if SearchText<>'' then
     begin
@@ -29010,6 +29021,7 @@ begin
     if OwnsPath and FileExists(Path) then DeleteFile(Path);
     Exit(False);
   end;
+  if SyncUrl<>'' then Exit(True);
   try
     Snapshot:=TJSONObject.Create(['document',TJSONObject.Create(['_id',Id,'name',FileName])]);
     try

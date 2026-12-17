@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "எடை (புள்ளிகள்)",
   "sync-estimate-source-time": "நேர மதிப்பீடு (மணிநேரம்)",
   "sync-estimate-field-gitlab": "இந்தப் பலகையின் மதிப்பீட்டுப் புலம்",
+  "sync-issue-details": "கருத்துகள், லேபிள்கள், நிலை மற்றும் கோப்புகள்",
   "scrum-issue-type": "பணியின் வகை",
   "scrum-past-sprints": "முந்தைய ஸ்பிரிண்ட்கள்",
   "scrum-release": "வெளியீடு",

@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Pesu (puntos)",
   "sync-estimate-source-time": "Estimación de tiempu (hores)",
   "sync-estimate-field-gitlab": "Campu d'estimación nesti tableru",
+  "sync-issue-details": "Comentarios, etiquetes, estáu y ficheros",
   "scrum-issue-type": "Tipu d'elementu de trabayu",
   "scrum-past-sprints": "Iteraciones anteriores",
   "scrum-release": "Llanzamientu",

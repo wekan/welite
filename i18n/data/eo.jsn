@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Pezo (poentoj)",
   "sync-estimate-source-time": "Tempotakso (horoj)",
   "sync-estimate-field-gitlab": "Taksokampo sur ĉi tiu tabulo",
+  "sync-issue-details": "Komentoj, etikedoj, stato kaj dosieroj",
   "scrum-issue-type": "Tipo de laborero",
   "scrum-past-sprints": "Pasintaj sprintoj",
   "scrum-release": "Eldono",

@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Peso (punti)",
   "sync-estimate-source-time": "Stima del tempo (ore)",
   "sync-estimate-field-gitlab": "Campo della stima su questa bacheca",
+  "sync-issue-details": "Commenti, etichette, stato e file",
   "scrum-issue-type": "Tipo di attività",
   "scrum-past-sprints": "Sprint precedenti",
   "scrum-release": "Rilascio",

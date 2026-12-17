@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "الوزن (نقاط)",
   "sync-estimate-source-time": "تقدير الوقت (ساعات)",
   "sync-estimate-field-gitlab": "حقل التقدير في هذه اللوحة",
+  "sync-issue-details": "التعليقات والتسميات والحالة والملفات",
   "scrum-issue-type": "نوع عنصر العمل",
   "scrum-past-sprints": "دورات السبرنت السابقة",
   "scrum-release": "إصدار",

@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Pes (punts)",
   "sync-estimate-source-time": "Estimacion de temps (oras)",
   "sync-estimate-field-gitlab": "Camp d'estimacion sus aqueste tablèu",
+  "sync-issue-details": "Comentaris, etiquetas, estat e fichièrs",
   "scrum-issue-type": "Tipe d'element de trabalh",
   "scrum-past-sprints": "Iteracions passadas",
   "scrum-release": "Version",

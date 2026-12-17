@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "ওজন (পয়েন্ট)",
   "sync-estimate-source-time": "সময়ের অনুমান (ঘণ্টা)",
   "sync-estimate-field-gitlab": "এই বোর্ডের অনুমান ক্ষেত্র",
+  "sync-issue-details": "মন্তব্য, লেবেল, অবস্থা ও ফাইল",
   "scrum-issue-type": "কাজের ধরন",
   "scrum-past-sprints": "আগের স্প্রিন্টসমূহ",
   "scrum-release": "প্রকাশনা",

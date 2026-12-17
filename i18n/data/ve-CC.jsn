@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Pexo (ponti)",
   "sync-estimate-source-time": "Stima del tenpo (ore)",
   "sync-estimate-field-gitlab": "Canpo de stima in sta bacheca",
+  "sync-issue-details": "Comenti, etichete, stato e file",
   "scrum-issue-type": "Tipo de elemento de lavoro",
   "scrum-past-sprints": "Sprint pasà",
   "scrum-release": "Rilascio",

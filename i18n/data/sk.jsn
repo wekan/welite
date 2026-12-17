@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Váha (body)",
   "sync-estimate-source-time": "Časový odhad (hodiny)",
   "sync-estimate-field-gitlab": "Pole odhadu na tejto tabuli",
+  "sync-issue-details": "Komentáre, štítky, stav a súbory",
   "scrum-issue-type": "Typ pracovnej položky",
   "scrum-past-sprints": "Minulé šprinty",
   "scrum-release": "Vydanie",

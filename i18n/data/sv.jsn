@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Vikt (poäng)",
   "sync-estimate-source-time": "Tidsuppskattning (timmar)",
   "sync-estimate-field-gitlab": "Uppskattningsfält på denna tavla",
+  "sync-issue-details": "Kommentarer, etiketter, status och filer",
   "scrum-issue-type": "Typ av arbetsuppgift",
   "scrum-past-sprints": "Tidigare sprintar",
   "scrum-release": "Utgåva",

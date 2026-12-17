@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "წონა (ქულები)",
   "sync-estimate-source-time": "დროის შეფასება (საათები)",
   "sync-estimate-field-gitlab": "შეფასების ველი ამ დაფაზე",
+  "sync-issue-details": "კომენტარები, ჭდეები, მდგომარეობა და ფაილები",
   "scrum-issue-type": "სამუშაო ელემენტის ტიპი",
   "scrum-past-sprints": "წარსული სპრინტები",
   "scrum-release": "გამოშვება",

@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Авырлык (баллар)",
   "sync-estimate-source-time": "Вакыт бәяләмәсе (сәгатьләр)",
   "sync-estimate-field-gitlab": "Бу тактадагы бәяләү кыры",
+  "sync-issue-details": "Шәрехләр, тамгалар, халәт һәм файллар",
   "scrum-issue-type": "Эш төре",
   "scrum-past-sprints": "Үткән спринтлар",
   "scrum-release": "Чыгарылыш",

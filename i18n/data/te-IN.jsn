@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "బరువు (పాయింట్లు)",
   "sync-estimate-source-time": "సమయ అంచనా (గంటలు)",
   "sync-estimate-field-gitlab": "ఈ బోర్డులోని అంచనా ఫీల్డ్",
+  "sync-issue-details": "వ్యాఖ్యలు, లేబుల్స్, స్థితి మరియు ఫైళ్లు",
   "scrum-issue-type": "పని అంశం రకం",
   "scrum-past-sprints": "గత స్ప్రింట్‌లు",
   "scrum-release": "విడుదల",

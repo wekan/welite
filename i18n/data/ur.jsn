@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "وزن (پوائنٹس)",
   "sync-estimate-source-time": "وقت کا تخمینہ (گھنٹے)",
   "sync-estimate-field-gitlab": "اس بورڈ پر تخمینے کا خانہ",
+  "sync-issue-details": "تبصرے، لیبل، حالت اور فائلیں",
   "scrum-issue-type": "کام کی قسم",
   "scrum-past-sprints": "گزشتہ اسپرنٹس",
   "scrum-release": "اجرا",

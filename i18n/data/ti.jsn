@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "ክብደት (ነጥብታት)",
   "sync-estimate-source-time": "ግምት ግዜ (ሰዓታት)",
   "sync-estimate-field-gitlab": "ኣብዚ ሰሌዳ ዘሎ ናይ ግምት ዓውዲ",
+  "sync-issue-details": "ርእይቶታት፣ ምልክታት፣ ኩነታትን ፋይላትን",
   "scrum-issue-type": "ዓይነት ኣቕሓ ስራሕ",
   "scrum-past-sprints": "ዝሓለፉ ስፕሪንታት",
   "scrum-release": "ሕታም",

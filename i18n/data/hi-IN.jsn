@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "भार (अंक)",
   "sync-estimate-source-time": "समय का अनुमान (घंटे)",
   "sync-estimate-field-gitlab": "इस बोर्ड पर अनुमान फ़ील्ड",
+  "sync-issue-details": "टिप्पणियाँ, लेबल, स्थिति और फ़ाइलें",
   "scrum-issue-type": "कार्य आइटम का प्रकार",
   "scrum-past-sprints": "पिछले स्प्रिंट",
   "scrum-release": "रिलीज़",

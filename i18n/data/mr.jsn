@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "वजन (गुण)",
   "sync-estimate-source-time": "वेळेचा अंदाज (तास)",
   "sync-estimate-field-gitlab": "या फलकावरील अंदाज क्षेत्र",
+  "sync-issue-details": "टिप्पण्या, लेबले, स्थिती आणि फायली",
   "scrum-issue-type": "कामाचा प्रकार",
   "scrum-past-sprints": "मागील स्प्रिंट",
   "scrum-release": "प्रकाशन",

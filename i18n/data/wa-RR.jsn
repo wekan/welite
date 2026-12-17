@@ -2370,6 +2370,7 @@
   "sync-estimate-source-weight": "Kabug-at (puntos)",
   "sync-estimate-source-time": "Banabana han oras (mga oras)",
   "sync-estimate-field-gitlab": "Larangan han banabana hini nga pisara",
+  "sync-issue-details": "Mga komento, label, kahimtang ngan file",
   "scrum-issue-type": "Klase han buruhaton",
   "scrum-past-sprints": "Mga naglabay nga sprint",
   "scrum-release": "Pagpagawas",
