@@ -2262,7 +2262,7 @@ var
     end;
   var
     InnerRun,OuterRun:TAtom;
-    FoldedRun:Boolean;
+    FoldedRun,BareRun:Boolean;
     Atoms:array of TAtom;
     Atom:TAtom;
     Captures:array of TCapture;
@@ -2759,27 +2759,46 @@ var
       Result:=True;
     end;
 
-    function FoldDelimitedRun:Boolean;
+    function FoldRepeatedRun:Boolean;
     var I:SizeInt; Delimiter:TAtom;
     begin
       Result:=False;
       I:=At;
       while (I<=Length(Pattern)) and (Pattern[I] in ['!',',',':',';','-']) do Inc(I);
       if Atom.Maximum=MaxInt then Exit;
-      if (I=Length(Pattern)+1) and (I>At) then
+      BareRun:=At>Length(Pattern);
+      if not BareRun and (I=Length(Pattern)+1) and (I>At) then
       begin
         Delimiter.Kind:='L';
         Delimiter.Literal:=Ord(Pattern[At]);
         if not IsRunDelimiter(Atoms[0],Delimiter) then Exit;
       end
-      else if (I<>Length(Pattern)) or (Pattern[I]<>'$') then Exit;
-      // The suffix determines a unique length at each search position.
+      else if not BareRun and ((I<>Length(Pattern)) or (Pattern[I]<>'$')) then Exit;
       // Check gaps between feasible counts after matching the scalar run.
       InnerRun:=Atoms[0];
       OuterRun:=Atom;
       Atoms[0].Minimum:=Min(Int64(Atom.Minimum)*InnerRun.Minimum,LastPosition);
       Atoms[0].Maximum:=Min(Int64(Atom.Maximum)*InnerRun.Maximum,LastPosition);
       Result:=True;
+    end;
+
+    // Without a suffix, required iterations reserve their minimum.
+    // Optional iterations never backtrack to absorb a short tail.
+    function BareRunLength(Available:SizeInt):SizeInt;
+    var P,Q,Tail:SizeInt;
+    begin
+      P:=InnerRun.Minimum;
+      Q:=InnerRun.Maximum;
+      if InnerRun.Lazy then
+      begin
+        if OuterRun.Lazy then Exit(Atoms[0].Minimum);
+        Exit((Available div P)*P);
+      end;
+      Result:=Min(Available,Int64(OuterRun.Minimum)*Q);
+      if OuterRun.Lazy then Exit;
+      Tail:=(Available-Result) mod Q;
+      Result:=Available;
+      if Tail<P then Dec(Result,Tail);
     end;
 
     function LastRunWidth(N:SizeInt):SizeInt;
@@ -3517,6 +3536,7 @@ var
     end;
     AbsoluteStart:=Copy(Pattern,At,2)=#92+'A';
     FoldedRun:=False;
+    BareRun:=False;
     StartAnchor:=AbsoluteStart or (Copy(Pattern,At,1)='^');
     Inc(At,Ord(StartAnchor)+Ord(AbsoluteStart));
     EndAnchor:=False;
@@ -3603,7 +3623,7 @@ var
              (Atoms[0].Maximum<MaxInt) and (Atoms[0].OptionalWidth=0) then
           begin
             if not ReadQuantifier(99999) then Exit;
-            FoldedRun:=FoldDelimitedRun;
+            FoldedRun:=FoldRepeatedRun;
             if FoldedRun then Continue;
             if (Atom.Maximum>10000) and (Atom.Maximum<MaxInt) then Exit;
           end
@@ -4480,7 +4500,9 @@ var
         Ends[Index]:=0;
         if Atom.Minimum>Repeats[Index] then Continue;
         LowFinish:=Index+Atom.Minimum*GroupWidth;
-        if Atom.Minimum=Atom.Maximum then
+        if FoldedRun and BareRun and (AtomIndex=0) then
+          Finish:=Index+BareRunLength(Min(Repeats[Index],Atom.Maximum))
+        else if Atom.Minimum=Atom.Maximum then
           Finish:=LowFinish
         else
         begin
