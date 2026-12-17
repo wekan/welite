@@ -2284,7 +2284,7 @@ var
     LiteralRuns:TLiteralRuns;
     LiteralSuffix,LiteralMatches:TPositions;
     BranchMatches:array of TPositions;
-    RunWindows,RunCosts,RunEndsByIndex,RunBoundaries:array of TPositions;
+    RunWindows,RunCosts,AdvancingCosts,RunEndsByIndex,RunBoundaries:array of TPositions;
     NextCosts,RunSequence:TPositions;
     TermIndex,RunId:SizeInt;
     RunHeads,RunTails:TPositions;
@@ -2451,7 +2451,6 @@ var
       for Branch in Branches do
       begin
         if Length(Branch)=0 then Exit(False);
-        if (Length(Branch)>1) and (LiteralBranchWidth(Branches)=0) then Exit(False);
         for R in Branch do
           if LiteralRuns[R].Branches<>nil then Exit(False);
       end;
@@ -4071,6 +4070,7 @@ var
           SetLength(BranchMatches,Length(Atom.Alternatives));
           SetLength(RunWindows,Length(LiteralRuns));
           SetLength(RunCosts,Length(LiteralRuns));
+          SetLength(AdvancingCosts,Length(LiteralRuns));
           SetLength(RunEndsByIndex,Length(LiteralRuns));
           SetLength(RunHeads,Length(LiteralRuns));
           SetLength(RunTails,Length(LiteralRuns));
@@ -4083,6 +4083,7 @@ var
               SetLength(RunEndsByIndex[RunId],LastPosition+1);
               SetLength(RunWindows[RunId],LastPosition+1);
               SetLength(RunCosts[RunId],LastPosition+1);
+              SetLength(AdvancingCosts[RunId],LastPosition+1);
               RunEndsByIndex[RunId][LastPosition]:=LastPosition;
               with LiteralRuns[RunId] do
               begin
@@ -4146,8 +4147,11 @@ var
                   Inc(RunTails[RunId]);
                   RunCosts[RunId][Index]:=NextCosts[RunWindows[RunId][RunHeads[RunId]]];
                 end;
-                if (Length(RunSequence)>1) and (LiteralRuns[RunId].Minimum=0) then
+                // Until a term consumes input, the remainder of this
+                // branch must advance before another iteration can start.
+                if (TermIndex<High(RunSequence)) and (LiteralRuns[RunId].Minimum=0) then
                   RunCosts[RunId][Index]:=Min(RunCosts[RunId][Index],NextCosts[Index]);
+                AdvancingCosts[RunId][Index]:=RunCosts[RunId][Index];
                 NextCosts:=RunCosts[RunId];
               end;
               Repeats[Index]:=Min(Repeats[Index],1+NextCosts[Index]);
@@ -4187,7 +4191,7 @@ var
                 else
                 begin
                   RunSequence:=Atom.Alternatives[BranchIndex];
-                  if RunCosts[RunSequence[0]][Finish]>=Slots then Continue;
+                  if AdvancingCosts[RunSequence[0]][Finish]>=Slots then Continue;
                   SetLength(RunBoundaries[Finish],Length(RunSequence)+1);
                   RunBoundaries[Finish][0]:=Finish;
                   NextPosition:=Finish;
@@ -4204,7 +4208,12 @@ var
                       Dec(LiteralWork);
                       if LiteralWork<0 then Exit;
                       if LiteralRuns[RunId].Matcher.Lazy then NextPosition:=LowFinish else NextPosition:=HighFinish;
-                      if NextCosts[NextPosition]<Slots then Break;
+                      if NextPosition=Finish then
+                      begin
+                        if (TermIndex<High(RunSequence)) and
+                           (AdvancingCosts[RunSequence[TermIndex+1]][Finish]<Slots) then Break;
+                      end
+                      else if NextCosts[NextPosition]<Slots then Break;
                       if LiteralRuns[RunId].Matcher.Lazy then Inc(LowFinish) else Dec(HighFinish);
                     end;
                     if LowFinish>HighFinish then Exit;
