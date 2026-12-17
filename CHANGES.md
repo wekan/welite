@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Private Shop order cards retain invoice product lines with quantities and net amounts. VAT rounding leaves the remainder on the last line. Unit prices are included only when the line amount divides exactly by the quantity. [Change](https://github.com/wekan/welite/commit/39759af10622820856855e81227d208169086bf4). [Shared tests](https://github.com/wekan/weddy/commit/a9870f33690c9b50c32cf63708f263518b3cc9c3).
+
 - Standalone SQLite shops can queue buyer confirmations in the order transaction with `WELITE_SHOP_MAIL=1`. Schedule `releases/shopmail.py` to deliver via SMTP and retry failures. See [setup](README.md#standalone-shop-confirmations). [Change and tests](https://github.com/wekan/welite/commit/5ba22dfd1a73fd83ecf8d8a33cb66216470c43a5).
 
 - Shop accepts Bitcoin, Ethereum and Litecoin wallet addresses. Receipts show links and QR codes, and private order cards and confirmations include the links. Only matching currencies include amounts. Ethereum amounts use wei. [Change](https://github.com/wekan/welite/commit/7746adcef7fb3e5f30a3b61573750cded69b26fa). [Shared tests](https://github.com/wekan/weddy/commit/f9000ac6f565380d781ebe5f372b05fd7f42c474).
