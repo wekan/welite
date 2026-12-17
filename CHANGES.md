@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Selecting People in todo.txt exports writes one `wekan-assignee:` field per distinct card member or assignee. Import maps names to existing users, inactive placeholders or the importer. `@context` remains a label. [Change](https://github.com/wekan/welite/commit/146658077d4b566edf1b9822286cb334761ac8ba). [UI tests](https://github.com/wekan/weddy/commit/5752214f4aa570dda4f98ee12f40c7fe109b4314).
+
 - Markdown and Obsidian exports include distinct card member and assignee names in an indented HTML comment only when People is selected. Import can map those names to existing users, create inactive placeholders or assign cards to the importer. [Change](https://github.com/wekan/welite/commit/2f7f0bb8256ba373b4644df30b283b52e596c116). [UI tests](https://github.com/wekan/weddy/commit/d08382de75900cdc5f005c6f7dd3c13bb40daab1).
 
 - Selecting People adds distinct member and assignee names to the wekanAssignees array on each Tasks.org and Super Productivity task. Import maps names to existing users, inactive placeholders or the importer. Subtasks keep their own assignments. [Change](https://github.com/wekan/welite/commit/78635f7647cc5e6840c2b7939e8a20fabf045a0e). [UI tests](https://github.com/wekan/weddy/commit/f3e7982c53d0f5c99c361932676973b753364fc9).

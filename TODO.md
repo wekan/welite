@@ -222,7 +222,7 @@ so a WeKan link opens the same page in WeLite.
   Add remaining test cases to both manifests once verified.
   Extend List Sync setup for remaining providers and write-back through the `setListSyncSource` method,
   other tracker targets and scheduled sync in both apps.
-  Extend imported people choices to external formats still missing them.
+  Extend imported people choices to CSV and Excel imports.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).
   Extend History with additional restore types, remaining row summaries and native
