@@ -4518,7 +4518,8 @@ begin
     (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'), False, MatchStr(Format,['jira','openproject']));
   case Format of
     'mbox','enex': Result := NoteBoard(Payload,Format='enex',IncludeArchived);
-    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0,Pos(',description,',SelectedFields)>0,Pos(',checklists,',SelectedFields)>0,Pos(',dates,',SelectedFields)>0,Pos(',comments,',SelectedFields)>0);
+    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0,Pos(',description,',SelectedFields)>0,Pos(',checklists,',SelectedFields)>0,Pos(',dates,',SelectedFields)>0,Pos(',comments,',SelectedFields)>0,
+      Pos(',subtasks,',SelectedFields)>0,Pos(',dependencies,',SelectedFields)>0);
     'todoist': Result := TodoistBoard(Payload);
     'meistertask': Result := MeisterTaskBoard(Payload);
     'linear': Result := LinearBoard(Payload,IncludeArchived,(Fields='') or (Pos(',dates,',SelectedFields)>0));
@@ -17198,7 +17199,11 @@ function TodoTxtImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONO
 var Board,Card,CurrentItem,Comment:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases,Assigned,Checks,Items,Comments:TJSONArray;
   Lines,Words:TStringArray;
   Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint,Notes,CheckId:string;
-  Seen:TStringList;
+  Seen,Refs:TStringList;
+  LinkPattern:TRegExpr;
+  Links:TJSONArray;
+  Target,Ref:string;
+  Parents:array of Integer;
   I,First,J,P,InvalidDates,N,FirstComment,ParentNumber:Integer;
   ItemDate:TDateTime;
   Done:Boolean;
@@ -17264,6 +17269,9 @@ begin
   Lines:=StringReplace(Text,#13,#10,[rfReplaceAll]).Split([#10]);
   if Length(Lines)>10000 then raise EConvertError.Create('todo.txt has more than 10000 lines');
   Result:=TJSONObject.Create;
+  Refs:=TStringList.Create;
+  Refs.Sorted:=True;
+  LinkPattern:=TRegExpr.Create('^wekan-(id|parent):([1-9][0-9]*)$|^wekan-link:([1-9][0-9]*),([a-z-]+)$');
   Seen:=TStringList.Create;
   Seen.CaseSensitive:=True;
   try
@@ -17309,7 +17317,7 @@ begin
         Cards.Add(Card);
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         CardReleases:=TJSONArray.Create; Card.Add('todotxtReleases',CardReleases);
-        FirstComment:=Comments.Count; Comment:=nil;
+        Links:=nil; FirstComment:=Comments.Count; Comment:=nil;
         Assigned:=nil; Notes:=''; CheckId:=''; CurrentItem:=nil;
         for J:=First to High(Words) do
         begin
@@ -17318,6 +17326,17 @@ begin
           begin
             if Word[1]='+' then Delete(Word,1,1);
             AddLabel(Unspace(Word));
+            Continue;
+          end;
+          if LinkPattern.Exec(Word) then
+          begin
+            if LinkPattern.Match[1]='id' then Card.Strings['todoRef']:=LinkPattern.Match[2]
+            else if LinkPattern.Match[1]='parent' then Card.Strings['todoParent']:=LinkPattern.Match[2]
+            else
+            begin
+              if Links=nil then begin Links:=TJSONArray.Create; Card.Add('cardDependencies',Links); end;
+              Links.Add(TJSONObject.Create(['cardId',LinkPattern.Match[3],'type',LinkPattern.Match[4]]));
+            end;
             Continue;
           end;
           P:=Pos(':',Word);
@@ -17452,6 +17471,45 @@ begin
         if IsDate(Due) then Card.Add('dueAt',Due) else if Due<>'' then Inc(InvalidDates);
         if IsDate(StartDate) then Card.Add('startAt',StartDate) else if StartDate<>'' then Inc(InvalidDates);
       end;
+      // Resolve references after reading all lines, including forward references.
+      SetLength(Parents,Cards.Count);
+      for I:=0 to Cards.Count-1 do
+      begin
+        Ref:=Cards.Objects[I].Get('todoRef','');
+        if (Ref<>'') and (Refs.IndexOf(Ref)<0) then Refs.AddObject(Ref,Cards.Objects[I]);
+      end;
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[I];
+        N:=Refs.IndexOf(Card.Get('todoParent',''));
+        Parents[I]:=-1;
+        if N>=0 then Parents[I]:=TJSONObject(Refs.Objects[N]).Get('sort',-1);
+        Card.Delete('todoRef'); Card.Delete('todoParent');
+        Links:=Card.Get('cardDependencies',TJSONArray(nil));
+        if Links=nil then Continue;
+        Seen.Clear;
+        for J:=Links.Count-1 downto 0 do
+        begin
+          N:=Refs.IndexOf(Links.Objects[J].Get('cardId',''));
+          if (N<0) or (Refs.Objects[N]=Card) then begin Links.Delete(J); Continue; end;
+          Target:=TJSONObject(Refs.Objects[N]).Get('_id','');
+          Links.Objects[J].Strings['cardId']:=Target;
+        end;
+        J:=0;
+        while J<Links.Count do
+        begin
+          Target:=Links.Objects[J].Get('cardId','');
+          if Seen.IndexOf(Target)>=0 then Links.Delete(J)
+          else begin Seen.Add(Target); Inc(J); end;
+        end;
+      end;
+      for I:=0 to Cards.Count-1 do
+      begin
+        N:=Parents[I]; J:=0;
+        while (N>=0) and (J<Cards.Count) do begin N:=Parents[N]; Inc(J); end;
+        if (Parents[I]>=0) and (N<0) then
+          Cards.Objects[I].Add('parentId',Cards.Objects[Parents[I]].Get('_id',''));
+      end;
       if InvalidDates>0 then
       begin
         Losses:='/tasks: '+IntToStr(InvalidDates)+' invalid due or threshold date(s) skipped';
@@ -17461,7 +17519,7 @@ begin
       Result.Free;
       raise;
     end;
-  finally Seen.Free; end;
+  finally LinkPattern.Free; Refs.Free; Seen.Free; end;
 end;
 
 function XmlOutlineImport(const Source:TJSONData; Leo:Boolean; IncludeScrum:Boolean=True):TJSONObject;

@@ -35,7 +35,7 @@ function NotionBoard(Board:TJSONObject):string;
 function MicrosoftListsBoard(Board:TJSONObject):string;
 function AzureDevOpsBoard(Board:TJSONObject):string;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates, IncludeComments: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates, IncludeComments, IncludeParents, IncludeLinks: Boolean): string;
 function OrgModeBoard(Board: TJSONObject; IncludePeople: Boolean): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string; IncludePeople:Boolean): string;
 
@@ -3817,14 +3817,16 @@ begin
   end;
 end;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates, IncludeComments: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates, IncludeComments, IncludeParents, IncludeLinks: Boolean): string;
 var UserNames, Assigned, Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: TStringList;
   Spaces, ClosedList: TRegExpr;
   Cards, CardLabels, Definitions, Releases, AssignedReleases: TJSONArray;
   Card, Fields, SprintNames, ReleaseNames, Planning, Release: TJSONObject;
   I, J, K: Integer;
   Checks, Items, Comments: TJSONArray;
-  CommentRefs: TStringList;
+  CommentRefs, CardRefs: TStringList;
+  Links: TJSONArray;
+  Target, Kind: string;
   Parent: Integer;
   Check, Item: TJSONObject;
   ReleaseId, Person: string;
@@ -3864,6 +3866,8 @@ var UserNames, Assigned, Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: 
   end;
 
 begin
+  CardRefs := TStringList.Create;
+  CardRefs.CaseSensitive := True;
   Lines := TStringList.Create;
   ListNames := TStringList.Create;
   LabelNames := TStringList.Create;
@@ -3894,6 +3898,10 @@ begin
     Checks := Board.Get('checklists', TJSONArray(nil));
     Items := Board.Get('checklistItems', TJSONArray(nil));
     Cards := Board.Arrays['cards'];
+    if IncludeParents or IncludeLinks then
+      for I := 0 to Cards.Count - 1 do
+        if not Cards.Objects[I].Get('archived', False) then
+          CardRefs.Values[Cards.Objects[I].Get('_id', '')] := IntToStr(I + 1);
     for I := 0 to Cards.Count - 1 do
     begin
       Card := Cards.Objects[I];
@@ -3946,6 +3954,22 @@ begin
       Words.Add(Title);
       if IncludeDescription and (Card.Get('description', '') <> '') then
         Words.Add('wekan-description:' + NoteValue(Card.Get('description', '')));
+      if IncludeParents or IncludeLinks then Words.Add('wekan-id:' + IntToStr(I + 1));
+      Target := CardRefs.Values[Card.Get('parentId', '')];
+      if IncludeParents and (Target <> '') and (Target <> IntToStr(I + 1)) then
+        Words.Add('wekan-parent:' + Target);
+      Links := Card.Get('cardDependencies', TJSONArray(nil));
+      if IncludeLinks and (Links <> nil) then
+        for J := 0 to Links.Count - 1 do
+        begin
+          if not (Links.Items[J] is TJSONObject) then Continue;
+          Target := CardRefs.Values[Links.Objects[J].Get('cardId', '')];
+          if (Target = '') or (Target = IntToStr(I + 1)) then Continue;
+          Kind := Links.Objects[J].Get('type', '');
+          if not MatchStr(Kind, ['related-to','blocks','is-blocked-by','fixes','is-fixed-by','duplicates','is-duplicated-by']) then
+            Kind := 'related-to';
+          Words.Add('wekan-link:' + Target + ',' + Kind);
+        end;
       if IncludeComments and (Comments <> nil) then
       begin
         CommentRefs := TStringList.Create;
@@ -4033,7 +4057,7 @@ begin
     Result := Lines.Text;
   finally
     ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
-    Assigned.Free; UserNames.Free;
+    CardRefs.Free; Assigned.Free; UserNames.Free;
     ClosedList.Free;
     Spaces.Free;
     Tags.Free;
