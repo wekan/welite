@@ -4545,7 +4545,7 @@ begin
     'focalboard': Result := FocalboardBoard(Payload);
     'tasksorg': Result := TasksOrgBoard(Payload,Pos(',people,',SelectedFields)>0);
     'superproductivity': Result := SuperProductivityBoard(Payload,Pos(',people,',SelectedFields)>0);
-    'obsidian': Result := ObsidianBoard(Payload);
+    'obsidian': Result := ObsidianBoard(Payload,Pos(',people,',SelectedFields)>0);
     'taskwarrior': Result := TaskwarriorBoard(Payload,Pos(',people,',SelectedFields)>0);
     'orgmode': Result := OrgModeBoard(Payload,Pos(',people,',SelectedFields)>0);
     'leo': Result := LeoBoard(Payload,Pos(',people,',SelectedFields)>0);
@@ -12097,6 +12097,22 @@ begin
   end;
 end;
 
+function ReadMarkdownPeople(const Line:string; Card,Authors:TJSONObject):Boolean;
+const Prefix='<!-- wekan:assignees ';
+var Data:TJSONData; Meta:TJSONObject;
+begin
+  Result:=False;
+  if (Card.Find('assignees')<>nil) or not AnsiStartsStr(Prefix,Line) or not AnsiEndsStr(' -->',Line) then Exit;
+  try Data:=GetJSON(Copy(Line,Length(Prefix)+1,Length(Line)-Length(Prefix)-4)); except Exit; end;
+  Meta:=TJSONObject.Create;
+  try
+    Meta.Add('wekanAssignees',Data);
+    if not (Data is TJSONArray) then Exit;
+    ReadBoardAssignees(Meta,Card,Authors);
+    Result:=Card.Find('assignees')<>nil;
+  finally Meta.Free; end;
+end;
+
 function MarkdownBoardImport(const Source: TJSONData; Obsidian: Boolean = False; IncludeScrum: Boolean = True): TJSONObject;
 var Lines: TStringList; Board, Card, ListRow: TJSONObject; Lists, Cards, Labels, Tags, Sprints, Releases: TJSONArray;
   Line, Title, ListId, Name, Word, CardTitle, Due, Rule, Interval, Marker, Losses: string; I, P, Limit, Stop, Next: Integer; Done, CompleteLane, FrontMatter: Boolean;
@@ -12200,6 +12216,8 @@ begin
         end
         else if (Card<>nil) and (Line<>'') then
         begin
+          if (AnsiStartsStr(#9,Lines[I]) or AnsiStartsStr(IfThen(Obsidian,'    ',' '),Lines[I])) and
+             ReadMarkdownPeople(Line,Card,Result.Objects['importedAuthors']) then Continue;
           if ((not Obsidian) or AnsiStartsStr('    ',Lines[I]) or AnsiStartsStr(#9,Lines[I])) and
              ReadTextPlanning(Card,Sprints,Releases,Line,IfThen(Obsidian,'obsidian','markdown'),IncludeScrum) then Continue;
           Name:=Card.Get('description','');
@@ -21574,7 +21592,7 @@ begin
     end;
   end;
   if MatchStr(Args.Items[2].AsString,['todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
-    not (MatchStr(Args.Items[2].AsString,['taskwarrior','orgmode','opml','leo','kanri','nullboard']) and MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map'])) then
+    not (MatchStr(Args.Items[2].AsString,['taskwarrior','orgmode','opml','leo','kanri','nullboard','markdown','obsidian']) and MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map'])) then
   begin
     try
       if Args.Items[2].AsString='taskwarrior' then Doc:=TaskwarriorImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
@@ -21591,7 +21609,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','opml','leo','kanri','nullboard','tasksorg','superproductivity','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','opml','leo','kanri','nullboard','tasksorg','superproductivity','markdown','obsidian','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -21608,6 +21626,7 @@ begin
       else if Args.Items[2].AsString='nullboard' then Doc:=NullboardImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='tasksorg' then Doc:=TasksOrgImport(Args.Items[0])
       else if Args.Items[2].AsString='superproductivity' then Doc:=SuperProductivityImport(Args.Items[0])
+      else if MatchStr(Args.Items[2].AsString,['markdown','obsidian']) then Doc:=MarkdownBoardImport(Args.Items[0],Args.Items[2].AsString='obsidian',TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='ticktick' then Doc:=TickTickImport(Args.Items[0])
       else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])

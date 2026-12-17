@@ -30,7 +30,7 @@ function TaigaBoard(Board:TJSONObject):string;
 function FocalboardBoard(Board:TJSONObject):string;
 function SuperProductivityBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 function TasksOrgBoard(Board:TJSONObject; IncludePeople:Boolean):string;
-function ObsidianBoard(Board:TJSONObject):string;
+function ObsidianBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 function NotionBoard(Board:TJSONObject):string;
 function MicrosoftListsBoard(Board:TJSONObject):string;
 function AzureDevOpsBoard(Board:TJSONObject):string;
@@ -1720,8 +1720,23 @@ begin
   end;
 end;
 
-function ObsidianBoard(Board:TJSONObject):string;
-var Lines,Body,Names,ReleaseIds:TStringList; Space:TRegExpr;
+procedure AddMarkdownPeople(Lines:TStringList; Card:TJSONObject; UserNames:TStringList; IncludePeople:Boolean; const Indent:string);
+var Meta:TJSONObject; Data:string;
+begin
+  if not IncludePeople then Exit;
+  Meta:=TJSONObject.Create;
+  try
+    WriteBoardAssignees(Card,Meta,UserNames);
+    if Meta.Find('wekanAssignees')=nil then Exit;
+    Data:=Meta.Arrays['wekanAssignees'].AsJSON;
+    Data:=StringReplace(Data,'-','\u002d',[rfReplaceAll]);
+    Data:=StringReplace(Data,'<','\u003c',[rfReplaceAll]);
+    Lines.Add(Indent+'<!-- wekan:assignees '+Data+' -->');
+  finally Meta.Free; end;
+end;
+
+function ObsidianBoard(Board:TJSONObject; IncludePeople:Boolean):string;
+var UserNames,Lines,Body,Names,ReleaseIds:TStringList; Space:TRegExpr;
   Lists,Cards,Labels,Ids,Items:TJSONArray;
   Lane,Card,Limit,Item,SprintNames,ReleaseNames:TJSONObject;
   I,J,K:Integer;
@@ -1742,7 +1757,9 @@ begin
   SprintNames:=ExportSprintNames(Board);
   ReleaseNames:=ExportTextReleaseNames(Board);
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
+  UserNames:=TStringList.Create; UserNames.CaseSensitive:=True;
   try
+    if IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
     Lines.LineBreak:=#10;
     Lists:=Board.Arrays['lists']; Cards:=Board.Arrays['cards'];
     Labels:=Board.Get('labels',TJSONArray(nil)); Items:=Board.Arrays['checklistItems'];
@@ -1795,6 +1812,7 @@ begin
         Lines.Add(IfThen(Done,'- [x] ','- [ ] ')+Title);
         Body.Text:=Card.Get('description','');
         for Line in Body do Lines.Add('    '+Line);
+        AddMarkdownPeople(Lines,Card,UserNames,IncludePeople,'    ');
         AddTextPlanning(Lines,Card,SprintNames,ReleaseNames,ReleaseIds,'    ');
         if Items<>nil then
           for K:=0 to Items.Count-1 do
@@ -1811,7 +1829,7 @@ begin
     Lines.Add('{"kanban-plugin":"board"}'); Lines.Add('```'); Lines.Add('%%');
     Result:=Lines.Text;
   finally
-    ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free; Space.Free; Names.Free; Body.Free; Lines.Free;
+    UserNames.Free; ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free; Space.Free; Names.Free; Body.Free; Lines.Free;
   end;
 end;
 
@@ -3624,7 +3642,7 @@ begin
   PlanningLines:=TStringList.Create;
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
-    if Opml and IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
+    if IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
     ListTitles.CaseSensitive := True;
     ListNames.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
@@ -3743,6 +3761,7 @@ begin
                 Insert('\', DescriptionLine, Length(ChecklistText.Match[1]) + 1);
               Lines.Add('  ' + DescriptionLine);
             end;
+          AddMarkdownPeople(Lines,Card,UserNames,IncludePeople,'  ');
           AddTextPlanning(Lines,Card,SprintNames,ReleaseNames,ReleaseIds,'  ');
         end;
         for K := 0 to Checklists.Count - 1 do
