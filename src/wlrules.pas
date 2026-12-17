@@ -4002,6 +4002,7 @@ end;
 function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
 var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting: string; R: TWLRows;
   ExpectedText, TargetText: string;
+  EmptyList: TJSONObject;
   function SnapshotText(Content: TJSONData; out Text: string): Boolean;
   var V: TJSONData;
   begin
@@ -4050,19 +4051,31 @@ begin
   if ((Field = 'labelIds') and (Str(Row, 'group') = 'labels')) or
     ((Field = Str(Row, 'group')) and ((Field = 'members') or (Field = 'assignees'))) or (RoleSetting <> '') then
   begin
-    if not (Put is TJSONObject) or not (Expect is TJSONObject) or
-      (Str(TJSONObject(Expect), 'field') <> Field) then Exit;
-    ExpectedIds := TJSONObject(Expect).Find('value');
-    if not (ExpectedIds is TJSONArray) then Exit;
-    CardId := Str(Row, 'entityId');
-    BoardId := Str(Row, 'boardId');
-    if (RoleSetting <> '') and
-      (not BoardCanEditCardText(Db, UserId, BoardId) or not BoardAllows(Db, BoardId, RoleSetting)) then
-    begin Error := 'not-authorized'; Exit; end;
-    Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(BoardId) + ' AND deletedAt IS NULL';
-    Result := RestoreCardIdSet(Db, UserId, BoardId, CardId, Str(Row, '_id'),
-      Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds)) = 1;
-    if not Result then Error := 'history-conflict';
+    EmptyList := nil;
+    try
+      if (((Prev=nil) or (Prev is TJSONNull)) and (Str(Row,'changeType')='added')) or
+        (((Next=nil) or (Next is TJSONNull)) and (Str(Row,'changeType')='removed')) then
+      begin
+        EmptyList := TJSONObject.Create(['field',Field,'value',TJSONArray.Create]);
+        if (Put=nil) or (Put is TJSONNull) then Put := EmptyList
+        else Expect := EmptyList;
+      end;
+      if not (Put is TJSONObject) or not (Expect is TJSONObject) or
+        (Str(TJSONObject(Expect), 'field') <> Field) then Exit;
+      ExpectedIds := TJSONObject(Expect).Find('value');
+      if not (ExpectedIds is TJSONArray) then Exit;
+      CardId := Str(Row, 'entityId');
+      BoardId := Str(Row, 'boardId');
+      if (RoleSetting <> '') and
+        (not BoardCanEditCardText(Db, UserId, BoardId) or not BoardAllows(Db, BoardId, RoleSetting)) then
+      begin Error := 'not-authorized'; Exit; end;
+      Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(BoardId) + ' AND deletedAt IS NULL';
+      Result := RestoreCardIdSet(Db, UserId, BoardId, CardId, Str(Row, '_id'),
+        Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds)) = 1;
+      if not Result then Error := 'history-conflict';
+    finally
+      EmptyList.Free;
+    end;
     Exit;
   end;
   if (Field = 'cardDependencies') and (Str(Row, 'group') = 'dependencies') then
