@@ -4280,7 +4280,7 @@ begin
       end;
       if (CollectionName='scrumSprints') and (Row[7]='pivotal') then Document.Add('pivotalIteration',Row[8]);
       if (CollectionName='scrumSprints') and (Row[7]='linear') then Document.Add('linearCycleNumber',Row[8]);
-      if SprintsOnly and (Row[7]='taiga') then Document.Add('taigaSlug',Row[8]);
+      if (CollectionName='scrumSprints') and (Row[7]='taiga') then Document.Add('taigaSlug',Row[8]);
       if (CollectionName='scrumReleases') and (Row[7]='linear') and (Row[8]<>'') then
         Document.Add('linearMilestoneId',Row[8]);
       if Jira or (CollectionName='scrumReleases') then Document.Add(LifecycleField,PlanningDate(Row[6]));
@@ -4473,8 +4473,8 @@ begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion','todotxt']) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','mbox','enex']),Format='jira',
-      MatchStr(Format,['openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','trello','github','gitea','forgejo','vikunja','deck','kanboard','tasksorg']),Format='asana');
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['mbox','enex']),Format='jira',
+      MatchStr(Format,['taiga','openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','trello','github','gitea','forgejo','vikunja','deck','kanboard','tasksorg']),Format='asana');
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);
@@ -13932,10 +13932,32 @@ const CollectionNames:array[0..3] of string=('epics','user_stories','tasks','iss
   LaneNames:array[0..3] of string=('Epics','Default','Default','Issues');
   AttributeNames:array[0..3] of string=('epiccustomattributes','userstorycustomattributes','taskcustomattributes','issuecustomattributes');
 var Dump,Board,Authors,Task,Card,Entry,Comment,Attrs,Flow:TJSONObject;
-  Lists,Lanes,Cards,Labels,Definitions,Comments,Sprints,Fields,Tags,People:TJSONArray;
+  Lists,Lanes,Cards,Labels,Definitions,Comments,Sprints,Releases,Fields,Tags,People:TJSONArray;
   Stories,Entries,Part,Value:TJSONData; Losses,Ranked:TStringList; EpicParents,StoryLists,ArchivedStatuses,SeenMilestones,MilestoneSlugNames:TJSONObject;
   Kind,I,J,N,Total:Integer; Id,Ref,Name,Stage,Lane,Color,Text,Author,Parent,Path,Sprint,FieldKind:string;
   Points,Numeric:Double; HasPoints:Boolean;
+
+  procedure ReadReleases;
+  var Rows,Refs:TJSONArray; Row:TJSONObject; K,N:Integer; Key,Title:string;
+  begin
+    Rows:=Task.Get('wekan_releases',TJSONArray(nil));
+    if Rows=nil then Exit;
+    Refs:=TJSONArray.Create; Card.Add('todotxtReleases',Refs);
+    for K:=0 to Rows.Count-1 do
+    begin
+      if not (Rows.Items[K] is TJSONObject) then Continue;
+      Row:=Rows.Objects[K];
+      if not (Row.Find('id') is TJSONString) or not (Row.Find('name') is TJSONString) then Continue;
+      Key:=Row.Get('id',''); Title:=Copy(Trim(Row.Get('name','')),1,200);
+      if (Key='') or (Length(Key)>200) or (Title='') then Continue;
+      N:=0;
+      while (N<Refs.Count) and (Refs.Strings[N]<>Key) do Inc(N);
+      if N<Refs.Count then Continue;
+      Refs.Add(Key);
+      Releases.Add(TJSONObject.Create(['name',Title,'recordId',Key,'system','taiga','state','planned']));
+    end;
+    if Refs.Count=0 then Card.Delete('todotxtReleases');
+  end;
 
   function ReadText(Obj:TJSONObject; const Key:string):string;
   var Data:TJSONData;
@@ -14092,6 +14114,7 @@ begin
       Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
       Comments:=TJSONArray.Create; Board.Add('comments',Comments);
       Sprints:=TJSONArray.Create; Board.Add('taigaSprints',Sprints);
+      Releases:=TJSONArray.Create; Board.Add('taigaReleases',Releases);
       Entries:=Dump.Find('milestones');
       if IncludeScrum and (Entries is TJSONArray) then
         for I:=0 to Entries.Count-1 do
@@ -14172,6 +14195,7 @@ begin
             'description',Task.Get('description',''),'requestedBy',ReadText(Task,'owner'),'sort',Cards.Count,
             'archived',ArchivedStatuses.Get(Stage,False)]);
           Cards.Add(Card);
+          if IncludeScrum then ReadReleases;
           Value:=Task.Find('backlog_order');
           if IncludeScrum and (Kind=1) and (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) then
           begin
@@ -18112,7 +18136,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
     end;
-    if not StoreClosed and MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','trello','plane']) and (TargetBoard='') then
+    if not StoreClosed and MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','trello','plane']) and (TargetBoard='') then
       Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.enabled'',json(''true'')) '+
         'WHERE id='+Board+'; ';
   end;
@@ -18120,7 +18144,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportJiraReleases;
   var Source,Value:TJSONData; Entry,Doc:TJSONObject; K:Integer; Id,RecordId,Key:string; At:TDateTime;
   begin
-    if not MatchStr(SourceFormat,['jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','trello','plane']) then Exit;
+    if not MatchStr(SourceFormat,['taiga','jira','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','monday','teamwork','businessmap','planner','wrike','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','trello','plane']) then Exit;
     Source:=Input.Find(SourceFormat+'Releases');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     if not IsShared(T.Db) then

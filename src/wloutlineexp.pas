@@ -476,7 +476,8 @@ end;
 
 function TaigaBoard(Board:TJSONObject):string;
 var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
-  Entry,Parent,Limit,Planning,FieldDefinitions,MilestoneSlugs,MilestoneNames,MilestoneIds:TJSONObject;
+  Entry,Parent,Limit,Planning,FieldDefinitions,MilestoneSlugs,MilestoneNames,MilestoneIds,ReleaseNames:TJSONObject;
+  ReleaseIds:TStringList;
   Cards,Milestones,Statuses,Stories,Epics,Issues,Tasks,Rows,Tags,Ids,History,Comments,
   ChecklistItems,Related,PointRows:TJSONArray;
   Closed:TRegExpr;
@@ -484,6 +485,30 @@ var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
   Id,Name,Key,Kind,Stage,Title,Stamp,Start,Finish,Author,Text,PointName:string;
   Done,Blocked,ClientRequirement,TeamRequirement,Iocaine:Boolean;
   BlockedNote,TaskStatus,DueReason:string;
+
+  procedure AddReleases;
+  var Planning:TJSONObject; AssignedReleases,Records:TJSONArray; J:Integer;
+    ReleaseId,ReleaseName:string;
+  begin
+    Planning:=Card.Get('scrum',TJSONObject(nil));
+    if Planning=nil then Exit;
+    ReleaseIds.Clear;
+    ReleaseId:=Planning.Get('releaseId','');
+    if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
+    AssignedReleases:=Planning.Get('releaseIds',TJSONArray(nil));
+    if AssignedReleases<>nil then
+      for J:=0 to AssignedReleases.Count-1 do
+        if (AssignedReleases.Items[J] is TJSONString) and
+           (ReleaseIds.IndexOf(AssignedReleases.Strings[J])<0) then
+          ReleaseIds.Add(AssignedReleases.Strings[J]);
+    Records:=TJSONArray.Create;
+    for ReleaseId in ReleaseIds do
+    begin
+      ReleaseName:=ReleaseNames.Get(ReleaseId,'');
+      if ReleaseName<>'' then Records.Add(TJSONObject.Create(['id',ReleaseId,'name',ReleaseName]));
+    end;
+    if Records.Count>0 then Entry.Add('wekan_releases',Records) else Records.Free;
+  end;
 
   function DateText(const Value,Pattern:string):string;
   var At:TDateTime;
@@ -671,6 +696,8 @@ begin
   Lanes:=TJSONObject.Create; Lists:=TJSONObject.Create; Labels:=TJSONObject.Create;
   Users:=TJSONObject.Create; Sprints:=TJSONObject.Create;
   MilestoneSlugs:=TJSONObject.Create; MilestoneNames:=TJSONObject.Create; MilestoneIds:=TJSONObject.Create;
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   FieldDefinitions:=TJSONObject.Create;
   Closed:=TRegExpr.Create(TerminalList);
   try
@@ -830,6 +857,7 @@ begin
           'description',Card.Get('description',''),'tags',Tags,'history',History,
           'attachments',TJSONArray.Create,'watchers',TJSONArray.Create,'version',1,
           'custom_attributes_values',CustomAttributes(Kind)]);
+        AddReleases;
         if (Kind='epic') or (Kind='story') then
         begin
           Entry.Add('client_requirement',ClientRequirement);
@@ -943,6 +971,7 @@ begin
     Dump.Add('is_epics_activated',Epics.Count>0); Dump.Add('is_issues_activated',Issues.Count>0);
     Result:=Dump.FormatJSON([],2);
   finally
+    ReleaseIds.Free; ReleaseNames.Free;
     MilestoneIds.Free; MilestoneNames.Free; MilestoneSlugs.Free; FieldDefinitions.Free; Closed.Free; Sprints.Free; Users.Free; Labels.Free; Lists.Free; Lanes.Free;
     EpicsById.Free; StoriesById.Free; Refs.Free; Dump.Free;
   end;
