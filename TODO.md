@@ -242,7 +242,8 @@ so a WeKan link opens the same page in WeLite.
   types and row summaries described above;
   notifications for activity types beyond those documented in CHANGES.md;
   board views beyond those documented in CHANGES.md.
-  Extend Shop beyond issuer settings to the product catalog, cart, checkout and private order cards.
+  Extend Shop to the product catalog, cart, checkout and private order cards.
+  Add payment links, PayPal.Me, SEPA and the remaining payment methods.
 - **Admin Panel**: Automatic sign-in
   provider integration, and the remaining Settings and Problems panes. Completed group feature controls, board membership
   propagation and the administrator group-sync method are in [CHANGES.md](CHANGES.md),

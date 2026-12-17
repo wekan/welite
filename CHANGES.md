@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop settings now support bank transfer, cash, cheque, invoice and custom instructions. Disabling a method retains its details. [Change](https://github.com/wekan/welite/commit/9b48d288913410d3c36b5014f256ce0fef71e7ed). [Shared tests](https://github.com/wekan/weddy/commit/eae3d000bc5ccfd8fda537c4e00fcc4ef628f90b).
+
 - Shop settings now save the VAT rate, whether prices include VAT and the reverse charge option. [Change](https://github.com/wekan/welite/commit/a07ba6539fdfea1be04de144020ab9c658a4d6d0). [Shared tests](https://github.com/wekan/weddy/commit/5746eb7a72216e42dc90a4fac3e9595bf79ab715).
 
 - Shop settings accept payment terms from 0 to 365 days and penalty interest from 0 to 100 percent. Clearing both restores 14 days and zero interest. [Change](https://github.com/wekan/welite/commit/c67ec19802298b30cae6a9535ab5f46be6d5e3a0). [Shared tests](https://github.com/wekan/weddy/commit/28524136ab8f12fbf0c804241decd2875f2188f1).
