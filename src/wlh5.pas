@@ -5500,7 +5500,7 @@ begin
       '"><i class="fa fa-id-card-o"></i> ' + E(Words.Text('card-settings', 'Card Settings')) + '</a></li>', '') +
     IfThen(BoardCanAdmin(Db,S.UserId,BoardId),'<li><a class="js-open-shop-settings" href="'+
       HtmlAttr(BoardRoute(BoardId,BoardSlug(Db,BoardId))+'/shop/settings')+'">'+
-      E(Words.Text('board-view-shop','Shop'))+' · '+E(Words.Text('billing-issuer','Invoicer'))+'</a></li>','')+
+      E(Words.Text('board-view-shop','Shop'))+' · '+E(Words.Text('settings','Settings'))+'</a></li>','')+
     // Board Settings / Date (sidebar.jade boardMenuPopup).
     IfThen(BoardCanAdmin(Db,S.UserId,BoardId),'<li><a class="js-open-board-notifications" href="'+
       HtmlAttr(BoardRoute(BoardId,BoardSlug(Db,BoardId))+'/notifications')+'">'+
@@ -22661,12 +22661,96 @@ begin
   SendResponse(Response);
 end;
 
-function ServeShopIssuer(Request: TRequest; Response: TResponse): Boolean;
+// Keep method IDs and unedited providers intact, including disabled entries.
+function ShopManualMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
+const
+  Kinds:array[0..4] of string=('bank-transfer','cash','cheque','invoice','other');
+  Fields:array[0..4] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails');
+  Labels:array[0..4] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other');
+var I,J,Index:Integer; Entry,Method:TJSONObject; Field,Extra,ExtraKey,Caption,Details,ExtraValue:string; Enabled:Boolean;
+  function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
+  var Wide:UnicodeString; K:Integer;
+  begin
+    Text:=Request.ContentFields.Values[Key];
+    if Pos(#0,Text)>0 then Exit(False);
+    Text:=Trim(StringReplace(Text,#13#10,#10,[rfReplaceAll]));
+    Wide:=UTF8Decode(Text);
+    if Length(Wide)>Limit then Exit(False);
+    for K:=1 to Length(Wide) do
+      if (Ord(Wide[K]) in [0..31,127..159]) and not (Multiline and (Wide[K]=#10)) then Exit(False);
+    Result:=True;
+  end;
+begin
+  Result:=False;
+  for I:=0 to High(Kinds) do
+  begin
+    Field:=Fields[I];
+    if (Words=nil) and (Request.ContentFields.IndexOfName(Field)<0) then Continue;
+    Index:=-1;
+    for J:=0 to Methods.Count-1 do
+    begin
+      if not (Methods.Items[J] is TJSONObject) then Continue;
+      Entry:=Methods.Objects[J];
+      Method:=Entry.Get('method',TJSONObject(nil));
+      if (Method=nil) or (Method.Get('type','')<>Kinds[I]) then Continue;
+      if (Index<0) or Entry.Get('enabled',True) then Index:=J;
+      if Entry.Get('enabled',True) then Break;
+    end;
+    Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
+    if Kinds[I]='bank-transfer' then
+    begin Extra:='bankName'; ExtraKey:='name'; Caption:='name'; end
+    else if Kinds[I]='other' then
+    begin Extra:='otherLabel'; ExtraKey:='label'; Caption:='billing-field-label'; end;
+    if Index>=0 then
+    begin
+      Entry:=Methods.Objects[Index];
+      Method:=Entry.Objects['method'];
+      Enabled:=Entry.Get('enabled',True);
+      Details:=Method.Get('details','');
+      if Extra<>'' then ExtraValue:=Method.Get(ExtraKey,'');
+    end;
+    if Words<>nil then
+    begin
+      Body:=Body+'<fieldset><legend>'+E(Words.Text(Labels[I],Kinds[I]))+'</legend>'+
+        '<input type="hidden" name="'+Field+'EnabledPresent" value="1">'+
+        '<label><input type="checkbox" name="'+Field+'Enabled" value="1"'+IfThen(Enabled,' checked','')+'> '+
+        E(Words.Text('active','Active'))+'</label>';
+      if Extra<>'' then Body:=Body+'<p><label>'+E(Words.Text(Caption,Caption))+
+        '<input type="text" name="'+Extra+'" maxlength="200" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
+      Body:=Body+'<p><label>'+E(Words.Text('billing-field-details','Instructions'))+
+        '<textarea name="'+Field+'" maxlength="2000" rows="4">'+E(Details)+'</textarea></label></p></fieldset>';
+      Continue;
+    end;
+    if not ReadText(Field,2000,True,Details) then Exit;
+    if (Extra<>'') and (not ReadText(Extra,200,False,ExtraValue) or ((ExtraValue='')<>(Details=''))) then Exit;
+    if Details='' then
+    begin
+      if Index>=0 then Methods.Delete(Index);
+      Continue;
+    end;
+    if Request.ContentFields.IndexOfName(Field+'EnabledPresent')>=0 then
+      Enabled:=Request.ContentFields.Values[Field+'Enabled']='1';
+    if Index<0 then
+    begin
+      Entry:=TJSONObject.Create(['id',NewId]);
+      Methods.Add(Entry);
+      Method:=TJSONObject.Create(['type',Kinds[I]]);
+      Entry.Add('method',Method);
+    end;
+    Entry.Booleans['enabled']:=Enabled;
+    Method.Strings['details']:=Details;
+    if Extra<>'' then Method.Strings[ExtraKey]:=ExtraValue;
+  end;
+  Result:=Methods.Count<=20;
+end;
+
+function ServeShopSettings(Request: TRequest; Response: TResponse): Boolean;
 const
   Fields: array[0..8] of string = ('billingIssuerName','billingIssuerCountry','billingIssuerEmail','billingIssuerPhone','billingIssuerWebsite','billingIssuerBusinessID','billingIssuerVATID','billingIssuerAddress','billingFooter');
   Keys: array[0..8] of string = ('billing-issuer-name','billing-country','email','billing-phone','billing-website','billing-business-id','billing-vat-id','billing-address','billing-footer');
   Limits: array[0..8] of Integer = (200,2,200,50,200,50,100,500,1000);
 var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWLLanguage;
+    Methods:TJSONData; OriginalMethods:string;
     Permission,Sql,Value,Body,Title,Back,Attrs:string; Rows:TWLRows; I,J:Integer; Wide:UnicodeString;
   function AddTerm(const Key, Fallback:string; MaxValue:Integer; Whole:Boolean):Boolean;
   var Raw:string; K,Dot:Integer; Number:Double; Fmt:TFormatSettings;
@@ -22699,87 +22783,101 @@ begin
   begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
   Response.SetCustomHeader('Cache-Control','no-store');
   Back:=BoardRoute(P[1],BoardSlug(T.Db,P[1]));
-  if Request.Method='POST' then
-  begin
-    Sql:='UPDATE boards SET settings_json=json_set(COALESCE(settings_json,''{}'')';
-    for I:=0 to High(Fields) do
-    begin
-      if Request.ContentFields.IndexOfName(Fields[I])<0 then Continue;
-      Value:=Request.ContentFields.Values[Fields[I]];
-      if Pos(#0,Value)>0 then begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
-      Value:=Trim(StringReplace(Value,#13#10,#10,[rfReplaceAll]));
-      if (Fields[I]='billingIssuerCountry') and (Value<>'') then
-      begin
-        Value:=UpperCase(Value);
-        if (Length(Value)<>2) or not (Value[1] in ['A'..'Z']) or not (Value[2] in ['A'..'Z']) then
-        begin SendJsonAnswer(Response,400,'{"error":"invalid-country"}'); Exit; end;
-      end;
-      Wide:=UTF8Decode(Value);
-      if Length(Wide)>Limits[I] then begin SendJsonAnswer(Response,400,'{"error":"invalid-length"}'); Exit; end;
-      for J:=1 to Length(Wide) do
-        if (Ord(Wide[J]) in [0..31,127..159]) and not ((I>=High(Fields)-1) and (Wide[J]=#10)) then
-        begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
-      Sql:=Sql+','+QuotedStr('$.shopSettings.'+Fields[I])+','+QuotedStr(Value);
-    end;
-    if Request.ContentFields.IndexOfName('vatPercent')>=0 then
-    begin
-      if (Trim(Request.ContentFields.Values['vatPercent'])='') or not AddTerm('vatPercent','0',100,False) then
-      begin SendJsonAnswer(Response,400,'{"error":"invalid-vat"}'); Exit; end;
-      Sql:=Sql+',''$.shopSettings.pricesIncludeVat'',json('+QuotedStr(IfThen(Request.ContentFields.Values['pricesIncludeVat']='1','true','false'))+')';
-    end;
-    if (Request.ContentFields.IndexOfName('reverseChargePresent')>=0) or (Request.ContentFields.IndexOfName('reverseCharge')>=0) then
-    begin
-      if (Request.ContentFields.IndexOfName('reverseCharge')>=0) and (Request.ContentFields.Values['reverseCharge']<>'1') then
-      begin SendJsonAnswer(Response,400,'{"error":"invalid-reverse-charge"}'); Exit; end;
-      Sql:=Sql+',''$.shopSettings.reverseCharge'',json('+QuotedStr(IfThen(Request.ContentFields.Values['reverseCharge']='1','true','false'))+')';
-    end;
-    if not AddTerm('paymentTermsDays','14',365,True) or not AddTerm('penaltyInterestPercent','0',100,False) then
-    begin SendJsonAnswer(Response,400,'{"error":"invalid-terms"}'); Exit; end;
-    Rows:=T.Db.Query(Sql+'),modifiedAt=strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'') WHERE id='+QuotedStr(P[1])+
-      ' AND ('+Permission+') RETURNING id;');
-    if Length(Rows)<>1 then begin SendJsonAnswer(Response,409,'{"error":"not-saved"}'); Exit; end;
-    AnnounceToAll;
-    Response.Code:=303;
-    Response.SetCustomHeader('Location',Back+'/shop/settings');
-    SendResponse(Response);
-    Exit;
-  end;
-  Sql:='SELECT title,COALESCE(json_extract(settings_json,''$.shopSettings.paymentTermsDays''),14),'+
-    'COALESCE(json_extract(settings_json,''$.shopSettings.penaltyInterestPercent''),0)';
-  for I:=0 to High(Fields) do
-    Sql:=Sql+',COALESCE(json_extract(settings_json,'+QuotedStr('$.shopSettings.'+Fields[I])+'),'''')';
-  Sql:=Sql+',COALESCE(json_extract(settings_json,''$.shopSettings.vatPercent''),0),'+
-    'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),'+
-    'COALESCE(json_extract(settings_json,''$.shopSettings.reverseCharge''),0)';
-  Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
+  Rows:=T.Db.Query('SELECT COALESCE(json_extract(settings_json,''$.shopSettings.paymentMethods''),''[]'') FROM boards WHERE id='+
+    QuotedStr(P[1])+' AND ('+Permission+');');
   if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
-  Language:=ViewerLanguage(T.Db,S,Request);
-  Words:=TWLTranslator.Create(Language);
+  OriginalMethods:=Rows[0][0];
+  Methods:=nil;
   try
-    Title:=Words.Text('board-view-shop','Shop')+' · '+Words.Text('billing-issuer','Invoicer');
-    Body:='<main class="website-view"><h1>'+E(Title)+'</h1><a href="'+HtmlAttr(Back)+'">'+E(Rows[0][0])+'</a><form method="post">';
-    for I:=0 to High(Fields) do
+    try Methods:=GetJSON(OriginalMethods); except Methods:=nil; end;
+    if not (Methods is TJSONArray) then begin SendJsonAnswer(Response,409,'{"error":"invalid-methods"}'); Exit; end;
+    if Request.Method='POST' then
     begin
-      Attrs:=' name="'+Fields[I]+'" maxlength="'+IntToStr(Limits[I])+'"';
-      Body:=Body+'<p><label>'+E(Words.Text(Keys[I],Keys[I]));
-      if I>=High(Fields)-1 then Body:=Body+'<textarea'+Attrs+' rows="3">'+E(Rows[0][I+3])+'</textarea>'
-      else Body:=Body+'<input type="text"'+Attrs+' value="'+HtmlAttr(Rows[0][I+3])+'">';
-      Body:=Body+'</label></p>';
+      Sql:='UPDATE boards SET settings_json=json_set(COALESCE(settings_json,''{}'')';
+      for I:=0 to High(Fields) do
+      begin
+        if Request.ContentFields.IndexOfName(Fields[I])<0 then Continue;
+        Value:=Request.ContentFields.Values[Fields[I]];
+        if Pos(#0,Value)>0 then begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
+        Value:=Trim(StringReplace(Value,#13#10,#10,[rfReplaceAll]));
+        if (Fields[I]='billingIssuerCountry') and (Value<>'') then
+        begin
+          Value:=UpperCase(Value);
+          if (Length(Value)<>2) or not (Value[1] in ['A'..'Z']) or not (Value[2] in ['A'..'Z']) then
+          begin SendJsonAnswer(Response,400,'{"error":"invalid-country"}'); Exit; end;
+        end;
+        Wide:=UTF8Decode(Value);
+        if Length(Wide)>Limits[I] then begin SendJsonAnswer(Response,400,'{"error":"invalid-length"}'); Exit; end;
+        for J:=1 to Length(Wide) do
+          if (Ord(Wide[J]) in [0..31,127..159]) and not ((I>=High(Fields)-1) and (Wide[J]=#10)) then
+          begin SendJsonAnswer(Response,400,'{"error":"invalid-value"}'); Exit; end;
+        Sql:=Sql+','+QuotedStr('$.shopSettings.'+Fields[I])+','+QuotedStr(Value);
+      end;
+      if Request.ContentFields.IndexOfName('vatPercent')>=0 then
+      begin
+        if (Trim(Request.ContentFields.Values['vatPercent'])='') or not AddTerm('vatPercent','0',100,False) then
+        begin SendJsonAnswer(Response,400,'{"error":"invalid-vat"}'); Exit; end;
+        Sql:=Sql+',''$.shopSettings.pricesIncludeVat'',json('+QuotedStr(IfThen(Request.ContentFields.Values['pricesIncludeVat']='1','true','false'))+')';
+      end;
+      if (Request.ContentFields.IndexOfName('reverseChargePresent')>=0) or (Request.ContentFields.IndexOfName('reverseCharge')>=0) then
+      begin
+        if (Request.ContentFields.IndexOfName('reverseCharge')>=0) and (Request.ContentFields.Values['reverseCharge']<>'1') then
+        begin SendJsonAnswer(Response,400,'{"error":"invalid-reverse-charge"}'); Exit; end;
+        Sql:=Sql+',''$.shopSettings.reverseCharge'',json('+QuotedStr(IfThen(Request.ContentFields.Values['reverseCharge']='1','true','false'))+')';
+      end;
+      if not AddTerm('paymentTermsDays','14',365,True) or not AddTerm('penaltyInterestPercent','0',100,False) then
+      begin SendJsonAnswer(Response,400,'{"error":"invalid-terms"}'); Exit; end;
+      if not ShopManualMethods(Request,TJSONArray(Methods),nil,Body) then
+      begin SendJsonAnswer(Response,400,'{"error":"invalid-payment-method"}'); Exit; end;
+      Sql:=Sql+',''$.shopSettings.paymentMethods'',json('+QuotedStr(Methods.AsJSON)+')';
+      Rows:=T.Db.Query(Sql+'),modifiedAt=strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'') WHERE id='+QuotedStr(P[1])+
+        ' AND ('+Permission+') AND COALESCE(json_extract(settings_json,''$.shopSettings.paymentMethods''),''[]'')='+
+        QuotedStr(OriginalMethods)+' RETURNING id;');
+      if Length(Rows)<>1 then begin SendJsonAnswer(Response,409,'{"error":"not-saved"}'); Exit; end;
+      AnnounceToAll;
+      Response.Code:=303;
+      Response.SetCustomHeader('Location',Back+'/shop/settings');
+      SendResponse(Response);
+      Exit;
     end;
-    Body:=Body+'<p><label>'+E(Words.Text('billing-vat','VAT'))+
-      ' (%)<input type="number" name="vatPercent" required min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][Length(Fields)+3])+'"></label></p>'+
-      '<p><label><input type="checkbox" name="pricesIncludeVat" value="1"'+IfThen(Rows[0][Length(Fields)+4]='1',' checked','')+'> '+
-      E(Words.Text('shop-prices-include-vat','Prices include VAT'))+'</label></p>'+
-      '<input type="hidden" name="reverseChargePresent" value="1">'+
-      '<p><label><input type="checkbox" name="reverseCharge" value="1"'+IfThen(Rows[0][Length(Fields)+5]='1',' checked','')+'> '+
-      E(Words.Text('billing-reverse-charge','Reverse charge'))+'</label></p>'+
-      '<p><label>'+E(Words.Text('billing-payment-terms','Payment terms in days'))+
-      '<input type="number" name="paymentTermsDays" min="0" max="365" step="1" value="'+HtmlAttr(Rows[0][1])+'"></label></p>'+
-      '<p><label>'+E(Words.Text('billing-penalty-interest','Penalty interest'))+
-      ' %<input type="number" name="penaltyInterestPercent" min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][2])+'"></label></p>'+
-      '<button type="submit" class="primary">'+E(Words.Text('save','Save'))+'</button></form></main>';
-    SendPage(Response,200,Page(Request,Language,Words,S,Title,'',Body));
-  finally Words.Free; end;
+    Sql:='SELECT title,COALESCE(json_extract(settings_json,''$.shopSettings.paymentTermsDays''),14),'+
+      'COALESCE(json_extract(settings_json,''$.shopSettings.penaltyInterestPercent''),0)';
+    for I:=0 to High(Fields) do
+      Sql:=Sql+',COALESCE(json_extract(settings_json,'+QuotedStr('$.shopSettings.'+Fields[I])+'),'''')';
+    Sql:=Sql+',COALESCE(json_extract(settings_json,''$.shopSettings.vatPercent''),0),'+
+      'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),'+
+      'COALESCE(json_extract(settings_json,''$.shopSettings.reverseCharge''),0)';
+    Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
+    if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
+    Language:=ViewerLanguage(T.Db,S,Request);
+    Words:=TWLTranslator.Create(Language);
+    try
+      Title:=Words.Text('board-view-shop','Shop')+' · '+Words.Text('settings','Settings');
+      Body:='<main class="website-view"><h1>'+E(Title)+'</h1><a href="'+HtmlAttr(Back)+'">'+E(Rows[0][0])+'</a><form method="post"><h2>'+E(Words.Text('billing-issuer','Invoicer'))+'</h2>';
+      for I:=0 to High(Fields) do
+      begin
+        Attrs:=' name="'+Fields[I]+'" maxlength="'+IntToStr(Limits[I])+'"';
+        Body:=Body+'<p><label>'+E(Words.Text(Keys[I],Keys[I]));
+        if I>=High(Fields)-1 then Body:=Body+'<textarea'+Attrs+' rows="3">'+E(Rows[0][I+3])+'</textarea>'
+        else Body:=Body+'<input type="text"'+Attrs+' value="'+HtmlAttr(Rows[0][I+3])+'">';
+        Body:=Body+'</label></p>';
+      end;
+      Body:=Body+'<p><label>'+E(Words.Text('billing-vat','VAT'))+
+        ' (%)<input type="number" name="vatPercent" required min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][Length(Fields)+3])+'"></label></p>'+
+        '<p><label><input type="checkbox" name="pricesIncludeVat" value="1"'+IfThen(Rows[0][Length(Fields)+4]='1',' checked','')+'> '+
+        E(Words.Text('shop-prices-include-vat','Prices include VAT'))+'</label></p>'+
+        '<input type="hidden" name="reverseChargePresent" value="1">'+
+        '<p><label><input type="checkbox" name="reverseCharge" value="1"'+IfThen(Rows[0][Length(Fields)+5]='1',' checked','')+'> '+
+        E(Words.Text('billing-reverse-charge','Reverse charge'))+'</label></p>'+
+        '<p><label>'+E(Words.Text('billing-payment-terms','Payment terms in days'))+
+        '<input type="number" name="paymentTermsDays" min="0" max="365" step="1" value="'+HtmlAttr(Rows[0][1])+'"></label></p>'+
+        '<p><label>'+E(Words.Text('billing-penalty-interest','Penalty interest'))+
+        ' %<input type="number" name="penaltyInterestPercent" min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][2])+'"></label></p>';
+      ShopManualMethods(Request,TJSONArray(Methods),Words,Body);
+      Body:=Body+'<button type="submit" class="primary">'+E(Words.Text('save','Save'))+'</button></form></main>';
+      SendPage(Response,200,Page(Request,Language,Words,S,Title,'',Body));
+    finally Words.Free; end;
+  finally Methods.Free; end;
 end;
 
 function ServeChecklistTextPage(Request: TRequest; Response: TResponse): Boolean;
@@ -23118,7 +23216,7 @@ var LinkBody:TJSONData; T: TWLTenant; S: TWLSession; Language: TWLLanguage; Word
 begin
   ReadBoardView(Request);
   if ServeFilterPresets(Request, Response) then Exit(True);
-  if ServeShopIssuer(Request, Response) then Exit(True);
+  if ServeShopSettings(Request, Response) then Exit(True);
   if ServeChecklistTextPage(Request, Response) then Exit(True);
   Result := False;
   if Request.Method='GET' then

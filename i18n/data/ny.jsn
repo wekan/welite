@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Chiwongola dzanja cha chilango",
   "billing-reverse-charge": "Kubweza msonkho: VAT imalipidwa ndi wogula",
   "billing-vat": "Msonkho wa VAT",
-  "shop-prices-include-vat": "Mitengo ikuphatikizapo VAT"
+  "shop-prices-include-vat": "Mitengo ikuphatikizapo VAT",
+  "billing-method-bank-transfer": "Kutumiza ndalama ku banki",
+  "billing-method-cash": "Ndalama m'manja",
+  "billing-method-cheque": "Cheke",
+  "billing-invoice": "Invoyisi",
+  "billing-method-other": "Zina",
+  "billing-field-label": "Dzina lowonetsedwa",
+  "billing-field-details": "Malangizo"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Ñembohepy ñembohasa rehe",
   "billing-reverse-charge": "Jevyjey: IVA ohepyme'ẽ ojoguáva",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "Repy oguereko IVA"
+  "shop-prices-include-vat": "Repy oguereko IVA",
+  "billing-method-bank-transfer": "Viru ñemondo banco rupi",
+  "billing-method-cash": "Viru pope",
+  "billing-method-cheque": "Cheque kuatia",
+  "billing-invoice": "Jehepyme'ẽ kuatia",
+  "billing-method-other": "Ambue",
+  "billing-field-label": "Téra ojehecháva",
+  "billing-field-details": "Tembiapoukapy"
 }

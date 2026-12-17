@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Juros de mora",
   "billing-reverse-charge": "Inversão do sujeito passivo: o imposto (IVA) é pago pelo comprador",
   "billing-vat": "Imposto (IVA)",
-  "shop-prices-include-vat": "Os preços incluem impostos (IVA)"
+  "shop-prices-include-vat": "Os preços incluem impostos (IVA)",
+  "billing-method-bank-transfer": "Transferência bancária",
+  "billing-method-cash": "Dinheiro",
+  "billing-method-cheque": "Cheque bancário",
+  "billing-invoice": "Fatura",
+  "billing-method-other": "Outro",
+  "billing-field-label": "Nome exibido",
+  "billing-field-details": "Instruções"
 }

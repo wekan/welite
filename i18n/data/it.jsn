@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interessi di mora",
   "billing-reverse-charge": "Inversione contabile: l'IVA è a carico dell'acquirente",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "I prezzi includono l'IVA"
+  "shop-prices-include-vat": "I prezzi includono l'IVA",
+  "billing-method-bank-transfer": "Bonifico bancario",
+  "billing-method-cash": "Contanti",
+  "billing-method-cheque": "Assegno",
+  "billing-invoice": "Fattura",
+  "billing-method-other": "Altro",
+  "billing-field-label": "Nome visualizzato",
+  "billing-field-details": "Istruzioni"
 }

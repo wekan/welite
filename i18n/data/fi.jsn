@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Viivästyskorko",
   "billing-reverse-charge": "Käännetty verovelvollisuus: ostaja maksaa arvonlisäveron",
   "billing-vat": "ALV",
-  "shop-prices-include-vat": "Hinnat sisältävät ALV:n"
+  "shop-prices-include-vat": "Hinnat sisältävät ALV:n",
+  "billing-method-bank-transfer": "Tilisiirto",
+  "billing-method-cash": "Käteinen",
+  "billing-method-cheque": "Šekki",
+  "billing-invoice": "Lasku",
+  "billing-method-other": "Muu",
+  "billing-field-label": "Näytettävä nimi",
+  "billing-field-details": "Ohjeet"
 }

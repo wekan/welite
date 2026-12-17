@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Imgħax tal-penali",
   "billing-reverse-charge": "Inverżjoni tal-ħlas: il-VAT titħallas mix-xerrej",
   "billing-vat": "Taxxa VAT",
-  "shop-prices-include-vat": "Il-prezzijiet jinkludu l-VAT"
+  "shop-prices-include-vat": "Il-prezzijiet jinkludu l-VAT",
+  "billing-method-bank-transfer": "Trasferiment bankarju",
+  "billing-method-cash": "Flus kontanti",
+  "billing-method-cheque": "Ċekk",
+  "billing-invoice": "Fattura",
+  "billing-method-other": "Oħrajn",
+  "billing-field-label": "Isem muri",
+  "billing-field-details": "Istruzzjonijiet"
 }

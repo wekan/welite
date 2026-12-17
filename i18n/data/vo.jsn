@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Nedadivid",
   "billing-reverse-charge": "Pel geik: trip läükumavöla pepelon fa remel",
   "billing-vat": "Trip läükumavöla",
-  "shop-prices-include-vat": "Suäms ninädons tripi läükumavöla"
+  "shop-prices-include-vat": "Suäms ninädons tripi läükumavöla",
+  "billing-method-bank-transfer": "Lovepol banka",
+  "billing-method-cash": "Moned",
+  "billing-method-cheque": "Bankapenäd",
+  "billing-invoice": "Kalot",
+  "billing-method-other": "Votik",
+  "billing-field-label": "Nem pejonöl",
+  "billing-field-details": "Nunods"
 }

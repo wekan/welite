@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Kinguaattoornermut erniaq",
   "billing-reverse-charge": "Akitsuutip pisisumit akilernera: MOMS pisisumit akilerneqarpoq",
   "billing-vat": "MOMS",
-  "shop-prices-include-vat": "Akit MOMS ilanngullugu"
+  "shop-prices-include-vat": "Akit MOMS ilanngullugu",
+  "billing-method-bank-transfer": "Aningaaserivikkut nuussineq",
+  "billing-method-cash": "Aningaasat ilumut",
+  "billing-method-cheque": "Sek",
+  "billing-invoice": "Akiligassiissut",
+  "billing-method-other": "Allat",
+  "billing-field-label": "Ateq takutinneqartoq",
+  "billing-field-details": "Ilitsersuutit"
 }

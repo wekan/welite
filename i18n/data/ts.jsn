@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Ntswalo wa nxupulo",
   "billing-reverse-charge": "Ntsengo wo tlherisela: VAT yi hakeriwa hi muxavi",
   "billing-vat": "Xibalo xa VAT",
-  "shop-prices-include-vat": "Minxavo yi katsa VAT"
+  "shop-prices-include-vat": "Minxavo yi katsa VAT",
+  "billing-method-bank-transfer": "Ku rhumela hi bangi",
+  "billing-method-cash": "Mali ya le voko",
+  "billing-method-cheque": "Xeke",
+  "billing-invoice": "Inivoyisi",
+  "billing-method-other": "Swin'wana",
+  "billing-field-label": "Vito leri kombisiwaka",
+  "billing-field-details": "Swiletelo"
 }

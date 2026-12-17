@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Faedah lewat bayar",
   "billing-reverse-charge": "Caj balikan: cukai nilai tambah dibayar oleh pembeli",
   "billing-vat": "Cukai nilai tambah",
-  "shop-prices-include-vat": "Harga termasuk cukai nilai tambah"
+  "shop-prices-include-vat": "Harga termasuk cukai nilai tambah",
+  "billing-method-bank-transfer": "Pindahan bank",
+  "billing-method-cash": "Tunai",
+  "billing-method-cheque": "Cek",
+  "billing-invoice": "Invois",
+  "billing-method-other": "Lain-lain",
+  "billing-field-label": "Nama dipaparkan",
+  "billing-field-details": "Arahan"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "فائدة التأخير",
   "billing-reverse-charge": "الاحتساب العكسي: يدفع المشتري ضريبة القيمة المضافة",
   "billing-vat": "ضريبة القيمة المضافة",
-  "shop-prices-include-vat": "الأسعار شاملة ضريبة القيمة المضافة"
+  "shop-prices-include-vat": "الأسعار شاملة ضريبة القيمة المضافة",
+  "billing-method-bank-transfer": "تحويل بنكي",
+  "billing-method-cash": "نقدًا",
+  "billing-method-cheque": "شيك",
+  "billing-invoice": "فاتورة",
+  "billing-method-other": "أخرى",
+  "billing-field-label": "الاسم المعروض",
+  "billing-field-details": "التعليمات"
 }

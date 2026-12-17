@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interesi de mora",
   "billing-reverse-charge": "Inversion contàbiłe: l'IVA ła paga chi che conpra",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "I prezi i include l'IVA"
+  "shop-prices-include-vat": "I prezi i include l'IVA",
+  "billing-method-bank-transfer": "Bonìfego bancario",
+  "billing-method-cash": "Contanti",
+  "billing-method-cheque": "Asegno",
+  "billing-invoice": "Fatura",
+  "billing-method-other": "Altro",
+  "billing-field-label": "Nome mostrà",
+  "billing-field-details": "Istrusion"
 }

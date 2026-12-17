@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Vertragingsrente",
   "billing-reverse-charge": "Btw verlegd: de btw wordt door de koper betaald",
   "billing-vat": "Btw",
-  "shop-prices-include-vat": "Prijzen zijn inclusief btw"
+  "shop-prices-include-vat": "Prijzen zijn inclusief btw",
+  "billing-method-bank-transfer": "Bankoverschrijving",
+  "billing-method-cash": "Contant",
+  "billing-method-cheque": "Betaalcheque",
+  "billing-invoice": "Factuur",
+  "billing-method-other": "Anders",
+  "billing-field-label": "Getoonde naam",
+  "billing-field-details": "Instructies"
 }

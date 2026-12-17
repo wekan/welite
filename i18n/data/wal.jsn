@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Gaafaa wolaa",
   "billing-reverse-charge": "Simmiyo qaraxaa: VAT qaraxaa shammiyaa asay qanxxees",
   "billing-vat": "VAT qaraxaa",
-  "shop-prices-include-vat": "Waagaa giddon VAT qaraxay de'ees"
+  "shop-prices-include-vat": "Waagaa giddon VAT qaraxay de'ees",
+  "billing-method-bank-transfer": "Baankiyaan sayssiyoogaa",
+  "billing-method-cash": "Kushen miishsha",
+  "billing-method-cheque": "Cheekiyaa",
+  "billing-invoice": "Qanxxiyo xuufiyaa",
+  "billing-method-other": "Harabaa",
+  "billing-field-label": "Qonccida sunttaa",
+  "billing-field-details": "Kaalettaa"
 }

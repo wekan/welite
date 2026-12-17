@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Bunga denda",
   "billing-reverse-charge": "Tanggöng balék: PPN geubayeue lé ureueng bloe",
   "billing-vat": "PPN",
-  "shop-prices-include-vat": "Yum ka meuhat PPN"
+  "shop-prices-include-vat": "Yum ka meuhat PPN",
+  "billing-method-bank-transfer": "Transfer bank",
+  "billing-method-cash": "Peng tunai",
+  "billing-method-cheque": "Cèk",
+  "billing-invoice": "Faktur",
+  "billing-method-other": "Laén",
+  "billing-field-label": "Nan nyang geupeuleumah",
+  "billing-field-details": "Petunjuk"
 }

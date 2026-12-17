@@ -3343,5 +3343,12 @@
   "billing-penalty-interest": "జరిమానా వడ్డీ",
   "billing-reverse-charge": "రివర్స్ ఛార్జ్: VAT ను కొనుగోలుదారు చెల్లిస్తారు",
   "billing-vat": "విలువ ఆధారిత పన్ను",
-  "shop-prices-include-vat": "ధరలలో విలువ ఆధారిత పన్ను చేరి ఉంది"
+  "shop-prices-include-vat": "ధరలలో విలువ ఆధారిత పన్ను చేరి ఉంది",
+  "billing-method-bank-transfer": "బ్యాంక్ బదిలీ",
+  "billing-method-cash": "నగదు",
+  "billing-method-cheque": "చెక్కు",
+  "billing-invoice": "ఇన్‌వాయిస్",
+  "billing-method-other": "ఇతర",
+  "billing-field-label": "చూపే పేరు",
+  "billing-field-details": "సూచనలు"
 }

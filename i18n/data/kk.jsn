@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Өсімпұл",
   "billing-reverse-charge": "Кері салық салу: ҚҚС-ты сатып алушы төлейді",
   "billing-vat": "ҚҚС",
-  "shop-prices-include-vat": "Бағаларға ҚҚС кіреді"
+  "shop-prices-include-vat": "Бағаларға ҚҚС кіреді",
+  "billing-method-bank-transfer": "Банктік аударым",
+  "billing-method-cash": "Қолма-қол ақша",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Шот-фактура",
+  "billing-method-other": "Басқа",
+  "billing-field-label": "Көрсетілетін атау",
+  "billing-field-details": "Нұсқаулар"
 }

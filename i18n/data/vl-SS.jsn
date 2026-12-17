@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Nalatigheidsintrest",
   "billing-reverse-charge": "Verlegging van heffing: btw te voldoen door de koper",
   "billing-vat": "Btw",
-  "shop-prices-include-vat": "Prijzen inclusief btw"
+  "shop-prices-include-vat": "Prijzen inclusief btw",
+  "billing-method-bank-transfer": "Overschrijving",
+  "billing-method-cash": "Contant",
+  "billing-method-cheque": "Cheque (papier)",
+  "billing-invoice": "Factuur",
+  "billing-method-other": "Andere",
+  "billing-field-label": "Getoonde naam",
+  "billing-field-details": "Instructies"
 }

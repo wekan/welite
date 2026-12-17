@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interessos de mora",
   "billing-reverse-charge": "Inversione contàbile: s'IVA la pagat su cumparadore",
   "billing-vat": "IVA (impostu)",
-  "shop-prices-include-vat": "Sos prètzios incluint s'IVA"
+  "shop-prices-include-vat": "Sos prètzios incluint s'IVA",
+  "billing-method-bank-transfer": "Bonìficu bancàriu",
+  "billing-method-cash": "Dinare in contantes",
+  "billing-method-cheque": "Assegnu",
+  "billing-invoice": "Fatura",
+  "billing-method-other": "Àteru",
+  "billing-field-label": "Nòmine ammustradu",
+  "billing-field-details": "Istrutziones"
 }

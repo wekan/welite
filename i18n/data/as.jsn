@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "বিলম্ব জৰিমনা সুত",
   "billing-reverse-charge": "বিপৰীত মাচুল: মূল্য সংযোজিত কৰ ক্ৰেতাই পৰিশোধ কৰে",
   "billing-vat": "মূল্য সংযোজিত কৰ",
-  "shop-prices-include-vat": "দামত মূল্য সংযোজিত কৰ অন্তৰ্ভুক্ত"
+  "shop-prices-include-vat": "দামত মূল্য সংযোজিত কৰ অন্তৰ্ভুক্ত",
+  "billing-method-bank-transfer": "বেংক ট্ৰান্সফাৰ",
+  "billing-method-cash": "নগদ",
+  "billing-method-cheque": "চেক",
+  "billing-invoice": "চালান",
+  "billing-method-other": "অন্যান্য",
+  "billing-field-label": "প্ৰদৰ্শিত নাম",
+  "billing-field-details": "নিৰ্দেশনা"
 }

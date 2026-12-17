@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Multang interes",
   "billing-reverse-charge": "Baligtad na singil: ang VAT ay binabayaran ng mamimili",
   "billing-vat": "Buwis VAT",
-  "shop-prices-include-vat": "Kasama na ang VAT sa mga presyo"
+  "shop-prices-include-vat": "Kasama na ang VAT sa mga presyo",
+  "billing-method-bank-transfer": "Paglilipat sa bangko",
+  "billing-method-cash": "Salapi sa kamay",
+  "billing-method-cheque": "Tseke",
+  "billing-invoice": "Kuwenta",
+  "billing-method-other": "Iba pa",
+  "billing-field-label": "Ipinapakitang pangalan",
+  "billing-field-details": "Mga tagubilin"
 }

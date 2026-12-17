@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Boeterente",
   "billing-reverse-charge": "Omgekeerde heffing: BTW word deur die koper betaal",
   "billing-vat": "BTW",
-  "shop-prices-include-vat": "Pryse sluit BTW in"
+  "shop-prices-include-vat": "Pryse sluit BTW in",
+  "billing-method-bank-transfer": "Bankoorplasing",
+  "billing-method-cash": "Kontant",
+  "billing-method-cheque": "Tjek",
+  "billing-invoice": "Faktuur",
+  "billing-method-other": "Ander",
+  "billing-field-label": "Vertoonde naam",
+  "billing-field-details": "Instruksies"
 }

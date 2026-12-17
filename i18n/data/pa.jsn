@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ਜੁਰਮਾਨਾ ਵਿਆਜ",
   "billing-reverse-charge": "ਰਿਵਰਸ ਚਾਰਜ: ਵੈਟ ਖਰੀਦਦਾਰ ਅਦਾ ਕਰਦਾ ਹੈ",
   "billing-vat": "ਵੈਟ",
-  "shop-prices-include-vat": "ਕੀਮਤਾਂ ਵਿੱਚ ਵੈਟ ਸ਼ਾਮਲ ਹੈ"
+  "shop-prices-include-vat": "ਕੀਮਤਾਂ ਵਿੱਚ ਵੈਟ ਸ਼ਾਮਲ ਹੈ",
+  "billing-method-bank-transfer": "ਬੈਂਕ ਟ੍ਰਾਂਸਫਰ",
+  "billing-method-cash": "ਨਕਦ",
+  "billing-method-cheque": "ਚੈੱਕ",
+  "billing-invoice": "ਇਨਵੌਇਸ",
+  "billing-method-other": "ਹੋਰ",
+  "billing-field-label": "ਦਿਖਾਇਆ ਨਾਮ",
+  "billing-field-details": "ਹਦਾਇਤਾਂ"
 }

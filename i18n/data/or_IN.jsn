@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ଜରିମାନା ସୁଧ",
   "billing-reverse-charge": "ରିଭର୍ସ ଚାର୍ଜ: ଭାଟ କ୍ରେତା ଦେୟ କରନ୍ତି",
   "billing-vat": "ଭାଟ",
-  "shop-prices-include-vat": "ମୂଲ୍ୟରେ ଭାଟ ଅନ୍ତର୍ଭୁକ୍ତ"
+  "shop-prices-include-vat": "ମୂଲ୍ୟରେ ଭାଟ ଅନ୍ତର୍ଭୁକ୍ତ",
+  "billing-method-bank-transfer": "ବ୍ୟାଙ୍କ ସ୍ଥାନାନ୍ତର",
+  "billing-method-cash": "ନଗଦ",
+  "billing-method-cheque": "ଚେକ",
+  "billing-invoice": "ଇନଭଏସ",
+  "billing-method-other": "ଅନ୍ୟ",
+  "billing-field-label": "ଦେଖାଯାଉଥିବା ନାମ",
+  "billing-field-details": "ନିର୍ଦ୍ଦେଶାବଳୀ"
 }

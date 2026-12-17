@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "देरी पर जुर्माना ब्याज",
   "billing-reverse-charge": "रिवर्स चार्ज: वैट खरीदार भरेला",
   "billing-vat": "वैट",
-  "shop-prices-include-vat": "दाम में वैट शामिल बा"
+  "shop-prices-include-vat": "दाम में वैट शामिल बा",
+  "billing-method-bank-transfer": "बैंक ट्रांसफर",
+  "billing-method-cash": "नगद",
+  "billing-method-cheque": "चेक",
+  "billing-invoice": "बिल",
+  "billing-method-other": "दोसर",
+  "billing-field-label": "देखावे वाला नाम",
+  "billing-field-details": "निर्देश"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ወለድ መቕጻዕቲ",
   "billing-reverse-charge": "ግልባጥ ክፍሊት፡ ግብሪ ተወሳኺ ዋጋ ብዓዳጊ ይኽፈል",
   "billing-vat": "ግብሪ ተወሳኺ ዋጋ",
-  "shop-prices-include-vat": "ዋጋታት ግብሪ ተወሳኺ ዋጋ የጠቓልሉ"
+  "shop-prices-include-vat": "ዋጋታት ግብሪ ተወሳኺ ዋጋ የጠቓልሉ",
+  "billing-method-bank-transfer": "ናይ ባንኪ ምትሕልላፍ",
+  "billing-method-cash": "ጥረ ገንዘብ",
+  "billing-method-cheque": "ቸክ",
+  "billing-invoice": "ፋቱራ",
+  "billing-method-other": "ካልእ",
+  "billing-field-label": "ዝርአ ስም",
+  "billing-field-details": "መምርሒታት"
 }

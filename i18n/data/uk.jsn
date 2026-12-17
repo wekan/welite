@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Пеня",
   "billing-reverse-charge": "Зворотне оподаткування: ПДВ сплачує покупець",
   "billing-vat": "ПДВ",
-  "shop-prices-include-vat": "Ціни містять ПДВ"
+  "shop-prices-include-vat": "Ціни містять ПДВ",
+  "billing-method-bank-transfer": "Банківський переказ",
+  "billing-method-cash": "Готівка",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Рахунок",
+  "billing-method-other": "Інше",
+  "billing-field-label": "Показувана назва",
+  "billing-field-details": "Інструкції"
 }

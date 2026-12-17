@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Фоизи ҷарима",
   "billing-reverse-charge": "Андозбандии баръакс: ААИ-ро харидор месупорад",
   "billing-vat": "ААИ",
-  "shop-prices-include-vat": "Нархҳо ААИ-ро дар бар мегиранд"
+  "shop-prices-include-vat": "Нархҳо ААИ-ро дар бар мегиранд",
+  "billing-method-bank-transfer": "Интиқоли бонкӣ",
+  "billing-method-cash": "Пули нақд",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Ҳисобнома",
+  "billing-method-other": "Дигар",
+  "billing-field-label": "Номи намоишӣ",
+  "billing-field-details": "Дастурҳо"
 }

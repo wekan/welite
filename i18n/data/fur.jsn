@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interès di more",
   "billing-reverse-charge": "Inversion contabil: la IVA le paie il compradôr",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "I presits a includin la IVA"
+  "shop-prices-include-vat": "I presits a includin la IVA",
+  "billing-method-bank-transfer": "Bonific bancjari",
+  "billing-method-cash": "Contants",
+  "billing-method-cheque": "Assegn",
+  "billing-invoice": "Fature",
+  "billing-method-other": "Altri",
+  "billing-field-label": "Non mostrât",
+  "billing-field-details": "Istruzions"
 }

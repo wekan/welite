@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Riadh peanais",
   "billing-reverse-charge": "Cosgais air ais: pàighidh an ceannaiche a' CLL",
   "billing-vat": "CLL",
-  "shop-prices-include-vat": "Tha CLL sna prìsean"
+  "shop-prices-include-vat": "Tha CLL sna prìsean",
+  "billing-method-bank-transfer": "Gluasad banca",
+  "billing-method-cash": "Airgead-làimhe",
+  "billing-method-cheque": "Seic",
+  "billing-invoice": "Fàirdeal",
+  "billing-method-other": "Eile",
+  "billing-field-label": "Ainm ri shealltainn",
+  "billing-field-details": "Stiùireadh"
 }

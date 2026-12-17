@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Inzalo yekujeziswa",
   "billing-reverse-charge": "Kukhokhiswa lokubuyiselwe emuva: i-VAT ikhokhwa ngumtsengi",
   "billing-vat": "Intsela ye-VAT",
-  "shop-prices-include-vat": "Tintsengo tifaka ne-VAT"
+  "shop-prices-include-vat": "Tintsengo tifaka ne-VAT",
+  "billing-method-bank-transfer": "Kutfumela ngelibhange",
+  "billing-method-cash": "Imali lesandleni",
+  "billing-method-cheque": "Lisheke",
+  "billing-invoice": "I-invoyisi",
+  "billing-method-other": "Lokunye",
+  "billing-field-label": "Libito lelikhonjiswako",
+  "billing-field-details": "Ticondziso"
 }

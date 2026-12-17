@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interesse di rtård",
   "billing-reverse-charge": "Autoliquidåcion: li TVA est payeye pa l' atchteu",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "Les pris comprindèt l' TVA"
+  "shop-prices-include-vat": "Les pris comprindèt l' TVA",
+  "billing-method-bank-transfer": "Viermint al bance",
+  "billing-method-cash": "Liquide",
+  "billing-method-cheque": "Tcheke",
+  "billing-invoice": "Facture",
+  "billing-method-other": "Ôte",
+  "billing-field-label": "No mostré",
+  "billing-field-details": "Instruccions"
 }

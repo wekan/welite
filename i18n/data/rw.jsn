@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Inyungu y'ubukererwe",
   "billing-reverse-charge": "Kwishyurwa n'umuguzi: TVA yishyurwa n'umuguzi",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "Ibiciro birimo TVA"
+  "shop-prices-include-vat": "Ibiciro birimo TVA",
+  "billing-method-bank-transfer": "Kohereza binyuze muri banki",
+  "billing-method-cash": "Amafaranga mu ntoki",
+  "billing-method-cheque": "Sheki",
+  "billing-invoice": "Inyemezabuguzi",
+  "billing-method-other": "Ibindi",
+  "billing-field-label": "Izina rigaragara",
+  "billing-field-details": "Amabwiriza"
 }

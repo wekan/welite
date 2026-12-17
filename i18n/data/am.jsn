@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "የቅጣት ወለድ",
   "billing-reverse-charge": "የተገላቢጦሽ ክፍያ፦ ተ.እ.ታ በገዢው ይከፈላል",
   "billing-vat": "ተ.እ.ታ",
-  "shop-prices-include-vat": "ዋጋዎች ተ.እ.ታ ያካትታሉ"
+  "shop-prices-include-vat": "ዋጋዎች ተ.እ.ታ ያካትታሉ",
+  "billing-method-bank-transfer": "የባንክ ዝውውር",
+  "billing-method-cash": "ጥሬ ገንዘብ",
+  "billing-method-cheque": "ቼክ",
+  "billing-invoice": "ደረሰኝ",
+  "billing-method-other": "ሌላ",
+  "billing-field-label": "የሚታይ ስም",
+  "billing-field-details": "መመሪያዎች"
 }

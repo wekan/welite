@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Штраф процентлары",
   "billing-reverse-charge": "Кире салым: ӨБС сатып алучы түли",
   "billing-vat": "ӨБС",
-  "shop-prices-include-vat": "Бәяләргә ӨБС кертелгән"
+  "shop-prices-include-vat": "Бәяләргә ӨБС кертелгән",
+  "billing-method-bank-transfer": "Банк күчерүе",
+  "billing-method-cash": "Нәкъ акча",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Хисап-фактура",
+  "billing-method-other": "Башка",
+  "billing-field-label": "Күрсәтелгән исем",
+  "billing-field-details": "Күрсәтмәләр"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Торгуулиин хүү",
   "billing-reverse-charge": "Урбуу татабари: НДС-ые худалдан абагша түлэнэ",
   "billing-vat": "НДС",
-  "shop-prices-include-vat": "Сэнүүд соо НДС оролсоно"
+  "shop-prices-include-vat": "Сэнүүд соо НДС оролсоно",
+  "billing-method-bank-transfer": "Банкын шэлжүүлгэ",
+  "billing-method-cash": "Бэлэн мүнгэн",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Нэхэмжэлэл",
+  "billing-method-other": "Бусад",
+  "billing-field-label": "Харуулагдаха нэрэ",
+  "billing-field-details": "Заабаринууд"
 }

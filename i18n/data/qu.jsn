@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Qhipasqa mirachiy",
   "billing-reverse-charge": "Kutichisqa cobro: IVA-ta rantiqmi pagan",
   "billing-vat": "IVA impuesto",
-  "shop-prices-include-vat": "Chanikunaqa IVA impuestoyuqmi"
+  "shop-prices-include-vat": "Chanikunaqa IVA impuestoyuqmi",
+  "billing-method-bank-transfer": "Qullqi wasi apachiy",
+  "billing-method-cash": "Makipi qullqi",
+  "billing-method-cheque": "Chiki",
+  "billing-invoice": "Chaninchay",
+  "billing-method-other": "Huk",
+  "billing-field-label": "Rikuchisqa suti",
+  "billing-field-details": "Yachachiykuna"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "연체 이자",
   "billing-reverse-charge": "대리납부: 부가가치세는 구매자가 납부합니다",
   "billing-vat": "부가가치세",
-  "shop-prices-include-vat": "가격에 부가가치세 포함"
+  "shop-prices-include-vat": "가격에 부가가치세 포함",
+  "billing-method-bank-transfer": "계좌 이체",
+  "billing-method-cash": "현금",
+  "billing-method-cheque": "수표",
+  "billing-invoice": "청구서",
+  "billing-method-other": "기타",
+  "billing-field-label": "표시 이름",
+  "billing-field-details": "안내"
 }

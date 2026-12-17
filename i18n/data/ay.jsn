@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Qhipt'at multa interés",
   "billing-reverse-charge": "Kutt'ayat cargo: IVA ukax alirin payllatawa",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "Chaninakax IVA ukamp chikawa"
+  "shop-prices-include-vat": "Chaninakax IVA ukamp chikawa",
+  "billing-method-bank-transfer": "Banco tuqi apayaña",
+  "billing-method-cash": "Amparat qullqi",
+  "billing-method-cheque": "Cheque qillqata",
+  "billing-invoice": "Factura",
+  "billing-method-other": "Yaqha",
+  "billing-field-label": "Uñacht'ayat suti",
+  "billing-field-details": "Yatichawinaka"
 }

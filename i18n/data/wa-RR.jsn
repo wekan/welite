@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interes nga multa",
   "billing-reverse-charge": "Baliskad nga pagsingil: an VAT ginbabayaran han pumapalit",
   "billing-vat": "VAT (buhis)",
-  "shop-prices-include-vat": "Upod na an VAT ha mga presyo"
+  "shop-prices-include-vat": "Upod na an VAT ha mga presyo",
+  "billing-method-bank-transfer": "Pagbalhin ha bangko",
+  "billing-method-cash": "Kwarta nga kash",
+  "billing-method-cheque": "Tseke",
+  "billing-invoice": "Singilan",
+  "billing-method-other": "Iba pa",
+  "billing-field-label": "Ngaran nga ipinapakita",
+  "billing-field-details": "Mga instruksyon"
 }

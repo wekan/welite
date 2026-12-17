@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "تاخیری سود",
   "billing-reverse-charge": "ریورس چارج: ویلیو ایڈڈ ٹیکس خریدار ادا کرتا ہے",
   "billing-vat": "ویلیو ایڈڈ ٹیکس",
-  "shop-prices-include-vat": "قیمتوں میں ویلیو ایڈڈ ٹیکس شامل ہے"
+  "shop-prices-include-vat": "قیمتوں میں ویلیو ایڈڈ ٹیکس شامل ہے",
+  "billing-method-bank-transfer": "بینک ٹرانسفر",
+  "billing-method-cash": "نقد",
+  "billing-method-cheque": "چیک",
+  "billing-invoice": "انوائس",
+  "billing-method-other": "دیگر",
+  "billing-field-label": "دکھایا جانے والا نام",
+  "billing-field-details": "ہدایات"
 }

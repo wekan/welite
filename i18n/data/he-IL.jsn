@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ריבית פיגורים",
   "billing-reverse-charge": "חיוב הפוך: המע״מ משולם על ידי הקונה",
   "billing-vat": "מע״מ",
-  "shop-prices-include-vat": "המחירים כוללים מע״מ"
+  "shop-prices-include-vat": "המחירים כוללים מע״מ",
+  "billing-method-bank-transfer": "העברה בנקאית",
+  "billing-method-cash": "מזומן",
+  "billing-method-cheque": "המחאה",
+  "billing-invoice": "חשבונית",
+  "billing-method-other": "אחר",
+  "billing-field-label": "שם מוצג",
+  "billing-field-details": "הוראות"
 }

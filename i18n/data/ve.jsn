@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Mbuelo ya khaṱhulo",
   "billing-reverse-charge": "Mbadelo i humiswaho: muthelo wa VAT u badelwa nga muthengi",
   "billing-vat": "Muthelo wa VAT",
-  "shop-prices-include-vat": "Mitengo i katela VAT"
+  "shop-prices-include-vat": "Mitengo i katela VAT",
+  "billing-method-bank-transfer": "U rumela nga bannga",
+  "billing-method-cash": "Tshelede ya zwanḓani",
+  "billing-method-cheque": "Tshekhe",
+  "billing-invoice": "Inivoisi",
+  "billing-method-other": "Zwiṅwe",
+  "billing-field-label": "Dzina ḽi sumbedzwaho",
+  "billing-field-details": "Ndaela"
 }

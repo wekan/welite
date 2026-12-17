@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Айып пайыз",
   "billing-reverse-charge": "Тескери салык салуу: КНС сатып алуучу төлөйт",
   "billing-vat": "КНС",
-  "shop-prices-include-vat": "Бааларга КНС кирет"
+  "shop-prices-include-vat": "Бааларга КНС кирет",
+  "billing-method-bank-transfer": "Банктык которуу",
+  "billing-method-cash": "Накталай акча",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Эсеп-фактура",
+  "billing-method-other": "Башка",
+  "billing-field-label": "Көрсөтүлүүчү аталыш",
+  "billing-field-details": "Көрсөтмөлөр"
 }

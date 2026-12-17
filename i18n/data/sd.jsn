@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "دير جو ڏنڊ سود",
   "billing-reverse-charge": "ريورس چارج: VAT خريدار ادا ڪري ٿو",
   "billing-vat": "VAT (ويليو ايڊيڊ ٽيڪس)",
-  "shop-prices-include-vat": "قيمتن ۾ VAT شامل آهي"
+  "shop-prices-include-vat": "قيمتن ۾ VAT شامل آهي",
+  "billing-method-bank-transfer": "بئنڪ منتقلي",
+  "billing-method-cash": "نقد",
+  "billing-method-cheque": "چيڪ",
+  "billing-invoice": "انوائس",
+  "billing-method-other": "ٻيو",
+  "billing-field-label": "ڏيکاريل نالو",
+  "billing-field-details": "هدايتون"
 }

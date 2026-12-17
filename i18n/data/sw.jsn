@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Riba ya adhabu",
   "billing-reverse-charge": "Malipo kinyume: VAT inalipwa na mnunuzi",
   "billing-vat": "Kodi ya VAT",
-  "shop-prices-include-vat": "Bei zinajumuisha VAT"
+  "shop-prices-include-vat": "Bei zinajumuisha VAT",
+  "billing-method-bank-transfer": "Uhamisho wa benki",
+  "billing-method-cash": "Pesa taslimu",
+  "billing-method-cheque": "Hundi",
+  "billing-invoice": "Ankara",
+  "billing-method-other": "Nyingine",
+  "billing-field-label": "Jina linaloonyeshwa",
+  "billing-field-details": "Maelekezo"
 }

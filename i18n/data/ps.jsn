@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "د جریمې سود",
   "billing-reverse-charge": "معکوس چارج: د ارزښت زیاتې مالیه پېرېدونکی ورکوي",
   "billing-vat": "د ارزښت زیاتې مالیه",
-  "shop-prices-include-vat": "بيې د ارزښت زیاتې مالیه لري"
+  "shop-prices-include-vat": "بيې د ارزښت زیاتې مالیه لري",
+  "billing-method-bank-transfer": "بانکي لېږد",
+  "billing-method-cash": "نغدې پیسې",
+  "billing-method-cheque": "چک",
+  "billing-invoice": "بل",
+  "billing-method-other": "نور",
+  "billing-field-label": "ښودل شوی نوم",
+  "billing-field-details": "لارښوونې"
 }

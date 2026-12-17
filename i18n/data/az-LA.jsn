@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Cərimə faizi",
   "billing-reverse-charge": "Əks vergiqoyma: ƏDV-ni alıcı ödəyir",
   "billing-vat": "ƏDV",
-  "shop-prices-include-vat": "Qiymətlərə ƏDV daxildir"
+  "shop-prices-include-vat": "Qiymətlərə ƏDV daxildir",
+  "billing-method-bank-transfer": "Bank köçürməsi",
+  "billing-method-cash": "Nağd",
+  "billing-method-cheque": "Çek",
+  "billing-invoice": "Hesab-faktura",
+  "billing-method-other": "Digər",
+  "billing-field-label": "Göstərilən ad",
+  "billing-field-details": "Təlimatlar"
 }

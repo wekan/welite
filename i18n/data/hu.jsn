@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Késedelmi kamat",
   "billing-reverse-charge": "Fordított adózás: az áfát a vevő fizeti",
   "billing-vat": "ÁFA",
-  "shop-prices-include-vat": "Az árak tartalmazzák az ÁFÁ-t"
+  "shop-prices-include-vat": "Az árak tartalmazzák az ÁFÁ-t",
+  "billing-method-bank-transfer": "Banki átutalás",
+  "billing-method-cash": "Készpénz",
+  "billing-method-cheque": "Csekk",
+  "billing-invoice": "Számla",
+  "billing-method-other": "Egyéb",
+  "billing-field-label": "Megjelenített név",
+  "billing-field-details": "Útmutatás"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Huamoni whiu",
   "billing-reverse-charge": "Utu whakamuri: mā te kaihoko te tāke hokohoko e utu",
   "billing-vat": "Tāke hokohoko",
-  "shop-prices-include-vat": "Kei roto i ngā utu te tāke hokohoko"
+  "shop-prices-include-vat": "Kei roto i ngā utu te tāke hokohoko",
+  "billing-method-bank-transfer": "Whakawhiti pēke",
+  "billing-method-cash": "Moni ā-ringa",
+  "billing-method-cheque": "Haki",
+  "billing-invoice": "Nama",
+  "billing-method-other": "Atu",
+  "billing-field-label": "Ingoa ka whakaaturia",
+  "billing-field-details": "Tohutohu"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Ush kerraghey",
   "billing-reverse-charge": "Leagh cheumit: ta'n CBL eeckit liorish y chionnagheyder",
   "billing-vat": "CBL",
-  "shop-prices-include-vat": "Ta CBL ayns ny pryssyn"
+  "shop-prices-include-vat": "Ta CBL ayns ny pryssyn",
+  "billing-method-bank-transfer": "Aistyrey banc",
+  "billing-method-cash": "Argid laue",
+  "billing-method-cheque": "Seck",
+  "billing-invoice": "Billey",
+  "billing-method-other": "Elley",
+  "billing-field-label": "Ennym soilshit",
+  "billing-field-details": "Saraghyn"
 }

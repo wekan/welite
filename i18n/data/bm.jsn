@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Ɲangili tɔnɔ",
   "billing-reverse-charge": "Kɔsegin sara: sannikɛla de bɛ TVA sara",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "Sɔngɔw bɛ TVA kɔnɔ"
+  "shop-prices-include-vat": "Sɔngɔw bɛ TVA kɔnɔ",
+  "billing-method-bank-transfer": "Banki wari ci",
+  "billing-method-cash": "Wari bɔlɔ",
+  "billing-method-cheque": "Seki",
+  "billing-invoice": "Jatebɔsɛbɛn",
+  "billing-method-other": "Wɛrɛ",
+  "billing-field-label": "Tɔgɔ min bɛ ye",
+  "billing-field-details": "Ladilikanw"
 }

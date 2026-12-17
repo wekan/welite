@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Затезна камата",
   "billing-reverse-charge": "Пренесување на даночна обврска: ДДВ го плаќа купувачот",
   "billing-vat": "ДДВ",
-  "shop-prices-include-vat": "Цените вклучуваат ДДВ"
+  "shop-prices-include-vat": "Цените вклучуваат ДДВ",
+  "billing-method-bank-transfer": "Банкарски трансфер",
+  "billing-method-cash": "Готовина",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Фактура",
+  "billing-method-other": "Друго",
+  "billing-field-label": "Прикажано име",
+  "billing-field-details": "Упатства"
 }

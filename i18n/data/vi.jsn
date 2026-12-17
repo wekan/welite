@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Lãi chậm trả",
   "billing-reverse-charge": "Thuế đảo ngược: người mua nộp thuế GTGT",
   "billing-vat": "Thuế GTGT",
-  "shop-prices-include-vat": "Giá đã bao gồm thuế GTGT"
+  "shop-prices-include-vat": "Giá đã bao gồm thuế GTGT",
+  "billing-method-bank-transfer": "Chuyển khoản ngân hàng",
+  "billing-method-cash": "Tiền mặt",
+  "billing-method-cheque": "Séc",
+  "billing-invoice": "Hóa đơn",
+  "billing-method-other": "Khác",
+  "billing-field-label": "Tên hiển thị",
+  "billing-field-details": "Hướng dẫn"
 }

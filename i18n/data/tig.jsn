@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ወለድ ቅጽዐት",
   "billing-reverse-charge": "ክፍሊት ግልባጥ፡ ግብር ዋጋ ለለሸቅ ልከፍሎ",
   "billing-vat": "ግብር ዋጋ",
-  "shop-prices-include-vat": "ዋጋታት ግብር ዋጋ ለሐብሩ"
+  "shop-prices-include-vat": "ዋጋታት ግብር ዋጋ ለሐብሩ",
+  "billing-method-bank-transfer": "ሕልፈት ባንክ",
+  "billing-method-cash": "ንዋይ ብኢድ",
+  "billing-method-cheque": "ቸክ",
+  "billing-invoice": "ፋቱራ",
+  "billing-method-other": "ገሌ",
+  "billing-field-label": "ስሜት ለትርኤ",
+  "billing-field-details": "መምርሕ"
 }

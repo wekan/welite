@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Лихва за забава",
   "billing-reverse-charge": "Обратно начисляване: ДДС се плаща от купувача",
   "billing-vat": "ДДС",
-  "shop-prices-include-vat": "Цените включват ДДС"
+  "shop-prices-include-vat": "Цените включват ДДС",
+  "billing-method-bank-transfer": "Банков превод",
+  "billing-method-cash": "В брой",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Фактура",
+  "billing-method-other": "Друго",
+  "billing-field-label": "Показвано име",
+  "billing-field-details": "Инструкции"
 }

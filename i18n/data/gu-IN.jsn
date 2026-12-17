@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "દંડ વ્યાજ",
   "billing-reverse-charge": "રિવર્સ ચાર્જ: વેટ ખરીદનાર ચૂકવે છે",
   "billing-vat": "વેટ",
-  "shop-prices-include-vat": "કિંમતોમાં વેટ શામેલ છે"
+  "shop-prices-include-vat": "કિંમતોમાં વેટ શામેલ છે",
+  "billing-method-bank-transfer": "બેંક ટ્રાન્સફર",
+  "billing-method-cash": "રોકડ",
+  "billing-method-cheque": "ચેક",
+  "billing-invoice": "ઇન્વૉઇસ",
+  "billing-method-other": "અન્ય",
+  "billing-field-label": "દર્શાવેલ નામ",
+  "billing-field-details": "સૂચનાઓ"
 }

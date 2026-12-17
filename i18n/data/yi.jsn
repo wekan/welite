@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "שטראָף־פּראָצענט",
   "billing-reverse-charge": "פֿאַרקערטע באַרעכענונג: דער קונה צאָלט דעם מערווערט־שטייַער",
   "billing-vat": "מערווערט־שטייַער",
-  "shop-prices-include-vat": "די פּרײַזן נעמען אַרײַן מערווערט־שטייַער"
+  "shop-prices-include-vat": "די פּרײַזן נעמען אַרײַן מערווערט־שטייַער",
+  "billing-method-bank-transfer": "באַנק־איבערפֿיר",
+  "billing-method-cash": "מזומנים",
+  "billing-method-cheque": "טשעק",
+  "billing-invoice": "רעכענונג",
+  "billing-method-other": "אַנדערע",
+  "billing-field-label": "געוויזענער נאָמען",
+  "billing-field-details": "אָנווייַזונגען"
 }

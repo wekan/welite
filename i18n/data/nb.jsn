@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Forsinkelsesrente",
   "billing-reverse-charge": "Omvendt avgiftsplikt: mva. betales av kjøper",
   "billing-vat": "MVA",
-  "shop-prices-include-vat": "Prisene inkluderer MVA"
+  "shop-prices-include-vat": "Prisene inkluderer MVA",
+  "billing-method-bank-transfer": "Bankoverføring",
+  "billing-method-cash": "Kontant",
+  "billing-method-cheque": "Sjekk",
+  "billing-invoice": "Faktura",
+  "billing-method-other": "Annet",
+  "billing-field-label": "Visningsnavn",
+  "billing-field-details": "Instruksjoner"
 }

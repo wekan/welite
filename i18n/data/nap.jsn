@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interesse 'e mora",
   "billing-reverse-charge": "Inversione contabile: l'IVA 'a paga chi accatta",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "'E prezze cumprendono l'IVA"
+  "shop-prices-include-vat": "'E prezze cumprendono l'IVA",
+  "billing-method-bank-transfer": "Bonifico bancario",
+  "billing-method-cash": "Cuntante",
+  "billing-method-cheque": "Assegno",
+  "billing-invoice": "Fattura",
+  "billing-method-other": "Ato",
+  "billing-field-label": "Nomme mustrato",
+  "billing-field-details": "Istruzziune"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Xuros de mora",
   "billing-reverse-charge": "Investimento do suxeito pasivo: o IVE págao o comprador",
   "billing-vat": "IVE",
-  "shop-prices-include-vat": "Os prezos inclúen o IVE"
+  "shop-prices-include-vat": "Os prezos inclúen o IVE",
+  "billing-method-bank-transfer": "Transferencia bancaria",
+  "billing-method-cash": "Efectivo",
+  "billing-method-cheque": "Pagamento con cheque",
+  "billing-invoice": "Factura",
+  "billing-method-other": "Outro",
+  "billing-field-label": "Nome mostrado",
+  "billing-field-details": "Instrucións"
 }

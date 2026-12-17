@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interés de mora",
   "billing-reverse-charge": "Inversión del suxetu pasivu: l'IVE págalu el comprador",
   "billing-vat": "IVE",
-  "shop-prices-include-vat": "Los precios inclúin l'IVE"
+  "shop-prices-include-vat": "Los precios inclúin l'IVE",
+  "billing-method-bank-transfer": "Tresferencia bancaria",
+  "billing-method-cash": "Efectivu",
+  "billing-method-cheque": "Talón",
+  "billing-invoice": "Factura",
+  "billing-method-other": "Otros",
+  "billing-field-label": "Nome amosáu",
+  "billing-field-details": "Instrucciones"
 }

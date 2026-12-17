@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Faîza cezayê",
   "billing-reverse-charge": "Barkirina berevajî: KDV ji aliyê kiriyar ve tê dayîn",
   "billing-vat": "KDV",
-  "shop-prices-include-vat": "KDV di bihayan de heye"
+  "shop-prices-include-vat": "KDV di bihayan de heye",
+  "billing-method-bank-transfer": "Veguhastina bankê",
+  "billing-method-cash": "Pereyê nexd",
+  "billing-method-cheque": "Çek",
+  "billing-invoice": "Fatûre",
+  "billing-method-other": "Yên din",
+  "billing-field-label": "Navê xuyakirî",
+  "billing-field-details": "Rêwerz"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "جریمه تأخیر",
   "billing-reverse-charge": "معکوس‌سازی مالیات: مالیات بر ارزش افزوده را خریدار می‌پردازد",
   "billing-vat": "مالیات بر ارزش افزوده",
-  "shop-prices-include-vat": "قیمت‌ها شامل مالیات بر ارزش افزوده است"
+  "shop-prices-include-vat": "قیمت‌ها شامل مالیات بر ارزش افزوده است",
+  "billing-method-bank-transfer": "انتقال بانکی",
+  "billing-method-cash": "نقدی",
+  "billing-method-cheque": "چک",
+  "billing-invoice": "صورت‌حساب",
+  "billing-method-other": "دیگر",
+  "billing-field-label": "نام نمایشی",
+  "billing-field-details": "دستورالعمل‌ها"
 }

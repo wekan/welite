@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ᑭᖑᕙᕐᓂᕐᒧᑦ ᐃᓚᓯᒃᑲᓐᓂᕈᑎ",
   "billing-reverse-charge": "ᐊᑭᓕᖅᓱᐃᓂᖅ ᐅᑎᖅᑎᑦᑕᐅᔪᖅ: VAT ᐊᑭᓕᐅᑎᒋᔭᐅᔪᖅ ᓂᐅᕕᖅᑎᒧᑦ",
   "billing-vat": "VAT ᑖᒃᓯ",
-  "shop-prices-include-vat": "ᐊᑭᖏᑦ ᐃᓗᓕᖃᖅᑐᑦ VAT ᑖᒃᓯᒥᒃ"
+  "shop-prices-include-vat": "ᐊᑭᖏᑦ ᐃᓗᓕᖃᖅᑐᑦ VAT ᑖᒃᓯᒥᒃ",
+  "billing-method-bank-transfer": "ᑮᓇᐅᔭᓕᕆᕝᕕᒃᑯᑦ ᓄᑦᑎᕐᓂᖅ",
+  "billing-method-cash": "ᑮᓇᐅᔭᑦ",
+  "billing-method-cheque": "ᓴᐃᒃ",
+  "billing-invoice": "ᐊᑭᓕᒃᓴᖅ",
+  "billing-method-other": "ᐊᓯᖏᑦ",
+  "billing-field-label": "ᑕᑯᔭᐅᔪᖅ ᐊᑎᖓ",
+  "billing-field-details": "ᐱᓕᕆᐊᕆᔭᐅᔪᑦ"
 }

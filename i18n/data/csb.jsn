@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Òdsetczi za zwłokã",
   "billing-reverse-charge": "Òdwrotné òbcążenié: VAT płacy kùpc",
   "billing-vat": "Pòdatk VAT",
-  "shop-prices-include-vat": "Cénë mają w se pòdatk VAT"
+  "shop-prices-include-vat": "Cénë mają w se pòdatk VAT",
+  "billing-method-bank-transfer": "Przelew bankòwi",
+  "billing-method-cash": "Gòtówka",
+  "billing-method-cheque": "Czek",
+  "billing-invoice": "Faktura",
+  "billing-method-other": "Jinszé",
+  "billing-field-label": "Wëskazané miono",
+  "billing-field-details": "Instrukcje"
 }

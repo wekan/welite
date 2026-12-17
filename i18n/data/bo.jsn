@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ཆད་པའི་སྐྱེད་ཀ",
   "billing-reverse-charge": "ལྡོག་འཇལ། ཉོ་མཁན་གྱིས་ཁ་སྣོན་རིན་ཐང་ཁྲལ་སྤྲོད།",
   "billing-vat": "ཁ་སྣོན་རིན་ཐང་ཁྲལ།",
-  "shop-prices-include-vat": "རིན་གོང་ནང་ཁ་སྣོན་རིན་ཐང་ཁྲལ་ཚུད་ཡོད།"
+  "shop-prices-include-vat": "རིན་གོང་ནང་ཁ་སྣོན་རིན་ཐང་ཁྲལ་ཚུད་ཡོད།",
+  "billing-method-bank-transfer": "དངུལ་ཁང་བརྒྱུད་སྤོ་སྒྱུར།",
+  "billing-method-cash": "ལག་དངུལ།",
+  "billing-method-cheque": "དངུལ་འཛིན།",
+  "billing-invoice": "འབབ་ཐོ།",
+  "billing-method-other": "གཞན།",
+  "billing-field-label": "མངོན་པའི་མིང་།",
+  "billing-field-details": "ལམ་སྟོན།"
 }

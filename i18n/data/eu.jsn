@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Berandutze-interesa",
   "billing-reverse-charge": "Subjektu pasiboaren inbertsioa: BEZa erosleak ordaintzen du",
   "billing-vat": "BEZ",
-  "shop-prices-include-vat": "Prezioek BEZa barne hartzen dute"
+  "shop-prices-include-vat": "Prezioek BEZa barne hartzen dute",
+  "billing-method-bank-transfer": "Banku-transferentzia",
+  "billing-method-cash": "Eskudirua",
+  "billing-method-cheque": "Txekea",
+  "billing-invoice": "Faktura",
+  "billing-method-other": "Beste bat",
+  "billing-field-label": "Erakutsitako izena",
+  "billing-field-details": "Jarraibideak"
 }

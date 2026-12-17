@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "えんたい りそく",
   "billing-reverse-charge": "リバースチャージ：しょうひぜいは こうにゅうしゃが しはらいます",
   "billing-vat": "しょうひぜい",
-  "shop-prices-include-vat": "価格は消費税込み"
+  "shop-prices-include-vat": "価格は消費税込み",
+  "billing-method-bank-transfer": "ぎんこう ふりこみ",
+  "billing-method-cash": "げんきん",
+  "billing-method-cheque": "こぎって",
+  "billing-invoice": "せいきゅうしょ",
+  "billing-method-other": "そのほか",
+  "billing-field-label": "ひょうじ めい",
+  "billing-field-details": "しじ"
 }

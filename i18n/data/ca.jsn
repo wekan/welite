@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interès de demora",
   "billing-reverse-charge": "Inversió del subjecte passiu: l'IVA el paga el comprador",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "Els preus inclouen l'IVA"
+  "shop-prices-include-vat": "Els preus inclouen l'IVA",
+  "billing-method-bank-transfer": "Transferència bancària",
+  "billing-method-cash": "Efectiu",
+  "billing-method-cheque": "Xec",
+  "billing-invoice": "Factura",
+  "billing-method-other": "Altres",
+  "billing-field-label": "Nom mostrat",
+  "billing-field-details": "Instruccions"
 }

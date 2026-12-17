@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Пени",
   "billing-reverse-charge": "Каялла хурав: НДС-а туянакан тӳлет",
   "billing-vat": "НДС",
-  "shop-prices-include-vat": "Хаксене НДС кӗрет"
+  "shop-prices-include-vat": "Хаксене НДС кӗрет",
+  "billing-method-bank-transfer": "Банк куҫарӑвӗ",
+  "billing-method-cash": "Укҫа",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Шут",
+  "billing-method-other": "Ытти",
+  "billing-field-label": "Кӑтартакан ят",
+  "billing-field-details": "Ӑнлантарусем"
 }

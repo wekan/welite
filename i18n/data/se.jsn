@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Maŋŋonanreantu",
   "billing-reverse-charge": "Jorgalan vearuhus: oastti máksá MVA",
   "billing-vat": "MVA",
-  "shop-prices-include-vat": "Hattiin lea MVA mielde"
+  "shop-prices-include-vat": "Hattiin lea MVA mielde",
+  "billing-method-bank-transfer": "Bánkosirdin",
+  "billing-method-cash": "Ruhta (seađdelat)",
+  "billing-method-cheque": "Šekka",
+  "billing-invoice": "Faktura",
+  "billing-method-other": "Eará",
+  "billing-field-label": "Čájehuvvon namma",
+  "billing-field-details": "Rávagat"
 }

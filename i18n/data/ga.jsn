@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Ús pionóis",
   "billing-reverse-charge": "Muirear droim ar ais: íocann an ceannaitheoir an CBL",
   "billing-vat": "CBL",
-  "shop-prices-include-vat": "Áirítear CBL sna praghsanna"
+  "shop-prices-include-vat": "Áirítear CBL sna praghsanna",
+  "billing-method-bank-transfer": "Aistriú bainc",
+  "billing-method-cash": "Airgead tirim",
+  "billing-method-cheque": "Seic",
+  "billing-invoice": "Sonrasc",
+  "billing-method-other": "Eile",
+  "billing-field-label": "Ainm taispeánta",
+  "billing-field-details": "Treoracha"
 }

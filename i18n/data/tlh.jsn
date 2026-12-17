@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "paS jIp Huch",
   "billing-reverse-charge": "DIl yIghoSHa': wo' Huch DIl je'wI'",
   "billing-vat": "wo' Huch",
-  "shop-prices-include-vat": "wo' Huch ghaj Huchmey"
+  "shop-prices-include-vat": "wo' Huch ghaj Huchmey",
+  "billing-method-bank-transfer": "Huch qach Huch lup",
+  "billing-method-cash": "ghopDaq Huch",
+  "billing-method-cheque": "Huch ghItlh",
+  "billing-invoice": "DIlmeH ghItlh",
+  "billing-method-other": "latlh",
+  "billing-field-label": "pong 'aghlu'bogh",
+  "billing-field-details": "ra'mey"
 }

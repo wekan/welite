@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "فايدة التأخير",
   "billing-reverse-charge": "الاحتساب العكسي: TVA كيخلصها المشتري",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "الأثمنة فيها TVA"
+  "shop-prices-include-vat": "الأثمنة فيها TVA",
+  "billing-method-bank-transfer": "تحويل بنكي",
+  "billing-method-cash": "كاش",
+  "billing-method-cheque": "شيك",
+  "billing-invoice": "فاكتورة",
+  "billing-method-other": "خرا",
+  "billing-field-label": "السمية اللي كتبان",
+  "billing-field-details": "التعليمات"
 }

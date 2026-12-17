@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Úrok z omeškania",
   "billing-reverse-charge": "Prenesenie daňovej povinnosti: DPH platí kupujúci",
   "billing-vat": "DPH",
-  "shop-prices-include-vat": "Ceny sú vrátane DPH"
+  "shop-prices-include-vat": "Ceny sú vrátane DPH",
+  "billing-method-bank-transfer": "Bankový prevod",
+  "billing-method-cash": "Hotovosť",
+  "billing-method-cheque": "Šek",
+  "billing-invoice": "Faktúra",
+  "billing-method-other": "Iné",
+  "billing-field-label": "Zobrazený názov",
+  "billing-field-details": "Pokyny"
 }

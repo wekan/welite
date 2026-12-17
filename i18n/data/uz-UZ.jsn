@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Penya",
   "billing-reverse-charge": "Teskari soliq: QQSni xaridor toʻlaydi",
   "billing-vat": "QQS",
-  "shop-prices-include-vat": "Narxlarga QQS kiritilgan"
+  "shop-prices-include-vat": "Narxlarga QQS kiritilgan",
+  "billing-method-bank-transfer": "Bank oʻtkazmasi",
+  "billing-method-cash": "Naqd pul",
+  "billing-method-cheque": "Chek",
+  "billing-invoice": "Hisob-faktura",
+  "billing-method-other": "Boshqa",
+  "billing-field-label": "Koʻrsatiladigan nom",
+  "billing-field-details": "Koʻrsatmalar"
 }

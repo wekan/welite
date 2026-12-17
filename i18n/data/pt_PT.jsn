@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Juros de mora",
   "billing-reverse-charge": "Autoliquidação: o IVA é pago pelo comprador",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "Os preços incluem IVA"
+  "shop-prices-include-vat": "Os preços incluem IVA",
+  "billing-method-bank-transfer": "Transferência bancária",
+  "billing-method-cash": "Numerário",
+  "billing-method-cheque": "Cheque bancário",
+  "billing-invoice": "Fatura",
+  "billing-method-other": "Outro",
+  "billing-field-label": "Nome apresentado",
+  "billing-field-details": "Instruções"
 }

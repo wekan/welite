@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "پېنیه",
   "billing-reverse-charge": "تېسکری سالیق: قۉشیلگن قیمت سالیغینی خریدار تۉلهیدی",
   "billing-vat": "قۉشیلگن قیمت سالیغی",
-  "shop-prices-include-vat": "نرخلرگه قۉشیلگن قیمت سالیغی کیریتیلگن"
+  "shop-prices-include-vat": "نرخلرگه قۉشیلگن قیمت سالیغی کیریتیلگن",
+  "billing-method-bank-transfer": "بانک اۉتکزمهسی",
+  "billing-method-cash": "نقد پول",
+  "billing-method-cheque": "چېک",
+  "billing-invoice": "حساب-فکتوره",
+  "billing-method-other": "باشقه",
+  "billing-field-label": "کۉرستیلهدیگن نام",
+  "billing-field-details": "کۉرستمهلر"
 }

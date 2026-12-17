@@ -3379,5 +3379,12 @@
   "billing-penalty-interest": "Ukupanee hoʻopaʻi",
   "billing-reverse-charge": "Hoʻohuli uku: na ka mea kūʻai e uku i ka ʻauhau VAT",
   "billing-vat": "ʻAuhau VAT",
-  "shop-prices-include-vat": "Ua komo ka VAT i nā kumukūʻai"
+  "shop-prices-include-vat": "Ua komo ka VAT i nā kumukūʻai",
+  "billing-method-bank-transfer": "Hoʻoneʻe panakō",
+  "billing-method-cash": "Kālā kuʻike",
+  "billing-method-cheque": "Pila kīkoʻo",
+  "billing-invoice": "Pila",
+  "billing-method-other": "ʻĒ aʻe",
+  "billing-field-label": "Inoa i hōʻike ʻia",
+  "billing-field-details": "Nā kuhikuhi"
 }

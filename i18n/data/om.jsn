@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Dhala adabbii",
   "billing-reverse-charge": "Kaffaltii garagalchaa: VAT kan kaffalu bitaa dha",
   "billing-vat": "Gibira VAT",
-  "shop-prices-include-vat": "Gatiin VAT of keessaa qaba"
+  "shop-prices-include-vat": "Gatiin VAT of keessaa qaba",
+  "billing-method-bank-transfer": "Dabarsa baankii",
+  "billing-method-cash": "Maallaqa harkaa",
+  "billing-method-cheque": "Cheekii",
+  "billing-invoice": "Nagahee kaffaltii",
+  "billing-method-other": "Kan biraa",
+  "billing-field-label": "Maqaa mul'atu",
+  "billing-field-details": "Qajeelfama"
 }

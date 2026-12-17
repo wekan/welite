@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Inzalo yesijeziso",
   "billing-reverse-charge": "Ukubuyisela intela: i-VAT ibhadalwa ngumthengi",
   "billing-vat": "Intela ye-VAT",
-  "shop-prices-include-vat": "Intengo ihlanganisa i-VAT"
+  "shop-prices-include-vat": "Intengo ihlanganisa i-VAT",
+  "billing-method-bank-transfer": "Ukudlulisela imali ebhanga",
+  "billing-method-cash": "Imali esandleni",
+  "billing-method-cheque": "Itshekhi",
+  "billing-invoice": "I-invoyisi",
+  "billing-method-other": "Okunye",
+  "billing-field-label": "Ibizo elitshengiswayo",
+  "billing-field-details": "Iziqondiso"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "বিলম্বজনিত জরিমানা সুদ",
   "billing-reverse-charge": "রিভার্স চার্জ: ভ্যাট ক্রেতা পরিশোধ করেন",
   "billing-vat": "ভ্যাট",
-  "shop-prices-include-vat": "দামে ভ্যাট অন্তর্ভুক্ত"
+  "shop-prices-include-vat": "দামে ভ্যাট অন্তর্ভুক্ত",
+  "billing-method-bank-transfer": "ব্যাংক ট্রান্সফার",
+  "billing-method-cash": "নগদ",
+  "billing-method-cheque": "চেক",
+  "billing-invoice": "চালান",
+  "billing-method-other": "অন্যান্য",
+  "billing-field-label": "প্রদর্শিত নাম",
+  "billing-field-details": "নির্দেশনা"
 }

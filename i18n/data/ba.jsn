@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Штраф проценты",
   "billing-reverse-charge": "Кире һалым: НДС-ты һатып алыусы түләй",
   "billing-vat": "НДС",
-  "shop-prices-include-vat": "Хаҡтарға НДС индерелгән"
+  "shop-prices-include-vat": "Хаҡтарға НДС индерелгән",
+  "billing-method-bank-transfer": "Банк күсереме",
+  "billing-method-cash": "Ҡулдағы аҡса",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Иҫәп-фактура",
+  "billing-method-other": "Башҡа",
+  "billing-field-label": "Күрһәтелгән исем",
+  "billing-field-details": "Күрһәтмәләр"
 }

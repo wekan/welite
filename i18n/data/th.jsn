@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ดอกเบี้ยผิดนัด",
   "billing-reverse-charge": "กลไกย้อนกลับ: ผู้ซื้อเป็นผู้ชำระภาษีมูลค่าเพิ่ม",
   "billing-vat": "ภาษีมูลค่าเพิ่ม",
-  "shop-prices-include-vat": "ราคารวมภาษีมูลค่าเพิ่มแล้ว"
+  "shop-prices-include-vat": "ราคารวมภาษีมูลค่าเพิ่มแล้ว",
+  "billing-method-bank-transfer": "โอนเงินผ่านธนาคาร",
+  "billing-method-cash": "เงินสด",
+  "billing-method-cheque": "เช็ค",
+  "billing-invoice": "ใบแจ้งหนี้",
+  "billing-method-other": "อื่น ๆ",
+  "billing-field-label": "ชื่อที่แสดง",
+  "billing-field-details": "คำแนะนำ"
 }

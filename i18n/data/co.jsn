@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interessi di mora",
   "billing-reverse-charge": "Inversione cuntabile: l'IVA hè pagata da u cumpratore",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "I prezzi includenu l'IVA"
+  "shop-prices-include-vat": "I prezzi includenu l'IVA",
+  "billing-method-bank-transfer": "Bonificu bancariu",
+  "billing-method-cash": "Contanti",
+  "billing-method-cheque": "Assegnu",
+  "billing-invoice": "Fattura",
+  "billing-method-other": "Altru",
+  "billing-field-label": "Nome affissatu",
+  "billing-field-details": "Istruzzioni"
 }

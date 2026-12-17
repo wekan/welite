@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "遲延利息",
   "billing-reverse-charge": "反向課稅：增值稅由買方繳納",
   "billing-vat": "增值稅",
-  "shop-prices-include-vat": "價錢已包增值稅"
+  "shop-prices-include-vat": "價錢已包增值稅",
+  "billing-method-bank-transfer": "銀行轉帳",
+  "billing-method-cash": "現金",
+  "billing-method-cheque": "支票",
+  "billing-invoice": "發票",
+  "billing-method-other": "其他",
+  "billing-field-label": "顯示名稱",
+  "billing-field-details": "說明"
 }

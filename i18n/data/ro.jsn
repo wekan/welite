@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Penalități de întârziere",
   "billing-reverse-charge": "Taxare inversă: TVA-ul este plătit de cumpărător",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "Prețurile includ TVA"
+  "shop-prices-include-vat": "Prețurile includ TVA",
+  "billing-method-bank-transfer": "Transfer bancar",
+  "billing-method-cash": "Numerar",
+  "billing-method-cheque": "Cec",
+  "billing-invoice": "Factură",
+  "billing-method-other": "Altele",
+  "billing-field-label": "Nume afișat",
+  "billing-field-details": "Instrucțiuni"
 }

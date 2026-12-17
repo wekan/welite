@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Prokrasta interezo",
   "billing-reverse-charge": "Inversa imposto: la aĉetanto pagas la AVI",
   "billing-vat": "AVI",
-  "shop-prices-include-vat": "Prezoj inkluzivas AVI"
+  "shop-prices-include-vat": "Prezoj inkluzivas AVI",
+  "billing-method-bank-transfer": "Banka ĝiro",
+  "billing-method-cash": "Kontanta mono",
+  "billing-method-cheque": "Ĉeko",
+  "billing-invoice": "Fakturo",
+  "billing-method-other": "Alia",
+  "billing-field-label": "Montrata nomo",
+  "billing-field-details": "Instrukcioj"
 }

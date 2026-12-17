@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Nteresc de mora",
   "billing-reverse-charge": "Inversion contabla: la IVA ie paieda dal cumpradëur",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "I pretli tol ite la IVA"
+  "shop-prices-include-vat": "I pretli tol ite la IVA",
+  "billing-method-bank-transfer": "Bonifich bancar",
+  "billing-method-cash": "Contanc",
+  "billing-method-cheque": "Assegn",
+  "billing-invoice": "Fatura",
+  "billing-method-other": "Auter",
+  "billing-field-label": "Inom mustrà",
+  "billing-field-details": "Istruzions"
 }

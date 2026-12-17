@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Dröjsmålsränta",
   "billing-reverse-charge": "Omvänd skattskyldighet: momsen betalas av köparen",
   "billing-vat": "Moms",
-  "shop-prices-include-vat": "Priserna inkluderar moms"
+  "shop-prices-include-vat": "Priserna inkluderar moms",
+  "billing-method-bank-transfer": "Banköverföring",
+  "billing-method-cash": "Kontant",
+  "billing-method-cheque": "Check",
+  "billing-invoice": "Faktura",
+  "billing-method-other": "Annat",
+  "billing-field-label": "Visat namn",
+  "billing-field-details": "Instruktioner"
 }

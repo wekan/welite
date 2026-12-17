@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Tswala ya kotlo",
   "billing-reverse-charge": "Go fetoša motšhelo: VAT e lefša ke moreki",
   "billing-vat": "Motšhelo wa VAT",
-  "shop-prices-include-vat": "Ditheko di akaretša VAT"
+  "shop-prices-include-vat": "Ditheko di akaretša VAT",
+  "billing-method-bank-transfer": "Phetišetšo ya panka",
+  "billing-method-cash": "Kheše",
+  "billing-method-cheque": "Tšheke",
+  "billing-invoice": "Inbhoise",
+  "billing-method-other": "Tše dingwe",
+  "billing-field-label": "Leina leo le bontšhwago",
+  "billing-field-details": "Ditaelo"
 }

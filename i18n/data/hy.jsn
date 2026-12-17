@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Տույժի տոկոս",
   "billing-reverse-charge": "Հակադարձ հարկում՝ ԱԱՀ-ն վճարում է գնորդը",
   "billing-vat": "ԱԱՀ",
-  "shop-prices-include-vat": "Գները ներառում են ԱԱՀ"
+  "shop-prices-include-vat": "Գները ներառում են ԱԱՀ",
+  "billing-method-bank-transfer": "Բանկային փոխանցում",
+  "billing-method-cash": "Կանխիկ",
+  "billing-method-cheque": "Չեկ",
+  "billing-invoice": "Հաշիվ-ապրանքագիր",
+  "billing-method-other": "Այլ",
+  "billing-field-label": "Ցուցադրվող անուն",
+  "billing-field-details": "Ցուցումներ"
 }

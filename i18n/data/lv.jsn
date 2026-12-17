@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Nokavējuma procenti",
   "billing-reverse-charge": "Apgrieztā maksāšana: PVN maksā pircējs",
   "billing-vat": "PVN",
-  "shop-prices-include-vat": "Cenas ietver PVN"
+  "shop-prices-include-vat": "Cenas ietver PVN",
+  "billing-method-bank-transfer": "Bankas pārskaitījums",
+  "billing-method-cash": "Skaidra nauda",
+  "billing-method-cheque": "Čeks",
+  "billing-invoice": "Rēķins",
+  "billing-method-other": "Cits",
+  "billing-field-label": "Rādāmais nosaukums",
+  "billing-field-details": "Norādījumi"
 }

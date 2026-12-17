@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Tschains da retard",
   "billing-reverse-charge": "Procedura da reversiun: la TPV paja il cumprader",
   "billing-vat": "TPV",
-  "shop-prices-include-vat": "Ils pretschs cuntegnan la TPV"
+  "shop-prices-include-vat": "Ils pretschs cuntegnan la TPV",
+  "billing-method-bank-transfer": "Transfer bancar",
+  "billing-method-cash": "Daners bluts",
+  "billing-method-cheque": "Chec",
+  "billing-invoice": "Quint",
+  "billing-method-other": "Auter",
+  "billing-field-label": "Num mussà",
+  "billing-field-details": "Instrucziuns"
 }

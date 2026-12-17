@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Τόκοι υπερημερίας",
   "billing-reverse-charge": "Αντίστροφη χρέωση: τον ΦΠΑ καταβάλλει ο αγοραστής",
   "billing-vat": "ΦΠΑ",
-  "shop-prices-include-vat": "Οι τιμές περιλαμβάνουν ΦΠΑ"
+  "shop-prices-include-vat": "Οι τιμές περιλαμβάνουν ΦΠΑ",
+  "billing-method-bank-transfer": "Τραπεζική μεταφορά",
+  "billing-method-cash": "Μετρητά",
+  "billing-method-cheque": "Επιταγή",
+  "billing-invoice": "Τιμολόγιο",
+  "billing-method-other": "Άλλο",
+  "billing-field-label": "Εμφανιζόμενο όνομα",
+  "billing-field-details": "Οδηγίες"
 }

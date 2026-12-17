@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Gecikme faizi",
   "billing-reverse-charge": "Sorumlu sıfatıyla: KDV alıcı tarafından ödenir",
   "billing-vat": "KDV",
-  "shop-prices-include-vat": "Fiyatlara KDV dahildir"
+  "shop-prices-include-vat": "Fiyatlara KDV dahildir",
+  "billing-method-bank-transfer": "Banka havalesi",
+  "billing-method-cash": "Nakit",
+  "billing-method-cheque": "Çek",
+  "billing-invoice": "Fatura",
+  "billing-method-other": "Diğer",
+  "billing-field-label": "Gösterilen ad",
+  "billing-field-details": "Talimatlar"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interés de demora",
   "billing-reverse-charge": "Inversión del sujeto pasivo: el IVA lo paga el comprador",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "Los precios incluyen IVA"
+  "shop-prices-include-vat": "Los precios incluyen IVA",
+  "billing-method-bank-transfer": "Transferencia bancaria",
+  "billing-method-cash": "Efectivo",
+  "billing-method-cheque": "Pago con cheque",
+  "billing-invoice": "Factura",
+  "billing-method-other": "Otro",
+  "billing-field-label": "Nombre mostrado",
+  "billing-field-details": "Instrucciones"
 }

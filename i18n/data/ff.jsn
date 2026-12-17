@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Ɓeydital leelannde",
   "billing-reverse-charge": "Ruttingol: TVA yoɓetee ko soodoowo",
   "billing-vat": "Lempo TVA",
-  "shop-prices-include-vat": "Cogguuji ina njeyi Lempo TVA"
+  "shop-prices-include-vat": "Cogguuji ina njeyi Lempo TVA",
+  "billing-method-bank-transfer": "Yolnde banke",
+  "billing-method-cash": "Kaalis juuɗe",
+  "billing-method-cheque": "Ceek",
+  "billing-invoice": "Faktuur",
+  "billing-method-other": "Goɗɗum",
+  "billing-field-label": "Innde hollitaande",
+  "billing-field-details": "Kuulal"
 }

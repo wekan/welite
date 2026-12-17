@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Dobândã di ntãrdzãiri",
   "billing-reverse-charge": "Taxari anapuda: TVA u plãteashti acumpãrãtorlu",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "Pretsurli au TVA"
+  "shop-prices-include-vat": "Pretsurli au TVA",
+  "billing-method-bank-transfer": "Pitricire prit bancã",
+  "billing-method-cash": "Pãradz tu mãnã",
+  "billing-method-cheque": "Cec",
+  "billing-invoice": "Facturã",
+  "billing-method-other": "Altu",
+  "billing-field-label": "Numa aspusã",
+  "billing-field-details": "Instructsiuni"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Pénalités de retard",
   "billing-reverse-charge": "Autoliquidation : la TVA est due par l'acheteur",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "Les prix incluent la TVA"
+  "shop-prices-include-vat": "Les prix incluent la TVA",
+  "billing-method-bank-transfer": "Virement bancaire",
+  "billing-method-cash": "Espèces",
+  "billing-method-cheque": "Chèque",
+  "billing-invoice": "Facture",
+  "billing-method-other": "Autre",
+  "billing-field-label": "Nom affiché",
+  "billing-field-details": "Consignes"
 }

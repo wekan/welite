@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Penalty interest",
   "billing-reverse-charge": "Reverse charge: VAT is paid by the buyer",
   "billing-vat": "VAT",
-  "shop-prices-include-vat": "Prices include VAT"
+  "shop-prices-include-vat": "Prices include VAT",
+  "billing-method-bank-transfer": "Bank transfer",
+  "billing-method-cash": "Cash",
+  "billing-method-cheque": "Cheque",
+  "billing-invoice": "Invoice",
+  "billing-method-other": "Other",
+  "billing-field-label": "Name shown",
+  "billing-field-details": "Instructions"
 }

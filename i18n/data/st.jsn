@@ -3379,5 +3379,12 @@
   "billing-penalty-interest": "Tswala ya kotlo",
   "billing-reverse-charge": "Tefiso e kgutliseditsweng: VAT e lefuwa ke moreki",
   "billing-vat": "Lekgetho la VAT",
-  "shop-prices-include-vat": "Ditheko di kenyeletsa VAT"
+  "shop-prices-include-vat": "Ditheko di kenyeletsa VAT",
+  "billing-method-bank-transfer": "Phetisetso ka banka",
+  "billing-method-cash": "Kheshe",
+  "billing-method-cheque": "Tjheke",
+  "billing-invoice": "Invoice ya tefo",
+  "billing-method-other": "Tse ding",
+  "billing-field-label": "Lebitso le bontshwang",
+  "billing-field-details": "Ditaelo"
 }

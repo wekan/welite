@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Usura poenalis",
   "billing-reverse-charge": "Onus inversum: vectigal pretii additi ab emptore solvitur",
   "billing-vat": "Vectigal pretii additi",
-  "shop-prices-include-vat": "Pretia vectigal pretii additi includunt"
+  "shop-prices-include-vat": "Pretia vectigal pretii additi includunt",
+  "billing-method-bank-transfer": "Translatio argentaria",
+  "billing-method-cash": "Pecunia numerata",
+  "billing-method-cheque": "Syngrapha argentaria",
+  "billing-invoice": "Ratio",
+  "billing-method-other": "Aliud",
+  "billing-field-label": "Nomen ostensum",
+  "billing-field-details": "Praecepta"
 }

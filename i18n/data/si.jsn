@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ප්‍රමාද දඩ පොලිය",
   "billing-reverse-charge": "ප්‍රතිලෝම ගාස්තුව: VAT ගැනුම්කරු ගෙවයි",
   "billing-vat": "වැට් (VAT)",
-  "shop-prices-include-vat": "මිල ගණන්වලට වැට් (VAT) ඇතුළත්"
+  "shop-prices-include-vat": "මිල ගණන්වලට වැට් (VAT) ඇතුළත්",
+  "billing-method-bank-transfer": "බැංකු මාරුව",
+  "billing-method-cash": "මුදල්",
+  "billing-method-cheque": "චෙක්පත",
+  "billing-invoice": "ඉන්වොයිසය",
+  "billing-method-other": "වෙනත්",
+  "billing-field-label": "පෙන්වන නම",
+  "billing-field-details": "උපදෙස්"
 }

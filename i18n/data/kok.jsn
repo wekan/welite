@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "दंड व्याज",
   "billing-reverse-charge": "रिव्हर्स चार्ज: वॅट गिरायक भरता",
   "billing-vat": "वॅट",
-  "shop-prices-include-vat": "मोलांत वॅट आस्पावता"
+  "shop-prices-include-vat": "मोलांत वॅट आस्पावता",
+  "billing-method-bank-transfer": "बँक हस्तांतरण",
+  "billing-method-cash": "रोख",
+  "billing-method-cheque": "धनादेश",
+  "billing-invoice": "बील",
+  "billing-method-other": "हेर",
+  "billing-field-label": "दाखोवपाचें नांव",
+  "billing-field-details": "सुचोवण्यो"
 }

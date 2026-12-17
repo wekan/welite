@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "جەرىمانە ئۆسۈمى",
   "billing-reverse-charge": "تەتۈر باج: قوشۇلما قىممەت بېجىنى سېتىۋالغۇچى تۆلەيدۇ",
   "billing-vat": "قوشۇلما قىممەت بېجى",
-  "shop-prices-include-vat": "باھاغا قوشۇلما قىممەت بېجى كىرگۈزۈلگەن"
+  "shop-prices-include-vat": "باھاغا قوشۇلما قىممەت بېجى كىرگۈزۈلگەن",
+  "billing-method-bank-transfer": "بانكا ئارقىلىق يۆتكەش",
+  "billing-method-cash": "نەق پۇل",
+  "billing-method-cheque": "چەك",
+  "billing-invoice": "ھېسابات تالونى",
+  "billing-method-other": "باشقا",
+  "billing-field-label": "كۆرسىتىلىدىغان ئىسىم",
+  "billing-field-details": "كۆرسەتمىلەر"
 }

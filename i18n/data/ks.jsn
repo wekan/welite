@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "جُرمانہٕ سوٗد",
   "billing-reverse-charge": "ریورس چارج: VAT چھُ خریدار ادا کران",
   "billing-vat": "ویلیو ایڈڈ ٹیکس",
-  "shop-prices-include-vat": "قیمتن منٛز چھُ ویلیو ایڈڈ ٹیکس شامل"
+  "shop-prices-include-vat": "قیمتن منٛز چھُ ویلیو ایڈڈ ٹیکس شامل",
+  "billing-method-bank-transfer": "بینک منتقلی",
+  "billing-method-cash": "نقد",
+  "billing-method-cheque": "چیک",
+  "billing-invoice": "بِل",
+  "billing-method-other": "بیٖاکھ",
+  "billing-field-label": "ہاوِنہٕ یِنہٕ وول ناو",
+  "billing-field-details": "ہدایات"
 }

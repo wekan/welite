@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Пеня за просрочку",
   "billing-reverse-charge": "Обратное начисление: НДС уплачивает покупатель",
   "billing-vat": "НДС",
-  "shop-prices-include-vat": "Цены включают НДС"
+  "shop-prices-include-vat": "Цены включают НДС",
+  "billing-method-bank-transfer": "Банковский перевод",
+  "billing-method-cash": "Наличные",
+  "billing-method-cheque": "Чек",
+  "billing-invoice": "Счёт",
+  "billing-method-other": "Другое",
+  "billing-field-label": "Отображаемое имя",
+  "billing-field-details": "Инструкции"
 }

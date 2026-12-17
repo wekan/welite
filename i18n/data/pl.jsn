@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Odsetki za zwłokę",
   "billing-reverse-charge": "Odwrotne obciążenie: VAT płaci nabywca",
   "billing-vat": "Podatek VAT",
-  "shop-prices-include-vat": "Ceny zawierają VAT"
+  "shop-prices-include-vat": "Ceny zawierają VAT",
+  "billing-method-bank-transfer": "Przelew bankowy",
+  "billing-method-cash": "Gotówka",
+  "billing-method-cheque": "Czek",
+  "billing-invoice": "Faktura",
+  "billing-method-other": "Inne",
+  "billing-field-label": "Wyświetlana nazwa",
+  "billing-field-details": "Instrukcje"
 }

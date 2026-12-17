@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Llog cosb",
   "billing-reverse-charge": "Tâl gwrthdro: y prynwr sy'n talu TAW",
   "billing-vat": "TAW",
-  "shop-prices-include-vat": "Mae'r prisiau'n cynnwys TAW"
+  "shop-prices-include-vat": "Mae'r prisiau'n cynnwys TAW",
+  "billing-method-bank-transfer": "Trosglwyddiad banc",
+  "billing-method-cash": "Arian parod",
+  "billing-method-cheque": "Siec",
+  "billing-invoice": "Anfoneb",
+  "billing-method-other": "Arall",
+  "billing-field-label": "Enw a ddangosir",
+  "billing-field-details": "Cyfarwyddiadau"
 }

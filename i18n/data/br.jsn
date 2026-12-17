@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Kampi dale",
   "billing-reverse-charge": "Kemm karg: an TGO a vez paeet gant ar prener",
   "billing-vat": "TGO",
-  "shop-prices-include-vat": "Ar prizioù a gemer an TGO e-barzh"
+  "shop-prices-include-vat": "Ar prizioù a gemer an TGO e-barzh",
+  "billing-method-bank-transfer": "Treuzkas bank",
+  "billing-method-cash": "Arc'hant dorn",
+  "billing-method-cheque": "Chekenn",
+  "billing-invoice": "Fakturenn",
+  "billing-method-other": "All",
+  "billing-field-label": "Anv diskouezet",
+  "billing-field-details": "Kemennadurioù"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Хойутааһын ыстараафа",
   "billing-reverse-charge": "Төттөрү ааҕыы: НДС-ы атыылаһааччы төлүүр",
   "billing-vat": "НДС",
-  "shop-prices-include-vat": "Сыаналарга НДС киирэр"
+  "shop-prices-include-vat": "Сыаналарга НДС киирэр",
+  "billing-method-bank-transfer": "Баан көһөрүүтэ",
+  "billing-method-cash": "Харчы",
+  "billing-method-cheque": "Чиэк",
+  "billing-invoice": "Счуот",
+  "billing-method-other": "Атын",
+  "billing-field-label": "Көстөр аат",
+  "billing-field-details": "Ыйыылар"
 }

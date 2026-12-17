@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Verzugszënsen",
   "billing-reverse-charge": "Reverse Charge: d'TVA gëtt vum Keefer bezuelt",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "D'Präisser enthalen d'TVA"
+  "shop-prices-include-vat": "D'Präisser enthalen d'TVA",
+  "billing-method-bank-transfer": "Iwwerweisung",
+  "billing-method-cash": "Boergeld",
+  "billing-method-cheque": "Scheck",
+  "billing-invoice": "Rechnung",
+  "billing-method-other": "Anerer",
+  "billing-field-label": "Ugewisenen Numm",
+  "billing-field-details": "Instruktiounen"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Amagoba ag'ekibonerezo",
   "billing-reverse-charge": "Okukyusa omusolo: omusolo gwa VAT gusasulwa omuguzi",
   "billing-vat": "Omusolo gwa VAT",
-  "shop-prices-include-vat": "Ebbeeyi zirimu omusolo gwa VAT"
+  "shop-prices-include-vat": "Ebbeeyi zirimu omusolo gwa VAT",
+  "billing-method-bank-transfer": "Okusindika ssente mu bbanka",
+  "billing-method-cash": "Ssente enkalu",
+  "billing-method-cheque": "Ceeke",
+  "billing-invoice": "Olupapula lw'okusasula",
+  "billing-method-other": "Ebirala",
+  "billing-field-label": "Erinnya erirabibwa",
+  "billing-field-details": "Ebiragiro"
 }

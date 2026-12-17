@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Viivis",
   "billing-reverse-charge": "Pöördmaksustamine: käibemaksu tasub ostja",
   "billing-vat": "Käibemaks",
-  "shop-prices-include-vat": "Hinnad sisaldavad käibemaksu"
+  "shop-prices-include-vat": "Hinnad sisaldavad käibemaksu",
+  "billing-method-bank-transfer": "Pangaülekanne",
+  "billing-method-cash": "Sularaha",
+  "billing-method-cheque": "Tšekk",
+  "billing-invoice": "Arve",
+  "billing-method-other": "Muu",
+  "billing-field-label": "Kuvatav nimi",
+  "billing-field-details": "Juhised"
 }

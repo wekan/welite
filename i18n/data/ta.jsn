@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "தாமத வட்டி",
   "billing-reverse-charge": "தலைகீழ் கட்டணம்: VAT-ஐ வாங்குபவர் செலுத்துவார்",
   "billing-vat": "மதிப்புக் கூட்டு வரி",
-  "shop-prices-include-vat": "விலைகளில் மதிப்புக் கூட்டு வரி அடங்கும்"
+  "shop-prices-include-vat": "விலைகளில் மதிப்புக் கூட்டு வரி அடங்கும்",
+  "billing-method-bank-transfer": "வங்கிப் பரிமாற்றம்",
+  "billing-method-cash": "ரொக்கம்",
+  "billing-method-cheque": "காசோலை",
+  "billing-invoice": "விலைப்பட்டியல்",
+  "billing-method-other": "பிற",
+  "billing-field-label": "காட்டப்படும் பெயர்",
+  "billing-field-details": "அறிவுறுத்தல்கள்"
 }

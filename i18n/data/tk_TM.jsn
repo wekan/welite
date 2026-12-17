@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Jerime göterimi",
   "billing-reverse-charge": "Ters salgyt: GBS-ni alyjy tölär",
   "billing-vat": "GBS",
-  "shop-prices-include-vat": "Bahalara GBS goşulan"
+  "shop-prices-include-vat": "Bahalara GBS goşulan",
+  "billing-method-bank-transfer": "Bank geçirimi",
+  "billing-method-cash": "Nagt pul",
+  "billing-method-cheque": "Çek",
+  "billing-invoice": "Hasap-faktura",
+  "billing-method-other": "Başga",
+  "billing-field-label": "Görkezilýän at",
+  "billing-field-details": "Görkezmeler"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "പിഴപ്പലിശ",
   "billing-reverse-charge": "റിവേഴ്സ് ചാർജ്: വാറ്റ് വാങ്ങുന്നയാൾ അടയ്ക്കുന്നു",
   "billing-vat": "വാറ്റ്",
-  "shop-prices-include-vat": "വിലകളിൽ വാറ്റ് ഉൾപ്പെടുന്നു"
+  "shop-prices-include-vat": "വിലകളിൽ വാറ്റ് ഉൾപ്പെടുന്നു",
+  "billing-method-bank-transfer": "ബാങ്ക് ട്രാൻസ്ഫർ",
+  "billing-method-cash": "പണം",
+  "billing-method-cheque": "ചെക്ക്",
+  "billing-invoice": "ഇൻവോയ്സ്",
+  "billing-method-other": "മറ്റുള്ളവ",
+  "billing-field-label": "കാണിക്കുന്ന പേര്",
+  "billing-field-details": "നിർദ്ദേശങ്ങൾ"
 }

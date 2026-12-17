@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Ribar jinkiri",
   "billing-reverse-charge": "Juyar da caji: mai saye ne ke biyan harajin VAT",
   "billing-vat": "Harajin VAT",
-  "shop-prices-include-vat": "Farashi sun haɗa da VAT"
+  "shop-prices-include-vat": "Farashi sun haɗa da VAT",
+  "billing-method-bank-transfer": "Canja kuɗi ta banki",
+  "billing-method-cash": "Kuɗi hannu",
+  "billing-method-cheque": "Cak",
+  "billing-invoice": "Takardar kuɗi",
+  "billing-method-other": "Wani",
+  "billing-field-label": "Sunan da ake nunawa",
+  "billing-field-details": "Umarni"
 }

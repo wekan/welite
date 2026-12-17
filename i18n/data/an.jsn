@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interés de demora",
   "billing-reverse-charge": "Inversión d'o suchecto pasivo: l'IVA lo paga o comprador",
   "billing-vat": "IVA",
-  "shop-prices-include-vat": "Os precios incluyen l'IVA"
+  "shop-prices-include-vat": "Os precios incluyen l'IVA",
+  "billing-method-bank-transfer": "Transferencia bancaria",
+  "billing-method-cash": "Efectivo",
+  "billing-method-cheque": "Talón",
+  "billing-invoice": "Factura",
+  "billing-method-other": "Atros",
+  "billing-field-label": "Nombre amostrau",
+  "billing-field-details": "Instruccions"
 }

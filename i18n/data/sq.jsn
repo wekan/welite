@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Kamatë vonese",
   "billing-reverse-charge": "Ngarkesë e kundërt: TVSH-në e paguan blerësi",
   "billing-vat": "TVSH",
-  "shop-prices-include-vat": "Çmimet përfshijnë TVSH"
+  "shop-prices-include-vat": "Çmimet përfshijnë TVSH",
+  "billing-method-bank-transfer": "Transfertë bankare",
+  "billing-method-cash": "Para në dorë",
+  "billing-method-cheque": "Çek",
+  "billing-invoice": "Fatura",
+  "billing-method-other": "Tjetër",
+  "billing-field-label": "Emri i shfaqur",
+  "billing-field-details": "Udhëzime"
 }

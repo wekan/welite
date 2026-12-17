@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "दंड व्याज",
   "billing-reverse-charge": "रिव्हर्स चार्ज: व्हॅट खरेदीदार भरतो",
   "billing-vat": "व्हॅट",
-  "shop-prices-include-vat": "किंमतींमध्ये व्हॅट समाविष्ट आहे"
+  "shop-prices-include-vat": "किंमतींमध्ये व्हॅट समाविष्ट आहे",
+  "billing-method-bank-transfer": "बँक हस्तांतरण",
+  "billing-method-cash": "रोख",
+  "billing-method-cheque": "धनादेश",
+  "billing-invoice": "बीजक",
+  "billing-method-other": "इतर",
+  "billing-field-label": "दाखवलेले नाव",
+  "billing-field-details": "सूचना"
 }

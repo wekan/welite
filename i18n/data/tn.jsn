@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Morokotso wa kotlhao",
   "billing-reverse-charge": "Tuelo e e boelang morago: VAT e duelwa ke moreki",
   "billing-vat": "Lekgetho la VAT",
-  "shop-prices-include-vat": "Ditlhwatlhwa di akaretsa VAT"
+  "shop-prices-include-vat": "Ditlhwatlhwa di akaretsa VAT",
+  "billing-method-bank-transfer": "Phetisetso ya banka",
+  "billing-method-cash": "Madi a kheshe",
+  "billing-method-cheque": "Tšheke",
+  "billing-invoice": "Inboise",
+  "billing-method-other": "Tse dingwe",
+  "billing-field-label": "Leina le le bontshiwang",
+  "billing-field-details": "Ditaelo"
 }

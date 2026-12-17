@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Asotwe mfɛntom",
   "billing-reverse-charge": "Ka a wɔsan de ma: ɔtɔfo na ɔtua VAT",
   "billing-vat": "VAT tow",
-  "shop-prices-include-vat": "VAT tow ka ɛboɔ no ho"
+  "shop-prices-include-vat": "VAT tow ka ɛboɔ no ho",
+  "billing-method-bank-transfer": "Sikakorabea mu sika soma",
+  "billing-method-cash": "Sika ankasa",
+  "billing-method-cheque": "Kyɛk",
+  "billing-invoice": "Ka krataa",
+  "billing-method-other": "Afoforo",
+  "billing-field-label": "Din a ɛda adi",
+  "billing-field-details": "Akwankyerɛ"
 }

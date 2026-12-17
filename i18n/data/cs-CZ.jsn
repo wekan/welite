@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Úrok z prodlení",
   "billing-reverse-charge": "Přenesená daňová povinnost: DPH odvádí kupující",
   "billing-vat": "DPH",
-  "shop-prices-include-vat": "Ceny jsou včetně DPH"
+  "shop-prices-include-vat": "Ceny jsou včetně DPH",
+  "billing-method-bank-transfer": "Bankovní převod",
+  "billing-method-cash": "Hotovost",
+  "billing-method-cheque": "Šek",
+  "billing-invoice": "Faktura",
+  "billing-method-other": "Jiné",
+  "billing-field-label": "Zobrazený název",
+  "billing-field-details": "Pokyny"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "سوودی دواکەوتن",
   "billing-reverse-charge": "پێچەوانەی باج: باجی بەهای زیادکراو لەسەر کڕیارە",
   "billing-vat": "باجی بەهای زیادکراو",
-  "shop-prices-include-vat": "نرخەکان باجی بەهای زیادکراویان تێدایە"
+  "shop-prices-include-vat": "نرخەکان باجی بەهای زیادکراویان تێدایە",
+  "billing-method-bank-transfer": "گواستنەوەی بانکی",
+  "billing-method-cash": "پارەی نەختینە",
+  "billing-method-cheque": "چەک",
+  "billing-invoice": "پسوولە",
+  "billing-method-other": "هی تر",
+  "billing-field-label": "ناوی پیشاندراو",
+  "billing-field-details": "ڕێنماییەکان"
 }

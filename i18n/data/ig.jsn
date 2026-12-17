@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Ọmụrụnwa ntaramahụhụ",
   "billing-reverse-charge": "Ịgbanwe ụgwọ: onye zụrụ ahịa na-akwụ VAT",
   "billing-vat": "Ụtụ VAT",
-  "shop-prices-include-vat": "Ọnụahịa gụnyere VAT"
+  "shop-prices-include-vat": "Ọnụahịa gụnyere VAT",
+  "billing-method-bank-transfer": "Mbufe ego n'ụlọ akụ",
+  "billing-method-cash": "Ego nkịtị",
+  "billing-method-cheque": "Akwụkwọ cheque",
+  "billing-invoice": "Akwụkwọ ụgwọ",
+  "billing-method-other": "Ndị ọzọ",
+  "billing-field-label": "Aha a na-egosi",
+  "billing-field-details": "Ntuziaka"
 }

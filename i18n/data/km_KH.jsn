@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ការប្រាក់ពិន័យ",
   "billing-reverse-charge": "ការគិតបញ្ច្រាស៖ អាករលើតម្លៃបន្ថែមបង់ដោយអ្នកទិញ",
   "billing-vat": "អតប",
-  "shop-prices-include-vat": "តម្លៃរួមបញ្ចូល អតប"
+  "shop-prices-include-vat": "តម្លៃរួមបញ្ចូល អតប",
+  "billing-method-bank-transfer": "ការផ្ទេរប្រាក់តាមធនាគារ",
+  "billing-method-cash": "សាច់ប្រាក់",
+  "billing-method-cheque": "មូលប្បទានប័ត្រ",
+  "billing-invoice": "វិក្កយបត្រ",
+  "billing-method-other": "ផ្សេងៗ",
+  "billing-field-label": "ឈ្មោះដែលបង្ហាញ",
+  "billing-field-details": "សេចក្ដីណែនាំ"
 }

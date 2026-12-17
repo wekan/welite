@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Verzugszinsen",
   "billing-reverse-charge": "Umkehr der Steuerschuldnerschaft: Die MwSt. schuldet der Käufer",
   "billing-vat": "MwSt.",
-  "shop-prices-include-vat": "Preise inklusive MwSt."
+  "shop-prices-include-vat": "Preise inklusive MwSt.",
+  "billing-method-bank-transfer": "Banküberweisung",
+  "billing-method-cash": "Bargeld",
+  "billing-method-cheque": "Scheck",
+  "billing-invoice": "Rechnung",
+  "billing-method-other": "Sonstige",
+  "billing-field-label": "Angezeigter Name",
+  "billing-field-details": "Anweisungen"
 }

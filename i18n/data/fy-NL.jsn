@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Fertragingsrinte",
   "billing-reverse-charge": "Ferliede heffing: de btw wurdt betelle troch de keaper",
   "billing-vat": "Btw",
-  "shop-prices-include-vat": "Prizen binne ynklusyf btw"
+  "shop-prices-include-vat": "Prizen binne ynklusyf btw",
+  "billing-method-bank-transfer": "Bankoerskriuwing",
+  "billing-method-cash": "Kontant",
+  "billing-method-cheque": "Sjek",
+  "billing-invoice": "Faktuer",
+  "billing-method-other": "Oars",
+  "billing-field-label": "Werjûne namme",
+  "billing-field-details": "Ynstruksjes"
 }

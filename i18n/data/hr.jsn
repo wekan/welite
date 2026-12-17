@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Zatezna kamata",
   "billing-reverse-charge": "Prijenos porezne obveze: PDV plaća kupac",
   "billing-vat": "PDV",
-  "shop-prices-include-vat": "Cijene uključuju PDV"
+  "shop-prices-include-vat": "Cijene uključuju PDV",
+  "billing-method-bank-transfer": "Bankovna doznaka",
+  "billing-method-cash": "Gotovina",
+  "billing-method-cheque": "Ček",
+  "billing-invoice": "Račun",
+  "billing-method-other": "Ostalo",
+  "billing-field-label": "Prikazano ime",
+  "billing-field-details": "Upute"
 }

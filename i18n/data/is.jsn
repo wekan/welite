@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Dráttarvextir",
   "billing-reverse-charge": "Öfug skattskylda: kaupandi greiðir virðisaukaskatt",
   "billing-vat": "VSK",
-  "shop-prices-include-vat": "Verð eru með VSK"
+  "shop-prices-include-vat": "Verð eru með VSK",
+  "billing-method-bank-transfer": "Millifærsla",
+  "billing-method-cash": "Reiðufé",
+  "billing-method-cheque": "Ávísun",
+  "billing-invoice": "Reikningur",
+  "billing-method-other": "Annað",
+  "billing-field-label": "Birt nafn",
+  "billing-field-details": "Leiðbeiningar"
 }

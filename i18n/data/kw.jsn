@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Oker kessydh",
   "billing-reverse-charge": "Charj treylys: TAV tylys gans an prenyer",
   "billing-vat": "TAV",
-  "shop-prices-include-vat": "An prisyow a gomprehend TAV"
+  "shop-prices-include-vat": "An prisyow a gomprehend TAV",
+  "billing-method-bank-transfer": "Treuslamm arghantti",
+  "billing-method-cash": "Mona",
+  "billing-method-cheque": "Chekk",
+  "billing-invoice": "Reken",
+  "billing-method-other": "Aral",
+  "billing-field-label": "Hanow diskwedhys",
+  "billing-field-details": "Gwiryansow"
 }

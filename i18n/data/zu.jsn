@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Inzalo yenhlawulo",
   "billing-reverse-charge": "Ukukhokhiswa okuphindiwe: i-VAT ikhokhwa ngumthengi",
   "billing-vat": "I-VAT (intela)",
-  "shop-prices-include-vat": "Amanani afaka i-VAT"
+  "shop-prices-include-vat": "Amanani afaka i-VAT",
+  "billing-method-bank-transfer": "Ukudlulisela ebhange",
+  "billing-method-cash": "Imali esandleni",
+  "billing-method-cheque": "Isheke",
+  "billing-invoice": "I-invoyisi",
+  "billing-method-other": "Okunye",
+  "billing-field-label": "Igama elibonisiwe",
+  "billing-field-details": "Imiyalelo"
 }

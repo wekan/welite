@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Enterè pou reta",
   "billing-reverse-charge": "Chaj ranvèse: se achtè a ki peye TVA",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "Pri yo gen TVA ladan yo"
+  "shop-prices-include-vat": "Pri yo gen TVA ladan yo",
+  "billing-method-bank-transfer": "Transfè labank",
+  "billing-method-cash": "Kach",
+  "billing-method-cheque": "Chèk",
+  "billing-invoice": "Fakti",
+  "billing-method-other": "Lòt",
+  "billing-field-label": "Non ki parèt",
+  "billing-field-details": "Enstriksyon"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Zana-bola sazy",
   "billing-reverse-charge": "Famerenana hetra: ny mpividy no mandoa ny TVA",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "Efa ao anatin'ny vidiny ny TVA"
+  "shop-prices-include-vat": "Efa ao anatin'ny vidiny ny TVA",
+  "billing-method-bank-transfer": "Famindrana amin'ny banky",
+  "billing-method-cash": "Vola an-tanana",
+  "billing-method-cheque": "Seky",
+  "billing-invoice": "Faktiora",
+  "billing-method-other": "Hafa",
+  "billing-field-label": "Anarana aseho",
+  "billing-field-details": "Toromarika"
 }

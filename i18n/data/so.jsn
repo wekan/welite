@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Ribada ganaaxa",
   "billing-reverse-charge": "Lacag rogan: VAT-ka waxaa bixiya iibsadaha",
   "billing-vat": "Cashuurta VAT",
-  "shop-prices-include-vat": "Qiimayaashu waxay ku jiraan Cashuurta VAT"
+  "shop-prices-include-vat": "Qiimayaashu waxay ku jiraan Cashuurta VAT",
+  "billing-method-bank-transfer": "Wareejin bangi",
+  "billing-method-cash": "Lacag caddaan ah",
+  "billing-method-cheque": "Jeeg",
+  "billing-invoice": "Qaansheegad",
+  "billing-method-other": "Kale",
+  "billing-field-label": "Magaca la muujiyo",
+  "billing-field-details": "Tilmaamo"
 }

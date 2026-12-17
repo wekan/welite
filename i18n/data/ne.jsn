@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "हर्जाना ब्याज",
   "billing-reverse-charge": "रिभर्स चार्ज: मू.अ.कर खरिदकर्ताले तिर्छ",
   "billing-vat": "मू.अ.कर",
-  "shop-prices-include-vat": "मूल्यहरूमा मू.अ.कर समावेश छ"
+  "shop-prices-include-vat": "मूल्यहरूमा मू.अ.कर समावेश छ",
+  "billing-method-bank-transfer": "बैंक स्थानान्तरण",
+  "billing-method-cash": "नगद",
+  "billing-method-cheque": "चेक",
+  "billing-invoice": "बीजक",
+  "billing-method-other": "अन्य",
+  "billing-field-label": "देखाइने नाम",
+  "billing-field-details": "निर्देशनहरू"
 }

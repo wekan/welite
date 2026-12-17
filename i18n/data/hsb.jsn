@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Procenty za zakomdźenje",
   "billing-reverse-charge": "Reverse charge: DPH płaći kupc",
   "billing-vat": "DPH",
-  "shop-prices-include-vat": "Płaćizny wobsahuja DPH"
+  "shop-prices-include-vat": "Płaćizny wobsahuja DPH",
+  "billing-method-bank-transfer": "Bankowe přepokazanje",
+  "billing-method-cash": "Hotowe pjenjezy",
+  "billing-method-cheque": "Šek",
+  "billing-invoice": "Zličbowanka",
+  "billing-method-other": "Druhe",
+  "billing-field-label": "Pokazane mjeno",
+  "billing-field-details": "Pokiwy"
 }

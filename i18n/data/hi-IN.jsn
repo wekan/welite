@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "विलंब ब्याज",
   "billing-reverse-charge": "रिवर्स चार्ज: जीएसटी/वैट खरीदार द्वारा देय है",
   "billing-vat": "वैट",
-  "shop-prices-include-vat": "मूल्यों में वैट शामिल है"
+  "shop-prices-include-vat": "मूल्यों में वैट शामिल है",
+  "billing-method-bank-transfer": "बैंक अंतरण",
+  "billing-method-cash": "नकद",
+  "billing-method-cheque": "चेक",
+  "billing-invoice": "चालान",
+  "billing-method-other": "अन्य",
+  "billing-field-label": "दिखाया जाने वाला नाम",
+  "billing-field-details": "निर्देश"
 }

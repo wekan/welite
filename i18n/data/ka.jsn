@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "საურავი",
   "billing-reverse-charge": "საპირისპირო დაბეგვრა: დღგ-ს იხდის მყიდველი",
   "billing-vat": "დღგ",
-  "shop-prices-include-vat": "ფასები შეიცავს დღგ-ს"
+  "shop-prices-include-vat": "ფასები შეიცავს დღგ-ს",
+  "billing-method-bank-transfer": "საბანკო გადარიცხვა",
+  "billing-method-cash": "ნაღდი ფული",
+  "billing-method-cheque": "ჩეკი",
+  "billing-invoice": "ინვოისი",
+  "billing-method-other": "სხვა",
+  "billing-field-label": "საჩვენებელი სახელი",
+  "billing-field-details": "ინსტრუქციები"
 }

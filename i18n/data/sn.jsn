@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Mubereko wechirango",
   "billing-reverse-charge": "Mubhadharo wakadzokororwa: VAT inobhadharwa nemutengi",
   "billing-vat": "Mutero weVAT",
-  "shop-prices-include-vat": "Mitengo inosanganisira VAT"
+  "shop-prices-include-vat": "Mitengo inosanganisira VAT",
+  "billing-method-bank-transfer": "Kutumira kubhangi",
+  "billing-method-cash": "Mari yemuruoko",
+  "billing-method-cheque": "Cheki",
+  "billing-invoice": "Invhoisi",
+  "billing-method-other": "Zvimwe",
+  "billing-field-label": "Zita rinoratidzwa",
+  "billing-field-details": "Mirayiridzo"
 }

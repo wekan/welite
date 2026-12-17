@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Delspinigiai",
   "billing-reverse-charge": "Atvirkštinis apmokestinimas: PVM moka pirkėjas",
   "billing-vat": "PVM",
-  "shop-prices-include-vat": "Kainos su PVM"
+  "shop-prices-include-vat": "Kainos su PVM",
+  "billing-method-bank-transfer": "Banko pavedimas",
+  "billing-method-cash": "Grynieji pinigai",
+  "billing-method-cheque": "Čekis",
+  "billing-invoice": "Sąskaita",
+  "billing-method-other": "Kita",
+  "billing-field-label": "Rodomas pavadinimas",
+  "billing-field-details": "Nurodymai"
 }

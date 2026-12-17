@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "ದಂಡ ಬಡ್ಡಿ",
   "billing-reverse-charge": "ರಿವರ್ಸ್ ಚಾರ್ಜ್: ವ್ಯಾಟ್ ಅನ್ನು ಖರೀದಿದಾರರು ಪಾವತಿಸುತ್ತಾರೆ",
   "billing-vat": "ವ್ಯಾಟ್",
-  "shop-prices-include-vat": "ಬೆಲೆಗಳಲ್ಲಿ ವ್ಯಾಟ್ ಸೇರಿದೆ"
+  "shop-prices-include-vat": "ಬೆಲೆಗಳಲ್ಲಿ ವ್ಯಾಟ್ ಸೇರಿದೆ",
+  "billing-method-bank-transfer": "ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆ",
+  "billing-method-cash": "ನಗದು",
+  "billing-method-cheque": "ಚೆಕ್",
+  "billing-invoice": "ಇನ್‌ವಾಯ್ಸ್",
+  "billing-method-other": "ಇತರೆ",
+  "billing-field-label": "ತೋರಿಸುವ ಹೆಸರು",
+  "billing-field-details": "ಸೂಚನೆಗಳು"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Tlatzacuiltiliztli tomin",
   "billing-reverse-charge": "Tlacuepaliztli: tlacohuani quitlaxtlahua IVA",
   "billing-vat": "IVA tequitl",
-  "shop-prices-include-vat": "In patiyotl quipiya IVA tequitl"
+  "shop-prices-include-vat": "In patiyotl quipiya IVA tequitl",
+  "billing-method-bank-transfer": "Tomin mopanahuia tomincalpan",
+  "billing-method-cash": "Tomin ipan ma",
+  "billing-method-cheque": "Amatomin",
+  "billing-invoice": "Tlaxtlahuilamatl",
+  "billing-method-other": "Occe",
+  "billing-field-label": "Tocaitl motta",
+  "billing-field-details": "Tlanahuatiliztli"
 }

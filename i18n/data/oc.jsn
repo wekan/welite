@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Interès de retard",
   "billing-reverse-charge": "Autoliquidacion: la TVA es pagada pel crompaire",
   "billing-vat": "TVA",
-  "shop-prices-include-vat": "Los prètzes comprenon la TVA"
+  "shop-prices-include-vat": "Los prètzes comprenon la TVA",
+  "billing-method-bank-transfer": "Virament bancari",
+  "billing-method-cash": "Espècias",
+  "billing-method-cheque": "Chèc",
+  "billing-invoice": "Factura",
+  "billing-method-other": "Autre",
+  "billing-field-label": "Nom afichat",
+  "billing-field-details": "Instruccions"
 }

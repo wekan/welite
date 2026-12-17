@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Tɔtrɔ ƒe dzidzime fe",
   "billing-reverse-charge": "Fe trɔtrɔ: nuƒlela xea VAT adzɔ",
   "billing-vat": "VAT adzɔ",
-  "shop-prices-include-vat": "Asiawo me VAT adzɔ le"
+  "shop-prices-include-vat": "Asiawo me VAT adzɔ le",
+  "billing-method-bank-transfer": "Gadzraɖoƒe dɔdɔ",
+  "billing-method-cash": "Ga le asi",
+  "billing-method-cheque": "Gadzraɖoƒe gbalẽvi",
+  "billing-invoice": "Fexegbalẽ",
+  "billing-method-other": "Bubu",
+  "billing-field-label": "Ŋkɔ si woɖe fia",
+  "billing-field-details": "Mɔfiamewo"
 }

@@ -3356,5 +3356,12 @@
   "billing-penalty-interest": "Tupu tautea",
   "billing-reverse-charge": "Totongi fakafoki: ʻoku totongi ʻe he tokotaha fakatau ʻa e VAT",
   "billing-vat": "Tukuhau VAT",
-  "shop-prices-include-vat": "ʻOku kau ʻa e VAT ʻi he ngaahi mahuʻinga"
+  "shop-prices-include-vat": "ʻOku kau ʻa e VAT ʻi he ngaahi mahuʻinga",
+  "billing-method-bank-transfer": "Fetuku paʻanga ʻi he pangikē",
+  "billing-method-cash": "Paʻanga kaukau",
+  "billing-method-cheque": "Sēke",
+  "billing-invoice": "Tohi totongi",
+  "billing-method-other": "Kehe",
+  "billing-field-label": "Hingoa ʻoku fakahā",
+  "billing-field-details": "Ngaahi fakahinohino"
 }
