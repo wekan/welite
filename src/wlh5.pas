@@ -145,7 +145,7 @@ function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string
 
 implementation
 
-uses URIParser, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
+uses URIParser, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -12608,7 +12608,7 @@ end;
 
 type
   TShopSubmission=record
-    Quote,Description,Guard,Receipt,Terms,StockSql,ShopName,MailDetails:string;
+    Quote,Description,Guard,Receipt,Terms,StockSql,ShopName,MailDetails,Settings,Amount,Currency:string;
     Confirmation:Boolean;
   end;
   PShopSubmission=^TShopSubmission;
@@ -12755,6 +12755,9 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
               Submission^.StockSql:=StockSql;
               Submission^.Confirmation:=Settings[0][13]<>'0';
               Submission^.ShopName:=Title;
+              Submission^.Settings:=Settings[0][10];
+              Submission^.Currency:=Currency;
+              Submission^.Amount:=ExtractWord(1,ShopMoney(Total,Currency),[' ']);
               TaxText:='';
               if Reverse then TaxText:=Words.Text('billing-reverse-charge','Reverse charge')+#10;
               if Reverse or (Rate>0) then TaxText:=TaxText+Words.Text('billing-amount','Amount')+' '+ShopMoney(Net,Currency)+#10+
@@ -23275,6 +23278,53 @@ begin
   Result:=Methods.Count<=20;
 end;
 
+function ShopPaymentReceipt(Db:TWLDb; Words:TWLTranslator; const BoardId,Id:string; var Order:TShopSubmission):Boolean;
+var Settings,Entry,Method:TJSONObject; Methods:TJSONArray; Rows:TWLRows;
+    Destination,Reference,LabelText,Name,IBAN,BIC,Payload,Image,NumberSql:string; Number:Int64; I:Integer; Ch:Char;
+begin
+  Result:=False;
+  Settings:=TJSONObject(GetJSON(Order.Settings));
+  try
+    Destination:=Settings.Get('ordersBoardId','');
+    if Destination='' then Destination:=BoardId;
+    NumberSql:='(SELECT COALESCE(max(cardNumber),0)+1 FROM cards WHERE boardId='+QuotedStr(Destination)+')';
+    Rows:=Db.Query('SELECT '+NumberSql);
+    if (Length(Rows)<>1) or not TryStrToInt64(Rows[0][0],Number) or (Number<1) then Exit;
+    Reference:=ShopReference(YearOf(LocalTimeToUniversal(Now)),Number,Settings.Get('referenceType','rf'));
+    if Reference<>'' then
+    begin
+      // Reject a concurrent number change before inserting the order or its email.
+      Order.Guard:=Order.Guard+' AND '+NumberSql+'='+IntToStr(Number);
+      LabelText:=Words.Text('billing-reference','Reference')+' '+Reference;
+      Order.Description:=Order.Description+#10+LabelText;
+      Order.Receipt:=Order.Receipt+'<p>'+E(LabelText)+'</p>';
+    end;
+    Result:=True;
+    if (Order.Currency<>'EUR') or (Order.Amount='0.00') or (Length(Order.Amount)>12) then Exit;
+    Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
+    if Methods=nil then Exit;
+    for I:=0 to Methods.Count-1 do
+    begin
+      if not (Methods.Items[I] is TJSONObject) then Continue;
+      Entry:=Methods.Objects[I];
+      if not Entry.Get('enabled',True) then Continue;
+      Method:=Entry.Get('method',TJSONObject(nil));
+      if (Method=nil) or (Method.Get('type','')<>'sepa') then Continue;
+      Name:=Method.Get('name','');
+      for Ch in Name do if Ord(Ch)<32 then Exit;
+      IBAN:=ShopBankCode(Method.Get('iban',''));
+      BIC:=ShopBankCode(Method.Get('bic',''));
+      if not ValidShopSEPA(Name,IBAN,BIC) then Exit;
+      Payload:='BCD'#10'002'#10'1'#10'SCT'#10+BIC+#10+Name+#10+IBAN+#10'EUR'+Order.Amount+#10#10;
+      if StartsStr('RF',Reference) then Payload:=Payload+Reference
+      else Payload:=Payload+#10+IfThen(Reference='',Id,Reference);
+      Image:=TransferQR(Payload);
+      if Image<>'' then Order.Receipt:=Order.Receipt+'<img class="shop-payment-qr" alt="SEPA" src="'+HtmlAttr(Image)+'">';
+      Break;
+    end;
+  finally Settings.Free; end;
+end;
+
 procedure SubmitShopOrder(Request:TRequest; Response:TResponse; const T:TWLTenant; const S:TWLSession; const BoardId:string);
 const
   Fields:array[0..4] of string=('name','email','phone','address','note');
@@ -23317,6 +23367,8 @@ begin
       if Value<>'' then Contact:=Contact+Words.Text(Keys[I],Keys[I])+': '+Value+#10;
     end;
     Id:='shop-'+Copy(Sha256Hex(BoardId+#0+Nonce),1,32);
+    if not ShopPaymentReceipt(T.Db,Words,BoardId,Id,Order) then
+    begin SendJsonAnswer(Response,409,'{"error":"order-unavailable"}'); Exit; end;
     Stamp:='strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')';
     // Lock the private destination and create exactly one card for this checkout.
     Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(Id)+
