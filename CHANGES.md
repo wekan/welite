@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields now preserve capture boundaries in suffix alternatives with adjacent variable-width captures after large repeats. Greedy and lazy terms divide the same text differently, including when a trailing literal reserves part of the match. [Change](https://github.com/wekan/welite/commit/cd12bd3943ca1a655cbded734c62c729c7b97236). [Tests](https://github.com/wekan/weddy/commit/c4007d7fbe606ce5549a3bfa0d233c75b5ca0450).
+
 - String Template fields honor suffix alternative order after large finite repeats of a bounded character run. Tests cover fallback when later text fails, overlapping suffixes and clearing unmatched captures across fixed-width and single-run branches. [Change](https://github.com/wekan/welite/commit/72e8b571bdaf5c73894e695eb70b754bc2dbdb46). [Tests](https://github.com/wekan/weddy/commit/41a98f05bb4820aef9ee8c7ee9400a4381bd0b03).
 
 - String Template fields preserve named and numbered suffix captures following large finite repeats of a bounded character run. Tests cover nested, optional, counted and overlapping groups, including absent captures on subsequent matches. [Change](https://github.com/wekan/welite/commit/d18643a4352dd4a50a08816f8bba7875e65ac619). [Tests](https://github.com/wekan/weddy/commit/e5c2effb89d18e6aa521091f7ccc6864b3e61981).
