@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Selecting comments in todo.txt export preserves multiline comments and replies using card-local numbers. Select People to map authors on import and Dates to retain timestamps. [Change](https://github.com/wekan/welite/commit/299602646889400b92cb542419d57096d81ef160). [UI tests](https://github.com/wekan/weddy/commit/cc70707279cdbb36240417e92bcbc11ef103aa10).
+
 - todo.txt exports checklist item deadlines when Dates is selected and assignees when People is selected. Import maps the assignees to board members and skips malformed deadlines. [Change](https://github.com/wekan/welite/commit/c377e4c0d5b32528b40bd413b174e97b0eb8f71a). [UI tests](https://github.com/wekan/weddy/commit/ee9a5a44f7853b03105718c6baab028ecab23861).
 
 - Selecting checklists in todo.txt export keeps each card on one line. Import restores named and empty checklists, item order, multiline titles and completion states. [Change](https://github.com/wekan/welite/commit/cae0e595fceb05daf429be32b0f1c7f490f9d043). [UI tests](https://github.com/wekan/weddy/commit/686d878c4eef3daf3ddd95493b86225a89b6c12e).
