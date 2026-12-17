@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Custom field undo and redo leave newer card values intact, including edits to another field on the card. Retry the same History change once the values match again. [Change](https://github.com/wekan/welite/commit/79fecb6c0fb2e26543875c8a8341f46d7f0b0663). [UI tests](https://github.com/wekan/weddy/commit/d6196c480120c96fd63845c4e8ebe131073c017f).
+
 - Card History names changed custom fields and shows their previous and new values. Scrum settings History uses weekday names and shows the estimate field name, falling back to its ID when the field is unavailable on the board. [Change](https://github.com/wekan/welite/commit/e454c101c09f5050b1cf532969408ab942363de2). [UI tests](https://github.com/wekan/weddy/commit/ec057d7d3a04428f6049ff26e0c4b4d724c35763).
 
 - Scrum event History shows the sprint and identifies added and removed follow-up cards, including one-for-one replacements. Each list shows up to five current titles with the full count and falls back to IDs for unavailable cards. [Change](https://github.com/wekan/welite/commit/e38645daf6cc830c25845c2106c35d7fd640b294). [UI tests](https://github.com/wekan/weddy/commit/a5dd3e69900f711dcdcb84570925ee899b03d31d).
