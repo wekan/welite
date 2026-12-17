@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Signed-in users can search public and instance boards on /public. Anonymous counts include only public boards. Board subscriptions refresh visible card IDs every three seconds, including assignment changes and access revocation. [Change](https://github.com/wekan/welite/commit/16dcecc4ec7b1d5c1fb9fc91f0117ba543024646). [Tests](https://github.com/wekan/weddy/commit/df8569f5ba11e081849adaf8233dc4c12a578849).
+
 - Card conversion now checks list write permissions in the shared store. Assigned-only members can convert their own unlocked cards once. The linked board inherits the source color and visibility, subject to private-only policy. [Change](https://github.com/wekan/welite/commit/36d70dd41f481d90bd83ac3864b451265f22a8be). [Tests](https://github.com/wekan/weddy/commit/fd1b85fef9bfc319667a7cda6838d68c6ab6fdb8).
 
 - Verified that private-only mode keeps new instance-wide boards private and refuses an existing board’s switch to instance visibility. WeLite now accepts createBoardWithInitialSwimlanes for ordinary boards. [Change](https://github.com/wekan/welite/commit/8eeb6b3c6704f177e54b7d58fd20611b93d73f5a). [Tests](https://github.com/wekan/weddy/commit/b7b87b919a7fdd44bd45087f8b497e32197b8925).
