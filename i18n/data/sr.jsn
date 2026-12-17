@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Плаћање Litecoin-ом",
   "billing-field-crypto-address": "Адреса новчаника",
   "billing-title": "Буџет и фактурисање",
-  "email-domain-allowed-to-invite": "Домен е-поште коме је дозвољено да позива људе, када је самостална регистрација искључена"
+  "email-domain-allowed-to-invite": "Домен е-поште коме је дозвољено да позива људе, када је самостална регистрација искључена",
+  "self-registration": "Самостална регистрација",
+  "login-allow": "Пријава: дозволи"
 }

@@ -186,6 +186,21 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                     assert (f'name="allow{field}" type="checkbox" checked'.encode() in body) == enabled
                 print('PASS: only a site admin can switch member changes for', pane)
 
+            def registration(session, closed):
+                args = [{'_id': 'local'}, {'$set': {'disableRegistration': closed}}]
+                return request('POST', '/_methods/%2Fsettings%2Fupdate', json.dumps(args).encode(),
+                               extra_headers={'Cookie':'meteor_login_token='+session})[0]
+            assert registration(member, True) == 403
+            assert registration(admin, True) == 200
+            for path in ['/register', '/sign-up']:
+                status, _, body = request('POST', path, dict(username='blocked', password='test-password',
+                                          confirm='test-password', email='blocked@example.invalid'))
+                assert status == 403, (path, status, body[:300])
+            assert registration(admin, False) == 200
+            with sqlite3.connect(db) as con:
+                assert not con.execute("SELECT id FROM users WHERE username='blocked'").fetchall()
+            print('PASS: closed standalone registration rejects both public routes')
+
             def site_delivery(session, change):
                 status, _, body = request('POST', '/_methods/setNotificationDelivery',
                                           json.dumps(['admin', None, 'tray', change]).encode(),

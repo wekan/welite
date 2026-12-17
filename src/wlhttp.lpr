@@ -31,7 +31,7 @@ uses
   // manager is already thread-safe, so cmem is unnecessary here.
   {$IFDEF UNIX} cthreads, BaseUnix, {$ENDIF}
   {$IFDEF AMIGA} Sockets, {$ENDIF}
-  SysUtils, Classes, DateUtils, wlattemp, wlenroll, wlpolicy, wlshared, wlmaint, wlstop, wli18n, wllocale, fphttpapp, httpdefs, httproute,
+  SysUtils, Classes, DateUtils, fpjson, wlattemp, wlenroll, wlpolicy, wlshared, wlmaint, wlstop, wli18n, wllocale, fphttpapp, httpdefs, httproute,
   wltenant, wlauth, wldb, wlhtml, wlbrowse, wldesign, wlmove, wlstatic, wlapi, wlpasswd, wladmin, wlaccess, wlboard,wlselect,wlentrop, wlwkweb, wlroutes, wlview, wlh5, wlrules, wlprob
   {$IFDEF DARWIN}, wlpdfidx {$ENDIF}
   {$IFDEF WLEMBED}, wlassets {$ENDIF};   // wlassets registers the embedded-asset lookup
@@ -457,7 +457,7 @@ begin
   finally Words.Free;end;
 end;
 
-function RegisterForm(Request:TRequest;Response:TResponse;First:Boolean;
+function RegisterForm(Request:TRequest;Response:TResponse;First,Invite:Boolean;
   const MessageKey:string='';const Message:string=''):string;
 var Language:TWLLanguage;Words:TWLTranslator;Body,Title:string;
 begin
@@ -469,7 +469,10 @@ begin
     if Message<>'' then Body:=Body+'<p>'+HtmlEncode(Words.Text(MessageKey,Message))+'</p>';
     if First then Body:=Body+'<p>'+HtmlEncode(Words.Text('registration-first-admin',
       'This first account will be the Domain Global Admin.'))+'</p>';
-    Body:=Body+'<form method="POST" action="/register">'+AuthLanguageField(Request)+
+    Body:=Body+'<form method="POST" action="/register">'+AuthLanguageField(Request);
+    if Invite then Body:=Body+'<label>'+HtmlEncode(Words.Text('email','Email'))+' <input name="email"></label><br>'+
+      '<label>'+HtmlEncode(Words.Text('invitation-code','Invitation Code'))+' <input name="invitationcode"></label><br>';
+    Body:=Body+
       '<label for="register-username">'+HtmlEncode(Words.Text('username','Username'))+'</label> '+
       '<input id="register-username" name="username"><br>'+
       '<label for="register-password">'+HtmlEncode(Words.Text('password','Password'))+'</label> '+
@@ -489,7 +492,9 @@ var
   T: TWLTenant;
   S: TWLSession;
   Username, Password, Confirm, Uid, Hash, Iso, PolicySecret, PolicyCondition, Title, Email: string;
-  First, Html5, Enforce: Boolean; MinLength: Integer;RegistrationPolicy:TFactorPolicy;Words:TWLTranslator;
+  Sql,GrantSql,Lookup,Raw,Codes,Code,Profile,InvitationId:string;
+  Rows:TWLRows; Fields:TJSONObject;
+  First, Invite, Html5, Enforce: Boolean; MinLength: Integer;RegistrationPolicy:TFactorPolicy;Words:TWLTranslator;
 begin
   if not RequireTenant(aRequest, aResponse, T) then Exit;
   if T.IsAdmin then
@@ -500,6 +505,8 @@ begin
   end;
 
 
+  First:=NoUsersYet(T);
+  Invite:=not First and RegistrationDisabled(T.Db);
   if (aRequest.Method = 'POST') and (aRequest.ContentFields.Values['auth_view']<>'1') then
   begin
     Username := Trim(aRequest.ContentFields.Values['username']);
@@ -513,7 +520,7 @@ begin
     if (Username = '') or (Password = '') then
     begin
       if Html5 then Html5SignUpPage(aRequest,aResponse,400,'username-password-required','Username and password are required.',Username,Email) else
-      SendHtml(aResponse, RegisterForm(aRequest,aResponse,NoUsersYet(T),'username-password-required','Username and password are required.'));
+      SendHtml(aResponse, RegisterForm(aRequest,aResponse,First,Invite,'username-password-required','Username and password are required.'));
       Exit;
     end;
     // WeKan's password policy: an enforced minimum, and never over 512.
@@ -521,20 +528,20 @@ begin
     if (Enforce and (Length(UTF8Decode(Password))<MinLength)) or (Length(UTF8Decode(Password))>512) then
     begin
       if Html5 then Html5SignUpPage(aRequest,aResponse,400,'password-too-short','The password is too short.',Username,Email) else
-      SendHtml(aResponse, RegisterForm(aRequest,aResponse,NoUsersYet(T),'password-too-short','The password is too short.'));
+      SendHtml(aResponse, RegisterForm(aRequest,aResponse,First,Invite,'password-too-short','The password is too short.'));
       Exit;
     end;
     if Password <> Confirm then
     begin
       if Html5 then Html5SignUpPage(aRequest,aResponse,400,'password-mismatch','Passwords do not match.',Username,Email) else
-      SendHtml(aResponse, RegisterForm(aRequest,aResponse,NoUsersYet(T),'password-mismatch','Passwords do not match.'));
+      SendHtml(aResponse, RegisterForm(aRequest,aResponse,First,Invite,'password-mismatch','Passwords do not match.'));
       Exit;
     end;
     if Length(T.Db.Query(Format('SELECT id FROM users WHERE username=%s LIMIT 1;',
                                 [QuotedStr(Username)]))) > 0 then
     begin
       if Html5 then Html5SignUpPage(aRequest,aResponse,400,'error-username-taken','That username is taken.',Username,Email) else
-      SendHtml(aResponse, RegisterForm(aRequest,aResponse,NoUsersYet(T),'error-username-taken','That username is taken.'));
+      SendHtml(aResponse, RegisterForm(aRequest,aResponse,First,Invite,'error-username-taken','That username is taken.'));
       Exit;
     end;
 
@@ -543,10 +550,9 @@ begin
     if (Email<>'') and (Length(T.Db.Query('SELECT 1 FROM user_emails WHERE lower(address)='+QuotedStr(Email)+';'))>0) then
     begin
       if Html5 then Html5SignUpPage(aRequest,aResponse,409,'error-email-taken','Email has already been taken',Username,Email)
-      else SendHtml(aResponse, RegisterForm(aRequest,aResponse,NoUsersYet(T),'error-email-taken','Email has already been taken'));
+      else SendHtml(aResponse, RegisterForm(aRequest,aResponse,First,Invite,'error-email-taken','Email has already been taken'));
       Exit;
     end;
-    First := NoUsersYet(T);                 // first account -> Global Admin
     Uid   := NewId;
     Hash  := HashMeteorPassword(Password); // JSON object stored at services.password
     RegistrationPolicy:=ResolvedFactorPolicy(T.Db,'password','{"password":'+Hash+'}',First,PolicySecret,PolicyCondition);
@@ -557,20 +563,67 @@ begin
       Exit;
     end;
     Iso   := FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"', Now);
-    if not T.Db.Exec(Format(
-      'INSERT INTO users(id,username,isAdmin,authenticationMethod,createdAt,modifiedAt,' +
-      'services_json,profile_json) SELECT %s,%s,%d,''password'',%s,%s,%s,''{}'' WHERE (%s);',
-      [QuotedStr(Uid), QuotedStr(Username), Ord(First), QuotedStr(Iso), QuotedStr(Iso),
-       QuotedStr('{"password":' + Hash + '}'),PolicyCondition])) or
-      (Length(T.Db.Query('SELECT id FROM users WHERE id='+QuotedStr(Uid)+';'))<>1) then
+    // Recheck the invitation and policy under the same lock as the account,
+    // address, board grants and single-use code update.
+    Profile:='''{}''';
+    GrantSql:='';
+    if First then PolicyCondition:='('+PolicyCondition+') AND NOT EXISTS(SELECT 1 FROM users)'
+    else if Invite then
     begin
+      Code:=Trim(aRequest.ContentFields.Values['invitationcode']);
+      Rows:=nil;
+      if (Code<>'') and (Length(Code)<=200) and (Pos(#0,Code+Email)=0) and ViewEmailValid(Email) and
+        IsShared(T.Db) and CollectionTable(T.Db,'invitation_codes',Raw,Codes) then
+      begin
+        Lookup:='SELECT json(_ferretdb_sjson) FROM '+Codes+' WHERE json_extract(_ferretdb_sjson,''$.code'')='+QuotedStr(Code)+
+          ' AND json_extract(_ferretdb_sjson,''$.email'')='+QuotedStr(Email)+' AND json_type(_ferretdb_sjson,''$.valid'')=''true''';
+        Rows:=T.Db.Query(Lookup);
+      end;
+      if Length(Rows)<>1 then
+      begin
+        if Html5 then Html5SignUpPage(aRequest,aResponse,403,'error-invitation-code-not-exist','Invalid invitation code',Username,Email)
+        else AuthError(aRequest,aResponse,403,'register','Register','Invalid invitation code','error-invitation-code-not-exist');
+        Exit;
+      end;
+      Raw:=QuotedStr(Rows[0][0]);
+      Rows:=T.Db.Query('SELECT json_extract('+Raw+',''$._id'')');
+      if (Length(Rows)<>1) or (Rows[0][0]='') then
+      begin AuthError(aRequest,aResponse,403,'register','Register','Invalid invitation code','error-invitation-code-not-exist'); Exit; end;
+      InvitationId:=Rows[0][0];
+      PolicyCondition:='('+PolicyCondition+') AND ('+Lookup+')='+Raw;
+      Profile:='json_object(''invitedBoards'',json(coalesce(json_extract('+Raw+',''$.boardsToBeInvited''),''[]'')),''icode'','+QuotedStr(Code)+')';
+      Fields:=TJSONObject.Create(['valid',False]);
+      try
+        GrantSql:='INSERT INTO board_members(boardId,userId,isActive,isAdmin) SELECT DISTINCT b.id,'+QuotedStr(Uid)+
+          ',1,0 FROM boards b JOIN json_each('+Raw+',''$.boardsToBeInvited'') i ON i.value=b.id; '+
+          UpdateDocSql(T.Db,'invitation_codes',InvitationId,Fields,'{}');
+      finally Fields.Free; end;
+    end
+    else if not IsShared(T.Db) then
+    begin
+      // The settings table is created lazily. Check the same state again
+      // under the registration write lock, even on a fresh tenant.
+      if not T.Db.Exec('CREATE TABLE IF NOT EXISTS _wl_account_settings(id TEXT PRIMARY KEY,booleanValue INTEGER NOT NULL);') then
+      begin AuthError(aRequest,aResponse,503,'register','Register','Could not create the account.','error-user-notCreated'); Exit; end;
+      PolicyCondition:='('+PolicyCondition+') AND NOT EXISTS(SELECT 1 FROM _wl_account_settings WHERE id=''disableRegistration'' AND booleanValue=1)';
+    end
+    else if RegistrationDisabled(T.Db) then
+    begin AuthError(aRequest,aResponse,403,'register','Register','Invalid invitation code','error-invitation-code-not-exist'); Exit; end;
+    Sql:='BEGIN IMMEDIATE; '+Format(
+      'INSERT INTO users(id,username,isAdmin,authenticationMethod,createdAt,modifiedAt,' +
+      'services_json,profile_json) SELECT %s,%s,%d,''password'',%s,%s,%s,%s WHERE (%s); ',
+      [QuotedStr(Uid), QuotedStr(Username), Ord(First), QuotedStr(Iso), QuotedStr(Iso),
+       QuotedStr('{"password":' + Hash + '}'),Profile,PolicyCondition])+
+      'SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Uid)+') THEN json(''Registration changed'') END; ';
+    if Email<>'' then Sql:=Sql+'SELECT CASE WHEN EXISTS(SELECT 1 FROM user_emails WHERE lower(address)='+QuotedStr(Email)+
+      ') THEN json(''Email taken'') END; INSERT INTO user_emails(userId,address,verified) VALUES('+QuotedStr(Uid)+','+QuotedStr(Email)+',0); ';
+    if not T.Db.Exec(Sql+GrantSql+'COMMIT;') then
+    begin
+      T.Db.Exec('ROLLBACK;');
       if Html5 then Html5SignUpPage(aRequest,aResponse,400,'error-user-notCreated','Could not create the account.',Username,Email) else
-      SendHtml(aResponse, RegisterForm(aRequest,aResponse,NoUsersYet(T),'error-user-notCreated','Could not create the account.'));
+      SendHtml(aResponse, RegisterForm(aRequest,aResponse,First,Invite,'error-user-notCreated','Could not create the account.'));
       Exit;
     end;
-
-    if (Email<>'') and not T.Db.Exec('INSERT INTO user_emails(userId,address,verified) VALUES('+QuotedStr(Uid)+','+QuotedStr(Email)+',0);') then
-    begin AuthError(aRequest,aResponse,500,'register','Register','Could not create the account.','error-user-notCreated');Exit;end;
     if RegistrationPolicy=fpRequired then
     begin
       Words:=TWLTranslator.Create(ResolveLanguage(RequestLanguageTag(aRequest),'',aRequest.AcceptLanguage));
@@ -595,7 +648,7 @@ begin
   end;
 
   // GET — translated registration form with no credential values.
-  SendHtml(aResponse,RegisterForm(aRequest,aResponse,NoUsersYet(T)));
+  SendHtml(aResponse,RegisterForm(aRequest,aResponse,First,Invite));
 end;
 
 // Catch-all: after the fixed routes, try the tenant's designer pages table (pages.url),

@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin wari",
   "billing-field-crypto-address": "Wari bɔrɔ adrɛsi",
   "billing-title": "Wari labɛnni ni jatebɔ",
-  "email-domain-allowed-to-invite": "Imɛli domɛni min yamaruyalen don ka mɔgɔw wele ni i yɛrɛ tɔgɔsɛbɛnni datugulen don"
+  "email-domain-allowed-to-invite": "Imɛli domɛni min yamaruyalen don ka mɔgɔw wele ni i yɛrɛ tɔgɔsɛbɛnni datugulen don",
+  "self-registration": "I yɛrɛ tɔgɔsɛbɛnni",
+  "login-allow": "Donni: A yamaruya"
 }

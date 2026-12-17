@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin bilen töleg",
   "billing-field-crypto-address": "Gapjyk salgysy",
   "billing-title": "Býujet we hasaplaşyk",
-  "email-domain-allowed-to-invite": "Öz-özüňi hasaba almak öçürilende adamlary çagyrmaga rugsat berlen e-poçta domeni"
+  "email-domain-allowed-to-invite": "Öz-özüňi hasaba almak öçürilende adamlary çagyrmaga rugsat berlen e-poçta domeni",
+  "self-registration": "Öz-özüňi hasaba almak",
+  "login-allow": "Girmek: rugsat ber"
 }

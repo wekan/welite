@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoinan qanxxiyoogaa",
   "billing-field-crypto-address": "Kiisiyaa teessuwaa",
   "billing-title": "Baajetaa nne qanxxaa",
-  "email-domain-allowed-to-invite": "Ba huuphen gelanaw gorddettiyo wode, asaa shoobbanaw paqqadettida iimeeliyaa domeenee"
+  "email-domain-allowed-to-invite": "Ba huuphen gelanaw gorddettiyo wode, asaa shoobbanaw paqqadettida iimeeliyaa domeenee",
+  "self-registration": "Ba huuphen xaafettiyoogaa",
+  "login-allow": "Gelanaw: Paqqadda"
 }

@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Dayîna Litecoin",
   "billing-field-crypto-address": "Navnîşana berîkê",
   "billing-title": "Budçe û fatûrekirin",
-  "email-domain-allowed-to-invite": "Dema xwe-tomarkirin neçalak be, qada e-nameyê ya destûrdar ji bo vexwendina mirovan"
+  "email-domain-allowed-to-invite": "Dema xwe-tomarkirin neçalak be, qada e-nameyê ya destûrdar ji bo vexwendina mirovan",
+  "self-registration": "Tomarbûna xweser",
+  "login-allow": "Têketin: Destûr bide"
 }

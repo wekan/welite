@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Pagesë me Litecoin",
   "billing-field-crypto-address": "Adresa e portofolit",
   "billing-title": "Buxheti dhe faturimi",
-  "email-domain-allowed-to-invite": "Domeni i emailit që lejohet të ftojë njerëz kur vetëregjistrimi është çaktivizuar"
+  "email-domain-allowed-to-invite": "Domeni i emailit që lejohet të ftojë njerëz kur vetëregjistrimi është çaktivizuar",
+  "self-registration": "Vetëregjistrimi",
+  "login-allow": "Hyrja: Lejo"
 }

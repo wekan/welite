@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Лайткоин",
   "billing-field-crypto-address": "Янсыҡ адресы",
   "billing-title": "Бюджет һәм иҫәп-фактуралар",
-  "email-domain-allowed-to-invite": "Үҙаллы теркәлеү һүндерелгәндә кешеләрҙе саҡырырға рөхсәт ителгән электрон почта домены"
+  "email-domain-allowed-to-invite": "Үҙаллы теркәлеү һүндерелгәндә кешеләрҙе саҡырырға рөхсәт ителгән электрон почта домены",
+  "self-registration": "Үҙаллы теркәлеү",
+  "login-allow": "Инеү: рөхсәт итергә"
 }

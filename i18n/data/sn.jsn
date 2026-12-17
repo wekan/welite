@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Kubhadhara neLitecoin",
   "billing-field-crypto-address": "Kero rechikwama",
   "billing-title": "Bhajeti nekubhadharisa",
-  "email-domain-allowed-to-invite": "Domeni retsamba yemagetsi rinobvumirwa kukoka vanhu, kana kuzvinyoresa kwakadzimwa"
+  "email-domain-allowed-to-invite": "Domeni retsamba yemagetsi rinobvumirwa kukoka vanhu, kana kuzvinyoresa kwakadzimwa",
+  "self-registration": "Kuzvinyoresa",
+  "login-allow": "Kupinda: bvumira"
 }

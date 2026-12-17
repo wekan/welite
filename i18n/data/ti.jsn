@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "ክፍሊት ብ Litecoin",
   "billing-field-crypto-address": "ኣድራሻ ቦርሳ",
   "billing-title": "በጀትን ፋቱራን",
-  "email-domain-allowed-to-invite": "ብገዛእ ርእሲ ምዝገባ ምስ ዝሰናኸል፣ ሰባት ንምዕዳም ዝፍቀደሉ domain ኢመይል"
+  "email-domain-allowed-to-invite": "ብገዛእ ርእሲ ምዝገባ ምስ ዝሰናኸል፣ ሰባት ንምዕዳም ዝፍቀደሉ domain ኢመይል",
+  "self-registration": "ብገዛእ ርእሲ ምዝገባ",
+  "login-allow": "ምእታው፦ ፍቐድ"
 }

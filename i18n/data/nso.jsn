@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin (tšhelete ya dijithale)",
   "billing-field-crypto-address": "Aterese ya sepatšhe",
   "billing-title": "Tekanyetšo ya tšhelete le go lefiša",
-  "email-domain-allowed-to-invite": "Domeine ya imeile ye e dumeletšwego go laletša batho ge boingwadišo ka bowena bo timilwe"
+  "email-domain-allowed-to-invite": "Domeine ya imeile ye e dumeletšwego go laletša batho ge boingwadišo ka bowena bo timilwe",
+  "self-registration": "Boingwadišo ka Bowena",
+  "login-allow": "Go tsena: Dumelela"
 }

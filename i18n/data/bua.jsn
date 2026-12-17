@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Лайткоин",
   "billing-field-crypto-address": "Түрийбэшын хаяг",
   "billing-title": "Бюджет ба түлбэри",
-  "email-domain-allowed-to-invite": "Өөрөө бүридхүүлгэ унтараалтатай үедэ хүнүүдые уриха эрхэтэй сахим шууданай домэйн"
+  "email-domain-allowed-to-invite": "Өөрөө бүридхүүлгэ унтараалтатай үедэ хүнүүдые уриха эрхэтэй сахим шууданай домэйн",
+  "self-registration": "Өөрөө бүридхүүлгэ",
+  "login-allow": "Нэбтэрэлгэ: зүбшөөхэ"
 }

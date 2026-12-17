@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin (intanɛt sika)",
   "billing-field-crypto-address": "Sika kotokuo address",
   "billing-title": "Sika nhyehyɛe ne ka krataa",
-  "email-domain-allowed-to-invite": "Email domain a wɔama kwan sɛ ɛnto nsa mfrɛ nnipa bere a wɔadum obi ankasa ne din kyerɛw"
+  "email-domain-allowed-to-invite": "Email domain a wɔama kwan sɛ ɛnto nsa mfrɛ nnipa bere a wɔadum obi ankasa ne din kyerɛw",
+  "self-registration": "Wo ankasa wo din kyerɛw",
+  "login-allow": "Mu a wɔkɔ: ma ho kwan"
 }

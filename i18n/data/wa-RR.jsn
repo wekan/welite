@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Pagbayad ha Litecoin",
   "billing-field-crypto-address": "Address han pitaka",
   "billing-title": "Badyet ngan pagsingil",
-  "email-domain-allowed-to-invite": "Domain han email nga gintutugotan mag-imbitar hin mga tawo kon diri gintutugotan an pagrehistro ha kalugaringon"
+  "email-domain-allowed-to-invite": "Domain han email nga gintutugotan mag-imbitar hin mga tawo kon diri gintutugotan an pagrehistro ha kalugaringon",
+  "self-registration": "Kalugaringon nga pagparehistro",
+  "login-allow": "Pag-log in: Tuguti"
 }

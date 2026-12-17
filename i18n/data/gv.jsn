@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Eeckey Litecoin",
   "billing-field-crypto-address": "Enmys y sporran",
   "billing-title": "Budjit as billey",
-  "email-domain-allowed-to-invite": "Ard-ennym post-l ta kied echey deiney y chuirrey, tra ta hene-scryssey jeant ass"
+  "email-domain-allowed-to-invite": "Ard-ennym post-l ta kied echey deiney y chuirrey, tra ta hene-scryssey jeant ass",
+  "self-registration": "Hene-scryssey",
+  "login-allow": "Çheet stiagh: Kied"
 }

@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "लाइटकॉइन",
   "billing-field-crypto-address": "वॉलेट पता",
   "billing-title": "बजट आ बिलिंग",
-  "email-domain-allowed-to-invite": "आपन पंजीकरण बंद होखे पर लोगन के नेवता देवे खातिर अनुमति वाला ईमेल डोमेन"
+  "email-domain-allowed-to-invite": "आपन पंजीकरण बंद होखे पर लोगन के नेवता देवे खातिर अनुमति वाला ईमेल डोमेन",
+  "self-registration": "आपन पंजीकरण",
+  "login-allow": "लॉग इन: अनुमति दीं"
 }

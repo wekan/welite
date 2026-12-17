@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin (maallaqa dijitaalaa)",
   "billing-field-crypto-address": "Teessoo boorsaa",
   "billing-title": "Baajeta fi kaffaltii",
-  "email-domain-allowed-to-invite": "Yeroo of-galmeessuun dhaamsaa ta’u, domeenii imeelii namoota affeeruuf hayyamame"
+  "email-domain-allowed-to-invite": "Yeroo of-galmeessuun dhaamsaa ta’u, domeenii imeelii namoota affeeruuf hayyamame",
+  "self-registration": "Of-Galmeessuu",
+  "login-allow": "Seensa: Hayyami"
 }

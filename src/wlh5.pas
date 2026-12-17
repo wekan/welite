@@ -1785,9 +1785,17 @@ begin
 end;
 
 function LoginSettingsContent(Db:TWLDb; Words:TWLTranslator):string;
+var SettingId:string;
 begin
+  SettingId:=SharedSettingText(Db,'_id');
+  if not IsShared(Db) then SettingId:='local';
   Result:='<main class="setting-content"><a href="/admin/settings/appearance">'+E(Words.Text('settings','Settings'))+
     '</a><h1>'+E(Words.Text('login','Login'))+'</h1>'+
+    '<h2>'+E(Words.Text('login-allow','Login: Allow'))+'</h2>'+
+    '<form class="js-admin-registration" data-setting="'+HtmlAttr(SettingId)+'" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
+    '<label><input name="registration" type="checkbox"'+IfThen(RegistrationDisabled(Db),'',' checked')+'>'+
+    E(Words.Text('self-registration','Self-Registration'))+'</label>'+
+    '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form>'+
     '<form class="js-admin-username-change" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
     '<label><input id="accounts-allowUserNameChange" name="allowUserNameChange" type="checkbox"'+
     IfThen(AccountSettingOn(Db,'accounts-allowUserNameChange'),' checked','')+'>'+
@@ -1936,7 +1944,8 @@ begin
   Doc := nil;
   try
     try
-      Doc := GetJSON(SharedFirstDocument(Db, 'settings'));
+      if IsShared(Db) then Doc := GetJSON(SharedFirstDocument(Db, 'settings'))
+      else Doc:=TJSONObject.Create(['_id','local']);
     except
       Doc := nil;
     end;
@@ -1966,7 +1975,7 @@ begin
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'webhooksDisabled') and
-          (Name <> 'allowDomainInvitations') and (Name <> 'mailDomainName') and
+          (Name <> 'disableRegistration') and (Name <> 'allowDomainInvitations') and (Name <> 'mailDomainName') and
           (Name <> 'featureStates.billing') and (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
@@ -1990,7 +1999,14 @@ begin
         end;
       end;
     end;
-    if not SaveSettingsFields(Db, Selector.Get('_id', ''), Fields) then begin Error := 'Could not save'; Exit(500); end;
+    if not IsShared(Db) and (Selector.Get('_id','')='local') and (Fields.Count=1) and
+      (Fields.Find('disableRegistration',jtBoolean)<>nil) then
+    begin
+      if not Db.Exec('CREATE TABLE IF NOT EXISTS _wl_account_settings(id TEXT PRIMARY KEY,booleanValue INTEGER NOT NULL); '+
+        'INSERT OR REPLACE INTO _wl_account_settings VALUES(''disableRegistration'','+IntToStr(Ord(Fields.Booleans['disableRegistration']))+');') then
+        begin Error:='Could not save'; Exit(500); end;
+    end
+    else if not SaveSettingsFields(Db, Selector.Get('_id', ''), Fields) then begin Error := 'Could not save'; Exit(500); end;
   finally
     Fields.Free;
   end;
@@ -2355,7 +2371,7 @@ begin
       E(Words.Text('legalNotice','legal notice')) + '</a></p>';
 end;
 
-function SignUpContent(Words: TWLTranslator; const Error, Username, Email: string; MinLength: Integer; const LegalNotice: string): string;
+function SignUpContent(Words: TWLTranslator; const Error, Username, Email: string; MinLength: Integer; const LegalNotice: string; Invite:Boolean): string;
   function Toggle: string;
   begin
     Result := '<button class="password-toggle-btn primary" type="button" aria-label="' + HtmlAttr(Words.Text('password', 'Password') + ': ' +
@@ -2376,6 +2392,8 @@ begin
     '<label for="at-field-password_again">' + E(Words.Text('password-again', 'Password (again)')) + '</label>' +
     '<div class="password-input-container"><input id="at-field-password_again" class="password-field" type="password" name="confirm" ' + IfThen(MinLength > 0, 'minlength="' + IntToStr(MinLength) + '" ', '') +
     'autocomplete="new-password" required>' + Toggle + '</div>' +
+    IfThen(Invite,'<label for="at-field-invitationcode">'+E(Words.Text('invitation-code','Invitation Code'))+
+      '</label><input id="at-field-invitationcode" class="js-registration-closed" name="invitationcode" autocomplete="off" required>','')+
     '<button id="at-btn" class="at-btn submit primary" type="submit">' + E(Words.Text('create-account', 'Create Account')) + '</button>' +
     '</form>' + AuthLegalNotice(Words, LegalNotice) + '<p><a href="/sign-in">' + E(Words.Text('log-in', 'Log In')) + '</a></p></div></div>';
 end;
@@ -28449,11 +28467,12 @@ begin
 end;
 
 procedure Html5SignUpPage(Request: TRequest; Response: TResponse; Code: Integer; const ErrorKey, Fallback, Username, Email: string);
-var Language: TWLLanguage; Words: TWLTranslator; Error, LegalNotice: string; T: TWLTenant; MinLength: Integer; Enforce: Boolean;
+var Language: TWLLanguage; Words: TWLTranslator; Error, LegalNotice: string; T: TWLTenant; MinLength: Integer; Enforce,Invite: Boolean;
 begin
-  MinLength := 0; Enforce := False;
+  MinLength := 0; Enforce := False; Invite:=False;
   if ResolveTenant(Request, T) and TenantOpen(T) then
   begin
+    Invite:=RegistrationDisabled(T.Db) and (Length(T.Db.Query('SELECT 1 FROM users LIMIT 1'))>0);
     PasswordPolicy(T.Db, MinLength, Enforce);
     LegalNotice := SharedSettingText(T.Db, 'legalNotice');
   end;
@@ -28465,7 +28484,7 @@ begin
     Error := '';
     if ErrorKey <> '' then Error := Words.Text(ErrorKey, Fallback);
     SendPage(Response, Code, Page(Request, Language, Words, Default(TWLSession), Words.Text('register', 'Register'), '',
-      SignUpContent(Words, Error, Username, Email, MinLength, LegalNotice)));
+      SignUpContent(Words, Error, Username, Email, MinLength, LegalNotice,Invite)));
   finally
     Words.Free;
   end;

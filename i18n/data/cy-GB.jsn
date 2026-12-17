@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Taliad Litecoin",
   "billing-field-crypto-address": "Cyfeiriad waled",
   "billing-title": "Cyllideb a bilio",
-  "email-domain-allowed-to-invite": "Parth e-bost sy'n cael gwahodd pobl, pan fo hunangofrestru wedi'i ddiffodd"
+  "email-domain-allowed-to-invite": "Parth e-bost sy'n cael gwahodd pobl, pan fo hunangofrestru wedi'i ddiffodd",
+  "self-registration": "Hunangofrestru",
+  "login-allow": "Mewngofnodi: caniatáu"
 }

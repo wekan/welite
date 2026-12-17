@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin سے ادائیگی",
   "billing-field-crypto-address": "والیٹ کا پتہ",
   "billing-title": "بجٹ اور بلنگ",
-  "email-domain-allowed-to-invite": "وہ ای میل ڈومین جسے لوگوں کو مدعو کرنے کی اجازت ہے، جب خود رجسٹریشن غیر فعال ہو"
+  "email-domain-allowed-to-invite": "وہ ای میل ڈومین جسے لوگوں کو مدعو کرنے کی اجازت ہے، جب خود رجسٹریشن غیر فعال ہو",
+  "self-registration": "خود رجسٹریشن",
+  "login-allow": "لاگ ان: اجازت دیں"
 }

@@ -3468,5 +3468,7 @@
   "billing-method-litecoin": "Tefo ka Litecoin",
   "billing-field-crypto-address": "Aterese ya sepache",
   "billing-title": "Tekanyetso le ho lefisa",
-  "email-domain-allowed-to-invite": "Domeine ya imeile e dumelletsweng ho mema batho ha ho ingodisa ka bowena ho timilwe"
+  "email-domain-allowed-to-invite": "Domeine ya imeile e dumelletsweng ho mema batho ha ho ingodisa ka bowena ho timilwe",
+  "self-registration": "Ho ingodisa",
+  "login-allow": "Ho kena: Dumella"
 }

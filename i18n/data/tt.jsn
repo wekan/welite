@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin белән түләү",
   "billing-field-crypto-address": "Янчык адресы",
   "billing-title": "Бюджет һәм хисап-фактуралар",
-  "email-domain-allowed-to-invite": "Мөстәкыйль теркәлү сүндерелгәндә кешеләрне чакырырга рөхсәт ителгән электрон почта домены"
+  "email-domain-allowed-to-invite": "Мөстәкыйль теркәлү сүндерелгәндә кешеләрне чакырырга рөхсәт ителгән электрон почта домены",
+  "self-registration": "Мөстәкыйль теркәлү",
+  "login-allow": "Керү: рөхсәт итү"
 }

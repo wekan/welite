@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Pagamentu Litecoin",
   "billing-field-crypto-address": "Nnirizzu dû purtafogghiu",
   "billing-title": "Bilanciu e fatturazzioni",
-  "email-domain-allowed-to-invite": "Dominio emalu autorizzato a invitare persone, quannu l'autoregistrazzzioni è disattivata"
+  "email-domain-allowed-to-invite": "Dominio emalu autorizzato a invitare persone, quannu l'autoregistrazzzioni è disattivata",
+  "self-registration": "Autoregistrazzzioni",
+  "login-allow": "Trasuta: pirmetti"
 }

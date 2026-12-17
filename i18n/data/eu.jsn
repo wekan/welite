@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin bidezko ordainketa",
   "billing-field-crypto-address": "Zorroaren helbidea",
   "billing-title": "Aurrekontua eta fakturazioa",
-  "email-domain-allowed-to-invite": "Jendea gonbidatzeko baimena duen posta-domeinua, norberaren erregistroa desgaituta dagoenean"
+  "email-domain-allowed-to-invite": "Jendea gonbidatzeko baimena duen posta-domeinua, norberaren erregistroa desgaituta dagoenean",
+  "self-registration": "Norberaren erregistroa",
+  "login-allow": "Saioa hastea: baimendu"
 }

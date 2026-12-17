@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Platba Litecoin",
   "billing-field-crypto-address": "Adresa peňaženky",
   "billing-title": "Rozpočet a fakturácia",
-  "email-domain-allowed-to-invite": "E-mailová doména, ktorá smie pozývať používateľov, keď je vlastná registrácia vypnutá"
+  "email-domain-allowed-to-invite": "E-mailová doména, ktorá smie pozývať používateľov, keď je vlastná registrácia vypnutá",
+  "self-registration": "Vlastná registrácia",
+  "login-allow": "Prihlásenie: povoliť"
 }

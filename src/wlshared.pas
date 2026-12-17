@@ -2,6 +2,7 @@ unit wlshared;
 {$mode objfpc}{$H+}
 interface
 uses SysUtils,DateUtils,Math,wllife,fpjson,wldb,wlautsrc,wlresume,wlcrypt,wlsjson,wlpolicy,wlpair;
+function RegistrationDisabled(Db:TWLDb):Boolean;
 function AccountPolicyCondition(Db:TWLDb):string;
 function ResolvedFactorPolicy(Db:TWLDb;const Method,Services:string;IsAdmin:Boolean;
   out Secret,Condition:string):TFactorPolicy;
@@ -63,6 +64,22 @@ begin
   Snapshot:=Snapshot+' AND (SELECT count(*) FROM '+Id(TableName)+')=1 AND EXISTS(SELECT 1 FROM '+Id(TableName)+' WHERE json(_ferretdb_sjson)='+QuotedStr(Rows[0][1])+')';
   Result:=ExactObject(PlainDocument(Rows[0][1]));
 end;
+function RegistrationDisabled(Db:TWLDb):Boolean;
+var Doc:TJSONObject; Snapshot:string; Rows:TWLRows;
+begin
+  if SharedStore(Db) then
+  begin
+    Doc:=ReadSettings(Db,Snapshot);
+    try Result:=Doc.Get('disableRegistration',False); finally Doc.Free; end;
+    Exit;
+  end;
+  Rows:=Db.Query('SELECT count(*) FROM sqlite_master WHERE name=''_wl_account_settings''');
+  if Length(Rows)<>1 then Exit(True);
+  if Rows[0][0]='0' then Exit(False);
+  Rows:=Db.Query('SELECT count(*) FROM _wl_account_settings WHERE id=''disableRegistration'' AND booleanValue=1');
+  Result:=(Length(Rows)<>1) or (Rows[0][0]<>'0');
+end;
+
 function SettingValue(Doc:TJSONObject;const Section,Key,Fallback:string):string;
 var Parent,Value:TJSONData;
 begin

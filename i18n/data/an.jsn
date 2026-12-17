@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin (criptomoneda)",
   "billing-field-crypto-address": "Adreza d'a cartera",
   "billing-title": "Presupuesto y facturación",
-  "email-domain-allowed-to-invite": "Dominio de correu autorizau a invitar personas, quan l’autorregistro ye desactivau"
+  "email-domain-allowed-to-invite": "Dominio de correu autorizau a invitar personas, quan l’autorregistro ye desactivau",
+  "self-registration": "Autorregistro",
+  "login-allow": "Inicio de sesión: permitir"
 }

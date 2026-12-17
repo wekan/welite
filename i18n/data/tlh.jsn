@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin Huch",
   "billing-field-crypto-address": "Huch buq' Daq",
   "billing-title": "Huch nab DIlmeH ghItlh je",
-  "email-domain-allowed-to-invite": "QIn De' Daq: ngoQ ghItlh je' chu'be'DI', nuvpu' rI'laH"
+  "email-domain-allowed-to-invite": "QIn De' Daq: ngoQ ghItlh je' chu'be'DI', nuvpu' rI'laH",
+  "self-registration": "ngoQ ghItlh je'",
+  "login-allow": "'el: chaw'"
 }

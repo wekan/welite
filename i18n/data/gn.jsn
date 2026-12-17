@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Jehepyme'ẽ Litecoin-pe",
   "billing-field-crypto-address": "Viru ryru kundaha",
   "billing-title": "Viru ñemoĩporã ha jehepyme'ẽ",
-  "email-domain-allowed-to-invite": "Ñe'ẽveve tenda réra ikatúva oipepirũ tapicha, jehaika ijeheguíva oñembogue jave"
+  "email-domain-allowed-to-invite": "Ñe'ẽveve tenda réra ikatúva oipepirũ tapicha, jehaika ijeheguíva oñembogue jave",
+  "self-registration": "Ñemboheraguapy ijehegui",
+  "login-allow": "Jeike: Eheja"
 }

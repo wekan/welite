@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Kuriha na Litecoin",
   "billing-field-crypto-address": "Aderesi y'agasakoshi",
   "billing-title": "Ingengo y'imari n'inyemezabuguzi",
-  "email-domain-allowed-to-invite": "Indangarubuga ya imeyili yemerewe gutumira abantu igihe kwiyandikisha ubwawe bizimye"
+  "email-domain-allowed-to-invite": "Indangarubuga ya imeyili yemerewe gutumira abantu igihe kwiyandikisha ubwawe bizimye",
+  "self-registration": "Kwiyandikisha wewe nyene",
+  "login-allow": "Kwinjira: Emera"
 }

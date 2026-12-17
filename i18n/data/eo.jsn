@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Litecoin-pago",
   "billing-field-crypto-address": "Monujo-adreso",
   "billing-title": "Buĝeto kaj fakturado",
-  "email-domain-allowed-to-invite": "Retpoŝta domajno rajtigita inviti homojn, kiam memregistriĝo estas malŝaltita"
+  "email-domain-allowed-to-invite": "Retpoŝta domajno rajtigita inviti homojn, kiam memregistriĝo estas malŝaltita",
+  "self-registration": "Memregistriĝo",
+  "login-allow": "Ensaluto: permesi"
 }

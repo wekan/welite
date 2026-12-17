@@ -3445,5 +3445,7 @@
   "billing-method-litecoin": "Yoɓgol Litecoin",
   "billing-field-crypto-address": "Ñiiɓirde portemone",
   "billing-title": "Ñamlannde e njoɓdi",
-  "email-domain-allowed-to-invite": "Domen iimeel yamiraaɗo noddude yimɓe, so binnditagol hoore mum dartinaama"
+  "email-domain-allowed-to-invite": "Domen iimeel yamiraaɗo noddude yimɓe, so binnditagol hoore mum dartinaama",
+  "self-registration": "Binnditagol hoore mum",
+  "login-allow": "Ceŋagol: Yamir"
 }
