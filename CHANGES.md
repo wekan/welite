@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card and swimlane History shows current sprint and release names from the same board, including past sprints and multiple releases in assignment order. Missing records fall back to their saved IDs. [Change](https://github.com/wekan/welite/commit/db1a55523f6f8c4a2387dc77d04892471c5f3d2d). [UI tests](https://github.com/wekan/weddy/commit/3436b104a7f28efc6e8b0fa03028add0abe676b5).
+
 - Scrum History shows usernames for active board members when the Product Owner, Scrum Master or developers change. After a member leaves, the summary falls back to the recorded account ID. [Change](https://github.com/wekan/welite/commit/ed7c98580168991a6d716bba59a8d456bd378462). [UI tests](https://github.com/wekan/weddy/commit/9fa342fce03ea3a99763958819587cd02a171577).
 
 - Preview SGI raster attachments on cards and in Excel exports. Both uncompressed and run-length encoded images retain transparency. Damaged scanline offsets suppress the preview while leaving the original available for download. [Change](https://github.com/wekan/welite/commit/57e1bff4e1c259cb738c63bc80070ce8adfb1be9). [UI tests](https://github.com/wekan/weddy/commit/b258ed1e19f9576fdc5d0e283ea36d578b51e84d).
