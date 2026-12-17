@@ -18961,6 +18961,118 @@ begin
     Config.Get('token',''),Config.Get('username',''),True,Config);
 end;
 
+// Validate the full board grant before preparing any invitation. Recheck
+// under the write lock so a concurrent membership change cannot grant access.
+function QueueInvitations(Db:TWLDb; Words:TWLTranslator; const Actor:string; Args:TJSONData):string;
+var Emails,Boards:TJSONArray; Raw,Settings,Roles,Codes,Guard,Sql,Domain,Role,Address,Code,Id,CustomRoles,BoardTable,
+    Previous,Root,Inviter,Body,Subject,Lookup,RecipientGuard:string;
+    Stamp:Int64; Rows:TWLRows; I,J:Integer; Doc,Job:TJSONObject; Seen:TStringList;
+  function Expand(Text:string):string;
+  begin
+    Text:=StringReplace(Text,'__url__',Root+'/sign-up',[rfReplaceAll]);
+    Text:=StringReplace(Text,'__user__',Copy(Address,1,Pos('@',Address)-1),[rfReplaceAll]);
+    Text:=StringReplace(Text,'__email__',Address,[rfReplaceAll]);
+    Text:=StringReplace(Text,'__inviter__',Inviter,[rfReplaceAll]);
+    Result:=StringReplace(Text,'__icode__',Code,[rfReplaceAll]);
+  end;
+begin
+  Result:='Match.Error';
+  if not (Args is TJSONArray) or (Args.Count<>2) or not (Args.Items[0] is TJSONArray) or
+    not (Args.Items[1] is TJSONArray) then Exit;
+  Emails:=TJSONArray(Args.Items[0]); Boards:=TJSONArray(Args.Items[1]);
+  for I:=0 to 1 do
+  begin
+    if Args.Items[I].Count>1000 then Exit;
+    for J:=0 to Args.Items[I].Count-1 do
+      if not (Args.Items[I].Items[J] is TJSONString) then Exit;
+  end;
+  Result:='not-allowed';
+  if not IsShared(Db) or not EnsureSharedCollection(Db,'inviteToBoardRolesSettings') or
+    not CollectionTable(Db,'inviteToBoardRolesSettings',Raw,Roles) or
+    not CollectionTable(Db,'settings',Raw,Settings) then Exit;
+  if not EnsureSharedCollection(Db,'customBoardRoles') or
+    not CollectionTable(Db,'customBoardRoles',Raw,CustomRoles) or
+    not CollectionTable(Db,'boards',Raw,BoardTable) then Exit;
+  Domain:='lower(trim(json_extract(s._ferretdb_sjson,''$.mailDomainName'')))';
+  Domain:='CASE WHEN substr('+Domain+',1,1)=''@'' THEN '+Domain+' ELSE ''@''||'+Domain+' END';
+  Role:='CASE WHEN m.isAdmin=1 THEN ''board-admin'' WHEN m.isNormalAssignedOnly=1 THEN ''normal-assigned-only'' '+
+    'WHEN m.isNoComments=1 THEN ''no-comments'' WHEN m.isCommentOnly=1 THEN ''comment-only'' '+
+    'WHEN m.isCommentAssignedOnly=1 THEN ''comment-assigned-only'' WHEN m.isWorker=1 THEN ''worker'' '+
+    'WHEN m.isReadOnly=1 THEN ''read-only'' WHEN m.isReadAssignedOnly=1 THEN ''read-assigned-only'' ELSE ''normal'' END';
+  Guard:='SELECT u.username FROM users u WHERE u.id='+QuotedStr(Actor)+' AND coalesce(u.loginDisabled,0)=0 '+
+    'AND (u.isAdmin=1 OR EXISTS(SELECT 1 FROM '+Settings+' s JOIN user_emails e ON e.userId=u.id '+
+    'WHERE json_type(s._ferretdb_sjson,''$.disableRegistration'')=''true'' AND e.verified=1 '+
+    'AND json_type(s._ferretdb_sjson,''$.allowDomainInvitations'')=''true'' AND length('+Domain+')>1 '+
+    'AND substr(lower(e.address),-length('+Domain+'))='+Domain+')) '+
+    'AND NOT EXISTS(SELECT 1 FROM json_each('+QuotedStr(Boards.AsJSON)+') requested WHERE NOT EXISTS('+
+    'SELECT 1 FROM boards b WHERE b.id=requested.value AND (u.isAdmin=1 OR EXISTS('+
+    'SELECT 1 FROM board_members m JOIN '+BoardTable+' raw ON json_extract(raw._ferretdb_sjson,''$._id'')=m.boardId '+
+    'JOIN json_each(raw._ferretdb_sjson,''$.members'') member ON json_extract(member.value,''$.userId'')=m.userId '+
+    'WHERE m.boardId=b.id AND m.userId=u.id AND m.isActive=1 AND json_type(member.value,''$.isActive'')=''true'' '+
+    'AND CASE WHEN m.isAdmin=0 AND length(json_extract(member.value,''$.customRoleId''))>0 THEN EXISTS('+
+    'SELECT 1 FROM '+CustomRoles+' cr WHERE json_extract(cr._ferretdb_sjson,''$._id'')=json_extract(member.value,''$.customRoleId'') '+
+    'AND json_type(cr._ferretdb_sjson,''$.capabilities.inviteToBoard'')=''true'') ELSE '+Role+
+    ' IN (SELECT value FROM json_each(coalesce((SELECT json_extract(_ferretdb_sjson,''$.allowedRoles'') FROM '+
+    Roles+' LIMIT 1),''["board-admin","normal"]''))) END))))';
+  Rows:=Db.Query(Guard+';');
+  if Length(Rows)<>1 then Exit;
+  Inviter:=Rows[0][0];
+  Result:='invitation-generated-fail';
+  if not EnsureSharedCollection(Db,'invitation_codes') or not CollectionTable(Db,'invitation_codes',Raw,Codes) then Exit;
+  Root:=ExcludeTrailingPathDelimiter(GetEnvironmentVariable('ROOT_URL'));
+  Stamp:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+  Seen:=TStringList.Create;
+  try
+    Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN NOT EXISTS('+Guard+') THEN json(''Grant changed'') END; ';
+    for I:=0 to Emails.Count-1 do
+    begin
+      Address:=LowerCase(Trim(Emails.Strings[I]));
+      if (Length(Address)>254) or (Pos('@',Address)<2) or (Pos('@',Address)<>RPos('@',Address)) or
+        (Pos('.',Copy(Address,Pos('@',Address)+2,MaxInt))=0) or (RightStr(Address,1)='.') then Continue;
+      for J:=1 to Length(Address) do
+        if not (Address[J] in ['a'..'z','0'..'9','@','.','-','_','+','%']) then begin Address:=''; Break; end;
+      if (Address='') or (Seen.IndexOf(Address)>=0) then Continue;
+      Seen.Add(Address);
+      RecipientGuard:='SELECT 1 FROM user_emails WHERE lower(address)='+QuotedStr(Address);
+      if Length(Db.Query(RecipientGuard+';'))<>0 then Exit('user-exist');
+      Lookup:='SELECT json(_ferretdb_sjson) FROM '+Codes+' WHERE lower(json_extract(_ferretdb_sjson,''$.email''))='+QuotedStr(Address);
+      Rows:=Db.Query(Lookup+';');
+      if Length(Rows)>1 then Exit;
+      Previous:='NULL';
+      Code:=Copy(NewAuthToken,1,32);
+      Id:=Copy(NewAuthToken,1,17);
+      if Length(Rows)=1 then
+      begin
+        Previous:=QuotedStr(Rows[0][0]);
+        Doc:=TJSONObject(GetJSON(Rows[0][0]));
+        try Id:=Doc.Get('_id',''); finally Doc.Free; end;
+        if Id='' then Exit;
+      end;
+      Sql:=Sql+'SELECT CASE WHEN EXISTS('+RecipientGuard+') OR ('+Lookup+') IS NOT '+Previous+
+        ' THEN json(''Recipient changed'') END; ';
+      Doc:=TJSONObject.Create(['code',Code,'email',Address,'authorId',Actor,'valid',True,'createdAt',Stamp]);
+      try
+        Doc.Add('boardsToBeInvited',Boards.Clone);
+        if Length(Rows)=0 then
+        begin
+          Doc.Add('_id',Id);
+          Sql:=Sql+InsertDocSql(Db,'invitation_codes',Doc,'{"createdAt":"date"}');
+        end
+        else Sql:=Sql+UpdateDocSql(Db,'invitation_codes',Id,Doc,'{"createdAt":"date"}');
+      finally Doc.Free; end;
+      Subject:=Expand(Words.Text('email-invite-register-subject','__inviter__ sent you an invitation'));
+      Body:=Expand(Words.Text('email-invite-register-text','__url__ __icode__'));
+      if (Pos(#10,Subject)>0) or (Pos(#13,Subject)>0) then Exit;
+      Job:=TJSONObject.Create(['_id',Copy(NewAuthToken,1,17),'to',Address,'subject',Subject,'text',Body,
+        'state','pending','attempts',0,'nextAttemptAt',Stamp]);
+      try Sql:=Sql+InsertDocSql(Db,'ruleEmailJobs',Job,'{"nextAttemptAt":"date"}');
+      finally Job.Free; end;
+    end;
+    if not Db.Exec(Sql+'COMMIT;') then begin Db.Exec('ROLLBACK;');Exit;end;
+    Result:='';
+  finally Seen.Free;end;
+end;
+
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc,CheckpointReply: TJSONObject;
     CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql,RepositoryAnswer,RepositoryIssue:string;
@@ -20600,6 +20712,20 @@ begin
     if Code <> 200 then
     begin SendJsonAnswer(Response, Code, '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Error) + '"}'); Exit; end;
     SendJsonAnswer(Response, 200, '{"result":null}');
+    Exit;
+  end;
+  if Name='sendInvitation' then
+  begin
+    Args:=nil;
+    RulesWords:=TWLTranslator.Create(ViewerLanguage(T.Db,S,Request));
+    try
+      try
+        Args:=GetJSON(Request.Content);
+        Error:=QueueInvitations(T.Db,RulesWords,S.UserId,Args);
+      except Error:='invitation-generated-fail'; end;
+      if Error='' then SendJsonAnswer(Response,200,'{"result":0}')
+      else SendJsonAnswer(Response,IfThen(Error='not-allowed',403,400),'{"error":"'+Error+'"}');
+    finally Args.Free;RulesWords.Free;end;
     Exit;
   end;
   if (Name = 'acceptInvite') or (Name = 'quitBoard') then
