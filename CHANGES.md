@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields now match large finite repeats of a bounded character run with positive minimum width without a trailing delimiter or anchor. Global replacements respect greedy and lazy choices at both levels, preserve short tails and advance past empty matches. [Change](https://github.com/wekan/welite/commit/25b8b182d63372309de1411cd8526e2441c6742f). [Tests](https://github.com/wekan/weddy/commit/60b5f47dc87bb1aa43788a1de877524e9718abc1).
+
 - String Template fields can search for and globally replace large finite repeats of a bounded character run with positive minimum width ending at a distinct punctuation delimiter or end anchor. Matches preserve surrounding text and skip impossible counts. [Change](https://github.com/wekan/welite/commit/09d3747767e82fe2b5a8f362dbd7d04e486af82c). [Tests](https://github.com/wekan/weddy/commit/f16dfc1e7a75945f4e5bc1c50d3ad76d625c37da).
 
 - String Template fields now retain the final greedy or lazy capture in large finite repeats of a single bounded character run with positive minimum width. Both ends must be anchored, with optional trailing literal punctuation. [Change](https://github.com/wekan/welite/commit/6cf4d6089c1b4acecb5b7dfa1a7b32f157955274). [Tests](https://github.com/wekan/weddy/commit/5bf0dccea8bfe1f521d615cc275bb7593bd22e1c).
