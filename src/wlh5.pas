@@ -7100,6 +7100,7 @@ begin
        ArchiveCards or IssueDetails or SyncComments or SyncLabels or (Username<>'') then Exit(400);
     Project:=Trim(Target);
     SyncState:=True;
+    if (Provider='mstodo') and Assigned(Config) then SyncLabels:=GithubFieldSelected(Config,'labels');
     if (Provider='todoistapi') and Assigned(Config) then SyncComments:=GithubFieldSelected(Config,'comments');
   end
   else if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
@@ -7184,6 +7185,7 @@ begin
       if SyncDescription then Source.Arrays['fields'].Add('description');
       if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo','googlekeep']) and Assigned(Config) then
       begin
+        if SyncLabels then Source.Arrays['fields'].Add('labels');
         if SyncComments then Source.Arrays['fields'].Add('comments');
         if GithubFieldSelected(Config,'subtasks') then Source.Arrays['fields'].Add('subtasks');
         if GithubFieldSelected(Config,'startDate') then Source.Arrays['fields'].Add('startDate');
@@ -19014,7 +19016,7 @@ begin
               'description': HasDescription:=True;
               'startDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi','mstodo']) then Exit;
               'dueDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi','googletasks','mstodo']) then Exit;
-              'reminderDate': if Config.Get('type','')<>'mstodo' then Exit;
+              'labels','reminderDate': if Config.Get('type','')<>'mstodo' then Exit;
               'dueComplete': if Config.Get('type','')<>'ticktickapi' then Exit;
               'subtasks': if not MatchStr(Config.Get('type',''),['asana','todoistapi','googletasks']) then Exit;
               'asanaPeople': if Config.Get('type','')='asana' then People:=True else Exit;
