@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History distinguishes incomplete edits from additions and removals for checklist assignments, checklist moves, item moves, card covers and board backgrounds. It skips unrelated snapshot fields when looking up names. [Change](https://github.com/wekan/welite/commit/8eae2ddbb28adc140cf7af96c36b131502cecc32). [UI tests](https://github.com/wekan/weddy/commit/45b4fbee3244729d1fbf1d7d10ce228dceffa90e).
+
 - History shows the known date alone for incomplete edits. Explicit additions, removals and cleared values still show the direction of change for card dates, checklist deadlines, voting deadlines and deletion timestamps. [Change](https://github.com/wekan/welite/commit/c44e428644764a685a842f8518568ce832872fa5). [UI tests](https://github.com/wekan/weddy/commit/83161569f3abc6105712f2ef50672aae7d4d99e9).
 
 - History shows when a card, list, swimlane, checklist or checklist item title or an attachment name was added or cleared. Edits with only one snapshot show the known value alone. [Change](https://github.com/wekan/welite/commit/12000e5ede23de60974640f268f863313422b8d7). [UI tests](https://github.com/wekan/weddy/commit/00ae553fec1318c80f305cb9f9038b77d5ee4f58).
