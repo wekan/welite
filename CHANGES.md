@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop owners can configure a Finnish bank account separately from SEPA. Euro receipts show a Code 128 barcode and its 54 digits for Finnish or RF references. Orders without a due date use six zeros for the date. [Change](https://github.com/wekan/welite/commit/e25f1f02d250248c2e0328129538eba26739facb). [Shared tests](https://github.com/wekan/weddy/commit/47c88141aa4571ff7ae2e3703b84883cbf8548ce).
+
 - Shop owners can set a Pix key, account holder and town. BRL receipts show a Pix QR code with the order amount and transaction identifier. Tests check the reference checksum and decode a receipt with accented names. [Change](https://github.com/wekan/welite/commit/63f96084ce851e31c10257681c89479ed0375df7). [Shared tests](https://github.com/wekan/weddy/commit/ab0bac91aff68e89caeff5d67b451450fdd469cf).
 
 - Shop owners can configure a UPI address and account holder. INR receipts include a payment link and QR code with the order total and reference. [Change](https://github.com/wekan/welite/commit/f5b9632525bbdb65f6237b7a4e83d51f809bc1d2). [Shared tests](https://github.com/wekan/weddy/commit/66824f64102f492aa56c3bec17b742fbc2e06d70).
