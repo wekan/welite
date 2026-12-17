@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Undo and redo preserve newer titles and colors on cards, lists and swimlanes, and newer card descriptions. Retry the same change once the expected value is back. [Change](https://github.com/wekan/welite/commit/35b99bb034d32c556f0168856ed8073f3752cd10). [UI tests](https://github.com/wekan/weddy/commit/36018430df95c02fd5dc7471fcb1dff6c13ae9e7).
+
 - Custom field undo and redo leave newer card values intact, including edits to another field on the card. Retry the same History change once the values match again. [Change](https://github.com/wekan/welite/commit/79fecb6c0fb2e26543875c8a8341f46d7f0b0663). [UI tests](https://github.com/wekan/weddy/commit/d6196c480120c96fd63845c4e8ebe131073c017f).
 
 - Card History names changed custom fields and shows their previous and new values. Scrum settings History uses weekday names and shows the estimate field name, falling back to its ID when the field is unavailable on the board. [Change](https://github.com/wekan/welite/commit/e454c101c09f5050b1cf532969408ab942363de2). [UI tests](https://github.com/wekan/weddy/commit/ec057d7d3a04428f6049ff26e0c4b4d724c35763).
