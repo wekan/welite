@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Բելգիական կառուցվածքային հաղորդագրություն",
   "billing-reference-no": "Նորվեգական KID համար",
   "billing-reference-se": "Շվեդական OCR հղում",
-  "billing-reference-none": "Վճարման հղում չկա"
+  "billing-reference-none": "Վճարման հղում չկա",
+  "shop-open": "Խանութը բաց է",
+  "shop-closed": "Խանութը փակ է։",
+  "shop-intro": "Ներածություն",
+  "shop-price-field": "Գին (պատվերով դաշտ)",
+  "shop-stock-field": "Պաշար (պատվերով դաշտ)",
+  "shop-sku-field": "Ապրանքի կոդ (պատվերով դաշտ)",
+  "shop-not-chosen": "Ընտրված չէ",
+  "shop-sold-out": "Սպառված է",
+  "shop-empty": "Դեռ ապրանքներ չկան։ Վաճառվող ցուցակում գին ունեցող քարտը ապրանք է։",
+  "billing-currency": "Արժույթ",
+  "shop-continue": "Շարունակել գնումները",
+  "shop-sale-lists": "Վաճառվող ցուցակներ (ոչինչ նշված չէ՝ բոլոր ցուցակները, բացի Պատվերների ցուցակից)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicación estructurada belga",
   "billing-reference-no": "Numero KID noruego",
   "billing-reference-se": "Referencia OCR sueca",
-  "billing-reference-none": "Sin referencia de pago"
+  "billing-reference-none": "Sin referencia de pago",
+  "shop-open": "A botiga ye ubierta",
+  "shop-closed": "A botiga ye zarrada.",
+  "shop-intro": "Introducción",
+  "shop-price-field": "Precio (campo personalizau)",
+  "shop-stock-field": "Existencias (campo personalizau)",
+  "shop-sku-field": "Codigo de producto (campo personalizau)",
+  "shop-not-chosen": "No trigau",
+  "shop-sold-out": "Esgotau",
+  "shop-empty": "Encara no i hai productos. Una tarcheta con un precio en una lista en venta ye un producto.",
+  "billing-currency": "Moneda",
+  "shop-continue": "Continar comprando",
+  "shop-sale-lists": "Listas en venta (garra marcada: todas as listas fueras d'a lista de Comandas)"
 }

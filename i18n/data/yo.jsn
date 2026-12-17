@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Ìbánisọ̀rọ̀ elétò ti Bẹ́ljíọ́mù",
   "billing-reference-no": "Nọmba KID ti Nọ́wè",
   "billing-reference-se": "Ìtọ́kasí OCR ti Swídìn",
-  "billing-reference-none": "Kò sí ìtọ́kasí ìsanwó"
+  "billing-reference-none": "Kò sí ìtọ́kasí ìsanwó",
+  "shop-open": "Ṣọ́ọ̀bù ti ṣí",
+  "shop-closed": "Ṣọ́ọ̀bù ti tì.",
+  "shop-intro": "Ìfihàn",
+  "shop-price-field": "Iye owó (aṣa aaye)",
+  "shop-stock-field": "Ọjà tó wà nílẹ̀ (aṣa aaye)",
+  "shop-sku-field": "Kóòdù ọjà (aṣa aaye)",
+  "shop-not-chosen": "A kò yàn án",
+  "shop-sold-out": "Ó ti tán",
+  "shop-empty": "Kò tíì sí ọjà. Kaadi tó ní iye owó nínú àkójọ tí wọ́n ń tà jẹ́ ọjà.",
+  "billing-currency": "Irú owó",
+  "shop-continue": "Tẹ̀síwájú láti rajà",
+  "shop-sale-lists": "Àwọn àkójọ tí wọ́n ń tà (kò sí èyí tí a yàn: gbogbo àkójọ àyàfi àkójọ Àwọn Àṣẹ)"
 }

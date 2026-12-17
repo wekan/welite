@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Umlayeto lohlelekile waseBelgium",
   "billing-reference-no": "Inombolo ye-KID yaseNorway",
   "billing-reference-se": "Inkhomba ye-OCR yaseSweden",
-  "billing-reference-none": "Ayikho inkhomba yekukhokha"
+  "billing-reference-none": "Ayikho inkhomba yekukhokha",
+  "shop-open": "Sitolo sivuliwe",
+  "shop-closed": "Sitolo sivaliwe.",
+  "shop-intro": "Sandulelo",
+  "shop-price-field": "Intsengo (sikhala sakho)",
+  "shop-stock-field": "Sitoko (sikhala sakho)",
+  "shop-sku-field": "Ikhodi yentfo letsengiswako (sikhala sakho)",
+  "shop-not-chosen": "Akukhetsiwe",
+  "shop-sold-out": "Kuphelile",
+  "shop-empty": "Kute tintfo letitsengiswako okwamanje. Likhadi lelinentsengo eluhlwini lolutsengiswako yintfo letsengiswako.",
+  "billing-currency": "Luhlobo lwemali",
+  "shop-continue": "Chubeka utsenga",
+  "shop-sale-lists": "Tinhla letitsengiswako (kute lokhetsiwe: tinhla tonkhe ngaphandle kwalohla lwema-Oda)"
 }

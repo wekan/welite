@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Kemenadenn frammet Belgia",
   "billing-reference-no": "Niverenn KID Norvegia",
   "billing-reference-se": "Daveenn OCR Sveden",
-  "billing-reference-none": "Daveenn baeañ ebet"
+  "billing-reference-none": "Daveenn baeañ ebet",
+  "shop-open": "Digor eo ar stal",
+  "shop-closed": "Serret eo ar stal.",
+  "shop-intro": "Digoradur",
+  "shop-price-field": "Priz (maezienn bersonelaet)",
+  "shop-stock-field": "Stok (maezienn bersonelaet)",
+  "shop-sku-field": "Kod ar produ (maezienn bersonelaet)",
+  "shop-not-chosen": "N'eo ket dibabet",
+  "shop-sold-out": "Gwerzhet holl",
+  "shop-empty": "Produ ebet c'hoazh. Ur gartenn gant ur priz en ur roll da werzhañ zo ur produ.",
+  "billing-currency": "Moneiz",
+  "shop-continue": "Kenderc'hel da brenañ",
+  "shop-sale-lists": "Rolloù da werzhañ (netra merket: an holl rolloù nemet ar roll Urzhiadennoù)"
 }

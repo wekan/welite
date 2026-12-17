@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgia struktuvrralaš dieđáhus",
   "billing-reference-no": "Norgga KID-nummir",
   "billing-reference-se": "Ruoŧa OCR-čujuhus",
-  "billing-reference-none": "Ii máksočujuhus"
+  "billing-reference-none": "Ii máksočujuhus",
+  "shop-open": "Gávpi lea rabas",
+  "shop-closed": "Gávpi lea giddejuvvon.",
+  "shop-intro": "Álggahus",
+  "shop-price-field": "Haddi (iežat gieddi)",
+  "shop-stock-field": "Vurká (iežat gieddi)",
+  "shop-sku-field": "Buvttakoda (iežat gieddi)",
+  "shop-not-chosen": "Ii válljejuvvon",
+  "shop-sold-out": "Vuvdon nohkan",
+  "shop-empty": "Ii leat vel buktagat. Goarta mas lea haddi vuovdinlisttus lea buvtta.",
+  "billing-currency": "Valuhtta",
+  "shop-continue": "Joatkke oastima",
+  "shop-sale-lists": "Vuovdinlisttut (ii oktage merkejuvvon: buot listtut earret Diŋgojumit-listtu)"
 }

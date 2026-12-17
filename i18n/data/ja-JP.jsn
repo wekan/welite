@@ -3377,5 +3377,17 @@
   "billing-reference-be": "ベルギーの構造化通信",
   "billing-reference-no": "ノルウェーの KID 番号",
   "billing-reference-se": "スウェーデンの OCR 参照番号",
-  "billing-reference-none": "支払参照番号なし"
+  "billing-reference-none": "支払参照番号なし",
+  "shop-open": "ショップは営業中です",
+  "shop-closed": "ショップは閉店しています。",
+  "shop-intro": "紹介",
+  "shop-price-field": "価格（カスタムフィールド）",
+  "shop-stock-field": "在庫（カスタムフィールド）",
+  "shop-sku-field": "商品コード（カスタムフィールド）",
+  "shop-not-chosen": "未選択",
+  "shop-sold-out": "売り切れ",
+  "shop-empty": "まだ商品がありません。販売中のリストにある価格付きのカードが商品になります。",
+  "billing-currency": "通貨",
+  "shop-continue": "買い物を続ける",
+  "shop-sale-lists": "販売中のリスト（未選択時: 注文リスト以外のすべてのリスト）"
 }

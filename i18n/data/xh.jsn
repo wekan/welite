@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Unxibelelwano olucwangcisiweyo lwaseBelgium",
   "billing-reference-no": "Inombolo ye-KID yaseNorway",
   "billing-reference-se": "Isalathiso se-OCR saseSweden",
-  "billing-reference-none": "Akukho salathiso sentlawulo"
+  "billing-reference-none": "Akukho salathiso sentlawulo",
+  "shop-open": "Ivenkile ivuliwe",
+  "shop-closed": "Ivenkile ivaliwe.",
+  "shop-intro": "Intshayelelo",
+  "shop-price-field": "Ixabiso (umhlaba olungiselelweyo)",
+  "shop-stock-field": "Isitokhwe (umhlaba olungiselelweyo)",
+  "shop-sku-field": "Ikhowudi yemveliso (umhlaba olungiselelweyo)",
+  "shop-not-chosen": "Akukhethwanga",
+  "shop-sold-out": "Ziphelile",
+  "shop-empty": "Akukabikho mveliso. Ikhadi elinexabiso kuluhlu oluthengiswayo yimveliso.",
+  "billing-currency": "Uhlobo lwemali",
+  "shop-continue": "Qhubeka uthenga",
+  "shop-sale-lists": "Uluhlu oluthengiswayo (akukho nanye ikhethiweyo: lonke uluhlu ngaphandle koluhlu lwee-Odolo)"
 }

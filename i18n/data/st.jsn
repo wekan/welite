@@ -3400,5 +3400,17 @@
   "billing-reference-be": "Puisano e hlophisitsweng ya Belgium",
   "billing-reference-no": "Nomoro ya KID ya Norway",
   "billing-reference-se": "Tshupiso ya OCR ya Sweden",
-  "billing-reference-none": "Ha ho tshupiso ya tefo"
+  "billing-reference-none": "Ha ho tshupiso ya tefo",
+  "shop-open": "Lebenkele le butswe",
+  "shop-closed": "Lebenkele le kwetswe.",
+  "shop-intro": "Selelekela",
+  "shop-price-field": "Theko (karolo e ikgethileng)",
+  "shop-stock-field": "Setoko (karolo e ikgethileng)",
+  "shop-sku-field": "Khoutu ya sehlahiswa (karolo e ikgethileng)",
+  "shop-not-chosen": "Ha e a kgethwa",
+  "shop-sold-out": "Di rekisitswe kaofela",
+  "shop-empty": "Ha ho dihlahiswa hajwale. Karete e nang le theko lenaneng le rekiswang ke sehlahiswa.",
+  "billing-currency": "Mofuta wa chelete",
+  "shop-continue": "Tswela pele ho reka",
+  "shop-sale-lists": "Manane a rekiswang (ha ho le leng le kgethilweng: manane wohle ntle le lenane la Diodara)"
 }

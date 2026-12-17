@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgium ᏗᎧᏃᏗ",
   "billing-reference-no": "Norway KID ᏗᏎᏍᏗ",
   "billing-reference-se": "Sweden OCR ᏗᎧᏃᏗ",
-  "billing-reference-none": "ᎠᎫᏴᏗ ᏗᎧᏃᏗ ᏂᎨᏒᎾ"
+  "billing-reference-none": "ᎠᎫᏴᏗ ᏗᎧᏃᏗ ᏂᎨᏒᎾ",
+  "shop-open": "ᎠᏩᏒᏗᏱ ᎠᏍᏚᎢᏛ",
+  "shop-closed": "ᎠᏩᏒᏗᏱ ᎠᏍᏚᏛ.",
+  "shop-intro": "ᎢᎬᏱᏱ ᎧᏃᎮᏛ",
+  "shop-price-field": "ᎠᎫᏴᏗ (ᎪᎱᏍᏗ ᏗᎦᏙᎬ)",
+  "shop-stock-field": "ᎢᎦᎢ ᎡᎯ (ᎪᎱᏍᏗ ᏗᎦᏙᎬ)",
+  "shop-sku-field": "ᎠᏩᏒᏗ ᏗᏎᏍᏗ (ᎪᎱᏍᏗ ᏗᎦᏙᎬ)",
+  "shop-not-chosen": "ᎥᏝ ᏳᏑᏰᏛ",
+  "shop-sold-out": "ᎤᎵᏍᏆᏛ",
+  "shop-empty": "ᎠᏏ ᎥᏝ ᎠᏩᏒᏗ ᏱᎩ. ᎪᏪᎵ ᎠᎫᏴᏗ ᎦᏚᎭ ᎠᏎᏊᎢ ᎠᏩᏒᏗ ᎦᏚᎭ ᎠᏩᏒᏗ ᎨᏎᏍᏗ.",
+  "billing-currency": "ᎠᏕᎳ ᏧᏓᎴᏅᏛ",
+  "shop-continue": "ᏥᏩᏒᏍᎨᏍᏗ ᎢᏨᏍᏗ",
+  "shop-sale-lists": "ᏗᎠᏎᏊᎢ ᎠᏩᏒᏗ (ᎥᏝ ᏳᏑᏰᏛ: ᏂᎦᏛ ᏗᎠᏎᏊᎢ ᎠᏔᏲᎯᏍᏗ ᎠᏎᏊᎢ ᏂᎨᏒᎾ)"
 }

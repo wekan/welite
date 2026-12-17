@@ -3377,5 +3377,17 @@
   "billing-reference-be": "الإشعار المهيكل البلجيكي",
   "billing-reference-no": "رقم KID النرويجي",
   "billing-reference-se": "مرجع OCR السويدي",
-  "billing-reference-none": "بلا مرجع خلاص"
+  "billing-reference-none": "بلا مرجع خلاص",
+  "shop-open": "الحانوت محلول",
+  "shop-closed": "الحانوت مسدود.",
+  "shop-intro": "تقديم",
+  "shop-price-field": "الثمن (حقل مخصص)",
+  "shop-stock-field": "السطوك (حقل مخصص)",
+  "shop-sku-field": "الكود ديال السلعة (حقل مخصص)",
+  "shop-not-chosen": "ما مختارش",
+  "shop-sold-out": "سالات",
+  "shop-empty": "ما كاين حتى سلعة دابا. البطاقة اللي فيها الثمن فقائمة للبيع هي سلعة.",
+  "billing-currency": "العملة",
+  "shop-continue": "كمّل التقضية",
+  "shop-sale-lists": "القائمات اللي للبيع (إلا ما تعلم والو: كاع القائمات من غير القائمة ديال الطلبيات)"
 }

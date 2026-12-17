@@ -3377,5 +3377,17 @@
   "billing-reference-be": "벨기에 구조화 통신문",
   "billing-reference-no": "노르웨이 KID 번호",
   "billing-reference-se": "스웨덴 OCR 참조 번호",
-  "billing-reference-none": "결제 참조 번호 없음"
+  "billing-reference-none": "결제 참조 번호 없음",
+  "shop-open": "쇼핑몰이 영업 중입니다",
+  "shop-closed": "쇼핑몰이 닫혀 있습니다.",
+  "shop-intro": "소개",
+  "shop-price-field": "가격 (사용자정의 항목)",
+  "shop-stock-field": "재고 (사용자정의 항목)",
+  "shop-sku-field": "상품 코드 (사용자정의 항목)",
+  "shop-not-chosen": "선택 안 함",
+  "shop-sold-out": "품절",
+  "shop-empty": "아직 상품이 없습니다. 판매 목록에 있는 가격이 있는 카드가 상품입니다.",
+  "billing-currency": "통화",
+  "shop-continue": "계속 쇼핑하기",
+  "shop-sale-lists": "판매 목록 (선택 없음: 주문 목록을 제외한 모든 목록)"
 }

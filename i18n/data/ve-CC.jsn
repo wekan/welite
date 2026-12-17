@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicasion strutturà belga",
   "billing-reference-no": "Nùmaro KID norvejexe",
   "billing-reference-se": "Riferimento OCR svedeze",
-  "billing-reference-none": "Gnente riferimento de pagamento"
+  "billing-reference-none": "Gnente riferimento de pagamento",
+  "shop-open": "Ła botega ła xe verta",
+  "shop-closed": "Ła botega ła xe sarà.",
+  "shop-intro": "Introdusion",
+  "shop-price-field": "Prezo (canpo personalizà)",
+  "shop-stock-field": "Magazin (canpo personalizà)",
+  "shop-sku-field": "Còdaze prodoto (canpo personalizà)",
+  "shop-not-chosen": "Mia sielto",
+  "shop-sold-out": "Esaurìo",
+  "shop-empty": "Gnancora prodoti. Na scheda co un prezo inte na lista in vendita ła xe un prodoto.",
+  "billing-currency": "Moneda",
+  "shop-continue": "Continua a far spesa",
+  "shop-sale-lists": "Liste in vendita (gnissuna segnà: tute łe liste fora che ła lista Ordini)"
 }

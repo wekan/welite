@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Ozi a haziri ahazi nke Belgium",
   "billing-reference-no": "Nọmba KID nke Norway",
   "billing-reference-se": "Ntụaka OCR nke Sweden",
-  "billing-reference-none": "Enweghị ntụaka ịkwụ ụgwọ"
+  "billing-reference-none": "Enweghị ntụaka ịkwụ ụgwọ",
+  "shop-open": "Ụlọ ahịa ahụ mepere emepe",
+  "shop-closed": "Ụlọ ahịa ahụ emechiela.",
+  "shop-intro": "Mmalite",
+  "shop-price-field": "Ọnụahịa (oghere ahaziri)",
+  "shop-stock-field": "Ngwaahịa dị (oghere ahaziri)",
+  "shop-sku-field": "Koodu ngwaahịa (oghere ahaziri)",
+  "shop-not-chosen": "Ahọrọghị",
+  "shop-sold-out": "Ere agwụla",
+  "shop-empty": "Enweghị ngwaahịa ka ugbu a. Kaadị nwere ọnụahịa na ndepụta a na-ere bụ ngwaahịa.",
+  "billing-currency": "Ego mba",
+  "shop-continue": "Gaa n'ihu na-azụ ahịa",
+  "shop-sale-lists": "Ndepụta a na-ere (ọ dịghị nke akara: ndepụta niile ma e wezụga ndepụta Ihe a tụrụ)"
 }

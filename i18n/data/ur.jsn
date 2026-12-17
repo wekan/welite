@@ -3377,5 +3377,17 @@
   "billing-reference-be": "بیلجیم کا منظم پیغام",
   "billing-reference-no": "ناروے کا KID نمبر",
   "billing-reference-se": "سویڈن کا OCR حوالہ",
-  "billing-reference-none": "کوئی ادائیگی حوالہ نہیں"
+  "billing-reference-none": "کوئی ادائیگی حوالہ نہیں",
+  "shop-open": "دکان کھلی ہے",
+  "shop-closed": "دکان بند ہے۔",
+  "shop-intro": "تعارف",
+  "shop-price-field": "قیمت (حسب ضرورت خانہ)",
+  "shop-stock-field": "اسٹاک (حسب ضرورت خانہ)",
+  "shop-sku-field": "پروڈکٹ کوڈ (حسب ضرورت خانہ)",
+  "shop-not-chosen": "منتخب نہیں",
+  "shop-sold-out": "فروخت ہو چکا",
+  "shop-empty": "ابھی کوئی پروڈکٹ نہیں۔ فروخت کی فہرست میں قیمت والا کارڈ ایک پروڈکٹ ہے۔",
+  "billing-currency": "کرنسی",
+  "shop-continue": "خریداری جاری رکھیں",
+  "shop-sale-lists": "فروخت کے لیے فہرستیں (کوئی نشان زد نہ ہو تو: آرڈرز کی فہرست کے سوا ہر فہرست)"
 }

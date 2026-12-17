@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Bɛliziki sɛbɛn labɛnnen",
   "billing-reference-no": "Nɔriwɛzi KID nimɔrɔ",
   "billing-reference-se": "Suwedi OCR taamasiyɛn",
-  "billing-reference-none": "Sarali taamasiyɛn tɛ"
+  "billing-reference-none": "Sarali taamasiyɛn tɛ",
+  "shop-open": "Butiki dalen don",
+  "shop-closed": "Butiki datugulen don.",
+  "shop-intro": "Daminɛ",
+  "shop-price-field": "Sɔngɔ (i yɛrɛ ka fɔrɔ)",
+  "shop-stock-field": "Marafɛnw (i yɛrɛ ka fɔrɔ)",
+  "shop-sku-field": "Feerenfɛn kode (i yɛrɛ ka fɔrɔ)",
+  "shop-not-chosen": "Ma sugandi",
+  "shop-sold-out": "A bɛɛ feerela",
+  "shop-empty": "Feerenfɛn foyi tɛ yen fɔlɔ. Karti min sɔngɔ bɛ a kan sɛbɛn feerelen kɔnɔ, o ye feerenfɛn ye.",
+  "billing-currency": "Wari suguya",
+  "shop-continue": "Fɛn san ka taa a fɛ",
+  "shop-sale-lists": "Sɛbɛn minnu bɛ feere la (foyi ma sugandi: sɛbɛnw bɛɛ ni Kòmandiw sɛbɛn tɛ)"
 }

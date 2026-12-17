@@ -3377,5 +3377,17 @@
   "billing-reference-be": "বেলজিয়ামৰ গঠিত বাৰ্তা",
   "billing-reference-no": "নৰৱেৰ KID নম্বৰ",
   "billing-reference-se": "ছুইডেনৰ OCR প্ৰসংগ",
-  "billing-reference-none": "কোনো পৰিশোধ প্ৰসংগ নাই"
+  "billing-reference-none": "কোনো পৰিশোধ প্ৰসংগ নাই",
+  "shop-open": "দোকান খোলা আছে",
+  "shop-closed": "দোকান বন্ধ।",
+  "shop-intro": "পৰিচয়",
+  "shop-price-field": "দাম (নিজা ক্ষেত্ৰ)",
+  "shop-stock-field": "মজুত (নিজা ক্ষেত্ৰ)",
+  "shop-sku-field": "সামগ্ৰীৰ ক'ড (নিজা ক্ষেত্ৰ)",
+  "shop-not-chosen": "বছা হোৱা নাই",
+  "shop-sold-out": "বিক্ৰী শেষ",
+  "shop-empty": "এতিয়ালৈকে কোনো সামগ্ৰী নাই। বিক্ৰীৰ তালিকাত দাম থকা কাৰ্ড এখন সামগ্ৰী।",
+  "billing-currency": "মুদ্ৰা",
+  "shop-continue": "বজাৰ কৰি থাকক",
+  "shop-sale-lists": "বিক্ৰীৰ বাবে তালিকা (একো চিহ্নিত নহ'লে: অৰ্ডাৰ তালিকাৰ বাহিৰে সকলো তালিকা)"
 }

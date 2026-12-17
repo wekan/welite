@@ -3364,5 +3364,17 @@
   "billing-reference-be": "బెల్జియం నిర్మాణాత్మక సందేశం",
   "billing-reference-no": "నార్వే KID సంఖ్య",
   "billing-reference-se": "స్వీడన్ OCR సూచన",
-  "billing-reference-none": "చెల్లింపు సూచన లేదు"
+  "billing-reference-none": "చెల్లింపు సూచన లేదు",
+  "shop-open": "దుకాణం తెరిచి ఉంది",
+  "shop-closed": "దుకాణం మూసివేయబడింది.",
+  "shop-intro": "పరిచయం",
+  "shop-price-field": "ధర (కస్టమ్ ఫీల్డ్)",
+  "shop-stock-field": "నిల్వ (కస్టమ్ ఫీల్డ్)",
+  "shop-sku-field": "ఉత్పత్తి కోడ్ (కస్టమ్ ఫీల్డ్)",
+  "shop-not-chosen": "ఎంచుకోలేదు",
+  "shop-sold-out": "అమ్ముడైపోయింది",
+  "shop-empty": "ఇంకా ఉత్పత్తులు లేవు. అమ్మకానికి ఉన్న జాబితాలో ధర ఉన్న కార్డ్ ఒక ఉత్పత్తి.",
+  "billing-currency": "కరెన్సీ",
+  "shop-continue": "కొనుగోలు కొనసాగించు",
+  "shop-sale-lists": "అమ్మకానికి ఉన్న జాబితాలు (ఏదీ ఎంచుకోకపోతే: ఆర్డర్‌ల జాబితా తప్ప అన్ని జాబితాలు)"
 }

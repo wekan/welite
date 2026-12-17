@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Umlayezo ohlelekileyo waseBelgium",
   "billing-reference-no": "Inombolo ye-KID yaseNorway",
   "billing-reference-se": "Ireferensi ye-OCR yaseSweden",
-  "billing-reference-none": "Ayikho ireferensi yokubhadala"
+  "billing-reference-none": "Ayikho ireferensi yokubhadala",
+  "shop-open": "Isitolo sivuliwe",
+  "shop-closed": "Isitolo sivaliwe.",
+  "shop-intro": "Isingeniso",
+  "shop-price-field": "Intengo (isikhala sakho)",
+  "shop-stock-field": "Isitokho (isikhala sakho)",
+  "shop-sku-field": "Ikhodi yomkhiqizo (isikhala sakho)",
+  "shop-not-chosen": "Akukhethwanga",
+  "shop-sold-out": "Kuthengiswe kwaphela",
+  "shop-empty": "Akukabi lemikhiqizo. Ikhadi elinentengo ohlwini oluthengiswayo ngumkhiqizo.",
+  "billing-currency": "Imali",
+  "shop-continue": "Qhubeka uthenga",
+  "shop-sale-lists": "Izinhlu ezithengiswayo (kungakhethwanga lutho: lonke uhlu ngaphandle kohlu lwama-Oda)"
 }

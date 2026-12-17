@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Komunikasi terstruktur Belgia",
   "billing-reference-no": "Nomer KID Norwegia",
   "billing-reference-se": "Referensi OCR Swedia",
-  "billing-reference-none": "Ora ana referensi pambayaran"
+  "billing-reference-none": "Ora ana referensi pambayaran",
+  "shop-open": "Tokone bukak",
+  "shop-closed": "Tokone tutup.",
+  "shop-intro": "Pambuka",
+  "shop-price-field": "Rega (kolom khusus)",
+  "shop-stock-field": "Stok (kolom khusus)",
+  "shop-sku-field": "Kode produk (kolom khusus)",
+  "shop-not-chosen": "Durung dipilih",
+  "shop-sold-out": "Entek",
+  "shop-empty": "Durung ana produk. Kertu sing ana regane ing dhaptar sing didol yaiku produk.",
+  "billing-currency": "Mata uang",
+  "shop-continue": "Terusake blanja",
+  "shop-sale-lists": "Dhaptar sing didol (ora ana sing dicenthang: kabeh dhaptar kajaba dhaptar Pesenan)"
 }

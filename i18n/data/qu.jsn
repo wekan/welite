@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgica siqisqa willay",
   "billing-reference-no": "Noruega KID yupay",
   "billing-reference-se": "Suecia OCR rikuchiy",
-  "billing-reference-none": "Mana pagana rikuchiy"
+  "billing-reference-none": "Mana pagana rikuchiy",
+  "shop-open": "Qhatuqa kichasqam",
+  "shop-closed": "Qhatuqa wichqasqam.",
+  "shop-intro": "Qallariy willakuy",
+  "shop-price-field": "Chani (sapaq pampa)",
+  "shop-stock-field": "Waqaychasqa (sapaq pampa)",
+  "shop-sku-field": "Rantina chiqllana (sapaq pampa)",
+  "shop-not-chosen": "Mana akllasqa",
+  "shop-sold-out": "Tukusqa",
+  "shop-empty": "Manaraq rantinakuna kanchu. Rantinapaq sutisuyupi chaniyuq kartaqa huk rantinam.",
+  "billing-currency": "Qullqi laya",
+  "shop-continue": "Rantillaytaraq",
+  "shop-sale-lists": "Rantinapaq sutisuyukuna (mana akllasqachu: llapan sutisuyukuna, Mañakuykuna sutisuyullamanta)"
 }

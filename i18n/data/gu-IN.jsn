@@ -3377,5 +3377,17 @@
   "billing-reference-be": "બેલ્જિયન માળખાગત સંદેશ",
   "billing-reference-no": "નોર્વેજિયન KID નંબર",
   "billing-reference-se": "સ્વીડિશ OCR સંદર્ભ",
-  "billing-reference-none": "કોઈ ચુકવણી સંદર્ભ નથી"
+  "billing-reference-none": "કોઈ ચુકવણી સંદર્ભ નથી",
+  "shop-open": "દુકાન ખુલ્લી છે",
+  "shop-closed": "દુકાન બંધ છે.",
+  "shop-intro": "પરિચય",
+  "shop-price-field": "કિંમત (કસ્ટમ ક્ષેત્ર)",
+  "shop-stock-field": "સ્ટોક (કસ્ટમ ક્ષેત્ર)",
+  "shop-sku-field": "ઉત્પાદન કોડ (કસ્ટમ ક્ષેત્ર)",
+  "shop-not-chosen": "પસંદ કરેલ નથી",
+  "shop-sold-out": "વેચાઈ ગયું",
+  "shop-empty": "હજી કોઈ ઉત્પાદનો નથી. વેચાણ પરની યાદીમાં કિંમત ધરાવતું કાર્ડ એક ઉત્પાદન છે.",
+  "billing-currency": "ચલણ",
+  "shop-continue": "ખરીદી ચાલુ રાખો",
+  "shop-sale-lists": "વેચાણ પરની યાદીઓ (કોઈ પસંદ નથી: ઓર્ડર્સ યાદી સિવાયની બધી યાદીઓ)"
 }

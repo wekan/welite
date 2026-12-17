@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Itukutuku vakarautaki mai Pelejiumu",
   "billing-reference-no": "Naba KID mai Noruwei",
   "billing-reference-se": "Ivakamacala OCR mai Suwiteni",
-  "billing-reference-none": "Sega ni ivakamacala ni saumi"
+  "billing-reference-none": "Sega ni ivakamacala ni saumi",
+  "shop-open": "Sa dola na sitoa",
+  "shop-closed": "Sa sogo na sitoa.",
+  "shop-intro": "Ivakamacala taumada",
+  "shop-price-field": "Isau (tikina digitaki)",
+  "shop-stock-field": "Iyaya e maroroi (tikina digitaki)",
+  "shop-sku-field": "Naba ni iyaya (tikina digitaki)",
+  "shop-not-chosen": "Sega ni digitaki",
+  "shop-sold-out": "Sa oti",
+  "shop-empty": "Sega rawa na iyaya. Na kadi e tiko kina na isau ena dua na lisi e volitaki e dua na iyaya.",
+  "billing-currency": "Ilavo",
+  "shop-continue": "Toso tiko ga na volivoli",
+  "shop-sale-lists": "Lisi e volitaki (sega ni digitaki e dua: na lisi kece vakavo ga na lisi na Ivakarau)"
 }

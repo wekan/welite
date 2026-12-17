@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Communication structurée belge",
   "billing-reference-no": "Numéro KID norvégien",
   "billing-reference-se": "Référence OCR suédoise",
-  "billing-reference-none": "Aucune référence de paiement"
+  "billing-reference-none": "Aucune référence de paiement",
+  "shop-open": "La boutique est ouverte",
+  "shop-closed": "La boutique est fermée.",
+  "shop-intro": "Présentation",
+  "shop-price-field": "Prix (champ personnalisé)",
+  "shop-stock-field": "Stock (champ personnalisé)",
+  "shop-sku-field": "Code produit (champ personnalisé)",
+  "shop-not-chosen": "Non choisi",
+  "shop-sold-out": "Épuisé",
+  "shop-empty": "Aucun produit pour l'instant. Une carte avec un prix dans une liste en vente est un produit.",
+  "billing-currency": "Devise",
+  "shop-continue": "Continuer mes achats",
+  "shop-sale-lists": "Listes en vente (aucune cochée : toutes les listes sauf la liste Commandes)"
 }

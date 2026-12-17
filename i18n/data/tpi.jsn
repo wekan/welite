@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Strakja toksave bilong Beljium",
   "billing-reference-no": "KID namba bilong Noewe",
   "billing-reference-se": "OCR mak bilong Swiden",
-  "billing-reference-none": "I no gat mak bilong pei"
+  "billing-reference-none": "I no gat mak bilong pei",
+  "shop-open": "Stoa i op",
+  "shop-closed": "Stoa i pas.",
+  "shop-intro": "Kirap tok",
+  "shop-price-field": "Pe (fil bilong yu yet)",
+  "shop-stock-field": "Stok (fil bilong yu yet)",
+  "shop-sku-field": "Kod bilong samting (fil bilong yu yet)",
+  "shop-not-chosen": "I no makim",
+  "shop-sold-out": "Olgeta i salim pinis",
+  "shop-empty": "I no gat samting yet. Kat i gat pe long lis bilong salim em i wanpela samting bilong salim.",
+  "billing-currency": "Kain mani",
+  "shop-continue": "Baim moa",
+  "shop-sale-lists": "Ol lis bilong salim (sapos i no makim wanpela: olgeta lis tasol i no lis bilong Ol Oda)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Kominikasyon estriktire Bèlj",
   "billing-reference-no": "Nimewo KID Nòvejyen",
   "billing-reference-se": "Referans OCR Swedwa",
-  "billing-reference-none": "Pa gen referans pèman"
+  "billing-reference-none": "Pa gen referans pèman",
+  "shop-open": "Boutik la louvri",
+  "shop-closed": "Boutik la fèmen.",
+  "shop-intro": "Entwodiksyon",
+  "shop-price-field": "Pri (chan pèsonalize)",
+  "shop-stock-field": "Stòk (chan pèsonalize)",
+  "shop-sku-field": "Kòd pwodwi (chan pèsonalize)",
+  "shop-not-chosen": "Pa chwazi",
+  "shop-sold-out": "Fin vann",
+  "shop-empty": "Poko gen pwodwi. Yon kat ki gen yon pri nan yon lis k ap vann se yon pwodwi.",
+  "billing-currency": "Lajan",
+  "shop-continue": "Kontinye fè makèt",
+  "shop-sale-lists": "Lis yo k ap vann (pa gen anyen ki make: tout lis eksepte lis Kòmand yo)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "बेल्जियाई संरचित संदेश",
   "billing-reference-no": "नॉर्वेजियाई KID संख्या",
   "billing-reference-se": "स्वीडिश OCR संदर्भ",
-  "billing-reference-none": "कोई भुगतान संदर्भ नहीं"
+  "billing-reference-none": "कोई भुगतान संदर्भ नहीं",
+  "shop-open": "दुकान खुली है",
+  "shop-closed": "दुकान बंद है।",
+  "shop-intro": "परिचय",
+  "shop-price-field": "मूल्य (प्रचलन क्षेत्र)",
+  "shop-stock-field": "स्टॉक (प्रचलन क्षेत्र)",
+  "shop-sku-field": "उत्पाद कोड (प्रचलन क्षेत्र)",
+  "shop-not-chosen": "चुना नहीं गया",
+  "shop-sold-out": "बिक गया",
+  "shop-empty": "अभी कोई उत्पाद नहीं। बिक्री वाली सूची में मूल्य वाला कार्ड एक उत्पाद है।",
+  "billing-currency": "मुद्रा",
+  "shop-continue": "खरीदारी जारी रखें",
+  "shop-sale-lists": "बिक्री वाली सूचियाँ (कोई चयनित नहीं: ऑर्डर सूची को छोड़कर हर सूची)"
 }

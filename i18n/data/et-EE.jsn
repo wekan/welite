@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgia struktureeritud viide",
   "billing-reference-no": "Norra KID-number",
   "billing-reference-se": "Rootsi OCR-viide",
-  "billing-reference-none": "Viitenumbrita"
+  "billing-reference-none": "Viitenumbrita",
+  "shop-open": "Pood on avatud",
+  "shop-closed": "Pood on suletud.",
+  "shop-intro": "Sissejuhatus",
+  "shop-price-field": "Hind (kohandatud väli)",
+  "shop-stock-field": "Laoseis (kohandatud väli)",
+  "shop-sku-field": "Tootekood (kohandatud väli)",
+  "shop-not-chosen": "Pole valitud",
+  "shop-sold-out": "Välja müüdud",
+  "shop-empty": "Tooteid veel pole. Hinnaga kaart müügil olevas loetelus on toode.",
+  "billing-currency": "Valuuta",
+  "shop-continue": "Jätka ostlemist",
+  "shop-sale-lists": "Müügil olevad loetelud (ühtegi märkimata: kõik loetelud peale tellimuste loetelu)"
 }

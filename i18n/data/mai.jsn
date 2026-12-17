@@ -3377,5 +3377,17 @@
   "billing-reference-be": "बेल्जियन संरचित संचार",
   "billing-reference-no": "नॉर्वेजियन KID संख्या",
   "billing-reference-se": "स्वीडिश OCR संदर्भ",
-  "billing-reference-none": "कोनो भुगतान संदर्भ नहि"
+  "billing-reference-none": "कोनो भुगतान संदर्भ नहि",
+  "shop-open": "दोकान खुजल अछि",
+  "shop-closed": "दोकान बन्द अछि।",
+  "shop-intro": "परिचय",
+  "shop-price-field": "दाम (अपन क्षेत्र)",
+  "shop-stock-field": "भंडार (अपन क्षेत्र)",
+  "shop-sku-field": "उत्पाद कोड (अपन क्षेत्र)",
+  "shop-not-chosen": "नहि चुनल",
+  "shop-sold-out": "बिका गेल",
+  "shop-empty": "एखन धरि कोनो उत्पाद नहि। बिक्री पर सूचीमे दाम बला कार्ड एकटा उत्पाद अछि।",
+  "billing-currency": "मुद्रा",
+  "shop-continue": "कीनमेल जारी राखू",
+  "shop-sale-lists": "बिक्री पर सूची (कोनो नहि चुनल: ऑर्डर सूची छोड़ि सभ सूची)"
 }

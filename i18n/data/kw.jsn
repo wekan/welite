@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Kesskomunyans restrys Belgek",
   "billing-reference-no": "Niver KID Norwayek",
   "billing-reference-se": "Kampoel OCR Swedek",
-  "billing-reference-none": "Kampoel tyli vyth"
+  "billing-reference-none": "Kampoel tyli vyth",
+  "shop-open": "Ygor yw an gwerthji",
+  "shop-closed": "Deges yw an gwerthji.",
+  "shop-intro": "Raglavar",
+  "shop-price-field": "Pris (gwel personel)",
+  "shop-stock-field": "Stokk (gwel personel)",
+  "shop-sku-field": "Kod tra (gwel personel)",
+  "shop-not-chosen": "Ny veu dewisys",
+  "shop-sold-out": "Gwerthys oll",
+  "shop-empty": "Nyns eus taklow hwath. Karten gans pris yn rol dhe werth yw tra.",
+  "billing-currency": "Mona",
+  "shop-continue": "Pesya ow prena",
+  "shop-sale-lists": "Rolyow dhe werth (travyth merkys: pub rol marnas rol an arghadowyow)"
 }

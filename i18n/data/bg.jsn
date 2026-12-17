@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Белгийско структурирано съобщение",
   "billing-reference-no": "Норвежки KID номер",
   "billing-reference-se": "Шведска OCR референция",
-  "billing-reference-none": "Без основание за плащане"
+  "billing-reference-none": "Без основание за плащане",
+  "shop-open": "Магазинът е отворен",
+  "shop-closed": "Магазинът е затворен.",
+  "shop-intro": "Въведение",
+  "shop-price-field": "Цена (собствено поле)",
+  "shop-stock-field": "Наличност (собствено поле)",
+  "shop-sku-field": "Код на продукта (собствено поле)",
+  "shop-not-chosen": "Не е избрано",
+  "shop-sold-out": "Изчерпано",
+  "shop-empty": "Все още няма продукти. Карта с цена в списък в продажба е продукт.",
+  "billing-currency": "Валута",
+  "shop-continue": "Продължи пазаруването",
+  "shop-sale-lists": "Списъци в продажба (нищо не е отметнато: всички списъци освен списъка „Поръчки“)"
 }

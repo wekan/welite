@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Бельгия структуралы хәбәре",
   "billing-reference-no": "Норвегия KID номеры",
   "billing-reference-se": "Швеция OCR һылтанмаһы",
-  "billing-reference-none": "Түләү һылтанмаһы юҡ"
+  "billing-reference-none": "Түләү һылтанмаһы юҡ",
+  "shop-open": "Кибет асыҡ",
+  "shop-closed": "Кибет ябыҡ.",
+  "shop-intro": "Инеш һүҙ",
+  "shop-price-field": "Хаҡ (махсус ҡыр)",
+  "shop-stock-field": "Запас (махсус ҡыр)",
+  "shop-sku-field": "Тауар коды (махсус ҡыр)",
+  "shop-not-chosen": "Һайланмаған",
+  "shop-sold-out": "Һатылып бөттө",
+  "shop-empty": "Әлегә тауарҙар юҡ. Һатыуҙағы исемлектә хаҡы булған карточка — тауар.",
+  "billing-currency": "Валюта",
+  "shop-continue": "Һатып алыуҙы дауам итеү",
+  "shop-sale-lists": "Һатыуҙағы исемлектәр (береһе лә билдәләнмәһә: Заказдар исемлегенән башҡа бөтә исемлектәр)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Saƙon tsararre na Belgium",
   "billing-reference-no": "Lambar KID ta Norway",
   "billing-reference-se": "Lambar shaida OCR ta Sweden",
-  "billing-reference-none": "Babu lambar shaidar biya"
+  "billing-reference-none": "Babu lambar shaidar biya",
+  "shop-open": "Shagon a buɗe yake",
+  "shop-closed": "Shagon a rufe yake.",
+  "shop-intro": "Gabatarwa",
+  "shop-price-field": "Farashi (filin keɓaɓɓe)",
+  "shop-stock-field": "Kaya a ajiya (filin keɓaɓɓe)",
+  "shop-sku-field": "Lambar kaya (filin keɓaɓɓe)",
+  "shop-not-chosen": "Ba a zaɓa ba",
+  "shop-sold-out": "An sayar duka",
+  "shop-empty": "Babu kayayyaki tukuna. Kati mai farashi a jerin sayarwa shi ne kaya.",
+  "billing-currency": "Kuɗin ƙasa",
+  "shop-continue": "Ci gaba da siyayya",
+  "shop-sale-lists": "Jerin abubuwa na sayarwa (babu zaɓi: kowane jeri banda jerin Odoji)"
 }

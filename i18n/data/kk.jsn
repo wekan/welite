@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Бельгиялық құрылымдалған хабарлама",
   "billing-reference-no": "Норвегиялық KID нөмірі",
   "billing-reference-se": "Швециялық OCR сілтемесі",
-  "billing-reference-none": "Төлем сілтемесі жоқ"
+  "billing-reference-none": "Төлем сілтемесі жоқ",
+  "shop-open": "Дүкен ашық",
+  "shop-closed": "Дүкен жабық.",
+  "shop-intro": "Кіріспе",
+  "shop-price-field": "Баға (теңшелетін өріс)",
+  "shop-stock-field": "Қойма қалдығы (теңшелетін өріс)",
+  "shop-sku-field": "Тауар коды (теңшелетін өріс)",
+  "shop-not-chosen": "Таңдалмаған",
+  "shop-sold-out": "Сатылып кетті",
+  "shop-empty": "Әзірге тауарлар жоқ. Сатылымдағы тізімдегі бағасы бар карта – тауар.",
+  "billing-currency": "Валюта",
+  "shop-continue": "Сатып алуды жалғастыру",
+  "shop-sale-lists": "Сатылымдағы тізімдер (ештеңе белгіленбесе: Тапсырыстар тізімінен басқа барлық тізім)"
 }

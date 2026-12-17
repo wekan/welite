@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Ujumbe uliopangwa wa Ubelgiji",
   "billing-reference-no": "Nambari ya KID ya Norwe",
   "billing-reference-se": "Marejeleo ya OCR ya Uswidi",
-  "billing-reference-none": "Hakuna marejeleo ya malipo"
+  "billing-reference-none": "Hakuna marejeleo ya malipo",
+  "shop-open": "Duka liko wazi",
+  "shop-closed": "Duka limefungwa.",
+  "shop-intro": "Utangulizi",
+  "shop-price-field": "Bei (kiwanja maalum)",
+  "shop-stock-field": "Akiba (kiwanja maalum)",
+  "shop-sku-field": "Msimbo wa bidhaa (kiwanja maalum)",
+  "shop-not-chosen": "Haijachaguliwa",
+  "shop-sold-out": "Imeisha",
+  "shop-empty": "Bado hakuna bidhaa. Kadi yenye bei kwenye orodha inayouzwa ni bidhaa.",
+  "billing-currency": "Sarafu",
+  "shop-continue": "Endelea kununua",
+  "shop-sale-lists": "Orodha zinazouzwa (hakuna iliyochaguliwa: kila orodha isipokuwa orodha ya Maagizo)"
 }

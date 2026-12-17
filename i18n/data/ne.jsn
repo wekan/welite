@@ -3377,5 +3377,17 @@
   "billing-reference-be": "बेल्जियन संरचित सञ्चार",
   "billing-reference-no": "नर्वेजियन KID नम्बर",
   "billing-reference-se": "स्विडिश OCR सन्दर्भ",
-  "billing-reference-none": "भुक्तानी सन्दर्भ छैन"
+  "billing-reference-none": "भुक्तानी सन्दर्भ छैन",
+  "shop-open": "पसल खुला छ",
+  "shop-closed": "पसल बन्द छ।",
+  "shop-intro": "परिचय",
+  "shop-price-field": "मूल्य (अनुकूल क्षेत्र)",
+  "shop-stock-field": "मौज्दात (अनुकूल क्षेत्र)",
+  "shop-sku-field": "उत्पादन कोड (अनुकूल क्षेत्र)",
+  "shop-not-chosen": "रोजिएको छैन",
+  "shop-sold-out": "बिक्री सकियो",
+  "shop-empty": "अहिलेसम्म कुनै उत्पादन छैन। बिक्रीमा रहेको सूचीमा मूल्य भएको कार्ड एउटा उत्पादन हो।",
+  "billing-currency": "मुद्रा",
+  "shop-continue": "किनमेल जारी राख्नुहोस्",
+  "shop-sale-lists": "बिक्रीमा रहेका सूचीहरू (कुनै पनि चिन्ह नलगाएमा: अर्डरहरू सूची बाहेक सबै सूचीहरू)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgium ƒe nya ɖoɖoɖi",
   "billing-reference-no": "Norway ƒe KID xexlẽdzesi",
   "billing-reference-se": "Sweden ƒe OCR dzesi",
-  "billing-reference-none": "Fexexe ƒe dzesi aɖeke meli o"
+  "billing-reference-none": "Fexexe ƒe dzesi aɖeke meli o",
+  "shop-open": "Nudzraƒe la ʋu",
+  "shop-closed": "Nudzraƒe la tu.",
+  "shop-intro": "Ŋgɔdonya",
+  "shop-price-field": "Asi (wò ŋutɔ wò teƒe)",
+  "shop-stock-field": "Nu siwo li (wò ŋutɔ wò teƒe)",
+  "shop-sku-field": "Nu ƒe dzesixexlẽ (wò ŋutɔ wò teƒe)",
+  "shop-not-chosen": "Womeŋlɔe o",
+  "shop-sold-out": "Wodzrae vɔ",
+  "shop-empty": "Nu aɖeke meli haɖe o. Agbalẽvi si asi le dzi le xexlẽdzesi si dzi wodzra nu le me la nye nu si wodzrana.",
+  "billing-currency": "Gaƒomevi",
+  "shop-continue": "Yi edzi le nuƒleƒle me",
+  "shop-sale-lists": "Xexlẽdzesi siwo dzi wodzra nu le (naneke medzesi o: xexlẽdzesiwo katã negbe Nubiabiawo ƒe xexlẽdzesi)"
 }

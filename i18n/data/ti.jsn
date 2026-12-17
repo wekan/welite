@@ -3377,5 +3377,17 @@
   "billing-reference-be": "ናይ ቤልጅዩም ዝተሃንጸ መልእኽቲ",
   "billing-reference-no": "ናይ ኖርወይ KID ቁጽሪ",
   "billing-reference-se": "ናይ ሽወደን OCR መወከሲ",
-  "billing-reference-none": "መወከሲ ክፍሊት የለን"
+  "billing-reference-none": "መወከሲ ክፍሊት የለን",
+  "shop-open": "እቲ ድኳን ክፉት እዩ",
+  "shop-closed": "እቲ ድኳን ዕጹው እዩ።",
+  "shop-intro": "መእተዊ",
+  "shop-price-field": "ዋጋ (ብሕታዊ ሜዳ)",
+  "shop-stock-field": "ክምችት (ብሕታዊ ሜዳ)",
+  "shop-sku-field": "ኮድ ፍርያት (ብሕታዊ ሜዳ)",
+  "shop-not-chosen": "ኣይተመርጸን",
+  "shop-sold-out": "ተሸይጡ ተወዲኡ",
+  "shop-empty": "ገና ፍርያት የለን። ኣብ ዝሽየጥ ዝርዝር ዋጋ ዘለዎ ካርድ ፍርያት እዩ።",
+  "billing-currency": "ባጤራ",
+  "shop-continue": "ምዕዳግ ቀጽል",
+  "shop-sale-lists": "ዝሽየጡ ዝርዝራት (ዋላ ሓደ እንተዘይተመሪጹ: ኩሉ ዝርዝር ብዘይካ ዝርዝር ትእዛዛት)"
 }

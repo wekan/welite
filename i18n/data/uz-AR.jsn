@@ -3377,5 +3377,17 @@
   "billing-reference-be": "بېلگیه تۉزیلمهلی خباری",
   "billing-reference-no": "نارویگیه KID رقمی",
   "billing-reference-se": "شویتسیه OCR معلوماتنامهسی",
-  "billing-reference-none": "تۉلاو معلوماتنامهسی یۉق"
+  "billing-reference-none": "تۉلاو معلوماتنامهسی یۉق",
+  "shop-open": "دۉکان آچیق",
+  "shop-closed": "دۉکان یاپیق.",
+  "shop-intro": "کیریش",
+  "shop-price-field": "نرخ (مخصوص میدان)",
+  "shop-stock-field": "زخیره (مخصوص میدان)",
+  "shop-sku-field": "محصولات کودی (مخصوص میدان)",
+  "shop-not-chosen": "تنلنمگن",
+  "shop-sold-out": "سوتیلیب توگه‌دی",
+  "shop-empty": "حاضرچه محصولات یۉق. سوتووده‌گی رۉیختده نرخی بار کارت محصولات حسابله‌نه‌دی.",
+  "billing-currency": "والیوته",
+  "shop-continue": "خریدنی دوام اېتتیریش",
+  "shop-sale-lists": "سوتووده‌گی رۉیختلر (هېچ بیری بېلگیلنمسه: بویورتمه‌لر رۉیختیدن باشقه هر بیر رۉیخت)"
 }

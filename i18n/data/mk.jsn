@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Белгиска структурирана порака",
   "billing-reference-no": "Норвешки KID број",
   "billing-reference-se": "Шведска OCR референца",
-  "billing-reference-none": "Без референца за плаќање"
+  "billing-reference-none": "Без референца за плаќање",
+  "shop-open": "Продавницата е отворена",
+  "shop-closed": "Продавницата е затворена.",
+  "shop-intro": "Вовед",
+  "shop-price-field": "Цена (прилагодено поле)",
+  "shop-stock-field": "Залиха (прилагодено поле)",
+  "shop-sku-field": "Шифра на производ (прилагодено поле)",
+  "shop-not-chosen": "Не е избрано",
+  "shop-sold-out": "Распродадено",
+  "shop-empty": "Сè уште нема производи. Карта со цена во листа на продажба е производ.",
+  "billing-currency": "Валута",
+  "shop-continue": "Продолжи со купување",
+  "shop-sale-lists": "Листи на продажба (ништо не е штиклирано: секоја листа освен листата Нарачки)"
 }

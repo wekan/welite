@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgijski komunikat strukturalny",
   "billing-reference-no": "Norweski numer KID",
   "billing-reference-se": "Szwedzka referencja OCR",
-  "billing-reference-none": "Brak referencji płatności"
+  "billing-reference-none": "Brak referencji płatności",
+  "shop-open": "Sklep jest otwarty",
+  "shop-closed": "Sklep jest zamknięty.",
+  "shop-intro": "Wprowadzenie",
+  "shop-price-field": "Cena (pole niestandardowe)",
+  "shop-stock-field": "Stan magazynowy (pole niestandardowe)",
+  "shop-sku-field": "Kod produktu (pole niestandardowe)",
+  "shop-not-chosen": "Nie wybrano",
+  "shop-sold-out": "Wyprzedane",
+  "shop-empty": "Brak produktów. Karta z ceną na liście w sprzedaży jest produktem.",
+  "billing-currency": "Waluta",
+  "shop-continue": "Kontynuuj zakupy",
+  "shop-sale-lists": "Listy w sprzedaży (nic nie zaznaczono: każda lista oprócz listy Zamówienia)"
 }

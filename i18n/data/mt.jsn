@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Komunikazzjoni strutturata Belġjana",
   "billing-reference-no": "Numru KID Norveġiż",
   "billing-reference-se": "Referenza OCR Svediża",
-  "billing-reference-none": "L-ebda referenza tal-ħlas"
+  "billing-reference-none": "L-ebda referenza tal-ħlas",
+  "shop-open": "Il-ħanut miftuħ",
+  "shop-closed": "Il-ħanut magħluq.",
+  "shop-intro": "Introduzzjoni",
+  "shop-price-field": "Prezz (kamp personalizzat)",
+  "shop-stock-field": "Stokk (kamp personalizzat)",
+  "shop-sku-field": "Kodiċi tal-prodott (kamp personalizzat)",
+  "shop-not-chosen": "Mhux magħżul",
+  "shop-sold-out": "Mibjugħ kollu",
+  "shop-empty": "Għad m'hemmx prodotti. Karta bi prezz f'lista għall-bejgħ hija prodott.",
+  "billing-currency": "Munita",
+  "shop-continue": "Kompli x-xiri",
+  "shop-sale-lists": "Listi għall-bejgħ (xejn immarkat: kull lista ħlief il-lista tal-Ordnijiet)"
 }

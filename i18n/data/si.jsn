@@ -3377,5 +3377,17 @@
   "billing-reference-be": "බෙල්ජියම් ව්‍යුහගත සන්නිවේදනය",
   "billing-reference-no": "නෝර්වේ KID අංකය",
   "billing-reference-se": "ස්වීඩන් OCR යොමුව",
-  "billing-reference-none": "ගෙවීම් යොමුවක් නැත"
+  "billing-reference-none": "ගෙවීම් යොමුවක් නැත",
+  "shop-open": "වෙළඳසැල විවෘතයි",
+  "shop-closed": "වෙළඳසැල වසා ඇත.",
+  "shop-intro": "හැඳින්වීම",
+  "shop-price-field": "මිල (අභිරුචි ක්ෂේත්‍රය)",
+  "shop-stock-field": "තොගය (අභිරුචි ක්ෂේත්‍රය)",
+  "shop-sku-field": "නිෂ්පාදන කේතය (අභිරුචි ක්ෂේත්‍රය)",
+  "shop-not-chosen": "තෝරා නැත",
+  "shop-sold-out": "විකිණී අවසන්",
+  "shop-empty": "තවම නිෂ්පාදන නැත. විකිණීමට ඇති ලැයිස්තුවක මිලක් සහිත කාඩ්පතක් නිෂ්පාදනයකි.",
+  "billing-currency": "මුදල් වර්ගය",
+  "shop-continue": "දිගටම මිලදී ගන්න",
+  "shop-sale-lists": "විකිණීමට ඇති ලැයිස්තු (කිසිවක් සලකුණු කර නැත: ඇණවුම් ලැයිස්තුව හැර සියලු ලැයිස්තු)"
 }

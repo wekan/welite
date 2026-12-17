@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgijsko strukturalno kōmunikacyjo",
   "billing-reference-no": "Norweski numer KID",
   "billing-reference-se": "Szwedzko referyncyjo OCR",
-  "billing-reference-none": "Bez tytułu płatności"
+  "billing-reference-none": "Bez tytułu płatności",
+  "shop-open": "Sklep je ôtwarty",
+  "shop-closed": "Sklep je zawarty.",
+  "shop-intro": "Wstymp",
+  "shop-price-field": "Cyna (włŏsne pole)",
+  "shop-stock-field": "Stan magazynu (włŏsne pole)",
+  "shop-sku-field": "Kod produktu (włŏsne pole)",
+  "shop-not-chosen": "Niy wybrane",
+  "shop-sold-out": "Wysprzedane",
+  "shop-empty": "Jeszcze niy ma produktōw. Karta z cyną we liście na przedaż to je produkt.",
+  "billing-currency": "Waluta",
+  "shop-continue": "Kupuj dalij",
+  "shop-sale-lists": "Listy na przedaż (żŏdno niy ôznaczōno: kożdo lista ôprōcz listy Zamōwiynia)"
 }

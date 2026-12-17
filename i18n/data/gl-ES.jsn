@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicación estruturada belga",
   "billing-reference-no": "Número KID noruegués",
   "billing-reference-se": "Referencia OCR sueca",
-  "billing-reference-none": "Sen referencia de pagamento"
+  "billing-reference-none": "Sen referencia de pagamento",
+  "shop-open": "A tenda está aberta",
+  "shop-closed": "A tenda está pechada.",
+  "shop-intro": "Introdución",
+  "shop-price-field": "Prezo (campo personalizado)",
+  "shop-stock-field": "Existencias (campo personalizado)",
+  "shop-sku-field": "Código de produto (campo personalizado)",
+  "shop-not-chosen": "Sen escoller",
+  "shop-sold-out": "Esgotado",
+  "shop-empty": "Aínda non hai produtos. Unha tarxeta con prezo nunha lista á venda é un produto.",
+  "billing-currency": "Moeda",
+  "shop-continue": "Seguir mercando",
+  "shop-sale-lists": "Listas á venda (ningunha marcada: todas as listas agás a lista Pedidos)"
 }

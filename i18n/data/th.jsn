@@ -3377,5 +3377,17 @@
   "billing-reference-be": "ข้อความแบบมีโครงสร้างของเบลเยียม",
   "billing-reference-no": "เลข KID ของนอร์เวย์",
   "billing-reference-se": "เลขอ้างอิง OCR ของสวีเดน",
-  "billing-reference-none": "ไม่มีเลขอ้างอิงการชำระเงิน"
+  "billing-reference-none": "ไม่มีเลขอ้างอิงการชำระเงิน",
+  "shop-open": "ร้านเปิดอยู่",
+  "shop-closed": "ร้านปิดแล้ว",
+  "shop-intro": "บทนำ",
+  "shop-price-field": "ราคา (ฟิลด์ที่กำหนดเอง)",
+  "shop-stock-field": "สต็อก (ฟิลด์ที่กำหนดเอง)",
+  "shop-sku-field": "รหัสสินค้า (ฟิลด์ที่กำหนดเอง)",
+  "shop-not-chosen": "ยังไม่ได้เลือก",
+  "shop-sold-out": "สินค้าหมด",
+  "shop-empty": "ยังไม่มีสินค้า การ์ดที่มีราคาในรายการที่วางขายคือสินค้า",
+  "billing-currency": "สกุลเงิน",
+  "shop-continue": "เลือกซื้อสินค้าต่อ",
+  "shop-sale-lists": "รายการที่วางขาย (หากไม่เลือก: ทุกรายการยกเว้นรายการคำสั่งซื้อ)"
 }

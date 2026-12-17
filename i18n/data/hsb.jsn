@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgiska strukturowana zdźělenka",
   "billing-reference-no": "Norwegske KID-čisło",
   "billing-reference-se": "Šwedska OCR-referenca",
-  "billing-reference-none": "Žana płaćenska referenca"
+  "billing-reference-none": "Žana płaćenska referenca",
+  "shop-open": "Wobchod je wočinjeny",
+  "shop-closed": "Wobchod je začinjeny.",
+  "shop-intro": "Zawod",
+  "shop-price-field": "Płaćizna (swójske polo)",
+  "shop-stock-field": "Składowa zaloha (swójske polo)",
+  "shop-sku-field": "Produktowy kod (swójske polo)",
+  "shop-not-chosen": "Njewuzwolene",
+  "shop-sold-out": "Wupředate",
+  "shop-empty": "Hišće žane produkty. Karta z płaćiznu w lisćinje na předań je produkt.",
+  "billing-currency": "Měna",
+  "shop-continue": "Dale nakupować",
+  "shop-sale-lists": "Lisćiny na předań (ničo markěrowane: kóžda lisćina chibu lisćiny skazankow)"
 }

@@ -1603,3 +1603,9 @@ body.desktop-mode .minicard .badges { clear: both; }
 label[for="auto-archive-days"] {
   display: block;
 }
+
+.shop-view { max-width: 76rem; margin: auto; padding: 1.25rem; overflow-wrap: anywhere; }
+.shop-products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.shop-product { border: 1px solid currentColor; border-radius: .5rem; padding: 1rem; }
+.shop-product h2 { margin-top: 0; }
+.shop-price { font-size: 1.15rem; font-weight: bold; }

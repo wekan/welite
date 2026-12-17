@@ -3377,5 +3377,17 @@
   "billing-reference-be": "پەیامی ڕێکخراوی بەلجیکی",
   "billing-reference-no": "ژمارەی KIDی نەرویجی",
   "billing-reference-se": "ئاماژەی OCRی سویدی",
-  "billing-reference-none": "بێ ئاماژەی پارەدان"
+  "billing-reference-none": "بێ ئاماژەی پارەدان",
+  "shop-open": "فرۆشگا کراوەیە",
+  "shop-closed": "فرۆشگا داخراوە.",
+  "shop-intro": "پێشەکی",
+  "shop-price-field": "نرخ (خانەی تایبەت)",
+  "shop-stock-field": "کۆگا (خانەی تایبەت)",
+  "shop-sku-field": "کۆدی بەرهەم (خانەی تایبەت)",
+  "shop-not-chosen": "هەڵنەبژێردراوە",
+  "shop-sold-out": "نەماوە",
+  "shop-empty": "هێشتا هیچ بەرهەمێک نییە. کارتێک کە نرخی هەیە لە لیستێکی فرۆشتندا بەرهەمێکە.",
+  "billing-currency": "دراو",
+  "shop-continue": "بەردەوامبوون لە کڕین",
+  "shop-sale-lists": "لیستەکانی فرۆشتن (هیچ دیاری نەکراوە: هەموو لیستەکان جگە لە لیستی داواکارییەکان)"
 }

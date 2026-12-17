@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Бельги йӗркеленӗ пӗлтерӗвӗ",
   "billing-reference-no": "Норвеги KID номерӗ",
   "billing-reference-se": "Швеци OCR палли",
-  "billing-reference-none": "Тӳлев палли ҫук"
+  "billing-reference-none": "Тӳлев палли ҫук",
+  "shop-open": "Лавкка уҫӑ",
+  "shop-closed": "Лавкка хупӑ.",
+  "shop-intro": "Кӗрӗш сӑмах",
+  "shop-price-field": "Хак (уйрӑм хир)",
+  "shop-stock-field": "Склад (уйрӑм хир)",
+  "shop-sku-field": "Тавар кочӗ (уйрӑм хир)",
+  "shop-not-chosen": "Суйламан",
+  "shop-sold-out": "Сутӑнса пӗтнӗ",
+  "shop-empty": "Таварсем халлӗхе ҫук. Сутлӑхри спискӑри хакӗ пур карточка — тавар.",
+  "billing-currency": "Валюта",
+  "shop-continue": "Туянма малалла",
+  "shop-sale-lists": "Сутлӑхри спискӑсем (нимӗн те паллӑ мар: Заказсем спискӑран пуҫне пур спискӑсем те)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belçika yapılandırılmış açıklaması",
   "billing-reference-no": "Norveç KID numarası",
   "billing-reference-se": "İsveç OCR referansı",
-  "billing-reference-none": "Ödeme referansı yok"
+  "billing-reference-none": "Ödeme referansı yok",
+  "shop-open": "Mağaza açık",
+  "shop-closed": "Mağaza kapalı.",
+  "shop-intro": "Giriş",
+  "shop-price-field": "Fiyat (özel alan)",
+  "shop-stock-field": "Stok (özel alan)",
+  "shop-sku-field": "Ürün kodu (özel alan)",
+  "shop-not-chosen": "Seçilmedi",
+  "shop-sold-out": "Tükendi",
+  "shop-empty": "Henüz ürün yok. Satıştaki bir listede fiyatı olan bir kart üründür.",
+  "billing-currency": "Para birimi",
+  "shop-continue": "Alışverişe devam et",
+  "shop-sale-lists": "Satıştaki listeler (hiçbiri işaretli değilse: Siparişler listesi dışındaki tüm listeler)"
 }

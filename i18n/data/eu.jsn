@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgikako komunikazio egituratua",
   "billing-reference-no": "Norvegiako KID zenbakia",
   "billing-reference-se": "Suediako OCR erreferentzia",
-  "billing-reference-none": "Ordainketa-erreferentziarik gabe"
+  "billing-reference-none": "Ordainketa-erreferentziarik gabe",
+  "shop-open": "Denda irekita dago",
+  "shop-closed": "Denda itxita dago.",
+  "shop-intro": "Sarrera",
+  "shop-price-field": "Prezioa (eremu pertsonalizatua)",
+  "shop-stock-field": "Stocka (eremu pertsonalizatua)",
+  "shop-sku-field": "Produktu-kodea (eremu pertsonalizatua)",
+  "shop-not-chosen": "Aukeratu gabe",
+  "shop-sold-out": "Agortuta",
+  "shop-empty": "Oraindik ez dago produkturik. Salgai dagoen zerrenda batean prezioa duen txartela produktu bat da.",
+  "billing-currency": "Moneta",
+  "shop-continue": "Jarraitu erosten",
+  "shop-sale-lists": "Salgai dauden zerrendak (bat ere markatu gabe: zerrenda guztiak, Eskaerak zerrenda izan ezik)"
 }

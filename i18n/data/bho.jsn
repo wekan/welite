@@ -3377,5 +3377,17 @@
   "billing-reference-be": "बेल्जियम के संरचित संदेश",
   "billing-reference-no": "नॉर्वे के KID नंबर",
   "billing-reference-se": "स्वीडन के OCR संदर्भ",
-  "billing-reference-none": "कवनो भुगतान संदर्भ ना"
+  "billing-reference-none": "कवनो भुगतान संदर्भ ना",
+  "shop-open": "दोकान खुलल बा",
+  "shop-closed": "दोकान बंद बा।",
+  "shop-intro": "परिचय",
+  "shop-price-field": "दाम (अपना क्षेत्र)",
+  "shop-stock-field": "स्टॉक (अपना क्षेत्र)",
+  "shop-sku-field": "सामान कोड (अपना क्षेत्र)",
+  "shop-not-chosen": "ना चुनल गइल",
+  "shop-sold-out": "बिका गइल",
+  "shop-empty": "अबहीं ले कवनो सामान नइखे। बिक्री वाला सूची में दाम वाला कार्ड एगो सामान ह।",
+  "billing-currency": "मुद्रा",
+  "shop-continue": "खरीदारी जारी राखीं",
+  "shop-sale-lists": "बिक्री वाला सूची (कुछुओ ना चुनल गइल: ऑर्डर सूची छोड़ के सगरी सूची)"
 }

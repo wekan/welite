@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicacion estructurada belga",
   "billing-reference-no": "Numèro KID norvegian",
   "billing-reference-se": "Referéncia OCR suedesa",
-  "billing-reference-none": "Pas cap de referéncia de pagament"
+  "billing-reference-none": "Pas cap de referéncia de pagament",
+  "shop-open": "La botiga es dobèrta",
+  "shop-closed": "La botiga es tampada.",
+  "shop-intro": "Introduccion",
+  "shop-price-field": "Prètz (camp personalizat)",
+  "shop-stock-field": "Estòc (camp personalizat)",
+  "shop-sku-field": "Còdi del produch (camp personalizat)",
+  "shop-not-chosen": "Pas causit",
+  "shop-sold-out": "Esgotat",
+  "shop-empty": "Pas encara de produch. Una carta amb un prètz dins una tièra en venda es un produch.",
+  "billing-currency": "Moneda",
+  "shop-continue": "Contunhar las crompas",
+  "shop-sale-lists": "Tièras en venda (cap de marcada: totas las tièras levat la tièra Comandas)"
 }

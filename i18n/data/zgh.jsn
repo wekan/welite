@@ -3377,5 +3377,17 @@
   "billing-reference-be": "ⵜⵓⵣⵉⵏⵜ ⵜⴰⴱⵍⵊⵉⴽⵉⵜ ⵉⵜⵜⵓⵙⵏⵓⴹⵏ",
   "billing-reference-no": "ⵓⵟⵟⵓⵏ KID ⵏ ⵏⵏⵓⵔⵡⵉⵊ",
   "billing-reference-se": "ⴰⵙⵖⵏ OCR ⵏ ⵙⵙⵡⵉⴷ",
-  "billing-reference-none": "ⵓⵍⴰ ⴰⵙⵖⵏ ⵏ ⵓⵅⵍⵍⵚ"
+  "billing-reference-none": "ⵓⵍⴰ ⴰⵙⵖⵏ ⵏ ⵓⵅⵍⵍⵚ",
+  "shop-open": "ⵜⴰⵃⴰⵏⵓⵜ ⵜⵕⵥⵎ",
+  "shop-closed": "ⵜⴰⵃⴰⵏⵓⵜ ⵜⵇⵇⵏ.",
+  "shop-intro": "ⵜⴰⵣⵡⴰⵔⵜ",
+  "shop-price-field": "ⴰⵜⵉⴳ (ⴰⴳⵔⴰⵏ ⵉⵥⵍⵉⵏ)",
+  "shop-stock-field": "ⴰⵙⵜⵓⴽ (ⴰⴳⵔⴰⵏ ⵉⵥⵍⵉⵏ)",
+  "shop-sku-field": "ⴰⴽⵓⴷ ⵏ ⵓⴼⴰⵔⵙ (ⴰⴳⵔⴰⵏ ⵉⵥⵍⵉⵏ)",
+  "shop-not-chosen": "ⵓⵔ ⵉⵜⵜⵓⵙⵜⴰ",
+  "shop-sold-out": "ⵉⴽⵎⵎⵍ",
+  "shop-empty": "ⵓⵍⴰ ⵢⴰⵏ ⵓⴼⴰⵔⵙ ⴰⵔ ⴷⵖⵉ. ⵜⴰⴽⴰⵔⴹⴰ ⵙ ⵓⵜⵉⴳ ⴳ ⵜⵍⴳⴰⵎⵜ ⵉ ⵓⵣⵏⵣ ⴷ ⴰⴼⴰⵔⵙ.",
+  "billing-currency": "ⵜⴰⴷⵔⵉⵎⵜ",
+  "shop-continue": "ⴰⴷⵓⵢ ⴰⵙⵖ",
+  "shop-sale-lists": "ⵜⵉⵍⴳⴰⵎⵉⵏ ⵉ ⵓⵣⵏⵣ (ⵓⵔ ⵉⵜⵜⵓⵙⵜⴰ ⵢⴰⵜ: ⴽⵓ ⵜⴰⵍⴳⴰⵎⵜ ⴱⵍⴰ ⵜⴰⵍⴳⴰⵎⵜ ⵏ ⵜⵓⵜⵔⵉⵡⵉⵏ)"
 }

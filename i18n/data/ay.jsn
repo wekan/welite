@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Bélgica wakicht'at yatiyawi",
   "billing-reference-no": "Noruega KID jakhu",
   "billing-reference-se": "Suecia OCR uñacht'awi",
-  "billing-reference-none": "Jan payllañ uñacht'awini"
+  "billing-reference-none": "Jan payllañ uñacht'awini",
+  "shop-open": "Aljañ utax jist'aratawa",
+  "shop-closed": "Aljañ utax jist'antatawa.",
+  "shop-intro": "Qalltawi",
+  "shop-price-field": "Chani (sapa yä)",
+  "shop-stock-field": "Utjirinaka (sapa yä)",
+  "shop-sku-field": "Yän chimpupa (sapa yä)",
+  "shop-not-chosen": "Janiw ajllitäkiti",
+  "shop-sold-out": "Tukusiwayi",
+  "shop-empty": "Janiw yänakax utjkiti. Aljañatak siqin chanipani kartax mä yäwa.",
+  "billing-currency": "Qullqi kasta",
+  "shop-continue": "Alasiñ sarantaña",
+  "shop-sale-lists": "Aljañatak siqinaka (janiw kunas chimpuntatäkiti: taqi siqinaka, Mayiwinak siqi janiwa)"
 }

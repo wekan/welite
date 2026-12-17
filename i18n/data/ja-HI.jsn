@@ -3377,5 +3377,17 @@
   "billing-reference-be": "ベルギーの こうぞうか つうしん",
   "billing-reference-no": "ノルウェーの KID ばんごう",
   "billing-reference-se": "スウェーデンの OCR さんしょう ばんごう",
-  "billing-reference-none": "しはらい さんしょう ばんごう なし"
+  "billing-reference-none": "しはらい さんしょう ばんごう なし",
+  "shop-open": "ショップは営業中です",
+  "shop-closed": "ショップは閉店しています。",
+  "shop-intro": "紹介",
+  "shop-price-field": "価格（カスタムフィールド）",
+  "shop-stock-field": "在庫（カスタムフィールド）",
+  "shop-sku-field": "商品コード（カスタムフィールド）",
+  "shop-not-chosen": "未選択",
+  "shop-sold-out": "売り切れ",
+  "shop-empty": "まだ商品がありません。販売中のリストにある価格付きのカードが商品になります。",
+  "billing-currency": "つうか",
+  "shop-continue": "買い物を続ける",
+  "shop-sale-lists": "販売中のリスト（未選択時: 注文リスト以外のすべてのリスト）"
 }

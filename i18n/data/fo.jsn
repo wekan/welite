@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgisk skipað tilvísing",
   "billing-reference-no": "Norskt KID-nummar",
   "billing-reference-se": "Svensk OCR-tilvísing",
-  "billing-reference-none": "Eingin gjaldstilvísing"
+  "billing-reference-none": "Eingin gjaldstilvísing",
+  "shop-open": "Handilin er opin",
+  "shop-closed": "Handilin er stongdur.",
+  "shop-intro": "Inngangur",
+  "shop-price-field": "Prísur (egið øki)",
+  "shop-stock-field": "Goymsla (egið øki)",
+  "shop-sku-field": "Vørukota (egið øki)",
+  "shop-not-chosen": "Ikki valt",
+  "shop-sold-out": "Útseldur",
+  "shop-empty": "Ongar vørur enn. Eitt kort við prísi í einum lista til sølu er ein vøra.",
+  "billing-currency": "Gjaldoyra",
+  "shop-continue": "Halt fram at keypa",
+  "shop-sale-lists": "Listar til sølu (eingin krossaður: allir listar uttan listan Bíleggingar)"
 }

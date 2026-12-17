@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgická štruktúrovaná správa",
   "billing-reference-no": "Nórske číslo KID",
   "billing-reference-se": "Švédska referencia OCR",
-  "billing-reference-none": "Bez platobnej referencie"
+  "billing-reference-none": "Bez platobnej referencie",
+  "shop-open": "Obchod je otvorený",
+  "shop-closed": "Obchod je zatvorený.",
+  "shop-intro": "Úvod",
+  "shop-price-field": "Cena (vlastné pole)",
+  "shop-stock-field": "Sklad (vlastné pole)",
+  "shop-sku-field": "Kód produktu (vlastné pole)",
+  "shop-not-chosen": "Nevybrané",
+  "shop-sold-out": "Vypredané",
+  "shop-empty": "Zatiaľ žiadne produkty. Karta s cenou v zozname na predaj je produkt.",
+  "billing-currency": "Mena",
+  "shop-continue": "Pokračovať v nákupe",
+  "shop-sale-lists": "Zoznamy na predaj (nič nezaškrtnuté: všetky zoznamy okrem zoznamu Objednávky)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Uthenga wokonzedwa wa ku Belgium",
   "billing-reference-no": "Nambala ya KID ya ku Norway",
   "billing-reference-se": "Chizindikiro cha OCR cha ku Sweden",
-  "billing-reference-none": "Palibe chizindikiro cha malipiro"
+  "billing-reference-none": "Palibe chizindikiro cha malipiro",
+  "shop-open": "Sitolo ndi yotsegula",
+  "shop-closed": "Sitolo ndi yotseka.",
+  "shop-intro": "Mawu oyamba",
+  "shop-price-field": "Mtengo (munda wapadera)",
+  "shop-stock-field": "Katundu wotsala (munda wapadera)",
+  "shop-sku-field": "Khodi ya chinthu (munda wapadera)",
+  "shop-not-chosen": "Sichinasankhidwe",
+  "shop-sold-out": "Zatha",
+  "shop-empty": "Palibe zinthu pano. Khadi lokhala ndi mtengo mu mndandanda wogulitsa ndi chinthu.",
+  "billing-currency": "Mtundu wa ndalama",
+  "shop-continue": "Pitirizani kugula",
+  "shop-sale-lists": "Mindandanda yogulitsa (palibe yosankhidwa: mndandanda uliwonse kupatula mndandanda wa Ma oda)"
 }

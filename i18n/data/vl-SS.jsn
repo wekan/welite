@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgische gestructureerde mededeling",
   "billing-reference-no": "Noors KID-nummer",
   "billing-reference-se": "Zweedse OCR-referentie",
-  "billing-reference-none": "Geen betalingsreferentie"
+  "billing-reference-none": "Geen betalingsreferentie",
+  "shop-open": "De winkel is open",
+  "shop-closed": "De winkel is gesloten.",
+  "shop-intro": "Inleiding",
+  "shop-price-field": "Prijs (maatwerkveld)",
+  "shop-stock-field": "Voorraad (maatwerkveld)",
+  "shop-sku-field": "Productcode (maatwerkveld)",
+  "shop-not-chosen": "Niet gekozen",
+  "shop-sold-out": "Uitverkocht",
+  "shop-empty": "Nog geen producten. Een kaart met een prijs in een lijst in de verkoop is een product.",
+  "billing-currency": "Munteenheid",
+  "shop-continue": "Verder winkelen",
+  "shop-sale-lists": "Lijsten in de verkoop (niets aangevinkt: elke lijst behalve de lijst Bestellingen)"
 }

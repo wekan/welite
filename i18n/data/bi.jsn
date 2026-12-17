@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Mesej blong Beljiom we i gat strakja",
   "billing-reference-no": "KID namba blong Noowei",
   "billing-reference-se": "OCR referens blong Swiden",
-  "billing-reference-none": "I no gat referens blong pem"
+  "billing-reference-none": "I no gat referens blong pem",
+  "shop-open": "Stoa i open",
+  "shop-closed": "Stoa i klos.",
+  "shop-intro": "Stat toktok",
+  "shop-price-field": "Praes (fil blong yu)",
+  "shop-stock-field": "Stok (fil blong yu)",
+  "shop-sku-field": "Kod blong samting (fil blong yu)",
+  "shop-not-chosen": "I no jusum yet",
+  "shop-sold-out": "I finis",
+  "shop-empty": "I no gat samting blong salem yet. Wan kad we i gat praes long wan lis blong salem i wan samting blong salem.",
+  "billing-currency": "Kaen mane",
+  "shop-continue": "Gohed blong pem samting",
+  "shop-sale-lists": "Ol lis blong salem (sapos i no gat wan we yu makem: evri lis be i no lis blong Ol Oda)"
 }

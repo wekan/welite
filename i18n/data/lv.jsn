@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Beļģijas strukturētais paziņojums",
   "billing-reference-no": "Norvēģijas KID numurs",
   "billing-reference-se": "Zviedrijas OCR atsauce",
-  "billing-reference-none": "Nav maksājuma atsauces"
+  "billing-reference-none": "Nav maksājuma atsauces",
+  "shop-open": "Veikals ir atvērts",
+  "shop-closed": "Veikals ir slēgts.",
+  "shop-intro": "Ievads",
+  "shop-price-field": "Cena (lauks)",
+  "shop-stock-field": "Krājums (lauks)",
+  "shop-sku-field": "Preces kods (lauks)",
+  "shop-not-chosen": "Nav izvēlēts",
+  "shop-sold-out": "Izpārdots",
+  "shop-empty": "Preču vēl nav. Kartiņa ar cenu pārdošanā esošā sarakstā ir prece.",
+  "billing-currency": "Valūta",
+  "shop-continue": "Turpināt iepirkties",
+  "shop-sale-lists": "Pārdošanā esošie saraksti (nav atzīmēts neviens: visi saraksti, izņemot pasūtījumu sarakstu)"
 }

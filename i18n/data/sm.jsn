@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Fesootaiga faatulagaina a Peleseuma",
   "billing-reference-no": "Numera KID a Nouei",
   "billing-reference-se": "Faasino OCR a Suetena",
-  "billing-reference-none": "Leai se faasino totogi"
+  "billing-reference-none": "Leai se faasino totogi",
+  "shop-open": "Ua tatala le faleoloa",
+  "shop-closed": "Ua tapuni le faleoloa.",
+  "shop-intro": "Folasaga",
+  "shop-price-field": "Tau (fanua patino)",
+  "shop-stock-field": "Oloa o loo totoe (fanua patino)",
+  "shop-sku-field": "Numera o le oloa (fanua patino)",
+  "shop-not-chosen": "E lei filifilia",
+  "shop-sold-out": "Ua uma",
+  "shop-empty": "E leai ni oloa i le taimi nei. O se pepa e iai lona tau i se lisi o loo faatau atu o se oloa.",
+  "billing-currency": "Tupe",
+  "shop-continue": "Faaauau le faatau",
+  "shop-sale-lists": "Lisi o loo faatau atu (leai se mea ua filifilia: o lisi uma vagana le lisi o Oka)"
 }

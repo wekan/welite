@@ -3377,5 +3377,17 @@
   "billing-reference-be": "ارتباط ساختاریافته بلژیکی",
   "billing-reference-no": "شماره KID نروژی",
   "billing-reference-se": "مرجع OCR سوئدی",
-  "billing-reference-none": "بدون شناسه پرداخت"
+  "billing-reference-none": "بدون شناسه پرداخت",
+  "shop-open": "فروشگاه باز است",
+  "shop-closed": "فروشگاه بسته است.",
+  "shop-intro": "معرفی",
+  "shop-price-field": "قیمت (فیلد شخصی)",
+  "shop-stock-field": "موجودی (فیلد شخصی)",
+  "shop-sku-field": "کد محصول (فیلد شخصی)",
+  "shop-not-chosen": "انتخاب نشده",
+  "shop-sold-out": "ناموجود",
+  "shop-empty": "هنوز محصولی وجود ندارد. کارتی که قیمت دارد و در یک لیست در حال فروش است یک محصول است.",
+  "billing-currency": "واحد پول",
+  "shop-continue": "ادامهٔ خرید",
+  "shop-sale-lists": "لیست‌های در حال فروش (هیچ‌کدام علامت نخورده: همهٔ لیست‌ها به‌جز لیست سفارش‌ها)"
 }

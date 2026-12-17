@@ -1132,9 +1132,9 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
-const BoardViewKeys:array[0..38] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..39] of string=('board-view-swimlanes','board-view-lists','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip','board-view-process-behavior','board-view-size-cycle-time','board-view-blocker-analysis','board-view-monte-carlo');
+  'board-view-velocity','board-view-multiboard-cal','board-view-map','board-view-distribution','board-view-created-resolved','board-view-net-flow','board-view-throughput-run','board-view-due-date-performance','board-view-average-age','board-view-epic-progress','board-view-activity-heatmap','board-view-dependency-map','board-view-release-burndown','board-view-time-in-list','board-view-workload','board-view-burndown','board-view-burnup','board-view-dashboard','board-view-throughput-histogram','board-view-lead-time','board-view-cycle-time','board-view-control-chart','board-view-flow-efficiency','board-view-wip-run','board-view-cumulative-flow','board-view-aging-wip','board-view-process-behavior','board-view-size-cycle-time','board-view-blocker-analysis','board-view-monte-carlo','board-view-shop');
 
 function BoardViewProfileKey(const BoardId: string): string;
 begin
@@ -12375,6 +12375,84 @@ begin
   Result:=Result+'</section>';
 end;
 
+function ShopAmount(const Raw,Currency:string; out Amount:string; out Number:Double):Boolean;
+var Digits,I,Dot:Integer; Text:string; Fmt:TFormatSettings; Minor:Int64;
+begin
+  Result:=False;
+  Text:=StringReplace(Trim(Raw),',','.',[rfReplaceAll]);
+  Dot:=Pos('.',Text);
+  if (Text='') or (Dot=1) or (Dot>11) or ((Dot>0) and ((Dot=Length(Text)) or (Length(Text)-Dot>8))) or
+    ((Dot=0) and (Length(Text)>10)) then Exit;
+  for I:=1 to Length(Text) do if (I<>Dot) and not (Text[I] in ['0'..'9']) then Exit;
+  Fmt:=DefaultFormatSettings; Fmt.DecimalSeparator:='.';
+  if not TryStrToFloat(Text,Number,Fmt) or (Number>1E9) then Exit;
+  case Currency of
+    'BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','UYI','VND','VUV','XAF','XOF','XPF': Digits:=0;
+    'BHD','IQD','JOD','KWD','LYD','OMR','TND': Digits:=3;
+    'CLF','UYW': Digits:=4;
+    'BTC','LTC','ETH': Digits:=8;
+  else Digits:=2; end;
+  Minor:=Trunc(Number*IntPower(10,Digits)+0.5);
+  if Minor>9007199254740991 then Exit;
+  Amount:=IntToStr(Minor);
+  if Digits>0 then
+  begin
+    while Length(Amount)<=Digits do Amount:='0'+Amount;
+    Insert('.',Amount,Length(Amount)-Digits+1);
+  end;
+  Amount:=Amount+' '+Currency;
+  Result:=True;
+end;
+
+function ShopCatalog(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,BoardTitle,Assigned,Product:string):string;
+var Settings,Products:TWLRows; Row:TWLRow; Home,Title,Items,Price,Unused,Scope:string; N:Double;
+    PlainLinks,PlainSource:Boolean;
+  function FieldValue(const Key:string):string;
+  begin
+    Result:='(SELECT v.value FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
+      'JOIN custom_field_boards fb ON fb.customFieldId=f.id AND fb.boardId=c.boardId WHERE v.cardId=c.id '+
+      'AND COALESCE(f.adminOnly,0)=0 AND f.id=json_extract(b.settings_json,''$.shopSettings.'+Key+'''))';
+  end;
+begin
+  Settings:=Db.Query('SELECT json_extract(settings_json,''$.shopSettings.enabled''),json_extract(settings_json,''$.shopSettings.title''),'+
+    'json_extract(settings_json,''$.shopSettings.intro''),COALESCE(json_extract(settings_json,''$.shopSettings.currency''),''EUR'') '+
+    'FROM boards WHERE id='+QuotedStr(BoardId));
+  if Length(Settings)<>1 then Exit('');
+  Home:=Route+'?view=shop';
+  Title:=Settings[0][1]; if Title='' then Title:=BoardTitle;
+  Result:='<main class="shop-view"><h1 class="shop-title"><a href="'+HtmlAttr(Home)+'">'+E(Title)+'</a></h1>'+
+    '<a href="'+HtmlAttr(Route+'?view=swimlanes')+'">'+E(BoardTitle)+'</a>';
+  if BoardCanAdmin(Db,UserId,BoardId) then Result:=Result+' · <a class="js-open-shop-settings" href="'+
+    HtmlAttr(Route+'/shop/settings')+'">'+E(Words.Text('settings','Settings'))+'</a>';
+  if Settings[0][0]<>'1' then Exit(Result+'<p class="shop-closed">'+E(Words.Text('shop-closed','The shop is closed.'))+'</p></main>');
+  PlainLinks:=SharedSettingOn(Db,'renderLinksAsPlainText');
+  PlainSource:=SharedSettingOn(Db,'alwaysShowCodeAsText');
+  Result:=Result+MarkdownViewer(Settings[0][2],PlainLinks,PlainSource);
+  Scope:=Assigned;
+  if Pos(#0,Product)>0 then Exit(Result+'</main>');
+  if Product<>'' then Scope:=Scope+' AND c.id='+QuotedStr(Product);
+  Products:=Db.Query('SELECT c.id,c.title,'+FieldValue('priceFieldId')+','+FieldValue('skuFieldId')+','+FieldValue('stockFieldId')+
+    ',c.description FROM cards c JOIN boards b ON b.id=c.boardId JOIN lists l ON l.boardId=b.id AND l.id=c.listId '+
+    'JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE b.id='+QuotedStr(BoardId)+
+    ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND s.archived=0 AND COALESCE(c.type,'''') IN ('''',''cardType-card'') '+
+    'AND l.id<>COALESCE(json_extract(b.settings_json,''$.shopSettings.ordersListId''),'''') '+
+    'AND (COALESCE(json_array_length(b.settings_json,''$.shopSettings.saleListIds''),0)=0 OR l.id IN '+
+    '(SELECT value FROM json_each(b.settings_json,''$.shopSettings.saleListIds'')))'+Scope+' ORDER BY s.sort,l.sort,c.sort,c.id;');
+  Items:='';
+  for Row in Products do
+  begin
+    if not ShopAmount(Row[2],Settings[0][3],Price,N) then Continue;
+    Items:=Items+'<article class="shop-product shop-tile"><h2><a class="js-shop-product" href="'+
+      HtmlAttr(Home+'&product='+HTTPEncode(Row[0]))+'">'+E(Row[1])+'</a></h2><p class="shop-price">'+E(Price)+'</p>';
+    if ShopAmount(Row[4],'EUR',Unused,N) and (N<1) then Items:=Items+'<p>'+E(Words.Text('shop-sold-out','Sold out'))+'</p>';
+    if Product<>'' then Items:=Items+'<p>'+E(Row[3])+'</p><div class="shop-product-description viewer">'+
+      MarkdownViewer(Row[5],PlainLinks,PlainSource)+'</div><a href="'+HtmlAttr(Home)+'">'+E(Words.Text('shop-continue','Continue shopping'))+'</a>';
+    Items:=Items+'</article>';
+  end;
+  if Items='' then Items:='<p>'+E(Words.Text('shop-empty','No products yet.'))+'</p>';
+  Result:=Result+'<div class="shop-products shop-grid">'+Items+'</div></main>';
+end;
+
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil; const LanguageTag: string = 'en'): string;
 type TListFieldSummary = record
@@ -12639,7 +12717,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   end;
 
   function OrderedViewLinks(const Links:array of string):string;
-  const GroupOf:array[0..36] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3,3,3,3,3,3,3);
+  const GroupOf:array[0..39] of Integer=(0,0,0,1,1,1,2,2,2,2,1,0,4,3,3,3,3,3,2,4,4,2,3,4,3,3,4,3,3,3,3,3,3,3,3,3,3,3,3,0);
     GroupKeys:array[0..4] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum',
       'board-view-group-flow','board-view-group-overview');
     GroupLabels:array[0..4] of string=('Board','Calendar and time','Scrum','Kanban flow','Overview');
@@ -12766,6 +12844,12 @@ begin
       'board-view-multiboard-cal': SelectedView := 'multiboard-calendar';
       else SelectedView := Copy(SelectedView, Length('board-view-') + 1, MaxInt);
     end;
+  end;
+  if (CardId='') and (SelectedView='shop') and CanOpenSavedView('board-view-shop') then
+  begin
+    Found:=True;
+    if Query=nil then Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,''));
+    Exit(ShopCatalog(Db,Words,BoardId,S.UserId,Route,BoardTitle,AssignedCond,Query.Values['product']));
   end;
   ListsView := (SelectedView='lists') and CanOpenSavedView('board-view-lists');
   TableView := SelectedView = 'table';
@@ -13715,15 +13799,17 @@ begin
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-process-behavior-view" href="'+ViewLink('process-behavior')+
       '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-process-behavior','Process Behavior'))+
       IfThen(FlowView and (SelectedView='process-behavior'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
-      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-monte-carlo-view" href="'+ViewLink('monte-carlo')+
-      '"><i class="fa fa-random"></i> '+E(Words.Text('board-view-monte-carlo','Monte Carlo Forecasts'))+
-      IfThen(FlowView and (SelectedView='monte-carlo'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-size-cycle-time-view" href="'+ViewLink('size-cycle-time')+
+      '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-size-cycle-time','Size vs. Cycle Time'))+
+      IfThen(FlowView and (SelectedView='size-cycle-time'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
       IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-blocker-analysis-view" href="'+ViewLink('blocker-analysis')+
       '"><i class="fa fa-ban"></i> '+E(Words.Text('board-view-blocker-analysis','Blocker Analysis'))+
       IfThen(FlowView and (SelectedView='blocker-analysis'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
-      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-size-cycle-time-view" href="'+ViewLink('size-cycle-time')+
-      '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-size-cycle-time','Size vs. Cycle Time'))+
-      IfThen(FlowView and (SelectedView='size-cycle-time'),' <i class="fa fa-check"></i>','')+'</a></li>','')]) + '</ul></div></template>' +
+      IfThen(ViewAssignedOnly='', '<li><a class="js-board-view-entry js-open-monte-carlo-view" href="'+ViewLink('monte-carlo')+
+      '"><i class="fa fa-random"></i> '+E(Words.Text('board-view-monte-carlo','Monte Carlo Forecasts'))+
+      IfThen(FlowView and (SelectedView='monte-carlo'),' <i class="fa fa-check"></i>','')+'</a></li>',''),
+      '<li><a class="js-board-view-entry js-open-shop-view" href="'+ViewLink('shop')+'"><i class="fa fa-shopping-cart"></i> '+
+      E(Words.Text('board-view-shop','Shop'))+'</a></li>']) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +
@@ -22838,6 +22924,9 @@ end;
 
 function ServeShopSettings(Request: TRequest; Response: TResponse): Boolean;
 const
+  CatalogKeys:array[0..2] of string=('title','intro','currency');
+  PickerKeys:array[0..2] of string=('priceFieldId','skuFieldId','stockFieldId');
+  PickerLabels:array[0..2] of string=('shop-price-field','shop-sku-field','shop-stock-field');
   References:array[0..5] of string=('rf','fi','be','no','se','none');
   Fields: array[0..8] of string = ('billingIssuerName','billingIssuerCountry','billingIssuerEmail','billingIssuerPhone','billingIssuerWebsite','billingIssuerBusinessID','billingIssuerVATID','billingIssuerAddress','billingFooter');
   Keys: array[0..8] of string = ('billing-issuer-name','billing-country','email','billing-phone','billing-website','billing-business-id','billing-vat-id','billing-address','billing-footer');
@@ -22845,6 +22934,99 @@ const
 var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWLLanguage;
     Methods:TJSONData; OriginalMethods:string;
     Permission,Sql,Value,Body,Title,Back,Attrs:string; Rows:TWLRows; I,J:Integer; Wide:UnicodeString;
+  function SaleLists(Save:Boolean):Boolean;
+  var Lists:TWLRows; Item:TWLRow; Selected:TJSONArray; K:Integer; Id:string; Valid:Boolean;
+  begin
+    Result:=False;
+    if Save and (Request.ContentFields.IndexOfName('catalogPresent')<0) and
+      (Request.ContentFields.IndexOfName('saleListIds')<0) then Exit(True);
+    Lists:=T.Db.Query('SELECT l.id,l.title,l.id IN (SELECT value FROM json_each(b.settings_json,''$.shopSettings.saleListIds'')) '+
+      'FROM lists l JOIN boards b ON b.id=l.boardId WHERE l.boardId='+QuotedStr(P[1])+
+      ' AND l.archived=0 AND l.id<>COALESCE(json_extract(b.settings_json,''$.shopSettings.ordersListId''),'''') ORDER BY l.sort,l.id');
+    if Save then
+    begin
+      Selected:=TJSONArray.Create;
+      try
+        for K:=0 to Request.ContentFields.Count-1 do
+          if Request.ContentFields.Names[K]='saleListIds' then
+          begin
+            Id:=Request.ContentFields.ValueFromIndex[K];
+            Valid:=False;
+            for Item in Lists do if Item[0]=Id then begin Valid:=True; Break; end;
+            if not Valid then Exit;
+            Selected.Add(Id);
+          end;
+        Sql:=Sql+',''$.shopSettings.saleListIds'',json('+QuotedStr(Selected.AsJSON)+')';
+      finally Selected.Free; end;
+    end
+    else
+    begin
+      Body:=Body+'<fieldset><legend>'+E(Words.Text('shop-sale-lists','Lists on sale'))+'</legend>';
+      for Item in Lists do Body:=Body+'<p><label><input type="checkbox" name="saleListIds" value="'+HtmlAttr(Item[0])+'"'+
+        IfThen(Item[2]='1',' checked','')+'> '+E(Item[1])+'</label></p>';
+      Body:=Body+'</fieldset>';
+    end;
+    Result:=True;
+  end;
+  function CatalogSettings(Save:Boolean):Boolean;
+  var Options:TWLRows; Option:TWLRow; K:Integer; Key,Text,OptionsHtml,Selected:string; Valid:Boolean;
+  begin
+    Result:=False;
+    if Save then
+    begin
+      if Request.ContentFields.IndexOfName('catalogPresent')>=0 then
+        Sql:=Sql+',''$.shopSettings.enabled'',json('+QuotedStr(IfThen(Request.ContentFields.Values['enabled']='1','true','false'))+')';
+      for Key in CatalogKeys do
+      begin
+        if Request.ContentFields.IndexOfName(Key)<0 then Continue;
+        Text:=Trim(Request.ContentFields.Values[Key]);
+        if (Pos(#0,Text)>0) or (Length(UTF8Decode(Text))>IfThen(Key='intro',5000,200)) then Exit;
+        if Key='currency' then
+        begin
+          Text:=UpperCase(Text);
+          if Length(Text)<>3 then Exit;
+          for K:=1 to 3 do if not (Text[K] in ['A'..'Z']) then Exit;
+        end;
+        Sql:=Sql+','+QuotedStr('$.shopSettings.'+Key)+','+QuotedStr(Text);
+      end;
+    end
+    else
+      Body:=Body+'<input type="hidden" name="catalogPresent" value="1"><p><label><input type="checkbox" name="enabled" value="1"'+
+        IfThen(Rows[0][1]='1',' checked','')+'> '+E(Words.Text('shop-open','The shop is open'))+'</label></p>'+
+        '<p><label>'+E(Words.Text('title','Title'))+'<input type="text" name="title" maxlength="200" value="'+HtmlAttr(Rows[0][2])+'"></label></p>'+
+        '<p><label>'+E(Words.Text('shop-intro','Introduction'))+'<textarea name="intro" maxlength="5000">'+E(Rows[0][3])+'</textarea></label></p>'+
+        '<p><label>'+E(Words.Text('billing-currency','Currency'))+'<input type="text" name="currency" maxlength="3" pattern="[A-Za-z]{3}" required value="'+HtmlAttr(Rows[0][4])+'"></label></p>';
+    Options:=T.Db.Query('SELECT f.id,f.name,f.type FROM custom_fields f JOIN custom_field_boards fb ON fb.customFieldId=f.id '+
+      'WHERE fb.boardId='+QuotedStr(P[1])+' AND COALESCE(f.adminOnly,0)=0 ORDER BY f.name,f.id');
+    for K:=0 to High(PickerKeys) do
+    begin
+      Key:=PickerKeys[K];
+      if Save then
+      begin
+        if Request.ContentFields.IndexOfName(Key)<0 then Continue;
+        Selected:=Request.ContentFields.Values[Key];
+      end
+      else Selected:=Rows[0][5+K];
+      Valid:=Selected='';
+      OptionsHtml:='';
+      for Option in Options do
+      begin
+        if (Option[2]<>'number') and not ((K=0) and MatchStr(Option[2],['currency','text'])) and
+          not ((K=1) and MatchStr(Option[2],['text','stringtemplate'])) then Continue;
+        if Selected=Option[0] then Valid:=True;
+        if not Save then OptionsHtml:=OptionsHtml+'<option value="'+HtmlAttr(Option[0])+'"'+
+          IfThen(Selected=Option[0],' selected','')+'>'+E(Option[1])+'</option>';
+      end;
+      if Save then
+      begin
+        if not Valid then Exit;
+        Sql:=Sql+','+QuotedStr('$.shopSettings.'+Key)+','+QuotedStr(Selected);
+      end
+      else Body:=Body+'<p><label>'+E(Words.Text(PickerLabels[K],Key))+'<select name="'+Key+'"><option value="">'+
+        E(Words.Text('shop-not-chosen','Not chosen'))+'</option>'+OptionsHtml+'</select></label></p>';
+    end;
+    Result:=True;
+  end;
   function AddTerm(const Key, Fallback:string; MaxValue:Integer; Whole:Boolean):Boolean;
   var Raw:string; K,Dot:Integer; Number:Double; Fmt:TFormatSettings;
   begin
@@ -22918,6 +23100,8 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"invalid-reverse-charge"}'); Exit; end;
         Sql:=Sql+',''$.shopSettings.reverseCharge'',json('+QuotedStr(IfThen(Request.ContentFields.Values['reverseCharge']='1','true','false'))+')';
       end;
+      if not CatalogSettings(True) or not SaleLists(True) then
+      begin SendJsonAnswer(Response,400,'{"error":"invalid-catalog"}'); Exit; end;
       if not AddTerm('paymentTermsDays','14',365,True) or not AddTerm('penaltyInterestPercent','0',100,False) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-terms"}'); Exit; end;
       if Request.ContentFields.IndexOfName('referenceType')>=0 then
@@ -22940,7 +23124,10 @@ begin
       SendResponse(Response);
       Exit;
     end;
-    Sql:='SELECT title,COALESCE(json_extract(settings_json,''$.shopSettings.paymentTermsDays''),14),'+
+    Sql:='SELECT title,json_extract(settings_json,''$.shopSettings.enabled''),json_extract(settings_json,''$.shopSettings.title''),'+
+      'json_extract(settings_json,''$.shopSettings.intro''),COALESCE(json_extract(settings_json,''$.shopSettings.currency''),''EUR''),'+
+      'json_extract(settings_json,''$.shopSettings.priceFieldId''),json_extract(settings_json,''$.shopSettings.skuFieldId''),'+
+      'json_extract(settings_json,''$.shopSettings.stockFieldId''),COALESCE(json_extract(settings_json,''$.shopSettings.paymentTermsDays''),14),'+
       'COALESCE(json_extract(settings_json,''$.shopSettings.penaltyInterestPercent''),0)';
     for I:=0 to High(Fields) do
       Sql:=Sql+',COALESCE(json_extract(settings_json,'+QuotedStr('$.shopSettings.'+Fields[I])+'),'''')';
@@ -22954,29 +23141,33 @@ begin
     Words:=TWLTranslator.Create(Language);
     try
       Title:=Words.Text('board-view-shop','Shop')+' · '+Words.Text('settings','Settings');
-      Body:='<main class="website-view"><h1>'+E(Title)+'</h1><a href="'+HtmlAttr(Back)+'">'+E(Rows[0][0])+'</a><form method="post"><h2>'+E(Words.Text('billing-issuer','Invoicer'))+'</h2>';
+      Body:='<main class="website-view"><h1>'+E(Title)+'</h1><a href="'+HtmlAttr(Back)+'">'+E(Rows[0][0])+'</a> · <a href="'+
+        HtmlAttr(Back+'?view=shop')+'">'+E(Words.Text('board-view-shop','Shop'))+'</a><form method="post">';
+      CatalogSettings(False);
+      SaleLists(False);
+      Body:=Body+'<h2>'+E(Words.Text('billing-issuer','Invoicer'))+'</h2>';
       for I:=0 to High(Fields) do
       begin
         Attrs:=' name="'+Fields[I]+'" maxlength="'+IntToStr(Limits[I])+'"';
         Body:=Body+'<p><label>'+E(Words.Text(Keys[I],Keys[I]));
-        if I>=High(Fields)-1 then Body:=Body+'<textarea'+Attrs+' rows="3">'+E(Rows[0][I+3])+'</textarea>'
-        else Body:=Body+'<input type="text"'+Attrs+' value="'+HtmlAttr(Rows[0][I+3])+'">';
+        if I>=High(Fields)-1 then Body:=Body+'<textarea'+Attrs+' rows="3">'+E(Rows[0][I+10])+'</textarea>'
+        else Body:=Body+'<input type="text"'+Attrs+' value="'+HtmlAttr(Rows[0][I+10])+'">';
         Body:=Body+'</label></p>';
       end;
       Body:=Body+'<p><label>'+E(Words.Text('billing-vat','VAT'))+
-        ' (%)<input type="number" name="vatPercent" required min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][Length(Fields)+3])+'"></label></p>'+
-        '<p><label><input type="checkbox" name="pricesIncludeVat" value="1"'+IfThen(Rows[0][Length(Fields)+4]='1',' checked','')+'> '+
+        ' (%)<input type="number" name="vatPercent" required min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][Length(Fields)+10])+'"></label></p>'+
+        '<p><label><input type="checkbox" name="pricesIncludeVat" value="1"'+IfThen(Rows[0][Length(Fields)+11]='1',' checked','')+'> '+
         E(Words.Text('shop-prices-include-vat','Prices include VAT'))+'</label></p>'+
         '<input type="hidden" name="reverseChargePresent" value="1">'+
-        '<p><label><input type="checkbox" name="reverseCharge" value="1"'+IfThen(Rows[0][Length(Fields)+5]='1',' checked','')+'> '+
+        '<p><label><input type="checkbox" name="reverseCharge" value="1"'+IfThen(Rows[0][Length(Fields)+12]='1',' checked','')+'> '+
         E(Words.Text('billing-reverse-charge','Reverse charge'))+'</label></p>'+
         '<p><label>'+E(Words.Text('billing-payment-terms','Payment terms in days'))+
-        '<input type="number" name="paymentTermsDays" min="0" max="365" step="1" value="'+HtmlAttr(Rows[0][1])+'"></label></p>'+
+        '<input type="number" name="paymentTermsDays" min="0" max="365" step="1" value="'+HtmlAttr(Rows[0][8])+'"></label></p>'+
         '<p><label>'+E(Words.Text('billing-penalty-interest','Penalty interest'))+
-        ' %<input type="number" name="penaltyInterestPercent" min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][2])+'"></label></p>';
+        ' %<input type="number" name="penaltyInterestPercent" min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][9])+'"></label></p>';
       Body:=Body+'<p><label>'+E(Words.Text('billing-reference','Reference'))+'<select name="referenceType">';
       for I:=0 to High(References) do
-        Body:=Body+'<option value="'+References[I]+'"'+IfThen(Rows[0][Length(Fields)+6]=References[I],' selected','')+'>'+
+        Body:=Body+'<option value="'+References[I]+'"'+IfThen(Rows[0][Length(Fields)+13]=References[I],' selected','')+'>'+
           E(Words.Text('billing-reference-'+References[I],References[I]))+'</option>';
       Body:=Body+'</select></label></p>';
       ShopPaymentMethods(Request,TJSONArray(Methods),Words,Body);

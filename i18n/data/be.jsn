@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Бельгійскае структураванае паведамленне",
   "billing-reference-no": "Нарвежскі нумар KID",
   "billing-reference-se": "Шведскі рэферэнс OCR",
-  "billing-reference-none": "Без рэферэнса плацяжу"
+  "billing-reference-none": "Без рэферэнса плацяжу",
+  "shop-open": "Крама адчынена",
+  "shop-closed": "Крама зачынена.",
+  "shop-intro": "Уводзіны",
+  "shop-price-field": "Цана (карыстальніцкае поле)",
+  "shop-stock-field": "Запас (карыстальніцкае поле)",
+  "shop-sku-field": "Код тавару (карыстальніцкае поле)",
+  "shop-not-chosen": "Не выбрана",
+  "shop-sold-out": "Распрададзена",
+  "shop-empty": "Тавараў пакуль няма. Картка з цаной у спісе ў продажы — гэта тавар.",
+  "billing-currency": "Валюта",
+  "shop-continue": "Працягнуць пакупкі",
+  "shop-sale-lists": "Спісы ў продажы (нічога не адзначана: усе спісы, акрамя спісу Заказы)"
 }

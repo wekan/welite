@@ -3377,5 +3377,17 @@
   "billing-reference-be": "بیلجیئم ہُند ترتیب دار پیغام",
   "billing-reference-no": "ناروے ہُند KID نمبر",
   "billing-reference-se": "سویڈن ہُند OCR حوالہٕ",
-  "billing-reference-none": "کانٛہہ ادایگی حوالہٕ نہٕ"
+  "billing-reference-none": "کانٛہہ ادایگی حوالہٕ نہٕ",
+  "shop-open": "دُکان چھُ کھُلِتھ",
+  "shop-closed": "دُکان چھُ بند۔",
+  "shop-intro": "تعارف",
+  "shop-price-field": "قیمت (خاص خانہ)",
+  "shop-stock-field": "سٹاک (خاص خانہ)",
+  "shop-sku-field": "پیداوار کوڈ (خاص خانہ)",
+  "shop-not-chosen": "ژارنہٕ آمُت نہٕ",
+  "shop-sold-out": "کھوٚت",
+  "shop-empty": "وُنہِ چھےٚ نہٕ کانٛہہ پیداوار۔ کِنٛنہٕ خٲطرٕ فہرستس منٛز قیمتہٕ وول کارڈ چھُ پیداوار۔",
+  "billing-currency": "کرنسی",
+  "shop-continue": "خریداری جٲری تھٲوِو",
+  "shop-sale-lists": "کِنٛنہٕ خٲطرٕ فہرست (کینٛہہ نشان نہٕ: آرڈر فہرست ورٲے پرٛتھ فہرست)"
 }

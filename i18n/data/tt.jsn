@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Бельгиянең структуралы хәбәре",
   "billing-reference-no": "Норвегиянең KID номеры",
   "billing-reference-se": "Швециянең OCR белешмәсе",
-  "billing-reference-none": "Түләү белешмәсе юк"
+  "billing-reference-none": "Түләү белешмәсе юк",
+  "shop-open": "Кибет ачык",
+  "shop-closed": "Кибет ябык.",
+  "shop-intro": "Кереш",
+  "shop-price-field": "Бәя (махсус кыр)",
+  "shop-stock-field": "Запас (махсус кыр)",
+  "shop-sku-field": "Товар коды (махсус кыр)",
+  "shop-not-chosen": "Сайланмаган",
+  "shop-sold-out": "Сатылып беткән",
+  "shop-empty": "Әлегә товарлар юк. Сатудагы исемлектә бәясе булган карточка товар була.",
+  "billing-currency": "Валюта",
+  "shop-continue": "Сатып алуны дәвам итү",
+  "shop-sale-lists": "Сатудагы исемлекләр (берсе дә билгеләнмәсә: Заказлар исемлегеннән кала һәр исемлек)"
 }

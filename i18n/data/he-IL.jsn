@@ -3377,5 +3377,17 @@
   "billing-reference-be": "הודעה מובנית בלגית",
   "billing-reference-no": "מספר KID נורווגי",
   "billing-reference-se": "אסמכתת OCR שוודית",
-  "billing-reference-none": "ללא אסמכתת תשלום"
+  "billing-reference-none": "ללא אסמכתת תשלום",
+  "shop-open": "החנות פתוחה",
+  "shop-closed": "החנות סגורה.",
+  "shop-intro": "הקדמה",
+  "shop-price-field": "מחיר (שדה מותאם אישית)",
+  "shop-stock-field": "מלאי (שדה מותאם אישית)",
+  "shop-sku-field": "מק״ט (שדה מותאם אישית)",
+  "shop-not-chosen": "לא נבחר",
+  "shop-sold-out": "אזל מהמלאי",
+  "shop-empty": "אין עדיין מוצרים. כרטיס עם מחיר ברשימה למכירה הוא מוצר.",
+  "billing-currency": "מטבע",
+  "shop-continue": "המשך בקנייה",
+  "shop-sale-lists": "רשימות למכירה (אם לא סומן דבר: כל הרשימות מלבד רשימת ההזמנות)"
 }

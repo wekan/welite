@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicare structurată belgiană",
   "billing-reference-no": "Număr KID norvegian",
   "billing-reference-se": "Referință OCR suedeză",
-  "billing-reference-none": "Fără referință de plată"
+  "billing-reference-none": "Fără referință de plată",
+  "shop-open": "Magazinul este deschis",
+  "shop-closed": "Magazinul este închis.",
+  "shop-intro": "Introducere",
+  "shop-price-field": "Preț (câmp personalizat)",
+  "shop-stock-field": "Stoc (câmp personalizat)",
+  "shop-sku-field": "Cod produs (câmp personalizat)",
+  "shop-not-chosen": "Nealeasă",
+  "shop-sold-out": "Stoc epuizat",
+  "shop-empty": "Încă nu există produse. Un card cu preț într-o listă de vânzare este un produs.",
+  "billing-currency": "Monedă",
+  "shop-continue": "Continuă cumpărăturile",
+  "shop-sale-lists": "Liste de vânzare (niciuna bifată: toate listele, cu excepția listei Comenzi)"
 }

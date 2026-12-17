@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Ergaa caaseffame Beeljiyeem",
   "billing-reference-no": "Lakkoofsa KID Noorwey",
   "billing-reference-se": "Wabii OCR Swiidin",
-  "billing-reference-none": "Wabiin kaffaltii hin jiru"
+  "billing-reference-none": "Wabiin kaffaltii hin jiru",
+  "shop-open": "Suuqiin banaadha",
+  "shop-closed": "Suuqiin cufaadha.",
+  "shop-intro": "Seensa",
+  "shop-price-field": "Gatii (dirree addaa)",
+  "shop-stock-field": "Kuusaa (dirree addaa)",
+  "shop-sku-field": "Koodii oomishaa (dirree addaa)",
+  "shop-not-chosen": "Hin filatamne",
+  "shop-sold-out": "Gurguramee dhume",
+  "shop-empty": "Ammaaf oomishni hin jiru. Kaardiin gatii qabu tarree gurgurtaa keessa jiru oomishadha.",
+  "billing-currency": "Sharafa",
+  "shop-continue": "Bitachuu itti fufi",
+  "shop-sale-lists": "Tarreewwan gurgurtaa irra jiran (homtuu yoo hin filatamne: tarree Ajajootaa malee tarree hunda)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Communicaziun structurada belga",
   "billing-reference-no": "Numer KID norvegiais",
   "billing-reference-se": "Referenza OCR svedaisa",
-  "billing-reference-none": "Nagina referenza da pajament"
+  "billing-reference-none": "Nagina referenza da pajament",
+  "shop-open": "La butia è averta",
+  "shop-closed": "La butia è serrada.",
+  "shop-intro": "Introducziun",
+  "shop-price-field": "Pretsch (champ persunalisà)",
+  "shop-stock-field": "Stock (champ persunalisà)",
+  "shop-sku-field": "Code dal product (champ persunalisà)",
+  "shop-not-chosen": "Betg tschernì",
+  "shop-sold-out": "Vendì ora",
+  "shop-empty": "Anc nagins products. Ina carta cun in pretsch en ina glista en vendita è in product.",
+  "billing-currency": "Valuta",
+  "shop-continue": "Cuntinuar a cumprar",
+  "shop-sale-lists": "Glistas en vendita (nagina tschernida: tut las glistas danor la glista Empustaziuns)"
 }

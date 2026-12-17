@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Bataaxal bu ñu yorr bu Belsik",
   "billing-reference-no": "Nimerou KID bu Norwees",
   "billing-reference-se": "Màndarga OCR bu Suwed",
-  "billing-reference-none": "Amul màndargau fey"
+  "billing-reference-none": "Amul màndargau fey",
+  "shop-open": "Bitig bi ubbeeku na",
+  "shop-closed": "Bitig bi tëju na.",
+  "shop-intro": "Njëlbéen",
+  "shop-price-field": "Njëg (wàll wu ñu def ci soxla)",
+  "shop-stock-field": "Stok (wàll wu ñu def ci soxla)",
+  "shop-sku-field": "Kodu marsandiis (wàll wu ñu def ci soxla)",
+  "shop-not-chosen": "Tànnuñu ko",
+  "shop-sold-out": "Jeex na",
+  "shop-empty": "Amul marsandiis ba tey. Karta bu am njëg ci lim bu ñuy jaay ab marsandiis la.",
+  "billing-currency": "Xeetu xaalis",
+  "shop-continue": "Wéyal jënd",
+  "shop-sale-lists": "Lim yi ñuy jaay (dara tànnul: lim yépp lu dul limu Ndigal yi)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgiskt strukturerat meddelande",
   "billing-reference-no": "Norskt KID-nummer",
   "billing-reference-se": "Svensk OCR-referens",
-  "billing-reference-none": "Ingen betalningsreferens"
+  "billing-reference-none": "Ingen betalningsreferens",
+  "shop-open": "Butiken är öppen",
+  "shop-closed": "Butiken är stängd.",
+  "shop-intro": "Introduktion",
+  "shop-price-field": "Pris (anpassat fält)",
+  "shop-stock-field": "Lager (anpassat fält)",
+  "shop-sku-field": "Artikelnummer (anpassat fält)",
+  "shop-not-chosen": "Inte vald",
+  "shop-sold-out": "Slutsåld",
+  "shop-empty": "Inga produkter än. Ett kort med ett pris i en lista till salu är en produkt.",
+  "billing-currency": "Valuta",
+  "shop-continue": "Fortsätt handla",
+  "shop-sale-lists": "Listor till salu (ingen markerad: alla listor utom listan Beställningar)"
 }

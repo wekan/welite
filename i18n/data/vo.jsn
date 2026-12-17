@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Nunod pebinoföl Belgänik",
   "billing-reference-no": "Num KID Norgänik",
   "billing-reference-se": "Tefot OCR Svedänik",
-  "billing-reference-none": "Tefot pelama nonik"
+  "billing-reference-none": "Tefot pelama nonik",
+  "shop-open": "Selidöp binon maifik",
+  "shop-closed": "Selidöp binon färmik.",
+  "shop-intro": "Nüdug",
+  "shop-price-field": "Suäm (fel lönik)",
+  "shop-stock-field": "Stok (fel lönik)",
+  "shop-sku-field": "Prodädanüm (fel lönik)",
+  "shop-not-chosen": "No pevälöl",
+  "shop-sold-out": "Peselöl valiko",
+  "shop-empty": "Prodäds nonik nog. Kad labü suäm in lised pöselöl binon prodäd.",
+  "billing-currency": "Monasot",
+  "shop-continue": "Fövön remami",
+  "shop-sale-lists": "Liseds pöselöl (nonik pevälöl: lised alik pläo lised: Bonedams)"
 }

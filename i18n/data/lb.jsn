@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belsch strukturéiert Mitteelung",
   "billing-reference-no": "Norwegesch KID-Nummer",
   "billing-reference-se": "Schwedesch OCR-Referenz",
-  "billing-reference-none": "Keng Bezuelreferenz"
+  "billing-reference-none": "Keng Bezuelreferenz",
+  "shop-open": "De Buttek ass op",
+  "shop-closed": "De Buttek ass zou.",
+  "shop-intro": "Aféierung",
+  "shop-price-field": "Präis (eegent Feld)",
+  "shop-stock-field": "Stock (eegent Feld)",
+  "shop-sku-field": "Produktcode (eegent Feld)",
+  "shop-not-chosen": "Net gewielt",
+  "shop-sold-out": "Ausverkaaft",
+  "shop-empty": "Nach keng Produkter. Eng Kaart mat engem Präis an enger Lëscht am Verkaf ass e Produkt.",
+  "billing-currency": "Wärung",
+  "shop-continue": "Weider akafen",
+  "shop-sale-lists": "Lëschten am Verkaf (keng ugekräizt: all Lëscht ausser der Lëscht Bestellungen)"
 }

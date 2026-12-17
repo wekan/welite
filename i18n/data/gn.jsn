@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Bélgica marandu oñemohenda porãva",
   "billing-reference-no": "Noruega KID papapy",
   "billing-reference-se": "Suecia OCR jehechaukarã",
-  "billing-reference-none": "Ndaipóri jehepyme'ẽ jehechaukarã"
+  "billing-reference-none": "Ndaipóri jehepyme'ẽ jehechaukarã",
+  "shop-open": "Ñemuha ojepe'a",
+  "shop-closed": "Ñemuha oñemboty.",
+  "shop-intro": "Ñepyrũrã",
+  "shop-price-field": "Repy (ñu ojeporavóva)",
+  "shop-stock-field": "Mba'e oĩva (ñu ojeporavóva)",
+  "shop-sku-field": "Mba'e papapy (ñu ojeporavóva)",
+  "shop-not-chosen": "Ndojeiporavói",
+  "shop-sold-out": "Opa",
+  "shop-empty": "Ndaipóri gueteri mba'e ojeváva. Kuatia'i oguerekóva repy ysaja oñemuvápe ha'e mba'e ojeváva.",
+  "billing-currency": "Viru",
+  "shop-continue": "Ejogua jey",
+  "shop-sale-lists": "Ysaja oñemuva (ni peteĩ ndojeiporavói: opaite ysaja ndaha'éiramo ysaja Jejerurekuéra)"
 }

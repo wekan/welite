@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Паёми сохтории Белгия",
   "billing-reference-no": "Рақами KID-и Норвегия",
   "billing-reference-se": "Истиноди OCR-и Шветсия",
-  "billing-reference-none": "Бе истиноди пардохт"
+  "billing-reference-none": "Бе истиноди пардохт",
+  "shop-open": "Мағоза кушода аст",
+  "shop-closed": "Мағоза баста аст.",
+  "shop-intro": "Муқаддима",
+  "shop-price-field": "Нарх (майдони фармоишӣ)",
+  "shop-stock-field": "Захира (майдони фармоишӣ)",
+  "shop-sku-field": "Рамзи маҳсулот (майдони фармоишӣ)",
+  "shop-not-chosen": "Интихоб нашудааст",
+  "shop-sold-out": "Фурӯхта шуд",
+  "shop-empty": "Ҳоло маҳсулот нест. Корте, ки нарх дорад ва дар рӯйхати фурӯш аст, маҳсулот мебошад.",
+  "billing-currency": "Асъор",
+  "shop-continue": "Харидро идома додан",
+  "shop-sale-lists": "Рӯйхатҳои фурӯш (ҳеҷ кадом қайд нашудааст: ҳар рӯйхат ғайр аз рӯйхати Фармоишҳо)"
 }

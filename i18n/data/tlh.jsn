@@ -3377,5 +3377,17 @@
   "billing-reference-be": "belgIy QIn nab",
   "billing-reference-no": "norwIy KID mI'",
   "billing-reference-se": "SuverIy OCR ngoq",
-  "billing-reference-none": "DIlmeH ngoq tu'lu'be'"
+  "billing-reference-none": "DIlmeH ngoq tu'lu'be'",
+  "shop-open": "poSmoH Suq Daq",
+  "shop-closed": "SoQmoH Suq Daq.",
+  "shop-intro": "ghItlh wa'DIch",
+  "shop-price-field": "Huch (De' 'ay' cherbogh lo'wI')",
+  "shop-stock-field": "Doch pong (De' 'ay' cherbogh lo'wI')",
+  "shop-sku-field": "Doch ngoq (De' 'ay' cherbogh lo'wI')",
+  "shop-not-chosen": "wIvlu'be'",
+  "shop-sold-out": "natlhlu'pa' ngevlu'",
+  "shop-empty": "Dochmey tu'lu'be'. ngevlu'bogh tetlh Daq 'echletHom'e' Huch ghajbogh Doch'e' ghaH.",
+  "billing-currency": "Huch Segh",
+  "shop-continue": "je'meH yIruch",
+  "shop-sale-lists": "ngevlu'bogh tetlhmey (pagh wIvlu'chugh: Hoch tetlh, ra'mey tetlh 'oHbe'bogh)"
 }

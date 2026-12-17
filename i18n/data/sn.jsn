@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Mharidzo yakarongwa yeBelgium",
   "billing-reference-no": "Nhamba yeKID yeNorway",
   "billing-reference-se": "Chirevo cheOCR cheSweden",
-  "billing-reference-none": "Hapana chirevo chekubhadhara"
+  "billing-reference-none": "Hapana chirevo chekubhadhara",
+  "shop-open": "Chitoro chakavhurwa",
+  "shop-closed": "Chitoro chakavharwa.",
+  "shop-intro": "Sumo",
+  "shop-price-field": "Mutengo (munda wakagadzirwa)",
+  "shop-stock-field": "Zviripo (munda wakagadzirwa)",
+  "shop-sku-field": "Kodhi yechigadzirwa (munda wakagadzirwa)",
+  "shop-not-chosen": "Hazvina kusarudzwa",
+  "shop-sold-out": "Zvapera",
+  "shop-empty": "Hapana zvigadzirwa parizvino. Kadhi rine mutengo murondedzero iri kutengeswa chigadzirwa.",
+  "billing-currency": "Mhando yemari",
+  "shop-continue": "Ramba uchitenga",
+  "shop-sale-lists": "Marondedzero ari kutengeswa (hapana chakasarudzwa: marondedzero ese kunze kwerondedzero yeMaodha)"
 }

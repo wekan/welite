@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Bel'gijan strukturine tedotuz",
   "billing-reference-no": "Norvegijan KID-nomer",
   "billing-reference-se": "Ročinman OCR-ozutez",
-  "billing-reference-none": "Ei maksandan ozutest"
+  "billing-reference-none": "Ei maksandan ozutest",
+  "shop-open": "Lavk om avaitud",
+  "shop-closed": "Lavk om saubatud.",
+  "shop-intro": "Ezisana",
+  "shop-price-field": "Hind (kävutajan märitud pöud)",
+  "shop-stock-field": "Varad (kävutajan märitud pöud)",
+  "shop-sku-field": "Tavaran kod (kävutajan märitud pöud)",
+  "shop-not-chosen": "Ei ole valitud",
+  "shop-sold-out": "Kaik om mödud",
+  "shop-empty": "Tavaroid ei ole völ. Kart, kudamal om hind mändas olijas lugetišes, om tavar.",
+  "billing-currency": "Valüt",
+  "shop-continue": "Jatkta ostand",
+  "shop-sale-lists": "Mändas olijad lugetišed (ei ole valitud nimidä: kaik lugetišed paiči Zakazad-lugetišt)"
 }

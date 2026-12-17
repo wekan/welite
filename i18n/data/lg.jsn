@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Obubaka obutegeke obwa Bubirigi",
   "billing-reference-no": "Ennamba ya KID eya Norway",
   "billing-reference-se": "Ekijuliziddwa kya OCR eky'e Sweden",
-  "billing-reference-none": "Tewali kijuliziddwa ky'okusasula"
+  "billing-reference-none": "Tewali kijuliziddwa ky'okusasula",
+  "shop-open": "Edduuka liggule",
+  "shop-closed": "Edduuka liggaddwa.",
+  "shop-intro": "Ennyanjula",
+  "shop-price-field": "Ebbeeyi (ekifo eky'obwannannyini)",
+  "shop-stock-field": "Ebiri mu sitoowa (ekifo eky'obwannannyini)",
+  "shop-sku-field": "Koodi y'ekintu (ekifo eky'obwannannyini)",
+  "shop-not-chosen": "Tekirondeddwa",
+  "shop-sold-out": "Biweddeyo",
+  "shop-empty": "Tewannaba kubaawo bintu. Kaadi erina ebbeeyi mu lukalala oluli ku katale kye kintu.",
+  "billing-currency": "Ensimbi",
+  "shop-continue": "Weeyongere okugula",
+  "shop-sale-lists": "Enkalala eziri ku katale (tewali erondeddwa: buli lukalala okuggyako olukalala lwa Oda)"
 }

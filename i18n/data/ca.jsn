@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicació estructurada belga",
   "billing-reference-no": "Número KID noruec",
   "billing-reference-se": "Referència OCR sueca",
-  "billing-reference-none": "Sense referència de pagament"
+  "billing-reference-none": "Sense referència de pagament",
+  "shop-open": "La botiga és oberta",
+  "shop-closed": "La botiga és tancada.",
+  "shop-intro": "Introducció",
+  "shop-price-field": "Preu (camp personalitzat)",
+  "shop-stock-field": "Estoc (camp personalitzat)",
+  "shop-sku-field": "Codi de producte (camp personalitzat)",
+  "shop-not-chosen": "No triat",
+  "shop-sold-out": "Esgotat",
+  "shop-empty": "Encara no hi ha productes. Una fitxa amb un preu en una llista a la venda és un producte.",
+  "billing-currency": "Moneda",
+  "shop-continue": "Continua comprant",
+  "shop-sale-lists": "Llistes a la venda (cap marcada: totes les llistes excepte la llista de Comandes)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgijskô strukturalnô wiadło",
   "billing-reference-no": "Norwesczi numer KID",
   "billing-reference-se": "Szwedzkô referencjô OCR",
-  "billing-reference-none": "Bez referencji płacënkù"
+  "billing-reference-none": "Bez referencji płacënkù",
+  "shop-open": "Krom je òtemkłi",
+  "shop-closed": "Krom je zamkłi.",
+  "shop-intro": "Wstãp",
+  "shop-price-field": "Céna (włôsné pòle)",
+  "shop-stock-field": "Zasób (włôsné pòle)",
+  "shop-sku-field": "Kòd produktu (włôsné pòle)",
+  "shop-not-chosen": "Nié wëbróné",
+  "shop-sold-out": "Wëprzedóné",
+  "shop-empty": "Nie dzys produktów. Kôrta z cëną w lësce na przedôwk je produktã.",
+  "billing-currency": "Waluta",
+  "shop-continue": "Kùpùjë dali",
+  "shop-sale-lists": "Lëstë na przedôwk (żódnô nié zaznaczonô: wszëtczé lëstë òkróm lëstë Zamówienia)"
 }

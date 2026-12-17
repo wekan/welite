@@ -3377,5 +3377,17 @@
   "billing-reference-be": "比利時結構化附言",
   "billing-reference-no": "挪威 KID 號碼",
   "billing-reference-se": "瑞典 OCR 參考編號",
-  "billing-reference-none": "無付款參考編號"
+  "billing-reference-none": "無付款參考編號",
+  "shop-open": "商店營業緊",
+  "shop-closed": "商店已經關咗。",
+  "shop-intro": "簡介",
+  "shop-price-field": "價錢（自訂字段）",
+  "shop-stock-field": "庫存（自訂字段）",
+  "shop-sku-field": "商品編號（自訂字段）",
+  "shop-not-chosen": "未揀",
+  "shop-sold-out": "賣晒",
+  "shop-empty": "仲未有商品。銷售緊嘅清單入面有價錢嘅卡片就係商品。",
+  "billing-currency": "貨幣",
+  "shop-continue": "繼續購物",
+  "shop-sale-lists": "銷售緊嘅清單（一個都冇剔：除咗「訂單」清單之外嘅所有清單）"
 }

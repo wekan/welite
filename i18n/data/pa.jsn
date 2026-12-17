@@ -3377,5 +3377,17 @@
   "billing-reference-be": "ਬੈਲਜੀਅਨ ਢਾਂਚਾਗਤ ਸੁਨੇਹਾ",
   "billing-reference-no": "ਨਾਰਵੇਈ KID ਨੰਬਰ",
   "billing-reference-se": "ਸਵੀਡਿਸ਼ OCR ਹਵਾਲਾ",
-  "billing-reference-none": "ਕੋਈ ਭੁਗਤਾਨ ਹਵਾਲਾ ਨਹੀਂ"
+  "billing-reference-none": "ਕੋਈ ਭੁਗਤਾਨ ਹਵਾਲਾ ਨਹੀਂ",
+  "shop-open": "ਦੁਕਾਨ ਖੁੱਲ੍ਹੀ ਹੈ",
+  "shop-closed": "ਦੁਕਾਨ ਬੰਦ ਹੈ।",
+  "shop-intro": "ਜਾਣ-ਪਛਾਣ",
+  "shop-price-field": "ਕੀਮਤ (ਕਸਟਮ ਖੇਤਰ)",
+  "shop-stock-field": "ਸਟਾਕ (ਕਸਟਮ ਖੇਤਰ)",
+  "shop-sku-field": "ਉਤਪਾਦ ਕੋਡ (ਕਸਟਮ ਖੇਤਰ)",
+  "shop-not-chosen": "ਨਹੀਂ ਚੁਣਿਆ",
+  "shop-sold-out": "ਵਿਕ ਗਿਆ",
+  "shop-empty": "ਹਾਲੇ ਕੋਈ ਉਤਪਾਦ ਨਹੀਂ। ਵਿਕਰੀ ਲਈ ਸੂਚੀ ਵਿੱਚ ਕੀਮਤ ਵਾਲਾ ਕਾਰਡ ਇੱਕ ਉਤਪਾਦ ਹੈ।",
+  "billing-currency": "ਮੁਦਰਾ",
+  "shop-continue": "ਖਰੀਦਦਾਰੀ ਜਾਰੀ ਰੱਖੋ",
+  "shop-sale-lists": "ਵਿਕਰੀ ਲਈ ਸੂਚੀਆਂ (ਕੋਈ ਨਹੀਂ ਚੁਣੀ: ਆਰਡਰ ਸੂਚੀ ਤੋਂ ਇਲਾਵਾ ਹਰ ਸੂਚੀ)"
 }

@@ -3400,5 +3400,17 @@
   "billing-reference-be": "Kamaʻilio i hoʻonohonoho ʻia o Pelekiuma",
   "billing-reference-no": "Helu KID o Norewai",
   "billing-reference-se": "Kuhikuhi OCR o Suekia",
-  "billing-reference-none": "ʻAʻohe kuhikuhi uku"
+  "billing-reference-none": "ʻAʻohe kuhikuhi uku",
+  "shop-open": "Ua wehe ʻia ka hale kūʻai",
+  "shop-closed": "Ua pani ʻia ka hale kūʻai.",
+  "shop-intro": "Hoʻolauna",
+  "shop-price-field": "Kumukūʻai (kahua maʻa)",
+  "shop-stock-field": "Waihona (kahua maʻa)",
+  "shop-sku-field": "Helu huahana (kahua maʻa)",
+  "shop-not-chosen": "ʻAʻole i koho ʻia",
+  "shop-sold-out": "Ua pau i ke kūʻai",
+  "shop-empty": "ʻAʻohe huahana i kēia manawa. He huahana ke kāleka me ke kumukūʻai ma kekahi papa inoa kūʻai.",
+  "billing-currency": "Kālā",
+  "shop-continue": "Hoʻomau i ke kūʻai",
+  "shop-sale-lists": "Nā papa inoa kūʻai (ʻaʻohe i kaha ʻia: nā papa inoa a pau koe ka papa inoa Kauoha)"
 }

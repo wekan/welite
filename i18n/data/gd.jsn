@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Conaltradh structarail na Beilge",
   "billing-reference-no": "Àireamh KID na Nirribhidh",
   "billing-reference-se": "Iomradh OCR na Suaine",
-  "billing-reference-none": "Gun iomradh pàighidh"
+  "billing-reference-none": "Gun iomradh pàighidh",
+  "shop-open": "Tha a' bhùth fosgailte",
+  "shop-closed": "Tha a' bhùth dùinte.",
+  "shop-intro": "Ro-ràdh",
+  "shop-price-field": "Prìs (raon gnàthaichte)",
+  "shop-stock-field": "Stoc (raon gnàthaichte)",
+  "shop-sku-field": "Còd bathair (raon gnàthaichte)",
+  "shop-not-chosen": "Gun taghadh",
+  "shop-sold-out": "Air a reic a-mach",
+  "shop-empty": "Chan eil bathar ann fhathast. 'S e bathar a th' ann an cairt aig a bheil prìs ann an liosta ri reic.",
+  "billing-currency": "Airgeadra",
+  "shop-continue": "Lean air a' cheannach",
+  "shop-sale-lists": "Liostaichean ri reic (gun ghin cromagaichte: gach liosta ach an liosta Òrdughan)"
 }

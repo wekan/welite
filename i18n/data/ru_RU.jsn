@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Бельгийское структурированное сообщение",
   "billing-reference-no": "Норвежский номер KID",
   "billing-reference-se": "Шведская ссылка OCR",
-  "billing-reference-none": "Без назначения платежа"
+  "billing-reference-none": "Без назначения платежа",
+  "shop-open": "Магазин открыт",
+  "shop-closed": "Магазин закрыт.",
+  "shop-intro": "Введение",
+  "shop-price-field": "Цена (настраиваемое поле)",
+  "shop-stock-field": "Остаток (настраиваемое поле)",
+  "shop-sku-field": "Артикул (настраиваемое поле)",
+  "shop-not-chosen": "Не выбрано",
+  "shop-sold-out": "Нет в наличии",
+  "shop-empty": "Товаров пока нет. Карточка с ценой в списке, выставленном на продажу, — это товар.",
+  "billing-currency": "Валюта",
+  "shop-continue": "Продолжить покупки",
+  "shop-sale-lists": "Списки в продаже (ничего не отмечено: все списки, кроме списка заказов)"
 }

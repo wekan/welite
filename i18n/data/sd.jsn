@@ -3377,5 +3377,17 @@
   "billing-reference-be": "بيلجيم جو ترتيب ڏنل پيغام",
   "billing-reference-no": "ناروي جو KID نمبر",
   "billing-reference-se": "سويڊن جو OCR حوالو",
-  "billing-reference-none": "ادائگي جو ڪو حوالو ناهي"
+  "billing-reference-none": "ادائگي جو ڪو حوالو ناهي",
+  "shop-open": "دڪان کليل آهي",
+  "shop-closed": "دڪان بند آهي.",
+  "shop-intro": "تعارف",
+  "shop-price-field": "قيمت (خاص خانو)",
+  "shop-stock-field": "اسٽاڪ (خاص خانو)",
+  "shop-sku-field": "شيءِ جو ڪوڊ (خاص خانو)",
+  "shop-not-chosen": "چونڊيل ناهي",
+  "shop-sold-out": "وڪامجي ويو",
+  "shop-empty": "اڃا ڪا شيءِ ناهي. وڪري واري فهرست ۾ قيمت وارو ڪارڊ هڪ شيءِ آهي.",
+  "billing-currency": "ڪرنسي",
+  "shop-continue": "خريداري جاري رکو",
+  "shop-sale-lists": "وڪري واريون فهرستون (ڪا به نشان لڳل نه: آرڊر فهرست کانسواءِ سڀ فهرستون)"
 }

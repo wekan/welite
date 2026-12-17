@@ -3377,5 +3377,17 @@
   "billing-reference-be": "比利时结构化附言",
   "billing-reference-no": "挪威 KID 号码",
   "billing-reference-se": "瑞典 OCR 参考号",
-  "billing-reference-none": "无付款参考号"
+  "billing-reference-none": "无付款参考号",
+  "shop-open": "商店营业中",
+  "shop-closed": "商店已关闭。",
+  "shop-intro": "简介",
+  "shop-price-field": "价格（自定义字段）",
+  "shop-stock-field": "库存（自定义字段）",
+  "shop-sku-field": "商品编码（自定义字段）",
+  "shop-not-chosen": "未选择",
+  "shop-sold-out": "已售罄",
+  "shop-empty": "还没有商品。在售列表中带价格的卡片就是商品。",
+  "billing-currency": "货币",
+  "shop-continue": "继续购物",
+  "shop-sale-lists": "在售列表（未勾选：除订单列表外的所有列表）"
 }

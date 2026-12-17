@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Jokkondiral yuɓɓinaangal Beljik",
   "billing-reference-no": "Limoore KID Norwees",
   "billing-reference-se": "Tontorde OCR Suweed",
-  "billing-reference-none": "Alaa tontorde yoɓgol"
+  "billing-reference-none": "Alaa tontorde yoɓgol",
+  "shop-open": "Bitik ngik ko udditi",
+  "shop-closed": "Bitik ngik ko uddaa.",
+  "shop-intro": "Naatirde",
+  "shop-price-field": "Coggu (ngesa keeriiɗo)",
+  "shop-stock-field": "Mawdi (ngesa keeriiɗo)",
+  "shop-sku-field": "Kod kuuje (ngesa keeriiɗo)",
+  "shop-not-chosen": "Suɓaaka",
+  "shop-sold-out": "Gasii",
+  "shop-empty": "Alaa kuuje tawo. Kartal jogiiɗo coggu e doggol e coorgal ko kuuje.",
+  "billing-currency": "Kaalis",
+  "shop-continue": "Jokku soodugol",
+  "shop-sale-lists": "Doggi e coorgal (hay gootel suɓaaka: doggi fof si wonaa doggol Yamirooje)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Rungula leri hleriweke ra Belgium",
   "billing-reference-no": "Nomboro ya KID ya Norway",
   "billing-reference-se": "Xikombo xa OCR xa Sweden",
-  "billing-reference-none": "A ku na xikombo xa ntsengo"
+  "billing-reference-none": "A ku na xikombo xa ntsengo",
+  "shop-open": "Xitolo xi pfulekile",
+  "shop-closed": "Xitolo xi pfalekile.",
+  "shop-intro": "Manghenelo",
+  "shop-price-field": "Nxavo (nsimu yo hlawuleka)",
+  "shop-stock-field": "Ntsengo lowu nga kona (nsimu yo hlawuleka)",
+  "shop-sku-field": "Khodi ya xilo (nsimu yo hlawuleka)",
+  "shop-not-chosen": "A swi hlawuriwanga",
+  "shop-sold-out": "Swi herile",
+  "shop-empty": "A ku si va na swilo. Khadi leri nga na nxavo eka nxaxamelo lowu xavisiwaka i xilo xa ku xavisiwa.",
+  "billing-currency": "Muxaka wa mali",
+  "shop-continue": "Yisa emahlweni u xava",
+  "shop-sale-lists": "Minxaxamelo leyi xavisiwaka (loko ku nga hlawuriwanga nchumu: nxaxamelo wun'wana na wun'wana handle ka nxaxamelo wa Tioda)"
 }

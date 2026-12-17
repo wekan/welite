@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Fetuʻutaki fokotuʻutuʻu ʻo Pelesiume",
   "billing-reference-no": "Fika KID ʻo Noauē",
   "billing-reference-se": "Fika fakafekauʻaki OCR ʻo Suēteni",
-  "billing-reference-none": "ʻIkai ha fika fakafekauʻaki totongi"
+  "billing-reference-none": "ʻIkai ha fika fakafekauʻaki totongi",
+  "shop-open": "ʻOku ava ʻa e falekoloa",
+  "shop-closed": "ʻOku tāpuni ʻa e falekoloa.",
+  "shop-intro": "Talateu",
+  "shop-price-field": "Mahuʻinga (malaʻe fakatāutaha)",
+  "shop-stock-field": "Koloa ʻoku toe (malaʻe fakatāutaha)",
+  "shop-sku-field": "Kouti ʻo e koloa (malaʻe fakatāutaha)",
+  "shop-not-chosen": "ʻOku ʻikai fili",
+  "shop-sold-out": "Kuo ʻosi fakatau kotoa",
+  "shop-empty": "ʻOku teʻeki ai ha koloa. Ko ha kaati ʻoku ʻi ai hono mahuʻinga ʻi ha lisi ʻoku fakatau atu ko ha koloa ia.",
+  "billing-currency": "Faʻahinga paʻanga",
+  "shop-continue": "Hoko atu hono fakatau",
+  "shop-sale-lists": "Ngaahi lisi ʻoku fakatau atu (kapau ʻoku ʻikai fili ha taha: ko e lisi kotoa pē tukukehe ʻa e lisi Ngaahi Oota)"
 }

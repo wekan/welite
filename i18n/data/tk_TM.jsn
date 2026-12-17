@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgiýanyň gurluşly habary",
   "billing-reference-no": "Norwegiýanyň KID belgisi",
   "billing-reference-se": "Şwesiýanyň OCR salgylanmasy",
-  "billing-reference-none": "Töleg salgylanmasy ýok"
+  "billing-reference-none": "Töleg salgylanmasy ýok",
+  "shop-open": "Dükan açyk",
+  "shop-closed": "Dükan ýapyk.",
+  "shop-intro": "Giriş sözi",
+  "shop-price-field": "Baha (öz meýdany)",
+  "shop-stock-field": "Ammar galyndysy (öz meýdany)",
+  "shop-sku-field": "Önüm kody (öz meýdany)",
+  "shop-not-chosen": "Saýlanmadyk",
+  "shop-sold-out": "Satylyp gutardy",
+  "shop-empty": "Entek önüm ýok. Satuwdaky sanawda bahasy bolan kart önümdir.",
+  "billing-currency": "Pul birligi",
+  "shop-continue": "Söwdany dowam et",
+  "shop-sale-lists": "Satuwdaky sanawlar (hiç biri bellenmedik bolsa: Sargytlar sanawyndan başga ähli sanawlar)"
 }

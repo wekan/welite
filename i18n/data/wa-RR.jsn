@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Estrukturado nga komunikasyon han Belgium",
   "billing-reference-no": "Numero han KID han Norway",
   "billing-reference-se": "Reperensya han OCR han Sweden",
-  "billing-reference-none": "Waray reperensya han pagbayad"
+  "billing-reference-none": "Waray reperensya han pagbayad",
+  "shop-open": "Bukas an tindahan",
+  "shop-closed": "Sarado an tindahan.",
+  "shop-intro": "Pasiuna",
+  "shop-price-field": "Presyo (custom field)",
+  "shop-stock-field": "Abasto (custom field)",
+  "shop-sku-field": "Kodigo han produkto (custom field)",
+  "shop-not-chosen": "Waray mapili",
+  "shop-sold-out": "Ubos na",
+  "shop-empty": "Waray pa produkto. An kard nga may presyo ha lista nga ginbabaligya usa nga produkto.",
+  "billing-currency": "Kwarta",
+  "shop-continue": "Padayon pagpamalit",
+  "shop-sale-lists": "Mga lista nga ginbabaligya (waray gin-tsek: ngatanan nga lista labot la an lista han mga Order)"
 }

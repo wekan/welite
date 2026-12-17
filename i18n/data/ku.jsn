@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Peyama rêkxistî ya Belçîkayî",
   "billing-reference-no": "Hejmara KID ya Norwêcî",
   "billing-reference-se": "Referansa OCR ya Swêdî",
-  "billing-reference-none": "Referansa dayînê tune"
+  "billing-reference-none": "Referansa dayînê tune",
+  "shop-open": "Firotgeh vekirî ye",
+  "shop-closed": "Firotgeh girtî ye.",
+  "shop-intro": "Destpêk",
+  "shop-price-field": "Biha (qada taybet)",
+  "shop-stock-field": "Stok (qada taybet)",
+  "shop-sku-field": "Koda berhemê (qada taybet)",
+  "shop-not-chosen": "Nehatiye hilbijartin",
+  "shop-sold-out": "Hemû hatin firotin",
+  "shop-empty": "Hêj berhem tune ne. Kartek bi biha di lîsteyeke ji bo firotinê de berhemek e.",
+  "billing-currency": "Dirav",
+  "shop-continue": "Kirînê bidomîne",
+  "shop-sale-lists": "Lîsteyên ji bo firotinê (tu tişt nehatibe nîşankirin: hemû lîste ji bilî lîsteya Siparîşan)"
 }

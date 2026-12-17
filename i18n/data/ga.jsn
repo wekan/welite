@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Cumarsáid struchtúrtha na Beilge",
   "billing-reference-no": "Uimhir KID na hIorua",
   "billing-reference-se": "Tagairt OCR na Sualainne",
-  "billing-reference-none": "Gan tagairt íocaíochta"
+  "billing-reference-none": "Gan tagairt íocaíochta",
+  "shop-open": "Tá an siopa ar oscailt",
+  "shop-closed": "Tá an siopa dúnta.",
+  "shop-intro": "Réamhrá",
+  "shop-price-field": "Praghas (réimse saincheaptha)",
+  "shop-stock-field": "Stoc (réimse saincheaptha)",
+  "shop-sku-field": "Cód táirge (réimse saincheaptha)",
+  "shop-not-chosen": "Níor roghnaíodh",
+  "shop-sold-out": "Díolta amach",
+  "shop-empty": "Níl aon táirgí fós. Is táirge é cárta a bhfuil praghas air i liosta ar díol.",
+  "billing-currency": "Airgeadra",
+  "shop-continue": "Lean ort ag siopadóireacht",
+  "shop-sale-lists": "Liostaí ar díol (gan aon cheann ticeáilte: gach liosta ach an liosta Orduithe)"
 }

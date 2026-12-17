@@ -3377,5 +3377,17 @@
   "billing-reference-be": "د بلجیم جوړښت لرونکی پیغام",
   "billing-reference-no": "د ناروې KID شمېره",
   "billing-reference-se": "د سویډن OCR حواله",
-  "billing-reference-none": "د تادیې حواله نشته"
+  "billing-reference-none": "د تادیې حواله نشته",
+  "shop-open": "هټۍ پرانيستې ده",
+  "shop-closed": "هټۍ تړلې ده.",
+  "shop-intro": "پېژندنه",
+  "shop-price-field": "بيه (ځانګړی ډګر)",
+  "shop-stock-field": "زېرمه (ځانګړی ډګر)",
+  "shop-sku-field": "د توکي کوډ (ځانګړی ډګر)",
+  "shop-not-chosen": "نه دی ټاکل شوی",
+  "shop-sold-out": "پلورل شوی",
+  "shop-empty": "تر اوسه هېڅ توکي نشته. د پلور په لړليک کې هغه کارت چې بيه لري يو توکی دی.",
+  "billing-currency": "اسعار",
+  "shop-continue": "پېرل ته دوام ورکړه",
+  "shop-sale-lists": "د پلور لړليکونه (هېڅ نه دي ټاکل شوي: ټول لړليکونه پرته د فرمايشونو له لړليک)"
 }

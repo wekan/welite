@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Cumunicazzioni struttirata belga",
   "billing-reference-no": "Nùmmuru KID nurviggisi",
   "billing-reference-se": "Rifirimentu OCR svidisi",
-  "billing-reference-none": "Nuddu rifirimentu di pagamentu"
+  "billing-reference-none": "Nuddu rifirimentu di pagamentu",
+  "shop-open": "La putìa è aperta",
+  "shop-closed": "La putìa è chiusa.",
+  "shop-intro": "Ntroduzzioni",
+  "shop-price-field": "Prezzu (campu pirsunalizzatu)",
+  "shop-stock-field": "Magazzinu (campu pirsunalizzatu)",
+  "shop-sku-field": "Còdici dô prodottu (campu pirsunalizzatu)",
+  "shop-not-chosen": "Nun scigghiutu",
+  "shop-sold-out": "Finutu",
+  "shop-empty": "Ancora nuddu prodottu. Na carta cu un prezzu nta na lista 'n vinnita è un prodottu.",
+  "billing-currency": "Muneta",
+  "shop-continue": "Cuntinua a accattari",
+  "shop-sale-lists": "Listi 'n vinnita (nudda sinata: tutti li listi fora dâ lista Ordini)"
 }

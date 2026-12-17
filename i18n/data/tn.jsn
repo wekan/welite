@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Molaetsa o o rulaganeng wa Belgium",
   "billing-reference-no": "Nomoro ya KID ya Norway",
   "billing-reference-se": "Tshupiso ya OCR ya Sweden",
-  "billing-reference-none": "Ga go na tshupiso ya tuelo"
+  "billing-reference-none": "Ga go na tshupiso ya tuelo",
+  "shop-open": "Lebenkele le butswe",
+  "shop-closed": "Lebenkele le tswetswe.",
+  "shop-intro": "Matseno",
+  "shop-price-field": "Tlhwatlhwa (lesimo le le ikgethileng)",
+  "shop-stock-field": "Polokelo (lesimo le le ikgethileng)",
+  "shop-sku-field": "Khoutu ya kumo (lesimo le le ikgethileng)",
+  "shop-not-chosen": "Ga e a tlhophiwa",
+  "shop-sold-out": "Di rekisitswe tsotlhe",
+  "shop-empty": "Ga go na dikumo ga jaana. Karata e e nang le tlhwatlhwa mo lenaaneng le le rekisiwang ke kumo.",
+  "billing-currency": "Mofuta wa madi",
+  "shop-continue": "Tswelela o reka",
+  "shop-sale-lists": "Manaane a a rekisiwang (fa go sa tshwaiwa sepe: lenaane lengwe le lengwe kwantle ga lenaane la Ditaelo)"
 }

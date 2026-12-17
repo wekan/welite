@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgische strukturierte Mitteilung",
   "billing-reference-no": "Norwegische KID-Nummer",
   "billing-reference-se": "Schwedische OCR-Referenz",
-  "billing-reference-none": "Keine Zahlungsreferenz"
+  "billing-reference-none": "Keine Zahlungsreferenz",
+  "shop-open": "Der Shop ist geöffnet",
+  "shop-closed": "Der Shop ist geschlossen.",
+  "shop-intro": "Einleitung",
+  "shop-price-field": "Preis (benutzerdefiniertes Feld)",
+  "shop-stock-field": "Lagerbestand (benutzerdefiniertes Feld)",
+  "shop-sku-field": "Artikelnummer (benutzerdefiniertes Feld)",
+  "shop-not-chosen": "Nicht gewählt",
+  "shop-sold-out": "Ausverkauft",
+  "shop-empty": "Noch keine Produkte. Eine Karte mit Preis in einer Liste im Verkauf ist ein Produkt.",
+  "billing-currency": "Währung",
+  "shop-continue": "Weiter einkaufen",
+  "shop-sale-lists": "Listen im Verkauf (keine angehakt: alle Listen ausser der Liste Bestellungen)"
 }

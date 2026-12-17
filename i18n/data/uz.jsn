@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgiya tuzilmali xabari",
   "billing-reference-no": "Norvegiya KID raqami",
   "billing-reference-se": "Shvetsiya OCR maʼlumotnomasi",
-  "billing-reference-none": "Toʻlov maʼlumotnomasi yoʻq"
+  "billing-reference-none": "Toʻlov maʼlumotnomasi yoʻq",
+  "shop-open": "Do'kon ochiq",
+  "shop-closed": "Do'kon yopiq.",
+  "shop-intro": "Kirish",
+  "shop-price-field": "Narx (maxsus maydon)",
+  "shop-stock-field": "Zaxira (maxsus maydon)",
+  "shop-sku-field": "Mahsulot kodi (maxsus maydon)",
+  "shop-not-chosen": "Tanlanmagan",
+  "shop-sold-out": "Sotilib tugadi",
+  "shop-empty": "Hozircha mahsulotlar yo'q. Sotuvdagi ro'yxatda narxi bor karta mahsulot hisoblanadi.",
+  "billing-currency": "Valyuta",
+  "shop-continue": "Xaridni davom ettirish",
+  "shop-sale-lists": "Sotuvdagi ro'yxatlar (hech biri belgilanmasa: Buyurtmalar ro'yxatidan boshqa har bir ro'yxat)"
 }

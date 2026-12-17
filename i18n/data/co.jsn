@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Cumunicazione strutturata belga",
   "billing-reference-no": "Numeru KID nurvegese",
   "billing-reference-se": "Riferenza OCR svedese",
-  "billing-reference-none": "Nisuna riferenza di pagamentu"
+  "billing-reference-none": "Nisuna riferenza di pagamentu",
+  "shop-open": "A buttega hè aperta",
+  "shop-closed": "A buttega hè chjosa.",
+  "shop-intro": "Introduzzione",
+  "shop-price-field": "Prezzu (campu persunalizatu)",
+  "shop-stock-field": "Pruvista (campu persunalizatu)",
+  "shop-sku-field": "Codice di u pruduttu (campu persunalizatu)",
+  "shop-not-chosen": "Micca sceltu",
+  "shop-sold-out": "Esauritu",
+  "shop-empty": "Ùn ci hè ancu nisun pruduttu. Una carta cù un prezzu in una lista in vendita hè un pruduttu.",
+  "billing-currency": "Muneta",
+  "shop-continue": "Cuntinuà e compre",
+  "shop-sale-lists": "Liste in vendita (nisuna sceltu: tutte e liste fora di a lista Ordini)"
 }

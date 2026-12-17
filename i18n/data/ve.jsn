@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Mulaedza wo dzudzanywaho wa Belgium",
   "billing-reference-no": "Nomboro ya KID ya Norway",
   "billing-reference-se": "Tsumbo ya OCR ya Sweden",
-  "billing-reference-none": "A hu na tsumbo ya mbadelo"
+  "billing-reference-none": "A hu na tsumbo ya mbadelo",
+  "shop-open": "Vhengele ḽo vuleaho",
+  "shop-closed": "Vhengele ḽo valwa.",
+  "shop-intro": "Marangaphanḓa",
+  "shop-price-field": "Mutengo (fhethu ha data ho dzudzanywaho)",
+  "shop-stock-field": "Zwiṱoko (fhethu ha data ho dzudzanywaho)",
+  "shop-sku-field": "Khoudu ya tshibveledzwa (fhethu ha data ho dzudzanywaho)",
+  "shop-not-chosen": "A zwo ngo nangiwa",
+  "shop-sold-out": "Zwo rengiswa zwoṱhe",
+  "shop-empty": "A hu athu u vha na zwibveledzwa. Khadi i re na mutengo kha mutevhe u rengiswaho ndi tshibveledzwa.",
+  "billing-currency": "Lushaka lwa tshelede",
+  "shop-continue": "Bvelani phanḓa ni tshi renga",
+  "shop-sale-lists": "Mitevhe i rengiswaho (arali hu si na yo nangiwaho: mutevhe muṅwe na muṅwe nga nnḓa ha mutevhe wa Dzioda)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Komunikashon strukturá belga",
   "billing-reference-no": "Número KID noruego",
   "billing-reference-se": "Referensia OCR sueko",
-  "billing-reference-none": "Sin referensia di pago"
+  "billing-reference-none": "Sin referensia di pago",
+  "shop-open": "E tienda ta habri",
+  "shop-closed": "E tienda ta será.",
+  "shop-intro": "Introdukshon",
+  "shop-price-field": "Preis (kampo personalisá)",
+  "shop-stock-field": "Stòk (kampo personalisá)",
+  "shop-sku-field": "Kódigo di produkto (kampo personalisá)",
+  "shop-not-chosen": "No skohí",
+  "shop-sold-out": "Agotá",
+  "shop-empty": "Ainda no tin produkto. Un karchi ku un preis den un lista na benta ta un produkto.",
+  "billing-currency": "Moneda",
+  "shop-continue": "Sigui kumpra",
+  "shop-sale-lists": "Listanan na benta (niun marká: tur lista ku eksepshon di e lista di Òrdunan)"
 }

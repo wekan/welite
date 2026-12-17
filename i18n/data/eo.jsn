@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belga strukturita komuniko",
   "billing-reference-no": "Norvega KID-numero",
   "billing-reference-se": "Sveda OCR-referenco",
-  "billing-reference-none": "Neniu pagreferenco"
+  "billing-reference-none": "Neniu pagreferenco",
+  "shop-open": "La butiko estas malfermita",
+  "shop-closed": "La butiko estas fermita.",
+  "shop-intro": "Enkonduko",
+  "shop-price-field": "Prezo (propra kampo)",
+  "shop-stock-field": "Stoko (propra kampo)",
+  "shop-sku-field": "Varkodo (propra kampo)",
+  "shop-not-chosen": "Ne elektita",
+  "shop-sold-out": "Elĉerpita",
+  "shop-empty": "Ankoraŭ neniuj produktoj. Karto kun prezo en vendata listo estas produkto.",
+  "billing-currency": "Valuto",
+  "shop-continue": "Daŭrigi aĉetadon",
+  "shop-sale-lists": "Listoj por vendo (neniu markita: ĉiuj listoj krom la listo Mendoj)"
 }

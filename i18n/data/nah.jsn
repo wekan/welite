@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Tlanahuatilli Bélgica",
   "billing-reference-no": "Tlapohualli KID Noruega",
   "billing-reference-se": "Itlanahuatil OCR Suecia",
-  "billing-reference-none": "Ahmo itlanahuatil tlaxtlahuilli"
+  "billing-reference-none": "Ahmo itlanahuatil tlaxtlahuilli",
+  "shop-open": "Tlanamacoyan tlapouhtoc",
+  "shop-closed": "Tlanamacoyan tzauctoc.",
+  "shop-intro": "Tlapehualiztli",
+  "shop-price-field": "Patiyotl (monemac tlalli)",
+  "shop-stock-field": "Tlapiyalli (monemac tlalli)",
+  "shop-sku-field": "Tlamantli itlapohual (monemac tlalli)",
+  "shop-not-chosen": "Ahmo tlapepentli",
+  "shop-sold-out": "Ye omonamacac",
+  "shop-empty": "Ayamo onca tlamantli. Ce amatlapalli ica ipatiyo ipan ce tocatlahtolli tlanamacoh ce tlamantli.",
+  "billing-currency": "Tomin tlamantli",
+  "shop-continue": "Xiquitoca tlacohualiztli",
+  "shop-sale-lists": "Tocatlahtoltin tlanamacoh (ahtle tlamachiyotilli: mochi tocatlahtolli zan ahmo in tocatlahtolli Tlaihtlaniliztin)"
 }

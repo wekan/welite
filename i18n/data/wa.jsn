@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicåcion structurêye beldje",
   "billing-reference-no": "Limero KID norvedjyin",
   "billing-reference-se": "Referince OCR suwedwèse",
-  "billing-reference-none": "Nole referince di payemint"
+  "billing-reference-none": "Nole referince di payemint",
+  "shop-open": "Li botike est drovowe",
+  "shop-closed": "Li botike est cloyowe.",
+  "shop-intro": "Introduccion",
+  "shop-price-field": "Pris (tchamp a vosse môde)",
+  "shop-stock-field": "Stok (tchamp a vosse môde)",
+  "shop-sku-field": "Côde do prodût (tchamp a vosse môde)",
+  "shop-not-chosen": "Nén tchoezi",
+  "shop-sold-out": "Tot vindou",
+  "shop-empty": "Co nou prodût. Ene cåte avou on pris dins ene djivêye al vinte est on prodût.",
+  "billing-currency": "Manoye",
+  "shop-continue": "Continuwer d' atchter",
+  "shop-sale-lists": "Djivêyes al vinte (nouk di clitchî: totes les djivêyes foû del djivêye Comandes)"
 }

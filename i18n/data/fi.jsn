@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgialainen rakenteinen viite",
   "billing-reference-no": "Norjalainen KID-numero",
   "billing-reference-se": "Ruotsalainen OCR-viite",
-  "billing-reference-none": "Ei maksuviitettä"
+  "billing-reference-none": "Ei maksuviitettä",
+  "shop-open": "Kauppa on auki",
+  "shop-closed": "Kauppa on suljettu.",
+  "shop-intro": "Esittely",
+  "shop-price-field": "Hinta (mukautettu kenttä)",
+  "shop-stock-field": "Varasto (mukautettu kenttä)",
+  "shop-sku-field": "Tuotekoodi (mukautettu kenttä)",
+  "shop-not-chosen": "Ei valittu",
+  "shop-sold-out": "Loppuunmyyty",
+  "shop-empty": "Ei vielä tuotteita. Myynnissä olevan listan kortti, jolla on hinta, on tuote.",
+  "billing-currency": "Valuutta",
+  "shop-continue": "Jatka ostoksia",
+  "shop-sale-lists": "Myynnissä olevat listat (ei yhtään valittuna: kaikki listat paitsi Tilaukset-lista)"
 }

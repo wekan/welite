@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Nakabalangkas na komunikasyon ng Belgium",
   "billing-reference-no": "Numero ng KID ng Norway",
   "billing-reference-se": "Sanggunian ng OCR ng Sweden",
-  "billing-reference-none": "Walang sanggunian ng bayad"
+  "billing-reference-none": "Walang sanggunian ng bayad",
+  "shop-open": "Bukas ang tindahan",
+  "shop-closed": "Sarado ang tindahan.",
+  "shop-intro": "Panimula",
+  "shop-price-field": "Presyo (pasadyang field)",
+  "shop-stock-field": "Stock (pasadyang field)",
+  "shop-sku-field": "Code ng produkto (pasadyang field)",
+  "shop-not-chosen": "Hindi pinili",
+  "shop-sold-out": "Ubos na",
+  "shop-empty": "Wala pang produkto. Ang kard na may presyo sa isang listahang ibinebenta ay isang produkto.",
+  "billing-currency": "Salapi",
+  "shop-continue": "Magpatuloy sa pamimili",
+  "shop-sale-lists": "Mga listahang ibinebenta (kapag walang naka-tsek: lahat ng listahan maliban sa listahan ng Mga Order)"
 }

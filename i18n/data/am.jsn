@@ -3377,5 +3377,17 @@
   "billing-reference-be": "የቤልጂየም የተዋቀረ መልእክት",
   "billing-reference-no": "የኖርዌይ KID ቁጥር",
   "billing-reference-se": "የስዊድን OCR ማጣቀሻ",
-  "billing-reference-none": "የክፍያ ማጣቀሻ የለም"
+  "billing-reference-none": "የክፍያ ማጣቀሻ የለም",
+  "shop-open": "ሱቁ ክፍት ነው",
+  "shop-closed": "ሱቁ ተዘግቷል።",
+  "shop-intro": "መግቢያ",
+  "shop-price-field": "ዋጋ (ብጁ መስክ)",
+  "shop-stock-field": "ክምችት (ብጁ መስክ)",
+  "shop-sku-field": "የምርት ኮድ (ብጁ መስክ)",
+  "shop-not-chosen": "አልተመረጠም",
+  "shop-sold-out": "ተሽጦ አልቋል",
+  "shop-empty": "እስካሁን ምንም ምርት የለም። ለሽያጭ በቀረበ ዝርዝር ውስጥ ዋጋ ያለው ካርድ ምርት ነው።",
+  "billing-currency": "ምንዛሪ",
+  "shop-continue": "ግብይቱን ቀጥል",
+  "shop-sale-lists": "ለሽያጭ የቀረቡ ዝርዝሮች (ምንም ካልተመረጠ፦ ከትዕዛዞች ዝርዝር በስተቀር ሁሉም ዝርዝሮች)"
 }

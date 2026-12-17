@@ -3377,5 +3377,17 @@
   "billing-reference-be": "ረሳላ መሰርዕት ናይ ቤልጅዩም",
   "billing-reference-no": "ቁጽር KID ናይ ኖርወይ",
   "billing-reference-se": "መወከሲ OCR ናይ ስዊድን",
-  "billing-reference-none": "መወከሲ ክፍሊት አለቦ"
+  "billing-reference-none": "መወከሲ ክፍሊት አለቦ",
+  "shop-open": "ድኳን ፍቱሕ ቱ",
+  "shop-closed": "ድኳን ዕጹው ቱ።",
+  "shop-intro": "መእተዪ",
+  "shop-price-field": "ዋጋ (ናይ ገዛእ ርእስኻ ሜዳ)",
+  "shop-stock-field": "ክምችት (ናይ ገዛእ ርእስኻ ሜዳ)",
+  "shop-sku-field": "ኮድ ፍርያት (ናይ ገዛእ ርእስኻ ሜዳ)",
+  "shop-not-chosen": "ኢተሐረየ",
+  "shop-sold-out": "ተሸይጠ ኣብቀ",
+  "shop-empty": "ፍርያት ገና ኣለ። ወረቀት ካርድ ዋጋ ቦቱ እት ዝርዝር ሸያጥ ፍርያት ቱ።",
+  "billing-currency": "ባጤራ",
+  "shop-continue": "ሻምት ቀጽል",
+  "shop-sale-lists": "ዝርዝራት ሸያጥ (ሐቴ ኢተሐርየት: ኵሉ ዝርዝር ብዘይ ዝርዝር ትእዛዛት)"
 }

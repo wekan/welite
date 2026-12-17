@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Fifandraisana voarafitra belza",
   "billing-reference-no": "Laharana KID norvezianina",
   "billing-reference-se": "Fanondroana OCR soedoà",
-  "billing-reference-none": "Tsy misy fanondroana fandoavana"
+  "billing-reference-none": "Tsy misy fanondroana fandoavana",
+  "shop-open": "Misokatra ny fivarotana",
+  "shop-closed": "Mikatona ny fivarotana.",
+  "shop-intro": "Fampidirana",
+  "shop-price-field": "Vidiny (saha manokana)",
+  "shop-stock-field": "Tahiry (saha manokana)",
+  "shop-sku-field": "Kaodin'ny vokatra (saha manokana)",
+  "shop-not-chosen": "Tsy voafidy",
+  "shop-sold-out": "Lany",
+  "shop-empty": "Mbola tsy misy vokatra. Karatra misy vidiny ao amin'ny lisitra amidy dia vokatra.",
+  "billing-currency": "Vola ampiasaina",
+  "shop-continue": "Tohizo ny fividianana",
+  "shop-sale-lists": "Lisitra amidy (tsy misy voamarika: ny lisitra rehetra afa-tsy ny lisitra Kaomandy)"
 }

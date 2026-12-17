@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belga strukturált közlemény",
   "billing-reference-no": "Norvég KID-szám",
   "billing-reference-se": "Svéd OCR-hivatkozás",
-  "billing-reference-none": "Nincs fizetési közlemény"
+  "billing-reference-none": "Nincs fizetési közlemény",
+  "shop-open": "A bolt nyitva van",
+  "shop-closed": "A bolt zárva van.",
+  "shop-intro": "Bevezetés",
+  "shop-price-field": "Ár (egyéni mező)",
+  "shop-stock-field": "Készlet (egyéni mező)",
+  "shop-sku-field": "Termékkód (egyéni mező)",
+  "shop-not-chosen": "Nincs kiválasztva",
+  "shop-sold-out": "Elfogyott",
+  "shop-empty": "Még nincsenek termékek. Egy eladó listában lévő, árral rendelkező kártya egy termék.",
+  "billing-currency": "Pénznem",
+  "shop-continue": "Vásárlás folytatása",
+  "shop-sale-lists": "Eladó listák (ha nincs bejelölve: minden lista a Rendelések lista kivételével)"
 }

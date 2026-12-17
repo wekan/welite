@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Co-loayrtys reaghit Velgagh",
   "billing-reference-no": "Earroo KID Norlynnagh",
   "billing-reference-se": "Imraa OCR Sooaynagh",
-  "billing-reference-none": "Gyn imraa eeckee"
+  "billing-reference-none": "Gyn imraa eeckee",
+  "shop-open": "Ta'n shap foshlit",
+  "shop-closed": "Ta'n shap dooint.",
+  "shop-intro": "Toshiaght",
+  "shop-price-field": "Price (magher er lheh)",
+  "shop-stock-field": "Stock (magher er lheh)",
+  "shop-sku-field": "Coad bleeaghey (magher er lheh)",
+  "shop-not-chosen": "Gyn reih",
+  "shop-sold-out": "Creckit magh",
+  "shop-empty": "Cha nel bleeaghyn ayn foast. She bleeaghey kaart lesh price ayns rolley er creck.",
+  "billing-currency": "Argid",
+  "shop-continue": "Tannaghtyn kionnaghey",
+  "shop-sale-lists": "Rolleeyn er creck (gyn unnane cowrit: dagh rolley agh y rolley Oarderyn)"
 }

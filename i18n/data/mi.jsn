@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Whakawhitinga hanganga o Peretiama",
   "billing-reference-no": "Tau KID o Nōwei",
   "billing-reference-se": "Tohutoro OCR o Huitene",
-  "billing-reference-none": "Kāore he tohutoro utu"
+  "billing-reference-none": "Kāore he tohutoro utu",
+  "shop-open": "Kei te tuwhera te toa",
+  "shop-closed": "Kua kati te toa.",
+  "shop-intro": "Kupu whakataki",
+  "shop-price-field": "Utu (āpure ritenga)",
+  "shop-stock-field": "Puranga (āpure ritenga)",
+  "shop-sku-field": "Waehere hua (āpure ritenga)",
+  "shop-not-chosen": "Kāore i kōwhiria",
+  "shop-sold-out": "Kua pau",
+  "shop-empty": "Kāore anō he hua. He hua te kāri he utu tōna kei tētahi rārangi e hokona ana.",
+  "billing-currency": "Moni ā-motu",
+  "shop-continue": "Haere tonu te hoko",
+  "shop-sale-lists": "Ngā rārangi e hokona ana (kāore he tohu: ia rārangi engari te rārangi Ngā Ota)"
 }

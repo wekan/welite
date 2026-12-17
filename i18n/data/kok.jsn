@@ -3377,5 +3377,17 @@
   "billing-reference-be": "बेल्जियन रचनात्मक संदेश",
   "billing-reference-no": "नॉर्वेजियन KID क्रमांक",
   "billing-reference-se": "स्वीडीश OCR संदर्भ",
-  "billing-reference-none": "भरपाय संदर्भ ना"
+  "billing-reference-none": "भरपाय संदर्भ ना",
+  "shop-open": "दुकान उगतें आसा",
+  "shop-closed": "दुकान बंद आसा.",
+  "shop-intro": "वळख",
+  "shop-price-field": "मोल (आपलें क्षेत्र)",
+  "shop-stock-field": "सांठो (आपलें क्षेत्र)",
+  "shop-sku-field": "उत्पादन कोड (आपलें क्षेत्र)",
+  "shop-not-chosen": "निवडूंक ना",
+  "shop-sold-out": "सगळें विकलां",
+  "shop-empty": "अजून उत्पादन नात. विक्रेच्या वळेरेंत मोल आशिल्लें कार्ड एक उत्पादन.",
+  "billing-currency": "चलन",
+  "shop-continue": "खरेदी चालू दवरात",
+  "shop-sale-lists": "विक्रेच्यो वळेऱ्यो (कांयच निवडूंक ना: ऑर्डर वळेर सोडून दरेक वळेर)"
 }

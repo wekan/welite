@@ -3377,5 +3377,17 @@
   "billing-reference-be": "សារមានរចនាសម្ព័ន្ធបែលហ្ស៊ិក",
   "billing-reference-no": "លេខ KID ន័រវេស",
   "billing-reference-se": "ឯកសារយោង OCR ស៊ុយអែត",
-  "billing-reference-none": "គ្មានឯកសារយោងការបង់ប្រាក់"
+  "billing-reference-none": "គ្មានឯកសារយោងការបង់ប្រាក់",
+  "shop-open": "ហាងកំពុងបើក",
+  "shop-closed": "ហាងបានបិទ។",
+  "shop-intro": "សេចក្តីណែនាំ",
+  "shop-price-field": "តម្លៃ (វាលផ្ទាល់ខ្លួន)",
+  "shop-stock-field": "ស្តុក (វាលផ្ទាល់ខ្លួន)",
+  "shop-sku-field": "លេខកូដផលិតផល (វាលផ្ទាល់ខ្លួន)",
+  "shop-not-chosen": "មិនបានជ្រើសរើស",
+  "shop-sold-out": "អស់ពីស្តុក",
+  "shop-empty": "មិនទាន់មានផលិតផលនៅឡើយ។ កាតដែលមានតម្លៃនៅក្នុងបញ្ជីដែលកំពុងលក់ គឺជាផលិតផល។",
+  "billing-currency": "រូបិយប័ណ្ណ",
+  "shop-continue": "បន្តទិញទំនិញ",
+  "shop-sale-lists": "បញ្ជីដែលកំពុងលក់ (មិនបានធីក៖ គ្រប់បញ្ជីលើកលែងតែបញ្ជីការបញ្ជាទិញ)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Ubutumwa butunganijwe bwo mu Bubiligi",
   "billing-reference-no": "Inomero ya KID yo muri Noruveje",
   "billing-reference-se": "Indango ya OCR yo muri Suwede",
-  "billing-reference-none": "Nta ndango yo kuriha"
+  "billing-reference-none": "Nta ndango yo kuriha",
+  "shop-open": "Iduka ryuguruye",
+  "shop-closed": "Iduka ryugaye.",
+  "shop-intro": "Intangamarara",
+  "shop-price-field": "Igiciro (agace kawe)",
+  "shop-stock-field": "Ibiri mu bubiko (agace kawe)",
+  "shop-sku-field": "Kode y'igidandazwa (agace kawe)",
+  "shop-not-chosen": "Ntivyatowe",
+  "shop-sold-out": "Vyaheze",
+  "shop-empty": "Nta bidandazwa biraboneka. Ikarata ifise igiciro iri mu ntonde iriko irashushanywa ni igidandazwa.",
+  "billing-currency": "Ifaranga",
+  "shop-continue": "Bandanya kugura",
+  "shop-sale-lists": "Intonde ziriko zirashushanywa (nta n'imwe yatowe: intonde zose kiretse intonde ya Komande)"
 }

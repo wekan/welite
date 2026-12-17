@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicatzione istruturada belga",
   "billing-reference-no": "Nùmeru KID norvegesu",
   "billing-reference-se": "Referèntzia OCR isvedesa",
-  "billing-reference-none": "Peruna referèntzia de pagamentu"
+  "billing-reference-none": "Peruna referèntzia de pagamentu",
+  "shop-open": "Sa butega est aberta",
+  "shop-closed": "Sa butega est serrada.",
+  "shop-intro": "Introdutzione",
+  "shop-price-field": "Prètziu (campu personalizadu)",
+  "shop-stock-field": "Magasinu (campu personalizadu)",
+  "shop-sku-field": "Còdighe de su produtu (campu personalizadu)",
+  "shop-not-chosen": "No seberadu",
+  "shop-sold-out": "Esauridu",
+  "shop-empty": "Galu nissunu produtu. Una carta cun unu prètziu in una lista in bèndida est unu produtu.",
+  "billing-currency": "Muneda",
+  "shop-continue": "Sighi a comporare",
+  "shop-sale-lists": "Listas in bèndida (peruna seletzionada: totu sas listas francu sa lista Òrdines)"
 }

@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Komunikasi meustruktur Belgia",
   "billing-reference-no": "Nomor KID Norwegia",
   "billing-reference-se": "Rujukan OCR Swedia",
-  "billing-reference-none": "Hana rujukan bayeue"
+  "billing-reference-none": "Hana rujukan bayeue",
+  "shop-open": "Keude ka teubuka",
+  "shop-closed": "Keude ka teutôp.",
+  "shop-intro": "Peukenalan",
+  "shop-price-field": "Yum (ruang khusuih)",
+  "shop-stock-field": "Stok (ruang khusuih)",
+  "shop-sku-field": "Kode barang (ruang khusuih)",
+  "shop-not-chosen": "Hana geupilèh",
+  "shop-sold-out": "Ka habéh",
+  "shop-empty": "Goh na barang. Kad nyang na yum lam dapeuta nyang geupublôe nakeuh barang.",
+  "billing-currency": "Mata peng",
+  "shop-continue": "Lanjut beublòe",
+  "shop-sale-lists": "Dapeuta nyang geupublôe (hana nyang geutanda: mandum dapeuta keucuali dapeuta Pesanan)"
 }

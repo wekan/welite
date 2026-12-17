@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Beljiyeme giigida kiitaa",
   "billing-reference-no": "Norweyi KID qoodaa",
   "billing-reference-se": "Siwiidine OCR maarakiyaa",
-  "billing-reference-none": "Qanxxiyo maarakiyaa baawa"
+  "billing-reference-none": "Qanxxiyo maarakiyaa baawa",
+  "shop-open": "Suuqiyaa dooyettiis",
+  "shop-closed": "Suuqiyaa gorddettiis.",
+  "shop-intro": "Doomettaa",
+  "shop-price-field": "Waagaa (ne dumma sohuwaa)",
+  "shop-stock-field": "Stookiya (ne dumma sohuwaa)",
+  "shop-sku-field": "Miishshaa koodiyaa (ne dumma sohuwaa)",
+  "shop-not-chosen": "Dooretibeenna",
+  "shop-sold-out": "Bayzzettidi wurssettiis",
+  "shop-empty": "Miishshay ha'i baawa. Bayzzettiya mazgabaa giddon waagay de'iya kaardiyaa miishsha.",
+  "billing-currency": "Miishsha dumaa",
+  "shop-continue": "Shammiyoogaa jaala",
+  "shop-sale-lists": "Bayzzettiya mazgabata (dooretti baynnaba: Ajajuwaa mazgabaappe attin mazgabaa ubbaa)"
 }

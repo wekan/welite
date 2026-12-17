@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicazion struturade belghe",
   "billing-reference-no": "Numar KID norvegjês",
   "billing-reference-se": "Riferiment OCR svedês",
-  "billing-reference-none": "Nissun riferiment di paiament"
+  "billing-reference-none": "Nissun riferiment di paiament",
+  "shop-open": "La buteghe e je vierte",
+  "shop-closed": "La buteghe e je sierade.",
+  "shop-intro": "Introduzion",
+  "shop-price-field": "Presit (cjamp personalizât)",
+  "shop-stock-field": "Scorte (cjamp personalizât)",
+  "shop-sku-field": "Codiç dal prodot (cjamp personalizât)",
+  "shop-not-chosen": "No sielzût",
+  "shop-sold-out": "Esaurît",
+  "shop-empty": "Ancjemò nissun prodot. Une cjarte cuntun presit intune liste in vendite e je un prodot.",
+  "billing-currency": "Monede",
+  "shop-continue": "Continue a comprâ",
+  "shop-sale-lists": "Listis in vendite (nissune segnade: dutis lis listis fûr che la liste Ordins)"
 }

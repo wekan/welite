@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgyske strukturearre meidieling",
   "billing-reference-no": "Noarsk KID-nûmer",
   "billing-reference-se": "Sweedske OCR-referinsje",
-  "billing-reference-none": "Gjin betelreferinsje"
+  "billing-reference-none": "Gjin betelreferinsje",
+  "shop-open": "De winkel is iepen",
+  "shop-closed": "De winkel is ticht.",
+  "shop-intro": "Ynlieding",
+  "shop-price-field": "Priis (oanpast fjild)",
+  "shop-stock-field": "Foarrie (oanpast fjild)",
+  "shop-sku-field": "Produktkoade (oanpast fjild)",
+  "shop-not-chosen": "Net keazen",
+  "shop-sold-out": "Útferkocht",
+  "shop-empty": "Noch gjin produkten. In kaart mei in priis yn in list yn de ferkeap is in produkt.",
+  "billing-currency": "Faluta",
+  "shop-continue": "Fierder winkelje",
+  "shop-sale-lists": "Listen yn de ferkeap (gjin ien oanfinkt: alle listen útsein de list Bestellingen)"
 }

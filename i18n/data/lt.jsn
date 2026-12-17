@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgijos struktūrizuotas pranešimas",
   "billing-reference-no": "Norvegijos KID numeris",
   "billing-reference-se": "Švedijos OCR nuoroda",
-  "billing-reference-none": "Be įmokos kodo"
+  "billing-reference-none": "Be įmokos kodo",
+  "shop-open": "Parduotuvė atidaryta",
+  "shop-closed": "Parduotuvė uždaryta.",
+  "shop-intro": "Įvadas",
+  "shop-price-field": "Kaina (pasirinktinis laukas)",
+  "shop-stock-field": "Atsargos (pasirinktinis laukas)",
+  "shop-sku-field": "Prekės kodas (pasirinktinis laukas)",
+  "shop-not-chosen": "Nepasirinkta",
+  "shop-sold-out": "Išparduota",
+  "shop-empty": "Prekių dar nėra. Kortelė su kaina parduodamame sąraše yra prekė.",
+  "billing-currency": "Valiuta",
+  "shop-continue": "Tęsti apsipirkimą",
+  "shop-sale-lists": "Parduodami sąrašai (nepažymėjus: visi sąrašai, išskyrus užsakymų sąrašą)"
 }

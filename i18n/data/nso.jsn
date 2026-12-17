@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Molaetša wo o rulagantšwego wa Belgium",
   "billing-reference-no": "Nomoro ya KID ya Norway",
   "billing-reference-se": "Tšupetšo ya OCR ya Sweden",
-  "billing-reference-none": "Ga go na tšupetšo ya tefo"
+  "billing-reference-none": "Ga go na tšupetšo ya tefo",
+  "shop-open": "Lebenkele le bulegile",
+  "shop-closed": "Lebenkele le tswaletšwe.",
+  "shop-intro": "Matseno",
+  "shop-price-field": "Theko (lešemo la gago)",
+  "shop-stock-field": "Setoko (lešemo la gago)",
+  "shop-sku-field": "Khoutu ya setšweletšwa (lešemo la gago)",
+  "shop-not-chosen": "Ga se ya kgethwa",
+  "shop-sold-out": "Di fedile",
+  "shop-empty": "Ga go na ditšweletšwa ga bjale. Karata ye e nago le theko lelokelelong la thekišo ke setšweletšwa.",
+  "billing-currency": "Seripa sa tšhelete",
+  "shop-continue": "Tšwela pele o reka",
+  "shop-sale-lists": "Malokelelo a thekišo (ge go se le le kgethilwego: lelokelelo le lengwe le le lengwe ntle le lelokelelo la Diota)"
 }

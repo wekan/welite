@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicazione strutturata belga",
   "billing-reference-no": "Numero KID norvegese",
   "billing-reference-se": "Riferimento OCR svedese",
-  "billing-reference-none": "Nessun riferimento di pagamento"
+  "billing-reference-none": "Nessun riferimento di pagamento",
+  "shop-open": "Il negozio è aperto",
+  "shop-closed": "Il negozio è chiuso.",
+  "shop-intro": "Introduzione",
+  "shop-price-field": "Prezzo (campo personalizzato)",
+  "shop-stock-field": "Giacenza (campo personalizzato)",
+  "shop-sku-field": "Codice prodotto (campo personalizzato)",
+  "shop-not-chosen": "Non scelto",
+  "shop-sold-out": "Esaurito",
+  "shop-empty": "Ancora nessun prodotto. Una scheda con un prezzo in una lista in vendita è un prodotto.",
+  "billing-currency": "Valuta",
+  "shop-continue": "Continua gli acquisti",
+  "shop-sale-lists": "Liste in vendita (nessuna selezionata: tutte le liste tranne la lista Ordini)"
 }

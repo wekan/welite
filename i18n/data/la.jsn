@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Communicatio structa Belgica",
   "billing-reference-no": "Numerus KID Norvegicus",
   "billing-reference-se": "Referentia OCR Suecica",
-  "billing-reference-none": "Nulla referentia solutionis"
+  "billing-reference-none": "Nulla referentia solutionis",
+  "shop-open": "Taberna aperta est",
+  "shop-closed": "Taberna clausa est.",
+  "shop-intro": "Introductio",
+  "shop-price-field": "Pretium (campus proprius)",
+  "shop-stock-field": "Copia (campus proprius)",
+  "shop-sku-field": "Codex mercis (campus proprius)",
+  "shop-not-chosen": "Non electum",
+  "shop-sold-out": "Venditum totum",
+  "shop-empty": "Nullae merces adhuc. Charta cum pretio in indice venali merx est.",
+  "billing-currency": "Moneta",
+  "shop-continue": "Perge emere",
+  "shop-sale-lists": "Indices venales (nullo signato: omnes indices praeter indicem Ordinationum)"
 }

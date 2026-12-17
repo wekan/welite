@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgísk skipuleg tilvísun",
   "billing-reference-no": "Norskt KID-númer",
   "billing-reference-se": "Sænsk OCR-tilvísun",
-  "billing-reference-none": "Engin greiðslutilvísun"
+  "billing-reference-none": "Engin greiðslutilvísun",
+  "shop-open": "Verslunin er opin",
+  "shop-closed": "Verslunin er lokuð.",
+  "shop-intro": "Inngangur",
+  "shop-price-field": "Verð (sérsniðinn reitur)",
+  "shop-stock-field": "Birgðir (sérsniðinn reitur)",
+  "shop-sku-field": "Vörunúmer (sérsniðinn reitur)",
+  "shop-not-chosen": "Ekki valið",
+  "shop-sold-out": "Uppselt",
+  "shop-empty": "Engar vörur enn. Spjald með verði í lista í sölu er vara.",
+  "billing-currency": "Gjaldmiðill",
+  "shop-continue": "Halda áfram að versla",
+  "shop-sale-lists": "Listar í sölu (ekkert hakað: allir listar nema pantanalistinn)"
 }

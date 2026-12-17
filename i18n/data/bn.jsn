@@ -3377,5 +3377,17 @@
   "billing-reference-be": "বেলজিয়ান কাঠামোবদ্ধ বার্তা",
   "billing-reference-no": "নরওয়েজিয়ান KID নম্বর",
   "billing-reference-se": "সুইডিশ OCR রেফারেন্স",
-  "billing-reference-none": "কোনো পরিশোধ রেফারেন্স নেই"
+  "billing-reference-none": "কোনো পরিশোধ রেফারেন্স নেই",
+  "shop-open": "দোকান খোলা আছে",
+  "shop-closed": "দোকান বন্ধ।",
+  "shop-intro": "ভূমিকা",
+  "shop-price-field": "দাম (কাস্টম ক্ষেত্র)",
+  "shop-stock-field": "মজুত (কাস্টম ক্ষেত্র)",
+  "shop-sku-field": "পণ্য কোড (কাস্টম ক্ষেত্র)",
+  "shop-not-chosen": "বেছে নেওয়া হয়নি",
+  "shop-sold-out": "বিক্রি শেষ",
+  "shop-empty": "এখনো কোনো পণ্য নেই। বিক্রির তালিকায় দাম থাকা কার্ড একটি পণ্য।",
+  "billing-currency": "মুদ্রা",
+  "shop-continue": "কেনাকাটা চালিয়ে যান",
+  "shop-sale-lists": "বিক্রির তালিকা (কিছুই চিহ্নিত না হলে: অর্ডার তালিকা ছাড়া সব তালিকা)"
 }

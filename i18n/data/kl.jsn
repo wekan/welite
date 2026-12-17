@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Belgiamit innersuussut aaqqissugaq",
   "billing-reference-no": "Norgemit KID-normu",
   "billing-reference-se": "Sverigemit OCR-innersuussut",
-  "billing-reference-none": "Akiliinermut innersuussuteqanngilaq"
+  "billing-reference-none": "Akiliinermut innersuussuteqanngilaq",
+  "shop-open": "Pisiniarfik ammavoq",
+  "shop-closed": "Pisiniarfik matoqqavoq.",
+  "shop-intro": "Aallaqqaasiut",
+  "shop-price-field": "Akia (nammineq immersuiffik)",
+  "shop-stock-field": "Toqqorsimasut (nammineq immersuiffik)",
+  "shop-sku-field": "Nioqqutissap normua (nammineq immersuiffik)",
+  "shop-not-chosen": "Toqqarneqanngilaq",
+  "shop-sold-out": "Tunineqareerput",
+  "shop-empty": "Suli nioqqutissaqanngilaq. Nalunaarsuut akilik allattorsimaffimmi tunisassami nioqqutissaavoq.",
+  "billing-currency": "Aningaasat suussusaat",
+  "shop-continue": "Pisiniarit ingerlaqqigit",
+  "shop-sale-lists": "Allattorsimaffiit tunisassat (nalunaaqutsersugaqanngippat: allattorsimaffiit tamarmik inniminniinerit allattorsimaffiat pinnagu)"
 }

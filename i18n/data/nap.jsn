@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Comunicazzione strutturata belga",
   "billing-reference-no": "Nummero KID nurvegese",
   "billing-reference-se": "Riferimento OCR svedese",
-  "billing-reference-none": "Nisciuno riferimento 'e pagamento"
+  "billing-reference-none": "Nisciuno riferimento 'e pagamento",
+  "shop-open": "'A puteca è araputa",
+  "shop-closed": "'A puteca è chiusa.",
+  "shop-intro": "Ntroduzzione",
+  "shop-price-field": "Prezzo (campo pirsunalizzato)",
+  "shop-stock-field": "Scorta (campo pirsunalizzato)",
+  "shop-sku-field": "Codece d' 'o prudotto (campo pirsunalizzato)",
+  "shop-not-chosen": "Nun scigliuto",
+  "shop-sold-out": "Fernuto",
+  "shop-empty": "Ancora nisciuno prudotto. Na carta cu nu prezzo dint' a na lista 'n vendita è nu prudotto.",
+  "billing-currency": "Moneta",
+  "shop-continue": "Cuntinua a accattà",
+  "shop-sale-lists": "Liste 'n vendita (nisciuna spuntata: ogne lista fora d' 'a lista Ordene)"
 }

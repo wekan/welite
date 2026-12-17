@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Komunikasi terstruktur Belgia",
   "billing-reference-no": "Nomor KID Norwegia",
   "billing-reference-se": "Referensi OCR Swedia",
-  "billing-reference-none": "Tanpa referensi pembayaran"
+  "billing-reference-none": "Tanpa referensi pembayaran",
+  "shop-open": "Toko buka",
+  "shop-closed": "Toko tutup.",
+  "shop-intro": "Pengantar",
+  "shop-price-field": "Harga (kolom khusus)",
+  "shop-stock-field": "Stok (kolom khusus)",
+  "shop-sku-field": "Kode produk (kolom khusus)",
+  "shop-not-chosen": "Tidak dipilih",
+  "shop-sold-out": "Habis",
+  "shop-empty": "Belum ada produk. Kartu dengan harga di daftar yang dijual adalah produk.",
+  "billing-currency": "Mata uang",
+  "shop-continue": "Lanjut belanja",
+  "shop-sale-lists": "Daftar yang dijual (tidak ada yang dicentang: semua daftar kecuali daftar Pesanan)"
 }

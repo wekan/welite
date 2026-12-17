@@ -3377,5 +3377,17 @@
   "billing-reference-be": "Бельгия тутуллаах биллэриитэ",
   "billing-reference-no": "Норвегия KID нүөмэрэ",
   "billing-reference-se": "Швеция OCR сигэтэ",
-  "billing-reference-none": "Төлөбүр сигэтэ суох"
+  "billing-reference-none": "Төлөбүр сигэтэ суох",
+  "shop-open": "Маҕаһыын аһаҕас",
+  "shop-closed": "Маҕаһыын сабыылаах.",
+  "shop-intro": "Киирии",
+  "shop-price-field": "Сыана (туспа хонуу)",
+  "shop-stock-field": "Хаалыы (туспа хонуу)",
+  "shop-sku-field": "Табаар кода (туспа хонуу)",
+  "shop-not-chosen": "Талыллыбатах",
+  "shop-sold-out": "Атыыланан бүттэ",
+  "shop-empty": "Табаар өссө суох. Атыыга турар испииһэккэ сыаналаах карточка — табаар.",
+  "billing-currency": "Валюта",
+  "shop-continue": "Атыылаһыыны салҕаа",
+  "shop-sale-lists": "Атыыга турар испииһэктэр (тугу да бэлиэтээбэтэх: сакаастар испииһэгиттэн ураты бары испииһэктэр)"
 }
