@@ -5641,21 +5641,30 @@ begin
   EntityType := Str(Row, 'entityType');
   Group := Str(Row, 'group');
   if (CardId = '') or (EntityId = '') or (Pos(#0, BoardId + CardId + EntityId) > 0) then Exit(0);
-  // Replay legacy deadline changes as field edits, keeping the signed
+  // Replay legacy checklist field changes as field edits, keeping the signed
   // row unchanged and separate from whole checklist creation or removal.
   if (Direction <> 'restore') and (Group = 'checklists') and
     MatchStr(EntityType, ['checklist', 'checklistItem']) and MatchStr(Str(Row,'changeType'), ['added','removed']) then
   begin
     MissingSide := IfThen(Str(Row,'changeType')='added','previousContent','newContent');
     Content := Row.Find(IfThen(MissingSide='previousContent','newContent','previousContent'));
-    if (Content is TJSONObject) and (Str(TJSONObject(Content),'field')='dueAt') and
+    if Content is TJSONObject then Field := Str(TJSONObject(Content),'field') else Field := '';
+    if ((Field='dueAt') or
+      ((EntityType='checklistItem') and MatchStr(Field,['assigneeId','isFinished'])) or
+      ((EntityType='checklist') and MatchStr(Field,['resetInterval','hideCheckedChecklistItems',
+        'hideAllChecklistItems','showChecklistAtMinicard']))) and
       ((Row.Find(MissingSide)=nil) or (Row.Find(MissingSide) is TJSONNull)) then
     begin
       Normalized := TJSONObject(Row.Clone);
       try
         Normalized.Strings['changeType'] := 'edited';
         if Normalized.Find(MissingSide)<>nil then Normalized.Delete(MissingSide);
-        Normalized.Add(MissingSide,TJSONObject.Create(['field','dueAt','value',TJSONNull.Create]));
+        case Field of
+          'dueAt', 'assigneeId': Value := TJSONNull.Create;
+          'resetInterval': Value := TJSONString.Create('none');
+          else Value := TJSONBoolean.Create(False);
+        end;
+        Normalized.Add(MissingSide,TJSONObject.Create(['field',Field,'value',Value]));
         Exit(RestoreChildField(Db,UserId,Normalized,Readable,Direction));
       finally
         Normalized.Free;
