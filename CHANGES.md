@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Pivotal CSV exports ordered release names in repeated WeKan Release columns when Scrum is selected. Reimport restores planned releases by name, keeping the first as primary alongside the story’s iteration. [Change](https://github.com/wekan/welite/commit/38c0517e475f70d3548882ada921d83d3747300d). [Tests](https://github.com/wekan/weddy/commit/2d38807e025e88474dd502f2730841f8ac9a7765).
+
 - Asana JSON preserves sprint assignments alongside milestone releases when Scrum is selected. The optional wekan_sprint field keeps the source ID and name separate from task notes. Import creates one planned sprint per referenced ID. [Change](https://github.com/wekan/welite/commit/2854c86ae094fe64c5cdeba77f02ec4b1a617e67). [Tests](https://github.com/wekan/weddy/commit/e722ade60bd80ceeb889f53c20d195298a7ad099).
 
 - Select comments alongside title in Todoist List Sync to import task comments and update them by source ID while keeping local notes. Whole-project imports put project discussions on a separate card named after the project. Section imports only fetch task comments. [Change](https://github.com/wekan/welite/commit/7a2584c546462021aa2bc8e325e74c21971177cc). [Tests](https://github.com/wekan/weddy/commit/e9aa7061faab8881c523ddf51b7286e9fa77a2ee).
