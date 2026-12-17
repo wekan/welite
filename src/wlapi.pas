@@ -602,6 +602,7 @@ procedure BulkCardSelectionForUser(const T:TWLTenant; aRequest:TRequest; aRespon
 procedure ApiBulkCardDelete(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCardDelete(aRequest: TRequest; aResponse: TResponse);     // DELETE card
 procedure ApiListDelete(aRequest: TRequest; aResponse: TResponse);     // DELETE list (+ its cards)
+function DeleteViewBoard(const T:TWLTenant;const UserId,BoardId:string):Integer;
 procedure ApiBoardDelete(aRequest: TRequest; aResponse: TResponse);    // DELETE board (cascade)
 procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE swimlane (+ its cards)
 
@@ -29633,25 +29634,20 @@ end;
 
 // DELETE board — swimlanes/lists/cards/labels/members cascade via boardId FKs (and card
 // children transitively); list/swimlane-scoped cards also go via the board cascade on cards.
-procedure ApiBoardDelete(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant;UserId,BoardId,Board,Permission,Sql,Guards,Collection,Registry,Physical,Scope:string;
-  Policy:TFieldPolicy;Rows:TWLRows;
+function DeleteViewBoard(const T:TWLTenant;const UserId,BoardId:string):Integer;
+var Board,Permission,Sql,Guards,Collection,Registry,Physical,Scope:string;
+  Rows:TWLRows;
 begin
-  if not ApiTenant(aRequest,aResponse,T) then Exit;
-  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  BoardId:=aRequest.RouteParams['boardId'];Board:=QuotedStr(BoardId);
-  Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
-  try Permission:=Policy.ScopeAdminExpression(True);finally Policy.Free;end;
-  Rows:=T.Db.Query('SELECT '+Permission+';');
-  if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
-  begin SendError(aResponse,403,'Board administration required');Exit;end;
+  if (BoardId='') or (Pos(#0,BoardId)>0) then Exit(403);
+  Board:=QuotedStr(BoardId);
+  if not BoardArchivePermission(T.Db,UserId,BoardId,Permission) then Exit(403);
   Guards:='';Sql:='';
   if Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))=1 then
     for Collection in ['rules','triggers','actions','integrations'] do
     begin
       Registry:=' FROM _ferretdb_collections WHERE name='+QuotedStr(Collection);
       Rows:=T.Db.Query('SELECT table_name'+Registry+';');
-      if Length(Rows)>1 then begin SendError(aResponse,500,'Ambiguous board source');Exit;end;
+      if Length(Rows)>1 then Exit(500);
       if Length(Rows)=0 then
       begin Guards:=Guards+' AND NOT EXISTS(SELECT 1'+Registry+')';Continue;end;
       Guards:=Guards+' AND (SELECT count(*)'+Registry+' AND table_name='+QuotedStr(Rows[0][0])+')=1';
@@ -29664,10 +29660,31 @@ begin
     end;
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+Guards+
     ' THEN 1 ELSE json(''Board deletion permission changed'') END; '+Sql+
+    'DELETE FROM custom_fields WHERE id IN (SELECT customFieldId FROM custom_field_boards WHERE boardId='+Board+
+    ') AND NOT EXISTS(SELECT 1 FROM custom_field_boards other WHERE other.customFieldId=custom_fields.id AND other.boardId<>'+Board+'); '+
+    'DELETE FROM custom_field_boards WHERE boardId='+Board+'; '+
+    'UPDATE users SET profile_json=json_remove(profile_json,''$.templatesBoardId'',''$.cardTemplatesSwimlaneId'','+
+    '''$.listTemplatesSwimlaneId'',''$.boardTemplatesSwimlaneId'') WHERE json_extract(profile_json,''$.templatesBoardId'')='+Board+
+    ' AND EXISTS(SELECT 1 FROM boards WHERE id='+Board+' AND type=''template-container''); '+
+    'UPDATE users SET profile_json=json_remove(profile_json,''$.defaultBoardTemplateBoardId'',''$.defaultBoardTemplateId'') '+
+    'WHERE json_extract(profile_json,''$.defaultBoardTemplateBoardId'')='+Board+
+    ' AND EXISTS(SELECT 1 FROM boards WHERE id='+Board+' AND type=''template-board''); '+
     'DELETE FROM boards WHERE id='+Board+'; SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM boards WHERE id='+Board+
     ') THEN 1 ELSE json(''Board deletion failed'') END; COMMIT;';
   if not T.Db.Exec(Sql) then
-  begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not delete board');Exit;end;
+  begin T.Db.Exec('ROLLBACK;');Exit(500);end;
+  Result:=200;
+end;
+
+procedure ApiBoardDelete(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;UserId,BoardId:string;Code:Integer;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  BoardId:=aRequest.RouteParams['boardId'];
+  Code:=DeleteViewBoard(T,UserId,BoardId);
+  if Code=403 then begin SendError(aResponse,403,'Board administration required');Exit;end;
+  if Code<>200 then begin SendError(aResponse,Code,'Could not delete board');Exit;end;
   SendJson(aResponse,'{"_id":"'+StringToJSONString(BoardId)+'"}');
 end;
 

@@ -21235,6 +21235,20 @@ begin
     SendJsonAnswer(Response, 200, '{"result":"' + StringToJSONString(Id) + '"}');
     Exit;
   end;
+  if Name='/boards/remove' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<>1) or not (Args.Items[0] is TJSONObject) or
+        (Args.Items[0].Count<>1) or not (TJSONObject(Args.Items[0]).Find('_id') is TJSONString) then
+      begin SendJsonAnswer(Response,403,'{"error":403,"reason":"Only a board ID is permitted"}');Exit;end;
+      Code:=DeleteViewBoard(T,S.UserId,TJSONObject(Args.Items[0]).Get('_id',''));
+      if Code=200 then SendJsonAnswer(Response,200,'{"result":1}')
+      else SendJsonAnswer(Response,Code,'{"error":'+IntToStr(Code)+',"reason":"Board removal failed"}');
+    finally Args.Free;end;
+    Exit;
+  end;
   if Name = '/checklists/remove' then
   begin
     // The collection's own method (server/permissions/checklists.js): a
