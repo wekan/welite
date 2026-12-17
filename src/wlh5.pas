@@ -24368,18 +24368,29 @@ begin
   end;
 end;
 
-function HistoryPokerQuestionChanged(Row: TJSONObject): Boolean;
+function HistoryShowsPokerQuestion(Row, Current: TJSONObject): Boolean;
 var Before, After, OldEstimate, NewEstimate: TJSONData;
+    OldQuestion, NewQuestion: Boolean;
 begin
-  Before := Row.FindPath('previousContent.value');
-  After := Row.FindPath('newContent.value');
-  if not (Before is TJSONObject) or not (After is TJSONObject) or
-    (Before.FindPath('question') = nil) or (After.FindPath('question') = nil) then Exit(False);
-  OldEstimate := Before.FindPath('estimation');
-  NewEstimate := After.FindPath('estimation');
+  Before := Row.Find('previousContent');
+  if (Before = Current) or not (Before is TJSONObject) or
+    (TJSONObject(Before).Get('field', '') <> 'poker') then Before := nil
+  else Before := TJSONObject(Before).Find('value');
+  After := Current.Find('value');
+  OldQuestion := (Before is TJSONObject) and (Before.FindPath('question') <> nil) and
+    not (Before.FindPath('question') is TJSONNull);
+  NewQuestion := (After is TJSONObject) and (After.FindPath('question') <> nil) and
+    not (After.FindPath('question') is TJSONNull);
+  if not (OldQuestion or NewQuestion) then Exit(False);
+  OldEstimate := nil;
+  NewEstimate := nil;
+  if Before is TJSONObject then OldEstimate := Before.FindPath('estimation');
+  if After is TJSONObject then NewEstimate := After.FindPath('estimation');
+  if (OldEstimate <> nil) and (OldEstimate.JSONType <> jtNumber) then OldEstimate := nil;
+  if (NewEstimate <> nil) and (NewEstimate.JSONType <> jtNumber) then NewEstimate := nil;
   Result := ((OldEstimate = nil) and (NewEstimate = nil)) or
-    ((OldEstimate <> nil) and (NewEstimate <> nil) and (OldEstimate.JSONType = jtNumber) and
-      (NewEstimate.JSONType = jtNumber) and (OldEstimate.AsFloat = NewEstimate.AsFloat));
+    (OldQuestion and NewQuestion and (OldEstimate <> nil) and (NewEstimate <> nil) and
+      (OldEstimate.AsFloat = NewEstimate.AsFloat));
 end;
 
 function HistoryPositionName(Db: TWLDb; Snapshot: TJSONObject; const BoardId, UserId, Field, TableName: string): string;
@@ -24513,7 +24524,7 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
     else
     begin
       Entry := TJSONObject(Settings).Find('estimation');
-      if (Entry = nil) or (Entry.JSONType <> jtNumber) or HistoryPokerQuestionChanged(Row) then
+      if HistoryShowsPokerQuestion(Row, Values) then
       begin
         Entry := TJSONObject(Settings).Find('question');
         if Entry is TJSONBoolean then
@@ -24521,6 +24532,7 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
         else if (Entry is TJSONString) and (Entry.AsString <> '') then Result := Entry.AsString;
         Exit;
       end;
+      if (Entry = nil) or (Entry.JSONType <> jtNumber) then Exit;
       Format := DefaultFormatSettings;
       Format.DecimalSeparator := '.';
       Result := FloatToStr(Entry.AsFloat, Format);
@@ -24765,11 +24777,15 @@ begin
   begin
     Result := VotingValue(Values, ListId);
     Document := Row.Find('previousContent');
+    Item := Row.Find('newContent');
+    Reason := '';
     if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = ListId) then
     begin
       Reason := VotingValue(TJSONObject(Document), ListId);
-      if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
-    end;
+      if ((Item = nil) or (Item is TJSONNull)) and (Row.Get('changeType','') = 'removed') then Result := #$E2#$80#$94;
+    end
+    else if ((Document = nil) or (Document is TJSONNull)) and (Row.Get('changeType','') = 'added') then Reason := #$E2#$80#$94;
+    if (Reason <> '') and (Reason <> Result) then Result := Reason + ' '#$E2#$86#$92' ' + Result;
     Exit;
   end;
   if Value <> nil then
@@ -25142,10 +25158,7 @@ begin
               if Row.Get('entityType', '') = 'card' then
                 begin
                   GroupLabel := Words.Text('scrum-source-poker', 'Planning poker estimate');
-                  if (Values.Find('value') is TJSONObject) and
-                    (Values.Objects['value'].Find('question') <> nil) and
-                    (HistoryPokerQuestionChanged(Row) or (Values.Objects['value'].Find('estimation') = nil) or
-                     (Values.Objects['value'].Find('estimation').JSONType <> jtNumber)) then
+                  if HistoryShowsPokerQuestion(Row, Values) then
                     GroupLabel := Words.Text('poker-question', 'Planning Poker');
                 end;
             'wipLimit':
