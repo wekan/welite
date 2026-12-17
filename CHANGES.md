@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop receipts support Hungarian MNB codes in HUF and Serbian IPS codes in RSD. The Hungarian code uses whole forints and expires at the end of the payment term at UTC+1. Serbian transfers include the order ID and payment reference. [Change](https://github.com/wekan/welite/commit/34a5fa16afc5782e3ce0ff877feb751519d86552). [Shared tests](https://github.com/wekan/weddy/commit/fb7bed24459686c6edf6581014e745a249a94ebd).
+
 - Shop supports Czech QR Platba in CZK and Polish bank QR codes for orders up to 9,999.99 PLN. Numeric references supply the Czech variable symbol. Polish orders above the limit retain the account details without a QR code. [Change](https://github.com/wekan/welite/commit/6fd29e541f344468b7738b0ce9239aef0a5f4670). [Shared tests](https://github.com/wekan/weddy/commit/504d958e011977afe4aa8841a283e5cde2add53b).
 
 - Shop supports VietQR for Vietnamese dong and FPS for Hong Kong dollars. Receipt codes include the total and the first 25 characters of the order ID. FPS accepts an ID, a Hong Kong mobile number or an email address. [Change](https://github.com/wekan/welite/commit/81c32e7f06cca60ac1b9a2868522e71a39b98a37). [Shared tests](https://github.com/wekan/weddy/commit/ef3339fb9ed9c8d15c8178a9202c1b0f5f4862ee).
