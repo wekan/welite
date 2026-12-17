@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop accepts Swiss QR-IBANs and generates a 27-digit QRR reference from the order ID with a recursive modulo 10 check digit. The receipt, payment code, private card and confirmation email share the same reference. [Change](https://github.com/wekan/welite/commit/2f726366f857eb492efa31b9555224dfc022c0d9). [Shared tests](https://github.com/wekan/weddy/commit/752aef83d00c07975849b0b0cc4b449703ab5b82).
+
 - Shop receipts support Swiss QR-bills in CHF and EUR for standard Swiss and Liechtenstein IBANs. The code includes the structured creditor address, order ID and an RF reference when selected. [Change](https://github.com/wekan/welite/commit/ff68c367b4d46a5321d4ebf61498827cd7fe3e23). [Shared tests](https://github.com/wekan/weddy/commit/9d7d998a468c6ebd573b42a095d76934131f42e2).
 
 - Shop owners can configure a Finnish bank account separately from SEPA. Euro receipts show a Code 128 barcode and its 54 digits for Finnish or RF references. Orders without a due date use six zeros for the date. [Change](https://github.com/wekan/welite/commit/e25f1f02d250248c2e0328129538eba26739facb). [Shared tests](https://github.com/wekan/weddy/commit/47c88141aa4571ff7ae2e3703b84883cbf8548ce).
