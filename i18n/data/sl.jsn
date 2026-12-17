@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Vaša košarica je prazna.",
   "shop-quantity": "Količina",
   "billing-total": "Skupaj",
-  "billing-amount": "Znesek"
+  "billing-amount": "Znesek",
+  "shop-orders-list": "Seznam naročil",
+  "shop-orders-private": "Naročila se zapisujejo na zasebno tablo, ker javna tabla vsako kartico pokaže vsem.",
+  "shop-guest-checkout": "Obiskovalci brez računa lahko naročajo",
+  "shop-terms-url": "Pogoji poslovanja (povezava)",
+  "shop-checkout": "Na blagajno",
+  "shop-login-to-order": "Za naročilo se prijavite."
 }

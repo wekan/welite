@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Váš košík je prázdny.",
   "shop-quantity": "Množstvo",
   "billing-total": "Spolu",
-  "billing-amount": "Suma"
+  "billing-amount": "Suma",
+  "shop-orders-list": "Zoznam objednávok",
+  "shop-orders-private": "Objednávky sa zapisujú na súkromnú nástenku, pretože verejná nástenka ukazuje každú kartu všetkým.",
+  "shop-guest-checkout": "Návštevníci bez účtu môžu objednávať",
+  "shop-terms-url": "Obchodné podmienky (odkaz)",
+  "shop-checkout": "K pokladni",
+  "shop-login-to-order": "Na objednanie sa prihláste."
 }

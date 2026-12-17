@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Sepetiniz boş.",
   "shop-quantity": "Adet",
   "billing-total": "Toplam",
-  "billing-amount": "Tutar"
+  "billing-amount": "Tutar",
+  "shop-orders-list": "Siparişler listesi",
+  "shop-orders-private": "Siparişler özel bir panoya yazılır, çünkü herkese açık bir pano her kartı herkese gösterir.",
+  "shop-guest-checkout": "Hesabı olmayan ziyaretçiler sipariş verebilir",
+  "shop-terms-url": "Şartlar ve koşullar (bağlantı)",
+  "shop-checkout": "Ödemeye geç",
+  "shop-login-to-order": "Sipariş vermek için giriş yapın."
 }

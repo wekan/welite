@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "ጋሪዎ ባዶ ነው።",
   "shop-quantity": "ብዛት",
   "billing-total": "ድምር",
-  "billing-amount": "መጠን"
+  "billing-amount": "መጠን",
+  "shop-orders-list": "የትዕዛዞች ዝርዝር",
+  "shop-orders-private": "ትዕዛዞች በግል ሰሌዳ ላይ ይጻፋሉ፣ ምክንያቱም ይፋዊ ሰሌዳ እያንዳንዱን ካርድ ለሁሉም ያሳያል።",
+  "shop-guest-checkout": "መለያ የሌላቸው ጎብኚዎች ማዘዝ ይችላሉ",
+  "shop-terms-url": "ውሎች እና ሁኔታዎች (አገናኝ)",
+  "shop-checkout": "ወደ ክፍያ ቀጥል",
+  "shop-login-to-order": "ለማዘዝ ይግቡ።"
 }

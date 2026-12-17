@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "तुमचें कार्ट रिकामें आसा.",
   "shop-quantity": "संख्या",
   "billing-total": "एकूण",
-  "billing-amount": "रक्कम"
+  "billing-amount": "रक्कम",
+  "shop-orders-list": "ऑर्डर वळेर",
+  "shop-orders-private": "ऑर्डर खाजगी फळ्यार बरयतात, कारण सार्वजनीक फळो दरेक कार्ड सगळ्यांक दाखयता.",
+  "shop-guest-checkout": "खातें नाशिल्ले भेट दिवपी ऑर्डर करूं शकतात",
+  "shop-terms-url": "नेम आनी अटी (दुवो)",
+  "shop-checkout": "पयशे भरात",
+  "shop-login-to-order": "ऑर्डर करपाक लॉग इन करात."
 }

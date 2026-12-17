@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Kẹ̀kẹ́ ọjà rẹ ṣófo.",
   "shop-quantity": "Iye",
   "billing-total": "Àpapọ̀",
-  "billing-amount": "Iye owó"
+  "billing-amount": "Iye owó",
+  "shop-orders-list": "Àkójọ Àwọn Àṣẹ",
+  "shop-orders-private": "A ń kọ àwọn àṣẹ sórí board ìkọ̀kọ̀, nítorí board gbangba ń fi gbogbo kaadi han gbogbo ènìyàn.",
+  "shop-guest-checkout": "Àwọn àlejò tí kò ní àkọọ́lẹ̀ lè paṣẹ",
+  "shop-terms-url": "Àwọn òfin àti àdéhùn (ìsopọ̀)",
+  "shop-checkout": "Sanwó",
+  "shop-login-to-order": "Wọlé láti paṣẹ."
 }

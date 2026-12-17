@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "ستاسو ګاډی تش دی.",
   "shop-quantity": "شمېر",
   "billing-total": "ټولټال",
-  "billing-amount": "مقدار"
+  "billing-amount": "مقدار",
+  "shop-orders-list": "د فرمايشونو لړليک",
+  "shop-orders-private": "فرمايشونه په يوه شخصي تخته ليکل کېږي، ځکه چې عامه تخته هر کارت هر چا ته ښيي.",
+  "shop-guest-checkout": "هغه ليدونکي چې حساب نه لري فرمايش ورکولی شي",
+  "shop-terms-url": "شرطونه او شرايط (تړنه)",
+  "shop-checkout": "حساب ته لاړ شه",
+  "shop-login-to-order": "د فرمايش لپاره ننوځئ."
 }

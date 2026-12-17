@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Ihr Warenkorb ist leer.",
   "shop-quantity": "Menge",
   "billing-total": "Gesamt",
-  "billing-amount": "Betrag"
+  "billing-amount": "Betrag",
+  "shop-orders-list": "Liste für Bestellungen",
+  "shop-orders-private": "Bestellungen werden auf ein privates Board geschrieben, weil ein öffentliches Board jede Karte allen zeigt.",
+  "shop-guest-checkout": "Besucher ohne Konto dürfen bestellen",
+  "shop-terms-url": "Allgemeine Geschäftsbedingungen (Link)",
+  "shop-checkout": "Zur Kasse",
+  "shop-login-to-order": "Melden Sie sich an, um zu bestellen."
 }

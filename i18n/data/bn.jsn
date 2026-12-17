@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "আপনার কার্ট খালি।",
   "shop-quantity": "পরিমাণ",
   "billing-total": "মোট",
-  "billing-amount": "পরিমাণ"
+  "billing-amount": "পরিমাণ",
+  "shop-orders-list": "অর্ডার তালিকা",
+  "shop-orders-private": "অর্ডারগুলো একটি ব্যক্তিগত বোর্ডে লেখা হয়, কারণ পাবলিক বোর্ড প্রতিটি কার্ড সবাইকে দেখায়।",
+  "shop-guest-checkout": "অ্যাকাউন্ট ছাড়া দর্শনার্থীরা অর্ডার করতে পারবেন",
+  "shop-terms-url": "শর্তাবলী (লিংক)",
+  "shop-checkout": "চেকআউট করুন",
+  "shop-login-to-order": "অর্ডার করতে লগ ইন করুন।"
 }

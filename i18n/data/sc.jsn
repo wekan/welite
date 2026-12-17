@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Su carrigu tuo est bòidu.",
   "shop-quantity": "Cantidade",
   "billing-total": "Totale",
-  "billing-amount": "Importu"
+  "billing-amount": "Importu",
+  "shop-orders-list": "Lista de sos òrdines",
+  "shop-orders-private": "Sos òrdines sunt iscritos in una tàula privada, ca una tàula pùblica ammustrat cada carta a totus.",
+  "shop-guest-checkout": "Sos bisitadores chene contu podent ordinare",
+  "shop-terms-url": "Tèrmines e cunditziones (ligòngiu)",
+  "shop-checkout": "Andare a sa cassa",
+  "shop-login-to-order": "Intra pro ordinare."
 }

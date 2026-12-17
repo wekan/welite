@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Sebediňiz boş.",
   "shop-quantity": "Mukdar",
   "billing-total": "Jemi",
-  "billing-amount": "Möçber"
+  "billing-amount": "Möçber",
+  "shop-orders-list": "Sargytlar sanawy",
+  "shop-orders-private": "Sargytlar hususy tagta ýazylýar, sebäbi köpçülik tagtasy her kartyny hemmelere görkezýär.",
+  "shop-guest-checkout": "Hasaby bolmadyk gelýänler sargyt edip biler",
+  "shop-terms-url": "Şertler we düzgünler (salgylanma)",
+  "shop-checkout": "Töleg etmek",
+  "shop-login-to-order": "Sargyt etmek üçin giriň."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Panye ou vid.",
   "shop-quantity": "Kantite",
   "billing-total": "Total jeneral",
-  "billing-amount": "Kantite lajan"
+  "billing-amount": "Kantite lajan",
+  "shop-orders-list": "Lis kòmand",
+  "shop-orders-private": "Kòmand yo ekri sou yon tablo prive, paske yon tablo piblik montre chak kat bay tout moun.",
+  "shop-guest-checkout": "Vizitè ki pa gen kont ka kòmande",
+  "shop-terms-url": "Tèm ak kondisyon (lyen)",
+  "shop-checkout": "Peye",
+  "shop-login-to-order": "Konekte pou kòmande."
 }

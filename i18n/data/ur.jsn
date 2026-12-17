@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "آپ کی ٹوکری خالی ہے۔",
   "shop-quantity": "مقدار",
   "billing-total": "کل",
-  "billing-amount": "رقم"
+  "billing-amount": "رقم",
+  "shop-orders-list": "آرڈرز کی فہرست",
+  "shop-orders-private": "آرڈر ایک نجی بورڈ پر لکھے جاتے ہیں، کیونکہ عوامی بورڈ ہر کارڈ سب کو دکھاتا ہے۔",
+  "shop-guest-checkout": "اکاؤنٹ کے بغیر آنے والے بھی آرڈر کر سکتے ہیں",
+  "shop-terms-url": "شرائط و ضوابط (لنک)",
+  "shop-checkout": "ادائیگی کی طرف جائیں",
+  "shop-login-to-order": "آرڈر کرنے کے لیے لاگ ان کریں۔"
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Wò nuƒlekusi me ƒuƒlu.",
   "shop-quantity": "Agbɔsɔsɔ",
   "billing-total": "Katã",
-  "billing-amount": "Ga home"
+  "billing-amount": "Ga home",
+  "shop-orders-list": "Nubiabiawo ƒe xexlẽdzesi",
+  "shop-orders-private": "Woŋlɔa nubiabiawo ɖe kpekpeɖeŋu si nye ame ŋutɔ tɔ dzi, elabena kpekpeɖeŋu si le ame sia ame ŋu ɖea agbalẽvi ɖesiaɖe fiaa ame sia ame.",
+  "shop-guest-checkout": "Amedzro siwo si akɔnta mele o ate ŋu abia nu",
+  "shop-terms-url": "Ɖoɖowo kple sewo (kadodo)",
+  "shop-checkout": "Yi fexexe",
+  "shop-login-to-order": "Ge ɖe eme be nàbia nu."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Ụgbọ ahịa gị tọgbọ chakoo.",
   "shop-quantity": "Ọnụọgụ",
   "billing-total": "Ngụkọta",
-  "billing-amount": "Ego"
+  "billing-amount": "Ego",
+  "shop-orders-list": "Ndepụta ihe a tụrụ",
+  "shop-orders-private": "A na-ede ihe a tụrụ na bọọdụ nzuzo, n'ihi na bọọdụ ọha na-egosi onye ọ bụla kaadị ọ bụla.",
+  "shop-guest-checkout": "Ndị ọbịa na-enweghị akaụntụ nwere ike ịtụ",
+  "shop-terms-url": "Usoro na ọnọdụ (njikọ)",
+  "shop-checkout": "Gaa kwụọ ụgwọ",
+  "shop-login-to-order": "Banye ka ị tụọ ihe."
 }

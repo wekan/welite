@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "سلتك فارغة.",
   "shop-quantity": "الكمية",
   "billing-total": "الإجمالي",
-  "billing-amount": "المبلغ"
+  "billing-amount": "المبلغ",
+  "shop-orders-list": "قائمة الطلبات",
+  "shop-orders-private": "تُكتب الطلبات على لوحة خاصة، لأن اللوحة العامة تعرض كل بطاقة للجميع.",
+  "shop-guest-checkout": "يمكن للزوار الذين ليس لديهم حساب تقديم طلب",
+  "shop-terms-url": "الشروط والأحكام (رابط)",
+  "shop-checkout": "إتمام الشراء",
+  "shop-login-to-order": "سجّل الدخول لتقديم طلب."
 }

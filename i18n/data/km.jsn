@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "កន្ត្រករបស់អ្នកទទេ។",
   "shop-quantity": "បរិមាណ",
   "billing-total": "សរុប",
-  "billing-amount": "ចំនួនទឹកប្រាក់"
+  "billing-amount": "ចំនួនទឹកប្រាក់",
+  "shop-orders-list": "បញ្ជីការបញ្ជាទិញ",
+  "shop-orders-private": "ការបញ្ជាទិញត្រូវបានសរសេរនៅលើក្តារឯកជន ព្រោះក្តារសាធារណៈបង្ហាញគ្រប់កាតដល់មនុស្សគ្រប់គ្នា។",
+  "shop-guest-checkout": "ភ្ញៀវដែលគ្មានគណនីអាចបញ្ជាទិញបាន",
+  "shop-terms-url": "លក្ខខណ្ឌ (តំណ)",
+  "shop-checkout": "ទូទាត់",
+  "shop-login-to-order": "ចូលដើម្បីបញ្ជាទិញ។"
 }

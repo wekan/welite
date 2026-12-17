@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Inqola yakho ayinalutho.",
   "shop-quantity": "Inani",
   "billing-total": "Isamba",
-  "billing-amount": "Inani lemali"
+  "billing-amount": "Inani lemali",
+  "shop-orders-list": "Uhlu lwama-Oda",
+  "shop-orders-private": "Ama-oda abhalwa ebhodini eyimfihlo, ngoba ibhodi esidlangalaleni ibonisa wonke amakhadi kuwo wonke umuntu.",
+  "shop-guest-checkout": "Izivakashi ezingenayo i-akhawunti zingakwazi uku-oda",
+  "shop-terms-url": "Imigomo nemibandela (isixhumanisi)",
+  "shop-checkout": "Khokha",
+  "shop-login-to-order": "Ngena ngemvume ukuze u-ode."
 }

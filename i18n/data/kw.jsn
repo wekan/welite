@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Gwag yw dha gert.",
   "shop-quantity": "Myns",
   "billing-total": "Sommen oll",
-  "billing-amount": "Sommen"
+  "billing-amount": "Sommen",
+  "shop-orders-list": "Rol arghadowyow",
+  "shop-orders-private": "Arghadowyow yw skrifys war estyllen privedh, drefenn bos estyllen boblek ow tiskwedhes pub karten dhe bubonan.",
+  "shop-guest-checkout": "Vysytoryon heb akont a yll arghadow",
+  "shop-terms-url": "Termow ha diwysyow (kevren)",
+  "shop-checkout": "Mos dhe'n arghantti",
+  "shop-login-to-order": "Omgelmi dhe arghadow."
 }

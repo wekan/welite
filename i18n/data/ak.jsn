@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Wo kɛntɛn no mu da hɔ.",
   "shop-quantity": "Dodoɔ",
   "billing-total": "Ne nyinaa",
-  "billing-amount": "Sika dodow"
+  "billing-amount": "Sika dodow",
+  "shop-orders-list": "Orders nhwɛso",
+  "shop-orders-private": "Wɔkyerɛw orders wɔ kokoam bɔɔd so, ɛfiri sɛ ɔmanfoɔ bɔɔd da kaad biara adi kyerɛ obiara.",
+  "shop-guest-checkout": "Ahɔhoɔ a wɔnni akawnt betumi ato adeɛ",
+  "shop-terms-url": "Nhyehyɛeɛ ne mmara (link)",
+  "shop-checkout": "Kɔ tua ka",
+  "shop-login-to-order": "Kɔ mu na woato adeɛ."
 }

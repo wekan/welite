@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "chIm DoQ DochmeyliS.",
   "shop-quantity": "mI'",
   "billing-total": "Hoch boq",
-  "billing-amount": "Huch mI'"
+  "billing-amount": "Huch mI'",
+  "shop-orders-list": "ra'mey tetlh",
+  "shop-orders-private": "pegh raS Daq ra'mey ghItlhlu', HochvaD Hoch 'echletHom 'agh HochvaD 'anglu'bogh raS.",
+  "shop-guest-checkout": "mI' ghajbe'bogh SuchwI'pu' ra'laH",
+  "shop-terms-url": "ra'mey 'ej mIwmey (rar)",
+  "shop-checkout": "yIDIl",
+  "shop-login-to-order": "ra'meH yI'el."
 }

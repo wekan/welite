@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Rantina q'epiykiqa ch'usaqmi.",
   "shop-quantity": "Hayk'a",
   "billing-total": "Llapan",
-  "billing-amount": "Hayk'a"
+  "billing-amount": "Hayk'a",
+  "shop-orders-list": "Mañakuykuna sutisuyu",
+  "shop-orders-private": "Mañakuykunaqa sapan pirqapim qillqasqa kanku, llapanpaq pirqaqa sapa kartata llapanman rikuchin.",
+  "shop-guest-checkout": "Mana yupayniyuq watukuqkunapas mañakuyta atinku",
+  "shop-terms-url": "Kamachikuykuna (t'inki)",
+  "shop-checkout": "Paganaman riy",
+  "shop-login-to-order": "Mañakunaykipaq yaykuy."
 }

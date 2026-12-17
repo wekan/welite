@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "আপোনাৰ কাৰ্ট খালী।",
   "shop-quantity": "পৰিমাণ",
   "billing-total": "মুঠ",
-  "billing-amount": "পৰিমাণ"
+  "billing-amount": "পৰিমাণ",
+  "shop-orders-list": "অৰ্ডাৰ তালিকা",
+  "shop-orders-private": "অৰ্ডাৰসমূহ এখন ব্যক্তিগত ফলকত লিখা হয়, কাৰণ ৰাজহুৱা ফলকে সকলো কাৰ্ড সকলোকে দেখুৱায়।",
+  "shop-guest-checkout": "একাউণ্ট নথকা দৰ্শকসকলে অৰ্ডাৰ দিব পাৰে",
+  "shop-terms-url": "চৰ্তাৱলী (লিংক)",
+  "shop-checkout": "চেকআউট কৰক",
+  "shop-login-to-order": "অৰ্ডাৰ দিবলৈ লগ ইন কৰক।"
 }

@@ -3421,5 +3421,11 @@
   "shop-cart-empty": "Kariki ya hao ha e na letho.",
   "shop-quantity": "Bongata",
   "billing-total": "Kakaretso",
-  "billing-amount": "Chelete"
+  "billing-amount": "Chelete",
+  "shop-orders-list": "Lenane la diodara",
+  "shop-orders-private": "Diodara di ngolwa botong ya poraefete, hobane boto ya setjhaba e bontsha motho e mong le e mong karete e nngwe le e nngwe.",
+  "shop-guest-checkout": "Baeti ba se nang akhaonte ba ka odara",
+  "shop-terms-url": "Melao le dipehelo (sehokelo)",
+  "shop-checkout": "Eya ho lefa",
+  "shop-login-to-order": "Kena ho odara."
 }

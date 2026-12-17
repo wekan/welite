@@ -3421,5 +3421,11 @@
   "shop-cart-empty": "ʻAʻohe mea i loko o kou kaʻa kūʻai.",
   "shop-quantity": "Ka nui",
   "billing-total": "Huina",
-  "billing-amount": "Huina kālā"
+  "billing-amount": "Huina kālā",
+  "shop-orders-list": "Papa inoa Kauoha",
+  "shop-orders-private": "Kākau ʻia nā kauoha ma kekahi papa pilikino, no ka mea, hōʻike ka papa ākea i nā kāleka a pau i nā kānaka a pau.",
+  "shop-guest-checkout": "Hiki i nā malihini ʻaʻohe moʻokāki ke kauoha",
+  "shop-terms-url": "Nā kuleana a me nā kūlana (loulou)",
+  "shop-checkout": "Uku",
+  "shop-login-to-order": "E komo no ke kauoha."
 }

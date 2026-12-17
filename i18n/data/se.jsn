@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Du oastinvovdna lea guorus.",
   "shop-quantity": "Mearri",
   "billing-total": "Oktiibuot",
-  "billing-amount": "Supmi"
+  "billing-amount": "Supmi",
+  "shop-orders-list": "Diŋgojumiid listu",
+  "shop-orders-private": "Diŋgojumit čállojuvvojit priváhta távvalii, danin go almmolaš távval čájeha juohke goartta buohkaide.",
+  "shop-guest-checkout": "Guossit geain ii leat kontu sáhttet diŋgot",
+  "shop-terms-url": "Eavttut (liŋka)",
+  "shop-checkout": "Mana mákset",
+  "shop-login-to-order": "Loggejuvvo sisa vai sáhtát diŋgot."
 }

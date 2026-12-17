@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Igitebo cyawe kirimo ubusa.",
   "shop-quantity": "Ingano",
   "billing-total": "Igiteranyo",
-  "billing-amount": "Amafaranga"
+  "billing-amount": "Amafaranga",
+  "shop-orders-list": "Urutonde rwa komande",
+  "shop-orders-private": "Komande zandikwa ku kibaho cyihariye, kuko ikibaho rusange cyereka buri wese ikarita yose.",
+  "shop-guest-checkout": "Abashyitsi badafite konti bashobora gutumiza",
+  "shop-terms-url": "Amategeko n'amabwiriza (ihuza)",
+  "shop-checkout": "Jya kwishyura",
+  "shop-login-to-order": "Injira kugira ngo utumize."
 }

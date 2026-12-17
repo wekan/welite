@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Walang laman ang iyong cart.",
   "shop-quantity": "Dami",
   "billing-total": "Kabuuan",
-  "billing-amount": "Halaga"
+  "billing-amount": "Halaga",
+  "shop-orders-list": "Listahan ng mga order",
+  "shop-orders-private": "Isinusulat ang mga order sa isang pribadong pisara, dahil ipinapakita ng pampublikong pisara ang bawat kard sa lahat.",
+  "shop-guest-checkout": "Maaaring mag-order ang mga bisitang walang account",
+  "shop-terms-url": "Mga tuntunin at kondisyon (link)",
+  "shop-checkout": "Mag-checkout",
+  "shop-login-to-order": "Mag-login para mag-order."
 }

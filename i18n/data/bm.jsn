@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "I ka pànye lankolon don.",
   "shop-quantity": "Hakɛ",
   "billing-total": "A bɛɛ lajɛlen",
-  "billing-amount": "Hakɛ"
+  "billing-amount": "Hakɛ",
+  "shop-orders-list": "Kòmandiw sɛbɛn",
+  "shop-orders-private": "Kòmandiw bɛ sɛbɛn walan gundolen kan, katuguni jamana walan bɛ karti bɛɛ jira bɛɛ la.",
+  "shop-guest-checkout": "Bisigi minnu tɛ jate sɔrɔ, olu bɛ se ka kòmandi kɛ",
+  "shop-terms-url": "Sariyaw ni cogoyaw (siriwa)",
+  "shop-checkout": "Taa sara la",
+  "shop-login-to-order": "Don walasa ka kòmandi kɛ."
 }

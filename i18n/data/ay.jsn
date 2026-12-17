@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Q'ipimax ch'usawa.",
   "shop-quantity": "Qhawqha",
   "billing-total": "Taqpacha",
-  "billing-amount": "Qullqi jakhu"
+  "billing-amount": "Qullqi jakhu",
+  "shop-orders-list": "Mayiwinak siqi",
+  "shop-orders-private": "Mayiwinakax sapa pirqar qillqatawa, kunatix taqinitak pirqax sapa kartaw taqinir uñacht'ayi.",
+  "shop-guest-checkout": "Cuentani janïri visitantenakax mayipxaspawa",
+  "shop-terms-url": "Kamachinaka (link)",
+  "shop-checkout": "Payllañar saraña",
+  "shop-login-to-order": "Mayiñatakix mantam."
 }

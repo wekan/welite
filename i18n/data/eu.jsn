@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Zure saskia hutsik dago.",
   "shop-quantity": "Kopurua",
   "billing-total": "Guztira",
-  "billing-amount": "Zenbatekoa"
+  "billing-amount": "Zenbatekoa",
+  "shop-orders-list": "Eskaeren zerrenda",
+  "shop-orders-private": "Eskaerak arbela pribatu batean idazten dira, arbela publiko batek txartel guztiak denei erakusten dizkielako.",
+  "shop-guest-checkout": "Konturik gabeko bisitariek eskaera egin dezakete",
+  "shop-terms-url": "Baldintzak (esteka)",
+  "shop-checkout": "Ordaindu",
+  "shop-login-to-order": "Hasi saioa eskaera egiteko."
 }

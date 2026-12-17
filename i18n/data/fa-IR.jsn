@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "سبد خرید شما خالی است.",
   "shop-quantity": "تعداد",
   "billing-total": "جمع کل",
-  "billing-amount": "مبلغ"
+  "billing-amount": "مبلغ",
+  "shop-orders-list": "لیست سفارش‌ها",
+  "shop-orders-private": "سفارش‌ها در یک برد خصوصی نوشته می‌شوند، زیرا برد عمومی همهٔ کارت‌ها را به همه نشان می‌دهد.",
+  "shop-guest-checkout": "بازدیدکنندگان بدون حساب کاربری می‌توانند سفارش دهند",
+  "shop-terms-url": "شرایط و ضوابط (پیوند)",
+  "shop-checkout": "تسویه حساب",
+  "shop-login-to-order": "برای سفارش وارد شوید."
 }

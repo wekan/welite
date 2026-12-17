@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Mae eich basged yn wag.",
   "shop-quantity": "Nifer",
   "billing-total": "Cyfanswm",
-  "billing-amount": "Swm"
+  "billing-amount": "Swm",
+  "shop-orders-list": "Rhestr archebion",
+  "shop-orders-private": "Mae archebion yn cael eu hysgrifennu ar fwrdd preifat, oherwydd mae bwrdd cyhoeddus yn dangos pob cerdyn i bawb.",
+  "shop-guest-checkout": "Caiff ymwelwyr heb gyfrif archebu",
+  "shop-terms-url": "Telerau ac amodau (dolen)",
+  "shop-checkout": "Talu",
+  "shop-login-to-order": "Mewngofnodwch i archebu."
 }

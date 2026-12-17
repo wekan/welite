@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "ዘንቢልካ ባዶ እዩ።",
   "shop-quantity": "ብዝሒ",
   "billing-total": "ድምር",
-  "billing-amount": "መጠን"
+  "billing-amount": "መጠን",
+  "shop-orders-list": "ዝርዝር ትእዛዛት",
+  "shop-orders-private": "ህዝባዊ ሰሌዳ ንኩሉ ካርድ ንኹሉ ሰብ ስለ ዘርኢ፣ ትእዛዛት ኣብ ብሕታዊ ሰሌዳ ይጽሓፉ።",
+  "shop-guest-checkout": "ኣካውንት ዘይብሎም በጻሕቲ ክእዝዙ ይኽእሉ",
+  "shop-terms-url": "ውዕላትን ኩነታትን (መላግቦ)",
+  "shop-checkout": "ናብ ክፍሊት ኪድ",
+  "shop-login-to-order": "ንምእዛዝ እቶ።"
 }

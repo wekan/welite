@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Teiden korzin om tühj.",
   "shop-quantity": "Lugu",
   "billing-total": "Kaik ühtes",
-  "billing-amount": "Summ"
+  "billing-amount": "Summ",
+  "shop-orders-list": "Zakazoiden lugetiž",
+  "shop-orders-private": "Zakazad kirjutadas personaližele laudale, sikš miše üleine laud ozutab kaiken kartoiden kaikile.",
+  "shop-guest-checkout": "Tuliidad akkauntata voiba zakazita",
+  "shop-terms-url": "Ehtod i säballišt (ühtenzoita)",
+  "shop-checkout": "Mända maksmaha",
+  "shop-login-to-order": "Tule, miše zakazita."
 }

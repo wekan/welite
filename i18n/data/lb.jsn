@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Däi Kuerf ass eidel.",
   "shop-quantity": "Quantitéit",
   "billing-total": "Gesamtzomm",
-  "billing-amount": "Betrag"
+  "billing-amount": "Betrag",
+  "shop-orders-list": "Lëscht Bestellungen",
+  "shop-orders-private": "Bestellunge ginn op e private Board geschriwwen, well en ëffentleche Board all Kaart jidderengem weist.",
+  "shop-guest-checkout": "Visiteuren ouni Kont däerfe bestellen",
+  "shop-terms-url": "Geschäftsbedingungen (Link)",
+  "shop-checkout": "Bezuelen",
+  "shop-login-to-order": "Mell dech un fir ze bestellen."
 }

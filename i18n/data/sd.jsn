@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "توهان جي ٽوڪري خالي آهي.",
   "shop-quantity": "مقدار",
   "billing-total": "ڪل",
-  "billing-amount": "رقم"
+  "billing-amount": "رقم",
+  "shop-orders-list": "آرڊرن جي فهرست",
+  "shop-orders-private": "آرڊر هڪ ذاتي بورڊ تي لکيا ويندا آهن، ڇاڪاڻ ته عوامي بورڊ هر ڪارڊ سڀني کي ڏيکاري ٿو.",
+  "shop-guest-checkout": "کاتي کانسواءِ گهمڻ وارا آرڊر ڏئي سگهن ٿا",
+  "shop-terms-url": "شرطون ۽ ضابطا (لنڪ)",
+  "shop-checkout": "ادائگي ڏانهن وڃو",
+  "shop-login-to-order": "آرڊر ڏيڻ لاءِ لاگ ان ڪريو."
 }

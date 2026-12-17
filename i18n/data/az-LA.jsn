@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Səbətiniz boşdur.",
   "shop-quantity": "Miqdar",
   "billing-total": "Cəmi",
-  "billing-amount": "Məbləğ"
+  "billing-amount": "Məbləğ",
+  "shop-orders-list": "Sifarişlər siyahısı",
+  "shop-orders-private": "Sifarişlər şəxsi lövhəyə yazılır, çünki ictimai lövhə hər kartı hamıya göstərir.",
+  "shop-guest-checkout": "Hesabı olmayan ziyarətçilər sifariş verə bilər",
+  "shop-terms-url": "Şərtlər və qaydalar (keçid)",
+  "shop-checkout": "Ödənişə keç",
+  "shop-login-to-order": "Sifariş vermək üçün daxil olun."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Twōj kŏsz je prōzny.",
   "shop-quantity": "Wielość",
   "billing-total": "Razym",
-  "billing-amount": "Kwota"
+  "billing-amount": "Kwota",
+  "shop-orders-list": "Lista zamōwiyń",
+  "shop-orders-private": "Zamōwiynia sōm zapisowane na prywatnyj tabuli, bo publiczno tabula pokazuje kożdo karta wszyjskim.",
+  "shop-guest-checkout": "Goście bez kōnta mogōm zamŏwiać",
+  "shop-terms-url": "Warunki (link)",
+  "shop-checkout": "Do kasy",
+  "shop-login-to-order": "Wloguj sie, coby zamōwić."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "تُہُنٛد کارٹ چھُ خٲلی۔",
   "shop-quantity": "تعداد",
   "billing-total": "کُل",
-  "billing-amount": "رقم"
+  "billing-amount": "رقم",
+  "shop-orders-list": "آرڈر فہرست",
+  "shop-orders-private": "آرڈر چھِ ذاتی بورڈس پؠٹھ لیکھنہٕ یِوان، کیازِ عام بورڈ چھُ پرٛتھ کارڈ سارنٕے ہاوان۔",
+  "shop-guest-checkout": "بغیر کھاتہٕ مہمان ہیٚکن آرڈر کٔرِتھ",
+  "shop-terms-url": "شرائط تہٕ ضوابط (لِنک)",
+  "shop-checkout": "ادائیگی کٔرِو",
+  "shop-login-to-order": "آرڈر کرنہٕ خٲطرٕ لاگ اِن کٔرِو۔"
 }

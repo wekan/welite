@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "E lala na nomu kato.",
   "shop-quantity": "Iwiliwili",
   "billing-total": "Kena levu taucoko",
-  "billing-amount": "Iwiliwili ni ilavo"
+  "billing-amount": "Iwiliwili ni ilavo",
+  "shop-orders-list": "Lisi ni ivakarau",
+  "shop-orders-private": "Na ivakarau e vola ena dua na vola vuni, ni dua na vola ni lewenivanua e vakaraitaka na kadi kece vei ira kece.",
+  "shop-guest-checkout": "Ena rawa ni ra vakarau na vulagi e sega ni nodra akaude",
+  "shop-terms-url": "Lawa kei na ivakarau (isema)",
+  "shop-checkout": "Lako ki na saumi",
+  "shop-login-to-order": "Curu mai mo vakarau."
 }

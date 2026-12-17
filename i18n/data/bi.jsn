@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Kat blong yu i emti.",
   "shop-quantity": "Hamas",
   "billing-total": "Totol",
-  "billing-amount": "Hamas mane"
+  "billing-amount": "Hamas mane",
+  "shop-orders-list": "Lis blong Ol Oda",
+  "shop-orders-private": "Ol oda oli raetem long wan praevet bod, from we wan pablik bod i soemaot evri kad long evriwan.",
+  "shop-guest-checkout": "Ol visita we oli no gat akaon oli save odarem",
+  "shop-terms-url": "Ol rul mo kondisen (link)",
+  "shop-checkout": "Go pem",
+  "shop-login-to-order": "Log in blong odarem."
 }

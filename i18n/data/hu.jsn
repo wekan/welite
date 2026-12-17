@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "A kosara üres.",
   "shop-quantity": "Mennyiség",
   "billing-total": "Összesen",
-  "billing-amount": "Összeg"
+  "billing-amount": "Összeg",
+  "shop-orders-list": "Rendelések lista",
+  "shop-orders-private": "A rendelések egy privát táblára kerülnek, mert egy nyilvános tábla minden kártyát mindenkinek megmutat.",
+  "shop-guest-checkout": "Fiók nélküli látogatók is rendelhetnek",
+  "shop-terms-url": "Általános szerződési feltételek (hivatkozás)",
+  "shop-checkout": "Pénztár",
+  "shop-login-to-order": "Jelentkezzen be a rendeléshez."
 }

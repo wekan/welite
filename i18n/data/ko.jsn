@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "장바구니가 비어 있습니다.",
   "shop-quantity": "수량",
   "billing-total": "합계",
-  "billing-amount": "금액"
+  "billing-amount": "금액",
+  "shop-orders-list": "주문 목록",
+  "shop-orders-private": "공개 보드는 모든 카드를 누구에게나 보여 주므로 주문은 비공개 보드에 기록됩니다.",
+  "shop-guest-checkout": "계정이 없는 방문자도 주문 가능",
+  "shop-terms-url": "이용약관 (링크)",
+  "shop-checkout": "결제하기",
+  "shop-login-to-order": "주문하려면 로그인하세요."
 }

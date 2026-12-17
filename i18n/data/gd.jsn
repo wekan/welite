@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Tha a' chairt agad falamh.",
   "shop-quantity": "Uiread",
   "billing-total": "Iomlan",
-  "billing-amount": "Suim"
+  "billing-amount": "Suim",
+  "shop-orders-list": "Liosta nan òrdughan",
+  "shop-orders-private": "Thèid òrdughan a sgrìobhadh air bòrd prìobhaideach, oir seallaidh bòrd poblach gach cairt do na h-uile.",
+  "shop-guest-checkout": "Faodaidh aoighean gun chunntas òrdachadh",
+  "shop-terms-url": "Teirmichean is cumhaichean (ceangal)",
+  "shop-checkout": "Pàigh",
+  "shop-login-to-order": "Clàraich a-steach airson òrdachadh."
 }

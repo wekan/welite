@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "ਤੁਹਾਡੀ ਕਾਰਟ ਖਾਲੀ ਹੈ।",
   "shop-quantity": "ਮਾਤਰਾ",
   "billing-total": "ਕੁੱਲ",
-  "billing-amount": "ਰਕਮ"
+  "billing-amount": "ਰਕਮ",
+  "shop-orders-list": "ਆਰਡਰ ਸੂਚੀ",
+  "shop-orders-private": "ਆਰਡਰ ਇੱਕ ਨਿੱਜੀ ਬੋਰਡ 'ਤੇ ਲਿਖੇ ਜਾਂਦੇ ਹਨ, ਕਿਉਂਕਿ ਜਨਤਕ ਬੋਰਡ ਹਰ ਕਾਰਡ ਸਭ ਨੂੰ ਦਿਖਾਉਂਦਾ ਹੈ।",
+  "shop-guest-checkout": "ਬਿਨਾਂ ਖਾਤੇ ਵਾਲੇ ਵਿਜ਼ਟਰ ਆਰਡਰ ਕਰ ਸਕਦੇ ਹਨ",
+  "shop-terms-url": "ਨਿਯਮ ਅਤੇ ਸ਼ਰਤਾਂ (ਲਿੰਕ)",
+  "shop-checkout": "ਚੈੱਕਆਉਟ ਕਰੋ",
+  "shop-login-to-order": "ਆਰਡਰ ਕਰਨ ਲਈ ਲੌਗ ਇਨ ਕਰੋ।"
 }

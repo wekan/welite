@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Vòstre panièr es void.",
   "shop-quantity": "Quantitat",
   "billing-total": "Total general",
-  "billing-amount": "Montant"
+  "billing-amount": "Montant",
+  "shop-orders-list": "Tièra de las comandas",
+  "shop-orders-private": "Las comandas son escrichas sus un tablèu privat, perque un tablèu public mòstra cada carta a totes.",
+  "shop-guest-checkout": "Los visitaires sens compte pòdon comandar",
+  "shop-terms-url": "Condicions generalas (ligam)",
+  "shop-checkout": "Pagar",
+  "shop-login-to-order": "Connectatz-vos per comandar."
 }

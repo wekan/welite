@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Кәрзинегез буш.",
   "shop-quantity": "Саны",
   "billing-total": "Барлыгы",
-  "billing-amount": "Сумма"
+  "billing-amount": "Сумма",
+  "shop-orders-list": "Заказлар исемлеге",
+  "shop-orders-private": "Заказлар шәхси тактага языла, чөнки ачык такта һәр карточканы һәркемгә күрсәтә.",
+  "shop-guest-checkout": "Хисап язмасы булмаган килүчеләр заказ бирә ала",
+  "shop-terms-url": "Шартлар һәм кагыйдәләр (сылтама)",
+  "shop-checkout": "Түләүгә күчү",
+  "shop-login-to-order": "Заказ бирү өчен керегез."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Количката ви е празна.",
   "shop-quantity": "Количество",
   "billing-total": "Общо",
-  "billing-amount": "Сума"
+  "billing-amount": "Сума",
+  "shop-orders-list": "Списък с поръчки",
+  "shop-orders-private": "Поръчките се записват на лично табло, защото публичното табло показва всяка карта на всички.",
+  "shop-guest-checkout": "Посетители без профил могат да поръчват",
+  "shop-terms-url": "Общи условия (връзка)",
+  "shop-checkout": "Към плащане",
+  "shop-login-to-order": "Влезте, за да поръчате."
 }

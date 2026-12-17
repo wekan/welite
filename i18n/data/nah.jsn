@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Mochiquihuiuh ahtle quipiya.",
   "shop-quantity": "Quezqui",
   "billing-total": "Mochi tlapohualli",
-  "billing-amount": "Tomin"
+  "billing-amount": "Tomin",
+  "shop-orders-list": "Tlaihtlaniliztin itocatlahtol",
+  "shop-orders-private": "In tlaihtlaniliztin mihcuiloah ipan ce huapalli ichtacayotl, ipampa ce huapalli ixquichtin quinextia mochi amatlapalli ixquichtin.",
+  "shop-guest-checkout": "Calaquinimeh ahmo quipiyah cuenta hueliz tlaihtlanizqueh",
+  "shop-terms-url": "Tlanahuatiltin (tlailpiliztli)",
+  "shop-checkout": "Xitlaxtlahua",
+  "shop-login-to-order": "Xicalaqui inic titlaihtlaniz."
 }

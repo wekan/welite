@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Kranjang sampeyan kosong.",
   "shop-quantity": "Cacahe",
   "billing-total": "Gunggung",
-  "billing-amount": "Jumlah"
+  "billing-amount": "Jumlah",
+  "shop-orders-list": "Dhaptar pesenan",
+  "shop-orders-private": "Pesenan ditulis ing papan pribadi, amarga papan umum nampilake saben kertu marang kabeh wong.",
+  "shop-guest-checkout": "Tamu tanpa akun oleh pesen",
+  "shop-terms-url": "Syarat lan katemtuan (pranala)",
+  "shop-checkout": "Mbayar",
+  "shop-login-to-order": "Mlebu kanggo pesen."
 }

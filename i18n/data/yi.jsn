@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "דײַן קוישל איז ליידיק.",
   "shop-quantity": "צאָל",
   "billing-total": "סך־הכּל",
-  "billing-amount": "סומע"
+  "billing-amount": "סומע",
+  "shop-orders-list": "רשימה באַשטעלונגען",
+  "shop-orders-private": "באַשטעלונגען ווערן געשריבן אויף אַ פּריוואַטער ברעט, ווײַל אַ ציבורישע ברעט ווײַזט יעדן קאָרט פֿאַר אַלעמען.",
+  "shop-guest-checkout": "באַזוכער אָן אַ קאָנטע מעגן באַשטעלן",
+  "shop-terms-url": "באַדינגונגען (לינק)",
+  "shop-checkout": "באַצאָלן",
+  "shop-login-to-order": "לאָג זיך אַרײַן כּדי צו באַשטעלן."
 }

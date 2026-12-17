@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Sinu ostukorv on tühi.",
   "shop-quantity": "Kogus",
   "billing-total": "Kokku",
-  "billing-amount": "Summa"
+  "billing-amount": "Summa",
+  "shop-orders-list": "Tellimuste loetelu",
+  "shop-orders-private": "Tellimused kirjutatakse privaatsele tahvlile, sest avalik tahvel näitab iga kaarti kõigile.",
+  "shop-guest-checkout": "Kontota külastajad võivad tellida",
+  "shop-terms-url": "Tingimused (link)",
+  "shop-checkout": "Mine kassasse",
+  "shop-login-to-order": "Tellimiseks logi sisse."
 }

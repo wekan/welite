@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Jo winkelweinsje is leech.",
   "shop-quantity": "Oantal",
   "billing-total": "Totaal",
-  "billing-amount": "Bedrach"
+  "billing-amount": "Bedrach",
+  "shop-orders-list": "List mei bestellingen",
+  "shop-orders-private": "Bestellingen wurde op in privee board skreaun, om't in iepenbier board elke kaart oan elkenien sjen lit.",
+  "shop-guest-checkout": "Besikers sûnder account meie bestelle",
+  "shop-terms-url": "Betingsten (keppeling)",
+  "shop-checkout": "Ofrekkenje",
+  "shop-login-to-order": "Meld jo oan om te bestellen."
 }

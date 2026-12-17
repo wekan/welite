@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Remavabil olik binon vagik.",
   "shop-quantity": "Num",
   "billing-total": "Lölasuäm",
-  "billing-amount": "Suäm"
+  "billing-amount": "Suäm",
+  "shop-orders-list": "Lised: Bonedams",
+  "shop-orders-private": "Bonedams papenons su tab privatik, bi tab notidik jonon kadi alik valikanes.",
+  "shop-guest-checkout": "Visitans nen kal dalons bonedön",
+  "shop-terms-url": "Stips e kondits (yüm)",
+  "shop-checkout": "Pelön",
+  "shop-login-to-order": "Nunädolös oki ad bonedön."
 }

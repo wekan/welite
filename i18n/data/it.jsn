@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Il tuo carrello è vuoto.",
   "shop-quantity": "Quantità",
   "billing-total": "Totale",
-  "billing-amount": "Importo"
+  "billing-amount": "Importo",
+  "shop-orders-list": "Lista ordini",
+  "shop-orders-private": "Gli ordini vengono scritti su una bacheca privata, perché una bacheca pubblica mostra ogni scheda a tutti.",
+  "shop-guest-checkout": "I visitatori senza account possono ordinare",
+  "shop-terms-url": "Termini e condizioni (link)",
+  "shop-checkout": "Vai alla cassa",
+  "shop-login-to-order": "Accedi per ordinare."
 }

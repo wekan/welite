@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Keypikurvurin hjá tær er tómur.",
   "shop-quantity": "Nøgd",
   "billing-total": "Tilsamans",
-  "billing-amount": "Upphædd"
+  "billing-amount": "Upphædd",
+  "shop-orders-list": "Bíleggingarlisti",
+  "shop-orders-private": "Bíleggingar verða skrivaðar á eina privata talvu, tí ein almenn talva vísir øll kort fyri øllum.",
+  "shop-guest-checkout": "Vitjandi uttan konto kunnu bíleggja",
+  "shop-terms-url": "Treytir (leinki)",
+  "shop-checkout": "Til kassan",
+  "shop-login-to-order": "Rita inn fyri at bíleggja."
 }

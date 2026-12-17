@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Ne gaarriyaa mullaa.",
   "shop-quantity": "Paydaa",
   "billing-total": "Ubbaa",
-  "billing-amount": "Miishsha"
+  "billing-amount": "Miishsha",
+  "shop-orders-list": "Ajajuwaa mazgabaa",
+  "shop-orders-private": "Ajajoy bagga bookkiyan xaafettees, ays giikko asa ubbaassi bookkiyaa kaardiyaa ubbaa asa ubbaassi bessees.",
+  "shop-guest-checkout": "Akawuntiyaa baynna xoqqu oottiyaageeti ajajana danda'oosona",
+  "shop-terms-url": "Wogaanne higgiyaa (liinkiya)",
+  "shop-checkout": "Miishshaa qanxxa",
+  "shop-login-to-order": "Ajajanaw gela."
 }

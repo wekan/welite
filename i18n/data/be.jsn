@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Ваш кошык пусты.",
   "shop-quantity": "Колькасць",
   "billing-total": "Усяго",
-  "billing-amount": "Сума"
+  "billing-amount": "Сума",
+  "shop-orders-list": "Спіс заказаў",
+  "shop-orders-private": "Заказы запісваюцца на прыватную дошку, бо публічная дошка паказвае кожную картку ўсім.",
+  "shop-guest-checkout": "Наведвальнікі без уліковага запісу могуць заказваць",
+  "shop-terms-url": "Умовы і палажэнні (спасылка)",
+  "shop-checkout": "Афармленне заказу",
+  "shop-login-to-order": "Увайдзіце, каб зрабіць заказ."
 }

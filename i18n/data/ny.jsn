@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Ngolo yanu ilibe kanthu.",
   "shop-quantity": "Kuchuluka",
   "billing-total": "Zonse pamodzi",
-  "billing-amount": "Ndalama zonse"
+  "billing-amount": "Ndalama zonse",
+  "shop-orders-list": "Mndandanda wa Ma oda",
+  "shop-orders-private": "Ma oda amalembedwa pa bolodi lachinsinsi, chifukwa bolodi la anthu onse limawonetsa khadi lililonse kwa aliyense.",
+  "shop-guest-checkout": "Alendo opanda akaunti akhoza kuoda",
+  "shop-terms-url": "Malamulo ndi zikhalidwe (ulalo)",
+  "shop-checkout": "Lipirani",
+  "shop-login-to-order": "Lowani kuti muode."
 }

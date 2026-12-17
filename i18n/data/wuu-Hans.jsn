@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "侬个购物车是空个。",
   "shop-quantity": "数量",
   "billing-total": "合计",
-  "billing-amount": "金额"
+  "billing-amount": "金额",
+  "shop-orders-list": "订单列表",
+  "shop-orders-private": "订单写勒私有看板浪，因为公开看板会拿每张卡片侪显示拨所有人看。",
+  "shop-guest-checkout": "呒没账户个访客也可以下单",
+  "shop-terms-url": "条款搭条件（链接）",
+  "shop-checkout": "去结账",
+  "shop-login-to-order": "登录以后好下单。"
 }

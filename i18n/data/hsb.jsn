@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Waš nakupny košik je prózdny.",
   "shop-quantity": "Mnóstwo",
   "billing-total": "Dohromady",
-  "billing-amount": "Suma"
+  "billing-amount": "Suma",
+  "shop-orders-list": "Lisćina skazankow",
+  "shop-orders-private": "Skazanki so na priwatnu taflu pisaja, dokelž zjawna tafla kóždu kartu wšěm pokazuje.",
+  "shop-guest-checkout": "Wopytowarjo bjez konta směja skazać",
+  "shop-terms-url": "Wobchodne wuměnjenja (wotkaz)",
+  "shop-checkout": "K pokładźe",
+  "shop-login-to-order": "Přizjewće so, zo byšće skazali."
 }

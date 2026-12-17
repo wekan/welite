@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Uw winkelmandje is leeg.",
   "shop-quantity": "Aantal",
   "billing-total": "Totaal",
-  "billing-amount": "Bedrag"
+  "billing-amount": "Bedrag",
+  "shop-orders-list": "Lijst Bestellingen",
+  "shop-orders-private": "Bestellingen worden op een privébord geschreven, omdat een publiek bord elke kaart aan iedereen toont.",
+  "shop-guest-checkout": "Bezoekers zonder account mogen bestellen",
+  "shop-terms-url": "Algemene voorwaarden (link)",
+  "shop-checkout": "Afrekenen",
+  "shop-login-to-order": "Meld u aan om te bestellen."
 }

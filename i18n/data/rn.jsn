@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Igitebo cawe ntakirimwo.",
   "shop-quantity": "Igitigiri",
   "billing-total": "Igiteranyo",
-  "billing-amount": "Amafaranga"
+  "billing-amount": "Amafaranga",
+  "shop-orders-list": "Intonde ya komande",
+  "shop-orders-private": "Komande zandikwa ku capa c'ibanga, kuko icapa rya bose ryereka umuntu wese ikarata yose.",
+  "shop-guest-checkout": "Abashitsi badafise konti barashobora gutumiza",
+  "shop-terms-url": "Amategeko n'ingingo (umurongo)",
+  "shop-checkout": "Ja kuriha",
+  "shop-login-to-order": "Injira kugira utumize."
 }

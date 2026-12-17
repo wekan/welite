@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Din varukorg är tom.",
   "shop-quantity": "Antal",
   "billing-total": "Totalt",
-  "billing-amount": "Belopp"
+  "billing-amount": "Belopp",
+  "shop-orders-list": "Lista för beställningar",
+  "shop-orders-private": "Beställningar skrivs på en privat tavla, eftersom en offentlig tavla visar alla kort för alla.",
+  "shop-guest-checkout": "Besökare utan konto får beställa",
+  "shop-terms-url": "Villkor (länk)",
+  "shop-checkout": "Till kassan",
+  "shop-login-to-order": "Logga in för att beställa."
 }

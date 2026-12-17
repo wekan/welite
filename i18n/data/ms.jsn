@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Troli anda kosong.",
   "shop-quantity": "Kuantiti",
   "billing-total": "Jumlah keseluruhan",
-  "billing-amount": "Jumlah wang"
+  "billing-amount": "Jumlah wang",
+  "shop-orders-list": "Senarai pesanan",
+  "shop-orders-private": "Pesanan ditulis pada papan peribadi, kerana papan awam menunjukkan setiap kad kepada semua orang.",
+  "shop-guest-checkout": "Pelawat tanpa akaun boleh membuat pesanan",
+  "shop-terms-url": "Terma dan syarat (pautan)",
+  "shop-checkout": "Daftar keluar",
+  "shop-login-to-order": "Log masuk untuk membuat pesanan."
 }

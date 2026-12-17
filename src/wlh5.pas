@@ -12452,6 +12452,14 @@ begin
   Result:=True;
 end;
 
+function ValidShopPaymentLink(const Value:string):Boolean; forward;
+
+function ShopTermsValid(const Terms:string):Boolean;
+begin
+  Result:=(Length(UTF8Decode(Terms))<=2000) and (ValidShopPaymentLink(Terms) or
+    (StartsStr('http://',Terms) and ValidShopPaymentLink('https://'+Copy(Terms,8,MaxInt))));
+end;
+
 function ShopCatalog(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,BoardTitle,Assigned,Product,Category:string; Request:TRequest; ShowCart:Boolean):string;
 var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:string; N:Double; Minor:Int64;
     PlainLinks,PlainSource:Boolean;
@@ -12476,11 +12484,13 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
   end;
 
   function CartView:string;
-  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse:Boolean;
+  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse,CanReview:Boolean; Review,Terms,Totals:string;
   begin
     Cart:=ReadShopCart(Request,BoardId);
     try
       Currency:=Settings[0][3];
+      CanReview:=(Cart.Count>0) and (Settings[0][7]='1');
+      Review:=''; Totals:='';
       Result:='<ul>';
       Total:=0;
       for J:=0 to Cart.Count-1 do
@@ -12498,10 +12508,12 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
             begin
               Line:=UnitPrice*Q;
               Inc(Total,Line);
+              Review:=Review+'<li>'+E(R[1])+' &middot; '+IntToStr(Q)+' &times; '+E(R[2])+' &middot; '+E(ShopMoney(Line,Currency))+'</li>';
               Result:=Result+'<p>'+E(ShopMoney(Line,Currency))+'</p>';
             end;
             Break;
           end;
+        CanReview:=CanReview and Available;
         if not Available then Result:=Result+'<p>'+E(Words.Text('shop-sold-out','Sold out'))+'</p>';
         Result:=Result+CartForm(Id,Q,999,False)+CartForm(Id,0,0,False)+'</li>';
       end;
@@ -12513,7 +12525,7 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
         Included:=Settings[0][5]='1';
         Reverse:=Settings[0][6]='1';
         if Reverse or (Rate<0) or (Rate>10000) then Rate:=0;
-        if Reverse then Result:=Result+'<p>'+E(Words.Text('billing-reverse-charge','Reverse charge'))+'</p>';
+        if Reverse then Totals:=Totals+'<p>'+E(Words.Text('billing-reverse-charge','Reverse charge'))+'</p>';
         if Reverse or (Rate>0) then
         begin
           Den:=10000;
@@ -12522,10 +12534,27 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
           Vat:=(Total div Den)*Rate+((Total mod Den)*Rate+Den div 2) div Den;
           if not Included then Inc(Total,Vat);
           Net:=Total-Vat;
-          Result:=Result+'<p>'+E(Words.Text('billing-amount','Amount'))+' '+E(ShopMoney(Net,Currency))+'</p>'+
+          Totals:=Totals+'<p>'+E(Words.Text('billing-amount','Amount'))+' '+E(ShopMoney(Net,Currency))+'</p>'+
             '<p>'+E(Words.Text('billing-vat','VAT'))+' '+E(ShopMoney(Vat,Currency))+'</p>';
         end;
-        Result:=Result+'<p class="shop-price">'+E(Words.Text('billing-total','Total'))+' '+E(ShopMoney(Total,Currency))+'</p>';
+        Totals:=Totals+'<p class="shop-price">'+E(Words.Text('billing-total','Total'))+' '+E(ShopMoney(Total,Currency))+'</p>';
+        Result:=Result+Totals;
+        if CanReview and (Total<=9007199254740991) then
+        begin
+          if (UserId='') and (Settings[0][8]<>'1') then
+            Result:=Result+'<p><a href="/sign-in">'+E(Words.Text('shop-login-to-order','Log in to order.'))+'</a></p>'
+          else if Request.QueryFields.Values['checkout']<>'1' then
+            Result:=Result+'<p><a href="'+HtmlAttr(Home+'&checkout=1')+'">'+E(Words.Text('shop-checkout','Check out'))+'</a></p>'
+          else
+          begin
+            Result:='<ul>'+Review+'</ul>'+Totals;
+            if Settings[0][10]<>'' then Result:='<p>'+E(Settings[0][10])+'</p>'+Result;
+            if Settings[0][11]<>'' then Result:=Result+'<pre>'+E(Settings[0][11])+'</pre>';
+            Terms:=Settings[0][9];
+            if ShopTermsValid(Terms) then Result:=Result+'<p><a rel="noopener noreferrer" href="'+HtmlAttr(Terms)+'">'+
+              E(Words.Text('shop-terms-url','Terms and conditions (link)'))+'</a></p>';
+          end;
+        end;
       end;
       Result:=Result+'<a href="'+HtmlAttr(Home)+'">'+E(Words.Text('shop-continue','Continue shopping'))+'</a></main>';
     finally Cart.Free; end;
@@ -12541,14 +12570,18 @@ begin
   Settings:=Db.Query('SELECT json_extract(settings_json,''$.shopSettings.enabled''),json_extract(settings_json,''$.shopSettings.title''),'+
     'json_extract(settings_json,''$.shopSettings.intro''),COALESCE(json_extract(settings_json,''$.shopSettings.currency''),''EUR''),'+
     'CAST(round(json_extract(settings_json,''$.shopSettings.vatPercent'')*100) AS INTEGER),'+
-    'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),json_extract(settings_json,''$.shopSettings.reverseCharge'') '+
-    'FROM boards WHERE id='+QuotedStr(BoardId));
+    'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),json_extract(settings_json,''$.shopSettings.reverseCharge''),'+
+    'EXISTS(SELECT 1 FROM boards dest JOIN lists l ON l.boardId=dest.id WHERE dest.permission=''private'' AND dest.archived=0 AND l.archived=0 '+
+    'AND dest.id=COALESCE(NULLIF(json_extract(boards.settings_json,''$.shopSettings.ordersBoardId''),''''),boards.id) '+
+    'AND l.id=json_extract(boards.settings_json,''$.shopSettings.ordersListId'')),json_extract(settings_json,''$.shopSettings.guestCheckout''),'+
+    'json_extract(settings_json,''$.shopSettings.termsUrl''),json_extract(settings_json,''$.shopSettings.billingIssuerName''),'+
+    'json_extract(settings_json,''$.shopSettings.billingFooter'') FROM boards WHERE id='+QuotedStr(BoardId));
   if Length(Settings)<>1 then Exit('');
   Home:=Route+'?view=shop';
   Title:=Settings[0][1]; if Title='' then Title:=BoardTitle;
   Result:='<main class="shop-view"><h1 class="shop-title"><a href="'+HtmlAttr(Home)+'">'+E(Title)+'</a></h1>'+
     '<a href="'+HtmlAttr(Route+'?view=swimlanes')+'">'+E(BoardTitle)+'</a>';
-  if BoardCanAdmin(Db,UserId,BoardId) then Result:=Result+' · <a class="js-open-shop-settings" href="'+
+  if BoardCanAdmin(Db,UserId,BoardId) then Result:=Result+' &middot; <a class="js-open-shop-settings" href="'+
     HtmlAttr(Route+'/shop/settings')+'">'+E(Words.Text('settings','Settings'))+'</a>';
   if Settings[0][0]<>'1' then Exit(Result+'<p class="shop-closed">'+E(Words.Text('shop-closed','The shop is closed.'))+'</p></main>');
   PlainLinks:=SharedSettingOn(Db,'renderLinksAsPlainText');
@@ -12599,7 +12632,7 @@ begin
       end;
   finally Used.Free; end;
   Result:=Result+'<a href="'+HtmlAttr(Home+'&cart=1')+'">'+E(Words.Text('shop-cart','Cart'))+'</a>';
-  if ShowCart then Exit(Result+CartView);
+  if ShowCart or ((Request<>nil) and (Request.QueryFields.Values['checkout']='1')) then Exit(Result+CartView);
   if Navigation<>'' then Result:=Result+'<nav class="shop-categories"><a href="'+HtmlAttr(Home)+'">'+
     E(Words.Text('shop-all-categories','All'))+'</a>'+Navigation+'</nav>';
   if Active<>'' then Home:=Home+'&category='+HTTPEncode(Active);
@@ -23148,6 +23181,54 @@ const
 var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWLLanguage;
     Methods:TJSONData; OriginalMethods:string;
     Permission,Sql,Value,Body,Title,Back,Attrs:string; Rows:TWLRows; I,J:Integer; Wide:UnicodeString;
+  function OrderSettings(Save:Boolean):Boolean;
+  var Destinations:TWLRows; Item:TWLRow; Id,Board,Terms,Source,Guard,Caption:string; K:Integer;
+  begin
+    Result:=False;
+    if Save and (Request.ContentFields.IndexOfName('ordersListId')<0) then Exit(True);
+    Source:=' FROM boards b JOIN lists l ON l.boardId=b.id WHERE b.permission=''private'' AND b.archived=0 AND l.archived=0'+
+      ' AND (EXISTS(SELECT 1 FROM users u WHERE u.id='+QuotedStr(S.UserId)+' AND u.isAdmin=1) OR '+
+      'EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id AND m.userId='+QuotedStr(S.UserId)+' AND m.isActive=1 AND m.isAdmin=1))';
+    if Save then
+    begin
+      Id:=Request.ContentFields.Values['ordersListId'];
+      Board:='';
+      if Id<>'' then
+      begin
+        if not ShopId(Id) then Exit;
+        Source:=Source+' AND l.id='+QuotedStr(Id);
+        Destinations:=T.Db.Query('SELECT b.id'+Source);
+        if Length(Destinations)<>1 then Exit;
+        Board:=Destinations[0][0];
+        if not BoardAdminPermission(T.Db,S.UserId,Board,Guard) then Exit;
+        for K:=0 to Request.ContentFields.Count-1 do
+          if (Request.ContentFields.Names[K]='saleListIds') and (Request.ContentFields.ValueFromIndex[K]=Id) then Exit;
+        Permission:='('+Permission+') AND ('+Guard+') AND EXISTS(SELECT 1'+Source+' AND b.id='+QuotedStr(Board)+')';
+        if (Request.ContentFields.IndexOfName('catalogPresent')<0) and (Request.ContentFields.IndexOfName('saleListIds')<0) then
+          Permission:=Permission+' AND NOT EXISTS(SELECT 1 FROM json_each(settings_json,''$.shopSettings.saleListIds'') WHERE value='+QuotedStr(Id)+')';
+      end;
+      Terms:=Trim(Request.ContentFields.Values['termsUrl']);
+      if (Terms<>'') and not ShopTermsValid(Terms) then Exit;
+      Sql:=Sql+',''$.shopSettings.ordersBoardId'','+QuotedStr(Board)+',''$.shopSettings.ordersListId'','+QuotedStr(Id)+
+        ',''$.shopSettings.termsUrl'','+QuotedStr(Terms)+',''$.shopSettings.guestCheckout'',json('+
+        QuotedStr(IfThen(Request.ContentFields.Values['guestCheckout']='1','true','false'))+')';
+      Exit(True);
+    end;
+    Destinations:=T.Db.Query('SELECT b.id,l.id,b.title,l.title'+Source+' ORDER BY b.title,l.title,l.id');
+    Caption:=E(Words.Text('shop-orders-list','Orders list'));
+    Body:=Body+'<fieldset><legend>'+Caption+'</legend><p>'+E(Words.Text('shop-orders-private','Orders require a private board.'))+
+      '</p><select name="ordersListId" aria-label="'+Caption+'"><option value="">'+E(Words.Text('shop-not-chosen','Not chosen'))+'</option>';
+    Board:=Rows[0][Length(Fields)+15];
+    if Board='' then Board:=P[1];
+    for Item in Destinations do
+      Body:=Body+'<option value="'+HtmlAttr(Item[1])+'"'+IfThen((Item[0]=Board) and (Item[1]=Rows[0][Length(Fields)+16]),' selected','')+
+        '>'+E(Item[2]+' / '+Item[3])+'</option>';
+    Body:=Body+'</select><p><label><input type="checkbox" name="guestCheckout" value="1"'+
+      IfThen(Rows[0][Length(Fields)+17]='1',' checked','')+'> '+E(Words.Text('shop-guest-checkout','Visitors without an account may order'))+
+      '</label></p><p><label>'+E(Words.Text('shop-terms-url','Terms and conditions (link)'))+
+      '<input type="url" name="termsUrl" maxlength="2000" value="'+HtmlAttr(Rows[0][Length(Fields)+18])+'"></label></p></fieldset>';
+    Result:=True;
+  end;
   function CatalogChoices(Save,Categories:Boolean):Boolean;
   var Lists:TWLRows; Item:TWLRow; Selected:TJSONArray; K:Integer; Id,Key,Caption:string; Valid:Boolean;
   begin
@@ -23326,7 +23407,7 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"invalid-reverse-charge"}'); Exit; end;
         Sql:=Sql+',''$.shopSettings.reverseCharge'',json('+QuotedStr(IfThen(Request.ContentFields.Values['reverseCharge']='1','true','false'))+')';
       end;
-      if not CatalogSettings(True) or not CatalogChoices(True,False) or not CatalogChoices(True,True) then
+      if not CatalogSettings(True) or not CatalogChoices(True,False) or not CatalogChoices(True,True) or not OrderSettings(True) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-catalog"}'); Exit; end;
       if not AddTerm('paymentTermsDays','14',365,True) or not AddTerm('penaltyInterestPercent','0',100,False) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-terms"}'); Exit; end;
@@ -23361,7 +23442,9 @@ begin
     Sql:=Sql+',COALESCE(json_extract(settings_json,''$.shopSettings.vatPercent''),0),'+
       'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),'+
       'COALESCE(json_extract(settings_json,''$.shopSettings.reverseCharge''),0),'+
-      'COALESCE(json_extract(settings_json,''$.shopSettings.referenceType''),''rf''),json_extract(settings_json,''$.defaultPublicBoardView'')';
+      'COALESCE(json_extract(settings_json,''$.shopSettings.referenceType''),''rf''),json_extract(settings_json,''$.defaultPublicBoardView''),'+
+      'json_extract(settings_json,''$.shopSettings.ordersBoardId''),json_extract(settings_json,''$.shopSettings.ordersListId''),'+
+      'json_extract(settings_json,''$.shopSettings.guestCheckout''),json_extract(settings_json,''$.shopSettings.termsUrl'')';
     Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
     if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
     Language:=ViewerLanguage(T.Db,S,Request);
@@ -23376,6 +23459,7 @@ begin
         E(Words.Text('shop-show-on-public','Show the Shop instead of the public board'))+'</label></p>';
       CatalogChoices(False,False);
       CatalogChoices(False,True);
+      OrderSettings(False);
       Body:=Body+'<h2>'+E(Words.Text('billing-issuer','Invoicer'))+'</h2>';
       for I:=0 to High(Fields) do
       begin
@@ -26746,7 +26830,7 @@ begin
       Exit;
     end;
     Title := BoardTitle;
-    if Request.QueryFields.Values['cart']='1' then Response.SetCustomHeader('Cache-Control','private, no-store');
+    if (Request.QueryFields.Values['cart']='1') or (Request.QueryFields.Values['checkout']='1') then Response.SetCustomHeader('Cache-Control','private, no-store');
     Send(200, Page(Request, Language, Words, S, Title, BoardTitle, Content,
       BoardQuickAccess(T.Db, Words, S, Request.QueryFields.Values['id'], BoardTitle)));
   finally

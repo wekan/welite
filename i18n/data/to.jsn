@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "ʻOku maha hoʻo kato fakatau.",
   "shop-quantity": "Lahi",
   "billing-total": "Fakakātoa",
-  "billing-amount": "Lahi ʻo e paʻanga"
+  "billing-amount": "Lahi ʻo e paʻanga",
+  "shop-orders-list": "Lisi ʻo e ngaahi oota",
+  "shop-orders-private": "ʻOku tohi ʻa e ngaahi oota ʻi ha papa fakafoʻituitui, koeʻuhí ʻoku fakahaaʻi ʻe ha papa fakapuleʻanga ʻa e kaati kotoa pē ki he tokotaha kotoa pē.",
+  "shop-guest-checkout": "ʻE lava ke ʻoota ʻa e kau ʻaʻahi ʻoku ʻikai hanau ʻakauni",
+  "shop-terms-url": "Ngaahi tuʻutuʻuni mo e ngaahi aleapau (fehokotaki)",
+  "shop-checkout": "ʻAlu ʻo totongi",
+  "shop-login-to-order": "Hū ki loto ke ʻoota."
 }

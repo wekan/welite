@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "आपका कार्ट खाली है।",
   "shop-quantity": "मात्रा",
   "billing-total": "कुल",
-  "billing-amount": "राशि"
+  "billing-amount": "राशि",
+  "shop-orders-list": "ऑर्डर सूची",
+  "shop-orders-private": "ऑर्डर एक निजी बोर्ड पर लिखे जाते हैं, क्योंकि सार्वजनिक बोर्ड हर कार्ड सबको दिखाता है।",
+  "shop-guest-checkout": "बिना खाते वाले आगंतुक ऑर्डर कर सकते हैं",
+  "shop-terms-url": "नियम और शर्तें (लिंक)",
+  "shop-checkout": "चेकआउट करें",
+  "shop-login-to-order": "ऑर्डर करने के लिए लॉग इन करें।"
 }

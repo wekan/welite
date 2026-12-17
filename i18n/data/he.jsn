@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "העגלה שלך ריקה.",
   "shop-quantity": "כמות",
   "billing-total": "סה״כ",
-  "billing-amount": "סכום"
+  "billing-amount": "סכום",
+  "shop-orders-list": "רשימת הזמנות",
+  "shop-orders-private": "ההזמנות נכתבות בלוח פרטי, כי לוח ציבורי מציג כל כרטיס לכולם.",
+  "shop-guest-checkout": "מבקרים ללא חשבון רשאים להזמין",
+  "shop-terms-url": "תנאים והגבלות (קישור)",
+  "shop-checkout": "מעבר לתשלום",
+  "shop-login-to-order": "יש להתחבר כדי להזמין."
 }

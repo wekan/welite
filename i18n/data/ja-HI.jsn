@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "カートは空です。",
   "shop-quantity": "数量",
   "billing-total": "ごうけい",
-  "billing-amount": "きんがく"
+  "billing-amount": "きんがく",
+  "shop-orders-list": "注文リスト",
+  "shop-orders-private": "公開ボードはすべてのカードを全員に表示するため、注文は非公開ボードに書き込まれます。",
+  "shop-guest-checkout": "アカウントのない訪問者も注文できる",
+  "shop-terms-url": "利用規約（リンク）",
+  "shop-checkout": "レジに進む",
+  "shop-login-to-order": "注文するにはログインしてください。"
 }

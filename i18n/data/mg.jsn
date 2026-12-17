@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Foana ny haronao.",
   "shop-quantity": "Isa",
   "billing-total": "Totaly",
-  "billing-amount": "Vola"
+  "billing-amount": "Vola",
+  "shop-orders-list": "Lisitra Kaomandy",
+  "shop-orders-private": "Soratana amin'ny solaitra manokana ny kaomandy, satria ny solaitra ho an'ny besinimaro dia mampiseho ny karatra rehetra amin'ny olona rehetra.",
+  "shop-guest-checkout": "Afaka mikaomandy ny mpitsidika tsy manana kaonty",
+  "shop-terms-url": "Fepetra sy fitsipika (rohy)",
+  "shop-checkout": "Handoa",
+  "shop-login-to-order": "Midira raha hikaomandy."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Vosse panî est vude.",
   "shop-quantity": "Cwantité",
   "billing-total": "Totå",
-  "billing-amount": "Montant"
+  "billing-amount": "Montant",
+  "shop-orders-list": "Djivêye Comandes",
+  "shop-orders-private": "Les comandes sont scrites so on tåvlea privé, paski on tåvlea publik mostere totes les cåtes a tot l' monde.",
+  "shop-guest-checkout": "Les viziteus sins conte polèt comander",
+  "shop-terms-url": "Termes et condicions (loyén)",
+  "shop-checkout": "Payî",
+  "shop-login-to-order": "Elodjîz-vs po comander."
 }

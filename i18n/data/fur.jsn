@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Il to cjarel al è vueit.",
   "shop-quantity": "Cuantitât",
   "billing-total": "Totâl",
-  "billing-amount": "Impuart"
+  "billing-amount": "Impuart",
+  "shop-orders-list": "Liste dai ordins",
+  "shop-orders-private": "I ordins a vegnin scrits suntune taule privade, parcè che une taule publiche e mostre ogni cjarte a ducj.",
+  "shop-guest-checkout": "I visitadôrs cence account a puedin ordenâ",
+  "shop-terms-url": "Tiermins e condizions (colegament)",
+  "shop-checkout": "Va ae cassis",
+  "shop-login-to-order": "Jentre par ordenâ."
 }

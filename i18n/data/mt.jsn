@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Il-karrettun tiegħek vojt.",
   "shop-quantity": "Kwantità",
   "billing-total": "Total ġenerali",
-  "billing-amount": "Ammont"
+  "billing-amount": "Ammont",
+  "shop-orders-list": "Lista tal-ordnijiet",
+  "shop-orders-private": "L-ordnijiet jinkitbu fuq bord privat, għax bord pubbliku juri kull karta lil kulħadd.",
+  "shop-guest-checkout": "Viżitaturi mingħajr kont jistgħu jordnaw",
+  "shop-terms-url": "Termini u kundizzjonijiet (link)",
+  "shop-checkout": "Ħallas",
+  "shop-login-to-order": "Idħol biex tordna."
 }

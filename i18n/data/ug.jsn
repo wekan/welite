@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "سېۋىتىڭىز قۇرۇق.",
   "shop-quantity": "سانى",
   "billing-total": "جەمئىي",
-  "billing-amount": "سومما"
+  "billing-amount": "سومما",
+  "shop-orders-list": "زاكازلار تىزىملىكى",
+  "shop-orders-private": "زاكازلار شەخسىي تاختىغا يېزىلىدۇ، چۈنكى جامائەت تاختىسى ھەر بىر كارتىنى ھەممەيلەنگە كۆرسىتىدۇ.",
+  "shop-guest-checkout": "ھېساباتى يوق زىيارەتچىلەرمۇ زاكاز قىلالايدۇ",
+  "shop-terms-url": "شەرت ۋە ماددىلار (ئۇلانما)",
+  "shop-checkout": "ھېسابات قىلىش",
+  "shop-login-to-order": "زاكاز قىلىش ئۈچۈن كىرىڭ."
 }

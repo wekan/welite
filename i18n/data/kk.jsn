@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Себетіңіз бос.",
   "shop-quantity": "Саны",
   "billing-total": "Барлығы",
-  "billing-amount": "Сома"
+  "billing-amount": "Сома",
+  "shop-orders-list": "Тапсырыстар тізімі",
+  "shop-orders-private": "Тапсырыстар жеке тақтаға жазылады, себебі жария тақта әр картаны бәріне көрсетеді.",
+  "shop-guest-checkout": "Тіркелгісі жоқ келушілер тапсырыс бере алады",
+  "shop-terms-url": "Шарттар мен ережелер (сілтеме)",
+  "shop-checkout": "Рәсімдеу",
+  "shop-login-to-order": "Тапсырыс беру үшін кіріңіз."
 }

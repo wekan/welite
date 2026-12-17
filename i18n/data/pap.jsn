@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Bo karèchi ta bashí.",
   "shop-quantity": "Kantidat",
   "billing-total": "Total general",
-  "billing-amount": "Suma"
+  "billing-amount": "Suma",
+  "shop-orders-list": "Lista di òrdunan",
+  "shop-orders-private": "Òrdunan ta wòrdu skirbí riba un tabla privá, pasobra un tabla públiko ta mustra tur karchi na tur hende.",
+  "shop-guest-checkout": "Bishitantenan sin kuenta por ordená",
+  "shop-terms-url": "Términonan i kondishonnan (link)",
+  "shop-checkout": "Paga",
+  "shop-login-to-order": "Drenta pa ordená."
 }

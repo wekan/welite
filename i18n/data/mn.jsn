@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Таны сагс хоосон байна.",
   "shop-quantity": "Тоо хэмжээ",
   "billing-total": "Нийт",
-  "billing-amount": "Дүн"
+  "billing-amount": "Дүн",
+  "shop-orders-list": "Захиалгын жагсаалт",
+  "shop-orders-private": "Захиалгыг хувийн самбарт бичдэг, учир нь нийтийн самбар бүх картыг хүн бүрт харуулдаг.",
+  "shop-guest-checkout": "Бүртгэлгүй зочид захиалж болно",
+  "shop-terms-url": "Үйлчилгээний нөхцөл (холбоос)",
+  "shop-checkout": "Төлбөр төлөх",
+  "shop-login-to-order": "Захиалахын тулд нэвтэрнэ үү."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Kikapu chako ni tupu.",
   "shop-quantity": "Idadi",
   "billing-total": "Jumla",
-  "billing-amount": "Kiasi"
+  "billing-amount": "Kiasi",
+  "shop-orders-list": "Orodha ya maagizo",
+  "shop-orders-private": "Maagizo yanaandikwa kwenye bodi ya faragha, kwa sababu bodi ya hadharani inaonyesha kila kadi kwa kila mtu.",
+  "shop-guest-checkout": "Wageni wasio na akaunti wanaweza kuagiza",
+  "shop-terms-url": "Sheria na masharti (kiungo)",
+  "shop-checkout": "Lipia",
+  "shop-login-to-order": "Ingia ili kuagiza."
 }

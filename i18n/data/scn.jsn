@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Lu to carrozzu è vacanti.",
   "shop-quantity": "Quantitati",
   "billing-total": "Tutali",
-  "billing-amount": "Mpurtu"
+  "billing-amount": "Mpurtu",
+  "shop-orders-list": "Lista di l'ordini",
+  "shop-orders-private": "L'ordini sunnu scritti supra na tàvula privata, pirchì na tàvula pùbbrica ammustra ogni carta a tutti.",
+  "shop-guest-checkout": "Li visitatura senza cuntu ponnu urdinari",
+  "shop-terms-url": "Tèrmini e cundizzioni (lìnk)",
+  "shop-checkout": "Va â cassa",
+  "shop-login-to-order": "Trasi pi urdinari."
 }

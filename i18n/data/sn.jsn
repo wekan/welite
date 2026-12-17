@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Bhasikiti rako harina chinhu.",
   "shop-quantity": "Huwandu",
   "billing-total": "Huwandu hwese",
-  "billing-amount": "Mari"
+  "billing-amount": "Mari",
+  "shop-orders-list": "Rondedzero yemaodha",
+  "shop-orders-private": "Maodha anonyorwa pabhodhi rakavanzika, nekuti bhodhi reruzhinji rinoratidza kadhi rega rega kune wese.",
+  "shop-guest-checkout": "Vashanyi vasina akaundi vanogona kuodha",
+  "shop-terms-url": "Mitemo nemamiriro (link)",
+  "shop-checkout": "Enda kunobhadhara",
+  "shop-login-to-order": "Pinda kuti uodhe."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "अहाँक टोकरी खाली अछि।",
   "shop-quantity": "मात्रा",
   "billing-total": "कुल",
-  "billing-amount": "राशि"
+  "billing-amount": "राशि",
+  "shop-orders-list": "ऑर्डर सूची",
+  "shop-orders-private": "ऑर्डर निजी बोर्ड पर लिखल जाइत अछि, किएक तँ सार्वजनिक बोर्ड सभ कार्ड सभकेँ देखबैत अछि।",
+  "shop-guest-checkout": "बिना खाताक आगंतुक ऑर्डर कऽ सकैत छथि",
+  "shop-terms-url": "नियम आ शर्त (लिंक)",
+  "shop-checkout": "भुगतान करू",
+  "shop-login-to-order": "ऑर्डर करबाक लेल लॉग इन करू।"
 }

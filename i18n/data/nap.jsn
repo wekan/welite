@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "'O carrello tuojo è vacante.",
   "shop-quantity": "Quantità",
   "billing-total": "Totale",
-  "billing-amount": "Importo"
+  "billing-amount": "Importo",
+  "shop-orders-list": "Lista Ordene",
+  "shop-orders-private": "L'ordene se scriveno ncopp' a na tavula privata, pecché na tavula pubbleca fa vedé ogne carta a tutte quante.",
+  "shop-guest-checkout": "'E visitature senza cunto ponno urdinà",
+  "shop-terms-url": "Termene e cundizzione (link)",
+  "shop-checkout": "Paga",
+  "shop-login-to-order": "Trase pe' urdinà."
 }

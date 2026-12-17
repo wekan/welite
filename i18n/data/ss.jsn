@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Ingoloyi yakho ayinalutfo.",
   "shop-quantity": "Linani",
   "billing-total": "Lonkhe",
-  "billing-amount": "Imali"
+  "billing-amount": "Imali",
+  "shop-orders-list": "Luhla lwema-oda",
+  "shop-orders-private": "Ema-oda abhalwa elibhodini lelimfihlo, ngobe libhodi lebantfu bonkhe likhombisa wonkhe umuntfu onkhe emakhadi.",
+  "shop-guest-checkout": "Tivakashi letingenayo i-akhawunti tingenta i-oda",
+  "shop-terms-url": "Imibandzela (sichumanisi)",
+  "shop-checkout": "Ya ekukhokheni",
+  "shop-login-to-order": "Ngena kuze wente i-oda."
 }

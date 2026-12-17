@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "O teu carro está baleiro.",
   "shop-quantity": "Cantidade",
   "billing-total": "Importe total",
-  "billing-amount": "Importe"
+  "billing-amount": "Importe",
+  "shop-orders-list": "Lista de pedidos",
+  "shop-orders-private": "Os pedidos escríbense nun taboleiro privado, porque un taboleiro público amosa todas as tarxetas a todo o mundo.",
+  "shop-guest-checkout": "Os visitantes sen conta poden facer pedidos",
+  "shop-terms-url": "Termos e condicións (ligazón)",
+  "shop-checkout": "Pagar",
+  "shop-login-to-order": "Inicia sesión para facer un pedido."
 }

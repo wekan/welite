@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Kaddu maa ko meho.",
   "shop-quantity": "Limoore",
   "billing-total": "Fof kawrital",
-  "billing-amount": "Limoore kaalis"
+  "billing-amount": "Limoore kaalis",
+  "shop-orders-list": "Doggol yamirooje",
+  "shop-orders-private": "Yamirooje ena mbinndee e alluwal suturiingal, sabu alluwal udditiingal ena hollita kartal kala neɗɗo kala.",
+  "shop-guest-checkout": "Jillotooɓe alaa konte ena mbaawi yamirde",
+  "shop-terms-url": "Sarɗiiji e kuule (jokkol)",
+  "shop-checkout": "Yob",
+  "shop-login-to-order": "Seŋo ngam yamirde."
 }

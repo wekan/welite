@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "O seu carrinho está vazio.",
   "shop-quantity": "Quantidade",
   "billing-total": "Valor total",
-  "billing-amount": "Montante"
+  "billing-amount": "Montante",
+  "shop-orders-list": "Lista de encomendas",
+  "shop-orders-private": "As encomendas são registadas num quadro privado, porque um quadro público mostra todos os cartões a toda a gente.",
+  "shop-guest-checkout": "Os visitantes sem conta podem encomendar",
+  "shop-terms-url": "Termos e condições (ligação)",
+  "shop-checkout": "Finalizar compra",
+  "shop-login-to-order": "Inicie sessão para encomendar."
 }

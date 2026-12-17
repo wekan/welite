@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "El to carrito ta baleru.",
   "shop-quantity": "Cantidá",
   "billing-total": "Suma total",
-  "billing-amount": "Importe"
+  "billing-amount": "Importe",
+  "shop-orders-list": "Llista de Pidíos",
+  "shop-orders-private": "Los pidíos escríbense nun tableru priváu, porque un tableru públicu amuesa cada tarxeta a tol mundu.",
+  "shop-guest-checkout": "Los visitantes ensin cuenta puen facer pidíos",
+  "shop-terms-url": "Términos y condiciones (enllaz)",
+  "shop-checkout": "Tramitar la compra",
+  "shop-login-to-order": "Anicia sesión pa facer un pidíu."
 }

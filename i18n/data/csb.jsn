@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Twój kòszik je pùsti.",
   "shop-quantity": "Wielëna",
   "billing-total": "Rëzem",
-  "billing-amount": "Kwòta"
+  "billing-amount": "Kwòta",
+  "shop-orders-list": "Lësta zamówieniów",
+  "shop-orders-private": "Zamówienia są pisóné na priwatny tôflë, bò pùbliczna tôfla pòkazywô kòżdą kôrtã wszëtczim.",
+  "shop-guest-checkout": "Gòscë bez kònta mògą zamawiac",
+  "shop-terms-url": "Warënczi (lënk)",
+  "shop-checkout": "Do kasë",
+  "shop-login-to-order": "Wlogùjë sã, żebë zamówic."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "თქვენი კალათა ცარიელია.",
   "shop-quantity": "რაოდენობა",
   "billing-total": "სულ",
-  "billing-amount": "თანხა"
+  "billing-amount": "თანხა",
+  "shop-orders-list": "შეკვეთების ჩამონათვალი",
+  "shop-orders-private": "შეკვეთები იწერება პირად დაფაზე, რადგან საჯარო დაფა ყველა ბარათს ყველას აჩვენებს.",
+  "shop-guest-checkout": "ანგარიშის გარეშე სტუმრებს შეუძლიათ შეკვეთა",
+  "shop-terms-url": "წესები და პირობები (ბმული)",
+  "shop-checkout": "გაფორმება",
+  "shop-login-to-order": "შეკვეთისთვის შედით სისტემაში."
 }

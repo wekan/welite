@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Waray sulod an imo kariton.",
   "shop-quantity": "Kadamo",
   "billing-total": "Kabug-osan",
-  "billing-amount": "Kantidad"
+  "billing-amount": "Kantidad",
+  "shop-orders-list": "Lista han mga Order",
+  "shop-orders-private": "An mga order iginsusurat ha pribado nga board, kay an publiko nga board nagpapakita han ngatanan nga kard ha ngatanan.",
+  "shop-guest-checkout": "An mga bisita nga waray account mahimo mag-order",
+  "shop-terms-url": "Mga termino ngan kondisyon (link)",
+  "shop-checkout": "Magbayad",
+  "shop-login-to-order": "Sumulod para maka-order."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Basket bilong yu i nating.",
   "shop-quantity": "Hamas",
   "billing-total": "Olgeta",
-  "billing-amount": "Hamas mani"
+  "billing-amount": "Hamas mani",
+  "shop-orders-list": "Lis bilong ol oda",
+  "shop-orders-private": "Ol oda i stap long bot hait, long wanem bot bilong olgeta i soim olgeta kat long olgeta manmeri.",
+  "shop-guest-checkout": "Ol visita i no gat akaun i ken oda",
+  "shop-terms-url": "Ol lo na kondisen (link)",
+  "shop-checkout": "Go long peim",
+  "shop-login-to-order": "Go insait bilong oda."
 }

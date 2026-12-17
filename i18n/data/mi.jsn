@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Kei te kau tō kete.",
   "shop-quantity": "Rahinga",
   "billing-total": "Tapeke",
-  "billing-amount": "Moni"
+  "billing-amount": "Moni",
+  "shop-orders-list": "Rārangi ota",
+  "shop-orders-private": "Ka tuhia ngā ota ki tētahi papa tūmataiti, nā te mea ka whakaatu te papa tūmatanui i ia kāri ki te katoa.",
+  "shop-guest-checkout": "Ka taea e ngā manuhiri kāore he pūkete te ota",
+  "shop-terms-url": "Ngā tikanga (hononga)",
+  "shop-checkout": "Utu",
+  "shop-login-to-order": "Takiuru kia ota ai."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Selika te vala ye.",
   "shop-quantity": "Hejmar",
   "billing-total": "Giştî",
-  "billing-amount": "Mîqdar"
+  "billing-amount": "Mîqdar",
+  "shop-orders-list": "Lîsteya siparîşan",
+  "shop-orders-private": "Siparîş li ser depoyeke taybet tên nivîsandin, ji ber ku depoyeke giştî her kartê nîşanî herkesî dide.",
+  "shop-guest-checkout": "Mêvanên bê hesab dikarin siparîş bidin",
+  "shop-terms-url": "Merc û şert (girêdan)",
+  "shop-checkout": "Biçe dravdanê",
+  "shop-login-to-order": "Ji bo siparîşê têkeve."
 }

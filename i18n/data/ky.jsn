@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Себетиңиз бош.",
   "shop-quantity": "Саны",
   "billing-total": "Жалпы",
-  "billing-amount": "Сумма"
+  "billing-amount": "Сумма",
+  "shop-orders-list": "Буйрутмалар тизмеси",
+  "shop-orders-private": "Буйрутмалар жеке тактага жазылат, анткени ачык такта ар бир картаны баарына көрсөтөт.",
+  "shop-guest-checkout": "Аккаунту жок келгендер буйрутма бере алат",
+  "shop-terms-url": "Шарттар жана эрежелер (шилтеме)",
+  "shop-checkout": "Буйрутманы тариздөө",
+  "shop-login-to-order": "Буйрутма берүү үчүн кириңиз."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Pisiassaqanngilatit.",
   "shop-quantity": "Amerassusia",
   "billing-total": "Katillugit",
-  "billing-amount": "Aningaasat"
+  "billing-amount": "Aningaasat",
+  "shop-orders-list": "Inniminniinerit allattorsimaffiat",
+  "shop-orders-private": "Inniminniinerit ilisarnaammut namminersortumut allanneqartarput, ilisarnaammi tamanut ammasumi nalunaarsuutit tamarmik tamanut takuneqarsinnaammata.",
+  "shop-guest-checkout": "Takornariat konto-qanngitsut inniminniisinnaapput",
+  "shop-terms-url": "Atugassarititaasut (link)",
+  "shop-checkout": "Akiligassanut ingerlagit",
+  "shop-login-to-order": "Inniminniiniaruit iserit."
 }

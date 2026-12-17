@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Inqwelo yakho ayinanto.",
   "shop-quantity": "Ubungakanani",
   "billing-total": "Iyonke",
-  "billing-amount": "Isixa"
+  "billing-amount": "Isixa",
+  "shop-orders-list": "Uluhlu lwee-Odolo",
+  "shop-orders-private": "Ii-odolo zibhalwa kwibhodi yabucala, kuba ibhodi yoluntu ibonisa onke amakhadi kuye wonke umntu.",
+  "shop-guest-checkout": "Iindwendwe ezingenayo i-akhawunti zingaodola",
+  "shop-terms-url": "Imigaqo nemiqathango (ikhonkco)",
+  "shop-checkout": "Hlawula",
+  "shop-login-to-order": "Ngena ukuze uodole."
 }

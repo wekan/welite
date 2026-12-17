@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "El to careło el xe vodo.",
   "shop-quantity": "Quantità",
   "billing-total": "Totałe",
-  "billing-amount": "Inporto"
+  "billing-amount": "Inporto",
+  "shop-orders-list": "Lista ordini",
+  "shop-orders-private": "I ordini i vien scriti so un quadro privà, parché un quadro pùblico el mostra ogni scheda a tuti.",
+  "shop-guest-checkout": "I visitadori sensa account i pol ordinar",
+  "shop-terms-url": "Termini e condision (cołegamento)",
+  "shop-checkout": "Va a ła cassa",
+  "shop-login-to-order": "Intra par ordinar."
 }

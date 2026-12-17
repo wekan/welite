@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Handlekurven din er tom.",
   "shop-quantity": "Antall",
   "billing-total": "Totalt",
-  "billing-amount": "Beløp"
+  "billing-amount": "Beløp",
+  "shop-orders-list": "Bestillingsliste",
+  "shop-orders-private": "Bestillinger skrives på en privat tavle, fordi en offentlig tavle viser hvert kort til alle.",
+  "shop-guest-checkout": "Besøkende uten konto kan bestille",
+  "shop-terms-url": "Vilkår og betingelser (lenke)",
+  "shop-checkout": "Til kassen",
+  "shop-login-to-order": "Logg inn for å bestille."
 }

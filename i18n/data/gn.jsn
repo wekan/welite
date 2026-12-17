@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Nde ajaka nandi.",
   "shop-quantity": "Mboy",
   "billing-total": "Opavave",
-  "billing-amount": "Viru papapy"
+  "billing-amount": "Viru papapy",
+  "shop-orders-list": "Ysaja Jejerurekuéra",
+  "shop-orders-private": "Jejerurekuéra ojehai peteĩcha ñemiguápe, peteĩcha opavavépe guarã ohechaukágui opaite kuatia'i opavavépe.",
+  "shop-guest-checkout": "Umi ohóva ndorekóiva mba'ete ikatu ojerure",
+  "shop-terms-url": "Ñe'ẽme'ẽ ha tekorã (juajuha)",
+  "shop-checkout": "Ehepyme'ẽ",
+  "shop-login-to-order": "Eike ejerure hag̃ua."
 }

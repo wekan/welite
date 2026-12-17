@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Voss chanaster è vid.",
   "shop-quantity": "Quantitad",
   "billing-total": "Totalsumma",
-  "billing-amount": "Import"
+  "billing-amount": "Import",
+  "shop-orders-list": "Glista d'empustaziuns",
+  "shop-orders-private": "Las empustaziuns vegnan scrittas sin ina tabella privata, perquai ch'ina tabella publica mussa mintga carta a tuts.",
+  "shop-guest-checkout": "Visitaders senza conto pon empustar",
+  "shop-terms-url": "Cundiziuns generalas (link)",
+  "shop-checkout": "A la cassa",
+  "shop-login-to-order": "S'annunziar per empustar."
 }

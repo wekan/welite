@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Savatingiz bo'sh.",
   "shop-quantity": "Miqdor",
   "billing-total": "Jami",
-  "billing-amount": "Summa"
+  "billing-amount": "Summa",
+  "shop-orders-list": "Buyurtmalar ro'yxati",
+  "shop-orders-private": "Buyurtmalar shaxsiy taxtaga yoziladi, chunki ommaviy taxta har bir kartani hammaga ko'rsatadi.",
+  "shop-guest-checkout": "Hisobi yo'q tashrif buyuruvchilar ham buyurtma berishi mumkin",
+  "shop-terms-url": "Shartlar va qoidalar (havola)",
+  "shop-checkout": "To'lovga o'tish",
+  "shop-login-to-order": "Buyurtma berish uchun tizimga kiring."
 }

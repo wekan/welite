@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Ta dty chairt follym.",
   "shop-quantity": "Earroo",
   "billing-total": "Slane",
-  "billing-amount": "Mooadys"
+  "billing-amount": "Mooadys",
+  "shop-orders-list": "Rolley oarderyn",
+  "shop-orders-private": "Ta oarderyn scruit er boayrd preevaadjagh, er y fa dy vel boayrd foshlit soilshaghey dagh kaart da dy chooilley pheiagh.",
+  "shop-guest-checkout": "Foddee cuirtee gyn coontey oarder y yannoo",
+  "shop-terms-url": "Coardaghyn as cummaghyn (kiangley)",
+  "shop-checkout": "Eeck",
+  "shop-login-to-order": "Jean loggal stiagh dy oardral."
 }

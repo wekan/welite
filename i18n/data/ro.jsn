@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Coșul tău este gol.",
   "shop-quantity": "Cantitate",
   "billing-total": "Totalul",
-  "billing-amount": "Sumă"
+  "billing-amount": "Sumă",
+  "shop-orders-list": "Lista de comenzi",
+  "shop-orders-private": "Comenzile sunt scrise pe un panou privat, deoarece un panou public arată fiecare card tuturor.",
+  "shop-guest-checkout": "Vizitatorii fără cont pot comanda",
+  "shop-terms-url": "Termeni și condiții (link)",
+  "shop-checkout": "Finalizează comanda",
+  "shop-login-to-order": "Autentifică-te pentru a comanda."
 }

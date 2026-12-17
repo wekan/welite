@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "القفة ديالك خاوية.",
   "shop-quantity": "الكمية",
   "billing-total": "المجموع",
-  "billing-amount": "المبلغ"
+  "billing-amount": "المبلغ",
+  "shop-orders-list": "القائمة ديال الطلبيات",
+  "shop-orders-private": "الطلبيات كيتكتبو فلوحة خاصة، حيت اللوحة العمومية كتوري كل بطاقة للناس كاملين.",
+  "shop-guest-checkout": "الزوار اللي ما عندهومش حساب يقدرو يطلبو",
+  "shop-terms-url": "الشروط والأحكام (رابط)",
+  "shop-checkout": "خلّص",
+  "shop-login-to-order": "دخل باش تطلب."
 }

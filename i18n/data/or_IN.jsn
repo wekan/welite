@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "ଆପଣଙ୍କ କାର୍ଟ ଖାଲି ଅଛି।",
   "shop-quantity": "ପରିମାଣ",
   "billing-total": "ମୋଟ",
-  "billing-amount": "ରାଶି"
+  "billing-amount": "ରାଶି",
+  "shop-orders-list": "ଅର୍ଡର ତାଲିକା",
+  "shop-orders-private": "ଅର୍ଡରଗୁଡ଼ିକ ଏକ ବ୍ୟକ୍ତିଗତ ବୋର୍ଡରେ ଲେଖାଯାଏ, କାରଣ ସାର୍ବଜନୀନ ବୋର୍ଡ ପ୍ରତ୍ୟେକ କାର୍ଡ ସମସ୍ତଙ୍କୁ ଦେଖାଏ।",
+  "shop-guest-checkout": "ଖାତା ନଥିବା ଦର୍ଶକମାନେ ଅର୍ଡର କରିପାରିବେ",
+  "shop-terms-url": "ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ (ଲିଙ୍କ୍)",
+  "shop-checkout": "ଚେକଆଉଟ୍ କରନ୍ତୁ",
+  "shop-login-to-order": "ଅର୍ଡର କରିବାକୁ ଲଗ୍ ଇନ୍ କରନ୍ତୁ।"
 }

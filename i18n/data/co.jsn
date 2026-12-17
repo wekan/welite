@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "U vostru carrettu hè viotu.",
   "shop-quantity": "Quantità",
   "billing-total": "Totale",
-  "billing-amount": "Muntante"
+  "billing-amount": "Muntante",
+  "shop-orders-list": "Lista di l'ordini",
+  "shop-orders-private": "L'ordini sò scritti nant'à una tavula privata, perchè una tavula publica mostra ogni carta à tutti.",
+  "shop-guest-checkout": "I visitatori senza contu ponu urdinà",
+  "shop-terms-url": "Termini è cundizioni (ligame)",
+  "shop-checkout": "Passà à a cassa",
+  "shop-login-to-order": "Cunnittitevi per urdinà."
 }

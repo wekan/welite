@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "你嘅購物車係空嘅。",
   "shop-quantity": "數量",
   "billing-total": "總計",
-  "billing-amount": "金額"
+  "billing-amount": "金額",
+  "shop-orders-list": "訂單清單",
+  "shop-orders-private": "訂單會寫喺私人看板度，因為公開看板會俾所有人睇到每張卡片。",
+  "shop-guest-checkout": "冇帳戶嘅訪客都可以落單",
+  "shop-terms-url": "條款及細則（連結）",
+  "shop-checkout": "去結帳",
+  "shop-login-to-order": "登入之後先可以落單。"
 }

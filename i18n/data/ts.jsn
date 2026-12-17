@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Nkwama wa wena wa swixavo a wu na nchumu.",
   "shop-quantity": "Nhlayo",
   "billing-total": "Hinkwaswo",
-  "billing-amount": "Ntsengo"
+  "billing-amount": "Ntsengo",
+  "shop-orders-list": "Nxaxamelo wa tioda",
+  "shop-orders-private": "Tioda ti tsariwa eka bodo ya xihundla, hikuva bodo ya vanhu hinkwavo yi komba khadi yin'wana na yin'wana eka un'wana na un'wana.",
+  "shop-guest-checkout": "Vaendzi lava nga riki na akhawunti va nga oda",
+  "shop-terms-url": "Swipimelo na swiyimo (xihlanganisi)",
+  "shop-checkout": "Hakela",
+  "shop-login-to-order": "Nghena leswaku u oda."
 }

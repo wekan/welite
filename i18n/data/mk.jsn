@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Вашата кошничка е празна.",
   "shop-quantity": "Количина",
   "billing-total": "Вкупно",
-  "billing-amount": "Износ"
+  "billing-amount": "Износ",
+  "shop-orders-list": "Листа на нарачки",
+  "shop-orders-private": "Нарачките се запишуваат на приватна табла, бидејќи јавната табла ја покажува секоја карта на сите.",
+  "shop-guest-checkout": "Посетители без сметка може да нарачуваат",
+  "shop-terms-url": "Услови за користење (врска)",
+  "shop-checkout": "Кон плаќање",
+  "shop-login-to-order": "Најавете се за да нарачате."
 }

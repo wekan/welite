@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "रउआ टोकरी खाली बा।",
   "shop-quantity": "मात्रा",
   "billing-total": "कुल",
-  "billing-amount": "रकम"
+  "billing-amount": "रकम",
+  "shop-orders-list": "ऑर्डर सूची",
+  "shop-orders-private": "ऑर्डर एगो निजी बोर्ड पर लिखल जाला, काहे कि सार्वजनिक बोर्ड हर कार्ड सबके देखावेला।",
+  "shop-guest-checkout": "बिना खाता वाला आगंतुक ऑर्डर दे सकेलें",
+  "shop-terms-url": "नियम आ शर्त (लिंक)",
+  "shop-checkout": "भुगतान करीं",
+  "shop-login-to-order": "ऑर्डर देवे खातिर लॉग इन करीं।"
 }

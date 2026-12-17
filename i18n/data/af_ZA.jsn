@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Jou mandjie is leeg.",
   "shop-quantity": "Hoeveelheid",
   "billing-total": "Totaal",
-  "billing-amount": "Bedrag"
+  "billing-amount": "Bedrag",
+  "shop-orders-list": "Bestellings-lys",
+  "shop-orders-private": "Bestellings word op 'n privaat bord geskryf, want 'n openbare bord wys elke kaart vir almal.",
+  "shop-guest-checkout": "Besoekers sonder 'n rekening mag bestel",
+  "shop-terms-url": "Bepalings en voorwaardes (skakel)",
+  "shop-checkout": "Betaal",
+  "shop-login-to-order": "Meld aan om te bestel."
 }

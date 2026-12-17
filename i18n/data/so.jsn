@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Gaarigaagu waa madhan yahay.",
   "shop-quantity": "Tirada",
   "billing-total": "Wadarta",
-  "billing-amount": "Qadarka"
+  "billing-amount": "Qadarka",
+  "shop-orders-list": "Liiska dalabaadka",
+  "shop-orders-private": "Dalabaadka waxaa lagu qoraa sabuurad gaar ah, sababtoo ah sabuurad dadweyne waxay kaar kasta tustaa qof walba.",
+  "shop-guest-checkout": "Booqdayaasha aan akoon lahayn way dalban karaan",
+  "shop-terms-url": "Shuruudaha iyo xaaladaha (xiriir)",
+  "shop-checkout": "U gudub lacag bixinta",
+  "shop-login-to-order": "Gal si aad u dalbato."
 }

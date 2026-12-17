@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Kariki ya gago ga e na selo.",
   "shop-quantity": "Bontši",
   "billing-total": "Palomoka",
-  "billing-amount": "Palo ya tšhelete"
+  "billing-amount": "Palo ya tšhelete",
+  "shop-orders-list": "Lelokelelo la Diota",
+  "shop-orders-private": "Diota di ngwalwa botong ya sephiri, ka gobane boto ya setšhaba e bontšha karata ye nngwe le ye nngwe go bohle.",
+  "shop-guest-checkout": "Baeti bao ba se nago akhaonte ba ka dira oda",
+  "shop-terms-url": "Melao le dipeelo (kgokagano)",
+  "shop-checkout": "Lefa",
+  "shop-login-to-order": "Tsena gore o dire oda."
 }

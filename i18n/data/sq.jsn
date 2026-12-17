@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Shporta juaj është bosh.",
   "shop-quantity": "Sasia",
   "billing-total": "Totali",
-  "billing-amount": "Shuma"
+  "billing-amount": "Shuma",
+  "shop-orders-list": "Lista e porosive",
+  "shop-orders-private": "Porositë shkruhen në një tabelë private, sepse një tabelë publike ua tregon çdo kartë të gjithëve.",
+  "shop-guest-checkout": "Vizitorët pa llogari mund të porosisin",
+  "shop-terms-url": "Kushtet e përdorimit (lidhje)",
+  "shop-checkout": "Vazhdo te pagesa",
+  "shop-login-to-order": "Hyni për të porositur."
 }

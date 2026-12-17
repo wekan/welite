@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "سبتینگیز بۉش.",
   "shop-quantity": "میقدار",
   "billing-total": "جمعی",
-  "billing-amount": "سوممه"
+  "billing-amount": "سوممه",
+  "shop-orders-list": "بویورتمه‌لر رۉیختی",
+  "shop-orders-private": "بویورتمه‌لر شخصی تختهگه یازیله‌دی، چونکی عمومی تخته هر بیر کارتنی همه‌گه کۉرسته‌دی.",
+  "shop-guest-checkout": "حسابی یۉق کېلووچیلر هم بویورتمه بېریشی ممکین",
+  "shop-terms-url": "شرطلر و قاعده‌لر (حواله)",
+  "shop-checkout": "تۉلوو گه ۉتیش",
+  "shop-login-to-order": "بویورتمه بېریش اوچون کیرینگ."
 }

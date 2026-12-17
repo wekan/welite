@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Ostoskorisi on tyhjä.",
   "shop-quantity": "Määrä",
   "billing-total": "Yhteensä",
-  "billing-amount": "Summa"
+  "billing-amount": "Summa",
+  "shop-orders-list": "Tilaukset-lista",
+  "shop-orders-private": "Tilaukset kirjoitetaan yksityiselle taululle, koska julkinen taulu näyttää jokaisen kortin kaikille.",
+  "shop-guest-checkout": "Vierailijat ilman tiliä voivat tilata",
+  "shop-terms-url": "Tilausehdot (linkki)",
+  "shop-checkout": "Kassalle",
+  "shop-login-to-order": "Kirjaudu sisään tilataksesi."
 }

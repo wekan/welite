@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "ዘንቢልካ ባዶ ቱ።",
   "shop-quantity": "ብዝሒ",
   "billing-total": "ድምር",
-  "billing-amount": "ምጠን"
+  "billing-amount": "ምጠን",
+  "shop-orders-list": "ዝርዝር ትእዛዛት",
+  "shop-orders-private": "ምዱድ ናይ ገቢል ኵሉ ወረቀት ካርድ ለኵሉ ሰብ ለርኤ ምን ኮነ፣ ትእዛዛት እት ምዱድ ናይ ብሕቱ ልትከተቡ።",
+  "shop-guest-checkout": "እንዳ መጸአ ሔሳብ ኢቦቶም ልእዘዙ ቀድሮ",
+  "shop-terms-url": "ውዕላት ወኵነታት (መላግቦ)",
+  "shop-checkout": "ለክፍሊት ጊስ",
+  "shop-login-to-order": "ትእዛዝ ሀበ ለኢትከ እቶ።"
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Coshlu a tãu easti goal.",
   "shop-quantity": "Cantitati",
   "billing-total": "Totalu",
-  "billing-amount": "Sumã"
+  "billing-amount": "Sumã",
+  "shop-orders-list": "Lista di purunsiri",
+  "shop-orders-private": "Purunsirili suntu scriati pi unã tabelã privatã, cã unã tabelã publicã li aspuni tuti cãrtsãli a tutulor.",
+  "shop-guest-checkout": "Vizitatorlji fãrã cont pot s-purunseascã",
+  "shop-terms-url": "Termeni shi cundiții (ligãturã)",
+  "shop-checkout": "Plãteashti",
+  "shop-login-to-order": "Intrã ta s-purunseshti."
 }

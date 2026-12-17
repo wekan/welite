@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Jūsu grozs ir tukšs.",
   "shop-quantity": "Daudzums",
   "billing-total": "Kopā",
-  "billing-amount": "Summa"
+  "billing-amount": "Summa",
+  "shop-orders-list": "Pasūtījumu saraksts",
+  "shop-orders-private": "Pasūtījumi tiek ierakstīti privātā dēlī, jo publisks dēlis rāda katru kartiņu visiem.",
+  "shop-guest-checkout": "Apmeklētāji bez konta var pasūtīt",
+  "shop-terms-url": "Noteikumi un nosacījumi (saite)",
+  "shop-checkout": "Noformēt pirkumu",
+  "shop-login-to-order": "Piesakieties, lai pasūtītu."
 }

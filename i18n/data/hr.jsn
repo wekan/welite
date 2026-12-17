@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Vaša košarica je prazna.",
   "shop-quantity": "Količina",
   "billing-total": "Ukupno",
-  "billing-amount": "Iznos"
+  "billing-amount": "Iznos",
+  "shop-orders-list": "Lista narudžbi",
+  "shop-orders-private": "Narudžbe se zapisuju na privatnu ploču jer javna ploča svima prikazuje svaku karticu.",
+  "shop-guest-checkout": "Posjetitelji bez računa mogu naručiti",
+  "shop-terms-url": "Uvjeti poslovanja (poveznica)",
+  "shop-checkout": "Na blagajnu",
+  "shop-login-to-order": "Prijavite se za narudžbu."
 }

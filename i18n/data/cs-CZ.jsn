@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Váš košík je prázdný.",
   "shop-quantity": "Množství",
   "billing-total": "Celkem",
-  "billing-amount": "Částka"
+  "billing-amount": "Částka",
+  "shop-orders-list": "Sloupec objednávek",
+  "shop-orders-private": "Objednávky se zapisují na soukromé tablo, protože veřejné tablo ukazuje každou kartu všem.",
+  "shop-guest-checkout": "Návštěvníci bez účtu mohou objednávat",
+  "shop-terms-url": "Obchodní podmínky (odkaz)",
+  "shop-checkout": "K pokladně",
+  "shop-login-to-order": "Pro objednání se přihlaste."
 }

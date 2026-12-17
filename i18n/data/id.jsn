@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Keranjang Anda kosong.",
   "shop-quantity": "Jumlah",
   "billing-total": "Jumlah total",
-  "billing-amount": "Jumlah"
+  "billing-amount": "Jumlah",
+  "shop-orders-list": "Daftar pesanan",
+  "shop-orders-private": "Pesanan ditulis di papan pribadi, karena papan publik menampilkan setiap kartu kepada semua orang.",
+  "shop-guest-checkout": "Pengunjung tanpa akun boleh memesan",
+  "shop-terms-url": "Syarat dan ketentuan (tautan)",
+  "shop-checkout": "Checkout",
+  "shop-login-to-order": "Masuk untuk memesan."
 }

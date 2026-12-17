@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "سەبەتەکەت بەتاڵە.",
   "shop-quantity": "بڕ",
   "billing-total": "کۆی گشتی",
-  "billing-amount": "بڕ"
+  "billing-amount": "بڕ",
+  "shop-orders-list": "لیستی داواکارییەکان",
+  "shop-orders-private": "داواکارییەکان لەسەر تەختەیەکی تایبەت دەنووسرێن، چونکە تەختەیەکی گشتی هەموو کارتێک بە هەمووان پیشان دەدات.",
+  "shop-guest-checkout": "سەردانکەرانی بێ هەژمار دەتوانن داوا بکەن",
+  "shop-terms-url": "مەرج و ڕێساکان (بەستەر)",
+  "shop-checkout": "تەواوکردنی کڕین",
+  "shop-login-to-order": "بۆ داواکردن بچۆ ژوورەوە."
 }

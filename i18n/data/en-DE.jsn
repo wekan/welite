@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Your cart is empty.",
   "shop-quantity": "Quantity",
   "billing-total": "Total",
-  "billing-amount": "Amount"
+  "billing-amount": "Amount",
+  "shop-orders-list": "Orders list",
+  "shop-orders-private": "Orders are written on a private board, because a public board shows every card to everybody.",
+  "shop-guest-checkout": "Visitors without an account may order",
+  "shop-terms-url": "Terms and conditions (link)",
+  "shop-checkout": "Check out",
+  "shop-login-to-order": "Log in to order."
 }

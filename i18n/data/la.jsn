@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Corbis tuus vacuus est.",
   "shop-quantity": "Quantitas",
   "billing-total": "Summa tota",
-  "billing-amount": "Summa"
+  "billing-amount": "Summa",
+  "shop-orders-list": "Index ordinationum",
+  "shop-orders-private": "Ordinationes in tabula privata scribuntur, quia tabula publica omnes chartas omnibus ostendit.",
+  "shop-guest-checkout": "Visitatores sine ratione ordinare possunt",
+  "shop-terms-url": "Condiciones (nexus)",
+  "shop-checkout": "Ad solutionem",
+  "shop-login-to-order": "Inscribe te ut ordines."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Tu carrito está vacío.",
   "shop-quantity": "Cantidad",
   "billing-total": "Importe total",
-  "billing-amount": "Importe"
+  "billing-amount": "Importe",
+  "shop-orders-list": "Lista de pedidos",
+  "shop-orders-private": "Los pedidos se escriben en un tablero privado, porque un tablero público muestra todas las tarjetas a todo el mundo.",
+  "shop-guest-checkout": "Los visitantes sin cuenta pueden hacer pedidos",
+  "shop-terms-url": "Términos y condiciones (enlace)",
+  "shop-checkout": "Pagar",
+  "shop-login-to-order": "Inicia sesión para hacer un pedido."
 }

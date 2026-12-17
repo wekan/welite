@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "ᏔᎷᏣ ᎠᏒᎭ.",
   "shop-quantity": "ᎢᎦᎢ",
   "billing-total": "ᏂᎦᏛ ᎢᎦᎢ",
-  "billing-amount": "ᎢᎳᎪ ᎢᎦᎢ"
+  "billing-amount": "ᎢᎳᎪ ᎢᎦᎢ",
+  "shop-orders-list": "ᎠᏔᏲᎯᏍᏗ ᎠᏎᏊᎢ",
+  "shop-orders-private": "ᎠᏔᏲᎯᏍᏗ ᎤᏕᎵᏛ ᎦᏍᎩᎸ ᎪᏪᎸ ᎨᏎᏍᏗ, ᏂᎦᏛ ᏗᎪᏩᏛᏗ ᎦᏍᎩᎸ ᏂᎦᏛ ᎪᏪᎵ ᏂᎦᏛ ᏴᏫ ᏓᎾᏄᎪᏫᏎᎰᎢ.",
+  "shop-guest-checkout": "ᏴᏫ ᎤᏂᏙᎥ ᏂᎨᏒᎾ ᏰᎵ ᎠᏂᏔᏲᎯᎲᏍᎦ",
+  "shop-terms-url": "ᏗᎧᎿᏩᏛᏍᏗ (ᎠᏍᏓᏩᏗᏙᎯ)",
+  "shop-checkout": "ᎠᎫᏴᏗᏱ ᎯᎶᎯ",
+  "shop-login-to-order": "ᎯᏴᎭ ᎯᏔᏲᎯᏍᏗ ᎢᏳᏍᏗ."
 }

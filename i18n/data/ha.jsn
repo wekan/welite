@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Kwandonka babu komai.",
   "shop-quantity": "Yawa",
   "billing-total": "Jimla",
-  "billing-amount": "Adadin kuɗi"
+  "billing-amount": "Adadin kuɗi",
+  "shop-orders-list": "Jerin Odoji",
+  "shop-orders-private": "Ana rubuta odoji a kan allo na sirri, saboda allo na jama'a yana nuna kowane kati ga kowa.",
+  "shop-guest-checkout": "Baƙi marasa asusu za su iya yin oda",
+  "shop-terms-url": "Sharuɗɗa da ka'idoji (mahaɗi)",
+  "shop-checkout": "Je wurin biya",
+  "shop-login-to-order": "Shiga don yin oda."
 }

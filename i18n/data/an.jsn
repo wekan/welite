@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "O tuyo carro ye vuedo.",
   "shop-quantity": "Cantidat",
   "billing-total": "Suma total",
-  "billing-amount": "Importe"
+  "billing-amount": "Importe",
+  "shop-orders-list": "Lista de Comandas",
+  "shop-orders-private": "As comandas s'escriben en un tablero privau, porque un tablero publico amuestra cada tarcheta a tot o mundo.",
+  "shop-guest-checkout": "Os visitants sin cuenta pueden fer comandas",
+  "shop-terms-url": "Termins y condicions (vinclo)",
+  "shop-checkout": "Tramitar a compra",
+  "shop-login-to-order": "Dentra pa fer una comanda."
 }

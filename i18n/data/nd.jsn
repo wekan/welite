@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Inqola yakho ayilalutho.",
   "shop-quantity": "Inani",
   "billing-total": "Isamba",
-  "billing-amount": "Inani lemali"
+  "billing-amount": "Inani lemali",
+  "shop-orders-list": "Uhlu lwama-Oda",
+  "shop-orders-private": "Ama-oda abhalwa ebhodini eliyimfihlo, ngoba ibhodi lomphakathi litshengisa wonke amakhadi kuwo wonke umuntu.",
+  "shop-guest-checkout": "Izivakatshi ezingelayo i-akhawunti zingenza i-oda",
+  "shop-terms-url": "Imigomo lemibandela (ilinki)",
+  "shop-checkout": "Hlawula",
+  "shop-login-to-order": "Ngena ukuze wenze i-oda."
 }

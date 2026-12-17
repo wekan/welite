@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Karfan þín er tóm.",
   "shop-quantity": "Magn",
   "billing-total": "Samtals",
-  "billing-amount": "Upphæð"
+  "billing-amount": "Upphæð",
+  "shop-orders-list": "Pantanalisti",
+  "shop-orders-private": "Pantanir eru skráðar á lokaða töflu, því opinber tafla sýnir öllum hvert spjald.",
+  "shop-guest-checkout": "Gestir án aðgangs mega panta",
+  "shop-terms-url": "Skilmálar (tengill)",
+  "shop-checkout": "Ganga frá kaupum",
+  "shop-login-to-order": "Skráðu þig inn til að panta."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Sa pañe amul dara.",
   "shop-quantity": "Lim",
   "billing-total": "Mbooleem",
-  "billing-amount": "Limu xaalis"
+  "billing-amount": "Limu xaalis",
+  "shop-orders-list": "Limu Ndigal yi",
+  "shop-orders-private": "Ndigal yi dañu leen di bind ci tablo bu sutura, ndaxte tablo bu ñépp a ko man a gis day wone karta yépp ñépp.",
+  "shop-guest-checkout": "Gan yi amul kont man nañu ndigal",
+  "shop-terms-url": "Sart ak tëralin (lëkkalekaay)",
+  "shop-checkout": "Fey",
+  "shop-login-to-order": "Duggal ngir ndigal."
 }

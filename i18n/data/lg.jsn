@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Akagaali ko kalimu bwereere.",
   "shop-quantity": "Omuwendo",
   "billing-total": "Omugatte",
-  "billing-amount": "Omuwendo gw'ensimbi"
+  "billing-amount": "Omuwendo gw'ensimbi",
+  "shop-orders-list": "Olukalala lwa Oda",
+  "shop-orders-private": "Oda ziwandiikibwa ku lubaawo olw'ekyama, kubanga olubaawo olw'olukale lulaga buli kaadi eri buli muntu.",
+  "shop-guest-checkout": "Abagenyi abatalina akawunti basobola okuragira",
+  "shop-terms-url": "Obukwakkulizo (enkolagana)",
+  "shop-checkout": "Sasula",
+  "shop-login-to-order": "Yingira okuragira."
 }

@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Gaariin kee duwwaadha.",
   "shop-quantity": "Baay'ina",
   "billing-total": "Waliigala",
-  "billing-amount": "Hanga maallaqaa"
+  "billing-amount": "Hanga maallaqaa",
+  "shop-orders-list": "Tarree Ajajootaa",
+  "shop-orders-private": "Ajajoonni gabatee dhuunfaa irratti barreeffamu, sababni isaas gabateen ummataa kaardii hunda nama hundaaf agarsiisa.",
+  "shop-guest-checkout": "Daawwattoonni herrega hin qabne ajajuu danda'u",
+  "shop-terms-url": "Haalawwanii fi dambiiwwan (geessituu)",
+  "shop-checkout": "Kaffali",
+  "shop-login-to-order": "Ajajuuf seeni."
 }

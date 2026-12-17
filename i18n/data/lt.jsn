@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Jūsų krepšelis tuščias.",
   "shop-quantity": "Kiekis",
   "billing-total": "Iš viso",
-  "billing-amount": "Suma"
+  "billing-amount": "Suma",
+  "shop-orders-list": "Užsakymų sąrašas",
+  "shop-orders-private": "Užsakymai rašomi į privačią lentą, nes vieša lenta rodo kiekvieną kortelę visiems.",
+  "shop-guest-checkout": "Lankytojai be paskyros gali užsisakyti",
+  "shop-terms-url": "Taisyklės ir sąlygos (nuoroda)",
+  "shop-checkout": "Apmokėti",
+  "shop-login-to-order": "Prisijunkite, kad užsisakytumėte."
 }

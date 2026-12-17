@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "तपाईंको कार्ट खाली छ।",
   "shop-quantity": "परिमाण",
   "billing-total": "जम्मा",
-  "billing-amount": "रकम"
+  "billing-amount": "रकम",
+  "shop-orders-list": "अर्डरहरू सूची",
+  "shop-orders-private": "अर्डरहरू निजी बोर्डमा लेखिन्छन्, किनभने सार्वजनिक बोर्डले हरेक कार्ड सबैलाई देखाउँछ।",
+  "shop-guest-checkout": "खाता नभएका आगन्तुकहरूले अर्डर गर्न सक्छन्",
+  "shop-terms-url": "नियम र सर्तहरू (लिङ्क)",
+  "shop-checkout": "चेकआउट गर्नुहोस्",
+  "shop-login-to-order": "अर्डर गर्न लग इन गर्नुहोस्।"
 }

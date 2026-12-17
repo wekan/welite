@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Сирӗн корзина пушӑ.",
   "shop-quantity": "Шучӗ",
   "billing-total": "Пурӗ",
-  "billing-amount": "Сумма"
+  "billing-amount": "Сумма",
+  "shop-orders-list": "Заказсен списокӗ",
+  "shop-orders-private": "Заказсене хӑйӗн хӑми ҫине ҫыраҫҫӗ, мӗншӗн тесен пурне те уҫӑ хӑма кашни карточкӑна пурне те кӑтартать.",
+  "shop-guest-checkout": "Аккаунтсӑр хӑнасем заказ пама пултараҫҫӗ",
+  "shop-terms-url": "Условисем (каҫӑ)",
+  "shop-checkout": "Тӳлеме",
+  "shop-login-to-order": "Заказ пама кӗрӗр."
 }

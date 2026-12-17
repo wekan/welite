@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Tá do chairt folamh.",
   "shop-quantity": "Cainníocht",
   "billing-total": "Iomlán",
-  "billing-amount": "Méid"
+  "billing-amount": "Méid",
+  "shop-orders-list": "Liosta orduithe",
+  "shop-orders-private": "Scríobhtar orduithe ar chlár príobháideach, mar taispeánann clár poiblí gach cárta do chách.",
+  "shop-guest-checkout": "Is féidir le cuairteoirí gan chuntas ordú a dhéanamh",
+  "shop-terms-url": "Téarmaí agus coinníollacha (nasc)",
+  "shop-checkout": "Chuig an tseiceáil amach",
+  "shop-login-to-order": "Logáil isteach chun ordú a dhéanamh."
 }

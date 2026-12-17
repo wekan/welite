@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Karanjang droeneuh soh.",
   "shop-quantity": "Jumlah",
   "billing-total": "Jumlah mandum",
-  "billing-amount": "Jumlah"
+  "billing-amount": "Jumlah",
+  "shop-orders-list": "Dapeuta Pesanan",
+  "shop-orders-private": "Pesanan geutuléh bak papan khusuih, kareuna papan umum jipeuleumah mandum kad keu mandum ureueng.",
+  "shop-guest-checkout": "Ureueng teuka nyang hana akun jeuet meupesan",
+  "shop-terms-url": "Syarat ngon ketentuan (link)",
+  "shop-checkout": "Bayeue",
+  "shop-login-to-order": "Tamong mangat jeuet meupesan."
 }

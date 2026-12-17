@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Tü ciarel é vöt.",
   "shop-quantity": "Cuantité",
   "billing-total": "Soma",
-  "billing-amount": "Mont"
+  "billing-amount": "Mont",
+  "shop-orders-list": "Lista Ordinaziuns",
+  "shop-orders-private": "Les ordinaziuns vëgn scrites sön na tofla privata, ajache na tofla publica mostra vignü ciarta a vignün.",
+  "shop-guest-checkout": "I vijitadus zënza conto po ordiné",
+  "shop-terms-url": "Condiziuns (link)",
+  "shop-checkout": "Paié",
+  "shop-login-to-order": "Ji ite por ordiné."
 }

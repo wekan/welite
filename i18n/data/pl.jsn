@@ -3398,5 +3398,11 @@
   "shop-cart-empty": "Twój koszyk jest pusty.",
   "shop-quantity": "Ilość",
   "billing-total": "Razem",
-  "billing-amount": "Kwota"
+  "billing-amount": "Kwota",
+  "shop-orders-list": "Lista zamówień",
+  "shop-orders-private": "Zamówienia są zapisywane na prywatnej tablicy, ponieważ publiczna tablica pokazuje każdą kartę wszystkim.",
+  "shop-guest-checkout": "Odwiedzający bez konta mogą składać zamówienia",
+  "shop-terms-url": "Regulamin (link)",
+  "shop-checkout": "Przejdź do kasy",
+  "shop-login-to-order": "Zaloguj się, aby złożyć zamówienie."
 }
