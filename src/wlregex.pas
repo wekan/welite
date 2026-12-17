@@ -2450,8 +2450,7 @@ var
           with LiteralRuns[RunIndex] do
             if (Maximum=MaxInt) or (Branches<>nil) then Exit(False);
       end;
-      // A term may be empty, but every branch must advance.
-      Result:=LiteralBranchWidth(Branches)>0;
+      Result:=True;
     end;
 
     function FixedAlternatives(const Branches:TLiteralBranches):Boolean;
@@ -2950,7 +2949,8 @@ var
           Inc(At);
         until False;
         Result:=(Length(Captures)>SavedCaptures) and (Length(Branches)>1) and
-          (LiteralBranchWidth(Branches)>0) and (Copy(Pattern,At,5)=')??){');
+          ((LiteralBranchWidth(Branches)>0) or ScalarRanges(Branches)) and
+          (Copy(Pattern,At,5)=')??){');
       end;
 
       function ReadBranches(out Parsed:TLiteralBranches; Nesting:Integer):Boolean;
@@ -3075,6 +3075,9 @@ var
           LiteralRuns[RunIndex]:=Saved;
           Exit(True);
         end;
+        // The lazy optional wrapper already supplies the empty choice.
+        // Every successor stored here must advance the input position.
+        if Ranges and (LiteralBranchWidth(SingleBranch)=0) then Exit(True);
         SetLength(BranchMatches,Count+1);
         if not MatchLiteralBranches(SingleBranch,LiteralSuffix,BranchMatches[Count]) then Exit;
         SetLength(BranchNumbers[AtomIndex],Count+1);
@@ -3664,6 +3667,16 @@ var
                 end;
               end;
             end;
+            // The range table skips zero-width candidates. One scalar
+            // is therefore a lower bound for each consuming iteration.
+            if (OptionalMinWidth=0) and (Depth=0) and (CaptureIndex<0) and
+               Atom.Lazy and (GroupWidth=2) and Atoms[GroupStart].Lazy and
+               (Atoms[GroupStart].OptionalWidth=1) and
+               (Atoms[GroupStart+1].Kind='E') and
+               (Length(Captures)>GroupCaptures[Depth]) and
+               ((Length(Captures)=GroupCaptures[Depth]+1) or
+                (Captures[GroupCaptures[Depth]].BranchNumber<>0)) and
+               ScalarRanges(Atoms[GroupStart+1].Alternatives) then OptionalMinWidth:=1;
             if (RepeatMax>0) and ((RepeatMin<>RepeatMax) or GroupSearchAnchor) then
             begin
               // Look for a required consuming atom. Other bodies need
