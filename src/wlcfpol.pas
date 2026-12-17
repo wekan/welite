@@ -22,7 +22,7 @@ type
     function ScopeWriteExpression(const FieldId:string):string;
     function CloneCardGuard:string;
     function ScopeBoardExpression(WriteAccess:Boolean):string;
-    function ScopeAdminExpression(AllowSiteAdmin:Boolean=False):string;
+    function ScopeAdminExpression(AllowSiteAdmin:Boolean=False;AllowArchivedBoard:Boolean=False):string;
     function Guard(const FieldId:string):string;
     procedure Redact(Fields:TJSONArray);
   end;
@@ -210,8 +210,8 @@ begin
 end;
 function TFieldPolicy.ScopeBoardExpression(WriteAccess:Boolean):string;
 begin Result:=Build('',WriteAccess,True,False);end;
-function TFieldPolicy.ScopeAdminExpression(AllowSiteAdmin:Boolean):string;
-begin Result:=Build('',False,True,True,True,False,False,False,AllowSiteAdmin);end;
+function TFieldPolicy.ScopeAdminExpression(AllowSiteAdmin,AllowArchivedBoard:Boolean):string;
+begin Result:=Build('',False,True,True,True,False,False,False,AllowSiteAdmin,AllowArchivedBoard);end;
 function TFieldPolicy.Allowed(const FieldId:string;WriteAccess:Boolean):Boolean;
 var Rows:TWLRows;
 begin

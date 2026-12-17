@@ -288,6 +288,8 @@ function CardCreateSql(Db:TWLDb;const BoardId,ListId,Lane,CardId,Author,Title,De
 function AdminFieldForgery(Db:TWLDb;const UserId,BoardId,CardId:string;Fields:TJSONData;const Source:string):Boolean;
 procedure RecordAdminFieldAttempt(Db:TWLDb;const UserId,Source,Detail:string);
 function BoardAdminPermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
+function BoardArchivePermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
+function ChangeBoardArchive(Db:TWLDb;const UserId,BoardId:string;Archive:Boolean):Integer;
 function BoardCanAdmin(Db:TWLDb;const UserId,BoardId:string):Boolean;
 // The board's new title, as PUT /api/boards/:boardId/title renames it.
 function RenameBoard(const T:TWLTenant;const UserId,BoardId,Title:string;out Error:string;const RevisionGuard:string='1'):Integer;
@@ -2861,6 +2863,30 @@ begin
   try Permission:=Policy.ScopeAdminExpression(True);finally Policy.Free;end;
   Rows:=Db.Query('SELECT '+Permission+';');
   Result:=(Length(Rows)=1) and (Rows[0][0]='1');
+end;
+
+function BoardArchivePermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
+var Policy:TFieldPolicy;Rows:TWLRows;
+begin
+  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+  try Permission:=Policy.ScopeAdminExpression(True,True); finally Policy.Free; end;
+  Rows:=Db.Query('SELECT '+Permission+';');
+  Result:=(Length(Rows)=1) and (Rows[0][0]='1');
+end;
+
+function ChangeBoardArchive(Db:TWLDb;const UserId,BoardId:string;Archive:Boolean):Integer;
+var Permission,Stamp,SetValues:string;
+begin
+  if (BoardId='') or (Pos(#0,BoardId)>0) or
+    (Length(Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+';'))<>1) then Exit(404);
+  if not BoardArchivePermission(Db,UserId,BoardId,Permission) then Exit(403);
+  Stamp:=QuotedStr(NowIso);
+  if Archive then SetValues:='archived=1,archivedAt='+Stamp
+  else SetValues:='archived=0,archivedAt=NULL';
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Board permission changed'') END; '+
+    'UPDATE boards SET '+SetValues+',modifiedAt='+Stamp+' WHERE id='+QuotedStr(BoardId)+'; COMMIT;') then
+  begin Db.Exec('ROLLBACK;');Exit(409);end;
+  Result:=200;
 end;
 
 function BoardCanAdmin(Db:TWLDb;const UserId,BoardId:string):Boolean;

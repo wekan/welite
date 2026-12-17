@@ -2376,10 +2376,18 @@ var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items, TileDetails: string;
       '<span class="menu-label"><i class="fa ' + Icon + '"></i> ' + E(Words.Text(Key, Caption)) + '</span>' +
       '<span class="menu-count">' + IntToStr(Count) + '</span></a></li>';
   end;
+  function RestoreButton(const BoardId:string):string;
+  var Permission:string;
+  begin
+    if not BoardArchivePermission(Db,S.UserId,BoardId,Permission) then Exit('');
+    Result:='<button type="button" class="js-restore-board primary">'+E(Words.Text('restore-board','Restore Board'))+'</button>';
+  end;
   function BoardSelection:string;
   begin
     if Sec='archive' then Exit('');
     Result:='<button class="board-header-btn js-all-boards-sidebar-multiselection" type="button" aria-pressed="false"'+
+      ' data-archive-selection="'+HtmlAttr(Words.Text('archive-selection','Move selection to Archive'))+'"'+
+      ' data-archive-board-confirm="'+HtmlAttr(Words.Text('archive-board-confirm','Are you sure you want to archive this board?'))+'"'+
       ' data-duplicate-board="'+HtmlAttr(Words.Text('duplicate-board','Duplicate Board'))+'"'+
       ' data-select-all="'+HtmlAttr(Words.Text('select-all','Select all'))+'"'+
       ' data-select-none="'+HtmlAttr(Words.Text('select-none','Select none'))+'"'+
@@ -2439,7 +2447,7 @@ begin
       if Sec = 'archive' then
         Items := Items + '<li class="js-board ' + HtmlAttr(R[i][0]) + ' archived" data-id="' + HtmlAttr(R[i][0]) +
           '"><span class="board-list-item board-color-' + HtmlAttr(R[i][2]) + '"><span class="board-list-item-name">' + E(R[i][1]) +
-          '</span></span></li>'
+          '</span></span>'+RestoreButton(R[i][0])+'</li>'
       else if (Sec <> 'archive') and BoardCanRead(Db, S.UserId, R[i][0]) then
       begin
         IsStarred := StarredIds.IndexOf(R[i][0]) >= 0;
@@ -2464,6 +2472,7 @@ begin
     '<ul class="board-list-menu js-board-sections">' +
     MenuItem('starred', 'fa-star', 'starred-boards', 'Starred Boards', Starred) +
     MenuItem('remaining', 'fa-th-large', 'remaining', 'Remaining', Remaining) +
+    '<li class="menu-item"><a class="js-select-menu" href="/allboards/archive" data-type="archive">'+E(Words.Text('archived-items','Archive'))+'</a></li>'+
     '</ul><ul class="board-list js-boards">' + Items + '</ul>' +
     BoardSelection+AllBoardExportMenu+'</div>';
 end;
@@ -19436,6 +19445,23 @@ begin
     finally Args.Free; end;
     Exit;
   end;
+  if (Name='archiveBoard') or (Name='restoreBoard') then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<>1) or not (Args.Items[0] is TJSONString) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+      Code:=ChangeBoardArchive(T.Db,S.UserId,Args.Items[0].AsString,Name='archiveBoard');
+      case Code of
+        200: SendJsonAnswer(Response,200,'{"result":true}');
+        404: SendJsonAnswer(Response,404,'{"error":"error-board-doesNotExist"}');
+        403: SendJsonAnswer(Response,403,'{"error":"error-board-notAdmin"}');
+        else SendJsonAnswer(Response,Code,'{"error":"archive-failed"}');
+      end;
+    finally Args.Free; end;
+    Exit;
+  end;
   if Name='copyBoard' then
   begin
     Args:=nil;
@@ -19450,6 +19476,7 @@ begin
       Code:=CopyViewBoard(T,S.UserId,Args.Items[0].AsString,TJSONObject(Args.Items[1]).Get('title',''),
         CopyParts,Id,Error);
       if Code=200 then SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}')
+      else if Code=403 then SendJsonAnswer(Response,403,'{"error":"not-authorized"}')
       else SendJsonAnswer(Response,Code,'{"error":"copy-failed","reason":"'+StringToJSONString(Error)+'"}');
     finally Args.Free; end;
     Exit;
