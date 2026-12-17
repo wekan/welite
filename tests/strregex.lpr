@@ -1242,6 +1242,13 @@ begin
   ExpectReplacement(StringOfChar('a',3599)+'!aa!!', '(?:(?:(?<left>a{0,2})|(?<right>a{3}))??){1100,1200}?!','g','[$<left>/$<right>]','[/aaa][aa/][/]');
   ExpectReplacement(StringOfChar('a',2400)+'!aa!!', '(?:(?<last>a{0,2}?|a{0,3})??){1200,}?!','g','[$<last>]','[a][a][]');
   ExpectReplacement(StringOfChar('a',9)+'!aa!!', '(?:(?<last>a{0,2}?|a{0,3})??){1199,1200}?!','g','[$<last>]','[aaa][aa][]');
+  ExpectReplacement(StringOfChar('a',4800)+'!aabbb!!', '(?:(?:(?<left>a+?)|(?<right>[ab]+))??){1200,}?!','g','[$<left>/$<right>]','[a/][/bbb][/]');
+  ExpectReplacement(StringOfChar('a',6)+'!aabbb!!', '(?:(?:(?<left>a+)|(?<right>[ab]+))??){1199,1200}?!','g','[$<left>/$<right>]','[aaaaaa/][/aabbb][/]');
+  ExpectReplacement(StringOfChar('a',6)+'!aabbb!!', '(?:(?:(?<left>a+?)|(?<right>[ab]+))??){1197,1200}?!','g','[$<left>/$<right>]','[aaaa/][/bbb][/]');
+  ExpectReplacement(StringOfChar('a',103)+'!aabbb!!', '(?:(?:(?<left>a+?)|(?<right>[ab]+))??){1100,1200}?!','g','[$<left>/$<right>]','[aaaa/][/bbb][/]');
+  ExpectReplacement(StringOfChar('a',4800)+'!aabbb!!', '(?:(?:(?<left>[a!]*)|(?<right>[ab]+))??){1200,}?!','g','[$<left>/$<right>]','[/bbb][/]');
+  ExpectReplacement(StringOfChar('a',4800)+'!aabbb!!', '(?:(?:(?<left>[a!]*?)|(?<right>[ab]+))??){1200,}?!','g','[$<left>/$<right>]','[a/][/bbb][/]');
+  ExpectReplacement(StringOfChar('a',6)+'!aabbb!!', '(?:(?:(?<left>[a!]*)|(?<right>[ab]+))??){1199,1200}?!','g','[$<left>/$<right>]','[aaaaaa/][/aabbb][/]');
   ExpectReplacement(StringOfChar('a',2400)+'!', '^(?:(?<last>a{2}|a{3})??){1200,}?!$','','[$<last>]','[aa]');
   ExpectReplacement(StringOfChar('a',2399)+'!', '^(?:(?:(?<left>a{2})|(?<right>a{3}))??){1200,}?!$','','[$<left>/$<right>]','[/aaa]');
   ExpectReplacement(StringOfChar('a',2401)+'!', '^(?:(?:(?<right>a{3})|(?<left>a{2}))??){1200,}?!$','','[$<left>/$<right>]','[aa/]');
