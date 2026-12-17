@@ -2904,8 +2904,11 @@ var
               Continue;
             end;
             if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or
-               not (Atom.Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) or
-               (Atom.Minimum=0) then Exit;
+               not (Atom.Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) then Exit;
+            // Keep the surrounding capture's run indices identical for
+            // an empty group and for a term explicitly repeated zero times.
+            if Atom.Maximum=0 then Continue;
+            if Atom.Minimum=0 then Exit;
             Term.Matcher:=Atom;
             Term.Minimum:=Atom.Minimum;
             Term.Maximum:=Atom.Maximum;
