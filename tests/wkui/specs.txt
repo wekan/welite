@@ -77,6 +77,10 @@ weddy-specs/global-search-help.e2e.js
 07-attachments-links.e2e.js
 weddy-specs/22-attachment-gallery.e2e.js
 weddy-specs/board-copy-options.e2e.js
+board-copy-selection.e2e.js: selective board duplication: all
+board-copy-selection.e2e.js: selective board duplication: cards-only
+board-copy-selection.e2e.js: selective board duplication: none
+board-copy-selection.e2e.js: selective board duplication: swimlanes-only
 weddy-specs/office-attachment.e2e.js
 08-notifications-activity.e2e.js: adding a comment appears in the card activity log
 08-notifications-activity.e2e.js: activity log entries include a non-empty timestamp

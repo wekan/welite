@@ -18083,7 +18083,7 @@ function InitializeRelationSql(Db:TWLDb; const Board,Id,RelationTable,Path:strin
 var Models:TWLRows; Relations:TJSONArray; Relation:TJSONObject; N:Integer;
   Physical,Document,Match,Applied:string;
 begin
-  if RelationTable='board_labels' then
+  if (RelationTable='board_labels') or (RelationTable='board_members') then
     Models:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''boards'';')
   else Models:=Db.Query('SELECT m.table_name FROM _wl_models m JOIN _ferretdb_collections c ON c.table_name=m.table_name '+
     'WHERE m.name=''cards'' AND c.name=''cards'';');
@@ -18091,7 +18091,7 @@ begin
   Physical:='"'+StringReplace(Models[0][0],'"','""',[rfReplaceAll])+'"';
   Document:='"_ferretdb_sjson"';
   Match:='json_extract('+Document+',''$._id'')='+QuotedStr(Id);
-  if RelationTable<>'board_labels' then Match:=Match+' AND json_extract('+Document+',''$.boardId'')='+Board;
+  if (RelationTable<>'board_labels') and (RelationTable<>'board_members') then Match:=Match+' AND json_extract('+Document+',''$.boardId'')='+Board;
   Relations:=TJSONArray(GetJSON(RelationJson));
   try
     Relation:=nil;
@@ -22339,10 +22339,10 @@ begin
       'INSERT INTO checklists(id,cardId,boardId,title,sort,finishedAt,dueAt,hideCheckedChecklistItems,'+
       'hideAllChecklistItems,showChecklistAtMinicard,resetInterval,lastResetAt,createdAt,modifiedAt) '+
       'SELECT m.dst,m.newCard,'+Target+',c.title,c.sort,c.finishedAt,c.dueAt,c.hideCheckedChecklistItems,'+
-      'c.hideAllChecklistItems,c.showChecklistAtMinicard,c.resetInterval,c.lastResetAt,c.createdAt,c.modifiedAt '+
+      'c.hideAllChecklistItems,c.showChecklistAtMinicard,c.resetInterval,c.lastResetAt,COALESCE(c.createdAt,'+QuotedStr(NowIso)+'),COALESCE(c.modifiedAt,'+QuotedStr(NowIso)+') '+
       'FROM checklists c JOIN wl_copy_checks m ON m.src=c.id AND m.oldCard=c.cardId; '+
       'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) '+
-      'SELECT lower(hex(randomblob(16))),m.dst,m.newCard,'+Target+',i.title,i.sort,i.isFinished,i.createdAt,i.dueAt,i.assigneeId,i.modifiedAt '+
+      'SELECT lower(hex(randomblob(16))),m.dst,m.newCard,'+Target+',i.title,i.sort,i.isFinished,i.createdAt,i.dueAt,i.assigneeId,COALESCE(i.modifiedAt,'+QuotedStr(NowIso)+') '+
       'FROM checklist_items i JOIN wl_copy_checks m ON m.src=i.checklistId AND m.oldCard=i.cardId '+
       'WHERE i.boardId IS NULL OR i.boardId='+Board+'; DROP TABLE temp.wl_copy_checks; ';
   if bcComments in Parts then
@@ -22445,12 +22445,22 @@ begin
     FieldRows[FieldIndex][1]:=NewField;
   end;
 
-  // members
-  Rows := T.Db.Query(Format('SELECT userId,isAdmin FROM board_members WHERE boardId=%s AND isActive=1;', [QuotedStr(SrcId)]));
-  for i := 0 to High(Rows) do
-    if Length(Rows[i]) >= 2 then
-      Sql:=Sql+Format('INSERT INTO board_members(boardId,userId,isAdmin) VALUES(%s,%s,%s);',
-        [QuotedStr(NewBoard), QuotedStr(Rows[i][0]), QuotedStr(Rows[i][1])]);
+  // Preserve the full member roles, including flags absent on older boards.
+  if IsShared(T.Db) then
+  begin
+    if not CollectionTable(T.Db,'boards',Scope,ListStorage) then
+    begin Error:='Missing board collection'; Exit(500); end;
+    Sql:=Sql+InitializeRelationSql(T.Db,'',NewBoard,'board_members','members');
+    Patch:='json_set(json(dst._ferretdb_sjson),''$.members'',json_extract(src._ferretdb_sjson,''$.members''),'+
+      '''$.$s.p.members'',json_extract(src._ferretdb_sjson,''$.$s.p.members''))';
+    Sql:=Sql+'UPDATE '+ListStorage+' AS dst SET _ferretdb_sjson=CASE WHEN typeof(dst._ferretdb_sjson)=''blob'' THEN jsonb('+
+      Patch+') ELSE '+Patch+' END FROM '+ListStorage+' AS src WHERE json_extract(src._ferretdb_sjson,''$._id'')='+QuotedStr(SrcId)+
+      ' AND json_extract(dst._ferretdb_sjson,''$._id'')='+QuotedStr(NewBoard)+'; ';
+  end else
+    Sql:=Sql+'INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker,'+
+      'isNormalAssignedOnly,isCommentAssignedOnly,isReadOnly,isReadAssignedOnly) SELECT '+QuotedStr(NewBoard)+
+      ',userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker,isNormalAssignedOnly,isCommentAssignedOnly,isReadOnly,'+
+      'isReadAssignedOnly FROM board_members WHERE boardId='+QuotedStr(SrcId)+'; ';
 
   CopiedFiles:=TStringList.Create;
   swMap := TStringList.Create; swMap.CaseSensitive := True;

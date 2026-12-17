@@ -2376,6 +2376,27 @@ var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items, TileDetails: string;
       '<span class="menu-label"><i class="fa ' + Icon + '"></i> ' + E(Words.Text(Key, Caption)) + '</span>' +
       '<span class="menu-count">' + IntToStr(Count) + '</span></a></li>';
   end;
+  function BoardSelection:string;
+  begin
+    if Sec='archive' then Exit('');
+    Result:='<button class="board-header-btn js-all-boards-sidebar-multiselection" type="button" aria-pressed="false"'+
+      ' data-duplicate-board="'+HtmlAttr(Words.Text('duplicate-board','Duplicate Board'))+'"'+
+      ' data-select-all="'+HtmlAttr(Words.Text('select-all','Select all'))+'"'+
+      ' data-select-none="'+HtmlAttr(Words.Text('select-none','Select none'))+'"'+
+      ' data-cancel="'+HtmlAttr(Words.Text('cancel','Cancel'))+'"'+
+      ' data-swimlanes="'+HtmlAttr(Words.Text('swimlanes','Swimlanes'))+'"'+
+      ' data-lists="'+HtmlAttr(Words.Text('lists','Lists'))+'"'+
+      ' data-labels="'+HtmlAttr(Words.Text('labels','Labels'))+'"'+
+      ' data-custom-fields="'+HtmlAttr(Words.Text('custom-fields','Custom Fields'))+'"'+
+      ' data-rules="'+HtmlAttr(Words.Text('rules','Rules'))+'"'+
+      ' data-outgoing-webhooks="'+HtmlAttr(Words.Text('outgoing-webhooks','Outgoing Webhooks'))+'"'+
+      ' data-cards="'+HtmlAttr(Words.Text('cards','Cards'))+'"'+
+      ' data-checklists="'+HtmlAttr(Words.Text('checklists','Checklists'))+'"'+
+      ' data-comments="'+HtmlAttr(Words.Text('comments','Comments'))+'"'+
+      ' data-attachments="'+HtmlAttr(Words.Text('attachments','Attachments'))+'"'+
+      ' data-board-view-group-scrum="'+HtmlAttr(Words.Text('board-view-group-scrum','Scrum'))+'"'+
+      '>'+E(Words.Text('multi-selection','Multi-Selection'))+'</button>';
+  end;
   function AllBoardExportMenu:string;
   var Entry:TBoardTextExportFormat;
     function Link(const Key,Caption:string):string;
@@ -2429,7 +2450,9 @@ begin
           if ShowMembers then TileDetails := BoardTileMembers(Db, R[i][0]);
           if ShowCounters then TileDetails := TileDetails + BoardTileCounters(Db, R[i][0], S.UserId);
           Items := Items + '<li class="js-board ' + HtmlAttr(R[i][0]) + IfThen(IsStarred, ' starred', '') +
-            '" data-id="' + HtmlAttr(R[i][0]) + '"><a class="board-list-item board-color-' + HtmlAttr(R[i][2]) +
+            '" data-id="' + HtmlAttr(R[i][0]) + '">' +
+            IfThen(BoardCanAdmin(Db,S.UserId,R[i][0]),'<input class="js-toggle-board-multi-selection" type="checkbox" hidden aria-label="'+HtmlAttr(R[i][1])+'">','')+
+            '<a class="board-list-item board-color-' + HtmlAttr(R[i][2]) +
             '" href="' + HtmlAttr(BoardRoute(R[i][0], R[i][3])) + '" up-follow><span class="board-list-item-name">' +
             E(R[i][1]) + '</span>' + TileDetails + '</a></li>';
         end;
@@ -2442,7 +2465,7 @@ begin
     MenuItem('starred', 'fa-star', 'starred-boards', 'Starred Boards', Starred) +
     MenuItem('remaining', 'fa-th-large', 'remaining', 'Remaining', Remaining) +
     '</ul><ul class="board-list js-boards">' + Items + '</ul>' +
-    AllBoardExportMenu+'</div>';
+    BoardSelection+AllBoardExportMenu+'</div>';
 end;
 
 // The user's own profile flag (users.profile.<Name>), as WeKan's profile keeps it.
