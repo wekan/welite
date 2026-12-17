@@ -213,7 +213,7 @@ type
 const AllBoardParts=[Low(TBoardCopyPart)..High(TBoardCopyPart)];
 function BoardCopyParts(Options:TJSONData; WithoutCards:Boolean; out Parts:TBoardCopyParts):Boolean;
 function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Parts:TBoardCopyParts;
-  out NewBoard,Error:string):Integer;
+  out NewBoard,Error:string; AsBoard:Boolean=False):Integer;
 procedure ApiSwimlaneMove(aRequest:TRequest;aResponse:TResponse);
 procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);
 procedure ApiSwimlanes(aRequest: TRequest; aResponse: TResponse);
@@ -22433,7 +22433,7 @@ begin
 end;
 
 function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Parts:TBoardCopyParts;
-  out NewBoard,Error:string):Integer;
+  out NewBoard,Error:string; AsBoard:Boolean):Integer;
 var
   CopyTitle,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
   Policy:TFieldPolicy;
@@ -22469,6 +22469,7 @@ begin
   B := T.Db.Query(Format('SELECT title,permission,type,color FROM boards WHERE id=%s LIMIT 1;',
     [QuotedStr(SrcId)]));
   if Length(B) = 0 then begin Error:='Board not found';Exit(404); end;
+  if AsBoard and (B[0][2]='template-board') then B[0][2]:='board';
   if CopyTitle = '' then CopyTitle := B[0][0] + ' Copy';
   if Pos(#0,CopyTitle)>0 then begin Error:='Invalid board title';Exit(400);end;
   NewBoard := NewId;

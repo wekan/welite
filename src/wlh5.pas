@@ -2116,6 +2116,8 @@ begin
         '<label><input class="js-multiline-title-mode" type="radio" name="titleMode" value="one" checked> 1 ' + E(Words.Text('board', 'Board')) +
         '</label><label><input class="js-multiline-title-mode" type="radio" name="titleMode" value="separate"> ' +
         E(StringReplace(Words.Text('many-items', '__items__'), '__items__', Words.Text('boards', 'Boards'), [rfReplaceAll])) + '</label></fieldset>' +
+        '<button type="button" class="js-board-template" data-empty="'+HtmlAttr(Words.Text('no-results','No results'))+'" data-search="'+HtmlAttr(Words.Text('search','Search'))+'">'+
+        E(Words.Text('board-templates-swimlane','Board Templates'))+'</button>'+
         '<input class="primary wide" type="submit" value="' + HtmlAttr(Words.Text('create', 'Create')) + '"></form></template>';
       if not SharedSettingOn(T.Db, 'disableAllImport') then
         Header := Header + '<a class="board-header-btn js-open-board-zip-import" href="#" title="' +
@@ -19488,6 +19490,22 @@ begin
     finally Args.Free; end;
     Exit;
   end;
+  if Name='currentBoardTemplates' then
+  begin
+    R:=T.Db.Query('SELECT c.linkedId,c.title,b.id FROM users u JOIN boards b ON b.id=json_extract(u.profile_json,''$.templatesBoardId'') '+
+      'JOIN cards c ON c.boardId=b.id AND c.swimlaneId=json_extract(u.profile_json,''$.boardTemplatesSwimlaneId'') '+
+      'JOIN boards target ON target.id=c.linkedId WHERE u.id='+QuotedStr(S.UserId)+' AND json_valid(u.profile_json) '+
+      'AND b.type=''template-container'' AND b.archived=0 AND c.archived=0 AND c.deletedAt IS NULL AND c.type=''cardType-linkedBoard'' '+
+      'AND target.archived=0 AND target.type=''template-board'' ORDER BY c.sort,c.id;');
+    Args:=TJSONArray.Create;
+    try
+      for n:=0 to High(R) do
+        if BoardCanAdmin(T.Db,S.UserId,R[n][2]) and BoardCanAdmin(T.Db,S.UserId,R[n][0]) then
+          TJSONArray(Args).Add(TJSONObject.Create(['id',R[n][0],'title',R[n][1]]));
+      SendJsonAnswer(Response,200,'{"result":'+Args.AsJSON+'}');
+    finally Args.Free; end;
+    Exit;
+  end;
   if Name='copyBoard' then
   begin
     Args:=nil;
@@ -19500,7 +19518,7 @@ begin
         TJSONObject(Args.Items[1]).Get('withoutCards',False),CopyParts) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-copy-options"}'); Exit; end;
       Code:=CopyViewBoard(T,S.UserId,Args.Items[0].AsString,TJSONObject(Args.Items[1]).Get('title',''),
-        CopyParts,Id,Error);
+        CopyParts,Id,Error,TJSONObject(Args.Items[1]).Get('type','')='board');
       if Code=200 then SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}')
       else if Code=403 then SendJsonAnswer(Response,403,'{"error":"not-authorized"}')
       else SendJsonAnswer(Response,Code,'{"error":"copy-failed","reason":"'+StringToJSONString(Error)+'"}');
