@@ -3598,7 +3598,7 @@ begin
   Result := False;
   if AllowAbsent and ((Content = nil) or (Content is TJSONNull)) then
     case Field of
-      'receivedAt', 'startAt', 'dueAt', 'endAt':
+      'receivedAt', 'startAt', 'dueAt', 'endAt', 'spentTime':
         begin Literal := 'NULL'; Exit(True); end;
     end;
   if not (Content is TJSONObject) or (Str(TJSONObject(Content), 'field') <> Field) then Exit;

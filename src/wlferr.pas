@@ -248,7 +248,9 @@ begin
             ReadExpr:=Expr(Root);
             if Field.Get('kind','')='date' then ReadExpr:='CASE WHEN json_type('+Ident(DocCol)+','+Q(JsonPath(Root))+') IN (''integer'',''real'') THEN '+
               'COALESCE(strftime(''%Y-%m-%dT%H:%M:%fZ'','+ReadExpr+'/1000.0,''unixepoch''),CAST('+ReadExpr+' AS TEXT)) ELSE '+ReadExpr+' END';
-            if Field.Find('default').JSONType<>jtNull then
+            // History distinguishes a cleared timer from an explicit zero hours.
+            if (Field.Find('default').JSONType<>jtNull) and
+              not ((ViewName='cards') and (Root='spentTime')) then
               if Field.Find('default').JSONType=jtString then ReadExpr:='COALESCE('+ReadExpr+','+Q(Field.Find('default').AsString)+')'
               else ReadExpr:='COALESCE('+ReadExpr+','+Field.Find('default').AsJSON+')';
           end;
