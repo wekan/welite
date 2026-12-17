@@ -254,6 +254,7 @@ start_welite() {
 start_welite
 
 export WEKAN_BASE_URL="http://127.0.0.1:$PORT" WEKAN_MONGO_URL="mongodb://127.0.0.1:$DBPORT/wekan"
+export WEKAN_FILES_PATH="$WORK/data/local/files"
 export WELITE_ATTACHMENT_FIXTURE_DIR="$WORK/data/local/files/attachme"
 export WELITE_TEST_RESULTS="$LOG_DIR/test-results"
 if [ -n "${WEDDY_RECEIPT_BINARY:-}" ]; then

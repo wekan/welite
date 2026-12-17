@@ -279,6 +279,8 @@ begin
     Response.ContentType:=PreviewType;
     Header:='inline';
   end;
+  if Header='attachment' then
+    Response.SetCustomHeader('Content-Security-Policy','default-src ''none''; sandbox');
   Response.SetCustomHeader('Content-Disposition',Header+DispositionName(Name));
   if Response.CustomHeaders.Values['Cache-Control']='' then
     Response.SetCustomHeader('Cache-Control','private, no-store');

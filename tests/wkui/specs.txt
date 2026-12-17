@@ -74,17 +74,9 @@ weddy-specs/global-search-help.e2e.js
 06-views-layout.e2e.js: list order change persists across page reload
 06-views-layout.e2e.js: #6659 and #6660: view changes persist and cards stay in their swimlane
 06-views-layout.e2e.js: scrolling down a long list reaches the last card
-07-attachments-links.e2e.js: preserves the original names of IFC and CNC attachments
-07-attachments-links.e2e.js: attachment panel button opens from card details
-07-attachments-links.e2e.js: file input for attachments is present in the DOM
-07-attachments-links.e2e.js: the attachment overlay provides native PDF and isolated Office previews
-07-attachments-links.e2e.js: PDF previews are replaced when navigating or reopening the viewer
+07-attachments-links.e2e.js
 weddy-specs/22-attachment-gallery.e2e.js
 weddy-specs/office-attachment.e2e.js
-07-attachments-links.e2e.js: paste image listener is attached to the card description editor
-07-attachments-links.e2e.js: attachment area displays existing attachments without errors
-07-attachments-links.e2e.js: copy-link row copies a valid URL to the clipboard
-07-attachments-links.e2e.js: Attachments & links › card description can contain a link that renders as a clickable anchor
 08-notifications-activity.e2e.js: adding a comment appears in the card activity log
 08-notifications-activity.e2e.js: activity log entries include a non-empty timestamp
 08-notifications-activity.e2e.js: Notifications & activity log › #6658: assigning a muted board member creates no notification
@@ -450,7 +442,6 @@ default-avatar.e2e.js
 avatar-sub-path.e2e.js
 29-card-settings-avatar.e2e.js
 card-creation-activity.e2e.js
-07-attachments-links.e2e.js: card description can contain a link that renders as a clickable anchor
 board-invite-tray.e2e.js
 list-delete-undo.e2e.js
 card-clear-undo-redo.e2e.js
