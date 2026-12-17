@@ -3391,5 +3391,6 @@
   "shop-continue": "Xaridni davom ettirish",
   "shop-sale-lists": "Sotuvdagi ro'yxatlar (hech biri belgilanmasa: Buyurtmalar ro'yxatidan boshqa har bir ro'yxat)",
   "shop-category-labels": "Toifa sifatida ko'rsatiladigan yorliqlar (hech biri belgilanmasa: har bir yorliq)",
-  "shop-all-categories": "Hammasi"
+  "shop-all-categories": "Hammasi",
+  "shop-show-on-public": "Ommaviy taxta o'rniga do'konni ko'rsatish"
 }

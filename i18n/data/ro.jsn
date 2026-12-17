@@ -3391,5 +3391,6 @@
   "shop-continue": "Continuă cumpărăturile",
   "shop-sale-lists": "Liste de vânzare (niciuna bifată: toate listele, cu excepția listei Comenzi)",
   "shop-category-labels": "Etichete afișate ca categorii (niciuna bifată: toate etichetele)",
-  "shop-all-categories": "Toate"
+  "shop-all-categories": "Toate",
+  "shop-show-on-public": "Afișează Magazinul în locul panoului public"
 }

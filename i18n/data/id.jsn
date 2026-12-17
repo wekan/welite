@@ -3391,5 +3391,6 @@
   "shop-continue": "Lanjut belanja",
   "shop-sale-lists": "Daftar yang dijual (tidak ada yang dicentang: semua daftar kecuali daftar Pesanan)",
   "shop-category-labels": "Label yang ditampilkan sebagai kategori (tidak ada yang dicentang: semua label)",
-  "shop-all-categories": "Semua"
+  "shop-all-categories": "Semua",
+  "shop-show-on-public": "Tampilkan Toko sebagai ganti papan publik"
 }

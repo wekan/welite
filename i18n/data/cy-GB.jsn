@@ -3391,5 +3391,6 @@
   "shop-continue": "Parhau i siopa",
   "shop-sale-lists": "Rhestrau ar werth (dim wedi'u ticio: pob rhestr ond y rhestr Archebion)",
   "shop-category-labels": "Labeli a ddangosir fel categorïau (dim wedi'u ticio: pob label)",
-  "shop-all-categories": "Y cyfan"
+  "shop-all-categories": "Y cyfan",
+  "shop-show-on-public": "Dangos y Siop yn lle'r bwrdd cyhoeddus"
 }

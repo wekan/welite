@@ -3391,5 +3391,6 @@
   "shop-continue": "Fortsett å handle",
   "shop-sale-lists": "Lister til salgs (ingen avkrysset: alle lister unntatt Bestillinger-listen)",
   "shop-category-labels": "Etiketter vist som kategorier (ingen avkrysset: alle etiketter)",
-  "shop-all-categories": "Alle"
+  "shop-all-categories": "Alle",
+  "shop-show-on-public": "Vis Butikken i stedet for den offentlige tavlen"
 }

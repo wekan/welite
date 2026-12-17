@@ -3391,5 +3391,6 @@
   "shop-continue": "Verder winkelen",
   "shop-sale-lists": "Lijsten in de verkoop (niets aangevinkt: elke lijst behalve de lijst Bestellingen)",
   "shop-category-labels": "Aanduidingsmarkeringen getoond als categorieën (niets aangevinkt: elke markering)",
-  "shop-all-categories": "Alle"
+  "shop-all-categories": "Alle",
+  "shop-show-on-public": "De Winkel tonen in plaats van het publieke bord"
 }

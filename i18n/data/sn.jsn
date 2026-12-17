@@ -3391,5 +3391,6 @@
   "shop-continue": "Ramba uchitenga",
   "shop-sale-lists": "Marondedzero ari kutengeswa (hapana chakasarudzwa: marondedzero ese kunze kwerondedzero yeMaodha)",
   "shop-category-labels": "Mareberu anoratidzwa semapoka (hapana chakasarudzwa: mareberu ese)",
-  "shop-all-categories": "Zvese"
+  "shop-all-categories": "Zvese",
+  "shop-show-on-public": "Ratidza Chitoro panzvimbo pebhodhi reruzhinji"
 }

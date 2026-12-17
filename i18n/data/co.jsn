@@ -3391,5 +3391,6 @@
   "shop-continue": "Cuntinuà e compre",
   "shop-sale-lists": "Liste in vendita (nisuna sceltu: tutte e liste fora di a lista Ordini)",
   "shop-category-labels": "Etichette mostrate cum'è categurie (nisuna sceltu: tutte l'etichette)",
-  "shop-all-categories": "Tuttu"
+  "shop-all-categories": "Tuttu",
+  "shop-show-on-public": "Mustrà a Buttega invece di a tavula publica"
 }

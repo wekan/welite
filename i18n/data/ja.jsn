@@ -3391,5 +3391,6 @@
   "shop-continue": "買い物を続ける",
   "shop-sale-lists": "販売中のリスト（未選択時: 注文リスト以外のすべてのリスト）",
   "shop-category-labels": "カテゴリとして表示するラベル（未選択時: すべてのラベル）",
-  "shop-all-categories": "すべて"
+  "shop-all-categories": "すべて",
+  "shop-show-on-public": "公開ボードの代わりにショップを表示"
 }

@@ -3391,5 +3391,6 @@
   "shop-continue": "Jatka ostoksia",
   "shop-sale-lists": "Myynnissä olevat listat (ei yhtään valittuna: kaikki listat paitsi Tilaukset-lista)",
   "shop-category-labels": "Tuoteryhminä näytettävät nimilaput (ei yhtään valittuna: kaikki nimilaput)",
-  "shop-all-categories": "Kaikki"
+  "shop-all-categories": "Kaikki",
+  "shop-show-on-public": "Näytä Kauppa julkisen taulun sijaan"
 }

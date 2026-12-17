@@ -3391,5 +3391,6 @@
   "shop-continue": "继续购物",
   "shop-sale-lists": "在售列表（未勾选：除订单列表外的所有列表）",
   "shop-category-labels": "作为分类显示的标签（未勾选：所有标签）",
-  "shop-all-categories": "全部"
+  "shop-all-categories": "全部",
+  "shop-show-on-public": "显示商店而不是公开看板"
 }

@@ -3391,5 +3391,6 @@
   "shop-continue": "Halda áfram að versla",
   "shop-sale-lists": "Listar í sölu (ekkert hakað: allir listar nema pantanalistinn)",
   "shop-category-labels": "Merki sýnd sem flokkar (ekkert hakað: öll merki)",
-  "shop-all-categories": "Allt"
+  "shop-all-categories": "Allt",
+  "shop-show-on-public": "Sýna verslunina í stað opinberu töflunnar"
 }

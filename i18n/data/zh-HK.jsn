@@ -3391,5 +3391,6 @@
   "shop-continue": "繼續購物",
   "shop-sale-lists": "銷售中的清單（未勾選任何項目：除「訂單」清單外的所有清單）",
   "shop-category-labels": "顯示為分類的標籤（未勾選任何項目：所有標籤）",
-  "shop-all-categories": "全部"
+  "shop-all-categories": "全部",
+  "shop-show-on-public": "顯示商店而非公開看板"
 }

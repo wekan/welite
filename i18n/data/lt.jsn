@@ -3391,5 +3391,6 @@
   "shop-continue": "Tęsti apsipirkimą",
   "shop-sale-lists": "Parduodami sąrašai (nepažymėjus: visi sąrašai, išskyrus užsakymų sąrašą)",
   "shop-category-labels": "Etiketės, rodomos kaip kategorijos (nepažymėjus: visos etiketės)",
-  "shop-all-categories": "Visos"
+  "shop-all-categories": "Visos",
+  "shop-show-on-public": "Rodyti parduotuvę vietoj viešos lentos"
 }

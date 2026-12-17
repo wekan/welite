@@ -3391,5 +3391,6 @@
   "shop-continue": "Contunhar las crompas",
   "shop-sale-lists": "Tièras en venda (cap de marcada: totas las tièras levat la tièra Comandas)",
   "shop-category-labels": "Etiquetas mostradas coma categorias (cap de marcada: totas las etiquetas)",
-  "shop-all-categories": "Totas"
+  "shop-all-categories": "Totas",
+  "shop-show-on-public": "Mostrar la Botiga en plaça del tablèu public"
 }

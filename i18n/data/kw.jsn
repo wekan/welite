@@ -3391,5 +3391,6 @@
   "shop-continue": "Pesya ow prena",
   "shop-sale-lists": "Rolyow dhe werth (travyth merkys: pub rol marnas rol an arghadowyow)",
   "shop-category-labels": "Labellow diskwedhys avel klassow (travyth merkys: pub label)",
-  "shop-all-categories": "Oll"
+  "shop-all-categories": "Oll",
+  "shop-show-on-public": "Diskwedhes an gwerthji yn le an estyllen boblek"
 }

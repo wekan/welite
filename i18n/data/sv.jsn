@@ -3391,5 +3391,6 @@
   "shop-continue": "Fortsätt handla",
   "shop-sale-lists": "Listor till salu (ingen markerad: alla listor utom listan Beställningar)",
   "shop-category-labels": "Etiketter som visas som kategorier (ingen markerad: alla etiketter)",
-  "shop-all-categories": "Alla"
+  "shop-all-categories": "Alla",
+  "shop-show-on-public": "Visa butiken i stället för den offentliga tavlan"
 }

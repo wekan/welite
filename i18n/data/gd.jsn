@@ -3391,5 +3391,6 @@
   "shop-continue": "Lean air a' cheannach",
   "shop-sale-lists": "Liostaichean ri reic (gun ghin cromagaichte: gach liosta ach an liosta Òrdughan)",
   "shop-category-labels": "Leubailean a thèid a shealltainn mar roinnean-seòrsa (gun ghin cromagaichte: gach leubail)",
-  "shop-all-categories": "Na h-uile"
+  "shop-all-categories": "Na h-uile",
+  "shop-show-on-public": "Seall a' Bhùth an àite a' bhùird phoblaich"
 }

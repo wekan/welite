@@ -3391,5 +3391,6 @@
   "shop-continue": "Teruskan membeli-belah",
   "shop-sale-lists": "Senarai untuk dijual (tiada yang ditanda: setiap senarai kecuali senarai Pesanan)",
   "shop-category-labels": "Label yang dipaparkan sebagai kategori (tiada yang ditanda: setiap label)",
-  "shop-all-categories": "Semua"
+  "shop-all-categories": "Semua",
+  "shop-show-on-public": "Tunjukkan Kedai dan bukannya papan awam"
 }

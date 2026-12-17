@@ -3391,5 +3391,6 @@
   "shop-continue": "Daŭrigi aĉetadon",
   "shop-sale-lists": "Listoj por vendo (neniu markita: ĉiuj listoj krom la listo Mendoj)",
   "shop-category-labels": "Etikedoj montrataj kiel kategorioj (neniu markita: ĉiuj etikedoj)",
-  "shop-all-categories": "Ĉiuj"
+  "shop-all-categories": "Ĉiuj",
+  "shop-show-on-public": "Montri la Butikon anstataŭ la publikan tabulon"
 }

@@ -3391,5 +3391,6 @@
   "shop-continue": "Perge emere",
   "shop-sale-lists": "Indices venales (nullo signato: omnes indices praeter indicem Ordinationum)",
   "shop-category-labels": "Titelli ut genera ostensi (nullo signato: omnes titelli)",
-  "shop-all-categories": "Omnia"
+  "shop-all-categories": "Omnia",
+  "shop-show-on-public": "Tabernam pro tabula publica ostende"
 }

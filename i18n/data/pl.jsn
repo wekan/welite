@@ -3391,5 +3391,6 @@
   "shop-continue": "Kontynuuj zakupy",
   "shop-sale-lists": "Listy w sprzedaży (nic nie zaznaczono: każda lista oprócz listy Zamówienia)",
   "shop-category-labels": "Etykiety wyświetlane jako kategorie (nic nie zaznaczono: każda etykieta)",
-  "shop-all-categories": "Wszystkie"
+  "shop-all-categories": "Wszystkie",
+  "shop-show-on-public": "Pokazuj Sklep zamiast publicznej tablicy"
 }

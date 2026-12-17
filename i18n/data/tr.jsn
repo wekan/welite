@@ -3391,5 +3391,6 @@
   "shop-continue": "Alışverişe devam et",
   "shop-sale-lists": "Satıştaki listeler (hiçbiri işaretli değilse: Siparişler listesi dışındaki tüm listeler)",
   "shop-category-labels": "Kategori olarak gösterilen etiketler (hiçbiri işaretli değilse: tüm etiketler)",
-  "shop-all-categories": "Tümü"
+  "shop-all-categories": "Tümü",
+  "shop-show-on-public": "Herkese açık pano yerine Mağazayı göster"
 }

@@ -3391,5 +3391,6 @@
   "shop-continue": "Continue a comprâ",
   "shop-sale-lists": "Listis in vendite (nissune segnade: dutis lis listis fûr che la liste Ordins)",
   "shop-category-labels": "Etichetis mostradis come categoriis (nissune segnade: dutis lis etichetis)",
-  "shop-all-categories": "Dutis"
+  "shop-all-categories": "Dutis",
+  "shop-show-on-public": "Mostre la Buteghe al puest de taule publiche"
 }

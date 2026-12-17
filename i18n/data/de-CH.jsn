@@ -3391,5 +3391,6 @@
   "shop-continue": "Weiter einkaufen",
   "shop-sale-lists": "Listen im Verkauf (keine angehakt: alle Listen ausser der Liste Bestellungen)",
   "shop-category-labels": "Als Kategorien angezeigte Kennzeichnungen (keine angehakt: alle Kennzeichnungen)",
-  "shop-all-categories": "Alle"
+  "shop-all-categories": "Alle",
+  "shop-show-on-public": "Den Shop statt des öffentlichen Boards anzeigen"
 }

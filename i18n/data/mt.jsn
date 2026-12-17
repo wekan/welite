@@ -3391,5 +3391,6 @@
   "shop-continue": "Kompli x-xiri",
   "shop-sale-lists": "Listi għall-bejgħ (xejn immarkat: kull lista ħlief il-lista tal-Ordnijiet)",
   "shop-category-labels": "Tikketti murija bħala kategoriji (xejn immarkat: kull tikketta)",
-  "shop-all-categories": "Kollha"
+  "shop-all-categories": "Kollha",
+  "shop-show-on-public": "Uri l-Ħanut minflok il-bord pubbliku"
 }

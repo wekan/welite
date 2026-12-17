@@ -3391,5 +3391,6 @@
   "shop-continue": "Nastavi kupovinu",
   "shop-sale-lists": "Liste u prodaji (ništa označeno: sve liste osim liste Narudžbe)",
   "shop-category-labels": "Oznake prikazane kao kategorije (ništa označeno: sve oznake)",
-  "shop-all-categories": "Sve"
+  "shop-all-categories": "Sve",
+  "shop-show-on-public": "Prikaži Prodavnicu umjesto javne table"
 }

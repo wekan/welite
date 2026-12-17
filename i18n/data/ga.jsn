@@ -3391,5 +3391,6 @@
   "shop-continue": "Lean ort ag siopadóireacht",
   "shop-sale-lists": "Liostaí ar díol (gan aon cheann ticeáilte: gach liosta ach an liosta Orduithe)",
   "shop-category-labels": "Lipéid a thaispeántar mar chatagóirí (gan aon cheann ticeáilte: gach lipéad)",
-  "shop-all-categories": "Gach ceann"
+  "shop-all-categories": "Gach ceann",
+  "shop-show-on-public": "Taispeáin an Siopa in ionad an chláir phoiblí"
 }

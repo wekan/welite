@@ -3391,5 +3391,6 @@
   "shop-continue": "Turpināt iepirkties",
   "shop-sale-lists": "Pārdošanā esošie saraksti (nav atzīmēts neviens: visi saraksti, izņemot pasūtījumu sarakstu)",
   "shop-category-labels": "Birkas, kas parādītas kā kategorijas (nav atzīmēta neviena: visas birkas)",
-  "shop-all-categories": "Visas"
+  "shop-all-categories": "Visas",
+  "shop-show-on-public": "Rādīt veikalu publiskā dēļa vietā"
 }

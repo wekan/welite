@@ -3391,5 +3391,6 @@
   "shop-continue": "Alış-verişə davam et",
   "shop-sale-lists": "Satışda olan siyahılar (heç biri seçilməyibsə: Sifarişlər siyahısından başqa bütün siyahılar)",
   "shop-category-labels": "Kateqoriya kimi göstərilən etiketlər (heç biri seçilməyibsə: bütün etiketlər)",
-  "shop-all-categories": "Hamısı"
+  "shop-all-categories": "Hamısı",
+  "shop-show-on-public": "İctimai lövhənin yerinə Mağazanı göstər"
 }

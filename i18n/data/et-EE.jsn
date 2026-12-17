@@ -3391,5 +3391,6 @@
   "shop-continue": "Jätka ostlemist",
   "shop-sale-lists": "Müügil olevad loetelud (ühtegi märkimata: kõik loetelud peale tellimuste loetelu)",
   "shop-category-labels": "Kategooriatena näidatavad märgised (ühtegi märkimata: kõik märgised)",
-  "shop-all-categories": "Kõik"
+  "shop-all-categories": "Kõik",
+  "shop-show-on-public": "Näita avaliku tahvli asemel Poodi"
 }

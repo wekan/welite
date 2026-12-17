@@ -3391,5 +3391,6 @@
   "shop-continue": "Pisiniarit ingerlaqqigit",
   "shop-sale-lists": "Allattorsimaffiit tunisassat (nalunaaqutsersugaqanngippat: allattorsimaffiit tamarmik inniminniinerit allattorsimaffiat pinnagu)",
   "shop-category-labels": "Nalunaaqutsersuutit immikkoortutut takutinneqartut (nalunaaqutsersugaqanngippat: nalunaaqutsersuutit tamarmik)",
-  "shop-all-categories": "Tamarmik"
+  "shop-all-categories": "Tamarmik",
+  "shop-show-on-public": "Pisiniarfik takutiguk ilisarnaatip tamanut ammasup taarsiullugu"
 }

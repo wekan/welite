@@ -3391,5 +3391,6 @@
   "shop-continue": "המשך בקנייה",
   "shop-sale-lists": "רשימות למכירה (אם לא סומן דבר: כל הרשימות מלבד רשימת ההזמנות)",
   "shop-category-labels": "תוויות המוצגות כקטגוריות (אם לא סומן דבר: כל התוויות)",
-  "shop-all-categories": "הכול"
+  "shop-all-categories": "הכול",
+  "shop-show-on-public": "הצגת החנות במקום הלוח הציבורי"
 }

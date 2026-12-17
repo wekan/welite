@@ -3391,5 +3391,6 @@
   "shop-continue": "Tiếp tục mua sắm",
   "shop-sale-lists": "Danh sách đang bán (không chọn mục nào: mọi danh sách trừ danh sách Đơn hàng)",
   "shop-category-labels": "Nhãn hiển thị làm danh mục (không chọn mục nào: mọi nhãn)",
-  "shop-all-categories": "Tất cả"
+  "shop-all-categories": "Tất cả",
+  "shop-show-on-public": "Hiển thị Cửa hàng thay cho bảng công khai"
 }

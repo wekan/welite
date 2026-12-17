@@ -3391,5 +3391,6 @@
   "shop-continue": "Vazhdo blerjet",
   "shop-sale-lists": "Listat në shitje (asnjë e shënuar: të gjitha listat përveç listës Porositë)",
   "shop-category-labels": "Etiketat që shfaqen si kategori (asnjë e shënuar: të gjitha etiketat)",
-  "shop-all-categories": "Të gjitha"
+  "shop-all-categories": "Të gjitha",
+  "shop-show-on-public": "Shfaq Dyqanin në vend të tabelës publike"
 }

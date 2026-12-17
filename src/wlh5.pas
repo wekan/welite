@@ -23106,7 +23106,8 @@ begin
   begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
   Response.SetCustomHeader('Cache-Control','no-store');
   Back:=BoardRoute(P[1],BoardSlug(T.Db,P[1]));
-  Rows:=T.Db.Query('SELECT COALESCE(json_extract(settings_json,''$.shopSettings.paymentMethods''),''[]'') FROM boards WHERE id='+
+  Rows:=T.Db.Query('SELECT COALESCE(json_extract(settings_json,''$.shopSettings.paymentMethods''),''[]''),'+
+    'COALESCE(json_extract(settings_json,''$.defaultPublicBoardView''),'''') FROM boards WHERE id='+
     QuotedStr(P[1])+' AND ('+Permission+');');
   if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
   OriginalMethods:=Rows[0][0];
@@ -23117,6 +23118,10 @@ begin
     if Request.Method='POST' then
     begin
       Sql:='UPDATE boards SET settings_json=json_set(COALESCE(settings_json,''{}'')';
+      if Request.ContentFields.Values['publicDefault']='1' then
+        Sql:=Sql+',''$.defaultPublicBoardView'',''board-view-shop'',''$.boardViewSettings.board-view-shop.showOnPublic'',json(''true'')'
+      else if (Request.ContentFields.Values['catalogPresent']='1') and (Rows[0][1]='board-view-shop') then
+        Sql:=Sql+',''$.defaultPublicBoardView'',''board-view-swimlanes'',''$.boardViewSettings.board-view-swimlanes.showOnPublic'',json(''true'')';
       for I:=0 to High(Fields) do
       begin
         if Request.ContentFields.IndexOfName(Fields[I])<0 then Continue;
@@ -23164,7 +23169,8 @@ begin
       Sql:=Sql+',''$.shopSettings.paymentMethods'',json('+QuotedStr(Methods.AsJSON)+')';
       Rows:=T.Db.Query(Sql+'),modifiedAt=strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'') WHERE id='+QuotedStr(P[1])+
         ' AND ('+Permission+') AND COALESCE(json_extract(settings_json,''$.shopSettings.paymentMethods''),''[]'')='+
-        QuotedStr(OriginalMethods)+' RETURNING id;');
+        QuotedStr(OriginalMethods)+' AND COALESCE(json_extract(settings_json,''$.defaultPublicBoardView''),'''')='+
+        QuotedStr(Rows[0][1])+' RETURNING id;');
       if Length(Rows)<>1 then begin SendJsonAnswer(Response,409,'{"error":"not-saved"}'); Exit; end;
       AnnounceToAll;
       Response.Code:=303;
@@ -23182,7 +23188,7 @@ begin
     Sql:=Sql+',COALESCE(json_extract(settings_json,''$.shopSettings.vatPercent''),0),'+
       'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),'+
       'COALESCE(json_extract(settings_json,''$.shopSettings.reverseCharge''),0),'+
-      'COALESCE(json_extract(settings_json,''$.shopSettings.referenceType''),''rf'')';
+      'COALESCE(json_extract(settings_json,''$.shopSettings.referenceType''),''rf''),json_extract(settings_json,''$.defaultPublicBoardView'')';
     Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
     if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
     Language:=ViewerLanguage(T.Db,S,Request);
@@ -23192,6 +23198,9 @@ begin
       Body:='<main class="website-view"><h1>'+E(Title)+'</h1><a href="'+HtmlAttr(Back)+'">'+E(Rows[0][0])+'</a> · <a href="'+
         HtmlAttr(Back+'?view=shop')+'">'+E(Words.Text('board-view-shop','Shop'))+'</a><form method="post">';
       CatalogSettings(False);
+      Body:=Body+'<p><label><input type="checkbox" name="publicDefault" value="1"'+
+        IfThen(Rows[0][Length(Fields)+14]='board-view-shop',' checked','')+'> '+
+        E(Words.Text('shop-show-on-public','Show the Shop instead of the public board'))+'</label></p>';
       CatalogChoices(False,False);
       CatalogChoices(False,True);
       Body:=Body+'<h2>'+E(Words.Text('billing-issuer','Invoicer'))+'</h2>';

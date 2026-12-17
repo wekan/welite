@@ -3391,5 +3391,6 @@
   "shop-continue": "Padayon pagpamalit",
   "shop-sale-lists": "Mga lista nga ginbabaligya (waray gin-tsek: ngatanan nga lista labot la an lista han mga Order)",
   "shop-category-labels": "Mga label nga ipinapakita sugad nga kategorya (waray gin-tsek: ngatanan nga label)",
-  "shop-all-categories": "Ngatanan"
+  "shop-all-categories": "Ngatanan",
+  "shop-show-on-public": "Ipakita an Tindahan imbes han publiko nga board"
 }

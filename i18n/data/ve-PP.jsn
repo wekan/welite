@@ -3391,5 +3391,6 @@
   "shop-continue": "Jatkta ostand",
   "shop-sale-lists": "Mändas olijad lugetišed (ei ole valitud nimidä: kaik lugetišed paiči Zakazad-lugetišt)",
   "shop-category-labels": "Znamad, kudambad ozutadas kut kategorijad (ei ole valitud nimidä: kaik znamad)",
-  "shop-all-categories": "Kaik"
+  "shop-all-categories": "Kaik",
+  "shop-show-on-public": "Ozutada Lavk üleižen laudan sijas"
 }

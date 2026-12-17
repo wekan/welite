@@ -3391,5 +3391,6 @@
   "shop-continue": "ግብይቱን ቀጥል",
   "shop-sale-lists": "ለሽያጭ የቀረቡ ዝርዝሮች (ምንም ካልተመረጠ፦ ከትዕዛዞች ዝርዝር በስተቀር ሁሉም ዝርዝሮች)",
   "shop-category-labels": "እንደ ምድብ የሚታዩ መለያዎች (ምንም ካልተመረጠ፦ ሁሉም መለያዎች)",
-  "shop-all-categories": "ሁሉም"
+  "shop-all-categories": "ሁሉም",
+  "shop-show-on-public": "ከይፋዊ ሰሌዳው ይልቅ ሱቁን አሳይ"
 }

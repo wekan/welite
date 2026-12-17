@@ -3391,5 +3391,6 @@
   "shop-continue": "Haere tonu te hoko",
   "shop-sale-lists": "Ngā rārangi e hokona ana (kāore he tohu: ia rārangi engari te rārangi Ngā Ota)",
   "shop-category-labels": "Ngā tapanga e whakaaturia ana hei kāwai (kāore he tohu: ia tapanga)",
-  "shop-all-categories": "Katoa"
+  "shop-all-categories": "Katoa",
+  "shop-show-on-public": "Whakaaturia te Toa hei whakakapi i te papa tūmatanui"
 }

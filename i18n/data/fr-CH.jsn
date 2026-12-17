@@ -3391,5 +3391,6 @@
   "shop-continue": "Continuer mes achats",
   "shop-sale-lists": "Listes en vente (aucune cochée : toutes les listes sauf la liste Commandes)",
   "shop-category-labels": "Étiquettes affichées comme catégories (aucune cochée : toutes les étiquettes)",
-  "shop-all-categories": "Toutes"
+  "shop-all-categories": "Toutes",
+  "shop-show-on-public": "Afficher la Boutique à la place du tableau public"
 }

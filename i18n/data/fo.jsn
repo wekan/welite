@@ -3391,5 +3391,6 @@
   "shop-continue": "Halt fram at keypa",
   "shop-sale-lists": "Listar til sølu (eingin krossaður: allir listar uttan listan Bíleggingar)",
   "shop-category-labels": "Merki víst sum bólkar (eingin krossaður: øll merki)",
-  "shop-all-categories": "Øll"
+  "shop-all-categories": "Øll",
+  "shop-show-on-public": "Vís Handilin í staðin fyri almennu talvuna"
 }

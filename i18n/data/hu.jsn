@@ -3391,5 +3391,6 @@
   "shop-continue": "Vásárlás folytatása",
   "shop-sale-lists": "Eladó listák (ha nincs bejelölve: minden lista a Rendelések lista kivételével)",
   "shop-category-labels": "Kategóriaként megjelenített címkék (ha nincs bejelölve: minden címke)",
-  "shop-all-categories": "Összes"
+  "shop-all-categories": "Összes",
+  "shop-show-on-public": "A bolt megjelenítése a nyilvános tábla helyett"
 }

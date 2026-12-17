@@ -3391,5 +3391,6 @@
   "shop-continue": "ᏥᏩᏒᏍᎨᏍᏗ ᎢᏨᏍᏗ",
   "shop-sale-lists": "ᏗᎠᏎᏊᎢ ᎠᏩᏒᏗ (ᎥᏝ ᏳᏑᏰᏛ: ᏂᎦᏛ ᏗᎠᏎᏊᎢ ᎠᏔᏲᎯᏍᏗ ᎠᏎᏊᎢ ᏂᎨᏒᎾ)",
   "shop-category-labels": "ᏗᎪᏪᎳᏅᎯ ᏧᏓᎴᏅᏛ ᎠᎪᏩᏛᏗ (ᎥᏝ ᏳᏑᏰᏛ: ᏂᎦᏛ ᏗᎪᏪᎳᏅᎯ)",
-  "shop-all-categories": "ᏂᎦᏛ"
+  "shop-all-categories": "ᏂᎦᏛ",
+  "shop-show-on-public": "ᎠᏩᏒᏗᏱ ᎠᎪᏩᏛᏗ ᏂᎦᏛ ᏗᎪᏩᏛᏗ ᎦᏍᎩᎸ ᎤᏓᏁᏟᏴᏍᏗ"
 }

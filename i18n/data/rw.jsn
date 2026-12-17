@@ -3391,5 +3391,6 @@
   "shop-continue": "Komeza guhaha",
   "shop-sale-lists": "Intonde zigurishwa (nta na rumwe rwatoranyijwe: intonde zose uretse urutonde rwa Komande)",
   "shop-category-labels": "Ibirango byerekanwa nk'ibyiciro (nta na kimwe cyatoranyijwe: ibirango byose)",
-  "shop-all-categories": "Byose"
+  "shop-all-categories": "Byose",
+  "shop-show-on-public": "Erekana Iduka aho kwerekana ikibaho rusange"
 }

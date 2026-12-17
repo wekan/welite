@@ -3391,5 +3391,6 @@
   "shop-continue": "Seguir mercando",
   "shop-sale-lists": "Listas á venda (ningunha marcada: todas as listas agás a lista Pedidos)",
   "shop-category-labels": "Etiquetas amosadas como categorías (ningunha marcada: todas as etiquetas)",
-  "shop-all-categories": "Todas"
+  "shop-all-categories": "Todas",
+  "shop-show-on-public": "Amosar a Tenda no canto do taboleiro público"
 }
