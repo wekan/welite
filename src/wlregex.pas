@@ -2880,9 +2880,9 @@ var
       end;
     end;
 
-    // Count only scalars that the repeated terms can consume.
+    // No single match can cross an unmatchable scalar, even in global mode.
     function ScalarBudget(First,Limit:SizeInt):SizeInt;
-    var I,J:SizeInt;
+    var I,J,Run:SizeInt;
     begin
       Result:=LastPosition-1;
       if (Limit-First)*Result>MaxExpandedCells then Exit;
@@ -2890,13 +2890,23 @@ var
         if (Atoms[J].OptionalWidth=0) and not Atoms[J].Assertion and
            not (Atoms[J].Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) then Exit;
       Result:=0;
+      Run:=0;
       for I:=1 to LastPosition-1 do
-        for J:=First to Limit-1 do
-          if (Atoms[J].OptionalWidth=0) and MatchesAtom(Atoms[J],I) then
-          begin
-            Inc(Result);
-            Break;
-          end;
+      begin
+        J:=First;
+        while J<Limit do
+        begin
+          if (Atoms[J].OptionalWidth=0) and not Atoms[J].Assertion and
+             MatchesAtom(Atoms[J],I) then Break;
+          Inc(J);
+        end;
+        if J=Limit then Run:=0
+        else
+        begin
+          Inc(Run);
+          Result:=Max(Result,Run);
+        end;
+      end;
     end;
 
     function ReplacementText(StartAt,EndAt:SizeInt):string;
