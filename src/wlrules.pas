@@ -4048,7 +4048,8 @@ begin
   RoleSetting := '';
   if (Field = 'requesters') and (Str(Row, 'group') = 'members') then RoleSetting := 'allowsRequestedBy'
   else if (Field = 'assigners') and (Str(Row, 'group') = 'assignees') then RoleSetting := 'allowsAssignedBy';
-  if ((Field = 'cardDependencies') and (Str(Row, 'group') = 'dependencies')) or
+  if ((Field = 'customFields') and (Str(Row, 'group') = 'customFields')) or
+    ((Field = 'cardDependencies') and (Str(Row, 'group') = 'dependencies')) or
     ((Field = 'labelIds') and (Str(Row, 'group') = 'labels')) or
     ((Field = Str(Row, 'group')) and ((Field = 'members') or (Field = 'assignees'))) or (RoleSetting <> '') then
   begin
@@ -4067,6 +4068,14 @@ begin
       if not (ExpectedIds is TJSONArray) then Exit;
       CardId := Str(Row, 'entityId');
       BoardId := Str(Row, 'boardId');
+      if Field = 'customFields' then
+      begin
+        case RestoreCustomFieldSnapshot(Db, UserId, BoardId, CardId, Put, Expect) of
+          1: Exit(True);
+          -2: Error := 'history-conflict';
+        end;
+        Exit(False);
+      end;
       if Field = 'cardDependencies' then
       begin
         if not BoardCanWrite(Db, UserId, BoardId) then
@@ -4088,15 +4097,6 @@ begin
       EmptyList.Free;
     end;
     Exit;
-  end;
-  if (Field = 'customFields') and (Str(Row, 'group') = 'customFields') then
-  begin
-    CardId := Str(Row, 'entityId');
-    case RestoreCustomFieldSnapshot(Db, UserId, Str(Row, 'boardId'), CardId, Put, Expect) of
-      1: Exit(True);
-      -2: Error := 'history-conflict';
-    end;
-    Exit(False);
   end;
   if (Field='archived') and (Str(Row,'group')='lifecycle') then
   begin
