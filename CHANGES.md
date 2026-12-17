@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync supports manual Microsoft To Do imports. Configure `setListSyncSource` with type `mstodo`, an access token and a single list ID as `projectKey`. Select `title` and optionally `description`, `startDate` and `dueDate`. Preview rejects pagination links outside the selected list. Ambiguous local times leave existing dates unchanged. [Change](https://github.com/wekan/welite/commit/b5ec0060ce5c8b5fb257be5b0c688528c03c2815). [UI tests](https://github.com/wekan/weddy/commit/cf01cc680ac5d503b41529b2ba2ad8a566c9364d).
+
 - List Sync supports manual Google Tasks imports. Configure `setListSyncSource` with type `googletasks`, an access token and a single list ID as `projectKey`. Select `title` and optionally `description`, `dueDate` and `subtasks`. Preview checks the list ID and pagination before import. [Change](https://github.com/wekan/welite/commit/5ea1a9299893687c7af7a2cd93462ce863da608b). [UI tests](https://github.com/wekan/weddy/commit/68d7103d3c9bb3c5429e7a0b64dbad2b24f0d64c).
 
 - todo.txt exports parent links and typed dependencies independently using file-local numbers. Import restores links after task lines are reordered and skips missing targets, self-links and circular parent chains. [Change](https://github.com/wekan/welite/commit/9b395cc40ca42afad8a3146f960c43b824f43606). [UI tests](https://github.com/wekan/weddy/commit/f9cb7f0e068581adde4fbd16c22a5cee5a92985f).
