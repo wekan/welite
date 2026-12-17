@@ -4332,6 +4332,24 @@ begin
   Result := ApplyContainerTextHistory(Db, UserId, Row, Direction, Error);
 end;
 
+// A legacy archive flag can be absent while the entity is active.
+// Only expand an added or removed flag, never a whole entity deletion.
+function MissingArchiveSide(Row:TJSONObject):string;
+var Side,Other,Literal:string; Content:TJSONData;
+begin
+  Result:='';
+  if (Str(Row,'group')<>'lifecycle') or
+    not MatchStr(Str(Row,'entityType'),['card','list','swimlane']) then Exit;
+  case Str(Row,'changeType') of
+    'added': begin Side:='previousContent'; Other:='newContent'; end;
+    'removed': begin Side:='newContent'; Other:='previousContent'; end;
+    else Exit;
+  end;
+  Content:=Row.Find(Side);
+  if ((Content=nil) or (Content is TJSONNull)) and HistoryArchiveLiteral(Row.Find(Other),Literal) then
+    Result:=Side;
+end;
+
 function ContainerArchiveHistory(Row:TJSONObject):Boolean;
 var Literal:string;
 begin
@@ -7857,6 +7875,7 @@ end;
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
   const RestoreBoard, RestoreCard, RestoreList, RestoreLane: string; MemberRestore: Boolean): Integer;
 var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: string; Rows: TJSONArray; Row, Fields, Before, After: TJSONObject; Ids: TStringList; ListState: TWLRows;
+  ArchiveSide: string; ArchiveRow: TJSONObject;
   i, Restored, Skipped, Done, ReceiptCode: Integer; Applied, StackApplied: Boolean; Readable: THistoryScope;
 
   function ReadReceipt: Integer;
@@ -8312,6 +8331,7 @@ begin
   try
     if Rows.Count = 0 then begin Answer := '{"result":{"' + Key + '":false}}'; Exit(SaveReceipt(200)); end;
     Row := Rows.Objects[0];
+    ArchiveSide:=MissingArchiveSide(Row);
     StackApplied := False;
     if (Str(Row,'entityType')='scrum') and (Str(Row,'group')='scrum') then
     begin
@@ -8346,6 +8366,19 @@ begin
     begin
       StackApplied:=True;
       Applied:=ReplayBoardLabel(T.Db,UserId,Direction,Row,Error);
+    end
+    else if ArchiveSide<>'' then
+    begin
+      ArchiveRow:=TJSONObject(Row.Clone);
+      try
+        if ArchiveRow.Find(ArchiveSide)<>nil then ArchiveRow.Delete(ArchiveSide);
+        ArchiveRow.Add(ArchiveSide,TJSONObject.Create(['field','archived','value',False]));
+        if Str(Row,'entityType')='card' then
+          Applied:=ApplyCardHistory(T.Db,UserId,ArchiveRow,Direction,Error)
+        else Applied:=ApplyContainerArchiveHistory(T.Db,UserId,ArchiveRow,Direction,Error);
+      finally
+        ArchiveRow.Free;
+      end;
     end
     else if Str(Row, 'entityType') = 'card' then Applied := ApplyCardHistory(T.Db, UserId, Row, Direction, Error)
     else if ((Str(Row,'entityType')='list') or (Str(Row,'entityType')='swimlane')) and ContainerArchiveHistory(Row) then
