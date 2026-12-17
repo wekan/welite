@@ -2575,7 +2575,8 @@ end;
 
 function PivotalBoard(Board:TJSONObject):string;
 const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
-var Lines,ListNames,UserNames,LabelNames,Owners,Notes,Steps:TStringList;
+var ReleaseNames:TJSONObject; Assigned:TStringList; MaxReleases:Integer;
+  Lines,ListNames,UserNames,LabelNames,Owners,Notes,Steps:TStringList;
   Cards,Comments,Items,Definitions,Sprints:TJSONArray; Card,Entry,Fields,IterationNumbers,ReservedIterations,IterationLabels:TJSONObject; Values:TJSONData;
   Rows,Iterations:array of TJSONObject; Cells:TStringArray;
   I,J,Count,MaxOwners,MaxNotes,MaxSteps,Width,Offset,OwnerOffset,Iteration,IterationCount:Integer;
@@ -2622,6 +2623,24 @@ var Lines,ListNames,UserNames,LabelNames,Owners,Notes,Steps:TStringList;
     end;
   end;
 
+  procedure ReadReleases(Story:TJSONObject);
+  var Plan:TJSONObject; Ids:TJSONArray; N:Integer;
+    procedure AppendName(const ReleaseId:string);
+    var Value:string;
+    begin
+      Value:=ReleaseNames.Get(ReleaseId,'');
+      if (Value<>'') and (Assigned.IndexOf(Value)<0) then Assigned.Add(Value);
+    end;
+  begin
+    Assigned.Clear;
+    Plan:=Story.Get('scrum',TJSONObject(nil));
+    if Plan=nil then Exit;
+    AppendName(Plan.Get('releaseId',''));
+    Ids:=Plan.Get('releaseIds',TJSONArray(nil));
+    if Ids<>nil then for N:=0 to Ids.Count-1 do
+      if Ids.Items[N] is TJSONString then AppendName(Ids.Strings[N]);
+  end;
+
   function IterationIndex(Story:TJSONObject):Integer;
   var Planning:TJSONObject;
   begin
@@ -2638,6 +2657,10 @@ begin
   IterationNumbers:=TJSONObject.Create;
   ReservedIterations:=TJSONObject.Create;
   IterationLabels:=TJSONObject.Create;
+  ReleaseNames:=ExportTextReleaseNames(Board);
+  Assigned:=TStringList.Create;
+  Assigned.CaseSensitive:=True;
+  MaxReleases:=0;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
@@ -2690,13 +2713,15 @@ begin
       Card:=Cards.Objects[I];
       if Card.Get('archived',False) then Continue;
       Rows[Count]:=Card; Inc(Count); Id:=Card.Get('_id','');
+      ReadReleases(Card);
+      if Assigned.Count>MaxReleases then MaxReleases:=Assigned.Count;
       HasIterations:=HasIterations or (IterationIndex(Card)>0);
       ReadDetails;
       if Owners.Count>MaxOwners then MaxOwners:=Owners.Count;
       if Notes.Count>MaxNotes then MaxNotes:=Notes.Count;
       if Steps.Count>MaxSteps then MaxSteps:=Steps.Count;
     end;
-    OwnerOffset:=11;
+    OwnerOffset:=11+MaxReleases;
     if HasIterations then Inc(OwnerOffset,3);
     Width:=OwnerOffset+MaxOwners+MaxNotes+MaxSteps; SetLength(Cells,Width);
     Cells[0]:='Title'; Cells[1]:='Labels'; Cells[2]:='Type'; Cells[3]:='Estimate'; Cells[4]:='Priority';
@@ -2706,6 +2731,7 @@ begin
     begin
       Cells[11]:='Iteration'; Cells[12]:='Iteration Start'; Cells[13]:='Iteration End';
     end;
+    for I:=OwnerOffset-MaxReleases to OwnerOffset-1 do Cells[I]:='WeKan Release';
     for I:=OwnerOffset to OwnerOffset+MaxOwners-1 do Cells[I]:='Owned By';
     for I:=OwnerOffset+MaxOwners to OwnerOffset+MaxOwners+MaxNotes-1 do Cells[I]:='Comment';
     Offset:=OwnerOffset+MaxOwners+MaxNotes;
@@ -2765,13 +2791,17 @@ begin
         end;
       end;
       ReadDetails;
+      ReadReleases(Card);
+      for J:=0 to MaxReleases-1 do
+        if J<Assigned.Count then Cells[OwnerOffset-MaxReleases+J]:=Assigned[J]
+        else Cells[OwnerOffset-MaxReleases+J]:='';
       for J:=0 to MaxOwners-1 do if J<Owners.Count then Cells[OwnerOffset+J]:=Owners[J] else Cells[OwnerOffset+J]:='';
       for J:=0 to MaxNotes-1 do if J<Notes.Count then Cells[OwnerOffset+MaxOwners+J]:=Notes[J] else Cells[OwnerOffset+MaxOwners+J]:='';
       for J:=0 to MaxSteps-1 do if J<Steps.Count then Cells[Offset+J]:=Steps[J] else Cells[Offset+J]:='';
       AddCsvRow(Lines,Cells,Width,'=');
     end;
     Result:=Lines.Text;
-  finally IterationLabels.Free; ReservedIterations.Free; IterationNumbers.Free; Commas.Free; PriorityPattern.Free; Steps.Free; Notes.Free; Owners.Free;
+  finally Assigned.Free; ReleaseNames.Free; IterationLabels.Free; ReservedIterations.Free; IterationNumbers.Free; Commas.Free; PriorityPattern.Free; Steps.Free; Notes.Free; Owners.Free;
     LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free;
   end;
 end;

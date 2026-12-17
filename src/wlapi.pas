@@ -4278,7 +4278,7 @@ begin
         Document.Add('openProjectVersionLocked',Row[9]='1');
         if Row[10]<>'' then Document.Add('openProjectVersionSharing',Row[10]);
       end;
-      if SprintsOnly and (Row[7]='pivotal') then Document.Add('pivotalIteration',Row[8]);
+      if (CollectionName='scrumSprints') and (Row[7]='pivotal') then Document.Add('pivotalIteration',Row[8]);
       if (CollectionName='scrumSprints') and (Row[7]='linear') then Document.Add('linearCycleNumber',Row[8]);
       if SprintsOnly and (Row[7]='taiga') then Document.Add('taigaSlug',Row[8]);
       if (CollectionName='scrumReleases') and (Row[7]='linear') and (Row[8]<>'') then
@@ -4473,7 +4473,7 @@ begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion','todotxt']) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal','mbox','enex']),Format='jira',
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','mbox','enex']),Format='jira',
       MatchStr(Format,['openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','trello','github','gitea','forgejo','vikunja','deck','kanboard','tasksorg']),Format='asana');
   if Format='wrikeworkflow' then
   begin
@@ -12379,7 +12379,8 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
 
 function PivotalImport(const Source: TJSONData; IncludeScrum:Boolean=True): TJSONObject;
 const States:array[0..7] of string=('unscheduled','unstarted','planned','started','finished','delivered','accepted','rejected');
-var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
+var Plan,ReleaseIndex:TJSONObject; Names:TJSONArray;
+  Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards,Dependencies: TJSONArray;
   I,J,K,P,TaskIndex,BlockerIndex,PullRequestCount,BranchCount: Integer; TaskStatuses,BlockerStatuses:array of Integer; Id, Title, Stage, StoryType, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
   Unfinished,Seen,StoryIds:TStringList; HasStoryPoints:Boolean; Estimate:Double; Decimal:TFormatSettings; PriorityPattern,BlockerRef:TRegExpr;
@@ -12463,6 +12464,7 @@ begin
   StoryIds:=TStringList.Create; StoryIds.Sorted:=True; StoryIds.Duplicates:=dupIgnore;
   StoryIds.CaseSensitive:=True;
   Unfinished.CaseSensitive:=True; Seen.CaseSensitive:=True;
+  ReleaseIndex:=TJSONObject.Create;
   IterationDates:=TJSONObject.Create;
   Result:=TJSONObject.Create;
   try
@@ -12486,7 +12488,7 @@ begin
           SetLength(BlockerStatuses,Length(BlockerStatuses)+1);
           BlockerStatuses[High(BlockerStatuses)]:=J;
         end
-        else if not MatchStr(Key,['','id','title','labels','iteration','iteration start','iteration end',
+        else if not MatchStr(Key,['','id','title','labels','wekan release','iteration','iteration start','iteration end',
           'type','estimate','priority','current state','created at','accepted at','deadline','requested by',
           'description','url','owned by','blocker','comment','task','pull request','git branch']) and
           (Length(PlanningLosses)<12000) then
@@ -12547,6 +12549,36 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'listId',Stage,'title',Title,'description',Cell('Description'),
           'requestedBy',Cell('Requested By'),'sort',I,'dueComplete',SameText(Stage,'Accepted')]);
         Cards.Add(Card);
+        Plan:=nil;
+        if IncludeScrum then for J:=0 to Csv.ColCount[0]-1 do
+        begin
+          if not SameText(Trim(Csv.Cells[J,0]),'WeKan Release') then Continue;
+          Name:=StoryCell(J);
+          if (Name='') or (Pos(#0,Name)>0) then Continue;
+          if ReleaseIndex.Find(Name)=nil then
+          begin
+            ReleaseIndex.Add(Name,True);
+            Transfer.Arrays['releases'].Add(TJSONObject.Create(['_id',Name,'name',Name,'state','planned',
+              'provenance',TJSONObject.Create(['system','pivotal','recordId',Name])]));
+          end;
+          if Plan=nil then
+          begin
+            Plan:=TJSONObject.Create(['releaseId',Name]);
+            PlanningCards.Add(TJSONObject.Create(['_id',Id,'scrum',Plan]));
+          end
+          else if Plan.Get('releaseId','')<>Name then
+          begin
+            Names:=Plan.Get('releaseIds',TJSONArray(nil));
+            if Names=nil then
+            begin
+              Names:=TJSONArray.Create([Plan.Strings['releaseId']]);
+              Plan.Add('releaseIds',Names);
+            end;
+            K:=0;
+            while (K<Names.Count) and (Names.Strings[K]<>Name) do Inc(K);
+            if K=Names.Count then Names.Add(Name);
+          end;
+        end;
         IterationId:=Cell('Iteration');
         if IncludeScrum and (IterationId<>'') and (Length(IterationId)<=200) and (Pos(#0,IterationId)=0) then
         begin
@@ -12576,6 +12608,7 @@ begin
                 ': iteration contains only accepted stories and was skipped because the export lacks snapshots'+LineEnding;
           end;
           if Unfinished.IndexOf(IterationId)>=0 then
+            if Plan<>nil then Plan.Add('sprintId',IterationId) else
             PlanningCards.Add(TJSONObject.Create(['_id',Id,'scrum',TJSONObject.Create(['sprintId',IterationId])]));
         end;
         People:=TJSONArray.Create; Card.Add('assignees',People);
@@ -12708,15 +12741,15 @@ begin
       if not IncludeScrum then Board.Delete('scrumTransfer')
       else if HasStoryPoints then
       begin
-        Transfer.Objects['settings'].Booleans['enabled']:=Sprints.Count>0;
+        Transfer.Objects['settings'].Booleans['enabled']:=(Sprints.Count>0) or (ReleaseIndex.Count>0);
         Transfer.Objects['settings'].Add('estimateSource','customField');
         Transfer.Objects['settings'].Add('estimateCustomFieldId','Story points');
         Transfer.Objects['settings'].Add('estimateUnit','points');
       end
-      else if Sprints.Count=0 then Board.Delete('scrumTransfer');
+      else if (Sprints.Count=0) and (ReleaseIndex.Count=0) then Board.Delete('scrumTransfer');
       if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
     except Result.Free; raise; end;
-  finally StoryIds.Free; BlockerRef.Free; IterationDates.Free; Seen.Free; Unfinished.Free; PriorityPattern.Free; Csv.Free; end;
+  finally ReleaseIndex.Free; StoryIds.Free; BlockerRef.Free; IterationDates.Free; Seen.Free; Unfinished.Free; PriorityPattern.Free; Csv.Free; end;
 end;
 
 function RedmineImport(const Source: TJSONData): TJSONObject;
