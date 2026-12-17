@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Anchored String Template patterns with one lazy optional capture over overlapping fixed-length alternatives now respect finite repeat limits. Tests cover required and optional slots, reversed branch order and overflow. [Change](https://github.com/wekan/welite/commit/31d58ef13a6713f2377a995110c26c45b8cee5c6). [Tests](https://github.com/wekan/weddy/commit/5b08a4f275c12230993e92d37742b42f93454a56).
+
 - String Template fields clear earlier branch captures when overlapping fixed-length alternatives have separate captures in a wide lazy optional repeat whose limit cannot bind. Tests cover reversed alternatives, odd and even runs and skipping every branch. [Change](https://github.com/wekan/welite/commit/2e5a1623a5d8b476949c7ea4676ad7e3905b897d). [Tests](https://github.com/wekan/weddy/commit/c39a2639e8a480769a6e9c238d03788a9f7791d6).
 
 - String Template fields preserve branch order when a wide lazy repeat has one lazy optional capture around alternatives of different fixed lengths and the repeat limit cannot bind. Tests cover reversed branch order, shared prefixes and missing suffixes. [Change](https://github.com/wekan/welite/commit/54b0b5341e0969b72d52030782ecd6d0995da256). [Tests](https://github.com/wekan/weddy/commit/a12a9b55a92389fca945f26e904952d1c33a4557).
