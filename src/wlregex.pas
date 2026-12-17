@@ -2842,12 +2842,42 @@ var
     var N,I,J,Limit,Width:SizeInt; Stable,Bounded:Boolean;
         NextLast,NextEnd,ThisLast,ThisEnd,Allowed:TPositions;
 
+      // Choose each term in quantifier order while leaving a feasible
+      // number of complete blocks after the rest of the current block.
+      function MixedBlockWidth(Count,Maximum:SizeInt):SizeInt;
+      var Start,Lo,Hi,Low,HighWidth,K,Cap,Least,Most,Take:SizeInt;
+      begin
+        Lo:=BlockRepeat.Minimum;
+        Hi:=Limit;
+        while Count>0 do
+        begin
+          Start:=Count;
+          Lo:=Max(0,Lo-1);
+          Dec(Hi);
+          Low:=Width;
+          HighWidth:=Maximum;
+          for K:=0 to BlockSize-1 do
+          begin
+            Cap:=Min(LastPosition,Atoms[K].Maximum);
+            Dec(Low,Atoms[K].Minimum);
+            Dec(HighWidth,Cap);
+            Least:=Max(Lo,(Count-HighWidth-Cap+Maximum-1) div Maximum);
+            Most:=Min(Hi,(Count-Low-Atoms[K].Minimum) div Width);
+            if Atoms[K].Lazy then Take:=Max(Atoms[K].Minimum,Int64(Count)-HighWidth-Int64(Most)*Maximum)
+            else Take:=Min(Cap,Count-Low-Least*Width);
+            Dec(Count,Take);
+          end;
+          if Count=0 then Exit(Start);
+        end;
+        Result:=0;
+      end;
+
       // A single viable suffix fixes the run length. When all terms
       // accept the same input scalars, every intermediate block width
       // is possible, so the count interval gives the final capture.
       function UniformBlocks:Boolean;
       var P,K,Last,First,Maximum,Count,Least,Most,FinalWidth,FinishAt:SizeInt;
-          Variable,Lazy,Accepts:Boolean;
+          Variable,Lazy,Accepts,Mixed:Boolean;
       begin
         Result:=False;
         Last:=0;
@@ -2860,12 +2890,13 @@ var
         if Last=0 then Exit(True);
         Maximum:=0;
         Variable:=False;
+        Mixed:=False;
         Lazy:=False;
         for K:=0 to BlockSize-1 do
         begin
           Inc(Maximum,Min(LastPosition,Atoms[K].Maximum));
           if Atoms[K].Minimum=Atoms[K].Maximum then Continue;
-          if Variable and (Lazy<>Atoms[K].Lazy) then Exit;
+          if Variable and (Lazy<>Atoms[K].Lazy) then Mixed:=True;
           Lazy:=Atoms[K].Lazy;
           Variable:=True;
         end;
@@ -2884,6 +2915,7 @@ var
         FollowingEnds[Last]:=0;
         for P:=First to Last do
         begin
+          if Offsets[P]<SearchByte then Continue;
           Count:=Last-P;
           Least:=Max(BlockRepeat.Minimum,(Count+Maximum-1) div Maximum);
           Most:=Min(Limit,Count div Width);
@@ -2891,12 +2923,25 @@ var
           FinalWidth:=0;
           if Count>0 then
           begin
-            if Lazy then FinalWidth:=Min(Maximum,Count-(Most-1)*Width)
+            if Mixed then FinalWidth:=MixedBlockWidth(Count,Maximum)
+            else if Lazy then FinalWidth:=Min(Maximum,Count-(Most-1)*Width)
             else FinalWidth:=Max(Width,Count-(Least-1)*Maximum);
           end;
           BlockLast[P]:=Last-FinalWidth;
           Nearest[P]:=Last;
           FollowingEnds[P]:=FinishAt;
+          // All matches share one suffix. Only a final empty match
+          // can follow the earliest feasible start.
+          if Mixed then
+          begin
+            if (P<Last) and (BlockRepeat.Minimum=0) then
+            begin
+              BlockLast[Last]:=Last;
+              Nearest[Last]:=Last;
+              FollowingEnds[Last]:=FinishAt;
+            end;
+            Break;
+          end;
         end;
         Result:=True;
       end;
