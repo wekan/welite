@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Create Board menu can search active board templates and copy a template with its custom fields into a regular board. Enabled the full All Boards and Templates browser spec. [Change](https://github.com/wekan/welite/commit/33e9b6106b2ad834276bac6ad025310e2f72e1b1). [Shared tests](https://github.com/wekan/weddy/commit/cb06ad2bd291facce83ccfffefe172576d9c045d).
+
 - All Boards honors the saved table view. Users who can create boards can open the form from Remaining or Starred and dismiss it with Escape. Home shows the accessible default board. Home and Archive omit the creation control. [Change](https://github.com/wekan/welite/commit/c61566690c44bc2dde9eaa7bcd8309352eac08fd). [Shared tests](https://github.com/wekan/weddy/commit/230b91dcbf0c3e8b0958263a1f35c80fd3e5406c).
 
 - Deleting a template container clears matching profile references and leaves newer containers intact. Board removal preserves custom fields shared with other boards. [Change](https://github.com/wekan/welite/commit/9d13376b567ffef80537414dfa74ff1164f0bd9d). [Shared tests](https://github.com/wekan/weddy/commit/4cac05356e71df16ba4cf8936a31e7c36c816e4c).
