@@ -1438,6 +1438,7 @@ saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the a
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (iu)
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (tig)
 haitian-bulk-export.e2e.js
+weddy-specs/17-export-tools.e2e.js: Mailbox and Evernote export selected releases in assignment order
 weddy-specs/17-export-tools.e2e.js: Mailbox and Evernote exports include custom fields only when selected
 weddy-specs/17-export-tools.e2e.js: Zenkit exports retain selected typed custom fields
 weddy-specs/17-export-tools.e2e.js: GitLab exports map selected time estimates without replacing spent time

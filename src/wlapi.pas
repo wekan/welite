@@ -4191,7 +4191,7 @@ begin
   Result := True;
 end;
 
-procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False; IncludeUnassigned:Boolean=False; IncludeCancelledReleases:Boolean=False);
+procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; Jira:Boolean=False; IncludeUnassigned:Boolean=False; IncludeCancelledReleases:Boolean=False);
 var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField, LifecycleField, DocumentColumn:string;
   Data,Cards:TJSONArray; Document:TJSONObject; Row:TWLRow; I:Integer; HasPlanning:Boolean;
   function Field(const Name:string):string;
@@ -4231,7 +4231,7 @@ begin
   HasPlanning:=False;
   for I:=0 to Cards.Count-1 do
     if Cards.Objects[I].Find('scrum') is TJSONObject then begin HasPlanning:=True; Break; end;
-  if not (HasPlanning or SprintsOnly or Jira or IncludeUnassigned) then Exit;
+  if not (HasPlanning or Jira or IncludeUnassigned) then Exit;
   if IsShared(Db) then DocumentColumn:='_ferretdb_sjson'
   else
   begin
@@ -4239,7 +4239,6 @@ begin
   end;
   for CollectionName in ['scrumSprints','scrumReleases'] do
   begin
-    if SprintsOnly and (CollectionName<>'scrumSprints') then Continue;
     if DocumentColumn='document' then
     begin
       TableName:=IfThen(CollectionName='scrumReleases','_wl_scrum_releases','_wl_scrum_sprints');
@@ -4473,7 +4472,7 @@ begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana','deck','kanboard','zenkit','trello','github','gitea','forgejo','markdown','opml','leo','todoist','meistertask','kanri','nullboard','mbox','enex','ticktick','taskwarrior','orgmode','focalboard','clickup','quire','redmine','mslists','azuredevops','obsidian','tasksorg','superproductivity','notion','todotxt']) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['mbox','enex']),Format='jira',
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,Format='jira',
       MatchStr(Format,['taiga','openproject','asana','todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior','mslists','azuredevops','todoist','meistertask','quire','redmine','clickup','ticktick','notion','focalboard','zenkit','superproductivity','tasksorg','kanboard','deck','vikunja','github','gitea','forgejo','trello','github','gitea','forgejo','vikunja','deck','kanboard','tasksorg']),Format='asana');
   if Format='wrikeworkflow' then
   begin

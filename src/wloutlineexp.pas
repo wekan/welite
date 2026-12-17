@@ -13,7 +13,6 @@ function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText
 function PrimaryScrumReleaseId(Planning:TJSONObject):string;
 function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
 function ExportSprintNames(Board:TJSONObject):TJSONObject;
-function AppendExportSprint(const Description:string; Card, SprintNames:TJSONObject):string;
 function NoteBoard(Board: TJSONObject; Evernote, IncludeArchived: Boolean): string;
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
@@ -41,7 +40,7 @@ function OrgModeBoard(Board: TJSONObject): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
 
 procedure AddTextPlanning(Lines:TStrings; Card,SprintNames,ReleaseNames:TJSONObject;
-  ReleaseIds:TStringList; const Indent:string);
+  ReleaseIds:TStringList; const Indent:string; Marked:Boolean=True);
 function ExportTextReleaseNames(Board:TJSONObject):TJSONObject;
 
 implementation
@@ -96,18 +95,6 @@ begin
   end;
 end;
 
-function AppendExportSprint(const Description:string; Card, SprintNames:TJSONObject):string;
-var Planning:TJSONObject; Name:string;
-begin
-  Result:=Description;
-  Planning:=Card.Get('scrum',TJSONObject(nil));
-  if Planning=nil then Exit;
-  Name:=SprintNames.Get(Planning.Get('sprintId',''),'');
-  if Name='' then Exit;
-  if Result<>'' then Result:=Result+#10;
-  Result:=Result+'Sprint: '+Name;
-end;
-
 function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
 var Fields:TJSONObject; I:Integer;
 begin
@@ -124,7 +111,7 @@ begin
 end;
 
 procedure AddTextPlanning(Lines:TStrings; Card,SprintNames,ReleaseNames:TJSONObject;
-  ReleaseIds:TStringList; const Indent:string);
+  ReleaseIds:TStringList; const Indent:string; Marked:Boolean);
 var Planning:TJSONObject; AssignedReleases:TJSONArray; ReleaseName,ReleaseId:string; J:Integer;
 begin
   Planning:=Card.Get('scrum',TJSONObject(nil));
@@ -132,7 +119,7 @@ begin
   begin
     ReleaseName:=SprintNames.Get(Planning.Get('sprintId',''),'');
     if ReleaseName<>'' then
-      Lines.Add(Indent+'Sprint: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:sprint -->');
+      Lines.Add(Indent+'Sprint: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]) + IfThen(Marked,' <!-- wekan:sprint -->',''));
     ReleaseIds.Clear;
     ReleaseId:=Planning.Get('releaseId','');
     if ReleaseId<>'' then ReleaseIds.Add(ReleaseId);
@@ -146,7 +133,7 @@ begin
     begin
       ReleaseName:=ReleaseNames.Get(ReleaseId,'');
       if ReleaseName<>'' then
-        Lines.Add(Indent+'Release: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll])+' <!-- wekan:release -->');
+        Lines.Add(Indent+'Release: '+StringReplace(StringReplace(StringReplace(ReleaseName,#13#10,' ',[rfReplaceAll]),#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]) + IfThen(Marked,' <!-- wekan:release -->',''));
     end;
   end;
 end;
@@ -274,10 +261,23 @@ end;
 
 function NoteBoard(Board: TJSONObject; Evernote, IncludeArchived: Boolean): string;
 const Sender = 'wekan@wekan.invalid';
-var Output, Body, Tags: TStringList; Cards, Comments, Checks, Items, Labels, LabelIds, Lists: TJSONArray;
-  Card, Check, Item, Comment, Entry, SprintNames: TJSONObject;
+var Output, Body, Tags, PlanningLines, ReleaseIds: TStringList; Cards, Comments, Checks, Items, Labels, LabelIds, Lists: TJSONArray;
+  Card, Check, Item, Comment, Entry, SprintNames, ReleaseNames: TJSONObject;
   I, J, K: Integer;
   Id, Title, Created, Due, Finished, Content, Line, MessageId: string;
+
+  function NoteBody: string;
+  var PlanningLine: string;
+  begin
+    Result := OutlineCardBody(Card, Board.Get('customFields', TJSONArray(nil)));
+    PlanningLines.Clear;
+    AddTextPlanning(PlanningLines, Card, SprintNames, ReleaseNames, ReleaseIds, '', False);
+    for PlanningLine in PlanningLines do
+    begin
+      if Result <> '' then Result := Result + #10;
+      Result := Result + PlanningLine;
+    end;
+  end;
 
   function NoteDate(const Value: string): string;
   var Stamp: TDateTime;
@@ -334,6 +334,10 @@ begin
   Body := TStringList.Create;
   Tags := TStringList.Create;
   SprintNames := ExportSprintNames(Board);
+  ReleaseNames := ExportTextReleaseNames(Board);
+  PlanningLines := TStringList.Create;
+  ReleaseIds := TStringList.Create;
+  ReleaseIds.CaseSensitive := True;
   try
     Output.LineBreak := #10;
     Cards := Board.Arrays['cards'];
@@ -378,7 +382,7 @@ begin
         end;
         Content := '<?xml version="1.0" encoding="UTF-8" standalone="no"?>'+
           '<!DOCTYPE en-note SYSTEM "http://xml.evernote.com/pub/enml2.dtd"><en-note>';
-        Body.Text := AppendExportSprint(OutlineCardBody(Card, Board.Get('customFields', TJSONArray(nil))),Card,SprintNames);
+        Body.Text := NoteBody;
         for Line in Body do
           if Line = '' then Content := Content + '<div><br/></div>'
           else Content := Content + '<div>'+NoteXml(Line)+'</div>';
@@ -424,7 +428,7 @@ begin
       else
       begin
         MessageId := Id+'@wekan.invalid';
-        AddMessage(Title,AppendExportSprint(OutlineCardBody(Card, Board.Get('customFields', TJSONArray(nil))),Card,SprintNames),Created,MessageId,'');
+        AddMessage(Title,NoteBody,Created,MessageId,'');
         for J := 0 to Comments.Count-1 do
         begin
           Comment := Comments.Objects[J];
@@ -437,6 +441,9 @@ begin
     if Evernote then Output.Add('</en-export>');
     Result := Output.Text;
   finally
+    ReleaseIds.Free;
+    PlanningLines.Free;
+    ReleaseNames.Free;
     SprintNames.Free;
     Tags.Free;
     Body.Free;
