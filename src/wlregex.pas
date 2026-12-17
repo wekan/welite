@@ -2324,6 +2324,23 @@ var
       end;
     end;
 
+    function MatchesAtom(const Atom:TAtom; Position:SizeInt):Boolean; forward;
+
+    // The following literal must not be consumable by the preceding
+    // run. Check the actual subject so classes use the same case folding
+    // and Unicode rules as the matcher.
+    function IsRunDelimiter(const Member,Delimiter:TAtom):Boolean;
+    var P:SizeInt;
+    begin
+      if Delimiter.Kind<>'L' then Exit(False);
+      if Member.Kind='L' then Exit(Member.Literal<>Delimiter.Literal);
+      if LiteralWork<LastPosition then Exit(False);
+      Dec(LiteralWork,LastPosition);
+      for P:=1 to LastPosition-1 do
+        if MatchesAtom(Delimiter,P) and MatchesAtom(Member,P) then Exit(False);
+      Result:=True;
+    end;
+
     // Compare mandatory runs at the same scalar offset. Different
     // literals anywhere in the shared span rule out a common match.
     function DistinctBranches(const Branches:TLiteralBranches):Boolean;
@@ -2368,9 +2385,8 @@ var
           with LiteralRuns[RunIndex] do
           begin
             if (Minimum=0) or (Branches<>nil) then Exit(False);
-            if (Minimum<>Maximum) and ((K=High(Branch)) or (Matcher.Kind<>'L') or
-               (LiteralRuns[Branch[K+1]].Matcher.Kind<>'L') or
-               (Matcher.Literal=LiteralRuns[Branch[K+1]].Matcher.Literal)) then Exit(False);
+            if (Minimum<>Maximum) and ((K=High(Branch)) or
+               not IsRunDelimiter(Matcher,LiteralRuns[Branch[K+1]].Matcher)) then Exit(False);
           end;
         end;
         for J:=0 to I-1 do
@@ -2384,8 +2400,6 @@ var
       if Member.Kind='E' then Exit(LiteralBranchWidth(Member.Alternatives));
       Result:=Int64(Member.Minimum)*Member.GroupWidth;
     end;
-
-    function MatchesAtom(const Atom:TAtom; Position:SizeInt):Boolean; forward;
 
     function MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions; Winners:TPositions=nil):Boolean;
     var Branch:TPositions; BranchNumber:SizeInt;
@@ -3250,13 +3264,11 @@ var
     SetLength(Scalars,Length(Value)+2);
     LastPosition:=1;
     ByteAt:=1;
+    LiteralWork:=MaxExpandedCells;
+    MaxAtoms:=DefaultMaxAtoms;
     while ByteAt<=Length(Value) do
     begin
-      LiteralWork:=MaxExpandedCells;
-    Offsets[LastPosition]:=ByteAt;
-    // Allow longer expansions on short inputs while bounding the extra
-    // suffix and capture table space. Keep the existing limit on long inputs.
-    MaxAtoms:=DefaultMaxAtoms;
+      Offsets[LastPosition]:=ByteAt;
       Scalars[LastPosition]:=ReadScalar(Value,ByteAt,Length(Value));
       if Scalars[LastPosition]<0 then Exit;
       Inc(LastPosition);
