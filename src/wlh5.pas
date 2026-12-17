@@ -23768,7 +23768,26 @@ begin
   end;
 end;
 
-function HistoryScrumSummary(Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat: string): string;
+function HistoryItemText(Db:TWLDb; Entry:TJSONData;const Field,BoardId:string):string;
+  var Id,Scope:string; Names:TWLRows;
+  begin
+    if Entry.JSONType<>jtString then Exit(Entry.AsJSON);
+    Id:=Entry.AsString;
+    Result:=Id;
+    if (Id='') or (BoardId='') or (Pos(#0,Id+BoardId)>0) then Exit;
+    Scope:='boardId='+QuotedStr(BoardId);
+    case Field of
+      'labelIds':
+        Names:=Db.Query('SELECT COALESCE(NULLIF(name,''''),color) FROM board_labels WHERE '+Scope+' AND id='+QuotedStr(Id)+';');
+      'members','assignees','requesters','assigners','developerIds','productOwnerId','scrumMasterId':
+        Names:=Db.Query('SELECT u.username FROM users u WHERE u.id='+QuotedStr(Id)+
+          ' AND EXISTS(SELECT 1 FROM board_members WHERE '+Scope+' AND userId=u.id AND isActive=1);');
+    else Exit;
+    end;
+    if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
+  end;
+
+function HistoryScrumSummary(Db:TWLDb; Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat: string): string;
 var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSONObject;
   I: Integer; Item, Name, OldName, State, OldState: string;
   function RecordName(const RecordEntry, Snapshot: TJSONObject): string;
@@ -23855,6 +23874,8 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
           'doing': Exit(Words.Text('scrum-category-doing', 'In progress'));
           'done': Exit(Words.Text('scrum-category-done', 'Done'));
         end;
+      if MatchStr(Field, ['productOwnerId', 'scrumMasterId']) and (Data is TJSONString) then
+        Exit(HistoryItemText(Db, Data, Field, Row.Get('boardId', '')));
       if MatchStr(Field, ['releaseIds', 'pastSprintIds', 'developerIds', 'workingDays']) then
       begin
         Legacy := '';
@@ -23868,6 +23889,7 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
             Id := Data.Items[K].AsString;
             if (Id = '') or (Id = Legacy) then Continue;
             if Result <> '' then Result := Result + ', ';
+            if Field = 'developerIds' then Id := HistoryItemText(Db, Data.Items[K], Field, Row.Get('boardId', ''));
             Result := Result + Id;
           end;
         Exit;
@@ -24155,24 +24177,6 @@ function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTr
   const DateFormat, UserId: string): string;
 var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Reason, SourceBoard, FromLane, ToLane: string;
     ListChanged: Boolean;
-  function ArrayItemText(Entry:TJSONData;const Field,BoardId:string):string;
-  var Id,Scope:string; Names:TWLRows;
-  begin
-    if Entry.JSONType<>jtString then Exit(Entry.AsJSON);
-    Id:=Entry.AsString;
-    Result:=Id;
-    if (Id='') or (BoardId='') or (Pos(#0,Id+BoardId)>0) then Exit;
-    Scope:='boardId='+QuotedStr(BoardId);
-    case Field of
-      'labelIds':
-        Names:=Db.Query('SELECT COALESCE(NULLIF(name,''''),color) FROM board_labels WHERE '+Scope+' AND id='+QuotedStr(Id)+';');
-      'members','assignees','requesters','assigners':
-        Names:=Db.Query('SELECT u.username FROM users u WHERE u.id='+QuotedStr(Id)+
-          ' AND EXISTS(SELECT 1 FROM board_members WHERE '+Scope+' AND userId=u.id AND isActive=1);');
-    else Exit;
-    end;
-    if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
-  end;
   function NamedValuesSummary(Entries: TJSONArray; const Field, BoardId: string): string;
   var Index: Integer;
   begin
@@ -24180,7 +24184,7 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
     for Index := 0 to Entries.Count - 1 do
     begin
       if Index > 0 then Result := Result + ', ';
-      Result := Result + ArrayItemText(Entries.Items[Index], Field, BoardId);
+      Result := Result + HistoryItemText(Db, Entries.Items[Index], Field, BoardId);
     end;
   end;
   function CardListLabel(Snapshot:TJSONData; const Field,BoardId:string):string;
@@ -24784,7 +24788,7 @@ begin
         else if Row.Find('previousContent') is TJSONObject then Values := Row.Objects['previousContent'];
         case Row.Get('entityType', '') of
           'rule': Summary := HistoryRuleSummary(Row, Words);
-          'scrum': Summary := HistoryScrumSummary(Row, Values, Words, DateFormat);
+          'scrum': Summary := HistoryScrumSummary(T.Db, Row, Values, Words, DateFormat);
         else Summary := HistoryContentSummary(T.Db, Row, Values, Words, DateFormat, S.UserId);
         end;
         RowGroup := Row.Get('group', '');
