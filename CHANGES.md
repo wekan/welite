@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board duplication handles labels and custom fields independently. Copied cards retain selected labels and dropdown choices linked to new field definitions. [Change](https://github.com/wekan/welite/commit/ff70a33c773283ff797f8a5788fe1f04e57d91ab). [Shared tests](https://github.com/wekan/weddy/commit/c0e989622b72036eba45b4c496fdf2cd133595c4).
+
 - Cards-only board copies remap parent cards and dependencies, preserve dependency styles and omit links outside the copied board. [Change](https://github.com/wekan/welite/commit/8b797cfc1b476a188c023c2dc385951463f6c1c4). [Shared tests](https://github.com/wekan/weddy/commit/16af36c17f928c56d38e8dbbdcc8622b8caa7d81).
 
 - Board copies preserve checklist completion and link replies to copied comments on the same card. Checklists and comments can be excluded independently. [Change](https://github.com/wekan/welite/commit/a15edc59fd86ef248945836d5d6ec82ecc548fed). [Shared tests](https://github.com/wekan/weddy/commit/ea0ba1ff17156a8cbb2c92725f72437496db042f).
