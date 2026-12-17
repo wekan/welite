@@ -237,8 +237,8 @@ so a WeKan link opens the same page in WeLite.
   separate search budget for global alternatives.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
-  Extend repeat coverage for long uninterrupted runs and complex
-  alternatives that exceed the memory budget.
+  Extend repeat coverage beyond lazy fixed-width blocks for uninterrupted
+  runs and complex alternatives that exceed the memory budget.
   Cover deeper capture layouts and nested alternation beyond the optional
   literal branches covered in CHANGES.md;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;

@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields retain nested captures in long uninterrupted runs of lazy optional fixed-width blocks. Tests cover 1,200 mixed-case pairs, an open range of triples and an incorrect delimiter. [Change](https://github.com/wekan/welite/commit/5a4cbd85cb30ed987731a29d436bd2d0fc2471e2). [Tests](https://github.com/wekan/weddy/commit/cb61029041ef54f288ec03e35cc7117b236fca7e).
+
 - String Template fields now size nested optional repeats by the longest uninterrupted run of matching characters. Shared tests verify captures across 180 delimited matches and a final match longer than all preceding runs. [Change](https://github.com/wekan/welite/commit/308603367fb45f035c1d5d4821061dee0a1a18cd). [Tests](https://github.com/wekan/weddy/commit/253d1981b2efc15f5b3af6efc8c4c2c23a1ca242).
 
 - String Template fields preserve final captures after 750 unrelated characters in nested optional ranges, negated classes, case-insensitive matches, and digit and whitespace groups. Tests cover 1,200 required iterations in minicards and card details. [Change](https://github.com/wekan/welite/commit/7a603519af6869313fa343cde0f3fcd034fdbb4c). [Tests](https://github.com/wekan/weddy/commit/7a4ec5df0e631d9d5425b2b697410cf9c42efa7a).
