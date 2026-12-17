@@ -2244,7 +2244,6 @@ var
       Minimum,Maximum,GroupWidth:SizeInt;
       Lazy:Boolean;
       OptionalWidth,FirstCapture,AfterLastCapture:SizeInt;
-      BranchWidth:SizeInt;
     end;
     TLiteralRun=record
       Matcher:TAtom;
@@ -2270,7 +2269,7 @@ var
     Capture:TCapture;
     TakenOptions:TPositions;
     OpenGroups,GroupStarts,GroupCaptures,Boundaries,LastIterations:TPositions;
-    Choices:array of array of Word;
+    Choices,FinalStarts:array of array of Word;
     OptionalSuffixes:array of TPositions;
     Repeats:TPositions;
     Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax:SizeInt;
@@ -2322,6 +2321,23 @@ var
         if (Width=0) or ((Result<>0) and (Result<>Width)) then Exit(0);
         Result:=Width;
       end;
+    end;
+
+    function DistinctBranchStarts(const Branches:TLiteralBranches):Boolean;
+    var Branch:TPositions; RunIndex,I,J:SizeInt;
+    begin
+      for I:=0 to High(Branches) do
+      begin
+        Branch:=Branches[I];
+        if Length(Branch)=0 then Exit(False);
+        for RunIndex in Branch do
+          with LiteralRuns[RunIndex] do
+            if (Minimum<>Maximum) or (Minimum=0) or (Branches<>nil) then Exit(False);
+        if LiteralRuns[Branch[0]].Matcher.Kind<>'L' then Exit(False);
+        for J:=0 to I-1 do
+          if LiteralRuns[Branches[J][0]].Matcher.Literal=LiteralRuns[Branch[0]].Matcher.Literal then Exit(False);
+      end;
+      Result:=True;
     end;
 
     function AtomMinimumWidth(const Member:TAtom):Int64;
@@ -2966,7 +2982,7 @@ var
             if Atoms[Position].Kind='J' then
             begin
               AfterLast:=Boundaries[Position+1];
-              First:=Offsets[LastIterations[Position]+1-Atoms[Position].BranchWidth];
+              First:=Offsets[LastIterations[Position]];
               Break;
             end;
             First:=Offsets[LastIterations[Position]+Capture.FirstAtom-Position];
@@ -3382,7 +3398,7 @@ var
               RepeatMax:=Min(RepeatMax,(LastPosition-1) div MinWidth)
             else if OptionalMinWidth>0 then
             begin
-              // Equal-width alternatives have one possible successor per
+              // Unambiguous branches have one possible successor per
               // start. A lazy option can skip all leading empty slots.
               if (Depth=0) and (CaptureIndex<0) and Atom.Lazy and
                  (GroupWidth=2) and Atoms[GroupStart].Lazy and
@@ -3390,11 +3406,11 @@ var
                  (Length(Captures)=GroupCaptures[Depth]+1) and
                  (Captures[High(Captures)].FirstAtom=GroupStart+1) and
                  (Captures[High(Captures)].AfterLastAtom=GroupStart+2) and
-                 (FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) then
+                 ((FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) or
+                  DistinctBranchStarts(Atoms[GroupStart+1].Alternatives)) then
               begin
                 Atom:=Atoms[GroupStart+1];
                 Atom.Kind:='J';
-                Atom.BranchWidth:=OptionalMinWidth;
                 Atom.Maximum:=RepeatMax;
                 Atoms[GroupStart]:=Atom;
                 SetLength(Atoms,GroupStart+1);
@@ -3619,6 +3635,7 @@ var
     if Length(Captures)>0 then
     begin
       SetLength(Choices,Length(Atoms));
+      SetLength(FinalStarts,Length(Atoms));
       SetLength(Boundaries,Length(Atoms)+1);
       SetLength(LastIterations,Length(Atoms));
       SetLength(TakenOptions,Length(Atoms));
@@ -3666,17 +3683,24 @@ var
         SetLength(LiteralSuffix,LastPosition+1);
         for Index:=1 to LastPosition do LiteralSuffix[Index]:=Index;
         if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches) then Exit;
-        // Prefer stopping here. Otherwise reuse the first viable suffix
-        // after the next block, retaining its boundary for the capture.
+        // Remember the number of blocks and the final capture start.
+        // Width alone cannot recover either for mixed-length branches.
+        SetLength(FinalStarts[AtomIndex],LastPosition+1);
         for Index:=LastPosition downto 1 do
         begin
           Finish:=Index;
+          Repeats[Index]:=0;
           if FollowingEnds[Index]=0 then
           begin
             Finish:=LiteralMatches[Index];
-            if Finish<>0 then Finish:=Choices[AtomIndex][Finish];
-            // If the nearest suffix is too far, all later ones are too.
-            if (Finish>Index) and ((Finish-Index) div Atom.BranchWidth>Atom.Maximum) then Finish:=0;
+            if Finish<>0 then
+            begin
+              Repeats[Index]:=Repeats[Finish]+1;
+              if Repeats[Index]=1 then FinalStarts[AtomIndex][Index]:=Index
+              else FinalStarts[AtomIndex][Index]:=FinalStarts[AtomIndex][Finish];
+              if Repeats[Index]>Atom.Maximum then Finish:=0
+              else Finish:=Choices[AtomIndex][Finish];
+            end;
           end;
           Choices[AtomIndex][Index]:=Finish;
           Ends[Index]:=FollowingEnds[Finish];
@@ -3873,7 +3897,8 @@ var
             StartPosition:=Position;
             Position:=Choices[AtomIndex][Position];
             LastIterations[AtomIndex]:=0;
-            if Position>StartPosition then LastIterations[AtomIndex]:=Position-GroupWidth;
+            if Atom.Kind='J' then LastIterations[AtomIndex]:=FinalStarts[AtomIndex][StartPosition]
+            else if Position>StartPosition then LastIterations[AtomIndex]:=Position-GroupWidth;
             // Captures inside repeated groups use the last iteration.
             // Captures outside use the boundaries of the entire repetition.
             Inc(AtomIndex,GroupWidth);
