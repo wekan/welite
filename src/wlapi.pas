@@ -17197,7 +17197,7 @@ end;
 function TodoTxtImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
 var Board,Card:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases,Assigned:TJSONArray;
   Lines,Words:TStringArray;
-  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint:string;
+  Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint,Notes:string;
   Seen:TStringList;
   I,First,J,P,InvalidDates,N:Integer;
   Done:Boolean;
@@ -17305,7 +17305,7 @@ begin
         Cards.Add(Card);
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         CardReleases:=TJSONArray.Create; Card.Add('todotxtReleases',CardReleases);
-        Assigned:=nil;
+        Assigned:=nil; Notes:='';
         for J:=First to High(Words) do
         begin
           Word:=Words[J];
@@ -17317,6 +17317,18 @@ begin
           end;
           P:=Pos(':',Word);
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
+          if (Key='wekan-field') and (Pos('%3A',Value)>0) and (Pos(':',Value)=0) then
+          begin
+            Value:=StringReplace(Value,'%0D',#13,[rfReplaceAll]);
+            Value:=StringReplace(Value,'%0A',#10,[rfReplaceAll]);
+            if Notes<>'' then Notes:=Notes+#10;
+            Value:=StringReplace(Value,'%09',#9,[rfReplaceAll]);
+            Value:=StringReplace(Value,'%20',' ',[rfReplaceAll]);
+            Value:=StringReplace(Unspace(Value),'%5F','_',[rfReplaceAll]);
+            Value:=StringReplace(Value,'%3A',':',[rfReplaceAll]);
+            Notes:=Notes+StringReplace(Value,'%25','%',[rfReplaceAll]);
+            Continue;
+          end;
           if (Key='wekan-assignee') and (Value<>'') and (Pos(':',Value)=0) then
           begin
             Value:=ImportAuthorIdentity(Result.Objects['importedAuthors'],MetadataName(Value));
@@ -17357,6 +17369,7 @@ begin
         if (Priority='') and IsPriority(Seen.Values['pri']) then Priority:=Seen.Values['pri'];
         if Priority<>'' then AddLabel('priority:'+Priority);
         Card.Add('title',Title); Card.Add('listId',Stage);
+        if Notes<>'' then Card.Add('description',Notes);
         Sprint:=PlanningName(Seen.Values['sprint']);
         if IncludeScrum and (Sprint<>'') then
         begin

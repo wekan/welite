@@ -3902,6 +3902,20 @@ begin
           FieldPriority := UpperCase(Trim(Fields.Get('Priority', '')));
           if (Length(FieldPriority) = 1) and (FieldPriority[1] in ['A'..'Z']) then
             Priority := FieldPriority;
+          for J := 0 to Fields.Count - 1 do
+          begin
+            if (Fields.Names[J] = 'Priority') and (Length(FieldPriority) = 1) and
+              (FieldPriority[1] in ['A'..'Z']) then Continue;
+            Tag := Fields.Names[J] + ': ' + Fields.Items[J].AsString;
+            Tag := StringReplace(Tag, '%', '%25', [rfReplaceAll]);
+            Tag := StringReplace(Tag, '_', '%5F', [rfReplaceAll]);
+            Tag := StringReplace(Tag, ':', '%3A', [rfReplaceAll]);
+            Tag := StringReplace(Tag, ' ', '%20', [rfReplaceAll]);
+            Tag := StringReplace(Tag, #9, '%09', [rfReplaceAll]);
+            Tag := StringReplace(Tag, #13, '%0D', [rfReplaceAll]);
+            Tag := StringReplace(Tag, #10, '%0A', [rfReplaceAll]);
+            Tags.Add('wekan-field:' + Respace(Tag));
+          end;
         finally Fields.Free; end;
       end;
       Created := Day('createdAt');
