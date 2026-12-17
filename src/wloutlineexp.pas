@@ -14,9 +14,9 @@ function PrimaryScrumReleaseId(Planning:TJSONObject):string;
 function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
 function ExportSprintNames(Board:TJSONObject):TJSONObject;
 function NoteBoard(Board: TJSONObject; Evernote, IncludeArchived: Boolean): string;
-function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
+function OutlineBoard(Board: TJSONObject; Opml, IncludePeople: Boolean): string;
 
-function LeoBoard(Board:TJSONObject):string;
+function LeoBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 function TaskwarriorBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 function TodoistBoard(Board:TJSONObject):string;
 function MeisterTaskBoard(Board:TJSONObject):string;
@@ -151,8 +151,24 @@ begin
     end;
 end;
 
-function LeoBoard(Board:TJSONObject):string;
-var Lines,Bodies,Titles,PlanningLines,ReleaseIds:TStringList; ListNames,SprintNames,ReleaseNames:TJSONObject;
+procedure IndexNames(Output: TStringList; Rows: TJSONArray; const NameKey: string); forward;
+procedure CollectExportPeople(Card:TJSONObject; UserNames,People:TStringList; IncludePeople:Boolean); forward;
+
+function OutlinePeopleAttrs(Card:TJSONObject; UserNames,Assigned:TStringList; IncludePeople:Boolean):string;
+var I:Integer;
+begin
+  Result:='';
+  CollectExportPeople(Card,UserNames,Assigned,IncludePeople);
+  for I:=0 to Assigned.Count-1 do
+  begin
+    Result:=Result+' _wekanAssignee';
+    if I>0 then Result:=Result+IntToStr(I+1);
+    Result:=Result+'="'+XmlText(Assigned[I])+'"';
+  end;
+end;
+
+function LeoBoard(Board:TJSONObject; IncludePeople:Boolean):string;
+var UserNames,Assigned,Lines,Bodies,Titles,PlanningLines,ReleaseIds:TStringList; ListNames,SprintNames,ReleaseNames:TJSONObject;
   Lists,Cards,Checks,Items,Definitions:TJSONArray;
   Entry,Card,Check,Item:TJSONObject;
   ClosedList:TRegExpr;
@@ -160,15 +176,17 @@ var Lines,Bodies,Titles,PlanningLines,ReleaseIds:TStringList; ListNames,SprintNa
   Title,ListId,CardId,CheckId,Stamp,NodeId,Description,Line:string;
   At:TDateTime;
 
-  function OpenNode(const Indent, Headline, Timestamp:string; Marked:Boolean):string;
+  function OpenNode(const Indent, Headline, Timestamp:string; Marked:Boolean; const Extra:string=''):string;
   begin
     Inc(Sequence);
     Result:='wekan.'+Timestamp+'.'+IntToStr(Sequence);
-    Lines.Add(Indent+'<v t="'+Result+'"'+IfThen(Marked,' a="M"','')+
+    Lines.Add(Indent+'<v t="'+Result+'"'+IfThen(Marked,' a="M"','')+Extra+
       '><vh>'+XmlText(Headline,True)+'</vh>');
   end;
 
 begin
+  UserNames:=TStringList.Create; UserNames.CaseSensitive:=True;
+  Assigned:=TStringList.Create; Assigned.CaseSensitive:=True;
   Lines:=TStringList.Create; Bodies:=TStringList.Create; Titles:=TStringList.Create;
   ListNames:=TJSONObject.Create;
   SprintNames:=ExportSprintNames(Board);
@@ -177,6 +195,7 @@ begin
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   ClosedList:=TRegExpr.Create(TerminalList);
   try
+    if IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
     Lines.LineBreak:=#10; Bodies.LineBreak:=#10; Titles.CaseSensitive:=True;
     Lists:=Board.Arrays['lists']; Cards:=Board.Arrays['cards'];
     Definitions:=Board.Get('customFields',TJSONArray(nil));
@@ -204,7 +223,8 @@ begin
         if Card.Get('archived',False) or (ListNames.Find(ListId)=nil) or (ListNames.Get(ListId,'')<>Title) then Continue;
         CardId:=Card.Get('_id',''); Stamp:='1';
         if TryISO8601ToDate(Card.Get('createdAt',''),At,True) then Stamp:=FormatDateTime('yyyymmddhhnnss',At);
-        NodeId:=OpenNode('  ',Card.Get('title',''),Stamp,ClosedList.Exec(Title));
+        NodeId:=OpenNode('  ',Card.Get('title',''),Stamp,ClosedList.Exec(Title),
+          OutlinePeopleAttrs(Card,UserNames,Assigned,IncludePeople));
         Description:=OutlineCardBody(Card,Definitions);
         PlanningLines.Clear;
         AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
@@ -240,6 +260,7 @@ begin
     Lines.Add('</leo_file>');
     Result:=Lines.Text;
   finally
+    UserNames.Free; Assigned.Free;
     ClosedList.Free; PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free;
     SprintNames.Free; ListNames.Free; Titles.Free; Bodies.Free; Lines.Free;
   end;
@@ -3541,10 +3562,10 @@ begin
   end;
 end;
 
-function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
+function OutlineBoard(Board: TJSONObject; Opml, IncludePeople: Boolean): string;
 var SprintNames,ReleaseNames:TJSONObject;
   ReleaseIds, PlanningLines:TStringList;
-  Lines, ListTitles, ListNames, LabelNames: TStringList;
+  UserNames, Assigned, Lines, ListTitles, ListNames, LabelNames: TStringList;
   Spaces, TagSeparators, ChecklistText, ClosedList: TRegExpr;
   Lists, Cards, Labels, Checklists, Items, CardLabels, Definitions: TJSONArray;
   Entry, Card, Checklist, Item: TJSONObject;
@@ -3564,6 +3585,8 @@ var SprintNames,ReleaseNames:TJSONObject;
   end;
 
 begin
+  UserNames:=TStringList.Create; UserNames.CaseSensitive:=True;
+  Assigned:=TStringList.Create; Assigned.CaseSensitive:=True;
   Lines := TStringList.Create;
   ListTitles := TStringList.Create;
   ListNames := TStringList.Create;
@@ -3577,6 +3600,7 @@ begin
   PlanningLines:=TStringList.Create;
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   try
+    if Opml and IncludePeople then IndexNames(UserNames,Board.Arrays['users'],'username');
     ListTitles.CaseSensitive := True;
     ListNames.CaseSensitive := True;
     LabelNames.CaseSensitive := True;
@@ -3662,6 +3686,7 @@ begin
         if Opml then
         begin
           Task := '      <outline text="' + XmlText(Card.Get('title', '')) + '"';
+          Task := Task + OutlinePeopleAttrs(Card,UserNames,Assigned,IncludePeople);
           Description := OutlineCardBody(Card, Definitions);
           PlanningLines.Clear;
           AddTextPlanning(PlanningLines,Card,SprintNames,ReleaseNames,ReleaseIds,'');
@@ -3736,6 +3761,7 @@ begin
     Result := Lines.Text;
     Delete(Result, Length(Result), 1);
   finally
+    UserNames.Free; Assigned.Free;
     PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free;
     ClosedList.Free;
     ChecklistText.Free;

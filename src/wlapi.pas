@@ -4548,7 +4548,7 @@ begin
     'obsidian': Result := ObsidianBoard(Payload);
     'taskwarrior': Result := TaskwarriorBoard(Payload,Pos(',people,',SelectedFields)>0);
     'orgmode': Result := OrgModeBoard(Payload,Pos(',people,',SelectedFields)>0);
-    'leo': Result := LeoBoard(Payload);
+    'leo': Result := LeoBoard(Payload,Pos(',people,',SelectedFields)>0);
     'nullboard': Result := NullboardExport(Payload, CreatedAt);
     'kanri': Result := KanriExport(Payload, CreatedAt, ModifiedAt);
     'trello': Result := TrelloExport(Payload);
@@ -4558,7 +4558,7 @@ begin
     'kanboard': Result := KanboardExport(Payload);
     'github','gitea','forgejo': Result := GitIssueExport(Payload,False);
     'gitlab': Result := GitIssueExport(Payload,True);
-    else Result := OutlineBoard(Payload, Format='opml');
+    else Result := OutlineBoard(Payload, Format='opml',Pos(',people,',SelectedFields)>0);
   end;
 end;
 
@@ -17348,6 +17348,25 @@ var Document:TXMLDocument; Stream:TStringStream; Root,Head,TitleNode,Body,Outlin
     else Result:=Node;
   end;
 
+  procedure ReadPeople(Node:TDOMElement);
+  var Attr,Person:string; N,K:Integer; Assigned:TJSONArray;
+  begin
+    if Leo and (Node.FindNode('vh')=nil) then Node:=TDOMElement(LeoOriginal(Node));
+    Assigned:=nil;
+    for N:=1 to Node.Attributes.Length do
+    begin
+      Attr:='_wekanAssignee';
+      if N>1 then Attr:=Attr+IntToStr(N);
+      if not Node.HasAttribute(UTF8Decode(Attr)) then Break;
+      Person:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Trim(UTF8Encode(Node.GetAttribute(UTF8Decode(Attr)))));
+      if Person='' then Continue;
+      if Assigned=nil then begin Assigned:=TJSONArray.Create; Card.Add('assignees',Assigned); end;
+      K:=0;
+      while (K<Assigned.Count) and (Assigned.Strings[K]<>Person) do Inc(K);
+      if K=Assigned.Count then Assigned.Add(Person);
+    end;
+  end;
+
   function ChildOutline(Node:TDOMNode):TDOMNode;
   begin
     Result:=NextOutline(Node.FirstChild);
@@ -17504,6 +17523,7 @@ begin
       Board:=TJSONObject.Create(['title',Title]); Result.Add('board',Board);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
+      Result.Add('importedAuthors',TJSONObject.Create);
       SourceFormat:=IfThen(Leo,'leo','opml');
       Sprints:=TJSONArray.Create; Board.Add(SourceFormat+'Sprints',Sprints);
       Releases:=TJSONArray.Create; Board.Add(SourceFormat+'Releases',Releases);
@@ -17527,6 +17547,7 @@ begin
           Card:=TJSONObject.Create(['_id',CardId,'title',Title,'listId',ListId,'sort',Cards.Count,
             'description',OutlineBody(TDOMElement(OutlineCard))]);
           Cards.Add(Card);
+          ReadPeople(TDOMElement(OutlineCard));
           Note:=Card.Get('description','');
           NoteLines:=Note.Split([#10]);
           Note:='';
@@ -21506,7 +21527,7 @@ begin
     end;
   end;
   if MatchStr(Args.Items[2].AsString,['todotxt','markdown','obsidian','orgmode','opml','leo','nullboard','kanri','taskwarrior']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
-    not (MatchStr(Args.Items[2].AsString,['taskwarrior','orgmode']) and MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map'])) then
+    not (MatchStr(Args.Items[2].AsString,['taskwarrior','orgmode','opml','leo']) and MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map'])) then
   begin
     try
       if Args.Items[2].AsString='taskwarrior' then Doc:=TaskwarriorImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
@@ -21523,7 +21544,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','taskwarrior','orgmode','opml','leo','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -21535,6 +21556,7 @@ begin
       else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='orgmode' then Doc:=OrgModeImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='taskwarrior' then Doc:=TaskwarriorImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
+      else if MatchStr(Args.Items[2].AsString,['opml','leo']) then Doc:=XmlOutlineImport(Args.Items[0],Args.Items[2].AsString='leo',TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='ticktick' then Doc:=TickTickImport(Args.Items[0])
       else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
