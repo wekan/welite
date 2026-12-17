@@ -6986,6 +6986,7 @@ end;
 function SyncPeopleField(const Provider:string):string;
 begin
   case Provider of
+    'plannerapi': Result:='plannerPeople';
     'asana': Result:='asanaPeople';
     'todoistapi': Result:='todoistPeople';
     else Result:='repositoryPeople';
@@ -7096,7 +7097,7 @@ begin
   Origin:=PublicRepositoryOrigin(Provider);
   if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo','googlekeep','plannerapi']) then
   begin
-    if not FromMethod or (Milestone<>'') or (Releases='true') or ((People='true') and not MatchStr(Provider,['asana','todoistapi'])) or
+    if not FromMethod or (Milestone<>'') or (Releases='true') or ((People='true') and not MatchStr(Provider,['asana','todoistapi','plannerapi'])) or
        ArchiveCards or IssueDetails or SyncComments or SyncLabels or (Username<>'') then Exit(400);
     Project:=Trim(Target);
     SyncState:=True;
@@ -7318,7 +7319,8 @@ begin
       else if not ContainsId(Wanted,Id) then Wanted.Add(Id);
     end;
     MergeRepositoryIds(Card,Changes,Wanted,Complete,'members',
-      IfThen(Provider='todoistapi','todoistSyncedMemberIds',IfThen(Provider='asana','asanaSyncedMemberIds','repositorySyncedMemberIds')));
+      IfThen(Provider='todoistapi','todoistSyncedMemberIds',IfThen(Provider='asana','asanaSyncedMemberIds',
+      IfThen(Provider='plannerapi','plannerSyncedMemberIds','repositorySyncedMemberIds'))));
     Result:=True;
   finally Input.Free; ByEmail.Free; Wanted.Free; end;
 end;
@@ -7969,7 +7971,7 @@ begin
       Fields:=TJSONObject.Create(['modifiedAt',DateTimeToUnix(Now,False)*1000]);
       try
         for Key in ['syncSourceKey','syncExternalId','syncSourceType','syncLastSource',
-          'syncLabelIds','syncIssueState','repositorySyncedMemberIds','asanaSyncedMemberIds','todoistSyncedMemberIds','syncParentId','syncClosedByWeKan','syncArchivedFromSourceAt'] do
+          'syncLabelIds','syncIssueState','repositorySyncedMemberIds','asanaSyncedMemberIds','todoistSyncedMemberIds','plannerSyncedMemberIds','syncParentId','syncClosedByWeKan','syncArchivedFromSourceAt'] do
           Fields.Add(Key,TJSONNull.Create);
         Sql:=UpdateDocSql(Db,'cards',Detach,Fields,'{"modifiedAt":"date"}');
         if not Db.Exec(Sql+'COMMIT;') then Exit(500);
@@ -18745,7 +18747,7 @@ end;
 function RepositoryIssuePage(Db:TWLDb; const UserId,ListId,Revision,Issue:string; Page:Integer;
   Doc:TJSONObject; const Original:string; out Answer:string):Boolean;
 var Src,Credential:TJSONObject;
-    Raw,BoardId,Kind,Origin,Project,Filter,Url,Header,Token,Body,Cursor,ParentGid,SectionId:string;
+    Raw,BoardId,Kind,Origin,Project,Filter,Url,Header,Token,Body,Cursor,ParentGid,SectionId,PlannerMember,PlannerTask,PlannerMail:string;
     Rows:TJSONData;
     I:Integer;
 begin
@@ -18806,17 +18808,36 @@ begin
           Url:=Url+'?$'+Cursor+'='+HTTPEncode(Copy(Issue,I+1,MaxInt));
         end;
       end;
-      4: begin
-        if not TickTickId(Issue) or not GithubFieldSelected(Src,'description') then Exit;
-        Url:=Origin+'/v1.0/planner/tasks/'+Issue;
+      4,6: begin
+        PlannerTask:=Issue;
+        if Page=6 then
+        begin
+          if not GithubFieldSelected(Src,'plannerPeople') then Exit;
+          I:=Pos(':',Issue);
+          if I=0 then Exit;
+          PlannerTask:=Copy(Issue,1,I-1);
+          PlannerMember:=Copy(Issue,I+1,MaxInt);
+          if Length(PlannerMember)<>36 then Exit;
+          for I:=1 to 36 do
+            if I in [9,14,19,24] then
+            begin
+              if PlannerMember[I]<>'-' then Exit;
+            end
+            else if not (PlannerMember[I] in ['a'..'f','A'..'F','0'..'9']) then Exit;
+        end
+        else if not GithubFieldSelected(Src,'description') then Exit;
+        if not TickTickId(PlannerTask) then Exit;
+        Url:=Origin+'/v1.0/planner/tasks/'+PlannerTask;
         if not RepositoryGet(Url,Header,Body) then Exit;
         try Rows:=GetJSON(Body); except Exit; end;
         try
-          if not (Rows is TJSONObject) or (TJSONObject(Rows).Get('id','')<>Issue) or
+          if not (Rows is TJSONObject) or (TJSONObject(Rows).Get('id','')<>PlannerTask) or
+            ((Page=6) and not (Rows.FindPath('assignments.'+PlannerMember) is TJSONObject)) or
             (TJSONObject(Rows).Get('planId','')<>Project) or
             ((SectionId<>'') and (TJSONObject(Rows).Get('bucketId','')<>SectionId)) then Exit;
         finally Rows.Free; end;
-        Url:=Url+'/details';
+        if Page=6 then Url:=Origin+'/v1.0/users/'+PlannerMember+'?$select=id,mail'
+        else Url:=Url+'/details';
       end;
       else Exit;
     end;
@@ -18979,7 +19000,11 @@ begin
     else Url:=Origin+'/api/v1/repos/'+Project+'/issues/'+Issue+'/comments?limit=100';
   end;
   if not MatchStr(Kind,['asana','ticktickapi','todoistapi','googletasks','mstodo','googlekeep','plannerapi']) then Url:=Url+'&page='+IntToStr(Page);
-  if not RepositoryGet(Url,Header,Body) then Exit;
+  if not RepositoryGet(Url,Header,Body) then
+  begin
+    if (Kind<>'plannerapi') or (Page<>6) then Exit;
+    Body:='{}';
+  end;
   if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
     not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
   try Rows:=GetJSON(Body); except Exit; end;
@@ -18990,7 +19015,14 @@ begin
         ((Kind='plannerapi') and (Page in [1,4,5]) and (TJSONObject(Rows).Get('id','')<>IfThen(Page=4,Issue,Project))) or
         ((Kind='asana') and (Rows.FindPath('data')=nil)) or
         (SharedDocument(Db,'listSyncCredentials',Revision)<>Raw) then Exit;
-      Answer:='{"result":'+Rows.AsJSON+'}';
+      if (Kind='plannerapi') and (Page=6) then
+      begin
+        PlannerMail:='';
+        if SameText(TJSONObject(Rows).Get('id',''),PlannerMember) then PlannerMail:=TJSONObject(Rows).Get('mail','');
+        with TJSONObject.Create(['id',PlannerMember,'mail',PlannerMail]) do
+        try Answer:='{"result":'+AsJSON+'}'; finally Free; end;
+      end
+      else Answer:='{"result":'+Rows.AsJSON+'}';
       Exit(True);
     end;
     if Kind='ticktickapi' then
@@ -19067,6 +19099,7 @@ begin
               'reminderDate': if Config.Get('type','')<>'mstodo' then Exit;
               'dueComplete': if not MatchStr(Config.Get('type',''),['ticktickapi','plannerapi']) then Exit;
               'subtasks': if not MatchStr(Config.Get('type',''),['asana','todoistapi','googletasks']) then Exit;
+              'plannerPeople': if Config.Get('type','')='plannerapi' then People:=True else Exit;
               'asanaPeople': if Config.Get('type','')='asana' then People:=True else Exit;
               'comments': if Config.Get('type','')<>'todoistapi' then Exit;
               'todoistPeople': if Config.Get('type','')='todoistapi' then People:=True else Exit;
