@@ -1,5 +1,7 @@
 # ChangeLog
 
+- TickTick CSV imports preserve creation, start, due and completion times. [Change](https://github.com/wekan/welite/commit/f151075cc5ad8afdaf2623a006cf21ef5d2b5c5e). Verified date exports after import, all-day dates across daylight saving, UTC fallback for unknown zones and stale completion times on open tasks. [Tests](https://github.com/wekan/weddy/commit/922e72852b980c12d7530609998f6acb2c4ff7fe).
+
 - TickTick CSV exports keep custom priorities outside Low, Medium and High in task notes when custom fields are selected. Custom field names no longer replace the board title in the List Name column. [Change](https://github.com/wekan/welite/commit/4fb0019ae7998c5dc336da8e0cd2c3f3c0ed1f5a). [Tests](https://github.com/wekan/weddy/commit/0fc7352975e7e556c786ddf08a80b873597f2c14).
 
 - Explicitly selecting People adds Assignee and numbered assignee columns to TickTick CSV exports. Reimport maps each person once, including people listed as both card members and assignees. Default downloads retain the standard backup layout. [Change](https://github.com/wekan/welite/commit/53b69309b94e06a23f3178a91207a685011d2433). [Tests](https://github.com/wekan/weddy/commit/c1ec7c428e15e54b0edcde5a01f2351c5ca99662).
