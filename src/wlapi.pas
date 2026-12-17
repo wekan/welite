@@ -206,7 +206,7 @@ function CsvImportPreview(const Text:string):TJSONObject;
 function ExcelImportPreview(const Encoded:string):TJSONObject;
 procedure ApiCreateBoard(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);     // POST copy board
-function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; IncludeCards,IncludeScrum:Boolean;
+function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; IncludeCards,IncludeScrum,IncludeAttachments:Boolean;
   out NewBoard,Error:string):Integer;
 procedure ApiSwimlaneMove(aRequest:TRequest;aResponse:TResponse);
 procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);
@@ -3985,7 +3985,7 @@ function ReadFileBytes(const Path: string): string; forward;
 // A shared WeKan store can still have Meteor-Files originals. Never
 // open a path supplied by metadata or by the URL's display filename.
 function AttachmentReadPath(const T:TWLTenant; const Id:string):string;
-var Dir,Raw,TableName,Candidate:string; C:Char;
+var Dir,Raw,TableName,Candidate,Ext:string; C:Char; Metadata:TWLRows;
 begin
   Result:=StoreFilePath(T.FilesDir,'attachme',Id);
   if FileExists(Result) then Exit;
@@ -3993,13 +3993,24 @@ begin
   for C in Id do
     if not (C in ['A'..'Z','a'..'z','0'..'9','_','-']) then Exit;
   Dir:=IncludeTrailingPathDelimiter(T.FilesDir)+'attachments';
-  Candidate:=Dir+PathDelim+Id;
-  if not DirectoryExists(Dir) or ((FileGetAttr(Dir) and faSymLink)<>0) or
-    not FileExists(Candidate) or ((FileGetAttr(Candidate) and faSymLink)<>0) then Exit;
+  if not DirectoryExists(Dir) or ((FileGetAttr(Dir) and faSymLink)<>0) then Exit;
   if not CollectionTable(T.Db,'attachments',Raw,TableName) then Exit;
-  if Length(T.Db.Query('SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+
+  Metadata:=T.Db.Query('SELECT json_extract(_ferretdb_sjson,''$.versions.original.path'') FROM '+TableName+
+    ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+
     ' AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL '+
-    ' AND json_extract(_ferretdb_sjson,''$.versions.original.storage'')=''fs'';'))=1 then Result:=Candidate;
+    ' AND json_extract(_ferretdb_sjson,''$.versions.original.storage'')=''fs'';');
+  if Length(Metadata)<>1 then Exit;
+  Candidate:=Dir+PathDelim+Id;
+  if not FileExists(Candidate) then
+  begin
+    // Only the extension may come from the stored path.
+    Ext:=ExtractFileExt(Metadata[0][0]);
+    if (Length(Ext)<2) or (ExtractFileName(Metadata[0][0])<>Id+Ext) then Exit;
+    for C in Copy(Ext,2,Length(Ext)) do
+      if not (C in ['A'..'Z','a'..'z','0'..'9']) then Exit;
+    Candidate:=Candidate+Ext;
+  end;
+  if FileExists(Candidate) and ((FileGetAttr(Candidate) and faSymLink)=0) then Result:=Candidate;
 end;
 
 procedure AddFilteredExportFiles(const T: TWLTenant; Board: TJSONObject; const BoardId: string);
@@ -22260,7 +22271,7 @@ end;
 
 // POST copy board — structural deep copy: board + members + swimlanes + lists + cards, with
 // remapped ids. (Labels/checklists/comments copy is TODO.)
-function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; IncludeCards,IncludeScrum:Boolean;
+function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; IncludeCards,IncludeScrum,IncludeAttachments:Boolean;
   out NewBoard,Error:string):Integer;
 var
   CopyTitle,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
@@ -22269,7 +22280,10 @@ var
   EstimateRow:TWLRow;
   FieldIndex:Integer;
   OldField,NewField:string;
-  swMap, listMap, cardMap: TStringList;
+  swMap, listMap, cardMap, CopiedFiles: TStringList;
+  FileRow:TWLRow;
+  FileId,FilePath,TargetCard,Scope:string;
+  Source,Dest:TFileStream;
   SprintIds,ReleaseIds:TJSONObject;
   i: Integer;
   newSw, newList, newCard, ListStorage, Patch: string;
@@ -22338,6 +22352,7 @@ begin
       Sql:=Sql+Format('INSERT INTO board_members(boardId,userId,isAdmin) VALUES(%s,%s,%s);',
         [QuotedStr(NewBoard), QuotedStr(Rows[i][0]), QuotedStr(Rows[i][1])]);
 
+  CopiedFiles:=TStringList.Create;
   swMap := TStringList.Create; swMap.CaseSensitive := True;
   listMap := TStringList.Create; listMap.CaseSensitive := True;
   cardMap:=TStringList.Create; cardMap.CaseSensitive:=True;
@@ -22411,11 +22426,43 @@ begin
               ' AND customFieldId='+QuotedStr(EstimateRow[0])+'; ';
           if IncludeScrum then Sql:=Sql+CopyCardScrumSql(Rows[i][8],newCard,NewBoard,SprintIds,ReleaseIds);
         end;
+      if IncludeCards and IncludeAttachments then
+        for FileRow in T.Db.Query('SELECT a.id,a.cardId FROM attachments a JOIN cards c ON c.id=a.cardId AND c.boardId=a.boardId '+
+          'WHERE a.boardId='+QuotedStr(SrcId)+' AND c.deletedAt IS NULL AND COALESCE(a.storageBackend,''filesystem'')=''filesystem'';') do
+        begin
+          TargetCard:=cardMap.Values[FileRow[1]];
+          if TargetCard='' then Continue;
+          FileId:=NewId;
+          FilePath:=StoreFilePath(T.FilesDir,'attachme',FileId);
+          Source:=TFileStream.Create(AttachmentReadPath(T,FileRow[0]),fmOpenRead or fmShareDenyNone);
+          try
+            if FileExists(FilePath) or not ForceDirectories(ExtractFileDir(FilePath)) then
+              raise EInOutError.Create('Cannot create attachment');
+            Dest:=TFileStream.Create(FilePath,fmCreate);
+            try
+              CopiedFiles.Add(FilePath);
+              Dest.CopyFrom(Source,0);
+            finally Dest.Free; end;
+          finally Source.Free; end;
+          Scope:='a.id='+QuotedStr(FileRow[0])+' AND a.boardId='+QuotedStr(SrcId)+' AND a.cardId='+QuotedStr(FileRow[1])+
+            ' AND COALESCE(a.storageBackend,''filesystem'')=''filesystem''';
+          Sql:=Sql+'INSERT INTO attachments(id,boardId,swimlaneId,listId,cardId,name,type,size,storageBackend,userId,createdAt) '+
+            'SELECT '+QuotedStr(FileId)+',c.boardId,c.swimlaneId,c.listId,c.id,a.name,a.type,a.size,''filesystem'','+
+            QuotedStr(UserId)+','+QuotedStr(NowIso)+' FROM attachments a JOIN cards c ON c.id='+QuotedStr(TargetCard)+' WHERE '+Scope+'; '+
+            'SELECT CASE WHEN EXISTS(SELECT 1 FROM attachments WHERE id='+QuotedStr(FileId)+') THEN 1 ELSE json(''Attachment changed'') END; '+
+            'UPDATE cards SET coverId='+QuotedStr(FileId)+' WHERE id='+QuotedStr(TargetCard)+
+            ' AND EXISTS(SELECT 1 FROM cards WHERE boardId='+QuotedStr(SrcId)+' AND id='+QuotedStr(FileRow[1])+
+            ' AND coverId='+QuotedStr(FileRow[0])+'); ';
+        end;
       Sql:=Sql+CopyBoardWorkflows(T.Db,SrcId,NewBoard,UserId)+'COMMIT;';
       if not T.Db.Exec(Sql) then raise Exception.Create('Board copy failed');
-    except T.Db.Exec('ROLLBACK;');Error:='Could not copy board';Exit(500);end;
+    except
+      T.Db.Exec('ROLLBACK;');
+      for FilePath in CopiedFiles do DeleteFile(FilePath);
+      Error:='Could not copy board';Exit(500);
+    end;
   finally
-    ReleaseIds.Free; SprintIds.Free; swMap.Free; listMap.Free; cardMap.Free;
+    CopiedFiles.Free; ReleaseIds.Free; SprintIds.Free; swMap.Free; listMap.Free; cardMap.Free;
   end;
   Result:=200;
 end;
@@ -22424,7 +22471,7 @@ procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);
 var T:TWLTenant; UserId,NewBoard,Error:string; Code:Integer;
 begin
   if not ApiTenant(aRequest,aResponse,T) or not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  Code:=CopyViewBoard(T,UserId,aRequest.RouteParams['boardId'],BodyField(aRequest,'title'),True,True,NewBoard,Error);
+  Code:=CopyViewBoard(T,UserId,aRequest.RouteParams['boardId'],BodyField(aRequest,'title'),True,True,True,NewBoard,Error);
   if Code=200 then SendJson(aResponse,'"'+StringToJSONString(NewBoard)+'"')
   else SendError(aResponse,Code,Error);
 end;
