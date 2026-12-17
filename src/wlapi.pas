@@ -13418,9 +13418,44 @@ end;
 function TickTickImport(const Source:TJSONData):TJSONObject;
 const CheckedMark: UTF8String = '▪'; UncheckedMark: UTF8String = '▫';
 var Csv:TCSVDocument; People:TJSONArray; PeopleColumns:array of Integer; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Checks,Items,Definitions,Fields:TJSONArray;
-  Header,I,J,K:Integer; Id,Title,Stage,Lane,Parent,Name,Part,Content,Description,CheckId,Status:string;
+  Header,I,J,K:Integer; Id,Title,Stage,Lane,Parent,Name,Part,Content,Description,CheckId,Status,Losses,Rule,Interval:string;
   Checked:Boolean;
   Zone:TWLZone; ZoneName:string;
+  function Recurrence(Text:string):string;
+  var Piece,Key,Value,Frequency:string; P,Day:Integer; Seen,Flag:Integer;
+  begin
+    Result:=''; Frequency:=''; Seen:=0;
+    Text:=UpperCase(Text);
+    if AnsiStartsStr('RRULE:',Text) then Delete(Text,1,6);
+    for Piece in Text.Split([';']) do
+    begin
+      P:=Pos('=',Piece);
+      if P=0 then Exit;
+      Key:=Trim(Copy(Piece,1,P-1));
+      Value:=Trim(Copy(Piece,P+1,MaxInt));
+      if Value='' then Exit;
+      case Key of
+        'FREQ':begin Flag:=1; Frequency:=LowerCase(Value); end;
+        'INTERVAL':begin Flag:=2; if Value<>'1' then Exit; end;
+        'WKST','BYDAY':
+          begin
+            if not MatchStr(Value,['MO','TU','WE','TH','FR','SA','SU']) then Exit;
+            if Key='WKST' then Flag:=4 else Flag:=8;
+          end;
+        'BYMONTHDAY':
+          begin
+            Flag:=16;
+            if not TryStrToInt(Value,Day) or (Day<1) or (Day>31) then Exit;
+          end;
+        else Exit;
+      end;
+      if (Seen and Flag)<>0 then Exit;
+      Seen:=Seen or Flag;
+    end;
+    if ((Seen and 8)<>0) and (Frequency<>'weekly') then Exit;
+    if ((Seen and 16)<>0) and (Frequency<>'monthly') then Exit;
+    if MatchStr(Frequency,['daily','weekly','monthly']) then Result:=Frequency;
+  end;
   function Cell(const Column:string):string;
   var C:Integer;
   begin
@@ -13469,7 +13504,7 @@ begin
   try
     try
       Csv.CSVText:=Source.AsString;
-      Header:=0;
+      Header:=0; Losses:='';
       while Header<Csv.RowCount do
       begin
         I:=Header;
@@ -13527,6 +13562,14 @@ begin
         AddTimestamp('Due Date','dueAt',True);
         AddTimestamp('Created Time','createdAt');
         if (Status='1') or (Status='2') then AddTimestamp('Completed Time','endAt');
+        Rule:=Cell('Repeat');
+        if Rule<>'' then
+        begin
+          Interval:=Recurrence(Rule);
+          if (Interval<>'') and (Card.Find('endAt')=nil) then Card.Add('recurrenceInterval',Interval)
+          else if Length(Losses)<12000 then
+            Losses:=Losses+'/row/'+IntToStr(I+1)+'/Repeat: imported once without '+Copy(Rule,1,200)+LineEnding;
+        end;
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         for Part in Cell('Tags').Split([',']) do
         begin
@@ -13561,6 +13604,7 @@ begin
         end;
         Card.Add('description',Description);
       end;
+      if Losses<>'' then Result.Add('importLosses',Losses);
     except Result.Free; raise; end;
   finally Csv.Free; end;
 end;
@@ -18666,7 +18710,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Key:=Text(Entry,'cardKind');
       if MatchStr(Key,['story','task']) then Extra.Add('cardKind',Key);
       Key:=Text(Entry,'recurrenceInterval');
-      if MatchStr(Key,['daily','weekly','monthly']) then Extra.Add('recurrenceInterval',Key);
+      if MatchStr(Key,['daily','weekly','monthly']) then
+      begin
+        Extra.Add('recurrenceInterval',Key);
+        if SourceFormat='ticktick' then Extra.Add('lastRecurrenceAt',NowIso);
+      end;
       Field:=Entry.Find('splitDone');
       if (Field is TJSONBoolean) and Field.AsBoolean then Extra.Add('splitDone',True);
       if MatchStr(SourceFormat,['openproject','jira']) then
