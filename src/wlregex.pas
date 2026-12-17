@@ -2261,6 +2261,8 @@ var
       Earlier:SizeInt;
     end;
   var
+    InnerRun,OuterRun:TAtom;
+    FoldedRun:Boolean;
     Atoms:array of TAtom;
     Atom:TAtom;
     Captures:array of TCapture;
@@ -2757,44 +2759,38 @@ var
       Result:=True;
     end;
 
-    function FoldAnchoredRun:Boolean;
-    var N,Lo,Hi,P,Q,Width,I:SizeInt;
+    function FoldDelimitedRun:Boolean;
+    var I:SizeInt; Delimiter:TAtom;
     begin
       Result:=False;
       I:=At;
       while (I<=Length(Pattern)) and (Pattern[I] in ['!',',',':',';','-']) do Inc(I);
-      if (I<>Length(Pattern)) or (Pattern[I]<>'$') or (Atom.Maximum=MaxInt) then Exit;
-      N:=LastPosition-1-(I-At);
-      P:=Atoms[0].Minimum;
-      Q:=Atoms[0].Maximum;
-      Lo:=Max(Atom.Minimum,(N+Q-1) div Q);
-      Hi:=Min(Atom.Maximum,N div P);
-      // Split the run at its final iteration so ordinary capture
-      // boundaries work even for multibyte characters.
-      if (N<0) or (Lo>Hi) then
+      if Atom.Maximum=MaxInt then Exit;
+      if (I=Length(Pattern)+1) and (I>At) then
       begin
-        Atoms[0].Minimum:=LastPosition;
-        Atoms[0].Maximum:=LastPosition;
+        Delimiter.Kind:='L';
+        Delimiter.Literal:=Ord(Pattern[At]);
+        if not IsRunDelimiter(Atoms[0],Delimiter) then Exit;
       end
-      else if N=0 then
-      begin
-        Atoms[0].Minimum:=0;
-        Atoms[0].Maximum:=0;
-      end
-      else
-      begin
-        if Atoms[0].Lazy then Width:=Min(Q,N-(Hi-1)*P)
-        else Width:=Max(P,N-(Lo-1)*Q);
-        SetLength(Atoms,2);
-        Atoms[1]:=Atoms[0];
-        Atoms[0].Minimum:=N-Width;
-        Atoms[0].Maximum:=N-Width;
-        Atoms[1].Minimum:=Width;
-        Atoms[1].Maximum:=Width;
-        Captures[CaptureIndex].FirstAtom:=1;
-        Captures[CaptureIndex].AfterLastAtom:=2;
-      end;
+      else if (I<>Length(Pattern)) or (Pattern[I]<>'$') then Exit;
+      // The suffix determines a unique length at each search position.
+      // Check gaps between feasible counts after matching the scalar run.
+      InnerRun:=Atoms[0];
+      OuterRun:=Atom;
+      Atoms[0].Minimum:=Min(Int64(Atom.Minimum)*InnerRun.Minimum,LastPosition);
+      Atoms[0].Maximum:=Min(Int64(Atom.Maximum)*InnerRun.Maximum,LastPosition);
       Result:=True;
+    end;
+
+    function LastRunWidth(N:SizeInt):SizeInt;
+    var Lo,Hi:SizeInt;
+    begin
+      Lo:=Max(OuterRun.Minimum,(N+InnerRun.Maximum-1) div InnerRun.Maximum);
+      Hi:=Min(OuterRun.Maximum,N div InnerRun.Minimum);
+      if Lo>Hi then Exit(-1);
+      if N=0 then Exit(0);
+      if InnerRun.Lazy then Result:=Min(InnerRun.Maximum,N-(Hi-1)*InnerRun.Minimum)
+      else Result:=Max(InnerRun.Minimum,N-(Lo-1)*InnerRun.Maximum);
     end;
 
     function ReadAtom:Boolean;
@@ -3331,6 +3327,11 @@ var
           begin
             First:=Boundaries[Capture.FirstAtom];
             AfterLast:=Boundaries[Capture.AfterLastAtom];
+            if FoldedRun then
+            begin
+              Position:=Choices[0][Found];
+              First:=Offsets[Position-LastRunWidth(Position-Found)];
+            end;
           end
           else
           begin
@@ -3515,6 +3516,7 @@ var
       Inc(SpecialCount);
     end;
     AbsoluteStart:=Copy(Pattern,At,2)=#92+'A';
+    FoldedRun:=False;
     StartAnchor:=AbsoluteStart or (Copy(Pattern,At,1)='^');
     Inc(At,Ord(StartAnchor)+Ord(AbsoluteStart));
     EndAnchor:=False;
@@ -3594,14 +3596,15 @@ var
           begin
             if not ReadQuantifier(99999) then Exit;
           end
-          else if StartAnchor and not MultilineMode and (Depth=0) and
+          else if not MultilineMode and (Depth=0) and
              (GroupStart=0) and (GroupWidth=1) and (CaptureIndex=0) and
              (Length(Captures)=1) and (Atoms[0].Kind in ['L','[','.','d','D','s','S','w','W']) and
              (Atoms[0].Minimum>0) and (Atoms[0].Maximum>Atoms[0].Minimum) and
              (Atoms[0].Maximum<MaxInt) and (Atoms[0].OptionalWidth=0) then
           begin
             if not ReadQuantifier(99999) then Exit;
-            if FoldAnchoredRun then Continue;
+            FoldedRun:=FoldDelimitedRun;
+            if FoldedRun then Continue;
             if (Atom.Maximum>10000) and (Atom.Maximum<MaxInt) then Exit;
           end
           else if (Depth=0) and (CaptureIndex<0) and (GroupStart=0) and
@@ -4486,6 +4489,7 @@ var
           else Finish:=Nearest[HighFinish];
           if (Finish<LowFinish) or (Finish>HighFinish) then Continue;
         end;
+        if FoldedRun and (AtomIndex=0) and (LastRunWidth(Finish-Index)<0) then Continue;
         Ends[Index]:=FollowingEnds[Finish];
         // The subject limit keeps every character position within a Word.
         if Length(Choices)>0 then Choices[AtomIndex][Index]:=Finish;
