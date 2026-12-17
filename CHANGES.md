@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Admins can archive selected boards and restore them from Archive. WebKit verified cancellation, preserved cards, ordinary member restrictions and two-board copies without source history. [Change](https://github.com/wekan/welite/commit/ab7a610201fd0045d2a5da2d6f04e519c025f1d7). [Shared tests](https://github.com/wekan/weddy/commit/a4ad2705fa631bb705f25102aaca6eac64003a2e).
+
 - The complete WeKan selective board duplication suite now covers attachment bytes and covers. Gallery uploads and board copies record the stored original in Meteor-Files metadata. [Change](https://github.com/wekan/welite/commit/41c03512198028a5cc33510929c6156b4b0324a1). [Shared tests](https://github.com/wekan/weddy/commit/9aacbb1b462db1befa9ac66df656653cffef0dd3).
 
 - Board admins can select boards on All Boards and choose which sections to duplicate. WebKit verified all sections, cards only, no sections and swimlanes only. [Change](https://github.com/wekan/welite/commit/a26309aed6c28fb7ce8a5e74fce9f3738de2147d).
