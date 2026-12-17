@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop carts retain quantities per board and recalculate totals from visible products, current stock, VAT settings and currency precision. [Change](https://github.com/wekan/welite/commit/07e4da3754ceaf23dd373faaf47eee31b37e1af6). [Shared tests](https://github.com/wekan/weddy/commit/352f2f37794be7605701d279b96be51baf480e39).
+
 - Board administrators can now set Shop as the public default in Shop settings. Clearing it restores swimlanes for visitors. [Change](https://github.com/wekan/welite/commit/4f49c353e8644f398669bfc3bde70f2353d926dc). [Shared tests](https://github.com/wekan/weddy/commit/cef7735802d2b4ab5342e43c39e46f49d9636f3a).
 
 - Shop now filters products by selected board labels, shows only categories with visible products and uses the card cover or another attached image. [Change](https://github.com/wekan/welite/commit/3a2118aea67ef82e7cc9de28a6e07fad04338650). [Shared tests](https://github.com/wekan/weddy/commit/efcb2f2e817a74b8df591942d2d5b0bab009c65a).
