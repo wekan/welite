@@ -249,12 +249,8 @@ so a WeKan link opens the same page in WeLite.
   provider integration, and the remaining Settings and Problems panes. Completed group feature controls, board membership
   propagation and the administrator group-sync method are in [CHANGES.md](CHANGES.md),
   along with completed Appearance, Support, Accessibility and Problems work.
-  Two that wait on something WeLite does not have yet: instance-board-visibility's
-  last three tests subscribe to the board with `Meteor.subscribe` and read
-  Minimongo, which neither Weddy's nor WeLite's page has (Weddy passes only
-  the first, as WeLite does); and 73-invitation-board-grant calls
-  `sendInvitation`. Implement board authorization and enqueue delivery for
-  allowed invitations.
+  The last three instance-board-visibility tests still require Meteor.subscribe
+  and Minimongo. Both apps currently pass the first test.
   Each is Weddy's template ported to `src/wlh5.pas` over WeLite's data, each
   write through the REST API's own checks (as `CreateViewCard`), each Meteor
   method weddy.js calls answered at `/_methods/`. Add a spec line to
