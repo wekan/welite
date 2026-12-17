@@ -2448,9 +2448,10 @@ var
         if Length(Branch)=0 then Exit(False);
         for RunIndex in Branch do
           with LiteralRuns[RunIndex] do
-            if (Minimum=0) or (Maximum=MaxInt) or (Branches<>nil) then Exit(False);
+            if (Maximum=MaxInt) or (Branches<>nil) then Exit(False);
       end;
-      Result:=True;
+      // A term may be empty, but every branch must advance.
+      Result:=LiteralBranchWidth(Branches)>0;
     end;
 
     function FixedAlternatives(const Branches:TLiteralBranches):Boolean;
@@ -2923,7 +2924,6 @@ var
             // Keep the surrounding capture's run indices identical for
             // an empty group and for a term explicitly repeated zero times.
             if Atom.Maximum=0 then Continue;
-            if Atom.Minimum=0 then Exit;
             Term.Matcher:=Atom;
             Term.Minimum:=Atom.Minimum;
             Term.Maximum:=Atom.Maximum;
@@ -2950,7 +2950,7 @@ var
           Inc(At);
         until False;
         Result:=(Length(Captures)>SavedCaptures) and (Length(Branches)>1) and
-          (Copy(Pattern,At,5)=')??){');
+          (LiteralBranchWidth(Branches)>0) and (Copy(Pattern,At,5)=')??){');
       end;
 
       function ReadBranches(out Parsed:TLiteralBranches; Nesting:Integer):Boolean;
