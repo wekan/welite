@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History shows the direction of additions and removals for yes/no settings, recurrence and reset intervals, checklist item order and spent time. An em dash marks an empty value. Zero and No remain visible, and incomplete edits show only the known value. [Change](https://github.com/wekan/welite/commit/37b81e171751bfcbae29cecf704d85ea510c885a). [UI tests](https://github.com/wekan/weddy/commit/7fee725789a747e6fa0bba94aba04a161e7c448b).
+
 - Repeated String Template captures now support variable-length terms such as `a+` and `b{1,3}` inside nested alternatives. Greedy and lazy prefixes choose their length before later branches compete. Tests cover global resets, missing suffixes and the 1,200-iteration limit. [Change](https://github.com/wekan/welite/commit/a7560809c12a9c0f27c6f4f003aac01d10057714). [UI tests](https://github.com/wekan/weddy/commit/644af6dcedcec207c1ae20c0de0aff24274c6a49).
 
 - String Template fields preserve nested captures when repeated alternatives have different fixed lengths. Shared tests check branch priority at the 1,200-iteration limit, skipped captures, rejected suffixes and global resets on minicards and card details. [Change](https://github.com/wekan/welite/commit/f92251d94536d12dd956b60a2761fd4ea59999ae). [UI tests](https://github.com/wekan/weddy/commit/b2a970b39905f72d84ee39b2a41322bc18b0985a).
