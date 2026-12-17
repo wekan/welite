@@ -7980,6 +7980,9 @@ begin
   begin
     Ids := TStringList.Create;
     try
+      Ids.CaseSensitive:=True;
+      Ids.Sorted:=True;
+      Ids.Duplicates:=dupIgnore;
       if (Args.Count >= 1) and (Args.Items[0].JSONType = jtString) then Ids.Add(Args.Strings[0])
       else if (Args.Count >= 1) and (Args.Items[0] is TJSONArray) then
       begin
@@ -7988,25 +7991,43 @@ begin
       end
       else Exit(MethodError(400, 'Match.Error', 'Match failed', Answer));
       Restored := 0; Skipped := 0;
+      if Ids.Count=0 then
+      begin
+        Answer:='{"result":{"restored":0,"skipped":0}}';
+        Exit(200);
+      end;
+      // The form lists newest first. Replay each selected row once,
+      // oldest first, so the latest selected value survives.
+      Sort:='';
+      for i:=0 to Ids.Count-1 do
+      begin
+        if Pos(#0,Ids[i])>0 then Exit(MethodError(400,'Match.Error','Invalid history selection',Answer));
+        if i>0 then Sort:=Sort+',';
+        Sort:=Sort+Q(Ids[i]);
+      end;
+      Rows:=nil;
       Readable := THistoryScope.Create(T.Db, UserId);
       try
+      Rows:=FindDocs(T.Db,'changeHistory',DocField('_id')+' IN ('+Sort+')',
+        DocField('createdAt')+' ASC,'+DocField('_id')+' ASC');
+      Skipped:=Ids.Count-Rows.Count;
       if (RestoreBoard <> '') or MemberRestore then
-        for i := 0 to Ids.Count - 1 do
-        begin
-          Row := FindDoc(T.Db, 'changeHistory', Ids[i]);
-          try
-            if (Row = nil) or ((RestoreBoard <> '') and (Str(Row, 'boardId') <> RestoreBoard)) or
-              (MemberRestore and (Str(Row, 'userId') <> UserId)) or
-              ((RestoreCard <> '') and (HistoryRowCard(Row) <> RestoreCard)) or
-              ((RestoreList <> '') and (not HistoryContainerMatches(Row, 'list', 'listId', RestoreList))) or
-              ((RestoreLane <> '') and (not HistoryContainerMatches(Row, 'swimlane', 'swimlaneId', RestoreLane))) or not Readable.Readable(Row) then
-              Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
-          finally Row.Free; end;
-        end;
-      for i := 0 to Ids.Count - 1 do
       begin
-        Row := FindDoc(T.Db, 'changeHistory', Ids[i]);
-        if Row = nil then begin Inc(Skipped); Continue; end;
+        if Skipped<>0 then Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
+        for i := 0 to Rows.Count - 1 do
+        begin
+          Row := Rows.Objects[i];
+          if (Row = nil) or ((RestoreBoard <> '') and (Str(Row, 'boardId') <> RestoreBoard)) or
+            (MemberRestore and (Str(Row, 'userId') <> UserId)) or
+            ((RestoreCard <> '') and (HistoryRowCard(Row) <> RestoreCard)) or
+            ((RestoreList <> '') and (not HistoryContainerMatches(Row, 'list', 'listId', RestoreList))) or
+            ((RestoreLane <> '') and (not HistoryContainerMatches(Row, 'swimlane', 'swimlaneId', RestoreLane))) or not Readable.Readable(Row) then
+            Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
+        end;
+      end;
+      for i := 0 to Rows.Count - 1 do
+      begin
+        Row := Rows.Objects[i];
         Before := nil; After := nil;
         try
           if (Str(Row,'entityType')='board') and (Str(Row,'group')='attachments') then
@@ -8138,11 +8159,12 @@ begin
           AnnounceToAll;
           Inc(Restored);
         finally
-          After.Free; Before.Free; Row.Free;
+          After.Free; Before.Free;
         end;
       end;
       finally
         Readable.Free;
+        Rows.Free;
       end;
     finally
       Ids.Free;
