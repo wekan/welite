@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The Sync menu on an unsynced list now offers Asana, Google Keep, Google Tasks, Microsoft Planner, TickTick and Todoist. Select the fields to import for each source. Google Tasks can look up lists with an access token. Google Keep imports all visible notes. The other sources use the project or plan ID and an optional section, column or bucket ID. [Change](https://github.com/wekan/welite/commit/5a720e578c553457dda9d297eec67647887a8cb3). [Shared tests](https://github.com/wekan/weddy/commit/944a947c306bf4a5416f25b4f4fa61f6e92aec4a).
+
 - Board administrators can set up Microsoft To Do from the Sync menu of an unsynced list. Enter a list ID or search Microsoft Graph with an access token, then select the fields to import. The server saves the Graph origin on the list and the token in the separate credentials collection. [Change](https://github.com/wekan/welite/commit/36edb7d830a74fa38a280c2a022f0f58098d6de5). [Shared tests](https://github.com/wekan/weddy/commit/46869ad00db16ab507ab6dad70c72844e95fab8b).
 
 - Card History shows changes to ballot visibility and participation by people outside the board when both WeKan snapshots include those settings. Vote and Planning Poker summaries omit voter identities. [Change](https://github.com/wekan/welite/commit/e9f5c113f3de22ac59c7b197d8f23fa515e0ab79). [Shared tests](https://github.com/wekan/weddy/commit/dacb1c69c307ec5a95e1d633eb2f3c902be62fca).
