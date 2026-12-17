@@ -605,7 +605,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
   const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject=nil; const AssigneeId:string=''; const OldSwimlaneId:string=''):TStringArray;
 
 implementation
-uses wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -13418,14 +13418,33 @@ end;
 function TickTickImport(const Source:TJSONData):TJSONObject;
 const CheckedMark: UTF8String = '▪'; UncheckedMark: UTF8String = '▫';
 var Csv:TCSVDocument; People:TJSONArray; PeopleColumns:array of Integer; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Checks,Items,Definitions,Fields:TJSONArray;
-  Header,I,J,K,Offset:Integer; Id,Title,Stage,Lane,Parent,Name,Part,Content,Description,CheckId,Due,Status:string;
+  Header,I,J,K:Integer; Id,Title,Stage,Lane,Parent,Name,Part,Content,Description,CheckId,Status:string;
   Checked:Boolean;
+  Zone:TWLZone; ZoneName:string;
   function Cell(const Column:string):string;
   var C:Integer;
   begin
     Result:='';
     for C:=0 to Csv.ColCount[Header]-1 do
       if SameText(Trim(Csv.Cells[C,Header]),Column) then Exit(Trim(Csv.Cells[C,I]));
+  end;
+  procedure AddTimestamp(const Column,Key:string; CalendarDate:Boolean=False);
+  var Raw:string; Stamp:TDateTime;
+  begin
+    Raw:=NormalizeJiraTimestamp(Cell(Column));
+    if (Length(Raw)<>25) or (Raw[11]<>'T') or not (Raw[20] in ['+','-']) or
+      (Raw[23]<>':') or not TryISO8601ToDate(Raw,Stamp,True) then Exit;
+    if CalendarDate and SameText(Cell('Is All Day'),'true') then
+    begin
+      // Use the task's calendar day. Unknown zones fall back to UTC.
+      if ZoneName<>Cell('Timezone') then
+      begin
+        ZoneName:=Cell('Timezone');
+        if not ReadZone(ZoneName,Zone) then Zone:=Default(TWLZone);
+      end;
+      Stamp:=DateOf(UnixToDateTime(ZoneWallTime(Zone,DateTimeToUnix(Stamp,True)*1000) div 1000,True));
+    end;
+    Card.Add(Key,DateToISO8601(Stamp,True));
   end;
   procedure AddNamed(Rows:TJSONArray;const Id,Key,Value:string);
   var C:Integer;
@@ -13464,6 +13483,7 @@ begin
         if Length(PeopleColumns)>0 then Name:=Name+' '+IntToStr(Length(PeopleColumns)+1);
         if SameText(Trim(Csv.Cells[J,Header]),Name) then PeopleColumns:=Concat(PeopleColumns,[J]);
       end;
+      ZoneName:=''; Zone:=Default(TWLZone);
       Board:=TJSONObject.Create(['title','TickTick tasks']); Result.Add('board',Board);
       Result.Add('importedAuthors',TJSONObject.Create);
       Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
@@ -13503,9 +13523,10 @@ begin
           '5':AddField('Priority','High');
         end;
         Parent:=Cell('parentId'); if (Parent<>'') and (Parent<>Id) then Card.Add('parentId',Parent);
-        Due:=Cell('Due Date'); Offset:=Length(Due)-4;
-        if (Offset>10) and (Due[Offset] in ['+','-']) and (Pos(':',Copy(Due,Offset,MaxInt))=0) then Insert(':',Due,Offset+3);
-        if Due<>'' then Card.Add('dueAt',Due);
+        AddTimestamp('Start Date','startAt',True);
+        AddTimestamp('Due Date','dueAt',True);
+        AddTimestamp('Created Time','createdAt');
+        if (Status='1') or (Status='2') then AddTimestamp('Completed Time','endAt');
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         for Part in Cell('Tags').Split([',']) do
         begin
