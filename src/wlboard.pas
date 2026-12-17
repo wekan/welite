@@ -1253,7 +1253,7 @@ begin
     begin
       PreviewType:='';
       if aRequest.QueryFields.Values['preview']='1' then PreviewType:=Rows[0][2];
-      if SendStoredDownload(aResponse,StoreFilePath(T.FilesDir,'attachme',Id),Rows[0][1],PreviewType,aRequest) then Exit;
+      if SendStoredDownload(aResponse,AttachmentReadPath(T,Id),Rows[0][1],PreviewType,aRequest) then Exit;
     end;
   end;
   aResponse.Code:=404;

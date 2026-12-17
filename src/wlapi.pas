@@ -29734,7 +29734,7 @@ begin
   if not LoadAttachment(aResponse, T.Db, Id, R) then Exit;
   if not AttachmentReadAllowed(T.Db, UserId, R[0][0], R[0][3], 'attachment-api:read') then
   begin SendError(aResponse, 403, 'You do not have permission to access this attachment'); Exit; end;
-  Path:=StoreFilePath(T.FilesDir,'attachme',Id);
+  Path:=AttachmentReadPath(T,Id);
   if not FileExists(Path) then
   begin SendJson(aResponse,'{"success":false,"message":"Attachment bytes not found"}',404);Exit;end;
   if aRequest.QueryFields.Values['raw']='1' then

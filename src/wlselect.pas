@@ -1085,7 +1085,7 @@ begin
         Original:=A.Objects[j]; Backend:=Original.Get('storageBackend','filesystem');
         if Backend='' then Backend:='filesystem';
         if Backend<>'filesystem' then raise Exception.Create('Attachment backend cannot be cloned');
-        SourcePath:=AttachmentPath(T,Original.Get('id',''));
+        SourcePath:=AttachmentReadPath(T,Original.Get('id',''));
         DestPath:=AttachmentPath(T,CloneRef(Maps,'attachments',Original.Get('id','')));
         Source:=TFileStream.Create(SourcePath,fmOpenRead or fmShareDenyNone);
         try
