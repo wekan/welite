@@ -26756,6 +26756,20 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
     end;
   end;
 
+  // A full voting snapshot may contain private ballots. Compare only
+  // explicit policy booleans, leaving partial snapshots unambiguous.
+  procedure AppendVotingFlag(var Summary:string; Before,After:TJSONObject; const Key,Caption:string);
+  var OldFlag,NewFlag:TJSONData; Change,YesText,NoText:string;
+  begin
+    OldFlag:=Before.FindPath('value.'+Key);
+    NewFlag:=After.FindPath('value.'+Key);
+    if not (OldFlag is TJSONBoolean) or not (NewFlag is TJSONBoolean) or
+      (OldFlag.AsBoolean=NewFlag.AsBoolean) then Exit;
+    YesText:=Words.Text('yes','Yes');
+    NoText:=Words.Text('no','No');
+    Change:=Caption+' '#$E2#$80#$94' '+IfThen(OldFlag.AsBoolean,YesText,NoText)+' '#$E2#$86#$92' '+IfThen(NewFlag.AsBoolean,YesText,NoText);
+    if Summary=#$E2#$80#$94 then Summary:=Change else Summary:=Summary+' '#$C2#$B7' '+Change;
+  end;
   function VotingValue(Snapshot: TJSONObject; const Field: string): string;
   var Settings, Entry: TJSONData; Format: TFormatSettings;
   begin
@@ -27061,6 +27075,12 @@ begin
     end
     else if ((Document = nil) or (Document is TJSONNull)) and (Row.Get('changeType','') = 'added') then Reason := #$E2#$80#$94;
     if (Reason <> '') and (Reason <> Result) then Result := Reason + ' '#$E2#$86#$92' ' + Result;
+    if (Document is TJSONObject) and (Item is TJSONObject) and (TJSONObject(Document).Get('field','')=ListId) then
+    begin
+      if ListId='vote' then
+        AppendVotingFlag(Result,TJSONObject(Document),Values,'public',Words.Text('vote-public','Show who voted what'));
+      AppendVotingFlag(Result,TJSONObject(Document),Values,'allowNonBoardMembers',Words.Text('allowNonBoardMembers','Allow all logged in users'));
+    end;
     Exit;
   end;
   if Value <> nil then
