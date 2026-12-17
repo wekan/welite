@@ -243,7 +243,7 @@ so a WeKan link opens the same page in WeLite.
   notifications for activity types beyond those documented in CHANGES.md;
   board views beyond those documented in CHANGES.md.
   Extend Shop to billing and standalone confirmation delivery.
-  Verify SEPA QR scanning with banking apps. Add controls and checkout support for the remaining methods, including VietQR and FPS.
+  Verify SEPA QR scanning with banking apps. Add controls and checkout support for the remaining methods, including QR Platba and Polish bank QR codes.
 - **Admin Panel**: Automatic sign-in
   provider integration, and the remaining Settings and Problems panes. Completed group feature controls, board membership
   propagation and the administrator group-sync method are in [CHANGES.md](CHANGES.md),

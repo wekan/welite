@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop supports VietQR for Vietnamese dong and FPS for Hong Kong dollars. Receipt codes include the total and the first 25 characters of the order ID. FPS accepts an ID, a Hong Kong mobile number or an email address. [Change](https://github.com/wekan/welite/commit/81c32e7f06cca60ac1b9a2868522e71a39b98a37). [Shared tests](https://github.com/wekan/weddy/commit/ef3339fb9ed9c8d15c8178a9202c1b0f5f4862ee).
+
 - Shop supports PromptPay for Thai baht and PayNow for Singapore dollars. Receipts show a QR code with the order amount. PayNow also includes the first 25 characters of the order ID. [Change](https://github.com/wekan/welite/commit/70a3c605d2689d78aae68fb234b878fd8ede44b4). [Shared tests](https://github.com/wekan/weddy/commit/518298a273aba947033b746774e521530afb721c).
 
 - Shop accepts Swiss QR-IBANs and generates a 27-digit QRR reference from the order ID with a recursive modulo 10 check digit. The receipt, payment code, private card and confirmation email share the same reference. [Change](https://github.com/wekan/welite/commit/2f726366f857eb492efa31b9555224dfc022c0d9). [Shared tests](https://github.com/wekan/weddy/commit/752aef83d00c07975849b0b0cc4b449703ab5b82).
