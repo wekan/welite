@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Linked SQLite and the CLI extension now support FerretDB sparse index membership and compound and numeric path checks. Verified Shop checkout and SMTP delivery with Weddy and FerretDB 803f3406. [Change and tests](https://github.com/wekan/welite/commit/4f3d6e46ffead98926d3c1a2c77697838142844e).
+
 - Shop orders in shared storage now queue optional buyer confirmations in the order transaction. Weddy delivers them over SMTP. Verified delivery with FerretDB 8d2f73a2. [Change](https://github.com/wekan/welite/commit/c4f616e9c86ae5d51b55727d439b7d7839b5ebee). [Shared tests](https://github.com/wekan/weddy/commit/329960fd94cb966a8d765756c7d425a09b008256).
 
 - Shop checkout now deducts tracked stock and creates the private order card in one transaction. Administrators can disable deductions. [Change](https://github.com/wekan/welite/commit/b4a048fba7f745ea641f95c63147eb9a660350c1). [Shared tests](https://github.com/wekan/weddy/commit/857f17f33da0d5b760089cea304c205d956cd6d5).
