@@ -2340,7 +2340,7 @@ begin
 end;
 
 function BoardsContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const Section: string): string;
-var R: TWLRows; i, Starred, Remaining, Templates: Integer; Sec, Items, TileDetails: string; IsTemplate, IsStarred, ShowCounters, ShowMembers: Boolean;
+var R: TWLRows; i, Starred, Remaining, Templates: Integer; Sec, Items, TileDetails, HomeId: string; IsTemplate, IsStarred, ShowCounters, ShowMembers: Boolean;
   StarredIds: TStringList;
   function StarredSet: TStringList;
   var P: TWLRows; Data: TJSONData; Arr: TJSONArray; k: Integer;
@@ -2431,7 +2431,13 @@ begin
   ShowCounters := not SharedSettingOn(Db,'hideCardCounterList');
   ShowMembers := not SharedSettingOn(Db,'hideBoardMemberList');
   Sec := Section;
-  if (Sec <> 'templates') and (Sec <> 'starred') and (Sec <> 'remaining') and (Sec <> 'archive') then Sec := 'starred';
+  if (Sec <> 'templates') and (Sec <> 'starred') and (Sec <> 'remaining') and (Sec <> 'archive') and (Sec <> 'home') then Sec := 'starred';
+  HomeId := '';
+  if Sec = 'home' then
+  begin
+    R := Db.Query('SELECT CASE WHEN json_valid(profile_json) THEN json_extract(profile_json,''$.defaultBoardId'') END FROM users WHERE id='+QuotedStr(S.UserId));
+    if Length(R)>0 then HomeId := R[0][0];
+  end;
   StarredIds := StarredSet;
   try
     // WeKan's Archive (#allboards/archive): the archived boards the user is an
@@ -2458,7 +2464,7 @@ begin
         IsTemplate := R[i][4]='template-container';
         if IsStarred then Inc(Starred);
         if IsTemplate then Inc(Templates) else Inc(Remaining);
-        if ((Sec='starred') and IsStarred) or ((Sec='templates') and IsTemplate) or
+        if ((Sec='home') and (HomeId=R[i][0]) and not IsTemplate) or ((Sec='starred') and IsStarred) or ((Sec='templates') and IsTemplate) or
           ((Sec='remaining') and not IsTemplate) then
         begin
           TileDetails := '';
@@ -2482,7 +2488,12 @@ begin
       '" data-list="'+HtmlAttr(Words.Text('list-templates-swimlane','List Templates'))+
       '" data-board="'+HtmlAttr(Words.Text('board-templates-swimlane','Board Templates'))+'">'+
       E(Words.Text('add-template-container','Add Template Container'))+'</a></li>';
-  Result := '<div class="board-list-wrapper"><h1 class="board-list-title">' + E(Words.Text('all-boards', 'All Boards')) + '</h1>' +
+  if ((Sec='starred') or (Sec='remaining')) and MayCreateBoard(Db,S.UserId) then
+    Items:=Items+'<li class="js-add-board"><form class="js-add-board-form" method="post" action="/boards" up-submit>'+
+      '<input type="text" name="title" aria-label="'+HtmlAttr(Words.Text('title','Title'))+
+      '" placeholder="'+HtmlAttr(Words.Text('title','Title'))+'" required><button class="primary" type="submit">'+
+      E(Words.Text('add-board','Add Board'))+'</button></form></li>';
+  Result := '<div class="board-list-wrapper boards-right-grid"><h1 class="board-list-title">' + E(Words.Text('all-boards', 'All Boards')) + '</h1>' +
     '<ul class="board-list-menu js-board-sections">' +
     MenuItem('starred', 'fa-star', 'starred-boards', 'Starred Boards', Starred) +
     MenuItem('templates', 'fa-clone', 'templates', 'Templates', Templates) +
