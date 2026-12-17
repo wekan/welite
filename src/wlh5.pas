@@ -12603,15 +12603,6 @@ begin
   Result:=True;
 end;
 
-function ShopURIComponent(const Value:string):string;
-var Ch:Char;
-begin
-  Result:='';
-  for Ch in Value do
-    if Ch in ['a'..'z','A'..'Z','0'..'9','-','_','.','!','~','*',#39,'(',')'] then Result:=Result+Ch
-    else Result:=Result+'%'+IntToHex(Ord(Ch),2);
-end;
-
 function ShopSwishNumber(const Raw:string):string;
 var Ch:Char;
 begin
@@ -12633,8 +12624,8 @@ begin
 end;
 
 const
-  ShopKinds:array[0..21] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank','swiss-qr','promptpay','paynow','vietqr','fps','spayd','zbp','mnb','ips','dk-fik');
-  ShopLabels:array[0..21] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank','billing-method-swiss-qr','billing-method-promptpay','billing-method-paynow','billing-method-vietqr','billing-method-fps','billing-method-spayd','billing-method-zbp','billing-method-mnb','billing-method-ips','billing-method-dk-fik');
+  ShopKinds:array[0..24] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank','swiss-qr','promptpay','paynow','vietqr','fps','spayd','zbp','mnb','ips','dk-fik','bitcoin','ethereum','litecoin');
+  ShopLabels:array[0..24] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank','billing-method-swiss-qr','billing-method-promptpay','billing-method-paynow','billing-method-vietqr','billing-method-fps','billing-method-spayd','billing-method-zbp','billing-method-mnb','billing-method-ips','billing-method-dk-fik','billing-method-bitcoin','billing-method-ethereum','billing-method-litecoin');
 
 function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
@@ -12695,6 +12686,12 @@ begin
                 if BIC<>'' then Details:=Details+#10+BIC;
                 if Kind='sepa' then Caption:='SEPA'
                 else if not FinnishAccount(Method.Get('iban','')) then Break;
+              end;
+            'bitcoin','ethereum','litecoin':
+              begin
+                Details:=Method.Get('address','');
+                if not ValidShopWallet(Kind,Details) then Break;
+                Recipient:='';
               end;
             'dk-fik':
               begin
@@ -23360,7 +23357,7 @@ end;
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Fields:array[0..21] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN','swissIBAN','promptpayTarget','paynowProxy','vietqrAccount','fpsProxy','spaydIBAN','zbpAccount','mnbIBAN','ipsAccount','fikCreditor');
+  Fields:array[0..24] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN','swissIBAN','promptpayTarget','paynowProxy','vietqrAccount','fpsProxy','spaydIBAN','zbpAccount','mnbIBAN','ipsAccount','fikCreditor','bitcoinAddress','ethereumAddress','litecoinAddress');
 var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC,City,NIP:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
@@ -23385,6 +23382,8 @@ begin
     else if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
     else if ShopKinds[I]='fi-bank' then begin ValueKey:='iban'; Toggle:='fiBank'; end
     else if ShopKinds[I]='link' then ValueKey:='url'
+    else if (ShopKinds[I]='bitcoin') or (ShopKinds[I]='ethereum') or (ShopKinds[I]='litecoin') then
+      begin ValueKey:='address'; Toggle:=ShopKinds[I]; end
     else if ShopKinds[I]='dk-fik' then begin ValueKey:='creditor'; Toggle:='dk-fik'; end
     else if ShopKinds[I]='mnb' then begin ValueKey:='iban'; Toggle:='mnb'; end
     else if ShopKinds[I]='ips' then begin ValueKey:='account'; Toggle:='ips'; end
@@ -23466,6 +23465,9 @@ begin
       else if ValueKey='url' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-method-link','Payment link'))+
           '<input type="text" name="paymentLink" maxlength="2000" value="'+HtmlAttr(Details)+'"></label></p>'
+      else if ValueKey='address' then
+        Body:=Body+'<p><label>'+E(Words.Text('billing-field-crypto-address','Wallet address'))+
+          '<input type="text" name="'+Field+'" dir="ltr" maxlength="91" value="'+HtmlAttr(Details)+'"></label></p>'
       else if ValueKey='creditor' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-creditor','Creditor number'))+
           '<input type="text" name="fikCreditor" dir="ltr" maxlength="8" pattern="[0-9]{8}" value="'+HtmlAttr(Details)+'"></label></p>'
@@ -23540,6 +23542,7 @@ begin
       Details:=ShopSwishNumber(Details);
       if Details='' then Exit;
     end;
+    if (ValueKey='address') and (Details<>'') and not ValidShopWallet(Toggle,Details) then Exit;
     if (ValueKey='creditor') and (Details<>'') and (DanishLine(Details,'',1)='') then Exit;
     if (ValueKey='user') and (Details<>'') and not ValidShopPayPal(Details) then Exit;
     if (ValueKey='url') and (Details<>'') and not ValidShopPaymentLink(Details) then Exit;
@@ -23597,12 +23600,12 @@ begin
   Result:=Methods.Count<=20;
 end;
 
-procedure ShopOnlinePayments(Words:TWLTranslator; Methods:TJSONArray; const Id,Reference:string; var Order:TShopSubmission);
+procedure ShopOnlinePayments(Words:TWLTranslator; Methods:TJSONArray; const Id,Reference,Issuer:string; var Order:TShopSubmission);
 var Entry,Method:TJSONObject; Kind,Link,Caption,User,Image:string; I:Integer;
 begin
   if Length(Order.Currency)<>3 then Exit;
   for I:=1 to 3 do if not (Order.Currency[I] in ['A'..'Z']) then Exit;
-  for Kind in ['link','paypal','upi'] do
+  for Kind in ['link','paypal','upi','bitcoin','ethereum','litecoin'] do
     for I:=0 to Methods.Count-1 do
     begin
       if not (Methods.Items[I] is TJSONObject) then Continue;
@@ -23610,7 +23613,13 @@ begin
       if not Entry.Get('enabled',True) then Continue;
       Method:=Entry.Get('method',TJSONObject(nil));
       if (Method=nil) or (Method.Get('type','')<>Kind) then Continue;
-      if Kind='upi' then
+      if (Kind='bitcoin') or (Kind='ethereum') or (Kind='litecoin') then
+      begin
+        Link:=WalletURI(Kind,Method.Get('address',''),Order.Currency,Order.Amount,Issuer,Id);
+        if Link='' then Break;
+        Caption:=Words.Text('billing-method-'+Kind,Kind);
+      end
+      else if Kind='upi' then
       begin
         User:=Method.Get('vpa','');
         Caption:=Method.Get('name','');
@@ -23672,7 +23681,7 @@ begin
     Result:=True;
     Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
     if Methods=nil then Exit;
-    ShopOnlinePayments(Words,Methods,Id,Reference,Order);
+    ShopOnlinePayments(Words,Methods,Id,Reference,Settings.Get('billingIssuerName',''),Order);
     if Order.Currency='DKK' then
       for I:=0 to Methods.Count-1 do
       begin

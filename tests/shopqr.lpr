@@ -54,5 +54,8 @@ begin
   if DanishLine('01234567','RF242026000422',42)<>'+71<002420260004229+01234567<' then Halt(35);
   if DanishLine('01234567','9912345678901234',42)<>'+71<123456789012347+01234567<' then Halt(36);
   if DanishLine('123','',42)<>'' then Halt(37);
+  if WalletURI('ethereum','0xabababababababababababababababababababab','ETH','0.00000001','','')<>'ethereum:0xabababababababababababababababababababab?value=10000000000' then Halt(38);
+  if WalletURI('ethereum','0xabababababababababababababababababababab','EUR','12.00','','')<>'ethereum:0xabababababababababababababababababababab' then Halt(39);
+  if ValidShopWallet('bitcoin','bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=1') then Halt(40);
   Writeln(TransferQR('BCD'#10'002'#10'1'#10'SCT'#10'COBADEFF'#10'Test Shop'#10'DE89370400440532013000'#10'EUR12.50'#10#10'RF242026000422'));
 end.

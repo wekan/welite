@@ -1,6 +1,9 @@
 unit wlshopqr;
 {$mode objfpc}{$H+}
 interface
+function ShopURIComponent(const Value:string):string;
+function ValidShopWallet(const Kind,Address:string):Boolean;
+function WalletURI(const Kind,Address,Currency,Amount,Issuer,Id:string):string;
 function DanishLine(const Creditor,Reference:string; Number:Int64):string;
 function MNBPayload(const IBAN,BIC,Holder,Amount,Due,Id:string):string;
 function IPSAccount(const Raw:string):string;
@@ -22,6 +25,79 @@ function FinnishCode(const IBAN,Amount,Reference,Kind:string):string;
 function FinnishImage(const Digits:string):string;
 implementation
 uses UnicodeData,Math,SysUtils,Classes,fpqrcodegen,fpimage,fpwritepng,base64;
+
+function ShopURIComponent(const Value:string):string;
+var Ch:Char;
+begin
+  Result:='';
+  for Ch in Value do
+    if Ch in ['a'..'z','A'..'Z','0'..'9','-','_','.','!','~','*',#39,'(',')'] then Result:=Result+Ch
+    else Result:=Result+'%'+IntToHex(Ord(Ch),2);
+end;
+
+function ValidShopWallet(const Kind,Address:string):Boolean;
+var I,N,Prefix:Integer;
+begin
+  Result:=False;
+  N:=Length(Address);
+  if N=0 then Exit;
+  if Kind='ethereum' then
+  begin
+    if (N<>42) or (Copy(Address,1,2)<>'0x') then Exit;
+    for I:=3 to N do if not (Address[I] in ['0'..'9','a'..'f','A'..'F']) then Exit;
+  end
+  else
+  begin
+    Prefix:=0;
+    if Kind='bitcoin' then
+    begin
+      if Copy(Address,1,3)='bc1' then Prefix:=3
+      else if (N<26) or (N>35) or not (Address[1] in ['1','3']) then Exit;
+    end
+    else if Kind='litecoin' then
+    begin
+      if Copy(Address,1,4)='ltc1' then Prefix:=4
+      else if (N<27) or (N>34) or not (Address[1] in ['L','M','3']) then Exit;
+    end
+    else Exit;
+    if Prefix>0 then
+    begin
+      if (N-Prefix<11) or (N-Prefix>87) then Exit;
+      for I:=Prefix+1 to N do
+        if not (Address[I] in ['a','c'..'h','j'..'n','p'..'z','0','2'..'9']) then Exit;
+    end
+    else
+      for I:=2 to N do
+        if not (Address[I] in ['a'..'k','m'..'z','A'..'H','J'..'N','P'..'Z','1'..'9']) then Exit;
+  end;
+  Result:=True;
+end;
+
+function WalletURI(const Kind,Address,Currency,Amount,Issuer,Id:string):string;
+var Sep,Wei:string;
+begin
+  Result:='';
+  if not ValidShopWallet(Kind,Address) then Exit;
+  Result:=Kind+':'+Address;
+  if Kind='ethereum' then
+  begin
+    if Currency='ETH' then
+    begin
+      // Convert eight decimal places to wei without overflowing Int64.
+      Wei:=StringReplace(Amount,'.','',[])+'0000000000';
+      while (Length(Wei)>1) and (Wei[1]='0') do Delete(Wei,1,1);
+      Result:=Result+'?value='+Wei;
+    end;
+    Exit;
+  end;
+  Sep:='?';
+  if ((Kind='bitcoin') and (Currency='BTC')) or ((Kind='litecoin') and (Currency='LTC')) then
+  begin Result:=Result+Sep+'amount='+Amount; Sep:='&'; end;
+  if (Kind='bitcoin') and (Issuer<>'') then
+  begin Result:=Result+Sep+'label='+ShopURIComponent(Issuer); Sep:='&'; end;
+  if Id<>'' then Result:=Result+Sep+'message='+ShopURIComponent(Id);
+end;
+
 
 function AsciiText(const S:string; Limit:Integer):string;
 var Wide:UnicodeString; K:Integer;
