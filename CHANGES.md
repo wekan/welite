@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Verified that board duplication rejects invalid section selections, omits lists and cards when their containers are excluded, and handles rules and webhooks independently. [Change](https://github.com/wekan/welite/commit/b41651b01d58518f7278855cdc41d5de15e7dabf). [Shared tests](https://github.com/wekan/weddy/commit/01afb7cfccf0a8291c08720ae81c1ef29df5ba08).
+
 - Board copies with attachments give cards independent files and remap covers. Excluding attachments clears covers. [Change](https://github.com/wekan/welite/commit/d695a14e5c1875b9796435ff446dd2d27d35ca18). [Shared tests](https://github.com/wekan/weddy/commit/29fa9da0dc85af79a35ad77167b44c54c73e4ee0).
 
 - REST and HTML4 downloads read legacy Meteor-Files originals. Cross-board card copies retain independent files. [Change](https://github.com/wekan/welite/commit/6dec8a05bfa141847dc1bc16787e7bda67cbde52). [Shared tests](https://github.com/wekan/weddy/commit/2ff2cbca82431f56f3bc26ae87927d558b9ed9ae).
