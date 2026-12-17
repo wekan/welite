@@ -24207,6 +24207,15 @@ begin
   if (Values.Get('field', '') = 'color') and MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane']) then
   begin
     Document := Row.Find('previousContent');
+    Reason := Values.Get('value', '');
+    if Reason <> '' then
+    begin
+      if ((Document = nil) or (Document is TJSONNull)) and (Row.Get('changeType', '') = 'added') then
+        Exit(#$E2#$80#$94' '#$E2#$86#$92' ' + Words.Text('color-' + Reason, Reason));
+      if ((Row.Find('newContent') = nil) or (Row.Find('newContent') is TJSONNull)) and
+        (Row.Get('changeType', '') = 'removed') then
+        Exit(Words.Text('color-' + Reason, Reason) + ' '#$E2#$86#$92' '#$E2#$80#$94);
+    end;
     if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'color') then
     begin
       Value := TJSONObject(Document).Find('value');
