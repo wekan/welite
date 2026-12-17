@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop administrators can choose a private order list, guest access and terms link. Buyers can review cart totals, issuer name and terms while stock and the order destination remain available. [Change](https://github.com/wekan/welite/commit/f7c7c9bd958f65fbe3c7472c120819f795af5e76). [Shared tests](https://github.com/wekan/weddy/commit/5759bd4d086594958a7b0f8bc0c5aa2766159bbe).
+
 - Shop carts retain quantities per board and recalculate totals from visible products, current stock, VAT settings and currency precision. [Change](https://github.com/wekan/welite/commit/07e4da3754ceaf23dd373faaf47eee31b37e1af6). [Shared tests](https://github.com/wekan/weddy/commit/352f2f37794be7605701d279b96be51baf480e39).
 
 - Board administrators can now set Shop as the public default in Shop settings. Clearing it restores swimlanes for visitors. [Change](https://github.com/wekan/welite/commit/4f49c353e8644f398669bfc3bde70f2353d926dc). [Shared tests](https://github.com/wekan/weddy/commit/cef7735802d2b4ab5342e43c39e46f49d9636f3a).
