@@ -3366,5 +3366,16 @@
   "billing-field-details": "Tilmaamo",
   "billing-method-paypal": "Lacag bixin PayPal",
   "billing-method-link": "Xiriirka lacag bixinta (kaar, boorso, lacag bixin onlayn)",
-  "billing-field-paypal-user": "Magaca PayPal.me"
+  "billing-field-paypal-user": "Magaca PayPal.me",
+  "billing-field-name": "Milkiilaha akoonka",
+  "billing-field-iban": "Akoonka IBAN",
+  "billing-field-bic": "Koodhka BIC",
+  "billing-method-sepa": "Wareejin SEPA (koodhka QR)",
+  "billing-reference": "Tixraac",
+  "billing-reference-fi": "Lambarka tixraaca Finland",
+  "billing-reference-rf": "Tixraaca deyn-bixiyaha RF",
+  "billing-reference-be": "Isgaarsiinta habaysan ee Beljiyam",
+  "billing-reference-no": "Lambarka KID ee Noorweey",
+  "billing-reference-se": "Tixraaca OCR ee Iswiidhan",
+  "billing-reference-none": "Tixraac lacag bixin ma jiro"
 }

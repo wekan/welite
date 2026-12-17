@@ -3366,5 +3366,16 @@
   "billing-field-details": "Cyfarwyddiadau",
   "billing-method-paypal": "Taliad PayPal",
   "billing-method-link": "Dolen dalu (cerdyn, waled, taliad ar-lein)",
-  "billing-field-paypal-user": "Enw PayPal.me"
+  "billing-field-paypal-user": "Enw PayPal.me",
+  "billing-field-name": "Deiliad y cyfrif",
+  "billing-field-iban": "Rhif cyfrif IBAN",
+  "billing-field-bic": "Cod BIC",
+  "billing-method-sepa": "Trosglwyddiad credyd SEPA (cod QR)",
+  "billing-reference": "Cyfeirnod",
+  "billing-reference-fi": "Cyfeirnod o'r Ffindir",
+  "billing-reference-rf": "Cyfeirnod credydwr RF",
+  "billing-reference-be": "Cyfathrebiad strwythuredig Gwlad Belg",
+  "billing-reference-no": "Rhif KID Norwy",
+  "billing-reference-se": "Cyfeirnod OCR Sweden",
+  "billing-reference-none": "Dim cyfeirnod talu"
 }

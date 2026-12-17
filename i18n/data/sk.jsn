@@ -3366,5 +3366,16 @@
   "billing-field-details": "Pokyny",
   "billing-method-paypal": "Platba PayPal",
   "billing-method-link": "Platobný odkaz (karta, peňaženka, online platba)",
-  "billing-field-paypal-user": "Meno PayPal.me"
+  "billing-field-paypal-user": "Meno PayPal.me",
+  "billing-field-name": "Majiteľ účtu",
+  "billing-field-iban": "Účet IBAN",
+  "billing-field-bic": "Kód BIC",
+  "billing-method-sepa": "Prevod SEPA (QR kód)",
+  "billing-reference": "Referencia",
+  "billing-reference-fi": "Fínske referenčné číslo",
+  "billing-reference-rf": "Referencia veriteľa RF",
+  "billing-reference-be": "Belgická štruktúrovaná správa",
+  "billing-reference-no": "Nórske číslo KID",
+  "billing-reference-se": "Švédska referencia OCR",
+  "billing-reference-none": "Bez platobnej referencie"
 }

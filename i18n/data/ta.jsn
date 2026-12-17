@@ -3366,5 +3366,16 @@
   "billing-field-details": "அறிவுறுத்தல்கள்",
   "billing-method-paypal": "PayPal கட்டணம்",
   "billing-method-link": "கட்டண இணைப்பு (அட்டை, பணப்பை, இணையக் கட்டணம்)",
-  "billing-field-paypal-user": "PayPal.me பெயர்"
+  "billing-field-paypal-user": "PayPal.me பெயர்",
+  "billing-field-name": "கணக்கு உரிமையாளர்",
+  "billing-field-iban": "கணக்கு எண் (IBAN)",
+  "billing-field-bic": "BIC குறியீடு",
+  "billing-method-sepa": "SEPA வரவுப் பரிமாற்றம் (QR குறியீடு)",
+  "billing-reference": "குறிப்பு எண்",
+  "billing-reference-fi": "பின்லாந்து குறிப்பு எண்",
+  "billing-reference-rf": "RF கடன்தாரர் குறிப்பு",
+  "billing-reference-be": "பெல்ஜிய கட்டமைக்கப்பட்ட தகவல்",
+  "billing-reference-no": "நார்வே KID எண்",
+  "billing-reference-se": "சுவீடன் OCR குறிப்பு",
+  "billing-reference-none": "கட்டணக் குறிப்பு இல்லை"
 }

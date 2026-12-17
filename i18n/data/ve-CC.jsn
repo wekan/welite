@@ -3366,5 +3366,16 @@
   "billing-field-details": "Istrusion",
   "billing-method-paypal": "Pagamento co PayPal",
   "billing-method-link": "Link de pagamento (carta, portafòjo, pagamento online)",
-  "billing-field-paypal-user": "Nome PayPal.me"
+  "billing-field-paypal-user": "Nome PayPal.me",
+  "billing-field-name": "Titołare del conto",
+  "billing-field-iban": "Nùmaro de conto (IBAN)",
+  "billing-field-bic": "Còdeze BIC",
+  "billing-method-sepa": "Bonìfego SEPA (còdeze QR)",
+  "billing-reference": "Riferimento",
+  "billing-reference-fi": "Nùmaro de riferimento fiłandeze",
+  "billing-reference-rf": "Riferimento creditor RF",
+  "billing-reference-be": "Comunicasion strutturà belga",
+  "billing-reference-no": "Nùmaro KID norvejexe",
+  "billing-reference-se": "Riferimento OCR svedeze",
+  "billing-reference-none": "Gnente riferimento de pagamento"
 }

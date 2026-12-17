@@ -3366,5 +3366,16 @@
   "billing-field-details": "Arahan",
   "billing-method-paypal": "PayPal (pembayaran dalam talian)",
   "billing-method-link": "Pautan pembayaran (kad, dompet, pembayaran dalam talian)",
-  "billing-field-paypal-user": "Nama PayPal.me"
+  "billing-field-paypal-user": "Nama PayPal.me",
+  "billing-field-name": "Pemegang akaun",
+  "billing-field-iban": "Nombor akaun IBAN",
+  "billing-field-bic": "Kod BIC",
+  "billing-method-sepa": "Pindahan kredit SEPA (kod QR)",
+  "billing-reference": "Rujukan",
+  "billing-reference-fi": "Nombor rujukan Finland",
+  "billing-reference-rf": "Rujukan pemiutang RF",
+  "billing-reference-be": "Komunikasi berstruktur Belgium",
+  "billing-reference-no": "Nombor KID Norway",
+  "billing-reference-se": "Rujukan OCR Sweden",
+  "billing-reference-none": "Tiada rujukan pembayaran"
 }

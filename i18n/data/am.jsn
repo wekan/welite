@@ -3366,5 +3366,16 @@
   "billing-field-details": "መመሪያዎች",
   "billing-method-paypal": "ፔይፓል",
   "billing-method-link": "የክፍያ አገናኝ (ካርድ፣ ዋሌት፣ የመስመር ላይ ክፍያ)",
-  "billing-field-paypal-user": "የPayPal.me ስም"
+  "billing-field-paypal-user": "የPayPal.me ስም",
+  "billing-field-name": "የሂሳብ ባለቤት",
+  "billing-field-iban": "IBAN ሂሳብ",
+  "billing-field-bic": "BIC ኮድ",
+  "billing-method-sepa": "የSEPA ክሬዲት ዝውውር (QR ኮድ)",
+  "billing-reference": "ማጣቀሻ",
+  "billing-reference-fi": "የፊንላንድ ማጣቀሻ ቁጥር",
+  "billing-reference-rf": "የRF አበዳሪ ማጣቀሻ",
+  "billing-reference-be": "የቤልጂየም የተዋቀረ መልእክት",
+  "billing-reference-no": "የኖርዌይ KID ቁጥር",
+  "billing-reference-se": "የስዊድን OCR ማጣቀሻ",
+  "billing-reference-none": "የክፍያ ማጣቀሻ የለም"
 }

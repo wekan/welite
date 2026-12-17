@@ -3366,5 +3366,16 @@
   "billing-field-details": "निर्देश",
   "billing-method-paypal": "पेपाल",
   "billing-method-link": "भुगतान लिंक (कार्ड, वॉलेट, ऑनलाइन भुगतान)",
-  "billing-field-paypal-user": "PayPal.me नाम"
+  "billing-field-paypal-user": "PayPal.me नाम",
+  "billing-field-name": "खाताधारक",
+  "billing-field-iban": "IBAN खाता संख्या",
+  "billing-field-bic": "BIC कोड",
+  "billing-method-sepa": "SEPA क्रेडिट हस्तांतरण (QR कोड)",
+  "billing-reference": "संदर्भ",
+  "billing-reference-fi": "फिनिश संदर्भ संख्या",
+  "billing-reference-rf": "RF लेनदार संदर्भ",
+  "billing-reference-be": "बेल्जियन संरचित संचार",
+  "billing-reference-no": "नॉर्वेजियन KID संख्या",
+  "billing-reference-se": "स्वीडिश OCR संदर्भ",
+  "billing-reference-none": "कोनो भुगतान संदर्भ नहि"
 }

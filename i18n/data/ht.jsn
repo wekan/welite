@@ -3366,5 +3366,16 @@
   "billing-field-details": "Enstriksyon",
   "billing-method-paypal": "Peman PayPal",
   "billing-method-link": "Lyen pèman (kat, bous, pèman sou entènèt)",
-  "billing-field-paypal-user": "Non PayPal.me"
+  "billing-field-paypal-user": "Non PayPal.me",
+  "billing-field-name": "Mèt kont lan",
+  "billing-field-iban": "Nimewo kont IBAN",
+  "billing-field-bic": "Kòd BIC",
+  "billing-method-sepa": "Transfè kredi SEPA (kòd QR)",
+  "billing-reference": "Referans",
+  "billing-reference-fi": "Nimewo referans Fenlandè",
+  "billing-reference-rf": "Referans kreyansye RF",
+  "billing-reference-be": "Kominikasyon estriktire Bèlj",
+  "billing-reference-no": "Nimewo KID Nòvejyen",
+  "billing-reference-se": "Referans OCR Swedwa",
+  "billing-reference-none": "Pa gen referans pèman"
 }

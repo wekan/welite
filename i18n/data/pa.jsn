@@ -3366,5 +3366,16 @@
   "billing-field-details": "ਹਦਾਇਤਾਂ",
   "billing-method-paypal": "ਪੇਪਾਲ",
   "billing-method-link": "ਭੁਗਤਾਨ ਲਿੰਕ (ਕਾਰਡ, ਵਾਲੇਟ, ਔਨਲਾਈਨ ਭੁਗਤਾਨ)",
-  "billing-field-paypal-user": "PayPal.me ਨਾਮ"
+  "billing-field-paypal-user": "PayPal.me ਨਾਮ",
+  "billing-field-name": "ਖਾਤਾਧਾਰਕ",
+  "billing-field-iban": "IBAN ਖਾਤਾ ਨੰਬਰ",
+  "billing-field-bic": "BIC ਕੋਡ",
+  "billing-method-sepa": "SEPA ਕ੍ਰੈਡਿਟ ਟ੍ਰਾਂਸਫਰ (QR ਕੋਡ)",
+  "billing-reference": "ਹਵਾਲਾ",
+  "billing-reference-fi": "ਫਿਨਿਸ਼ ਹਵਾਲਾ ਨੰਬਰ",
+  "billing-reference-rf": "RF ਲੈਣਦਾਰ ਹਵਾਲਾ",
+  "billing-reference-be": "ਬੈਲਜੀਅਨ ਢਾਂਚਾਗਤ ਸੁਨੇਹਾ",
+  "billing-reference-no": "ਨਾਰਵੇਈ KID ਨੰਬਰ",
+  "billing-reference-se": "ਸਵੀਡਿਸ਼ OCR ਹਵਾਲਾ",
+  "billing-reference-none": "ਕੋਈ ਭੁਗਤਾਨ ਹਵਾਲਾ ਨਹੀਂ"
 }

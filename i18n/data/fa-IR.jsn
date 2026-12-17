@@ -3366,5 +3366,16 @@
   "billing-field-details": "دستورالعمل‌ها",
   "billing-method-paypal": "پرداخت با PayPal",
   "billing-method-link": "پیوند پرداخت (کارت، کیف پول، پرداخت آنلاین)",
-  "billing-field-paypal-user": "نام PayPal.me"
+  "billing-field-paypal-user": "نام PayPal.me",
+  "billing-field-name": "صاحب حساب",
+  "billing-field-iban": "شماره IBAN",
+  "billing-field-bic": "کد BIC",
+  "billing-method-sepa": "انتقال اعتباری SEPA (کد QR)",
+  "billing-reference": "مرجع",
+  "billing-reference-fi": "شماره مرجع فنلاندی",
+  "billing-reference-rf": "مرجع بستانکار RF",
+  "billing-reference-be": "ارتباط ساختاریافته بلژیکی",
+  "billing-reference-no": "شماره KID نروژی",
+  "billing-reference-se": "مرجع OCR سوئدی",
+  "billing-reference-none": "بدون شناسه پرداخت"
 }

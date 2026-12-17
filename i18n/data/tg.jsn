@@ -3366,5 +3366,16 @@
   "billing-field-details": "Дастурҳо",
   "billing-method-paypal": "Пардохт бо PayPal",
   "billing-method-link": "Пайванди пардохт (корт, ҳамён, пардохти онлайн)",
-  "billing-field-paypal-user": "Номи PayPal.me"
+  "billing-field-paypal-user": "Номи PayPal.me",
+  "billing-field-name": "Соҳиби суратҳисоб",
+  "billing-field-iban": "Рақами суратҳисоб (IBAN)",
+  "billing-field-bic": "Рамзи BIC",
+  "billing-method-sepa": "Интиқоли SEPA (рамзи QR)",
+  "billing-reference": "Истинод",
+  "billing-reference-fi": "Рақами истиноди Финляндия",
+  "billing-reference-rf": "Истиноди кредитори RF",
+  "billing-reference-be": "Паёми сохтории Белгия",
+  "billing-reference-no": "Рақами KID-и Норвегия",
+  "billing-reference-se": "Истиноди OCR-и Шветсия",
+  "billing-reference-none": "Бе истиноди пардохт"
 }

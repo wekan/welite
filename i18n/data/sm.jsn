@@ -3366,5 +3366,16 @@
   "billing-field-details": "Faatonuga",
   "billing-method-paypal": "Totogi PayPal",
   "billing-method-link": "Sootaga totogi (kata, atotupe, totogi i luga o le initaneti)",
-  "billing-field-paypal-user": "Igoa PayPal.me"
+  "billing-field-paypal-user": "Igoa PayPal.me",
+  "billing-field-name": "Pule o le teugatupe",
+  "billing-field-iban": "Teugatupe IBAN",
+  "billing-field-bic": "Numera BIC",
+  "billing-method-sepa": "Fesiitaiga SEPA (koti QR)",
+  "billing-reference": "Faasino",
+  "billing-reference-fi": "Numera faasino a Finelani",
+  "billing-reference-rf": "Faasino a le aitalafu RF",
+  "billing-reference-be": "Fesootaiga faatulagaina a Peleseuma",
+  "billing-reference-no": "Numera KID a Nouei",
+  "billing-reference-se": "Faasino OCR a Suetena",
+  "billing-reference-none": "Leai se faasino totogi"
 }

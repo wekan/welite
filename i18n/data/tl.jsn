@@ -3366,5 +3366,16 @@
   "billing-field-details": "Mga tagubilin",
   "billing-method-paypal": "Bayad sa PayPal",
   "billing-method-link": "Link ng pagbabayad (kard, wallet, bayad online)",
-  "billing-field-paypal-user": "Pangalan sa PayPal.me"
+  "billing-field-paypal-user": "Pangalan sa PayPal.me",
+  "billing-field-name": "May-ari ng account",
+  "billing-field-iban": "Numero ng account (IBAN)",
+  "billing-field-bic": "Kodigo ng BIC",
+  "billing-method-sepa": "Paglilipat ng SEPA (QR code)",
+  "billing-reference": "Sanggunian",
+  "billing-reference-fi": "Numero ng sanggunian ng Finland",
+  "billing-reference-rf": "Sanggunian ng nagpapautang na RF",
+  "billing-reference-be": "Nakabalangkas na komunikasyon ng Belgium",
+  "billing-reference-no": "Numero ng KID ng Norway",
+  "billing-reference-se": "Sanggunian ng OCR ng Sweden",
+  "billing-reference-none": "Walang sanggunian ng bayad"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Күрһәтмәләр",
   "billing-method-paypal": "PayPal (онлайн)",
   "billing-method-link": "Түләү URL-ы (карта, янсыҡ, онлайн түләү)",
-  "billing-field-paypal-user": "PayPal.me исеме"
+  "billing-field-paypal-user": "PayPal.me исеме",
+  "billing-field-name": "Иҫәп хужаһы",
+  "billing-field-iban": "IBAN иҫәбе",
+  "billing-field-bic": "BIC коды",
+  "billing-method-sepa": "SEPA кредит күсереме (QR-код)",
+  "billing-reference": "Һылтанма",
+  "billing-reference-fi": "Финляндия һылтанма номеры",
+  "billing-reference-rf": "RF кредитор һылтанмаһы",
+  "billing-reference-be": "Бельгия структуралы хәбәре",
+  "billing-reference-no": "Норвегия KID номеры",
+  "billing-reference-se": "Швеция OCR һылтанмаһы",
+  "billing-reference-none": "Түләү һылтанмаһы юҡ"
 }

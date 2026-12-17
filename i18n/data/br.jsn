@@ -3366,5 +3366,16 @@
   "billing-field-details": "Kemennadurioù",
   "billing-method-paypal": "PayPal (enlinenn)",
   "billing-method-link": "Liamm paeañ (kartenn, yalc'h, paeañ enlinenn)",
-  "billing-field-paypal-user": "Anv PayPal.me"
+  "billing-field-paypal-user": "Anv PayPal.me",
+  "billing-field-name": "Perc'henn ar gont",
+  "billing-field-iban": "Kont IBAN",
+  "billing-field-bic": "Kod BIC",
+  "billing-method-sepa": "Treuzkas kred SEPA (kod QR)",
+  "billing-reference": "Daveenn",
+  "billing-reference-fi": "Niverenn daveenn finlandat",
+  "billing-reference-rf": "Daveenn kreder RF",
+  "billing-reference-be": "Kemenadenn frammet Belgia",
+  "billing-reference-no": "Niverenn KID Norvegia",
+  "billing-reference-se": "Daveenn OCR Sveden",
+  "billing-reference-none": "Daveenn baeañ ebet"
 }

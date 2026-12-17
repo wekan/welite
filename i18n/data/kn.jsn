@@ -3366,5 +3366,16 @@
   "billing-field-details": "ಸೂಚನೆಗಳು",
   "billing-method-paypal": "ಪೇಪಾಲ್",
   "billing-method-link": "ಪಾವತಿ ಲಿಂಕ್ (ಕಾರ್ಡ್, ವಾಲೆಟ್, ಆನ್‌ಲೈನ್ ಪಾವತಿ)",
-  "billing-field-paypal-user": "PayPal.me ಹೆಸರು"
+  "billing-field-paypal-user": "PayPal.me ಹೆಸರು",
+  "billing-field-name": "ಖಾತೆದಾರ",
+  "billing-field-iban": "IBAN ಖಾತೆ ಸಂಖ್ಯೆ",
+  "billing-field-bic": "BIC ಕೋಡ್",
+  "billing-method-sepa": "SEPA ಕ್ರೆಡಿಟ್ ವರ್ಗಾವಣೆ (QR ಕೋಡ್)",
+  "billing-reference": "ಉಲ್ಲೇಖ",
+  "billing-reference-fi": "ಫಿನ್ನಿಶ್ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ",
+  "billing-reference-rf": "RF ಸಾಲದಾತ ಉಲ್ಲೇಖ",
+  "billing-reference-be": "ಬೆಲ್ಜಿಯನ್ ರಚನಾತ್ಮಕ ಸಂವಹನ",
+  "billing-reference-no": "ನಾರ್ವೇಜಿಯನ್ KID ಸಂಖ್ಯೆ",
+  "billing-reference-se": "ಸ್ವೀಡಿಷ್ OCR ಉಲ್ಲೇಖ",
+  "billing-reference-none": "ಪಾವತಿ ಉಲ್ಲೇಖ ಇಲ್ಲ"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Saraghyn",
   "billing-method-paypal": "Eeckey PayPal",
   "billing-method-link": "Kiangley eeckee (kaart, sporran, eeckey er-linney)",
-  "billing-field-paypal-user": "Ennym PayPal.me"
+  "billing-field-paypal-user": "Ennym PayPal.me",
+  "billing-field-name": "Fer y choontey",
+  "billing-field-iban": "Earroo IBAN",
+  "billing-field-bic": "Cod BIC",
+  "billing-method-sepa": "Aistyrey SEPA (cod QR)",
+  "billing-reference": "Imraa",
+  "billing-reference-fi": "Earroo imraa Finnlynnagh",
+  "billing-reference-rf": "Imraa creditor RF",
+  "billing-reference-be": "Co-loayrtys reaghit Velgagh",
+  "billing-reference-no": "Earroo KID Norlynnagh",
+  "billing-reference-se": "Imraa OCR Sooaynagh",
+  "billing-reference-none": "Gyn imraa eeckee"
 }

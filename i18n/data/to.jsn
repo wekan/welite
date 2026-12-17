@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ngaahi fakahinohino",
   "billing-method-paypal": "Totongi ʻaki ʻa e PayPal",
   "billing-method-link": "Fehokotaki totongi (kaati, kato paʻanga, totongi ʻi he ʻinitaneti)",
-  "billing-field-paypal-user": "Hingoa PayPal.me"
+  "billing-field-paypal-user": "Hingoa PayPal.me",
+  "billing-field-name": "Tokotaha ʻoku ʻaʻana e ʻakauni",
+  "billing-field-iban": "Fika ʻakauni (IBAN)",
+  "billing-field-bic": "Kouti BIC",
+  "billing-method-sepa": "Fetuku paʻanga SEPA (kouti QR)",
+  "billing-reference": "Fika fakafekauʻaki",
+  "billing-reference-fi": "Fika fakafekauʻaki ʻo Finilani",
+  "billing-reference-rf": "Fika fakafekauʻaki ʻo e tokotaha nō RF",
+  "billing-reference-be": "Fetuʻutaki fokotuʻutuʻu ʻo Pelesiume",
+  "billing-reference-no": "Fika KID ʻo Noauē",
+  "billing-reference-se": "Fika fakafekauʻaki OCR ʻo Suēteni",
+  "billing-reference-none": "ʻIkai ha fika fakafekauʻaki totongi"
 }

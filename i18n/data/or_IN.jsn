@@ -3366,5 +3366,16 @@
   "billing-field-details": "ନିର୍ଦ୍ଦେଶାବଳୀ",
   "billing-method-paypal": "ପେପାଲ",
   "billing-method-link": "ଦେୟ ଲିଙ୍କ (କାର୍ଡ, ୱାଲେଟ, ଅନଲାଇନ ଦେୟ)",
-  "billing-field-paypal-user": "PayPal.me ନାମ"
+  "billing-field-paypal-user": "PayPal.me ନାମ",
+  "billing-field-name": "ଖାତାଧାରୀ",
+  "billing-field-iban": "IBAN ଖାତା ସଂଖ୍ୟା",
+  "billing-field-bic": "BIC କୋଡ",
+  "billing-method-sepa": "SEPA କ୍ରେଡିଟ ସ୍ଥାନାନ୍ତର (QR କୋଡ)",
+  "billing-reference": "ସନ୍ଦର୍ଭ",
+  "billing-reference-fi": "ଫିନିସ ସନ୍ଦର୍ଭ ସଂଖ୍ୟା",
+  "billing-reference-rf": "RF ଋଣଦାତା ସନ୍ଦର୍ଭ",
+  "billing-reference-be": "ବେଲଜିଆନ ସଂରଚିତ ସଂଚାର",
+  "billing-reference-no": "ନରୱେଜିଆନ KID ସଂଖ୍ୟା",
+  "billing-reference-se": "ସ୍ୱିଡିସ OCR ସନ୍ଦର୍ଭ",
+  "billing-reference-none": "କୌଣସି ଦେୟ ସନ୍ଦର୍ଭ ନାହିଁ"
 }

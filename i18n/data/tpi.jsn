@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ol tok bilong mekim",
   "billing-method-paypal": "Pei long PayPal",
   "billing-method-link": "Link bilong pei (kat, wolet, pei long intanet)",
-  "billing-field-paypal-user": "Nem bilong PayPal.me"
+  "billing-field-paypal-user": "Nem bilong PayPal.me",
+  "billing-field-name": "Papa bilong akaun",
+  "billing-field-iban": "Namba bilong akaun (IBAN)",
+  "billing-field-bic": "Kod bilong BIC",
+  "billing-method-sepa": "Salim mani long SEPA (QR kod)",
+  "billing-reference": "Mak bilong painim",
+  "billing-reference-fi": "Mak namba bilong Finlan",
+  "billing-reference-rf": "Mak bilong man i givim dinau RF",
+  "billing-reference-be": "Strakja toksave bilong Beljium",
+  "billing-reference-no": "KID namba bilong Noewe",
+  "billing-reference-se": "OCR mak bilong Swiden",
+  "billing-reference-none": "I no gat mak bilong pei"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Instrukcyje",
   "billing-method-paypal": "Płatność PayPal",
   "billing-method-link": "Link do płatności (karta, portfel, płatność online)",
-  "billing-field-paypal-user": "Miano PayPal.me"
+  "billing-field-paypal-user": "Miano PayPal.me",
+  "billing-field-name": "Posiadacz kōnta",
+  "billing-field-iban": "Numer kōnta (IBAN)",
+  "billing-field-bic": "Kod BIC",
+  "billing-method-sepa": "Przelew SEPA (kod QR)",
+  "billing-reference": "Ôdniesiyni",
+  "billing-reference-fi": "Fiński numer referencyjny",
+  "billing-reference-rf": "Referyncyjo wierzyciela RF",
+  "billing-reference-be": "Belgijsko strukturalno kōmunikacyjo",
+  "billing-reference-no": "Norweski numer KID",
+  "billing-reference-se": "Szwedzko referyncyjo OCR",
+  "billing-reference-none": "Bez tytułu płatności"
 }

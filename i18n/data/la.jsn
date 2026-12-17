@@ -3366,5 +3366,16 @@
   "billing-field-details": "Praecepta",
   "billing-method-paypal": "PayPal (solutio interretialis)",
   "billing-method-link": "Nexus solutionis (charta, crumena, solutio interretialis)",
-  "billing-field-paypal-user": "Nomen PayPal.me"
+  "billing-field-paypal-user": "Nomen PayPal.me",
+  "billing-field-name": "Possessor rationis",
+  "billing-field-iban": "Numerus IBAN",
+  "billing-field-bic": "Codex BIC",
+  "billing-method-sepa": "Translatio SEPA (codex QR)",
+  "billing-reference": "Referentia",
+  "billing-reference-fi": "Numerus referentiae Finnicus",
+  "billing-reference-rf": "Referentia creditoris RF",
+  "billing-reference-be": "Communicatio structa Belgica",
+  "billing-reference-no": "Numerus KID Norvegicus",
+  "billing-reference-se": "Referentia OCR Suecica",
+  "billing-reference-none": "Nulla referentia solutionis"
 }

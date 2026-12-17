@@ -3366,5 +3366,16 @@
   "billing-field-details": "لارښوونې",
   "billing-method-paypal": "پې پال",
   "billing-method-link": "د تادیې لینک (کارت، بټوه، آنلاین تادیه)",
-  "billing-field-paypal-user": "د PayPal.me نوم"
+  "billing-field-paypal-user": "د PayPal.me نوم",
+  "billing-field-name": "د حساب خاوند",
+  "billing-field-iban": "د IBAN حساب شمېره",
+  "billing-field-bic": "د BIC کوډ",
+  "billing-method-sepa": "د SEPA کرېډیټ لېږد (QR کوډ)",
+  "billing-reference": "حواله",
+  "billing-reference-fi": "د فنلنډ د حوالې شمېره",
+  "billing-reference-rf": "د RF پور ورکوونکي حواله",
+  "billing-reference-be": "د بلجیم جوړښت لرونکی پیغام",
+  "billing-reference-no": "د ناروې KID شمېره",
+  "billing-reference-se": "د سویډن OCR حواله",
+  "billing-reference-none": "د تادیې حواله نشته"
 }

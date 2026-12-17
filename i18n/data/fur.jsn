@@ -3366,5 +3366,16 @@
   "billing-field-details": "Istruzions",
   "billing-method-paypal": "Paiament PayPal",
   "billing-method-link": "Leam di paiament (cjarte, portafoi, paiament in linie)",
-  "billing-field-paypal-user": "Non PayPal.me"
+  "billing-field-paypal-user": "Non PayPal.me",
+  "billing-field-name": "Titolâr dal cont",
+  "billing-field-iban": "Cont IBAN",
+  "billing-field-bic": "Codiç BIC",
+  "billing-method-sepa": "Bonific SEPA (codiç QR)",
+  "billing-reference": "Riferiment",
+  "billing-reference-fi": "Numar di riferiment finlandês",
+  "billing-reference-rf": "Riferiment creditôr RF",
+  "billing-reference-be": "Comunicazion struturade belghe",
+  "billing-reference-no": "Numar KID norvegjês",
+  "billing-reference-se": "Riferiment OCR svedês",
+  "billing-reference-none": "Nissun riferiment di paiament"
 }

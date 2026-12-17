@@ -3366,5 +3366,16 @@
   "billing-field-details": "ལམ་སྟོན།",
   "billing-method-paypal": "PayPal དངུལ་སྤྲོད།",
   "billing-method-link": "དངུལ་སྤྲོད་འབྲེལ་ལམ་ (ཤོག་བྱང་། དངུལ་ཁུག ཡོངས་འབྲེལ་དངུལ་སྤྲོད།)",
-  "billing-field-paypal-user": "PayPal.me མིང་།"
+  "billing-field-paypal-user": "PayPal.me མིང་།",
+  "billing-field-name": "རྩིས་ཐོ་བདག་པོ།",
+  "billing-field-iban": "IBAN རྩིས་ཐོ་ཨང་།",
+  "billing-field-bic": "BIC ཨང་།",
+  "billing-method-sepa": "SEPA དངུལ་སྤོ་སྐྱེལ་ (QR ཨང་རྟགས)།",
+  "billing-reference": "གཞི་རྟེན།",
+  "billing-reference-fi": "ཕིན་ལེནཌ་གཞི་རྟེན་ཨང་།",
+  "billing-reference-rf": "RF བུན་བདག་གཞི་རྟེན།",
+  "billing-reference-be": "བེལ་ཇིཡམ་གྱི་ བཀོད་སྒྲིག་འཕྲིན་ཡིག།",
+  "billing-reference-no": "ནོར་ཝེ་ KID ཨང་།",
+  "billing-reference-se": "སུའི་ཌེན་ OCR གཞི་རྟེན།",
+  "billing-reference-none": "དངུལ་སྤྲོད་གཞི་རྟེན་མེད།"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "הוראות",
   "billing-method-paypal": "פייפאל",
   "billing-method-link": "קישור לתשלום (כרטיס, ארנק, תשלום מקוון)",
-  "billing-field-paypal-user": "שם ב־PayPal.me"
+  "billing-field-paypal-user": "שם ב־PayPal.me",
+  "billing-field-name": "בעל החשבון",
+  "billing-field-iban": "מספר IBAN",
+  "billing-field-bic": "קוד BIC",
+  "billing-method-sepa": "העברת אשראי SEPA (קוד QR)",
+  "billing-reference": "אסמכתה",
+  "billing-reference-fi": "מספר אסמכתה פיני",
+  "billing-reference-rf": "אסמכתת נושה RF",
+  "billing-reference-be": "הודעה מובנית בלגית",
+  "billing-reference-no": "מספר KID נורווגי",
+  "billing-reference-se": "אסמכתת OCR שוודית",
+  "billing-reference-none": "ללא אסמכתת תשלום"
 }

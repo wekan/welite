@@ -3366,5 +3366,16 @@
   "billing-field-details": "Tlanahuatiliztli",
   "billing-method-paypal": "PayPal (tlaxtlahuilli ipan red)",
   "billing-method-link": "Tlaxtlahuil-ilpitl (tarjeta, tomintlatlatiloni, tlaxtlahuilli ipan red)",
-  "billing-field-paypal-user": "Tocaitl PayPal.me"
+  "billing-field-paypal-user": "Tocaitl PayPal.me",
+  "billing-field-name": "Iaxcahuh tlapohualli",
+  "billing-field-iban": "Tlapohualli IBAN",
+  "billing-field-bic": "Tlapohualli BIC",
+  "billing-method-sepa": "Tomin mopanahuia SEPA (QR)",
+  "billing-reference": "Tlanahuatilli",
+  "billing-reference-fi": "Itlanahuatil Finlandia tlapohualli",
+  "billing-reference-rf": "Itlanahuatil tetlaneuhqui RF",
+  "billing-reference-be": "Tlanahuatilli Bélgica",
+  "billing-reference-no": "Tlapohualli KID Noruega",
+  "billing-reference-se": "Itlanahuatil OCR Suecia",
+  "billing-reference-none": "Ahmo itlanahuatil tlaxtlahuilli"
 }

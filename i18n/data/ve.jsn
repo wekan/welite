@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ndaela",
   "billing-method-paypal": "Mbadelo nga PayPal",
   "billing-method-link": "Vhukwamani ha mbadelo (khadi, tshikwama, mbadelo ya inthanethe)",
-  "billing-field-paypal-user": "Dzina ḽa PayPal.me"
+  "billing-field-paypal-user": "Dzina ḽa PayPal.me",
+  "billing-field-name": "Mune wa akhaunthu",
+  "billing-field-iban": "Nomboro ya akhaunthu (IBAN)",
+  "billing-field-bic": "Khoudu ya BIC",
+  "billing-method-sepa": "U rumela ha SEPA (khoudu ya QR)",
+  "billing-reference": "Tsumbo",
+  "billing-reference-fi": "Nomboro ya tsumbo ya Finland",
+  "billing-reference-rf": "Tsumbo ya mukolodisi ya RF",
+  "billing-reference-be": "Mulaedza wo dzudzanywaho wa Belgium",
+  "billing-reference-no": "Nomboro ya KID ya Norway",
+  "billing-reference-se": "Tsumbo ya OCR ya Sweden",
+  "billing-reference-none": "A hu na tsumbo ya mbadelo"
 }

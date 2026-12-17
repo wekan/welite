@@ -3389,5 +3389,16 @@
   "billing-field-details": "Nā kuhikuhi",
   "billing-method-paypal": "Uku PayPal",
   "billing-method-link": "Loulou uku (kāleka, ʻeke kālā, uku pūnaewele)",
-  "billing-field-paypal-user": "Inoa PayPal.me"
+  "billing-field-paypal-user": "Inoa PayPal.me",
+  "billing-field-name": "Kahu waihona",
+  "billing-field-iban": "Helu waihona IBAN",
+  "billing-field-bic": "Helu BIC",
+  "billing-method-sepa": "Hoʻoneʻe SEPA (helu QR)",
+  "billing-reference": "Kuhikuhi",
+  "billing-reference-fi": "Helu kuhikuhi Finilana",
+  "billing-reference-rf": "Kuhikuhi RF",
+  "billing-reference-be": "Kamaʻilio i hoʻonohonoho ʻia o Pelekiuma",
+  "billing-reference-no": "Helu KID o Norewai",
+  "billing-reference-se": "Kuhikuhi OCR o Suekia",
+  "billing-reference-none": "ʻAʻohe kuhikuhi uku"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Toromarika",
   "billing-method-paypal": "PayPal (fandoavana an-tserasera)",
   "billing-method-link": "Rohy fandoavana (karatra, kitapom-bola, fandoavana an-tserasera)",
-  "billing-field-paypal-user": "Anarana PayPal.me"
+  "billing-field-paypal-user": "Anarana PayPal.me",
+  "billing-field-name": "Tompon'ny kaonty",
+  "billing-field-iban": "Laharan'ny kaonty IBAN",
+  "billing-field-bic": "Kaody BIC",
+  "billing-method-sepa": "Famindrana SEPA (kaody QR)",
+  "billing-reference": "Fanondroana",
+  "billing-reference-fi": "Laharana fanondroana finlandey",
+  "billing-reference-rf": "Fanondroana mpampindram-bola RF",
+  "billing-reference-be": "Fifandraisana voarafitra belza",
+  "billing-reference-no": "Laharana KID norvezianina",
+  "billing-reference-se": "Fanondroana OCR soedoà",
+  "billing-reference-none": "Tsy misy fanondroana fandoavana"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ohjeet",
   "billing-method-paypal": "PayPal-maksu",
   "billing-method-link": "Maksulinkki (kortti, lompakko, verkkomaksu)",
-  "billing-field-paypal-user": "PayPal.me-nimi"
+  "billing-field-paypal-user": "PayPal.me-nimi",
+  "billing-field-name": "Tilin omistaja",
+  "billing-field-iban": "IBAN-tilinumero",
+  "billing-field-bic": "BIC-koodi",
+  "billing-method-sepa": "SEPA-tilisiirto (QR-koodi)",
+  "billing-reference": "Viite",
+  "billing-reference-fi": "Suomalainen viitenumero",
+  "billing-reference-rf": "RF-viite",
+  "billing-reference-be": "Belgialainen rakenteinen viite",
+  "billing-reference-no": "Norjalainen KID-numero",
+  "billing-reference-se": "Ruotsalainen OCR-viite",
+  "billing-reference-none": "Ei maksuviitettä"
 }

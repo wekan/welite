@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ohjandused",
   "billing-method-paypal": "Maks PayPalal",
   "billing-method-link": "Maksandan kosketuz (kart, kukaro, maks internetas)",
-  "billing-field-paypal-user": "PayPal.me-nimi"
+  "billing-field-paypal-user": "PayPal.me-nimi",
+  "billing-field-name": "Tilin pidai",
+  "billing-field-iban": "Tilin nomer (IBAN)",
+  "billing-field-bic": "BIC-kod",
+  "billing-method-sepa": "SEPA-siird (QR-kod)",
+  "billing-reference": "Ozutez",
+  "billing-reference-fi": "Suomen ozutezlugu",
+  "billing-reference-rf": "RF-kreditoran ozutez",
+  "billing-reference-be": "Bel'gijan strukturine tedotuz",
+  "billing-reference-no": "Norvegijan KID-nomer",
+  "billing-reference-se": "Ročinman OCR-ozutez",
+  "billing-reference-none": "Ei maksandan ozutest"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Mɔfiamewo",
   "billing-method-paypal": "PayPal fexexe",
   "billing-method-link": "Fexexe ƒe kadodo (kart, gakotoku, internet dzi fexexe)",
-  "billing-field-paypal-user": "PayPal.me ŋkɔ"
+  "billing-field-paypal-user": "PayPal.me ŋkɔ",
+  "billing-field-name": "Akɔnta tɔ",
+  "billing-field-iban": "IBAN akɔnta xexlẽdzesi",
+  "billing-field-bic": "BIC dzesi",
+  "billing-method-sepa": "SEPA gadɔdɔ (QR dzesi)",
+  "billing-reference": "Dzesi",
+  "billing-reference-fi": "Finland ƒe dzesi xexlẽdzesi",
+  "billing-reference-rf": "RF fenyila ƒe dzesi",
+  "billing-reference-be": "Belgium ƒe nya ɖoɖoɖi",
+  "billing-reference-no": "Norway ƒe KID xexlẽdzesi",
+  "billing-reference-se": "Sweden ƒe OCR dzesi",
+  "billing-reference-none": "Fexexe ƒe dzesi aɖeke meli o"
 }

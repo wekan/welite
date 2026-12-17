@@ -3366,5 +3366,16 @@
   "billing-field-details": "هدايتون",
   "billing-method-paypal": "PayPal ادائگي",
   "billing-method-link": "ادائگي جي لنڪ (ڪارڊ، واليٽ، آن لائن ادائگي)",
-  "billing-field-paypal-user": "PayPal.me نالو"
+  "billing-field-paypal-user": "PayPal.me نالو",
+  "billing-field-name": "کاتي جو مالڪ",
+  "billing-field-iban": "IBAN کاتو",
+  "billing-field-bic": "BIC ڪوڊ",
+  "billing-method-sepa": "SEPA منتقلي (QR ڪوڊ)",
+  "billing-reference": "حوالو",
+  "billing-reference-fi": "فنلينڊ جو حوالو نمبر",
+  "billing-reference-rf": "RF قرض خواه حوالو",
+  "billing-reference-be": "بيلجيم جو ترتيب ڏنل پيغام",
+  "billing-reference-no": "ناروي جو KID نمبر",
+  "billing-reference-se": "سويڊن جو OCR حوالو",
+  "billing-reference-none": "ادائگي جو ڪو حوالو ناهي"
 }

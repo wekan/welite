@@ -22683,13 +22683,45 @@ begin
   end;
 end;
 
+function ShopBankCode(const Raw:string):string;
+var C:Char;
+begin
+  Result:='';
+  for C in Raw do
+    if not (C in [#9..#13,' ']) then Result:=Result+UpCase(C);
+end;
+
+function ValidShopSEPA(const Recipient,IBAN,BIC:string):Boolean;
+var I,Remainder:Integer; C:Char;
+begin
+  Result:=False;
+  if (Recipient='') or (Length(UTF8Decode(Recipient))>70) or
+     (Length(IBAN)<14) or (Length(IBAN)>34) or not (Length(BIC) in [0,8,11]) then Exit;
+  for I:=1 to Length(BIC) do
+    if not (BIC[I] in ['A'..'Z']) and ((I<=6) or not (BIC[I] in ['0'..'9'])) then Exit;
+  if not (IBAN[1] in ['A'..'Z']) or not (IBAN[2] in ['A'..'Z']) or
+     not (IBAN[3] in ['0'..'9']) or not (IBAN[4] in ['0'..'9']) then Exit;
+  Remainder:=0;
+  for I:=1 to Length(IBAN) do
+  begin
+    C:=IBAN[1+((I+3) mod Length(IBAN))];
+    case C of
+      'A'..'Z': Remainder:=(Remainder*100+Ord(C)-Ord('A')+10) mod 97;
+      '0'..'9': Remainder:=(Remainder*10+Ord(C)-Ord('0')) mod 97;
+    else Exit; end;
+  end;
+  // Match Weddy's 331-byte payload limit with the largest amount and a 32-byte order ID.
+  Result:=(Remainder=1) and (Length('BCD'#10'002'#10'1'#10'SCT'#10+BIC+#10+Recipient+#10+
+    IBAN+#10'EUR999999999.99'#10#10#10)+32<=331);
+end;
+
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Kinds:array[0..6] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal');
-  Fields:array[0..6] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser');
-  Labels:array[0..6] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal');
-var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue:string; Enabled:Boolean;
+  Kinds:array[0..7] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa');
+  Fields:array[0..7] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN');
+  Labels:array[0..7] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa');
+var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
   begin
@@ -22707,9 +22739,10 @@ begin
   for I:=0 to High(Kinds) do
   begin
     Field:=Fields[I];
-    Toggle:=Field;
+    Toggle:=Field; BIC:='';
     ValueKey:='details';
-    if Kinds[I]='link' then ValueKey:='url'
+    if Kinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
+    else if Kinds[I]='link' then ValueKey:='url'
     else if Kinds[I]='paypal' then begin ValueKey:='user'; Toggle:='paypal'; end;
     if (Words=nil) and (Request.ContentFields.IndexOfName(Field)<0) then Continue;
     Index:=-1;
@@ -22723,7 +22756,9 @@ begin
       if Entry.Get('enabled',True) then Break;
     end;
     Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
-    if Kinds[I]='bank-transfer' then
+    if Kinds[I]='sepa' then
+    begin Extra:='sepaName'; ExtraKey:='name'; Caption:='billing-field-name'; end
+    else if Kinds[I]='bank-transfer' then
     begin Extra:='bankName'; ExtraKey:='name'; Caption:='name'; end
     else if Kinds[I]='link' then
     begin Extra:='paymentLinkLabel'; ExtraKey:='label'; Caption:='billing-field-label'; end
@@ -22735,6 +22770,7 @@ begin
       Method:=Entry.Objects['method'];
       Enabled:=Entry.Get('enabled',True);
       Details:=Method.Get(ValueKey,'');
+      if ValueKey='iban' then BIC:=Method.Get('bic','');
       if Extra<>'' then ExtraValue:=Method.Get(ExtraKey,'');
     end;
     if Words<>nil then
@@ -22744,8 +22780,13 @@ begin
         '<label><input type="checkbox" name="'+Toggle+'Enabled" value="1"'+IfThen(Enabled,' checked','')+'> '+
         E(Words.Text('active','Active'))+'</label>';
       if Extra<>'' then Body:=Body+'<p><label>'+E(Words.Text(Caption,Caption))+
-        '<input type="text" name="'+Extra+'" maxlength="200" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
-      if ValueKey='url' then
+        '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70','200')+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
+      if ValueKey='iban' then
+        Body:=Body+'<p><label>'+E(Words.Text('billing-field-iban','IBAN'))+
+          '<input type="text" name="sepaIBAN" dir="ltr" maxlength="42" value="'+HtmlAttr(Details)+'"></label></p>'+
+          '<p><label>'+E(Words.Text('billing-field-bic','BIC'))+
+          '<input type="text" name="sepaBIC" dir="ltr" maxlength="14" value="'+HtmlAttr(BIC)+'"></label></p>'
+      else if ValueKey='url' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-method-link','Payment link'))+
           '<input type="text" name="paymentLink" maxlength="2000" value="'+HtmlAttr(Details)+'"></label></p>'
       else if ValueKey='user' then
@@ -22756,7 +22797,12 @@ begin
       Body:=Body+'</fieldset>';
       Continue;
     end;
-    if not ReadText(Field,2000,ValueKey='details',Details) then Exit;
+    if ValueKey='iban' then
+    begin
+      Details:=ShopBankCode(Request.ContentFields.Values[Field]);
+      BIC:=ShopBankCode(Request.ContentFields.Values['sepaBIC']);
+    end
+    else if not ReadText(Field,2000,ValueKey='details',Details) then Exit;
     if ValueKey='user' then
     begin
       if Length(Details)>20 then Exit;
@@ -22766,6 +22812,8 @@ begin
     if (ValueKey='url') and (Details<>'') and not ValidShopPaymentLink(Details) then Exit;
     if (Extra<>'') and ((ValueKey<>'url') or (Request.ContentFields.IndexOfName(Extra)>=0)) then
       if not ReadText(Extra,200,False,ExtraValue) or ((ValueKey<>'url') and ((ExtraValue='')<>(Details=''))) then Exit;
+    if (ValueKey='iban') and ((Details<>'') or (BIC<>'')) and
+      not ValidShopSEPA(ExtraValue,Details,BIC) then Exit;
     if Details='' then
     begin
       if Index>=0 then Methods.Delete(Index);
@@ -22782,6 +22830,7 @@ begin
     end;
     Entry.Booleans['enabled']:=Enabled;
     Method.Strings[ValueKey]:=Details;
+    if ValueKey='iban' then Method.Strings['bic']:=BIC;
     if Extra<>'' then Method.Strings[ExtraKey]:=ExtraValue;
   end;
   Result:=Methods.Count<=20;
@@ -22789,6 +22838,7 @@ end;
 
 function ServeShopSettings(Request: TRequest; Response: TResponse): Boolean;
 const
+  References:array[0..5] of string=('rf','fi','be','no','se','none');
   Fields: array[0..8] of string = ('billingIssuerName','billingIssuerCountry','billingIssuerEmail','billingIssuerPhone','billingIssuerWebsite','billingIssuerBusinessID','billingIssuerVATID','billingIssuerAddress','billingFooter');
   Keys: array[0..8] of string = ('billing-issuer-name','billing-country','email','billing-phone','billing-website','billing-business-id','billing-vat-id','billing-address','billing-footer');
   Limits: array[0..8] of Integer = (200,2,200,50,200,50,100,500,1000);
@@ -22870,6 +22920,13 @@ begin
       end;
       if not AddTerm('paymentTermsDays','14',365,True) or not AddTerm('penaltyInterestPercent','0',100,False) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-terms"}'); Exit; end;
+      if Request.ContentFields.IndexOfName('referenceType')>=0 then
+      begin
+        Value:=Request.ContentFields.Values['referenceType'];
+        if not MatchStr(Value,References) then
+        begin SendJsonAnswer(Response,400,'{"error":"invalid-reference"}'); Exit; end;
+        Sql:=Sql+',''$.shopSettings.referenceType'','+QuotedStr(Value);
+      end;
       if not ShopPaymentMethods(Request,TJSONArray(Methods),nil,Body) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-payment-method"}'); Exit; end;
       Sql:=Sql+',''$.shopSettings.paymentMethods'',json('+QuotedStr(Methods.AsJSON)+')';
@@ -22889,7 +22946,8 @@ begin
       Sql:=Sql+',COALESCE(json_extract(settings_json,'+QuotedStr('$.shopSettings.'+Fields[I])+'),'''')';
     Sql:=Sql+',COALESCE(json_extract(settings_json,''$.shopSettings.vatPercent''),0),'+
       'COALESCE(json_extract(settings_json,''$.shopSettings.pricesIncludeVat''),1),'+
-      'COALESCE(json_extract(settings_json,''$.shopSettings.reverseCharge''),0)';
+      'COALESCE(json_extract(settings_json,''$.shopSettings.reverseCharge''),0),'+
+      'COALESCE(json_extract(settings_json,''$.shopSettings.referenceType''),''rf'')';
     Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
     if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
     Language:=ViewerLanguage(T.Db,S,Request);
@@ -22916,6 +22974,11 @@ begin
         '<input type="number" name="paymentTermsDays" min="0" max="365" step="1" value="'+HtmlAttr(Rows[0][1])+'"></label></p>'+
         '<p><label>'+E(Words.Text('billing-penalty-interest','Penalty interest'))+
         ' %<input type="number" name="penaltyInterestPercent" min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][2])+'"></label></p>';
+      Body:=Body+'<p><label>'+E(Words.Text('billing-reference','Reference'))+'<select name="referenceType">';
+      for I:=0 to High(References) do
+        Body:=Body+'<option value="'+References[I]+'"'+IfThen(Rows[0][Length(Fields)+6]=References[I],' selected','')+'>'+
+          E(Words.Text('billing-reference-'+References[I],References[I]))+'</option>';
+      Body:=Body+'</select></label></p>';
       ShopPaymentMethods(Request,TJSONArray(Methods),Words,Body);
       Body:=Body+'<button type="submit" class="primary">'+E(Words.Text('save','Save'))+'</button></form></main>';
       SendPage(Response,200,Page(Request,Language,Words,S,Title,'',Body));

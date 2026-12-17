@@ -3366,5 +3366,16 @@
   "billing-field-details": "Uputstva",
   "billing-method-paypal": "PayPal (online)",
   "billing-method-link": "Link za plaćanje (kartica, novčanik, online plaćanje)",
-  "billing-field-paypal-user": "PayPal.me ime"
+  "billing-field-paypal-user": "PayPal.me ime",
+  "billing-field-name": "Vlasnik računa",
+  "billing-field-iban": "IBAN račun",
+  "billing-field-bic": "BIC kod",
+  "billing-method-sepa": "SEPA kreditni transfer (QR kod)",
+  "billing-reference": "Poziv na broj",
+  "billing-reference-fi": "Finski poziv na broj",
+  "billing-reference-rf": "RF referenca povjerioca",
+  "billing-reference-be": "Belgijska strukturirana poruka",
+  "billing-reference-no": "Norveški KID broj",
+  "billing-reference-se": "Švedska OCR referenca",
+  "billing-reference-none": "Bez poziva na broj"
 }

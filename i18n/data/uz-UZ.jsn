@@ -3366,5 +3366,16 @@
   "billing-field-details": "Koʻrsatmalar",
   "billing-method-paypal": "PayPal bilan toʻlov",
   "billing-method-link": "Toʻlov havolasi (karta, hamyon, onlayn toʻlov)",
-  "billing-field-paypal-user": "PayPal.me nomi"
+  "billing-field-paypal-user": "PayPal.me nomi",
+  "billing-field-name": "Hisob egasi",
+  "billing-field-iban": "Hisob raqami (IBAN)",
+  "billing-field-bic": "BIC kodi",
+  "billing-method-sepa": "SEPA oʻtkazmasi (QR-kod)",
+  "billing-reference": "Maʼlumotnoma raqami",
+  "billing-reference-fi": "Finlyandiya maʼlumotnoma raqami",
+  "billing-reference-rf": "RF kreditor maʼlumotnomasi",
+  "billing-reference-be": "Belgiya tuzilmali xabari",
+  "billing-reference-no": "Norvegiya KID raqami",
+  "billing-reference-se": "Shvetsiya OCR maʼlumotnomasi",
+  "billing-reference-none": "Toʻlov maʼlumotnomasi yoʻq"
 }

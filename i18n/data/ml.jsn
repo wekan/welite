@@ -3366,5 +3366,16 @@
   "billing-field-details": "നിർദ്ദേശങ്ങൾ",
   "billing-method-paypal": "പേപാൽ",
   "billing-method-link": "പേയ്മെന്റ് ലിങ്ക് (കാർഡ്, വാലറ്റ്, ഓൺലൈൻ പേയ്മെന്റ്)",
-  "billing-field-paypal-user": "PayPal.me പേര്"
+  "billing-field-paypal-user": "PayPal.me പേര്",
+  "billing-field-name": "അക്കൗണ്ട് ഉടമ",
+  "billing-field-iban": "IBAN അക്കൗണ്ട് നമ്പർ",
+  "billing-field-bic": "BIC കോഡ്",
+  "billing-method-sepa": "SEPA ക്രെഡിറ്റ് ട്രാൻസ്ഫർ (QR കോഡ്)",
+  "billing-reference": "റഫറൻസ്",
+  "billing-reference-fi": "ഫിന്നിഷ് റഫറൻസ് നമ്പർ",
+  "billing-reference-rf": "RF ക്രെഡിറ്റർ റഫറൻസ്",
+  "billing-reference-be": "ബെൽജിയൻ ഘടനാപരമായ സന്ദേശം",
+  "billing-reference-no": "നോർവീജിയൻ KID നമ്പർ",
+  "billing-reference-se": "സ്വീഡിഷ് OCR റഫറൻസ്",
+  "billing-reference-none": "പേയ്മെന്റ് റഫറൻസ് ഇല്ല"
 }

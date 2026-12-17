@@ -3366,5 +3366,16 @@
   "billing-field-details": "Hướng dẫn",
   "billing-method-paypal": "Ví PayPal",
   "billing-method-link": "Liên kết thanh toán (thẻ, ví, thanh toán trực tuyến)",
-  "billing-field-paypal-user": "Tên PayPal.me"
+  "billing-field-paypal-user": "Tên PayPal.me",
+  "billing-field-name": "Chủ tài khoản",
+  "billing-field-iban": "Số tài khoản IBAN",
+  "billing-field-bic": "Mã BIC",
+  "billing-method-sepa": "Chuyển khoản SEPA (mã QR)",
+  "billing-reference": "Tham chiếu",
+  "billing-reference-fi": "Số tham chiếu Phần Lan",
+  "billing-reference-rf": "Tham chiếu chủ nợ RF",
+  "billing-reference-be": "Thông tin có cấu trúc của Bỉ",
+  "billing-reference-no": "Số KID của Na Uy",
+  "billing-reference-se": "Tham chiếu OCR của Thụy Điển",
+  "billing-reference-none": "Không có mã tham chiếu thanh toán"
 }

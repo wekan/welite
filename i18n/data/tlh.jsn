@@ -3366,5 +3366,16 @@
   "billing-field-details": "ra'mey",
   "billing-method-paypal": "PayPal DIl",
   "billing-method-link": "DIlmeH rar ('echletHom, Huch buq, Internet DIl)",
-  "billing-field-paypal-user": "PayPal.me pong"
+  "billing-field-paypal-user": "PayPal.me pong",
+  "billing-field-name": "Huch ghajwI'",
+  "billing-field-iban": "Huch qach mI' (IBAN)",
+  "billing-field-bic": "BIC ngoq",
+  "billing-method-sepa": "SEPA Huch lup (QR mIllogh)",
+  "billing-reference": "ngoq",
+  "billing-reference-fi": "Suomi ngoq mI'",
+  "billing-reference-rf": "RF Huch poQwI' ngoq",
+  "billing-reference-be": "belgIy QIn nab",
+  "billing-reference-no": "norwIy KID mI'",
+  "billing-reference-se": "SuverIy OCR ngoq",
+  "billing-reference-none": "DIlmeH ngoq tu'lu'be'"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "안내",
   "billing-method-paypal": "페이팔",
   "billing-method-link": "결제 링크 (카드, 지갑, 온라인 결제)",
-  "billing-field-paypal-user": "PayPal.me 이름"
+  "billing-field-paypal-user": "PayPal.me 이름",
+  "billing-field-name": "예금주",
+  "billing-field-iban": "IBAN 계좌 번호",
+  "billing-field-bic": "BIC 코드",
+  "billing-method-sepa": "SEPA 계좌 이체 (QR 코드)",
+  "billing-reference": "참조",
+  "billing-reference-fi": "핀란드 참조 번호",
+  "billing-reference-rf": "RF 채권자 참조 번호",
+  "billing-reference-be": "벨기에 구조화 통신문",
+  "billing-reference-no": "노르웨이 KID 번호",
+  "billing-reference-se": "스웨덴 OCR 참조 번호",
+  "billing-reference-none": "결제 참조 번호 없음"
 }

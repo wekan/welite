@@ -3366,5 +3366,16 @@
   "billing-field-details": "Norādījumi",
   "billing-method-paypal": "PayPal (tiešsaistes maksājums)",
   "billing-method-link": "Maksājuma saite (karte, maks, tiešsaistes maksājums)",
-  "billing-field-paypal-user": "PayPal.me vārds"
+  "billing-field-paypal-user": "PayPal.me vārds",
+  "billing-field-name": "Konta īpašnieks",
+  "billing-field-iban": "IBAN konta numurs",
+  "billing-field-bic": "BIC kods",
+  "billing-method-sepa": "SEPA kredīta pārvedums (QR kods)",
+  "billing-reference": "Atsauce",
+  "billing-reference-fi": "Somijas atsauces numurs",
+  "billing-reference-rf": "RF kreditora atsauce",
+  "billing-reference-be": "Beļģijas strukturētais paziņojums",
+  "billing-reference-no": "Norvēģijas KID numurs",
+  "billing-reference-se": "Zviedrijas OCR atsauce",
+  "billing-reference-none": "Nav maksājuma atsauces"
 }

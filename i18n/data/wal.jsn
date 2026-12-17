@@ -3366,5 +3366,16 @@
   "billing-field-details": "Kaalettaa",
   "billing-method-paypal": "PayPalan qanxxiyoogaa",
   "billing-method-link": "Qanxxiyo gaytaa (kaardiyaa, korsiyaa, interneetiyan qanxxiyoogaa)",
-  "billing-field-paypal-user": "PayPal.me sunttaa"
+  "billing-field-paypal-user": "PayPal.me sunttaa",
+  "billing-field-name": "Akaawuntiyaa godaa",
+  "billing-field-iban": "Akaawuntiyaa (IBAN)",
+  "billing-field-bic": "BIC koodiyaa",
+  "billing-method-sepa": "SEPA sayssiyoogaa (QR koodiyaa)",
+  "billing-reference": "Maarakiyaa",
+  "billing-reference-fi": "Fiinlaandi maarakiyaa qoodaa",
+  "billing-reference-rf": "RF acoy maarakiyaa",
+  "billing-reference-be": "Beljiyeme giigida kiitaa",
+  "billing-reference-no": "Norweyi KID qoodaa",
+  "billing-reference-se": "Siwiidine OCR maarakiyaa",
+  "billing-reference-none": "Qanxxiyo maarakiyaa baawa"
 }

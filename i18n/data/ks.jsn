@@ -3366,5 +3366,16 @@
   "billing-field-details": "ہدایات",
   "billing-method-paypal": "پے پال",
   "billing-method-link": "ادایگی لِنک (کارڈ، بٹوہٕ، آن لائن ادایگی)",
-  "billing-field-paypal-user": "PayPal.me ناو"
+  "billing-field-paypal-user": "PayPal.me ناو",
+  "billing-field-name": "کھاتہٕ دار",
+  "billing-field-iban": "IBAN کھاتہٕ نمبر",
+  "billing-field-bic": "BIC کوڈ",
+  "billing-method-sepa": "SEPA کریڈٹ منتقلی (QR کوڈ)",
+  "billing-reference": "حوالہٕ",
+  "billing-reference-fi": "فِنِش حوالہٕ نمبر",
+  "billing-reference-rf": "RF قرض خواہ حوالہٕ",
+  "billing-reference-be": "بیلجیئم ہُند ترتیب دار پیغام",
+  "billing-reference-no": "ناروے ہُند KID نمبر",
+  "billing-reference-se": "سویڈن ہُند OCR حوالہٕ",
+  "billing-reference-none": "کانٛہہ ادایگی حوالہٕ نہٕ"
 }

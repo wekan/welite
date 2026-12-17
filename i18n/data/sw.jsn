@@ -3366,5 +3366,16 @@
   "billing-field-details": "Maelekezo",
   "billing-method-paypal": "Malipo ya PayPal",
   "billing-method-link": "Kiungo cha malipo (kadi, pochi, malipo mtandaoni)",
-  "billing-field-paypal-user": "Jina la PayPal.me"
+  "billing-field-paypal-user": "Jina la PayPal.me",
+  "billing-field-name": "Mmiliki wa akaunti",
+  "billing-field-iban": "Nambari ya akaunti (IBAN)",
+  "billing-field-bic": "Msimbo wa BIC",
+  "billing-method-sepa": "Uhamisho wa SEPA (msimbo wa QR)",
+  "billing-reference": "Marejeleo",
+  "billing-reference-fi": "Nambari ya marejeleo ya Ufini",
+  "billing-reference-rf": "Marejeleo ya mdai RF",
+  "billing-reference-be": "Ujumbe uliopangwa wa Ubelgiji",
+  "billing-reference-no": "Nambari ya KID ya Norwe",
+  "billing-reference-se": "Marejeleo ya OCR ya Uswidi",
+  "billing-reference-none": "Hakuna marejeleo ya malipo"
 }

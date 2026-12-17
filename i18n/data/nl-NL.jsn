@@ -3366,5 +3366,16 @@
   "billing-field-details": "Instructies",
   "billing-method-paypal": "PayPal (online betaling)",
   "billing-method-link": "Betaallink (kaart, wallet, online betaling)",
-  "billing-field-paypal-user": "PayPal.me-naam"
+  "billing-field-paypal-user": "PayPal.me-naam",
+  "billing-field-name": "Rekeninghouder",
+  "billing-field-iban": "IBAN-rekeningnummer",
+  "billing-field-bic": "BIC-code",
+  "billing-method-sepa": "SEPA-overboeking (QR-code)",
+  "billing-reference": "Referentie",
+  "billing-reference-fi": "Fins referentienummer",
+  "billing-reference-rf": "RF-crediteurreferentie",
+  "billing-reference-be": "Belgische gestructureerde mededeling",
+  "billing-reference-no": "Noors KID-nummer",
+  "billing-reference-se": "Zweedse OCR-referentie",
+  "billing-reference-none": "Geen betalingskenmerk"
 }

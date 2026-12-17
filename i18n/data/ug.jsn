@@ -3366,5 +3366,16 @@
   "billing-field-details": "كۆرسەتمىلەر",
   "billing-method-paypal": "PayPal بىلەن تۆلەش",
   "billing-method-link": "پۇل تۆلەش ئۇلانمىسى (كارتا، ھەميان، توردا تۆلەش)",
-  "billing-field-paypal-user": "PayPal.me ئىسمى"
+  "billing-field-paypal-user": "PayPal.me ئىسمى",
+  "billing-field-name": "ھېسابات ئىگىسى",
+  "billing-field-iban": "ھېسابات نومۇرى (IBAN)",
+  "billing-field-bic": "BIC كودى",
+  "billing-method-sepa": "SEPA يۆتكەش (QR كودى)",
+  "billing-reference": "پايدىلىنىش نومۇرى",
+  "billing-reference-fi": "فىنلاندىيە پايدىلىنىش نومۇرى",
+  "billing-reference-rf": "RF قەرز بەرگۈچى نومۇرى",
+  "billing-reference-be": "بېلگىيە قۇرۇلمىلىق ئۇچۇرى",
+  "billing-reference-no": "نورۋېگىيە KID نومۇرى",
+  "billing-reference-se": "شىۋېتسىيە OCR نومۇرى",
+  "billing-reference-none": "پۇل تۆلەش نومۇرى يوق"
 }

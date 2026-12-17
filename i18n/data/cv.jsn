@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ӑнлантарусем",
   "billing-method-paypal": "PayPal тӳлевӗ",
   "billing-method-link": "Тӳлев каҫҫи (карт, кӗсье, онлайн тӳлев)",
-  "billing-field-paypal-user": "PayPal.me ячӗ"
+  "billing-field-paypal-user": "PayPal.me ячӗ",
+  "billing-field-name": "Счет хуҫи",
+  "billing-field-iban": "IBAN счет номерӗ",
+  "billing-field-bic": "BIC кочӗ",
+  "billing-method-sepa": "SEPA куҫарӑвӗ (QR-код)",
+  "billing-reference": "Палӑ",
+  "billing-reference-fi": "Финлянди палӑ номерӗ",
+  "billing-reference-rf": "RF кредитор палли",
+  "billing-reference-be": "Бельги йӗркеленӗ пӗлтерӗвӗ",
+  "billing-reference-no": "Норвеги KID номерӗ",
+  "billing-reference-se": "Швеци OCR палли",
+  "billing-reference-none": "Тӳлев палли ҫук"
 }

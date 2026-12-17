@@ -3366,5 +3366,16 @@
   "billing-field-details": "Rêwerz",
   "billing-method-paypal": "Dayîna PayPal",
   "billing-method-link": "Girêdana dayînê (kart, cuzdan, dayîna serhêl)",
-  "billing-field-paypal-user": "Navê PayPal.me"
+  "billing-field-paypal-user": "Navê PayPal.me",
+  "billing-field-name": "Xwediyê hesabê",
+  "billing-field-iban": "Hejmara hesabê IBAN",
+  "billing-field-bic": "Koda BIC",
+  "billing-method-sepa": "Veguhastina krediyê ya SEPA (koda QR)",
+  "billing-reference": "Referans",
+  "billing-reference-fi": "Hejmara referansê ya Fînlandî",
+  "billing-reference-rf": "Referansa deyndêr a RF",
+  "billing-reference-be": "Peyama rêkxistî ya Belçîkayî",
+  "billing-reference-no": "Hejmara KID ya Norwêcî",
+  "billing-reference-se": "Referansa OCR ya Swêdî",
+  "billing-reference-none": "Referansa dayînê tune"
 }

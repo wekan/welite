@@ -3366,5 +3366,16 @@
   "billing-field-details": "คำแนะนำ",
   "billing-method-paypal": "ชำระด้วย PayPal",
   "billing-method-link": "ลิงก์ชำระเงิน (บัตร, วอลเล็ต, ชำระออนไลน์)",
-  "billing-field-paypal-user": "ชื่อ PayPal.me"
+  "billing-field-paypal-user": "ชื่อ PayPal.me",
+  "billing-field-name": "ชื่อเจ้าของบัญชี",
+  "billing-field-iban": "เลขบัญชี (IBAN)",
+  "billing-field-bic": "รหัส BIC",
+  "billing-method-sepa": "โอนเงิน SEPA (คิวอาร์โค้ด)",
+  "billing-reference": "เลขอ้างอิง",
+  "billing-reference-fi": "เลขอ้างอิงฟินแลนด์",
+  "billing-reference-rf": "เลขอ้างอิงเจ้าหนี้ RF",
+  "billing-reference-be": "ข้อความแบบมีโครงสร้างของเบลเยียม",
+  "billing-reference-no": "เลข KID ของนอร์เวย์",
+  "billing-reference-se": "เลขอ้างอิง OCR ของสวีเดน",
+  "billing-reference-none": "ไม่มีเลขอ้างอิงการชำระเงิน"
 }

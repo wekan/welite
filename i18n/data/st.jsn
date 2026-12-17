@@ -3389,5 +3389,16 @@
   "billing-field-details": "Ditaelo",
   "billing-method-paypal": "Tefo ka PayPal",
   "billing-method-link": "Sehokelo sa tefo (karete, sepache, tefo inthaneteng)",
-  "billing-field-paypal-user": "Lebitso la PayPal.me"
+  "billing-field-paypal-user": "Lebitso la PayPal.me",
+  "billing-field-name": "Mong wa akhaonte",
+  "billing-field-iban": "Akhaonte ya IBAN",
+  "billing-field-bic": "Khoutu ya BIC",
+  "billing-method-sepa": "Phetisetso ya SEPA (khoutu ya QR)",
+  "billing-reference": "Tshupiso",
+  "billing-reference-fi": "Nomoro ya tshupiso ya Finland",
+  "billing-reference-rf": "Tshupiso ya mokolotsi RF",
+  "billing-reference-be": "Puisano e hlophisitsweng ya Belgium",
+  "billing-reference-no": "Nomoro ya KID ya Norway",
+  "billing-reference-se": "Tshupiso ya OCR ya Sweden",
+  "billing-reference-none": "Ha ho tshupiso ya tefo"
 }

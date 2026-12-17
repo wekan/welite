@@ -3366,5 +3366,16 @@
   "billing-field-details": "Nurodymai",
   "billing-method-paypal": "PayPal (mokėjimas internetu)",
   "billing-method-link": "Mokėjimo nuoroda (kortelė, piniginė, mokėjimas internetu)",
-  "billing-field-paypal-user": "PayPal.me vardas"
+  "billing-field-paypal-user": "PayPal.me vardas",
+  "billing-field-name": "Sąskaitos savininkas",
+  "billing-field-iban": "IBAN sąskaitos numeris",
+  "billing-field-bic": "BIC kodas",
+  "billing-method-sepa": "SEPA kredito pervedimas (QR kodas)",
+  "billing-reference": "Nuoroda",
+  "billing-reference-fi": "Suomijos įmokos kodas",
+  "billing-reference-rf": "RF kreditoriaus nuoroda",
+  "billing-reference-be": "Belgijos struktūrizuotas pranešimas",
+  "billing-reference-no": "Norvegijos KID numeris",
+  "billing-reference-se": "Švedijos OCR nuoroda",
+  "billing-reference-none": "Be įmokos kodo"
 }

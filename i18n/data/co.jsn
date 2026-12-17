@@ -3366,5 +3366,16 @@
   "billing-field-details": "Istruzzioni",
   "billing-method-paypal": "Pagamentu PayPal",
   "billing-method-link": "Ligame di pagamentu (carta, portafogliu, pagamentu in linea)",
-  "billing-field-paypal-user": "Nome PayPal.me"
+  "billing-field-paypal-user": "Nome PayPal.me",
+  "billing-field-name": "Titulare di u contu",
+  "billing-field-iban": "Numeru di contu IBAN",
+  "billing-field-bic": "Codice BIC",
+  "billing-method-sepa": "Bonificu SEPA (codice QR)",
+  "billing-reference": "Riferenza",
+  "billing-reference-fi": "Numeru di riferenza finlandese",
+  "billing-reference-rf": "Riferenza di creditore RF",
+  "billing-reference-be": "Cumunicazione strutturata belga",
+  "billing-reference-no": "Numeru KID nurvegese",
+  "billing-reference-se": "Riferenza OCR svedese",
+  "billing-reference-none": "Nisuna riferenza di pagamentu"
 }

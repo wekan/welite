@@ -3366,5 +3366,16 @@
   "billing-field-details": "Nunods",
   "billing-method-paypal": "Pelön me PayPal",
   "billing-method-link": "Yüm pelama (kad, monasäk, pelam su lien)",
-  "billing-field-paypal-user": "Nem PayPal.me"
+  "billing-field-paypal-user": "Nem PayPal.me",
+  "billing-field-name": "Label kala",
+  "billing-field-iban": "Kal (IBAN)",
+  "billing-field-bic": "Kod: BIC",
+  "billing-method-sepa": "Lovepol SEPA (kod QR)",
+  "billing-reference": "Tefot",
+  "billing-reference-fi": "Tefotanum Suomänik",
+  "billing-reference-rf": "Tefot kredütana RF",
+  "billing-reference-be": "Nunod pebinoföl Belgänik",
+  "billing-reference-no": "Num KID Norgänik",
+  "billing-reference-se": "Tefot OCR Svedänik",
+  "billing-reference-none": "Tefot pelama nonik"
 }

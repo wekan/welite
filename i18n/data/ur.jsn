@@ -3366,5 +3366,16 @@
   "billing-field-details": "ہدایات",
   "billing-method-paypal": "PayPal سے ادائیگی",
   "billing-method-link": "ادائیگی کا لنک (کارڈ، والیٹ، آن لائن ادائیگی)",
-  "billing-field-paypal-user": "PayPal.me نام"
+  "billing-field-paypal-user": "PayPal.me نام",
+  "billing-field-name": "اکاؤنٹ ہولڈر",
+  "billing-field-iban": "اکاؤنٹ نمبر (IBAN)",
+  "billing-field-bic": "BIC کوڈ",
+  "billing-method-sepa": "SEPA کریڈٹ ٹرانسفر (QR کوڈ)",
+  "billing-reference": "حوالہ",
+  "billing-reference-fi": "فن لینڈ کا حوالہ نمبر",
+  "billing-reference-rf": "RF قرض خواہ حوالہ",
+  "billing-reference-be": "بیلجیم کا منظم پیغام",
+  "billing-reference-no": "ناروے کا KID نمبر",
+  "billing-reference-se": "سویڈن کا OCR حوالہ",
+  "billing-reference-none": "کوئی ادائیگی حوالہ نہیں"
 }

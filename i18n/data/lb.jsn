@@ -3366,5 +3366,16 @@
   "billing-field-details": "Instruktiounen",
   "billing-method-paypal": "PayPal (Online-Bezuelung)",
   "billing-method-link": "Bezuellink (Kaart, Wallet, Online-Bezuelung)",
-  "billing-field-paypal-user": "PayPal.me-Numm"
+  "billing-field-paypal-user": "PayPal.me-Numm",
+  "billing-field-name": "Kontinhaber",
+  "billing-field-iban": "IBAN-Kontnummer",
+  "billing-field-bic": "BIC-Code",
+  "billing-method-sepa": "SEPA-Iwwerweisung (QR-Code)",
+  "billing-reference": "Referenz",
+  "billing-reference-fi": "Finnesch Referenznummer",
+  "billing-reference-rf": "RF-Gläubegerreferenz",
+  "billing-reference-be": "Belsch strukturéiert Mitteelung",
+  "billing-reference-no": "Norwegesch KID-Nummer",
+  "billing-reference-se": "Schwedesch OCR-Referenz",
+  "billing-reference-none": "Keng Bezuelreferenz"
 }

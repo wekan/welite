@@ -3366,5 +3366,16 @@
   "billing-field-details": "Istruzzjonijiet",
   "billing-method-paypal": "PayPal (ħlas online)",
   "billing-method-link": "Link tal-ħlas (karta, kartiera, ħlas online)",
-  "billing-field-paypal-user": "Isem PayPal.me"
+  "billing-field-paypal-user": "Isem PayPal.me",
+  "billing-field-name": "Detentur tal-kont",
+  "billing-field-iban": "Numru tal-kont IBAN",
+  "billing-field-bic": "Kodiċi BIC",
+  "billing-method-sepa": "Trasferiment ta' kreditu SEPA (kodiċi QR)",
+  "billing-reference": "Referenza",
+  "billing-reference-fi": "Numru ta' referenza Finlandiż",
+  "billing-reference-rf": "Referenza tal-kreditur RF",
+  "billing-reference-be": "Komunikazzjoni strutturata Belġjana",
+  "billing-reference-no": "Numru KID Norveġiż",
+  "billing-reference-se": "Referenza OCR Svediża",
+  "billing-reference-none": "L-ebda referenza tal-ħlas"
 }

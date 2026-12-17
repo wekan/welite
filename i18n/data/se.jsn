@@ -3366,5 +3366,16 @@
   "billing-field-details": "Rávagat",
   "billing-method-paypal": "PayPal-máksu",
   "billing-method-link": "Máksoliŋka (kortta, lompa, neahttamáksu)",
-  "billing-field-paypal-user": "PayPal.me-namma"
+  "billing-field-paypal-user": "PayPal.me-namma",
+  "billing-field-name": "Konto eaiggát",
+  "billing-field-iban": "IBAN-kontonummir",
+  "billing-field-bic": "BIC-kodá",
+  "billing-method-sepa": "SEPA-sirdin (QR-kodá)",
+  "billing-reference": "Čujuhus",
+  "billing-reference-fi": "Suoma čujuhusnummir",
+  "billing-reference-rf": "RF-kreditorčujuhus",
+  "billing-reference-be": "Belgia struktuvrralaš dieđáhus",
+  "billing-reference-no": "Norgga KID-nummir",
+  "billing-reference-se": "Ruoŧa OCR-čujuhus",
+  "billing-reference-none": "Ii máksočujuhus"
 }

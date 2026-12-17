@@ -3366,5 +3366,16 @@
   "billing-field-details": "Jarraibideak",
   "billing-method-paypal": "PayPal bidezko ordainketa",
   "billing-method-link": "Ordainketa-esteka (txartela, zorroa, lineako ordainketa)",
-  "billing-field-paypal-user": "PayPal.me izena"
+  "billing-field-paypal-user": "PayPal.me izena",
+  "billing-field-name": "Kontuaren titularra",
+  "billing-field-iban": "IBAN kontua",
+  "billing-field-bic": "BIC kodea",
+  "billing-method-sepa": "SEPA transferentzia (QR kodea)",
+  "billing-reference": "Erreferentzia",
+  "billing-reference-fi": "Finlandiako erreferentzia-zenbakia",
+  "billing-reference-rf": "RF hartzekodun-erreferentzia",
+  "billing-reference-be": "Belgikako komunikazio egituratua",
+  "billing-reference-no": "Norvegiako KID zenbakia",
+  "billing-reference-se": "Suediako OCR erreferentzia",
+  "billing-reference-none": "Ordainketa-erreferentziarik gabe"
 }

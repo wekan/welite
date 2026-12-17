@@ -3366,5 +3366,16 @@
   "billing-field-details": "Treoracha",
   "billing-method-paypal": "Íocaíocht PayPal",
   "billing-method-link": "Nasc íocaíochta (cárta, sparán, íocaíocht ar líne)",
-  "billing-field-paypal-user": "Ainm PayPal.me"
+  "billing-field-paypal-user": "Ainm PayPal.me",
+  "billing-field-name": "Sealbhóir an chuntais",
+  "billing-field-iban": "Uimhir IBAN",
+  "billing-field-bic": "Cód BIC",
+  "billing-method-sepa": "Aistriú creidmheasa SEPA (cód QR)",
+  "billing-reference": "Tagairt",
+  "billing-reference-fi": "Uimhir thagartha na Fionlainne",
+  "billing-reference-rf": "Tagairt creidiúnaí RF",
+  "billing-reference-be": "Cumarsáid struchtúrtha na Beilge",
+  "billing-reference-no": "Uimhir KID na hIorua",
+  "billing-reference-se": "Tagairt OCR na Sualainne",
+  "billing-reference-none": "Gan tagairt íocaíochta"
 }

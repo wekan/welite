@@ -3366,5 +3366,16 @@
   "billing-field-details": "Instrukshon",
   "billing-method-paypal": "PayPal (pago online)",
   "billing-method-link": "Link di pago (karchi, portamoneda, pago online)",
-  "billing-field-paypal-user": "Nòmber di PayPal.me"
+  "billing-field-paypal-user": "Nòmber di PayPal.me",
+  "billing-field-name": "Doño di kuenta",
+  "billing-field-iban": "Número di kuenta IBAN",
+  "billing-field-bic": "Kódigo BIC",
+  "billing-method-sepa": "Transferensia SEPA (kódigo QR)",
+  "billing-reference": "Referensia",
+  "billing-reference-fi": "Número di referensia finlandes",
+  "billing-reference-rf": "Referensia di kreditor RF",
+  "billing-reference-be": "Komunikashon strukturá belga",
+  "billing-reference-no": "Número KID noruego",
+  "billing-reference-se": "Referensia OCR sueko",
+  "billing-reference-none": "Sin referensia di pago"
 }

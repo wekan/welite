@@ -3366,5 +3366,16 @@
   "billing-field-details": "Kuulal",
   "billing-method-paypal": "Yoɓgol PayPal",
   "billing-method-link": "Jokkol yoɓgol (kartal, boto, yoɓgol e lasli)",
-  "billing-field-paypal-user": "Innde PayPal.me"
+  "billing-field-paypal-user": "Innde PayPal.me",
+  "billing-field-name": "Jom konte",
+  "billing-field-iban": "Konte IBAN",
+  "billing-field-bic": "Kod BIC",
+  "billing-method-sepa": "Yolnde SEPA (kod QR)",
+  "billing-reference": "Tontorde",
+  "billing-reference-fi": "Limoore tontorde Finland",
+  "billing-reference-rf": "Tontorde RF",
+  "billing-reference-be": "Jokkondiral yuɓɓinaangal Beljik",
+  "billing-reference-no": "Limoore KID Norwees",
+  "billing-reference-se": "Tontorde OCR Suweed",
+  "billing-reference-none": "Alaa tontorde yoɓgol"
 }

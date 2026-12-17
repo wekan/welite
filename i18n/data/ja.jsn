@@ -3366,5 +3366,16 @@
   "billing-field-details": "指示",
   "billing-method-paypal": "ペイパル",
   "billing-method-link": "支払リンク（カード、ウォレット、オンライン決済）",
-  "billing-field-paypal-user": "PayPal.me 名"
+  "billing-field-paypal-user": "PayPal.me 名",
+  "billing-field-name": "口座名義人",
+  "billing-field-iban": "IBAN 口座番号",
+  "billing-field-bic": "BIC コード",
+  "billing-method-sepa": "SEPA 振込（QR コード）",
+  "billing-reference": "参照番号",
+  "billing-reference-fi": "フィンランド参照番号",
+  "billing-reference-rf": "RF 債権者参照番号",
+  "billing-reference-be": "ベルギーの構造化通信",
+  "billing-reference-no": "ノルウェーの KID 番号",
+  "billing-reference-se": "スウェーデンの OCR 参照番号",
+  "billing-reference-none": "支払参照番号なし"
 }

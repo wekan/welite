@@ -3366,5 +3366,16 @@
   "billing-field-details": "Imiyalelo",
   "billing-method-paypal": "Hlawula nge-PayPal",
   "billing-method-link": "Ikhonkco lokuhlawula (ikhadi, isipaji sedijithali, ukuhlawula kwi-intanethi)",
-  "billing-field-paypal-user": "Igama le-PayPal.me"
+  "billing-field-paypal-user": "Igama le-PayPal.me",
+  "billing-field-name": "Umnini we-akhawunti",
+  "billing-field-iban": "I-akhawunti (IBAN)",
+  "billing-field-bic": "Ikhowudi ye-BIC",
+  "billing-method-sepa": "Ukudlulisela kwe-SEPA (ikhowudi ye-QR)",
+  "billing-reference": "Isalathiso",
+  "billing-reference-fi": "Inombolo yesalathiso yaseFinland",
+  "billing-reference-rf": "Isalathiso somboleki se-RF",
+  "billing-reference-be": "Unxibelelwano olucwangcisiweyo lwaseBelgium",
+  "billing-reference-no": "Inombolo ye-KID yaseNorway",
+  "billing-reference-se": "Isalathiso se-OCR saseSweden",
+  "billing-reference-none": "Akukho salathiso sentlawulo"
 }

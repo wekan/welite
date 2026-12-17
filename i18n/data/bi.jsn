@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ol instraksen",
   "billing-method-paypal": "PayPal (intanet)",
   "billing-method-link": "Link blong pem (kad, walet, pem long intanet)",
-  "billing-field-paypal-user": "PayPal.me nem"
+  "billing-field-paypal-user": "PayPal.me nem",
+  "billing-field-name": "Man blong akaon",
+  "billing-field-iban": "IBAN akaon",
+  "billing-field-bic": "BIC kod",
+  "billing-method-sepa": "SEPA kredit transfa (QR kod)",
+  "billing-reference": "Referens",
+  "billing-reference-fi": "Finlan referens namba",
+  "billing-reference-rf": "RF referens blong kreditor",
+  "billing-reference-be": "Mesej blong Beljiom we i gat strakja",
+  "billing-reference-no": "KID namba blong Noowei",
+  "billing-reference-se": "OCR referens blong Swiden",
+  "billing-reference-none": "I no gat referens blong pem"
 }

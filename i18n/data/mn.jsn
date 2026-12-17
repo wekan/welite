@@ -3366,5 +3366,16 @@
   "billing-field-details": "Заавар",
   "billing-method-paypal": "PayPal (онлайн төлбөр)",
   "billing-method-link": "Төлбөрийн холбоос (карт, хэтэвч, онлайн төлбөр)",
-  "billing-field-paypal-user": "PayPal.me нэр"
+  "billing-field-paypal-user": "PayPal.me нэр",
+  "billing-field-name": "Данс эзэмшигч",
+  "billing-field-iban": "IBAN дансны дугаар",
+  "billing-field-bic": "BIC код",
+  "billing-method-sepa": "SEPA шилжүүлэг (QR код)",
+  "billing-reference": "Лавлагаа",
+  "billing-reference-fi": "Финландын лавлах дугаар",
+  "billing-reference-rf": "RF зээлдүүлэгчийн лавлагаа",
+  "billing-reference-be": "Бельгийн бүтэцлэгдсэн мэдээлэл",
+  "billing-reference-no": "Норвегийн KID дугаар",
+  "billing-reference-se": "Шведийн OCR лавлагаа",
+  "billing-reference-none": "Төлбөрийн лавлагаагүй"
 }

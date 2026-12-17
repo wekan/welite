@@ -3366,5 +3366,16 @@
   "billing-field-details": "Akwankyerɛ",
   "billing-method-paypal": "PayPal (intanɛt)",
   "billing-method-link": "Ka tua link (kaad, sika kotoku, intanɛt so tua)",
-  "billing-field-paypal-user": "PayPal.me din"
+  "billing-field-paypal-user": "PayPal.me din",
+  "billing-field-name": "Akawnt wura",
+  "billing-field-iban": "IBAN akawnt",
+  "billing-field-bic": "BIC kood",
+  "billing-method-sepa": "SEPA sika soma (QR kood)",
+  "billing-reference": "Nsɛm a ɛkyerɛ",
+  "billing-reference-fi": "Finland nsɛm a ɛkyerɛ nɔma",
+  "billing-reference-rf": "RF bosea wura nsɛm a ɛkyerɛ",
+  "billing-reference-be": "Belgium nsɛm a wɔahyehyɛ",
+  "billing-reference-no": "Norway KID nɔma",
+  "billing-reference-se": "Sweden OCR nsɛm a ɛkyerɛ",
+  "billing-reference-none": "Ka tua nsɛm a ɛkyerɛ biara nni hɔ"
 }

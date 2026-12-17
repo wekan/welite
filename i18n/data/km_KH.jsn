@@ -3366,5 +3366,16 @@
   "billing-field-details": "សេចក្ដីណែនាំ",
   "billing-method-paypal": "ការបង់ប្រាក់ PayPal",
   "billing-method-link": "តំណបង់ប្រាក់ (កាត, កាបូប, ការបង់ប្រាក់អនឡាញ)",
-  "billing-field-paypal-user": "ឈ្មោះ PayPal.me"
+  "billing-field-paypal-user": "ឈ្មោះ PayPal.me",
+  "billing-field-name": "ម្ចាស់គណនី",
+  "billing-field-iban": "លេខគណនី IBAN",
+  "billing-field-bic": "លេខកូដ BIC",
+  "billing-method-sepa": "ការផ្ទេរឥណទាន SEPA (កូដ QR)",
+  "billing-reference": "ឯកសារយោង",
+  "billing-reference-fi": "លេខយោងហ្វាំងឡង់",
+  "billing-reference-rf": "ឯកសារយោងម្ចាស់បំណុល RF",
+  "billing-reference-be": "សារមានរចនាសម្ព័ន្ធបែលហ្ស៊ិក",
+  "billing-reference-no": "លេខ KID ន័រវេស",
+  "billing-reference-se": "ឯកសារយោង OCR ស៊ុយអែត",
+  "billing-reference-none": "គ្មានឯកសារយោងការបង់ប្រាក់"
 }

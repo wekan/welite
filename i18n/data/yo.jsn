@@ -3366,5 +3366,16 @@
   "billing-field-details": "Àwọn ìtọ́sọ́nà",
   "billing-method-paypal": "Sanwó pẹ̀lú PayPal",
   "billing-method-link": "Ìjápọ̀ ìsanwó (kaadi, àpò owó, ìsanwó lórí ayélujára)",
-  "billing-field-paypal-user": "Orúkọ PayPal.me"
+  "billing-field-paypal-user": "Orúkọ PayPal.me",
+  "billing-field-name": "Olùní àkáǹtì",
+  "billing-field-iban": "Àkáǹtì (IBAN)",
+  "billing-field-bic": "Kóòdù BIC",
+  "billing-method-sepa": "Ìfiránṣẹ́ owó SEPA (kóòdù QR)",
+  "billing-reference": "Ìtọ́kasí",
+  "billing-reference-fi": "Nọmba ìtọ́kasí Finland",
+  "billing-reference-rf": "Ìtọ́kasí onígbèsè RF",
+  "billing-reference-be": "Ìbánisọ̀rọ̀ elétò ti Bẹ́ljíọ́mù",
+  "billing-reference-no": "Nọmba KID ti Nọ́wè",
+  "billing-reference-se": "Ìtọ́kasí OCR ti Swídìn",
+  "billing-reference-none": "Kò sí ìtọ́kasí ìsanwó"
 }

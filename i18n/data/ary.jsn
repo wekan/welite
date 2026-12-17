@@ -3366,5 +3366,16 @@
   "billing-field-details": "التعليمات",
   "billing-method-paypal": "باي بال",
   "billing-method-link": "رابط الخلاص (كارطة، بزطام، خلاص فالأنترنيت)",
-  "billing-field-paypal-user": "سمية PayPal.me"
+  "billing-field-paypal-user": "سمية PayPal.me",
+  "billing-field-name": "مول الحساب",
+  "billing-field-iban": "رقم الحساب IBAN",
+  "billing-field-bic": "كود BIC",
+  "billing-method-sepa": "تحويل SEPA (كود QR)",
+  "billing-reference": "المرجع",
+  "billing-reference-fi": "الرقم المرجعي الفنلندي",
+  "billing-reference-rf": "مرجع الدائن RF",
+  "billing-reference-be": "الإشعار المهيكل البلجيكي",
+  "billing-reference-no": "رقم KID النرويجي",
+  "billing-reference-se": "مرجع OCR السويدي",
+  "billing-reference-none": "بلا مرجع خلاص"
 }

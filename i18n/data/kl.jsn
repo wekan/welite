@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ilitsersuutit",
   "billing-method-paypal": "PayPal-imik akiliineq",
   "billing-method-link": "Akiliinissamut link (kort, aningaasivik, internetikkut akiliineq)",
-  "billing-field-paypal-user": "PayPal.me-mi ateq"
+  "billing-field-paypal-user": "PayPal.me-mi ateq",
+  "billing-field-name": "Kontomik pigisaqartoq",
+  "billing-field-iban": "IBAN-kontonormu",
+  "billing-field-bic": "BIC-normu",
+  "billing-method-sepa": "SEPA-mik nuussineq (QR-kode)",
+  "billing-reference": "Innersuussut",
+  "billing-reference-fi": "Finlandimi innersuussutip normua",
+  "billing-reference-rf": "RF-mut akiligassaqartitsisup innersuussutaa",
+  "billing-reference-be": "Belgiamit innersuussut aaqqissugaq",
+  "billing-reference-no": "Norgemit KID-normu",
+  "billing-reference-se": "Sverigemit OCR-innersuussut",
+  "billing-reference-none": "Akiliinermut innersuussuteqanngilaq"
 }

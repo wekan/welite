@@ -3366,5 +3366,16 @@
   "billing-field-details": "Istruzions",
   "billing-method-paypal": "PayPal (paiament online)",
   "billing-method-link": "Colegamënt de paiament (chertina, portafoi, paiament online)",
-  "billing-field-paypal-user": "Inom PayPal.me"
+  "billing-field-paypal-user": "Inom PayPal.me",
+  "billing-field-name": "Titolar dl cont",
+  "billing-field-iban": "Numer IBAN",
+  "billing-field-bic": "Codesc BIC",
+  "billing-method-sepa": "Bonifich SEPA (codesc QR)",
+  "billing-reference": "Referënza",
+  "billing-reference-fi": "Numer de referënza finlandeis",
+  "billing-reference-rf": "Referënza dl crëditor RF",
+  "billing-reference-be": "Comunicazion strutureda belgia",
+  "billing-reference-no": "Numer KID norvegeis",
+  "billing-reference-se": "Referënza OCR svedeisa",
+  "billing-reference-none": "Degun referënza de paiament"
 }

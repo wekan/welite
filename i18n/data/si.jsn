@@ -3366,5 +3366,16 @@
   "billing-field-details": "උපදෙස්",
   "billing-method-paypal": "PayPal ගෙවීම",
   "billing-method-link": "ගෙවීම් සබැඳිය (කාඩ්පත, පසුම්බිය, මාර්ගගත ගෙවීම)",
-  "billing-field-paypal-user": "PayPal.me නම"
+  "billing-field-paypal-user": "PayPal.me නම",
+  "billing-field-name": "ගිණුම් හිමියා",
+  "billing-field-iban": "IBAN ගිණුම",
+  "billing-field-bic": "BIC කේතය",
+  "billing-method-sepa": "SEPA මාරුව (QR කේතය)",
+  "billing-reference": "යොමුව",
+  "billing-reference-fi": "ෆින්ලන්ත යොමු අංකය",
+  "billing-reference-rf": "RF ණයහිමි යොමුව",
+  "billing-reference-be": "බෙල්ජියම් ව්‍යුහගත සන්නිවේදනය",
+  "billing-reference-no": "නෝර්වේ KID අංකය",
+  "billing-reference-se": "ස්වීඩන් OCR යොමුව",
+  "billing-reference-none": "ගෙවීම් යොමුවක් නැත"
 }

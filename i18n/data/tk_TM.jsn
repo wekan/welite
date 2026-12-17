@@ -3366,5 +3366,16 @@
   "billing-field-details": "Görkezmeler",
   "billing-method-paypal": "PayPal bilen töleg",
   "billing-method-link": "Töleg baglanyşygy (kart, gapjyk, onlaýn töleg)",
-  "billing-field-paypal-user": "PayPal.me ady"
+  "billing-field-paypal-user": "PayPal.me ady",
+  "billing-field-name": "Hasabyň eýesi",
+  "billing-field-iban": "Hasap belgisi (IBAN)",
+  "billing-field-bic": "BIC kody",
+  "billing-method-sepa": "SEPA geçirimi (QR kody)",
+  "billing-reference": "Salgylanma",
+  "billing-reference-fi": "Finlýandiýanyň salgylanma belgisi",
+  "billing-reference-rf": "RF karz beriji salgylanmasy",
+  "billing-reference-be": "Belgiýanyň gurluşly habary",
+  "billing-reference-no": "Norwegiýanyň KID belgisi",
+  "billing-reference-se": "Şwesiýanyň OCR salgylanmasy",
+  "billing-reference-none": "Töleg salgylanmasy ýok"
 }

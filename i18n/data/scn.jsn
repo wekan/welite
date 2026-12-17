@@ -3366,5 +3366,16 @@
   "billing-field-details": "Struzzioni",
   "billing-method-paypal": "Pagamentu PayPal",
   "billing-method-link": "Liami di pagamentu (carta, purtafogghiu, pagamentu online)",
-  "billing-field-paypal-user": "Nomu PayPal.me"
+  "billing-field-paypal-user": "Nomu PayPal.me",
+  "billing-field-name": "Titulari dû cuntu",
+  "billing-field-iban": "Cuntu IBAN",
+  "billing-field-bic": "Còdici BIC",
+  "billing-method-sepa": "Bunìficu SEPA (còdici QR)",
+  "billing-reference": "Rifirimentu",
+  "billing-reference-fi": "Nùmmuru di rifirimentu finlannisi",
+  "billing-reference-rf": "Rifirimentu dû criditori RF",
+  "billing-reference-be": "Cumunicazzioni struttirata belga",
+  "billing-reference-no": "Nùmmuru KID nurviggisi",
+  "billing-reference-se": "Rifirimentu OCR svidisi",
+  "billing-reference-none": "Nuddu rifirimentu di pagamentu"
 }

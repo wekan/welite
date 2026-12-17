@@ -3366,5 +3366,16 @@
   "billing-field-details": "Tembiapoukapy",
   "billing-method-paypal": "Jehepyme'ẽ PayPal-pe",
   "billing-method-link": "Jehepyme'ẽ juajuha (kuatia'i, viru ryru, ñandutípe jehepyme'ẽ)",
-  "billing-field-paypal-user": "PayPal.me réra"
+  "billing-field-paypal-user": "PayPal.me réra",
+  "billing-field-name": "Viru ryru jára",
+  "billing-field-iban": "IBAN papapy",
+  "billing-field-bic": "Papapy BIC",
+  "billing-method-sepa": "SEPA ñemondo (QR ra'ãnga)",
+  "billing-reference": "Jehechaukarã",
+  "billing-reference-fi": "Finlandia jehechaukarã papapy",
+  "billing-reference-rf": "RF jehechaukarã",
+  "billing-reference-be": "Bélgica marandu oñemohenda porãva",
+  "billing-reference-no": "Noruega KID papapy",
+  "billing-reference-se": "Suecia OCR jehechaukarã",
+  "billing-reference-none": "Ndaipóri jehepyme'ẽ jehechaukarã"
 }

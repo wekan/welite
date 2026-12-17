@@ -3366,5 +3366,16 @@
   "billing-field-details": "Οδηγίες",
   "billing-method-paypal": "Πληρωμή με PayPal",
   "billing-method-link": "Σύνδεσμος πληρωμής (κάρτα, πορτοφόλι, ηλεκτρονική πληρωμή)",
-  "billing-field-paypal-user": "Όνομα PayPal.me"
+  "billing-field-paypal-user": "Όνομα PayPal.me",
+  "billing-field-name": "Δικαιούχος λογαριασμού",
+  "billing-field-iban": "Αριθμός λογαριασμού IBAN",
+  "billing-field-bic": "Κωδικός BIC",
+  "billing-method-sepa": "Μεταφορά πίστωσης SEPA (κωδικός QR)",
+  "billing-reference": "Αναφορά",
+  "billing-reference-fi": "Φινλανδικός αριθμός αναφοράς",
+  "billing-reference-rf": "Αναφορά πιστωτή RF",
+  "billing-reference-be": "Βελγική δομημένη επικοινωνία",
+  "billing-reference-no": "Νορβηγικός αριθμός KID",
+  "billing-reference-se": "Σουηδική αναφορά OCR",
+  "billing-reference-none": "Χωρίς αιτιολογία πληρωμής"
 }

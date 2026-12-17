@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ditaelo",
   "billing-method-paypal": "PayPal (tefo ya inthanete)",
   "billing-method-link": "Lehlakanyo la tefo (karata, sepatšhe, tefo ya inthanete)",
-  "billing-field-paypal-user": "Leina la PayPal.me"
+  "billing-field-paypal-user": "Leina la PayPal.me",
+  "billing-field-name": "Mong wa akhaonto",
+  "billing-field-iban": "Nomoro ya akhaonto ya IBAN",
+  "billing-field-bic": "Khoutu ya BIC",
+  "billing-method-sepa": "Phetišetšo ya SEPA (khoutu ya QR)",
+  "billing-reference": "Tšupetšo",
+  "billing-reference-fi": "Nomoro ya tšupetšo ya Finland",
+  "billing-reference-rf": "Tšupetšo ya mokolotiši wa RF",
+  "billing-reference-be": "Molaetša wo o rulagantšwego wa Belgium",
+  "billing-reference-no": "Nomoro ya KID ya Norway",
+  "billing-reference-se": "Tšupetšo ya OCR ya Sweden",
+  "billing-reference-none": "Ga go na tšupetšo ya tefo"
 }

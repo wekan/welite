@@ -3366,5 +3366,16 @@
   "billing-field-details": "Instruccions",
   "billing-method-paypal": "Payî avou PayPal",
   "billing-method-link": "Loyén di payemint (cåte, poite-manoye, payemint so l' rantoele)",
-  "billing-field-paypal-user": "No PayPal.me"
+  "billing-field-paypal-user": "No PayPal.me",
+  "billing-field-name": "Titulaire do conte",
+  "billing-field-iban": "Conte (IBAN)",
+  "billing-field-bic": "Côde BIC",
+  "billing-method-sepa": "Viermint SEPA (côde QR)",
+  "billing-reference": "Referince",
+  "billing-reference-fi": "Limero d' referince finlandès",
+  "billing-reference-rf": "Referince di creancî RF",
+  "billing-reference-be": "Comunicåcion structurêye beldje",
+  "billing-reference-no": "Limero KID norvedjyin",
+  "billing-reference-se": "Referince OCR suwedwèse",
+  "billing-reference-none": "Nole referince di payemint"
 }

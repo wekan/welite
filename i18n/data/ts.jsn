@@ -3366,5 +3366,16 @@
   "billing-field-details": "Swiletelo",
   "billing-method-paypal": "Ntsengo hi PayPal",
   "billing-method-link": "Xihlanganisi xa ntsengo (khadi, sakwana, ntsengo wa inthanete)",
-  "billing-field-paypal-user": "Vito ra PayPal.me"
+  "billing-field-paypal-user": "Vito ra PayPal.me",
+  "billing-field-name": "N'wini wa akhawunti",
+  "billing-field-iban": "Nomboro ya akhawunti (IBAN)",
+  "billing-field-bic": "Khodi ya BIC",
+  "billing-method-sepa": "Ku rhumela ka SEPA (khodi ya QR)",
+  "billing-reference": "Xikombo",
+  "billing-reference-fi": "Nomboro ya xikombo ya Finland",
+  "billing-reference-rf": "Xikombo xa mulombisi xa RF",
+  "billing-reference-be": "Rungula leri hleriweke ra Belgium",
+  "billing-reference-no": "Nomboro ya KID ya Norway",
+  "billing-reference-se": "Xikombo xa OCR xa Sweden",
+  "billing-reference-none": "A ku na xikombo xa ntsengo"
 }

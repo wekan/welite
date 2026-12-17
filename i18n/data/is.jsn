@@ -3366,5 +3366,16 @@
   "billing-field-details": "Leiðbeiningar",
   "billing-method-paypal": "PayPal-greiðsla",
   "billing-method-link": "Greiðslutengill (kort, veski, netgreiðsla)",
-  "billing-field-paypal-user": "PayPal.me-nafn"
+  "billing-field-paypal-user": "PayPal.me-nafn",
+  "billing-field-name": "Reikningseigandi",
+  "billing-field-iban": "IBAN-reikningsnúmer",
+  "billing-field-bic": "BIC-kóði",
+  "billing-method-sepa": "SEPA-millifærsla (QR-kóði)",
+  "billing-reference": "Tilvísun",
+  "billing-reference-fi": "Finnskt tilvísunarnúmer",
+  "billing-reference-rf": "RF-tilvísun kröfuhafa",
+  "billing-reference-be": "Belgísk skipuleg tilvísun",
+  "billing-reference-no": "Norskt KID-númer",
+  "billing-reference-se": "Sænsk OCR-tilvísun",
+  "billing-reference-none": "Engin greiðslutilvísun"
 }

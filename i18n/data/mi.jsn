@@ -3366,5 +3366,16 @@
   "billing-field-details": "Tohutohu",
   "billing-method-paypal": "PayPal (utu ā-ipurangi)",
   "billing-method-link": "Hono utu (kāri, pūkoro, utu ā-ipurangi)",
-  "billing-field-paypal-user": "Ingoa PayPal.me"
+  "billing-field-paypal-user": "Ingoa PayPal.me",
+  "billing-field-name": "Kaipupuri pūkete",
+  "billing-field-iban": "Tau pūkete IBAN",
+  "billing-field-bic": "Waehere BIC",
+  "billing-method-sepa": "Whakawhiti SEPA (waehere QR)",
+  "billing-reference": "Tohutoro",
+  "billing-reference-fi": "Tau tohutoro o Finirana",
+  "billing-reference-rf": "Tohutoro kaituku nama RF",
+  "billing-reference-be": "Whakawhitinga hanganga o Peretiama",
+  "billing-reference-no": "Tau KID o Nōwei",
+  "billing-reference-se": "Tohutoro OCR o Huitene",
+  "billing-reference-none": "Kāore he tohutoro utu"
 }

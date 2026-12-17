@@ -3366,5 +3366,16 @@
   "billing-field-details": "Qajeelfama",
   "billing-method-paypal": "PayPal (kaffaltii interneetii)",
   "billing-method-link": "Hidhaa kaffaltii (kaardii, korojoo, kaffaltii interneetii)",
-  "billing-field-paypal-user": "Maqaa PayPal.me"
+  "billing-field-paypal-user": "Maqaa PayPal.me",
+  "billing-field-name": "Abbaa herregaa",
+  "billing-field-iban": "Lakkoofsa herregaa IBAN",
+  "billing-field-bic": "Koodii BIC",
+  "billing-method-sepa": "Dabarsa SEPA (koodii QR)",
+  "billing-reference": "Wabii",
+  "billing-reference-fi": "Lakkoofsa wabii Fiinlaand",
+  "billing-reference-rf": "Wabii liqeessaa RF",
+  "billing-reference-be": "Ergaa caaseffame Beeljiyeem",
+  "billing-reference-no": "Lakkoofsa KID Noorwey",
+  "billing-reference-se": "Wabii OCR Swiidin",
+  "billing-reference-none": "Wabiin kaffaltii hin jiru"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Mirayiridzo",
   "billing-method-paypal": "Kubhadhara nePayPal",
   "billing-method-link": "Chinongedzo chekubhadhara (kadhi, chikwama, kubhadhara paIndaneti)",
-  "billing-field-paypal-user": "Zita rePayPal.me"
+  "billing-field-paypal-user": "Zita rePayPal.me",
+  "billing-field-name": "Muridzi weakaundi",
+  "billing-field-iban": "Akaundi IBAN",
+  "billing-field-bic": "Kodhi BIC",
+  "billing-method-sepa": "Kutumira SEPA (kodhi QR)",
+  "billing-reference": "Chirevo",
+  "billing-reference-fi": "Nhamba yechirevo yeFinland",
+  "billing-reference-rf": "Chirevo chemukweretesi RF",
+  "billing-reference-be": "Mharidzo yakarongwa yeBelgium",
+  "billing-reference-no": "Nhamba yeKID yeNorway",
+  "billing-reference-se": "Chirevo cheOCR cheSweden",
+  "billing-reference-none": "Hapana chirevo chekubhadhara"
 }

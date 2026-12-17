@@ -3366,5 +3366,16 @@
   "billing-field-details": "Juhised",
   "billing-method-paypal": "PayPali makse",
   "billing-method-link": "Maksmise link (kaart, rahakott, veebimakse)",
-  "billing-field-paypal-user": "PayPal.me nimi"
+  "billing-field-paypal-user": "PayPal.me nimi",
+  "billing-field-name": "Konto omanik",
+  "billing-field-iban": "IBAN-kontonumber",
+  "billing-field-bic": "BIC-kood",
+  "billing-method-sepa": "SEPA ülekanne (QR-kood)",
+  "billing-reference": "Viitenumber",
+  "billing-reference-fi": "Soome viitenumber",
+  "billing-reference-rf": "RF-viitenumber",
+  "billing-reference-be": "Belgia struktureeritud viide",
+  "billing-reference-no": "Norra KID-number",
+  "billing-reference-se": "Rootsi OCR-viide",
+  "billing-reference-none": "Viitenumbrita"
 }

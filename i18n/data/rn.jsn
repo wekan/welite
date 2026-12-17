@@ -3366,5 +3366,16 @@
   "billing-field-details": "Amabwirizwa",
   "billing-method-paypal": "Kuriha na PayPal",
   "billing-method-link": "Umurongo wo kuriha (ikarita, agasaho, kuriha kuri interineti)",
-  "billing-field-paypal-user": "Izina rya PayPal.me"
+  "billing-field-paypal-user": "Izina rya PayPal.me",
+  "billing-field-name": "Nyene konti",
+  "billing-field-iban": "Konti IBAN",
+  "billing-field-bic": "Kode BIC",
+  "billing-method-sepa": "Kurungika SEPA (kode QR)",
+  "billing-reference": "Indango",
+  "billing-reference-fi": "Inomero y'indango yo muri Finilande",
+  "billing-reference-rf": "Indango y'uwuguza RF",
+  "billing-reference-be": "Ubutumwa butunganijwe bwo mu Bubiligi",
+  "billing-reference-no": "Inomero ya KID yo muri Noruveje",
+  "billing-reference-se": "Indango ya OCR yo muri Suwede",
+  "billing-reference-none": "Nta ndango yo kuriha"
 }

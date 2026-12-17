@@ -3366,5 +3366,16 @@
   "billing-field-details": "Útmutatás",
   "billing-method-paypal": "PayPal-fizetés",
   "billing-method-link": "Fizetési hivatkozás (kártya, pénztárca, online fizetés)",
-  "billing-field-paypal-user": "PayPal.me-név"
+  "billing-field-paypal-user": "PayPal.me-név",
+  "billing-field-name": "Számlatulajdonos",
+  "billing-field-iban": "IBAN-számlaszám",
+  "billing-field-bic": "BIC-kód",
+  "billing-method-sepa": "SEPA-átutalás (QR-kód)",
+  "billing-reference": "Hivatkozás",
+  "billing-reference-fi": "Finn hivatkozási szám",
+  "billing-reference-rf": "RF hitelezői hivatkozás",
+  "billing-reference-be": "Belga strukturált közlemény",
+  "billing-reference-no": "Norvég KID-szám",
+  "billing-reference-se": "Svéd OCR-hivatkozás",
+  "billing-reference-none": "Nincs fizetési közlemény"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Mga instruksyon",
   "billing-method-paypal": "Pagbayad ha PayPal",
   "billing-method-link": "Link han pagbayad (kard, wallet, online nga pagbayad)",
-  "billing-field-paypal-user": "Ngaran ha PayPal.me"
+  "billing-field-paypal-user": "Ngaran ha PayPal.me",
+  "billing-field-name": "Tag-iya han account",
+  "billing-field-iban": "Account (IBAN)",
+  "billing-field-bic": "Kodigo BIC",
+  "billing-method-sepa": "Pagbalhin ha SEPA (QR code)",
+  "billing-reference": "Reperensya",
+  "billing-reference-fi": "Numero han reperensya ha Finland",
+  "billing-reference-rf": "RF nga reperensya han nagpapautang",
+  "billing-reference-be": "Estrukturado nga komunikasyon han Belgium",
+  "billing-reference-no": "Numero han KID han Norway",
+  "billing-reference-se": "Reperensya han OCR han Sweden",
+  "billing-reference-none": "Waray reperensya han pagbayad"
 }

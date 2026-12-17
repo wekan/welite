@@ -3366,5 +3366,16 @@
   "billing-field-details": "Yachachiykuna",
   "billing-method-paypal": "PayPal pagay",
   "billing-method-link": "Pagana t'inki (tarjeta, qullqi waqaycha, internetpi pagay)",
-  "billing-field-paypal-user": "PayPal.me suti"
+  "billing-field-paypal-user": "PayPal.me suti",
+  "billing-field-name": "Qullqi wasip dueñon",
+  "billing-field-iban": "IBAN yupay",
+  "billing-field-bic": "BIC yupay",
+  "billing-method-sepa": "SEPA apachiy (QR siq'i)",
+  "billing-reference": "Rikuchiy",
+  "billing-reference-fi": "Finlandiya rikuchiy yupay",
+  "billing-reference-rf": "RF manuq rikuchiy",
+  "billing-reference-be": "Belgica siqisqa willay",
+  "billing-reference-no": "Noruega KID yupay",
+  "billing-reference-se": "Suecia OCR rikuchiy",
+  "billing-reference-none": "Mana pagana rikuchiy"
 }

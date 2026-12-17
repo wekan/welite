@@ -3353,5 +3353,16 @@
   "billing-field-details": "సూచనలు",
   "billing-method-paypal": "PayPal చెల్లింపు",
   "billing-method-link": "చెల్లింపు లింక్ (కార్డ్, వాలెట్, ఆన్‌లైన్ చెల్లింపు)",
-  "billing-field-paypal-user": "PayPal.me పేరు"
+  "billing-field-paypal-user": "PayPal.me పేరు",
+  "billing-field-name": "ఖాతాదారు",
+  "billing-field-iban": "ఖాతా సంఖ్య (IBAN)",
+  "billing-field-bic": "BIC కోడ్",
+  "billing-method-sepa": "SEPA క్రెడిట్ బదిలీ (QR కోడ్)",
+  "billing-reference": "సూచన",
+  "billing-reference-fi": "ఫిన్లాండ్ సూచన సంఖ్య",
+  "billing-reference-rf": "RF రుణదాత సూచన",
+  "billing-reference-be": "బెల్జియం నిర్మాణాత్మక సందేశం",
+  "billing-reference-no": "నార్వే KID సంఖ్య",
+  "billing-reference-se": "స్వీడన్ OCR సూచన",
+  "billing-reference-none": "చెల్లింపు సూచన లేదు"
 }

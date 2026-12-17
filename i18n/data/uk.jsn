@@ -3366,5 +3366,16 @@
   "billing-field-details": "Інструкції",
   "billing-method-paypal": "Оплата через PayPal",
   "billing-method-link": "Посилання на оплату (картка, гаманець, онлайн-оплата)",
-  "billing-field-paypal-user": "Ім'я PayPal.me"
+  "billing-field-paypal-user": "Ім'я PayPal.me",
+  "billing-field-name": "Власник рахунку",
+  "billing-field-iban": "Номер рахунку (IBAN)",
+  "billing-field-bic": "Код BIC",
+  "billing-method-sepa": "Переказ SEPA (QR-код)",
+  "billing-reference": "Довідковий номер",
+  "billing-reference-fi": "Фінський довідковий номер",
+  "billing-reference-rf": "Довідка кредитора RF",
+  "billing-reference-be": "Бельгійське структуроване повідомлення",
+  "billing-reference-no": "Норвезький номер KID",
+  "billing-reference-se": "Шведський OCR-номер",
+  "billing-reference-none": "Без призначення платежу"
 }

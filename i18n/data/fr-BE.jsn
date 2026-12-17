@@ -3366,5 +3366,16 @@
   "billing-field-details": "Consignes",
   "billing-method-paypal": "Paiement PayPal",
   "billing-method-link": "Lien de paiement (carte, portefeuille, paiement en ligne)",
-  "billing-field-paypal-user": "Nom PayPal.me"
+  "billing-field-paypal-user": "Nom PayPal.me",
+  "billing-field-name": "Titulaire du compte",
+  "billing-field-iban": "Numéro IBAN",
+  "billing-field-bic": "Code BIC",
+  "billing-method-sepa": "Virement SEPA (code QR)",
+  "billing-reference": "Référence",
+  "billing-reference-fi": "Numéro de référence finlandais",
+  "billing-reference-rf": "Référence créancier RF",
+  "billing-reference-be": "Communication structurée belge",
+  "billing-reference-no": "Numéro KID norvégien",
+  "billing-reference-se": "Référence OCR suédoise",
+  "billing-reference-none": "Aucune référence de paiement"
 }

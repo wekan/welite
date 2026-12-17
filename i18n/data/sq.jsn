@@ -3366,5 +3366,16 @@
   "billing-field-details": "Udhëzime",
   "billing-method-paypal": "Pagesë me PayPal",
   "billing-method-link": "Lidhje pagese (kartë, portofol, pagesë në internet)",
-  "billing-field-paypal-user": "Emri PayPal.me"
+  "billing-field-paypal-user": "Emri PayPal.me",
+  "billing-field-name": "Mbajtësi i llogarisë",
+  "billing-field-iban": "Llogaria IBAN",
+  "billing-field-bic": "Kodi BIC",
+  "billing-method-sepa": "Transfertë SEPA (kod QR)",
+  "billing-reference": "Referenca",
+  "billing-reference-fi": "Numër reference finlandez",
+  "billing-reference-rf": "Referencë kreditori RF",
+  "billing-reference-be": "Komunikim i strukturuar belg",
+  "billing-reference-no": "Numër KID norvegjez",
+  "billing-reference-se": "Referencë OCR suedeze",
+  "billing-reference-none": "Pa referencë pagese"
 }

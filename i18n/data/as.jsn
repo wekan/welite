@@ -3366,5 +3366,16 @@
   "billing-field-details": "নিৰ্দেশনা",
   "billing-method-paypal": "পেপাল",
   "billing-method-link": "পৰিশোধ লিংক (কাৰ্ড, ৱালেট, অনলাইন পৰিশোধ)",
-  "billing-field-paypal-user": "PayPal.me নাম"
+  "billing-field-paypal-user": "PayPal.me নাম",
+  "billing-field-name": "একাউণ্টধাৰী",
+  "billing-field-iban": "IBAN একাউণ্ট",
+  "billing-field-bic": "BIC ক'ড",
+  "billing-method-sepa": "SEPA ক্ৰেডিট ট্ৰান্সফাৰ (QR ক'ড)",
+  "billing-reference": "প্ৰসংগ",
+  "billing-reference-fi": "ফিনলেণ্ডৰ প্ৰসংগ নম্বৰ",
+  "billing-reference-rf": "RF পাওনাদাৰ প্ৰসংগ",
+  "billing-reference-be": "বেলজিয়ামৰ গঠিত বাৰ্তা",
+  "billing-reference-no": "নৰৱেৰ KID নম্বৰ",
+  "billing-reference-se": "ছুইডেনৰ OCR প্ৰসংগ",
+  "billing-reference-none": "কোনো পৰিশোধ প্ৰসংগ নাই"
 }

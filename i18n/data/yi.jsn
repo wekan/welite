@@ -3366,5 +3366,16 @@
   "billing-field-details": "אָנווייַזונגען",
   "billing-method-paypal": "באַצאָלן מיט PayPal",
   "billing-method-link": "צאָל־לינק (קאָרט, בייַטל, אָנליין־צאָלונג)",
-  "billing-field-paypal-user": "PayPal.me־נאָמען"
+  "billing-field-paypal-user": "PayPal.me־נאָמען",
+  "billing-field-name": "קאָנטע־האַלטער",
+  "billing-field-iban": "קאָנטע (IBAN)",
+  "billing-field-bic": "BIC־קאָד",
+  "billing-method-sepa": "SEPA־איבערפֿיר (QR־קאָד)",
+  "billing-reference": "רעפֿערענץ",
+  "billing-reference-fi": "פֿיניש רעפֿערענץ־נומער",
+  "billing-reference-rf": "RF בעל־חובֿ־רעפֿערענץ",
+  "billing-reference-be": "בעלגישע סטרוקטורירטע מיטטיילונג",
+  "billing-reference-no": "נאָרוועגיש KID־נומער",
+  "billing-reference-se": "שוועדישע OCR־רעפֿערענץ",
+  "billing-reference-none": "קיין צאָל־רעפֿערענץ"
 }

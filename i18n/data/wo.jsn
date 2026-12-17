@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ndigal yi",
   "billing-method-paypal": "Fey ak PayPal",
   "billing-method-link": "Lëkkalekaay fey (kart, bóorse, fey ci internet)",
-  "billing-field-paypal-user": "Turu PayPal.me"
+  "billing-field-paypal-user": "Turu PayPal.me",
+  "billing-field-name": "Boroom kontu bi",
+  "billing-field-iban": "Kontu (IBAN)",
+  "billing-field-bic": "Kodu BIC",
+  "billing-method-sepa": "Yónnee SEPA (kodu QR)",
+  "billing-reference": "Màndarga",
+  "billing-reference-fi": "Nimerou màndarga bu Finlànd",
+  "billing-reference-rf": "Màndargau boroom bor RF",
+  "billing-reference-be": "Bataaxal bu ñu yorr bu Belsik",
+  "billing-reference-no": "Nimerou KID bu Norwees",
+  "billing-reference-se": "Màndarga OCR bu Suwed",
+  "billing-reference-none": "Amul màndargau fey"
 }

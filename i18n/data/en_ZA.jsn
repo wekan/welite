@@ -3366,5 +3366,16 @@
   "billing-field-details": "Instructions",
   "billing-method-paypal": "PayPal",
   "billing-method-link": "Payment link (card, wallet, online payment)",
-  "billing-field-paypal-user": "PayPal.me name"
+  "billing-field-paypal-user": "PayPal.me name",
+  "billing-field-name": "Account holder",
+  "billing-field-iban": "IBAN",
+  "billing-field-bic": "BIC",
+  "billing-method-sepa": "SEPA credit transfer (QR code)",
+  "billing-reference": "Reference",
+  "billing-reference-fi": "Finnish reference number",
+  "billing-reference-rf": "RF creditor reference",
+  "billing-reference-be": "Belgian structured communication",
+  "billing-reference-no": "Norwegian KID number",
+  "billing-reference-se": "Swedish OCR reference",
+  "billing-reference-none": "No payment reference"
 }

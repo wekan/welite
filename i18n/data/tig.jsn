@@ -3366,5 +3366,16 @@
   "billing-field-details": "መምርሕ",
   "billing-method-paypal": "ክፍሊት ብ PayPal",
   "billing-method-link": "መላግቦ ክፍሊት (ወረቀት ካርድ፡ ቦርሳ፡ ክፍሊት ብመስመር)",
-  "billing-field-paypal-user": "ስሜት PayPal.me"
+  "billing-field-paypal-user": "ስሜት PayPal.me",
+  "billing-field-name": "በዐል ሕሳብ",
+  "billing-field-iban": "ቁጽር ሕሳብ (IBAN)",
+  "billing-field-bic": "ኮድ BIC",
+  "billing-method-sepa": "ሕልፈት SEPA (QR ኮድ)",
+  "billing-reference": "መወከሲ",
+  "billing-reference-fi": "ቁጽር መወከሲ ፊንላንድ",
+  "billing-reference-rf": "መወከሲ ለለቅሕ RF",
+  "billing-reference-be": "ረሳላ መሰርዕት ናይ ቤልጅዩም",
+  "billing-reference-no": "ቁጽር KID ናይ ኖርወይ",
+  "billing-reference-se": "መወከሲ OCR ናይ ስዊድን",
+  "billing-reference-none": "መወከሲ ክፍሊት አለቦ"
 }

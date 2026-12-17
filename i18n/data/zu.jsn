@@ -3366,5 +3366,16 @@
   "billing-field-details": "Imiyalelo",
   "billing-method-paypal": "Khokha nge-PayPal",
   "billing-method-link": "Isixhumanisi sokukhokha (ikhadi, isikhwama sedijithali, ukukhokha ku-inthanethi)",
-  "billing-field-paypal-user": "Igama le-PayPal.me"
+  "billing-field-paypal-user": "Igama le-PayPal.me",
+  "billing-field-name": "Umnikazi we-akhawunti",
+  "billing-field-iban": "I-akhawunti (IBAN)",
+  "billing-field-bic": "Ikhodi ye-BIC",
+  "billing-method-sepa": "Ukudlulisela kwe-SEPA (ikhodi ye-QR)",
+  "billing-reference": "Inkomba",
+  "billing-reference-fi": "Inombolo yenkomba yaseFinland",
+  "billing-reference-rf": "Inkomba yomboleki ye-RF",
+  "billing-reference-be": "Ukuxhumana okuhleliwe kwaseBelgium",
+  "billing-reference-no": "Inombolo ye-KID yaseNorway",
+  "billing-reference-se": "Inkomba ye-OCR yaseSweden",
+  "billing-reference-none": "Ayikho inkomba yenkokhelo"
 }

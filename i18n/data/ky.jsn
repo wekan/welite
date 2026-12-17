@@ -3366,5 +3366,16 @@
   "billing-field-details": "Көрсөтмөлөр",
   "billing-method-paypal": "ПэйПал",
   "billing-method-link": "Төлөм шилтемеси (карта, капчык, онлайн төлөм)",
-  "billing-field-paypal-user": "PayPal.me аты"
+  "billing-field-paypal-user": "PayPal.me аты",
+  "billing-field-name": "Эсеп ээси",
+  "billing-field-iban": "IBAN эсеп номери",
+  "billing-field-bic": "BIC коду",
+  "billing-method-sepa": "SEPA кредиттик которуу (QR код)",
+  "billing-reference": "Шилтеме",
+  "billing-reference-fi": "Финляндиялык шилтеме номери",
+  "billing-reference-rf": "RF кредитор шилтемеси",
+  "billing-reference-be": "Бельгиялык түзүмдөлгөн билдирүү",
+  "billing-reference-no": "Норвегиялык KID номери",
+  "billing-reference-se": "Швециялык OCR шилтемеси",
+  "billing-reference-none": "Төлөм шилтемеси жок"
 }

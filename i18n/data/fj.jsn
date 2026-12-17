@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ivakaro",
   "billing-method-paypal": "Saumi ena PayPal",
   "billing-method-link": "Isema ni saumi (kadi, kato ni ilavo, saumi e na initaneti)",
-  "billing-field-paypal-user": "Yaca ni PayPal.me"
+  "billing-field-paypal-user": "Yaca ni PayPal.me",
+  "billing-field-name": "Taukei ni akaude",
+  "billing-field-iban": "Naba ni akaude IBAN",
+  "billing-field-bic": "Kodi BIC",
+  "billing-method-sepa": "Veisau ilavo SEPA (kodi QR)",
+  "billing-reference": "Ivakamacala",
+  "billing-reference-fi": "Naba ni ivakamacala ni Finilad",
+  "billing-reference-rf": "Ivakamacala RF ni dauvakadinautaki",
+  "billing-reference-be": "Itukutuku vakarautaki mai Pelejiumu",
+  "billing-reference-no": "Naba KID mai Noruwei",
+  "billing-reference-se": "Ivakamacala OCR mai Suwiteni",
+  "billing-reference-none": "Sega ni ivakamacala ni saumi"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ыйыылар",
   "billing-method-paypal": "PayPal төлөбүр",
   "billing-method-link": "Төлөбүр сигэтэ (каарта, кошелек, онлайн төлөбүр)",
-  "billing-field-paypal-user": "PayPal.me аата"
+  "billing-field-paypal-user": "PayPal.me аата",
+  "billing-field-name": "Счуот хаһаайына",
+  "billing-field-iban": "IBAN счуота",
+  "billing-field-bic": "BIC куода",
+  "billing-method-sepa": "SEPA көһөрүү (QR-куод)",
+  "billing-reference": "Сигэ",
+  "billing-reference-fi": "Финляндия сигэ нүөмэрэ",
+  "billing-reference-rf": "RF кредитор сигэтэ",
+  "billing-reference-be": "Бельгия тутуллаах биллэриитэ",
+  "billing-reference-no": "Норвегия KID нүөмэрэ",
+  "billing-reference-se": "Швеция OCR сигэтэ",
+  "billing-reference-none": "Төлөбүр сигэтэ суох"
 }

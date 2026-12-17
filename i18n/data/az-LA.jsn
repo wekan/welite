@@ -3366,5 +3366,16 @@
   "billing-field-details": "Təlimatlar",
   "billing-method-paypal": "PayPal (onlayn)",
   "billing-method-link": "Ödəniş linki (kart, pul kisəsi, onlayn ödəniş)",
-  "billing-field-paypal-user": "PayPal.me adı"
+  "billing-field-paypal-user": "PayPal.me adı",
+  "billing-field-name": "Hesab sahibi",
+  "billing-field-iban": "IBAN hesabı",
+  "billing-field-bic": "BIC kodu",
+  "billing-method-sepa": "SEPA kredit köçürməsi (QR kod)",
+  "billing-reference": "İstinad",
+  "billing-reference-fi": "Fin istinad nömrəsi",
+  "billing-reference-rf": "RF kreditor istinadı",
+  "billing-reference-be": "Belçika strukturlaşdırılmış mesajı",
+  "billing-reference-no": "Norveç KID nömrəsi",
+  "billing-reference-se": "İsveç OCR istinadı",
+  "billing-reference-none": "Ödəniş istinadı yoxdur"
 }

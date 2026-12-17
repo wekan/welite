@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ebiragiro",
   "billing-method-paypal": "PayPal (okusasula ku mutimbagano)",
   "billing-method-link": "Link y'okusasula (kaadi, waleti, okusasula ku mutimbagano)",
-  "billing-field-paypal-user": "Erinnya lya PayPal.me"
+  "billing-field-paypal-user": "Erinnya lya PayPal.me",
+  "billing-field-name": "Nnannyini akawunti",
+  "billing-field-iban": "Ennamba ya IBAN",
+  "billing-field-bic": "Koodi ya BIC",
+  "billing-method-sepa": "Okusindika ssente kwa SEPA (koodi ya QR)",
+  "billing-reference": "Ekijuliziddwa",
+  "billing-reference-fi": "Ennamba y'ekijuliziddwa eya Finland",
+  "billing-reference-rf": "Ekijuliziddwa ky'oyo abanja RF",
+  "billing-reference-be": "Obubaka obutegeke obwa Bubirigi",
+  "billing-reference-no": "Ennamba ya KID eya Norway",
+  "billing-reference-se": "Ekijuliziddwa kya OCR eky'e Sweden",
+  "billing-reference-none": "Tewali kijuliziddwa ky'okusasula"
 }

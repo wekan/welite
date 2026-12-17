@@ -3366,5 +3366,16 @@
   "billing-field-details": "ڕێنماییەکان",
   "billing-method-paypal": "پارەدان بە PayPal",
   "billing-method-link": "بەستەری پارەدان (کارت، جزدان، پارەدانی ئۆنلاین)",
-  "billing-field-paypal-user": "ناوی PayPal.me"
+  "billing-field-paypal-user": "ناوی PayPal.me",
+  "billing-field-name": "خاوەنی هەژمار",
+  "billing-field-iban": "ژمارەی هەژماری IBAN",
+  "billing-field-bic": "کۆدی BIC",
+  "billing-method-sepa": "گواستنەوەی SEPA (کۆدی QR)",
+  "billing-reference": "ئاماژە",
+  "billing-reference-fi": "ژمارەی ئاماژەی فینلەندی",
+  "billing-reference-rf": "ئاماژەی قەرزدەری RF",
+  "billing-reference-be": "پەیامی ڕێکخراوی بەلجیکی",
+  "billing-reference-no": "ژمارەی KIDی نەرویجی",
+  "billing-reference-se": "ئاماژەی OCRی سویدی",
+  "billing-reference-none": "بێ ئاماژەی پارەدان"
 }

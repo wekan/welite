@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ntuziaka",
   "billing-method-paypal": "Ịkwụ ụgwọ PayPal",
   "billing-method-link": "Njikọ ịkwụ ụgwọ (kaadị, obere akpa ego, ịkwụ ụgwọ n'ịntanetị)",
-  "billing-field-paypal-user": "Aha PayPal.me"
+  "billing-field-paypal-user": "Aha PayPal.me",
+  "billing-field-name": "Onye nwe akaụntụ",
+  "billing-field-iban": "Nọmba akaụntụ IBAN",
+  "billing-field-bic": "Koodu BIC",
+  "billing-method-sepa": "Mbufe ego SEPA (koodu QR)",
+  "billing-reference": "Ntụaka",
+  "billing-reference-fi": "Nọmba ntụaka Finland",
+  "billing-reference-rf": "Ntụaka onye nbinye RF",
+  "billing-reference-be": "Ozi a haziri ahazi nke Belgium",
+  "billing-reference-no": "Nọmba KID nke Norway",
+  "billing-reference-se": "Ntụaka OCR nke Sweden",
+  "billing-reference-none": "Enweghị ntụaka ịkwụ ụgwọ"
 }

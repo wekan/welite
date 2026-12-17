@@ -3366,5 +3366,16 @@
   "billing-field-details": "Instructsiuni",
   "billing-method-paypal": "Plãtiri PayPal",
   "billing-method-link": "Ligãturã di plãtiri (cartã, portofel, plãtiri online)",
-  "billing-field-paypal-user": "Numã PayPal.me"
+  "billing-field-paypal-user": "Numã PayPal.me",
+  "billing-field-name": "Stãpãnlu a contului",
+  "billing-field-iban": "Contu IBAN",
+  "billing-field-bic": "Codu BIC",
+  "billing-method-sepa": "Pitricire SEPA (codu QR)",
+  "billing-reference": "Referintsã",
+  "billing-reference-fi": "Numir di referintsã finlandez",
+  "billing-reference-rf": "Referintsã di creditor RF",
+  "billing-reference-be": "Comunicari structuratã belgianã",
+  "billing-reference-no": "Numir KID norvegian",
+  "billing-reference-se": "Referintsã OCR suedezã",
+  "billing-reference-none": "Fãrã referintsã di plãtiri"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Pitunjuk",
   "billing-method-paypal": "Pambayaran PayPal",
   "billing-method-link": "Pranala pambayaran (kertu, dompet, pambayaran daring)",
-  "billing-field-paypal-user": "Jeneng PayPal.me"
+  "billing-field-paypal-user": "Jeneng PayPal.me",
+  "billing-field-name": "Sing duwe rekening",
+  "billing-field-iban": "Nomer rekening IBAN",
+  "billing-field-bic": "Kode BIC",
+  "billing-method-sepa": "Transfer kredit SEPA (kode QR)",
+  "billing-reference": "Referensi",
+  "billing-reference-fi": "Nomer referensi Finlandia",
+  "billing-reference-rf": "Referensi kreditur RF",
+  "billing-reference-be": "Komunikasi terstruktur Belgia",
+  "billing-reference-no": "Nomer KID Norwegia",
+  "billing-reference-se": "Referensi OCR Swedia",
+  "billing-reference-none": "Ora ana referensi pambayaran"
 }

@@ -3366,5 +3366,16 @@
   "billing-field-details": "Ticondziso",
   "billing-method-paypal": "Kukhokha nge-PayPal",
   "billing-method-link": "Lisebenta lekukhokha (likhadi, sikhwama, kukhokha ku-inthanethi)",
-  "billing-field-paypal-user": "Libito le-PayPal.me"
+  "billing-field-paypal-user": "Libito le-PayPal.me",
+  "billing-field-name": "Umnikati we-akhawunti",
+  "billing-field-iban": "I-akhawunti ye-IBAN",
+  "billing-field-bic": "Ikhodi ye-BIC",
+  "billing-method-sepa": "Kutfumela nge-SEPA (ikhodi ye-QR)",
+  "billing-reference": "Inkhomba",
+  "billing-reference-fi": "Inombolo yenkhomba yaseFinland",
+  "billing-reference-rf": "Inkhomba yemboleki RF",
+  "billing-reference-be": "Umlayeto lohlelekile waseBelgium",
+  "billing-reference-no": "Inombolo ye-KID yaseNorway",
+  "billing-reference-se": "Inkhomba ye-OCR yaseSweden",
+  "billing-reference-none": "Ayikho inkhomba yekukhokha"
 }

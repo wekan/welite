@@ -3366,5 +3366,16 @@
   "billing-field-details": "Gwiryansow",
   "billing-method-paypal": "Tyli PayPal",
   "billing-method-link": "Kevren tyli (kartenn, sagh, tyli warlinen)",
-  "billing-field-paypal-user": "Hanow PayPal.me"
+  "billing-field-paypal-user": "Hanow PayPal.me",
+  "billing-field-name": "Perghen an akont",
+  "billing-field-iban": "Niver akont IBAN",
+  "billing-field-bic": "Kod BIC",
+  "billing-method-sepa": "Treuslamm kresys SEPA (kod QR)",
+  "billing-reference": "Kampoel",
+  "billing-reference-fi": "Niver kampoel Finnek",
+  "billing-reference-rf": "Kampoel kendoner RF",
+  "billing-reference-be": "Kesskomunyans restrys Belgek",
+  "billing-reference-no": "Niver KID Norwayek",
+  "billing-reference-se": "Kampoel OCR Swedek",
+  "billing-reference-none": "Kampoel tyli vyth"
 }
