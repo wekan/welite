@@ -45,6 +45,36 @@ so it can load the SQL, assets, and catalogs. Plain HTTP is the default.
 The [cross-build record](docs/cross.md) gives target-specific compiler and
 SQLite requirements.
 
+### Standalone Shop confirmations
+
+For standalone SQLite, start WeLite with `WELITE_SHOP_MAIL=1` to queue
+confirmations for orders whose shop has confirmation email enabled. Leave
+this unset if no worker is scheduled. Shared databases use Weddy for delivery.
+
+Run the following command every minute for each standalone tenant, from the
+WeLite root. Use Python 3.9 or later and the tenant's actual SQLite path.
+Set `MAIL_FROM` to a single bare sender address and `MAIL_URL` to the relay
+URL in the worker's environment. Keep credentials out of command lines.
+
+```sh
+python3 -I releases/shopmail.py "$WELITE_DATA/local/files/db/wekan.db"
+```
+
+Use `smtps://host:465` for implicit TLS or `smtp://host:587` for STARTTLS.
+Only unauthenticated loopback SMTP permits plaintext. For authentication
+include URL-encoded credentials before the host as `user:password@`.
+
+The worker processes up to 50 due messages per run. It removes accepted
+messages and retries failures after 1, 2, 4, 8, 16, 32 and 64 minutes. After
+eight failures inspect rows with `due IS NULL` in `_wl_shop_mail`. After
+correcting the cause, set `attempts=0,due=0` for the affected IDs. Protect
+the database and backups as queued messages contain buyer and order data.
+A worker crash after SMTP acceptance but before deletion can cause a repeat
+delivery after the ten-minute lease expires.
+
+Run `python3 -I tests/shopmail.py build/native/welite` to exercise checkout,
+transaction rollback, disabled confirmations and a local SMTP retry.
+
 ### WebP attachment thumbnails
 
 On Windows, place an architecture-matched `libwebp.dll` beside the WeLite

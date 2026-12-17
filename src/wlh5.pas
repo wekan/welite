@@ -145,7 +145,7 @@ function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string
 
 implementation
 
-uses URIParser, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
+uses URIParser, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -23910,14 +23910,16 @@ begin
       'SELECT CASE WHEN EXISTS(SELECT 1 FROM boards JOIN cards ON cards.boardId=boards.id WHERE cards.id='+QuotedStr(Id)+
       ' AND boards.permission=''private'' AND json_extract(boards.settings_json,''$.shopOrderPrivacy'')=1) THEN 1 ELSE json(''Privacy failed'') END; ';
     MessageText:=StringReplace(Words.Text('shop-order-placed','Thank you! Your order __number__ has been received.'),'__number__',Id,[rfReplaceAll]);
-    if Order.Confirmation and IsShared(T.Db) then
+    if Order.Confirmation and (IsShared(T.Db) or (GetEnvironmentVariable('WELITE_SHOP_MAIL')='1')) then
     begin
       Subject:=StringReplace(Words.Text('shop-email-subject','Your order __number__ at __shop__'),'__number__',Id,[rfReplaceAll]);
       Subject:=StringReplace(Subject,'__shop__',Order.ShopName,[rfReplaceAll]);
       for I:=1 to Length(Subject) do if Subject[I] in [#0..#31,#127] then Subject[I]:=' ';
       Job:=TJSONObject.Create(['_id',Id,'to',Recipient,'subject',Subject,'text',MessageText+#10+Order.Description+#10+Order.MailDetails,
         'state','pending','attempts',0,'nextAttemptAt',DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now)]);
-      try Sql:=Sql+InsertDocSql(T.Db,'ruleEmailJobs',Job,'{"nextAttemptAt":"date"}');
+      try
+        if IsShared(T.Db) then Sql:=Sql+InsertDocSql(T.Db,'ruleEmailJobs',Job,'{"nextAttemptAt":"date"}')
+        else Sql:=Sql+ShopMailSql(Id,Recipient,Subject,Job.Get('text',''));
       finally Job.Free; end;
     end;
     if not T.Db.Exec(Sql+'COMMIT;') then

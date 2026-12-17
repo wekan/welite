@@ -1,0 +1,134 @@
+"""Run from the WeLite root with the standalone wlhttp binary as argument."""
+import email
+import email.policy
+import http.client
+import json
+import os
+import re
+import socket
+import socketserver
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+from urllib.parse import urlencode
+
+
+class Relay(socketserver.StreamRequestHandler):
+    def handle(self):
+        self.wfile.write(b"220 localhost\r\n")
+        for line in self.rfile:
+            if line.startswith(b"rcpt") and self.server.reject:
+                self.wfile.write(b"450 retry\r\n")
+                continue
+            if line.lower().startswith(b"data"):
+                self.wfile.write(b"354 go\r\n")
+                raw = b""
+                for part in self.rfile:
+                    if part == b".\r\n":
+                        break
+                    raw += part
+                self.server.messages.append(email.message_from_bytes(raw, policy=email.policy.default))
+            self.wfile.write(b"250 OK\r\n")
+
+
+def request(path, fields=None):
+    con = http.client.HTTPConnection("127.0.0.1", port, timeout=15)
+    headers = {"Host": "localhost", "Origin": "http://localhost",
+               "Cookie": "welite-shop-store=item:2",
+               "Content-Type": "application/x-www-form-urlencoded"}
+    con.request("POST" if fields else "GET", path, urlencode(fields) if fields else None, headers)
+    res = con.getresponse()
+    body = res.read().decode()
+    con.close()
+    return res.status, body
+
+
+def checkout(db, path):
+    config = dict(enabled=True, guestCheckout=True, confirmationEmail=True, priceFieldId="price",
+                  ordersBoardId="private", ordersListId="orders", currency="EUR")
+    db.executescript("""
+        INSERT INTO boards(id,title,slug,permission,createdAt) VALUES
+          ('store','Café','store','public','now'),('private','Orders','private','private','now');
+        INSERT INTO swimlanes(id,boardId,title,createdAt) VALUES
+          ('s','store','Sale','now'),('p','private','Private','now');
+        INSERT INTO lists(id,boardId,title,createdAt) VALUES
+          ('sale','store','Sale','now'),('orders','private','Orders','now');
+        INSERT INTO cards(id,boardId,listId,swimlaneId,title,createdAt,userId,dateLastActivity,modifiedAt) VALUES
+          ('item','store','sale','s','Buyer’s tea','now','seller','now','now');
+        INSERT INTO custom_fields(id,name,type,modifiedAt) VALUES('price','Price','number','now');
+        INSERT INTO custom_field_boards VALUES('price','store');
+        INSERT INTO card_custom_field_values VALUES('item','price','12');
+    """)
+    db.execute("UPDATE boards SET settings_json=? WHERE id='store'", (json.dumps(dict(shopSettings=config)),))
+    db.commit()
+
+    def submit():
+        status, body = request("/b/store/store?ui=html5&view=shop&checkout=1")
+        fields = dict(re.findall('name="(id|quote)" value="([^"]+)"', body))
+        assert "quote" in fields, (status, body[-800:])
+        fields.update(name="Buyer", email="buyer@example.org")
+        return request("/b/store/store/shop/order", fields)
+
+    status, body = submit()
+    assert status == 201, (status, body[-400:])
+    assert db.execute("SELECT count(*) FROM _wl_shop_mail").fetchone() == (1,)
+    db.execute("CREATE TRIGGER reject_mail BEFORE INSERT ON _wl_shop_mail BEGIN SELECT RAISE(ABORT,'full'); END")
+    db.commit()
+    assert submit()[0] == 409
+    assert db.execute("SELECT count(*) FROM cards WHERE boardId='private'").fetchone() == (1,)
+    db.execute("DROP TRIGGER reject_mail")
+    db.execute("UPDATE boards SET settings_json=json_set(settings_json,'$.shopSettings.confirmationEmail',0) WHERE id='store'")
+    db.commit()
+    assert submit()[0] == 201
+    assert db.execute("SELECT count(*) FROM _wl_shop_mail").fetchone() == (1,)
+    with socketserver.TCPServer(("127.0.0.1", 0), Relay) as relay:
+        relay.messages = []
+        relay.reject = True
+        threading.Thread(target=relay.serve_forever, daemon=True).start()
+        try:
+            def drain():
+                env = dict(os.environ, MAIL_URL="smtp://127.0.0.1:%s" % relay.server_address[1],
+                           MAIL_FROM="store@example.org")
+                return subprocess.call([sys.executable, "-I", "releases/shopmail.py", str(path)], env=env)
+            assert drain() == 1
+            assert db.execute("SELECT attempts,due>0 FROM _wl_shop_mail").fetchone() == (1, 1)
+            relay.reject = False
+            assert drain() == 0 and not relay.messages
+            db.execute("UPDATE _wl_shop_mail SET due=0")
+            db.commit()
+            assert drain() == drain() == 0
+            assert len(relay.messages) == 1
+            msg = relay.messages[0]
+            assert msg["To"] == "buyer@example.org" and "Café" in msg["Subject"], msg["Subject"]
+            assert "Buyer’s tea" in msg.get_content() and "24.00 EUR" in msg.get_content(), msg.get_content()
+            assert not db.execute("SELECT * FROM _wl_shop_mail").fetchall()
+        finally:
+            relay.shutdown()
+
+
+with tempfile.TemporaryDirectory() as data:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    env = dict(os.environ, WELITE_SHARED="0", WELITE_DATA=data, WELITE_PORT=str(port),
+               WELITE_SHOP_MAIL="1", WELITE_ADMIN_PASSWORD="test-password")
+    server = subprocess.Popen([sys.argv[1]], env=env)
+    try:
+        for attempt in range(300):
+            try:
+                request("/")
+                break
+            except OSError:
+                assert server.poll() is None
+                time.sleep(.05)
+        path = Path(data)/"local/files/db/wekan.db"
+        assert path.exists(), list(Path(data).rglob("*.db"))
+        with sqlite3.connect(path) as db:
+            checkout(db, path)
+    finally:
+        server.terminate()
+        server.wait()
