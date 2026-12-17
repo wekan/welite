@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card History shows only the known custom field value when an edit is missing one side. Explicit additions and clears show the direction of change. Reordering unchanged fields no longer displays raw saved data. [Change](https://github.com/wekan/welite/commit/b7d31532ea0e9bb98c73afa46671bdea1eaf08ef). [UI tests](https://github.com/wekan/weddy/commit/3bced94d66360a4545c3eeca50634f7277db9794).
+
 - History shows the direction of changes when a list WIP limit or bulk checklist text is added, removed or cleared. Incomplete edits show the known value alone. [Change](https://github.com/wekan/welite/commit/17d807e17861b9e1e762191eacc4090d108c55c0). [UI tests](https://github.com/wekan/weddy/commit/addb76d17b375785bd6746a44e2429d0f0c0cb36).
 
 - History shows additions and removals of voting questions and Planning Poker estimates. Clearing an estimate while keeping the question now shows the old estimate followed by an em dash. Incomplete edits show the known value alone. [Change](https://github.com/wekan/welite/commit/bf02efdf26e5b254b7f81d35dbbb6e847cdc90a5). [UI tests](https://github.com/wekan/weddy/commit/be00bacc1aef87f064a1fbe9c61b9fb9b9a2cb19).
