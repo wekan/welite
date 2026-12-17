@@ -9,6 +9,7 @@ function CustomFieldsJson(const Document:string):TJSONArray;
 function ReadCustomFields(Db:TWLDb;const CardId:string):TJSONArray;
 function NativeCustomFieldHistorySql(const CardId: string): string;
 function CustomFieldHistorySnapshot(Db: TWLDb; const CardId: string): TJSONObject;
+function ReadCustomFieldHistory(Db: TWLDb; const CardId: string; out Raw: string): TJSONObject;
 procedure ValidateBoardCustomFields(Db:TWLDb;const BoardId:string);
 implementation
 procedure Invalid;
@@ -136,13 +137,20 @@ begin
 end;
 
 function CustomFieldHistorySnapshot(Db: TWLDb; const CardId: string): TJSONObject;
-var Raw: string; Typed, Plain: TJSONObject; Values, Schemas, Schema, Paths: TJSONData; I: Integer;
+var Raw: string;
+begin
+  Result := ReadCustomFieldHistory(Db, CardId, Raw);
+end;
+
+function ReadCustomFieldHistory(Db: TWLDb; const CardId: string; out Raw: string): TJSONObject;
+var Typed, Plain: TJSONObject; Values, Schemas, Schema, Paths: TJSONData; I: Integer;
   Rows: TWLRows;
 begin
   if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))=0 then
   begin
     Rows := Db.Query(NativeCustomFieldHistorySql(CardId));
-    Exit(ExactObject('{"field":"customFields","value":' + Rows[0][0] + '}'));
+    Raw := Rows[0][0];
+    Exit(ExactObject('{"field":"customFields","value":' + Raw + '}'));
   end;
   Raw := ReadModelSjson(Db, 'cards', 'cards', CardId);
   Typed := ExactObject(Raw);

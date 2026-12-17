@@ -3628,10 +3628,10 @@ begin
   Result := CardDateSql(V, Literal);
 end;
 
-function RestoreCustomFieldSnapshot(Db: TWLDb; const UserId, BoardId, CardId: string; Content: TJSONData): Integer;
+function RestoreCustomFieldSnapshot(Db: TWLDb; const UserId, BoardId, CardId: string; Content, Expected: TJSONData): Integer;
 var Policy: TFieldPolicy; Current, Def: TWLRows; Row: TWLRow; Values, Paths, Value: TJSONData;
   Entry: TJSONObject; Id, Literal, Sql, Guards, Kind, ExpectedPath, RawName, TableName, Original: string; I, J, Dates: Integer;
-  Ids: TStringList; IsDate, Shared: Boolean;
+  Ids: TStringList; IsDate, Shared: Boolean; Snapshot: TJSONObject;
 begin
   if not (Content is TJSONObject) or (Str(TJSONObject(Content), 'field') <> 'customFields') then Exit(0);
   Values := TJSONObject(Content).Find('value');
@@ -3642,19 +3642,23 @@ begin
   Ids := TStringList.Create;
   Ids.CaseSensitive := True;
   try
+    // Compare the same read that guards the replacement inside the transaction.
     Shared := IsShared(Db);
+    Snapshot := ReadCustomFieldHistory(Db, CardId, Original);
+    try
+      if (Expected = nil) or (Snapshot.AsJSON <> Expected.AsJSON) then Exit(-2);
+    finally Snapshot.Free; end;
     if Shared then
     begin
       if not CollectionTable(Db, 'cards', RawName, TableName) then Exit;
       Original := 'SELECT 1 FROM ' + TableName + ' WHERE ' + DocField('_id') + '=' + Q(CardId) +
-        ' AND json(_ferretdb_sjson)=' + Q(ReadModelSjson(Db, 'cards', 'cards', CardId));
+        ' AND ' + DocField('boardId') + '=' + Q(BoardId) + ' AND json(_ferretdb_sjson)=' + Q(Original);
     end
     else
     begin
       if Paths <> nil then Exit;
-      Current := Db.Query(NativeCustomFieldHistorySql(CardId));
       Original := 'SELECT 1 FROM cards WHERE id=' + Q(CardId) + ' AND boardId=' + Q(BoardId) +
-        ' AND deletedAt IS NULL AND (' + NativeCustomFieldHistorySql(CardId) + ')=' + Q(Current[0][0]);
+        ' AND deletedAt IS NULL AND (' + NativeCustomFieldHistorySql(CardId) + ')=' + Q(Original);
     end;
     Policy := TFieldPolicy.Create(Db, UserId, BoardId, CardId);
     Current := Db.Query('SELECT customFieldId FROM card_custom_field_values WHERE cardId=' + Q(CardId) + ';');
@@ -3992,7 +3996,7 @@ begin
 end;
 
 function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
-var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting: string; R: TWLRows; Current: TJSONObject;
+var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting: string; R: TWLRows;
   function ValueOf(Content: TJSONData): string;
   var V: TJSONData;
   begin
@@ -4064,11 +4068,11 @@ begin
   if (Field = 'customFields') and (Str(Row, 'group') = 'customFields') then
   begin
     CardId := Str(Row, 'entityId');
-    Current := CustomFieldHistorySnapshot(Db, CardId);
-    try
-      if (Expect = nil) or (Current.AsJSON <> Expect.AsJSON) then begin Error := 'history-conflict'; Exit; end;
-    finally Current.Free; end;
-    Exit(RestoreCustomFieldSnapshot(Db, UserId, Str(Row, 'boardId'), CardId, Put) = 1);
+    case RestoreCustomFieldSnapshot(Db, UserId, Str(Row, 'boardId'), CardId, Put, Expect) of
+      1: Exit(True);
+      -2: Error := 'history-conflict';
+    end;
+    Exit(False);
   end;
   if (Field='archived') and (Str(Row,'group')='lifecycle') then
   begin
@@ -6059,7 +6063,7 @@ begin
   begin
     Before := CustomFieldHistorySnapshot(Db, CardId);
     try
-      Result := RestoreCustomFieldSnapshot(Db, UserId, R[0][0], CardId, Content);
+      Result := RestoreCustomFieldSnapshot(Db, UserId, R[0][0], CardId, Content, Before);
       if Result = 1 then
         try
           RecordHistoryRow(Db, UserId, R[0][0], 'card', CardId, Group, 'restored', Before, Content, Str(Row, '_id'), UserId);

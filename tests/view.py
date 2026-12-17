@@ -483,6 +483,44 @@ def http_checks(server, tmp, backend):
             request('POST', checkbox_field_route + '/delete', {'card': card_id}, cookie=owner)
         print('PASS: minicard checkbox icons (%s SQLite)' % backend)
 
+        # Native custom-field replay must not overwrite newer card values.
+        assert request('POST', '/b/%s/custom-fields' % board_id,
+                       {'name': 'Replay text', 'type': 'text', 'card': card_id}, cookie=owner)[0] == 200
+        details = request('GET', route + '/' + card_id, cookie=owner)[2]
+        replay_field = re.search(rb'/custom-fields/([^/"]+)/toggle"', details).group(1).decode()
+        field_path = card_path + '/custom-fields/' + replay_field
+        try:
+            assert request('POST', field_path + '/toggle', {}, cookie=owner)[0] == 200
+            api_card = '/api/boards/%s/lists/%s/cards/%s' % (board_id, list_id, card_id)
+            for text in ['Earlier', 'Edited']:
+                headers = request('GET', api_card, headers=auth)[1]
+                tag = next(v for k, v in headers.items() if k.lower() == 'etag')
+                status, _, reply, _ = request('POST', api_card + '/customFields/' + replay_field,
+                                              {'value': text}, headers={**auth, 'If-Match': tag}, as_json=True)
+                assert status == 200, (status, reply)
+            with sqlite3.connect(database_paths[0]) as con:
+                scope = ' WHERE cardId=? AND customFieldId=?'
+                ids = (card_id, replay_field)
+                def stored_field():
+                    return con.execute('SELECT value FROM card_custom_field_values' + scope, ids).fetchone()[0]
+                for method, key, expected, target in [('undoLast', 'undone', 'Edited', 'Earlier'),
+                                                      ('redoLast', 'redone', 'Earlier', 'Edited')]:
+                    assert stored_field() == expected
+                    for current in ['Newer', expected]:
+                        con.execute('UPDATE card_custom_field_values SET value=?' + scope, (current, *ids))
+                        con.commit()
+                        status, _, reply, _ = request('POST', '/_methods/changeHistory.' + method, [board_id],
+                                                      cookie=owner, as_json=True)
+                        outcome = json.loads(reply)
+                        if current == 'Newer':
+                            assert outcome.get('error') == 'history-conflict' or outcome.get('result', {}).get(key) is False, outcome
+                            assert stored_field() == current
+                        else:
+                            assert outcome['result'][key] is True and stored_field() == target, outcome
+        finally:
+            request('POST', field_path + '/delete', {'card': card_id}, cookie=owner)
+        print('PASS: custom-field replay conflicts (%s SQLite)' % backend)
+
         # Existing WeKan rows can contain a bulk checklist edit.
         checklist_row = dict(
             _id='bulk-checklist-history', entityType='checklist', entityId='checklist',
