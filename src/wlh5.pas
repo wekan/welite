@@ -12798,7 +12798,7 @@ end;
 
 type
   TShopSubmission=record
-    Quote,Description,Guard,Receipt,Terms,StockSql,ShopName,MailDetails,Settings,Amount,Currency,Snapshot:string;
+    Quote,Description,Guard,Receipt,Terms,StockSql,ShopName,MailDetails,Settings,Amount,Currency,Snapshot,PaymentRef:string;
     Confirmation:Boolean;
   end;
   PShopSubmission=^TShopSubmission;
@@ -23743,6 +23743,7 @@ begin
     if (Length(Rows)<>1) or not TryStrToInt64(Rows[0][0],Number) or (Number<1) then Exit;
     CreatedUTC:=LocalTimeToUniversal(Now);
     Reference:=ShopReference(YearOf(CreatedUTC),Number,Settings.Get('referenceType','rf'));
+    Order.PaymentRef:=Reference;
     if Reference<>'' then
     begin
       // Reject a concurrent number change before inserting the order or its email.
@@ -23920,13 +23921,149 @@ begin
   finally Settings.Free; end;
 end;
 
+function BillingAllowed(const Config,User:TJSONObject):Boolean;
+var Profiles,Groups:TJSONArray; Profile,Group:TJSONObject; Field,Key,Id:string;
+    Matched:Boolean; I,J:Integer; State:TJSONData;
+  function Includes(List:TJSONArray; const Value:string):Boolean;
+  var N:Integer;
+  begin
+    if (List<>nil) and (Value<>'') then
+      for N:=0 to List.Count-1 do if List.Strings[N]=Value then Exit(True);
+    Result:=False;
+  end;
+begin
+  Profiles:=Config.Get('featureProfiles',TJSONArray(nil));
+  Profile:=nil;
+  if Profiles<>nil then
+    for Field in ['featureProfileId','teamId','orgId'] do
+    begin
+      for I:=0 to Profiles.Count-1 do
+      begin
+        if not (Profiles.Items[I] is TJSONObject) then Continue;
+        Profile:=Profiles.Objects[I];
+        Id:=Profile.Get('_id','');
+        if (Field='featureProfileId') and (Id<>'') and (Id=User.Get(Field,'')) then Break;
+        if Field<>'featureProfileId' then
+        begin
+          if Field='teamId' then Key:='teams' else Key:='orgs';
+          Matched:=False;
+          Groups:=User.Get(Key,TJSONArray(nil));
+          if Groups<>nil then
+            for J:=0 to Groups.Count-1 do
+            begin
+              if not (Groups.Items[J] is TJSONObject) then Continue;
+              Group:=Groups.Objects[J];
+              if Includes(Profile.Get(Field+'s',TJSONArray(nil)),Group.Get(Field,'')) then
+                Matched:=True;
+            end;
+          if Matched then Break;
+        end;
+        Profile:=nil;
+      end;
+      if Profile<>nil then Break;
+    end;
+  if (Profile<>nil) and Includes(Profile.Get('hidden',TJSONArray(nil)),'billing') then Exit(False);
+  if User.Get('featurePreview',False) or (User.Get('isAdmin',False) and Config.Get('featurePreviewAdmins',False)) then Exit(True);
+  State:=Config.FindPath('featureStates.billing');
+  if (State<>nil) and (State.JSONType=jtBoolean) then Exit(State.AsBoolean);
+  Result:=not Config.Get('featureApprovalRequired',False) or Includes(Config.Get('featureKnownKeys',TJSONArray(nil)),'billing');
+end;
+
+function PrepareShopInvoice(Db:TWLDb; Words:TWLTranslator; const BoardId,Id,Buyer:string;
+  var Order:TShopSubmission; out InvoiceSql:string):Boolean;
+var Settings,Config,User,Snapshot,Doc,Profile:TJSONObject; Rows:TWLRows;
+    Owner,Raw,Tbl,Numbers,YearText,Number,LabelText,Key:string;
+    Today:TDateTime; Ms,Sequence:Int64; Days:Integer;
+begin
+  Result:=False; InvoiceSql:='';
+  Settings:=TJSONObject(GetJSON(Order.Settings));
+  try Owner:=Settings.Get('updatedBy',''); finally Settings.Free; end;
+  if Owner='' then Exit(True);
+  for Key in ['src','d'] do
+    Order.Guard:=Order.Guard+' AND EXISTS(SELECT 1 FROM board_members bm WHERE bm.boardId='+Key+
+      '.id AND bm.userId='+QuotedStr(Owner)+' AND bm.isAdmin=1 AND bm.isActive=1)';
+  if IsShared(Db) then
+  begin
+    Raw:=SharedDocument(Db,'users',Owner);
+    if Raw='' then Exit;
+    User:=TJSONObject(GetJSON(Raw));
+    try
+      Raw:=SharedFirstDocument(Db,'settings');
+      if Raw='' then Raw:='{}';
+      Config:=TJSONObject(GetJSON(Raw));
+      try if not BillingAllowed(Config,User) then Exit(True); finally Config.Free; end;
+    finally User.Free; end;
+    if not EnsureSharedCollection(Db,'billingInvoices') or not CollectionTable(Db,'billingInvoices',Raw,Tbl) then Exit;
+    Numbers:='SELECT json_extract(_ferretdb_sjson,''$.number'') AS n FROM '+Tbl;
+  end
+  else
+  begin
+    if not Db.Exec('CREATE TABLE IF NOT EXISTS _wl_billing_invoices(number TEXT PRIMARY KEY,document TEXT NOT NULL);') then Exit;
+    Numbers:='SELECT number AS n FROM _wl_billing_invoices';
+  end;
+  Today:=LocalTimeToUniversal(Now);
+  Ms:=DateTimeToUnix(Today,True)*1000+MilliSecondOf(Today);
+  YearText:=FormatDateTime('yyyy',Today);
+  Rows:=Db.Query('SELECT count(*) FROM ('+Numbers+') WHERE n GLOB ''INV-'+YearText+'-*'' OR n GLOB ''CRN-'+YearText+'-*''');
+  if Length(Rows)<>1 then Exit;
+  Sequence:=StrToInt64(Rows[0][0]);
+  repeat
+    Inc(Sequence);
+    Number:='INV-'+YearText+'-'+Format('%.4d',[Sequence]);
+    Rows:=Db.Query('SELECT count(*) FROM ('+Numbers+') WHERE n='+QuotedStr(Number));
+    if Length(Rows)<>1 then Exit;
+  until Rows[0][0]='0';
+  Order.Guard:=Order.Guard+' AND NOT EXISTS(SELECT 1 FROM ('+Numbers+') WHERE n='+QuotedStr(Number)+')';
+  Snapshot:=TJSONObject(GetJSON(Order.Snapshot));
+  Doc:=TJSONObject.Create;
+  try
+    Profile:=nil;
+    if IsShared(Db) and CollectionTable(Db,'billingProfiles',Raw,Tbl) then
+    begin
+      Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Tbl+' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+' LIMIT 1');
+      if Length(Rows)>0 then
+      begin
+        Settings:=TJSONObject(GetJSON(PlainDocument(Rows[0][0])));
+        try
+          if Settings.Find('profile') is TJSONObject then Profile:=TJSONObject(Settings.Find('profile').Clone);
+        finally Settings.Free; end;
+      end;
+    end;
+    if Profile=nil then Profile:=TJSONObject.Create(['paymentTermsDays',14,'referenceType','rf','billTime',True,
+      'quoteValidDays',30,'paymentMethods',TJSONArray.Create]);
+    Doc.Add('issuer',Profile);
+    Days:=Profile.Get('paymentTermsDays',14);
+    if (Days<0) or (Days>365) then Days:=14;
+    Doc.Add('_id',Number); Doc.Add('number',Number); Doc.Add('boardId',BoardId);
+    Doc.Add('kind','invoice'); Doc.Add('status','sent'); Doc.Add('createdBy',Owner);
+    Doc.Add('customer',Buyer); Doc.Add('reference',Id); Doc.Add('notes',Id);
+    Doc.Add('issueDate',FormatDateTime('yyyy-mm-dd',Today));
+    Doc.Add('dueDate',FormatDateTime('yyyy-mm-dd',IncDay(Today,Days)));
+    for Key in ['createdAt','modifiedAt','statusChangedAt'] do Doc.Add(Key,Ms);
+    for Key in ['currency','netMinor','vatMinor','totalMinor','vatPercent'] do Doc.Add(Key,Snapshot.Find(Key).Clone);
+    Doc.Add('lines',Snapshot.Find('invoiceLines').Clone);
+    Doc.Add('payments',TJSONArray.Create); Doc.Add('totalHours',0);
+    if Order.PaymentRef<>'' then Doc.Add('paymentReference',Order.PaymentRef);
+    if IsShared(Db) then
+      InvoiceSql:=InsertDocSql(Db,'billingInvoices',Doc,'{"createdAt":"date","modifiedAt":"date","statusChangedAt":"date"}')
+    else InvoiceSql:='INSERT INTO _wl_billing_invoices VALUES('+QuotedStr(Number)+','+QuotedStr(Doc.AsJSON)+'); ';
+    Snapshot.Add('invoiceId',Number);
+    Snapshot.Add('invoiceNumber',Number);
+    Order.Snapshot:=Snapshot.AsJSON;
+    LabelText:=Words.Text('billing-invoice','Invoice')+' '+Number;
+    Order.Description:=Order.Description+#10+LabelText;
+    Order.Receipt:=Order.Receipt+'<p>'+E(LabelText)+'</p>';
+    Result:=True;
+  finally Doc.Free; Snapshot.Free; end;
+end;
+
 procedure SubmitShopOrder(Request:TRequest; Response:TResponse; const T:TWLTenant; const S:TWLSession; const BoardId:string);
 const
   Fields:array[0..4] of string=('name','email','phone','address','note');
   Keys:array[0..4] of string=('name','email','billing-phone','billing-address','shop-note');
   Limits:array[0..4] of Integer=(100,254,40,500,1000);
 var Order:TShopSubmission; Language:TWLLanguage; Words:TWLTranslator; Query:TStringList;
-    Job:TJSONObject; Recipient,Subject:string;
+    Job:TJSONObject; Recipient,Subject,Buyer,InvoiceSql:string;
     Title,Nonce,Id,Sql,Contact,Value,Stamp,MessageText:string; Found:Boolean; I,J:Integer;
     Wide:UnicodeString; C:TCookie;
   procedure Invalid;
@@ -23958,11 +24095,12 @@ begin
         if (Ord(Wide[J]) in [0..31,127..159]) and not ((I>=3) and (Wide[J]=#10)) then begin Invalid; Exit; end;
       Value:=Trim(Value);
       if ((I=0) and (Value='')) or ((I=1) and not ViewEmailValid(Value)) then begin Invalid; Exit; end;
+      if I=0 then Buyer:=Value;
       if I=1 then Recipient:=Value;
       if Value<>'' then Contact:=Contact+Words.Text(Keys[I],Keys[I])+': '+Value+#10;
     end;
     Id:='shop-'+Copy(Sha256Hex(BoardId+#0+Nonce),1,32);
-    if not ShopPaymentReceipt(T.Db,Words,BoardId,Id,Order) then
+    if not ShopPaymentReceipt(T.Db,Words,BoardId,Id,Order) or not PrepareShopInvoice(T.Db,Words,BoardId,Id,Buyer,Order,InvoiceSql) then
     begin SendJsonAnswer(Response,409,'{"error":"order-unavailable"}'); Exit; end;
     Stamp:='strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')';
     // Lock the private destination and create exactly one card for this checkout.
@@ -23979,7 +24117,7 @@ begin
       'AND s.archived=0 AND l.archived=0 AND l.deletedAt IS NULL AND '+Order.Guard+
       ' ORDER BY s.sort,s.id LIMIT 1; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(Id)+') THEN 1 ELSE json(''Order unavailable'') END; '+
       'UPDATE cards SET extra_json=json_set(extra_json,''$.shopOrder'',json('+QuotedStr(Order.Snapshot)+')) WHERE id='+QuotedStr(Id)+'; '+
-      Order.StockSql+'UPDATE boards SET settings_json=json_set(settings_json,''$.shopOrderPrivacy'',json(''true'')),modifiedAt='+Stamp+
+      InvoiceSql+Order.StockSql+'UPDATE boards SET settings_json=json_set(settings_json,''$.shopOrderPrivacy'',json(''true'')),modifiedAt='+Stamp+
       ' WHERE id=(SELECT boardId FROM cards WHERE id='+QuotedStr(Id)+'); '+
       'SELECT CASE WHEN EXISTS(SELECT 1 FROM boards JOIN cards ON cards.boardId=boards.id WHERE cards.id='+QuotedStr(Id)+
       ' AND boards.permission=''private'' AND json_extract(boards.settings_json,''$.shopOrderPrivacy'')=1) THEN 1 ELSE json(''Privacy failed'') END; ';
@@ -24317,7 +24455,7 @@ begin
       end;
       if not ShopPaymentMethods(Request,TJSONArray(Methods),nil,Body) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-payment-method"}'); Exit; end;
-      Sql:=Sql+',''$.shopSettings.paymentMethods'',json('+QuotedStr(Methods.AsJSON)+')';
+      Sql:=Sql+',''$.shopSettings.updatedBy'','+QuotedStr(S.UserId)+',''$.shopSettings.paymentMethods'',json('+QuotedStr(Methods.AsJSON)+')';
       Rows:=T.Db.Query(Sql+'),modifiedAt=strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'') WHERE id='+QuotedStr(P[1])+
         ' AND ('+Permission+') AND COALESCE(json_extract(settings_json,''$.shopSettings.paymentMethods''),''[]'')='+
         QuotedStr(OriginalMethods)+' AND COALESCE(json_extract(settings_json,''$.defaultPublicBoardView''),'''')='+

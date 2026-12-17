@@ -48,11 +48,12 @@ def request(path, fields=None):
 
 
 def checkout(db, path):
-    config = dict(enabled=True, guestCheckout=True, confirmationEmail=True, priceFieldId="price",
+    config = dict(updatedBy="seller", enabled=True, guestCheckout=True, confirmationEmail=True, priceFieldId="price",
                   ordersBoardId="private", ordersListId="orders", currency="EUR")
     db.executescript("""
         INSERT INTO boards(id,title,slug,permission,createdAt) VALUES
           ('store','Café','store','public','now'),('private','Orders','private','private','now');
+        INSERT INTO board_members(boardId,userId,isAdmin) VALUES('store','seller',1),('private','seller',1);
         INSERT INTO swimlanes(id,boardId,title,createdAt) VALUES
           ('s','store','Sale','now'),('p','private','Private','now');
         INSERT INTO lists(id,boardId,title,createdAt) VALUES
@@ -76,6 +77,9 @@ def checkout(db, path):
     status, body = submit()
     assert status == 201, (status, body[-400:])
     snapshot = json.loads(db.execute("SELECT extra_json FROM cards WHERE boardId='private'").fetchone()[0])["shopOrder"]
+    invoice = json.loads(db.execute("SELECT document FROM _wl_billing_invoices").fetchone()[0])
+    assert invoice["number"] == snapshot["invoiceNumber"] and invoice["number"] in body
+    assert invoice["lines"] == snapshot["invoiceLines"] and invoice["customer"] == "Buyer"
     assert snapshot["netMinor"] == snapshot["totalMinor"] == 2400 and snapshot["vatMinor"] == 0
     assert snapshot["invoiceLines"] == [dict(kind="product", cardId="item", title="2 × Buyer’s tea",
                                              quantity=2, amountMinor=2400, unitMinor=1200)], snapshot
@@ -84,6 +88,7 @@ def checkout(db, path):
     db.commit()
     assert submit()[0] == 409
     assert db.execute("SELECT count(*) FROM cards WHERE boardId='private'").fetchone() == (1,)
+    assert db.execute("SELECT count(*) FROM _wl_billing_invoices").fetchone() == (1,)
     db.execute("DROP TRIGGER reject_mail")
     db.execute("UPDATE boards SET settings_json=json_set(settings_json,'$.shopSettings.confirmationEmail',0) WHERE id='store'")
     db.commit()
