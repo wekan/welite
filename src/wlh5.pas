@@ -6923,6 +6923,7 @@ end;
 function PublicRepositoryOrigin(const Provider:string):string;
 begin
   case Provider of
+    'asana': Result:='https://app.asana.com';
     'ticktickapi': Result:='https://api.ticktick.com';
     'github': Result:='https://api.github.com';
     'gitlab': Result:='https://gitlab.com';
@@ -6930,6 +6931,13 @@ begin
     'gitea': Result:='https://gitea.com';
     else Result:='';
   end;
+end;
+
+function AsanaGid(const Id:string):Boolean;
+var I:Integer;
+begin
+  Result:=(Length(Id)>0) and (Length(Id)<=32);
+  for I:=1 to Length(Id) do if not (Id[I] in ['0'..'9']) then Exit(False);
 end;
 
 function TickTickId(const Value:string):Boolean;
@@ -6952,6 +6960,12 @@ end;
 function ValidPublicProject(const Provider,Project:string):Boolean;
 var I:Integer;
 begin
+  if Provider='asana' then
+  begin
+    I:=Pos('/',Project);
+    if I=0 then Exit(AsanaGid(Project));
+    Exit(AsanaGid(Copy(Project,1,I-1)) and AsanaGid(Copy(Project,I+1,MaxInt)));
+  end;
   if Provider='ticktickapi' then
   begin
     I:=Pos('/',Project);
@@ -7026,7 +7040,7 @@ begin
   if SyncSprint and (RequestedProvider<>'gitlab') then Exit(400);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
   Origin:=PublicRepositoryOrigin(Provider);
-  if Provider='ticktickapi' then
+  if MatchStr(Provider,['ticktickapi','asana']) then
   begin
     if not FromMethod or (Milestone<>'') or (Releases='true') or (People='true') or
        ArchiveCards or IssueDetails or SyncComments or SyncLabels or (Username<>'') then Exit(400);
@@ -7034,7 +7048,8 @@ begin
     SyncState:=True;
   end
   else if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
-  if (Provider='gitlab') or (MatchStr(Provider,['forgejo','gitea']) and (Pos('@',Project)>0)) then Slash:=Pos('@',Project)
+  if MatchStr(Provider,['asana','ticktickapi']) then Slash:=0
+  else if (Provider='gitlab') or (MatchStr(Provider,['forgejo','gitea']) and (Pos('@',Project)>0)) then Slash:=Pos('@',Project)
   else
   begin
     Slash:=LastDelimiter('/',Project);
@@ -7086,7 +7101,7 @@ begin
       end
       else if not Source.Get('publicRepository',False) then Exit(409);
     end;
-    if (Provider='ticktickapi') and (Token='') then Exit(400);
+    if MatchStr(Provider,['ticktickapi','asana']) and (Token='') then Exit(400);
     if Lifetime='' then
     begin
       if CreateGUID(Guid)<>0 then Exit(500);
@@ -7112,7 +7127,7 @@ begin
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title']));
       if SyncDescription then Source.Arrays['fields'].Add('description');
-      if (Provider='ticktickapi') and Assigned(Config) then
+      if MatchStr(Provider,['ticktickapi','asana']) and Assigned(Config) then
       begin
         if GithubFieldSelected(Config,'startDate') then Source.Arrays['fields'].Add('startDate');
         if GithubFieldSelected(Config,'dueDate') then Source.Arrays['fields'].Add('dueDate');
@@ -7600,6 +7615,10 @@ begin
   begin
     if not TickTickId(Number) then Exit(400);
   end
+  else if Provider='asana' then
+  begin
+    if not AsanaGid(Number) then Exit(400);
+  end
   else
   begin
     if (Length(Number)>16) or (Number[1]='0') then Exit(400);
@@ -7638,7 +7657,7 @@ begin
       Mapping:='["'+StringToJSONString(EstimateField)+'","gitlab:'+EstimateSource+'","'+IfThen(EstimateSource='weight','points','hours')+'"]';
     end;
     TaskChanged:=False;
-    if Provider='ticktickapi' then
+    if MatchStr(Provider,['ticktickapi','asana']) then
     begin
       if GithubFieldSelected(Source,'startDate') then TaskStart:=Form.Values['startDate'];
       if GithubFieldSelected(Source,'dueDate') then TaskDue:=Form.Values['dueDate'];
@@ -7749,7 +7768,7 @@ begin
   IssueUrl:=IfThen(Provider='gitlab',Origin+'/'+Project+'/-/issues/','https://github.com/'+Project+'/issues/');
   if MatchStr(Provider,['forgejo','gitea']) then IssueUrl:=Origin+'/'+Project+'/issues/';
   if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
-  if SyncDescription and (Provider='ticktickapi') then Description:=Body
+  if SyncDescription and MatchStr(Provider,['ticktickapi','asana']) then Description:=Body
   else if SyncDescription then Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number)
   else Description:='';
   if not Db.Exec('BEGIN IMMEDIATE;') then Exit(409);
@@ -18627,7 +18646,25 @@ begin
     if Token='' then Exit;
   finally Credential.Free; end;
   Header:='Authorization: token '+Token;
-  if Kind='ticktickapi' then
+  if Kind='asana' then
+  begin
+    if (Filter<>'') or (Length(Issue)>4096) then Exit;
+    Header:='Authorization: Bearer '+Token;
+    if (Page=2) and (Pos('/',Project)=0) then Exit;
+    if Pos('/',Project)>0 then SetLength(Project,Pos('/',Project)-1);
+    Url:=Origin+'/api/1.0/projects/'+Project;
+    case Page of
+      1: begin
+           if Issue<>'' then Exit;
+           Url:=Url+'?opt_fields=name';
+         end;
+      2: Url:=Url+'/sections?limit=100&opt_fields=name';
+      3: Url:=Url+'/tasks?limit=100&opt_fields=name,completed,notes,memberships.project.gid,memberships.section.gid,start_on,start_at,due_on,due_at';
+      else Exit;
+    end;
+    if Issue<>'' then Url:=Url+'&offset='+HTTPEncode(Issue);
+  end
+  else if Kind='ticktickapi' then
   begin
     if (Filter<>'') or (Issue<>'') or (Page<>1) then Exit;
     Header:='Authorization: Bearer '+Token;
@@ -18647,7 +18684,7 @@ begin
     Url:=Url+'/issues?per_page=100';
   end
   else Url:=Origin+'/api/v1/repos/'+Project+'/issues?state=all&type=issues&limit=100';
-  if Issue<>'' then
+  if (Kind<>'asana') and (Issue<>'') then
   begin
     if not Src.Get('syncComments',False) or (Length(Issue)>16) or (Issue[1]='0') then Exit;
     for I:=1 to Length(Issue) do if not (Issue[I] in ['0'..'9']) then Exit;
@@ -18656,12 +18693,19 @@ begin
       '/issues/'+Issue+'/notes?sort=asc&per_page=100'
     else Url:=Origin+'/api/v1/repos/'+Project+'/issues/'+Issue+'/comments?limit=100';
   end;
-  if Kind<>'ticktickapi' then Url:=Url+'&page='+IntToStr(Page);
+  if not MatchStr(Kind,['asana','ticktickapi']) then Url:=Url+'&page='+IntToStr(Page);
   if not RepositoryGet(Url,Header,Body) then Exit;
   if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
     not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
   try Rows:=GetJSON(Body); except Exit; end;
   try
+    if Kind='asana' then
+    begin
+      if not (Rows is TJSONObject) or (Rows.FindPath('data')=nil) or
+        (SharedDocument(Db,'listSyncCredentials',Revision)<>Raw) then Exit;
+      Answer:='{"result":'+Rows.AsJSON+'}';
+      Exit(True);
+    end;
     if Kind='ticktickapi' then
     begin
       if not (Rows is TJSONObject) or not (Rows.FindPath('project') is TJSONObject) or
@@ -18730,7 +18774,8 @@ begin
             case Item.Items[J].AsString of
               'title': HasTitle:=True;
               'description': HasDescription:=True;
-              'startDate','dueDate','dueComplete': if Config.Get('type','')<>'ticktickapi' then Exit;
+              'startDate','dueDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana']) then Exit;
+              'dueComplete': if Config.Get('type','')<>'ticktickapi' then Exit;
               'repositoryPeople': People:=True;
               'estimate': Estimate:=True;
               'sprint': Sprint:=True;
