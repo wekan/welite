@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Download legacy Meteor-Files originals from the tenant attachments directory when the native file is absent. Shared-store downloads use the attachment ID and force a sandboxed download. All ten WeKan attachments and links tests pass. [Change](https://github.com/wekan/welite/commit/ab4496ec0ba3c1fc2c675882de19241d8404935e).
+
 - Select multiple files in the card attachment picker. Each file keeps its original name and receives a server upload timestamp. Verified with building.IFC, flange.nc and flange.tap. [Change](https://github.com/wekan/welite/commit/cb2eb499aba39223c2beba0a2137feb7ddf3aec2). [UI test selection](https://github.com/wekan/weddy/commit/77bca696e69bdd20a253f3143275d4a7c9480924).
 
 - History can undo and redo archive changes to cards, lists and swimlanes when an older entry omits the active state. [Change](https://github.com/wekan/welite/commit/777c064f453824f37ee84a2e3bfb91abdb8a6cff). [UI tests](https://github.com/wekan/weddy/commit/cfcc2fec40d04fc9c848f3bd7d8cdcdcb600f831).
