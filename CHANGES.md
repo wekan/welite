@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Board admins can select boards on All Boards and choose which sections to duplicate. WebKit verified all sections, cards only, no sections and swimlanes only. [Change](https://github.com/wekan/welite/commit/a26309aed6c28fb7ce8a5e74fce9f3738de2147d).
+
 - Board duplication handles labels and custom fields independently. Copied cards retain selected labels and dropdown choices linked to new field definitions. [Change](https://github.com/wekan/welite/commit/ff70a33c773283ff797f8a5788fe1f04e57d91ab). [Shared tests](https://github.com/wekan/weddy/commit/c0e989622b72036eba45b4c496fdf2cd133595c4).
 
 - Cards-only board copies remap parent cards and dependencies, preserve dependency styles and omit links outside the copied board. [Change](https://github.com/wekan/welite/commit/8b797cfc1b476a188c023c2dc385951463f6c1c4). [Shared tests](https://github.com/wekan/weddy/commit/16af36c17f928c56d38e8dbbdcc8622b8caa7d81).
