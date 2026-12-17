@@ -4518,7 +4518,7 @@ begin
     (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'), False, MatchStr(Format,['jira','openproject']));
   case Format of
     'mbox','enex': Result := NoteBoard(Payload,Format='enex',IncludeArchived);
-    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0,Pos(',description,',SelectedFields)>0,Pos(',checklists,',SelectedFields)>0,Pos(',dates,',SelectedFields)>0);
+    'todotxt': Result := TodoTxtBoard(Payload,Pos(',people,',SelectedFields)>0,Pos(',description,',SelectedFields)>0,Pos(',checklists,',SelectedFields)>0,Pos(',dates,',SelectedFields)>0,Pos(',comments,',SelectedFields)>0);
     'todoist': Result := TodoistBoard(Payload);
     'meistertask': Result := MeisterTaskBoard(Payload);
     'linear': Result := LinearBoard(Payload,IncludeArchived,(Fields='') or (Pos(',dates,',SelectedFields)>0));
@@ -17195,11 +17195,11 @@ begin
 end;
 
 function TodoTxtImport(const Source:TJSONData; IncludeScrum:Boolean=True):TJSONObject;
-var Board,Card,CurrentItem:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases,Assigned,Checks,Items:TJSONArray;
+var Board,Card,CurrentItem,Comment:TJSONObject; Lists,Cards,Labels,Tags,Sprints,Releases,CardReleases,Assigned,Checks,Items,Comments:TJSONArray;
   Lines,Words:TStringArray;
   Line,Word,Text,Stage,Priority,Created,Completed,Due,StartDate,Title,Key,Value,Losses,Sprint,Notes,CheckId:string;
   Seen:TStringList;
-  I,First,J,P,InvalidDates,N:Integer;
+  I,First,J,P,InvalidDates,N,FirstComment,ParentNumber:Integer;
   ItemDate:TDateTime;
   Done:Boolean;
 
@@ -17275,6 +17275,7 @@ begin
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
       Sprints:=TJSONArray.Create; Board.Add('todotxtSprints',Sprints);
       Releases:=TJSONArray.Create; Board.Add('todotxtReleases',Releases);
+      Comments:=TJSONArray.Create; Board.Add('comments',Comments);
       Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
       Items:=TJSONArray.Create; Board.Add('checklistItems',Items);
       InvalidDates:=0;
@@ -17308,6 +17309,7 @@ begin
         Cards.Add(Card);
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         CardReleases:=TJSONArray.Create; Card.Add('todotxtReleases',CardReleases);
+        FirstComment:=Comments.Count; Comment:=nil;
         Assigned:=nil; Notes:=''; CheckId:=''; CurrentItem:=nil;
         for J:=First to High(Words) do
         begin
@@ -17320,7 +17322,8 @@ begin
           end;
           P:=Pos(':',Word);
           Key:=Copy(Word,1,P-1); Value:=Copy(Word,P+1,MaxInt);
-          if (Value<>'') and (Pos(':',Value)=0) and ((Key='wekan-description') or
+          if (Value<>'') and (Pos(':',Value)=0) and (MatchStr(Key,['wekan-description','wekan-comment']) or
+             ((Comment<>nil) and MatchStr(Key,['wekan-reply','wekan-author','wekan-posted'])) or
              ((CurrentItem<>nil) and MatchStr(Key,['wekan-item-due','wekan-item-assignee'])) or
              (Key='wekan-checklist') or ((CheckId<>'') and MatchStr(Key,['wekan-open','wekan-done'])) or
              ((Key='wekan-field') and (Pos('%3A',Value)>0))) then
@@ -17332,7 +17335,27 @@ begin
             Value:=StringReplace(Unspace(Value),'%5F','_',[rfReplaceAll]);
             Value:=StringReplace(Value,'%3A',':',[rfReplaceAll]);
             Value:=StringReplace(Value,'%25','%',[rfReplaceAll]);
-            if Key='wekan-checklist' then
+            if Key='wekan-comment' then
+            begin
+              Comment:=nil;
+              if Trim(Value)<>'' then
+              begin
+                Comment:=TJSONObject.Create(['_id','comment-'+IntToStr(Comments.Count),
+                  'cardId',Card.Get('_id',''),'text',Trim(Value)]);
+                Comments.Add(Comment);
+              end;
+            end
+            else if Key='wekan-reply' then Comment.Strings['replyNumber']:=Value
+            else if Key='wekan-author' then
+            begin
+              Value:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Trim(Value));
+              if Value<>'' then Comment.Strings['userId']:=Value;
+            end
+            else if Key='wekan-posted' then
+            begin
+              if TryISO8601ToDate(Value,ItemDate,True) then Comment.Strings['createdAt']:=Value;
+            end
+            else if Key='wekan-checklist' then
             begin
               CurrentItem:=nil;
               CheckId:='check-'+IntToStr(Checks.Count);
@@ -17398,6 +17421,15 @@ begin
           end;
           if Title<>'' then Title:=Title+' ';
           Title:=Title+Word;
+        end;
+        for J:=FirstComment to Comments.Count-1 do
+        begin
+          Comment:=Comments.Objects[J];
+          ParentNumber:=StrToIntDef(Comment.Get('replyNumber',''),0);
+          Comment.Delete('replyNumber');
+          if (ParentNumber>0) and (ParentNumber<=Comments.Count-FirstComment) and
+             (ParentNumber<>J-FirstComment+1) then
+            Comment.Add('parentId',Comments.Objects[FirstComment+ParentNumber-1].Get('_id',''));
         end;
         if Title='' then Title:='Imported task';
         Stage:=Unspace(Seen.Values['list']);

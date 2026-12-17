@@ -35,7 +35,7 @@ function NotionBoard(Board:TJSONObject):string;
 function MicrosoftListsBoard(Board:TJSONObject):string;
 function AzureDevOpsBoard(Board:TJSONObject):string;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates, IncludeComments: Boolean): string;
 function OrgModeBoard(Board: TJSONObject; IncludePeople: Boolean): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string; IncludePeople:Boolean): string;
 
@@ -3817,13 +3817,15 @@ begin
   end;
 end;
 
-function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates: Boolean): string;
+function TodoTxtBoard(Board: TJSONObject; IncludePeople, IncludeDescription, IncludeChecklists, IncludeDates, IncludeComments: Boolean): string;
 var UserNames, Assigned, Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: TStringList;
   Spaces, ClosedList: TRegExpr;
   Cards, CardLabels, Definitions, Releases, AssignedReleases: TJSONArray;
   Card, Fields, SprintNames, ReleaseNames, Planning, Release: TJSONObject;
   I, J, K: Integer;
-  Checks, Items: TJSONArray;
+  Checks, Items, Comments: TJSONArray;
+  CommentRefs: TStringList;
+  Parent: Integer;
   Check, Item: TJSONObject;
   ReleaseId, Person: string;
   ListTitle, Title, Created, Finished, Due, StartDay, Tag, Priority, FieldPriority, Sprint: string;
@@ -3888,6 +3890,7 @@ begin
     IndexNames(ListNames, Board.Arrays['lists'], 'title');
     IndexNames(LabelNames, Board.Get('labels', TJSONArray(nil)), 'name');
     Definitions := Board.Get('customFields', TJSONArray(nil));
+    Comments := Board.Get('comments', TJSONArray(nil));
     Checks := Board.Get('checklists', TJSONArray(nil));
     Items := Board.Get('checklistItems', TJSONArray(nil));
     Cards := Board.Arrays['cards'];
@@ -3943,6 +3946,33 @@ begin
       Words.Add(Title);
       if IncludeDescription and (Card.Get('description', '') <> '') then
         Words.Add('wekan-description:' + NoteValue(Card.Get('description', '')));
+      if IncludeComments and (Comments <> nil) then
+      begin
+        CommentRefs := TStringList.Create;
+        try
+          CommentRefs.CaseSensitive := True;
+          for J := 0 to Comments.Count - 1 do
+          begin
+            Item := Comments.Objects[J];
+            if (Item.Get('cardId', '') = Card.Get('_id', '')) and (Trim(Item.Get('text', '')) <> '') then
+              CommentRefs.AddObject(Item.Get('_id', ''), Item);
+          end;
+          for J := 0 to CommentRefs.Count - 1 do
+          begin
+            Item := TJSONObject(CommentRefs.Objects[J]);
+            Words.Add('wekan-comment:' + NoteValue(Item.Get('text', '')));
+            Parent := CommentRefs.IndexOf(Item.Get('parentId', ''));
+            if (Parent >= 0) and (Parent <> J) then Words.Add('wekan-reply:' + IntToStr(Parent + 1));
+            if IncludePeople then
+            begin
+              Person := UserNames.Values[Item.Get('userId', '')];
+              if Person <> '' then Words.Add('wekan-author:' + NoteValue(Person));
+            end;
+            if IncludeDates and (Item.Get('createdAt', '') <> '') then
+              Words.Add('wekan-posted:' + NoteValue(Item.Get('createdAt', '')));
+          end;
+        finally CommentRefs.Free; end;
+      end;
       if IncludeChecklists and (Checks <> nil) then
         for J := 0 to Checks.Count - 1 do
         begin
