@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields handle overlapping alternatives made of single bounded runs in wide lazy repeats within the matcher work budget. Tests cover greedy and lazy widths, a binding upper limit and global capture resets. [Change](https://github.com/wekan/welite/commit/c1c8c370a7dae729ce6f7799b00a26533b181d01). [Tests](https://github.com/wekan/weddy/commit/5e5bda382b8410e9e7afaee23e08d13b8b394fad).
+
 - String Template replacements preserve named and numbered empty captures at the boundaries of consuming alternatives in wide lazy repeats. Global tests cover empty groups, zero-count terms and suffix-only matches. [Change](https://github.com/wekan/welite/commit/b3d289889cf1c0efc0527d727eeb1dfb7e051a23). [Tests](https://github.com/wekan/weddy/commit/39b74df8a410aff696ea61bb759c4448557f940d).
 
 - String Template searches now select the leftmost viable start for finite lazy repeats with overlapping fixed-length alternatives and separate captures. Global replacements clear skipped captures, including when only the suffix matches. Multiline searches preserve unmatched lines. [Change](https://github.com/wekan/welite/commit/8ef813748250a3fa6d9172dde12856518fa3b7a2). [Tests](https://github.com/wekan/weddy/commit/3c5eca52f05c721ca79d48e8eb289fe0b64badf3).
