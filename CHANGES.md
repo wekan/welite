@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card actions let editors choose Off, Daily, Weekly or Monthly for card recurrence. Changes persist in History. Scheduled copy creation remains pending. [Change](https://github.com/wekan/welite/commit/d0ce317becd5f4e042bcebe7f86f174b1fbf382b). [Tests](https://github.com/wekan/weddy/commit/0db5a2514d6d5c5298c1390d7e853fb31a56a743).
+
 - Card updates accept daily, weekly, monthly and disabled recurrence intervals. Card History records edits and supports restore, undo and redo. Replay checks for conflicting interval changes. [Change](https://github.com/wekan/welite/commit/1d5cef056772e715977b582b892ee9c02bb52e84). [Tests](https://github.com/wekan/weddy/commit/2e82a837c19670291b314d089b63fe23c33bc7c9).
 
 - History shows localized card recurrence and checklist reset intervals, with a single value when unchanged. Corrected the Khmer, Russian and Portuguese catalog links. [Change](https://github.com/wekan/welite/commit/7c00f29bb5230d808086776a482945af2589551d). [Tests](https://github.com/wekan/weddy/commit/1c5539cc14c8ebaab2ca073ad5f464cd454fd072).
