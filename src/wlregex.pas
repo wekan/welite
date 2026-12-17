@@ -2839,12 +2839,75 @@ var
     // end, so the chosen captures can be reconstructed without storing
     // every layer of the search.
     function MatchBlockLayers:Boolean;
-    var N,I,J,Limit,Width:SizeInt; Stable:Boolean;
+    var N,I,J,Limit,Width:SizeInt; Stable,Bounded:Boolean;
         NextLast,NextEnd,ThisLast,ThisEnd,Allowed:TPositions;
+
+      // A mandatory last term means every block advances. With enough
+      // optional slots for the whole input, later positions are final.
+      function OptionalBlocks:Boolean;
+      var Steps:array of TPositions;
+          Runs:TPositions;
+          P,K,Low,HighPos,Candidate,AfterBlock:SizeInt;
+      begin
+        Result:=False;
+        if LastPosition>LiteralWork div BlockSize then Exit;
+        SetLength(Steps,BlockSize+1,LastPosition+1);
+        SetLength(Runs,BlockSize);
+        for P:=LastPosition downto 1 do
+        begin
+          for K:=BlockSize-1 downto 0 do
+          begin
+            if (P<LastPosition) and MatchesAtom(Atoms[K],P) then Inc(Runs[K])
+            else Runs[K]:=0;
+            Low:=P+Atoms[K].Minimum;
+            HighPos:=P+Min(Runs[K],Atoms[K].Maximum);
+            while Low<=HighPos do
+            begin
+              if LiteralWork<=0 then Exit;
+              Dec(LiteralWork);
+              if Atoms[K].Lazy then
+              begin
+                Candidate:=Low;
+                Inc(Low);
+              end
+              else
+              begin
+                Candidate:=HighPos;
+                Dec(HighPos);
+              end;
+              if Steps[K+1][Candidate]<>0 then
+              begin
+                Steps[K][P]:=Steps[K+1][Candidate];
+                Break;
+              end;
+            end;
+          end;
+          AfterBlock:=Steps[0][P];
+          if (FollowingEnds[P]<>0) and (BlockRepeat.Lazy or (AfterBlock=0)) then NextEnd[P]:=P
+          else if AfterBlock<>0 then
+          begin
+            NextEnd[P]:=NextEnd[AfterBlock];
+            NextLast[P]:=NextLast[AfterBlock];
+            if NextLast[P]=0 then NextLast[P]:=P;
+          end;
+          if NextEnd[P]<>0 then
+          begin
+            Steps[BlockSize][P]:=P;
+            Allowed[P]:=P;
+          end;
+        end;
+        Result:=True;
+      end;
+
     begin
       Result:=False;
       Width:=0;
-      for I:=0 to BlockSize-1 do Inc(Width,Atoms[I].Minimum);
+      Bounded:=True;
+      for I:=0 to BlockSize-1 do
+      begin
+        Inc(Width,Atoms[I].Minimum);
+        if Atoms[I].Maximum=MaxInt then Bounded:=False;
+      end;
       if Width=0 then
       begin
         // At most one consuming slot per scalar, plus a final empty
@@ -2868,6 +2931,13 @@ var
       SetLength(ThisEnd,LastPosition+1);
       SetLength(Allowed,LastPosition+1);
       N:=Limit;
+      if Bounded and (Width>0) and (Atoms[BlockSize-1].Minimum>0) and
+         (Limit=(LastPosition-1) div Width) and (Limit>BlockRepeat.Minimum) and
+         (Limit>LiteralWork div LastPosition div (BlockSize+1)) then
+      begin
+        if not OptionalBlocks then Exit;
+        N:=BlockRepeat.Minimum-1;
+      end;
       while N>=0 do
       begin
         Stable:=N<Limit;
