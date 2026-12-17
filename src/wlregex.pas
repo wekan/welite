@@ -2839,7 +2839,7 @@ var
     // end, so the chosen captures can be reconstructed without storing
     // every layer of the search.
     function MatchBlockLayers:Boolean;
-    var N,I,J,Limit,Width:SizeInt;
+    var N,I,J,Limit,Width:SizeInt; Stable:Boolean;
         NextLast,NextEnd,ThisLast,ThisEnd,Allowed:TPositions;
     begin
       Result:=False;
@@ -2867,8 +2867,10 @@ var
       SetLength(ThisLast,LastPosition+1);
       SetLength(ThisEnd,LastPosition+1);
       SetLength(Allowed,LastPosition+1);
-      for N:=Limit downto 0 do
+      N:=Limit;
+      while N>=0 do
       begin
+        Stable:=N<Limit;
         if N<Limit then
           if not MatchLiteralBranches(BlockTerms,Allowed,BlockNext,nil,False,
             (Width=0) and (N>=BlockRepeat.Minimum)) then Exit;
@@ -2886,11 +2888,20 @@ var
             ThisLast[I]:=NextLast[J];
             if ThisLast[I]=0 then ThisLast[I]:=I;
           end;
+          if (ThisEnd[I]<>NextEnd[I]) or (ThisLast[I]<>NextLast[I]) then Stable:=False;
           if ThisEnd[I]<>0 then Allowed[I]:=I else Allowed[I]:=0;
         end;
         Swap:=NextEnd; NextEnd:=ThisEnd; ThisEnd:=Swap;
         Swap:=NextLast; NextLast:=ThisLast; ThisLast:=Swap;
         Swap:=nil;
+        // An identical row, including capture starts, repeats until
+        // the minimum count changes the transition.
+        if Stable then
+        begin
+          if N<BlockRepeat.Minimum then Break;
+          N:=BlockRepeat.Minimum;
+        end;
+        Dec(N);
       end;
       for I:=1 to LastPosition do
       begin
