@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup ishadi",
   "report-median-days": "Lokuphakatsi (emalanga)",
   "flow-p85": "Luhla — P85 (emalanga)",
-  "report-share": "Sabelo %"
+  "report-share": "Sabelo %",
+  "card-recurrence-interval": "Kubuyisela ngokutentakalelayo",
+  "card-recurrence-interval-none": "Kucishiwe (akubuyiseli ngokutentakalelayo)",
+  "card-recurrence-interval-daily": "Onke emalanga",
+  "card-recurrence-interval-weekly": "Onke emaviki",
+  "card-recurrence-interval-monthly": "Onke emavikhi"
 }

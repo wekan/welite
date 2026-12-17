@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (көннәр)",
   "flow-p85": "Этапның 85 нче процентиле (көннәр)",
-  "report-share": "Өлеш %"
+  "report-share": "Өлеш %",
+  "card-recurrence-interval": "Карточканың кабатлануы",
+  "card-recurrence-interval-none": "Сүндерелгән (автоматик рәвештә кабатланмый)",
+  "card-recurrence-interval-daily": "Көн саен",
+  "card-recurrence-interval-weekly": "Атна саен",
+  "card-recurrence-interval-monthly": "Ай саен"
 }

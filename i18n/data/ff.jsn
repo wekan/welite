@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup nataal",
   "report-median-days": "Hakkundeewal (ñalɗi)",
   "flow-p85": "Doggol — P85 (balɗe)",
-  "report-share": "Geɗal %"
+  "report-share": "Geɗal %",
+  "card-recurrence-interval": "Fuɗɗitagol jaajɗo",
+  "card-recurrence-interval-none": "Daaɗi (fuɗɗitagol jaajɗo alaa)",
+  "card-recurrence-interval-daily": "Ñande kala",
+  "card-recurrence-interval-weekly": "Yontere kala",
+  "card-recurrence-interval-monthly": "Lewru kala"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup sary",
   "report-median-days": "Medianina (andro)",
   "flow-p85": "Sanda mandrakotra ny 85% amin’ny faharetana voarakitra ao amin’ny dingana (andro)",
-  "report-share": "Anjara %"
+  "report-share": "Anjara %",
+  "card-recurrence-interval": "Fiverimberenan’ny karatra",
+  "card-recurrence-interval-none": "Tsy mandeha (tsy miverimberina ho azy ny karatra)",
+  "card-recurrence-interval-daily": "Isan'andro",
+  "card-recurrence-interval-weekly": "Isan'herinandro",
+  "card-recurrence-interval-monthly": "Isam-bolana"
 }

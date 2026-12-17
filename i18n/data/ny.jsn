@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup chati",
   "report-median-days": "Chapakati (masiku)",
   "flow-p85": "Mndandanda — P85 (masiku)",
-  "report-share": "Gawo %"
+  "report-share": "Gawo %",
+  "card-recurrence-interval": "Kuyambiranso kwaokha",
+  "card-recurrence-interval-none": "Yazimitsidwa (siyambiranso yokha)",
+  "card-recurrence-interval-daily": "Tsiku ndi tsiku",
+  "card-recurrence-interval-weekly": "Sabata ndi sabata",
+  "card-recurrence-interval-monthly": "Mwezi ndi mwezi"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup claare",
   "report-median-days": "Mean (laaghyn)",
   "flow-p85": "Rolley — P85 (laghyn)",
-  "report-share": "Ayrn %"
+  "report-share": "Ayrn %",
+  "card-recurrence-interval": "Aath-hoiaghey emshynagh",
+  "card-recurrence-interval-none": "Jeh (cha nel eh dol dy aath-hoiaghey emshynagh)",
+  "card-recurrence-interval-daily": "Laa dy laa",
+  "card-recurrence-interval-weekly": "Shiaghtin dy hiaghtin",
+  "card-recurrence-interval-monthly": "Mee dy vee"
 }

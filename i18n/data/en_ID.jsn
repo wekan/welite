@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup",
   "report-median-days": "Median (days)",
   "flow-p85": "List — P85 (days)",
-  "report-share": "Share %"
+  "report-share": "Share %",
+  "card-recurrence-interval": "Card recurrence",
+  "card-recurrence-interval-none": "Off (do not recur automatically)",
+  "card-recurrence-interval-daily": "Daily",
+  "card-recurrence-interval-weekly": "Weekly",
+  "card-recurrence-interval-monthly": "Monthly"
 }

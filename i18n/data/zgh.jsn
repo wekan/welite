@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup ⴰⵙⵏⴻⵖⵍⴰⴼ",
   "report-median-days": "ⴰⵏⴰⵎⵎⴰⵙ (ⵓⵙⵙⴰⵏ)",
   "flow-p85": "Tabdart — P85 (ⵓⵙⵙⴰⵏ)",
-  "report-share": "ⴰⴼⵔⴷⵉⵙ %"
+  "report-share": "ⴰⴼⵔⴷⵉⵙ %",
+  "card-recurrence-interval": "ⴰⵔⵎⴻⴹ ⵓⵜⵓⵎⴰⵜⵉⴽ",
+  "card-recurrence-interval-none": "ⵢⵓⴽⵙ (ⵓⵔ ⵢⵜⴻⵜⵜⵉⵔⵎⴰⴹ ⵓⵜⵓⵎⴰⵜⵉⴽ)",
+  "card-recurrence-interval-daily": "ⴽⵓⵍ ⴰⵙⵙ",
+  "card-recurrence-interval-weekly": "ⴽⵓⵍ ⴷⴷⵓⵕⵜ",
+  "card-recurrence-interval-monthly": "ⴽⵓⵍ ⴰⵢⵓⵔ"
 }

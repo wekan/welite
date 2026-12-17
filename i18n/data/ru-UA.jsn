@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (дней)",
   "flow-p85": "Список — P85 (дней)",
-  "report-share": "Доля, %"
+  "report-share": "Доля, %",
+  "card-recurrence-interval": "Автоматический сброс",
+  "card-recurrence-interval-none": "Выключено (не сбрасывается автоматически)",
+  "card-recurrence-interval-daily": "Ежедневно",
+  "card-recurrence-interval-weekly": "Еженедельно",
+  "card-recurrence-interval-monthly": "Ежемесячно"
 }

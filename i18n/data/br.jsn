@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup taolenn",
   "report-median-days": "Kreiztenn (devezhioù)",
   "flow-p85": "Roll — P85 (devez)",
-  "report-share": "Lodenn %"
+  "report-share": "Lodenn %",
+  "card-recurrence-interval": "Adderaouiñ emgefreek",
+  "card-recurrence-interval-none": "Lazhet (ne vez ket adderaouiet emgefreek)",
+  "card-recurrence-interval-daily": "Bemdez",
+  "card-recurrence-interval-weekly": "Bep sizhun",
+  "card-recurrence-interval-monthly": "Bep miz"
 }

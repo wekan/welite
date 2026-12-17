@@ -3336,5 +3336,10 @@
   "board-view-burnup": "ਬਰਨਅੱਪ",
   "report-median-days": "ਮੱਧਕ (ਦਿਨ)",
   "flow-p85": "ਸੂਚੀ — P85 (ਦਿਨ)",
-  "report-share": "ਹਿੱਸਾ %"
+  "report-share": "ਹਿੱਸਾ %",
+  "card-recurrence-interval": "ਆਟੋਮੈਟਿਕ ਰੀਸੈੱਟ",
+  "card-recurrence-interval-none": "ਬੰਦ (ਆਪਣੇ ਆਪ ਰੀਸੈੱਟ ਨਹੀਂ ਹੋਵੇਗਾ)",
+  "card-recurrence-interval-daily": "ਰੋਜ਼ਾਨਾ",
+  "card-recurrence-interval-weekly": "ਹਫ਼ਤਾਵਾਰ",
+  "card-recurrence-interval-monthly": "ਮਾਸਿਕ"
 }

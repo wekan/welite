@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup igishushanyo",
   "report-median-days": "Hagati (iminsi)",
   "flow-p85": "Urutonde — P85 (imisi)",
-  "report-share": "Umugabane %"
+  "report-share": "Umugabane %",
+  "card-recurrence-interval": "Guhindura vy'ubuhinga",
+  "card-recurrence-interval-none": "Vyahagaritswe (ntibisubira ku busanzwe ubwabyo)",
+  "card-recurrence-interval-daily": "Umusi ku musi",
+  "card-recurrence-interval-weekly": "Indwi ku ndwi",
+  "card-recurrence-interval-monthly": "Ukwezi ku kwezi"
 }

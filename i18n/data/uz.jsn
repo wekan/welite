@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagrammasi",
   "report-median-days": "Mediana (kunlar)",
   "flow-p85": "Roʻyxat — P85 (kunlar)",
-  "report-share": "Ulush %"
+  "report-share": "Ulush %",
+  "card-recurrence-interval": "Avtomatik qayta tiklash",
+  "card-recurrence-interval-none": "Oʻchirilgan (avtomatik ravishda qayta tiklanmaydi)",
+  "card-recurrence-interval-daily": "Kunlik",
+  "card-recurrence-interval-weekly": "Haftalik",
+  "card-recurrence-interval-monthly": "Oylik"
 }

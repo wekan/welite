@@ -3336,5 +3336,10 @@
   "board-view-burnup": "rInpu'bogh Qu' mIllogh",
   "report-median-days": "botlh mI' (jajmey)",
   "flow-p85": "tetlh — P85 (jajmey)",
-  "report-share": "'ay' %"
+  "report-share": "'ay' %",
+  "card-recurrence-interval": "'echletHom qaSqa'",
+  "card-recurrence-interval-none": "chu'Ha' (nIteb qaSqa'be')",
+  "card-recurrence-interval-daily": "Hoch jaj",
+  "card-recurrence-interval-weekly": "Hoch Hogh",
+  "card-recurrence-interval-monthly": "Hoch jar"
 }

@@ -24030,6 +24030,16 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
       Result := Result + ArrayItemText(Entries.Items[Index], Field, BoardId);
     end;
   end;
+  function IntervalLabel(Snapshot:TJSONObject; const Field:string):string;
+  var Interval,Prefix:string;
+  begin
+    Interval:=Snapshot.Get('value','');
+    if not MatchStr(Interval,['none','daily','weekly','monthly']) then Exit('—');
+    if Field='resetInterval' then Prefix:='checklist-reset-interval-'
+    else Prefix:='card-recurrence-interval-';
+    Result:=Words.Text(Prefix+Interval,Interval);
+  end;
+
   function VotingValue(Snapshot: TJSONObject; const Field: string): string;
   var Settings, Entry: TJSONData; Format: TFormatSettings;
   begin
@@ -24242,14 +24252,15 @@ begin
   end;
   Value := Values.Find('value');
   ListId := Values.Get('field', '');
-  if (Row.Get('entityType', '')='checklist') and (ListId='resetInterval') then
+  if ((Row.Get('entityType','')='checklist') and (ListId='resetInterval')) or
+     ((Row.Get('entityType','')='card') and (ListId='recurrenceInterval')) then
   begin
-    Result:=Words.Text('checklist-reset-interval-'+Values.Get('value','none'),Values.Get('value','none'));
+    Result:=IntervalLabel(Values,ListId);
     Document:=Row.Find('previousContent');
-    if Document is TJSONObject then
+    if (Document is TJSONObject) and (TJSONObject(Document).Get('field','')=ListId) then
     begin
-      Reason:=TJSONObject(Document).Get('value','none');
-      Result:=Words.Text('checklist-reset-interval-'+Reason,Reason)+' '#$E2#$86#$92' '+Result;
+      Reason:=IntervalLabel(TJSONObject(Document),ListId);
+      if Reason<>Result then Result:=Reason+' '#$E2#$86#$92' '+Result;
     end;
     Exit;
   end;
@@ -24713,6 +24724,9 @@ begin
             'wipLimit':
               if Row.Get('entityType', '') = 'list' then
                 GroupLabel := Words.Text('edit-wip-limit', 'Edit WIP Limit');
+            'recurrenceInterval':
+              if Row.Get('entityType','')='card' then
+                GroupLabel:=Words.Text('card-recurrence-interval','Card recurrence');
             'spentTime':
               if Row.Get('entityType', '') = 'card' then
                 GroupLabel := Words.Text('spent-time-hours', 'Spent time (hours)');

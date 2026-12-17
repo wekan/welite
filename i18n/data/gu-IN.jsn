@@ -3336,5 +3336,10 @@
   "board-view-burnup": "બર્નઅપ",
   "report-median-days": "મધ્યક (દિવસ)",
   "flow-p85": "યાદી — P85 (દિવસો)",
-  "report-share": "હિસ્સો %"
+  "report-share": "હિસ્સો %",
+  "card-recurrence-interval": "સ્વયંસંચાલિત રીસેટ",
+  "card-recurrence-interval-none": "બંધ (આપમેળે રીસેટ થશે નહીં)",
+  "card-recurrence-interval-daily": "દૈનિક",
+  "card-recurrence-interval-weekly": "સાપ્તાહિક",
+  "card-recurrence-interval-monthly": "માસિક"
 }

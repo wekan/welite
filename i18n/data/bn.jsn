@@ -3336,5 +3336,10 @@
   "board-view-burnup": "বার্নআপ",
   "report-median-days": "মধ্যমা (দিন)",
   "flow-p85": "তালিকা — P85 (দিন)",
-  "report-share": "অংশ %"
+  "report-share": "অংশ %",
+  "card-recurrence-interval": "স্বয়ংক্রিয় রিসেট",
+  "card-recurrence-interval-none": "বন্ধ (স্বয়ংক্রিয়ভাবে রিসেট হবে না)",
+  "card-recurrence-interval-daily": "প্রতিদিন",
+  "card-recurrence-interval-weekly": "সাপ্তাহিক",
+  "card-recurrence-interval-monthly": "মাসিক"
 }

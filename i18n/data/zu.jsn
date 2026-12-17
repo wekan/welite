@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup ishadi",
   "report-median-days": "Okuphakathi (izinsuku)",
   "flow-p85": "Uhlu — P85 (izinsuku)",
-  "report-share": "Isabelo %"
+  "report-share": "Isabelo %",
+  "card-recurrence-interval": "Ukusetha kabusha ngokuzenzakalelayo",
+  "card-recurrence-interval-none": "Icishiwe (ayisethi kabusha ngokuzenzakalelayo)",
+  "card-recurrence-interval-daily": "Nsuku zonke",
+  "card-recurrence-interval-weekly": "Masonto onke",
+  "card-recurrence-interval-monthly": "Nyanga zonke"
 }

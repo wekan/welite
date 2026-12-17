@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup mynd",
   "report-median-days": "Miðgildi (dagar)",
   "flow-p85": "Listi — P85 (dagar)",
-  "report-share": "Partur %"
+  "report-share": "Partur %",
+  "card-recurrence-interval": "Sjálvvirkin endurstilling",
+  "card-recurrence-interval-none": "Frá (endurstillir ikki sjálvvirkandi)",
+  "card-recurrence-interval-daily": "Dagliga",
+  "card-recurrence-interval-weekly": "Vikuliga",
+  "card-recurrence-interval-monthly": "Mánaðarliga"
 }

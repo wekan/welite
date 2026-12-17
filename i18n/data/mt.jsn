@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Grafika burnup",
   "report-median-days": "Medjan (jiem)",
   "flow-p85": "Lista — P85 (jiem)",
-  "report-share": "Sehem %"
+  "report-share": "Sehem %",
+  "card-recurrence-interval": "Riseting awtomatika",
+  "card-recurrence-interval-none": "Mitfi (ma jerġax jiġi riset awtomatikament)",
+  "card-recurrence-interval-daily": "Kuljum",
+  "card-recurrence-interval-weekly": "Kull ġimgħa",
+  "card-recurrence-interval-monthly": "Kull xahar"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup gráfiko",
   "report-median-days": "Mediana (dia)",
   "flow-p85": "Lista — P85 (dianan)",
-  "report-share": "Porshon %"
+  "report-share": "Porshon %",
+  "card-recurrence-interval": "Reset outomátiko",
+  "card-recurrence-interval-none": "Apagá (e no ta reset outomátikamente)",
+  "card-recurrence-interval-daily": "Diariamente",
+  "card-recurrence-interval-weekly": "Semanalmente",
+  "card-recurrence-interval-monthly": "Mensualmente"
 }

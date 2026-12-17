@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Tsart han natapos nga buruhaton",
   "report-median-days": "Median nga bili (adlaw)",
   "flow-p85": "Lista — P85 (adlaw)",
-  "report-share": "Bahin %"
+  "report-share": "Bahin %",
+  "card-recurrence-interval": "Pag-utro han kard",
+  "card-recurrence-interval-none": "Naka-off (diri awtomatiko nga utrohon)",
+  "card-recurrence-interval-daily": "Kada adlaw",
+  "card-recurrence-interval-weekly": "Kada semana",
+  "card-recurrence-interval-monthly": "Kada bulan"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бернап",
   "report-median-days": "Медіана (днів)",
   "flow-p85": "Список — P85 (дні)",
-  "report-share": "Частка %"
+  "report-share": "Частка %",
+  "card-recurrence-interval": "Автоматичне скидання",
+  "card-recurrence-interval-none": "Вимкнено (не скидається автоматично)",
+  "card-recurrence-interval-daily": "Щодня",
+  "card-recurrence-interval-weekly": "Щотижня",
+  "card-recurrence-interval-monthly": "Щомісяця"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup di avanzamentu",
   "report-median-days": "Midiana (jorna)",
   "flow-p85": "Lista — P85 (jorna)",
-  "report-share": "Parti %"
+  "report-share": "Parti %",
+  "card-recurrence-interval": "Ripristinu automàticu",
+  "card-recurrence-interval-none": "Astutatu (nun si ripristina di sulu)",
+  "card-recurrence-interval-daily": "Tutti i jorna",
+  "card-recurrence-interval-weekly": "Tutti i simani",
+  "card-recurrence-interval-monthly": "Tutti i misi"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagram",
   "report-median-days": "Mediana (dni)",
   "flow-p85": "85. percentil etapu (dnie)",
-  "report-share": "Dzél %"
+  "report-share": "Dzél %",
+  "card-recurrence-interval": "Aùtomatné resetowanié",
+  "card-recurrence-interval-none": "Wëłączoné (nie resetëje sã aùtomatno)",
+  "card-recurrence-interval-daily": "Codniowò",
+  "card-recurrence-interval-weekly": "Co tidzéń",
+  "card-recurrence-interval-monthly": "Co miesąc"
 }

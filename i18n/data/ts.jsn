@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Tchati ya Burnup",
   "report-median-days": "Exikarhi (masiku)",
   "flow-p85": "Nxaxamelo — P85 (masiku)",
-  "report-share": "Xiphemu %"
+  "report-share": "Xiphemu %",
+  "card-recurrence-interval": "Ku sungula nakambe hi ku tiendlela",
+  "card-recurrence-interval-none": "Yi tsemile (a yi sunguli nakambe hi ku tiendlela)",
+  "card-recurrence-interval-daily": "Siku na siku",
+  "card-recurrence-interval-weekly": "Vhiki na vhiki",
+  "card-recurrence-interval-monthly": "N'hweti na n'hweti"
 }

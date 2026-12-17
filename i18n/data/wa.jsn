@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup d’avançmint",
   "report-median-days": "Mediane (djoûs)",
   "flow-p85": "85inme pourcintaedje di l' etape (djoûs)",
-  "report-share": "Pårt %"
+  "report-share": "Pårt %",
+  "card-recurrence-interval": "Ripetaedje del cåte",
+  "card-recurrence-interval-none": "Distindou (ni s' ripeter nén otomatikmint)",
+  "card-recurrence-interval-daily": "Tchaeke djoû",
+  "card-recurrence-interval-weekly": "Tchaeke samwinne",
+  "card-recurrence-interval-monthly": "Tchaeke moes"
 }

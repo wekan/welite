@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagrammasy",
   "report-median-days": "Mediana (günler)",
   "flow-p85": "Sanaw — P85 (günler)",
-  "report-share": "Paý %"
+  "report-share": "Paý %",
+  "card-recurrence-interval": "Awtomatik täzeden başlatmak",
+  "card-recurrence-interval-none": "Öçürilen (awtomatik täzeden başlamaýar)",
+  "card-recurrence-interval-daily": "Her gün",
+  "card-recurrence-interval-weekly": "Her hepde",
+  "card-recurrence-interval-monthly": "Her aý"
 }

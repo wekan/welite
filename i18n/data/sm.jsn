@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup ata",
   "report-median-days": "Ogatotonu (aso)",
   "flow-p85": "Lisi — P85 (aso)",
-  "report-share": "Vaega %"
+  "report-share": "Vaega %",
+  "card-recurrence-interval": "Toe faʻafoʻi otometi",
+  "card-recurrence-interval-none": "Tapunia (e le toe faʻafoʻi otometi)",
+  "card-recurrence-interval-daily": "I aso taʻitasi",
+  "card-recurrence-interval-weekly": "I vaiaso taʻitasi",
+  "card-recurrence-interval-monthly": "I masina taʻitasi"
 }

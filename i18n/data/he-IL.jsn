@@ -3336,5 +3336,10 @@
   "board-view-burnup": "בורנאפ",
   "report-median-days": "חציון (ימים)",
   "flow-p85": "רשימה — P85 (ימים)",
-  "report-share": "נתח %"
+  "report-share": "נתח %",
+  "card-recurrence-interval": "איפוס אוטומטי",
+  "card-recurrence-interval-none": "כבוי (לא מתאפס אוטומטית)",
+  "card-recurrence-interval-daily": "יומי",
+  "card-recurrence-interval-weekly": "שבועי",
+  "card-recurrence-interval-monthly": "חודשי"
 }

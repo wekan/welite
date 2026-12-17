@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup e progresso",
   "report-median-days": "Mediana (juorne)",
   "flow-p85": "Lista — P85 (juorne)",
-  "report-share": "Quota %"
+  "report-share": "Quota %",
+  "card-recurrence-interval": "Ripristino automatico",
+  "card-recurrence-interval-none": "Astutato (nun se ripristina 'e sulo)",
+  "card-recurrence-interval-daily": "Ogne ghiuorno",
+  "card-recurrence-interval-weekly": "Ogne semmana",
+  "card-recurrence-interval-monthly": "Ogne mese"
 }

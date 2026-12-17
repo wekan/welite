@@ -3336,5 +3336,10 @@
   "board-view-burnup": "באָרנאַפּ",
   "report-median-days": "מעדיאַן (טעג)",
   "flow-p85": "רשימה — P85 (טעג)",
-  "report-share": "חלק %"
+  "report-share": "חלק %",
+  "card-recurrence-interval": "אויטאָמאַטישע רעסעט",
+  "card-recurrence-interval-none": "אויס (רעסעט נישט אויטאָמאַטיש)",
+  "card-recurrence-interval-daily": "טעגלעך",
+  "card-recurrence-interval-weekly": "וועכנטלעך",
+  "card-recurrence-interval-monthly": "חודשלעך"
 }

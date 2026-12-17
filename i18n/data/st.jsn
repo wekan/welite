@@ -3359,5 +3359,10 @@
   "board-view-burnup": "Burnup setshwantsho",
   "report-median-days": "Bohareng (matsatsi)",
   "flow-p85": "Persentaele ya bo85 ya mohato (matsatsi)",
-  "report-share": "Karolo %"
+  "report-share": "Karolo %",
+  "card-recurrence-interval": "Ho ipheta ha karete",
+  "card-recurrence-interval-none": "E kwetswe (karete ha e iphete ka boiketsetso)",
+  "card-recurrence-interval-daily": "Letsatsi le letsatsi",
+  "card-recurrence-interval-weekly": "Beke le beke",
+  "card-recurrence-interval-monthly": "Khoeli le khoeli"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup di avanzament",
   "report-median-days": "Mediane (dîs)",
   "flow-p85": "Liste — P85 (dîs)",
-  "report-share": "Part %"
+  "report-share": "Part %",
+  "card-recurrence-interval": "Ripristinament automatic",
+  "card-recurrence-interval-none": "Distudât (nol ven ripristinât in automatic)",
+  "card-recurrence-interval-daily": "Ogni dì",
+  "card-recurrence-interval-weekly": "Ogni setemane",
+  "card-recurrence-interval-monthly": "Ogni mês"
 }

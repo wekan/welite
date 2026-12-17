@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup zane",
   "report-median-days": "Tsakiya (kwanaki)",
   "flow-p85": "Jerin — P85 (kwanaki)",
-  "report-share": "Kaso %"
+  "report-share": "Kaso %",
+  "card-recurrence-interval": "Sākewa ta atomatik",
+  "card-recurrence-interval-none": "A kashe (ba a sākewa ta atomatik)",
+  "card-recurrence-interval-daily": "Kowace rana",
+  "card-recurrence-interval-weekly": "Kowace mako",
+  "card-recurrence-interval-monthly": "Kowane wata"
 }

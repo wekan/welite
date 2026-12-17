@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (күн)",
   "flow-p85": "Тізім — P85 (күн)",
-  "report-share": "Үлес %"
+  "report-share": "Үлес %",
+  "card-recurrence-interval": "Автоматты қалпына келтіру",
+  "card-recurrence-interval-none": "Өшірулі (автоматты түрде қалпына келтірілмейді)",
+  "card-recurrence-interval-daily": "Күнделікті",
+  "card-recurrence-interval-weekly": "Апта сайын",
+  "card-recurrence-interval-monthly": "Ай сайын"
 }

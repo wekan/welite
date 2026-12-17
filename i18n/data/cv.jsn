@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (кун)",
   "flow-p85": "Список — P85 (кун)",
-  "report-share": "Пай %"
+  "report-share": "Пай %",
+  "card-recurrence-interval": "Автоматла упăтма",
+  "card-recurrence-interval-none": "Сунтарнă (автоматла упăтмасть)",
+  "card-recurrence-interval-daily": "Кулленех",
+  "card-recurrence-interval-weekly": "Эрнере",
+  "card-recurrence-interval-monthly": "Уйăхра"
 }

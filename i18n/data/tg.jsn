@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (рӯз)",
   "flow-p85": "Рӯйхат — P85 (рӯз)",
-  "report-share": "Ҳисса %"
+  "report-share": "Ҳисса %",
+  "card-recurrence-interval": "Барқарорсозии худкор",
+  "card-recurrence-interval-none": "Хомӯш (ба таври худкор барқарор намешавад)",
+  "card-recurrence-interval-daily": "Ҳаррӯза",
+  "card-recurrence-interval-weekly": "Ҳарҳафта",
+  "card-recurrence-interval-monthly": "Ҳармоҳа"
 }

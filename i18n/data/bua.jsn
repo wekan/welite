@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (үдэр)",
   "flow-p85": "Жагсаалта — P85 (үдэрнүүд)",
-  "report-share": "Хуби %"
+  "report-share": "Хуби %",
+  "card-recurrence-interval": "Автомат аргалалга",
+  "card-recurrence-interval-none": "Унтараатай (автоматаар аргалагдахагүй)",
+  "card-recurrence-interval-daily": "Үдэр бүри",
+  "card-recurrence-interval-weekly": "Долоо хоног бүри",
+  "card-recurrence-interval-monthly": "Һара бүри"
 }

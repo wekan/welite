@@ -3336,5 +3336,10 @@
   "board-view-burnup": "ប៊ឺនអាប់",
   "report-median-days": "មធ្យមភាគកណ្ដាល (ថ្ងៃ)",
   "flow-p85": "បញ្ជី — P85 (ថ្ងៃ)",
-  "report-share": "ចំណែក %"
+  "report-share": "ចំណែក %",
+  "card-recurrence-interval": "កំណត់ឡើងវិញដោយស្វ័យប្រវត្តិ",
+  "card-recurrence-interval-none": "បិទ (មិនកំណត់ឡើងវិញដោយស្វ័យប្រវត្តិទេ)",
+  "card-recurrence-interval-daily": "ប្រចាំថ្ងៃ",
+  "card-recurrence-interval-weekly": "ប្រចាំសប្តាហ៍",
+  "card-recurrence-interval-monthly": "ប្រចាំខែ"
 }

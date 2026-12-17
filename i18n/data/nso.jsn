@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup setšhwantšho",
   "report-median-days": "Magareng (matšatši)",
   "flow-p85": "Lelokelelo — P85 (matšatši)",
-  "report-share": "Seabe %"
+  "report-share": "Seabe %",
+  "card-recurrence-interval": "Go thomiwa leswa ka go itiragalela",
+  "card-recurrence-interval-none": "E timilwe (ga e thomiwe leswa ka boyona)",
+  "card-recurrence-interval-daily": "Letšatši le letšatši",
+  "card-recurrence-interval-weekly": "Beke le beke",
+  "card-recurrence-interval-monthly": "Kgwedi le kgwedi"
 }

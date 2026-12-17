@@ -3336,5 +3336,10 @@
   "board-view-burnup": "번업",
   "report-median-days": "중앙값(일)",
   "flow-p85": "목록 — P85 (일)",
-  "report-share": "비율 %"
+  "report-share": "비율 %",
+  "card-recurrence-interval": "자동 재설정",
+  "card-recurrence-interval-none": "꺼짐 (자동으로 재설정되지 않음)",
+  "card-recurrence-interval-daily": "매일",
+  "card-recurrence-interval-weekly": "매주",
+  "card-recurrence-interval-monthly": "매월"
 }

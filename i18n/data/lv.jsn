@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagramma",
   "report-median-days": "Mediāna (dienas)",
   "flow-p85": "Posma 85. procentile (dienas)",
-  "report-share": "Daļa %"
+  "report-share": "Daļa %",
+  "card-recurrence-interval": "Automātiska atiestatīšana",
+  "card-recurrence-interval-none": "Izslēgts (automātiski neatiestatās)",
+  "card-recurrence-interval-daily": "Ik dienu",
+  "card-recurrence-interval-weekly": "Ik nedēļu",
+  "card-recurrence-interval-monthly": "Ik mēnesi"
 }

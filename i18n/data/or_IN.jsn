@@ -3336,5 +3336,10 @@
   "board-view-burnup": "ବର୍ନଅପ",
   "report-median-days": "ମଧ୍ୟମା (ଦିନ)",
   "flow-p85": "ତାଲିକା। — P85 (ଦିନ)",
-  "report-share": "ଅଂଶ %"
+  "report-share": "ଅଂଶ %",
+  "card-recurrence-interval": "ସ୍ୱୟଂଚାଳିତ ରିସେଟ୍",
+  "card-recurrence-interval-none": "ବନ୍ଦ (ସ୍ୱୟଂଚାଳିତ ଭାବରେ ରିସେଟ୍ ହେବ ନାହିଁ)",
+  "card-recurrence-interval-daily": "ଦୈନିକ",
+  "card-recurrence-interval-weekly": "ସାପ୍ତାହିକ",
+  "card-recurrence-interval-monthly": "ମାସିକ"
 }

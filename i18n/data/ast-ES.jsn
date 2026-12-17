@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup de progresu",
   "report-median-days": "Mediana (díes)",
   "flow-p85": "Lista — P85 (días)",
-  "report-share": "Parte %"
+  "report-share": "Parte %",
+  "card-recurrence-interval": "Reaniciu automáticu",
+  "card-recurrence-interval-none": "Desactiváu (nun se reanicia automáticamente)",
+  "card-recurrence-interval-daily": "Diariu",
+  "card-recurrence-interval-weekly": "Selmanal",
+  "card-recurrence-interval-monthly": "Mensual"
 }

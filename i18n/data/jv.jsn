@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagram",
   "report-median-days": "Median (dina)",
   "flow-p85": "Dhaptar — P85 (dina)",
-  "report-share": "Bagean %"
+  "report-share": "Bagean %",
+  "card-recurrence-interval": "Reset otomatis",
+  "card-recurrence-interval-none": "Mati (ora reset otomatis)",
+  "card-recurrence-interval-daily": "Saben dina",
+  "card-recurrence-interval-weekly": "Saben minggu",
+  "card-recurrence-interval-monthly": "Saben sasi"
 }

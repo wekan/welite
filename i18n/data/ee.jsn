@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup nutata",
   "report-median-days": "Titina (ŋkekewo)",
   "flow-p85": "Xexlẽdzesi — P85 (ŋkekewo)",
-  "report-share": "Akpa %"
+  "report-share": "Akpa %",
+  "card-recurrence-interval": "Ðokuinyaɖoɖo tokuu",
+  "card-recurrence-interval-none": "Etsi (menyɔ ɖe eɖokui dzi o)",
+  "card-recurrence-interval-daily": "Gbesiagbe",
+  "card-recurrence-interval-weekly": "Kwasiɖasiaɖa",
+  "card-recurrence-interval-monthly": "Ɣletisiaɣleti"
 }

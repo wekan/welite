@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup-Diagramm",
   "report-median-days": "Medianwäert (Deeg)",
   "flow-p85": "Lëscht — P85 (Deeg)",
-  "report-share": "Undeel %"
+  "report-share": "Undeel %",
+  "card-recurrence-interval": "Automatescht Zrécksetzen",
+  "card-recurrence-interval-none": "Aus (gëtt net automatesch widderholl)",
+  "card-recurrence-interval-daily": "Deeglech",
+  "card-recurrence-interval-weekly": "Wöchentlech",
+  "card-recurrence-interval-monthly": "Monatlech"
 }

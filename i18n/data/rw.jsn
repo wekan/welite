@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup ishusho",
   "report-median-days": "Hagati (iminsi)",
   "flow-p85": "Urutonde — P85 (iminsi)",
-  "report-share": "Umugabane %"
+  "report-share": "Umugabane %",
+  "card-recurrence-interval": "Gusubira kw'ikarita",
+  "card-recurrence-interval-none": "Bizimye (ntisubira mu buryo bwikora)",
+  "card-recurrence-interval-daily": "Buri munsi",
+  "card-recurrence-interval-weekly": "Buri cyumweru",
+  "card-recurrence-interval-monthly": "Buri kwezi"
 }

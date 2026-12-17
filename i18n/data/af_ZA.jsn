@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup -diagram",
   "report-median-days": "Mediaan (dae)",
   "flow-p85": "Lys — P85 (dae)",
-  "report-share": "Aandeel %"
+  "report-share": "Aandeel %",
+  "card-recurrence-interval": "Outomatiese terugstel",
+  "card-recurrence-interval-none": "Af (herstel nie outomaties nie)",
+  "card-recurrence-interval-daily": "Daagliks",
+  "card-recurrence-interval-weekly": "Weekliks",
+  "card-recurrence-interval-monthly": "Maandeliks"
 }

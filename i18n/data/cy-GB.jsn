@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup siart",
   "report-median-days": "Canolrif (dyddiau)",
   "flow-p85": "Rhestr — P85 (dyddiau)",
-  "report-share": "Cyfran %"
+  "report-share": "Cyfran %",
+  "card-recurrence-interval": "Ailosod yn awtomatig",
+  "card-recurrence-interval-none": "I ffwrdd (nid yw'n ailosod yn awtomatig)",
+  "card-recurrence-interval-daily": "Dyddiol",
+  "card-recurrence-interval-weekly": "Wythnosol",
+  "card-recurrence-interval-monthly": "Misol"
 }

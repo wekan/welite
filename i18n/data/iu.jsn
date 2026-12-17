@@ -3336,5 +3336,10 @@
   "board-view-burnup": "ᐳᕐᓐᐊᑉ",
   "report-median-days": "ᕿᑎᐊ (ᐅᓪᓗᑦ)",
   "flow-p85": "ᑎᑎᖅᑲᓕᐊᖅ — P85 (ᐅᓪᓗᑦ)",
-  "report-share": "ᐃᓚᖓ %"
+  "report-share": "ᐃᓚᖓ %",
+  "card-recurrence-interval": "Kingullugu aturaaqattaq",
+  "card-recurrence-interval-none": "Aasaali (aturaaqattaqanngittuq)",
+  "card-recurrence-interval-daily": "ᖃᐅᑕᒫᑦ",
+  "card-recurrence-interval-weekly": "ᐱᓇᓱᐊᕈᓯᑕᒫᑦ",
+  "card-recurrence-interval-monthly": "ᑕᖅᑭᑕᒫᑦ"
 }

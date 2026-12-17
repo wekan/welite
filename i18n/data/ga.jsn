@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup cairt",
   "report-median-days": "Airmheán (laethanta)",
   "flow-p85": "85ú peircintíl na céime (laethanta)",
-  "report-share": "Sciar %"
+  "report-share": "Sciar %",
+  "card-recurrence-interval": "Atarlú cárta",
+  "card-recurrence-interval-none": "As (ní atarlaíonn an cárta go huathoibríoch)",
+  "card-recurrence-interval-daily": "Laethúil",
+  "card-recurrence-interval-weekly": "Seachtainiúil",
+  "card-recurrence-interval-monthly": "Míosúil"
 }

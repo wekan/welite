@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup setshwantsho",
   "report-median-days": "Magareng (malatsi)",
   "flow-p85": "Lenaane — P85 (malatsi)",
-  "report-share": "Seabe %"
+  "report-share": "Seabe %",
+  "card-recurrence-interval": "Go simolola gape ka boitiragalelo",
+  "card-recurrence-interval-none": "E timile (ga e simolole gape ka boitiragalelo)",
+  "card-recurrence-interval-daily": "Letsatsi le letsatsi",
+  "card-recurrence-interval-weekly": "Beke le beke",
+  "card-recurrence-interval-monthly": "Kgwedi le kgwedi"
 }

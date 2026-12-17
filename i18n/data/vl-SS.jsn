@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup-grafiek",
   "report-median-days": "Mediaan (dagen)",
   "flow-p85": "Lijst — P85 (dagen)",
-  "report-share": "Aandeel %"
+  "report-share": "Aandeel %",
+  "card-recurrence-interval": "Automatische reset",
+  "card-recurrence-interval-none": "Uit (reset niet automatisch)",
+  "card-recurrence-interval-daily": "Dagelijks",
+  "card-recurrence-interval-weekly": "Wekelijks",
+  "card-recurrence-interval-monthly": "Maandelijks"
 }

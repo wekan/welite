@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Pikja blong Burnup",
   "report-median-days": "Medel (dei)",
   "flow-p85": "Pesentael namba 85 blong step (dei)",
-  "report-share": "Sea %"
+  "report-share": "Sea %",
+  "card-recurrence-interval": "Statem bakegen otomatik",
+  "card-recurrence-interval-none": "I of (i no statem bakegen",
+  "card-recurrence-interval-daily": "Evri dei",
+  "card-recurrence-interval-weekly": "Evri wik",
+  "card-recurrence-interval-monthly": "Evri manis"
 }

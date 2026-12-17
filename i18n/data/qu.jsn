@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup rikuchiy",
   "report-median-days": "Chawpi (p'unchawkuna)",
   "flow-p85": "Patapa 85 pachakchasqan (p'unchawkuna)",
-  "report-share": "Rak'i %"
+  "report-share": "Rak'i %",
+  "card-recurrence-interval": "Kikinmanta kutichiy",
+  "card-recurrence-interval-none": "Wañusqa (mana kikinmanta kutichinchu)",
+  "card-recurrence-interval-daily": "Sapa p'unchaw",
+  "card-recurrence-interval-weekly": "Sapa simana",
+  "card-recurrence-interval-monthly": "Sapa killa"
 }

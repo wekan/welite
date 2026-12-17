@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup kauwhata",
   "report-median-days": "Waenga (rā)",
   "flow-p85": "Rārangi — P85 (ngā rā)",
-  "report-share": "Wāhanga %"
+  "report-share": "Wāhanga %",
+  "card-recurrence-interval": "Tautuhi aunoa anō",
+  "card-recurrence-interval-none": "Weto (kāore e tautuhi anō aunoa)",
+  "card-recurrence-interval-daily": "Ia rā",
+  "card-recurrence-interval-weekly": "Ia wiki",
+  "card-recurrence-interval-monthly": "Ia marama"
 }

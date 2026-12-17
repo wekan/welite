@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagramă",
   "report-median-days": "Mediană (zile)",
   "flow-p85": "Percentila 85 a etapei (zile)",
-  "report-share": "Pondere %"
+  "report-share": "Pondere %",
+  "card-recurrence-interval": "Resetare automată",
+  "card-recurrence-interval-none": "Dezactivat (nu se resetează automat)",
+  "card-recurrence-interval-daily": "Zilnic",
+  "card-recurrence-interval-weekly": "Săptămânal",
+  "card-recurrence-interval-monthly": "Lunar"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagrama",
   "report-median-days": "Mediana (dienos)",
   "flow-p85": "Sąrašas — P85 (dienų)",
-  "report-share": "Dalis %"
+  "report-share": "Dalis %",
+  "card-recurrence-interval": "Automatinis atstatymas",
+  "card-recurrence-interval-none": "Išjungta (automatiškai neatstatoma)",
+  "card-recurrence-interval-daily": "Kasdien",
+  "card-recurrence-interval-weekly": "Kas savaitę",
+  "card-recurrence-interval-monthly": "Kas mėnesį"
 }

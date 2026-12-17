@@ -3336,5 +3336,10 @@
   "board-view-burnup": "በርንኣፕ",
   "report-median-days": "ማእከላይ (አምዕል)",
   "flow-p85": "ዝርዝር — P85 (አምዕል)",
-  "report-share": "ብጽሒት %"
+  "report-share": "ብጽሒት %",
+  "card-recurrence-interval": "ገዛእ ርእሱ ምምላስ",
+  "card-recurrence-interval-none": "ጠፊኡ (ገዛእ ርእሱ ኣይምለስን)",
+  "card-recurrence-interval-daily": "ክል ዮማይ",
+  "card-recurrence-interval-weekly": "ኩሉ እስቡዕ",
+  "card-recurrence-interval-monthly": "ኩሉ ወርሕ"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup grafik",
   "report-median-days": "Medyàn (jou)",
   "flow-p85": "Valè ki depase 85% sejou istorik etap la (jou)",
-  "report-share": "Pòsyon %"
+  "report-share": "Pòsyon %",
+  "card-recurrence-interval": "Repetisyon kat la",
+  "card-recurrence-interval-none": "Dezaktive (pa repete kat la otomatikman)",
+  "card-recurrence-interval-daily": "Chak jou",
+  "card-recurrence-interval-weekly": "Chak semèn",
+  "card-recurrence-interval-monthly": "Chak mwa"
 }

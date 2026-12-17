@@ -3336,5 +3336,10 @@
   "board-view-burnup": "燃起圖",
   "report-median-days": "中位數（天）",
   "flow-p85": "清單 — P85 (天)",
-  "report-share": "占比 %"
+  "report-share": "占比 %",
+  "card-recurrence-interval": "卡片重複",
+  "card-recurrence-interval-none": "關閉（不會自動重設）",
+  "card-recurrence-interval-daily": "每天",
+  "card-recurrence-interval-weekly": "每週",
+  "card-recurrence-interval-monthly": "每月"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "བར་ཨཔ།",
   "report-median-days": "བར་གྲངས། (ཉིན་གྲངས)",
   "flow-p85": "ཐོ་གཞུང་། — P85 (ཉིན།)",
-  "report-share": "ཐོབ་ཆ། %"
+  "report-share": "ཐོབ་ཆ། %",
+  "card-recurrence-interval": "རང་འགུལ་སླར་སྒྲིག",
+  "card-recurrence-interval-none": "ཁ་རྒྱག (རང་འགུལ་གྱིས་སླར་སྒྲིག་མི་བྱེད)",
+  "card-recurrence-interval-daily": "ཉིན་རེ",
+  "card-recurrence-interval-weekly": "གཟའ་འཁོར་རེ",
+  "card-recurrence-interval-monthly": "ཟླ་རེ"
 }

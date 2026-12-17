@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup mchoro",
   "report-median-days": "Wastani wa kati (siku)",
   "flow-p85": "Orodha — P85 (siku)",
-  "report-share": "Sehemu %"
+  "report-share": "Sehemu %",
+  "card-recurrence-interval": "Kurejesha kiotomatiki",
+  "card-recurrence-interval-none": "Imezimwa (hairejeshwi kiotomatiki)",
+  "card-recurrence-interval-daily": "Kila siku",
+  "card-recurrence-interval-weekly": "Kila wiki",
+  "card-recurrence-interval-monthly": "Kila mwezi"
 }

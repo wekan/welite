@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup (biểu đồ)",
   "report-median-days": "Trung vị (ngày)",
   "flow-p85": "Danh sách — P85 (ngày)",
-  "report-share": "Tỷ lệ %"
+  "report-share": "Tỷ lệ %",
+  "card-recurrence-interval": "Tự động đặt lại",
+  "card-recurrence-interval-none": "Tắt (không tự động đặt lại)",
+  "card-recurrence-interval-daily": "Hàng ngày",
+  "card-recurrence-interval-weekly": "Hàng tuần",
+  "card-recurrence-interval-monthly": "Hàng tháng"
 }

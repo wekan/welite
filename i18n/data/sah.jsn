@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (хонук)",
   "flow-p85": "Испииһэк — P85 (хонук)",
-  "report-share": "Өлүүтэ %"
+  "report-share": "Өлүүтэ %",
+  "card-recurrence-interval": "Автоматтык туругар киллэрии",
+  "card-recurrence-interval-none": "Сүппэт (автоматтык туругар киллэрбэт)",
+  "card-recurrence-interval-daily": "Күн аайы",
+  "card-recurrence-interval-weekly": "Нэдиэлэ аайы",
+  "card-recurrence-interval-monthly": "Ый аайы"
 }

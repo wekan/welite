@@ -3336,5 +3336,10 @@
   "board-view-burnup": "برن اپ",
   "report-median-days": "وچين (ڏينهن)",
   "flow-p85": "فهرست — P85 (ڏينهن)",
-  "report-share": "حصو %"
+  "report-share": "حصو %",
+  "card-recurrence-interval": "خودڪار ري سيٽ",
+  "card-recurrence-interval-none": "بند (پاڻمرادو ري سيٽ نه ٿيندو)",
+  "card-recurrence-interval-daily": "روزانو",
+  "card-recurrence-interval-weekly": "هفتيوار",
+  "card-recurrence-interval-monthly": "مهيني وار"
 }

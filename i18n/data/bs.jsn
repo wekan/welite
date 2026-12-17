@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup dijagram",
   "report-median-days": "Medijana (dani)",
   "flow-p85": "Lista — P85 (dani)",
-  "report-share": "Udio %"
+  "report-share": "Udio %",
+  "card-recurrence-interval": "Automatsko resetovanje",
+  "card-recurrence-interval-none": "Isključeno (ne resetuje se automatski)",
+  "card-recurrence-interval-daily": "Dnevno",
+  "card-recurrence-interval-weekly": "Sedmično",
+  "card-recurrence-interval-monthly": "Mjesečno"
 }

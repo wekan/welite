@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup tsart",
   "report-median-days": "Panggitna (mga araw)",
   "flow-p85": "Listahan — P85 (mga araw)",
-  "report-share": "Bahagi %"
+  "report-share": "Bahagi %",
+  "card-recurrence-interval": "Awtomatikong pag-reset",
+  "card-recurrence-interval-none": "Naka-off (hindi awtomatikong nagri-reset)",
+  "card-recurrence-interval-daily": "Araw-araw",
+  "card-recurrence-interval-weekly": "Lingguhan",
+  "card-recurrence-interval-monthly": "Buwanan"
 }

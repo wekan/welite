@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup rechauka",
   "report-median-days": "Mbytegua (ára)",
   "flow-p85": "Ysaja — P85 (ára)",
-  "report-share": "Pehẽ %"
+  "report-share": "Pehẽ %",
+  "card-recurrence-interval": "Jeikoveve ijeheguíva",
+  "card-recurrence-interval-none": "Ndojekói (nomboykéiva ijeheguiete)",
+  "card-recurrence-interval-daily": "Ára ha ára",
+  "card-recurrence-interval-weekly": "Arateĩ ha arateĩ",
+  "card-recurrence-interval-monthly": "Jasy ha jasy"
 }

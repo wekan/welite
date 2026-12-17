@@ -3336,5 +3336,10 @@
   "board-view-burnup": "ബേൺഅപ്പ്",
   "report-median-days": "മധ്യാങ്കം (ദിവസം)",
   "flow-p85": "പട്ടിക — P85 (ദിവസങ്ങൾ)",
-  "report-share": "പങ്ക് %"
+  "report-share": "പങ്ക് %",
+  "card-recurrence-interval": "സ്വയമേ പുനഃക്രമീകരണം",
+  "card-recurrence-interval-none": "ഓഫ് (സ്വയമേ പുനഃക്രമീകരിക്കില്ല)",
+  "card-recurrence-interval-daily": "ദിവസേന",
+  "card-recurrence-interval-weekly": "ആഴ്ചതോറും",
+  "card-recurrence-interval-monthly": "മാസംതോറും"
 }

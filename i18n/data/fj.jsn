@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup itaba",
   "report-median-days": "Loma (siga)",
   "flow-p85": "Lisi — P85 (siga)",
-  "report-share": "Tiki %"
+  "report-share": "Tiki %",
+  "card-recurrence-interval": "Vakawereleitaki vakaikaikai",
+  "card-recurrence-interval-none": "Bibi (ena sega ni vakawereleitaki vakaikaikai)",
+  "card-recurrence-interval-daily": "Veisiga",
+  "card-recurrence-interval-weekly": "Veimacawa",
+  "card-recurrence-interval-monthly": "Veivula"
 }

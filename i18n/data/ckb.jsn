@@ -3336,5 +3336,10 @@
   "board-view-burnup": "بەرن ئەپ",
   "report-median-days": "ناوەندی (ڕۆژ)",
   "flow-p85": "لیست — P85 (ڕۆژ)",
-  "report-share": "بەش %"
+  "report-share": "بەش %",
+  "card-recurrence-interval": "ڕێکخستنەوەی ئۆتۆماتیکی",
+  "card-recurrence-interval-none": "ناچالاک (بە ئۆتۆماتیکی ڕێک ناخرێتەوە)",
+  "card-recurrence-interval-daily": "ڕۆژانە",
+  "card-recurrence-interval-weekly": "هەفتانە",
+  "card-recurrence-interval-monthly": "مانگانە"
 }

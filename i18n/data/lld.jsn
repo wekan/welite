@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup (lëur fenì)",
   "report-median-days": "Mediana (dis)",
   "flow-p85": "85° percentil dla fasa (dis)",
-  "report-share": "Pert %"
+  "report-share": "Pert %",
+  "card-recurrence-interval": "Repetizion dla ciarta",
+  "card-recurrence-interval-none": "Desativà (ne repeté nia da së nstës)",
+  "card-recurrence-interval-daily": "Uni di",
+  "card-recurrence-interval-weekly": "Uni edema",
+  "card-recurrence-interval-monthly": "Uni mëns"
 }

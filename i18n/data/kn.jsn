@@ -3336,5 +3336,10 @@
   "board-view-burnup": "ಬರ್ನ್‌ಅಪ್",
   "report-median-days": "ಮಧ್ಯಮ (ದಿನಗಳು)",
   "flow-p85": "ಪಟ್ಟಿ — P85 (ದಿನಗಳು)",
-  "report-share": "ಪಾಲು %"
+  "report-share": "ಪಾಲು %",
+  "card-recurrence-interval": "ಸ್ವಯಂಚಾಲಿತ ಮರುಹೊಂದಿಕೆ",
+  "card-recurrence-interval-none": "ಆಫ್ (ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಹೊಂದಿಸುವುದಿಲ್ಲ)",
+  "card-recurrence-interval-daily": "ಪ್ರತಿದಿನ",
+  "card-recurrence-interval-weekly": "ಪ್ರತಿ ವಾರ",
+  "card-recurrence-interval-monthly": "ಪ್ರತಿ ತಿಂಗಳು"
 }

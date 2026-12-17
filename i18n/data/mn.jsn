@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бөрнап",
   "report-median-days": "Медиан (өдөр)",
   "flow-p85": "Жагсаалт — P85 (өдөр)",
-  "report-share": "Хувь %"
+  "report-share": "Хувь %",
+  "card-recurrence-interval": "Автомат шинэчлэл",
+  "card-recurrence-interval-none": "Унтраасан (автоматаар шинэчлэгдэхгүй)",
+  "card-recurrence-interval-daily": "Өдөр бүр",
+  "card-recurrence-interval-weekly": "Долоо хоног бүр",
+  "card-recurrence-interval-monthly": "Сар бүр"
 }

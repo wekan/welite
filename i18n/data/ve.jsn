@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Tshati ya mushumo wo fhelaho (Burnup)",
   "report-median-days": "Vhukati (maḓuvha)",
   "flow-p85": "Phesenthaiḽi ya 85 ya tshiṱepe (maḓuvha)",
-  "report-share": "Tshipiḓa %"
+  "report-share": "Tshipiḓa %",
+  "card-recurrence-interval": "U dovha nga u ḓiitela",
+  "card-recurrence-interval-none": "Yo dzimiswa (a i dovholowi nga u ḓiitela)",
+  "card-recurrence-interval-daily": "Ḓuvha ḽiṅwe na ḽiṅwe",
+  "card-recurrence-interval-weekly": "Vhege iṅwe na iṅwe",
+  "card-recurrence-interval-monthly": "Ṅwedzi muṅwe na muṅwe"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "برن اپ",
   "report-median-days": "وسطانیہ (دن)",
   "flow-p85": "مرحلے کا 85واں پرسنٹائل (دن)",
-  "report-share": "حصہ %"
+  "report-share": "حصہ %",
+  "card-recurrence-interval": "کارڈ کی تکرار",
+  "card-recurrence-interval-none": "بند (خودکار طور پر دہرایا نہیں جائے گا)",
+  "card-recurrence-interval-daily": "روزانہ",
+  "card-recurrence-interval-weekly": "ہفتہ وار",
+  "card-recurrence-interval-monthly": "ماہانہ"
 }

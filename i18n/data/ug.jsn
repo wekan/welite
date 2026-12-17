@@ -3336,5 +3336,10 @@
   "board-view-burnup": "بۆرن ئاپ",
   "report-median-days": "ئوتتۇرا قىممەت (كۈن)",
   "flow-p85": "تىزىملىك — P85 (كۈن)",
-  "report-share": "ئۈلۈش %"
+  "report-share": "ئۈلۈش %",
+  "card-recurrence-interval": "ئاپتوماتىك ئەسلىگە قايتۇرۇش",
+  "card-recurrence-interval-none": "ئۆچۈك (ئاپتوماتىك ئەسلىگە قايتمايدۇ)",
+  "card-recurrence-interval-daily": "ھەر كۈنى",
+  "card-recurrence-interval-weekly": "ھەر ھەپتە",
+  "card-recurrence-interval-monthly": "ھەر ئاي"
 }

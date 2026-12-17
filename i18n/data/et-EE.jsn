@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagramm",
   "report-median-days": "Mediaan (päevad)",
   "flow-p85": "Loetelu — P85 (päevad)",
-  "report-share": "Osakaal %"
+  "report-share": "Osakaal %",
+  "card-recurrence-interval": "Automaatne lähtestamine",
+  "card-recurrence-interval-none": "Väljas (ei lähtestata automaatselt)",
+  "card-recurrence-interval-daily": "Iga päev",
+  "card-recurrence-interval-weekly": "Iga nädal",
+  "card-recurrence-interval-monthly": "Iga kuu"
 }

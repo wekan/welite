@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup διάγραμμα",
   "report-median-days": "Διάμεσος (ημέρες)",
   "flow-p85": "Λίστα — P85 (ημέρες)",
-  "report-share": "Μερίδιο %"
+  "report-share": "Μερίδιο %",
+  "card-recurrence-interval": "Αυτόματη επαναφορά",
+  "card-recurrence-interval-none": "Απενεργοποιημένο (δεν γίνεται αυτόματη επαναφορά)",
+  "card-recurrence-interval-daily": "Καθημερινά",
+  "card-recurrence-interval-weekly": "Εβδομαδιαία",
+  "card-recurrence-interval-monthly": "Μηνιαία"
 }

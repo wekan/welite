@@ -3336,5 +3336,10 @@
   "board-view-burnup": "برن اپ",
   "report-median-days": "منځنی (ورځې)",
   "flow-p85": "لړليک — P85 (ورځې)",
-  "report-share": "برخه %"
+  "report-share": "برخه %",
+  "card-recurrence-interval": "خودکاره بيا تنظيم",
+  "card-recurrence-interval-none": "بند (پخپله بيا تنظيم نه کيږي)",
+  "card-recurrence-interval-daily": "ورځنی",
+  "card-recurrence-interval-weekly": "اونيز",
+  "card-recurrence-interval-monthly": "میاشتنی"
 }

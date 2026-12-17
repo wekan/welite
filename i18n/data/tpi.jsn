@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup piksa",
   "report-median-days": "Namba long namel (de)",
   "flow-p85": "Mak 85 pesen bilong taim long hap bilong wok (de)",
-  "report-share": "Hap %"
+  "report-share": "Hap %",
+  "card-recurrence-interval": "Risetim yet awtomatik",
+  "card-recurrence-interval-none": "Pinis (i no risetim yet awtomatik)",
+  "card-recurrence-interval-daily": "Olgeta de",
+  "card-recurrence-interval-weekly": "Olgeta wik",
+  "card-recurrence-interval-monthly": "Olgeta mun"
 }

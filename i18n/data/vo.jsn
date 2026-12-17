@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup bilüd",
   "report-median-days": "Zänod (Dels)",
   "flow-p85": "Lised — P85 (Dels)",
-  "report-share": "Dil %"
+  "report-share": "Dil %",
+  "card-recurrence-interval": "Netikam otomatik",
+  "card-recurrence-interval-none": "Dabepafüükön (netikam no koedön otomatiko)",
+  "card-recurrence-interval-daily": "Deldelo",
+  "card-recurrence-interval-weekly": "Vigo",
+  "card-recurrence-interval-monthly": "Mulo"
 }

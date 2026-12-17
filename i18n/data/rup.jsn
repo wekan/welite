@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Grafic di lucru bitisit",
   "report-median-days": "Mediana (dzãli)",
   "flow-p85": "Protsentila 85 a etapãljei (dzãli)",
-  "report-share": "Parti %"
+  "report-share": "Parti %",
+  "card-recurrence-interval": "Ahurhescu di sinsi",
+  "card-recurrence-interval-none": "Dizactivat (nu s-ahurheashti diznou automat)",
+  "card-recurrence-interval-daily": "Cati dzua",
+  "card-recurrence-interval-weekly": "Cati siptamana",
+  "card-recurrence-interval-monthly": "Cati mes"
 }

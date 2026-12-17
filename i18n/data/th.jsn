@@ -3336,5 +3336,10 @@
   "board-view-burnup": "เบิร์นอัพ",
   "report-median-days": "ค่ามัธยฐาน (วัน)",
   "flow-p85": "รายการ — P85 (วัน)",
-  "report-share": "สัดส่วน %"
+  "report-share": "สัดส่วน %",
+  "card-recurrence-interval": "รีเซ็ตอัตโนมัติ",
+  "card-recurrence-interval-none": "ปิด (จะไม่รีเซ็ตโดยอัตโนมัติ)",
+  "card-recurrence-interval-daily": "รายวัน",
+  "card-recurrence-interval-weekly": "รายสัปดาห์",
+  "card-recurrence-interval-monthly": "รายเดือน"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup ihe atụ",
   "report-median-days": "Etiti (ụbọchị)",
   "flow-p85": "Ndepụta — P85 (ụbọchị)",
-  "report-share": "Òkè %"
+  "report-share": "Òkè %",
+  "card-recurrence-interval": "Ntọgharị akpaka",
+  "card-recurrence-interval-none": "Kwụsịrị (a naghị atọgharị ya n'onwe ya)",
+  "card-recurrence-interval-daily": "Kwa ụbọchị",
+  "card-recurrence-interval-weekly": "Kwa izu",
+  "card-recurrence-interval-monthly": "Kwa ọnwa"
 }

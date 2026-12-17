@@ -3336,5 +3336,10 @@
   "board-view-burnup": "बर्नअप",
   "report-median-days": "मध्यगा (दिवस)",
   "flow-p85": "यादी — P85 (दिवस)",
-  "report-share": "वाटा %"
+  "report-share": "वाटा %",
+  "card-recurrence-interval": "स्वयंचलित रीसेट",
+  "card-recurrence-interval-none": "बंद (आपोआप रीसेट होणार नाही)",
+  "card-recurrence-interval-daily": "दैनिक",
+  "card-recurrence-interval-weekly": "साप्ताहिक",
+  "card-recurrence-interval-monthly": "मासिक"
 }

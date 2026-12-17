@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagramma",
   "report-median-days": "Mediana (dies)",
   "flow-p85": "Percentilis 85 gradus (dies)",
-  "report-share": "Pars %"
+  "report-share": "Pars %",
+  "card-recurrence-interval": "Restitutio automatica",
+  "card-recurrence-interval-none": "Exstinctum (non automatice restituitur)",
+  "card-recurrence-interval-daily": "Cotidie",
+  "card-recurrence-interval-weekly": "Quaque hebdomade",
+  "card-recurrence-interval-monthly": "Quoque mense"
 }

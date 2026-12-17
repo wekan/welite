@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup -diagram",
   "report-median-days": "Median (dagar)",
   "flow-p85": "Lista — P85 (dagar)",
-  "report-share": "Andel %"
+  "report-share": "Andel %",
+  "card-recurrence-interval": "Automatisk återställning",
+  "card-recurrence-interval-none": "Av (återställs inte automatiskt)",
+  "card-recurrence-interval-daily": "Dagligen",
+  "card-recurrence-interval-weekly": "Veckovis",
+  "card-recurrence-interval-monthly": "Månadsvis"
 }

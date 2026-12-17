@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup-diagrámma",
   "report-median-days": "Mediána (beaivvit)",
   "flow-p85": "Listu — P85 (beivvit)",
-  "report-share": "Oassi %"
+  "report-share": "Oassi %",
+  "card-recurrence-interval": "Automáhtalaš ođasmahttin",
+  "card-recurrence-interval-none": "Jáddan (ii ođasmahttojuvvo automáhtalaččat)",
+  "card-recurrence-interval-daily": "Beaivválaččat",
+  "card-recurrence-interval-weekly": "Vahkkosaččat",
+  "card-recurrence-interval-monthly": "Mánnosaččat"
 }

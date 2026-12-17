@@ -3336,5 +3336,10 @@
   "board-view-burnup": "برن أب",
   "report-median-days": "الوسيط (أيام)",
   "flow-p85": "قائمة — P85 (أيام)",
-  "report-share": "الحصة %"
+  "report-share": "الحصة %",
+  "card-recurrence-interval": "إعادة الضبط التلقائية",
+  "card-recurrence-interval-none": "إيقاف (لا يُعاد الضبط تلقائيًا)",
+  "card-recurrence-interval-daily": "يومياً",
+  "card-recurrence-interval-weekly": "أسبوعياً",
+  "card-recurrence-interval-monthly": "شهرياً"
 }

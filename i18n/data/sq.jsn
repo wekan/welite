@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagrami",
   "report-median-days": "Mesorja (ditë)",
   "flow-p85": "Listë — P85 (ditë)",
-  "report-share": "Pjesa %"
+  "report-share": "Pjesa %",
+  "card-recurrence-interval": "Rivendosje automatike",
+  "card-recurrence-interval-none": "Joaktive (nuk rivendoset automatikisht)",
+  "card-recurrence-interval-daily": "Ditore",
+  "card-recurrence-interval-weekly": "Javore",
+  "card-recurrence-interval-monthly": "Mujore"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "ბერნაფი",
   "report-median-days": "მედიანა (დღე)",
   "flow-p85": "სია — P85 (დღე)",
-  "report-share": "წილი %"
+  "report-share": "წილი %",
+  "card-recurrence-interval": "ავტომატური განულება",
+  "card-recurrence-interval-none": "გამორთული (ავტომატურად არ განულდება)",
+  "card-recurrence-interval-daily": "ყოველდღიური",
+  "card-recurrence-interval-weekly": "ყოველკვირეული",
+  "card-recurrence-interval-monthly": "ყოველთვიური"
 }

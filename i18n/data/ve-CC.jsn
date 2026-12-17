@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Gràfego burnup",
   "report-median-days": "Mediana (zorni)",
   "flow-p85": "85° percentil de la fase (zorni)",
-  "report-share": "Parte %"
+  "report-share": "Parte %",
+  "card-recurrence-interval": "Ripetision de la scheda",
+  "card-recurrence-interval-none": "Destudà (no ripeterse da sola)",
+  "card-recurrence-interval-daily": "Ogni zorno",
+  "card-recurrence-interval-weekly": "Ogni setimana",
+  "card-recurrence-interval-monthly": "Ogni mese"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup de progrés",
   "report-median-days": "Mediana (dies)",
   "flow-p85": "Llista — P85 (dies)",
-  "report-share": "Proporció %"
+  "report-share": "Proporció %",
+  "card-recurrence-interval": "Restabliment automàtic",
+  "card-recurrence-interval-none": "Desactivat (no es restableix automàticament)",
+  "card-recurrence-interval-daily": "Diària",
+  "card-recurrence-interval-weekly": "Setmanal",
+  "card-recurrence-interval-monthly": "Mensual"
 }

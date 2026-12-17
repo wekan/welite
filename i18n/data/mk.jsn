@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Графикон на завршената работа",
   "report-median-days": "Медијана (денови)",
   "flow-p85": "Список — P85 (дни)",
-  "report-share": "Удел %"
+  "report-share": "Удел %",
+  "card-recurrence-interval": "Автоматско ресетирање",
+  "card-recurrence-interval-none": "Исклучено (не се ресетира автоматски)",
+  "card-recurrence-interval-daily": "Дневно",
+  "card-recurrence-interval-weekly": "Неделно",
+  "card-recurrence-interval-monthly": "Месечно"
 }

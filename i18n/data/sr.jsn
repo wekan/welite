@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бърнап",
   "report-median-days": "Медијана (дана)",
   "flow-p85": "Део поступка — P85 (дана)",
-  "report-share": "Удео %"
+  "report-share": "Удео %",
+  "card-recurrence-interval": "Аутоматско ресетовање",
+  "card-recurrence-interval-none": "Искључено (не ресетује се аутоматски)",
+  "card-recurrence-interval-daily": "Дневно",
+  "card-recurrence-interval-weekly": "Недељно",
+  "card-recurrence-interval-monthly": "Месечно"
 }

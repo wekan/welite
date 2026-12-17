@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagram",
   "report-median-days": "Mediana (dnevi)",
   "flow-p85": "85. percentil faze (dnevi)",
-  "report-share": "Delež %"
+  "report-share": "Delež %",
+  "card-recurrence-interval": "Samodejna ponastavitev",
+  "card-recurrence-interval-none": "Izklopljeno (ne ponastavi samodejno)",
+  "card-recurrence-interval-daily": "Dnevno",
+  "card-recurrence-interval-weekly": "Tedensko",
+  "card-recurrence-interval-monthly": "Mesečno"
 }

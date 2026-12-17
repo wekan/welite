@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Бёрнап",
   "report-median-days": "Медиана (көн)",
   "flow-p85": "Исемлек — P85 (көн)",
-  "report-share": "Өлөш %"
+  "report-share": "Өлөш %",
+  "card-recurrence-interval": "Автоматик ташлау",
+  "card-recurrence-interval-none": "Һүнгән (автоматик ташланмай)",
+  "card-recurrence-interval-daily": "Көн һайын",
+  "card-recurrence-interval-weekly": "Атна һайын",
+  "card-recurrence-interval-monthly": "Ай һайын"
 }

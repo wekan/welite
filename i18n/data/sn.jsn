@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Chati yebasa rapedzwa",
   "report-median-days": "Pakati (mazuva)",
   "flow-p85": "Rondedzero — P85 (mazuva)",
-  "report-share": "Chikamu %"
+  "report-share": "Chikamu %",
+  "card-recurrence-interval": "Kudzoreredzwa kwega",
+  "card-recurrence-interval-none": "Yakadzimwa (haidzoreredzwe yega)",
+  "card-recurrence-interval-daily": "Zuva nezuva",
+  "card-recurrence-interval-weekly": "Vhiki nevhiki",
+  "card-recurrence-interval-monthly": "Mwedzi nemwedzi"
 }

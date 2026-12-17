@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagram",
   "report-median-days": "Nilai teungoh (uroe)",
   "flow-p85": "Persentil 85 bak tahap (uroe)",
-  "report-share": "Bagian %"
+  "report-share": "Bagian %",
+  "card-recurrence-interval": "Kad meuulang",
+  "card-recurrence-interval-none": "Pheut (hana meuulang keudroe)",
+  "card-recurrence-interval-daily": "Tiep uroe",
+  "card-recurrence-interval-weekly": "Tiep minggu",
+  "card-recurrence-interval-monthly": "Tiep buleun"
 }

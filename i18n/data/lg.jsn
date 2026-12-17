@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Ekipande kya Burnup",
   "report-median-days": "Ekya wakati (ennaku)",
   "flow-p85": "Olukalala — P85 (nnaku)",
-  "report-share": "Omugabo %"
+  "report-share": "Omugabo %",
+  "card-recurrence-interval": "Okuzza obuggya kwokwokka",
+  "card-recurrence-interval-none": "Kizikize (tekizzibwawo buggya kwokwokka)",
+  "card-recurrence-interval-daily": "Buli lunaku",
+  "card-recurrence-interval-weekly": "Buli wiiki",
+  "card-recurrence-interval-monthly": "Buli mwezi"
 }

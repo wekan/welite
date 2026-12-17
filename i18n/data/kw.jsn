@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup skwith",
   "report-median-days": "Kresek (dydhyow)",
   "flow-p85": "Rol — P85 (dedhyow)",
-  "report-share": "Rann %"
+  "report-share": "Rann %",
+  "card-recurrence-interval": "Daspoellans omgemel",
+  "card-recurrence-interval-none": "Diw (ny wra daspoellans omgemel)",
+  "card-recurrence-interval-daily": "Pub jydh",
+  "card-recurrence-interval-weekly": "Pub seythen",
+  "card-recurrence-interval-monthly": "Pub mis"
 }

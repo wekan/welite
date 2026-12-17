@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup de avance",
   "report-median-days": "Mediana (días)",
   "flow-p85": "Lista — P85 (días)",
-  "report-share": "Proporción %"
+  "report-share": "Proporción %",
+  "card-recurrence-interval": "Restablecimiento automático",
+  "card-recurrence-interval-none": "Desactivado (no se restablece automáticamente)",
+  "card-recurrence-interval-daily": "Diario",
+  "card-recurrence-interval-weekly": "Semanal",
+  "card-recurrence-interval-monthly": "Mensual"
 }

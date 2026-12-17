@@ -3323,5 +3323,10 @@
   "board-view-burnup": "బర్న్‌అప్",
   "report-median-days": "మధ్యగతం (రోజులు)",
   "flow-p85": "జాబితా — P85 (రోజులు)",
-  "report-share": "వాటా %"
+  "report-share": "వాటా %",
+  "card-recurrence-interval": "స్వయంచాలక రీసెట్",
+  "card-recurrence-interval-none": "ఆఫ్ (స్వయంచాలకంగా రీసెట్ కాదు)",
+  "card-recurrence-interval-daily": "రోజువారీ",
+  "card-recurrence-interval-weekly": "వారానికి",
+  "card-recurrence-interval-monthly": "నెలవారీ"
 }

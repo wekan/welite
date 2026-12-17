@@ -3336,5 +3336,10 @@
   "board-view-burnup": "برن‌آپ",
   "report-median-days": "میانه (روز)",
   "flow-p85": "لیست — P85 (روزها)",
-  "report-share": "سهم %"
+  "report-share": "سهم %",
+  "card-recurrence-interval": "بازنشانی خودکار",
+  "card-recurrence-interval-none": "خاموش (به‌صورت خودکار بازنشانی نمی‌شود)",
+  "card-recurrence-interval-daily": "روزانه",
+  "card-recurrence-interval-weekly": "هفتگی",
+  "card-recurrence-interval-monthly": "ماهانه"
 }

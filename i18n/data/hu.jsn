@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagram",
   "report-median-days": "Medián (nap)",
   "flow-p85": "Lista — P85 (nap)",
-  "report-share": "Arány %"
+  "report-share": "Arány %",
+  "card-recurrence-interval": "Automatikus visszaállítás",
+  "card-recurrence-interval-none": "Kikapcsolva (nem áll vissza automatikusan)",
+  "card-recurrence-interval-daily": "Naponta",
+  "card-recurrence-interval-weekly": "Hetente",
+  "card-recurrence-interval-monthly": "Havonta"
 }

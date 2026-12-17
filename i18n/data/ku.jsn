@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Şewitandin-hilkişîn",
   "report-median-days": "Medyan (roj)",
   "flow-p85": "Lîste — P85 (roj)",
-  "report-share": "Par %"
+  "report-share": "Par %",
+  "card-recurrence-interval": "Nûavakirina bixweber",
+  "card-recurrence-interval-none": "Vemirandî (bixweber nayê nûavakirin)",
+  "card-recurrence-interval-daily": "Rojane",
+  "card-recurrence-interval-weekly": "Heftane",
+  "card-recurrence-interval-monthly": "Mehane"
 }

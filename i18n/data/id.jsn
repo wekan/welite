@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagram",
   "report-median-days": "Median (hari)",
   "flow-p85": "Persentil ke-85 tahap (hari)",
-  "report-share": "Porsi %"
+  "report-share": "Porsi %",
+  "card-recurrence-interval": "Reset otomatis",
+  "card-recurrence-interval-none": "Nonaktif (tidak direset otomatis)",
+  "card-recurrence-interval-daily": "Harian",
+  "card-recurrence-interval-weekly": "Mingguan",
+  "card-recurrence-interval-monthly": "Bulanan"
 }

@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup diagramo",
   "report-median-days": "Mediano (tagoj)",
   "flow-p85": "Listo — P85 (tagoj)",
-  "report-share": "Parto %"
+  "report-share": "Parto %",
+  "card-recurrence-interval": "Aŭtomata restarigo",
+  "card-recurrence-interval-none": "Malŝaltita (ne restariĝas aŭtomate)",
+  "card-recurrence-interval-daily": "Ĉiutage",
+  "card-recurrence-interval-weekly": "Ĉiusemajne",
+  "card-recurrence-interval-monthly": "Ĉiumonate"
 }

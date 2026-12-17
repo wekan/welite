@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup qrafiki",
   "report-median-days": "Mediana (gün)",
   "flow-p85": "Siyahı — P85 (günlər)",
-  "report-share": "Pay %"
+  "report-share": "Pay %",
+  "card-recurrence-interval": "Avtomatik sıfırlama",
+  "card-recurrence-interval-none": "Söndürülüb (avtomatik sıfırlanmır)",
+  "card-recurrence-interval-daily": "Gündəlik",
+  "card-recurrence-interval-weekly": "Həftəlik",
+  "card-recurrence-interval-monthly": "Aylıq"
 }

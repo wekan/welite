@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup clàr",
   "report-median-days": "Meadhan (làithean)",
   "flow-p85": "85mh ceudail na h-ìre (làithean)",
-  "report-share": "Cuibhreann %"
+  "report-share": "Cuibhreann %",
+  "card-recurrence-interval": "Ath-aithris na cairt",
+  "card-recurrence-interval-none": "Dheth (cha dèanar a’ chairt a-rithist gu fèin-obrachail)",
+  "card-recurrence-interval-daily": "Gach latha",
+  "card-recurrence-interval-weekly": "Gach seachdain",
+  "card-recurrence-interval-monthly": "Gach mìos"
 }

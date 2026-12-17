@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup nataal",
   "report-median-days": "Diggu (fan)",
   "flow-p85": "Limu — P85 (fan)",
-  "report-share": "Wàll %"
+  "report-share": "Wàll %",
+  "card-recurrence-interval": "Delloosi ci boppam",
+  "card-recurrence-interval-none": "Muñeel (du delloosi ci boppam)",
+  "card-recurrence-interval-daily": "Bés bu nekk",
+  "card-recurrence-interval-weekly": "Ayu-bes bu nekk",
+  "card-recurrence-interval-monthly": "Weer bu nekk"
 }

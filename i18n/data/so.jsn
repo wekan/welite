@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup jaantus",
   "report-median-days": "Dhexdhexaad (maalmood)",
   "flow-p85": "Liis — P85 (maalmood)",
-  "report-share": "Saami %"
+  "report-share": "Saami %",
+  "card-recurrence-interval": "Soo noqnoqoshada kaarka",
+  "card-recurrence-interval-none": "Damiye (si otomaatig ah uma soo noqnoqdo)",
+  "card-recurrence-interval-daily": "Maalin kasta",
+  "card-recurrence-interval-weekly": "Toddobaad kasta",
+  "card-recurrence-interval-monthly": "Bil kasta"
 }

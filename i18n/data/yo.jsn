@@ -3336,5 +3336,10 @@
   "board-view-burnup": "Burnup àwòrán",
   "report-median-days": "Àárín (awọn ọjọ)",
   "flow-p85": "Akojọ — P85 (awọn ọjọ)",
-  "report-share": "Ìpín %"
+  "report-share": "Ìpín %",
+  "card-recurrence-interval": "Àtúntò aládàáṣiṣẹ́",
+  "card-recurrence-interval-none": "Pípa (kì í tún ṣe àtúntò fúnra rẹ̀)",
+  "card-recurrence-interval-daily": "Lojoojumọ",
+  "card-recurrence-interval-weekly": "Ni ọsẹ",
+  "card-recurrence-interval-monthly": "Ni oṣu"
 }
