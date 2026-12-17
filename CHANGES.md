@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Microsoft To Do List Sync can map categories and high or low importance to card labels. Select `labels` in the source fields. Local labels survive changes and incomplete category or importance data leaves labels unchanged. Descriptions include HTTP and HTTPS links supplied with the task. [Change](https://github.com/wekan/welite/commit/4fd3c959350bef371ee7ea2e882bc42d7263336c). [UI tests](https://github.com/wekan/weddy/commit/a875eab0766c15e2c5a13a0a2056896632efe306).
+
 - List Sync can preview and import visible Google Keep notes. Use `setListSyncSource` with type `googlekeep`, project key `all`, a Google Workspace access token with Keep read access and fields `title` and optionally `description`. Checklist items become Markdown in the description. Notes missing on a later import leave their cards intact. [Change](https://github.com/wekan/welite/commit/481bf6124832698b53dacd897cdff6f86fd2abfb). [UI tests](https://github.com/wekan/weddy/commit/6dadc8317af277d9e1d15874cbcb52035fd7f63a).
 
 - Microsoft To Do List Sync can import reminder times. Select `reminderDate` to update card reminders and review conflicting edits. Turning off a reminder in Microsoft To Do clears it on sync. Missing or ambiguous times leave the card unchanged. [Change](https://github.com/wekan/welite/commit/b551e1f73001204164c03d44c4e05e7c50f12a90). [UI tests](https://github.com/wekan/weddy/commit/87d010d6d84497fad5ab1bcc4c16c93953616d8e).
