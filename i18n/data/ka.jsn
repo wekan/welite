@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "შესასრულებელი",
   "scrum-category-doing": "მიმდინარე",
   "scrum-category-done": "დასრულებული",
+  "api-import-token": "წვდომის ტოკენი",
   "list-sync-clear": "სინქრონიზაციის შეჩერება",
   "list-sync-enabled": "სინქრონიზაცია ჩართულია",
   "list-sync-menu": "სინქრონიზაცია",

@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "بۆ ئەنجامدان",
   "scrum-category-doing": "لە جێبەجێکردندایە",
   "scrum-category-done": "تەواوکراو",
+  "api-import-token": "تۆکنی دەستگەیشتن",
   "list-sync-clear": "هاوکاتکردن ڕابگرە",
   "list-sync-enabled": "هاوکاتکردن چالاکە",
   "list-sync-menu": "هاوکاتکردن",

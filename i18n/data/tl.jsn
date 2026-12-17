@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Gagawin",
   "scrum-category-doing": "Ginagawa",
   "scrum-category-done": "Tapos",
+  "api-import-token": "Token sa pag-access",
   "list-sync-clear": "Ihinto ang pag-sync",
   "list-sync-enabled": "Naka-enable ang sync",
   "list-sync-menu": "I-sync",

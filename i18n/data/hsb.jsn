@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "K činjenju",
   "scrum-category-doing": "Wobdźěłuje so",
   "scrum-category-done": "Dokónčene",
+  "api-import-token": "Přistupny token",
   "list-sync-clear": "Synchronizaciju zastajić",
   "list-sync-enabled": "Synchronizacija zmóžnjena",
   "list-sync-menu": "Synchronizacija",

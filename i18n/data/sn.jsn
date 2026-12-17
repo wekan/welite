@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Zvekuita",
   "scrum-category-doing": "Zviri kuitwa",
   "scrum-category-done": "Zvapedzwa",
+  "api-import-token": "Token yekupinda",
   "list-sync-clear": "Mira kutsinhana",
   "list-sync-enabled": "Kuenderanisa kwabatidzwa",
   "list-sync-menu": "Kutsinhana",

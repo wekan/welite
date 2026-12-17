@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Hojjetamuu qaba",
   "scrum-category-doing": "Hojii irra jira",
   "scrum-category-done": "Xumurameera",
+  "api-import-token": "Tookana seensaa",
   "list-sync-clear": "Wal-simsiisa dhaabi",
   "list-sync-enabled": "Wal-simsiisni dandeessifameera",
   "list-sync-menu": "Wal-simsiisi",

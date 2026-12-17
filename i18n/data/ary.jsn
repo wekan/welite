@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "خاصها تدار",
   "scrum-category-doing": "خدامين عليها",
   "scrum-category-done": "مكمّل",
+  "api-import-token": "رمز الوصول",
   "list-sync-clear": "وقف المزامنة",
   "list-sync-enabled": "المزامنة مفعّلة",
   "list-sync-menu": "مزامنة",

@@ -14405,8 +14405,8 @@ begin
         '<p class="js-list-sync-error" role="alert" hidden>' + E(Words.Text('error','Error')) + '</p>', '') +
       '</div>' + IfThen(BoardCanAdmin(Db,S.UserId,BoardId) and SharedStore(Db),
         '<form hidden class="js-github-sync" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
-        '/lists/github-sync"><label>' + E(Words.Text('list-sync-source-type','Source')) + ' (' + E(Words.Text('public','Public')) +
-        ')<select class="js-repository-provider" name="provider"><option value="github">GitHub</option>' +
+        '/lists/github-sync"><label>' + E(Words.Text('list-sync-source-type','Source')) +
+        '<select class="js-repository-provider" name="provider" data-api-import-token="' + HtmlAttr(Words.Text('api-import-token','Access token')) + '" data-search="' + HtmlAttr(Words.Text('search','Search')) + '" data-title="' + HtmlAttr(Words.Text('title','Title')) + '" data-description="' + HtmlAttr(Words.Text('description','Description')) + '" data-cloud-start-date="' + HtmlAttr(Words.Text('cloud-start-date','Start Date')) + '" data-due-date="' + HtmlAttr(Words.Text('due-date','Due Date')) + '" data-date="' + HtmlAttr(Words.Text('date','Date')) + '" data-labels="' + HtmlAttr(Words.Text('labels','Labels')) + '" data-save="' + HtmlAttr(Words.Text('save','Save')) + '" data-error="' + HtmlAttr(Words.Text('error','Error')) + '" data-list-sync-project-key="' + HtmlAttr(Words.Text('list-sync-project-key','Project key')) + '"><option value="github">GitHub</option>' +
         '<option value="gitlab">GitLab.com</option><option value="forgejo">Codeberg</option><option value="gitea">Gitea.com</option></select></label><label>' + E(Words.Text('list-sync-project-key','Project key')) +
         '<input name="project" required maxlength="218" placeholder="' +
         HtmlAttr(Words.Text('list-sync-project-key-placeholder','PROJECT or owner/repo')) + '"></label>' +
@@ -20045,6 +20045,46 @@ begin
   finally Rows.Free; end;
 end;
 
+function MicrosoftTaskLists(Args:TJSONData;out Answer:string):Boolean;
+const Endpoint='https://graph.microsoft.com/v1.0/me/todo/lists';
+var Token,Url,Body,Id,Caption:string; Page,I:Integer; Data,Items,Entry:TJSONData; Lists:TJSONArray;
+begin
+  Result:=False;
+  if not (Args is TJSONArray) or (Args.Count<>2) or not (Args.Items[0] is TJSONString) or
+    (Args.Items[0].AsString<>'mstodo') or not (Args.Items[1] is TJSONObject) or (Args.Items[1].Count<>1) or
+    not (Args.Items[1].FindPath('token') is TJSONString) then Exit;
+  Token:=Args.Items[1].FindPath('token').AsString;
+  if (Trim(Token)='') or (Length(Token)>16384) then Exit;
+  Url:=Endpoint;
+  Lists:=TJSONArray.Create;
+  try
+    for Page:=1 to 10 do
+    begin
+      if not RepositoryGet(Url,'Authorization: Bearer '+Token,Body) then Exit;
+      try Data:=GetJSON(Body); except Exit;end;
+      try
+        if not (Data is TJSONObject) then Exit;
+        Items:=Data.FindPath('value');
+        if not (Items is TJSONArray) or (Items.Count+Lists.Count>2000) then Exit;
+        for I:=0 to Items.Count-1 do
+        begin
+          Entry:=Items.Items[I];
+          if not (Entry is TJSONObject) or not (Entry.FindPath('id') is TJSONString) then Exit;
+          Id:=Entry.FindPath('id').AsString;
+          if (Id='all') or not TaskSourceId('mstodo',Id) then Exit;
+          Caption:=TJSONObject(Entry).Get('displayName','');
+          if Caption='' then Caption:=Id;
+          Lists.Add(TJSONObject.Create(['id',Id,'name',Caption]));
+        end;
+        Url:=TJSONObject(Data).Get('@odata.nextLink','');
+        if Url='' then begin Answer:='{"result":'+Lists.AsJSON+'}'; Exit(True);end;
+        if not StartsStr(Endpoint+'?',Url) or (Length(Url)>4096) or
+          (Pos('#',Url)+Pos(#13,Url)+Pos(#10,Url)+Pos(#0,Url)>0) then Exit;
+      finally Data.Free;end;
+    end;
+  finally Lists.Free;end;
+end;
+
 function ConfigurePublicRepository(Db:TWLDb; const UserId,BoardId,ListId,Revision:string; Config:TJSONObject):Integer;
 var I,J:Integer;
     Key,Provider,Origin:string;
@@ -20077,6 +20117,7 @@ begin
           begin
             if Item.Items[J].JSONType<>jtString then Exit;
             case Item.Items[J].AsString of
+              'spentTime': if Config.Get('type','')<>'mstodo' then Exit;
               'title': HasTitle:=True;
               'description': HasDescription:=True;
               'startDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi','mstodo','plannerapi']) then Exit;
@@ -20104,7 +20145,7 @@ begin
   if Estimate<>((Config.Get('estimateSourceField','')<>'') or (Config.Get('estimateCustomFieldId','')<>'')) then Exit;
   Provider:=Config.Get('type','');
   Origin:=PublicRepositoryOrigin(Provider);
-  if (Origin='') or not MatchStr(Config.Get('url',''),['',Origin]) then Exit;
+  if (Origin='') or ((Provider<>'mstodo') and not MatchStr(Config.Get('url',''),['',Origin])) then Exit;
   Result:=SaveGitHubSync(Db,UserId,BoardId,ListId,Revision,Config.Get('projectKey',''),
     Config.Get('filterId',''),IfThen(Config.Get('enabled',True),'true','false'),
     IfThen(Releases,'true','false'),IfThen(People,'true','false'),Provider,Config.Get('createCards',True),Config.Get('archiveCards',False),Config.Get('syncState',False),Config.Get('syncLabels',False),Config.Get('syncComments',False),Config.Get('issueDetails',False),(Config.Find('fields')=nil) or HasDescription,Sprint,Config.Get('estimateSourceField',''),Config.Get('estimateCustomFieldId',''),
@@ -20500,6 +20541,17 @@ begin
       if Enabled_ then SendJsonAnswer(Response,200,'{"result":true}')
       else SendJsonAnswer(Response,409,'{"error":"copy-failed","reason":"Could not copy swimlane"}');
     finally Args.Free; end;
+    Exit;
+  end;
+  if Name='apiImportList' then
+  begin
+    Args:=nil;
+    Response.SetCustomHeader('Cache-Control','private, no-store');
+    try
+      try Args:=GetJSON(Request.Content);except end;
+      if MicrosoftTaskLists(Args,RepositoryAnswer) then SendJsonAnswer(Response,200,RepositoryAnswer)
+      else SendJsonAnswer(Response,400,'{"error":"sync-fetch-failed"}');
+    finally Args.Free;end;
     Exit;
   end;
   if MatchStr(Name,['setListSyncSource','hasListSyncCredential','repositoryIssuePage','repositoryLinkedCards']) then

@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "کرنے کے کام",
   "scrum-category-doing": "جاری",
   "scrum-category-done": "مکمل",
+  "api-import-token": "رسائی ٹوکن",
   "list-sync-clear": "ہم وقت سازی روکیں",
   "list-sync-enabled": "ہم وقت سازی فعال ہے",
   "list-sync-menu": "ہم وقت سازی",

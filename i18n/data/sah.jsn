@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Оҥоруохха",
   "scrum-category-doing": "Оҥоһулла турар",
   "scrum-category-done": "Бүттэ",
+  "api-import-token": "Киирии токена",
   "list-sync-clear": "Тэннэрии тохтот",
   "list-sync-enabled": "Тэннэрии туттуллар",
   "list-sync-menu": "Тэнниир",

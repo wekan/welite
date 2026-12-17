@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Reikia atlikti",
   "scrum-category-doing": "Vykdoma",
   "scrum-category-done": "Atlikta",
+  "api-import-token": "Prieigos raktas",
   "list-sync-clear": "Sustabdyti sinchronizavimą",
   "list-sync-enabled": "Sinchronizavimas įjungtas",
   "list-sync-menu": "Sinchronizavimas",

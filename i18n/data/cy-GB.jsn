@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "I'w wneud",
   "scrum-category-doing": "Ar waith",
   "scrum-category-done": "Wedi gorffen",
+  "api-import-token": "Tocyn mynediad",
   "list-sync-clear": "Atal cydweddu",
   "list-sync-enabled": "Cydweddu wedi'i alluogi",
   "list-sync-menu": "Cydweddu",

@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "К выполнению",
   "scrum-category-doing": "В работе",
   "scrum-category-done": "Готово",
+  "api-import-token": "Токен доступа",
   "list-sync-clear": "Остановить синхронизацию",
   "list-sync-enabled": "Синхронизация включена",
   "list-sync-menu": "Синхронизация",

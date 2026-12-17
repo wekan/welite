@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Keu geupeubuet",
   "scrum-category-doing": "Teungoh geupeubuet",
   "scrum-category-done": "Ka leusoe",
+  "api-import-token": "Token akses",
   "list-sync-clear": "Peupiyôh peusaban",
   "list-sync-enabled": "Peusaban aktif",
   "list-sync-menu": "Peusaban",

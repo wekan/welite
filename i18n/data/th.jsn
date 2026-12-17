@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "ต้องทำ",
   "scrum-category-doing": "กำลังทำ",
   "scrum-category-done": "เสร็จแล้ว",
+  "api-import-token": "โทเค็นการเข้าถึง",
   "list-sync-clear": "หยุดการซิงค์",
   "list-sync-enabled": "เปิดใช้งานการซิงค์",
   "list-sync-menu": "ซิงค์",

@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "د کولو لپاره",
   "scrum-category-doing": "د ترسره کېدو په حال کې",
   "scrum-category-done": "بشپړ شوی",
+  "api-import-token": "د لاسرسي ټوکن",
   "list-sync-clear": "همغږي ودرول",
   "list-sync-enabled": "همغږي فعال ده",
   "list-sync-menu": "همغږي",

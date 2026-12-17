@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "ਕਰਨ ਵਾਲਾ ਕੰਮ",
   "scrum-category-doing": "ਜਾਰੀ ਕੰਮ",
   "scrum-category-done": "ਪੂਰਾ ਹੋਇਆ",
+  "api-import-token": "ਪਹੁੰਚ ਟੋਕਨ",
   "list-sync-clear": "ਸਿੰਕ ਬੰਦ ਕਰੋ",
   "list-sync-enabled": "ਸਿੰਕ ਸਮਰੱਥ ਹੈ",
   "list-sync-menu": "ਸਿੰਕ",

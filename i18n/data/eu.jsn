@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Egiteko",
   "scrum-category-doing": "Egiten",
   "scrum-category-done": "Eginda",
+  "api-import-token": "Sarbide-tokena",
   "list-sync-clear": "Gelditu sinkronizazioa",
   "list-sync-enabled": "Sinkronizazioa gaituta",
   "list-sync-menu": "Sinkronizazioa",

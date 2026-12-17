@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Барои иҷро",
   "scrum-category-doing": "Дар ҳоли иҷро",
   "scrum-category-done": "Анҷомёфта",
+  "api-import-token": "Токени дастрасӣ",
   "list-sync-clear": "Ҳамоҳангсозиро қатъ кунед",
   "list-sync-enabled": "Ҳамоҳангсозӣ фаъол аст",
   "list-sync-menu": "Ҳамоҳангсозӣ",

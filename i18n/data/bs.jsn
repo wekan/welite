@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Za uraditi",
   "scrum-category-doing": "U toku",
   "scrum-category-done": "Završeno",
+  "api-import-token": "Pristupni token",
   "list-sync-clear": "Zaustavi sinkronizaciju",
   "list-sync-enabled": "Sinkronizacija omogućena",
   "list-sync-menu": "Sinkronizacija",

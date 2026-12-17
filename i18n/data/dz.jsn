@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "འབད་ནི།",
   "scrum-category-doing": "འབད་བཞིན་ཡོད།",
   "scrum-category-done": "མཇུག་བསྡུ་ཡི།",
+  "api-import-token": "འཛུལ་སྤྱོད་ཊོཀ་ཀེན།",
   "list-sync-clear": "མཉམ་བསྒྲིག་མཚམས་འཇོག",
   "list-sync-enabled": "མཉམ་བསྒྲིག་ཤུགས་ལྡན།",
   "list-sync-menu": "མཉམ་བསྒྲིག",

@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "A fé",
   "scrum-category-doing": "En alaedje",
   "scrum-category-done": "Fwait",
+  "api-import-token": "Token d' accès",
   "list-sync-clear": "Djoker li sincronizåcion",
   "list-sync-enabled": "Sincronizåcion en alaedje",
   "list-sync-menu": "Sincronizer",

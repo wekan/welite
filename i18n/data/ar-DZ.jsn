@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "للتنفيذ",
   "scrum-category-doing": "قيد التنفيذ",
   "scrum-category-done": "تم",
+  "api-import-token": "رمز الوصول",
   "list-sync-clear": "إيقاف المزامنة",
   "list-sync-enabled": "المزامنة مفعّلة",
   "list-sync-menu": "المزامنة",

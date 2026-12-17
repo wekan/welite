@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Bakal digarap",
   "scrum-category-doing": "Lagi digarap",
   "scrum-category-done": "Rampung",
+  "api-import-token": "Token akses",
   "list-sync-clear": "Mungkasi sinkronisasi",
   "list-sync-enabled": "Sinkronisasi aktif",
   "list-sync-menu": "Sinkronisasi",

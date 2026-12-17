@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Di fâ",
   "scrum-category-doing": "In cors",
   "scrum-category-done": "Completât",
+  "api-import-token": "Token di acès",
   "list-sync-clear": "Ferme la sincronizazion",
   "list-sync-enabled": "Sincronizazion ativade",
   "list-sync-menu": "Sincronize",

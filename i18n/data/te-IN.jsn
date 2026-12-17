@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "చేయాల్సినవి",
   "scrum-category-doing": "కొనసాగుతున్నవి",
   "scrum-category-done": "పూర్తయినవి",
+  "api-import-token": "యాక్సెస్ టోకెన్",
   "list-sync-clear": "సమకాలీకరణను ఆపండి",
   "list-sync-enabled": "సమకాలీకరణ ప్రారంభించబడింది",
   "list-sync-menu": "సమకాలీకరణ",

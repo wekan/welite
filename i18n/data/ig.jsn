@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Ọrụ a ga-arụ",
   "scrum-category-doing": "Na-aga nʼihu",
   "scrum-category-done": "Emechara",
+  "api-import-token": "Token nnweta",
   "list-sync-clear": "Kwụsị nhazi",
   "list-sync-enabled": "Nhazi enwere ike",
   "list-sync-menu": "Nhazi",

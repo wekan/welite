@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Орындалуы тиіс",
   "scrum-category-doing": "Орындалуда",
   "scrum-category-done": "Дайын",
+  "api-import-token": "Қатынау токені",
   "list-sync-clear": "Синхрондауды тоқтату",
   "list-sync-enabled": "Синхрондау қосулы",
   "list-sync-menu": "Синхрондау",

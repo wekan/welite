@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Yapılacak",
   "scrum-category-doing": "Devam ediyor",
   "scrum-category-done": "Bitti",
+  "api-import-token": "Erişim belirteci",
   "list-sync-clear": "Senkronizasyonu durdur",
   "list-sync-enabled": "Senkronizasyon etkin",
   "list-sync-menu": "Senkronizasyon",

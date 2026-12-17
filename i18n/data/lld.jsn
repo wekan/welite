@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Da fé",
   "scrum-category-doing": "Tl laour",
   "scrum-category-done": "Fenì",
+  "api-import-token": "Token d'acess",
   "list-sync-clear": "Fermëia la sincronisazion",
   "list-sync-enabled": "Sincronisazion atliada",
   "list-sync-menu": "Sincronisazion",

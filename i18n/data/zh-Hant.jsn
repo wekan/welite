@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "待處理",
   "scrum-category-doing": "進行中",
   "scrum-category-done": "完成",
+  "api-import-token": "存取權杖",
   "list-sync-clear": "停止同步",
   "list-sync-enabled": "已啟用同步",
   "list-sync-menu": "同步",

@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Görüləcək",
   "scrum-category-doing": "İcradadır",
   "scrum-category-done": "Tamamlanmış",
+  "api-import-token": "Giriş tokeni",
   "list-sync-clear": "Sinxronlaşdırmanı dayandır",
   "list-sync-enabled": "Sinxronlaşdırma aktivdir",
   "list-sync-menu": "Sinxronlaşdırma",

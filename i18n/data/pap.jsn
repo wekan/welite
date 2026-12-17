@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Pa hasi",
   "scrum-category-doing": "Den progreso",
   "scrum-category-done": "Terminá",
+  "api-import-token": "Token di akseso",
   "list-sync-clear": "Stòp sinkronisashon",
   "list-sync-enabled": "Sinkronisashon aktivá",
   "list-sync-menu": "Sinkronisashon",

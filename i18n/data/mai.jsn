@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "करबाक काज",
   "scrum-category-doing": "काज चलि रहल अछि",
   "scrum-category-done": "पूर्ण",
+  "api-import-token": "पहुँच टोकन",
   "list-sync-clear": "सिंक रोकू",
   "list-sync-enabled": "सिंक सक्रिय अछि",
   "list-sync-menu": "सिंक",

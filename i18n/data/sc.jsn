@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "De fàghere",
   "scrum-category-doing": "In cursu",
   "scrum-category-done": "Fatu",
+  "api-import-token": "Token de atzessu",
   "list-sync-clear": "Firma sa sincronizatzione",
   "list-sync-enabled": "Sincronizatzione ativada",
   "list-sync-menu": "Sincronizatzione",

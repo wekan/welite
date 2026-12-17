@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Untuk dilakukan",
   "scrum-category-doing": "Sedang dijalankan",
   "scrum-category-done": "Selesai",
+  "api-import-token": "Token akses",
   "list-sync-clear": "Hentikan penyegerakan",
   "list-sync-enabled": "Penyegerakan diaktifkan",
   "list-sync-menu": "Penyegerakan",

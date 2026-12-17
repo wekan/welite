@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "قىلىنىدىغان ئىشلار",
   "scrum-category-doing": "ئىجرا قىلىنىۋاتىدۇ",
   "scrum-category-done": "تاماملاندى",
+  "api-import-token": "زىيارەت توكېنى",
   "list-sync-clear": "قەدەمداشلاشنى توختىتىش",
   "list-sync-enabled": "قەدەمداشلاش قوزغىتىلدى",
   "list-sync-menu": "قەدەمداشلاش",

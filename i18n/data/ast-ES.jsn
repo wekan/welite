@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Por facer",
   "scrum-category-doing": "En cursu",
   "scrum-category-done": "Fecho",
+  "api-import-token": "Token d'accesu",
   "list-sync-clear": "Parar la sincronización",
   "list-sync-enabled": "Sincronización activada",
   "list-sync-menu": "Sincronizar",

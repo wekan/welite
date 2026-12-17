@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Tehtav",
   "scrum-category-doing": "Radas",
   "scrum-category-done": "Vaumiž",
+  "api-import-token": "Pästandtoken",
   "list-sync-clear": "Seižuta sinhronirund",
   "list-sync-enabled": "Sinhronirund om päl",
   "list-sync-menu": "Sinhronirui",

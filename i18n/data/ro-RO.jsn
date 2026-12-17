@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "De făcut",
   "scrum-category-doing": "În curs",
   "scrum-category-done": "Finalizat",
+  "api-import-token": "Token de acces",
   "list-sync-clear": "Oprește sincronizarea",
   "list-sync-enabled": "Sincronizare activată",
   "list-sync-menu": "Sincronizare",

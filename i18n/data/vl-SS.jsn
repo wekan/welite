@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Te doen",
   "scrum-category-doing": "In uitvoering",
   "scrum-category-done": "Gereed",
+  "api-import-token": "Toegangstoken",
   "list-sync-clear": "Synchroniseren stoppen",
   "list-sync-enabled": "Synchroniseren ingeschakeld",
   "list-sync-menu": "U tendamana",

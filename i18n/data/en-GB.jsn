@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "To do",
   "scrum-category-doing": "In progress",
   "scrum-category-done": "Done",
+  "api-import-token": "Access token",
   "list-sync-clear": "Stop syncing",
   "list-sync-enabled": "Sync enabled",
   "list-sync-menu": "Sync",

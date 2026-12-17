@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Tse di tshwanetseng go dirwa",
   "scrum-category-doing": "Di a dirwa",
   "scrum-category-done": "Go fedile",
+  "api-import-token": "Token ya phitlhelelo",
   "list-sync-clear": "Emisa tsamaisano",
   "list-sync-enabled": "Tsamaisano e diragaditswe",
   "list-sync-menu": "Tsamaisana",

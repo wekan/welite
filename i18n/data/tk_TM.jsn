@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Edilmeli",
   "scrum-category-doing": "Dowam edýär",
   "scrum-category-done": "Tamamlandy",
+  "api-import-token": "Giriş tokeni",
   "list-sync-clear": "Sinhronlamany bes et",
   "list-sync-enabled": "Sinhronlama işjeň",
   "list-sync-menu": "Sinhronlamak",

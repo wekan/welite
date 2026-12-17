@@ -2335,6 +2335,7 @@
   "scrum-category-todo": "Jāizdara",
   "scrum-category-doing": "Procesā",
   "scrum-category-done": "Pabeigts",
+  "api-import-token": "Piekļuves marķieris",
   "list-sync-clear": "Apturēt sinhronizāciju",
   "list-sync-enabled": "Sinhronizācija iespējota",
   "list-sync-menu": "Sinhronizācija",
