@@ -2760,13 +2760,10 @@ var
     end;
 
     function FoldRepeatedRun:Boolean;
-    var I:SizeInt;
     begin
       Result:=False;
       if Atom.Maximum=MaxInt then Exit;
       // Suffix groups retain their own ordinary capture boundaries.
-      for I:=At to Length(Pattern) do
-        if Pattern[I]='|' then Exit;
       BareRun:=At>Length(Pattern);
       OverlapRun:=not BareRun and (Copy(Pattern,At,MaxInt)<>'$');
       // Check gaps between feasible counts after matching the scalar run.
@@ -3048,7 +3045,8 @@ var
 
       begin
         Result:=False;
-        if (Depth<>2) or (OpenGroups[1]>=0) or (OpenGroups[0]>=0) then Exit;
+        if not (FoldedRun and (Depth=1)) and
+           ((Depth<>2) or (OpenGroups[1]>=0) or (OpenGroups[0]>=0)) then Exit;
         repeat
           Branch:=nil;
           if not ReadSequence(0) or (Branch=nil) or (At>Length(Pattern)) then Exit;
@@ -3057,6 +3055,15 @@ var
           if Pattern[At]=')' then Break;
           Inc(At);
         until False;
+        if FoldedRun and (Depth=1) then
+        begin
+          // The selected endpoint supplies the width of a single run.
+          // Multiple terms need fixed widths to recover inner boundaries.
+          for Branch in Branches do
+            if (Length(Branch)>1) and (FixedBranchWidth([Branch])=0) then Exit;
+          Exit((Length(Captures)>SavedCaptures) and (Length(Branches)>1) and
+            ((At=Length(Pattern)) or not (Pattern[At+1] in ['?','*','+','{'])));
+        end;
         Result:=(Length(Captures)>SavedCaptures) and (Length(Branches)>1) and
           ((LiteralBranchWidth(Branches)>0) or ScalarRanges(Branches) or RunSequences(Branches)) and
           (Copy(Pattern,At,5)=')??){');
@@ -3139,6 +3146,12 @@ var
         SetLength(LiteralRuns,FirstRun);
         Exit;
       end;
+      if FoldedRun and (Depth=1) then
+        while SavedCaptures<Length(Captures) do
+        begin
+          Captures[SavedCaptures].RepeatedAt:=Length(Atoms);
+          Inc(SavedCaptures);
+        end;
       Atom.Kind:='E';
       Atom.Alternatives:=Branches;
       Atom.Minimum:=1;
@@ -3391,7 +3404,7 @@ var
           end
           else
           begin
-            if Atoms[Position].Kind='J' then
+            if Atoms[Position].Kind in ['J','E'] then
             begin
               if Capture.BranchNumber<>0 then
               begin
@@ -4418,7 +4431,12 @@ var
         for Index:=1 to LastPosition do
           if FollowingEnds[Index]<>0 then LiteralSuffix[Index]:=Index
           else LiteralSuffix[Index]:=0;
-        if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches) then Exit;
+        if FoldedRun then
+        begin
+          SetLength(SelectedBranches[AtomIndex],LastPosition+1);
+          if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches,SelectedBranches[AtomIndex]) then Exit;
+        end
+        else if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches) then Exit;
         for Index:=1 to LastPosition do
         begin
           Finish:=LiteralMatches[Index];
@@ -4617,6 +4635,7 @@ var
             Position:=Choices[AtomIndex][Position];
             LastIterations[AtomIndex]:=0;
             if Atom.Kind='J' then LastIterations[AtomIndex]:=FinalStarts[AtomIndex][StartPosition]
+            else if Atom.Kind='E' then LastIterations[AtomIndex]:=StartPosition
             else if Position>StartPosition then LastIterations[AtomIndex]:=Position-GroupWidth;
             // Captures inside repeated groups use the last iteration.
             // Captures outside use the boundaries of the entire repetition.
