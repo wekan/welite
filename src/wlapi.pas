@@ -22356,6 +22356,23 @@ begin
   Result:=Result+'DROP TABLE temp.wl_copy_cards; ';
 end;
 
+// Record the actual local original for Meteor-Files readers. Never inherit
+// a source document's file path or accept a path from the request.
+function OriginalFileSql(Db:TWLDb; const Id,Path,Name:string):string;
+var Physical,TableName,Patch,Ext:string;
+begin
+  Result:='';
+  if not IsShared(Db) then Exit;
+  if not CollectionTable(Db,'attachments',Physical,TableName) then raise EInOutError.Create('Missing attachment collection');
+  Ext:=Copy(ExtractFileExt(Name),2,Length(Name));
+  Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.uploadedAtOstrio'',json_extract(_ferretdb_sjson,''$.createdAt''),'+
+    '''$.versions.original'',json_object(''storage'',''fs'',''path'','+QuotedStr(ExpandFileName(Path))+
+    ',''size'',json_extract(_ferretdb_sjson,''$.size''),''type'',json_extract(_ferretdb_sjson,''$.type''),''extension'','+
+    QuotedStr(Ext)+')),json(_ferretdb_sjson),''{"uploadedAtOstrio":"date"}'')';
+  Result:='UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+Patch+') ELSE '+
+    Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Missing attachment'') END; ';
+end;
+
 function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Parts:TBoardCopyParts;
   out NewBoard,Error:string):Integer;
 var
@@ -22367,7 +22384,7 @@ var
   OldField,NewField,FieldId,DropdownGuard:string;
   Definition:TJSONObject;
   swMap, listMap, cardMap, CopiedFiles: TStringList;
-  FileRow:TWLRow;
+  FileRow:TWLRow; CopiedSize:Int64;
   FileId,FilePath,TargetCard,Scope:string;
   Source,Dest:TFileStream;
   SprintIds,ReleaseIds:TJSONObject;
@@ -22546,7 +22563,7 @@ begin
         end;
       Sql:=Sql+CopyBoardChildrenSql(SrcId,NewBoard,CardRows,cardMap,Parts);
       if (bcCards in Parts) and (bcAttachments in Parts) then
-        for FileRow in T.Db.Query('SELECT a.id,a.cardId FROM attachments a JOIN cards c ON c.id=a.cardId AND c.boardId=a.boardId '+
+        for FileRow in T.Db.Query('SELECT a.id,a.cardId,a.name FROM attachments a JOIN cards c ON c.id=a.cardId AND c.boardId=a.boardId '+
           'WHERE a.boardId='+QuotedStr(SrcId)+' AND c.deletedAt IS NULL AND COALESCE(a.storageBackend,''filesystem'')=''filesystem'';') do
         begin
           TargetCard:=cardMap.Values[FileRow[1]];
@@ -22560,15 +22577,16 @@ begin
             Dest:=TFileStream.Create(FilePath,fmCreate);
             try
               CopiedFiles.Add(FilePath);
-              Dest.CopyFrom(Source,0);
+              CopiedSize:=Dest.CopyFrom(Source,0);
             finally Dest.Free; end;
           finally Source.Free; end;
           Scope:='a.id='+QuotedStr(FileRow[0])+' AND a.boardId='+QuotedStr(SrcId)+' AND a.cardId='+QuotedStr(FileRow[1])+
             ' AND COALESCE(a.storageBackend,''filesystem'')=''filesystem''';
           Sql:=Sql+'INSERT INTO attachments(id,boardId,swimlaneId,listId,cardId,name,type,size,storageBackend,userId,createdAt) '+
-            'SELECT '+QuotedStr(FileId)+',c.boardId,c.swimlaneId,c.listId,c.id,a.name,a.type,a.size,''filesystem'','+
+            'SELECT '+QuotedStr(FileId)+',c.boardId,c.swimlaneId,c.listId,c.id,a.name,a.type,'+IntToStr(CopiedSize)+',''filesystem'','+
             QuotedStr(UserId)+','+QuotedStr(NowIso)+' FROM attachments a JOIN cards c ON c.id='+QuotedStr(TargetCard)+' WHERE '+Scope+'; '+
             'SELECT CASE WHEN EXISTS(SELECT 1 FROM attachments WHERE id='+QuotedStr(FileId)+') THEN 1 ELSE json(''Attachment changed'') END; '+
+            OriginalFileSql(T.Db,FileId,FilePath,FileRow[2])+
             'UPDATE cards SET coverId='+QuotedStr(FileId)+' WHERE id='+QuotedStr(TargetCard)+
             ' AND EXISTS(SELECT 1 FROM cards WHERE boardId='+QuotedStr(SrcId)+' AND id='+QuotedStr(FileRow[1])+
             ' AND coverId='+QuotedStr(FileRow[0])+'); ';
@@ -29774,16 +29792,7 @@ begin
     if Crd<>'' then
       Sql:=Sql+CardChildActivitySql(T.Db,UserId,BoardId,Crd,QuotedStr(NowIso),'addAttachment','attachments',
         'entry.id='+QuotedStr(Id),'json_object(''attachmentId'',entry.id,''attachmentName'',entry.name)');
-    // WeKan's attachment retention and upload completion use the server
-    // timestamp. Copy the inserted creation date with its BSON date type.
-    if IsShared(T.Db) then
-    begin
-      if not CollectionTable(T.Db,'attachments',Physical,TableName) then raise EInOutError.Create('Missing attachment collection');
-      Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.uploadedAtOstrio'',json_extract(_ferretdb_sjson,''$.createdAt'')),'+
-        'json(_ferretdb_sjson),''{"uploadedAtOstrio":"date"}'')';
-      Sql:=Sql+'UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+Patch+') ELSE '+
-        Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Missing attachment'') END; ';
-    end;
+    Sql:=Sql+OriginalFileSql(T.Db,Id,Path,FileName);
     if SyncUrl<>'' then
     begin
       if not CollectionTable(T.Db,'attachments',Physical,TableName) then raise EInOutError.Create('Missing attachment collection');
