@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History shows the known date alone for incomplete edits. Explicit additions, removals and cleared values still show the direction of change for card dates, checklist deadlines, voting deadlines and deletion timestamps. [Change](https://github.com/wekan/welite/commit/c44e428644764a685a842f8518568ce832872fa5). [UI tests](https://github.com/wekan/weddy/commit/83161569f3abc6105712f2ef50672aae7d4d99e9).
+
 - History shows when a card, list, swimlane, checklist or checklist item title or an attachment name was added or cleared. Edits with only one snapshot show the known value alone. [Change](https://github.com/wekan/welite/commit/12000e5ede23de60974640f268f863313422b8d7). [UI tests](https://github.com/wekan/weddy/commit/00ae553fec1318c80f305cb9f9038b77d5ee4f58).
 
 - Rules email keeps local labels, creator, requester, number and location on board links only. Missing creator and timer accounts appear as “Unknown user”. [Change](https://github.com/wekan/welite/commit/a887f32b2128ccdf2cfb146a80f46b805b524ddb). [Tests](https://github.com/wekan/weddy/commit/8546f1748fa5a4cfa94cc0c003411776f2a8b99f).
