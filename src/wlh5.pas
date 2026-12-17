@@ -12452,7 +12452,146 @@ begin
   Result:=True;
 end;
 
-function ValidShopPaymentLink(const Value:string):Boolean; forward;
+function ValidShopPaymentLink(const Value:string):Boolean;
+var I,Stop:Integer; Address:TURI;
+begin
+  Result:=False;
+  if Copy(Value,1,8)<>'https://' then Exit;
+  for I:=9 to Length(Value) do
+    if Value[I] in [#0..#32,#127,'<','>','"',#39,#92] then Exit;
+  Stop:=9;
+  while (Stop<=Length(Value)) and not (Value[Stop] in ['/','?','#']) do
+  begin
+    if Value[Stop] in ['@','{','}','%'] then Exit;
+    Inc(Stop);
+  end;
+  if Stop=9 then Exit;
+  try
+    Address:=ParseURI(Value);
+    Result:=(Address.Host<>'') and (Address.Username='') and (Address.Password='');
+  except
+    Result:=False;
+  end;
+end;
+
+function ShopBankCode(const Raw:string):string;
+var C:Char;
+begin
+  Result:='';
+  for C in Raw do
+    if not (C in [#9..#13,' ']) then Result:=Result+UpCase(C);
+end;
+
+function ValidShopSEPA(const Recipient,IBAN,BIC:string):Boolean;
+var I,Remainder:Integer; C:Char;
+begin
+  Result:=False;
+  if (Recipient='') or (Length(UTF8Decode(Recipient))>70) or
+     (Length(IBAN)<14) or (Length(IBAN)>34) or not (Length(BIC) in [0,8,11]) then Exit;
+  for I:=1 to Length(BIC) do
+    if not (BIC[I] in ['A'..'Z']) and ((I<=6) or not (BIC[I] in ['0'..'9'])) then Exit;
+  if not (IBAN[1] in ['A'..'Z']) or not (IBAN[2] in ['A'..'Z']) or
+     not (IBAN[3] in ['0'..'9']) or not (IBAN[4] in ['0'..'9']) then Exit;
+  Remainder:=0;
+  for I:=1 to Length(IBAN) do
+  begin
+    C:=IBAN[1+((I+3) mod Length(IBAN))];
+    case C of
+      'A'..'Z': Remainder:=(Remainder*100+Ord(C)-Ord('A')+10) mod 97;
+      '0'..'9': Remainder:=(Remainder*10+Ord(C)-Ord('0')) mod 97;
+    else Exit; end;
+  end;
+  // Match Weddy's 331-byte payload limit with the largest amount and a 32-byte order ID.
+  Result:=(Remainder=1) and (Length('BCD'#10'002'#10'1'#10'SCT'#10+BIC+#10+Recipient+#10+
+    IBAN+#10'EUR999999999.99'#10#10#10)+32<=331);
+end;
+
+function ValidShopPayPal(const Value:string):Boolean;
+var C:Char;
+begin
+  Result:=(Length(Value)>0) and (Length(Value)<=20);
+  for C in Value do if not (C in ['a'..'z','A'..'Z','0'..'9']) then Exit(False);
+end;
+
+const
+  ShopKinds:array[0..7] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa');
+  ShopLabels:array[0..7] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa');
+
+function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string):string;
+const
+  Fields:array[0..8] of string=('billingIssuerName','billingIssuerBusinessID','billingIssuerCountry','billingIssuerEmail',
+    'billingIssuerPhone','billingIssuerWebsite','paymentTermsDays','penaltyInterestPercent','billingIssuerVATID');
+  Keys:array[0..8] of string=('billing-issuer','billing-business-id','billing-country','email','billing-phone',
+    'billing-website','billing-payment-terms','billing-penalty-interest','billing-vat-id');
+var Data:TJSONData; Fmt:TFormatSettings; Settings,Entry,Method:TJSONObject; Methods:TJSONArray;
+    I,J:Integer; Value,Recipient,Details,BIC,Caption,Kind:string;
+begin
+  Result:='';
+  Data:=GetJSON(Raw);
+  try
+    if not (Data is TJSONObject) then Exit(Summary);
+    Fmt:=DefaultFormatSettings; Fmt.DecimalSeparator:='.';
+    Settings:=TJSONObject(Data);
+    for I:=0 to High(Fields) do
+    begin
+      if Settings.Find(Fields[I],jtNumber)<>nil then
+        Value:=FormatFloat('0.##',Settings.Elements[Fields[I]].AsFloat,Fmt)
+      else Value:=Settings.Get(Fields[I],'');
+      if Value='' then Continue;
+      if Fields[I]='penaltyInterestPercent' then Value:=Value+'%';
+      Result:=Result+'<p>'+E(Words.Text(Keys[I],Keys[I]))+' '+E(Value)+'</p>';
+    end;
+    Value:=Settings.Get('billingIssuerAddress','');
+    if Value<>'' then Result:=Result+'<pre>'+E(Value)+'</pre>';
+    Result:=Result+'<section class="shop-checkout-review"><h2>'+E(Words.Text('shop-checkout','Check out'))+'</h2>'+Summary;
+    Methods:=Settings.Get('paymentMethods',TJSONArray(nil));
+    if Methods<>nil then
+      for I:=0 to High(ShopKinds) do
+        for J:=0 to Methods.Count-1 do
+        begin
+          if not (Methods.Items[J] is TJSONObject) then Continue;
+          Entry:=Methods.Objects[J];
+          if not Entry.Get('enabled',True) then Continue;
+          Method:=Entry.Get('method',TJSONObject(nil));
+          Kind:=ShopKinds[I];
+          if (Method=nil) or (Method.Get('type','')<>Kind) then Continue;
+          Caption:=Words.Text(ShopLabels[I],ShopLabels[I]);
+          Recipient:=Method.Get('name','');
+          Details:=Method.Get('details','');
+          case Kind of
+            'other': Recipient:=Method.Get('label','');
+            'sepa':
+              begin
+                Details:=ShopBankCode(Method.Get('iban',''));
+                BIC:=ShopBankCode(Method.Get('bic',''));
+                if (Currency<>'EUR') or not ValidShopSEPA(Recipient,Details,BIC) then Break;
+                if BIC<>'' then Details:=Details+#10+BIC;
+                Caption:='SEPA';
+              end;
+            'link','paypal':
+              begin
+                if Kind='link' then
+                begin
+                  if not ValidShopPaymentLink(Method.Get('url','')) then Break;
+                  Value:=Method.Get('label','');
+                  if Value<>'' then Caption:=Value;
+                end
+                else if not ValidShopPayPal(Method.Get('user','')) then Break;
+                Result:=Result+'<p>'+E(Caption)+'</p>';
+                Break;
+              end;
+          end;
+          if Details='' then Break;
+          Result:=Result+'<h3>'+E(Caption)+'</h3>';
+          if Recipient<>'' then Result:=Result+'<p>'+E(Recipient)+'</p>';
+          Result:=Result+'<pre>'+E(Details)+'</pre>';
+          Break;
+        end;
+    Value:=Settings.Get('billingFooter','');
+    if Value<>'' then Result:=Result+'<pre>'+E(Value)+'</pre>';
+    Result:=Result+'</section>';
+  finally Data.Free; end;
+end;
 
 function ShopTermsValid(const Terms:string):Boolean;
 begin
@@ -12547,9 +12686,7 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
             Result:=Result+'<p><a href="'+HtmlAttr(Home+'&checkout=1')+'">'+E(Words.Text('shop-checkout','Check out'))+'</a></p>'
           else
           begin
-            Result:='<ul>'+Review+'</ul>'+Totals;
-            if Settings[0][10]<>'' then Result:='<p>'+E(Settings[0][10])+'</p>'+Result;
-            if Settings[0][11]<>'' then Result:=Result+'<pre>'+E(Settings[0][11])+'</pre>';
+            Result:=ShopReviewDetails(Words,Settings[0][10],Currency,'<ul>'+Review+'</ul>'+Totals);
             Terms:=Settings[0][9];
             if ShopTermsValid(Terms) then Result:=Result+'<p><a rel="noopener noreferrer" href="'+HtmlAttr(Terms)+'">'+
               E(Words.Text('shop-terms-url','Terms and conditions (link)'))+'</a></p>';
@@ -12574,8 +12711,7 @@ begin
     'EXISTS(SELECT 1 FROM boards dest JOIN lists l ON l.boardId=dest.id WHERE dest.permission=''private'' AND dest.archived=0 AND l.archived=0 '+
     'AND dest.id=COALESCE(NULLIF(json_extract(boards.settings_json,''$.shopSettings.ordersBoardId''),''''),boards.id) '+
     'AND l.id=json_extract(boards.settings_json,''$.shopSettings.ordersListId'')),json_extract(settings_json,''$.shopSettings.guestCheckout''),'+
-    'json_extract(settings_json,''$.shopSettings.termsUrl''),json_extract(settings_json,''$.shopSettings.billingIssuerName''),'+
-    'json_extract(settings_json,''$.shopSettings.billingFooter'') FROM boards WHERE id='+QuotedStr(BoardId));
+    'json_extract(settings_json,''$.shopSettings.termsUrl''),json_extract(settings_json,''$.shopSettings'') FROM boards WHERE id='+QuotedStr(BoardId));
   if Length(Settings)<>1 then Exit('');
   Home:=Route+'?view=shop';
   Title:=Settings[0][1]; if Title='' then Title:=BoardTitle;
@@ -22950,66 +23086,10 @@ begin
   SendResponse(Response);
 end;
 
-function ValidShopPaymentLink(const Value:string):Boolean;
-var I,Stop:Integer; Address:TURI;
-begin
-  Result:=False;
-  if Copy(Value,1,8)<>'https://' then Exit;
-  for I:=9 to Length(Value) do
-    if Value[I] in [#0..#32,#127,'<','>','"',#39,#92] then Exit;
-  Stop:=9;
-  while (Stop<=Length(Value)) and not (Value[Stop] in ['/','?','#']) do
-  begin
-    if Value[Stop] in ['@','{','}','%'] then Exit;
-    Inc(Stop);
-  end;
-  if Stop=9 then Exit;
-  try
-    Address:=ParseURI(Value);
-    Result:=(Address.Host<>'') and (Address.Username='') and (Address.Password='');
-  except
-    Result:=False;
-  end;
-end;
-
-function ShopBankCode(const Raw:string):string;
-var C:Char;
-begin
-  Result:='';
-  for C in Raw do
-    if not (C in [#9..#13,' ']) then Result:=Result+UpCase(C);
-end;
-
-function ValidShopSEPA(const Recipient,IBAN,BIC:string):Boolean;
-var I,Remainder:Integer; C:Char;
-begin
-  Result:=False;
-  if (Recipient='') or (Length(UTF8Decode(Recipient))>70) or
-     (Length(IBAN)<14) or (Length(IBAN)>34) or not (Length(BIC) in [0,8,11]) then Exit;
-  for I:=1 to Length(BIC) do
-    if not (BIC[I] in ['A'..'Z']) and ((I<=6) or not (BIC[I] in ['0'..'9'])) then Exit;
-  if not (IBAN[1] in ['A'..'Z']) or not (IBAN[2] in ['A'..'Z']) or
-     not (IBAN[3] in ['0'..'9']) or not (IBAN[4] in ['0'..'9']) then Exit;
-  Remainder:=0;
-  for I:=1 to Length(IBAN) do
-  begin
-    C:=IBAN[1+((I+3) mod Length(IBAN))];
-    case C of
-      'A'..'Z': Remainder:=(Remainder*100+Ord(C)-Ord('A')+10) mod 97;
-      '0'..'9': Remainder:=(Remainder*10+Ord(C)-Ord('0')) mod 97;
-    else Exit; end;
-  end;
-  // Match Weddy's 331-byte payload limit with the largest amount and a 32-byte order ID.
-  Result:=(Remainder=1) and (Length('BCD'#10'002'#10'1'#10'SCT'#10+BIC+#10+Recipient+#10+
-    IBAN+#10'EUR999999999.99'#10#10#10)+32<=331);
-end;
-
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Kinds:array[0..7] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa');
   Fields:array[0..7] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN');
-  Labels:array[0..7] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa');
 var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
@@ -23025,14 +23105,14 @@ var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,Ext
   end;
 begin
   Result:=False;
-  for I:=0 to High(Kinds) do
+  for I:=0 to High(ShopKinds) do
   begin
     Field:=Fields[I];
     Toggle:=Field; BIC:='';
     ValueKey:='details';
-    if Kinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
-    else if Kinds[I]='link' then ValueKey:='url'
-    else if Kinds[I]='paypal' then begin ValueKey:='user'; Toggle:='paypal'; end;
+    if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
+    else if ShopKinds[I]='link' then ValueKey:='url'
+    else if ShopKinds[I]='paypal' then begin ValueKey:='user'; Toggle:='paypal'; end;
     if (Words=nil) and (Request.ContentFields.IndexOfName(Field)<0) then Continue;
     Index:=-1;
     for J:=0 to Methods.Count-1 do
@@ -23040,18 +23120,18 @@ begin
       if not (Methods.Items[J] is TJSONObject) then Continue;
       Entry:=Methods.Objects[J];
       Method:=Entry.Get('method',TJSONObject(nil));
-      if (Method=nil) or (Method.Get('type','')<>Kinds[I]) then Continue;
+      if (Method=nil) or (Method.Get('type','')<>ShopKinds[I]) then Continue;
       if (Index<0) or Entry.Get('enabled',True) then Index:=J;
       if Entry.Get('enabled',True) then Break;
     end;
     Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
-    if Kinds[I]='sepa' then
+    if ShopKinds[I]='sepa' then
     begin Extra:='sepaName'; ExtraKey:='name'; Caption:='billing-field-name'; end
-    else if Kinds[I]='bank-transfer' then
+    else if ShopKinds[I]='bank-transfer' then
     begin Extra:='bankName'; ExtraKey:='name'; Caption:='name'; end
-    else if Kinds[I]='link' then
+    else if ShopKinds[I]='link' then
     begin Extra:='paymentLinkLabel'; ExtraKey:='label'; Caption:='billing-field-label'; end
-    else if Kinds[I]='other' then
+    else if ShopKinds[I]='other' then
     begin Extra:='otherLabel'; ExtraKey:='label'; Caption:='billing-field-label'; end;
     if Index>=0 then
     begin
@@ -23064,7 +23144,7 @@ begin
     end;
     if Words<>nil then
     begin
-      Body:=Body+'<fieldset><legend>'+E(Words.Text(Labels[I],Kinds[I]))+'</legend>'+
+      Body:=Body+'<fieldset><legend>'+E(Words.Text(ShopLabels[I],ShopKinds[I]))+'</legend>'+
         '<input type="hidden" name="'+Toggle+'EnabledPresent" value="1">'+
         '<label><input type="checkbox" name="'+Toggle+'Enabled" value="1"'+IfThen(Enabled,' checked','')+'> '+
         E(Words.Text('active','Active'))+'</label>';
@@ -23092,12 +23172,7 @@ begin
       BIC:=ShopBankCode(Request.ContentFields.Values['sepaBIC']);
     end
     else if not ReadText(Field,2000,ValueKey='details',Details) then Exit;
-    if ValueKey='user' then
-    begin
-      if Length(Details)>20 then Exit;
-      for J:=1 to Length(Details) do
-        if not (Details[J] in ['a'..'z','A'..'Z','0'..'9']) then Exit;
-    end;
+    if (ValueKey='user') and (Details<>'') and not ValidShopPayPal(Details) then Exit;
     if (ValueKey='url') and (Details<>'') and not ValidShopPaymentLink(Details) then Exit;
     if (Extra<>'') and ((ValueKey<>'url') or (Request.ContentFields.IndexOfName(Extra)>=0)) then
       if not ReadText(Extra,200,False,ExtraValue) or ((ValueKey<>'url') and ((ExtraValue='')<>(Details=''))) then Exit;
@@ -23114,7 +23189,7 @@ begin
     begin
       Entry:=TJSONObject.Create(['id',NewId]);
       Methods.Add(Entry);
-      Method:=TJSONObject.Create(['type',Kinds[I]]);
+      Method:=TJSONObject.Create(['type',ShopKinds[I]]);
       Entry.Add('method',Method);
     end;
     Entry.Booleans['enabled']:=Enabled;
