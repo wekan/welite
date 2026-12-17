@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Card History shows both values when spent time is cleared or set from empty. An em dash marks empty hours and zero stays visible. [Change](https://github.com/wekan/welite/commit/b6710de31ddb66c390b6a4d3b2e910138e7582b1). [Tests](https://github.com/wekan/weddy/commit/8bf8b4f7a2265d5a0cdc8338a532d913af8ae7d2).
+
 - Verified step-by-step undo and redo after restoring card, list and swimlane titles together and after selecting multiple revisions of one card title with duplicate IDs. [Tests](https://github.com/wekan/weddy/commit/a4bd11a22bbc880a85c9d361362ed0e1f3548007).
 
 - Verified that board History restores card, list and swimlane titles in one selection and shows each previous value. Card History rejects the same selection without changing any title. [Tests](https://github.com/wekan/weddy/commit/73c272e88fe44182f57fa09b2838215369a444e1).
