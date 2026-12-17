@@ -24315,6 +24315,25 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
       'EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId='+QuotedStr(UserId)+'));');
     if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
   end;
+  function ReferenceLabel(const Key, MissingKind, Field: string): string;
+  var Snapshot: TJSONData;
+  begin
+    Result := '';
+    Snapshot := Row.Find(Key);
+    if (Snapshot = nil) or (Snapshot is TJSONNull) then
+    begin
+      if Row.Get('changeType', '') <> MissingKind then Exit;
+      if Field = 'assigneeId' then Exit(Words.Text('checklist-item-assignee-none', 'Nobody'));
+      Exit('—');
+    end;
+    if not (Snapshot is TJSONObject) or (TJSONObject(Snapshot).Get('field', '') <> Field) or
+      (TJSONObject(Snapshot).Find('value') = nil) then Exit;
+    case Field of
+      'assigneeId': Result := AssigneeName(TJSONObject(Snapshot));
+      'coverId','backgroundImageURL': Result := ImageName(Snapshot, Field = 'backgroundImageURL');
+      'checklistCard','checklistPosition': Result := ChecklistLocationName(Snapshot, Field = 'checklistCard');
+    end;
+  end;
   function DateSnapshot(const Key, MissingKind: string): string;
   var Snapshot, DateValue: TJSONData;
   begin
@@ -24374,14 +24393,18 @@ begin
       Exit;
     end;
   end;
-  if (Row.Get('entityType','')='card') and (Row.Get('group','')='attachments') and (Values.Get('field','')='coverId') then
-    Exit(ImageName(Row.Find('previousContent'),False)+' '#$E2#$86#$92' '+ImageName(Values,False));
-  if (Row.Get('entityType','')='board') and (Row.Get('group','')='attachments') and (Values.Get('field','')='backgroundImageURL') then
-    Exit(ImageName(Row.Find('previousContent'),True)+' '#$E2#$86#$92' '+ImageName(Values,True));
-  if (Row.Get('entityType','')='checklistItem') and (Values.Get('field','')='checklistPosition') then
-    Exit(ChecklistLocationName(Row.Find('previousContent'),False)+' '#$E2#$86#$92' '+ChecklistLocationName(Values,False));
-  if (Row.Get('entityType','')='checklist') and (Values.Get('field','')='checklistCard') then
-    Exit(ChecklistLocationName(Row.Find('previousContent'),True)+' '#$E2#$86#$92' '+ChecklistLocationName(Values,True));
+  ListId := Values.Get('field', '');
+  if ((Row.Get('entityType','')='card') and (Row.Get('group','')='attachments') and (ListId='coverId')) or
+    ((Row.Get('entityType','')='board') and (Row.Get('group','')='attachments') and (ListId='backgroundImageURL')) or
+    ((Row.Get('entityType','')='checklistItem') and MatchStr(ListId,['checklistPosition','assigneeId'])) or
+    ((Row.Get('entityType','')='checklist') and (ListId='checklistCard')) then
+  begin
+    Reason := ReferenceLabel('previousContent', 'added', ListId);
+    Result := ReferenceLabel('newContent', 'removed', ListId);
+    if Result = '' then Exit(Reason);
+    if (Reason <> '') and (Reason <> Result) then Result := Reason + ' '#$E2#$86#$92' ' + Result;
+    Exit;
+  end;
   if ((Row.Get('entityType', '') = 'attachment') and (Values.Get('field', '') = 'name')) or
     (MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem', 'list', 'swimlane', 'card']) and (Values.Get('field', '') = 'title')) or
     ((Values.Get('field', '') = 'color') and MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane'])) or
@@ -24422,15 +24445,6 @@ begin
     if Reason = '' then Exit;
     if Result = '' then Exit(Reason);
     if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
-    Exit;
-  end;
-  if (Row.Get('entityType', '') = 'checklistItem') and (Values.Get('field', '') = 'assigneeId') then
-  begin
-    Result := AssigneeName(Values);
-    Document := Row.Find('previousContent');
-    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'assigneeId') and
-      (TJSONObject(Document).Get('value', '') <> Values.Get('value', '')) then
-      Result := AssigneeName(TJSONObject(Document)) + ' '#$E2#$86#$92' ' + Result;
     Exit;
   end;
   Value := Values.Find('value');
