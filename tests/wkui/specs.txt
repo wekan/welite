@@ -1438,6 +1438,9 @@ saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the a
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (iu)
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (tig)
 haitian-bulk-export.e2e.js
+weddy-specs/17-export-tools.e2e.js: Plane CSV keeps release order through member mapping
+weddy-specs/17-export-tools.e2e.js: Plane XLSX keeps release order through member mapping
+weddy-specs/17-export-tools.e2e.js: Plane ZIP keeps release order through member mapping
 weddy-specs/17-export-tools.e2e.js: Plane imports ordered releases independently of cycles and modules
 weddy-specs/17-export-tools.e2e.js: Mailbox and Evernote export selected releases in assignment order
 weddy-specs/17-export-tools.e2e.js: Mailbox and Evernote exports include custom fields only when selected
