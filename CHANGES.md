@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Selecting People on Taskwarrior exports writes each distinct assignee and member once, using the custom text attributes assigned, assigned2 and so on. Reimport reads consecutive names as assignees. Default exports omit these attributes. [Change](https://github.com/wekan/welite/commit/6bba4fc53a3d05c1499535cb43b9dd27ac40c535). [UI tests](https://github.com/wekan/weddy/commit/62c341d9ded0ac0552bc30a085ea0a876510526f).
+
 - Taskwarrior imports accept one name in the custom assigned text attribute. Map names to existing users, keep inactive placeholders or assign all named tasks to yourself. Blank values leave tasks unassigned. [Change](https://github.com/wekan/welite/commit/ab900e594a301506d735962db803f7941ef76c5f). [UI tests](https://github.com/wekan/weddy/commit/953b4103b3cb0fcbb39c8c05925a2a54f25b33ab).
 
 - History shows the previous and new sort values when a card changes order within the same list and swimlane. It keeps the move reason and omits the comparison for missing, nonnumeric or unchanged values. [Change](https://github.com/wekan/welite/commit/e465c345c6938f08af4df8a0d1a1609a1a181618). [UI tests](https://github.com/wekan/weddy/commit/98aa3d460946d28104d0860b81fb673a04317a81).
