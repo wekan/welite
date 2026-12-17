@@ -4017,7 +4017,9 @@ begin
             'monthly': Repeater := '+1m';
           end;
         Plan := '';
-        AddPlan('SCHEDULED', OrgStamp(Card.Get('startAt',''), True));
+        if Card.Get('dueAt','')='' then
+          AddPlan('SCHEDULED', OrgStamp(Card.Get('startAt',''), True, Repeater))
+        else AddPlan('SCHEDULED', OrgStamp(Card.Get('startAt',''), True));
         AddPlan('DEADLINE', OrgStamp(Card.Get('dueAt',''), True, Repeater));
         if Done then AddPlan('CLOSED', OrgStamp(Card.Get('endAt',''), False));
         if Plan <> '' then Lines.Add('   ' + Plan);

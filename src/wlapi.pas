@@ -16642,7 +16642,7 @@ var Headings:array of THeading;
   end;
 
   procedure AddDate(const OutputField,Timestamp:string; LineNumber:Integer);
-  var Value:string; Stamp:TDateTime; Hour,Minute:Integer;
+  var Value,Interval:string; Stamp:TDateTime; Hour,Minute:Integer;
   begin
     if DateRe.Exec(Timestamp) then
     begin
@@ -16653,7 +16653,17 @@ var Headings:array of THeading;
         if DateRe.Match[2]<>'' then Value:=Value+Format('T%.2d:%.2d:00Z',[Hour,Minute]);
         Card.Strings[OutputField]:=Value;
         if Trim(DateRe.Match[4])<>'' then
-          Losses.Add('/line/'+IntToStr(LineNumber)+': Org repeater or delay skipped');
+        begin
+          case Trim(DateRe.Match[4]) of
+            '+1d','++1d','.+1d': Interval:='daily';
+            '+1w','++1w','.+1w': Interval:='weekly';
+            '+1m','++1m','.+1m': Interval:='monthly';
+            else Interval:='';
+          end;
+          if (Interval<>'') and MatchStr(OutputField,['startAt','dueAt']) and not Headings[I].Done then
+            Card.Strings['recurrenceInterval']:=Interval
+          else Losses.Add('/line/'+IntToStr(LineNumber)+': Org repeater or delay skipped');
+        end;
         Exit;
       end;
     end;
@@ -18770,7 +18780,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if MatchStr(Key,['daily','weekly','monthly']) then
       begin
         Extra.Add('recurrenceInterval',Key);
-        if MatchStr(SourceFormat,['ticktick','taskwarrior','obsidian']) then Extra.Add('lastRecurrenceAt',NowIso);
+        if MatchStr(SourceFormat,['ticktick','taskwarrior','obsidian','orgmode']) then Extra.Add('lastRecurrenceAt',NowIso);
       end;
       Field:=Entry.Find('splitDone');
       if (Field is TJSONBoolean) and Field.AsBoolean then Extra.Add('splitDone',True);
