@@ -5632,6 +5632,7 @@ end;
 function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'): Integer;
 var Content, Value, Expected: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue, ExpectedDate: string;
   Items: TWLRows; Before: TJSONObject; Stamp: TDateTime; OldSort: Double; Decimal: TFormatSettings;
+  Normalized: TJSONObject; MissingSide: string;
 begin
   BoardId := Str(Row, 'boardId');
   if not Readable.Readable(Row) or not BoardCanWrite(Db, UserId, BoardId) then Exit(-1);
@@ -5640,6 +5641,27 @@ begin
   EntityType := Str(Row, 'entityType');
   Group := Str(Row, 'group');
   if (CardId = '') or (EntityId = '') or (Pos(#0, BoardId + CardId + EntityId) > 0) then Exit(0);
+  // Replay legacy deadline changes as field edits, keeping the signed
+  // row unchanged and separate from whole checklist creation or removal.
+  if (Direction <> 'restore') and (Group = 'checklists') and
+    MatchStr(EntityType, ['checklist', 'checklistItem']) and MatchStr(Str(Row,'changeType'), ['added','removed']) then
+  begin
+    MissingSide := IfThen(Str(Row,'changeType')='added','previousContent','newContent');
+    Content := Row.Find(IfThen(MissingSide='previousContent','newContent','previousContent'));
+    if (Content is TJSONObject) and (Str(TJSONObject(Content),'field')='dueAt') and
+      ((Row.Find(MissingSide)=nil) or (Row.Find(MissingSide) is TJSONNull)) then
+    begin
+      Normalized := TJSONObject(Row.Clone);
+      try
+        Normalized.Strings['changeType'] := 'edited';
+        if Normalized.Find(MissingSide)<>nil then Normalized.Delete(MissingSide);
+        Normalized.Add(MissingSide,TJSONObject.Create(['field','dueAt','value',TJSONNull.Create]));
+        Exit(RestoreChildField(Db,UserId,Normalized,Readable,Direction));
+      finally
+        Normalized.Free;
+      end;
+    end;
+  end;
   Content := Row.Find('newContent');
   Expected := Row.Find('previousContent');
   if Direction = 'undo' then
