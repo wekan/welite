@@ -12568,6 +12568,16 @@ begin
   Result:=Body+NL+Id+NL+'EPD'+NL;
 end;
 
+function ValidShopMNB(const Name,IBAN,BIC:string):Boolean;
+var I:Integer;
+begin
+  Result:=False;
+  if (Length(IBAN)<>28) or (Copy(IBAN,1,2)<>'HU') or (BIC='') then Exit;
+  for I:=3 to 28 do if not (IBAN[I] in ['0'..'9']) then Exit;
+  for I:=1 to Length(Name) do if Ord(Name[I])<32 then Exit;
+  Result:=ValidShopSEPA(Name,IBAN,BIC);
+end;
+
 function ShopPolishCode(const Raw,Holder,NIP,Amount,Id:string):string;
 var Account:string;
 begin
@@ -12623,8 +12633,8 @@ begin
 end;
 
 const
-  ShopKinds:array[0..18] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank','swiss-qr','promptpay','paynow','vietqr','fps','spayd','zbp');
-  ShopLabels:array[0..18] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank','billing-method-swiss-qr','billing-method-promptpay','billing-method-paynow','billing-method-vietqr','billing-method-fps','billing-method-spayd','billing-method-zbp');
+  ShopKinds:array[0..20] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi','pix','fi-bank','swiss-qr','promptpay','paynow','vietqr','fps','spayd','zbp','mnb','ips');
+  ShopLabels:array[0..20] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi','billing-method-pix','billing-method-fi-bank','billing-method-swiss-qr','billing-method-promptpay','billing-method-paynow','billing-method-vietqr','billing-method-fps','billing-method-spayd','billing-method-zbp','billing-method-mnb','billing-method-ips');
 
 function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
@@ -12685,6 +12695,16 @@ begin
                 if BIC<>'' then Details:=Details+#10+BIC;
                 if Kind='sepa' then Caption:='SEPA'
                 else if not FinnishAccount(Method.Get('iban','')) then Break;
+              end;
+            'mnb':
+              begin
+                Details:=ShopBankCode(Method.Get('iban',''));
+                if (Currency<>'HUF') or not ValidShopMNB(Recipient,Details,ShopBankCode(Method.Get('bic',''))) then Break;
+              end;
+            'ips':
+              begin
+                Details:=IPSAccount(Method.Get('account',''));
+                if (Currency<>'RSD') or (Recipient='') then Break;
               end;
             'spayd':
               begin
@@ -23333,7 +23353,7 @@ end;
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Fields:array[0..18] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN','swissIBAN','promptpayTarget','paynowProxy','vietqrAccount','fpsProxy','spaydIBAN','zbpAccount');
+  Fields:array[0..20] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA','pixKey','fiBankIBAN','swissIBAN','promptpayTarget','paynowProxy','vietqrAccount','fpsProxy','spaydIBAN','zbpAccount','mnbIBAN','ipsAccount');
 var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC,City,NIP:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
@@ -23358,6 +23378,8 @@ begin
     else if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
     else if ShopKinds[I]='fi-bank' then begin ValueKey:='iban'; Toggle:='fiBank'; end
     else if ShopKinds[I]='link' then ValueKey:='url'
+    else if ShopKinds[I]='mnb' then begin ValueKey:='iban'; Toggle:='mnb'; end
+    else if ShopKinds[I]='ips' then begin ValueKey:='account'; Toggle:='ips'; end
     else if ShopKinds[I]='spayd' then begin ValueKey:='iban'; Toggle:='spayd'; end
     else if ShopKinds[I]='zbp' then begin ValueKey:='account'; Toggle:='zbp'; end
     else if ShopKinds[I]='vietqr' then begin ValueKey:='account'; Toggle:='vietqr'; end
@@ -23380,7 +23402,7 @@ begin
       if Entry.Get('enabled',True) then Break;
     end;
     Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
-    if (ValueKey='iban') and (Toggle<>'swiss') and (Toggle<>'spayd') then
+    if ((ValueKey='iban') and (Toggle<>'swiss') and (Toggle<>'spayd')) or (Toggle='ips') then
     begin Extra:=Toggle+'Name'; ExtraKey:='name'; Caption:='billing-field-name'; end
     else if Toggle='zbp' then
     begin Extra:='zbpName'; ExtraKey:='name'; Caption:='billing-field-name'; end
@@ -23416,7 +23438,7 @@ begin
         '<label><input type="checkbox" name="'+Toggle+'Enabled" value="1"'+IfThen(Enabled,' checked','')+'> '+
         E(Words.Text('active','Active'))+'</label>';
       if Extra<>'' then Body:=Body+'<p><label>'+E(Words.Text(Caption,Caption))+
-        '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70',IfThen(ValueKey='vpa','99',IfThen((ValueKey='key') or (ValueKey='proxy'),'25',IfThen(Toggle='zbp','20',IfThen(ValueKey='account','6','200')))))+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
+        '<input type="text" name="'+Extra+'" maxlength="'+IfThen((ValueKey='iban') or (Toggle='ips'),'70',IfThen(ValueKey='vpa','99',IfThen((ValueKey='key') or (ValueKey='proxy'),'25',IfThen(Toggle='zbp','20',IfThen(ValueKey='account','6','200')))))+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
       if Toggle='swiss' then
       begin
         for J:=0 to High(SwissKeys) do
@@ -23531,6 +23553,13 @@ begin
     if (ValueKey='vpa') and (Details<>'') and not ValidShopUPI(Details,ExtraValue) then Exit;
     if (ValueKey='iban') and ((Details<>'') or (BIC<>'')) and
       not ValidShopSEPA(IfThen(Toggle='spayd','QR Platba',ExtraValue),Details,BIC) then Exit;
+    if (Toggle='ips') and (Details<>'') then
+    begin
+      if (Length(Details)>32) or (Length(UTF8Decode(ExtraValue))>70) then Exit;
+      Details:=IPSAccount(Details);
+      if Details='' then Exit;
+    end;
+    if (Toggle='mnb') and (Details<>'') and not ValidShopMNB(ExtraValue,Details,BIC) then Exit;
     if (Toggle='fiBank') and (Details<>'') and not FinnishAccount(Details) then Exit;
     if Details='' then
     begin
@@ -23608,7 +23637,7 @@ end;
 
 function ShopPaymentReceipt(Db:TWLDb; Words:TWLTranslator; const BoardId,Id:string; var Order:TShopSubmission):Boolean;
 var Settings,Entry,Method:TJSONObject; Methods:TJSONArray; Rows:TWLRows;
-    Destination,Reference,QRR,LabelText,Name,IBAN,BIC,Payload,Image,NumberSql:string; Number:Int64; I:Integer; Ch:Char;
+    Destination,Reference,QRR,LabelText,Name,IBAN,BIC,Payload,Image,NumberSql:string; Number:Int64; I,Days:Integer; Ch:Char; CreatedUTC:TDateTime;
 begin
   Result:=False;
   Settings:=TJSONObject(GetJSON(Order.Settings));
@@ -23618,7 +23647,8 @@ begin
     NumberSql:='(SELECT COALESCE(max(cardNumber),0)+1 FROM cards WHERE boardId='+QuotedStr(Destination)+')';
     Rows:=Db.Query('SELECT '+NumberSql);
     if (Length(Rows)<>1) or not TryStrToInt64(Rows[0][0],Number) or (Number<1) then Exit;
-    Reference:=ShopReference(YearOf(LocalTimeToUniversal(Now)),Number,Settings.Get('referenceType','rf'));
+    CreatedUTC:=LocalTimeToUniversal(Now);
+    Reference:=ShopReference(YearOf(CreatedUTC),Number,Settings.Get('referenceType','rf'));
     if Reference<>'' then
     begin
       // Reject a concurrent number change before inserting the order or its email.
@@ -23632,7 +23662,7 @@ begin
     if Methods=nil then Exit;
     ShopOnlinePayments(Words,Methods,Id,Reference,Order);
     if ((Order.Currency='SGD') or (Order.Currency='THB') or (Order.Currency='HKD') or (Order.Currency='VND')
-       or (Order.Currency='CZK') or (Order.Currency='PLN'))
+       or (Order.Currency='CZK') or (Order.Currency='PLN') or (Order.Currency='HUF') or (Order.Currency='RSD'))
        and (Order.Amount<>'0.00') and (Order.Amount<>'0') then
       for I:=0 to Methods.Count-1 do
       begin
@@ -23641,7 +23671,24 @@ begin
         if not Entry.Get('enabled',True) then Continue;
         Method:=Entry.Get('method',TJSONObject(nil));
         if Method=nil then Continue;
-        if Order.Currency='CZK' then
+        if Order.Currency='HUF' then
+        begin
+          if Method.Get('type','')<>'mnb' then Continue;
+          Name:=Method.Get('name','');
+          IBAN:=ShopBankCode(Method.Get('iban',''));
+          BIC:=ShopBankCode(Method.Get('bic',''));
+          Days:=Settings.Get('paymentTermsDays',14);
+          if (Days<0) or (Days>365) or not ValidShopMNB(Name,IBAN,BIC) then Break;
+          Payload:=MNBPayload(IBAN,BIC,Name,Order.Amount,FormatDateTime('yyyymmdd',CreatedUTC+1/24+Days),Id);
+          LabelText:=Words.Text('billing-method-mnb','Hungarian instant transfer QR code');
+        end
+        else if Order.Currency='RSD' then
+        begin
+          if Method.Get('type','')<>'ips' then Continue;
+          Payload:=IPSPayload(Method.Get('account',''),Method.Get('name',''),Order.Amount,Id,Reference);
+          LabelText:=Words.Text('billing-method-ips','IPS QR code (Serbia)');
+        end
+        else if Order.Currency='CZK' then
         begin
           if Method.Get('type','')<>'spayd' then Continue;
           IBAN:=ShopBankCode(Method.Get('iban',''));

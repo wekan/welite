@@ -1,6 +1,9 @@
 unit wlshopqr;
 {$mode objfpc}{$H+}
 interface
+function MNBPayload(const IBAN,BIC,Holder,Amount,Due,Id:string):string;
+function IPSAccount(const Raw:string):string;
+function IPSPayload(const Account,Holder,Amount,Id,Reference:string):string;
 function Platba(const IBAN,BIC,Amount,Id,Reference:string):string;
 function ZBP(const Account,Holder,NIP,Amount,Id:string):string;
 function VietQR(const Bank,Account,Amount,Id:string):string;
@@ -80,6 +83,44 @@ begin
   if Length(Cents)>6 then Exit;
   Result:=Tax+'|PL|'+NRB+'|'+StringOfChar('0',6-Length(Cents))+Cents+'|'+
     UTF8Encode(Copy(UTF8Decode(Clean(Holder)),1,20))+'|'+Copy(Clean(Id),1,32)+'|||';
+end;
+
+function MNBPayload(const IBAN,BIC,Holder,Amount,Due,Id:string):string;
+var Cents:Int64;
+begin
+  Result:='';
+  if (Length(Due)<>8) or (Length(IBAN)<>28) or (Copy(IBAN,1,2)<>'HU') or (BIC='') or
+     (Holder='') or not TryStrToInt64(StringReplace(Amount,'.','',[]),Cents) or (Cents<50) then Exit;
+  Result:='HCT'#10'001'#10'1'#10+BIC+#10+Holder+#10+IBAN+#10'HUF'+
+    IntToStr(Cents div 100+Ord(Cents mod 100>=50))+#10+Due+'235959+1'#10#10+Id+StringOfChar(#10,7);
+end;
+
+function IPSAccount(const Raw:string):string;
+var Parts:TStringArray; Ch:Char;
+begin
+  Result:=StringReplace(Raw,' ','',[rfReplaceAll]);
+  if Pos('-',Result)>0 then
+  begin
+    Parts:=Result.Split(['-']);
+    if (Length(Parts)<>3) or (Length(Parts[0])<>3) or not (Length(Parts[1]) in [1..13]) or (Length(Parts[2])<>2) then Exit('');
+    Result:=Parts[0]+StringOfChar('0',13-Length(Parts[1]))+Parts[1]+Parts[2];
+  end;
+  if Length(Result)<>18 then Exit('');
+  for Ch in Result do if not (Ch in ['0'..'9']) then Exit('');
+end;
+
+function IPSPayload(const Account,Holder,Amount,Id,Reference:string):string;
+var NRB:string;
+  function Clean(const Value:string):string;
+  begin
+    Result:=StringReplace(StringReplace(Value,'|',' ',[rfReplaceAll]),#92,' ',[rfReplaceAll]);
+  end;
+begin
+  NRB:=IPSAccount(Account);
+  if (NRB='') or (Holder='') or (Length(UTF8Decode(Holder))>70) then Exit('');
+  Result:='K:PR|V:01|C:1|R:'+NRB+'|N:'+Clean(Holder)+'|I:RSD'+StringReplace(Amount,'.',',',[])+'|SF:289';
+  if Id<>'' then Result:=Result+'|S:'+Copy(Clean(Id),1,35);
+  if Reference<>'' then Result:=Result+'|RO:'+Copy(Reference,1,25);
 end;
 
 function VietQR(const Bank,Account,Amount,Id:string):string;
