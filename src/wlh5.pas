@@ -24181,8 +24181,6 @@ begin
   if (Row.Get('entityType','')='checklist') and (Values.Get('field','')='checklistCard') then
     Exit(ChecklistLocationName(Row.Find('previousContent'),True)+' '#$E2#$86#$92' '+ChecklistLocationName(Values,True));
   if ((Row.Get('entityType', '') = 'attachment') and (Values.Get('field', '') = 'name')) or
-    ((Row.Get('entityType', '') = 'card') and (Values.Get('field', '') = 'description')) or
-    ((Row.Get('entityType', '') = 'comment') and (Values.Get('field', '') = 'text')) or
     (MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem', 'list', 'swimlane', 'card']) and (Values.Get('field', '') = 'title')) then
   begin
     Document := Row.Find('previousContent');
@@ -24190,48 +24188,35 @@ begin
     begin
       Value := TJSONObject(Document).Find('value');
       Item := Values.Find('value');
-      if ((Row.Get('entityType', '') = 'card') and (Values.Get('field', '') = 'description')) or
-        ((Row.Get('entityType', '') = 'comment') and (Values.Get('field', '') = 'text')) then
-      begin
-        ListId := TJSONObject(Document).Get('value', '');
-        Reason := Values.Get('value', '');
-        if ListId <> Reason then
-          Exit(IfThen(ListId='', #$E2#$80#$94, ListId) + ' '#$E2#$86#$92' ' +
-            IfThen(Reason='', #$E2#$80#$94, Reason));
-      end;
       if (Value is TJSONString) and (Item is TJSONString) and
         (Value.AsString <> '') and (Item.AsString <> '') and (Value.AsString <> Item.AsString) then
         Exit(Value.AsString + ' '#$E2#$86#$92' ' + Item.AsString);
     end;
   end;
-  if (Values.Get('field', '') = 'color') and MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane']) then
+  if ((Values.Get('field', '') = 'color') and MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane'])) or
+    ((Row.Get('entityType', '') = 'card') and (Values.Get('field', '') = 'description')) or
+    ((Row.Get('entityType', '') = 'comment') and (Values.Get('field', '') = 'text')) then
   begin
     Document := Row.Find('previousContent');
+    Item := Row.Find('newContent');
+    ListId := '';
     Reason := Values.Get('value', '');
-    if Reason <> '' then
+    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = Values.Get('field', '')) then
     begin
-      if ((Document = nil) or (Document is TJSONNull)) and (Row.Get('changeType', '') = 'added') then
-        Exit(#$E2#$80#$94' '#$E2#$86#$92' ' + Words.Text('color-' + Reason, Reason));
-      if ((Row.Find('newContent') = nil) or (Row.Find('newContent') is TJSONNull)) and
-        (Row.Get('changeType', '') = 'removed') then
-        Exit(Words.Text('color-' + Reason, Reason) + ' '#$E2#$86#$92' '#$E2#$80#$94);
-    end;
-    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'color') then
+      ListId := TJSONObject(Document).Get('value', '');
+      if ((Item = nil) or (Item is TJSONNull)) and (Row.Get('changeType', '') = 'removed') then Reason := '';
+    end
+    else if not (((Document = nil) or (Document is TJSONNull)) and (Row.Get('changeType', '') = 'added')) then
+      ListId := Reason;
+    if ListId <> Reason then
     begin
-      Value := TJSONObject(Document).Find('value');
-      Item := Values.Find('value');
-      if (Value <> nil) and (Item <> nil) and
-        (Value.JSONType in [jtString, jtNull]) and (Item.JSONType in [jtString, jtNull]) then
+      if Values.Get('field', '') = 'color' then
       begin
-        ListId := TJSONObject(Document).Get('value', '');
-        Reason := Values.Get('value', '');
-        if ListId <> Reason then
-        begin
-          if ListId = '' then ListId := #$E2#$80#$94 else ListId := Words.Text('color-' + ListId, ListId);
-          if Reason = '' then Reason := #$E2#$80#$94 else Reason := Words.Text('color-' + Reason, Reason);
-          Exit(ListId + ' '#$E2#$86#$92' ' + Reason);
-        end;
+        if ListId <> '' then ListId := Words.Text('color-' + ListId, ListId);
+        if Reason <> '' then Reason := Words.Text('color-' + Reason, Reason);
       end;
+      Exit(IfThen(ListId='', #$E2#$80#$94, ListId) + ' '#$E2#$86#$92' ' +
+        IfThen(Reason='', #$E2#$80#$94, Reason));
     end;
   end;
   if ((Values.Get('field', '') = 'dueAt') and MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem'])) or
