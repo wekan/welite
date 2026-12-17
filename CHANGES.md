@@ -1,5 +1,7 @@
 # ChangeLog
 
+- TickTick List Sync now accepts startDate, dueDate and dueComplete in setListSyncSource fields alongside title. Manual imports retain all-day dates, honor time zone offsets, clear explicitly removed dates and offer a choice when local and remote edits conflict. [Change](https://github.com/wekan/welite/commit/39c26c21c737c792f5735641b0ea037581712955). [Tests](https://github.com/wekan/weddy/commit/bfe24b7971b1b042cd4eb007c58005f10d40720a).
+
 - List Sync supports manual TickTick project and column imports. Configure setListSyncSource with type ticktickapi, a token and a projectKey of projectId or projectId/columnId. Preview and import titles, descriptions and open or closed status from the list menu. Changing columns in the same project preserves linked cards. Missing tasks are never archived. [Change](https://github.com/wekan/welite/commit/06bb6d4b3b20ddd06f8a95ed292433c81ca97060). [Tests](https://github.com/wekan/weddy/commit/d26c438ebbe972d576245820fc5ac9aefb3fa3a8).
 
 - When a browser cannot fetch a public issue attachment, List Sync retries on the server. It checks each HTTPS redirect against supported tracker and asset hosts, downloads at most 10 MiB without repository credentials and rechecks the linked card and sync revision before saving. [Change](https://github.com/wekan/welite/commit/8939bc34f69803f3cfb61f9e028619d18cad781f). [Tests](https://github.com/wekan/weddy/commit/1ef59cc8e4a92a8d9e152a56abe9001f6dc0b0c0).
