@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync can import public files linked from open issues and comments. Enable Comments, labels, state and files in the popup or set issueDetails in setListSyncSource. The browser downloads up to 50 recognized links per issue, each up to 10 MiB, without credentials or redirects. Repeat imports skip files already on the card. [Change](https://github.com/wekan/welite/commit/142061642ff146bed109e76c505d433e119b537c). [Tests](https://github.com/wekan/weddy/commit/68fadb6c0247342aa47c0b309ef2ba25780e33d1).
+
 - List Sync maps GitLab weight in points or time estimates in hours to a numeric custom field on the board. The preview shows the incoming estimate, and conflicting edits can be reviewed before import. Missing values leave estimates alone and an explicit null clears the mapped field. [Change](https://github.com/wekan/welite/commit/8a2912de0b68df5fc8ae9a8c5dfea6331493fa34). [Tests](https://github.com/wekan/weddy/commit/f087b39b1fe65bfb7663cd695860324cec18f007).
 
 - List Sync can map GitLab iterations to Scrum sprints alongside milestone releases. Select Sprint in the GitLab popup or include sprint in the fields passed to setListSyncSource. Moving a card retains past sprint IDs. Closed or missing iterations leave the assignment alone, and an unchanged iteration preserves local edits. [Change](https://github.com/wekan/welite/commit/1a379d38ce991ef273b1db5e301fe71fbf2b7d01). [Tests](https://github.com/wekan/weddy/commit/0637985cd92d50206850a2d158e036b5e2c00f37).
