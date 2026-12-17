@@ -2284,7 +2284,8 @@ var
     LiteralRuns:TLiteralRuns;
     LiteralSuffix,LiteralMatches:TPositions;
     BranchMatches:array of TPositions;
-    BranchNumbers:TPositions;
+    BranchNumbers:array of TPositions;
+    BranchOffsets:array of array of TPositions;
     SingleBranch:TLiteralBranches;
     BranchIndex,Slots,NextPosition:SizeInt;
     MatchingStarts:SizeInt;
@@ -2440,13 +2441,14 @@ var
     end;
 
     function ScalarRanges(const Branches:TLiteralBranches):Boolean;
-    var Branch:TPositions;
+    var Branch:TPositions; RunIndex:SizeInt;
     begin
       for Branch in Branches do
       begin
-        if Length(Branch)<>1 then Exit(False);
-        with LiteralRuns[Branch[0]] do
-          if (Minimum=0) or (Maximum=MaxInt) or (Branches<>nil) then Exit(False);
+        if Length(Branch)=0 then Exit(False);
+        for RunIndex in Branch do
+          with LiteralRuns[RunIndex] do
+            if (Minimum=0) or (Maximum=MaxInt) or (Branches<>nil) then Exit(False);
       end;
       Result:=True;
     end;
@@ -3039,12 +3041,56 @@ var
       Atoms[High(Atoms)]:=Atom;
     end;
 
-    // Give each width its own successor, preserving the original
-    // branch number for captures. Never expand past the matcher budget.
+    // Visit widths in quantifier order, retaining the run boundaries
+    // of each candidate so a later capture never has to guess a split.
     function BuildBranchMatches:Boolean;
-    var B,RunIndex,Width,Step,Count:SizeInt;
-      Saved:TLiteralRun;
-      Ranges:Boolean;
+    var B,Count,Run:SizeInt;
+      Ranges,Possible:Boolean;
+
+      function Visit(K:SizeInt):Boolean;
+      var RunIndex,Width,Step,J:SizeInt;
+        Saved:TLiteralRun;
+      begin
+        Result:=False;
+        if Ranges and (K<Length(SingleBranch[0])) then
+        begin
+          RunIndex:=SingleBranch[0][K];
+          Saved:=LiteralRuns[RunIndex];
+          Width:=Saved.Minimum;
+          Step:=1;
+          // Delimiter detection can force a greedy scan. Enumerated
+          // widths follow the original quantifier instead.
+          if not Saved.Matcher.Lazy then
+          begin
+            Width:=Min(Saved.Maximum,LastPosition);
+            Step:=-1;
+          end;
+          while (Width>=Saved.Minimum) and (Width<=Saved.Maximum) and (Width<=LastPosition) do
+          begin
+            LiteralRuns[RunIndex].Minimum:=Width;
+            LiteralRuns[RunIndex].Maximum:=Width;
+            if not Visit(K+1) then Exit;
+            Inc(Width,Step);
+          end;
+          LiteralRuns[RunIndex]:=Saved;
+          Exit(True);
+        end;
+        SetLength(BranchMatches,Count+1);
+        if not MatchLiteralBranches(SingleBranch,LiteralSuffix,BranchMatches[Count]) then Exit;
+        SetLength(BranchNumbers[AtomIndex],Count+1);
+        BranchNumbers[AtomIndex][Count]:=B+1;
+        SetLength(BranchOffsets[AtomIndex],Count+1);
+        if Ranges then
+        begin
+          SetLength(BranchOffsets[AtomIndex][Count],K+1);
+          for J:=0 to K-1 do
+            BranchOffsets[AtomIndex][Count][J+1]:=BranchOffsets[AtomIndex][Count][J]+
+              LiteralRuns[SingleBranch[0][J]].Minimum;
+        end;
+        Inc(Count);
+        Result:=True;
+      end;
+
     begin
       Result:=False;
       Ranges:=ScalarRanges(Atom.Alternatives);
@@ -3053,30 +3099,12 @@ var
       for B:=0 to High(Atom.Alternatives) do
       begin
         SingleBranch[0]:=Atom.Alternatives[B];
-        RunIndex:=SingleBranch[0][0];
-        Saved:=LiteralRuns[RunIndex];
-        Width:=Saved.Minimum;
-        Step:=1;
-        if Ranges and not Saved.Lazy then
-        begin
-          Width:=Min(Saved.Maximum,LastPosition);
-          Step:=-1;
-        end;
-        repeat
-          if Ranges then
-          begin
-            if (Width<Saved.Minimum) or (Width>Saved.Maximum) or (Width>LastPosition) then Break;
-            LiteralRuns[RunIndex].Minimum:=Width;
-            LiteralRuns[RunIndex].Maximum:=Width;
-          end;
-          SetLength(BranchNumbers,Count+1);
-          SetLength(BranchMatches,Count+1);
-          BranchNumbers[Count]:=B+1;
-          if not MatchLiteralBranches(SingleBranch,LiteralSuffix,BranchMatches[Count]) then Exit;
-          Inc(Count);
-          Inc(Width,Step);
-        until not Ranges;
-        LiteralRuns[RunIndex]:=Saved;
+        // Reject impossible terms before visiting any earlier widths.
+        // Every remaining path must reach the work-budget check.
+        Possible:=True;
+        for Run in SingleBranch[0] do
+          if LiteralRuns[Run].Minimum>LastPosition then Possible:=False;
+        if Possible and not Visit(0) then Exit;
       end;
       if Count=0 then
       begin
@@ -3219,7 +3247,7 @@ var
     var J,Number,Digits,TwoDigits,Closing:SizeInt; Name:string;
 
       function CaptureText(Number:SizeInt):string;
-      var First,AfterLast,Position,OptionIndex:SizeInt;
+      var First,AfterLast,Position,OptionIndex,VariantIndex:SizeInt;
       begin
       Capture:=Captures[Number-1];
       First:=1;
@@ -3250,14 +3278,19 @@ var
             begin
               if Capture.BranchNumber<>0 then
               begin
-                if SelectedBranches[Position][LastIterations[Position]]<>Capture.BranchNumber then Exit('');
-                if (Length(Atoms[Position].Alternatives[Capture.BranchNumber-1])=1) and
-                   (Capture.BranchStart=0) and (Capture.BranchEnd=1) then
+                VariantIndex:=SelectedBranches[Position][LastIterations[Position]]-1;
+                if VariantIndex<0 then Exit('');
+                if BranchNumbers[Position]<>nil then
                 begin
-                  First:=Offsets[LastIterations[Position]];
-                  AfterLast:=Boundaries[Position+1];
-                  Break;
-                end;
+                  if BranchNumbers[Position][VariantIndex]<>Capture.BranchNumber then Exit('');
+                  if BranchOffsets[Position][VariantIndex]<>nil then
+                  begin
+                    First:=Offsets[LastIterations[Position]+BranchOffsets[Position][VariantIndex][Capture.BranchStart]];
+                    AfterLast:=Offsets[LastIterations[Position]+BranchOffsets[Position][VariantIndex][Capture.BranchEnd]];
+                    Break;
+                  end;
+                end
+                else if VariantIndex+1<>Capture.BranchNumber then Exit('');
                 First:=Offsets[BranchOffset(Atoms[Position].Alternatives[Capture.BranchNumber-1],LastIterations[Position],Capture.BranchStart)];
                 AfterLast:=Offsets[BranchOffset(Atoms[Position].Alternatives[Capture.BranchNumber-1],LastIterations[Position],Capture.BranchEnd)];
                 Break;
@@ -3929,6 +3962,8 @@ var
       SetLength(Choices,Length(Atoms));
       SetLength(FinalStarts,Length(Atoms));
       SetLength(SelectedBranches,Length(Atoms));
+      SetLength(BranchNumbers,Length(Atoms));
+      SetLength(BranchOffsets,Length(Atoms));
       SetLength(Boundaries,Length(Atoms)+1);
       SetLength(LastIterations,Length(Atoms));
       SetLength(TakenOptions,Length(Atoms));
@@ -4027,7 +4062,7 @@ var
                 NextPosition:=BranchMatches[BranchIndex][Finish];
                 if (NextPosition<>0) and (Repeats[NextPosition]<Slots) then
                 begin
-                  SelectedBranches[AtomIndex][Finish]:=BranchNumbers[BranchIndex];
+                  SelectedBranches[AtomIndex][Finish]:=BranchIndex+1;
                   Break;
                 end;
                 NextPosition:=0;
@@ -4061,7 +4096,7 @@ var
                 Finish:=BranchMatches[BranchIndex][Index];
                 if (Finish<>0) and (Choices[AtomIndex][Finish]<>0) then
                 begin
-                  SelectedBranches[AtomIndex][Index]:=BranchNumbers[BranchIndex];
+                  SelectedBranches[AtomIndex][Index]:=BranchIndex+1;
                   Break;
                 end;
                 Finish:=0;
