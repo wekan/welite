@@ -565,6 +565,7 @@ function DeleteViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Comment
   AuthorOnly:Boolean):Integer;
 function EditViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId,Input:string;out Error:string):Integer;
 procedure ApiCardComment(aRequest: TRequest; aResponse: TResponse);    // GET one / DELETE one
+function AttachmentReadPath(const T:TWLTenant; const Id:string):string;
 function StoreAttachment(const T:TWLTenant;const UserId,BoardId,Sw,Lst,Crd,FileName,FileType:string; Content:TStream;
   out Id:string;RequireLiveCard:Boolean=False;const SyncUrl:string=''):Boolean;
 procedure ApiAttachmentUpload(aRequest: TRequest; aResponse: TResponse);   // POST /api/attachment/upload
@@ -3981,6 +3982,26 @@ end;
 
 function ReadFileBytes(const Path: string): string; forward;
 
+// A shared WeKan store can still have Meteor-Files originals. Never
+// open a path supplied by metadata or by the URL's display filename.
+function AttachmentReadPath(const T:TWLTenant; const Id:string):string;
+var Dir,Raw,TableName,Candidate:string; C:Char;
+begin
+  Result:=StoreFilePath(T.FilesDir,'attachme',Id);
+  if FileExists(Result) then Exit;
+  if (Id='') or (Length(Id)>255) or not IsShared(T.Db) then Exit;
+  for C in Id do
+    if not (C in ['A'..'Z','a'..'z','0'..'9','_','-']) then Exit;
+  Dir:=IncludeTrailingPathDelimiter(T.FilesDir)+'attachments';
+  Candidate:=Dir+PathDelim+Id;
+  if not DirectoryExists(Dir) or ((FileGetAttr(Dir) and faSymLink)<>0) or
+    not FileExists(Candidate) or ((FileGetAttr(Candidate) and faSymLink)<>0) then Exit;
+  if not CollectionTable(T.Db,'attachments',Raw,TableName) then Exit;
+  if Length(T.Db.Query('SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+
+    ' AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL '+
+    ' AND json_extract(_ferretdb_sjson,''$.versions.original.storage'')=''fs'';'))=1 then Result:=Candidate;
+end;
+
 procedure AddFilteredExportFiles(const T: TWLTenant; Board: TJSONObject; const BoardId: string);
 var Attachments: TJSONArray; Attachment: TJSONObject; I: Integer; Id, Owner, Path: string;
 begin
@@ -3995,7 +4016,7 @@ begin
       ' AND a.boardId=' + QuotedStr(BoardId) + ' AND COALESCE(a.cardId,'''')=' + QuotedStr(Owner) +
       ' AND COALESCE(a.storageBackend,''filesystem'')=''filesystem'' AND (COALESCE(a.cardId,'''')='''' OR ' +
       'EXISTS(SELECT 1 FROM cards c WHERE c.id=a.cardId AND c.boardId=a.boardId AND c.deletedAt IS NULL));')) <> 1 then Continue;
-    Path := StoreFilePath(T.FilesDir, 'attachme', Id);
+    Path := AttachmentReadPath(T, Id);
     if FileExists(Path) then Attachment.Add('file', EncodeStringBase64(ReadFileBytes(Path)));
   end;
 end;
@@ -6213,7 +6234,7 @@ var T: TWLTenant; BoardId, UserId, CardId, ChecklistId, LaneId, ListId, RouteCar
       ' AND a.type=' + QuotedStr(Mime) +
       ' AND c.archived=0 AND c.deletedAt IS NULL AND COALESCE(a.storageBackend,''filesystem'')=''filesystem'';');
     if Length(Metadata) <> 1 then Exit;
-    Result := RenderAttachmentThumbnail(Target, StoreFilePath(T.FilesDir, 'attachme', Id), Mime, False, Size, OutputType);
+    Result := RenderAttachmentThumbnail(Target, AttachmentReadPath(T, Id), Mime, False, Size, OutputType);
   end;
 
 begin
@@ -6726,7 +6747,7 @@ begin
           ' AND a.cardId=' + QuotedStr(Attachment.Get('cardId', '')) +
           ' AND c.deletedAt IS NULL AND COALESCE(a.storageBackend,''filesystem'')=''filesystem'';');
         if Length(Metadata) <> 1 then Continue;
-        Path := StoreFilePath(T.FilesDir, 'attachme', Id);
+        Path := AttachmentReadPath(T, Id);
         if not FileExists(Path) then Continue;
         if Trello then
         begin

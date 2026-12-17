@@ -21587,24 +21587,6 @@ begin
     SendJsonAnswer(Response, 404, '{"error":"Avatar file not found in storage"}');
 end;
 
-// A shared WeKan store can still have Meteor-Files originals. Never
-// open a path supplied by metadata or by the URL's display filename.
-function LegacyAttachmentPath(const T:TWLTenant; const Id:string):string;
-var Dir,Raw,TableName,Candidate:string; C:Char;
-begin
-  Result:='';
-  if (Id='') or (Length(Id)>255) or not IsShared(T.Db) then Exit;
-  for C in Id do
-    if not (C in ['A'..'Z','a'..'z','0'..'9','_','-']) then Exit;
-  Dir:=IncludeTrailingPathDelimiter(T.FilesDir)+'attachments';
-  Candidate:=Dir+PathDelim+Id;
-  if not DirectoryExists(Dir) or ((FileGetAttr(Dir) and faSymLink)<>0) or
-    not FileExists(Candidate) or ((FileGetAttr(Candidate) and faSymLink)<>0) then Exit;
-  if not CollectionTable(T.Db,'attachments',Raw,TableName) then Exit;
-  if Length(T.Db.Query('SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+
-    ' AND json_extract(_ferretdb_sjson,''$.versions.original.storage'')=''fs'';'))=1 then Result:=Candidate;
-end;
-
 // WeKan's file route, /cdn/storage/attachments/:id[/original/:name or
 // /thumbnail]: an attachment of a live card on a board the signed-in user may
 // read. Only a raster image is shown inline (SendStoredDownload); ?download=
@@ -21679,7 +21661,7 @@ begin
     end;
     if (Length(Rows) <> 1) or (not RasterAttachment(Rows[0][2]) and not SupportsAttachmentThumbnail(Rows[0][2]) and not MatchStr(ThumbnailType, ['application/pdf','image/vnd.dxf','application/msword','application/vnd.ms-excel','application/vnd.ms-powerpoint'])) then
       SendJsonAnswer(Response, 404, '{"error":"No thumbnail for this attachment"}')
-    else if not SendAttachmentThumbnail(Request, Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), ThumbnailType) then
+    else if not SendAttachmentThumbnail(Request, Response, AttachmentReadPath(T, P[3]), ThumbnailType) then
     begin
       if MatchStr(ThumbnailType, ['application/pdf','image/vnd.dxf','application/msword','application/vnd.ms-excel','application/vnd.ms-powerpoint']) then
       begin SendJsonAnswer(Response,404,'{"error":"No thumbnail for this attachment"}'); Exit; end;
@@ -21708,7 +21690,7 @@ begin
   if (Length(Rows) = 1) and SendStoredDownload(Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][1], Preview, Request, True) then Exit;
   if (Length(Rows)=1) and not FileExists(StoreFilePath(T.FilesDir,'attachme',P[3])) then
   begin
-    LegacyPath:=LegacyAttachmentPath(T,P[3]);
+    LegacyPath:=AttachmentReadPath(T,P[3]);
     if (LegacyPath<>'') and SendStoredDownload(Response,LegacyPath,Rows[0][1],'',Request,True) then Exit;
   end;
   SendJsonAnswer(Response, 404, '{"error":"Attachment not found"}');

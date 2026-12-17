@@ -423,7 +423,7 @@ begin
     begin
       Bytes:=TStringStream.Create('');
       try
-        Source:=TFileStream.Create(AttachmentPath(T,Row.Get('id','')),fmOpenRead or fmShareDenyNone);
+        Source:=TFileStream.Create(AttachmentReadPath(T,Row.Get('id','')),fmOpenRead or fmShareDenyNone);
         try Bytes.CopyFrom(Source,0); finally Source.Free; end;
         F.Add('base64Data',EncodeStringBase64(Bytes.DataString));
       finally Bytes.Free; end;
