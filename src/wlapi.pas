@@ -4546,7 +4546,7 @@ begin
     'tasksorg': Result := TasksOrgBoard(Payload);
     'superproductivity': Result := SuperProductivityBoard(Payload);
     'obsidian': Result := ObsidianBoard(Payload);
-    'taskwarrior': Result := TaskwarriorBoard(Payload);
+    'taskwarrior': Result := TaskwarriorBoard(Payload,Pos(',people,',SelectedFields)>0);
     'orgmode': Result := OrgModeBoard(Payload);
     'leo': Result := LeoBoard(Payload);
     'nullboard': Result := NullboardExport(Payload, CreatedAt);
@@ -16915,7 +16915,7 @@ var Document,Entry,Notes,Note:TJSONData; Tasks,Lists,Cards,Labels,Comments,Tags,
   Previous:TJSONObject;
   Input,RawLine,Line,Id,Status,Stage,Title,Name,Ref,Path,Description,BodyLine,Kept:string;
   BodyLines:TStringArray;
-  I,J:Integer;
+  I,J,K,AssignedCount:Integer; Assigned:TJSONArray;
 
   function ReadDate(Obj:TJSONObject; const Key:string):string;
   var Value:string; Stamp:TDateTime;
@@ -17018,17 +17018,6 @@ begin
           Losses.Add(Path+'/status: '+Status+' task skipped');
           Continue;
         end;
-        for J:=0 to Task.Count-1 do
-        begin
-          Name:=Task.Names[J];
-          if (Name='assigned') and (Task.Items[J] is TJSONString) then Continue;
-          case Name of
-            'uuid','status','description','entry','due','scheduled','end','project','priority',
-            'tags','annotations','depends','wekanlist','wekandescription','id','urgency','modified',
-            'mask','imask','start','recur': ;
-            else Losses.Add(Path+'/'+Name+': unsupported Taskwarrior attribute');
-          end;
-        end;
         Id:=Task.Get('uuid','');
         if Id='' then Id:='task-'+IntToStr(I);
         if CardIds.IndexOf(Id)>=0 then raise EConvertError.Create('Duplicate Taskwarrior task ID');
@@ -17050,10 +17039,32 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'title',Title,'description',Task.Get('wekandescription',''),
           'listId',Stage,'sort',Cards.Count]);
         Cards.Add(Card);
-        if Task.Find('assigned') is TJSONString then
+        Assigned:=nil; AssignedCount:=0;
+        for J:=1 to Task.Count do
         begin
-          Name:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Trim(Task.Get('assigned','')));
-          if Name<>'' then Card.Add('assignees',TJSONArray.Create([Name]));
+          Name:='assigned';
+          if J>1 then Name:=Name+IntToStr(J);
+          if not (Task.Find(Name) is TJSONString) then Break;
+          AssignedCount:=J;
+          Name:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Trim(Task.Get(Name,'')));
+          if Name='' then Continue;
+          if Assigned=nil then begin Assigned:=TJSONArray.Create; Card.Add('assignees',Assigned); end;
+          K:=0;
+          while (K<Assigned.Count) and (Assigned.Strings[K]<>Name) do Inc(K);
+          if K=Assigned.Count then Assigned.Add(Name);
+        end;
+        for J:=0 to Task.Count-1 do
+        begin
+          Name:=Task.Names[J];
+          if (Task.Items[J] is TJSONString) and ((Name='assigned') or
+            (StartsStr('assigned',Name) and TryStrToInt(Copy(Name,9,MaxInt),K) and (K>=2) and
+             (K<=AssignedCount) and (Name='assigned'+IntToStr(K)))) then Continue;
+          case Name of
+            'uuid','status','description','entry','due','scheduled','end','project','priority',
+            'tags','annotations','depends','wekanlist','wekandescription','id','urgency','modified',
+            'mask','imask','start','recur': ;
+            else Losses.Add(Path+'/'+Name+': unsupported Taskwarrior attribute');
+          end;
         end;
         Description:=Card.Get('description',''); BodyLines:=Description.Split([#10]); Kept:='';
         for BodyLine in BodyLines do

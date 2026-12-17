@@ -17,7 +17,7 @@ function NoteBoard(Board: TJSONObject; Evernote, IncludeArchived: Boolean): stri
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
 function LeoBoard(Board:TJSONObject):string;
-function TaskwarriorBoard(Board:TJSONObject):string;
+function TaskwarriorBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 function TodoistBoard(Board:TJSONObject):string;
 function MeisterTaskBoard(Board:TJSONObject):string;
 function LinearBoard(Board:TJSONObject; IncludeArchived:Boolean=False; IncludeDates:Boolean=True):string;
@@ -1903,6 +1903,23 @@ begin
   end;
 end;
 
+procedure CollectExportPeople(Card:TJSONObject; UserNames,People:TStringList; IncludePeople:Boolean);
+var Key, Person:string; IdList:TJSONArray; K:Integer;
+begin
+  People.Clear;
+  if not IncludePeople then Exit;
+  for Key in ['assignees','members'] do
+  begin
+    IdList:=Card.Get(Key,TJSONArray(nil));
+    if IdList=nil then Continue;
+    for K:=0 to IdList.Count-1 do
+    begin
+      Person:=UserNames.Values[IdList.Strings[K]];
+      if (Person<>'') and (People.IndexOf(Person)<0) then People.Add(Person);
+    end;
+  end;
+end;
+
 function TickTickBoard(Board:TJSONObject; IncludePeople:Boolean):string;
 var UserNames,People,Lines,ListNames,Labels,PlanningLines,ReleaseIds:TStringList;
   Cards,Items,Definitions:TJSONArray; Rows:array of TJSONObject;
@@ -1910,23 +1927,6 @@ var UserNames,People,Lines,ListNames,Labels,PlanningLines,ReleaseIds:TStringList
   I,J,Count,ColumnOrder,Width:Integer;
   Name,Id,Title,ColumnTitle,Content,Kind,Check,Tags,Tag,State,StartAt,DueAt,Completed,AllDay,
     RepeatRule,Priority,Folder,PlanningLine,BoardTitle:string;
-
-  procedure CollectPeople;
-  var Key, Person:string; IdList:TJSONArray; K:Integer;
-  begin
-    People.Clear;
-    if not IncludePeople then Exit;
-    for Key in ['assignees','members'] do
-    begin
-      IdList:=Card.Get(Key,TJSONArray(nil));
-      if IdList=nil then Continue;
-      for K:=0 to IdList.Count-1 do
-      begin
-        Person:=UserNames.Values[IdList.Strings[K]];
-        if (Person<>'') and (People.IndexOf(Person)<0) then People.Add(Person);
-      end;
-    end;
-  end;
 
   procedure Row(const Cells:array of string; Header:Boolean=False);
   var Text,Person:string; K:Integer;
@@ -1992,7 +1992,7 @@ begin
       for I:=0 to Count-1 do
       begin
         Card:=Rows[I];
-        CollectPeople;
+        CollectExportPeople(Card,UserNames,People,IncludePeople);
         Width:=Max(Width,People.Count);
       end;
     end;
@@ -2064,7 +2064,7 @@ begin
           'weekly':RepeatRule:='RRULE:FREQ=WEEKLY;INTERVAL=1';
           'monthly':RepeatRule:='RRULE:FREQ=MONTHLY;INTERVAL=1';
         end;
-      CollectPeople;
+      CollectExportPeople(Card,UserNames,People,IncludePeople);
       Row([Folder,BoardTitle,Title,Kind,Tags,Content,Check,StartAt,DueAt,'',RepeatRule,Priority,State,Stamp('createdAt'),
         Completed,IntToStr(Int64(I)*1099511627776),'UTC',AllDay,'false',ColumnTitle,IntToStr(ColumnOrder),'kanban',
         Ids.Get(Id,''),Ids.Get(Card.Get('parentId',''),''),'TASK']);
@@ -3365,8 +3365,8 @@ begin
   Result:=Copy(Hex,1,8)+'-'+Copy(Hex,9,4)+'-'+Copy(Hex,13,4)+'-'+Copy(Hex,17,4)+'-'+Copy(Hex,21,12);
 end;
 
-function TaskwarriorBoard(Board:TJSONObject):string;
-var ListNames,LabelNames,People,PlanningLines,ReleaseIds:TStringList;
+function TaskwarriorBoard(Board:TJSONObject; IncludePeople:Boolean):string;
+var ListNames,LabelNames,People,Assigned,PlanningLines,ReleaseIds:TStringList;
   Offsets,Card,Task,Item,Annotation,Fields,SprintNames,ReleaseNames:TJSONObject;
   Cards,Tasks,Comments,Tags,Annotations,Dependencies,Definitions:TJSONArray;
   Values:TJSONData; Spaces,ClosedList:TRegExpr;
@@ -3405,6 +3405,7 @@ var ListNames,LabelNames,People,PlanningLines,ReleaseIds:TStringList;
 
 begin
   ListNames:=TStringList.Create; LabelNames:=TStringList.Create; People:=TStringList.Create;
+  Assigned:=TStringList.Create; Assigned.CaseSensitive:=True;
   Offsets:=TJSONObject.Create; Tasks:=TJSONArray.Create;
   Spaces:=TRegExpr.Create('(?:'+WhiteSpace+')+');
   ClosedList:=TRegExpr.Create(TerminalList);
@@ -3432,6 +3433,13 @@ begin
         'description',IfThen(Title='','Untitled',Title)]);
       Offsets.Add(Id,Tasks.Count);
       Tasks.Add(Task);
+      CollectExportPeople(Card,People,Assigned,IncludePeople);
+      for J:=0 to Assigned.Count-1 do
+      begin
+        Key:='assigned';
+        if J>0 then Key:=Key+IntToStr(J+1);
+        Task.Add(Key,Assigned[J]);
+      end;
       AddDate('createdAt','entry');
       if Done then AddDate('endAt','end');
       AddDate('dueAt','due'); AddDate('startAt','scheduled');
@@ -3529,7 +3537,7 @@ begin
     end;
     Result:=Tasks.FormatJSON([],2)+#10;
   finally
-    PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free; Tasks.Free; Offsets.Free; ClosedList.Free; Spaces.Free; People.Free; LabelNames.Free; ListNames.Free;
+    Assigned.Free; PlanningLines.Free; ReleaseIds.Free; ReleaseNames.Free; SprintNames.Free; Tasks.Free; Offsets.Free; ClosedList.Free; Spaces.Free; People.Free; LabelNames.Free; ListNames.Free;
   end;
 end;
 
