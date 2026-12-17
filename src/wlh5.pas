@@ -6923,6 +6923,7 @@ end;
 function PublicRepositoryOrigin(const Provider:string):string;
 begin
   case Provider of
+    'todoistapi': Result:='https://api.todoist.com';
     'asana': Result:='https://app.asana.com';
     'ticktickapi': Result:='https://api.ticktick.com';
     'github': Result:='https://api.github.com';
@@ -6938,6 +6939,23 @@ var I:Integer;
 begin
   Result:=(Length(Id)>0) and (Length(Id)<=32);
   for I:=1 to Length(Id) do if not (Id[I] in ['0'..'9']) then Exit(False);
+end;
+
+function TaskSourceId(const Provider,Id:string):Boolean;
+var I:Integer;
+begin
+  if Provider='asana' then Exit(AsanaGid(Id));
+  Result:=(Provider='todoistapi') and (Length(Id)>0) and (Length(Id)<=128);
+  for I:=1 to Length(Id) do if not (Id[I] in ['0'..'9','a'..'z','A'..'Z']) then Exit(False);
+end;
+
+function SyncPeopleField(const Provider:string):string;
+begin
+  case Provider of
+    'asana': Result:='asanaPeople';
+    'todoistapi': Result:='todoistPeople';
+    else Result:='repositoryPeople';
+  end;
 end;
 
 function TickTickId(const Value:string):Boolean;
@@ -6960,11 +6978,11 @@ end;
 function ValidPublicProject(const Provider,Project:string):Boolean;
 var I:Integer;
 begin
-  if Provider='asana' then
+  if MatchStr(Provider,['asana','todoistapi']) then
   begin
     I:=Pos('/',Project);
-    if I=0 then Exit(AsanaGid(Project));
-    Exit(AsanaGid(Copy(Project,1,I-1)) and AsanaGid(Copy(Project,I+1,MaxInt)));
+    if I=0 then Exit(TaskSourceId(Provider,Project));
+    Exit(TaskSourceId(Provider,Copy(Project,1,I-1)) and TaskSourceId(Provider,Copy(Project,I+1,MaxInt)));
   end;
   if Provider='ticktickapi' then
   begin
@@ -7040,15 +7058,15 @@ begin
   if SyncSprint and (RequestedProvider<>'gitlab') then Exit(400);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
   Origin:=PublicRepositoryOrigin(Provider);
-  if MatchStr(Provider,['ticktickapi','asana']) then
+  if MatchStr(Provider,['ticktickapi','asana','todoistapi']) then
   begin
-    if not FromMethod or (Milestone<>'') or (Releases='true') or ((People='true') and (Provider<>'asana')) or
+    if not FromMethod or (Milestone<>'') or (Releases='true') or ((People='true') and not MatchStr(Provider,['asana','todoistapi'])) or
        ArchiveCards or IssueDetails or SyncComments or SyncLabels or (Username<>'') then Exit(400);
     Project:=Trim(Target);
     SyncState:=True;
   end
   else if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
-  if MatchStr(Provider,['asana','ticktickapi']) then Slash:=0
+  if MatchStr(Provider,['asana','ticktickapi','todoistapi']) then Slash:=0
   else if (Provider='gitlab') or (MatchStr(Provider,['forgejo','gitea']) and (Pos('@',Project)>0)) then Slash:=Pos('@',Project)
   else
   begin
@@ -7101,7 +7119,7 @@ begin
       end
       else if not Source.Get('publicRepository',False) then Exit(409);
     end;
-    if MatchStr(Provider,['ticktickapi','asana']) and (Token='') then Exit(400);
+    if MatchStr(Provider,['ticktickapi','asana','todoistapi']) and (Token='') then Exit(400);
     if Lifetime='' then
     begin
       if CreateGUID(Guid)<>0 then Exit(500);
@@ -7127,7 +7145,7 @@ begin
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title']));
       if SyncDescription then Source.Arrays['fields'].Add('description');
-      if MatchStr(Provider,['ticktickapi','asana']) and Assigned(Config) then
+      if MatchStr(Provider,['ticktickapi','asana','todoistapi']) and Assigned(Config) then
       begin
         if GithubFieldSelected(Config,'subtasks') then Source.Arrays['fields'].Add('subtasks');
         if GithubFieldSelected(Config,'startDate') then Source.Arrays['fields'].Add('startDate');
@@ -7142,7 +7160,7 @@ begin
       end;
       if SyncSprint then Source.Arrays['fields'].Add('sprint');
       if Releases='true' then Source.Arrays['fields'].Add('releases');
-      if People='true' then Source.Arrays['fields'].Add(IfThen(Provider='asana','asanaPeople','repositoryPeople'));
+      if People='true' then Source.Arrays['fields'].Add(SyncPeopleField(Provider));
       UpdateSql:=UpdateDocSql(Db,'lists',ListId,Fields,'{}');
     finally Fields.Free; end;
     // Compare the entire original list inside the transaction before replacing it.
@@ -7225,7 +7243,7 @@ begin
   ByEmail:=TJSONObject.Create;
   Wanted:=TJSONArray.Create;
   try
-    if not (Input is TJSONArray) or (Input.Count>100) or ((Provider='asana') and (Input.Count>1)) then Exit;
+    if not (Input is TJSONArray) or (Input.Count>100) or (MatchStr(Provider,['asana','todoistapi']) and (Input.Count>1)) then Exit;
     Complete:=True;
     if Input.Count>0 then
     begin
@@ -7259,7 +7277,7 @@ begin
       else if not ContainsId(Wanted,Id) then Wanted.Add(Id);
     end;
     MergeRepositoryIds(Card,Changes,Wanted,Complete,'members',
-      IfThen(Provider='asana','asanaSyncedMemberIds','repositorySyncedMemberIds'));
+      IfThen(Provider='todoistapi','todoistSyncedMemberIds',IfThen(Provider='asana','asanaSyncedMemberIds','repositorySyncedMemberIds')));
     Result:=True;
   finally Input.Free; ByEmail.Free; Wanted.Free; end;
 end;
@@ -7412,15 +7430,15 @@ var Raw,ListsTable,CardsTable,Key,Scope,CardId,Description,Patch,Sql,Sort,Physic
     EstimateSource,EstimateField,Mapping,LocalEstimate:string;
     TaskStart,TaskDue,TaskDone,ParentRef,ParentScope:string;
     TaskChanged:Boolean;
-    function MergeAsanaParent(Card:TJSONObject):Boolean;
+    function MergeTaskParent(Card:TJSONObject):Boolean;
     var Found:TWLRows; Parents:TJSONArray; Old,Wanted,Primary,KeyId:string; J:Integer;
     begin
       if ParentRef='' then Exit(True);
       Wanted:='';
-      if ParentRef<>'none' then
+      if ParentRef<>'-' then
       begin
         Found:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id'') FROM '+CardsTable+
-          ' WHERE '+ParentScope+QuotedStr(ParentRef)+' AND json_extract(_ferretdb_sjson,''$.syncSourceType'')=''asana'''+
+          ' WHERE '+ParentScope+QuotedStr(ParentRef)+' AND json_extract(_ferretdb_sjson,''$.syncSourceType'')='+QuotedStr(Provider)+
           ' AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL AND COALESCE(json_extract(_ferretdb_sjson,''$.archived''),0)=0;');
         if Length(Found)<>1 then Exit(False);
         Wanted:=Found[0][0];
@@ -7664,9 +7682,9 @@ begin
   begin
     if not TickTickId(Number) then Exit(400);
   end
-  else if Provider='asana' then
+  else if MatchStr(Provider,['asana','todoistapi']) then
   begin
-    if not AsanaGid(Number) then Exit(400);
+    if not TaskSourceId(Provider,Number) then Exit(400);
   end
   else
   begin
@@ -7705,18 +7723,18 @@ begin
       if not ValidGitlabEstimate(Db,BoardId,Provider,EstimateSource,EstimateField) then Exit(409);
       Mapping:='["'+StringToJSONString(EstimateField)+'","gitlab:'+EstimateSource+'","'+IfThen(EstimateSource='weight','points','hours')+'"]';
     end;
-    ParentRef:=Form.Values['asanaParent'];
-    if (ParentRef<>'') and ((Provider<>'asana') or not GithubFieldSelected(Source,'subtasks') or
-       (ParentRef=Number) or ((ParentRef<>'none') and not AsanaGid(ParentRef))) then Exit(400);
+    ParentRef:=Form.Values['taskParent'];
+    if (ParentRef<>'') and (not MatchStr(Provider,['asana','todoistapi']) or not GithubFieldSelected(Source,'subtasks') or
+       (ParentRef=Number) or ((ParentRef<>'-') and not TaskSourceId(Provider,ParentRef))) then Exit(400);
     TaskChanged:=False;
-    if MatchStr(Provider,['ticktickapi','asana']) then
+    if MatchStr(Provider,['ticktickapi','asana','todoistapi']) then
     begin
       if GithubFieldSelected(Source,'startDate') then TaskStart:=Form.Values['startDate'];
       if GithubFieldSelected(Source,'dueDate') then TaskDue:=Form.Values['dueDate'];
       if GithubFieldSelected(Source,'dueComplete') then TaskDone:=Form.Values['dueComplete'];
     end;
     SyncDescription:=GithubFieldSelected(Source,'description');
-    People:=GithubFieldSelected(Source,IfThen(Provider='asana','asanaPeople','repositoryPeople')) and (Emails<>'');
+    People:=GithubFieldSelected(Source,SyncPeopleField(Provider)) and (Emails<>'');
     UseSprint:=IsOpen and (Provider='gitlab') and GithubFieldSelected(Source,'sprint') and (IterationId<>'');
     Plan:=not Closed and GithubFieldSelected(Source,'releases') and (MilestoneId<>'');
     if Source.Get('credentialedRepository',False) then
@@ -7821,7 +7839,7 @@ begin
   IssueUrl:=IfThen(Provider='gitlab',Origin+'/'+Project+'/-/issues/','https://github.com/'+Project+'/issues/');
   if MatchStr(Provider,['forgejo','gitea']) then IssueUrl:=Origin+'/'+Project+'/issues/';
   if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
-  if SyncDescription and MatchStr(Provider,['ticktickapi','asana']) then Description:=Body
+  if SyncDescription and MatchStr(Provider,['ticktickapi','asana','todoistapi']) then Description:=Body
   else if SyncDescription then Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number)
   else Description:='';
   if not Db.Exec('BEGIN IMMEDIATE;') then Exit(409);
@@ -7898,7 +7916,7 @@ begin
       Fields:=TJSONObject.Create(['modifiedAt',DateTimeToUnix(Now,False)*1000]);
       try
         for Key in ['syncSourceKey','syncExternalId','syncSourceType','syncLastSource',
-          'syncLabelIds','syncIssueState','repositorySyncedMemberIds','asanaSyncedMemberIds','syncParentId','syncClosedByWeKan','syncArchivedFromSourceAt'] do
+          'syncLabelIds','syncIssueState','repositorySyncedMemberIds','asanaSyncedMemberIds','todoistSyncedMemberIds','syncParentId','syncClosedByWeKan','syncArchivedFromSourceAt'] do
           Fields.Add(Key,TJSONNull.Create);
         Sql:=UpdateDocSql(Db,'cards',Detach,Fields,'{"modifiedAt":"date"}');
         if not Db.Exec(Sql+'COMMIT;') then Exit(500);
@@ -7914,7 +7932,7 @@ begin
         if IssueState<>'' then Fields.Add('syncIssueState',IssueState);
         Fields.Add('syncLastSource',TJSONObject.Create(['title',Trim(Title),'description',Description]));
         Baseline:=Fields.Objects['syncLastSource'];
-        if not MergeAsanaParent(Fields) then Exit(409);
+        if not MergeTaskParent(Fields) then Exit(409);
         if not MergeTaskFields(True) then Exit(400);
         if UseEstimate and not MergeEstimate(Fields,Fields.Objects['syncLastSource'],Fields,True) then Exit(400);
         if Plan then MergeRelease(Fields,Fields.Objects['syncLastSource'],Fields);
@@ -7953,7 +7971,7 @@ begin
           'incomingDescription',Description]);
         Conflicts:=TJSONObject.Create;
         try
-          if not MergeAsanaParent(Doc) then Exit(409);
+          if not MergeTaskParent(Doc) then Exit(409);
           if not MergeTaskFields(False) then Exit(400);
           if UseEstimate and not MergeEstimate(Doc,Baseline,Fields,False) then Exit(409);
           if (Review<>'') and (Review<>Snapshot.AsJSON) then Exit(409);
@@ -12290,7 +12308,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
           IfThen(Get('archiveCards',False),'true','false') + '" data-create="' +
           IfThen(Get('createCards',True),'true','false') + '" data-subtasks="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'subtasks'),'true','false') + '" data-people="' +
-          IfThen(GithubFieldSelected(TJSONObject(Source),IfThen(Get('type','')='asana','asanaPeople','repositoryPeople')),'true','false') + '" data-description="' +
+          IfThen(GithubFieldSelected(TJSONObject(Source),SyncPeopleField(Get('type',''))),'true','false') + '" data-description="' +
           IfThen(GithubFieldSelected(TJSONObject(Source),'description'),'true','false') + '" data-estimate-source="' +
           HtmlAttr(Get('estimateSourceField','')) + '" data-estimate-field="' +
           HtmlAttr(Get('estimateCustomFieldId','')) + '" data-sprint="' +
@@ -18702,7 +18720,37 @@ begin
     if Token='' then Exit;
   finally Credential.Free; end;
   Header:='Authorization: token '+Token;
-  if Kind='asana' then
+  if Kind='todoistapi' then
+  begin
+    if (Filter<>'') or (Length(Issue)>4096) then Exit;
+    Header:='Authorization: Bearer '+Token;
+    I:=Pos('/',Project);
+    Cursor:='';
+    if I>0 then
+    begin
+      Cursor:=Copy(Project,I+1,MaxInt);
+      SetLength(Project,I-1);
+    end;
+    Url:=Origin+'/api/v1/';
+    case Page of
+      1: begin
+           if Issue<>'' then Exit;
+           Url:=Url+'projects/'+Project;
+         end;
+      2: Url:=Url+'sections?limit=200&project_id='+Project;
+      3: begin
+           Url:=Url+'tasks?limit=200&project_id='+Project;
+           if Cursor<>'' then Url:=Url+'&section_id='+Cursor;
+         end;
+      4: begin
+           if not GithubFieldSelected(Src,'todoistPeople') then Exit;
+           Url:=Url+'projects/'+Project+'/collaborators?limit=200';
+         end;
+      else Exit;
+    end;
+    if Issue<>'' then Url:=Url+'&cursor='+HTTPEncode(Issue);
+  end
+  else if Kind='asana' then
   begin
     if Filter<>'' then Exit;
     Cursor:=Issue;
@@ -18756,7 +18804,7 @@ begin
     Url:=Url+'/issues?per_page=100';
   end
   else Url:=Origin+'/api/v1/repos/'+Project+'/issues?state=all&type=issues&limit=100';
-  if (Kind<>'asana') and (Issue<>'') then
+  if not MatchStr(Kind,['asana','todoistapi']) and (Issue<>'') then
   begin
     if not Src.Get('syncComments',False) or (Length(Issue)>16) or (Issue[1]='0') then Exit;
     for I:=1 to Length(Issue) do if not (Issue[I] in ['0'..'9']) then Exit;
@@ -18765,15 +18813,15 @@ begin
       '/issues/'+Issue+'/notes?sort=asc&per_page=100'
     else Url:=Origin+'/api/v1/repos/'+Project+'/issues/'+Issue+'/comments?limit=100';
   end;
-  if not MatchStr(Kind,['asana','ticktickapi']) then Url:=Url+'&page='+IntToStr(Page);
+  if not MatchStr(Kind,['asana','ticktickapi','todoistapi']) then Url:=Url+'&page='+IntToStr(Page);
   if not RepositoryGet(Url,Header,Body) then Exit;
   if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
     not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
   try Rows:=GetJSON(Body); except Exit; end;
   try
-    if Kind='asana' then
+    if MatchStr(Kind,['asana','todoistapi']) then
     begin
-      if not (Rows is TJSONObject) or (Rows.FindPath('data')=nil) or
+      if not (Rows is TJSONObject) or ((Kind='asana') and (Rows.FindPath('data')=nil)) or
         (SharedDocument(Db,'listSyncCredentials',Revision)<>Raw) then Exit;
       Answer:='{"result":'+Rows.AsJSON+'}';
       Exit(True);
@@ -18846,11 +18894,12 @@ begin
             case Item.Items[J].AsString of
               'title': HasTitle:=True;
               'description': HasDescription:=True;
-              'startDate','dueDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana']) then Exit;
+              'startDate','dueDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi']) then Exit;
               'dueComplete': if Config.Get('type','')<>'ticktickapi' then Exit;
-              'subtasks': if Config.Get('type','')<>'asana' then Exit;
+              'subtasks': if not MatchStr(Config.Get('type',''),['asana','todoistapi']) then Exit;
               'asanaPeople': if Config.Get('type','')='asana' then People:=True else Exit;
-              'repositoryPeople': if Config.Get('type','')='asana' then Exit else People:=True;
+              'todoistPeople': if Config.Get('type','')='todoistapi' then People:=True else Exit;
+              'repositoryPeople': if MatchStr(Config.Get('type',''),['asana','todoistapi']) then Exit else People:=True;
               'estimate': Estimate:=True;
               'sprint': Sprint:=True;
               'releases': Releases:=True;
