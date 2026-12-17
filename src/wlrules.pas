@@ -3598,6 +3598,10 @@ begin
   Result := False;
   if AllowAbsent and ((Content = nil) or (Content is TJSONNull)) then
     case Field of
+      'dueComplete', 'isOvertime', 'showListOnMinicard':
+        begin Literal := '0'; Exit(True); end;
+      'recurrenceInterval':
+        begin Literal := Q('none'); Exit(True); end;
       'receivedAt', 'startAt', 'dueAt', 'endAt', 'spentTime':
         begin Literal := 'NULL'; Exit(True); end;
     end;
