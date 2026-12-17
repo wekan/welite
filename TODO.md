@@ -237,7 +237,7 @@ so a WeKan link opens the same page in WeLite.
   separate search budget for global alternatives.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
-  Extend large finite repeats to cases where possible splits keep changing past the matcher work limit.
+  Extend large finite repeats beyond the work limit for binding upper counts, large minimums and optional final terms.
   Cover deeper capture layouts and nested alternation beyond the optional
   literal and character class branches covered in CHANGES.md;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
