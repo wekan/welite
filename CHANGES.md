@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Selecting People adds a wekanAssignees array to Kanri cards and Nullboard notes. Import maps distinct names to existing users, inactive placeholders or the importer. Kanri backups support mapping across combined or split projects. [Change](https://github.com/wekan/welite/commit/7bfd2cdc82a22480f6e54ebabf7f352947e05c13). [UI tests](https://github.com/wekan/weddy/commit/46fdd24985a24f1b96ceab6b040a1b3c6440c06e).
+
 - OPML and Leo exports include distinct members and assignees only when People is selected. Card nodes use the WeKan XML attributes _wekanAssignee, _wekanAssignee2 and so on. Import maps these names to existing accounts, inactive placeholders or the importer. Leo clones inherit the original assignment. [Change](https://github.com/wekan/welite/commit/8ac739268cf5fedd50b436e7b2d6767a2e00cad6). [UI tests](https://github.com/wekan/weddy/commit/60222244a227723040c7f516577630576aa436fb).
 
 - Org mode imports read ASSIGNEE and ASSIGNEE+ in card property drawers. Map names to existing users, keep inactive placeholders or assign all named tasks to yourself. Selecting People exports distinct members and assignees as these properties. Custom fields with those names receive a CUSTOM_ prefix. [Change](https://github.com/wekan/welite/commit/0b8cc6ffe2aa7f50cc0a71f1a320b0f389501de7). [UI tests](https://github.com/wekan/weddy/commit/9af870b892a209d328e659394b16d2980d999af2).
