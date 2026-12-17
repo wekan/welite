@@ -3607,8 +3607,8 @@ var
               RepeatMax:=Min(RepeatMax,(LastPosition-1) div MinWidth)
             else if OptionalMinWidth>0 then
             begin
-              // An anchored first group has one start, so finite repeats
-              // can also reconstruct their path with a slot budget.
+              // For a leading group we can select leftmost matches
+              // directly after computing the minimum slot counts.
               if (Depth=0) and (CaptureIndex<0) and Atom.Lazy and
                  (GroupWidth=2) and Atoms[GroupStart].Lazy and
                  (Atoms[GroupStart+1].Kind='E') and
@@ -3620,7 +3620,7 @@ var
                  ((FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) or
                   DistinctBranches(Atoms[GroupStart+1].Alternatives) or
                   (((RepeatMax>=(LastPosition-1) div OptionalMinWidth) or
-                    ((GroupStart=0) and StartAnchor and not MultilineMode)) and
+                    (GroupStart=0)) and
                    FixedAlternatives(Atoms[GroupStart+1].Alternatives))) then
               begin
                 Atom:=Atoms[GroupStart+1];
@@ -3907,7 +3907,7 @@ var
         SetLength(SelectedBranches[AtomIndex],LastPosition+1);
         BranchMatches:=nil;
         if ((Atom.Maximum>=(LastPosition-1) div Atom.Minimum) or
-            ((AtomIndex=0) and StartAnchor and not MultilineMode)) and
+            (AtomIndex=0)) and
            (FixedBranchWidth(Atom.Alternatives)=0) and FixedAlternatives(Atom.Alternatives) then
         begin
           SetLength(SingleBranch,1);
@@ -3923,7 +3923,7 @@ var
         // Width alone cannot recover either for mixed-length branches.
         SetLength(FinalStarts[AtomIndex],LastPosition+1);
         if (BranchMatches<>nil) and (Atom.Maximum<MaxInt) and
-           (AtomIndex=0) and StartAnchor and not MultilineMode then
+           (AtomIndex=0) then
         begin
           // Required lazy slots skip first. The remaining consuming
           // slots must suffice for at least one path to the suffix.
@@ -3939,10 +3939,20 @@ var
             end;
           end;
           FillChar(Ends[0],Length(Ends)*SizeOf(SizeInt),0);
-          if Repeats[1]<=Atom.Maximum then
+          // Only reconstruct disjoint matches. Replaying a long run
+          // from every possible start would make global searches quadratic.
+          Index:=1;
+          while Index<=LastPosition do
           begin
-            Slots:=Max(Repeats[1],Atom.Maximum-Atom.RequiredSlots);
-            Finish:=1;
+            if (Offsets[Index]<SearchByte) or (Repeats[Index]>Atom.Maximum) or
+               (StartAnchor and (Index<>1) and not
+                (MultilineMode and not AbsoluteStart and AfterNewline(Index))) then
+            begin
+              Inc(Index);
+              Continue;
+            end;
+            Slots:=Max(Repeats[Index],Atom.Maximum-Atom.RequiredSlots);
+            Finish:=Index;
             while FollowingEnds[Finish]=0 do
             begin
               NextPosition:=0;
@@ -3957,12 +3967,16 @@ var
                 NextPosition:=0;
               end;
               if NextPosition=0 then Exit;
-              FinalStarts[AtomIndex][1]:=Finish;
+              FinalStarts[AtomIndex][Index]:=Finish;
               Finish:=NextPosition;
               Dec(Slots);
             end;
-            Choices[AtomIndex][1]:=Finish;
-            Ends[1]:=FollowingEnds[Finish];
+            Choices[AtomIndex][Index]:=Finish;
+            Ends[Index]:=FollowingEnds[Finish];
+            if not Global then Break;
+            if Ends[Index]>Index then Index:=Ends[Index]
+            else if NewlineWidth(Index)=2 then Inc(Index,2)
+            else Inc(Index);
           end;
         end
         else for Index:=LastPosition downto 1 do
