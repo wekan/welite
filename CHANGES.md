@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Verified that History undo and redo preserve newer edits to card labels, members and assignees and can be retried after a conflict. [UI tests](https://github.com/wekan/weddy/commit/4d3b8c54f048990d17000a7eb80430b9edc74432).
+
 - Verified that History undo and redo preserve newer edits to card dates, spent time, overtime, due completion and the minicard list-title preference and can be retried after a conflict. [UI tests](https://github.com/wekan/weddy/commit/1769fe4aaf534046edfe13dd97724a2be5d20691).
 
 - Card History renders String Template inputs using the current format and separator. Title placeholders stay literal because the original card, board, list and swimlane titles are unavailable. If two versions render identically, History shows the original inputs. [Change](https://github.com/wekan/welite/commit/14fda7ea3720ed3033586cb921df3232dd9fb614). [UI tests](https://github.com/wekan/weddy/commit/1d19178eca0134de36de04041dcc0890fbbeff62).
