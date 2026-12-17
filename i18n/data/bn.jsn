@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__-এ আপনার অর্ডার __number__",
   "shop-confirmation-email": "ক্রেতাকে ইমেইলে অর্ডারের নিশ্চিতকরণ পাঠান",
   "billing-method-swish": "Swish (সুইডেন)",
-  "billing-field-payee": "Swish নম্বর"
+  "billing-field-payee": "Swish নম্বর",
+  "billing-method-upi": "ইউপিআই",
+  "billing-field-vpa": "UPI ঠিকানা"
 }

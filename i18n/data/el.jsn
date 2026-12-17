@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Η παραγγελία σας __number__ στο __shop__",
   "shop-confirmation-email": "Αποστολή επιβεβαίωσης παραγγελίας στον αγοραστή μέσω ηλεκτρονικού ταχυδρομείου",
   "billing-method-swish": "Πληρωμή με Swish",
-  "billing-field-payee": "Αριθμός Swish"
+  "billing-field-payee": "Αριθμός Swish",
+  "billing-method-upi": "Πληρωμή με UPI",
+  "billing-field-vpa": "Διεύθυνση UPI"
 }

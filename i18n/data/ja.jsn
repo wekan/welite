@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ でのご注文 __number__",
   "shop-confirmation-email": "購入者に注文確認メールを送信する",
   "billing-method-swish": "Swish 決済",
-  "billing-field-payee": "Swish 番号"
+  "billing-field-payee": "Swish 番号",
+  "billing-method-upi": "UPI 決済",
+  "billing-field-vpa": "UPI アドレス"
 }

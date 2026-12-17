@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Pöntun þín __number__ hjá __shop__",
   "shop-confirmation-email": "Senda kaupanda pöntunarstaðfestingu í tölvupósti",
   "billing-method-swish": "Swish-greiðsla",
-  "billing-field-payee": "Swish-númer"
+  "billing-field-payee": "Swish-númer",
+  "billing-method-upi": "UPI-greiðsla",
+  "billing-field-vpa": "UPI-heimilisfang"
 }

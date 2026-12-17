@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ पर रउआ ऑर्डर __number__",
   "shop-confirmation-email": "खरीदार के ईमेल से ऑर्डर के पुष्टि भेजीं",
   "billing-method-swish": "Swish (स्वीडन)",
-  "billing-field-payee": "Swish नंबर"
+  "billing-field-payee": "Swish नंबर",
+  "billing-method-upi": "यूपीआई",
+  "billing-field-vpa": "UPI पता"
 }

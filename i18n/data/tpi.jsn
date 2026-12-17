@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Oda bilong yu __number__ long __shop__",
   "shop-confirmation-email": "Salim tok orait bilong oda long man i baim long imel",
   "billing-method-swish": "Pei long Swish",
-  "billing-field-payee": "Namba bilong Swish"
+  "billing-field-payee": "Namba bilong Swish",
+  "billing-method-upi": "Pei long UPI",
+  "billing-field-vpa": "Adres bilong UPI"
 }

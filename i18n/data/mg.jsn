@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Ny kaomandinao __number__ ao amin'ny __shop__",
   "shop-confirmation-email": "Alefaso amin'ny mailaka ho an'ny mpividy ny fanamafisana ny kaomandy",
   "billing-method-swish": "Swish (fandoavana soedoà)",
-  "billing-field-payee": "Laharana Swish"
+  "billing-field-payee": "Laharana Swish",
+  "billing-method-upi": "UPI (fandoavana indiana)",
+  "billing-field-vpa": "Adiresy UPI"
 }

@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Nomu ivakarau __number__ mai __shop__",
   "shop-confirmation-email": "Vakauta vua na dauvoli na vakadeitaki ni ivakarau ena imeli",
   "billing-method-swish": "Saumi ena Swish",
-  "billing-field-payee": "Naba ni Swish"
+  "billing-field-payee": "Naba ni Swish",
+  "billing-method-upi": "Saumi ena UPI",
+  "billing-field-vpa": "Tikotiko ni UPI"
 }

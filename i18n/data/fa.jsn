@@ -3414,5 +3414,7 @@
   "shop-email-subject": "سفارش __number__ شما در __shop__",
   "shop-confirmation-email": "ارسال تأییدیهٔ سفارش برای خریدار از طریق پست الکترونیک",
   "billing-method-swish": "پرداخت با Swish",
-  "billing-field-payee": "شماره Swish"
+  "billing-field-payee": "شماره Swish",
+  "billing-method-upi": "پرداخت با UPI",
+  "billing-field-vpa": "نشانی UPI"
 }

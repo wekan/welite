@@ -3414,5 +3414,7 @@
   "shop-email-subject": "ההזמנה שלך __number__ ב־__shop__",
   "shop-confirmation-email": "שליחת אישור הזמנה לקונה בדוא״ל",
   "billing-method-swish": "תשלום Swish",
-  "billing-field-payee": "מספר Swish"
+  "billing-field-payee": "מספר Swish",
+  "billing-method-upi": "תשלום UPI",
+  "billing-field-vpa": "כתובת UPI"
 }

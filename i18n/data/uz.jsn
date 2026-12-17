@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ dagi __number__ raqamli buyurtmangiz",
   "shop-confirmation-email": "Xaridorga buyurtma tasdigʻini elektron pochta orqali yuborish",
   "billing-method-swish": "Swish bilan toʻlov",
-  "billing-field-payee": "Swish raqami"
+  "billing-field-payee": "Swish raqami",
+  "billing-method-upi": "UPI bilan toʻlov",
+  "billing-field-vpa": "UPI manzili"
 }

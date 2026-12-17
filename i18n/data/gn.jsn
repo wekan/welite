@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Nde jejerure __number__ __shop__-pe",
   "shop-confirmation-email": "Emondo pe ojoguávape jejerure ñemoneĩ ñanduti veve rupive",
   "billing-method-swish": "Jehepyme'ẽ Swish-pe",
-  "billing-field-payee": "Swish papapy"
+  "billing-field-payee": "Swish papapy",
+  "billing-method-upi": "Jehepyme'ẽ UPI-pe",
+  "billing-field-vpa": "UPI rendaguapy"
 }

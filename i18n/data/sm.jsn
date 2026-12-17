@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Lau oka __number__ i __shop__",
   "shop-confirmation-email": "Auina i le tagata faatau se faamaoniga o le oka i le imeli",
   "billing-method-swish": "Totogi Swish",
-  "billing-field-payee": "Numera Swish"
+  "billing-field-payee": "Numera Swish",
+  "billing-method-upi": "Totogi UPI",
+  "billing-field-vpa": "Tuatusi UPI"
 }

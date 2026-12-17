@@ -3414,5 +3414,7 @@
   "shop-email-subject": "თქვენი შეკვეთა __number__ — __shop__",
   "shop-confirmation-email": "მყიდველისთვის შეკვეთის დადასტურების გაგზავნა ელ.ფოსტით",
   "billing-method-swish": "Swish გადახდა",
-  "billing-field-payee": "Swish ნომერი"
+  "billing-field-payee": "Swish ნომერი",
+  "billing-method-upi": "UPI გადახდა",
+  "billing-field-vpa": "UPI მისამართი"
 }

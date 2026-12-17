@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Je bestelling __number__ bij __shop__",
   "shop-confirmation-email": "Stuur de koper een orderbevestiging per e-mail",
   "billing-method-swish": "Swish (Zweedse betaling)",
-  "billing-field-payee": "Swish-nummer"
+  "billing-field-payee": "Swish-nummer",
+  "billing-method-upi": "UPI (Indiase betaling)",
+  "billing-field-vpa": "UPI-adres"
 }

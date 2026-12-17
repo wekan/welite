@@ -3414,5 +3414,7 @@
   "shop-email-subject": "S'òrdine tuo __number__ in __shop__",
   "shop-confirmation-email": "Imbia a su comporadore una cunfirma de s'òrdine pro posta eletrònica",
   "billing-method-swish": "Pagamentu Swish",
-  "billing-field-payee": "Nùmeru Swish"
+  "billing-field-payee": "Nùmeru Swish",
+  "billing-method-upi": "Pagamentu UPI",
+  "billing-field-vpa": "Indiritzu UPI"
 }

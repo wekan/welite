@@ -3414,5 +3414,7 @@
   "shop-email-subject": "I ka kòmandi __number__ __shop__ la",
   "shop-confirmation-email": "Kòmandi dafalen ci sanni kɛla ma imɛli fɛ",
   "billing-method-swish": "Swish (Suwedi)",
-  "billing-field-payee": "Swish nimɔrɔ"
+  "billing-field-payee": "Swish nimɔrɔ",
+  "billing-method-upi": "UPI (Ɛndu)",
+  "billing-field-vpa": "UPI sigiyɔrɔ"
 }

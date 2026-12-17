@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Seu pedido __number__ na __shop__",
   "shop-confirmation-email": "Enviar ao comprador uma confirmação do pedido por e-mail",
   "billing-method-swish": "Pagamento Swish",
-  "billing-field-payee": "Número Swish"
+  "billing-field-payee": "Número Swish",
+  "billing-method-upi": "Pagamento UPI",
+  "billing-field-vpa": "Endereço UPI"
 }

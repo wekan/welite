@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ 주문 __number__",
   "shop-confirmation-email": "구매자에게 주문 확인 이메일 보내기",
   "billing-method-swish": "Swish 결제",
-  "billing-field-payee": "Swish 번호"
+  "billing-field-payee": "Swish 번호",
+  "billing-method-upi": "UPI 결제",
+  "billing-field-vpa": "UPI 주소"
 }

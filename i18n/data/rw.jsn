@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Komande yanyu __number__ kuri __shop__",
   "shop-confirmation-email": "Oherereza umuguzi kwemeza komande kuri imeyili",
   "billing-method-swish": "Kwishyura na Swish",
-  "billing-field-payee": "Nomero ya Swish"
+  "billing-field-payee": "Nomero ya Swish",
+  "billing-method-upi": "Kwishyura na UPI",
+  "billing-field-vpa": "Aderese ya UPI"
 }

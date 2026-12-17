@@ -3414,5 +3414,7 @@
   "shop-email-subject": "An imo order __number__ ha __shop__",
   "shop-confirmation-email": "Padad-an an parapalit hin kumpirmasyon han order pinaagi han e-mail",
   "billing-method-swish": "Pagbayad ha Swish",
-  "billing-field-payee": "Numero han Swish"
+  "billing-field-payee": "Numero han Swish",
+  "billing-method-upi": "Pagbayad ha UPI",
+  "billing-field-vpa": "Adres han UPI"
 }

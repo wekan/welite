@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Odarka __number__ a __shop__",
   "shop-confirmation-email": "Aika wa mai saye tabbacin oda ta imel",
   "billing-method-swish": "Biya da Swish",
-  "billing-field-payee": "Lambar Swish"
+  "billing-field-payee": "Lambar Swish",
+  "billing-method-upi": "Biya da UPI",
+  "billing-field-vpa": "Adireshin UPI"
 }

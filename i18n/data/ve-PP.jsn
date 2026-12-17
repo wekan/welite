@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Teiden zakaz __number__: __shop__",
   "shop-confirmation-email": "Oigeta ostajale zakazan vahvištuz email-počtal",
   "billing-method-swish": "Maks Swishal",
-  "billing-field-payee": "Swish-nomer"
+  "billing-field-payee": "Swish-nomer",
+  "billing-method-upi": "Maks UPI:l",
+  "billing-field-vpa": "UPI-adres"
 }

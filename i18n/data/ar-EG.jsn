@@ -3414,5 +3414,7 @@
   "shop-email-subject": "طلبك __number__ لدى __shop__",
   "shop-confirmation-email": "إرسال تأكيد الطلب إلى المشتري عبر البريد الإلكتروني",
   "billing-method-swish": "Swish (السويد)",
-  "billing-field-payee": "رقم Swish"
+  "billing-field-payee": "رقم Swish",
+  "billing-method-upi": "UPI (الهند)",
+  "billing-field-vpa": "عنوان UPI"
 }

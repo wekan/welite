@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Jūsu pasūtījums __number__ veikalā __shop__",
   "shop-confirmation-email": "Nosūtīt pircējam pasūtījuma apstiprinājumu pa e-pastu",
   "billing-method-swish": "Swish (Zviedrijas maksājums)",
-  "billing-field-payee": "Swish numurs"
+  "billing-field-payee": "Swish numurs",
+  "billing-method-upi": "UPI (Indijas maksājums)",
+  "billing-field-vpa": "UPI adrese"
 }

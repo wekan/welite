@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Motlaihtlaniliz __number__ ipan __shop__",
   "shop-confirmation-email": "Xiquihuali in tlacohqui ce tlanahuatilli ica tlahcuilolli in omacic motlaihtlaniliz",
   "billing-method-swish": "Swish (tlaxtlahuilli Suecia)",
-  "billing-field-payee": "Tlapohualli Swish"
+  "billing-field-payee": "Tlapohualli Swish",
+  "billing-method-upi": "UPI (tlaxtlahuilli India)",
+  "billing-field-vpa": "Ohtli UPI"
 }

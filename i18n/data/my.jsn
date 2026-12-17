@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ ရှိ သင့်မှာယူမှု __number__",
   "shop-confirmation-email": "ဝယ်သူထံ မှာယူမှုအတည်ပြုချက်ကို အီးမေးလ်ဖြင့် ပို့ရန်",
   "billing-method-swish": "Swish (ဆွီဒင်ငွေပေးချေမှု)",
-  "billing-field-payee": "Swish နံပါတ်"
+  "billing-field-payee": "Swish နံပါတ်",
+  "billing-method-upi": "UPI (အိန္ဒိယငွေပေးချေမှု)",
+  "billing-field-vpa": "UPI လိပ်စာ"
 }

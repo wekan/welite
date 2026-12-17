@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Iodolo yakho __number__ kwi-__shop__",
   "shop-confirmation-email": "Thumela umthengi isiqinisekiso seodolo nge-imeyile",
   "billing-method-swish": "Hlawula nge-Swish",
-  "billing-field-payee": "Inombolo ye-Swish"
+  "billing-field-payee": "Inombolo ye-Swish",
+  "billing-method-upi": "Hlawula nge-UPI",
+  "billing-field-vpa": "Idilesi ye-UPI"
 }

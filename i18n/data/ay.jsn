@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Mayiwimax __number__ __shop__ ukana",
   "shop-confirmation-email": "Alirirux mayiwit chiqanchañ aruskipäwi tuqi apayaña",
   "billing-method-swish": "Swish (Suecia)",
-  "billing-field-payee": "Swish jakhu"
+  "billing-field-payee": "Swish jakhu",
+  "billing-method-upi": "UPI (India)",
+  "billing-field-vpa": "UPI utjawi"
 }

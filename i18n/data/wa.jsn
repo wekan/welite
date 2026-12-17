@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Vosse comande __number__ amon __shop__",
   "shop-confirmation-email": "Evoyî a l' atchteu ene confirmåcion del comande pa e-mail",
   "billing-method-swish": "Payî avou Swish",
-  "billing-field-payee": "Limero Swish"
+  "billing-field-payee": "Limero Swish",
+  "billing-method-upi": "Payî avou UPI",
+  "billing-field-vpa": "Adresse UPI"
 }

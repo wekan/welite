@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Dha arghadow __number__ orth __shop__",
   "shop-confirmation-email": "Danvon dhe'n prenyer kadarnheans an arghadow dre ebost",
   "billing-method-swish": "Tyli Swish",
-  "billing-field-payee": "Niver Swish"
+  "billing-field-payee": "Niver Swish",
+  "billing-method-upi": "Tyli UPI",
+  "billing-field-vpa": "Trigva UPI"
 }

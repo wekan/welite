@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__: Таанай __number__ захяалга",
   "shop-confirmation-email": "Худалдан абагшада захяалгын баталгаа сахим захидалаар эльгээхэ",
   "billing-method-swish": "Swish (Швеци)",
-  "billing-field-payee": "Swish дугаар"
+  "billing-field-payee": "Swish дугаар",
+  "billing-method-upi": "UPI (Энэдхэг)",
+  "billing-field-vpa": "UPI хаяг"
 }

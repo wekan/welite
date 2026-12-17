@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Oda ya gago __number__ go __shop__",
   "shop-confirmation-email": "Romela moreki netefatšo ya oda ka imeile",
   "billing-method-swish": "Swish (tefo ya Sweden)",
-  "billing-field-payee": "Nomoro ya Swish"
+  "billing-field-payee": "Nomoro ya Swish",
+  "billing-method-upi": "UPI (tefo ya India)",
+  "billing-field-vpa": "Aterese ya UPI"
 }

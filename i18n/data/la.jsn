@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Ordinatio tua __number__ apud __shop__",
   "shop-confirmation-email": "Emptori confirmationem ordinationis litteris electronicis mitte",
   "billing-method-swish": "Swish (solutio Suecica)",
-  "billing-field-payee": "Numerus Swish"
+  "billing-field-payee": "Numerus Swish",
+  "billing-method-upi": "UPI (solutio Indica)",
+  "billing-field-vpa": "Inscriptio UPI"
 }

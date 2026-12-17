@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Odha yako __number__ ku__shop__",
   "shop-confirmation-email": "Tumira mutengi chisimbiso cheodha netsamba yemagetsi",
   "billing-method-swish": "Kubhadhara neSwish",
-  "billing-field-payee": "Nhamba yeSwish"
+  "billing-field-payee": "Nhamba yeSwish",
+  "billing-method-upi": "Kubhadhara neUPI",
+  "billing-field-vpa": "Kero yeUPI"
 }

@@ -3414,5 +3414,7 @@
   "shop-email-subject": "ትዕዛዝዎ __number__ በ __shop__",
   "shop-confirmation-email": "ለገዢው የትዕዛዝ ማረጋገጫ በኢሜይል ላክ",
   "billing-method-swish": "Swish (ስዊድን)",
-  "billing-field-payee": "የSwish ቁጥር"
+  "billing-field-payee": "የSwish ቁጥር",
+  "billing-method-upi": "UPI (ህንድ)",
+  "billing-field-vpa": "የUPI አድራሻ"
 }

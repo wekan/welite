@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ येथील तुमची ऑर्डर __number__",
   "shop-confirmation-email": "खरेदीदाराला ईमेलद्वारे ऑर्डरची पुष्टी पाठवा",
   "billing-method-swish": "स्विश",
-  "billing-field-payee": "Swish क्रमांक"
+  "billing-field-payee": "Swish क्रमांक",
+  "billing-method-upi": "यूपीआय",
+  "billing-field-vpa": "UPI पत्ता"
 }

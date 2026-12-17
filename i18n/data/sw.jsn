@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Agizo lako __number__ katika __shop__",
   "shop-confirmation-email": "Mtumie mnunuzi uthibitisho wa agizo kwa barua pepe",
   "billing-method-swish": "Malipo ya Swish",
-  "billing-field-payee": "Nambari ya Swish"
+  "billing-field-payee": "Nambari ya Swish",
+  "billing-method-upi": "Malipo ya UPI",
+  "billing-field-vpa": "Anwani ya UPI"
 }

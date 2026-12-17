@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Oda blong yu __number__ long __shop__",
   "shop-confirmation-email": "Sendem konfemesen blong oda i go long man we i pem, long imel",
   "billing-method-swish": "Swish (Swiden)",
-  "billing-field-payee": "Swish namba"
+  "billing-field-payee": "Swish namba",
+  "billing-method-upi": "UPI (India)",
+  "billing-field-vpa": "UPI adres"
 }

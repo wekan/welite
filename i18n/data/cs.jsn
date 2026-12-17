@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Vaše objednávka __number__ v obchodě __shop__",
   "shop-confirmation-email": "Odeslat kupujícímu potvrzení objednávky e-mailem",
   "billing-method-swish": "Platba Swish",
-  "billing-field-payee": "Číslo Swish"
+  "billing-field-payee": "Číslo Swish",
+  "billing-method-upi": "Platba UPI",
+  "billing-field-vpa": "Adresa UPI"
 }

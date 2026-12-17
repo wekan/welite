@@ -3414,5 +3414,7 @@
   "shop-email-subject": "您在 __shop__ 的订单 __number__",
   "shop-confirmation-email": "通过电子邮件向买家发送订单确认",
   "billing-method-swish": "Swish 支付",
-  "billing-field-payee": "Swish 号码"
+  "billing-field-payee": "Swish 号码",
+  "billing-method-upi": "UPI 支付",
+  "billing-field-vpa": "UPI 地址"
 }

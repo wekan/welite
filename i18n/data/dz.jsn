@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ ནང་ཁྱོད་ཀྱི་ཉོ་ཞུ་ __number__",
   "shop-confirmation-email": "ཉོ་མི་ལུ་གློག་འཕྲིན་བརྒྱུད་དེ་ཉོ་ཞུ་ངེས་གཏན་གཏང་།",
   "billing-method-swish": "Swish དངུལ་སྤྲོད།",
-  "billing-field-payee": "Swish ཨང་།"
+  "billing-field-payee": "Swish ཨང་།",
+  "billing-method-upi": "UPI དངུལ་སྤྲོད།",
+  "billing-field-vpa": "UPI ཁ་བྱང་།"
 }

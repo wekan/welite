@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Jo bestelling __number__ by __shop__",
   "shop-confirmation-email": "Stjoer de keaper in befêstiging fan de bestelling per e-mail",
   "billing-method-swish": "Swish-betelling",
-  "billing-field-payee": "Swish-nûmer"
+  "billing-field-payee": "Swish-nûmer",
+  "billing-method-upi": "UPI-betelling",
+  "billing-field-vpa": "UPI-adres"
 }

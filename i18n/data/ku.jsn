@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Siparîşa te __number__ li __shop__",
   "shop-confirmation-email": "Piştrastkirina siparîşê bi e-nameyê ji kiriyar re bişîne",
   "billing-method-swish": "Dayîna Swish",
-  "billing-field-payee": "Hejmara Swish"
+  "billing-field-payee": "Hejmara Swish",
+  "billing-method-upi": "Dayîna UPI",
+  "billing-field-vpa": "Navnîşana UPI"
 }

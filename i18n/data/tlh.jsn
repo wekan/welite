@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ Daq ra'lIj __number__",
   "shop-confirmation-email": "je'wI'vaD ra' 'ol jabbI'ID yIngeH",
   "billing-method-swish": "Swish DIl",
-  "billing-field-payee": "Swish mI'"
+  "billing-field-payee": "Swish mI'",
+  "billing-method-upi": "UPI DIl",
+  "billing-field-vpa": "UPI Daq"
 }

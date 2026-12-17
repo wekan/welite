@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Ajaja kee __number__ __shop__ irratti",
   "shop-confirmation-email": "Bitataaf mirkaneessa ajajaa imeeliidhaan ergi",
   "billing-method-swish": "Swish (kaffaltii Swiidin)",
-  "billing-field-payee": "Lakkoofsa Swish"
+  "billing-field-payee": "Lakkoofsa Swish",
+  "billing-method-upi": "UPI (kaffaltii Hindii)",
+  "billing-field-vpa": "Teessoo UPI"
 }

@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Kòmand ou __number__ nan __shop__",
   "shop-confirmation-email": "Voye achtè a yon konfimasyon kòmand pa imèl",
   "billing-method-swish": "Peman Swish",
-  "billing-field-payee": "Nimewo Swish"
+  "billing-field-payee": "Nimewo Swish",
+  "billing-method-upi": "Peman UPI",
+  "billing-field-vpa": "Adrès UPI"
 }

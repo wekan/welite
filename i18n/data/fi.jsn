@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Tilauksesi __number__ – __shop__",
   "shop-confirmation-email": "Lähetä ostajalle tilausvahvistus sähköpostilla",
   "billing-method-swish": "Swish-maksu",
-  "billing-field-payee": "Swish-numero"
+  "billing-field-payee": "Swish-numero",
+  "billing-method-upi": "UPI-maksu",
+  "billing-field-vpa": "UPI-osoite"
 }

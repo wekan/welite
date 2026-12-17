@@ -3437,5 +3437,7 @@
   "shop-email-subject": "Odara ya hao __number__ ho __shop__",
   "shop-confirmation-email": "Romela moreki netefatso ya odara ka imeile",
   "billing-method-swish": "Tefo ka Swish",
-  "billing-field-payee": "Nomoro ya Swish"
+  "billing-field-payee": "Nomoro ya Swish",
+  "billing-method-upi": "Tefo ka UPI",
+  "billing-field-vpa": "Aterese ya UPI"
 }

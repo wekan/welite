@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Tō ota __number__ i __shop__",
   "shop-confirmation-email": "Tukuna he whakaū ota ki te kaihoko mā te īmēra",
   "billing-method-swish": "Swish (utu o Huitene)",
-  "billing-field-payee": "Tau Swish"
+  "billing-field-payee": "Tau Swish",
+  "billing-method-upi": "UPI (utu o Īnia)",
+  "billing-field-vpa": "Wāhitau UPI"
 }

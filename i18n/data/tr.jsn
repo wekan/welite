@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ - __number__ numaralı siparişiniz",
   "shop-confirmation-email": "Alıcıya e-posta ile sipariş onayı gönder",
   "billing-method-swish": "Swish ile ödeme",
-  "billing-field-payee": "Swish numarası"
+  "billing-field-payee": "Swish numarası",
+  "billing-method-upi": "UPI ile ödeme",
+  "billing-field-vpa": "UPI adresi"
 }

@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__: __number__ nömrəli sifarişiniz",
   "shop-confirmation-email": "Alıcıya sifariş təsdiqini e-poçtla göndər",
   "billing-method-swish": "Swish (İsveç)",
-  "billing-field-payee": "Swish nömrəsi"
+  "billing-field-payee": "Swish nömrəsi",
+  "billing-method-upi": "UPI (Hindistan)",
+  "billing-field-vpa": "UPI ünvanı"
 }

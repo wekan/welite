@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Фармоиши шумо __number__ дар __shop__",
   "shop-confirmation-email": "Ба харидор тасдиқи фармоишро тавассути почтаи электронӣ фиристед",
   "billing-method-swish": "Пардохт бо Swish",
-  "billing-field-payee": "Рақами Swish"
+  "billing-field-payee": "Рақами Swish",
+  "billing-method-upi": "Пардохт бо UPI",
+  "billing-field-vpa": "Суроғаи UPI"
 }

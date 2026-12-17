@@ -3414,5 +3414,7 @@
   "shop-email-subject": "D'ordú __number__ ag __shop__",
   "shop-confirmation-email": "Seol deimhniú ordaithe chuig an gceannaitheoir trí ríomhphost",
   "billing-method-swish": "Íocaíocht Swish",
-  "billing-field-payee": "Uimhir Swish"
+  "billing-field-payee": "Uimhir Swish",
+  "billing-method-upi": "Íocaíocht UPI",
+  "billing-field-vpa": "Seoladh UPI"
 }

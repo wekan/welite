@@ -3437,5 +3437,7 @@
   "shop-email-subject": "Kou kauoha __number__ ma __shop__",
   "shop-confirmation-email": "E hoʻouna i ka hōʻoia kauoha i ka mea kūʻai ma ka leka uila",
   "billing-method-swish": "Uku Swish",
-  "billing-field-payee": "Helu Swish"
+  "billing-field-payee": "Helu Swish",
+  "billing-method-upi": "Uku UPI",
+  "billing-field-vpa": "Wahi UPI"
 }

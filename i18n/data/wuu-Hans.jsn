@@ -3414,5 +3414,7 @@
   "shop-email-subject": "侬辣 __shop__ 个订单 __number__",
   "shop-confirmation-email": "用电子邮件拨买家发订单确认",
   "billing-method-swish": "Swish 支付",
-  "billing-field-payee": "Swish 号码"
+  "billing-field-payee": "Swish 号码",
+  "billing-method-upi": "UPI 支付",
+  "billing-field-vpa": "UPI 地址"
 }

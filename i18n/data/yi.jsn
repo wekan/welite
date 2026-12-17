@@ -3414,5 +3414,7 @@
   "shop-email-subject": "דײַן באַשטעלונג __number__ בײַ __shop__",
   "shop-confirmation-email": "שיקן דעם קויפֿער אַ באַשטעטיקונג פֿון דער באַשטעלונג דורך בליצפּאָסט",
   "billing-method-swish": "באַצאָלן מיט Swish",
-  "billing-field-payee": "Swish־נומער"
+  "billing-field-payee": "Swish־נומער",
+  "billing-method-upi": "באַצאָלן מיט UPI",
+  "billing-field-vpa": "UPI־אַדרעס"
 }

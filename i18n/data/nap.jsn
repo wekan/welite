@@ -3414,5 +3414,7 @@
   "shop-email-subject": "L'ordene tuojo __number__ addò __shop__",
   "shop-confirmation-email": "Manna a chi accatta 'na cunferma 'e l'ordene pe posta elettronica",
   "billing-method-swish": "Swish (pagamento svedese)",
-  "billing-field-payee": "Nummero Swish"
+  "billing-field-payee": "Nummero Swish",
+  "billing-method-upi": "UPI (pagamento indiano)",
+  "billing-field-vpa": "Indirizzo UPI"
 }

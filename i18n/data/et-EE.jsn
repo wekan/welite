@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Sinu tellimus __number__ – __shop__",
   "shop-confirmation-email": "Saada ostjale tellimuse kinnitus e-postiga",
   "billing-method-swish": "Swishi makse",
-  "billing-field-payee": "Swishi number"
+  "billing-field-payee": "Swishi number",
+  "billing-method-upi": "UPI makse",
+  "billing-field-vpa": "UPI aadress"
 }

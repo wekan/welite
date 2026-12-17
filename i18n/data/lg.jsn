@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Oda yo __number__ ku __shop__",
   "shop-confirmation-email": "Weereza omuguzi okukakasa oda ku imeyilo",
   "billing-method-swish": "Swish (okusasula kwa Sweden)",
-  "billing-field-payee": "Ennamba ya Swish"
+  "billing-field-payee": "Ennamba ya Swish",
+  "billing-method-upi": "UPI (okusasula kwa Buyindi)",
+  "billing-field-vpa": "Endagiriro ya UPI"
 }

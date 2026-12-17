@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Dty oarder __number__ ec __shop__",
   "shop-confirmation-email": "Cur feddyn jeh'n oarder gys y chionneyder liorish post-l",
   "billing-method-swish": "Eeckey Swish",
-  "billing-field-payee": "Earroo Swish"
+  "billing-field-payee": "Earroo Swish",
+  "billing-method-upi": "Eeckey UPI",
+  "billing-field-vpa": "Enmys UPI"
 }

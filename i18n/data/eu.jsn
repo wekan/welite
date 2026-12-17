@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Zure __number__ eskaera – __shop__",
   "shop-confirmation-email": "Bidali erosleari eskaeraren berrespena posta elektronikoz",
   "billing-method-swish": "Swish bidezko ordainketa",
-  "billing-field-payee": "Swish zenbakia"
+  "billing-field-payee": "Swish zenbakia",
+  "billing-method-upi": "UPI bidezko ordainketa",
+  "billing-field-vpa": "UPI helbidea"
 }

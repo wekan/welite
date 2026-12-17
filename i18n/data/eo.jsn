@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Via mendo __number__ ĉe __shop__",
   "shop-confirmation-email": "Sendi al la aĉetanto mendokonfirmon per retpoŝto",
   "billing-method-swish": "Swish-pago",
-  "billing-field-payee": "Swish-numero"
+  "billing-field-payee": "Swish-numero",
+  "billing-method-upi": "UPI-pago",
+  "billing-field-vpa": "UPI-adreso"
 }

@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__: __number__ belgili sargydyňyz",
   "shop-confirmation-email": "Alyja sargydyň tassyklamasyny e-poçta arkaly iber",
   "billing-method-swish": "Swish bilen töleg",
-  "billing-field-payee": "Swish belgisi"
+  "billing-field-payee": "Swish belgisi",
+  "billing-method-upi": "UPI bilen töleg",
+  "billing-field-vpa": "UPI salgysy"
 }

@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Àṣẹ rẹ __number__ ní __shop__",
   "shop-confirmation-email": "Fi ìmúdájú àṣẹ ránṣẹ́ sí olùrà nípasẹ̀ imeeli",
   "billing-method-swish": "Sanwó pẹ̀lú Swish",
-  "billing-field-payee": "Nọmba Swish"
+  "billing-field-payee": "Nọmba Swish",
+  "billing-method-upi": "Sanwó pẹ̀lú UPI",
+  "billing-field-vpa": "Àdírẹ́sì UPI"
 }

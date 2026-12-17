@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Đơn hàng __number__ của bạn tại __shop__",
   "shop-confirmation-email": "Gửi xác nhận đơn hàng cho người mua qua thư điện tử",
   "billing-method-swish": "Thanh toán Swish",
-  "billing-field-payee": "Số Swish"
+  "billing-field-payee": "Số Swish",
+  "billing-method-upi": "Thanh toán UPI",
+  "billing-field-vpa": "Địa chỉ UPI"
 }

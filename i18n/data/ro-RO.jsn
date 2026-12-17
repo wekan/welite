@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Comanda ta __number__ la __shop__",
   "shop-confirmation-email": "Trimite cumpărătorului o confirmare a comenzii prin e-mail",
   "billing-method-swish": "Plată Swish",
-  "billing-field-payee": "Număr Swish"
+  "billing-field-payee": "Număr Swish",
+  "billing-method-upi": "Plată UPI",
+  "billing-field-vpa": "Adresă UPI"
 }

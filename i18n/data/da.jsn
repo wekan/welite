@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Din ordre __number__ hos __shop__",
   "shop-confirmation-email": "Send køberen en ordrebekræftelse pr. e-mail",
   "billing-method-swish": "Swish-betaling",
-  "billing-field-payee": "Swish-nummer"
+  "billing-field-payee": "Swish-nummer",
+  "billing-method-upi": "UPI-betaling",
+  "billing-field-vpa": "UPI-adresse"
 }

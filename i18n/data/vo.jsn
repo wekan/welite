@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Bonedam olik __number__ in __shop__",
   "shop-confirmation-email": "Sedön remele fümedi bonedama me ladet leäktronik",
   "billing-method-swish": "Pelön me Swish",
-  "billing-field-payee": "Num Swish"
+  "billing-field-payee": "Num Swish",
+  "billing-method-upi": "Pelön me UPI",
+  "billing-field-vpa": "Ladet UPI"
 }

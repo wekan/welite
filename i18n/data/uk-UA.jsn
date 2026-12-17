@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Ваше замовлення __number__ у __shop__",
   "shop-confirmation-email": "Надсилати покупцеві підтвердження замовлення електронною поштою",
   "billing-method-swish": "Оплата через Swish",
-  "billing-field-payee": "Номер Swish"
+  "billing-field-payee": "Номер Swish",
+  "billing-method-upi": "Оплата через UPI",
+  "billing-field-vpa": "Адреса UPI"
 }

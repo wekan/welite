@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Wo order __number__ wɔ __shop__",
   "shop-confirmation-email": "Fa order no ho adansedi mena ɔtɔfoɔ no wɔ ɛmɛl so",
   "billing-method-swish": "Swish (Sweden)",
-  "billing-field-payee": "Swish nɔma"
+  "billing-field-payee": "Swish nɔma",
+  "billing-method-upi": "UPI (India)",
+  "billing-field-vpa": "UPI baabi"
 }

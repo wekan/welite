@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ での ごちゅうもん __number__",
   "shop-confirmation-email": "こうにゅうしゃに ちゅうもん かくにんの メールを おくる",
   "billing-method-swish": "Swish けっさい",
-  "billing-field-payee": "Swish ばんごう"
+  "billing-field-payee": "Swish ばんごう",
+  "billing-method-upi": "UPI けっさい",
+  "billing-field-vpa": "UPI アドレス"
 }

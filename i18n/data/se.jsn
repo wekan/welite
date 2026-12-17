@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Du diŋgojupmi __number__ gávppis __shop__",
   "shop-confirmation-email": "Sádde oastái diŋgojumi duođaštusa e-boasttain",
   "billing-method-swish": "Swish-máksu",
-  "billing-field-payee": "Swish-nummir"
+  "billing-field-payee": "Swish-nummir",
+  "billing-method-upi": "UPI-máksu",
+  "billing-field-vpa": "UPI-čujuhus"
 }

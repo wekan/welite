@@ -3401,5 +3401,7 @@
   "shop-email-subject": "__shop__ లో మీ ఆర్డర్ __number__",
   "shop-confirmation-email": "కొనుగోలుదారుకు ఆర్డర్ నిర్ధారణను ఇమెయిల్ ద్వారా పంపు",
   "billing-method-swish": "Swish చెల్లింపు",
-  "billing-field-payee": "Swish సంఖ్య"
+  "billing-field-payee": "Swish సంఖ్య",
+  "billing-method-upi": "UPI చెల్లింపు",
+  "billing-field-vpa": "UPI చిరునామా"
 }

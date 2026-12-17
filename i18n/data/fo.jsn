@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Bílegging tín __number__ hjá __shop__",
   "shop-confirmation-email": "Send keyparanum eina váttan av bíleggingini við teldupósti",
   "billing-method-swish": "Swish-gjald",
-  "billing-field-payee": "Swish-nummar"
+  "billing-field-payee": "Swish-nummar",
+  "billing-method-upi": "UPI-gjald",
+  "billing-field-vpa": "UPI-adressa"
 }

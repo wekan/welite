@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ маҕаһыыҥҥа эн __number__ нүөмэрдээх сакааһыҥ",
   "shop-confirmation-email": "Атыылаһааччыга сакаас бигэргэтиитин электроннай почтанан ыыт",
   "billing-method-swish": "Swish төлөбүр",
-  "billing-field-payee": "Swish нүөмэрэ"
+  "billing-field-payee": "Swish нүөмэрэ",
+  "billing-method-upi": "UPI төлөбүр",
+  "billing-field-vpa": "UPI аадырыһа"
 }

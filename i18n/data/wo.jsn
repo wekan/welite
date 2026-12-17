@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Sa ndigal __number__ ci __shop__",
   "shop-confirmation-email": "Yónnee jëndkat bi dëggal ndigal ci e-mail",
   "billing-method-swish": "Fey ak Swish",
-  "billing-field-payee": "Nimerou Swish"
+  "billing-field-payee": "Nimerou Swish",
+  "billing-method-upi": "Fey ak UPI",
+  "billing-field-vpa": "Adreesu UPI"
 }

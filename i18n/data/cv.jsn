@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__: Сирӗн __number__ заказ",
   "shop-confirmation-email": "Туянна заказа ҫирӗплетнине электронлӑ почтӑпа яр",
   "billing-method-swish": "Swish тӳлевӗ",
-  "billing-field-payee": "Swish номерӗ"
+  "billing-field-payee": "Swish номерӗ",
+  "billing-method-upi": "UPI тӳлевӗ",
+  "billing-field-vpa": "UPI адресӗ"
 }

@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Dalabkaaga __number__ ee __shop__",
   "shop-confirmation-email": "U dir iibsadaha xaqiijinta dalabka iimayl ahaan",
   "billing-method-swish": "Lacag bixin Swish",
-  "billing-field-payee": "Lambarka Swish"
+  "billing-field-payee": "Lambarka Swish",
+  "billing-method-upi": "Lacag bixin UPI",
+  "billing-field-vpa": "Cinwaanka UPI"
 }

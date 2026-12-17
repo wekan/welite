@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Pesanan anda __number__ di __shop__",
   "shop-confirmation-email": "Hantar pengesahan pesanan kepada pembeli melalui emel",
   "billing-method-swish": "Swish (pembayaran Sweden)",
-  "billing-field-payee": "Nombor Swish"
+  "billing-field-payee": "Nombor Swish",
+  "billing-method-upi": "UPI (pembayaran India)",
+  "billing-field-vpa": "Alamat UPI"
 }

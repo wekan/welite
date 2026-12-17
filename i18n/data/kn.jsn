@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ ನಲ್ಲಿ ನಿಮ್ಮ ಆರ್ಡರ್ __number__",
   "shop-confirmation-email": "ಖರೀದಿದಾರರಿಗೆ ಇಮೇಲ್ ಮೂಲಕ ಆರ್ಡರ್ ದೃಢೀಕರಣ ಕಳುಹಿಸಿ",
   "billing-method-swish": "Swish ಪಾವತಿ",
-  "billing-field-payee": "Swish ಸಂಖ್ಯೆ"
+  "billing-field-payee": "Swish ಸಂಖ್ಯೆ",
+  "billing-method-upi": "UPI ಪಾವತಿ",
+  "billing-field-vpa": "UPI ವಿಳಾಸ"
 }

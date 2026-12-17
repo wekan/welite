@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ дэх таны __number__ дугаартай захиалга",
   "shop-confirmation-email": "Худалдан авагчид захиалгын баталгаажуулалтыг имэйлээр илгээх",
   "billing-method-swish": "Swish (Шведийн төлбөр)",
-  "billing-field-payee": "Swish дугаар"
+  "billing-field-payee": "Swish дугаар",
+  "billing-method-upi": "UPI (Энэтхэгийн төлбөр)",
+  "billing-field-vpa": "UPI хаяг"
 }

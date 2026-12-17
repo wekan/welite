@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Hoc'h urzhiadenn __number__ e __shop__",
   "shop-confirmation-email": "Kas d'ar prener ur gadarnadenn urzhiadenn dre e-mail",
   "billing-method-swish": "Swish (Sveden)",
-  "billing-field-payee": "Niverenn Swish"
+  "billing-field-payee": "Niverenn Swish",
+  "billing-method-upi": "UPI (India)",
+  "billing-field-vpa": "Chomlec'h UPI"
 }

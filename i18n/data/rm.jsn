@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Vossa empustaziun __number__ tar __shop__",
   "shop-confirmation-email": "Trametter al cumprader ina confermaziun da l'empustaziun per e-mail",
   "billing-method-swish": "Pajament Swish",
-  "billing-field-payee": "Numer Swish"
+  "billing-field-payee": "Numer Swish",
+  "billing-method-upi": "Pajament UPI",
+  "billing-field-vpa": "Adressa UPI"
 }

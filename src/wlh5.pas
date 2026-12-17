@@ -12506,6 +12506,31 @@ begin
     IBAN+#10'EUR999999999.99'#10#10#10)+32<=331);
 end;
 
+function ValidShopUPI(const Address,Holder:string):Boolean;
+const Letters=['a'..'z','A'..'Z'];
+var AtPos,I:Integer; Wide:UnicodeString;
+begin
+  Result:=False;
+  AtPos:=Pos('@',Address);
+  if (AtPos<3) or (AtPos>257) or (Length(Address)-AtPos<2) or (Length(Address)-AtPos>64) then Exit;
+  for I:=1 to AtPos-1 do if not (Address[I] in Letters+['0'..'9','.','_','-']) then Exit;
+  if not (Address[AtPos+1] in Letters) then Exit;
+  for I:=AtPos+2 to Length(Address) do if not (Address[I] in Letters+['0'..'9','.','-']) then Exit;
+  Wide:=UTF8Decode(Holder);
+  if (Trim(Holder)='') or (Length(Wide)>99) then Exit;
+  for I:=1 to Length(Wide) do if Ord(Wide[I]) in [0..31,127..159] then Exit;
+  Result:=True;
+end;
+
+function ShopURIComponent(const Value:string):string;
+var Ch:Char;
+begin
+  Result:='';
+  for Ch in Value do
+    if Ch in ['a'..'z','A'..'Z','0'..'9','-','_','.','!','~','*',#39,'(',')'] then Result:=Result+Ch
+    else Result:=Result+'%'+IntToHex(Ord(Ch),2);
+end;
+
 function ShopSwishNumber(const Raw:string):string;
 var Ch:Char;
 begin
@@ -12527,8 +12552,8 @@ begin
 end;
 
 const
-  ShopKinds:array[0..8] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish');
-  ShopLabels:array[0..8] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish');
+  ShopKinds:array[0..9] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal','sepa','swish','upi');
+  ShopLabels:array[0..9] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal','billing-method-sepa','billing-method-swish','billing-method-upi');
 
 function ShopReviewDetails(Words:TWLTranslator; const Raw,Currency,Summary:string; Preview:Boolean; out MailDetails:string):string;
 const
@@ -12583,6 +12608,11 @@ begin
                 if (Currency<>'EUR') or not ValidShopSEPA(Recipient,Details,BIC) then Break;
                 if BIC<>'' then Details:=Details+#10+BIC;
                 Caption:='SEPA';
+              end;
+            'upi':
+              begin
+                Details:=Method.Get('vpa','');
+                if (Currency<>'INR') or not ValidShopUPI(Details,Recipient) then Break;
               end;
             'swish':
               begin
@@ -23186,7 +23216,7 @@ end;
 // Keep method IDs and unedited providers intact, including disabled entries.
 function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Fields:array[0..8] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee');
+  Fields:array[0..9] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser','sepaIBAN','swishPayee','upiVPA');
 var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue,BIC:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
@@ -23209,6 +23239,7 @@ begin
     ValueKey:='details';
     if ShopKinds[I]='sepa' then begin ValueKey:='iban'; Toggle:='sepa'; end
     else if ShopKinds[I]='link' then ValueKey:='url'
+    else if ShopKinds[I]='upi' then begin ValueKey:='vpa'; Toggle:='upi'; end
     else if ShopKinds[I]='swish' then begin ValueKey:='payee'; Toggle:='swish'; end
     else if ShopKinds[I]='paypal' then begin ValueKey:='user'; Toggle:='paypal'; end;
     if (Words=nil) and (Request.ContentFields.IndexOfName(Field)<0) then Continue;
@@ -23225,6 +23256,8 @@ begin
     Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
     if ShopKinds[I]='sepa' then
     begin Extra:='sepaName'; ExtraKey:='name'; Caption:='billing-field-name'; end
+    else if ShopKinds[I]='upi' then
+    begin Extra:='upiName'; ExtraKey:='name'; Caption:='billing-field-name'; end
     else if ShopKinds[I]='bank-transfer' then
     begin Extra:='bankName'; ExtraKey:='name'; Caption:='name'; end
     else if ShopKinds[I]='link' then
@@ -23247,7 +23280,7 @@ begin
         '<label><input type="checkbox" name="'+Toggle+'Enabled" value="1"'+IfThen(Enabled,' checked','')+'> '+
         E(Words.Text('active','Active'))+'</label>';
       if Extra<>'' then Body:=Body+'<p><label>'+E(Words.Text(Caption,Caption))+
-        '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70','200')+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
+        '<input type="text" name="'+Extra+'" maxlength="'+IfThen(ValueKey='iban','70',IfThen(ValueKey='vpa','99','200'))+'" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
       if ValueKey='iban' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-iban','IBAN'))+
           '<input type="text" name="sepaIBAN" dir="ltr" maxlength="42" value="'+HtmlAttr(Details)+'"></label></p>'+
@@ -23256,6 +23289,9 @@ begin
       else if ValueKey='url' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-method-link','Payment link'))+
           '<input type="text" name="paymentLink" maxlength="2000" value="'+HtmlAttr(Details)+'"></label></p>'
+      else if ValueKey='vpa' then
+        Body:=Body+'<p><label>'+E(Words.Text('billing-field-vpa','UPI address'))+
+          '<input type="text" name="upiVPA" dir="ltr" maxlength="321" value="'+HtmlAttr(Details)+'"></label></p>'
       else if ValueKey='payee' then
         Body:=Body+'<p><label>'+E(Words.Text('billing-field-payee','Swish number'))+
           '<input type="tel" name="swishPayee" maxlength="32" value="'+HtmlAttr(Details)+'"></label></p>'
@@ -23282,6 +23318,7 @@ begin
     if (ValueKey='url') and (Details<>'') and not ValidShopPaymentLink(Details) then Exit;
     if (Extra<>'') and ((ValueKey<>'url') or (Request.ContentFields.IndexOfName(Extra)>=0)) then
       if not ReadText(Extra,200,False,ExtraValue) or ((ValueKey<>'url') and ((ExtraValue='')<>(Details=''))) then Exit;
+    if (ValueKey='vpa') and (Details<>'') and not ValidShopUPI(Details,ExtraValue) then Exit;
     if (ValueKey='iban') and ((Details<>'') or (BIC<>'')) and
       not ValidShopSEPA(ExtraValue,Details,BIC) then Exit;
     if Details='' then
@@ -23311,7 +23348,7 @@ var Entry,Method:TJSONObject; Kind,Link,Caption,User,Image:string; I:Integer;
 begin
   if Length(Order.Currency)<>3 then Exit;
   for I:=1 to 3 do if not (Order.Currency[I] in ['A'..'Z']) then Exit;
-  for Kind in ['link','paypal'] do
+  for Kind in ['link','paypal','upi'] do
     for I:=0 to Methods.Count-1 do
     begin
       if not (Methods.Items[I] is TJSONObject) then Continue;
@@ -23319,7 +23356,16 @@ begin
       if not Entry.Get('enabled',True) then Continue;
       Method:=Entry.Get('method',TJSONObject(nil));
       if (Method=nil) or (Method.Get('type','')<>Kind) then Continue;
-      if Kind='paypal' then
+      if Kind='upi' then
+      begin
+        User:=Method.Get('vpa','');
+        Caption:=Method.Get('name','');
+        if (Order.Currency<>'INR') or (Order.Amount='0.00') or not ValidShopUPI(User,Caption) then Break;
+        Link:='upi://pay?pa='+ShopURIComponent(User)+'&pn='+ShopURIComponent(Caption)+
+          '&am='+Order.Amount+'&cu=INR&tn='+Id+'&tr='+Copy(Id,1,35);
+        Caption:=Words.Text('billing-method-upi','UPI');
+      end
+      else if Kind='paypal' then
       begin
         User:=Method.Get('user','');
         if not ValidShopPayPal(User) then Break;

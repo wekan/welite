@@ -3414,5 +3414,7 @@
   "shop-email-subject": "په __shop__ کې ستاسو فرمايش __number__",
   "shop-confirmation-email": "پیرودونکي ته د فرمايش تایید په برېښنالیک ولېږه",
   "billing-method-swish": "سویش",
-  "billing-field-payee": "د Swish شمېره"
+  "billing-field-payee": "د Swish شمېره",
+  "billing-method-upi": "یو پي آی",
+  "billing-field-vpa": "د UPI پته"
 }

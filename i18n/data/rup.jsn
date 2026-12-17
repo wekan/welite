@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Purunsirea a ta __number__ la __shop__",
   "shop-confirmation-email": "Pitreaţi a cumpãrãtorlui unã aprucheari a purunsiriljei pri postã electronicã",
   "billing-method-swish": "Plãtiri Swish",
-  "billing-field-payee": "Numir Swish"
+  "billing-field-payee": "Numir Swish",
+  "billing-method-upi": "Plãtiri UPI",
+  "billing-field-vpa": "Adresã UPI"
 }

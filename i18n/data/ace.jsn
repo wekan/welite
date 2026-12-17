@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Pesanan droeneuh __number__ bak __shop__",
   "shop-confirmation-email": "Kirém konfirmasi pesanan keu ureueng bloe rhôt emel",
   "billing-method-swish": "Swish (Swedia)",
-  "billing-field-payee": "Nomor Swish"
+  "billing-field-payee": "Nomor Swish",
+  "billing-method-upi": "UPI (India)",
+  "billing-field-vpa": "Alamat UPI"
 }

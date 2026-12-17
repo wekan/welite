@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Eich archeb __number__ yn __shop__",
   "shop-confirmation-email": "Anfon cadarnhad archeb at y prynwr drwy ebost",
   "billing-method-swish": "Taliad Swish",
-  "billing-field-payee": "Rhif Swish"
+  "billing-field-payee": "Rhif Swish",
+  "billing-method-upi": "Taliad UPI",
+  "billing-field-vpa": "Cyfeiriad UPI"
 }

@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ داگی __number__ رقملی بویورتمه‌نگیز",
   "shop-confirmation-email": "خریدارگه بویورتمه تصدیقینی الکترون پاچته آرقلی یوباریش",
   "billing-method-swish": "Swish بیلن تۉلاو",
-  "billing-field-payee": "Swish رقمی"
+  "billing-field-payee": "Swish رقمی",
+  "billing-method-upi": "UPI بیلن تۉلاو",
+  "billing-field-vpa": "UPI منزیلی"
 }

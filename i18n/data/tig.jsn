@@ -3414,5 +3414,7 @@
   "shop-email-subject": "ትእዛዝካ __number__ ብ __shop__",
   "shop-confirmation-email": "ኣረጋግጾ ትእዛዝ ለሻቃይ ብኢመይል ፈንቱ",
   "billing-method-swish": "ክፍሊት ብ Swish",
-  "billing-field-payee": "ቁጽር Swish"
+  "billing-field-payee": "ቁጽር Swish",
+  "billing-method-upi": "ክፍሊት ብ UPI",
+  "billing-field-vpa": "አድራሻ UPI"
 }

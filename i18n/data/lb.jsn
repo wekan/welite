@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Deng Bestellung __number__ bei __shop__",
   "shop-confirmation-email": "Dem Keefer eng Bestellbestätegung per E-Mail schécken",
   "billing-method-swish": "Swish (schwedesch Bezuelung)",
-  "billing-field-payee": "Swish-Nummer"
+  "billing-field-payee": "Swish-Nummer",
+  "billing-method-upi": "UPI (indesch Bezuelung)",
+  "billing-field-vpa": "UPI-Adress"
 }

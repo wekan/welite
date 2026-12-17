@@ -3414,5 +3414,7 @@
   "shop-email-subject": "A(z) __number__ számú rendelése – __shop__",
   "shop-confirmation-email": "Rendelés-visszaigazolás küldése a vevőnek e-mailben",
   "billing-method-swish": "Swish-fizetés",
-  "billing-field-payee": "Swish-szám"
+  "billing-field-payee": "Swish-szám",
+  "billing-method-upi": "UPI-fizetés",
+  "billing-field-vpa": "UPI-cím"
 }

@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Vaša narudžba __number__ u trgovini __shop__",
   "shop-confirmation-email": "Pošalji kupcu potvrdu narudžbe e-poštom",
   "billing-method-swish": "Swish plaćanje",
-  "billing-field-payee": "Swish broj"
+  "billing-field-payee": "Swish broj",
+  "billing-method-upi": "UPI plaćanje",
+  "billing-field-vpa": "UPI adresa"
 }

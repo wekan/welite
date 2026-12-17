@@ -3414,5 +3414,7 @@
   "shop-email-subject": "__shop__ qhatupi __number__ mañakuyniyki",
   "shop-confirmation-email": "Rantiqman mañakuy takyachiyta elektroniku chaskiwan kachay",
   "billing-method-swish": "Swish pagay",
-  "billing-field-payee": "Swish yupay"
+  "billing-field-payee": "Swish yupay",
+  "billing-method-upi": "UPI pagay",
+  "billing-field-vpa": "UPI tiyana"
 }

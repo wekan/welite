@@ -3414,5 +3414,7 @@
   "shop-email-subject": "I-oda lakho __number__ kwa-__shop__",
   "shop-confirmation-email": "Thumela umthengi isiqinisekiso se-oda nge-imeyili",
   "billing-method-swish": "Khokha nge-Swish",
-  "billing-field-payee": "Inombolo ye-Swish"
+  "billing-field-payee": "Inombolo ye-Swish",
+  "billing-method-upi": "Khokha nge-UPI",
+  "billing-field-vpa": "Ikheli le-UPI"
 }

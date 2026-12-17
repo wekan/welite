@@ -3414,5 +3414,7 @@
   "shop-email-subject": "ការបញ្ជាទិញ __number__ របស់អ្នកនៅ __shop__",
   "shop-confirmation-email": "ផ្ញើការបញ្ជាក់ការបញ្ជាទិញទៅអ្នកទិញតាមអ៊ីមែល",
   "billing-method-swish": "ការបង់ប្រាក់ Swish",
-  "billing-field-payee": "លេខ Swish"
+  "billing-field-payee": "លេខ Swish",
+  "billing-method-upi": "ការបង់ប្រាក់ UPI",
+  "billing-field-vpa": "អាសយដ្ឋាន UPI"
 }

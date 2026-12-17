@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Вашата нарачка __number__ во __shop__",
   "shop-confirmation-email": "Испрати му на купувачот потврда за нарачката по имејл",
   "billing-method-swish": "Swish (шведско плаќање)",
-  "billing-field-payee": "Swish број"
+  "billing-field-payee": "Swish број",
+  "billing-method-upi": "UPI (индиско плаќање)",
+  "billing-field-vpa": "UPI адреса"
 }

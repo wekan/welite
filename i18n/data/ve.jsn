@@ -3414,5 +3414,7 @@
   "shop-email-subject": "Oda yaṋu __number__ kha __shop__",
   "shop-confirmation-email": "Rumelani murengi khwaṱhisedzo ya oda nga imeiḽi",
   "billing-method-swish": "Mbadelo nga Swish",
-  "billing-field-payee": "Nomboro ya Swish"
+  "billing-field-payee": "Nomboro ya Swish",
+  "billing-method-upi": "Mbadelo nga UPI",
+  "billing-field-vpa": "Ḓiresi ya UPI"
 }
