@@ -3363,5 +3363,8 @@
   "billing-invoice": "Reken",
   "billing-method-other": "Aral",
   "billing-field-label": "Hanow diskwedhys",
-  "billing-field-details": "Gwiryansow"
+  "billing-field-details": "Gwiryansow",
+  "billing-method-paypal": "Tyli PayPal",
+  "billing-method-link": "Kevren tyli (kartenn, sagh, tyli warlinen)",
+  "billing-field-paypal-user": "Hanow PayPal.me"
 }

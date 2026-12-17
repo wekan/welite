@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fattura",
   "billing-method-other": "Oħrajn",
   "billing-field-label": "Isem muri",
-  "billing-field-details": "Istruzzjonijiet"
+  "billing-field-details": "Istruzzjonijiet",
+  "billing-method-paypal": "PayPal (ħlas online)",
+  "billing-method-link": "Link tal-ħlas (karta, kartiera, ħlas online)",
+  "billing-field-paypal-user": "Isem PayPal.me"
 }

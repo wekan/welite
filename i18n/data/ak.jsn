@@ -3363,5 +3363,8 @@
   "billing-invoice": "Ka krataa",
   "billing-method-other": "Afoforo",
   "billing-field-label": "Din a ɛda adi",
-  "billing-field-details": "Akwankyerɛ"
+  "billing-field-details": "Akwankyerɛ",
+  "billing-method-paypal": "PayPal (intanɛt)",
+  "billing-method-link": "Ka tua link (kaad, sika kotoku, intanɛt so tua)",
+  "billing-field-paypal-user": "PayPal.me din"
 }

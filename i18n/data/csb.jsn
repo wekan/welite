@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktura",
   "billing-method-other": "Jinszé",
   "billing-field-label": "Wëskazané miono",
-  "billing-field-details": "Instrukcje"
+  "billing-field-details": "Instrukcje",
+  "billing-method-paypal": "Płacënk PayPal",
+  "billing-method-link": "Lënk płacënkù (kôrta, pòrtfel, płacënk online)",
+  "billing-field-paypal-user": "Miono PayPal.me"
 }

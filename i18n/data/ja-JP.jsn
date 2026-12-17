@@ -3363,5 +3363,8 @@
   "billing-invoice": "請求書",
   "billing-method-other": "その他",
   "billing-field-label": "表示名",
-  "billing-field-details": "指示"
+  "billing-field-details": "指示",
+  "billing-method-paypal": "ペイパル",
+  "billing-method-link": "支払リンク（カード、ウォレット、オンライン決済）",
+  "billing-field-paypal-user": "PayPal.me 名"
 }

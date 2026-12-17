@@ -3386,5 +3386,8 @@
   "billing-invoice": "Invoice ya tefo",
   "billing-method-other": "Tse ding",
   "billing-field-label": "Lebitso le bontshwang",
-  "billing-field-details": "Ditaelo"
+  "billing-field-details": "Ditaelo",
+  "billing-method-paypal": "Tefo ka PayPal",
+  "billing-method-link": "Sehokelo sa tefo (karete, sepache, tefo inthaneteng)",
+  "billing-field-paypal-user": "Lebitso la PayPal.me"
 }

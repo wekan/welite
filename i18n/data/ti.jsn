@@ -3363,5 +3363,8 @@
   "billing-invoice": "ፋቱራ",
   "billing-method-other": "ካልእ",
   "billing-field-label": "ዝርአ ስም",
-  "billing-field-details": "መምርሒታት"
+  "billing-field-details": "መምርሒታት",
+  "billing-method-paypal": "ክፍሊት ብ PayPal",
+  "billing-method-link": "መላግቦ ክፍሊት (ካርድ፡ ቦርሳ፡ ናይ መስመር ክፍሊት)",
+  "billing-field-paypal-user": "ስም PayPal.me"
 }

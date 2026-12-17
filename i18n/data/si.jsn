@@ -3363,5 +3363,8 @@
   "billing-invoice": "ඉන්වොයිසය",
   "billing-method-other": "වෙනත්",
   "billing-field-label": "පෙන්වන නම",
-  "billing-field-details": "උපදෙස්"
+  "billing-field-details": "උපදෙස්",
+  "billing-method-paypal": "PayPal ගෙවීම",
+  "billing-method-link": "ගෙවීම් සබැඳිය (කාඩ්පත, පසුම්බිය, මාර්ගගත ගෙවීම)",
+  "billing-field-paypal-user": "PayPal.me නම"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "רעכענונג",
   "billing-method-other": "אַנדערע",
   "billing-field-label": "געוויזענער נאָמען",
-  "billing-field-details": "אָנווייַזונגען"
+  "billing-field-details": "אָנווייַזונגען",
+  "billing-method-paypal": "באַצאָלן מיט PayPal",
+  "billing-method-link": "צאָל־לינק (קאָרט, בייַטל, אָנליין־צאָלונג)",
+  "billing-field-paypal-user": "PayPal.me־נאָמען"
 }

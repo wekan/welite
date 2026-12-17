@@ -3363,5 +3363,8 @@
   "billing-invoice": "விலைப்பட்டியல்",
   "billing-method-other": "பிற",
   "billing-field-label": "காட்டப்படும் பெயர்",
-  "billing-field-details": "அறிவுறுத்தல்கள்"
+  "billing-field-details": "அறிவுறுத்தல்கள்",
+  "billing-method-paypal": "PayPal கட்டணம்",
+  "billing-method-link": "கட்டண இணைப்பு (அட்டை, பணப்பை, இணையக் கட்டணம்)",
+  "billing-field-paypal-user": "PayPal.me பெயர்"
 }

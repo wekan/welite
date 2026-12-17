@@ -3363,5 +3363,8 @@
   "billing-invoice": "חשבונית",
   "billing-method-other": "אחר",
   "billing-field-label": "שם מוצג",
-  "billing-field-details": "הוראות"
+  "billing-field-details": "הוראות",
+  "billing-method-paypal": "פייפאל",
+  "billing-method-link": "קישור לתשלום (כרטיס, ארנק, תשלום מקוון)",
+  "billing-field-paypal-user": "שם ב־PayPal.me"
 }

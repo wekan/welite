@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktiora",
   "billing-method-other": "Hafa",
   "billing-field-label": "Anarana aseho",
-  "billing-field-details": "Toromarika"
+  "billing-field-details": "Toromarika",
+  "billing-method-paypal": "PayPal (fandoavana an-tserasera)",
+  "billing-method-link": "Rohy fandoavana (karatra, kitapom-bola, fandoavana an-tserasera)",
+  "billing-field-paypal-user": "Anarana PayPal.me"
 }

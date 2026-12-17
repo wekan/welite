@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fatûre",
   "billing-method-other": "Yên din",
   "billing-field-label": "Navê xuyakirî",
-  "billing-field-details": "Rêwerz"
+  "billing-field-details": "Rêwerz",
+  "billing-method-paypal": "Dayîna PayPal",
+  "billing-method-link": "Girêdana dayînê (kart, cuzdan, dayîna serhêl)",
+  "billing-field-paypal-user": "Navê PayPal.me"
 }

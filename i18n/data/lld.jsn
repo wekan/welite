@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fatura",
   "billing-method-other": "Auter",
   "billing-field-label": "Inom mustrà",
-  "billing-field-details": "Istruzions"
+  "billing-field-details": "Istruzions",
+  "billing-method-paypal": "PayPal (paiament online)",
+  "billing-method-link": "Colegamënt de paiament (chertina, portafoi, paiament online)",
+  "billing-field-paypal-user": "Inom PayPal.me"
 }

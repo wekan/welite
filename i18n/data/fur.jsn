@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fature",
   "billing-method-other": "Altri",
   "billing-field-label": "Non mostrât",
-  "billing-field-details": "Istruzions"
+  "billing-field-details": "Istruzions",
+  "billing-method-paypal": "Paiament PayPal",
+  "billing-method-link": "Leam di paiament (cjarte, portafoi, paiament in linie)",
+  "billing-field-paypal-user": "Non PayPal.me"
 }

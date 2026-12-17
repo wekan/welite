@@ -3363,5 +3363,8 @@
   "billing-invoice": "فاتورة",
   "billing-method-other": "أخرى",
   "billing-field-label": "الاسم المعروض",
-  "billing-field-details": "التعليمات"
+  "billing-field-details": "التعليمات",
+  "billing-method-paypal": "باي بال",
+  "billing-method-link": "رابط دفع (بطاقة، محفظة، دفع عبر الإنترنت)",
+  "billing-field-paypal-user": "اسم PayPal.me"
 }

@@ -3292,5 +3292,8 @@
   "billing-invoice": "Factura",
   "billing-method-other": "Altres",
   "billing-field-label": "Nom mostrat",
-  "billing-field-details": "Instruccions"
+  "billing-field-details": "Instruccions",
+  "billing-method-paypal": "PayPal (en línia)",
+  "billing-method-link": "Enllaç de pagament (targeta, moneder, pagament en línia)",
+  "billing-field-paypal-user": "Nom de PayPal.me"
 }

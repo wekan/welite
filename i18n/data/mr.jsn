@@ -3363,5 +3363,8 @@
   "billing-invoice": "बीजक",
   "billing-method-other": "इतर",
   "billing-field-label": "दाखवलेले नाव",
-  "billing-field-details": "सूचना"
+  "billing-field-details": "सूचना",
+  "billing-method-paypal": "पेपल",
+  "billing-method-link": "देयक दुवा (कार्ड, वॉलेट, ऑनलाइन देयक)",
+  "billing-field-paypal-user": "PayPal.me नाव"
 }

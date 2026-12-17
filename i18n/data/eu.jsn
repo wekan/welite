@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktura",
   "billing-method-other": "Beste bat",
   "billing-field-label": "Erakutsitako izena",
-  "billing-field-details": "Jarraibideak"
+  "billing-field-details": "Jarraibideak",
+  "billing-method-paypal": "PayPal bidezko ordainketa",
+  "billing-method-link": "Ordainketa-esteka (txartela, zorroa, lineako ordainketa)",
+  "billing-field-paypal-user": "PayPal.me izena"
 }

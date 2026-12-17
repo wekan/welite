@@ -3363,5 +3363,8 @@
   "billing-invoice": "Račun",
   "billing-method-other": "Drugo",
   "billing-field-label": "Prikazano ime",
-  "billing-field-details": "Navodila"
+  "billing-field-details": "Navodila",
+  "billing-method-paypal": "Plačilo s PayPal",
+  "billing-method-link": "Povezava za plačilo (kartica, denarnica, spletno plačilo)",
+  "billing-field-paypal-user": "Ime PayPal.me"
 }

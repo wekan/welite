@@ -3363,5 +3363,8 @@
   "billing-invoice": "Qaansheegad",
   "billing-method-other": "Kale",
   "billing-field-label": "Magaca la muujiyo",
-  "billing-field-details": "Tilmaamo"
+  "billing-field-details": "Tilmaamo",
+  "billing-method-paypal": "Lacag bixin PayPal",
+  "billing-method-link": "Xiriirka lacag bixinta (kaar, boorso, lacag bixin onlayn)",
+  "billing-field-paypal-user": "Magaca PayPal.me"
 }

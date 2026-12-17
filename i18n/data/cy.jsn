@@ -3363,5 +3363,8 @@
   "billing-invoice": "Anfoneb",
   "billing-method-other": "Arall",
   "billing-field-label": "Enw a ddangosir",
-  "billing-field-details": "Cyfarwyddiadau"
+  "billing-field-details": "Cyfarwyddiadau",
+  "billing-method-paypal": "Taliad PayPal",
+  "billing-method-link": "Dolen dalu (cerdyn, waled, taliad ar-lein)",
+  "billing-field-paypal-user": "Enw PayPal.me"
 }

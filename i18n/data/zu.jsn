@@ -3363,5 +3363,8 @@
   "billing-invoice": "I-invoyisi",
   "billing-method-other": "Okunye",
   "billing-field-label": "Igama elibonisiwe",
-  "billing-field-details": "Imiyalelo"
+  "billing-field-details": "Imiyalelo",
+  "billing-method-paypal": "Khokha nge-PayPal",
+  "billing-method-link": "Isixhumanisi sokukhokha (ikhadi, isikhwama sedijithali, ukukhokha ku-inthanethi)",
+  "billing-field-paypal-user": "Igama le-PayPal.me"
 }

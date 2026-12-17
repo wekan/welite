@@ -3363,5 +3363,8 @@
   "billing-invoice": "Bil",
   "billing-method-other": "Narapela",
   "billing-field-label": "Nem i soim",
-  "billing-field-details": "Ol tok bilong mekim"
+  "billing-field-details": "Ol tok bilong mekim",
+  "billing-method-paypal": "Pei long PayPal",
+  "billing-method-link": "Link bilong pei (kat, wolet, pei long intanet)",
+  "billing-field-paypal-user": "Nem bilong PayPal.me"
 }

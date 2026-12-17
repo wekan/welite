@@ -3363,5 +3363,8 @@
   "billing-invoice": "Rēķins",
   "billing-method-other": "Cits",
   "billing-field-label": "Rādāmais nosaukums",
-  "billing-field-details": "Norādījumi"
+  "billing-field-details": "Norādījumi",
+  "billing-method-paypal": "PayPal (tiešsaistes maksājums)",
+  "billing-method-link": "Maksājuma saite (karte, maks, tiešsaistes maksājums)",
+  "billing-field-paypal-user": "PayPal.me vārds"
 }

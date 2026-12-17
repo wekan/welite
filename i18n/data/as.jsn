@@ -3363,5 +3363,8 @@
   "billing-invoice": "চালান",
   "billing-method-other": "অন্যান্য",
   "billing-field-label": "প্ৰদৰ্শিত নাম",
-  "billing-field-details": "নিৰ্দেশনা"
+  "billing-field-details": "নিৰ্দেশনা",
+  "billing-method-paypal": "পেপাল",
+  "billing-method-link": "পৰিশোধ লিংক (কাৰ্ড, ৱালেট, অনলাইন পৰিশোধ)",
+  "billing-field-paypal-user": "PayPal.me নাম"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "انوائس",
   "billing-method-other": "دیگر",
   "billing-field-label": "دکھایا جانے والا نام",
-  "billing-field-details": "ہدایات"
+  "billing-field-details": "ہدایات",
+  "billing-method-paypal": "PayPal سے ادائیگی",
+  "billing-method-link": "ادائیگی کا لنک (کارڈ، والیٹ، آن لائن ادائیگی)",
+  "billing-field-paypal-user": "PayPal.me نام"
 }

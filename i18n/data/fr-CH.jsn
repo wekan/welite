@@ -3363,5 +3363,8 @@
   "billing-invoice": "Facture",
   "billing-method-other": "Autre",
   "billing-field-label": "Nom affiché",
-  "billing-field-details": "Consignes"
+  "billing-field-details": "Consignes",
+  "billing-method-paypal": "Paiement PayPal",
+  "billing-method-link": "Lien de paiement (carte, portefeuille, paiement en ligne)",
+  "billing-field-paypal-user": "Nom PayPal.me"
 }

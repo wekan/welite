@@ -3363,5 +3363,8 @@
   "billing-invoice": "Ankara",
   "billing-method-other": "Nyingine",
   "billing-field-label": "Jina linaloonyeshwa",
-  "billing-field-details": "Maelekezo"
+  "billing-field-details": "Maelekezo",
+  "billing-method-paypal": "Malipo ya PayPal",
+  "billing-method-link": "Kiungo cha malipo (kadi, pochi, malipo mtandaoni)",
+  "billing-field-paypal-user": "Jina la PayPal.me"
 }

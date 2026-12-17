@@ -3363,5 +3363,8 @@
   "billing-invoice": "Inivoyisi",
   "billing-method-other": "Swin'wana",
   "billing-field-label": "Vito leri kombisiwaka",
-  "billing-field-details": "Swiletelo"
+  "billing-field-details": "Swiletelo",
+  "billing-method-paypal": "Ntsengo hi PayPal",
+  "billing-method-link": "Xihlanganisi xa ntsengo (khadi, sakwana, ntsengo wa inthanete)",
+  "billing-field-paypal-user": "Vito ra PayPal.me"
 }

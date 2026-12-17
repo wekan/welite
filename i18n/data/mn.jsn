@@ -3363,5 +3363,8 @@
   "billing-invoice": "Нэхэмжлэх",
   "billing-method-other": "Бусад",
   "billing-field-label": "Харагдах нэр",
-  "billing-field-details": "Заавар"
+  "billing-field-details": "Заавар",
+  "billing-method-paypal": "PayPal (онлайн төлбөр)",
+  "billing-method-link": "Төлбөрийн холбоос (карт, хэтэвч, онлайн төлбөр)",
+  "billing-field-paypal-user": "PayPal.me нэр"
 }

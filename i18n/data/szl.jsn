@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktura",
   "billing-method-other": "Inksze",
   "billing-field-label": "Pokazowane miano",
-  "billing-field-details": "Instrukcyje"
+  "billing-field-details": "Instrukcyje",
+  "billing-method-paypal": "Płatność PayPal",
+  "billing-method-link": "Link do płatności (karta, portfel, płatność online)",
+  "billing-field-paypal-user": "Miano PayPal.me"
 }

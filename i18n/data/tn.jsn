@@ -3363,5 +3363,8 @@
   "billing-invoice": "Inboise",
   "billing-method-other": "Tse dingwe",
   "billing-field-label": "Leina le le bontshiwang",
-  "billing-field-details": "Ditaelo"
+  "billing-field-details": "Ditaelo",
+  "billing-method-paypal": "Tuelo ka PayPal",
+  "billing-method-link": "Kgolagano ya tuelo (karata, sepaki, tuelo ya inthanete)",
+  "billing-field-paypal-user": "Leina la PayPal.me"
 }

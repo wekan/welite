@@ -3363,5 +3363,8 @@
   "billing-invoice": "Sčot",
   "billing-method-other": "Toine",
   "billing-field-label": "Ozutadud nimi",
-  "billing-field-details": "Ohjandused"
+  "billing-field-details": "Ohjandused",
+  "billing-method-paypal": "Maks PayPalal",
+  "billing-method-link": "Maksandan kosketuz (kart, kukaro, maks internetas)",
+  "billing-field-paypal-user": "PayPal.me-nimi"
 }

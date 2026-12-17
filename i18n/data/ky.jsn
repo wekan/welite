@@ -3363,5 +3363,8 @@
   "billing-invoice": "Эсеп-фактура",
   "billing-method-other": "Башка",
   "billing-field-label": "Көрсөтүлүүчү аталыш",
-  "billing-field-details": "Көрсөтмөлөр"
+  "billing-field-details": "Көрсөтмөлөр",
+  "billing-method-paypal": "ПэйПал",
+  "billing-method-link": "Төлөм шилтемеси (карта, капчык, онлайн төлөм)",
+  "billing-field-paypal-user": "PayPal.me аты"
 }

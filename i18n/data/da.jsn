@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktura",
   "billing-method-other": "Andet",
   "billing-field-label": "Vist navn",
-  "billing-field-details": "Instruktioner"
+  "billing-field-details": "Instruktioner",
+  "billing-method-paypal": "PayPal-betaling",
+  "billing-method-link": "Betalingslink (kort, wallet, onlinebetaling)",
+  "billing-field-paypal-user": "PayPal.me-navn"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Factura",
   "billing-method-other": "Otros",
   "billing-field-label": "Nome amosáu",
-  "billing-field-details": "Instrucciones"
+  "billing-field-details": "Instrucciones",
+  "billing-method-paypal": "PayPal (en llinia)",
+  "billing-method-link": "Enllaz de pagu (tarxeta, cartera, pagu en llinia)",
+  "billing-field-paypal-user": "Nome de PayPal.me"
 }

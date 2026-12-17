@@ -3363,5 +3363,8 @@
   "billing-invoice": "ใบแจ้งหนี้",
   "billing-method-other": "อื่น ๆ",
   "billing-field-label": "ชื่อที่แสดง",
-  "billing-field-details": "คำแนะนำ"
+  "billing-field-details": "คำแนะนำ",
+  "billing-method-paypal": "ชำระด้วย PayPal",
+  "billing-method-link": "ลิงก์ชำระเงิน (บัตร, วอลเล็ต, ชำระออนไลน์)",
+  "billing-field-paypal-user": "ชื่อ PayPal.me"
 }

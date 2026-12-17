@@ -3363,5 +3363,8 @@
   "billing-invoice": "Invhoisi",
   "billing-method-other": "Zvimwe",
   "billing-field-label": "Zita rinoratidzwa",
-  "billing-field-details": "Mirayiridzo"
+  "billing-field-details": "Mirayiridzo",
+  "billing-method-paypal": "Kubhadhara nePayPal",
+  "billing-method-link": "Chinongedzo chekubhadhara (kadhi, chikwama, kubhadhara paIndaneti)",
+  "billing-field-paypal-user": "Zita rePayPal.me"
 }

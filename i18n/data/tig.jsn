@@ -3363,5 +3363,8 @@
   "billing-invoice": "ፋቱራ",
   "billing-method-other": "ገሌ",
   "billing-field-label": "ስሜት ለትርኤ",
-  "billing-field-details": "መምርሕ"
+  "billing-field-details": "መምርሕ",
+  "billing-method-paypal": "ክፍሊት ብ PayPal",
+  "billing-method-link": "መላግቦ ክፍሊት (ወረቀት ካርድ፡ ቦርሳ፡ ክፍሊት ብመስመር)",
+  "billing-field-paypal-user": "ስሜት PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fattura",
   "billing-method-other": "Àutru",
   "billing-field-label": "Nomu ammustratu",
-  "billing-field-details": "Struzzioni"
+  "billing-field-details": "Struzzioni",
+  "billing-method-paypal": "Pagamentu PayPal",
+  "billing-method-link": "Liami di pagamentu (carta, purtafogghiu, pagamentu online)",
+  "billing-field-paypal-user": "Nomu PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktur",
   "billing-method-other": "Liyane",
   "billing-field-label": "Jeneng sing katon",
-  "billing-field-details": "Pitunjuk"
+  "billing-field-details": "Pitunjuk",
+  "billing-method-paypal": "Pambayaran PayPal",
+  "billing-method-link": "Pranala pambayaran (kertu, dompet, pambayaran daring)",
+  "billing-field-paypal-user": "Jeneng PayPal.me"
 }

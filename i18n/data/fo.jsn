@@ -3363,5 +3363,8 @@
   "billing-invoice": "Rokning",
   "billing-method-other": "Annað",
   "billing-field-label": "Víst navn",
-  "billing-field-details": "Leiðbeiningar"
+  "billing-field-details": "Leiðbeiningar",
+  "billing-method-paypal": "PayPal-gjald",
+  "billing-method-link": "Gjaldsleinkja (kort, lumma, netgjald)",
+  "billing-field-paypal-user": "PayPal.me-navn"
 }

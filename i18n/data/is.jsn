@@ -3363,5 +3363,8 @@
   "billing-invoice": "Reikningur",
   "billing-method-other": "Annað",
   "billing-field-label": "Birt nafn",
-  "billing-field-details": "Leiðbeiningar"
+  "billing-field-details": "Leiðbeiningar",
+  "billing-method-paypal": "PayPal-greiðsla",
+  "billing-method-link": "Greiðslutengill (kort, veski, netgreiðsla)",
+  "billing-field-paypal-user": "PayPal.me-nafn"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Billey",
   "billing-method-other": "Elley",
   "billing-field-label": "Ennym soilshit",
-  "billing-field-details": "Saraghyn"
+  "billing-field-details": "Saraghyn",
+  "billing-method-paypal": "Eeckey PayPal",
+  "billing-method-link": "Kiangley eeckee (kaart, sporran, eeckey er-linney)",
+  "billing-field-paypal-user": "Ennym PayPal.me"
 }

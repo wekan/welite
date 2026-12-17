@@ -3363,5 +3363,8 @@
   "billing-invoice": "청구서",
   "billing-method-other": "기타",
   "billing-field-label": "표시 이름",
-  "billing-field-details": "안내"
+  "billing-field-details": "안내",
+  "billing-method-paypal": "페이팔",
+  "billing-method-link": "결제 링크 (카드, 지갑, 온라인 결제)",
+  "billing-field-paypal-user": "PayPal.me 이름"
 }

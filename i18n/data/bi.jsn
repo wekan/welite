@@ -3363,5 +3363,8 @@
   "billing-invoice": "Invois",
   "billing-method-other": "Narafala",
   "billing-field-label": "Nem we i soem",
-  "billing-field-details": "Ol instraksen"
+  "billing-field-details": "Ol instraksen",
+  "billing-method-paypal": "PayPal (intanet)",
+  "billing-method-link": "Link blong pem (kad, walet, pem long intanet)",
+  "billing-field-paypal-user": "PayPal.me nem"
 }

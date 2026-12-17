@@ -3363,5 +3363,8 @@
   "billing-invoice": "Olupapula lw'okusasula",
   "billing-method-other": "Ebirala",
   "billing-field-label": "Erinnya erirabibwa",
-  "billing-field-details": "Ebiragiro"
+  "billing-field-details": "Ebiragiro",
+  "billing-method-paypal": "PayPal (okusasula ku mutimbagano)",
+  "billing-method-link": "Link y'okusasula (kaadi, waleti, okusasula ku mutimbagano)",
+  "billing-field-paypal-user": "Erinnya lya PayPal.me"
 }

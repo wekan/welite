@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktiir",
   "billing-method-other": "Leneen",
   "billing-field-label": "Tur bi ñuy wone",
-  "billing-field-details": "Ndigal yi"
+  "billing-field-details": "Ndigal yi",
+  "billing-method-paypal": "Fey ak PayPal",
+  "billing-method-link": "Lëkkalekaay fey (kart, bóorse, fey ci internet)",
+  "billing-field-paypal-user": "Turu PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Sonrasc",
   "billing-method-other": "Eile",
   "billing-field-label": "Ainm taispeánta",
-  "billing-field-details": "Treoracha"
+  "billing-field-details": "Treoracha",
+  "billing-method-paypal": "Íocaíocht PayPal",
+  "billing-method-link": "Nasc íocaíochta (cárta, sparán, íocaíocht ar líne)",
+  "billing-field-paypal-user": "Ainm PayPal.me"
 }

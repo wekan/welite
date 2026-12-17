@@ -3363,5 +3363,8 @@
   "billing-invoice": "Jatebɔsɛbɛn",
   "billing-method-other": "Wɛrɛ",
   "billing-field-label": "Tɔgɔ min bɛ ye",
-  "billing-field-details": "Ladilikanw"
+  "billing-field-details": "Ladilikanw",
+  "billing-method-paypal": "PayPal (ɛntɛrinɛti)",
+  "billing-method-link": "Sarali sira (karti, wari bɔrɔ, ɛntɛrinɛti sarali)",
+  "billing-field-paypal-user": "PayPal.me tɔgɔ"
 }

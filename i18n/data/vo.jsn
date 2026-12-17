@@ -3363,5 +3363,8 @@
   "billing-invoice": "Kalot",
   "billing-method-other": "Votik",
   "billing-field-label": "Nem pejonöl",
-  "billing-field-details": "Nunods"
+  "billing-field-details": "Nunods",
+  "billing-method-paypal": "Pelön me PayPal",
+  "billing-method-link": "Yüm pelama (kad, monasäk, pelam su lien)",
+  "billing-field-paypal-user": "Nem PayPal.me"
 }

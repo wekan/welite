@@ -3363,5 +3363,8 @@
   "billing-invoice": "I-invoyisi",
   "billing-method-other": "Lokunye",
   "billing-field-label": "Libito lelikhonjiswako",
-  "billing-field-details": "Ticondziso"
+  "billing-field-details": "Ticondziso",
+  "billing-method-paypal": "Kukhokha nge-PayPal",
+  "billing-method-link": "Lisebenta lekukhokha (likhadi, sikhwama, kukhokha ku-inthanethi)",
+  "billing-field-paypal-user": "Libito le-PayPal.me"
 }

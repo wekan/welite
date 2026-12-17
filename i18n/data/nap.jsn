@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fattura",
   "billing-method-other": "Ato",
   "billing-field-label": "Nomme mustrato",
-  "billing-field-details": "Istruzziune"
+  "billing-field-details": "Istruzziune",
+  "billing-method-paypal": "PayPal (pagamento online)",
+  "billing-method-link": "Link 'e pagamento (carta, portafoglio, pagamento online)",
+  "billing-field-paypal-user": "Nomme PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Invoice",
   "billing-method-other": "Other",
   "billing-field-label": "Name shown",
-  "billing-field-details": "Instructions"
+  "billing-field-details": "Instructions",
+  "billing-method-paypal": "PayPal",
+  "billing-method-link": "Payment link (card, wallet, online payment)",
+  "billing-field-paypal-user": "PayPal.me name"
 }

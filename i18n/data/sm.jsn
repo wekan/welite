@@ -3363,5 +3363,8 @@
   "billing-invoice": "Pili",
   "billing-method-other": "Isi",
   "billing-field-label": "Igoa e faaali",
-  "billing-field-details": "Faatonuga"
+  "billing-field-details": "Faatonuga",
+  "billing-method-paypal": "Totogi PayPal",
+  "billing-method-link": "Sootaga totogi (kata, atotupe, totogi i luga o le initaneti)",
+  "billing-field-paypal-user": "Igoa PayPal.me"
 }

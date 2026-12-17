@@ -3363,5 +3363,8 @@
   "billing-invoice": "Chaninchay",
   "billing-method-other": "Huk",
   "billing-field-label": "Rikuchisqa suti",
-  "billing-field-details": "Yachachiykuna"
+  "billing-field-details": "Yachachiykuna",
+  "billing-method-paypal": "PayPal pagay",
+  "billing-method-link": "Pagana t'inki (tarjeta, qullqi waqaycha, internetpi pagay)",
+  "billing-field-paypal-user": "PayPal.me suti"
 }

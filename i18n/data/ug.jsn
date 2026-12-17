@@ -3363,5 +3363,8 @@
   "billing-invoice": "ھېسابات تالونى",
   "billing-method-other": "باشقا",
   "billing-field-label": "كۆرسىتىلىدىغان ئىسىم",
-  "billing-field-details": "كۆرسەتمىلەر"
+  "billing-field-details": "كۆرسەتمىلەر",
+  "billing-method-paypal": "PayPal بىلەن تۆلەش",
+  "billing-method-link": "پۇل تۆلەش ئۇلانمىسى (كارتا، ھەميان، توردا تۆلەش)",
+  "billing-field-paypal-user": "PayPal.me ئىسمى"
 }

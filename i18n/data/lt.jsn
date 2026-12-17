@@ -3363,5 +3363,8 @@
   "billing-invoice": "Sąskaita",
   "billing-method-other": "Kita",
   "billing-field-label": "Rodomas pavadinimas",
-  "billing-field-details": "Nurodymai"
+  "billing-field-details": "Nurodymai",
+  "billing-method-paypal": "PayPal (mokėjimas internetu)",
+  "billing-method-link": "Mokėjimo nuoroda (kortelė, piniginė, mokėjimas internetu)",
+  "billing-field-paypal-user": "PayPal.me vardas"
 }

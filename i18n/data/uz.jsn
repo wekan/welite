@@ -3363,5 +3363,8 @@
   "billing-invoice": "Hisob-faktura",
   "billing-method-other": "Boshqa",
   "billing-field-label": "Koʻrsatiladigan nom",
-  "billing-field-details": "Koʻrsatmalar"
+  "billing-field-details": "Koʻrsatmalar",
+  "billing-method-paypal": "PayPal bilan toʻlov",
+  "billing-method-link": "Toʻlov havolasi (karta, hamyon, onlayn toʻlov)",
+  "billing-field-paypal-user": "PayPal.me nomi"
 }

@@ -3350,5 +3350,8 @@
   "billing-invoice": "ఇన్‌వాయిస్",
   "billing-method-other": "ఇతర",
   "billing-field-label": "చూపే పేరు",
-  "billing-field-details": "సూచనలు"
+  "billing-field-details": "సూచనలు",
+  "billing-method-paypal": "PayPal చెల్లింపు",
+  "billing-method-link": "చెల్లింపు లింక్ (కార్డ్, వాలెట్, ఆన్‌లైన్ చెల్లింపు)",
+  "billing-field-paypal-user": "PayPal.me పేరు"
 }

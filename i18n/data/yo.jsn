@@ -3363,5 +3363,8 @@
   "billing-invoice": "Ìwé-owó",
   "billing-method-other": "Òmíràn",
   "billing-field-label": "Orúkọ tí a fihàn",
-  "billing-field-details": "Àwọn ìtọ́sọ́nà"
+  "billing-field-details": "Àwọn ìtọ́sọ́nà",
+  "billing-method-paypal": "Sanwó pẹ̀lú PayPal",
+  "billing-method-link": "Ìjápọ̀ ìsanwó (kaadi, àpò owó, ìsanwó lórí ayélujára)",
+  "billing-field-paypal-user": "Orúkọ PayPal.me"
 }

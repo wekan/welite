@@ -3363,5 +3363,8 @@
   "billing-invoice": "فاكتورة",
   "billing-method-other": "خرا",
   "billing-field-label": "السمية اللي كتبان",
-  "billing-field-details": "التعليمات"
+  "billing-field-details": "التعليمات",
+  "billing-method-paypal": "باي بال",
+  "billing-method-link": "رابط الخلاص (كارطة، بزطام، خلاص فالأنترنيت)",
+  "billing-field-paypal-user": "سمية PayPal.me"
 }

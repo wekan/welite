@@ -3363,5 +3363,8 @@
   "billing-invoice": "Счёт",
   "billing-method-other": "Другое",
   "billing-field-label": "Отображаемое имя",
-  "billing-field-details": "Инструкции"
+  "billing-field-details": "Инструкции",
+  "billing-method-paypal": "Оплата PayPal",
+  "billing-method-link": "Ссылка на оплату (карта, кошелёк, онлайн-оплата)",
+  "billing-field-paypal-user": "Имя PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktura",
   "billing-method-other": "Eará",
   "billing-field-label": "Čájehuvvon namma",
-  "billing-field-details": "Rávagat"
+  "billing-field-details": "Rávagat",
+  "billing-method-paypal": "PayPal-máksu",
+  "billing-method-link": "Máksoliŋka (kortta, lompa, neahttamáksu)",
+  "billing-field-paypal-user": "PayPal.me-namma"
 }

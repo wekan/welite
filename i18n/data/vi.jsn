@@ -3363,5 +3363,8 @@
   "billing-invoice": "Hóa đơn",
   "billing-method-other": "Khác",
   "billing-field-label": "Tên hiển thị",
-  "billing-field-details": "Hướng dẫn"
+  "billing-field-details": "Hướng dẫn",
+  "billing-method-paypal": "Ví PayPal",
+  "billing-method-link": "Liên kết thanh toán (thẻ, ví, thanh toán trực tuyến)",
+  "billing-field-paypal-user": "Tên PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktur",
   "billing-method-other": "Lainnya",
   "billing-field-label": "Nama yang ditampilkan",
-  "billing-field-details": "Petunjuk"
+  "billing-field-details": "Petunjuk",
+  "billing-method-paypal": "Pembayaran PayPal",
+  "billing-method-link": "Tautan pembayaran (kartu, dompet, pembayaran daring)",
+  "billing-field-paypal-user": "Nama PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Hasap-faktura",
   "billing-method-other": "Başga",
   "billing-field-label": "Görkezilýän at",
-  "billing-field-details": "Görkezmeler"
+  "billing-field-details": "Görkezmeler",
+  "billing-method-paypal": "PayPal bilen töleg",
+  "billing-method-link": "Töleg baglanyşygy (kart, gapjyk, onlaýn töleg)",
+  "billing-field-paypal-user": "PayPal.me ady"
 }

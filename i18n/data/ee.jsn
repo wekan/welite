@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fexegbalẽ",
   "billing-method-other": "Bubu",
   "billing-field-label": "Ŋkɔ si woɖe fia",
-  "billing-field-details": "Mɔfiamewo"
+  "billing-field-details": "Mɔfiamewo",
+  "billing-method-paypal": "PayPal fexexe",
+  "billing-method-link": "Fexexe ƒe kadodo (kart, gakotoku, internet dzi fexexe)",
+  "billing-field-paypal-user": "PayPal.me ŋkɔ"
 }

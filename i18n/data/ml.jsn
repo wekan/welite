@@ -3363,5 +3363,8 @@
   "billing-invoice": "ഇൻവോയ്സ്",
   "billing-method-other": "മറ്റുള്ളവ",
   "billing-field-label": "കാണിക്കുന്ന പേര്",
-  "billing-field-details": "നിർദ്ദേശങ്ങൾ"
+  "billing-field-details": "നിർദ്ദേശങ്ങൾ",
+  "billing-method-paypal": "പേപാൽ",
+  "billing-method-link": "പേയ്മെന്റ് ലിങ്ക് (കാർഡ്, വാലറ്റ്, ഓൺലൈൻ പേയ്മെന്റ്)",
+  "billing-field-paypal-user": "PayPal.me പേര്"
 }

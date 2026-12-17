@@ -3363,5 +3363,8 @@
   "billing-invoice": "I-invoyisi",
   "billing-method-other": "Okunye",
   "billing-field-label": "Ibizo elitshengiswayo",
-  "billing-field-details": "Iziqondiso"
+  "billing-field-details": "Iziqondiso",
+  "billing-method-paypal": "I-PayPal",
+  "billing-method-link": "Ilinki yokubhadala (ikhadi, isikhwama, ukubhadala nge-inthanethi)",
+  "billing-field-paypal-user": "Ibizo le-PayPal.me"
 }

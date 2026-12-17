@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktúra",
   "billing-method-other": "Iné",
   "billing-field-label": "Zobrazený názov",
-  "billing-field-details": "Pokyny"
+  "billing-field-details": "Pokyny",
+  "billing-method-paypal": "Platba PayPal",
+  "billing-method-link": "Platobný odkaz (karta, peňaženka, online platba)",
+  "billing-field-paypal-user": "Meno PayPal.me"
 }

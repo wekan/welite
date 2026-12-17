@@ -3363,5 +3363,8 @@
   "billing-invoice": "Facture",
   "billing-method-other": "Ôte",
   "billing-field-label": "No mostré",
-  "billing-field-details": "Instruccions"
+  "billing-field-details": "Instruccions",
+  "billing-method-paypal": "Payî avou PayPal",
+  "billing-method-link": "Loyén di payemint (cåte, poite-manoye, payemint so l' rantoele)",
+  "billing-field-paypal-user": "No PayPal.me"
 }

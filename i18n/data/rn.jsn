@@ -3363,5 +3363,8 @@
   "billing-invoice": "Inyemezabuguzi",
   "billing-method-other": "Ibindi",
   "billing-field-label": "Izina rigaragara",
-  "billing-field-details": "Amabwirizwa"
+  "billing-field-details": "Amabwirizwa",
+  "billing-method-paypal": "Kuriha na PayPal",
+  "billing-method-link": "Umurongo wo kuriha (ikarita, agasaho, kuriha kuri interineti)",
+  "billing-field-paypal-user": "Izina rya PayPal.me"
 }

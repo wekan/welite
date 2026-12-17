@@ -3363,5 +3363,8 @@
   "billing-invoice": "Takardar kuɗi",
   "billing-method-other": "Wani",
   "billing-field-label": "Sunan da ake nunawa",
-  "billing-field-details": "Umarni"
+  "billing-field-details": "Umarni",
+  "billing-method-paypal": "Biya da PayPal",
+  "billing-method-link": "Mahaɗin biya (kati, walat, biya ta intanet)",
+  "billing-field-paypal-user": "Sunan PayPal.me"
 }

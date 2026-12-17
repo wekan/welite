@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktur",
   "billing-method-other": "Laén",
   "billing-field-label": "Nan nyang geupeuleumah",
-  "billing-field-details": "Petunjuk"
+  "billing-field-details": "Petunjuk",
+  "billing-method-paypal": "PayPal (online)",
+  "billing-method-link": "Link bayeue (kartu, dompet, bayeue online)",
+  "billing-field-paypal-user": "Nan PayPal.me"
 }

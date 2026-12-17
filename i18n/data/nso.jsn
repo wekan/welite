@@ -3363,5 +3363,8 @@
   "billing-invoice": "Inbhoise",
   "billing-method-other": "Tše dingwe",
   "billing-field-label": "Leina leo le bontšhwago",
-  "billing-field-details": "Ditaelo"
+  "billing-field-details": "Ditaelo",
+  "billing-method-paypal": "PayPal (tefo ya inthanete)",
+  "billing-method-link": "Lehlakanyo la tefo (karata, sepatšhe, tefo ya inthanete)",
+  "billing-field-paypal-user": "Leina la PayPal.me"
 }

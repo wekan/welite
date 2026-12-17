@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktuer",
   "billing-method-other": "Oars",
   "billing-field-label": "Werjûne namme",
-  "billing-field-details": "Ynstruksjes"
+  "billing-field-details": "Ynstruksjes",
+  "billing-method-paypal": "PayPal-betelling",
+  "billing-method-link": "Betelkeppeling (kaart, wallet, online betelling)",
+  "billing-field-paypal-user": "PayPal.me-namme"
 }

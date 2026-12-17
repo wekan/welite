@@ -3363,5 +3363,8 @@
   "billing-invoice": "ደረሰኝ",
   "billing-method-other": "ሌላ",
   "billing-field-label": "የሚታይ ስም",
-  "billing-field-details": "መመሪያዎች"
+  "billing-field-details": "መመሪያዎች",
+  "billing-method-paypal": "ፔይፓል",
+  "billing-method-link": "የክፍያ አገናኝ (ካርድ፣ ዋሌት፣ የመስመር ላይ ክፍያ)",
+  "billing-field-paypal-user": "የPayPal.me ስም"
 }

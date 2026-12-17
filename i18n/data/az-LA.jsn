@@ -3363,5 +3363,8 @@
   "billing-invoice": "Hesab-faktura",
   "billing-method-other": "Digər",
   "billing-field-label": "Göstərilən ad",
-  "billing-field-details": "Təlimatlar"
+  "billing-field-details": "Təlimatlar",
+  "billing-method-paypal": "PayPal (onlayn)",
+  "billing-method-link": "Ödəniş linki (kart, pul kisəsi, onlayn ödəniş)",
+  "billing-field-paypal-user": "PayPal.me adı"
 }

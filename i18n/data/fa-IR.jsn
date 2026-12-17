@@ -3363,5 +3363,8 @@
   "billing-invoice": "صورت‌حساب",
   "billing-method-other": "دیگر",
   "billing-field-label": "نام نمایشی",
-  "billing-field-details": "دستورالعمل‌ها"
+  "billing-field-details": "دستورالعمل‌ها",
+  "billing-method-paypal": "پرداخت با PayPal",
+  "billing-method-link": "پیوند پرداخت (کارت، کیف پول، پرداخت آنلاین)",
+  "billing-field-paypal-user": "نام PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Inivoisi",
   "billing-method-other": "Zwiṅwe",
   "billing-field-label": "Dzina ḽi sumbedzwaho",
-  "billing-field-details": "Ndaela"
+  "billing-field-details": "Ndaela",
+  "billing-method-paypal": "Mbadelo nga PayPal",
+  "billing-method-link": "Vhukwamani ha mbadelo (khadi, tshikwama, mbadelo ya inthanethe)",
+  "billing-field-paypal-user": "Dzina ḽa PayPal.me"
 }

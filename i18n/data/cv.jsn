@@ -3363,5 +3363,8 @@
   "billing-invoice": "Шут",
   "billing-method-other": "Ытти",
   "billing-field-label": "Кӑтартакан ят",
-  "billing-field-details": "Ӑнлантарусем"
+  "billing-field-details": "Ӑнлантарусем",
+  "billing-method-paypal": "PayPal тӳлевӗ",
+  "billing-method-link": "Тӳлев каҫҫи (карт, кӗсье, онлайн тӳлев)",
+  "billing-field-paypal-user": "PayPal.me ячӗ"
 }

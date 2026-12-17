@@ -3363,5 +3363,8 @@
   "billing-invoice": "بل",
   "billing-method-other": "نور",
   "billing-field-label": "ښودل شوی نوم",
-  "billing-field-details": "لارښوونې"
+  "billing-field-details": "لارښوونې",
+  "billing-method-paypal": "پې پال",
+  "billing-method-link": "د تادیې لینک (کارت، بټوه، آنلاین تادیه)",
+  "billing-field-paypal-user": "د PayPal.me نوم"
 }

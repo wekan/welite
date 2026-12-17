@@ -3363,5 +3363,8 @@
   "billing-invoice": "Хисап-фактура",
   "billing-method-other": "Башка",
   "billing-field-label": "Күрсәтелгән исем",
-  "billing-field-details": "Күрсәтмәләр"
+  "billing-field-details": "Күрсәтмәләр",
+  "billing-method-paypal": "PayPal белән түләү",
+  "billing-method-link": "Түләү сылтамасы (карта, янчык, онлайн түләү)",
+  "billing-field-paypal-user": "PayPal.me исеме"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Ҳисобнома",
   "billing-method-other": "Дигар",
   "billing-field-label": "Номи намоишӣ",
-  "billing-field-details": "Дастурҳо"
+  "billing-field-details": "Дастурҳо",
+  "billing-method-paypal": "Пардохт бо PayPal",
+  "billing-method-link": "Пайванди пардохт (корт, ҳамён, пардохти онлайн)",
+  "billing-field-paypal-user": "Номи PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "پسوولە",
   "billing-method-other": "هی تر",
   "billing-field-label": "ناوی پیشاندراو",
-  "billing-field-details": "ڕێنماییەکان"
+  "billing-field-details": "ڕێنماییەکان",
+  "billing-method-paypal": "پارەدان بە PayPal",
+  "billing-method-link": "بەستەری پارەدان (کارت، جزدان، پارەدانی ئۆنلاین)",
+  "billing-field-paypal-user": "ناوی PayPal.me"
 }

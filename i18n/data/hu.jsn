@@ -3363,5 +3363,8 @@
   "billing-invoice": "Számla",
   "billing-method-other": "Egyéb",
   "billing-field-label": "Megjelenített név",
-  "billing-field-details": "Útmutatás"
+  "billing-field-details": "Útmutatás",
+  "billing-method-paypal": "PayPal-fizetés",
+  "billing-method-link": "Fizetési hivatkozás (kártya, pénztárca, online fizetés)",
+  "billing-field-paypal-user": "PayPal.me-név"
 }

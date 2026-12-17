@@ -3363,5 +3363,8 @@
   "billing-invoice": "Τιμολόγιο",
   "billing-method-other": "Άλλο",
   "billing-field-label": "Εμφανιζόμενο όνομα",
-  "billing-field-details": "Οδηγίες"
+  "billing-field-details": "Οδηγίες",
+  "billing-method-paypal": "Πληρωμή με PayPal",
+  "billing-method-link": "Σύνδεσμος πληρωμής (κάρτα, πορτοφόλι, ηλεκτρονική πληρωμή)",
+  "billing-field-paypal-user": "Όνομα PayPal.me"
 }

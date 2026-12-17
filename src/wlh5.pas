@@ -145,7 +145,7 @@ function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string
 
 implementation
 
-uses wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
+uses URIParser, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -22661,13 +22661,35 @@ begin
   SendResponse(Response);
 end;
 
+function ValidShopPaymentLink(const Value:string):Boolean;
+var I,Stop:Integer; Address:TURI;
+begin
+  Result:=False;
+  if Copy(Value,1,8)<>'https://' then Exit;
+  for I:=9 to Length(Value) do
+    if Value[I] in [#0..#32,#127,'<','>','"',#39,#92] then Exit;
+  Stop:=9;
+  while (Stop<=Length(Value)) and not (Value[Stop] in ['/','?','#']) do
+  begin
+    if Value[Stop] in ['@','{','}','%'] then Exit;
+    Inc(Stop);
+  end;
+  if Stop=9 then Exit;
+  try
+    Address:=ParseURI(Value);
+    Result:=(Address.Host<>'') and (Address.Username='') and (Address.Password='');
+  except
+    Result:=False;
+  end;
+end;
+
 // Keep method IDs and unedited providers intact, including disabled entries.
-function ShopManualMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
+function ShopPaymentMethods(Request:TRequest; Methods:TJSONArray; Words:TWLTranslator; var Body:string):Boolean;
 const
-  Kinds:array[0..4] of string=('bank-transfer','cash','cheque','invoice','other');
-  Fields:array[0..4] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails');
-  Labels:array[0..4] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other');
-var I,J,Index:Integer; Entry,Method:TJSONObject; Field,Extra,ExtraKey,Caption,Details,ExtraValue:string; Enabled:Boolean;
+  Kinds:array[0..6] of string=('bank-transfer','cash','cheque','invoice','other','link','paypal');
+  Fields:array[0..6] of string=('bankDetails','cashDetails','chequeDetails','invoiceDetails','otherDetails','paymentLink','paypalUser');
+  Labels:array[0..6] of string=('billing-method-bank-transfer','billing-method-cash','billing-method-cheque','billing-invoice','billing-method-other','billing-method-link','billing-method-paypal');
+var I,J,Index:Integer; Entry,Method:TJSONObject; Field,ValueKey,Toggle,Extra,ExtraKey,Caption,Details,ExtraValue:string; Enabled:Boolean;
   function ReadText(const Key:string; Limit:Integer; Multiline:Boolean; out Text:string):Boolean;
   var Wide:UnicodeString; K:Integer;
   begin
@@ -22685,6 +22707,10 @@ begin
   for I:=0 to High(Kinds) do
   begin
     Field:=Fields[I];
+    Toggle:=Field;
+    ValueKey:='details';
+    if Kinds[I]='link' then ValueKey:='url'
+    else if Kinds[I]='paypal' then begin ValueKey:='user'; Toggle:='paypal'; end;
     if (Words=nil) and (Request.ContentFields.IndexOfName(Field)<0) then Continue;
     Index:=-1;
     for J:=0 to Methods.Count-1 do
@@ -22699,6 +22725,8 @@ begin
     Enabled:=True; Details:=''; ExtraValue:=''; Extra:=''; ExtraKey:=''; Caption:='';
     if Kinds[I]='bank-transfer' then
     begin Extra:='bankName'; ExtraKey:='name'; Caption:='name'; end
+    else if Kinds[I]='link' then
+    begin Extra:='paymentLinkLabel'; ExtraKey:='label'; Caption:='billing-field-label'; end
     else if Kinds[I]='other' then
     begin Extra:='otherLabel'; ExtraKey:='label'; Caption:='billing-field-label'; end;
     if Index>=0 then
@@ -22706,30 +22734,45 @@ begin
       Entry:=Methods.Objects[Index];
       Method:=Entry.Objects['method'];
       Enabled:=Entry.Get('enabled',True);
-      Details:=Method.Get('details','');
+      Details:=Method.Get(ValueKey,'');
       if Extra<>'' then ExtraValue:=Method.Get(ExtraKey,'');
     end;
     if Words<>nil then
     begin
       Body:=Body+'<fieldset><legend>'+E(Words.Text(Labels[I],Kinds[I]))+'</legend>'+
-        '<input type="hidden" name="'+Field+'EnabledPresent" value="1">'+
-        '<label><input type="checkbox" name="'+Field+'Enabled" value="1"'+IfThen(Enabled,' checked','')+'> '+
+        '<input type="hidden" name="'+Toggle+'EnabledPresent" value="1">'+
+        '<label><input type="checkbox" name="'+Toggle+'Enabled" value="1"'+IfThen(Enabled,' checked','')+'> '+
         E(Words.Text('active','Active'))+'</label>';
       if Extra<>'' then Body:=Body+'<p><label>'+E(Words.Text(Caption,Caption))+
         '<input type="text" name="'+Extra+'" maxlength="200" value="'+HtmlAttr(ExtraValue)+'"></label></p>';
-      Body:=Body+'<p><label>'+E(Words.Text('billing-field-details','Instructions'))+
-        '<textarea name="'+Field+'" maxlength="2000" rows="4">'+E(Details)+'</textarea></label></p></fieldset>';
+      if ValueKey='url' then
+        Body:=Body+'<p><label>'+E(Words.Text('billing-method-link','Payment link'))+
+          '<input type="text" name="paymentLink" maxlength="2000" value="'+HtmlAttr(Details)+'"></label></p>'
+      else if ValueKey='user' then
+        Body:=Body+'<p><label>'+E(Words.Text('billing-field-paypal-user','PayPal.Me'))+
+          '<input type="text" name="paypalUser" maxlength="20" pattern="[A-Za-z0-9]{1,20}" value="'+HtmlAttr(Details)+'"></label></p>'
+      else Body:=Body+'<p><label>'+E(Words.Text('billing-field-details','Instructions'))+
+        '<textarea name="'+Field+'" maxlength="2000" rows="4">'+E(Details)+'</textarea></label></p>';
+      Body:=Body+'</fieldset>';
       Continue;
     end;
-    if not ReadText(Field,2000,True,Details) then Exit;
-    if (Extra<>'') and (not ReadText(Extra,200,False,ExtraValue) or ((ExtraValue='')<>(Details=''))) then Exit;
+    if not ReadText(Field,2000,ValueKey='details',Details) then Exit;
+    if ValueKey='user' then
+    begin
+      if Length(Details)>20 then Exit;
+      for J:=1 to Length(Details) do
+        if not (Details[J] in ['a'..'z','A'..'Z','0'..'9']) then Exit;
+    end;
+    if (ValueKey='url') and (Details<>'') and not ValidShopPaymentLink(Details) then Exit;
+    if (Extra<>'') and ((ValueKey<>'url') or (Request.ContentFields.IndexOfName(Extra)>=0)) then
+      if not ReadText(Extra,200,False,ExtraValue) or ((ValueKey<>'url') and ((ExtraValue='')<>(Details=''))) then Exit;
     if Details='' then
     begin
       if Index>=0 then Methods.Delete(Index);
       Continue;
     end;
-    if Request.ContentFields.IndexOfName(Field+'EnabledPresent')>=0 then
-      Enabled:=Request.ContentFields.Values[Field+'Enabled']='1';
+    if Request.ContentFields.IndexOfName(Toggle+'EnabledPresent')>=0 then
+      Enabled:=Request.ContentFields.Values[Toggle+'Enabled']='1';
     if Index<0 then
     begin
       Entry:=TJSONObject.Create(['id',NewId]);
@@ -22738,7 +22781,7 @@ begin
       Entry.Add('method',Method);
     end;
     Entry.Booleans['enabled']:=Enabled;
-    Method.Strings['details']:=Details;
+    Method.Strings[ValueKey]:=Details;
     if Extra<>'' then Method.Strings[ExtraKey]:=ExtraValue;
   end;
   Result:=Methods.Count<=20;
@@ -22827,7 +22870,7 @@ begin
       end;
       if not AddTerm('paymentTermsDays','14',365,True) or not AddTerm('penaltyInterestPercent','0',100,False) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-terms"}'); Exit; end;
-      if not ShopManualMethods(Request,TJSONArray(Methods),nil,Body) then
+      if not ShopPaymentMethods(Request,TJSONArray(Methods),nil,Body) then
       begin SendJsonAnswer(Response,400,'{"error":"invalid-payment-method"}'); Exit; end;
       Sql:=Sql+',''$.shopSettings.paymentMethods'',json('+QuotedStr(Methods.AsJSON)+')';
       Rows:=T.Db.Query(Sql+'),modifiedAt=strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'') WHERE id='+QuotedStr(P[1])+
@@ -22873,7 +22916,7 @@ begin
         '<input type="number" name="paymentTermsDays" min="0" max="365" step="1" value="'+HtmlAttr(Rows[0][1])+'"></label></p>'+
         '<p><label>'+E(Words.Text('billing-penalty-interest','Penalty interest'))+
         ' %<input type="number" name="penaltyInterestPercent" min="0" max="100" step="0.01" value="'+HtmlAttr(Rows[0][2])+'"></label></p>';
-      ShopManualMethods(Request,TJSONArray(Methods),Words,Body);
+      ShopPaymentMethods(Request,TJSONArray(Methods),Words,Body);
       Body:=Body+'<button type="submit" class="primary">'+E(Words.Text('save','Save'))+'</button></form></main>';
       SendPage(Response,200,Page(Request,Language,Words,S,Title,'',Body));
     finally Words.Free; end;

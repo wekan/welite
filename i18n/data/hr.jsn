@@ -3363,5 +3363,8 @@
   "billing-invoice": "Račun",
   "billing-method-other": "Ostalo",
   "billing-field-label": "Prikazano ime",
-  "billing-field-details": "Upute"
+  "billing-field-details": "Upute",
+  "billing-method-paypal": "PayPal plaćanje",
+  "billing-method-link": "Poveznica za plaćanje (kartica, novčanik, online plaćanje)",
+  "billing-field-paypal-user": "PayPal.me ime"
 }

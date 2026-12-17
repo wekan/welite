@@ -3363,5 +3363,8 @@
   "billing-invoice": "Akiligassiissut",
   "billing-method-other": "Allat",
   "billing-field-label": "Ateq takutinneqartoq",
-  "billing-field-details": "Ilitsersuutit"
+  "billing-field-details": "Ilitsersuutit",
+  "billing-method-paypal": "PayPal-imik akiliineq",
+  "billing-method-link": "Akiliinissamut link (kort, aningaasivik, internetikkut akiliineq)",
+  "billing-field-paypal-user": "PayPal.me-mi ateq"
 }

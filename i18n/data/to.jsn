@@ -3363,5 +3363,8 @@
   "billing-invoice": "Tohi totongi",
   "billing-method-other": "Kehe",
   "billing-field-label": "Hingoa ʻoku fakahā",
-  "billing-field-details": "Ngaahi fakahinohino"
+  "billing-field-details": "Ngaahi fakahinohino",
+  "billing-method-paypal": "Totongi ʻaki ʻa e PayPal",
+  "billing-method-link": "Fehokotaki totongi (kaati, kato paʻanga, totongi ʻi he ʻinitaneti)",
+  "billing-field-paypal-user": "Hingoa PayPal.me"
 }

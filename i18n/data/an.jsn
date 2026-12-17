@@ -3363,5 +3363,8 @@
   "billing-invoice": "Factura",
   "billing-method-other": "Atros",
   "billing-field-label": "Nombre amostrau",
-  "billing-field-details": "Instruccions"
+  "billing-field-details": "Instruccions",
+  "billing-method-paypal": "PayPal (en linia)",
+  "billing-method-link": "Vinclo de pago (tarcheta, cartera, pago en linia)",
+  "billing-field-paypal-user": "Nombre de PayPal.me"
 }

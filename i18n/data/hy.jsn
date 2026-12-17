@@ -3363,5 +3363,8 @@
   "billing-invoice": "Հաշիվ-ապրանքագիր",
   "billing-method-other": "Այլ",
   "billing-field-label": "Ցուցադրվող անուն",
-  "billing-field-details": "Ցուցումներ"
+  "billing-field-details": "Ցուցումներ",
+  "billing-method-paypal": "PayPal վճարում",
+  "billing-method-link": "Վճարման հղում (քարտ, դրամապանակ, առցանց վճարում)",
+  "billing-field-paypal-user": "PayPal.me անուն"
 }

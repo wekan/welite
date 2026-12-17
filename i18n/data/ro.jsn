@@ -3363,5 +3363,8 @@
   "billing-invoice": "Factură",
   "billing-method-other": "Altele",
   "billing-field-label": "Nume afișat",
-  "billing-field-details": "Instrucțiuni"
+  "billing-field-details": "Instrucțiuni",
+  "billing-method-paypal": "Plată PayPal",
+  "billing-method-link": "Link de plată (card, portofel, plată online)",
+  "billing-field-paypal-user": "Nume PayPal.me"
 }

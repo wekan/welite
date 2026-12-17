@@ -3363,5 +3363,8 @@
   "billing-invoice": "Ivola ni kerekere ivoli",
   "billing-method-other": "Tani",
   "billing-field-label": "Yaca e vakaraitaki",
-  "billing-field-details": "Ivakaro"
+  "billing-field-details": "Ivakaro",
+  "billing-method-paypal": "Saumi ena PayPal",
+  "billing-method-link": "Isema ni saumi (kadi, kato ni ilavo, saumi e na initaneti)",
+  "billing-field-paypal-user": "Yaca ni PayPal.me"
 }

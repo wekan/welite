@@ -3363,5 +3363,8 @@
   "billing-invoice": "Nama",
   "billing-method-other": "Atu",
   "billing-field-label": "Ingoa ka whakaaturia",
-  "billing-field-details": "Tohutohu"
+  "billing-field-details": "Tohutohu",
+  "billing-method-paypal": "PayPal (utu ā-ipurangi)",
+  "billing-method-link": "Hono utu (kāri, pūkoro, utu ā-ipurangi)",
+  "billing-field-paypal-user": "Ingoa PayPal.me"
 }

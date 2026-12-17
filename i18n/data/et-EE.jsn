@@ -3363,5 +3363,8 @@
   "billing-invoice": "Arve",
   "billing-method-other": "Muu",
   "billing-field-label": "Kuvatav nimi",
-  "billing-field-details": "Juhised"
+  "billing-field-details": "Juhised",
+  "billing-method-paypal": "PayPali makse",
+  "billing-method-link": "Maksmise link (kaart, rahakott, veebimakse)",
+  "billing-field-paypal-user": "PayPal.me nimi"
 }

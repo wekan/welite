@@ -3363,5 +3363,8 @@
   "billing-invoice": "Quint",
   "billing-method-other": "Auter",
   "billing-field-label": "Num mussà",
-  "billing-field-details": "Instrucziuns"
+  "billing-field-details": "Instrucziuns",
+  "billing-method-paypal": "Pajament PayPal",
+  "billing-method-link": "Link da pajament (carta, portafegl, pajament online)",
+  "billing-field-paypal-user": "Num PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fàirdeal",
   "billing-method-other": "Eile",
   "billing-field-label": "Ainm ri shealltainn",
-  "billing-field-details": "Stiùireadh"
+  "billing-field-details": "Stiùireadh",
+  "billing-method-paypal": "Pàigheadh PayPal",
+  "billing-method-link": "Ceangal pàighidh (cairt, sporan, pàigheadh air loidhne)",
+  "billing-field-paypal-user": "Ainm PayPal.me"
 }

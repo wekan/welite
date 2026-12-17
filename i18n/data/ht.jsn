@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fakti",
   "billing-method-other": "Lòt",
   "billing-field-label": "Non ki parèt",
-  "billing-field-details": "Enstriksyon"
+  "billing-field-details": "Enstriksyon",
+  "billing-method-paypal": "Peman PayPal",
+  "billing-method-link": "Lyen pèman (kat, bous, pèman sou entènèt)",
+  "billing-field-paypal-user": "Non PayPal.me"
 }

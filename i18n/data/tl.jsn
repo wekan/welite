@@ -3363,5 +3363,8 @@
   "billing-invoice": "Kuwenta",
   "billing-method-other": "Iba pa",
   "billing-field-label": "Ipinapakitang pangalan",
-  "billing-field-details": "Mga tagubilin"
+  "billing-field-details": "Mga tagubilin",
+  "billing-method-paypal": "Bayad sa PayPal",
+  "billing-method-link": "Link ng pagbabayad (kard, wallet, bayad online)",
+  "billing-field-paypal-user": "Pangalan sa PayPal.me"
 }

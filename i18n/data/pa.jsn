@@ -3363,5 +3363,8 @@
   "billing-invoice": "ਇਨਵੌਇਸ",
   "billing-method-other": "ਹੋਰ",
   "billing-field-label": "ਦਿਖਾਇਆ ਨਾਮ",
-  "billing-field-details": "ਹਦਾਇਤਾਂ"
+  "billing-field-details": "ਹਦਾਇਤਾਂ",
+  "billing-method-paypal": "ਪੇਪਾਲ",
+  "billing-method-link": "ਭੁਗਤਾਨ ਲਿੰਕ (ਕਾਰਡ, ਵਾਲੇਟ, ਔਨਲਾਈਨ ਭੁਗਤਾਨ)",
+  "billing-field-paypal-user": "PayPal.me ਨਾਮ"
 }

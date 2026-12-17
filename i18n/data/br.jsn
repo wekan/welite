@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fakturenn",
   "billing-method-other": "All",
   "billing-field-label": "Anv diskouezet",
-  "billing-field-details": "Kemennadurioù"
+  "billing-field-details": "Kemennadurioù",
+  "billing-method-paypal": "PayPal (enlinenn)",
+  "billing-method-link": "Liamm paeañ (kartenn, yalc'h, paeañ enlinenn)",
+  "billing-field-paypal-user": "Anv PayPal.me"
 }

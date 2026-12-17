@@ -3363,5 +3363,8 @@
   "billing-invoice": "Faktuur",
   "billing-method-other": "Goɗɗum",
   "billing-field-label": "Innde hollitaande",
-  "billing-field-details": "Kuulal"
+  "billing-field-details": "Kuulal",
+  "billing-method-paypal": "Yoɓgol PayPal",
+  "billing-method-link": "Jokkol yoɓgol (kartal, boto, yoɓgol e lasli)",
+  "billing-field-paypal-user": "Innde PayPal.me"
 }

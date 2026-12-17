@@ -3363,5 +3363,8 @@
   "billing-invoice": "Facturã",
   "billing-method-other": "Altu",
   "billing-field-label": "Numa aspusã",
-  "billing-field-details": "Instructsiuni"
+  "billing-field-details": "Instructsiuni",
+  "billing-method-paypal": "Plãtiri PayPal",
+  "billing-method-link": "Ligãturã di plãtiri (cartã, portofel, plãtiri online)",
+  "billing-field-paypal-user": "Numã PayPal.me"
 }

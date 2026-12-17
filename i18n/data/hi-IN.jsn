@@ -3363,5 +3363,8 @@
   "billing-invoice": "चालान",
   "billing-method-other": "अन्य",
   "billing-field-label": "दिखाया जाने वाला नाम",
-  "billing-field-details": "निर्देश"
+  "billing-field-details": "निर्देश",
+  "billing-method-paypal": "पेपाल",
+  "billing-method-link": "भुगतान लिंक (कार्ड, वॉलेट, ऑनलाइन भुगतान)",
+  "billing-field-paypal-user": "PayPal.me नाम"
 }

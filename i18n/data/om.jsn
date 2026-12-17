@@ -3363,5 +3363,8 @@
   "billing-invoice": "Nagahee kaffaltii",
   "billing-method-other": "Kan biraa",
   "billing-field-label": "Maqaa mul'atu",
-  "billing-field-details": "Qajeelfama"
+  "billing-field-details": "Qajeelfama",
+  "billing-method-paypal": "PayPal (kaffaltii interneetii)",
+  "billing-method-link": "Hidhaa kaffaltii (kaardii, korojoo, kaffaltii interneetii)",
+  "billing-field-paypal-user": "Maqaa PayPal.me"
 }

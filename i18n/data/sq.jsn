@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fatura",
   "billing-method-other": "Tjetër",
   "billing-field-label": "Emri i shfaqur",
-  "billing-field-details": "Udhëzime"
+  "billing-field-details": "Udhëzime",
+  "billing-method-paypal": "Pagesë me PayPal",
+  "billing-method-link": "Lidhje pagese (kartë, portofol, pagesë në internet)",
+  "billing-field-paypal-user": "Emri PayPal.me"
 }

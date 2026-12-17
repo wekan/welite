@@ -3363,5 +3363,8 @@
   "billing-invoice": "حساب-فکتوره",
   "billing-method-other": "باشقه",
   "billing-field-label": "کۉرستیلهدیگن نام",
-  "billing-field-details": "کۉرستمهلر"
+  "billing-field-details": "کۉرستمهلر",
+  "billing-method-paypal": "PayPal بیلن تۉلاو",
+  "billing-method-link": "تۉلاو حوالهسی (کارته، همیان، آنلاین تۉلاو)",
+  "billing-field-paypal-user": "PayPal.me نامی"
 }

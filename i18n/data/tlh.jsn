@@ -3363,5 +3363,8 @@
   "billing-invoice": "DIlmeH ghItlh",
   "billing-method-other": "latlh",
   "billing-field-label": "pong 'aghlu'bogh",
-  "billing-field-details": "ra'mey"
+  "billing-field-details": "ra'mey",
+  "billing-method-paypal": "PayPal DIl",
+  "billing-method-link": "DIlmeH rar ('echletHom, Huch buq, Internet DIl)",
+  "billing-field-paypal-user": "PayPal.me pong"
 }

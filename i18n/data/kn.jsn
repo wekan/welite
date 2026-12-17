@@ -3363,5 +3363,8 @@
   "billing-invoice": "ಇನ್‌ವಾಯ್ಸ್",
   "billing-method-other": "ಇತರೆ",
   "billing-field-label": "ತೋರಿಸುವ ಹೆಸರು",
-  "billing-field-details": "ಸೂಚನೆಗಳು"
+  "billing-field-details": "ಸೂಚನೆಗಳು",
+  "billing-method-paypal": "ಪೇಪಾಲ್",
+  "billing-method-link": "ಪಾವತಿ ಲಿಂಕ್ (ಕಾರ್ಡ್, ವಾಲೆಟ್, ಆನ್‌ಲೈನ್ ಪಾವತಿ)",
+  "billing-field-paypal-user": "PayPal.me ಹೆಸರು"
 }

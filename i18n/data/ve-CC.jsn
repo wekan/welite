@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fatura",
   "billing-method-other": "Altro",
   "billing-field-label": "Nome mostrà",
-  "billing-field-details": "Istrusion"
+  "billing-field-details": "Istrusion",
+  "billing-method-paypal": "Pagamento co PayPal",
+  "billing-method-link": "Link de pagamento (carta, portafòjo, pagamento online)",
+  "billing-field-paypal-user": "Nome PayPal.me"
 }

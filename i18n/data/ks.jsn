@@ -3363,5 +3363,8 @@
   "billing-invoice": "بِل",
   "billing-method-other": "بیٖاکھ",
   "billing-field-label": "ہاوِنہٕ یِنہٕ وول ناو",
-  "billing-field-details": "ہدایات"
+  "billing-field-details": "ہدایات",
+  "billing-method-paypal": "پے پال",
+  "billing-method-link": "ادایگی لِنک (کارڈ، بٹوہٕ، آن لائن ادایگی)",
+  "billing-field-paypal-user": "PayPal.me ناو"
 }

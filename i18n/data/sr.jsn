@@ -3363,5 +3363,8 @@
   "billing-invoice": "Фактура",
   "billing-method-other": "Остало",
   "billing-field-label": "Приказано име",
-  "billing-field-details": "Упутства"
+  "billing-field-details": "Упутства",
+  "billing-method-paypal": "Плаћање PayPal-ом",
+  "billing-method-link": "Веза за плаћање (картица, новчаник, плаћање на мрежи)",
+  "billing-field-paypal-user": "PayPal.me име"
 }

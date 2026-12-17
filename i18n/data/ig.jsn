@@ -3363,5 +3363,8 @@
   "billing-invoice": "Akwụkwọ ụgwọ",
   "billing-method-other": "Ndị ọzọ",
   "billing-field-label": "Aha a na-egosi",
-  "billing-field-details": "Ntuziaka"
+  "billing-field-details": "Ntuziaka",
+  "billing-method-paypal": "Ịkwụ ụgwọ PayPal",
+  "billing-method-link": "Njikọ ịkwụ ụgwọ (kaadị, obere akpa ego, ịkwụ ụgwọ n'ịntanetị)",
+  "billing-field-paypal-user": "Aha PayPal.me"
 }

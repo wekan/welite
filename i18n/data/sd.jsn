@@ -3363,5 +3363,8 @@
   "billing-invoice": "انوائس",
   "billing-method-other": "ٻيو",
   "billing-field-label": "ڏيکاريل نالو",
-  "billing-field-details": "هدايتون"
+  "billing-field-details": "هدايتون",
+  "billing-method-paypal": "PayPal ادائگي",
+  "billing-method-link": "ادائگي جي لنڪ (ڪارڊ، واليٽ، آن لائن ادائگي)",
+  "billing-field-paypal-user": "PayPal.me نالو"
 }

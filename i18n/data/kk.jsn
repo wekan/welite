@@ -3363,5 +3363,8 @@
   "billing-invoice": "Шот-фактура",
   "billing-method-other": "Басқа",
   "billing-field-label": "Көрсетілетін атау",
-  "billing-field-details": "Нұсқаулар"
+  "billing-field-details": "Нұсқаулар",
+  "billing-method-paypal": "ПэйПал",
+  "billing-method-link": "Төлем сілтемесі (карта, әмиян, онлайн төлем)",
+  "billing-field-paypal-user": "PayPal.me аты"
 }

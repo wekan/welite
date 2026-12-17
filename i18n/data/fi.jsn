@@ -3363,5 +3363,8 @@
   "billing-invoice": "Lasku",
   "billing-method-other": "Muu",
   "billing-field-label": "Näytettävä nimi",
-  "billing-field-details": "Ohjeet"
+  "billing-field-details": "Ohjeet",
+  "billing-method-paypal": "PayPal-maksu",
+  "billing-method-link": "Maksulinkki (kortti, lompakko, verkkomaksu)",
+  "billing-field-paypal-user": "PayPal.me-nimi"
 }

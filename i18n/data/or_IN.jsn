@@ -3363,5 +3363,8 @@
   "billing-invoice": "ଇନଭଏସ",
   "billing-method-other": "ଅନ୍ୟ",
   "billing-field-label": "ଦେଖାଯାଉଥିବା ନାମ",
-  "billing-field-details": "ନିର୍ଦ୍ଦେଶାବଳୀ"
+  "billing-field-details": "ନିର୍ଦ୍ଦେଶାବଳୀ",
+  "billing-method-paypal": "ପେପାଲ",
+  "billing-method-link": "ଦେୟ ଲିଙ୍କ (କାର୍ଡ, ୱାଲେଟ, ଅନଲାଇନ ଦେୟ)",
+  "billing-field-paypal-user": "PayPal.me ନାମ"
 }

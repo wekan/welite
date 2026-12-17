@@ -3386,5 +3386,8 @@
   "billing-invoice": "Pila",
   "billing-method-other": "ʻĒ aʻe",
   "billing-field-label": "Inoa i hōʻike ʻia",
-  "billing-field-details": "Nā kuhikuhi"
+  "billing-field-details": "Nā kuhikuhi",
+  "billing-method-paypal": "Uku PayPal",
+  "billing-method-link": "Loulou uku (kāleka, ʻeke kālā, uku pūnaewele)",
+  "billing-field-paypal-user": "Inoa PayPal.me"
 }

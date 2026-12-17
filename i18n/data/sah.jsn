@@ -3363,5 +3363,8 @@
   "billing-invoice": "Счуот",
   "billing-method-other": "Атын",
   "billing-field-label": "Көстөр аат",
-  "billing-field-details": "Ыйыылар"
+  "billing-field-details": "Ыйыылар",
+  "billing-method-paypal": "PayPal төлөбүр",
+  "billing-method-link": "Төлөбүр сигэтэ (каарта, кошелек, онлайн төлөбүр)",
+  "billing-field-paypal-user": "PayPal.me аата"
 }

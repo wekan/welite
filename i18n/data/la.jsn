@@ -3363,5 +3363,8 @@
   "billing-invoice": "Ratio",
   "billing-method-other": "Aliud",
   "billing-field-label": "Nomen ostensum",
-  "billing-field-details": "Praecepta"
+  "billing-field-details": "Praecepta",
+  "billing-method-paypal": "PayPal (solutio interretialis)",
+  "billing-method-link": "Nexus solutionis (charta, crumena, solutio interretialis)",
+  "billing-field-paypal-user": "Nomen PayPal.me"
 }

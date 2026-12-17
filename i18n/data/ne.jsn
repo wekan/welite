@@ -3363,5 +3363,8 @@
   "billing-invoice": "बीजक",
   "billing-method-other": "अन्य",
   "billing-field-label": "देखाइने नाम",
-  "billing-field-details": "निर्देशनहरू"
+  "billing-field-details": "निर्देशनहरू",
+  "billing-method-paypal": "पेपल",
+  "billing-method-link": "भुक्तानी लिङ्क (कार्ड, वालेट, अनलाइन भुक्तानी)",
+  "billing-field-paypal-user": "PayPal.me नाम"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Factura",
   "billing-method-other": "Yaqha",
   "billing-field-label": "Uñacht'ayat suti",
-  "billing-field-details": "Yatichawinaka"
+  "billing-field-details": "Yatichawinaka",
+  "billing-method-paypal": "PayPal (internet)",
+  "billing-method-link": "Payllañ link (tarjeta, qullqi wayaqa, internet payllawi)",
+  "billing-field-paypal-user": "PayPal.me suti"
 }

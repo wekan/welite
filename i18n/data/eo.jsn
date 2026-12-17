@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fakturo",
   "billing-method-other": "Alia",
   "billing-field-label": "Montrata nomo",
-  "billing-field-details": "Instrukcioj"
+  "billing-field-details": "Instrukcioj",
+  "billing-method-paypal": "PayPal-pago",
+  "billing-method-link": "Pagligilo (karto, monujo, reta pago)",
+  "billing-field-paypal-user": "PayPal.me-nomo"
 }

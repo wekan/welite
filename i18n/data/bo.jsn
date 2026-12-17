@@ -3363,5 +3363,8 @@
   "billing-invoice": "འབབ་ཐོ།",
   "billing-method-other": "གཞན།",
   "billing-field-label": "མངོན་པའི་མིང་།",
-  "billing-field-details": "ལམ་སྟོན།"
+  "billing-field-details": "ལམ་སྟོན།",
+  "billing-method-paypal": "PayPal (དྲ་ཐོག)",
+  "billing-method-link": "དངུལ་སྤྲོད་འབྲེལ་ཐག (ཁཱ་ཌ། དངུལ་ཁུག དྲ་ཐོག་སྤྲོད།)",
+  "billing-field-paypal-user": "PayPal.me མིང་།"
 }

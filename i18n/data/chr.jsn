@@ -3363,5 +3363,8 @@
   "billing-invoice": "ᎠᎫᏴᏗ ᎪᏪᎵ",
   "billing-method-other": "ᏅᏩᏓᎴ",
   "billing-field-label": "ᏚᏙᎥ ᎬᏂᎨᏒᎢ",
-  "billing-field-details": "ᏗᏕᏲᏗ"
+  "billing-field-details": "ᏗᏕᏲᏗ",
+  "billing-method-paypal": "PayPal ᎠᎫᏴᏗ",
+  "billing-method-link": "ᎠᎫᏴᏗ ᏗᏟᏃᎮᏗ (ᎠᏕᎳ ᎪᏪᎵ, ᎠᏕᎳ ᏗᏟᏴᏗ, ᎤᎵᏍᏓᏴᏗ ᎠᎫᏴᏗ)",
+  "billing-field-paypal-user": "PayPal.me ᏚᏙᎥ"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Zličbowanka",
   "billing-method-other": "Druhe",
   "billing-field-label": "Pokazane mjeno",
-  "billing-field-details": "Pokiwy"
+  "billing-field-details": "Pokiwy",
+  "billing-method-paypal": "PayPal-płaćenje",
+  "billing-method-link": "Płaćenski wotkaz (karta, wallet, online-płaćenje)",
+  "billing-field-paypal-user": "Mjeno PayPal.me"
 }

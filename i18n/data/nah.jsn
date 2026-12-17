@@ -3363,5 +3363,8 @@
   "billing-invoice": "Tlaxtlahuilamatl",
   "billing-method-other": "Occe",
   "billing-field-label": "Tocaitl motta",
-  "billing-field-details": "Tlanahuatiliztli"
+  "billing-field-details": "Tlanahuatiliztli",
+  "billing-method-paypal": "PayPal (tlaxtlahuilli ipan red)",
+  "billing-method-link": "Tlaxtlahuil-ilpitl (tarjeta, tomintlatlatiloni, tlaxtlahuilli ipan red)",
+  "billing-field-paypal-user": "Tocaitl PayPal.me"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "發票",
   "billing-method-other": "其他",
   "billing-field-label": "顯示名稱",
-  "billing-field-details": "說明"
+  "billing-field-details": "說明",
+  "billing-method-paypal": "PayPal 付款",
+  "billing-method-link": "付款連結（信用卡、錢包、線上付款）",
+  "billing-field-paypal-user": "PayPal.me 名稱"
 }

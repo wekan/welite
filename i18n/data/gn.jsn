@@ -3363,5 +3363,8 @@
   "billing-invoice": "Jehepyme'ẽ kuatia",
   "billing-method-other": "Ambue",
   "billing-field-label": "Téra ojehecháva",
-  "billing-field-details": "Tembiapoukapy"
+  "billing-field-details": "Tembiapoukapy",
+  "billing-method-paypal": "Jehepyme'ẽ PayPal-pe",
+  "billing-method-link": "Jehepyme'ẽ juajuha (kuatia'i, viru ryru, ñandutípe jehepyme'ẽ)",
+  "billing-field-paypal-user": "PayPal.me réra"
 }

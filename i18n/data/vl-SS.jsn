@@ -3363,5 +3363,8 @@
   "billing-invoice": "Factuur",
   "billing-method-other": "Andere",
   "billing-field-label": "Getoonde naam",
-  "billing-field-details": "Instructies"
+  "billing-field-details": "Instructies",
+  "billing-method-paypal": "Betalen met PayPal",
+  "billing-method-link": "Betaallink (kaart, wallet, online betaling)",
+  "billing-field-paypal-user": "PayPal.me-naam"
 }

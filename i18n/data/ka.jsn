@@ -3363,5 +3363,8 @@
   "billing-invoice": "ინვოისი",
   "billing-method-other": "სხვა",
   "billing-field-label": "საჩვენებელი სახელი",
-  "billing-field-details": "ინსტრუქციები"
+  "billing-field-details": "ინსტრუქციები",
+  "billing-method-paypal": "პეიპალი",
+  "billing-method-link": "გადახდის ბმული (ბარათი, საფულე, ონლაინ გადახდა)",
+  "billing-field-paypal-user": "PayPal.me სახელი"
 }

@@ -3363,5 +3363,8 @@
   "billing-invoice": "Fatura",
   "billing-method-other": "Diğer",
   "billing-field-label": "Gösterilen ad",
-  "billing-field-details": "Talimatlar"
+  "billing-field-details": "Talimatlar",
+  "billing-method-paypal": "PayPal ile ödeme",
+  "billing-method-link": "Ödeme bağlantısı (kart, cüzdan, çevrimiçi ödeme)",
+  "billing-field-paypal-user": "PayPal.me adı"
 }
