@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History can undo and redo custom field changes when an older entry omits the empty list. [Change](https://github.com/wekan/welite/commit/3819d3c1436bd78fe67e7050b9ea85194ad7fd64). [UI tests](https://github.com/wekan/weddy/commit/0364727d1cbaf0cadf3dce0144ac378b1b104148).
+
 - History can undo and redo card dependency changes when an older entry omits the empty list. [Change](https://github.com/wekan/welite/commit/55f16efe5b1861cabadd0f996ab6282b203d9c87). [UI tests](https://github.com/wekan/weddy/commit/10c11b340c43fc4c4287bfb38e63f7af603b9e00).
 
 - History can undo and redo label, member, assignee, requester and assigner changes when an older entry omits the empty list. [Change](https://github.com/wekan/welite/commit/7baa0173a2badb212889f36823e45301d1957d8a). [UI tests](https://github.com/wekan/weddy/commit/fee1b3cddbf1ac9103f2de846845119bf9dfc48a).
