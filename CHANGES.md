@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields now resolve ambiguous iteration boundaries in large finite composite repeats with positive minimum width within the matcher work limit. Tests cover greedy and lazy splits, final nested captures, zero iterations, global replacements and impossible counts. [Change](https://github.com/wekan/welite/commit/61d268261834017d563a202d7edd0d3fc82a8112). [Tests](https://github.com/wekan/weddy/commit/fbb462c4a58c988fb8aa0e61a2752c4f7ef722cc).
+
 - String Template fields preserve nested captures when adjacent terms can consume the same characters inside a large composite repeat delimited by a distinct mandatory character. Tests cover greedy, lazy and empty captures, global replacements and missing delimiters. [Change](https://github.com/wekan/welite/commit/d746c917c6e403e62d1af9ff58747a372398bf44). [Tests](https://github.com/wekan/weddy/commit/ac3a7f642ef74fb8f03b4791b46e86b2cb8c5ea7).
 
 - String Template fields preserve final nested captures in large finite composite repeats when each variable term is followed by a mandatory term it cannot consume. Tests cover 1,501 iterations, multiple variable terms, global and lazy matches, zero iterations and impossible matches. [Change](https://github.com/wekan/welite/commit/0a2e08b7d2ab56582427659f55b54763a6619f00). [Tests](https://github.com/wekan/weddy/commit/7fcf7ef2a6c66bc12d51a302cbc6cac0a80a1fdc).
