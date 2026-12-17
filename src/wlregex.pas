@@ -2233,13 +2233,6 @@ var
     MaxExpandedCaptureRecords=8192;
   type
     TLiteralBranches=array of array of SizeInt;
-    TLiteralRun=record
-      Scalar:Integer;
-      Minimum,Maximum,BodyWidth:SizeInt;
-      Lazy:Boolean;
-      Branches:TLiteralBranches;
-    end;
-    TLiteralRuns=array of TLiteralRun;
     TAtom=record
       Alternatives:TLiteralBranches;
       Literal:Integer;
@@ -2252,6 +2245,13 @@ var
       Lazy:Boolean;
       OptionalWidth,FirstCapture,AfterLastCapture:SizeInt;
     end;
+    TLiteralRun=record
+      Matcher:TAtom;
+      Minimum,Maximum,BodyWidth:SizeInt;
+      Lazy:Boolean;
+      Branches:TLiteralBranches;
+    end;
+    TLiteralRuns=array of TLiteralRun;
     TPositions=array of SizeInt;
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
@@ -2307,6 +2307,8 @@ var
       if Member.Kind='E' then Exit(LiteralBranchWidth(Member.Alternatives));
       Result:=Int64(Member.Minimum)*Member.GroupWidth;
     end;
+
+    function MatchesAtom(const Atom:TAtom; Position:SizeInt):Boolean; forward;
 
     function MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions):Boolean;
     var Branch:TPositions;
@@ -2395,9 +2397,7 @@ var
             begin
               if Index<LastPosition then
               begin
-                Finish:=Scalars[Index];
-                if CaselessMode then Finish:=FoldScalar(Finish);
-                if Finish=Term.Scalar then Inc(RunLength)
+                if MatchesAtom(Term.Matcher,Index) then Inc(RunLength)
                 else RunLength:=0;
               end;
               if RunLength<Term.Minimum then Continue;
@@ -2716,7 +2716,7 @@ var
         Atom.Quantified:=False;
     end;
 
-    // A group of literal sequences is one variable-width atom. This
+    // A group of scalar sequences is one variable-width atom. This
     // preserves branch order without expanding each run into scalar atoms.
     procedure ReadLiteralRunAlternatives;
     var BeginAt, SavedSpecialCount, SavedQuoteEnd, FirstRun:SizeInt;
@@ -2748,8 +2748,9 @@ var
           end
           else
           begin
-            if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or (Atom.Kind<>'L') then Exit(False);
-            Term.Scalar:=Atom.Literal;
+            if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or
+               not (Atom.Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) then Exit(False);
+            Term.Matcher:=Atom;
             Term.BodyWidth:=1;
           end;
           Term.Minimum:=Atom.Minimum;

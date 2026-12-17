@@ -1158,6 +1158,11 @@ begin
   ExpectReplacement('aaabbbb!', '^(?:(?<left>a{3})??(?:(?<right>b{4})?)?){1200,10000}?!$','','[$<left>/$<right>]','[aaa/bbbb]');
   ExpectReplacement('aaa!', '^(?:(?<left>(?<right>a{3})?)??){1200,}?!$','','[$<left>/$<right>]','[aaa/aaa]');
   ExpectReplacement('aaa?', '^(?:(?:(?<left>a{3})?(?<right>b{4})?)?){1200,10000}?!$','','[$<left>/$<right>]','aaa?');
+  ExpectReplacement('abc12xDFx!', '^(?:(?<left>[a-c]{3}|(?:[0-9]{2}|[D-F]{2})x)??){1200,10000}?!$','','[$<left>]','[DFx]');
+  ExpectReplacement('123DFx  x!', '^(?:(?<left>\d{3}|(?:\s{2}|[D-F]{2})x)??){1200,10000}?!$','','[$<left>]','[  x]');
+  ExpectReplacement('123abx!', '^(?:(?<left>[^a-z!]{3}|(?:[a-c]{2}|[d-f]{2})x)??){1200,10000}?!$','','[$<left>]','[abx]');
+  ExpectReplacement('abc12xDFx?', '^(?:(?<left>[a-c]{3}|(?:[0-9]{2}|[D-F]{2})x)??){1200,10000}?!$','','[$<left>]','abc12xDFx?');
+  ExpectReplacement(StringOfChar('z',750)+'abc12xDFx!', '(?:(?<left>[a-c]{3}|(?:[0-9]{2}|[D-F]{2})x)??){1200,10000}?!$','','[$<left>]',StringOfChar('z',750)+'[DFx]');
   ExpectReplacement('aaa!', '^(?:(?<left>a{3}|(?:b{2}|c{2})x)??){1200,10000}?!$','','[$<left>]','[aaa]');
   ExpectReplacement('bbx!', '^(?:(?<left>a{3}|(?:b{2}|c{2})x)??){1200,}?!$','','[$<left>]','[bbx]');
   ExpectReplacement('aaaccxbbx!', '^(?:(?<left>a{3}|(?:b{2}|c{2})x)??){1200,10000}?!$','','[$<left>]','[bbx]');
