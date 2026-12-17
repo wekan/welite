@@ -2284,6 +2284,7 @@ var
     LiteralRuns:TLiteralRuns;
     LiteralSuffix,LiteralMatches:TPositions;
     BranchMatches:array of TPositions;
+    BranchNumbers:TPositions;
     SingleBranch:TLiteralBranches;
     BranchIndex,Slots,NextPosition:SizeInt;
     MatchingStarts:SizeInt;
@@ -2434,6 +2435,18 @@ var
         end;
         for J:=0 to I-1 do
           if not CompatibleEnds(Branch,Branches[J]) then Exit(False);
+      end;
+      Result:=True;
+    end;
+
+    function ScalarRanges(const Branches:TLiteralBranches):Boolean;
+    var Branch:TPositions;
+    begin
+      for Branch in Branches do
+      begin
+        if Length(Branch)<>1 then Exit(False);
+        with LiteralRuns[Branch[0]] do
+          if (Minimum=0) or (Maximum=MaxInt) or (Branches<>nil) then Exit(False);
       end;
       Result:=True;
     end;
@@ -3026,6 +3039,53 @@ var
       Atoms[High(Atoms)]:=Atom;
     end;
 
+    // Give each width its own successor, preserving the original
+    // branch number for captures. Never expand past the matcher budget.
+    function BuildBranchMatches:Boolean;
+    var B,RunIndex,Width,Step,Count:SizeInt;
+      Saved:TLiteralRun;
+      Ranges:Boolean;
+    begin
+      Result:=False;
+      Ranges:=ScalarRanges(Atom.Alternatives);
+      SetLength(SingleBranch,1);
+      Count:=0;
+      for B:=0 to High(Atom.Alternatives) do
+      begin
+        SingleBranch[0]:=Atom.Alternatives[B];
+        RunIndex:=SingleBranch[0][0];
+        Saved:=LiteralRuns[RunIndex];
+        Width:=Saved.Minimum;
+        Step:=1;
+        if Ranges and not Saved.Lazy then
+        begin
+          Width:=Min(Saved.Maximum,LastPosition);
+          Step:=-1;
+        end;
+        repeat
+          if Ranges then
+          begin
+            if (Width<Saved.Minimum) or (Width>Saved.Maximum) or (Width>LastPosition) then Break;
+            LiteralRuns[RunIndex].Minimum:=Width;
+            LiteralRuns[RunIndex].Maximum:=Width;
+          end;
+          SetLength(BranchNumbers,Count+1);
+          SetLength(BranchMatches,Count+1);
+          BranchNumbers[Count]:=B+1;
+          if not MatchLiteralBranches(SingleBranch,LiteralSuffix,BranchMatches[Count]) then Exit;
+          Inc(Count);
+          Inc(Width,Step);
+        until not Ranges;
+        LiteralRuns[RunIndex]:=Saved;
+      end;
+      if Count=0 then
+      begin
+        SetLength(BranchMatches,1);
+        SetLength(BranchMatches[0],LastPosition+1);
+      end;
+      Result:=True;
+    end;
+
     function IsWordAt(Position:SizeInt):Boolean;
     var Scalar:SizeInt;
     begin
@@ -3191,6 +3251,13 @@ var
               if Capture.BranchNumber<>0 then
               begin
                 if SelectedBranches[Position][LastIterations[Position]]<>Capture.BranchNumber then Exit('');
+                if (Length(Atoms[Position].Alternatives[Capture.BranchNumber-1])=1) and
+                   (Capture.BranchStart=0) and (Capture.BranchEnd=1) then
+                begin
+                  First:=Offsets[LastIterations[Position]];
+                  AfterLast:=Boundaries[Position+1];
+                  Break;
+                end;
                 First:=Offsets[BranchOffset(Atoms[Position].Alternatives[Capture.BranchNumber-1],LastIterations[Position],Capture.BranchStart)];
                 AfterLast:=Offsets[BranchOffset(Atoms[Position].Alternatives[Capture.BranchNumber-1],LastIterations[Position],Capture.BranchEnd)];
                 Break;
@@ -3624,7 +3691,8 @@ var
                   DistinctBranches(Atoms[GroupStart+1].Alternatives) or
                   (((RepeatMax>=(LastPosition-1) div OptionalMinWidth) or
                     (GroupStart=0)) and
-                   FixedAlternatives(Atoms[GroupStart+1].Alternatives))) then
+                   (FixedAlternatives(Atoms[GroupStart+1].Alternatives) or
+                    ScalarRanges(Atoms[GroupStart+1].Alternatives)))) then
               begin
                 Atom:=Atoms[GroupStart+1];
                 Atom.Kind:='J';
@@ -3911,15 +3979,10 @@ var
         BranchMatches:=nil;
         if ((Atom.Maximum>=(LastPosition-1) div Atom.Minimum) or
             (AtomIndex=0)) and
-           (FixedBranchWidth(Atom.Alternatives)=0) and FixedAlternatives(Atom.Alternatives) then
+           (FixedBranchWidth(Atom.Alternatives)=0) and
+           (FixedAlternatives(Atom.Alternatives) or ScalarRanges(Atom.Alternatives)) then
         begin
-          SetLength(SingleBranch,1);
-          SetLength(BranchMatches,Length(Atom.Alternatives));
-          for BranchIndex:=0 to High(Atom.Alternatives) do
-          begin
-            SingleBranch[0]:=Atom.Alternatives[BranchIndex];
-            if not MatchLiteralBranches(SingleBranch,LiteralSuffix,BranchMatches[BranchIndex]) then Exit;
-          end;
+          if not BuildBranchMatches then Exit;
         end
         else if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches,SelectedBranches[AtomIndex]) then Exit;
         // Remember the number of blocks and the final capture start.
@@ -3964,7 +4027,7 @@ var
                 NextPosition:=BranchMatches[BranchIndex][Finish];
                 if (NextPosition<>0) and (Repeats[NextPosition]<Slots) then
                 begin
-                  SelectedBranches[AtomIndex][Finish]:=BranchIndex+1;
+                  SelectedBranches[AtomIndex][Finish]:=BranchNumbers[BranchIndex];
                   Break;
                 end;
                 NextPosition:=0;
@@ -3998,7 +4061,7 @@ var
                 Finish:=BranchMatches[BranchIndex][Index];
                 if (Finish<>0) and (Choices[AtomIndex][Finish]<>0) then
                 begin
-                  SelectedBranches[AtomIndex][Index]:=BranchIndex+1;
+                  SelectedBranches[AtomIndex][Index]:=BranchNumbers[BranchIndex];
                   Break;
                 end;
                 Finish:=0;
