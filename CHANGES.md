@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields preserve final captures after 750 unrelated characters in nested optional ranges, negated classes, case-insensitive matches, and digit and whitespace groups. Tests cover 1,200 required iterations in minicards and card details. [Change](https://github.com/wekan/welite/commit/7a603519af6869313fa343cde0f3fcd034fdbb4c). [Tests](https://github.com/wekan/weddy/commit/7a4ec5df0e631d9d5425b2b697410cf9c42efa7a).
+
 - String Template fields preserve final named captures across 1,200 required repetitions of nested optional literals with a long unrelated prefix or suffix. The matcher excludes unrelated characters from the expansion estimate. [Change](https://github.com/wekan/welite/commit/22884799ca956006d5abfd0e2327fbb2b25ac5a3). [Tests](https://github.com/wekan/weddy/commit/ba22c56ba925c6c40b20c7fe74e83b9ba003fdc4).
 
 - Taiga JSON exports ordered release IDs and names in wekan_releases when Scrum is selected. Reimport restores planned releases separately from milestones and keeps same-name releases distinct. [Change](https://github.com/wekan/welite/commit/65bbed6df74e3cde2e29789d2b48c97585c5a20a). [Tests](https://github.com/wekan/weddy/commit/af7b935776adba57385894548ff327bab7f5c4d5).
