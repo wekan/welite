@@ -3604,6 +3604,12 @@ begin
     Literal := IntToStr(Ord(V.AsBoolean));
     Exit(True);
   end;
+  if Field='recurrenceInterval' then
+  begin
+    if (V.JSONType<>jtString) or not MatchStr(V.AsString,['none','daily','weekly','monthly']) then Exit;
+    Literal:=Q(V.AsString);
+    Exit(True);
+  end;
   if Field = 'spentTime' then
   begin
     if V.JSONType = jtNull then begin Literal := 'NULL'; Exit(True); end;
@@ -4082,12 +4088,16 @@ begin
       ((Direction = 'redo') and (Str(Row, 'changeType') = 'added'))) then Exit;
     Scope := 'id=' + Q(Str(Row, 'entityId')) + ' AND boardId=' + Q(Str(Row, 'boardId')) + ' AND deletedAt IS NULL';
     CurrentField := Field;
+    if Field='recurrenceInterval' then CurrentField:=HistoryRecurrenceSql;
     if (Field = 'dueComplete') or (Field = 'isOvertime') or (Field = 'showListOnMinicard') then CurrentField := 'COALESCE(' + Field + ',0)';
     if Length(Db.Query('SELECT 1 FROM cards WHERE ' + Scope + ' AND ' + CurrentField + ' IS ' + ExpectSql + ';')) <> 1 then
     begin Error := 'history-conflict'; Exit; end;
+    if Field='recurrenceInterval' then
+      PutSql:='extra_json=json_set(extra_json,''$.recurrenceInterval'','+PutSql+')'
+    else PutSql:=Field+'='+PutSql;
     Result := Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' +
       Scope + ' AND ' + CurrentField + ' IS ' + ExpectSql + ') THEN 1 ELSE json(''Card date changed'') END; ' +
-      'UPDATE cards SET ' + Field + '=' + PutSql + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; COMMIT;');
+      'UPDATE cards SET ' + PutSql + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; COMMIT;');
     if not Result then Db.Exec('ROLLBACK;');
     Exit;
   end;
@@ -6068,7 +6078,8 @@ begin
   if CardHistoryDateField(Field) or (Field='showListOnMinicard') then
   begin
     if (Group <> IfThen(Field='showListOnMinicard','title','dates')) or not HistoryDateLiteral(Content, Field, Literal) then Exit(0);
-    if Field = 'spentTime' then ReadField := HistorySpentTimeSql
+    if Field='recurrenceInterval' then ReadField:=HistoryRecurrenceSql
+    else if Field = 'spentTime' then ReadField := HistorySpentTimeSql
     else ReadField := 'COALESCE(' + Field + ','''')';
     R := Db.Query('SELECT boardId,' + ReadField + ' FROM cards WHERE ' + Scope + ';');
     if Length(R) <> 1 then Exit(0);
@@ -6088,7 +6099,9 @@ begin
     After := TJSONObject.Create(['field', Field, 'value', Value]);
     if Field <> 'color' then Group := Field;
   end;
-  if Field<>'archived' then ReadField:=Field+'='+Literal;
+  if Field='recurrenceInterval' then
+    ReadField:='extra_json=json_set(extra_json,''$.recurrenceInterval'','+Literal+')'
+  else if Field<>'archived' then ReadField:=Field+'='+Literal;
   try
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' + Scope +
       ') THEN 1 ELSE json(''Card scope changed'') END; UPDATE cards SET ' + ReadField +

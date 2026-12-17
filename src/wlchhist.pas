@@ -30,6 +30,7 @@ procedure RecordContainerArchiveBatch(Db:TWLDb;const UserId,BoardId,Entity,Entit
 procedure RecordArchiveHistory(Db:TWLDb;const UserId,BoardId,EntityType,EntityId:string;Archived:Boolean);
 procedure RecordCardBooleanHistory(Db:TWLDb;const UserId,BoardId,CardId,Field:string;Old,Done:Boolean);
 // The default SQLite REAL-to-text conversion rounds before the snapshot is built.
+const HistoryRecurrenceSql = 'COALESCE(json_extract(extra_json,''$.recurrenceInterval''),''none'')';
 const HistorySpentTimeSql = 'CASE WHEN spentTime IS NOT NULL THEN printf(''%!.26g'', spentTime) ELSE '''' END';
 
 function CardHistoryDateField(const Field: string): Boolean;
@@ -88,7 +89,7 @@ end;
 
 function CardHistoryDateField(const Field: string): Boolean;
 begin
-  Result := (Field = 'receivedAt') or (Field = 'startAt') or (Field = 'dueAt') or (Field = 'endAt') or (Field = 'dueComplete') or (Field = 'isOvertime') or (Field = 'spentTime');
+  Result := (Field = 'receivedAt') or (Field = 'startAt') or (Field = 'dueAt') or (Field = 'endAt') or (Field = 'dueComplete') or (Field = 'isOvertime') or (Field = 'spentTime') or (Field = 'recurrenceInterval');
 end;
 
 function CardHistoryDateValue(const Field, Value: string): TJSONObject;
@@ -96,6 +97,7 @@ var At: TDateTime; Ms: Int64; Number: Double; NumberFormat: TFormatSettings;
 begin
   if (Field = 'dueComplete') or (Field = 'isOvertime') or (Field = 'showListOnMinicard') then Exit(TJSONObject.Create(['field', Field, 'value', Value = '1']));
   Result := TJSONObject.Create(['field', Field]);
+  if Field = 'recurrenceInterval' then begin Result.Add('value',Value); Exit; end;
   if Field = 'spentTime' then
   begin
     NumberFormat := DefaultFormatSettings;

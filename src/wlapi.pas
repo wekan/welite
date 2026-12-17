@@ -25728,7 +25728,7 @@ const DateFields:array[0..3] of string=('receivedAt','startAt','dueAt','endAt');
 var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId,TextActivities,MoveSql,EditSql:string;
   HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle,CrossBoardMove:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
   FieldName,FieldSets,Literal:string;HasDate:Boolean;SortNumber,SpentHours:Double;NumberFormat:TFormatSettings;
-  Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime:string;
+  Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime,OldInterval,NewInterval:string;
   RelationSnapshot, RelationGuard, RelationColumn, Revision, RevisionGuard: string; RelationRows:TWLRows;
   RequestedSets, OldSets, NewSets:TCardRelationSets; RelationIndex:Integer;
   BeforeSet,AfterSet:TJSONObject;
@@ -25751,7 +25751,7 @@ begin
       else
       begin
         Body:=TJSONObject.Create;
-        for FieldName in ['receivedAt','startAt','dueAt','endAt','dueComplete','stickers','locations','isOverTime','spentTime','moveReason','sort','description','title'] do
+        for FieldName in ['receivedAt','startAt','dueAt','endAt','dueComplete','recurrenceInterval','stickers','locations','isOverTime','spentTime','moveReason','sort','description','title'] do
           if aRequest.ContentFields.IndexOfName(FieldName)>=0 then
             Body.Add(FieldName,aRequest.ContentFields.Values[FieldName]);
       end;
@@ -25838,6 +25838,15 @@ begin
         FieldSets:=FieldSets+',dueComplete='+IntToStr(Ord(Done));
       end;
       Decorations:=TJSONObject.Create;
+      NewInterval:='';
+      Input:=Body.Find('recurrenceInterval');
+      if Input<>nil then
+      begin
+        if (Input.JSONType<>jtString) or not MatchStr(Input.AsString,['none','daily','weekly','monthly']) then
+        begin SendError(aResponse,400,'Invalid recurrenceInterval');Exit;end;
+        NewInterval:=Input.AsString;
+        Decorations.Add('recurrenceInterval',NewInterval);
+      end;
       for FieldName in ['stickers','locations'] do
       begin
         Input:=Body.Find(FieldName);
@@ -25922,6 +25931,12 @@ begin
       Sets:=Sets+',color='+QuotedStr(NewColor);
     end;
     Sets:='UPDATE cards SET '+Sets+' WHERE '+Scope+'; ';
+  end;
+  OldInterval:='none';
+  if NewInterval<>'' then
+  begin
+    TimeRows:=T.Db.Query('SELECT '+HistoryRecurrenceSql+' FROM cards WHERE '+Scope+';');
+    if Length(TimeRows)=1 then OldInterval:=TimeRows[0][0];
   end;
   OldSpentTime:='';
   if HasSpentTime then
@@ -26018,6 +26033,18 @@ begin
       end;
   if HasTitle then RecordCardTextHistory(T.Db,UserId,BoardId,CardId,'title',OldTitle,NewTitle);
   if HasDescription then RecordCardTextHistory(T.Db,UserId,BoardId,CardId,'description',OldDescription,NewDescription);
+  if (NewInterval<>'') and (NewInterval<>OldInterval) then
+  begin
+    BeforeTime:=CardHistoryDateValue('recurrenceInterval',OldInterval);
+    AfterTime:=CardHistoryDateValue('recurrenceInterval',NewInterval);
+    try
+      try
+        RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'dates','edited',BeforeTime,AfterTime);
+      except
+        // History never fails the edit it records.
+      end;
+    finally BeforeTime.Free;AfterTime.Free;end;
+  end;
   if HasSpentTime then
   begin
     BeforeTime:=CardHistoryDateValue('spentTime',OldSpentTime);
