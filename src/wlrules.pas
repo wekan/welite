@@ -5691,7 +5691,7 @@ begin
   if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title') or (Field = 'dueAt') or (Field = 'assigneeId') or (Field = 'sort')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
     ((Field = 'title') or (Field = 'resetInterval') or (Field = 'dueAt') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems') or (Field = 'showChecklistAtMinicard')) then TableName := 'checklists'
-  else if (EntityType = 'comment') and (Field = 'text') then TableName := 'card_comments'
+  else if (EntityType = 'comment') and (Group = 'comments') and (Field = 'text') then TableName := 'card_comments'
   else Exit(0);
   Value := TJSONObject(Content).Find('value');
   if Value = nil then Exit(0);
