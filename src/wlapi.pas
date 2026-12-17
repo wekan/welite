@@ -13478,6 +13478,8 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'title',Title,'listId',Stage,'swimlaneId',Lane,'sort',I,
           'archived',Status='2','dueComplete',Status='1']);
         Cards.Add(Card);
+        Name:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Cell('Assignee'));
+        if Name<>'' then Card.Add('assignees',TJSONArray.Create([Name]));
         Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
         AddField('Folder',Cell('Folder Name'));
         case Cell('Priority') of
@@ -21306,7 +21308,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','ticktick','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -21316,6 +21318,7 @@ begin
       else if Args.Items[2].AsString='jira' then Doc:=ReadJira
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
+      else if Args.Items[2].AsString='ticktick' then Doc:=TickTickImport(Args.Items[0])
       else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
       else if Args.Items[2].AsString='planner' then Doc:=PlannerImport(Args.Items[0])
