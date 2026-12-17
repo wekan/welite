@@ -1,5 +1,7 @@
 # ChangeLog
 
+- String Template fields preserve nested and partial captures within fixed-length branches of lazy optional repeats. Shared tests verify that prefixes and suffixes stay outside captures and skipped groups clear between matches. [Change](https://github.com/wekan/welite/commit/bbe565d0283499854949fd7e59414a99756301f6). [Tests](https://github.com/wekan/weddy/commit/9d4405f34219ebc517b20fe4d4e42bf16ed9f177).
+
 - String Template fields clear skipped captures when each alternative has its own whole-branch capture. Shared tests verify named and numbered replacements, global resets, finite limits and first-branch priority in open lazy repeats. [Change](https://github.com/wekan/welite/commit/cf50cf92aeb061a63003dada84c39717b508a5c2). [Tests](https://github.com/wekan/weddy/commit/1cfa5505906f46d0f0918c8c5f95518eb47dcaae).
 
 - String Template fields preserve final captures when repeated alternatives start with overlapping character classes and differ at a later literal. Tests cover global replacements and a 1,200-block maximum. [Change](https://github.com/wekan/welite/commit/94a6a166ab630260a1c787117db4b4cc484dd004). [Tests](https://github.com/wekan/weddy/commit/48cf86fdc4bec7f4b8d68a6caa38d1450b7cd578).
