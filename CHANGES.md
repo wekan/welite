@@ -1,5 +1,7 @@
 # ChangeLog
 
+- All 18 attachment thumbnail tests and 10 attachment and link tests passed in WebKit. Coverage includes DXF and legacy Office previews, extension fallbacks for unreadable files, private thumbnail access and the board preview setting. [Test selection](https://github.com/wekan/welite/commit/1fde28c3d06364b814116312668253cf3f7caf98). [Shared tests](https://github.com/wekan/weddy/commit/444dd43e7be040f9b1c630b253f1a3b5076f3568).
+
 - Download legacy Meteor-Files originals from the tenant attachments directory when the native file is absent. Shared-store downloads use the attachment ID and force a sandboxed download. All ten WeKan attachments and links tests pass. [Change](https://github.com/wekan/welite/commit/ab4496ec0ba3c1fc2c675882de19241d8404935e).
 
 - Select multiple files in the card attachment picker. Each file keeps its original name and receives a server upload timestamp. Verified with building.IFC, flange.nc and flange.tap. [Change](https://github.com/wekan/welite/commit/cb2eb499aba39223c2beba0a2137feb7ddf3aec2). [UI test selection](https://github.com/wekan/weddy/commit/77bca696e69bdd20a253f3143275d4a7c9480924).
