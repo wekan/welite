@@ -12854,7 +12854,7 @@ begin
     // .js-swimlane, and has no id.
     Folded := not ListsView and (Lanes[i][0] <> RevealLane) and (S.UserId <> '') and ProfileFold(Db, S.UserId, 'collapsedSwimlanes', BoardId, Lanes[i][0]);
     LaneColor := ResolveColor(Lanes[i][2]);
-    Header := '<div class="swimlane-header js-swimlane-header" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
+    Header := '<div class="swimlane-header js-swimlane-header swimlane-header-wrap" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
       IfThen(LaneColor<>'', ' style="border-inline-start: 4px solid '+HtmlAttr(LaneColor)+'"', '') + '>';
     if Writable and DesktopDragHandles and BoardAllows(Db, BoardId, 'allowsSwimlaneDragging') then
       Header := Header + '<span class="swimlane-header-handle handle nodragscroll js-swimlane-header-handle" title="' +
@@ -21001,6 +21001,12 @@ begin
         SendJsonAnswer(Response,200,'{"result":'+Error+'}')
       else SendJsonAnswer(Response,403,'{"error":"not-authorized","reason":"Board access forbidden"}');
     finally Args.Free; end;
+    Exit;
+  end;
+  // Swimlanes are created by the checked board form, never by raw inserts.
+  if Name = '/swimlanes/insert' then
+  begin
+    SendJsonAnswer(Response, 403, '{"error":403,"reason":"Access denied"}');
     Exit;
   end;
   if Name = '/checklistItems/update' then

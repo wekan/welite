@@ -78,8 +78,7 @@ weddy-specs/global-search-help.e2e.js
 weddy-specs/22-attachment-gallery.e2e.js
 weddy-specs/board-copy-options.e2e.js
 board-copy-selection.e2e.js
-issue-menu-actions.e2e.js: #2321: multiselection duplicates boards without source history
-issue-menu-actions.e2e.js: board tiles have no action menu and normal members cannot archive or duplicate
+issue-menu-actions.e2e.js
 weddy-specs/office-attachment.e2e.js
 08-notifications-activity.e2e.js: adding a comment appears in the card activity log
 08-notifications-activity.e2e.js: activity log entries include a non-empty timestamp
