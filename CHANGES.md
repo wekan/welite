@@ -1,5 +1,7 @@
 # ChangeLog
 
+- List Sync can preview and import visible Google Keep notes. Use `setListSyncSource` with type `googlekeep`, project key `all`, a Google Workspace access token with Keep read access and fields `title` and optionally `description`. Checklist items become Markdown in the description. Notes missing on a later import leave their cards intact. [Change](https://github.com/wekan/welite/commit/481bf6124832698b53dacd897cdff6f86fd2abfb). [UI tests](https://github.com/wekan/weddy/commit/6dadc8317af277d9e1d15874cbcb52035fd7f63a).
+
 - Microsoft To Do List Sync can import reminder times. Select `reminderDate` to update card reminders and review conflicting edits. Turning off a reminder in Microsoft To Do clears it on sync. Missing or ambiguous times leave the card unchanged. [Change](https://github.com/wekan/welite/commit/b551e1f73001204164c03d44c4e05e7c50f12a90). [UI tests](https://github.com/wekan/weddy/commit/87d010d6d84497fad5ab1bcc4c16c93953616d8e).
 
 - List Sync supports manual Microsoft To Do imports. Configure `setListSyncSource` with type `mstodo`, an access token and a single list ID as `projectKey`. Select `title` and optionally `description`, `startDate` and `dueDate`. Preview rejects pagination links outside the selected list. Ambiguous local times leave existing dates unchanged. [Change](https://github.com/wekan/welite/commit/b5ec0060ce5c8b5fb257be5b0c688528c03c2815). [UI tests](https://github.com/wekan/weddy/commit/cf01cc680ac5d503b41529b2ba2ad8a566c9364d).
