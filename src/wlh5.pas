@@ -24413,7 +24413,7 @@ begin
   if (Length(Rows) = 1) and (Rows[0][0] <> '') then Result := Rows[0][0];
 end;
 
-function HistoryCustomFields(Db: TWLDb; Row: TJSONObject; const UserId: string): string;
+function HistoryCustomFields(Db: TWLDb; Row: TJSONObject; Words: TWLTranslator; const UserId, DateFormat: string): string;
 var OldFields, NewFields, FieldIds: TJSONObject; I: Integer; Id, LabelText: string; OldValue, NewValue: TJSONData;
     Options, Definition: TWLRows; Kind, BoardId: string;
     OldComplete, NewComplete, OldKnown, NewKnown: Boolean;
@@ -24456,6 +24456,20 @@ var OldFields, NewFields, FieldIds: TJSONObject; I: Integer; Id, LabelText: stri
   var K: Integer;
   begin
     if (Value = nil) or (Value is TJSONNull) then Exit('—');
+    if (Kind = 'checkbox') and (Value is TJSONBoolean) then
+      Exit(IfThen(Value.AsBoolean, Words.Text('yes','Yes'), Words.Text('no','No')));
+    if (Kind = 'currency') and (Value.JSONType in [jtNumber,jtString]) then
+    begin
+      if Value.AsString = '' then Exit('—');
+      if Value.JSONType = jtNumber then Result := CanonicalHistoryValue(Value)
+      else Result := Value.AsString;
+      Exit(Trim(Result + ' ' + Definition[0][2]));
+    end;
+    if (Kind = 'date') and (Value.JSONType in [jtNumber,jtString]) then
+    begin
+      Result := HistoryDate(Value, DateFormat);
+      if Result <> '' then Exit;
+    end;
     if Value is TJSONString then
     begin
       if Value.AsString = '' then Exit('—');
@@ -24505,7 +24519,7 @@ begin
       Kind := '';
       if (BoardId <> '') and (Pos(#0,Id+BoardId) = 0) then
       begin
-        Definition := Db.Query('SELECT f.name,f.type FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+        Definition := Db.Query('SELECT f.name,f.type,COALESCE(f.currencyCode,'''') FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
           'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.id='+QuotedStr(Id)+';');
         if Length(Definition) <> 1 then Continue;
         if Definition[0][0] <> '' then LabelText := Definition[0][0];
@@ -24833,7 +24847,7 @@ begin
   ListId := Values.Get('field', '');
   if (Row.Get('entityType','')='card') and (ListId='customFields') then
   begin
-    Result := HistoryCustomFields(Db, Row, UserId);
+    Result := HistoryCustomFields(Db, Row, Words, UserId, DateFormat);
     if Result = '' then Result := #$E2#$80#$94;
     Exit;
   end;
