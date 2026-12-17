@@ -24183,6 +24183,19 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
       Result := Result + ArrayItemText(Entries.Items[Index], Field, BoardId);
     end;
   end;
+  function CardListLabel(Snapshot:TJSONData; const Field,BoardId:string):string;
+  var Entries:TJSONData;
+  begin
+    Result:='';
+    if not (Snapshot is TJSONObject) or (TJSONObject(Snapshot).Get('field','')<>Field) then Exit;
+    Entries:=TJSONObject(Snapshot).Find('value');
+    if Entries is TJSONNull then Exit('—');
+    if not (Entries is TJSONArray) then Exit;
+    if Field='cardDependencies' then
+      Result:=HistoryDependencySummary(Db,TJSONArray(Entries),Words,UserId,BoardId)
+    else Result:=NamedValuesSummary(TJSONArray(Entries),Field,BoardId);
+    if Result='' then Result:='—';
+  end;
   function IntervalLabel(Snapshot:TJSONObject; const Field:string):string;
   var Interval,Prefix:string;
   begin
@@ -24423,6 +24436,19 @@ begin
   end;
   Value := Values.Find('value');
   ListId := Values.Get('field', '');
+  if (Row.Get('entityType','')='card') and MatchStr(ListId,
+    ['labelIds','members','assignees','requesters','assigners','cardDependencies']) then
+  begin
+    SourceBoard:=Row.Get('boardId','');
+    Document:=Row.Find('previousContent');
+    Item:=Row.Find('newContent');
+    Result:=CardListLabel(Values,ListId,SourceBoard);
+    Reason:=CardListLabel(Document,ListId,SourceBoard);
+    if ((Document=nil) or (Document is TJSONNull)) and (Row.Get('changeType','')='added') then Reason:='—';
+    if ((Item=nil) or (Item is TJSONNull)) and (Row.Get('changeType','')='removed') and (Reason<>'') then Result:='—';
+    if (Reason<>'') and (Result<>'') and (Reason<>Result) then Result:=Reason+' '#$E2#$86#$92' '+Result;
+    Exit;
+  end;
   if ((Row.Get('entityType','')='checklist') and (ListId='resetInterval')) or
      ((Row.Get('entityType','')='card') and MatchStr(ListId,['recurrenceInterval','spentTime'])) or
      ((Row.Get('entityType','')='checklistItem') and (ListId='sort')) or
@@ -24501,40 +24527,7 @@ begin
         end;
         Exit;
       end;
-      if Values.Get('field', '') = 'cardDependencies' then
-      begin
-        SourceBoard := Row.Get('boardId', '');
-        Result := HistoryDependencySummary(Db, TJSONArray(Value), Words, UserId, SourceBoard);
-        Document := Row.Find('previousContent');
-        if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'cardDependencies') then
-        begin
-          Item := TJSONObject(Document).Find('value');
-          if Item is TJSONArray then
-          begin
-            Reason := HistoryDependencySummary(Db, TJSONArray(Item), Words, UserId, SourceBoard);
-            if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
-          end;
-        end;
-        Exit;
-      end;
-      ListId := Values.Get('field', '');
-      SourceBoard := Row.Get('boardId', '');
-      Result := NamedValuesSummary(TJSONArray(Value), ListId, SourceBoard);
-      if (Row.Get('entityType', '') = 'card') and MatchStr(ListId, ['labelIds', 'members', 'assignees', 'requesters', 'assigners']) then
-      begin
-        Document := Row.Find('previousContent');
-        if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = ListId) then
-        begin
-          Item := TJSONObject(Document).Find('value');
-          if Item is TJSONArray then
-          begin
-            Reason := NamedValuesSummary(TJSONArray(Item), ListId, SourceBoard);
-            if Reason <> Result then
-              Result := IfThen(Reason = '', #$E2#$80#$94, Reason) + ' '#$E2#$86#$92' ' +
-                IfThen(Result = '', #$E2#$80#$94, Result);
-          end;
-        end;
-      end;
+      Result := NamedValuesSummary(TJSONArray(Value), ListId, Row.Get('boardId', ''));
       Exit;
     end;
     Exit(Value.AsJSON);
