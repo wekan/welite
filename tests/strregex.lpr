@@ -1149,6 +1149,10 @@ begin
   ExpectReplacement(StringReplace(StringOfChar('x',60),'x','aaabbbb!bbbb!aaa!',[rfReplaceAll]),
     '(?:(?:(?<left>a{3})?(?<right>b{4})?)??){1200,10000}?!','g','[$<left>/$<right>]',
     StringReplace(StringOfChar('x',60),'x','[aaa/bbbb][/bbbb][aaa/]',[rfReplaceAll]));
+  ExpectReplacement(StringReplace(StringOfChar('x',1199),'x','a1',[rfReplaceAll])+'Z9!',
+    '^(?:(?<pair>(?<first>[a-z])[0-9])??){1200,10000}?!$','i','[$<pair>/$<first>]','[Z9/Z]');
+  ExpectReplacement(StringOfChar('a',2400)+'Aaa!',
+    '^(?:(?<last>a{3})??){1200,}?!$','i','[$<last>]','[Aaa]');
   ExpectReplacement(StringOfChar('z',750)+'aaabbbb!', '(?:(?:(?<left>a{3})?(?<right>b{4})?)??){1200,10000}?!$','','[$<left>/$<right>]',StringOfChar('z',750)+'[aaa/bbbb]');
   ExpectReplacement('aaabbbb!', '^(?:(?:(?<left>a{3})?)?(?<right>b{4})??){1200,}?!$','','[$<left>/$<right>]','[/bbbb]');
   ExpectReplacement('aaabbbb!', '^(?:(?<left>a{3})??(?:(?<right>b{4})?)?){1200,10000}?!$','','[$<left>/$<right>]','[aaa/bbbb]');

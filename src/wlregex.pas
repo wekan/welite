@@ -3159,6 +3159,25 @@ var
           Atom.Minimum:=1;
           Atom.Maximum:=1;
           if not ReadQuantifier then Exit;
+          // Lazy optional fixed blocks skip empty slots first. Match the
+          // consuming blocks directly and retain only their last captures.
+          if (Depth=0) and (CaptureIndex<0) and Atom.Lazy and (GroupWidth>0) and
+             (Atoms[GroupStart].GroupWidth=GroupWidth) and
+             (Atoms[GroupStart].OptionalWidth=0) and Atoms[GroupStart].Lazy and
+             (Atoms[GroupStart].Minimum=0) and (Atoms[GroupStart].Maximum=1) and
+             not Atoms[GroupStart].Assertion and not (Atoms[GroupStart].Kind in ['R','E']) then
+          begin
+            // A capture around the option itself may include empty text.
+            // Only reuse offsets already relative to the consumed block.
+            MemberIndex:=GroupCaptures[Depth];
+            while (MemberIndex<Length(Captures)) and
+                  (Captures[MemberIndex].RepeatedAt=GroupStart) do Inc(MemberIndex);
+            if MemberIndex=Length(Captures) then
+            begin
+              Atoms[GroupStart].Maximum:=Atom.Maximum;
+              Continue;
+            end;
+          end;
           if ExpandExactCounts and (Depth>0) and
              (Atom.Minimum=Atom.Maximum) and (Atom.Minimum>1) and
              (Int64(GroupWidth)*Atom.Minimum<=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition))-GroupStart) then
