@@ -24585,7 +24585,17 @@ begin
         ListChanged := True;
       end;
       if ListChanged and (ListId <> '') and (Result <> '') then
-        Result := ListId + ' '#$E2#$86#$92' ' + Result;
+        Result := ListId + ' '#$E2#$86#$92' ' + Result
+      else if (Row.Get('entityType', '') = 'card') and not ListChanged and (Result <> '') and
+        (FromLane = ToLane) and (TJSONObject(Document).Get('swimlaneId', '') = Values.Get('swimlaneId', '')) then
+      begin
+        Value := TJSONObject(Document).Find('sort');
+        Item := Values.Find('sort');
+        if (Value <> nil) and (Item <> nil) and (Value.JSONType = jtNumber) and
+          (Item.JSONType = jtNumber) and (Value.AsFloat <> Item.AsFloat) then
+          Result := Result + ' '#$C2#$B7' ' + CanonicalHistoryValue(Value) +
+            ' '#$E2#$86#$92' ' + CanonicalHistoryValue(Item);
+      end;
     end;
     if Reason <> '' then
     begin
