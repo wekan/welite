@@ -24272,6 +24272,22 @@ begin
   end;
   if Value <> nil then
   begin
+    if (ListId = 'spentTime') and (Row.Get('entityType', '') = 'card') and
+      (Value.JSONType in [jtNumber, jtNull]) and not Values.Get('isDate', False) then
+    begin
+      if Value.JSONType = jtNull then Result := '—' else Result := CanonicalHistoryValue(Value);
+      Document := Row.Find('previousContent');
+      if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = ListId) then
+      begin
+        Item := TJSONObject(Document).Find('value');
+        if (Item <> nil) and (Item.JSONType in [jtNumber, jtNull]) then
+        begin
+          if Item.JSONType = jtNull then Reason := '—' else Reason := CanonicalHistoryValue(Item);
+          if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
+        end;
+      end;
+      Exit;
+    end;
     if Value.JSONType = jtNull then Exit('—');
     if Values.Get('isDate', False) then
     begin
@@ -24298,8 +24314,7 @@ begin
             Exit;
           end;
       end;
-    if (Value.JSONType = jtNumber) and ((Values.Get('field', '') = 'spentTime') or
-      ((Row.Get('entityType', '') = 'checklistItem') and (Values.Get('field', '') = 'sort'))) then
+    if (Value.JSONType = jtNumber) and (Row.Get('entityType', '') = 'checklistItem') and (ListId = 'sort') then
     begin
       Result := CanonicalHistoryValue(Value);
       Document := Row.Find('previousContent');
