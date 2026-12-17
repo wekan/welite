@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Site administrators can switch Budget and billing on or off under Settings → Features. A separate form controls domain invitations and the allowed email domain. Each form preserves the other settings. [Change](https://github.com/wekan/welite/commit/67fa1220e6f2ae24820b2d076e094b421df05ed2). [Shared tests](https://github.com/wekan/weddy/commit/20199e038c44e5558405b2007de44a9b93b7f5fa).
+
 - Shop issues numbered invoices for eligible owners and includes the number on the private card, receipt and confirmation. The invoice uses the board billing profile and order payment reference. Save older Shop settings once to record the owner. Standalone SQLite stores invoices in `_wl_billing_invoices`. [Change](https://github.com/wekan/welite/commit/f27487b5033ccb7733d6f9cb237fc58126529698). [Shared tests](https://github.com/wekan/weddy/commit/12e1534eb0fa8beef9e67febe6ec969bf109dab3).
 
 - Private Shop order cards retain invoice product lines with quantities and net amounts. VAT rounding leaves the remainder on the last line. Unit prices are included only when the line amount divides exactly by the quantity. [Change](https://github.com/wekan/welite/commit/39759af10622820856855e81227d208169086bf4). [Shared tests](https://github.com/wekan/weddy/commit/a9870f33690c9b50c32cf63708f263518b3cc9c3).
