@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop owners can set a Pix key, account holder and town. BRL receipts show a Pix QR code with the order amount and transaction identifier. Tests check the reference checksum and decode a receipt with accented names. [Change](https://github.com/wekan/welite/commit/63f96084ce851e31c10257681c89479ed0375df7). [Shared tests](https://github.com/wekan/weddy/commit/ab0bac91aff68e89caeff5d67b451450fdd469cf).
+
 - Shop owners can configure a UPI address and account holder. INR receipts include a payment link and QR code with the order total and reference. [Change](https://github.com/wekan/welite/commit/f5b9632525bbdb65f6237b7a4e83d51f809bc1d2). [Shared tests](https://github.com/wekan/weddy/commit/66824f64102f492aa56c3bec17b742fbc2e06d70).
 
 - Shop owners can set a Swish number and turn it on or off. SEK orders show the recipient and include a receipt QR code with the total and order ID. Private order cards also retain the tax and payment details from the confirmation. [Change](https://github.com/wekan/welite/commit/46ad7faa77e1b1bbd7ad472ff78ee4204d2cf847). [Shared tests](https://github.com/wekan/weddy/commit/344ea5f09376bd916ed7398383aab92fe786b1b3).
