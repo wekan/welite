@@ -1,5 +1,7 @@
 # ChangeLog
 
+- TickTick CSV exports keep custom priorities outside Low, Medium and High in task notes when custom fields are selected. Custom field names no longer replace the board title in the List Name column. [Change](https://github.com/wekan/welite/commit/4fb0019ae7998c5dc336da8e0cd2c3f3c0ed1f5a). [Tests](https://github.com/wekan/weddy/commit/0fc7352975e7e556c786ddf08a80b873597f2c14).
+
 - Explicitly selecting People adds Assignee and numbered assignee columns to TickTick CSV exports. Reimport maps each person once, including people listed as both card members and assignees. Default downloads retain the standard backup layout. [Change](https://github.com/wekan/welite/commit/53b69309b94e06a23f3178a91207a685011d2433). [Tests](https://github.com/wekan/weddy/commit/c1ec7c428e15e54b0edcde5a01f2351c5ca99662).
 
 - TickTick CSV imports accept an optional Assignee column. Map names to existing users, create inactive placeholders or assign tasks to yourself. Blank cells leave tasks unassigned. [Change](https://github.com/wekan/welite/commit/078330d439e6e9ca950a5d324f499c8f6bb3eefa). [Tests](https://github.com/wekan/weddy/commit/495569477db46a9e30a9556952e3070a2560143b).
