@@ -2703,7 +2703,7 @@ var
       Result:=True;
     end;
 
-    function ReadCount(out Number:SizeInt):Boolean;
+    function ReadCount(out Number:SizeInt; CountLimit:SizeInt):Boolean;
     begin
       Result:=False;
       if (At>Length(Pattern)) or not (Pattern[At] in ['0'..'9']) then Exit;
@@ -2711,7 +2711,7 @@ var
       while (At<=Length(Pattern)) and (Pattern[At] in ['0'..'9']) do
       begin
         Number:=Number*10+Ord(Pattern[At])-Ord('0');
-        if Number>10000 then Exit;
+        if Number>CountLimit then Exit;
         Inc(At);
       end;
       Result:=True;
@@ -2722,7 +2722,7 @@ var
       while Copy(Pattern,At,4)=#92+'Q'+#92+'E' do Inc(At,4);
     end;
 
-    function ReadQuantifier:Boolean;
+    function ReadQuantifier(CountLimit:SizeInt=10000):Boolean;
     begin
       SkipEmptyQuotes;
       if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
@@ -2736,13 +2736,13 @@ var
           '{':
             begin
               Inc(At);
-              if not ReadCount(Atom.Minimum) then Exit(False);
+              if not ReadCount(Atom.Minimum,CountLimit) then Exit(False);
               Atom.Maximum:=Atom.Minimum;
               if (At<=Length(Pattern)) and (Pattern[At]=',') then
               begin
                 Inc(At);
                 if (At<=Length(Pattern)) and (Pattern[At]='}') then Atom.Maximum:=MaxInt
-                else if not ReadCount(Atom.Maximum) then Exit(False);
+                else if not ReadCount(Atom.Maximum,CountLimit) then Exit(False);
               end;
               if (At>Length(Pattern)) or (Pattern[At]<>'}') or
                  (Atom.Maximum<Atom.Minimum) then Exit(False);
@@ -3548,7 +3548,23 @@ var
           Atom.Assertion:=False;
           Atom.Minimum:=1;
           Atom.Maximum:=1;
-          if not ReadQuantifier then Exit;
+          if (Depth=0) and (CaptureIndex<0) and (GroupStart=0) and
+             (GroupWidth=2) and Atoms[GroupStart].Lazy and
+             (Atoms[GroupStart].OptionalWidth=1) and (Atoms[GroupStart+1].Kind='E') and
+             RunSequences(Atoms[GroupStart+1].Alternatives) then
+          begin
+            if not ReadQuantifier(99999) then Exit;
+            if (Atom.Maximum>10000) and (Atom.Maximum<MaxInt) then
+            begin
+              if not Atom.Lazy then Exit;
+              // Required empty slots skip first. Keep the spare slots
+              // while limiting consuming iterations to the input bound.
+              Atom.Minimum:=Max(0,10000-(Atom.Maximum-Atom.Minimum));
+              Atom.Maximum:=10000;
+            end
+            else if Atom.Minimum>10000 then Exit;
+          end
+          else if not ReadQuantifier then Exit;
           // Lazy optional fixed blocks skip empty slots first. Match the
           // consuming blocks directly and retain only their last captures.
           if (Depth=0) and (CaptureIndex<0) and Atom.Lazy and (GroupWidth>0) and
