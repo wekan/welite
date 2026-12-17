@@ -2158,6 +2158,7 @@ begin
       E(Words.Text('memberMenuPopup-title', 'Member Settings')) + '</span><a class="close-btn js-close-pop-over" href="#" aria-label="' +
       HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list">' +
       '<li><a href="/" up-follow><i class="fa fa-home"></i> ' + E(Words.Text('all-boards', 'All Boards')) + '</a></li><hr>' +
+      '<li><a class="board-header-btn" href="/allboards/templates"><i class="fa fa-clone"></i> '+E(Words.Text('templates','Templates'))+'</a></li>'+
       '<li><a class="board-header-btn js-open-archived-board" href="/allboards/archive"><i class="fa fa-archive"></i> ' +
       E(Words.Text('archives', 'Archives')) + '</a></li>' +
       '<li><a class="js-edit-profile" href="#"><i class="fa fa-user"></i> ' + E(Words.Text('edit-profile', 'Edit Profile')) + '</a></li>' +
@@ -2296,7 +2297,7 @@ begin
 end;
 
 // boards.pug: All Boards, by section. Starred are the user's favorites
-// (users.profile.starredBoards), Remaining the readable boards that are not.
+// (users.profile.starredBoards). Starring does not move a board out of its section.
 function BoardSettingFlag(Db:TWLDb; const BoardId,Setting:string; Default:Boolean):Boolean; forward;
 
 function BoardTileCounters(Db:TWLDb; const BoardId,UserId:string):string;
@@ -2339,7 +2340,7 @@ begin
 end;
 
 function BoardsContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const Section: string): string;
-var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items, TileDetails: string; IsStarred, ShowCounters, ShowMembers: Boolean;
+var R: TWLRows; i, Starred, Remaining, Templates: Integer; Sec, Items, TileDetails: string; IsTemplate, IsStarred, ShowCounters, ShowMembers: Boolean;
   StarredIds: TStringList;
   function StarredSet: TStringList;
   var P: TWLRows; Data: TJSONData; Arr: TJSONArray; k: Integer;
@@ -2430,7 +2431,7 @@ begin
   ShowCounters := not SharedSettingOn(Db,'hideCardCounterList');
   ShowMembers := not SharedSettingOn(Db,'hideBoardMemberList');
   Sec := Section;
-  if (Sec <> 'starred') and (Sec <> 'remaining') and (Sec <> 'archive') then Sec := 'starred';
+  if (Sec <> 'templates') and (Sec <> 'starred') and (Sec <> 'remaining') and (Sec <> 'archive') then Sec := 'starred';
   StarredIds := StarredSet;
   try
     // WeKan's Archive (#allboards/archive): the archived boards the user is an
@@ -2441,8 +2442,11 @@ begin
         'WHERE m.boardId=b.id AND m.userId=' + QuotedStr(S.UserId) + ' AND m.isActive=1) OR EXISTS(SELECT 1 FROM users u WHERE u.id=' +
         QuotedStr(S.UserId) + ' AND u.isAdmin=1 AND COALESCE(u.loginDisabled,0)=0)) ORDER BY b.sort,b.id;')
     else
-      R := Db.Query('SELECT id,title,color,slug FROM boards WHERE archived=0 ORDER BY sort,id;');
-    Starred := 0; Remaining := 0; Items := '';
+      R := Db.Query('SELECT id,title,color,slug,type FROM boards b WHERE archived=0 AND ('+
+        'COALESCE(type,''board'') NOT IN (''template-container'',''template-board'') OR '+
+        '(type=''template-container'' AND EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id AND m.isActive=1 AND m.userId='+
+        QuotedStr(S.UserId)+'))) ORDER BY sort,id;');
+    Starred := 0; Remaining := 0; Templates := 0; Items := '';
     for i := 0 to High(R) do
       if Sec = 'archive' then
         Items := Items + '<li class="js-board ' + HtmlAttr(R[i][0]) + ' archived" data-id="' + HtmlAttr(R[i][0]) +
@@ -2451,8 +2455,11 @@ begin
       else if (Sec <> 'archive') and BoardCanRead(Db, S.UserId, R[i][0]) then
       begin
         IsStarred := StarredIds.IndexOf(R[i][0]) >= 0;
-        if IsStarred then Inc(Starred) else Inc(Remaining);
-        if IsStarred = (Sec = 'starred') then
+        IsTemplate := R[i][4]='template-container';
+        if IsStarred then Inc(Starred);
+        if IsTemplate then Inc(Templates) else Inc(Remaining);
+        if ((Sec='starred') and IsStarred) or ((Sec='templates') and IsTemplate) or
+          ((Sec='remaining') and not IsTemplate) then
         begin
           TileDetails := '';
           if ShowMembers then TileDetails := BoardTileMembers(Db, R[i][0]);
@@ -2471,6 +2478,7 @@ begin
   Result := '<div class="board-list-wrapper"><h1 class="board-list-title">' + E(Words.Text('all-boards', 'All Boards')) + '</h1>' +
     '<ul class="board-list-menu js-board-sections">' +
     MenuItem('starred', 'fa-star', 'starred-boards', 'Starred Boards', Starred) +
+    MenuItem('templates', 'fa-clone', 'templates', 'Templates', Templates) +
     MenuItem('remaining', 'fa-th-large', 'remaining', 'Remaining', Remaining) +
     '<li class="menu-item"><a class="js-select-menu" href="/allboards/archive" data-type="archive">'+E(Words.Text('archived-items','Archive'))+'</a></li>'+
     '</ul><ul class="board-list js-boards">' + Items + '</ul>' +
@@ -25499,6 +25507,13 @@ begin
     Exit;
   end;
   // The root arrives as an empty PathInfo.
+  if ((Path='/templates') or (Path='/remaining')) and (Request.QueryFields.Values['sessionId']='') then
+  begin
+    Response.Code:=302;
+    Response.SetCustomHeader('Location','/allboards'+Path);
+    SendResponse(Response);
+    Exit(True);
+  end;
   if Path = '' then Path := '/';
   HistoryBoard := '';
   Parts := PathParts(Path);

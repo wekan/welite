@@ -190,6 +190,9 @@ checklist-item-reorder.e2e.js: #6723 third-position drop follows placeholder (ha
 28-dependencies-rest.e2e.js: REST API: card dependencies › unauthenticated requests are rejected
 30-ldap-orgs-teams.e2e.js: #4737 sync LDAP groups as Organizations/Teams › non-admin client call is rejected and creates nothing
 31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › #6643: Archive shows an archived subtasks helper board
+31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › /templates shows template-container boards and hides regular boards
+31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › /remaining shows regular boards and hides template-container boards
+31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › member-menu Templates link navigates to the Templates section
 35-list-sort-permissions.e2e.js
 36-fixed-bug-regressions.e2e.js: Fixed-bug regressions › #5892 a collapsed list with a custom width still shrinks to the rail
 36-fixed-bug-regressions.e2e.js: Fixed-bug regressions › #6420 voting buttons render without a currentUser ReferenceError
