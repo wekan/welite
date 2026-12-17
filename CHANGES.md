@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Scrum History shows usernames for active board members when the Product Owner, Scrum Master or developers change. After a member leaves, the summary falls back to the recorded account ID. [Change](https://github.com/wekan/welite/commit/ed7c98580168991a6d716bba59a8d456bd378462). [UI tests](https://github.com/wekan/weddy/commit/9fa342fce03ea3a99763958819587cd02a171577).
+
 - Preview SGI raster attachments on cards and in Excel exports. Both uncompressed and run-length encoded images retain transparency. Damaged scanline offsets suppress the preview while leaving the original available for download. [Change](https://github.com/wekan/welite/commit/57e1bff4e1c259cb738c63bc80070ce8adfb1be9). [UI tests](https://github.com/wekan/weddy/commit/b258ed1e19f9576fdc5d0e283ea36d578b51e84d).
 
 - CSV and Excel column mapping supports assigning owners, members and assignees to existing accounts, disabled placeholders or the importer. Shared tests verify all three choices and retrying an invalid second-sheet username before either board is created. [Change](https://github.com/wekan/welite/commit/c6e0a99a86a300df332f0a07a11b4862c5d2ff1c). [UI tests](https://github.com/wekan/weddy/commit/13e8dc81362f6b0f3fbd612ebd4cacdafdbe1f74).
