@@ -1,5 +1,7 @@
 # ChangeLog
 
+- History can undo and redo changes to overtime, due completion, the minicard list title and recurrence when an addition or removal has only one snapshot. [Change](https://github.com/wekan/welite/commit/89587e9b38e4ce60201f623c0ef70d9b1a972f9f). [UI tests](https://github.com/wekan/weddy/commit/b0e46eb47f9542cf959431dd871619431dede823).
+
 - History can undo and redo added or removed spent time when one snapshot is missing. Clearing hours remains distinct from setting zero. [Change](https://github.com/wekan/welite/commit/00de91daf27890742353c6214095fe8db296ad3e). [UI tests](https://github.com/wekan/weddy/commit/d8109f6683efa04fb3e102b92dba56fc761b365a).
 
 - Verified that History undo and redo preserve newer edits to card labels, members and assignees and can be retried after a conflict. [UI tests](https://github.com/wekan/weddy/commit/4d3b8c54f048990d17000a7eb80430b9edc74432).
