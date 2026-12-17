@@ -23792,7 +23792,20 @@ type THistoryPlanningNames = record
   Sprints, Releases: TWLRows;
 end;
 
-function HistoryScrumSummary(Db:TWLDb; var Planning: THistoryPlanningNames; Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat: string): string;
+function HistoryCardTitle(Db:TWLDb; const UserId,BoardId,CardId:string; ReadBoard,ReadAssigned:Boolean):string;
+var Rows:TWLRows;
+begin
+    Result := CardId;
+    if (Pos(#0, CardId + BoardId) = 0) and
+      (ReadBoard or (ReadAssigned and CardAssignedTo(Db, UserId, BoardId, CardId))) then
+    begin
+      Rows := Db.Query('SELECT title FROM cards WHERE id=' + QuotedStr(CardId) +
+        ' AND boardId=' + QuotedStr(BoardId) + ' AND deletedAt IS NULL;');
+      if (Length(Rows) = 1) and (Rows[0][0] <> '') then Result := Rows[0][0];
+    end;
+end;
+
+function HistoryScrumSummary(Db:TWLDb; var Planning: THistoryPlanningNames; Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat, UserId: string): string;
 var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSONObject;
   I: Integer; Item, Name, OldName, State, OldState: string;
   function PlanningName(const Field, Id: string): string;
@@ -23951,26 +23964,45 @@ var Data, Entry, Detail: TJSONData; Records: TJSONArray; Document, Before: TJSON
   end;
 
   procedure AppendFollowUpChanges;
-  var OldCards, NewCards: TJSONArray; K, J, Added, Removed, OldCount, NewCount: Integer;
+  var OldCards, NewCards: TJSONArray; BoardId: string; ReadBoard, ReadAssigned: Boolean;
+    procedure Changes(Cards, Other: TJSONArray; const Caption: string);
+    var K, Count: Integer; Names, Id: string; Seen: TStringList;
+    begin
+      if (Cards = nil) or (Cards.Count = 0) then Exit;
+      Seen := TStringList.Create;
+      try
+        Seen.CaseSensitive := True;
+        if Other <> nil then
+          for K := 0 to Other.Count - 1 do Seen.Add(Other.Strings[K]);
+        Seen.Sort;
+        Seen.Sorted := True;
+        Count := 0;
+        Names := '';
+        for K := 0 to Cards.Count - 1 do
+        begin
+          Id := Cards.Strings[K];
+          if Seen.IndexOf(Id) >= 0 then Continue;
+          Inc(Count);
+          if Count > 5 then Continue;
+          if Names <> '' then Names := Names + ', ';
+          Names := Names + HistoryCardTitle(Db, UserId, BoardId, Id, ReadBoard, ReadAssigned);
+        end;
+        if Count = 0 then Exit;
+        if Count > 5 then Names := Names + ', …';
+        if Before = nil then Item := Item + ' (' + Names + ')'
+        else AddDetail(Caption + ': ' + IntToStr(Count) + ' (' + Names + ')');
+      finally Seen.Free; end;
+    end;
   begin
     AppendText('followUpCardIds', Words.Text('scrum-follow-up-cards', 'Follow-up cards'));
-    if Before = nil then Exit;
-    OldCards := Before.Get('followUpCardIds', TJSONArray(nil));
+    OldCards := nil;
+    if Before <> nil then OldCards := Before.Get('followUpCardIds', TJSONArray(nil));
     NewCards := Document.Get('followUpCardIds', TJSONArray(nil));
-    OldCount := 0;
-    if OldCards <> nil then OldCount := OldCards.Count;
-    NewCount := 0;
-    if NewCards <> nil then NewCount := NewCards.Count;
-    Added := 0;
-    for K := 0 to NewCount - 1 do
-    begin
-      J := 0;
-      while (J < OldCount) and (OldCards.Strings[J] <> NewCards.Strings[K]) do Inc(J);
-      if J = OldCount then Inc(Added);
-    end;
-    Removed := Added + OldCount - NewCount;
-    if Added > 0 then AddDetail(Words.Text('added', 'Added') + ': ' + IntToStr(Added));
-    if Removed > 0 then AddDetail(Words.Text('history-change-removed', 'Removed') + ': ' + IntToStr(Removed));
+    BoardId := Row.Get('boardId', '');
+    ReadBoard := BoardCanRead(Db, UserId, BoardId);
+    ReadAssigned := not ReadBoard and AssignedOnlyMember(Db, UserId, BoardId);
+    Changes(NewCards, OldCards, Words.Text('added', 'Added'));
+    Changes(OldCards, NewCards, Words.Text('history-change-removed', 'Removed'));
   end;
 
 begin
@@ -24033,6 +24065,7 @@ begin
           end;
         'scrum-event':
           begin
+            AppendText('sprintId', Words.Text('scrum-sprint', 'Sprint'));
             AppendText('notes', Words.Text('scrum-notes', 'Notes and outcomes'));
             AppendText('startsAt', Words.Text('date', 'Date'));
             AppendText('timeboxMinutes', Words.Text('scrum-timebox', 'Timebox (minutes)'));
@@ -24136,7 +24169,7 @@ end;
 
 function HistoryDependencySummary(Db: TWLDb; Entries: TJSONArray; Words: TWLTranslator;
   const UserId, BoardId: string): string;
-var Entry: TJSONData; Dependency: TJSONObject; Rows: TWLRows;
+var Entry: TJSONData; Dependency: TJSONObject;
   I: Integer; CardId, Relation, Title: string; ReadBoard, ReadAssigned: Boolean;
 begin
   if Entries.Count = 0 then Exit('—');
@@ -24156,14 +24189,7 @@ begin
     end
     else Continue;
     if CardId = '' then Continue;
-    Title := CardId;
-    if (Pos(#0, CardId + BoardId) = 0) and
-      (ReadBoard or (ReadAssigned and CardAssignedTo(Db, UserId, BoardId, CardId))) then
-    begin
-      Rows := Db.Query('SELECT title FROM cards WHERE id=' + QuotedStr(CardId) +
-        ' AND boardId=' + QuotedStr(BoardId) + ' AND deletedAt IS NULL;');
-      if (Length(Rows) = 1) and (Rows[0][0] <> '') then Title := Rows[0][0];
-    end;
+    Title := HistoryCardTitle(Db, UserId, BoardId, CardId, ReadBoard, ReadAssigned);
     if Result <> '' then Result := Result + '; ';
     if Relation <> '' then Result := Result + Words.Text('dependency-type-' + Relation, Relation) + ': ';
     Result := Result + Title;
@@ -24814,7 +24840,7 @@ begin
         else if Row.Find('previousContent') is TJSONObject then Values := Row.Objects['previousContent'];
         case Row.Get('entityType', '') of
           'rule': Summary := HistoryRuleSummary(Row, Words);
-          'scrum': Summary := HistoryScrumSummary(T.Db, Planning, Row, Values, Words, DateFormat);
+          'scrum': Summary := HistoryScrumSummary(T.Db, Planning, Row, Values, Words, DateFormat, S.UserId);
         else Summary := HistoryContentSummary(T.Db, Row, Values, Words, DateFormat, S.UserId);
         end;
         RowGroup := Row.Get('group', '');
