@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop receipts now include SEPA QR codes for eligible euro orders and use the selected reference format on the order card, receipt and confirmation email. [Change](https://github.com/wekan/welite/commit/06de45720d0937b11ca6464a6c5b556eb7dfdf0a). [Shared tests](https://github.com/wekan/weddy/commit/4c7de63a1ff71e46dc39dfc35976a627c36663d6).
+
 - Linked SQLite and the CLI extension now support FerretDB sparse index membership and compound and numeric path checks. Verified Shop checkout and SMTP delivery with Weddy and FerretDB 803f3406. [Change and tests](https://github.com/wekan/welite/commit/4f3d6e46ffead98926d3c1a2c77697838142844e).
 
 - Shop orders in shared storage now queue optional buyer confirmations in the order transaction. Weddy delivers them over SMTP. Verified delivery with FerretDB 8d2f73a2. [Change](https://github.com/wekan/welite/commit/c4f616e9c86ae5d51b55727d439b7d7839b5ebee). [Shared tests](https://github.com/wekan/weddy/commit/329960fd94cb966a8d765756c7d425a09b008256).
