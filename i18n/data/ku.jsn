@@ -3409,5 +3409,6 @@
   "shop-note": "Peyam ji firotgehê re",
   "shop-accept-terms": "Ez merc û şertan qebûl dikim",
   "shop-place-order": "Siparîş bide",
-  "shop-order-placed": "Spas! Siparîşa te __number__ hat wergirtin."
+  "shop-order-placed": "Spas! Siparîşa te __number__ hat wergirtin.",
+  "shop-decrement-stock": "Berhemên siparîşkirî ji stokê kêm bike"
 }

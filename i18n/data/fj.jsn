@@ -3409,5 +3409,6 @@
   "shop-note": "iTukutuku vua na sitoa",
   "shop-accept-terms": "Au vakadonuya na lawa kei na ivakarau",
   "shop-place-order": "Vakarau",
-  "shop-order-placed": "Vinaka! Sa ciqomi na nomu ivakarau __number__."
+  "shop-order-placed": "Vinaka! Sa ciqomi na nomu ivakarau __number__.",
+  "shop-decrement-stock": "Kauta tani na iyaya e vakarautaki mai na iyaya e maroroi"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "ረሳይል ለድኳን",
   "shop-accept-terms": "ውዕላት ወኵነታት እትቀበል ኣነ",
   "shop-place-order": "ትእዛዝ ሀብ",
-  "shop-order-placed": "የሐዜ! ትእዛዝካ __number__ ተቀበልናሁ።"
+  "shop-order-placed": "የሐዜ! ትእዛዝካ __number__ ተቀበልናሁ።",
+  "shop-decrement-stock": "ፍርያት ልተኣዘዘ እም ክምችት ኣትርፍ"
 }

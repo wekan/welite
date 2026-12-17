@@ -3409,5 +3409,6 @@
   "shop-note": "Mezua dendarentzat",
   "shop-accept-terms": "Baldintzak onartzen ditut",
   "shop-place-order": "Egin eskaera",
-  "shop-order-placed": "Eskerrik asko! Zure __number__ eskaera jaso dugu."
+  "shop-order-placed": "Eskerrik asko! Zure __number__ eskaera jaso dugu.",
+  "shop-decrement-stock": "Kendu eskatutako produktuak stocketik"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "Umyalezo kwivenkile",
   "shop-accept-terms": "Ndiyayamkela imigaqo nemiqathango",
   "shop-place-order": "Faka iodolo",
-  "shop-order-placed": "Enkosi! Iodolo yakho __number__ ifunyenwe."
+  "shop-order-placed": "Enkosi! Iodolo yakho __number__ ifunyenwe.",
+  "shop-decrement-stock": "Susa iimveliso eziodolweyo kwisitokhwe"
 }

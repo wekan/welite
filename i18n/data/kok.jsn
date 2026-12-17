@@ -3409,5 +3409,6 @@
   "shop-note": "दुकानाक संदेश",
   "shop-accept-terms": "हांव नेम आनी अटी मान्य करतां",
   "shop-place-order": "ऑर्डर दियात",
-  "shop-order-placed": "देव बरें करूं! तुमची ऑर्डर __number__ मेळ्ळ्या."
+  "shop-order-placed": "देव बरें करूं! तुमची ऑर्डर __number__ मेळ्ळ्या.",
+  "shop-decrement-stock": "ऑर्डर केल्लीं उत्पादनां सांठ्यांतल्यान उणीं करात"
 }

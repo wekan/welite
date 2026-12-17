@@ -3409,5 +3409,6 @@
   "shop-note": "Mesaj pou boutik la",
   "shop-accept-terms": "Mwen aksepte tèm ak kondisyon yo",
   "shop-place-order": "Pase kòmand",
-  "shop-order-placed": "Mèsi! Nou resevwa kòmand ou __number__."
+  "shop-order-placed": "Mèsi! Nou resevwa kòmand ou __number__.",
+  "shop-decrement-stock": "Retire pwodwi yo kòmande nan stòk la"
 }

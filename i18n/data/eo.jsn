@@ -3409,5 +3409,6 @@
   "shop-note": "Mesaĝo al la butiko",
   "shop-accept-terms": "Mi akceptas la kondiĉojn",
   "shop-place-order": "Mendi",
-  "shop-order-placed": "Dankon! Via mendo __number__ estis ricevita."
+  "shop-order-placed": "Dankon! Via mendo __number__ estis ricevita.",
+  "shop-decrement-stock": "Depreni menditajn produktojn el la stoko"
 }

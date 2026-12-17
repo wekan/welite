@@ -3409,5 +3409,6 @@
   "shop-note": "Ziņa veikalam",
   "shop-accept-terms": "Es piekrītu noteikumiem un nosacījumiem",
   "shop-place-order": "Veikt pasūtījumu",
-  "shop-order-placed": "Paldies! Jūsu pasūtījums __number__ ir saņemts."
+  "shop-order-placed": "Paldies! Jūsu pasūtījums __number__ ir saņemts.",
+  "shop-decrement-stock": "Norakstīt pasūtītās preces no krājuma"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "Mensache pa la botiga",
   "shop-accept-terms": "Accepto os termins y condicions",
   "shop-place-order": "Fer a comanda",
-  "shop-order-placed": "Gracias! S'ha recibiu a tuya comanda __number__."
+  "shop-order-placed": "Gracias! S'ha recibiu a tuya comanda __number__.",
+  "shop-decrement-stock": "Sacar os productos demandaus d'as existencias"
 }

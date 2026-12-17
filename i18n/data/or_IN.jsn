@@ -3409,5 +3409,6 @@
   "shop-note": "ଦୋକାନକୁ ବାର୍ତ୍ତା",
   "shop-accept-terms": "ମୁଁ ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ ଗ୍ରହଣ କରୁଛି",
   "shop-place-order": "ଅର୍ଡର ଦିଅନ୍ତୁ",
-  "shop-order-placed": "ଧନ୍ୟବାଦ! ଆପଣଙ୍କ ଅର୍ଡର __number__ ମିଳିଛି।"
+  "shop-order-placed": "ଧନ୍ୟବାଦ! ଆପଣଙ୍କ ଅର୍ଡର __number__ ମିଳିଛି।",
+  "shop-decrement-stock": "ଅର୍ଡର ହୋଇଥିବା ଉତ୍ପାଦଗୁଡ଼ିକୁ ଷ୍ଟକ୍‌ରୁ କମାନ୍ତୁ"
 }

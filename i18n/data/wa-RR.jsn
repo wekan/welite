@@ -3409,5 +3409,6 @@
   "shop-note": "Mensahe ha tindahan",
   "shop-accept-terms": "Ginkakarawat ko an mga termino ngan kondisyon",
   "shop-place-order": "Ig-order",
-  "shop-order-placed": "Salamat! Nakarawat na an imo order __number__."
+  "shop-order-placed": "Salamat! Nakarawat na an imo order __number__.",
+  "shop-decrement-stock": "Kuhaa an mga gin-order nga produkto tikang ha stock"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "Ìfiránṣẹ́ sí ṣọ́ọ̀bù",
   "shop-accept-terms": "Mo gba àwọn òfin àti àdéhùn",
   "shop-place-order": "Paṣẹ",
-  "shop-order-placed": "O ṣeun! A ti gba àṣẹ rẹ __number__."
+  "shop-order-placed": "O ṣeun! A ti gba àṣẹ rẹ __number__.",
+  "shop-decrement-stock": "Yọ àwọn ọjà tí wọ́n paṣẹ kúrò nínú ọjà tó wà nílẹ̀"
 }

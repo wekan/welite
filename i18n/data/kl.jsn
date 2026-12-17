@@ -3409,5 +3409,6 @@
   "shop-note": "Pisiniarfimmut allagaq",
   "shop-accept-terms": "Atugassarititaasut akuerivakka",
   "shop-place-order": "Inniminniigit",
-  "shop-order-placed": "Qujanaq! Inniminniinerit __number__ tigusaavoq."
+  "shop-order-placed": "Qujanaq! Inniminniinerit __number__ tigusaavoq.",
+  "shop-decrement-stock": "Nioqqutissat inniminneqartut toqqorsimasunit peeriarneqassapput"
 }

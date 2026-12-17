@@ -3409,5 +3409,6 @@
   "shop-note": "Messach dhe'n gwerthji",
   "shop-accept-terms": "Akordya gans an termow ha diwysyow a wrav",
   "shop-place-order": "Arghadow",
-  "shop-order-placed": "Meur ras! Dha arghadow __number__ re beu degemerys."
+  "shop-order-placed": "Meur ras! Dha arghadow __number__ re beu degemerys.",
+  "shop-decrement-stock": "Kemeres an taklow arghadys a'n stokk"
 }

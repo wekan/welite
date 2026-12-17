@@ -3409,5 +3409,6 @@
   "shop-note": "Порука продавници",
   "shop-accept-terms": "Прихватам услове коришћења",
   "shop-place-order": "Пошаљи поруџбину",
-  "shop-order-placed": "Хвала! Ваша поруџбина __number__ је примљена."
+  "shop-order-placed": "Хвала! Ваша поруџбина __number__ је примљена.",
+  "shop-decrement-stock": "Скини поручене производе са залихе"
 }

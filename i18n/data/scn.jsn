@@ -3409,5 +3409,6 @@
   "shop-note": "Missaggiu â putìa",
   "shop-accept-terms": "Accettu li tèrmini e li cundizzioni",
   "shop-place-order": "Fai l'ordini",
-  "shop-order-placed": "Grazzi! Lu to ordini __number__ arrivau."
+  "shop-order-placed": "Grazzi! Lu to ordini __number__ arrivau.",
+  "shop-decrement-stock": "Leva li prodotti urdinati dô magazzinu"
 }

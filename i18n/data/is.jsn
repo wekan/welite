@@ -3409,5 +3409,6 @@
   "shop-note": "Skilaboð til verslunarinnar",
   "shop-accept-terms": "Ég samþykki skilmálana",
   "shop-place-order": "Senda pöntun",
-  "shop-order-placed": "Takk fyrir! Pöntun þín __number__ hefur borist."
+  "shop-order-placed": "Takk fyrir! Pöntun þín __number__ hefur borist.",
+  "shop-decrement-stock": "Draga pantaðar vörur frá birgðum"
 }

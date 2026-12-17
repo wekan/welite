@@ -3409,5 +3409,6 @@
   "shop-note": "Umlayezo kusitolo",
   "shop-accept-terms": "Ngiyayamukela imigomo lemibandela",
   "shop-place-order": "Yenza i-oda",
-  "shop-order-placed": "Siyabonga! I-oda lakho __number__ selitholakele."
+  "shop-order-placed": "Siyabonga! I-oda lakho __number__ selitholakele.",
+  "shop-decrement-stock": "Susa imikhiqizo e-odiweyo esitokhweni"
 }

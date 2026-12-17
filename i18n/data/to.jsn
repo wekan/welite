@@ -3409,5 +3409,6 @@
   "shop-note": "Pōpoaki ki he falekoloa",
   "shop-accept-terms": "ʻOku ou tali ʻa e ngaahi tuʻutuʻuni mo e ngaahi aleapau",
   "shop-place-order": "ʻOota",
-  "shop-order-placed": "Mālō! Kuo maʻu hoʻo oota __number__."
+  "shop-order-placed": "Mālō! Kuo maʻu hoʻo oota __number__.",
+  "shop-decrement-stock": "Toʻo ʻa e ngaahi koloa kuo ʻoota mei he koloa ʻoku toe"
 }

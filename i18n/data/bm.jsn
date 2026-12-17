@@ -3409,5 +3409,6 @@
   "shop-note": "Cikan butiki ma",
   "shop-accept-terms": "N bɛ sariyaw ni cogoyaw sɔn",
   "shop-place-order": "Kòmandi ci",
-  "shop-order-placed": "I ni ce! I ka kòmandi __number__ sɔrɔla."
+  "shop-order-placed": "I ni ce! I ka kòmandi __number__ sɔrɔla.",
+  "shop-decrement-stock": "Fɛn minnu kòmandira, olu bɔ marafɛnw na"
 }

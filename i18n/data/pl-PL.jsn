@@ -3409,5 +3409,6 @@
   "shop-note": "Wiadomość do sklepu",
   "shop-accept-terms": "Akceptuję regulamin",
   "shop-place-order": "Złóż zamówienie",
-  "shop-order-placed": "Dziękujemy! Twoje zamówienie __number__ zostało przyjęte."
+  "shop-order-placed": "Dziękujemy! Twoje zamówienie __number__ zostało przyjęte.",
+  "shop-decrement-stock": "Odejmuj zamówione produkty od stanu magazynowego"
 }

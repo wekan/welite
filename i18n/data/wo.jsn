@@ -3409,5 +3409,6 @@
   "shop-note": "Bataaxal ci bitig bi",
   "shop-accept-terms": "Nangu naa sart yi ak tëralin yi",
   "shop-place-order": "Yónnee ndigal",
-  "shop-order-placed": "Jërëjëf! Sa ndigal __number__ agsi na."
+  "shop-order-placed": "Jërëjëf! Sa ndigal __number__ agsi na.",
+  "shop-decrement-stock": "Wàññi marsandiis yi ñu ndigal ci stok bi"
 }

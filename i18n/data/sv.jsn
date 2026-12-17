@@ -3409,5 +3409,6 @@
   "shop-note": "Meddelande till butiken",
   "shop-accept-terms": "Jag godkänner villkoren",
   "shop-place-order": "Skicka beställning",
-  "shop-order-placed": "Tack! Din beställning __number__ har tagits emot."
+  "shop-order-placed": "Tack! Din beställning __number__ har tagits emot.",
+  "shop-decrement-stock": "Dra av beställda produkter från lagret"
 }

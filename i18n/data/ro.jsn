@@ -3409,5 +3409,6 @@
   "shop-note": "Mesaj pentru magazin",
   "shop-accept-terms": "Accept termenii și condițiile",
   "shop-place-order": "Plasează comanda",
-  "shop-order-placed": "Mulțumim! Comanda ta __number__ a fost primită."
+  "shop-order-placed": "Mulțumim! Comanda ta __number__ a fost primită.",
+  "shop-decrement-stock": "Scade produsele comandate din stoc"
 }

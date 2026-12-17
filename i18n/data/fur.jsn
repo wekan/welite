@@ -3409,5 +3409,6 @@
   "shop-note": "Messaç pe buteghe",
   "shop-accept-terms": "O aceti i tiermins e lis condizions",
   "shop-place-order": "Fâs l'ordin",
-  "shop-order-placed": "Graciis! Il to ordin __number__ al è stât ricevût."
+  "shop-order-placed": "Graciis! Il to ordin __number__ al è stât ricevût.",
+  "shop-decrement-stock": "Gjave i prodots ordenâts de scorte"
 }

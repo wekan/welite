@@ -3409,5 +3409,6 @@
   "shop-note": "Üzenet a boltnak",
   "shop-accept-terms": "Elfogadom az általános szerződési feltételeket",
   "shop-place-order": "Megrendelés",
-  "shop-order-placed": "Köszönjük! A(z) __number__ számú rendelését megkaptuk."
+  "shop-order-placed": "Köszönjük! A(z) __number__ számú rendelését megkaptuk.",
+  "shop-decrement-stock": "A megrendelt termékek levonása a készletből"
 }

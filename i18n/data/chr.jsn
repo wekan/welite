@@ -3409,5 +3409,6 @@
   "shop-note": "ᎧᏃᎮᏍᎩ ᎠᏩᏒᏗᏱ ᏫᏂᏯ",
   "shop-accept-terms": "ᏗᎧᎿᏩᏛᏍᏗ ᏙᏥᏏᏅ",
   "shop-place-order": "ᎠᏔᏲᎯᏍᏗ ᏅᎵ",
-  "shop-order-placed": "ᏩᏙ! ᎠᏔᏲᎯᏍᏗ __number__ ᎣᎩᏁᏒ."
+  "shop-order-placed": "ᏩᏙ! ᎠᏔᏲᎯᏍᏗ __number__ ᎣᎩᏁᏒ.",
+  "shop-decrement-stock": "ᎠᏔᏲᎯᏍᏗ ᎠᏩᏒᏗ ᏗᏅᎡᏗ ᎢᎦᎢ ᎡᎯ"
 }

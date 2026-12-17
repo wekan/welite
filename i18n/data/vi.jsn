@@ -3409,5 +3409,6 @@
   "shop-note": "Lời nhắn cho cửa hàng",
   "shop-accept-terms": "Tôi chấp nhận các điều khoản và điều kiện",
   "shop-place-order": "Đặt hàng",
-  "shop-order-placed": "Cảm ơn bạn! Đơn hàng __number__ của bạn đã được tiếp nhận."
+  "shop-order-placed": "Cảm ơn bạn! Đơn hàng __number__ của bạn đã được tiếp nhận.",
+  "shop-decrement-stock": "Trừ sản phẩm đã đặt khỏi tồn kho"
 }

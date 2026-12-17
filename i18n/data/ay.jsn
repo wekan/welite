@@ -3409,5 +3409,6 @@
   "shop-note": "Aljañ utatak yatiyawi",
   "shop-accept-terms": "Kamachinak katuqtwa",
   "shop-place-order": "Mayiwi apayaña",
-  "shop-order-placed": "Yuspajarapxsmawa! Mayiwimax __number__ katuqatawa."
+  "shop-order-placed": "Yuspajarapxsmawa! Mayiwimax __number__ katuqatawa.",
+  "shop-decrement-stock": "Mayit yänak utjirinakat apaqaña"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "Sõnum poele",
   "shop-accept-terms": "Nõustun tingimustega",
   "shop-place-order": "Esita tellimus",
-  "shop-order-placed": "Aitäh! Sinu tellimus __number__ on kätte saadud."
+  "shop-order-placed": "Aitäh! Sinu tellimus __number__ on kätte saadud.",
+  "shop-decrement-stock": "Võta tellitud tooted laost maha"
 }

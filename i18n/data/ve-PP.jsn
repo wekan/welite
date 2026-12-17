@@ -3409,5 +3409,6 @@
   "shop-note": "Tedotuz lavkale",
   "shop-accept-terms": "Minä vasttan ehtod i säballišt",
   "shop-place-order": "Oigeta zakaz",
-  "shop-order-placed": "Spasib! Teiden zakaz __number__ om sadud."
+  "shop-order-placed": "Spasib! Teiden zakaz __number__ om sadud.",
+  "shop-decrement-stock": "Otta zakazitud tavarad varoišpäi"
 }

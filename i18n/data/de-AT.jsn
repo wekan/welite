@@ -3409,5 +3409,6 @@
   "shop-note": "Nachricht an den Shop",
   "shop-accept-terms": "Ich akzeptiere die Allgemeinen Geschäftsbedingungen",
   "shop-place-order": "Bestellung absenden",
-  "shop-order-placed": "Vielen Dank! Ihre Bestellung __number__ ist eingegangen."
+  "shop-order-placed": "Vielen Dank! Ihre Bestellung __number__ ist eingegangen.",
+  "shop-decrement-stock": "Bestellte Produkte vom Lagerbestand abziehen"
 }

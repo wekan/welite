@@ -3409,5 +3409,6 @@
   "shop-note": "Pesan untuk toko",
   "shop-accept-terms": "Saya menerima syarat dan ketentuan",
   "shop-place-order": "Buat pesanan",
-  "shop-order-placed": "Terima kasih! Pesanan Anda __number__ telah diterima."
+  "shop-order-placed": "Terima kasih! Pesanan Anda __number__ telah diterima.",
+  "shop-decrement-stock": "Kurangi stok dengan produk yang dipesan"
 }

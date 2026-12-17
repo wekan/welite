@@ -3409,5 +3409,6 @@
   "shop-note": "Do'konga xabar",
   "shop-accept-terms": "Shartlar va qoidalarni qabul qilaman",
   "shop-place-order": "Buyurtma berish",
-  "shop-order-placed": "Rahmat! __number__ raqamli buyurtmangiz qabul qilindi."
+  "shop-order-placed": "Rahmat! __number__ raqamli buyurtmangiz qabul qilindi.",
+  "shop-decrement-stock": "Buyurtma qilingan mahsulotlarni zaxiradan ayirish"
 }

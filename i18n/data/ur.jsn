@@ -3409,5 +3409,6 @@
   "shop-note": "دکان کے لیے پیغام",
   "shop-accept-terms": "میں شرائط و ضوابط قبول کرتا ہوں",
   "shop-place-order": "آرڈر دیں",
-  "shop-order-placed": "شکریہ! آپ کا آرڈر __number__ موصول ہو گیا ہے۔"
+  "shop-order-placed": "شکریہ! آپ کا آرڈر __number__ موصول ہو گیا ہے۔",
+  "shop-decrement-stock": "آرڈر کی گئی مصنوعات اسٹاک سے کم کریں"
 }

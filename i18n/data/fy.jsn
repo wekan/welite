@@ -3409,5 +3409,6 @@
   "shop-note": "Berjocht oan de winkel",
   "shop-accept-terms": "Ik gean akkoart mei de betingsten",
   "shop-place-order": "Bestelling pleatse",
-  "shop-order-placed": "Tank! Jo bestelling __number__ is ûntfongen."
+  "shop-order-placed": "Tank! Jo bestelling __number__ is ûntfongen.",
+  "shop-decrement-stock": "Bestelde produkten fan de foarrie ôfhelje"
 }

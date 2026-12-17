@@ -12601,7 +12601,7 @@ end;
 
 type
   TShopSubmission=record
-    Quote,Description,Guard,Receipt,Terms:string;
+    Quote,Description,Guard,Receipt,Terms,StockSql:string;
   end;
   PShopSubmission=^TShopSubmission;
 
@@ -12629,7 +12629,9 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
   var M:Int64; V:Double; Dummy:string;
   begin
     Result:=999;
-    if ShopAmount(Raw,'EUR',Dummy,M,V) and (V<999) then Result:=Trunc(V);
+    if Raw='' then Exit;
+    if not ShopAmount(Raw,'EUR',Dummy,M,V) then Exit(0);
+    if V<999 then Result:=Trunc(V);
   end;
 
   function CartForm(const Id:string; Qty,Limit:Integer; Add:Boolean):string;
@@ -12643,15 +12645,28 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
     Result:=Result+'</button></form>';
   end;
 
+  function StockChange(const Card,Raw:string; Quantity:Integer):string;
+  var Target,Remaining,Stamp:string;
+  begin
+    Target:='cardId='+QuotedStr(Card)+' AND customFieldId='+QuotedStr(Settings[0][12]);
+    // The order guard checks the original value before any deductions. Keep
+    // fractional stock and quantities above the per-order limit intact.
+    Remaining:='round(CAST('+QuotedStr(StringReplace(Raw,',','.',[rfReplaceAll]))+' AS NUMERIC)-'+IntToStr(Quantity)+',8)';
+    Stamp:='strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')';
+    Result:='UPDATE card_custom_field_values SET value='+Remaining+' WHERE '+Target+'; '+
+      'SELECT CASE WHEN (SELECT count(*) FROM card_custom_field_values WHERE '+Target+
+      ' AND CAST(value AS NUMERIC)='+Remaining+' AND CAST(value AS NUMERIC)>=0)=1 THEN 1 ELSE json(''Stock update failed'') END; '+
+      'UPDATE cards SET modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE id='+QuotedStr(Card)+';';
+  end;
   function FieldValue(const Key:string):string; forward;
   function CartView:string;
-  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse,CanReview:Boolean; Review,Terms,Totals,Guard,Lines,Quote:string; Tracked:Boolean;
+  var Cart:TStringList; Id,Currency:string; J,Q:Integer; R:TWLRow; Total,UnitPrice,Line,Rate,Den,Net,Vat:Int64; Available,Included,Reverse,CanReview:Boolean; Review,Terms,Totals,Guard,Lines,Quote,StockSql:string;
   begin
     Cart:=ReadShopCart(Request,BoardId);
     try
       Currency:=Settings[0][3];
       CanReview:=(Cart.Count>0) and (Settings[0][7]='1');
-      Review:=''; Totals:=''; Lines:=''; Tracked:=False;
+      Review:=''; Totals:=''; Lines:=''; StockSql:='';
       Guard:='json_extract(src.settings_json,''$.shopSettings'')='+QuotedStr(Settings[0][10]);
       Result:='<ul>';
       Total:=0;
@@ -12670,7 +12685,8 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
             begin
               Line:=UnitPrice*Q;
               Inc(Total,Line);
-              Tracked:=Tracked or (R[4]<>'');
+              if (Submission<>nil) and (R[4]<>'') and (Settings[0][11]<>'0') then
+                StockSql:=StockSql+StockChange(Id,R[4],Q);
               Lines:=Lines+R[1]+' '+R[3]+' '+IntToStr(Q)+' x '+R[2]+' = '+ShopMoney(Line,Currency)+#10;
               Guard:=Guard+' AND EXISTS(SELECT 1'+ProductScope+' AND c.id='+QuotedStr(Id)+
                 ' AND c.title='+QuotedStr(R[1])+' AND CAST('+FieldValue('priceFieldId')+' AS TEXT)='+QuotedStr(R[9])+
@@ -12719,18 +12735,16 @@ var Settings,Products,Labels:TWLRows; Row:TWLRow; Home,Title,Items,Price,Scope:s
             Terms:=Settings[0][9];
             if ShopTermsValid(Terms) then Result:=Result+'<p><a rel="noopener noreferrer" href="'+HtmlAttr(Terms)+'">'+
               E(Words.Text('shop-terms-url','Terms and conditions (link)'))+'</a></p>';
-            if not Tracked or (Settings[0][11]='0') then
+            Quote:=Sha256Hex(BoardId+#0+UserId+#0+Cart.Text+#0+Guard+#0+IntToStr(Total));
+            if Submission=nil then Result:=Result+ShopBuyerForm(Words,Route,Quote,ShopTermsValid(Terms))
+            else
             begin
-              Quote:=Sha256Hex(BoardId+#0+UserId+#0+Cart.Text+#0+Guard+#0+IntToStr(Total));
-              if Submission=nil then Result:=Result+ShopBuyerForm(Words,Route,Quote,ShopTermsValid(Terms))
-              else
-              begin
-                Submission^.Quote:=Quote;
-                Submission^.Guard:=Guard;
-                Submission^.Description:=Lines+Words.Text('billing-total','Total')+' '+ShopMoney(Total,Currency);
-                Submission^.Terms:=Terms;
-                Submission^.Receipt:=Result;
-              end;
+              Submission^.Quote:=Quote;
+              Submission^.Guard:=Guard;
+              Submission^.Description:=Lines+Words.Text('billing-total','Total')+' '+ShopMoney(Total,Currency);
+              Submission^.Terms:=Terms;
+              Submission^.Receipt:=Result;
+              Submission^.StockSql:=StockSql;
             end;
           end;
         end;
@@ -12754,7 +12768,7 @@ begin
     'AND l.deletedAt IS NULL AND dest.id=COALESCE(NULLIF(json_extract(boards.settings_json,''$.shopSettings.ordersBoardId''),''''),boards.id) '+
     'AND l.id=json_extract(boards.settings_json,''$.shopSettings.ordersListId'')),json_extract(settings_json,''$.shopSettings.guestCheckout''),'+
     'json_extract(settings_json,''$.shopSettings.termsUrl''),json_extract(settings_json,''$.shopSettings''),'+
-    'json_extract(settings_json,''$.shopSettings.decrementStock'') FROM boards WHERE id='+QuotedStr(BoardId));
+    'json_extract(settings_json,''$.shopSettings.decrementStock''),json_extract(settings_json,''$.shopSettings.stockFieldId'') FROM boards WHERE id='+QuotedStr(BoardId));
   if Length(Settings)<>1 then Exit('');
   Home:=Route+'?view=shop';
   Title:=Settings[0][1]; if Title='' then Title:=BoardTitle;
@@ -23299,7 +23313,7 @@ begin
       'WHERE src.id='+QuotedStr(BoardId)+' AND src.archived=0 AND d.permission=''private'' AND d.archived=0 '+
       'AND s.archived=0 AND l.archived=0 AND l.deletedAt IS NULL AND '+Order.Guard+
       ' ORDER BY s.sort,s.id LIMIT 1; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(Id)+') THEN 1 ELSE json(''Order unavailable'') END; '+
-      'UPDATE boards SET settings_json=json_set(settings_json,''$.shopOrderPrivacy'',json(''true'')),modifiedAt='+Stamp+
+      Order.StockSql+'UPDATE boards SET settings_json=json_set(settings_json,''$.shopOrderPrivacy'',json(''true'')),modifiedAt='+Stamp+
       ' WHERE id=(SELECT boardId FROM cards WHERE id='+QuotedStr(Id)+'); '+
       'SELECT CASE WHEN EXISTS(SELECT 1 FROM boards JOIN cards ON cards.boardId=boards.id WHERE cards.id='+QuotedStr(Id)+
       ' AND boards.permission=''private'' AND json_extract(boards.settings_json,''$.shopOrderPrivacy'')=1) THEN 1 ELSE json(''Privacy failed'') END; COMMIT;';
@@ -23410,6 +23424,8 @@ var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWL
       Sql:=Sql+',''$.shopSettings.ordersBoardId'','+QuotedStr(Board)+',''$.shopSettings.ordersListId'','+QuotedStr(Id)+
         ',''$.shopSettings.termsUrl'','+QuotedStr(Terms)+',''$.shopSettings.guestCheckout'',json('+
         QuotedStr(IfThen(Request.ContentFields.Values['guestCheckout']='1','true','false'))+')';
+      if Request.ContentFields.IndexOfName('catalogPresent')>=0 then
+        Sql:=Sql+',''$.shopSettings.decrementStock'',json('+QuotedStr(IfThen(Request.ContentFields.Values['decrementStock']='1','true','false'))+')';
       Exit(True);
     end;
     Destinations:=T.Db.Query('SELECT b.id,l.id,b.title,l.title'+Source+' ORDER BY b.title,l.title,l.id');
@@ -23423,6 +23439,8 @@ var P:TStringArray; T:TWLTenant; S:TWLSession; Words:TWLTranslator; Language:TWL
         '>'+E(Item[2]+' / '+Item[3])+'</option>';
     Body:=Body+'</select><p><label><input type="checkbox" name="guestCheckout" value="1"'+
       IfThen(Rows[0][Length(Fields)+17]='1',' checked','')+'> '+E(Words.Text('shop-guest-checkout','Visitors without an account may order'))+
+      '</label></p><p><label><input type="checkbox" name="decrementStock" value="1"'+
+      IfThen(Rows[0][Length(Fields)+19]='0','',' checked')+'> '+E(Words.Text('shop-decrement-stock','Take ordered products from the stock'))+
       '</label></p><p><label>'+E(Words.Text('shop-terms-url','Terms and conditions (link)'))+
       '<input type="url" name="termsUrl" maxlength="2000" value="'+HtmlAttr(Rows[0][Length(Fields)+18])+'"></label></p></fieldset>';
     Result:=True;
@@ -23642,7 +23660,8 @@ begin
       'COALESCE(json_extract(settings_json,''$.shopSettings.reverseCharge''),0),'+
       'COALESCE(json_extract(settings_json,''$.shopSettings.referenceType''),''rf''),json_extract(settings_json,''$.defaultPublicBoardView''),'+
       'json_extract(settings_json,''$.shopSettings.ordersBoardId''),json_extract(settings_json,''$.shopSettings.ordersListId''),'+
-      'json_extract(settings_json,''$.shopSettings.guestCheckout''),json_extract(settings_json,''$.shopSettings.termsUrl'')';
+      'json_extract(settings_json,''$.shopSettings.guestCheckout''),json_extract(settings_json,''$.shopSettings.termsUrl''),'+
+      'json_extract(settings_json,''$.shopSettings.decrementStock'')';
     Rows:=T.Db.Query(Sql+' FROM boards WHERE id='+QuotedStr(P[1])+' AND ('+Permission+');');
     if Length(Rows)<>1 then begin SendJsonAnswer(Response,404,'{"error":"not-found"}'); Exit; end;
     Language:=ViewerLanguage(T.Db,S,Request);

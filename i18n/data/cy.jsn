@@ -3409,5 +3409,6 @@
   "shop-note": "Neges i'r siop",
   "shop-accept-terms": "Rwy'n derbyn y telerau a'r amodau",
   "shop-place-order": "Cyflwyno archeb",
-  "shop-order-placed": "Diolch! Mae eich archeb __number__ wedi dod i law."
+  "shop-order-placed": "Diolch! Mae eich archeb __number__ wedi dod i law.",
+  "shop-decrement-stock": "Tynnu cynhyrchion a archebwyd o'r stoc"
 }

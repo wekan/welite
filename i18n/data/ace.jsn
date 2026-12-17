@@ -3409,5 +3409,6 @@
   "shop-note": "Haba keu keude",
   "shop-accept-terms": "Ulôn teurimong syarat ngon ketentuan",
   "shop-place-order": "Peugot pesanan",
-  "shop-order-placed": "Teurimong geunaséh! Pesanan droeneuh __number__ ka geuteurimong."
+  "shop-order-placed": "Teurimong geunaséh! Pesanan droeneuh __number__ ka geuteurimong.",
+  "shop-decrement-stock": "Cok barang nyang geupesan nibak stok"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "Mesaas to bitik",
   "shop-accept-terms": "Mi jaɓii sarɗiiji e kuule",
   "shop-place-order": "Neldu yamiroore",
-  "shop-order-placed": "A jaaraama! Yamiroore maa __number__ heɓaama."
+  "shop-order-placed": "A jaaraama! Yamiroore maa __number__ heɓaama.",
+  "shop-decrement-stock": "Ittu kuuje yamiraaɗe e mawdi"
 }

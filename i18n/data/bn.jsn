@@ -3409,5 +3409,6 @@
   "shop-note": "দোকানের জন্য বার্তা",
   "shop-accept-terms": "আমি শর্তাবলী মেনে নিচ্ছি",
   "shop-place-order": "অর্ডার দিন",
-  "shop-order-placed": "ধন্যবাদ! আপনার অর্ডার __number__ পাওয়া গেছে।"
+  "shop-order-placed": "ধন্যবাদ! আপনার অর্ডার __number__ পাওয়া গেছে।",
+  "shop-decrement-stock": "অর্ডার করা পণ্য মজুত থেকে কমান"
 }

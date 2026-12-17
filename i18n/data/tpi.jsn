@@ -3409,5 +3409,6 @@
   "shop-note": "Tok long stoa",
   "shop-accept-terms": "Mi orait long ol lo na kondisen",
   "shop-place-order": "Salim oda",
-  "shop-order-placed": "Tenkyu! Oda bilong yu __number__ i kam pinis."
+  "shop-order-placed": "Tenkyu! Oda bilong yu __number__ i kam pinis.",
+  "shop-decrement-stock": "Rausim ol samting ol i oda long stok"
 }

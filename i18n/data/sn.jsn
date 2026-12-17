@@ -3409,5 +3409,6 @@
   "shop-note": "Meseji kuchitoro",
   "shop-accept-terms": "Ndinobvuma mitemo nemamiriro",
   "shop-place-order": "Tumira odha",
-  "shop-order-placed": "Ndatenda! Odha yako __number__ yagamuchirwa."
+  "shop-order-placed": "Ndatenda! Odha yako __number__ yagamuchirwa.",
+  "shop-decrement-stock": "Bvisa zvigadzirwa zvaodhwa pane zviripo"
 }

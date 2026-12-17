@@ -3409,5 +3409,6 @@
   "shop-note": "Správa pre obchod",
   "shop-accept-terms": "Súhlasím s obchodnými podmienkami",
   "shop-place-order": "Odoslať objednávku",
-  "shop-order-placed": "Ďakujeme! Vaša objednávka __number__ bola prijatá."
+  "shop-order-placed": "Ďakujeme! Vaša objednávka __number__ bola prijatá.",
+  "shop-decrement-stock": "Odpočítať objednané produkty zo skladu"
 }

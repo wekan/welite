@@ -3409,5 +3409,6 @@
   "shop-note": "Nun lü selidöp",
   "shop-accept-terms": "Lasumob stipis e konditis",
   "shop-place-order": "Bonedön",
-  "shop-order-placed": "Danö! Bonedam olik __number__ pegeton."
+  "shop-order-placed": "Danö! Bonedam olik __number__ pegeton.",
+  "shop-decrement-stock": "Moükön prodädis pebonedöl se stok"
 }

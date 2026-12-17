@@ -3409,5 +3409,6 @@
   "shop-note": "Nuntius ad tabernam",
   "shop-accept-terms": "Condiciones accipio",
   "shop-place-order": "Ordinationem fac",
-  "shop-order-placed": "Gratias! Ordinatio tua __number__ accepta est."
+  "shop-order-placed": "Gratias! Ordinatio tua __number__ accepta est.",
+  "shop-decrement-stock": "Merces ordinatas e copia deme"
 }

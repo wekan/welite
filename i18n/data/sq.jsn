@@ -3409,5 +3409,6 @@
   "shop-note": "Mesazh për dyqanin",
   "shop-accept-terms": "Pranoj kushtet e përdorimit",
   "shop-place-order": "Bëj porosinë",
-  "shop-order-placed": "Faleminderit! Porosia juaj __number__ u mor."
+  "shop-order-placed": "Faleminderit! Porosia juaj __number__ u mor.",
+  "shop-decrement-stock": "Zbrit produktet e porositura nga magazina"
 }

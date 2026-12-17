@@ -3409,5 +3409,6 @@
   "shop-note": "Kemennadenn d'ar stal",
   "shop-accept-terms": "Asantiñ a ran an termenoù hag an divizoù",
   "shop-place-order": "Kas an urzhiadenn",
-  "shop-order-placed": "Trugarez! Resevet eo bet hoc'h urzhiadenn __number__."
+  "shop-order-placed": "Trugarez! Resevet eo bet hoc'h urzhiadenn __number__.",
+  "shop-decrement-stock": "Lemel ar produioù urzhiet diouzh ar stok"
 }

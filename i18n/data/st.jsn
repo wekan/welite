@@ -3432,5 +3432,6 @@
   "shop-note": "Molaetsa ho lebenkele",
   "shop-accept-terms": "Ke amohela melao le dipehelo",
   "shop-place-order": "Romela odara",
-  "shop-order-placed": "Re a leboha! Odara ya hao __number__ e amohetswe."
+  "shop-order-placed": "Re a leboha! Odara ya hao __number__ e amohetswe.",
+  "shop-decrement-stock": "Ntsha dihlahiswa tse odaruweng setokong"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "दोकान खातिर संदेश",
   "shop-accept-terms": "हम नियम आ शर्त मानत बानी",
   "shop-place-order": "ऑर्डर दीं",
-  "shop-order-placed": "धन्यवाद! रउआ ऑर्डर __number__ मिल गइल बा।"
+  "shop-order-placed": "धन्यवाद! रउआ ऑर्डर __number__ मिल गइल बा।",
+  "shop-decrement-stock": "ऑर्डर कइल सामान स्टॉक से घटाईं"
 }

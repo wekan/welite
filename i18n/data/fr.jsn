@@ -3409,5 +3409,6 @@
   "shop-note": "Message à la boutique",
   "shop-accept-terms": "J'accepte les conditions générales de vente",
   "shop-place-order": "Passer la commande",
-  "shop-order-placed": "Merci ! Votre commande __number__ a bien été reçue."
+  "shop-order-placed": "Merci ! Votre commande __number__ a bien été reçue.",
+  "shop-decrement-stock": "Retirer les produits commandés du stock"
 }

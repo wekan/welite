@@ -3409,5 +3409,6 @@
   "shop-note": "Molaetša go lebenkele",
   "shop-accept-terms": "Ke amogela melao le dipeelo",
   "shop-place-order": "Romela oda",
-  "shop-order-placed": "Re a leboga! Oda ya gago __number__ e amogetšwe."
+  "shop-order-placed": "Re a leboga! Oda ya gago __number__ e amogetšwe.",
+  "shop-decrement-stock": "Ntšha ditšweletšwa tše di odilwego setokong"
 }

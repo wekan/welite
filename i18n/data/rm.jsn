@@ -3409,5 +3409,6 @@
   "shop-note": "Messadi a la butia",
   "shop-accept-terms": "Jau accept las cundiziuns generalas",
   "shop-place-order": "Empustar",
-  "shop-order-placed": "Grazia fitg! Vossa empustaziun __number__ è vegnida retschavida."
+  "shop-order-placed": "Grazia fitg! Vossa empustaziun __number__ è vegnida retschavida.",
+  "shop-decrement-stock": "Deducir ils products empustads dal stock"
 }

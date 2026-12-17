@@ -3409,5 +3409,6 @@
   "shop-note": "Boð til handilin",
   "shop-accept-terms": "Eg góðtaki treytirnar",
   "shop-place-order": "Send bílegging",
-  "shop-order-placed": "Takk fyri! Bílegging tín __number__ er móttikin."
+  "shop-order-placed": "Takk fyri! Bílegging tín __number__ er móttikin.",
+  "shop-decrement-stock": "Tak bílagdar vørur úr goymsluni"
 }

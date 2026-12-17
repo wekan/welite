@@ -3409,5 +3409,6 @@
   "shop-note": "Mesajo par ła botega",
   "shop-accept-terms": "Acèto i termini e łe condision",
   "shop-place-order": "Manda l'ordine",
-  "shop-order-placed": "Grasie! El to ordine __number__ el xe stà ricevesto."
+  "shop-order-placed": "Grasie! El to ordine __number__ el xe stà ricevesto.",
+  "shop-decrement-stock": "Cava i prodoti ordinà dal magazin"
 }

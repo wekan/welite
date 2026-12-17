@@ -3409,5 +3409,6 @@
   "shop-note": "Лавкада зурбас",
   "shop-accept-terms": "Болзоонуудые зүбшөөнэб",
   "shop-place-order": "Захяалга эльгээхэ",
-  "shop-order-placed": "Баярлалаа! Таанай __number__ захяалга абтаба."
+  "shop-order-placed": "Баярлалаа! Таанай __number__ захяалга абтаба.",
+  "shop-decrement-stock": "Захяалагдаһан бараануудые нөөсэһөө хасаха"
 }

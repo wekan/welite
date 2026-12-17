@@ -3409,5 +3409,6 @@
   "shop-note": "Mensaxe pa la tienda",
   "shop-accept-terms": "Acepto los términos y condiciones",
   "shop-place-order": "Facer el pidíu",
-  "shop-order-placed": "¡Gracies! Recibióse'l to pidíu __number__."
+  "shop-order-placed": "¡Gracies! Recibióse'l to pidíu __number__.",
+  "shop-decrement-stock": "Quitar de les existencies los productos pidíos"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "Dieđáhus gávpái",
   "shop-accept-terms": "Mun dohkkehan eavttuid",
   "shop-place-order": "Diŋgo",
-  "shop-order-placed": "Giitu! Du diŋgojupmi __number__ lea vuostáiváldon."
+  "shop-order-placed": "Giitu! Du diŋgojupmi __number__ lea vuostáiváldon.",
+  "shop-decrement-stock": "Geahpet diŋgojuvvon buktagiid vurkkás"
 }

@@ -3432,5 +3432,6 @@
   "shop-note": "Leka i ka hale kūʻai",
   "shop-accept-terms": "Ke ʻae nei au i nā kuleana a me nā kūlana",
   "shop-place-order": "Kauoha",
-  "shop-order-placed": "Mahalo! Ua loaʻa kou kauoha __number__."
+  "shop-order-placed": "Mahalo! Ua loaʻa kou kauoha __number__.",
+  "shop-decrement-stock": "Lawe i nā huahana i kauoha ʻia mai ka waihona"
 }

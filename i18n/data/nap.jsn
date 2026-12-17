@@ -3409,5 +3409,6 @@
   "shop-note": "Messaggio â puteca",
   "shop-accept-terms": "Accetto 'e termene e 'e cundizzione",
   "shop-place-order": "Manna l'ordene",
-  "shop-order-placed": "Grazie! L'ordene tuojo __number__ è arrivato."
+  "shop-order-placed": "Grazie! L'ordene tuojo __number__ è arrivato.",
+  "shop-decrement-stock": "Leva 'e prudotte urdinate d' 'a scorta"
 }

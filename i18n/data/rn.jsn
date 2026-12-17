@@ -3409,5 +3409,6 @@
   "shop-note": "Ubutumwa ku iduka",
   "shop-accept-terms": "Nemeye amategeko n'ingingo",
   "shop-place-order": "Tumiza",
-  "shop-order-placed": "Urakoze! Komande yawe __number__ yashitse."
+  "shop-order-placed": "Urakoze! Komande yawe __number__ yashitse.",
+  "shop-decrement-stock": "Kuramwo ibidandazwa vyatumijwe mu bubiko"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "Wiadōmość do sklepu",
   "shop-accept-terms": "Akceptuja warunki",
   "shop-place-order": "Zamōw",
-  "shop-order-placed": "Dziynkujymy! Twoje zamōwiynie __number__ zostało przijmniynte."
+  "shop-order-placed": "Dziynkujymy! Twoje zamōwiynie __number__ zostało przijmniynte.",
+  "shop-decrement-stock": "Ôdejmuj zamōwiōne produkty ze stanu magazynu"
 }

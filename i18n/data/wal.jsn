@@ -3409,5 +3409,6 @@
   "shop-note": "Suuqiyaassi kiitaa",
   "shop-accept-terms": "Wogaanne higgiyaa ekkays",
   "shop-place-order": "Ajaja kiitta",
-  "shop-order-placed": "Galatays! Ne ajajoy __number__ ekettiis."
+  "shop-order-placed": "Galatays! Ne ajajoy __number__ ekettiis.",
+  "shop-decrement-stock": "Ajajettida miishshata stookiyaappe kessa"
 }

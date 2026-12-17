@@ -3409,5 +3409,6 @@
   "shop-note": "Pesen kanggo toko",
   "shop-accept-terms": "Aku nampa syarat lan katemtuan",
   "shop-place-order": "Kirim pesenan",
-  "shop-order-placed": "Matur nuwun! Pesenan sampeyan __number__ wis ditampa."
+  "shop-order-placed": "Matur nuwun! Pesenan sampeyan __number__ wis ditampa.",
+  "shop-decrement-stock": "Kurangi stok nganggo produk sing dipesen"
 }

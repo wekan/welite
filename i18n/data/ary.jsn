@@ -3409,5 +3409,6 @@
   "shop-note": "رسالة للحانوت",
   "shop-accept-terms": "كنقبل الشروط والأحكام",
   "shop-place-order": "دير الطلبية",
-  "shop-order-placed": "شكرا! الطلبية ديالك __number__ وصلات."
+  "shop-order-placed": "شكرا! الطلبية ديالك __number__ وصلات.",
+  "shop-decrement-stock": "نقص السلعة المطلوبة من السطوك"
 }

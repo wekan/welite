@@ -3409,5 +3409,6 @@
   "shop-note": "Wiadło do kromù",
   "shop-accept-terms": "Akceptujã warënczi",
   "shop-place-order": "Złóżë zamówienié",
-  "shop-order-placed": "Dzãkùjemë! Twòje zamówienié __number__ òstało przëjãté."
+  "shop-order-placed": "Dzãkùjemë! Twòje zamówienié __number__ òstało przëjãté.",
+  "shop-decrement-stock": "Òdjimôj zamówioné produktë z zasobù"
 }

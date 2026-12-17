@@ -3409,5 +3409,6 @@
   "shop-note": "הודעה לחנות",
   "shop-accept-terms": "אני מקבל/ת את התנאים וההגבלות",
   "shop-place-order": "ביצוע הזמנה",
-  "shop-order-placed": "תודה! ההזמנה שלך __number__ התקבלה."
+  "shop-order-placed": "תודה! ההזמנה שלך __number__ התקבלה.",
+  "shop-decrement-stock": "הורדת המוצרים שהוזמנו מהמלאי"
 }

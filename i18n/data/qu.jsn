@@ -3409,5 +3409,6 @@
   "shop-note": "Qhatuman willakuy",
   "shop-accept-terms": "Kamachikuykunata chaskini",
   "shop-place-order": "Mañakuyta kachay",
-  "shop-order-placed": "¡Sulpayki! __number__ mañakuyniykiqa chaskisqañam."
+  "shop-order-placed": "¡Sulpayki! __number__ mañakuyniykiqa chaskisqañam.",
+  "shop-decrement-stock": "Mañakusqa rantinakunata waqaychasqamanta qichuy"
 }

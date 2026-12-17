@@ -3409,5 +3409,6 @@
   "shop-note": "दोकानक लेल संदेश",
   "shop-accept-terms": "हम नियम आ शर्त स्वीकार करैत छी",
   "shop-place-order": "ऑर्डर करू",
-  "shop-order-placed": "धन्यवाद! अहाँक ऑर्डर __number__ भेटि गेल अछि।"
+  "shop-order-placed": "धन्यवाद! अहाँक ऑर्डर __number__ भेटि गेल अछि।",
+  "shop-decrement-stock": "ऑर्डर कएल उत्पाद भंडारसँ घटाउ"
 }

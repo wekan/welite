@@ -3409,5 +3409,6 @@
   "shop-note": "Gbedasi na nudzraƒe la",
   "shop-accept-terms": "Mexɔ ɖoɖowo kple sewo",
   "shop-place-order": "Bia nua",
-  "shop-order-placed": "Akpe! Míexɔ wò nubiabia __number__."
+  "shop-order-placed": "Akpe! Míexɔ wò nubiabia __number__.",
+  "shop-decrement-stock": "Ɖe nu siwo wobia la ɖa le nu siwo li me"
 }

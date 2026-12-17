@@ -3409,5 +3409,6 @@
   "shop-note": "Umlayeto esitolo",
   "shop-accept-terms": "Ngiyayemukela imibandzela",
   "shop-place-order": "Tfumela i-oda",
-  "shop-order-placed": "Ngiyabonga! I-oda yakho __number__ yemukelekile."
+  "shop-order-placed": "Ngiyabonga! I-oda yakho __number__ yemukelekile.",
+  "shop-decrement-stock": "Susa tintfo leti-odiwe esitokweni"
 }

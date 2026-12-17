@@ -3409,5 +3409,6 @@
   "shop-note": "Mesej i go long stoa",
   "shop-accept-terms": "Mi agri long ol rul mo kondisen",
   "shop-place-order": "Sendem oda",
-  "shop-order-placed": "Tankyu! Oda blong yu __number__ i kasem finis."
+  "shop-order-placed": "Tankyu! Oda blong yu __number__ i kasem finis.",
+  "shop-decrement-stock": "Tekemaot ol samting we oli odarem long stok"
 }

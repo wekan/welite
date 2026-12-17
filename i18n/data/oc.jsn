@@ -3409,5 +3409,6 @@
   "shop-note": "Messatge a la botiga",
   "shop-accept-terms": "Accepti las condicions generalas",
   "shop-place-order": "Passar la comanda",
-  "shop-order-placed": "Mercés! Vòstra comanda __number__ es estada recebuda."
+  "shop-order-placed": "Mercés! Vòstra comanda __number__ es estada recebuda.",
+  "shop-decrement-stock": "Levar los produches comandats de l'estòc"
 }

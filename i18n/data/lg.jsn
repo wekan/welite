@@ -3409,5 +3409,6 @@
   "shop-note": "Obubaka eri edduuka",
   "shop-accept-terms": "Nzikiriza obukwakkulizo",
   "shop-place-order": "Weereza oda",
-  "shop-order-placed": "Webale! Oda yo __number__ efuniddwa."
+  "shop-order-placed": "Webale! Oda yo __number__ efuniddwa.",
+  "shop-decrement-stock": "Ggya ebintu ebiragiddwa mu sitoowa"
 }

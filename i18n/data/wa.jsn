@@ -3409,5 +3409,6 @@
   "shop-note": "Messaedje pol botike",
   "shop-accept-terms": "Dji prind les termes et condicions",
   "shop-place-order": "Comander",
-  "shop-order-placed": "Merci! Vosse comande __number__ a stî rçuvowe."
+  "shop-order-placed": "Merci! Vosse comande __number__ a stî rçuvowe.",
+  "shop-decrement-stock": "Rissaetchî les prodûts comandés foû do stok"
 }

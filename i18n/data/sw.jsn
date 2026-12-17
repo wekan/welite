@@ -3409,5 +3409,6 @@
   "shop-note": "Ujumbe kwa duka",
   "shop-accept-terms": "Ninakubali sheria na masharti",
   "shop-place-order": "Weka agizo",
-  "shop-order-placed": "Asante! Agizo lako __number__ limepokelewa."
+  "shop-order-placed": "Asante! Agizo lako __number__ limepokelewa.",
+  "shop-decrement-stock": "Toa bidhaa zilizoagizwa kutoka kwenye akiba"
 }

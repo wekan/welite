@@ -3409,5 +3409,6 @@
   "shop-note": "መልእኽቲ ናብቲ ድኳን",
   "shop-accept-terms": "ውዕላትን ኩነታትን እቕበል እየ",
   "shop-place-order": "ትእዛዝ ኣቕርብ",
-  "shop-order-placed": "የቐንየለይ! ትእዛዝካ __number__ ተቐቢልናዮ።"
+  "shop-order-placed": "የቐንየለይ! ትእዛዝካ __number__ ተቐቢልናዮ።",
+  "shop-decrement-stock": "ዝተኣዘዙ ፍርያት ካብ ክምችት ኣጉድል"
 }

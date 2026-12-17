@@ -3409,5 +3409,6 @@
   "shop-note": "Hafatra ho an'ny fivarotana",
   "shop-accept-terms": "Ekeko ny fepetra sy fitsipika",
   "shop-place-order": "Alefaso ny kaomandy",
-  "shop-order-placed": "Misaotra! Voaray ny kaomandinao __number__."
+  "shop-order-placed": "Misaotra! Voaray ny kaomandinao __number__.",
+  "shop-decrement-stock": "Esory amin'ny tahiry ny vokatra nokaomandina"
 }

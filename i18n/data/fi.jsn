@@ -3409,5 +3409,6 @@
   "shop-note": "Viesti kaupalle",
   "shop-accept-terms": "Hyväksyn tilausehdot",
   "shop-place-order": "Tee tilaus",
-  "shop-order-placed": "Kiitos! Tilauksesi __number__ on vastaanotettu."
+  "shop-order-placed": "Kiitos! Tilauksesi __number__ on vastaanotettu.",
+  "shop-decrement-stock": "Vähennä tilatut tuotteet varastosta"
 }

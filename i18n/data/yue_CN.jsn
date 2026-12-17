@@ -3409,5 +3409,6 @@
   "shop-note": "俾商店嘅留言",
   "shop-accept-terms": "我接受條款及細則",
   "shop-place-order": "落單",
-  "shop-order-placed": "多謝！我哋已經收到你嘅訂單 __number__。"
+  "shop-order-placed": "多謝！我哋已經收到你嘅訂單 __number__。",
+  "shop-decrement-stock": "喺庫存度扣除已經訂咗嘅商品"
 }

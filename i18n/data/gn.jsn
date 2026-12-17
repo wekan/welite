@@ -3409,5 +3409,6 @@
   "shop-note": "Marandu ñemuhápe",
   "shop-accept-terms": "Amoneĩ ñe'ẽme'ẽ ha tekorã",
   "shop-place-order": "Ejerure",
-  "shop-order-placed": "Aguyje! Nde jejerure __number__ og̃uahẽma."
+  "shop-order-placed": "Aguyje! Nde jejerure __number__ og̃uahẽma.",
+  "shop-decrement-stock": "Oñenohẽ mba'e ojerurévakuéra mba'e oĩvagui"
 }

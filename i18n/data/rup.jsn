@@ -3409,5 +3409,6 @@
   "shop-note": "Zbor ti dugheani",
   "shop-accept-terms": "Aprochi termenjlji shi cundițiili",
   "shop-place-order": "Purunseashti",
-  "shop-order-placed": "Haristo! Purunsirea a ta __number__ fu loatã."
+  "shop-order-placed": "Haristo! Purunsirea a ta __number__ fu loatã.",
+  "shop-decrement-stock": "Scoati produsili purunsiti dit stoc"
 }

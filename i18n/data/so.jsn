@@ -3409,5 +3409,6 @@
   "shop-note": "Fariin dukaanka",
   "shop-accept-terms": "Waan aqbalay shuruudaha iyo xaaladaha",
   "shop-place-order": "Dir dalabka",
-  "shop-order-placed": "Mahadsanid! Dalabkaaga __number__ waa la helay."
+  "shop-order-placed": "Mahadsanid! Dalabkaaga __number__ waa la helay.",
+  "shop-decrement-stock": "Ka jar alaabta la dalbaday kaydka"
 }

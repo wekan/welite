@@ -3409,5 +3409,6 @@
   "shop-note": "ข้อความถึงร้านค้า",
   "shop-accept-terms": "ฉันยอมรับข้อกำหนดและเงื่อนไข",
   "shop-place-order": "สั่งซื้อ",
-  "shop-order-placed": "ขอบคุณ! ได้รับคำสั่งซื้อ __number__ ของคุณแล้ว"
+  "shop-order-placed": "ขอบคุณ! ได้รับคำสั่งซื้อ __number__ ของคุณแล้ว",
+  "shop-decrement-stock": "หักสินค้าที่สั่งซื้อออกจากสต็อก"
 }

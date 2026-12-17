@@ -3409,5 +3409,6 @@
   "shop-note": "Mulaedza kha vhengele",
   "shop-accept-terms": "Ndi ṱanganedza milayo na zwiimo",
   "shop-place-order": "Rumelani oda",
-  "shop-order-placed": "Ndo livhuwa! Oda yaṋu __number__ yo ṱanganedzwa."
+  "shop-order-placed": "Ndo livhuwa! Oda yaṋu __number__ yo ṱanganedzwa.",
+  "shop-decrement-stock": "Bvisa zwibveledzwa zwo odiwaho kha zwiṱoko"
 }

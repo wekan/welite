@@ -3409,5 +3409,6 @@
   "shop-note": "Messaggio al negozio",
   "shop-accept-terms": "Accetto i termini e le condizioni",
   "shop-place-order": "Invia ordine",
-  "shop-order-placed": "Grazie! Il tuo ordine __number__ è stato ricevuto."
+  "shop-order-placed": "Grazie! Il tuo ordine __number__ è stato ricevuto.",
+  "shop-decrement-stock": "Scala i prodotti ordinati dalla giacenza"
 }

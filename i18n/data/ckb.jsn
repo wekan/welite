@@ -3409,5 +3409,6 @@
   "shop-note": "نامە بۆ فرۆشگا",
   "shop-accept-terms": "مەرج و ڕێساکان قبووڵ دەکەم",
   "shop-place-order": "ناردنی داواکاری",
-  "shop-order-placed": "سوپاس! داواکارییەکەت __number__ وەرگیرا."
+  "shop-order-placed": "سوپاس! داواکارییەکەت __number__ وەرگیرا.",
+  "shop-decrement-stock": "بەرهەمە داواکراوەکان لە کۆگا کەم بکەرەوە"
 }

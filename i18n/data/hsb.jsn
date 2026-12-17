@@ -3409,5 +3409,6 @@
   "shop-note": "Powěsć wobchodej",
   "shop-accept-terms": "Akceptuju wobchodne wuměnjenja",
   "shop-place-order": "Skazać",
-  "shop-order-placed": "Wulki dźak! Waša skazanka __number__ je so přijała."
+  "shop-order-placed": "Wulki dźak! Waša skazanka __number__ je so přijała.",
+  "shop-decrement-stock": "Skazane produkty ze składa wotćahnyć"
 }

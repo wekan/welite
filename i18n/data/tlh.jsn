@@ -3409,5 +3409,6 @@
   "shop-note": "Suq DaqvaD QIn",
   "shop-accept-terms": "ra'mey 'ej mIwmey vIlaj",
   "shop-place-order": "ra' yIngeH",
-  "shop-order-placed": "qatlho'! ra'lIj __number__ Hevlu'."
+  "shop-order-placed": "qatlho'! ra'lIj __number__ Hevlu'.",
+  "shop-decrement-stock": "ra'lu'bogh Dochmey yIteq"
 }

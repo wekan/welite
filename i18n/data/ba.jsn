@@ -3409,5 +3409,6 @@
   "shop-note": "Кибеткә хәбәр",
   "shop-accept-terms": "Шарттарҙы ҡабул итәм",
   "shop-place-order": "Заказ биреү",
-  "shop-order-placed": "Рәхмәт! Һеҙҙең __number__ заказығыҙ ҡабул ителде."
+  "shop-order-placed": "Рәхмәт! Һеҙҙең __number__ заказығыҙ ҡабул ителде.",
+  "shop-decrement-stock": "Заказ ителгән тауарҙарҙы запастан алырға"
 }

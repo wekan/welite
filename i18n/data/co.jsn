@@ -3409,5 +3409,6 @@
   "shop-note": "Messaghju à a buttega",
   "shop-accept-terms": "Accettu i termini è e cundizioni",
   "shop-place-order": "Mandà l'ordine",
-  "shop-order-placed": "Grazie! U vostru ordine __number__ hè statu ricevutu."
+  "shop-order-placed": "Grazie! U vostru ordine __number__ hè statu ricevutu.",
+  "shop-decrement-stock": "Caccià i prudutti urdinati da a pruvista"
 }

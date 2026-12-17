@@ -3409,5 +3409,6 @@
   "shop-note": "Molaetsa go lebenkele",
   "shop-accept-terms": "Ke amogela melawana le mabaka",
   "shop-place-order": "Romela taelo",
-  "shop-order-placed": "Re a leboga! Taelo ya gago __number__ e amogetswe."
+  "shop-order-placed": "Re a leboga! Taelo ya gago __number__ e amogetswe.",
+  "shop-decrement-stock": "Ntsha dikumo tse di laetsweng mo polokelong"
 }

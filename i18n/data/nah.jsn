@@ -3409,5 +3409,6 @@
   "shop-note": "Tlahtolli tlanamacoyan",
   "shop-accept-terms": "Nicselia in tlanahuatiltin",
   "shop-place-order": "Xitlaihtlani",
-  "shop-order-placed": "Tlazohcamati! Omacic motlaihtlaniliz __number__."
+  "shop-order-placed": "Tlazohcamati! Omacic motlaihtlaniliz __number__.",
+  "shop-decrement-stock": "Xiquiquixti in tlamantli tlaihtlanilli tlapiyalpan"
 }

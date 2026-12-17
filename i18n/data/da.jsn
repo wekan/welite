@@ -3409,5 +3409,6 @@
   "shop-note": "Besked til butikken",
   "shop-accept-terms": "Jeg accepterer handelsbetingelserne",
   "shop-place-order": "Afgiv bestilling",
-  "shop-order-placed": "Tak! Din ordre __number__ er modtaget."
+  "shop-order-placed": "Tak! Din ordre __number__ er modtaget.",
+  "shop-decrement-stock": "Træk bestilte produkter fra lageret"
 }

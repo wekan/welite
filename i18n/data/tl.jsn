@@ -3409,5 +3409,6 @@
   "shop-note": "Mensahe sa tindahan",
   "shop-accept-terms": "Tinatanggap ko ang mga tuntunin at kondisyon",
   "shop-place-order": "Ilagay ang order",
-  "shop-order-placed": "Salamat! Natanggap na ang iyong order na __number__."
+  "shop-order-placed": "Salamat! Natanggap na ang iyong order na __number__.",
+  "shop-decrement-stock": "Ibawas sa stock ang mga inorder na produkto"
 }

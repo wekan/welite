@@ -3409,5 +3409,6 @@
   "shop-note": "Savali i le faleoloa",
   "shop-accept-terms": "Ou te talia aiaiga ma tuutuuga",
   "shop-place-order": "Tuuina le oka",
-  "shop-order-placed": "Faafetai! Ua maua lau oka __number__."
+  "shop-order-placed": "Faafetai! Ua maua lau oka __number__.",
+  "shop-decrement-stock": "Toese oloa ua oka mai le oloa o loo totoe"
 }

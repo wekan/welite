@@ -3409,5 +3409,6 @@
   "shop-note": "Лавккана ҫыру",
   "shop-accept-terms": "Условисене йышӑнатӑп",
   "shop-place-order": "Заказ пар",
-  "shop-order-placed": "Тав! Сирӗн __number__ заказ йышӑннӑ."
+  "shop-order-placed": "Тав! Сирӗн __number__ заказ йышӑннӑ.",
+  "shop-decrement-stock": "Заказланӑ таварсене складран кӑларса пыр"
 }

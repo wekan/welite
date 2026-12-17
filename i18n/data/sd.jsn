@@ -3409,5 +3409,6 @@
   "shop-note": "دڪان لاءِ پيغام",
   "shop-accept-terms": "مان شرطون ۽ ضابطا قبول ڪريان ٿو",
   "shop-place-order": "آرڊر ڏيو",
-  "shop-order-placed": "مهرباني! توهان جو آرڊر __number__ ملي ويو آهي."
+  "shop-order-placed": "مهرباني! توهان جو آرڊر __number__ ملي ويو آهي.",
+  "shop-decrement-stock": "آرڊر ڪيل شيون اسٽاڪ مان گهٽايو"
 }

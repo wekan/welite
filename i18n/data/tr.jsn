@@ -3409,5 +3409,6 @@
   "shop-note": "Mağazaya mesaj",
   "shop-accept-terms": "Şartları ve koşulları kabul ediyorum",
   "shop-place-order": "Siparişi ver",
-  "shop-order-placed": "Teşekkürler! __number__ numaralı siparişiniz alındı."
+  "shop-order-placed": "Teşekkürler! __number__ numaralı siparişiniz alındı.",
+  "shop-decrement-stock": "Sipariş edilen ürünleri stoktan düş"
 }

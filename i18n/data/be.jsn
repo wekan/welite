@@ -3409,5 +3409,6 @@
   "shop-note": "Паведамленне краме",
   "shop-accept-terms": "Я прымаю ўмовы і палажэнні",
   "shop-place-order": "Аформіць заказ",
-  "shop-order-placed": "Дзякуй! Ваш заказ __number__ атрыманы."
+  "shop-order-placed": "Дзякуй! Ваш заказ __number__ атрыманы.",
+  "shop-decrement-stock": "Спісваць заказаныя тавары з запасу"
 }

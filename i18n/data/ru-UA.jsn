@@ -3409,5 +3409,6 @@
   "shop-note": "Сообщение для магазина",
   "shop-accept-terms": "Я принимаю условия и положения",
   "shop-place-order": "Разместить заказ",
-  "shop-order-placed": "Спасибо! Ваш заказ __number__ получен."
+  "shop-order-placed": "Спасибо! Ваш заказ __number__ получен.",
+  "shop-decrement-stock": "Списывать заказанные товары со склада"
 }

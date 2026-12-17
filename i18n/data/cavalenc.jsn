@@ -3338,5 +3338,6 @@
   "shop-note": "Missatge a la botiga",
   "shop-accept-terms": "Accepte els termes i condicions",
   "shop-place-order": "Fes la comanda",
-  "shop-order-placed": "Gràcies! Hem rebut la vostra comanda __number__."
+  "shop-order-placed": "Gràcies! Hem rebut la vostra comanda __number__.",
+  "shop-decrement-stock": "Descompta de l'estoc els productes demanats"
 }

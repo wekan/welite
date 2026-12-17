@@ -3409,5 +3409,6 @@
   "shop-note": "Çhaghteraght gys y shap",
   "shop-accept-terms": "Ta mee goaill rish ny coardaghyn as cummaghyn",
   "shop-place-order": "Cur yn oarder",
-  "shop-order-placed": "Gura mie ayd! Ta dty oarder __number__ er ve geddyn."
+  "shop-order-placed": "Gura mie ayd! Ta dty oarder __number__ er ve geddyn.",
+  "shop-decrement-stock": "Goaill ny bleeaghyn oardrit ass y stock"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "دُکانس خٲطرٕ پیغام",
   "shop-accept-terms": "بہٕ چھُس شرائط تہٕ ضوابط قبول کران",
   "shop-place-order": "آرڈر دِیِو",
-  "shop-order-placed": "شُکریہ! تُہُنٛد آرڈر __number__ چھُ مولمُت۔"
+  "shop-order-placed": "شُکریہ! تُہُنٛد آرڈر __number__ چھُ مولمُت۔",
+  "shop-decrement-stock": "آرڈر کرنہٕ آمٕتۍ پیداوار سٹاکہٕ نِشہِ کٔڈِو"
 }

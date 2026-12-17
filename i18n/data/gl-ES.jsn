@@ -3409,5 +3409,6 @@
   "shop-note": "Mensaxe para a tenda",
   "shop-accept-terms": "Acepto os termos e condicións",
   "shop-place-order": "Facer o pedido",
-  "shop-order-placed": "Grazas! Recibimos o teu pedido __number__."
+  "shop-order-placed": "Grazas! Recibimos o teu pedido __number__.",
+  "shop-decrement-stock": "Descontar das existencias os produtos pedidos"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "Žinutė parduotuvei",
   "shop-accept-terms": "Sutinku su taisyklėmis ir sąlygomis",
   "shop-place-order": "Pateikti užsakymą",
-  "shop-order-placed": "Ačiū! Jūsų užsakymas __number__ gautas."
+  "shop-order-placed": "Ačiū! Jūsų užsakymas __number__ gautas.",
+  "shop-decrement-stock": "Užsakytas prekes nurašyti iš atsargų"
 }

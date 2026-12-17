@@ -3409,5 +3409,6 @@
   "shop-note": "Bericht aan de winkel",
   "shop-accept-terms": "Ik aanvaard de algemene voorwaarden",
   "shop-place-order": "Bestelling plaatsen",
-  "shop-order-placed": "Bedankt! Uw bestelling __number__ is ontvangen."
+  "shop-order-placed": "Bedankt! Uw bestelling __number__ is ontvangen.",
+  "shop-decrement-stock": "Bestelde producten uit de voorraad halen"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "Messaje ala botega",
   "shop-accept-terms": "I azete les condiziuns",
   "shop-place-order": "Ordiné",
-  "shop-order-placed": "Dilan! Tüa ordinaziun __number__ é rovada."
+  "shop-order-placed": "Dilan! Tüa ordinaziun __number__ é rovada.",
+  "shop-decrement-stock": "Tò jö i prodoc ordinei dal magasin"
 }

@@ -3409,5 +3409,6 @@
   "shop-note": "වෙළඳසැලට පණිවිඩය",
   "shop-accept-terms": "මම නියම සහ කොන්දේසි පිළිගනිමි",
   "shop-place-order": "ඇණවුම තබන්න",
-  "shop-order-placed": "ස්තූතියි! ඔබේ ඇණවුම __number__ ලැබී ඇත."
+  "shop-order-placed": "ස්තූතියි! ඔබේ ඇණවුම __number__ ලැබී ඇත.",
+  "shop-decrement-stock": "ඇණවුම් කළ නිෂ්පාදන තොගයෙන් අඩු කරන්න"
 }

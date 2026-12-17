@@ -3409,5 +3409,6 @@
   "shop-note": "Messaġġ lill-ħanut",
   "shop-accept-terms": "Naċċetta t-termini u l-kundizzjonijiet",
   "shop-place-order": "Ibgħat l-ordni",
-  "shop-order-placed": "Grazzi! L-ordni tiegħek __number__ waslet."
+  "shop-order-placed": "Grazzi! L-ordni tiegħek __number__ waslet.",
+  "shop-decrement-stock": "Naqqas il-prodotti ordnati mill-istokk"
 }

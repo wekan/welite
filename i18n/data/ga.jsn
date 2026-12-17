@@ -3409,5 +3409,6 @@
   "shop-note": "Teachtaireacht chuig an siopa",
   "shop-accept-terms": "Glacaim leis na téarmaí agus coinníollacha",
   "shop-place-order": "Déan ordú",
-  "shop-order-placed": "Go raibh maith agat! Fuarthas d'ordú __number__."
+  "shop-order-placed": "Go raibh maith agat! Fuarthas d'ordú __number__.",
+  "shop-decrement-stock": "Bain na táirgí ordaithe den stoc"
 }

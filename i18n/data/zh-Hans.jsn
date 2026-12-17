@@ -3409,5 +3409,6 @@
   "shop-note": "给商店的留言",
   "shop-accept-terms": "我接受条款和条件",
   "shop-place-order": "提交订单",
-  "shop-order-placed": "谢谢！您的订单 __number__ 已收到。"
+  "shop-order-placed": "谢谢！您的订单 __number__ 已收到。",
+  "shop-decrement-stock": "从库存中扣除已订购的商品"
 }

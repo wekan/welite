@@ -3409,5 +3409,6 @@
   "shop-note": "दुकानासाठी संदेश",
   "shop-accept-terms": "मी नियम व अटी स्वीकारतो",
   "shop-place-order": "ऑर्डर द्या",
-  "shop-order-placed": "धन्यवाद! तुमची ऑर्डर __number__ मिळाली आहे."
+  "shop-order-placed": "धन्यवाद! तुमची ऑर्डर __number__ मिळाली आहे.",
+  "shop-decrement-stock": "ऑर्डर केलेली उत्पादने साठ्यातून वजा करा"
 }

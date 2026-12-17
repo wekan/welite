@@ -3409,5 +3409,6 @@
   "shop-note": "Boodskap aan die winkel",
   "shop-accept-terms": "Ek aanvaar die bepalings en voorwaardes",
   "shop-place-order": "Plaas bestelling",
-  "shop-order-placed": "Dankie! Jou bestelling __number__ is ontvang."
+  "shop-order-placed": "Dankie! Jou bestelling __number__ is ontvang.",
+  "shop-decrement-stock": "Neem bestelde produkte uit die voorraad"
 }
