@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop now filters products by selected board labels, shows only categories with visible products and uses the card cover or another attached image. [Change](https://github.com/wekan/welite/commit/3a2118aea67ef82e7cc9de28a6e07fad04338650). [Shared tests](https://github.com/wekan/weddy/commit/efcb2f2e817a74b8df591942d2d5b0bab009c65a).
+
 - Shop now lists priced cards and shows product details. Board administrators can choose prices, stock, product codes, currency and sale lists. Fixed the grouping and order of board view links. [Change](https://github.com/wekan/welite/commit/58616465fd82a4fd091849adccde9fd1d4ad4407). [Shared tests](https://github.com/wekan/weddy/commit/06295a948b569ea7fe30b1441dd8bc667d548f31).
 
 - Shop settings now validate SEPA recipient names, IBAN checksums and optional BICs, and support six payment reference choices. [Change](https://github.com/wekan/welite/commit/89da5388d7cc5989b000554fc7e0709173a42c4c). [Shared tests](https://github.com/wekan/weddy/commit/45540aab53a7993b0544f59f1ed1f877f048e01a).
