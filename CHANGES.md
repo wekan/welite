@@ -1,5 +1,7 @@
 # ChangeLog
 
+- TickTick CSV imports accept an optional Assignee column. Map names to existing users, create inactive placeholders or assign tasks to yourself. Blank cells leave tasks unassigned. [Change](https://github.com/wekan/welite/commit/078330d439e6e9ca950a5d324f499c8f6bb3eefa). [Tests](https://github.com/wekan/weddy/commit/495569477db46a9e30a9556952e3070a2560143b).
+
 - Verified release order and Scrum selection through member mapping for Plane CSV, Excel and mixed ZIP uploads. [Change](https://github.com/wekan/welite/commit/f07489abe89cd41f4e12e3fed0315f637177a427). [Tests](https://github.com/wekan/weddy/commit/d317c6b65e0592d351e55b8184ba0ef7cc2645d1).
 
 - Plane imports accept an optional `releases` list of names or named objects on each issue. With Scrum selected, cards share planned releases by name and retain assignment order without duplicates. Modules remain a separate custom field. [Change](https://github.com/wekan/welite/commit/df5b5380dfaa32d2a1f7461f1ee1de2a05c588f8). [Tests](https://github.com/wekan/weddy/commit/06784d9496864b5b64dfe96d4b2437f112b973d4).
