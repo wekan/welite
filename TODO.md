@@ -238,7 +238,7 @@ so a WeKan link opens the same page in WeLite.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
   Extend repeat coverage beyond lazy equal-width alternatives to long
-  runs with unanchored or separately captured ambiguous branches under binding repeat limits, empty captures, overlapping variable-length alternatives, captures that can consume the next branch or suffix, and finite ranges beyond the verified cases.
+  runs with empty captures, overlapping variable-length alternatives, captures that can consume the next branch or suffix, and finite ranges beyond the verified cases.
   Cover deeper capture layouts and nested alternation beyond the optional
   literal and character class branches covered in CHANGES.md;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
