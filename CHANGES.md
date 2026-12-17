@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Taiga JSON exports ordered release IDs and names in wekan_releases when Scrum is selected. Reimport restores planned releases separately from milestones and keeps same-name releases distinct. [Change](https://github.com/wekan/welite/commit/65bbed6df74e3cde2e29789d2b48c97585c5a20a). [Tests](https://github.com/wekan/weddy/commit/af7b935776adba57385894548ff327bab7f5c4d5).
+
 - Pivotal CSV exports ordered release names in repeated WeKan Release columns when Scrum is selected. Reimport restores planned releases by name, keeping the first as primary alongside the story’s iteration. [Change](https://github.com/wekan/welite/commit/38c0517e475f70d3548882ada921d83d3747300d). [Tests](https://github.com/wekan/weddy/commit/2d38807e025e88474dd502f2730841f8ac9a7765).
 
 - Asana JSON preserves sprint assignments alongside milestone releases when Scrum is selected. The optional wekan_sprint field keeps the source ID and name separate from task notes. Import creates one planned sprint per referenced ID. [Change](https://github.com/wekan/welite/commit/2854c86ae094fe64c5cdeba77f02ec4b1a617e67). [Tests](https://github.com/wekan/weddy/commit/e722ade60bd80ceeb889f53c20d195298a7ad099).
