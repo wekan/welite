@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Selecting descriptions in todo.txt export keeps multiline notes on a single task line. Import restores the description before any custom field notes. Default exports omit the description token. [Change](https://github.com/wekan/welite/commit/db10b3b141758a36a1d1532d1da07d58c915cb7f). [UI tests](https://github.com/wekan/weddy/commit/7bc17fcf2d012f65403c1ebda7c05b950f359df9).
+
 - todo.txt exports selected custom fields as wekan-field metadata. Import places the names and values in card descriptions, preserving multiline text, zero and false. Single-letter Priority values use standard todo.txt syntax. [Change](https://github.com/wekan/welite/commit/b2946b0177dc6e766d206bdbeef2b9b938cda71b). [UI tests](https://github.com/wekan/weddy/commit/dc683313df96287bfb03402d315a11572e09aa0b).
 
 - Undo and redo preserve newer comment edits and can be retried once the expected text returns. Only entries in the comments group can change comment text. [Change](https://github.com/wekan/welite/commit/d4065c6a2f1008e45121069a477be2b5f80f6b3a). [UI tests](https://github.com/wekan/weddy/commit/aebf5c09b6cd489ebd4baedb273e03f8f878a8b6).
