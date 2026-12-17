@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Shop owners can set a Swish number and turn it on or off. SEK orders show the recipient and include a receipt QR code with the total and order ID. Private order cards also retain the tax and payment details from the confirmation. [Change](https://github.com/wekan/welite/commit/46ad7faa77e1b1bbd7ad472ff78ee4204d2cf847). [Shared tests](https://github.com/wekan/weddy/commit/344ea5f09376bd916ed7398383aab92fe786b1b3).
+
 - Shop checkout fills payment links and PayPal.Me amounts after submission. The private order and confirmation email include the links, and the receipt also shows scannable QR codes. [Change](https://github.com/wekan/welite/commit/657679a4deed2febd199bcffe5fbb045d83ebf11). [Shared tests](https://github.com/wekan/weddy/commit/fd1241c40f4798f8c7c593094fd6d9b434c6a443).
 
 - Shop receipts now include SEPA QR codes for eligible euro orders and use the selected reference format on the order card, receipt and confirmation email. [Change](https://github.com/wekan/welite/commit/06de45720d0937b11ca6464a6c5b556eb7dfdf0a). [Shared tests](https://github.com/wekan/weddy/commit/4c7de63a1ff71e46dc39dfc35976a627c36663d6).
