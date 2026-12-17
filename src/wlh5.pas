@@ -24990,6 +24990,8 @@ end;
 
 function ServeHtml5(Request: TRequest; Response: TResponse): Boolean;
 var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator;
+  DirectoryRows: TWLRows;
+  DirectoryScope, DirectorySearch: string;
   Path, Title, BoardTitle, Content, Section, Verified, LoginToken, HistoryBoard: string; Found, SignedIn, AnonymizeRules: Boolean;
   RulesPayload, RulesWorkflow:TJSONObject;
   Parts: TStringArray; Code, I: Integer; FilterQuery, FilterTarget, FilterKey: string; InvalidFilters: TStringArray;
@@ -25060,6 +25062,7 @@ begin
   Parts := PathParts(Path);
   if (Length(Parts) = 3) and (Parts[0] = 'b') and (Parts[2] = 'history') then HistoryBoard := Parts[1];
   if not (((Length(Parts)=4) and (Parts[0]='b') and (Parts[3]='notifications')) or (HistoryBoard <> '') or (Path = '/profile/history') or (Path = '/') or (Path = '/sign-in') or (Path = '/register') or (Path = '/board') or (Path = '/board/card') or
+    (Path = '/public') or (Path = '/_public-count') or (Path = '/_board-snapshot') or
     (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/shortcuts') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
     (Path = '/api/admin/export/password-length.csv') or (Path = '/api/admin/export/email-recovery.csv') or
@@ -25100,7 +25103,7 @@ begin
     end;
     // A public board is anybody's to read (#3249, WeKan's
     // readableWithoutMembership); every other page wants a sign-in.
-    if not SignedIn and not (((Path = '/board') or (Path = '/board/card')) and
+    if not SignedIn and (Path <> '/_public-count') and (Path <> '/_board-snapshot') and not (((Path = '/board') or (Path = '/board/card')) and
       BoardCanRead(T.Db, '', Request.QueryFields.Values['id'])) then
     begin
       Response.Code := 302;
@@ -25280,6 +25283,50 @@ begin
       else
         Send(200, Page(Request, Language, Words, S, Words.Text('people', 'People'), '',
           PeopleContent(T.Db, S, Words, Request.QueryFields.Values['error'])));
+      Exit;
+    end;
+    if (Path = '/public') or (Path = '/_public-count') then
+    begin
+      Response.SetCustomHeader('Cache-Control','private, no-store');
+      DirectoryScope:='permission=''public''';
+      if SignedIn then DirectoryScope:='permission IN (''public'',''instance'')';
+      DirectorySearch:=Request.QueryFields.Values['q'];
+      DirectoryRows:=nil;
+      if not PrivateBoardsOnly(T.Db) and (Pos(#0,DirectorySearch)=0) then
+        DirectoryRows:=T.Db.Query('SELECT id,title,slug FROM boards WHERE archived=0 AND type=''board'' AND '+
+          DirectoryScope+' AND title NOT LIKE ''^%^'' AND instr(lower(title),lower('+QuotedStr(DirectorySearch)+'))>0 ORDER BY title;');
+      if Path='/_public-count' then
+      begin SendJsonAnswer(Response,200,IntToStr(Length(DirectoryRows))); Exit; end;
+      Title:=Words.Text('public-boards','Public boards');
+      Content:='<div class="board-list-wrapper"><h1 class="board-list-title">'+E(Title)+'</h1>'+
+        '<form action="/public" method="get"><input class="js-table-page-search" type="search" name="q" value="'+
+        HtmlAttr(DirectorySearch)+'" aria-label="'+HtmlAttr(Words.Text('search','Search'))+'">'+
+        '<button class="primary" type="submit">'+E(Words.Text('search','Search'))+'</button></form><ul>';
+      for I:=0 to High(DirectoryRows) do
+        Content:=Content+'<li><a href="/b/'+HTTPEncode(DirectoryRows[I][0])+'/'+HTTPEncode(DirectoryRows[I][2])+'">'+
+          E(DirectoryRows[I][1])+'</a></li>';
+      Send(200,Page(Request,Language,Words,S,Title,'',Content+'</ul></div>'));
+      Exit;
+    end;
+    if Path='/_board-snapshot' then
+    begin
+      Response.SetCustomHeader('Cache-Control','private, no-store');
+      Section:=Request.QueryFields.Values['id'];
+      if (Section='') or (Pos(#0,Section)>0) then
+      begin SendJsonAnswer(Response,404,'null'); Exit; end;
+      DirectoryRows:=T.Db.Query('SELECT permission FROM boards WHERE archived=0 AND id='+QuotedStr(Section)+';');
+      if (Length(DirectoryRows)<>1) or (not SignedIn and (DirectoryRows[0][0]<>'public')) or
+        ((DirectoryRows[0][0]<>'private') and PrivateBoardsOnly(T.Db)) or
+        not (BoardCanRead(T.Db,S.UserId,Section) or (SignedIn and AssignedOnlyMember(T.Db,S.UserId,Section))) then
+      begin SendJsonAnswer(Response,404,'null'); Exit; end;
+      DirectoryRows:=SearchBoardCards(T.Db,S.UserId,Section,'',0,'1=1');
+      Content:='{"_id":"'+StringToJSONString(Section)+'","cards":[';
+      for I:=0 to High(DirectoryRows) do
+      begin
+        if I>0 then Content:=Content+',';
+        Content:=Content+'{"_id":"'+StringToJSONString(DirectoryRows[I][0])+'"}';
+      end;
+      SendJsonAnswer(Response,200,Content+']}');
       Exit;
     end;
     if (Path = '/') or (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') then
