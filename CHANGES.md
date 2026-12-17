@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Selecting checklists in todo.txt export keeps each card on one line. Import restores named and empty checklists, item order, multiline titles and completion states. [Change](https://github.com/wekan/welite/commit/cae0e595fceb05daf429be32b0f1c7f490f9d043). [UI tests](https://github.com/wekan/weddy/commit/686d878c4eef3daf3ddd95493b86225a89b6c12e).
+
 - Selecting descriptions in todo.txt export keeps multiline notes on a single task line. Import restores the description before any custom field notes. Default exports omit the description token. [Change](https://github.com/wekan/welite/commit/db10b3b141758a36a1d1532d1da07d58c915cb7f). [UI tests](https://github.com/wekan/weddy/commit/7bc17fcf2d012f65403c1ebda7c05b950f359df9).
 
 - todo.txt exports selected custom fields as wekan-field metadata. Import places the names and values in card descriptions, preserving multiline text, zero and false. Single-letter Priority values use standard todo.txt syntax. [Change](https://github.com/wekan/welite/commit/b2946b0177dc6e766d206bdbeef2b9b938cda71b). [UI tests](https://github.com/wekan/weddy/commit/dc683313df96287bfb03402d315a11572e09aa0b).
