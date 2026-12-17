@@ -29587,6 +29587,16 @@ begin
     if Crd<>'' then
       Sql:=Sql+CardChildActivitySql(T.Db,UserId,BoardId,Crd,QuotedStr(NowIso),'addAttachment','attachments',
         'entry.id='+QuotedStr(Id),'json_object(''attachmentId'',entry.id,''attachmentName'',entry.name)');
+    // WeKan's attachment retention and upload completion use the server
+    // timestamp. Copy the inserted creation date with its BSON date type.
+    if IsShared(T.Db) then
+    begin
+      if not CollectionTable(T.Db,'attachments',Physical,TableName) then raise EInOutError.Create('Missing attachment collection');
+      Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.uploadedAtOstrio'',json_extract(_ferretdb_sjson,''$.createdAt'')),'+
+        'json(_ferretdb_sjson),''{"uploadedAtOstrio":"date"}'')';
+      Sql:=Sql+'UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+Patch+') ELSE '+
+        Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Missing attachment'') END; ';
+    end;
     if SyncUrl<>'' then
     begin
       if not CollectionTable(T.Db,'attachments',Physical,TableName) then raise EInOutError.Create('Missing attachment collection');

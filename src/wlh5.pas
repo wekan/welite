@@ -3386,7 +3386,7 @@ begin
     Result := '<template class="js-pop-over-template" data-pop="card-attachments" data-title="' +
       HtmlAttr(Words.Text('cardAttachmentsPopup-title', 'Attach From…')) + '"><form class="js-attachment-upload" method="post" action="/b/' +
       HtmlAttr(HTTPEncode(BoardId)) + '/cards/' + HtmlAttr(HTTPEncode(CardId)) + '/attachments" enctype="multipart/form-data" ' +
-      'up-submit up-target=".board-wrapper"><ul class="pop-over-list"><li><input class="js-attach-file hide" type="file" name="file" aria-label="' +
+      'up-submit up-target=".board-wrapper"><ul class="pop-over-list"><li><input class="js-attach-file hide" type="file" multiple name="file" aria-label="' +
       HtmlAttr(Words.Text('add-attachment', 'Add Attachment')) + '" required><a class="js-computer-upload" href="#">' +
       E(Words.Text('computer', 'Computer')) + '</a></li></ul></form></template>';
 end;
@@ -21223,8 +21223,6 @@ begin
     ',"isAdmin":' + IfThen(IsSiteAdmin(Db, R[0][0]), 'true', 'false') + '}';
 end;
 
-// cardAttachmentsPopup's upload: one file, onto a live card of a board the
-// user may change, stored as the HTML4 view's upload stores it.
 function ImportRepositoryFile(const T:TWLTenant; const UserId,BoardId:string; Request:TRequest;
   Download:TStream=nil; const ExpectedCard:string=''):Integer;
 var ListId,Revision,Number,Url,Raw,TableName,Physical,Provider,Origin,Project,Key,Id,Name:string;
@@ -21310,10 +21308,11 @@ begin
   Result:=204;
 end;
 
+// Store each selected file through the same checks as a single upload.
 function AddViewAttachment(const T: TWLTenant; const UserId, BoardId, CardId: string; Request: TRequest;
   out Error: string): Integer;
 var Rows: TWLRows; Upload: TUploadedFile; FileType, Id, Raw, Clean, Removed: string; Changed: Boolean;
-  Body: TStream;
+  Body: TStream; I: Integer;
 begin
   Error := '';
   if (BoardId = '') or (CardId = '') or (Pos(#0, BoardId + CardId) > 0) then begin Error := 'Card not found'; Exit(404); end;
@@ -21321,44 +21320,47 @@ begin
   Rows := T.Db.Query('SELECT swimlaneId,listId FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' + QuotedStr(BoardId) +
     ' AND archived=0 AND deletedAt IS NULL;');
   if Length(Rows) <> 1 then begin Error := 'Card not found'; Exit(404); end;
-  if Request.Files.Count <> 1 then begin Error := 'Upload failed'; Exit(400); end;
-  Upload := Request.Files[0];
-  if (Upload.FieldName <> 'file') or (Upload.FileName = '') or (Pos(#0, Upload.FileName + Upload.ContentType) > 0) or
-    (Pos(#13, Upload.ContentType) > 0) or (Pos(#10, Upload.ContentType) > 0) then
-  begin Error := 'Upload failed'; Exit(400); end;
-  FileType := Upload.ContentType;
-  if FileType = '' then FileType := 'application/octet-stream';
-  // An SVG is stored sanitized (models/lib/sanitizeUploadedFile.js); active
-  // markup taken out of it is a stored-XSS attempt defused, and is recorded.
-  // One that is not well-formed is kept as it came, and only downloaded.
-  Body := Upload.Stream;
-  Clean := '';
-  if IsSvg(FileType, Upload.FileName) and (Upload.Stream.Size <= MAX_SVG_BYTES) then
+  if Request.Files.Count = 0 then begin Error := 'Upload failed'; Exit(400); end;
+  for I := 0 to Request.Files.Count - 1 do
   begin
-    SetLength(Raw, Upload.Stream.Size);
-    Upload.Stream.Position := 0;
-    if Length(Raw) > 0 then Upload.Stream.ReadBuffer(Raw[1], Length(Raw));
-    Upload.Stream.Position := 0;
-    if SanitizeSvg(Raw, Clean, Changed, Removed) then
+    Upload := Request.Files[I];
+    if (Upload.FieldName <> 'file') or (Upload.FileName = '') or (Pos(#0, Upload.FileName + Upload.ContentType) > 0) or
+      (Pos(#13, Upload.ContentType) > 0) or (Pos(#10, Upload.ContentType) > 0) then
+    begin Error := 'Upload failed'; Exit(400); end;
+    FileType := Upload.ContentType;
+    if FileType = '' then FileType := 'application/octet-stream';
+    // An SVG is stored sanitized (models/lib/sanitizeUploadedFile.js); active
+    // markup taken out of it is a stored-XSS attempt defused, and is recorded.
+    // One that is not well-formed is kept as it came, and only downloaded.
+    Body := Upload.Stream;
+    Clean := '';
+    if IsSvg(FileType, Upload.FileName) and (Upload.Stream.Size <= MAX_SVG_BYTES) then
     begin
-      FileType := 'image/svg+xml';
-      Body := TStringStream.Create(Clean);
-      if Changed then
-      try
-        RecordSecurityEvent(T.Db, UserId, 'FileBleed', 'fileUpload', 'file', 'medium', 'CWE-79', 'sanitized',
-          'removed active content (JavaScript / XML) from file content "' + ExtractFileName(Upload.FileName) + '": ' + Removed);
-      except { logging must never break the upload } end;
+      SetLength(Raw, Upload.Stream.Size);
+      Upload.Stream.Position := 0;
+      if Length(Raw) > 0 then Upload.Stream.ReadBuffer(Raw[1], Length(Raw));
+      Upload.Stream.Position := 0;
+      if SanitizeSvg(Raw, Clean, Changed, Removed) then
+      begin
+        FileType := 'image/svg+xml';
+        Body := TStringStream.Create(Clean);
+        if Changed then
+        try
+          RecordSecurityEvent(T.Db, UserId, 'FileBleed', 'fileUpload', 'file', 'medium', 'CWE-79', 'sanitized',
+            'removed active content (JavaScript / XML) from file content "' + ExtractFileName(Upload.FileName) + '": ' + Removed);
+        except { logging must never break the upload } end;
+      end
+      else FileType := 'application/octet-stream';
     end
-    else FileType := 'application/octet-stream';
-  end
-  // One too large to read is no image either.
-  else if IsSvg(FileType, Upload.FileName) then FileType := 'application/octet-stream';
-  try
-    if not StoreAttachment(T, UserId, BoardId, Rows[0][0], Rows[0][1], CardId, ExtractFileName(Upload.FileName), FileType,
-      Body, Id, True) then
-    begin Error := 'Upload failed'; Exit(500); end;
-  finally
-    if Body <> Upload.Stream then Body.Free;
+    // One too large to read is no image either.
+    else if IsSvg(FileType, Upload.FileName) then FileType := 'application/octet-stream';
+    try
+      if not StoreAttachment(T, UserId, BoardId, Rows[0][0], Rows[0][1], CardId, ExtractFileName(Upload.FileName), FileType,
+        Body, Id, True) then
+      begin Error := 'Upload failed'; Exit(500); end;
+    finally
+      if Body <> Upload.Stream then Body.Free;
+    end;
   end;
   Result := 200;
 end;
