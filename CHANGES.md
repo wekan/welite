@@ -1,5 +1,7 @@
 # ChangeLog
 
+- todo.txt exports parent links and typed dependencies independently using file-local numbers. Import restores links after task lines are reordered and skips missing targets, self-links and circular parent chains. [Change](https://github.com/wekan/welite/commit/9b395cc40ca42afad8a3146f960c43b824f43606). [UI tests](https://github.com/wekan/weddy/commit/f9cb7f0e068581adde4fbd16c22a5cee5a92985f).
+
 - Selecting comments in todo.txt export preserves multiline comments and replies using card-local numbers. Select People to map authors on import and Dates to retain timestamps. [Change](https://github.com/wekan/welite/commit/299602646889400b92cb542419d57096d81ef160). [UI tests](https://github.com/wekan/weddy/commit/cc70707279cdbb36240417e92bcbc11ef103aa10).
 
 - todo.txt exports checklist item deadlines when Dates is selected and assignees when People is selected. Import maps the assignees to board members and skips malformed deadlines. [Change](https://github.com/wekan/welite/commit/c377e4c0d5b32528b40bd413b174e97b0eb8f71a). [UI tests](https://github.com/wekan/weddy/commit/ee9a5a44f7853b03105718c6baab028ecab23861).
