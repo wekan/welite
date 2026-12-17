@@ -3800,30 +3800,48 @@ function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,F
 function RestoreCardDependencies(Db:TWLDb;const UserId,BoardId,CardId,RowId:string;
   Content:TJSONObject;Expected:TJSONObject=nil):Integer; forward;
 
+// A missing side means no image only for an addition or removal.
+function HistoryImageValue(Row:TJSONObject; const Side,Field:string; out Text:string):Boolean;
+var Content,Value:TJSONData;
+begin
+  Text:='';
+  Content:=Row.Find(Side);
+  if (Content=nil) or (Content is TJSONNull) then
+    Exit(((Side='previousContent') and (Str(Row,'changeType')='added')) or
+      ((Side='newContent') and (Str(Row,'changeType')='removed')));
+  if not (Content is TJSONObject) or (Str(TJSONObject(Content),'field')<>Field) then Exit(False);
+  Value:=TJSONObject(Content).Find('value');
+  if not (Value is TJSONString) or (Pos(#0,Value.AsString)>0) then Exit(False);
+  Text:=Value.AsString;
+  Result:=True;
+end;
+
+function HistoryImageChange(Row:TJSONObject; const Direction,Field:string; out Target,Expected:string):Boolean;
+begin
+  Expected:='';
+  if Direction='undo' then
+    Exit(HistoryImageValue(Row,'previousContent',Field,Target) and
+      HistoryImageValue(Row,'newContent',Field,Expected));
+  if not HistoryImageValue(Row,'newContent',Field,Target) then Exit(False);
+  if Direction='restore' then Exit(Row.Find('newContent') is TJSONObject);
+  Result:=HistoryImageValue(Row,'previousContent',Field,Expected);
+end;
+
 function ReplayCardCover(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject):Integer;
-var Target,Expected,Value:TJSONData; BoardId,CardId,Cover,Current,Scope,Guard,Error:string;
+var Target:TJSONData; Expected:string; BoardId,CardId,Cover,Current,Scope,Guard,Error:string;
   Tenant:TWLTenant; Rows:TWLRows; Before:TJSONObject;
 begin
   BoardId:=Str(Row,'boardId'); CardId:=Str(Row,'entityId');
   if (CardId='') or (BoardId='') or (Pos(#0,CardId+BoardId)>0) then Exit(0);
   if (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:cover')<>200) or
     not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'history:cover') then Exit(-1);
-  Target:=Row.Find('newContent'); Expected:=Row.Find('previousContent');
-  if Direction='undo' then begin Target:=Expected; Expected:=Row.Find('newContent');end;
-  if not (Target is TJSONObject) or (Str(TJSONObject(Target),'field')<>'coverId') then Exit(0);
-  Value:=TJSONObject(Target).Find('value');
-  if not (Value is TJSONString) or (Pos(#0,Value.AsString)>0) then Exit(0);
-  Cover:=Value.AsString;
+  Target:=Row.Find('newContent');
+  if not HistoryImageChange(Row,Direction,'coverId',Cover,Expected) then Exit(0);
   Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL AND archived=0';
   Rows:=Db.Query('SELECT COALESCE(coverId,'''') FROM cards WHERE '+Scope+';');
   if Length(Rows)<>1 then Exit(0);
   Current:=Rows[0][0];
-  if Direction<>'restore' then
-  begin
-    if not (Expected is TJSONObject) or (Str(TJSONObject(Expected),'field')<>'coverId') then Exit(0);
-    Value:=TJSONObject(Expected).Find('value');
-    if not (Value is TJSONString) or (Value.AsString<>Current) then Exit(-2);
-  end;
+  if (Direction<>'restore') and (Expected<>Current) then Exit(-2);
   if Current=Cover then Exit(0);
   Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND COALESCE(coverId,'''')='+Q(Current)+')';
   if Cover<>'' then
@@ -4842,24 +4860,18 @@ end;
 function ReplayBoardBackground(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject):Integer;
 const Prefix='/cdn/storage/attachments/';
 var BoardId,Target,Current,AttachmentId,CardId,Scope,Guard,Error:string;
-  Before,After,Value:TJSONData; Saved:TJSONObject; Rows:TWLRows; Tenant:TWLTenant;
+  After:TJSONData; Expected:string; Saved:TJSONObject; Rows:TWLRows; Tenant:TWLTenant;
 begin
   BoardId:=Str(Row,'boardId');
   if (BoardId='') or (Pos(#0,BoardId)>0) or (Str(Row,'entityId')<>BoardId) then Exit(0);
   if not BoardCanAdmin(Db,UserId,BoardId) then Exit(-1);
-  Before:=Row.Find('previousContent'); After:=Row.Find('newContent');
-  if Direction='undo' then begin Before:=After;After:=Row.Find('previousContent');end;
-  if not (Before is TJSONObject) or not (After is TJSONObject) or
-    (Str(TJSONObject(Before),'field')<>'backgroundImageURL') or
-    (Str(TJSONObject(After),'field')<>'backgroundImageURL') then Exit(0);
-  Value:=TJSONObject(After).Find('value');
-  if not (Value is TJSONString) or (Pos(#0,Value.AsString)>0) then Exit(0);
-  Target:=Value.AsString;
+  After:=Row.Find('newContent');
+  if not HistoryImageChange(Row,Direction,'backgroundImageURL',Target,Expected) then Exit(0);
   Scope:='id='+Q(BoardId);
   Rows:=Db.Query('SELECT COALESCE(backgroundImageURL,'''') FROM boards WHERE '+Scope+';');
   if Length(Rows)<>1 then Exit(0);
   Current:=Rows[0][0];
-  if (Direction<>'restore') and (Str(TJSONObject(Before),'value')<>Current) then Exit(-2);
+  if (Direction<>'restore') and (Expected<>Current) then Exit(-2);
   if Current=Target then Exit(0);
   Guard:='EXISTS(SELECT 1 FROM boards WHERE '+Scope+' AND COALESCE(backgroundImageURL,'''')='+Q(Current)+')';
   AttachmentId:='';
