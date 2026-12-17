@@ -1,5 +1,7 @@
 # ChangeLog
 
+- todo.txt exports checklist item deadlines when Dates is selected and assignees when People is selected. Import maps the assignees to board members and skips malformed deadlines. [Change](https://github.com/wekan/welite/commit/c377e4c0d5b32528b40bd413b174e97b0eb8f71a). [UI tests](https://github.com/wekan/weddy/commit/ee9a5a44f7853b03105718c6baab028ecab23861).
+
 - Selecting checklists in todo.txt export keeps each card on one line. Import restores named and empty checklists, item order, multiline titles and completion states. [Change](https://github.com/wekan/welite/commit/cae0e595fceb05daf429be32b0f1c7f490f9d043). [UI tests](https://github.com/wekan/weddy/commit/686d878c4eef3daf3ddd95493b86225a89b6c12e).
 
 - Selecting descriptions in todo.txt export keeps multiline notes on a single task line. Import restores the description before any custom field notes. Default exports omit the description token. [Change](https://github.com/wekan/welite/commit/db10b3b141758a36a1d1532d1da07d58c915cb7f). [UI tests](https://github.com/wekan/weddy/commit/7bc17fcf2d012f65403c1ebda7c05b950f359df9).
