@@ -2327,7 +2327,7 @@ var
     // Compare mandatory runs at the same scalar offset. Different
     // literals anywhere in the shared span rule out a common match.
     function DistinctBranches(const Branches:TLiteralBranches):Boolean;
-    var Branch:TPositions; RunIndex,I,J:SizeInt;
+    var Branch:TPositions; RunIndex,I,J,K:SizeInt;
 
       function CompatibleEnds(const A,B:TPositions):Boolean;
       var X,Y,EndA,EndB,NextEnd:SizeInt;
@@ -2339,6 +2339,8 @@ var
           if (LiteralRuns[A[X]].Matcher.Kind='L') and
              (LiteralRuns[B[Y]].Matcher.Kind='L') and
              (LiteralRuns[A[X]].Matcher.Literal<>LiteralRuns[B[Y]].Matcher.Literal) then Exit(True);
+          if (LiteralRuns[A[X]].Minimum<>LiteralRuns[A[X]].Maximum) or
+             (LiteralRuns[B[Y]].Minimum<>LiteralRuns[B[Y]].Maximum) then Exit(False);
           NextEnd:=Min(EndA,EndB);
           if EndA=NextEnd then
           begin
@@ -2360,9 +2362,17 @@ var
       begin
         Branch:=Branches[I];
         if Length(Branch)=0 then Exit(False);
-        for RunIndex in Branch do
+        for K:=0 to High(Branch) do
+        begin
+          RunIndex:=Branch[K];
           with LiteralRuns[RunIndex] do
-            if (Minimum<>Maximum) or (Minimum=0) or (Branches<>nil) then Exit(False);
+          begin
+            if (Minimum=0) or (Branches<>nil) then Exit(False);
+            if (Minimum<>Maximum) and ((K=High(Branch)) or (Matcher.Kind<>'L') or
+               (LiteralRuns[Branch[K+1]].Matcher.Kind<>'L') or
+               (Matcher.Literal=LiteralRuns[Branch[K+1]].Matcher.Literal)) then Exit(False);
+          end;
+        end;
         for J:=0 to I-1 do
           if not CompatibleEnds(Branch,Branches[J]) then Exit(False);
       end;
@@ -2795,10 +2805,10 @@ var
     var BeginAt, SavedSpecialCount, SavedQuoteEnd, FirstRun, SavedCaptures,SavedNames:SizeInt;
       Branches:TLiteralBranches;
 
-      // Capture offsets count Unicode scalars from the start of the
-      // winning branch. Only exact runs have known offsets here.
+      // Store capture boundaries as run indices. The final block
+      // determines the scalar offsets for delimited variable runs.
       function ReadCapturedBranches:Boolean;
-      var Width:SizeInt; Branch:TPositions;
+      var Branch:TPositions;
 
         function ReadSequence(Nesting:SizeInt):Boolean;
         var N,RunIndex:SizeInt; Term:TLiteralRun;
@@ -2817,17 +2827,16 @@ var
               Captures[N].RepeatedAt:=-1;
               Captures[N].Earlier:=-1;
               Captures[N].BranchNumber:=Length(Branches)+1;
-              Captures[N].BranchStart:=Width;
+              Captures[N].BranchStart:=Length(Branch);
               if not ReadSequence(Nesting+1) or (At>Length(Pattern)) or (Pattern[At]<>')') then Exit;
-              Captures[N].BranchEnd:=Width;
+              Captures[N].BranchEnd:=Length(Branch);
               Inc(At);
               if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then Exit;
               Continue;
             end;
             if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or
                not (Atom.Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) or
-               (Atom.Minimum=0) or (Atom.Minimum<>Atom.Maximum) then Exit;
-            Inc(Width,Atom.Minimum);
+               (Atom.Minimum=0) then Exit;
             Term.Matcher:=Atom;
             Term.Minimum:=Atom.Minimum;
             Term.Maximum:=Atom.Maximum;
@@ -2846,7 +2855,6 @@ var
         Result:=False;
         if (Depth<>2) or (OpenGroups[1]>=0) or (OpenGroups[0]>=0) then Exit;
         repeat
-          Width:=0;
           Branch:=nil;
           if not ReadSequence(0) or (Branch=nil) or (At>Length(Pattern)) then Exit;
           SetLength(Branches,Length(Branches)+1);
@@ -3059,6 +3067,20 @@ var
       end;
     end;
 
+    function BranchOffset(const Branch:TPositions; StartAt,Limit:SizeInt):SizeInt;
+    var K,RunStart:SizeInt;
+    begin
+      Result:=StartAt;
+      for K:=0 to Limit-1 do
+        with LiteralRuns[Branch[K]] do
+        begin
+          RunStart:=Result;
+          Inc(Result,Minimum);
+          while (Result-RunStart<Maximum) and (Result<LastPosition) and
+                MatchesAtom(Matcher,Result) do Inc(Result);
+        end;
+    end;
+
     function ReplacementText(StartAt,EndAt:SizeInt):string;
     var J,Number,Digits,TwoDigits,Closing:SizeInt; Name:string;
 
@@ -3095,8 +3117,8 @@ var
               if Capture.BranchNumber<>0 then
               begin
                 if SelectedBranches[Position][LastIterations[Position]]<>Capture.BranchNumber then Exit('');
-                First:=Offsets[LastIterations[Position]+Capture.BranchStart];
-                AfterLast:=Offsets[LastIterations[Position]+Capture.BranchEnd];
+                First:=Offsets[BranchOffset(Atoms[Position].Alternatives[Capture.BranchNumber-1],LastIterations[Position],Capture.BranchStart)];
+                AfterLast:=Offsets[BranchOffset(Atoms[Position].Alternatives[Capture.BranchNumber-1],LastIterations[Position],Capture.BranchEnd)];
                 Break;
               end;
               AfterLast:=Boundaries[Position+1];
