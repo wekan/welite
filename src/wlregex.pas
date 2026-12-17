@@ -2495,10 +2495,10 @@ var
       Result:=Int64(Member.Minimum)*Member.GroupWidth;
     end;
 
-    function MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions; Winners:TPositions=nil; SaveSteps:Boolean=False):Boolean;
+    function MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions; Winners:TPositions=nil; SaveSteps:Boolean=False; RequireProgress:Boolean=False):Boolean;
     var Branch:TPositions; BranchNumber:SizeInt;
       Term:TLiteralRun;
-      BranchEnds,RunEnds,Temp,NearestEnd:TPositions;
+      BranchEnds,RunEnds,Temp,NearestEnd,Positive,PositiveRow:TPositions;
       RunIndex, Index, Finish, RunLength, LowFinish, HighFinish,
         RepeatIndex, RepeatLimit, EmptyStart, SavedEnd:SizeInt;
       IterationEnds, RepeatedEnds, ConsumingEnds:TPositions;
@@ -2509,6 +2509,11 @@ var
       SetLength(Matches,LastPosition+1);
       SetLength(BranchEnds,LastPosition+1);
       SetLength(NearestEnd,LastPosition+1);
+      if RequireProgress then
+      begin
+        SetLength(Positive,LastPosition+1);
+        SetLength(PositiveRow,LastPosition+1);
+      end;
       BranchNumber:=0;
       for Branch in Branches do
       begin
@@ -2590,6 +2595,7 @@ var
                 if MatchesAtom(Term.Matcher,Index) then Inc(RunLength)
                 else RunLength:=0;
               end;
+              if RequireProgress then PositiveRow[Index]:=0;
               if RunLength<Term.Minimum then Continue;
               LowFinish:=Index+Term.Minimum;
               HighFinish:=Index+Min(RunLength,Term.Maximum);
@@ -2598,15 +2604,38 @@ var
               if (Finish>=LowFinish) and (Finish<=HighFinish) then
               begin
                 RunEnds[Index]:=BranchEnds[Finish];
+                // Optional nullable iterations must advance. Prefer a
+                // consuming continuation before growing a lazy term.
+                if RequireProgress then
+                begin
+                  PositiveRow[Index]:=RunEnds[Index];
+                  if RunEnds[Index]=Index then
+                  begin
+                    PositiveRow[Index]:=Positive[Index];
+                    if (Positive[Index]=0) and Term.Lazy and (HighFinish>Index) then
+                    begin
+                      Finish:=NearestEnd[Index+1];
+                      if (Finish>Index) and (Finish<=HighFinish) then
+                        PositiveRow[Index]:=BranchEnds[Finish];
+                    end;
+                  end;
+                end;
                 if SaveSteps then SuffixSteps[Branch[RunIndex]][Index]:=Finish;
               end;
             end;
+          end;
+          if RequireProgress then
+          begin
+            Temp:=Positive;
+            Positive:=PositiveRow;
+            PositiveRow:=Temp;
           end;
           Temp:=BranchEnds;
           BranchEnds:=RunEnds;
           RunEnds:=Temp;
           Temp:=nil;
         end;
+        if RequireProgress then BranchEnds:=Positive;
         for Index:=1 to LastPosition do
           if (Matches[Index]=0) and (BranchEnds[Index]<>0) then
           begin
@@ -2802,8 +2831,7 @@ var
         if (First<0) and (Atoms[I].Minimum<>Atoms[I].Maximum) then First:=I;
       end;
       AmbiguousBlock:=First>=0;
-      for I:=0 to High(Atoms) do
-        if Atoms[I].Minimum>0 then Exit(True);
+      Result:=True;
     end;
 
     // At depth N, an iteration may end only where the remaining
@@ -2817,7 +2845,18 @@ var
       Result:=False;
       Width:=0;
       for I:=0 to BlockSize-1 do Inc(Width,Atoms[I].Minimum);
-      Limit:=Min(BlockRepeat.Maximum,(LastPosition-1) div Width);
+      if Width=0 then
+      begin
+        // At most one consuming slot per scalar, plus a final empty
+        // required slot to preserve the last capture.
+        Limit:=Min(BlockRepeat.Maximum,BlockRepeat.Minimum+LastPosition-1);
+        if BlockRepeat.Minimum>LastPosition then
+        begin
+          Dec(Limit,BlockRepeat.Minimum-LastPosition);
+          BlockRepeat.Minimum:=LastPosition;
+        end;
+      end
+      else Limit:=Min(BlockRepeat.Maximum,(LastPosition-1) div Width);
       if Limit<BlockRepeat.Minimum then
       begin
         FillChar(FollowingEnds[0],Length(FollowingEnds)*SizeOf(SizeInt),0);
@@ -2831,7 +2870,8 @@ var
       for N:=Limit downto 0 do
       begin
         if N<Limit then
-          if not MatchLiteralBranches(BlockTerms,Allowed,BlockNext) then Exit;
+          if not MatchLiteralBranches(BlockTerms,Allowed,BlockNext,nil,False,
+            (Width=0) and (N>=BlockRepeat.Minimum)) then Exit;
         for I:=1 to LastPosition do
         begin
           J:=0;

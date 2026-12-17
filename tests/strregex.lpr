@@ -1347,6 +1347,12 @@ begin
   ExpectReplacement('aaaaaaa!', '(?<pair>(?<letter>a)a{1,3}?){1,99999}?','g','[$<pair>/$<letter>]','[aa/a][aa/a][aa/a]a!');
   ExpectReplacement('aaaa!', '(?<pair>(?<letter>a+)a){10001,99999}!','g','[$<pair>/$<letter>]','aaaa!');
   ExpectReplacement('!', '(?<pair>(?<letter>a+)a){0,99999}!','g','[$<pair>/$<letter>]','[/]');
+  ExpectReplacement('aabb!ab!aa!!', '(?<pair>(?<letter>a*)b*){2,99999}!','g','[$<pair>/$<letter>]','[/][/][/][/]');
+  ExpectReplacement('aabb!ab!aa!!', '(?<pair>(?<letter>a*?)b*?){0,99999}!','g','[$<pair>/$<letter>]','[b/][b/][a/a][/]');
+  ExpectReplacement('aabb!ab!aa!!', '(?<pair>(?<letter>a*)b*){0,99999}!','g','[$<pair>/$<letter>]','[aabb/aa][ab/a][aa/aa][/]');
+  ExpectReplacement('aabb!ab!aa!!', '(?<pair>(?<letter>a??)b??){1,99999}?!','g','[$<pair>/$<letter>]','[b/][b/][a/a][/]');
+  ExpectReplacement('aabb!', '(?<pair>(?<letter>a*)b*){0,99999}','g','[$<pair>/$<letter>]','[aabb/aa][/]![/]');
+  ExpectReplacement('aa!', '(?<pair>(?<letter>a*)b*){10001,99999}!','g','[$<pair>/$<letter>]','[/]');
   ExpectReplacement(StringOfChar('a',2400)+'!', '^(?:(?<last>a{2}|a{3})??){1200,}?!$','','[$<last>]','[aa]');
   ExpectReplacement(StringOfChar('a',2399)+'!', '^(?:(?:(?<left>a{2})|(?<right>a{3}))??){1200,}?!$','','[$<left>/$<right>]','[/aaa]');
   ExpectReplacement(StringOfChar('a',2401)+'!', '^(?:(?:(?<right>a{3})|(?<left>a{2}))??){1200,}?!$','','[$<left>/$<right>]','[aa/]');
