@@ -2323,8 +2323,37 @@ var
       end;
     end;
 
-    function DistinctBranchStarts(const Branches:TLiteralBranches):Boolean;
+    // Compare mandatory runs at the same scalar offset. Different
+    // literals anywhere in the shared span rule out a common match.
+    function DistinctBranches(const Branches:TLiteralBranches):Boolean;
     var Branch:TPositions; RunIndex,I,J:SizeInt;
+
+      function CompatibleEnds(const A,B:TPositions):Boolean;
+      var X,Y,EndA,EndB,NextEnd:SizeInt;
+      begin
+        X:=0; Y:=0;
+        EndA:=LiteralRuns[A[0]].Minimum;
+        EndB:=LiteralRuns[B[0]].Minimum;
+        repeat
+          if (LiteralRuns[A[X]].Matcher.Kind='L') and
+             (LiteralRuns[B[Y]].Matcher.Kind='L') and
+             (LiteralRuns[A[X]].Matcher.Literal<>LiteralRuns[B[Y]].Matcher.Literal) then Exit(True);
+          NextEnd:=Min(EndA,EndB);
+          if EndA=NextEnd then
+          begin
+            Inc(X);
+            if X=Length(A) then Exit((EndA=EndB) and (Y=High(B)));
+            Inc(EndA,LiteralRuns[A[X]].Minimum);
+          end;
+          if EndB=NextEnd then
+          begin
+            Inc(Y);
+            if Y=Length(B) then Exit(False);
+            Inc(EndB,LiteralRuns[B[Y]].Minimum);
+          end;
+        until False;
+      end;
+
     begin
       for I:=0 to High(Branches) do
       begin
@@ -2333,9 +2362,8 @@ var
         for RunIndex in Branch do
           with LiteralRuns[RunIndex] do
             if (Minimum<>Maximum) or (Minimum=0) or (Branches<>nil) then Exit(False);
-        if LiteralRuns[Branch[0]].Matcher.Kind<>'L' then Exit(False);
         for J:=0 to I-1 do
-          if LiteralRuns[Branches[J][0]].Matcher.Literal=LiteralRuns[Branch[0]].Matcher.Literal then Exit(False);
+          if not CompatibleEnds(Branch,Branches[J]) then Exit(False);
       end;
       Result:=True;
     end;
@@ -3407,7 +3435,7 @@ var
                  (Captures[High(Captures)].FirstAtom=GroupStart+1) and
                  (Captures[High(Captures)].AfterLastAtom=GroupStart+2) and
                  ((FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) or
-                  DistinctBranchStarts(Atoms[GroupStart+1].Alternatives)) then
+                  DistinctBranches(Atoms[GroupStart+1].Alternatives)) then
               begin
                 Atom:=Atoms[GroupStart+1];
                 Atom.Kind:='J';
