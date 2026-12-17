@@ -24661,6 +24661,21 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Rea
     AppendFlag('enabled', 'enable-wip-limit', 'Enable WIP Limit');
     AppendFlag('soft', 'soft-wip-limit', 'Soft WIP Limit');
   end;
+  function LimitOrChecklistValue(Snapshot: TJSONData; const Field: string): string;
+  var Data: TJSONData;
+  begin
+    Result := '';
+    if not (Snapshot is TJSONObject) or (TJSONObject(Snapshot).Get('field','') <> Field) or
+      TJSONObject(Snapshot).Get('isDate',False) then Exit;
+    Data := TJSONObject(Snapshot).Find('value');
+    if Data is TJSONNull then Exit(#$E2#$80#$94);
+    if (Field = 'wipLimit') and (Data is TJSONObject) then Exit(WipSummary(TJSONObject(Data)));
+    if (Field = 'checklistItemsAsText') and (Data is TJSONArray) then
+    begin
+      Result := HistoryChecklistTextSummary(TJSONArray(Data), Words);
+      if Result = '' then Result := #$E2#$80#$94;
+    end;
+  end;
 begin
   Result := '';
   if Values = nil then Exit;
@@ -24681,6 +24696,19 @@ begin
     end;
   end;
   ListId := Values.Get('field', '');
+  if ((Row.Get('entityType','')='list') and (ListId='wipLimit')) or
+    ((Row.Get('entityType','')='checklist') and (ListId='checklistItemsAsText')) then
+  begin
+    Document := Row.Find('previousContent');
+    Item := Row.Find('newContent');
+    Reason := LimitOrChecklistValue(Document, ListId);
+    Result := LimitOrChecklistValue(Item, ListId);
+    if ((Document = nil) or (Document is TJSONNull)) and (Row.Get('changeType','') = 'added') then Reason := #$E2#$80#$94;
+    if ((Item = nil) or (Item is TJSONNull)) and (Row.Get('changeType','') = 'removed') then Result := #$E2#$80#$94;
+    if Result = '' then Exit(Reason);
+    if (Reason <> '') and (Reason <> Result) then Result := Reason + ' '#$E2#$86#$92' ' + Result;
+    Exit;
+  end;
   if ((Row.Get('entityType','')='card') and (Row.Get('group','')='attachments') and (ListId='coverId')) or
     ((Row.Get('entityType','')='board') and (Row.Get('group','')='attachments') and (ListId='backgroundImageURL')) or
     ((Row.Get('entityType','')='checklistItem') and MatchStr(ListId,['checklistPosition','assigneeId'])) or
@@ -24796,21 +24824,6 @@ begin
       if Value.JSONType = jtNumber then Exit(HistoryDate(Value, DateFormat));
       Exit('');
     end;
-    if (Values.Get('field', '') = 'wipLimit') and (Value is TJSONObject) then
-    begin
-      Result := WipSummary(TJSONObject(Value));
-      Document := Row.Find('previousContent');
-      if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'wipLimit') then
-      begin
-        Item := TJSONObject(Document).Find('value');
-        if Item is TJSONObject then
-        begin
-          Reason := WipSummary(TJSONObject(Item));
-          if (Reason <> '') and (Reason <> Result) then Result := Reason + ' '#$E2#$86#$92' ' + Result;
-        end;
-      end;
-      Exit;
-    end;
     if Value.JSONType = jtString then
     begin
       if Values.Get('field', '') = 'color' then
@@ -24819,23 +24832,6 @@ begin
     end;
     if Value is TJSONArray then
     begin
-      if Values.Get('field', '') = 'checklistItemsAsText' then
-      begin
-        Result := HistoryChecklistTextSummary(TJSONArray(Value), Words);
-        Document := Row.Find('previousContent');
-        if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'checklistItemsAsText') then
-        begin
-          Item := TJSONObject(Document).Find('value');
-          if Item is TJSONArray then
-          begin
-            Reason := HistoryChecklistTextSummary(TJSONArray(Item), Words);
-            if Reason <> Result then
-              Result := IfThen(Reason = '', #$E2#$80#$94, Reason) + ' '#$E2#$86#$92' ' +
-                IfThen(Result = '', #$E2#$80#$94, Result);
-          end;
-        end;
-        Exit;
-      end;
       Result := NamedValuesSummary(TJSONArray(Value), ListId, Row.Get('boardId', ''));
       Exit;
     end;
