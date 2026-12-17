@@ -237,8 +237,8 @@ so a WeKan link opens the same page in WeLite.
   separate search budget for global alternatives.
   Extend unbounded repeats to nullable bodies with more complex capture
   layouts.
-  Cover deeper capture layouts and nested alternation beyond the optional
-  literal and character class branches covered in CHANGES.md;
+  Extend String Template matching to mixed-width choices inside repeated
+  branch captures and captures within those nested choices.
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   extend Rules email composition to card details beyond the fields documented in CHANGES.md;
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore

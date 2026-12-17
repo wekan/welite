@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The portable String Template matcher now preserves captures around equal-width nested alternatives in repeated branches and mixed-width alternatives in suffixes. Tests cover branch changes, global resets and partial matches in minicards and card details. [Change](https://github.com/wekan/welite/commit/2453bc9f35ac1940551903170bf4c9c3cd31fdd9). [UI tests](https://github.com/wekan/weddy/commit/dbdf15df76d906f7654e500ce5be2c32d335a8c9).
+
 - Signed-in users can search public and instance boards on /public. Anonymous counts include only public boards. Board subscriptions refresh visible card IDs every three seconds, including assignment changes and access revocation. [Change](https://github.com/wekan/welite/commit/16dcecc4ec7b1d5c1fb9fc91f0117ba543024646). [Tests](https://github.com/wekan/weddy/commit/df8569f5ba11e081849adaf8233dc4c12a578849).
 
 - Card conversion now checks list write permissions in the shared store. Assigned-only members can convert their own unlocked cards once. The linked board inherits the source color and visibility, subject to private-only policy. [Change](https://github.com/wekan/welite/commit/36d70dd41f481d90bd83ac3864b451265f22a8be). [Tests](https://github.com/wekan/weddy/commit/fd1b85fef9bfc319667a7cda6838d68c6ab6fdb8).
