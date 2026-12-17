@@ -2255,7 +2255,7 @@ var
     TPositions=array of SizeInt;
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
-      RepeatedAt:SizeInt;
+      RepeatedAt,BranchNumber:SizeInt;
       Skipped, SkipEmptyIteration, RequiredNullableIteration, ResetInIteration:Boolean;
       IterationStart,IterationEnd,IterationOption:SizeInt;
       Earlier:SizeInt;
@@ -2270,6 +2270,7 @@ var
     TakenOptions:TPositions;
     OpenGroups,GroupStarts,GroupCaptures,Boundaries,LastIterations:TPositions;
     Choices,FinalStarts:array of array of Word;
+    SelectedBranches:array of TPositions;
     OptionalSuffixes:array of TPositions;
     Repeats:TPositions;
     Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax:SizeInt;
@@ -2376,8 +2377,8 @@ var
 
     function MatchesAtom(const Atom:TAtom; Position:SizeInt):Boolean; forward;
 
-    function MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions):Boolean;
-    var Branch:TPositions;
+    function MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions; Winners:TPositions=nil):Boolean;
+    var Branch:TPositions; BranchNumber:SizeInt;
       Term:TLiteralRun;
       BranchEnds,RunEnds,Temp,NearestEnd:TPositions;
       RunIndex, Index, Finish, RunLength, LowFinish, HighFinish,
@@ -2390,8 +2391,10 @@ var
       SetLength(Matches,LastPosition+1);
       SetLength(BranchEnds,LastPosition+1);
       SetLength(NearestEnd,LastPosition+1);
+      BranchNumber:=0;
       for Branch in Branches do
       begin
+        Inc(BranchNumber);
         Move(Suffix[0],BranchEnds[0],Length(Suffix)*SizeOf(SizeInt));
         for RunIndex:=High(Branch) downto 0 do
         begin
@@ -2481,7 +2484,11 @@ var
           Temp:=nil;
         end;
         for Index:=1 to LastPosition do
-          if Matches[Index]=0 then Matches[Index]:=BranchEnds[Index];
+          if (Matches[Index]=0) and (BranchEnds[Index]<>0) then
+          begin
+            Matches[Index]:=BranchEnds[Index];
+            if Winners<>nil then Winners[Index]:=BranchNumber;
+          end;
       end;
       Result:=True;
     end;
@@ -2785,8 +2792,53 @@ var
     // A group of scalar sequences is one variable-width atom. This
     // preserves branch order without expanding each run into scalar atoms.
     procedure ReadLiteralRunAlternatives;
-    var BeginAt, SavedSpecialCount, SavedQuoteEnd, FirstRun:SizeInt;
+    var BeginAt, SavedSpecialCount, SavedQuoteEnd, FirstRun, SavedCaptures,SavedNames:SizeInt;
       Branches:TLiteralBranches;
+
+      // A capture spanning a whole branch shares the final block's
+      // boundaries. Keep its branch number for replacement.
+      function ReadCapturedBranches:Boolean;
+      var N,RunIndex:SizeInt; Branch:TPositions; Term:TLiteralRun;
+      begin
+        Result:=False;
+        if (Depth<>2) or (OpenGroups[1]>=0) or (OpenGroups[0]>=0) then Exit;
+        repeat
+          N:=Length(Captures);
+          if (N>=99) or (At>Length(Pattern)) or (Pattern[At]<>'(') or not ReadCaptureName then Exit;
+          SetLength(Captures,N+1);
+          Captures[N].FirstAtom:=Length(Atoms);
+          Captures[N].AfterLastAtom:=Length(Atoms)+1;
+          Captures[N].RepeatedAt:=-1;
+          Captures[N].Earlier:=-1;
+          Captures[N].BranchNumber:=Length(Branches)+1;
+          Branch:=nil;
+          while (At<=Length(Pattern)) and (Pattern[At]<>')') do
+          begin
+            if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or
+               not (Atom.Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) or
+               (Atom.Minimum=0) or (Atom.Minimum<>Atom.Maximum) then Exit;
+            Term.Matcher:=Atom;
+            Term.Minimum:=Atom.Minimum;
+            Term.Maximum:=Atom.Maximum;
+            Term.Lazy:=Atom.Lazy;
+            Term.BodyWidth:=1;
+            RunIndex:=Length(LiteralRuns);
+            SetLength(LiteralRuns,RunIndex+1);
+            LiteralRuns[RunIndex]:=Term;
+            SetLength(Branch,Length(Branch)+1);
+            Branch[High(Branch)]:=RunIndex;
+          end;
+          if (Branch=nil) or (At>=Length(Pattern)) then Exit;
+          Inc(At);
+          SetLength(Branches,Length(Branches)+1);
+          Branches[High(Branches)]:=Branch;
+          if Pattern[At]=')' then Break;
+          if Pattern[At]<>'|' then Exit;
+          Inc(At);
+        until False;
+        Result:=(Length(Branches)>1) and (Copy(Pattern,At,5)=')??){') and
+          ((FixedBranchWidth(Branches)>0) or DistinctBranches(Branches));
+      end;
 
       function ReadBranches(out Parsed:TLiteralBranches; Nesting:Integer):Boolean;
       var Branch:TPositions;
@@ -2845,7 +2897,19 @@ var
       SavedSpecialCount:=SpecialCount;
       SavedQuoteEnd:=QuoteEnd;
       FirstRun:=Length(LiteralRuns);
-      if not ReadBranches(Branches,0) or (Length(Branches)<2) then
+      SavedCaptures:=Length(Captures);
+      SavedNames:=Length(CaptureNames);
+      if not ReadCapturedBranches then
+      begin
+        SetLength(Captures,SavedCaptures);
+        SetLength(CaptureNames,SavedNames);
+        At:=BeginAt;
+        SpecialCount:=SavedSpecialCount;
+        QuoteEnd:=SavedQuoteEnd;
+        SetLength(LiteralRuns,FirstRun);
+        Branches:=nil;
+      end;
+      if (Branches=nil) and (not ReadBranches(Branches,0) or (Length(Branches)<2)) then
       begin
         At:=BeginAt;
         SpecialCount:=SavedSpecialCount;
@@ -3009,6 +3073,8 @@ var
           begin
             if Atoms[Position].Kind='J' then
             begin
+              if (Capture.BranchNumber<>0) and
+                 (SelectedBranches[Position][LastIterations[Position]]<>Capture.BranchNumber) then Exit('');
               AfterLast:=Boundaries[Position+1];
               First:=Offsets[LastIterations[Position]];
               Break;
@@ -3431,7 +3497,9 @@ var
               if (Depth=0) and (CaptureIndex<0) and Atom.Lazy and
                  (GroupWidth=2) and Atoms[GroupStart].Lazy and
                  (Atoms[GroupStart+1].Kind='E') and
-                 (Length(Captures)=GroupCaptures[Depth]+1) and
+                 (Length(Captures)>GroupCaptures[Depth]) and
+                 ((Length(Captures)=GroupCaptures[Depth]+1) or
+                  (Captures[GroupCaptures[Depth]].BranchNumber=1)) and
                  (Captures[High(Captures)].FirstAtom=GroupStart+1) and
                  (Captures[High(Captures)].AfterLastAtom=GroupStart+2) and
                  ((FixedBranchWidth(Atoms[GroupStart+1].Alternatives)=OptionalMinWidth) or
@@ -3442,9 +3510,12 @@ var
                 Atom.Maximum:=RepeatMax;
                 Atoms[GroupStart]:=Atom;
                 SetLength(Atoms,GroupStart+1);
-                Dec(Captures[High(Captures)].FirstAtom);
-                Dec(Captures[High(Captures)].AfterLastAtom);
-                Captures[High(Captures)].RepeatedAt:=GroupStart;
+                for MemberIndex:=GroupCaptures[Depth] to High(Captures) do
+                begin
+                  Dec(Captures[MemberIndex].FirstAtom);
+                  Dec(Captures[MemberIndex].AfterLastAtom);
+                  Captures[MemberIndex].RepeatedAt:=GroupStart;
+                end;
                 Continue;
               end;
               // A consuming iteration starts at a distinct position.
@@ -3653,6 +3724,8 @@ var
       end;
     end;
     if (Depth<>0) or (SpecialCount=0) then Exit;
+    for Capture in Captures do
+      if (Capture.BranchNumber<>0) and (Capture.RepeatedAt<0) then Exit;
     for AtomIndex:=0 to High(Atoms) do
       if Atoms[AtomIndex].Kind='G' then SearchAnchor:=True;
 
@@ -3664,6 +3737,7 @@ var
     begin
       SetLength(Choices,Length(Atoms));
       SetLength(FinalStarts,Length(Atoms));
+      SetLength(SelectedBranches,Length(Atoms));
       SetLength(Boundaries,Length(Atoms)+1);
       SetLength(LastIterations,Length(Atoms));
       SetLength(TakenOptions,Length(Atoms));
@@ -3710,7 +3784,8 @@ var
       begin
         SetLength(LiteralSuffix,LastPosition+1);
         for Index:=1 to LastPosition do LiteralSuffix[Index]:=Index;
-        if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches) then Exit;
+        SetLength(SelectedBranches[AtomIndex],LastPosition+1);
+        if not MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches,SelectedBranches[AtomIndex]) then Exit;
         // Remember the number of blocks and the final capture start.
         // Width alone cannot recover either for mixed-length branches.
         SetLength(FinalStarts[AtomIndex],LastPosition+1);
