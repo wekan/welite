@@ -1,5 +1,7 @@
 # ChangeLog
 
+- Select subtasks in setListSyncSource to import nested Asana tasks. Children without project membership inherit their parent’s section. Bulk imports process parents first and preserve manual parent links when Asana removes or changes its own link. Preview rejects cycles in Asana, and imports reject links that would create a local cycle. [Change](https://github.com/wekan/welite/commit/b33b548811f3d2e0db7c62de1946b6ca87225976). [Tests](https://github.com/wekan/weddy/commit/240b05d205657f4ad23d2448ddae621408ef439c).
+
 - Select asanaPeople in setListSyncSource to match an Asana task assignee by verified email to a single active board member. Hidden or ambiguous emails preserve assignments. Unassigning a task removes only members added by Asana sync. [Change](https://github.com/wekan/welite/commit/bc9c3ee59486dbe7a137977559be0825616526a9). [Tests](https://github.com/wekan/weddy/commit/b996354aeda7496674c82b617032943c39ebee4a).
 
 - List Sync supports manual Asana imports. Configure setListSyncSource with type asana, a token and a projectKey of projectId or projectId/sectionId. Preview paginated tasks and import titles, descriptions, open or closed status and selected startDate and dueDate fields. Partial date responses preserve card dates. [Change](https://github.com/wekan/welite/commit/a07098425e46e31329a5456d74f15fad0bf3150c). [Tests](https://github.com/wekan/weddy/commit/4d7d409ff4a75e505edd403c9ccc6623b133df70).
