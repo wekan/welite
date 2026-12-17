@@ -2247,7 +2247,7 @@ var
     end;
     TLiteralRun=record
       Matcher:TAtom;
-      Minimum,Maximum,BodyWidth,DelimiterPrefix:SizeInt;
+      Minimum,Maximum,BodyWidth,DelimiterPrefix,ChoiceSource:SizeInt;
       Lazy:Boolean;
       Branches:TLiteralBranches;
     end;
@@ -2293,7 +2293,8 @@ var
     LiteralSuffix,LiteralMatches:TPositions;
     BranchMatches:array of TPositions;
     RunWindows,RunCosts,AdvancingCosts,RunEndsByIndex,RunBoundaries:array of TPositions;
-    NextCosts,RunSequence:TPositions;
+    NextCosts,RunSequence,CandidateSteps,BestSequence:TPositions;
+    PreferCandidate:Boolean;
     TermIndex,RunId:SizeInt;
     RunHeads,RunTails:TPositions;
     RunSearch:Boolean;
@@ -3562,7 +3563,7 @@ var
       // Store capture boundaries as run indices. The final block
       // determines the scalar offsets for delimited variable runs.
       // A repeated branch may contain several alternatives of different
-      // widths. Distribute fixed runs in source order. Negative entries
+      // widths. Distribute scalar runs in source order. Negative entries
       // mark capture boundaries and consume no input.
       function ReadChoicePaths(out Paths:TLiteralBranches; Level:SizeInt; var Budget:SizeInt):Boolean;
       var Prefixes,Parts,Joined:TLiteralBranches;
@@ -3598,8 +3599,7 @@ var
             else
             begin
               if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or
-                 not (Atom.Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) or
-                 (Atom.Minimum<>Atom.Maximum) then Exit;
+                 not (Atom.Kind in ['L','[','.','N','p','P','h','H','v','V','d','D','s','S','w','W']) then Exit;
               if Atom.Maximum=0 then Continue;
               RunId:=Length(LiteralRuns);
               SetLength(LiteralRuns,RunId+1);
@@ -3608,7 +3608,9 @@ var
                 Matcher:=Atom;
                 Minimum:=Atom.Minimum;
                 Maximum:=Atom.Maximum;
+                Lazy:=Atom.Lazy;
                 BodyWidth:=1;
+                ChoiceSource:=RunId+1;
               end;
               SetLength(Parts,1,1);
               Parts[0][0]:=RunId;
@@ -3699,7 +3701,7 @@ var
           if Nesting>16 then Exit;
           while (At<=Length(Pattern)) and not (Pattern[At] in [')','|']) do
           begin
-            Term.Branches:=nil;
+            Term:=Default(TLiteralRun);
             // Repeated branch captures use fixed offsets. Suffix
             // captures can instead follow the selected run endpoints.
             if Copy(Pattern,At,3)='(?:' then
@@ -3797,7 +3799,7 @@ var
         if Nesting>16 then Exit(False);
         while At<=Length(Pattern) do
         begin
-          Term.Branches:=nil;
+          Term:=Default(TLiteralRun);
           if Copy(Pattern,At,3)='(?:' then
           begin
             Inc(At,3);
@@ -5098,15 +5100,18 @@ var
             while FollowingEnds[Finish]=0 do
             begin
               NextPosition:=0;
+              BestSequence:=nil;
               for BranchIndex:=0 to High(BranchMatches) do
               begin
                 if not RunSearch then NextPosition:=BranchMatches[BranchIndex][Finish]
                 else
                 begin
                   RunSequence:=Atom.Alternatives[BranchIndex];
+                  if (BestSequence<>nil) and (LiteralRuns[RunSequence[0]].ChoiceSource<>
+                     LiteralRuns[BestSequence[0]].ChoiceSource) then Break;
                   if AdvancingCosts[RunSequence[0]][Finish]>=Slots then Continue;
-                  SetLength(RunBoundaries[Finish],Length(RunSequence)+1);
-                  RunBoundaries[Finish][0]:=Finish;
+                  SetLength(CandidateSteps,Length(RunSequence)+1);
+                  CandidateSteps[0]:=Finish;
                   NextPosition:=Finish;
                   for TermIndex:=0 to High(RunSequence) do
                   begin
@@ -5130,16 +5135,40 @@ var
                       if LiteralRuns[RunId].Matcher.Lazy then Inc(LowFinish) else Dec(HighFinish);
                     end;
                     if LowFinish>HighFinish then Exit;
-                    RunBoundaries[Finish][TermIndex+1]:=NextPosition;
+                    CandidateSteps[TermIndex+1]:=NextPosition;
                   end;
                 end;
                 if (NextPosition<>0) and (Repeats[NextPosition]<Slots) then
                 begin
-                  SelectedBranches[AtomIndex][Finish]:=BranchIndex+1;
-                  Break;
+                  if not RunSearch then
+                  begin
+                    SelectedBranches[AtomIndex][Finish]:=BranchIndex+1;
+                    Break;
+                  end;
+                  // A shared prefix chooses its greedy or lazy width
+                  // before any later alternatives are considered.
+                  PreferCandidate:=BestSequence=nil;
+                  for TermIndex:=0 to Min(High(BestSequence),High(RunSequence)) do
+                  begin
+                    RunId:=RunSequence[TermIndex];
+                    if LiteralRuns[RunId].ChoiceSource<>LiteralRuns[BestSequence[TermIndex]].ChoiceSource then Break;
+                    if CandidateSteps[TermIndex+1]<>RunBoundaries[Finish][TermIndex+1] then
+                    begin
+                      PreferCandidate:=(CandidateSteps[TermIndex+1]<RunBoundaries[Finish][TermIndex+1])=LiteralRuns[RunId].Lazy;
+                      Break;
+                    end;
+                  end;
+                  if PreferCandidate then
+                  begin
+                    SelectedBranches[AtomIndex][Finish]:=BranchIndex+1;
+                    BestSequence:=RunSequence;
+                    RunBoundaries[Finish]:=Copy(CandidateSteps);
+                  end;
+                  if LiteralRuns[RunSequence[0]].ChoiceSource=0 then Break;
                 end;
                 NextPosition:=0;
               end;
+              if BestSequence<>nil then NextPosition:=RunBoundaries[Finish][Length(BestSequence)];
               if NextPosition=0 then Exit;
               FinalStarts[AtomIndex][Index]:=Finish;
               Finish:=NextPosition;

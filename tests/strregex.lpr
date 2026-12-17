@@ -1499,5 +1499,25 @@ begin
   ExpectReplacement(RepeatUTF8('ab',1199)+'xcdezzq!','^(?:(?:ab|x(?<outer>(?:(?<short>c)|(?<long>cde|ef))(?<inner>z{2}))q)??){1100,1200}?!$','','[$1/$2/$3/$4]','[cdezz//cde/zz]');
   ExpectReplacement(StringOfChar('a',2400)+'!','^(?:(?:b|(?<outer>(?:(?<one>a)|(?<two>aa))))??){1100,1200}?!$','','[$1/$2/$3]','[aa//aa]');
   ExpectReplacement('aa!','^(?:(?:b|(?<outer>(?:(?<one>a)|(?<two>aa))))??){1100,1200}?!$','','[$1/$2/$3]','[a/a/]');
+  ExpectReplacement('xaaaaaq!',
+    '^(?:(?:z|x(?<outer>(?:(?<left>a+)|(?<right>b{1,3}))(?<tail>[ab]+))q)??){1100,1200}?!$','','[$<outer>/$<left>/$<right>/$<tail>]','[aaaaa/aaaa//a]');
+  ExpectReplacement('xaaaaaq!',
+    '^(?:(?:z|x(?<outer>(?:(?<left>a+?)|(?<right>b{1,3}))(?<tail>[ab]+))q)??){1100,1200}?!$','','[$<outer>/$<left>/$<right>/$<tail>]','[aaaaa/a//aaaa]');
+  ExpectReplacement('xbbbbq!',
+    '^(?:(?:z|x(?<outer>(?:(?<left>a+)|(?<right>b{1,3}))(?<tail>[ab]+))q)??){1100,1200}?!$','','[$<outer>/$<left>/$<right>/$<tail>]','[bbbb//bbb/b]');
+  ExpectReplacement('xbbbbq!',
+    '^(?:(?:z|x(?<outer>(?:(?<left>a+)|(?<right>b{1,3}?))(?<tail>[ab]+))q)??){1100,1200}?!$','','[$<outer>/$<left>/$<right>/$<tail>]','[bbbb//b/bbb]');
+  ExpectReplacement('xaaaaaq!',
+    '^(?:(?:z|x(?<outer>(?<left>a+)(?:(?<right>aa)|(?<tail>a)))q)??){1100,1200}?!$','','[$<outer>/$<left>/$<right>/$<tail>]','[aaaaa/aaaa//a]');
+  ExpectReplacement('xaaaaaq!',
+    '^(?:(?:z|x(?<outer>(?<left>a+?)(?:(?<right>aa)|(?<tail>a)))q)??){1100,1200}?!$','','[$<outer>/$<left>/$<right>/$<tail>]','[aaaaa/aaa/aa/]');
+  ExpectReplacement('xaaaaaq?',
+    '^(?:(?:z|x(?<outer>(?:(?<left>a+)|(?<right>b{1,3}))(?<tail>[ab]+))q)??){1100,1200}?!$','','[$<outer>/$<left>/$<right>/$<tail>]','xaaaaaq?');
+  ExpectReplacement('xaaaq!xbbq!z!!',
+    '(?:(?:z|x(?<outer>(?:(?<left>a+)|(?<right>b{1,3}))(?<tail>[ab]+))q)??){1100,1200}?!','g','[$<outer>/$<left>/$<right>/$<tail>]','[aaa/aa//a][bb//b/b][///][///]');
+  ExpectReplacement(StringOfChar('z',1199)+'xaaaaaq!',
+    '^(?:(?:z|x(?<outer>(?:(?<left>a+)|(?<right>b{1,3}))(?<tail>[ab]+))q)??){1100,1200}?!$','','[$<outer>/$<left>/$<right>/$<tail>]','[aaaaa/aaaa//a]');
+  ExpectReplacement(StringOfChar('z',1199)+'xaaaaaq!',
+    '^(?:(?:z|x(?<outer>(?<left>a+)(?:(?<right>aa)|(?<tail>a)))q)??){1100,1200}?!$','','[$1/$2/$3/$4]','[aaaaa/aaaa//a]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
