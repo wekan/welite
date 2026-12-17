@@ -2880,6 +2880,24 @@ var
       end;
     end;
 
+    // Count only scalars that the repeated literals can consume.
+    function LiteralBudget(First,Limit:SizeInt):SizeInt;
+    var I,J:SizeInt;
+    begin
+      Result:=LastPosition-1;
+      if (Limit-First)*Result>MaxExpandedCells then Exit;
+      for J:=First to Limit-1 do
+        if (Atoms[J].OptionalWidth=0) and (Atoms[J].Kind<>'L') then Exit;
+      Result:=0;
+      for I:=1 to LastPosition-1 do
+        for J:=First to Limit-1 do
+          if (Atoms[J].OptionalWidth=0) and MatchesAtom(Atoms[J],I) then
+          begin
+            Inc(Result);
+            Break;
+          end;
+    end;
+
     function ReplacementText(StartAt,EndAt:SizeInt):string;
     var J,Number,Digits,TwoDigits,Closing:SizeInt; Name:string;
 
@@ -3351,7 +3369,12 @@ var
                 Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth);
               end;
               MatchingStarts:=(LastPosition-1) div OptionalMinWidth;
-              if OptionalSequence then RepeatMin:=Min(RepeatMin,MatchingStarts+1);
+              if OptionalSequence then
+              begin
+                if MatchingStarts>16 then
+                  MatchingStarts:=LiteralBudget(GroupStart,Length(Atoms)) div OptionalMinWidth;
+                RepeatMin:=Min(RepeatMin,MatchingStarts+1);
+              end;
               RepeatMax:=Min(RepeatMax,MatchingStarts+RepeatMin);
               OptionalMinWidth:=0;
             end
