@@ -6929,6 +6929,7 @@ end;
 function PublicRepositoryOrigin(const Provider:string):string;
 begin
   case Provider of
+    'mstodo': Result:='https://graph.microsoft.com';
     'googletasks': Result:='https://tasks.googleapis.com';
     'todoistapi': Result:='https://api.todoist.com';
     'asana': Result:='https://app.asana.com';
@@ -6952,6 +6953,19 @@ function TaskSourceId(const Provider,Id:string):Boolean;
 var I:Integer;
 begin
   if Provider='asana' then Exit(AsanaGid(Id));
+  if Provider='mstodo' then
+  begin
+    I:=Length(Id);
+    if (I>0) and (Id[I]='=') then Dec(I);
+    if (I>0) and (Id[I]='=') then Dec(I);
+    if (I<1) or (I>512) then Exit(False);
+    while I>0 do
+    begin
+      if not (Id[I] in ['0'..'9','a'..'z','A'..'Z','-','_']) then Exit(False);
+      Dec(I);
+    end;
+    Exit(True);
+  end;
   if Provider='googletasks' then
   begin
     Result:=(Length(Id)>0) and (Length(Id)<=128);
@@ -6991,7 +7005,7 @@ end;
 function ValidPublicProject(const Provider,Project:string):Boolean;
 var I:Integer;
 begin
-  if Provider='googletasks' then Exit((Project<>'all') and TaskSourceId(Provider,Project));
+  if MatchStr(Provider,['googletasks','mstodo']) then Exit((Project<>'all') and TaskSourceId(Provider,Project));
   if MatchStr(Provider,['asana','todoistapi']) then
   begin
     I:=Pos('/',Project);
@@ -7072,7 +7086,7 @@ begin
   if SyncSprint and (RequestedProvider<>'gitlab') then Exit(400);
   Provider:=IfThen(RequestedProvider='','github',RequestedProvider);
   Origin:=PublicRepositoryOrigin(Provider);
-  if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks']) then
+  if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) then
   begin
     if not FromMethod or (Milestone<>'') or (Releases='true') or ((People='true') and not MatchStr(Provider,['asana','todoistapi'])) or
        ArchiveCards or IssueDetails or SyncComments or SyncLabels or (Username<>'') then Exit(400);
@@ -7081,7 +7095,7 @@ begin
     if (Provider='todoistapi') and Assigned(Config) then SyncComments:=GithubFieldSelected(Config,'comments');
   end
   else if (Length(Project)>218) or ((Length(Project)>157) and not MatchStr(Provider,['forgejo','gitea'])) then Exit(400);
-  if MatchStr(Provider,['asana','ticktickapi','todoistapi','googletasks']) then Slash:=0
+  if MatchStr(Provider,['asana','ticktickapi','todoistapi','googletasks','mstodo']) then Slash:=0
   else if (Provider='gitlab') or (MatchStr(Provider,['forgejo','gitea']) and (Pos('@',Project)>0)) then Slash:=Pos('@',Project)
   else
   begin
@@ -7134,7 +7148,7 @@ begin
       end
       else if not Source.Get('publicRepository',False) then Exit(409);
     end;
-    if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks']) and (Token='') then Exit(400);
+    if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) and (Token='') then Exit(400);
     if Lifetime='' then
     begin
       if CreateGUID(Guid)<>0 then Exit(500);
@@ -7160,7 +7174,7 @@ begin
       if Milestone<>'' then Source.Add('filterId',Milestone);
       Source.Add('fields',TJSONArray.Create(['title']));
       if SyncDescription then Source.Arrays['fields'].Add('description');
-      if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks']) and Assigned(Config) then
+      if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) and Assigned(Config) then
       begin
         if SyncComments then Source.Arrays['fields'].Add('comments');
         if GithubFieldSelected(Config,'subtasks') then Source.Arrays['fields'].Add('subtasks');
@@ -7705,7 +7719,7 @@ begin
   begin
     if not TickTickId(Number) then Exit(400);
   end
-  else if MatchStr(Provider,['asana','todoistapi','googletasks']) then
+  else if MatchStr(Provider,['asana','todoistapi','googletasks','mstodo']) then
   begin
     if not TaskSourceId(Provider,Number) and not ((Provider='todoistapi') and
        (Pos('/',Project)=0) and (Number='todoist-project:'+Project)) then Exit(400);
@@ -7753,7 +7767,7 @@ begin
     if (ParentRef<>'') and (not MatchStr(Provider,['asana','todoistapi','googletasks']) or not GithubFieldSelected(Source,'subtasks') or
        (ParentRef=Number) or ((ParentRef<>'-') and not TaskSourceId(Provider,ParentRef))) then Exit(400);
     TaskChanged:=False;
-    if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks']) then
+    if MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) then
     begin
       if GithubFieldSelected(Source,'startDate') then TaskStart:=Form.Values['startDate'];
       if GithubFieldSelected(Source,'dueDate') then TaskDue:=Form.Values['dueDate'];
@@ -7865,7 +7879,7 @@ begin
   IssueUrl:=IfThen(Provider='gitlab',Origin+'/'+Project+'/-/issues/','https://github.com/'+Project+'/issues/');
   if MatchStr(Provider,['forgejo','gitea']) then IssueUrl:=Origin+'/'+Project+'/issues/';
   if (Provider='gitlab') and (Pos('/',Project)=0) then IssueUrl:=Origin+'/api/v4/projects/'+Project+'/issues/';
-  if SyncDescription and MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks']) then Description:=Body
+  if SyncDescription and MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo']) then Description:=Body
   else if SyncDescription then Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number)
   else Description:='';
   if not Db.Exec('BEGIN IMMEDIATE;') then Exit(409);
@@ -18747,7 +18761,27 @@ begin
     if Token='' then Exit;
   finally Credential.Free; end;
   Header:='Authorization: token '+Token;
-  if Kind='googletasks' then
+  if Kind='mstodo' then
+  begin
+    if (Filter<>'') or (Length(Issue)>4096) then Exit;
+    Header:='Authorization: Bearer '+Token;
+    Url:=Origin+'/v1.0/me/todo/lists/'+StringReplace(Project,'=','%3D',[rfReplaceAll]);
+    case Page of
+      1: if Issue<>'' then Exit;
+      2: begin
+           Url:=Url+'/tasks';
+           if Issue<>'' then
+           begin
+             I:=Pos(':',Issue);
+             Cursor:=Copy(Issue,1,I-1);
+             if not MatchStr(Cursor,['skip','skiptoken']) or (I=Length(Issue)) then Exit;
+             Url:=Url+'?$'+Cursor+'='+HTTPEncode(Copy(Issue,I+1,MaxInt));
+           end;
+         end;
+      else Exit;
+    end;
+  end
+  else if Kind='googletasks' then
   begin
     if (Filter<>'') or (Length(Issue)>4096) then Exit;
     Header:='Authorization: Bearer '+Token;
@@ -18868,7 +18902,7 @@ begin
     Url:=Url+'/issues?per_page=100';
   end
   else Url:=Origin+'/api/v1/repos/'+Project+'/issues?state=all&type=issues&limit=100';
-  if not MatchStr(Kind,['asana','todoistapi','googletasks']) and (Issue<>'') then
+  if not MatchStr(Kind,['asana','todoistapi','googletasks','mstodo']) and (Issue<>'') then
   begin
     if not Src.Get('syncComments',False) or (Length(Issue)>16) or (Issue[1]='0') then Exit;
     for I:=1 to Length(Issue) do if not (Issue[I] in ['0'..'9']) then Exit;
@@ -18877,15 +18911,15 @@ begin
       '/issues/'+Issue+'/notes?sort=asc&per_page=100'
     else Url:=Origin+'/api/v1/repos/'+Project+'/issues/'+Issue+'/comments?limit=100';
   end;
-  if not MatchStr(Kind,['asana','ticktickapi','todoistapi','googletasks']) then Url:=Url+'&page='+IntToStr(Page);
+  if not MatchStr(Kind,['asana','ticktickapi','todoistapi','googletasks','mstodo']) then Url:=Url+'&page='+IntToStr(Page);
   if not RepositoryGet(Url,Header,Body) then Exit;
   if not BoardCanAdmin(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) or
     not BoardCanWrite(Db,UserId,BoardId) or (SharedDocument(Db,'lists',ListId)<>Original) then Exit;
   try Rows:=GetJSON(Body); except Exit; end;
   try
-    if MatchStr(Kind,['asana','todoistapi','googletasks']) then
+    if MatchStr(Kind,['asana','todoistapi','googletasks','mstodo']) then
     begin
-      if not (Rows is TJSONObject) or ((Kind='googletasks') and (Page=1) and (TJSONObject(Rows).Get('id','')<>Project)) or
+      if not (Rows is TJSONObject) or (MatchStr(Kind,['googletasks','mstodo']) and (Page=1) and (TJSONObject(Rows).Get('id','')<>Project)) or
         ((Kind='asana') and (Rows.FindPath('data')=nil)) or
         (SharedDocument(Db,'listSyncCredentials',Revision)<>Raw) then Exit;
       Answer:='{"result":'+Rows.AsJSON+'}';
@@ -18959,14 +18993,14 @@ begin
             case Item.Items[J].AsString of
               'title': HasTitle:=True;
               'description': HasDescription:=True;
-              'startDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi']) then Exit;
-              'dueDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi','googletasks']) then Exit;
+              'startDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi','mstodo']) then Exit;
+              'dueDate': if not MatchStr(Config.Get('type',''),['ticktickapi','asana','todoistapi','googletasks','mstodo']) then Exit;
               'dueComplete': if Config.Get('type','')<>'ticktickapi' then Exit;
               'subtasks': if not MatchStr(Config.Get('type',''),['asana','todoistapi','googletasks']) then Exit;
               'asanaPeople': if Config.Get('type','')='asana' then People:=True else Exit;
               'comments': if Config.Get('type','')<>'todoistapi' then Exit;
               'todoistPeople': if Config.Get('type','')='todoistapi' then People:=True else Exit;
-              'repositoryPeople': if MatchStr(Config.Get('type',''),['asana','todoistapi','googletasks']) then Exit else People:=True;
+              'repositoryPeople': if MatchStr(Config.Get('type',''),['asana','todoistapi','googletasks','mstodo']) then Exit else People:=True;
               'estimate': Estimate:=True;
               'sprint': Sprint:=True;
               'releases': Releases:=True;
