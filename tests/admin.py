@@ -57,6 +57,7 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
             db.execute('CREATE TABLE entropy(id INTEGER PRIMARY KEY,value BLOB CHECK(length(value)=32))')
             db.executemany('INSERT INTO entropy(value) VALUES(?)',[(secrets.token_bytes(32),) for _ in range(2048)])
         env['WELITE_ENTROPY_FILE']=str(stock)
+    env.update(WELITE_RESET_MAIL='1', ROOT_URL='http://localhost')
     bootstrap_env = dict(env, WELITE_ADMIN_PASSWORD='global-test-password')
     bootstrap = subprocess.run([str(build/'wlhttp'),'initadmin','global-admin'],cwd=tmp,env=bootstrap_env,capture_output=True)
     assert bootstrap.returncode == 0, bootstrap.stderr
@@ -185,6 +186,17 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                     assert status == 200 and f'id="accounts-allow{field}"'.encode() in body
                     assert (f'name="allow{field}" type="checkbox" checked'.encode() in body) == enabled
                 print('PASS: only a site admin can switch member changes for', pane)
+
+            for disabled in (True, False):
+                args = [{'_id': 'local'}, {'$set': {'disableForgotPassword': disabled}}]
+                for actor, expected in ((member, 403), (admin, 200)):
+                    assert request('POST', '/_methods/%2Fsettings%2Fupdate', json.dumps(args).encode(),
+                                   extra_headers={'Cookie':'meteor_login_token='+actor})[0] == expected
+                assert request('GET', '/forgot-password')[0] == (404 if disabled else 200)
+                assert (b'/forgot-password' in request('GET', '/sign-in')[2]) == (not disabled)
+            assert request('POST','/forgot-password',dict(email='member@example.invalid'),
+                           extra_headers={'Origin':'https://other.invalid'})[0] == 403
+            print('PASS: standalone password recovery policy and cross-origin refusal')
 
             def registration(session, closed):
                 args = [{'_id': 'local'}, {'$set': {'disableRegistration': closed}}]

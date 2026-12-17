@@ -147,7 +147,7 @@ implementation
 
 uses URIParser, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
-  wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
+  wlview, wlselscp, wlreset, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
 
 const
@@ -1784,7 +1784,7 @@ begin
       '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form>';
 end;
 
-function LoginSettingsContent(Db:TWLDb; Words:TWLTranslator):string;
+function LoginSettingsContent(Request:TRequest;Db:TWLDb; Words:TWLTranslator):string;
 var SettingId:string;
 begin
   SettingId:=SharedSettingText(Db,'_id');
@@ -1792,10 +1792,10 @@ begin
   Result:='<main class="setting-content"><a href="/admin/settings/appearance">'+E(Words.Text('settings','Settings'))+
     '</a><h1>'+E(Words.Text('login','Login'))+'</h1>'+
     '<h2>'+E(Words.Text('login-allow','Login: Allow'))+'</h2>';
-  if IsShared(Db) then
+  if IsShared(Db) or (RecoveryRoot(Db,Request)<>'') then
     Result:=Result+
     '<form class="js-admin-forgot" data-setting="'+HtmlAttr(SettingId)+'" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
-    '<label><input name="forgot" type="checkbox"'+IfThen(SharedSettingOn(Db,'disableForgotPassword'),'',' checked')+'>'+
+    '<label><input name="forgot" type="checkbox"'+IfThen(LoginDisabledFlag(Db,'disableForgotPassword'),'',' checked')+'>'+
     E(Words.Text('forgot-password','Forgot password'))+'</label>'+
     '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+'</button><p role="status"></p></form>';
   Result:=Result+
@@ -2007,10 +2007,10 @@ begin
       end;
     end;
     if not IsShared(Db) and (Selector.Get('_id','')='local') and (Fields.Count=1) and
-      (Fields.Find('disableRegistration',jtBoolean)<>nil) then
+      ((Fields.Find('disableRegistration',jtBoolean)<>nil) or (Fields.Find('disableForgotPassword',jtBoolean)<>nil)) then
     begin
       if not Db.Exec('CREATE TABLE IF NOT EXISTS _wl_account_settings(id TEXT PRIMARY KEY,booleanValue INTEGER NOT NULL); '+
-        'INSERT OR REPLACE INTO _wl_account_settings VALUES(''disableRegistration'','+IntToStr(Ord(Fields.Booleans['disableRegistration']))+');') then
+        'INSERT OR REPLACE INTO _wl_account_settings VALUES('+QuotedStr(Fields.Names[0])+','+IntToStr(Ord(Fields.Items[0].AsBoolean))+');') then
         begin Error:='Could not save'; Exit(500); end;
     end
     else if not SaveSettingsFields(Db, Selector.Get('_id', ''), Fields) then begin Error := 'Could not save'; Exit(500); end;
@@ -2415,7 +2415,7 @@ begin
       SharedSettingOn(Db,'alwaysShowCodeAsText'));
 end;
 
-function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const ProductName:string = 'WeKan'; const LegalNotice:string = ''): string;
+function SignInContent(Recovery:Boolean; Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const ProductName:string = 'WeKan'; const LegalNotice:string = ''): string;
 begin
   Result := '<div class="auth-layout"><div class="auth-dialog at-form">' +
     LinkLogo(IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="'+HtmlAttr(ProductName)+'">', ''), LogoLink) +
@@ -2435,6 +2435,7 @@ begin
     '">&#128065;</button></div>' +
     '<button id="at-btn" class="at-btn submit primary" type="submit">' + E(Words.Text('log-in', 'Log In')) + '</button>' +
     '</form>' +
+    IfThen(Recovery,'<a class="js-forgot-password" href="/forgot-password">'+E(Words.Text('forgot-password','Forgot password'))+'</a>','')+
     AuthLegalNotice(Words, LegalNotice) +
     '<p class="at-signup-link"><a class="js-sign-up" href="/sign-up">' + E(Words.Text('register', 'Register')) + '</a></p>' +
     '</div></div>';
@@ -27625,7 +27626,7 @@ begin
     if Path = '/sign-in' then
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-        SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'),
+        SignInContent(RecoveryEnabled(T.Db,Request),Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'),
           SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'),SiteProductName(T.Db), SharedSettingText(T.Db,'legalNotice')), '', SignInBackground(T.Db)));
       Exit;
     end;
@@ -27750,7 +27751,7 @@ begin
           '<div class="big-message quiet"><h1>' + E(Title) + '</h1></div>'));
       end
       else if Path='/admin/settings/login' then
-        Send(200,Page(Request,Language,Words,S,Words.Text('login','Login'),'',LoginSettingsContent(T.Db,Words)))
+        Send(200,Page(Request,Language,Words,S,Words.Text('login','Login'),'',LoginSettingsContent(Request,T.Db,Words)))
       else if Path='/admin/settings/email' then
         Send(200,Page(Request,Language,Words,S,Words.Text('email','Email'),'',EmailSettingsContent(T.Db,Words)))
       else Send(200,Page(Request,Language,Words,S,Words.Text('features','Features'),'',
@@ -27997,14 +27998,16 @@ begin
 end;
 
 procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Username: string);
-var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml, LogoLink, Background, ProductName, LegalNotice: string;
+var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml, LogoLink, Background, ProductName, LegalNotice: string; Recovery:Boolean;
 begin
   Language := ViewerLanguage(nil, Default(TWLSession), Request);
+  Recovery:=False;
   Logo := '';
   LoginTextHtml := '';
   ProductName := 'WeKan';
   if ResolveTenant(Request, T) and TenantOpen(T) then
   begin
+    Recovery:=RecoveryEnabled(T.Db,Request);
     Logo := SiteLogo(T.Db, 'customLoginLogoImageUrl');
     LoginTextHtml := SignInText(T.Db);
     LogoLink := SharedSettingText(T.Db,'customLoginLogoLinkUrl');
@@ -28015,7 +28018,7 @@ begin
   Words := TWLTranslator.Create(Language);
   try
     SendPage(Response, 403, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink, ProductName, LegalNotice), '', Background));
+      SignInContent(Recovery,Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink, ProductName, LegalNotice), '', Background));
   finally
     Words.Free;
   end;

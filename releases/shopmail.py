@@ -1,4 +1,4 @@
-"""Run periodically for each standalone WeLite tenant with WELITE_SHOP_MAIL=1."""
+"""Run periodically for each standalone WeLite tenant using Shop or recovery mail."""
 import os
 import re
 import secrets
@@ -46,8 +46,9 @@ def deliver(server, sender, job):
         client.close()
 
 
-def drain(db, server, sender):
-    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='_wl_shop_mail'").fetchone():
+def drain(db, server, sender, table):
+    assert table in ("_wl_shop_mail", "_wl_reset_mail")
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
         return 0
     failed = 0
     for _ in range(50):
@@ -55,25 +56,27 @@ def drain(db, server, sender):
         with db:
             db.execute("BEGIN IMMEDIATE")
             now = int(time.time())
-            job = db.execute("SELECT id,recipient,subject,body,attempts FROM _wl_shop_mail "
+            if table == "_wl_reset_mail":
+                db.execute("DELETE FROM _wl_reset_mail WHERE expires<=? OR id NOT IN (SELECT userId FROM _wl_resets)", (now,))
+            job = db.execute(f"SELECT id,recipient,subject,body,attempts FROM {table} "
                              "WHERE due<=? ORDER BY due,rowid LIMIT 1", (now,)).fetchone()
             if not job:
                 break
-            db.execute("UPDATE _wl_shop_mail SET lease=?,due=? WHERE id=?", (token, now+600, job[0]))
+            db.execute(f"UPDATE {table} SET lease=?,due=? WHERE id=?", (token, now+600, job[0]))
         # Release the SQLite write lock before contacting the relay.
         try:
-            deliver(server, sender, job)
+            deliver(server, sender, (token, *job[1:]) if table == "_wl_reset_mail" else job)
         except (OSError, ValueError, smtplib.SMTPException) as error:
             failed = 1
             attempts = job[4]+1
             due = int(time.time()) + 60 * 2**(attempts-1) if attempts < 8 else None
-            print("Shop delivery failed", job[0], type(error).__name__, file=sys.stderr)
+            print("Mail delivery failed", table, type(error).__name__, file=sys.stderr)
             with db:
-                db.execute("UPDATE _wl_shop_mail SET attempts=?,due=?,lease=NULL WHERE id=? AND lease=?",
+                db.execute(f"UPDATE {table} SET attempts=?,due=?,lease=NULL WHERE id=? AND lease=?",
                            (attempts, due, job[0], token))
         else:
             with db:
-                db.execute("DELETE FROM _wl_shop_mail WHERE id=? AND lease=?", (job[0], token))
+                db.execute(f"DELETE FROM {table} WHERE id=? AND lease=?", (job[0], token))
     return failed
 
 
@@ -84,6 +87,6 @@ if __name__ == "__main__":
     sender = mailbox(os.environ["MAIL_FROM"])
     db = sqlite3.connect(Path(sys.argv[1]).resolve().as_uri()+"?mode=rw", uri=True)
     try:
-        sys.exit(drain(db, server, sender))
+        sys.exit(max(drain(db, server, sender, table) for table in ("_wl_reset_mail", "_wl_shop_mail")))
     finally:
         db.close()

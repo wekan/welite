@@ -2,6 +2,7 @@ unit wlshared;
 {$mode objfpc}{$H+}
 interface
 uses SysUtils,DateUtils,Math,wllife,fpjson,wldb,wlautsrc,wlresume,wlcrypt,wlsjson,wlpolicy,wlpair;
+function LoginDisabledFlag(Db:TWLDb;const Key:string):Boolean;
 function RegistrationDisabled(Db:TWLDb):Boolean;
 function AccountPolicyCondition(Db:TWLDb):string;
 function ResolvedFactorPolicy(Db:TWLDb;const Method,Services:string;IsAdmin:Boolean;
@@ -65,18 +66,21 @@ begin
   Result:=ExactObject(PlainDocument(Rows[0][1]));
 end;
 function RegistrationDisabled(Db:TWLDb):Boolean;
+begin Result:=LoginDisabledFlag(Db,'disableRegistration');end;
+
+function LoginDisabledFlag(Db:TWLDb;const Key:string):Boolean;
 var Doc:TJSONObject; Snapshot:string; Rows:TWLRows;
 begin
   if SharedStore(Db) then
   begin
     Doc:=ReadSettings(Db,Snapshot);
-    try Result:=Doc.Get('disableRegistration',False); finally Doc.Free; end;
+    try Result:=Doc.Get(Key,False); finally Doc.Free; end;
     Exit;
   end;
   Rows:=Db.Query('SELECT count(*) FROM sqlite_master WHERE name=''_wl_account_settings''');
   if Length(Rows)<>1 then Exit(True);
   if Rows[0][0]='0' then Exit(False);
-  Rows:=Db.Query('SELECT count(*) FROM _wl_account_settings WHERE id=''disableRegistration'' AND booleanValue=1');
+  Rows:=Db.Query('SELECT count(*) FROM _wl_account_settings WHERE id='+QuotedStr(Key)+' AND booleanValue=1');
   Result:=(Length(Rows)<>1) or (Rows[0][0]<>'0');
 end;
 

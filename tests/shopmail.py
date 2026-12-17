@@ -47,6 +47,55 @@ def request(path, fields=None):
     return res.status, body
 
 
+def recovery(db, relay, drain):
+    for ui in ("html4", "html5"):
+        assert '/forgot-password' in request('/sign-in?ui='+ui)[1]
+    db.execute("INSERT INTO users(id,username,createdAt,modifiedAt,services_json) VALUES('recover','alice','now','now',?)",
+               (json.dumps(dict(password='old', other='keep')),))
+    db.execute("INSERT INTO user_emails VALUES('recover','Alice@example.org',0)")
+    db.execute("INSERT INTO login_tokens VALUES('old','recover','now',NULL)")
+    db.commit()
+    unknown = request('/forgot-password', dict(email='unknown@example.org'))
+    known = request('/forgot-password', dict(email='alice@example.org'))
+    assert known == unknown and known[0] == 200 and 'js-email-sent' in known[1], known
+    assert drain() == 0 and len(relay.messages) == 2, relay.messages
+    msg = relay.messages[-1]
+    assert msg['To'] == 'Alice@example.org'
+    url = re.search(r'http://localhost(/reset-password[?]token=([a-fA-F0-9]{64}))', msg.get_content())
+    assert url, msg.get_content()
+    token = url[2]
+    assert token in request(url[1])[1]
+    assert request('/forgot-password', dict(email='alice@example.org')) == known
+    assert drain() == 0 and len(relay.messages) == 2
+    db.execute("CREATE TABLE _wl_account_settings(id TEXT PRIMARY KEY,booleanValue INTEGER NOT NULL)")
+    db.execute("INSERT INTO _wl_account_settings VALUES('disableForgotPassword',1)")
+    db.commit()
+    assert request('/forgot-password')[0] == request('/forgot-password', dict(email='alice@example.org'))[0] == 404
+    assert '/forgot-password' not in request('/sign-in?ui=html5')[1]
+    fields = dict(token=token, password='new-password', password2='new-password')
+    def reset(**changes):
+        return request('/reset-password', dict(fields, **changes))[0]
+    assert reset(token='0'*64) == reset(password2='wrong') == reset(password='x', password2='x') == 400
+    for sql, restore in [
+        ("UPDATE _wl_resets SET issued=issued-259200", "UPDATE _wl_resets SET issued=issued+259200"),
+        ("UPDATE users SET loginDisabled=1", "UPDATE users SET loginDisabled=0"),
+        ("UPDATE user_emails SET address='other@example.org' WHERE userId='recover'",
+         "UPDATE user_emails SET address='Alice@example.org' WHERE userId='recover'"),
+    ]:
+        db.execute(sql)
+        db.commit()
+        assert reset() == 400
+        db.execute(restore)
+        db.commit()
+    results = reset(), reset()
+    assert results == (303, 400), results
+    assert not db.execute("SELECT * FROM login_tokens WHERE userId='recover'").fetchall()
+    assert db.execute("SELECT verified FROM user_emails WHERE userId='recover'").fetchone() == (1,)
+    assert json.loads(db.execute("SELECT services_json FROM users WHERE id='recover'").fetchone()[0])['other'] == 'keep'
+    assert request('/users/login', dict(username='alice', password='new-password'))[0] == 200
+    print('PASS: standalone SMTP recovery, expiry, account checks, session revocation and single use')
+
+
 def checkout(db, path):
     config = dict(updatedBy="seller", enabled=True, guestCheckout=True, confirmationEmail=True, priceFieldId="price",
                   ordersBoardId="private", ordersListId="orders", currency="EUR")
@@ -115,6 +164,7 @@ def checkout(db, path):
             assert msg["To"] == "buyer@example.org" and "Café" in msg["Subject"], msg["Subject"]
             assert "Buyer’s tea" in msg.get_content() and "24.00 EUR" in msg.get_content(), msg.get_content()
             assert not db.execute("SELECT * FROM _wl_shop_mail").fetchall()
+            recovery(db, relay, drain)
         finally:
             relay.shutdown()
 
@@ -124,7 +174,7 @@ with tempfile.TemporaryDirectory() as data:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     env = dict(os.environ, WELITE_SHARED="0", WELITE_DATA=data, WELITE_PORT=str(port),
-               WELITE_SHOP_MAIL="1", WELITE_ADMIN_PASSWORD="test-password")
+               WELITE_RESET_MAIL="1", ROOT_URL="http://localhost", WELITE_SHOP_MAIL="1", WELITE_ADMIN_PASSWORD="test-password")
     server = subprocess.Popen([sys.argv[1]], env=env)
     try:
         for attempt in range(300):

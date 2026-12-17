@@ -45,7 +45,21 @@ so it can load the SQL, assets, and catalogs. Plain HTTP is the default.
 The [cross-build record](docs/cross.md) gives target-specific compiler and
 SQLite requirements.
 
-### Standalone Shop confirmations
+### Standalone password recovery and Shop confirmations
+
+For password recovery, start standalone WeLite with `WELITE_RESET_MAIL=1`
+and `ROOT_URL=https://boards.example.org` using the public origin of the
+tenant. The proxy must preserve the matching Host and Origin headers.
+For local tests only, `http://localhost` and `http://127.0.0.1` also work.
+Schedule the mail worker below even if Shop confirmations are off.
+
+Both sign-in views link to Forgot password. Administrators can turn off new
+requests under Settings → Login while existing links remain usable. A link
+expires after three days, a newer request replaces it after a one-minute
+cooldown, and changing the password revokes sessions. Treat the tenant
+database and its backups as sensitive. The separate `_wl_reset_mail` queue
+contains the link until delivery, replacement or expiration cleanup. Omit
+query strings from access logs for `/reset-password`.
 
 For standalone SQLite, start WeLite with `WELITE_SHOP_MAIL=1` to queue
 confirmations for orders whose shop has confirmation email enabled. Leave
@@ -64,7 +78,7 @@ Use `smtps://host:465` for implicit TLS or `smtp://host:587` for STARTTLS.
 Only unauthenticated loopback SMTP permits plaintext. For authentication
 include URL-encoded credentials before the host as `user:password@`.
 
-The worker processes up to 50 due messages per run. It removes accepted
+The worker processes up to 50 due messages per queue per run. It removes accepted
 messages and retries failures after 1, 2, 4, 8, 16, 32 and 64 minutes. After
 eight failures inspect rows with `due IS NULL` in `_wl_shop_mail`. After
 correcting the cause, set `attempts=0,due=0` for the affected IDs. Protect

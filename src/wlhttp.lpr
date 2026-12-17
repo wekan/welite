@@ -32,7 +32,7 @@ uses
   {$IFDEF UNIX} cthreads, BaseUnix, {$ENDIF}
   {$IFDEF AMIGA} Sockets, {$ENDIF}
   SysUtils, Classes, DateUtils, fpjson, wlattemp, wlenroll, wlpolicy, wlshared, wlmaint, wlstop, wli18n, wllocale, fphttpapp, httpdefs, httproute,
-  wltenant, wlauth, wldb, wlhtml, wlbrowse, wldesign, wlmove, wlstatic, wlapi, wlpasswd, wladmin, wlaccess, wlboard,wlselect,wlentrop, wlwkweb, wlroutes, wlview, wlh5, wlrules, wlprob
+  wltenant, wlreset, wlauth, wldb, wlhtml, wlbrowse, wldesign, wlmove, wlstatic, wlapi, wlpasswd, wladmin, wlaccess, wlboard,wlselect,wlentrop, wlwkweb, wlroutes, wlview, wlh5, wlrules, wlprob
   {$IFDEF DARWIN}, wlpdfidx {$ENDIF}
   {$IFDEF WLEMBED}, wlassets {$ENDIF};   // wlassets registers the embedded-asset lookup
 
@@ -76,8 +76,18 @@ begin
   end;
 end;
 
+function RequireTenant(aRequest:TRequest;aResponse:TResponse;out T:TWLTenant):Boolean;forward;
+
 procedure TWLCleanRouter.RouteRequest(Request:TRequest;Response:TResponse);
+var T:TWLTenant;
 begin
+  if (Request.PathInfo='/forgot-password') or (Request.PathInfo='/reset-password') then
+  begin
+    try
+      if RequireTenant(Request,Response,T) then RecoveryPage(T.Db,Request,Response);
+    finally CleanupUploads(Request);end;
+    Exit;
+  end;
   // The HTML5 view's own form posts (POST /b/:id/cards), before the WeKan
   // route below would read /b/:id/cards as a board (wlh5).
   if ServeHtml5Action(Request,Response) then begin CleanupUploads(Request);Exit;end;
@@ -161,7 +171,7 @@ begin
 end;
 
 function AuthNavigation(Request:TRequest;const Path,Caption:string):string;forward;
-function SignInForm(Request:TRequest;Response:TResponse;const Message:string=''):string;forward;
+function SignInForm(Db:TWLDb;Request:TRequest;Response:TResponse;const Message:string=''):string;forward;
 
 // GET / — board list for the resolved tenant (HTML 3.2 baseline; enhance later).
 procedure ShowHome(aRequest:TRequest; aResponse:TResponse; const Session:TWLSession);
@@ -179,7 +189,7 @@ begin
   // person to register becomes the Global Admin; everyone after is a Normal user.
   if NoUsersYet(T) then
   begin
-    SendHtml(aResponse,SignInForm(aRequest,aResponse));
+    SendHtml(aResponse,SignInForm(T.Db,aRequest,aResponse));
     Exit;
   end;
 
@@ -259,7 +269,7 @@ begin
   Result:=Result+'</select></label> <input type="submit" value="'+HtmlAttr(Words.Text('apply','Apply'))+'"></form>';
 end;
 
-function SignInForm(Request:TRequest;Response:TResponse;const Message:string):string;
+function SignInForm(Db:TWLDb;Request:TRequest;Response:TResponse;const Message:string):string;
 var Language:TWLLanguage;Words:TWLTranslator;Title,Dir,Tag,Notice:string;
 begin
   Language:=ResolveLanguage(RequestLanguageTag(Request),'',Request.AcceptLanguage);
@@ -270,6 +280,7 @@ begin
     Response.SetCustomHeader('Content-Language',StringReplace(Tag,'_','-',[rfReplaceAll]));
     Response.SetCustomHeader('Vary','Accept-Language');
     Notice:='';if Message<>'' then Notice:='<p>'+HtmlEncode(Words.Text('invalid-credentials',Message))+'</p>';
+    if RecoveryEnabled(Db,Request) then Notice:=Notice+AuthNavigation(Request,'/forgot-password',Words.Text('forgot-password','Forgot password'));
     Result:=PageDir(Title,LanguagePicker(Language,Words)+'<h1>'+HtmlEncode(Title)+'</h1>'+LineEnding+
       Notice+LineEnding+
       '<form method="POST" action="/sign-in">'+AuthLanguageField(Request)+LineEnding+
@@ -343,12 +354,12 @@ begin
       ShowHome(aRequest,aResponse,S);Exit;
     finally Proof.Free;end;
     if RequestView(aRequest)=wvHtml5 then begin Html5SignInFailed(aRequest,aResponse,Username);Exit;end;
-    SendHtml(aResponse,SignInForm(aRequest,aResponse,'Invalid login.'));
+    SendHtml(aResponse,SignInForm(T.Db,aRequest,aResponse,'Invalid login.'));
     Exit;
   end;
 
   // GET — translated form with the selected language in the POST body.
-  SendHtml(aResponse,SignInForm(aRequest,aResponse));
+  SendHtml(aResponse,SignInForm(T.Db,aRequest,aResponse));
 end;
 
 // Enrollment secrets and bearer tokens only travel in POST bodies/responses.
