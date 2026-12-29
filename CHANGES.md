@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The [VB.NET comparison](https://github.com/wekan/welite/commit/4f652ecb1a507a8f79447ef33d14964fcde9f8e0) includes WeNe’s native Amiga policy. The WeNe emulator test checks all 67,584 decisions against the Python reference on 68000, 68020 and 68040.
+
 - The [Security Core comparison](comparisons/security-core/README.md) now checks the JavaScript policy used in Meteor 3 against FreePascal, SPARK Ada and the Python reference for all 67,584 input combinations. [Change](https://github.com/wekan/welite/commit/41e7b227df83abd0ccce09374db4d5fc90eba7af).
 
 - WeKan Security Core checks board access and rechecks list permissions when moving cards or deleting lists. The [comparison](comparisons/security-core/README.md) tests FreePascal and SPARK Ada against a Python reference. The [Hall of Fame catalog](security/hof.json) tracks named policy tests and remaining reviews. [Change](https://github.com/wekan/welite/commit/52ef252649796f0d959a552ddbe42a7b8eaaea02).
