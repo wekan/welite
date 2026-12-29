@@ -1911,15 +1911,28 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert client.find('cards',card['_id'])[0]['labelIds']==[]
                 locked_list='label-locked-parent'
                 locked_card='label-locked-card'
+                open_card='bulk-unlocked-card'
                 locked_lane='label-locked-lane'
                 client.command({'insert':'swimlanes','documents':[dict(_id=locked_lane,boardId='b',title='Original',archived=False)]})
                 client.command({'insert':'lists','documents':[dict(_id=locked_list,boardId='b',title='Locked',
                     roleExceptions={'normal':{'write':False}})]})
                 client.command({'insert':'cards','documents':[dict(_id=locked_card,boardId='b',listId=locked_list,swimlaneId=locked_lane,
-                    title='Locked card',archived=False)]})
+                    title='Locked card',archived=False),
+                    dict(_id=open_card,boardId='b',listId='l',swimlaneId='s',title='Open card',archived=False)]})
                 previous_members=client.find('boards','b')[0]['members']
                 set_card_membership([dict(m,isAdmin=False) if m['userId']=='u' else m for m in previous_members])
                 try:
+                    def edit_entry(identity, parent):
+                        path='/api/boards/b/lists/'+parent+'/cards/'+identity
+                        status,_,body=request('GET',path,token=token)
+                        assert status==200,(status,body)
+                        return dict(cardId=identity,revision=json.loads(body)['revision'],fields=dict(title='Updated'))
+                    edits=[edit_entry(locked_card,locked_list),edit_entry(open_card,'l')]
+                    status,_,reply=request('PUT','/api/boards/b/cards/bulk',dict(cards=edits),token)
+                    assert status==200 and [r['status'] for r in json.loads(reply)['results']]==[403,200],reply
+                    assert client.find('cards',locked_card)[0]['title']=='Locked card'
+                    assert client.find('cards',open_card)[0]['title']=='Updated'
+                    print('PASS: bulk edits preserve per-card success and locked source refusal')
                     selection=dict(cardIds=[card['_id'],locked_card],addLabelIds=[label_id])
                     assert request('POST','/api/boards/b/lists/'+locked_list+'/move',
                                    dict(toSwimlaneId='s'),token)[0]==403
@@ -1931,7 +1944,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         assert not client.find('cards',identity)[0].get('labelIds')
                 finally:
                     set_card_membership(previous_members)
-                    for collection, identity in [('cards',locked_card),('lists',locked_list),('swimlanes',locked_lane)]:
+                    for collection, identity in [('cards',open_card),('cards',locked_card),('lists',locked_list),('swimlanes',locked_lane)]:
                         client.command({'delete':collection,'deletes':[dict(q={'_id':identity},limit=1)]})
                 print('PASS: a locked second list refuses the entire bulk label change')
                 print('PASS: shared bulk labels preserve request order, report missing cards and clear the last label')

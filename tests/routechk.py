@@ -173,6 +173,10 @@ class RouteTests(unittest.TestCase):
         self.assertIn('CheckSelectedLists(Db,UserId,TargetBoard,', move)
         self.assertIn("BEGIN IMMEDIATE; ' + SourceChecks + TargetChecks + BeforeMove", move)
         api = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
+        edit = api.split('procedure ApiBulkCardEdit(', 1)[1].split('\nend;', 1)[0]
+        self.assertIn('CardChange(T.Db,UserId,BoardId,Rows[0][0],Id,wlsec.EditCard,False,Permission)', edit)
+        self.assertIn("SELECT CASE WHEN '+Permission+' AND '+Guard+", edit)
+        self.assertIn('MoveReason,Error,Sql)', edit)
         bulk = api.split('procedure BulkCardSelectionForUser(', 1)[1].split('\nend;', 1)[0]
         self.assertIn('CheckSelectedLists(', bulk)
         self.assertEqual(bulk.count('Bindings+VerifyLists+'), 2)

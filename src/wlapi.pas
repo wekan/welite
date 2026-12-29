@@ -26188,7 +26188,7 @@ var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
 
   function EditOne(Item:TJSONObject;const Id:string;out Error:string):Integer;
   var Fields,Updates,Field,Previous,Next,Value:TJSONData; Policy:TFieldPolicy;
-      Before,After:TJSONObject; Guard,Revision,Expected,Scope,Sql,Literal,Key,Text,Stamp,ActivityId:string;
+      Before,After:TJSONObject; Guard,Permission,Revision,Expected,Scope,Sql,Literal,Key,Text,Stamp,ActivityId:string;
       Rows,MoveBefore:TWLRows; J,MoveCode:Integer;
       MoveSql,DestBoard,DestList,DestLane,MoveReason:string; CrossBoard,HasEdits:Boolean; FieldIds:TStringList;
   begin
@@ -26197,8 +26197,11 @@ var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
     if ((Fields<>nil) and not (Fields is TJSONObject)) or
        ((Updates<>nil) and not (Updates is TJSONArray)) then Exit(400);
     Scope:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND archived=0';
-    if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+';'))<>1 then
+    Rows:=T.Db.Query('SELECT listId FROM cards WHERE '+Scope+';');
+    if Length(Rows)<>1 then
     begin Error:='Card not found'; Exit(404); end;
+    if not CardChange(T.Db,UserId,BoardId,Rows[0][0],Id,wlsec.EditCard,False,Permission) then
+    begin Error:='Card edit forbidden'; Exit(403); end;
     Expected:=''; Value:=Item.Find('revision');
     if (Value=nil) or (Value.JSONType=jtNull) then begin Error:='Revision required'; Exit(428); end;
     if Value.JSONType=jtString then Expected:=Value.AsString;
@@ -26249,12 +26252,7 @@ var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
     if not CrossBoard and (Fields is TJSONObject) and
       ((TJSONObject(Fields).Find('listId')<>nil) or (TJSONObject(Fields).Find('swimlaneId')<>nil)) then
     begin
-      if DestList='' then
-      begin
-        Rows:=T.Db.Query('SELECT listId FROM cards WHERE '+Scope+';');
-        if Length(Rows)<>1 then begin Error:='Card not found'; Exit(404); end;
-        DestList:=Rows[0][0];
-      end;
+      if DestList='' then DestList:=Rows[0][0];
       MoveCode:=PlanCardMove(T,UserId,BoardId,Id,BoardId,DestLane,DestList,MoveReason,Error,MoveSql,MoveBefore);
       if MoveCode<>200 then Exit(MoveCode);
     end;
@@ -26298,7 +26296,7 @@ var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
           'SELECT '+ActivityId+',''editCard'','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
           ',''{}'' FROM cards WHERE '+Scope+'; ';
       end;
-      Sql:='SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+      Sql:='SELECT CASE WHEN '+Permission+' AND '+Guard+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
         ') THEN 1 ELSE json(''Card revision changed'') END; '+Sql;
       if CrossBoard then
         MoveCode:=MoveCardToAnotherBoard(T.Db,UserId,BoardId,Id,DestBoard,DestLane,DestList,MoveReason,Error,Sql)
