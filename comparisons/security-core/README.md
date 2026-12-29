@@ -46,7 +46,11 @@ resolves the parent card even when the selection omits it. Dependency
 creation checks both endpoint lists alongside the dependency role checks.
 Editing or removing a dependency changes the source card.
 
-Comment posting uses the board comment grant and the list comment rule.
+Comment posting, edits and deletion check the board comment grant and the
+list comment rule. Assigned-only roles must still be assigned to that card.
+A moderator needs board administration and a missing or explicitly false
+`restrictCommentEditing` flag. The author can change their own comment
+when moderation is restricted.
 The CommentWriteBleed example models the board write decision. The HTTP
 test in tests/shrhttp.py verifies that comment-only users can post where
 allowed and cannot create cards or checklists. History replay checks the
@@ -123,3 +127,14 @@ in other repositories. Use `python3 tests/hof.py --strict` to list outstanding
 GHSA rows. The normal CI check verifies the pinned snapshot and case links.
 When updating, review the changed rows against the site and update the
 revision in both hof.json and the workflow.
+
+
+The separate `httpRegressionTest` flag links a report to a named function in
+[tests/hofhttp.py](../../tests/hofhttp.py). Run `python3 tests/hofhttp.py`
+from the repository root with the server build prerequisites and sqlite3.
+The suite starts a fresh local server for each SQLite backend, creates
+accounts, and checks both allowed and denied operations over HTTP.
+Set `WELITE_VIEW_BACKEND=linked` or `WELITE_VIEW_BACKEND=cli` to choose one.
+The Security Core workflow runs both. `python3 tests/hof.py --pending` lists
+GHSA records missing both kinds of tests. A named HTTP test covers the
+operation it exercises. Other findings in the same report may remain open.

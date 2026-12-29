@@ -64,8 +64,14 @@ months. A prototype does not establish platform or permission parity.
   moves and list soft deletion. Recheck both lists inside move transactions.
 - [ ] Review each proposed mapping, split reports covering several findings,
   and add a regression for every advisory. The snapshot has 25 named policy
-  examples. 100 records with a GHSA still need coverage. Track the gaps with
-  `python3 tests/hof.py --strict`. Advance the site revision with each update.
+  examples. 100 GHSA records still need portable policy tests. Track these
+  with `python3 tests/hof.py --strict`. Advance the site revision with each update.
+- [x] Run nine named Hall of Fame HTTP tests against both linked and CLI
+  SQLite with `python3 tests/hofhttp.py`. Check their links in the catalog.
+- [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
+  moves, membership, attribution, protected field values and assignment.
+  `python3 tests/hof.py --pending` lists the 93 GHSA records with neither a
+  named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
   List edits, archive and restore now recheck list rules in the transaction.
@@ -98,10 +104,12 @@ months. A prototype does not establish platform or permission parity.
 - [x] Recheck card and list grants for comment and checklist lifecycle,
   child field, checklist text and item position replay. Test rollback and
   retry when a card changes lists during item undo.
+- [x] Honor restrictCommentEditing for moderation, HTML controls and
+  history replay. Test own comments, live policy changes, read-only and
+  assigned roles, and rollback on assignment revocation during insertion.
 - [ ] Review remaining history paths including card fields, attachments
   and voting. Test permission changes during each operation. Compare
-  custom roles, assigned commenters and explicit list grants with Meteor,
-  including restrictCommentEditing and comment reactions.
+  custom roles, explicit list grants and comment reactions with Meteor.
 - [x] Keep linked SQLite transactions on one handle during list sync and
   credential cleanup. Verify rollback and handle reuse with tests/dbsnap.py.
 
