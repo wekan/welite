@@ -233,11 +233,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "configureListSync",
+      "operation": "writeBoard",
+      "resourceOperation": "configureListSync",
       "requiredChecks": [
         "fullBoardWrite"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "VoteScopeBleed",
@@ -298,11 +299,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "moveSelection",
+      "operation": "moveCard",
+      "resourceOperation": "moveSelection",
       "requiredChecks": [
         "sourceListPermission"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "SamlBrowserBleed",
@@ -337,11 +339,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "moveSwimlane",
+      "operation": "moveCard",
+      "resourceOperation": "moveSwimlane",
       "requiredChecks": [
         "allListPermissions"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "CloudPanelBleed",
@@ -376,11 +379,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "bulkEdit",
+      "operation": "editCard",
+      "resourceOperation": "bulkEdit",
       "requiredChecks": [
         "allListPermissions"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "RaceBleed",
@@ -778,11 +782,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "readHistory",
+      "operation": "readCard",
+      "resourceOperation": "readHistory",
       "requiredChecks": [
         "cardPermission"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "LdapBindBleed",
@@ -942,11 +947,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "mutateBoard",
+      "operation": "writeBoard",
+      "resourceOperation": "mutateBoard",
       "requiredChecks": [
         "fullBoardWrite"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "VisibilityBleed",
@@ -1124,11 +1130,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "createSwimlane",
+      "operation": "writeBoard",
+      "resourceOperation": "createSwimlane",
       "requiredChecks": [
         "fullBoardWrite"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "HostnameBleed",
@@ -1388,11 +1395,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "editCalendar",
+      "operation": "writeBoard",
+      "resourceOperation": "editCalendar",
       "requiredChecks": [
         "fullBoardWrite"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "RouteBleed",
@@ -2006,11 +2014,12 @@
         "CVE-2026-52892"
       ],
       "category": "authorization",
-      "operation": "editBoard",
+      "operation": "writeBoard",
+      "resourceOperation": "editBoard",
       "requiredChecks": [
         "fullBoardWrite"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "WebhookBleed",

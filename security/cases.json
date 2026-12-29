@@ -1,4 +1,38 @@
 {
+  "ListSyncSourceBleed": [
+    ["writeBoard", "editor", [], "assignedEditor"],
+    ["writeBoard", "editor", ["activeGrant"]]
+  ],
+  "HistoryScopeBleed": [
+    ["readCard", "assignedReader", ["assigned"]],
+    ["readCard", "reader", ["activeGrant"]],
+    ["readCard", "reader", ["cardPermission"]]
+  ],
+  "MutationBleed": [
+    ["writeBoard", "editor", [], "reader"],
+    ["writeBoard", "editor", [], "assignedReader"]
+  ],
+  "SwimlaneBleed": [["writeBoard", "editor", [], "reader"]],
+  "CalendarBleed": [
+    ["writeBoard", "editor", [], "reader"],
+    ["writeBoard", "editor", [], "assignedReader"]
+  ],
+  "ReadOnlyBleed": [
+    ["writeBoard", "editor", [], "reader"],
+    ["writeBoard", "editor", ["activeGrant"]]
+  ],
+  "ListLockSelectionBleed": [
+    ["moveCard", "editor", ["sourceListPermission"]],
+    ["moveCard", "editor", ["destinationListPermission"]]
+  ],
+  "ListLockMoveBleed": [
+    ["moveCard", "editor", ["sourceListPermission"]],
+    ["moveCard", "editor", ["cardPermission"]]
+  ],
+  "ListLockBulkBleed": [
+    ["editCard", "editor", ["sourceListPermission"]],
+    ["editCard", "editor", ["cardPermission"]]
+  ],
   "UnassignedAttachBleed": [
     ["editCard", "assignedEditor", ["assigned"]],
     ["editCard", "assignedEditor", [], "assignedReader"]
