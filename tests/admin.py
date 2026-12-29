@@ -109,6 +109,22 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
             member = register('member')
             openproject_only = os.environ.get('WELITE_ADMIN_OPENPROJECT_ONLY') == '1'
             if not openproject_only:
+                admin_routes=json.loads((ROOT/'security/admin.json').read_text())
+                for route, policy in admin_routes.items():
+                    verb, resource=route.split()
+                    if policy['handler']=='HealthProbe':
+                        code, headers, payload=request(verb,resource)
+                        assert code==200 and not payload and headers.get('Cache-Control')=='no-store', (code,headers)
+                        continue
+                    assert request(verb,resource)[0]==302,route
+                    def with_session(session):
+                        if verb=='POST':
+                            return request(verb, resource, dict(sessionId=session))[0]
+                        return request(verb, resource+'?sessionId='+session)[0]
+                    assert with_session(member)==403,route
+                    if 'globalAdminTenant' in policy['checks']:
+                        assert with_session(admin)==403,route
+                print('PASS: administrator, Designer, data folder and health route boundaries')
                 from notlang import check_admin_pages
                 check_admin_pages(request, member)
                 check_admin_tiers(request, tmp, admin)

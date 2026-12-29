@@ -19,6 +19,37 @@ class RouteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             json.loads('{"a":1,"a":2}', object_pairs_hook=unique)
 
+    def test_admin_guards(self):
+        def body(filename, name):
+            code = (ROOT/'src'/filename).read_text().split('\nimplementation')[-1]
+            return re.search(r'^(?:function|procedure) ' + name + r'\(.*?^end;', code, re.M | re.S)[0]
+
+        self.assertIn('IsTenantAdmin(', body('wladmin.pas', 'RequireTenantAdmin'))
+        self.assertIn('T.IsAdmin', body('wladmin.pas', 'RequireGlobalAdmin'))
+        self.assertIn('RequireTenantAdmin(', body('wldesign.pas', 'RequireDesigner'))
+        self.assertIn('RequireGlobalAdmin(', body('wlwkweb.pas', 'Start'))
+        for route, policy in json.loads((ROOT/'security/admin.json').read_text()).items():
+            handler = policy['handler']
+            if handler == 'HealthProbe':
+                probe = body('wlhttp.lpr', handler)
+                for marker in ('no-store', 'PRAGMA schema_version', 'ContentLength:=0'):
+                    self.assertIn(marker, probe)
+                continue
+            if handler.startswith('Designer'):
+                code = body('wldesign.pas', handler)
+                self.assertIn('if not RequireDesigner(', code)
+                if 'actionToken' in policy['checks']:
+                    self.assertIn("'designer:" + route.split()[1] + "'", code)
+            elif handler.startswith('WeKan'):
+                code = body('wlwkweb.pas', handler)
+                self.assertIn('if not Start(', code)
+            else:
+                code = body('wladmin.pas', handler)
+                gate = 'RequireGlobalAdmin' if 'globalAdminTenant' in policy['checks'] else 'RequireTenantAdmin'
+                self.assertIn('if not ' + gate + '(', code)
+            if 'actionToken' in policy['checks']:
+                self.assertIn('VerifyActionToken(', code)
+
     def test_import_guards(self):
         forms = (ROOT/'src/wlh5.pas').read_text().split('\nimplementation', 1)[1]
         form = forms.split('procedure Html5ExternalImport(', 1)[1].split('\nend;', 1)[0]
