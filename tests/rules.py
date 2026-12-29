@@ -22,6 +22,7 @@ import urllib.parse
 import os
 import re
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -361,6 +362,22 @@ def main():
             put({'description': ''})
             assert current('description') == ''
             assert any(r['changeType'] == 'removed' and r['previousContent']['value'] == 'Kept in History' for r in rows('description')), rows('description')
+            # Ignore a write to the real typed BSON collection. The card update
+            # must roll back and leave this exact history entry available to retry.
+            database = data / 'wekan.sqlite'
+            assert database.is_file()
+            with sqlite3.connect(database) as db:
+                table, = db.execute("SELECT table_name FROM _ferretdb_collections WHERE name='changeHistory'").fetchone()
+                db.execute('CREATE TRIGGER skip_history BEFORE UPDATE ON "' + table.replace('"', '""') +
+                           '" BEGIN SELECT RAISE(IGNORE); END')
+            before = rows('description')
+            try:
+                status, response = call('owner', 'changeHistory.undoLast', texts)
+                assert status == 409 and response['error'] == 'history-conflict', (status, response)
+                assert current('description') == '' and rows('description') == before
+            finally:
+                with sqlite3.connect(database) as db:
+                    db.execute('DROP TRIGGER skip_history')
             assert call('owner', 'changeHistory.undoLast', texts)[1]['result']['undone'] is True
             assert current('description') == 'Kept in History'
             assert call('owner', 'changeHistory.redoLast', texts)[1]['result']['redone'] is True

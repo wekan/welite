@@ -35,6 +35,8 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
                    userId=user, group=group, listId=list_id, swimlaneId=lane, changeType='edited',
                    createdAt=int(time.time()*1000), undone=False, superseded=False, isCheckpoint=False,
                    previousContent=dict(field=field, value=old), newContent=dict(field=field, value=new))
+        if group == 'position':
+            row.update(previousContent=old, newContent=new)
         row['$s'] = view.schema(row)['$s']
         with sqlite3.connect(database) as db:
             db.execute('CREATE TABLE IF NOT EXISTS _wl_change_history(id TEXT PRIMARY KEY, boardId TEXT '
@@ -42,6 +44,19 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
             db.execute('DELETE FROM _wl_change_history')
             db.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) '
                        'VALUES(?,?,?,?,?)', ('fixture', board, user, '0'*64, json.dumps(row)))
+
+    def blocked_history(action, mode):
+        with sqlite3.connect(database) as db:
+            before = db.execute("SELECT document FROM _wl_change_history WHERE id='fixture'").fetchone()
+            db.execute("CREATE TRIGGER blocked_history BEFORE UPDATE ON _wl_change_history "
+                       "WHEN OLD.id='fixture' BEGIN SELECT RAISE("+mode+"); END")
+        try:
+            replay(action, 409)
+            with sqlite3.connect(database) as db:
+                assert db.execute("SELECT document FROM _wl_change_history WHERE id='fixture'").fetchone() == before
+        finally:
+            with sqlite3.connect(database) as db:
+                db.execute('DROP TRIGGER blocked_history')
 
     for field, group, old, new in [
             ('title', 'title', 'Old', 'Current'),
@@ -82,10 +97,14 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
                 with sqlite3.connect(database) as db:
                     db.execute('DROP TRIGGER move_on_replay')
 
+        blocked_history('undoLast', "ABORT,'history unavailable'")
+        verify(new, False)
         conflict('undoLast', new, False)
         replay('undoLast', 200)
         verify(old, True)
         conflict('restore', old, True)
+        blocked_history('redoLast', 'IGNORE')
+        verify(old, True)
         conflict('redoLast', old, True)
         replay('redoLast', 200)
         verify(new, False)
@@ -98,12 +117,44 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         print('PASS: history checks the current list for', field)
 
 
+    field = 'position'
+    old_position = dict(boardId=board, listId='earlier-list', swimlaneId=lane, sort=1)
+    new_position = dict(boardId=board, listId=list_id, swimlaneId=lane, sort=2)
+    fixture(field, field, old_position, new_position)
+    with sqlite3.connect(database) as db:
+        db.execute("INSERT INTO lists(id,boardId,swimlaneId,title,createdAt) "
+                   "VALUES('earlier-list',?,?,'Earlier',datetime('now'))", (board, lane))
+        db.execute('UPDATE cards SET sort=2 WHERE id=?', (card,))
+
+    def position():
+        with sqlite3.connect(database) as db:
+            return db.execute('SELECT listId,sort FROM cards WHERE id=?', (card,)).fetchone()
+
+    blocked_history('undoLast', 'IGNORE')
+    assert position() == (list_id, 2)
+    with sqlite3.connect(database) as db:
+        db.execute("CREATE TRIGGER change_head AFTER UPDATE OF listId ON cards BEGIN "
+                   "UPDATE _wl_change_history SET document=json_set(document,'$.superseded',json('true')); END")
+    replay('undoLast', 409)
+    assert position() == (list_id, 2)
+    with sqlite3.connect(database) as db:
+        db.execute('DROP TRIGGER change_head')
+    replay('undoLast', 200)
+    assert position() == ('earlier-list', 1)
+    blocked_history('redoLast', 'IGNORE')
+    assert position() == ('earlier-list', 1)
+    replay('redoLast', 200)
+    assert position() == (list_id, 2)
+    print('PASS: a changed history head or skipped flag update rolls back the card move')
+
     field = 'backgroundImageURL'
     url = '/cdn/storage/attachments/'+cover
     fixture(field, 'attachments', '', url, 'board')
     with sqlite3.connect(database) as db:
         db.execute("UPDATE cards SET coverId='' WHERE id=?", (card,))
         db.execute('UPDATE boards SET backgroundImageURL=?,backgroundImageId=? WHERE id=?', (url, cover, board))
+    blocked_history('undoLast', 'IGNORE')
+    with sqlite3.connect(database) as db:
         db.execute('CREATE TRIGGER demote AFTER UPDATE OF backgroundImageURL ON boards BEGIN '
                    'UPDATE users SET isAdmin=0; UPDATE board_members SET isAdmin=0; END')
     replay('undoLast', 409)

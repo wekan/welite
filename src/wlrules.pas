@@ -122,7 +122,7 @@ const
 
 implementation
 
-uses wlpreset, URIParser, wlguard, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
+uses wlpreset, URIParser, wlguard, wlsec, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
 
 threadvar
   ArmedRequest: TRequest;
@@ -181,7 +181,13 @@ begin
 end;
 
 // The collection's documents matching Where (SQL over DocField), as plain JSON.
-function FindDocs(Db: TWLDb; const Collection, Where, Order: string): TJSONArray;
+type
+  THistoryHead = record
+    Selection, Document: string;
+  end;
+  PHistoryHead = ^THistoryHead;
+
+function FindDocs(Db: TWLDb; const Collection, Where, Order: string; Head: PHistoryHead = nil): TJSONArray;
 var Raw, Tbl, Sql: string; R: TWLRows; i: Integer;
 begin
   Result := TJSONArray.Create;
@@ -192,6 +198,11 @@ begin
   if Where <> '' then Sql := Sql + ' AND (' + Where + ')';
   if Order <> '' then Sql := Sql + ' ORDER BY ' + Order;
   R := Db.Query(Sql + ';');
+  if (Head <> nil) and (Length(R) = 1) then
+  begin
+    Head^.Selection := Sql;
+    Head^.Document := R[0][0];
+  end;
   for i := 0 to High(R) do
     try
       Result.Add(DocumentJson(R[i][0]));
@@ -231,7 +242,7 @@ end;
 
 // The SQL that sets Fields (plain JSON values) on the document Id, keeping its
 // other fields and their types.
-function UpdateDocSql(Db: TWLDb; const Collection, Id: string; Fields: TJSONObject; const Hints: string): string;
+function BuildDocUpdate(Db: TWLDb; const Collection, Id: string; Fields: TJSONObject; const Hints: string; Head: PHistoryHead): string;
 var Raw, Tbl, Previous, Column, Scope, Literal: string; R: TWLRows; Plain: TJSONObject; i: Integer;
 begin
   if (Collection='changeHistory') and not IsShared(Db) then
@@ -243,9 +254,13 @@ begin
     if not CollectionTable(Db,Collection,Raw,Tbl) then raise Exception.Create('No '+Collection+' collection');
     Column:='_ferretdb_sjson'; Scope:=DocField('_id')+'='+Q(Id);
   end;
-  R:=Db.Query('SELECT json('+Column+') FROM '+Tbl+' WHERE '+Scope+';');
-  if Length(R) <> 1 then raise Exception.Create('No such document');
-  Previous := R[0][0];
+  if Head <> nil then Previous := Head^.Document
+  else
+  begin
+    R:=Db.Query('SELECT json('+Column+') FROM '+Tbl+' WHERE '+Scope+';');
+    if Length(R) <> 1 then raise Exception.Create('No such document');
+    Previous := R[0][0];
+  end;
   Plain := ExactObject(PlainDocument(Previous));
   try
     for i := 0 to Fields.Count - 1 do
@@ -257,9 +272,23 @@ begin
     Literal:=TypedDocument(Plain.AsJSON,Previous,Hints);
     if Column='document' then Literal:=Q(Literal) else Literal:=DocLiteral(Raw,Literal);
     Result:='UPDATE '+Tbl+' SET '+Column+'='+Literal+' WHERE '+Scope+'; ';
+    if Head <> nil then
+    begin
+      // The selected entry must still be first, with the same typed payload.
+      // An ignored update or a trigger rewriting it must abort the mutation.
+      Result := 'SELECT CASE WHEN ('+Head^.Selection+')='+Q(Previous)+
+        ' THEN 1 ELSE json(''History head changed'') END; '+Result+
+        'SELECT CASE WHEN changes()=1 AND EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+Scope+
+        ' AND json('+Column+')=json('+Literal+')) THEN 1 ELSE json(''History flag changed'') END; ';
+    end;
   finally
     Plain.Free;
   end;
+end;
+
+function UpdateDocSql(Db: TWLDb; const Collection, Id: string; Fields: TJSONObject; const Hints: string): string;
+begin
+  Result := BuildDocUpdate(Db, Collection, Id, Fields, Hints, nil);
 end;
 
 function DeleteDocSql(Db: TWLDb; const Collection, Id: string): string;
@@ -277,6 +306,20 @@ begin
   if Doc = nil then Exit;
   V := Doc.Find(Name);
   if (V <> nil) and (V.JSONType = jtString) then Result := V.AsString;
+end;
+
+function HistoryFlagSql(Db: TWLDb; Row: TJSONObject; const Direction: string; const Head: THistoryHead): string;
+var Flags: TJSONObject;
+begin
+  Flags := TJSONObject.Create(['undone', Direction = 'undo']);
+  try
+    if Direction = 'undo' then Flags.Add('undoneAt', NowMs)
+    else Flags.Add('undoneAt', TJSONNull.Create);
+    Result := BuildDocUpdate(Db, 'changeHistory', Str(Row, '_id'), Flags,
+      '{"undoneAt":"date","createdAt":"date"}', @Head);
+  finally
+    Flags.Free;
+  end;
 end;
 
 // ---- the Rules page -----------------------------------------------------------
@@ -3580,7 +3623,7 @@ begin
   Result := CardDateSql(V, Literal);
 end;
 
-function RestoreCustomFieldSnapshot(Db: TWLDb; const UserId, BoardId, CardId: string; Content, Expected: TJSONData): Integer;
+function RestoreCustomFieldSnapshot(Db: TWLDb; const UserId, BoardId, CardId: string; Content, Expected: TJSONData; const StackSql:string=''): Integer;
 var Policy: TFieldPolicy; Current, Def: TWLRows; Row: TWLRow; Values, Paths, Value: TJSONData;
   Entry: TJSONObject; Id, Literal, Sql, Guards, Kind, ExpectedPath, RawName, TableName, Original: string; I, J, Dates: Integer;
   Ids: TStringList; IsDate, Shared: Boolean; Snapshot: TJSONObject;
@@ -3666,13 +3709,14 @@ begin
     end;
     if (Paths <> nil) and (Dates <> Paths.Count) then Exit;
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(' + Original + ') THEN 1 ELSE json(''Card values changed'') END; ' + Guards + 'DELETE FROM card_custom_field_values WHERE cardId=' + Q(CardId) +
-      '; ' + Sql + Guards + 'COMMIT;') then begin Db.Exec('ROLLBACK;'); Exit; end;
+      '; ' + Sql + StackSql + Guards + 'COMMIT;') then
+    begin Db.Exec('ROLLBACK;'); if StackSql<>'' then Exit(-2); Exit; end;
     Result := 1;
   finally Policy.Free; Ids.Free; end;
 end;
 
-function ReplayCardPosition(Db:TWLDb; const UserId:string; Row:TJSONObject; Put, Expect:TJSONData; out Error:string):Boolean;
-var BoardId, TargetBoard, RowBoard, CardId, ListId, LaneId, PutSort, ExpectedSort, Reason, Scope, Destination, Stamp:string; Code:Integer;
+function ReplayCardPosition(Db:TWLDb; const UserId:string; Row:TJSONObject; Put, Expect:TJSONData; out Error:string;const StackSql:string=''):Boolean;
+var BoardId, TargetBoard, RowBoard, CardId, ListId, LaneId, PutSort, ExpectedSort, Reason, Scope, Destination, Stamp, Permission:string; Code:Integer;
   function SortLiteral(Content:TJSONObject):string;
   var V:TJSONData;
   begin
@@ -3707,13 +3751,15 @@ begin
     begin Error:='not-authorized'; Exit; end;
     Code:=MoveCardToAnotherBoard(Db,UserId,BoardId,CardId,TargetBoard,LaneId,ListId,Reason,Error,
       'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-      ') THEN 1 ELSE json(''Card position changed'') END; ',PutSort);
+      ') THEN 1 ELSE json(''Card position changed'') END; '+StackSql,PutSort);
     Result:=Code=200;
     if Result then Error:=''
     else if Code=403 then Error:='not-authorized' else Error:='history-conflict';
     Exit;
   end;
-  Destination:='EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId='+Q(BoardId)+
+  if not ListChange(Db,UserId,BoardId,Str(TJSONObject(Expect),'listId'),ListId,wlsec.MoveCard,Permission) then
+  begin Error:='not-authorized'; Exit; end;
+  Destination:='('+Permission+') AND EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId='+Q(BoardId)+
     ' AND archived=0 AND deletedAt IS NULL AND COALESCE(swimlaneId,'''') IN ('''','+Q(LaneId)+
     ')) AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Q(LaneId)+' AND boardId='+Q(BoardId)+' AND archived=0)';
   Stamp:=Q(NowIso);
@@ -3721,7 +3767,8 @@ begin
     ') THEN 1 ELSE json(''Card position changed'') END; UPDATE cards SET listId='+Q(ListId)+',swimlaneId='+Q(LaneId)+
     ',sort='+PutSort+',extra_json=json_set(extra_json,''$.lastMoveReason'','+Q(Reason)+
     IfThen(ListId<>Str(TJSONObject(Expect),'listId'),',''$.listEnteredAt'','+Stamp,'')+'),modifiedAt='+Stamp+
-    ' WHERE '+Scope+'; COMMIT;');
+    ' WHERE '+Scope+'; '+StackSql+'SELECT CASE WHEN '+Destination+
+    ' THEN 1 ELSE json(''Card destination changed'') END; COMMIT;');
   if not Result then begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
 end;
 
@@ -3743,10 +3790,10 @@ begin
 end;
 
 function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,Field,Group:string;
-  Content:TJSONObject; Expected:TJSONArray = nil):Integer; forward;
+  Content:TJSONObject; Expected:TJSONArray = nil;const StackSql:string=''):Integer; forward;
 
 function RestoreCardDependencies(Db:TWLDb;const UserId,BoardId,CardId,RowId:string;
-  Content:TJSONObject;Expected:TJSONObject=nil):Integer; forward;
+  Content:TJSONObject;Expected:TJSONObject=nil;const StackSql:string=''):Integer; forward;
 
 // A missing side means no image only for an addition or removal.
 function HistoryImageValue(Row:TJSONObject; const Side,Field:string; out Text:string):Boolean;
@@ -3786,7 +3833,7 @@ begin
   else Assertion:='';
 end;
 
-function ReplayCardCover(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject):Integer;
+function ReplayCardCover(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject;const StackSql:string=''):Integer;
 var Target:TJSONData; Expected:string; BoardId,CardId,Cover,Current,Scope,Guard,Error,Grant:string;
   Tenant:TWLTenant; Rows:TWLRows; Before:TJSONObject;
 begin
@@ -3812,7 +3859,7 @@ begin
       ' AND boardId='+Q(BoardId)+' AND '+LiveAttachmentSQL(Db)+')';
   end;
   if not Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN '+Guard+
-    ' THEN 1 ELSE json(''Cover changed'') END; UPDATE cards SET coverId='+Q(Cover)+' WHERE '+Scope+'; '+Grant+'COMMIT;') then
+    ' THEN 1 ELSE json(''Cover changed'') END; UPDATE cards SET coverId='+Q(Cover)+' WHERE '+Scope+'; '+StackSql+Grant+'COMMIT;') then
   begin Db.Exec('ROLLBACK;');Exit(-2);end;
   if Direction='restore' then
   begin
@@ -3829,7 +3876,7 @@ begin
   Result:=1;
 end;
 
-function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
+function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject;const StackSql:string=''):Integer;
 var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression,DeadlineValue,Grant:string; Deadline:Boolean; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows; DisplacedMillis:Int64;
 
   function ReadValue(const Side,PropertyName:string):TJSONData;
@@ -3945,7 +3992,7 @@ begin
     else Expression:='json_set(extra_json,'+Path+','+AfterSql+')';
     if not Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
       ' AND '+Expected+') THEN 1 ELSE json(''Voting field changed'') END; '+
-      'UPDATE cards SET extra_json='+Expression+' WHERE '+Scope+'; '+Grant+'COMMIT;') then
+      'UPDATE cards SET extra_json='+Expression+' WHERE '+Scope+'; '+StackSql+Grant+'COMMIT;') then
     begin Db.Exec('ROLLBACK;');Exit(-2);end;
     if Direction='restore' then
     begin
@@ -3978,7 +4025,7 @@ begin
   finally Current.Free;end;
 end;
 
-function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
+function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction, StackSql: string; out Error: string): Boolean;
 var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting: string; R: TWLRows;
   ExpectedText, TargetText, Grant: string;
   EmptyList: TJSONObject;
@@ -4002,13 +4049,13 @@ begin
   Result := False; Error := '';
   Prev := Row.Find('previousContent'); Next := Row.Find('newContent');
   if Direction = 'undo' then begin Put := Prev; Expect := Next; end else begin Put := Next; Expect := Prev; end;
-  if Str(Row, 'group') = 'position' then Exit(ReplayCardPosition(Db, UserId, Row, Put, Expect, Error));
+  if Str(Row, 'group') = 'position' then Exit(ReplayCardPosition(Db, UserId, Row, Put, Expect, Error, StackSql));
   if Put is TJSONObject then Field := Str(TJSONObject(Put), 'field')
   else if Expect is TJSONObject then Field := Str(TJSONObject(Expect), 'field')
   else Field := '';
   if MatchStr(Field,['vote','poker','vote.end','poker.end']) and (Str(Row,'group')='customFields') then
   begin
-    case ReplayVotingField(Db,UserId,Direction,Field,Row) of
+    case ReplayVotingField(Db,UserId,Direction,Field,Row,StackSql) of
       1: Exit(True);
       -1: Error:='not-authorized';
       -2: Error:='history-conflict';
@@ -4017,7 +4064,7 @@ begin
   end;
   if (Field='coverId') and (Str(Row,'group')='attachments') then
   begin
-    case ReplayCardCover(Db,UserId,Direction,Row) of
+    case ReplayCardCover(Db,UserId,Direction,Row,StackSql) of
       1: Exit(True);
       -1: Error:='not-authorized';
       -2: Error:='history-conflict';
@@ -4049,7 +4096,7 @@ begin
       BoardId := Str(Row, 'boardId');
       if Field = 'customFields' then
       begin
-        case RestoreCustomFieldSnapshot(Db, UserId, BoardId, CardId, Put, Expect) of
+        case RestoreCustomFieldSnapshot(Db, UserId, BoardId, CardId, Put, Expect, StackSql) of
           1: Exit(True);
           -2: Error := 'history-conflict';
         end;
@@ -4060,7 +4107,7 @@ begin
         if not BoardCanWrite(Db, UserId, BoardId) then
         begin Error := 'not-authorized'; Exit; end;
         Result := RestoreCardDependencies(Db, UserId, BoardId, CardId, Str(Row, '_id'),
-          TJSONObject(Put), TJSONObject(Expect)) = 1;
+          TJSONObject(Put), TJSONObject(Expect), StackSql) = 1;
       end
       else
       begin
@@ -4069,7 +4116,7 @@ begin
         begin Error := 'not-authorized'; Exit; end;
         Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(BoardId) + ' AND deletedAt IS NULL';
         Result := RestoreCardIdSet(Db, UserId, BoardId, CardId, Str(Row, '_id'),
-          Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds)) = 1;
+          Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds), StackSql) = 1;
       end;
       if not Result then Error := 'history-conflict';
     finally
@@ -4088,7 +4135,7 @@ begin
       ' AND COALESCE(archived,0)='+ExpectSql+') THEN 1 ELSE json(''Card archive state changed'') END; '+
       'UPDATE cards SET '+ArchiveHistoryAssignment(PutSql,CurrentField)+',modifiedAt='+CurrentField+' WHERE '+Scope+
       '; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND archived='+PutSql+
-      ') THEN 1 ELSE json(''Card archive replay failed'') END; '+Grant+'COMMIT;');
+      ') THEN 1 ELSE json(''Card archive replay failed'') END; '+StackSql+Grant+'COMMIT;');
     if not Result then
     begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
     Exit;
@@ -4112,7 +4159,7 @@ begin
     else PutSql:=Field+'='+PutSql;
     Result := Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' +
       Scope + ' AND ' + CurrentField + ' IS ' + ExpectSql + ') THEN 1 ELSE json(''Card date changed'') END; ' +
-      'UPDATE cards SET ' + PutSql + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+Grant+'COMMIT;');
+      'UPDATE cards SET ' + PutSql + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+StackSql+Grant+'COMMIT;');
     if not Result then begin Db.Exec('ROLLBACK;');Error:='history-conflict';end;
     Exit;
   end;
@@ -4130,7 +4177,7 @@ begin
   Result := Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' +
     Scope + ' AND COALESCE(' + Field + ','''')=' + Q(ExpectedText) +
     ') THEN 1 ELSE json(''Card field changed'') END; UPDATE cards SET ' + Field + '=' + Q(TargetText) +
-    ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+Grant+'COMMIT;');
+    ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+StackSql+Grant+'COMMIT;');
   if not Result then begin Db.Exec('ROLLBACK;');Error:='history-conflict';end;
 end;
 
@@ -4839,7 +4886,7 @@ begin
   Result:=1;
 end;
 
-function ReplayBoardBackground(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject):Integer;
+function ReplayBoardBackground(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;const StackSql:string=''):Integer;
 const Prefix='/cdn/storage/attachments/';
 var BoardId,Target,Current,AttachmentId,CardId,Scope,Guard,Error,Permission,Grant:string;
   After:TJSONData; Expected:string; Saved:TJSONObject; Rows:TWLRows; Tenant:TWLTenant;
@@ -4874,7 +4921,7 @@ begin
   end;
   if not Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN '+Guard+
     ' THEN 1 ELSE json(''Background changed'') END; UPDATE boards SET backgroundImageURL='+Q(Target)+
-    ',backgroundImageId='+Q(AttachmentId)+' WHERE '+Scope+'; '+Grant+'COMMIT;') then
+    ',backgroundImageId='+Q(AttachmentId)+' WHERE '+Scope+'; '+StackSql+Grant+'COMMIT;') then
   begin Db.Exec('ROLLBACK;');Exit(-2);end;
   if Direction='restore' then
   begin
@@ -5900,7 +5947,7 @@ begin
 end;
 
 function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,Field,Group:string;
-  Content:TJSONObject; Expected:TJSONArray):Integer;
+  Content:TJSONObject; Expected:TJSONArray;const StackSql:string):Integer;
 var Value, Item:TJSONData; Rows:TWLRows; Before:TJSONObject; Snapshot, Ids, Desired, Guard, TableName, ColumnName, TargetScope, Mutation:string; Index:Integer; PeopleInExtra:Boolean;
 begin
   Value:=Content.Find('value');
@@ -5951,7 +5998,7 @@ begin
   if PeopleInExtra then Mutation:=Mutation+' WHERE '+CardScope+' AND '+Guard+
     '; SELECT CASE WHEN json('+Snapshot+')='+Desired+' THEN 1 ELSE json(''Card people changed'') END;';
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Card assignments changed'') END; '+
-    Mutation+' COMMIT;') then
+    Mutation+StackSql+' COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
     Exit(0);
@@ -5968,7 +6015,7 @@ begin
   Result:=1;
 end;
 
-function RestoreCardDependencies(Db:TWLDb;const UserId,BoardId,CardId,RowId:string;Content,Expected:TJSONObject):Integer;
+function RestoreCardDependencies(Db:TWLDb;const UserId,BoardId,CardId,RowId:string;Content,Expected:TJSONObject;const StackSql:string):Integer;
 const Types='|related-to|blocks|is-blocked-by|fixes|is-fixed-by|duplicates|is-duplicated-by|';
 var Wanted,Prior:TJSONArray;Before,After:TJSONObject;Selector:TSelectionScope;Policy:TFieldPolicy;
   CardScope,EdgeScope,Snapshot,Projection,Bindings,Guard,Gate,Targets,Sql:string;
@@ -6060,7 +6107,7 @@ begin
       'INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) SELECT '+Q(CardId)+',want.targetId,want.kind,want.color,want.icon '+
       'FROM ('+Projection+') want WHERE '+Gate+' AND NOT EXISTS(SELECT 1 FROM card_dependencies WHERE '+EdgeScope+' AND targetCardId=want.targetId); '+
       Bindings+'SELECT CASE WHEN '+Gate+' AND '+Snapshot+'='+ProjectedSnapshot(Projection)+' '+
-      'THEN 1 ELSE json(''Dependency restore failed'') END; DROP TABLE temp._wl_dependency_restore; COMMIT;';
+      'THEN 1 ELSE json(''Dependency restore failed'') END; DROP TABLE temp._wl_dependency_restore; '+StackSql+'COMMIT;';
     if not Db.Exec(Sql) then begin Db.Exec('ROLLBACK;');Exit;end;
     if Expected<>nil then Exit(1);
     Before:=TJSONObject.Create(['field','cardDependencies','value',GetJSON(Rows[0][0])]);
@@ -7871,7 +7918,7 @@ end;
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
   const RestoreBoard, RestoreCard, RestoreList, RestoreLane: string; MemberRestore: Boolean): Integer;
 var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: string; Rows: TJSONArray; Row, Fields, Before, After: TJSONObject; Ids: TStringList; ListState: TWLRows;
-  ArchiveSide: string; ArchiveRow: TJSONObject;
+  ArchiveSide, StackSql: string; ArchiveRow: TJSONObject; Head: THistoryHead;
   i, Restored, Skipped, Done, ReceiptCode: Integer; Applied, StackApplied: Boolean; Readable: THistoryScope;
 
   function ReadReceipt: Integer;
@@ -8323,12 +8370,16 @@ begin
     ' AND COALESCE(json_type(_ferretdb_sjson,''$.isCheckpoint''),'''')<>''true''' +
     ' AND COALESCE(json_type(_ferretdb_sjson,''$.newContent.archiveCascadeChild''),'''')<>''true''' +
     ' AND COALESCE(json_type(_ferretdb_sjson,''$.superseded''),'''')<>''true''', DocField(Sort) + ' DESC' +
-    IfThen(Direction='undo', IfThen(IsShared(T.Db), ', rowid DESC', ', historyInsertionOrder DESC'), '') + ' LIMIT 1');
+    IfThen(Direction='undo', IfThen(IsShared(T.Db), ', rowid DESC', ', historyInsertionOrder DESC'), '') + ' LIMIT 1', @Head);
   try
     if Rows.Count = 0 then begin Answer := '{"result":{"' + Key + '":false}}'; Exit(SaveReceipt(200)); end;
     Row := Rows.Objects[0];
     ArchiveSide:=MissingArchiveSide(Row);
-    StackApplied := False;
+    StackApplied := Str(Row,'entityType')='card';
+    StackSql := '';
+    if (Str(Row,'entityType')='card') or
+       ((Str(Row,'entityType')='board') and (Str(Row,'group')='attachments')) then
+      StackSql := HistoryFlagSql(T.Db, Row, Direction, Head);
     if (Str(Row,'entityType')='scrum') and (Str(Row,'group')='scrum') then
     begin
       // The receipt and replay commit together. A duplicate receipt ID
@@ -8353,7 +8404,8 @@ begin
     end
     else if (Str(Row,'entityType')='board') and (Str(Row,'group')='attachments') then
     begin
-      Done:=ReplayBoardBackground(T.Db,UserId,Direction,Row);
+      StackApplied:=True;
+      Done:=ReplayBoardBackground(T.Db,UserId,Direction,Row,StackSql);
       Applied:=Done=1;
       if Done=-2 then Error:='history-conflict';
       if Done=-1 then Error:='not-authorized';
@@ -8370,13 +8422,13 @@ begin
         if ArchiveRow.Find(ArchiveSide)<>nil then ArchiveRow.Delete(ArchiveSide);
         ArchiveRow.Add(ArchiveSide,TJSONObject.Create(['field','archived','value',False]));
         if Str(Row,'entityType')='card' then
-          Applied:=ApplyCardHistory(T.Db,UserId,ArchiveRow,Direction,Error)
+          Applied:=ApplyCardHistory(T.Db,UserId,ArchiveRow,Direction,StackSql,Error)
         else Applied:=ApplyContainerArchiveHistory(T.Db,UserId,ArchiveRow,Direction,Error);
       finally
         ArchiveRow.Free;
       end;
     end
-    else if Str(Row, 'entityType') = 'card' then Applied := ApplyCardHistory(T.Db, UserId, Row, Direction, Error)
+    else if Str(Row, 'entityType') = 'card' then Applied := ApplyCardHistory(T.Db, UserId, Row, Direction, StackSql, Error)
     else if ((Str(Row,'entityType')='list') or (Str(Row,'entityType')='swimlane')) and ContainerArchiveHistory(Row) then
       Applied:=ApplyContainerArchiveHistory(T.Db,UserId,Row,Direction,Error)
     else if (Str(Row, 'entityType') = 'swimlane') and (Str(Row, 'group') = 'title') then
