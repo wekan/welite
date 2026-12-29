@@ -1,5 +1,56 @@
 # WeLite — FreePascal code + design
 
+## Delivery plan and estimates (2026-12-29)
+
+Budget 91–193 person-days for the current scope, roughly 4–9 months for
+one full-time developer using coding assistance. These are planning ranges,
+including regression tests, with target machines and toolchains available.
+They exclude waiting for hardware and new upstream features. Re-estimate
+after the first permission and database milestones using actual test results.
+
+| Order | Work and acceptance target | Days |
+| --- | --- | ---: |
+| 1 | Security Core, advisory regressions and route checks | 10–20 |
+| 2 | FerretDB SQLite interoperability and migration tests | 10–20 |
+| 3 | Lazarus Desktop, tray icon and server controls | 2–4 |
+| 3 | Single executable, assets, startup and memory measurements | 3–6 |
+| 4 | Shared WeKan Core catalogs and behavior checks | 4–8 |
+| 5 | REST API and permission parity | 5–12 |
+| 5 | WebSocket and DDP methods and publications | 8–15 |
+| 5 | MongoDB import with attachments and permissions | 4–8 |
+| 6 | Modern interface alongside the retro interface | 10–25 |
+| 7 | Remaining HTML5 and Weddy feature parity | 20–40 |
+| 7 | Translations and RTL verification | 4–8 |
+| 7 | HTML4 and retro browser acceptance | 3–7 |
+| 7 | Windows, BSD, ARM, Amiga and AROS builds and runtime tests | 8–20 |
+
+Approximate milestones from the start, assuming overlapping work where
+possible. An isolated Lazarus tray prototype on the existing SQLite server
+takes 2–4 days if started separately. Allow 1–3 weeks of desktop work for
+a lightweight standalone build. Aim for daily use in 1–2 months, broad
+Meteor 3 compatibility in 3–6 months and the current checklist in 4–9
+months. A prototype does not establish platform or permission parity.
+
+### Reuse work across stages
+
+- Follow WeKan’s `models/lib/listChangeAccess.js` and `securityCore.js`.
+  Derive trusted facts once in `src/wlguard.pas`. Reuse the SQL guard
+  inside the transaction for HTML and REST writes in `src/wlapi.pas`.
+  Keep source, destination and card scope checks specific to each operation.
+  Test the shared decisions with both backends in `tests/access.py`.
+- Use the same typed FerretDB fixtures for SQLite views, migration and REST
+  reads. Compare attachments and permissions before reusing the importer.
+- Reuse the WeKan Lazarus controller with a WeLite server adapter. Keep
+  start, stop and readiness checks independent of the UI and package them
+  with the same asset build used by the standalone server.
+- Extend `releases/gencardst.py`'s generation and drift-check approach to
+  WeKan's `models/lib/core/` date, validation and activity catalogs. Compare
+  native outputs first, especially `wlapi.pas` notification groups and
+  `activity-groups.json`. Share data while keeping runtime checks native.
+- Reuse domain operations across HTTP and DDP. Match the same upstream spec
+  identifiers in `tests/wkui/specs.txt` and Weddy's `tests/wekan/wekan-specs.txt`.
+  Run both implementations before counting a feature as complete.
+
 ## WeKan Security Core
 
 - [x] Turn the [Hall of Fame](https://wekan.fi/hall-of-fame/) into
