@@ -736,7 +736,8 @@
       "requiredChecks": [
         "privateCache"
       ],
-      "regressionTest": false
+      "regressionTest": false,
+      "httpRegressionTest": true
     },
     {
       "name": "ReplyBleed",

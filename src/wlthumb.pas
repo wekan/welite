@@ -2284,8 +2284,7 @@ begin
     Response.Code := 200;
     SetString(Bytes, PAnsiChar(Output.Memory), Output.Size);
     Tag := '"' + Sha256Hex(Bytes) + '"';
-    Response.SetCustomHeader('Cache-Control', 'private, no-cache');
-    Response.SetCustomHeader('Vary', 'Cookie, Authorization, X-Auth-Token');
+    PrivateFileHeaders(Response,True);
     Response.SetCustomHeader('ETag', Tag);
     Response.SetCustomHeader('X-Content-Type-Options', 'nosniff');
     Response.SetCustomHeader('Content-Security-Policy', 'default-src ''none''; sandbox');

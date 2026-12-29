@@ -30140,6 +30140,7 @@ end;
 procedure ApiAttachmentDownload(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId, Id: string; R: TWLRows; Bytes,Path: string; O:TJSONObject;
 begin
+  PrivateFileHeaders(aResponse);
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   Id := aRequest.RouteParams['attachmentId'];
@@ -30164,6 +30165,7 @@ end;
 procedure ApiAttachmentInfo(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId, Id: string; R: TWLRows; O: TJSONObject;
 begin
+  PrivateFileHeaders(aResponse);
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   Id := aRequest.RouteParams['attachmentId'];

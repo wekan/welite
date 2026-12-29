@@ -2,6 +2,7 @@ unit wlstore;
 {$mode objfpc}{$H+}
 interface
 uses SysUtils,Classes,HTTPDefs,HTTPProtocol,fpsha256,wlcrypt,wlsvg;
+procedure PrivateFileHeaders(Response:TResponse;Revalidate:Boolean=False);
 // Full SHA-256 IDs split into 8-character components: stable across platforms,
 // case-sensitive database IDs remain distinct on case-insensitive filesystems.
 function StoreFilePath(const FilesDir,Kind,Id:string):string;
@@ -16,6 +17,13 @@ function AttachmentTagMatches(const Header,Tag:string):Boolean;
 // there. Changed and Removed say whether the stored file had active content.
 function SendSvgImage(Response:TResponse;const Path,Name:string;Download:Boolean;out Changed:Boolean;out Removed:string):Boolean;
 implementation
+procedure PrivateFileHeaders(Response:TResponse;Revalidate:Boolean);
+begin
+  if Revalidate then Response.SetCustomHeader('Cache-Control','private, no-cache')
+  else Response.SetCustomHeader('Cache-Control','private, no-store');
+  Response.SetCustomHeader('Vary','Cookie, Authorization, X-Auth-Token');
+end;
+
 function AttachmentTagMatches(const Header,Tag:string):Boolean;
 var I, Start:Integer; Quoted:Boolean; Candidate:string;
 begin
@@ -86,7 +94,7 @@ begin
   Response.SetCustomHeader('Content-Security-Policy',SVG_POLICY);
   Response.SetCustomHeader('X-Content-Type-Options','nosniff');
   Response.SetCustomHeader('X-Frame-Options','DENY');
-  Response.SetCustomHeader('Cache-Control','private, no-store');
+  PrivateFileHeaders(Response);
   Response.SendContent;
   Result:=True;
 end;
@@ -221,8 +229,7 @@ begin
       Hash.OutputHexa(Tag);
       Tag:='"'+LowerCase(Tag)+'"';
       Stream.Position:=0;
-      Response.SetCustomHeader('Cache-Control','private, no-cache');
-      Response.SetCustomHeader('Vary','Cookie, Authorization, X-Auth-Token');
+      PrivateFileHeaders(Response,True);
       Response.SetCustomHeader('ETag',Tag);
       if AttachmentTagMatches(Request.IfNoneMatch,Tag) then
       begin
@@ -257,7 +264,7 @@ begin
   begin
     FreeAndNil(Stream);
     Response.SetCustomHeader('Content-Range', 'bytes */' + IntToStr(Size));
-    Response.SetCustomHeader('Cache-Control', 'private, no-store');
+    PrivateFileHeaders(Response);
     Response.ContentLength := 0;
     Response.SendContent;
     Exit;
@@ -283,7 +290,7 @@ begin
     Response.SetCustomHeader('Content-Security-Policy','default-src ''none''; sandbox');
   Response.SetCustomHeader('Content-Disposition',Header+DispositionName(Name));
   if Response.CustomHeaders.Values['Cache-Control']='' then
-    Response.SetCustomHeader('Cache-Control','private, no-store');
+    PrivateFileHeaders(Response);
   Response.SetCustomHeader('X-Content-Type-Options','nosniff');
   Response.SendContent;
 end;

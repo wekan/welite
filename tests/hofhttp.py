@@ -1,4 +1,5 @@
 """Named Hall of Fame checks against a disposable native WeLite server."""
+import base64
 import json
 import os
 import sqlite3
@@ -330,7 +331,56 @@ def invitation(api, board, lane, lists, card, users):
     assert accept() is False and state()[0] == 0
 
 
+def attachment_cache(api, board, lane, lists, card, users):
+    url = ('/api/attachment/upload?boardId='+board.split('/')[-1]+'&swimlaneId='+lane+
+           '&listId='+lists.split('/')[-1]+'&cardId='+card+'&fileName=test.png&fileType=image/png')
+    image = (ROOT/'public/achr192.png').read_bytes()
+    status, _, reply, _ = api.request('POST', url, image, headers=dict(api.headers['owner'],
+                                                                    **{'Content-Type':'image/png'}))
+    assert status == 200
+    identity = json.loads(reply)['attachmentId']
+
+    def check(reply, status, policy):
+        code, headers, body, _ = reply
+        assert code == status and headers['Cache-Control'] == 'private, '+policy, (code, headers)
+        assert headers['Vary'] == 'Cookie, Authorization, X-Auth-Token'
+        return headers, body
+
+    path = '/api/attachment/download/'+identity
+    headers = api.headers['worker']
+    _, encoded = check(api.request('GET', path, headers=headers), 200, 'no-store')
+    assert base64.b64decode(json.loads(encoded)['base64Data']) == image
+    _, raw = check(api.request('GET', path+'?raw=1', headers=headers), 200, 'no-store')
+    assert raw == image
+    check(api.request('GET', '/api/attachment/info/'+identity, headers=headers), 200, 'no-store')
+    urls = ['/cdn/storage/attachments/'+identity+'/'+part for part in ('original/test.png', 'thumbnail')]
+    validators = []
+    for url in urls:
+        def request(h):
+            return api.request('GET', url, cookie=api.session('worker'), headers=h)
+        meta, data = check(request({}), 200, 'no-cache')
+        if url.endswith('/thumbnail'):
+            assert data and meta['Content-Type'] in ('image/png', 'image/webp')
+        else:
+            assert data == image
+        condition = {'If-None-Match': meta['ETag']}
+        assert not check(request(condition), 304, 'no-cache')[1]
+        validators.append(condition)
+    with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE board_members SET isActive=0 WHERE userId=? AND boardId=?',
+                   (users['worker'], board.split('/')[-1]))
+    try:
+        for url, condition in zip(urls, validators):
+            assert api.request('GET', url, cookie=api.session('worker'), headers=condition)[0] == 404
+        assert api.request('GET', path, headers=headers)[0] == 403
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE board_members SET isActive=1 WHERE userId=? AND boardId=?',
+                       (users['worker'], board.split('/')[-1]))
+
+
 CASES = {
+    'CacheBleed': attachment_cache,
     'UserSearchBleed': {
         'identityFields': user_search,
         'boundedSearch': bounded_search,
@@ -427,6 +477,8 @@ def run(request, auth, board_id, lane, list_id, card_id, db_path, cookie_value):
         return body
     api.download = download
     api.request = request
+    api.headers = headers
+    api.session = session
     api.form = form
     api.db = db_path
     for name in ('stranger', 'silent', 'commenter', 'worker'):
