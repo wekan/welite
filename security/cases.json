@@ -1,4 +1,23 @@
 {
+  "UnassignedAttachBleed": [
+    ["editCard", "assignedEditor", ["assigned"]],
+    ["editCard", "assignedEditor", [], "assignedReader"]
+  ],
+  "ManageBoardBleed": [
+    ["manageMembers", "manager", [], "editor"],
+    ["manageMembers", "manager", ["activeGrant"]]
+  ],
+  "ChecklistWriteBleed": [
+    ["writeBoard", "editor", [], "reader"],
+    ["writeBoard", "editor", ["activeGrant"]]
+  ],
+  "PurgeBleed": [["deleteCard", "editor", ["cardPermission"]]],
+  "StaleBleed": [["readBoard", "reader", ["activeGrant"]]],
+  "ExcelBleed": [
+    ["exportBoard", "reader", ["activeGrant"]],
+    ["exportBoard", "reader", [], "assignedReader"],
+    ["exportBoard", "reader", ["allCardsAllowed"]]
+  ],
   "UnassignedArchiveBleed": [
     ["editCard", "assignedEditor", ["assigned"]],
     ["editCard", "assignedEditor", ["sourceListPermission"]],

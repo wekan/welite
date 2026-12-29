@@ -34,6 +34,12 @@ def audit(data, source=None):
     if not records or len(names) != len(set(names)):
         raise ValueError('Empty catalog or duplicate names')
     cases = json.loads((ROOT / 'security/cases.json').read_text())
+    sys.path.insert(0, str(ROOT / 'comparisons/security-core/python'))
+    try:
+        from secvec import check_cases
+    finally:
+        sys.path.pop(0)
+    check_cases([], cases)
     if set(cases) - set(names):
         raise ValueError('Unlinked policy case')
     for row in records:

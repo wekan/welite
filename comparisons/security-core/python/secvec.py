@@ -46,6 +46,34 @@ def expected(op, role, mask):
     return op == 'writeBoard'
 
 
+def check_cases(vectors, cases=None):
+    facts = ('liveBoard', 'activeGrant', 'visibleBoard', 'assigned',
+             'cardPermission', 'sourceListPermission', 'destinationListPermission',
+             'allCardsAllowed', 'verifiedEmail', 'domainMatches')
+    if cases is None:
+        cases = json.loads((ROOT/'security/cases.json').read_text())
+    for name, examples in cases.items():
+        if not isinstance(examples, list) or not examples:
+            raise ValueError(name)
+        for example in examples:
+            if not isinstance(example, list) or len(example) not in (3, 4):
+                raise ValueError((name, example))
+            op, role, missing = example[:3]
+            refused_role = example[3] if len(example) == 4 else role
+            if not isinstance(missing, list):
+                raise ValueError((name, example))
+            offset = (ACTIONS.index(op)*len(ROLES) + ROLES.index(role))*1024
+            refused = (ACTIONS.index(op)*len(ROLES) + ROLES.index(refused_role))*1024
+            denied = 1023
+            for field in missing:
+                denied &= ~(1 << facts.index(field))
+            if not expected(op, role, 1023) or expected(op, refused_role, denied):
+                raise AssertionError((name, example))
+            for vector in vectors:
+                if vector[offset+1023] != ord('1') or vector[refused+denied] != ord('0'):
+                    raise AssertionError((name, example))
+
+
 def run():
     with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as work:
         subprocess.run([os.environ.get('FPC', 'fpc'), '-B', '-Cr', '-Co', '-O2',
@@ -68,19 +96,7 @@ def run():
                     count += 1
         if any(len(v) != count for v in vectors):
             raise AssertionError('Unexpected vector length')
-        facts = ('liveBoard', 'activeGrant', 'visibleBoard', 'assigned',
-                 'cardPermission', 'sourceListPermission', 'destinationListPermission',
-                 'allCardsAllowed', 'verifiedEmail', 'domainMatches')
-        cases = json.loads((ROOT/'security/cases.json').read_text())
-        for name, examples in cases.items():
-            for op, role, missing in examples:
-                offset = (ACTIONS.index(op)*len(ROLES) + ROLES.index(role))*1024
-                denied = 1023
-                for field in missing:
-                    denied &= ~(1 << facts.index(field))
-                for vector in vectors:
-                    if vector[offset+1023] != ord('1') or vector[offset+denied] != ord('0'):
-                        raise AssertionError((name, op, role, missing))
+        check_cases(vectors)
         print(count, 'decisions agree with the reference policy')
 
 

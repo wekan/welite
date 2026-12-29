@@ -469,11 +469,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "attachFile",
+      "operation": "editCard",
+      "resourceOperation": "attachFile",
       "requiredChecks": [
         "assignmentScope"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "CrossBoardExportBleed",
@@ -919,7 +920,7 @@
       "requiredChecks": [
         "boardAdmin"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "CommentBoundaryBleed",
@@ -1280,11 +1281,12 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "editChecklist",
+      "operation": "writeBoard",
+      "resourceOperation": "editChecklist",
       "requiredChecks": [
         "fullBoardWrite"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "TokenAuditBleed",
@@ -1441,7 +1443,7 @@
       "requiredChecks": [
         "sameBoard"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "HashBleed",
@@ -1481,7 +1483,7 @@
       "requiredChecks": [
         "activeGrant"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "AuthorBleed",
@@ -1879,7 +1881,7 @@
       "requiredChecks": [
         "boardPermission"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "DnsBleed",

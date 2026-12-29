@@ -85,7 +85,11 @@ review labels. Multiple findings may require other checks.
 
 The regressionTest flag means a named positive and negative policy example in
 [cases.json](../../security/cases.json). Each example specifies the action,
-role and facts removed from an otherwise permitted input. This covers one
+allowed role and facts removed from an otherwise permitted input. An
+optional fourth value changes the role for the refusal. For example, an
+editor cannot perform management actions even with every Boolean fact set.
+The optional resourceOperation field keeps the original operation name when
+the policy models its authorization as a more general action. This covers one
 policy property and makes no claim about full incident reproduction or tests
 in other repositories. Use `python3 tests/hof.py --strict` to list outstanding
 GHSA rows. The normal CI check verifies the pinned snapshot and case links.
