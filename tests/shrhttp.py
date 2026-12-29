@@ -711,7 +711,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert request('DELETE',domain_path+'/second.example',token=token)[0]==200
                 client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$unset':{'domains':''}})]})
                 print('PASS: board domain writes normalize names and preserve siblings on deletion')
-                assert update_resource(card_path, dict(dueAt='invalid'), token)[0]==404
+                status, _, body = update_resource(card_path, dict(dueAt='invalid'), token)
+                assert status==400 and json.loads(body)['reason']=='Invalid dueAt', (status,body)
                 assert client.find('cards',card['_id'])[0]==stored
                 assert update_resource(card_path, dict(receivedAt=None,startAt='null',dueAt='',endAt=''), token)[0]==200
                 cleared=client.find('cards',card['_id'])[0]

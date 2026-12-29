@@ -28,5 +28,15 @@
     "handler": "ApiCardArchive",
     "operation": "editCard",
     "checks": ["sourceListPermission", "cardPermission", "archiveState"]
+  },
+  "DELETE /api/boards/:boardId/lists/:listId/cards/:cardId": {
+    "handler": "ApiCardDelete",
+    "operation": "deleteCard",
+    "checks": ["sourceListPermission", "cardPermission", "parentBinding", "attachmentScope"]
+  },
+  "DELETE /api/boards/:boardId/cards/bulk": {
+    "handler": "ApiBulkCardDelete",
+    "operation": "deleteCard",
+    "checks": ["sourceListPermission", "cardPermission", "parentBinding", "attachmentScope"]
   }
 }

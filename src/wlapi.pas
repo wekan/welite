@@ -29411,19 +29411,25 @@ end;
 // DELETE card — children (labels/members/comments/checklists/…) cascade via FK.
 // The activity records the claimed delete in the same transaction as the cascade.
 function DeleteRestCard(Db:TWLDb;const UserId,BoardId,ListId,CardId:string;out Removed:Boolean):Boolean;
-var Scope,Claim,Actor,Stamp,Sql,Permission,Bindings,Attachments,AttachmentScope,BatchId,Notify:string;Policy:TFieldPolicy;Source:TSelectionScope;I:Integer;
+var Scope,Claim,Actor,Stamp,Sql,Permission,Bindings,Attachments,AttachmentScope,BatchId,Notify,ParentList:string;Source:TSelectionScope;I:Integer;
   R:TWLRows;
 begin
   Result:=False;Removed:=False;BatchId:=NewId;Claim:=QuotedStr(BatchId);Actor:=QuotedStr(UserId);Stamp:=QuotedStr(NowIso);
   try
-    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
-    try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
+    // Bulk callers supply only a card ID. Resolve the parent on the authorized
+    // board and keep it bound through activity, attachment and card writes.
+    R:=Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
+      ' AND deletedAt IS NULL;');
+    if Length(R)<>1 then Exit(True);
+    ParentList:=R[0][0];
+    if (ListId<>'') and (ListId<>ParentList) then Exit(True);
+    if not CardChange(Db,UserId,BoardId,ParentList,CardId,wlsec.DeleteCard,False,Permission) then Exit(True);
     Attachments:='';
     Source:=TSelectionScope.Create(Db);
     try
       Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
         ' AND '+Source.StringField('cards','id')+' AND '+Source.StringField('cards','boardId');
-      if ListId<>'' then Scope:=Scope+' AND listId='+QuotedStr(ListId);
+      Scope:=Scope+' AND listId='+QuotedStr(ParentList)+' AND deletedAt IS NULL AND '+Source.StringField('cards','listId');
       if SharedStore(Db) then
       begin
         AttachmentScope:='boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+
@@ -29435,9 +29441,7 @@ begin
       for I:=0 to Source.Bindings.Count-1 do Bindings:=Bindings+Source.Bindings[I];
     finally Source.Free;end;
     // WeKan's deleteCard activity notifies those of the card, read before it goes.
-    R:=Db.Query('SELECT COALESCE(listId,'''') FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+';');
-    Notify:='';
-    if Length(R)=1 then Notify:=NotificationsSql(Db,UserId,BoardId,R[0][0],CardId,'',BatchId,'deleteCard');
+    Notify:=NotificationsSql(Db,UserId,BoardId,ParentList,CardId,'',BatchId,'deleteCard');
     Sql:='BEGIN IMMEDIATE; '+Bindings+
       'SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Card deletion permission changed'') END; '+
       'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+

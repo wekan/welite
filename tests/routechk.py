@@ -26,6 +26,19 @@ class RouteTests(unittest.TestCase):
         def body(name):
             return re.search(r'^(?:function|procedure) ' + name + r'\(.*?^end;', code, re.M | re.S)[0]
 
+        for route, auth in [
+            ('DELETE /api/boards/:boardId/lists/:listId/cards/:cardId', 'ApiBoardGuard'),
+            ('DELETE /api/boards/:boardId/cards/bulk', 'ApiAuthBoard'),
+        ]:
+            policy = policies[route]
+            self.assertEqual(policy['operation'], 'deleteCard')
+            handler = body(policy['handler'])
+            self.assertIn('if not ' + auth + '(', handler)
+            self.assertIn('if not DeleteRestCard(', handler)
+        deletion = body('DeleteRestCard')
+        self.assertIn('CardChange(Db,UserId,BoardId,ParentList,CardId,wlsec.DeleteCard,False,Permission)', deletion)
+        self.assertIn("Source.StringField('cards','listId')", deletion)
+        self.assertIn("SELECT CASE WHEN '+Permission+", deletion.split('BEGIN IMMEDIATE', 1)[1])
         base = '/api/boards/:boardId/lists/:listId'
         for method, suffix, target, action in [
             ('POST', '/cards/:cardId/archive', 'ApiCardArchive', 'EditCard'),

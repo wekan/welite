@@ -370,6 +370,13 @@ def run(request, db, token):
     assert request('DELETE',delete_path)[0]==404
     assert request('GET',delete_path)[0]==404
     assert request('GET','/api/cards/soft-delete-card?token='+token)[0]==404
+    status, _, body=request('DELETE','/api/boards/protected/cards/bulk?token='+token,
+                             json.dumps(dict(cardIds=['soft-delete-card','foreigncard'])).encode(),
+                             content_type='application/json')
+    assert status==200 and json.loads(body)==dict(deleted=[],notFound=['soft-delete-card','foreigncard']),(status,body)
+    with sqlite3.connect(db) as con:
+        assert con.execute("SELECT deleteBatchId FROM cards WHERE id='soft-delete-card'").fetchone()==(markers[2],)
+        assert not con.execute("SELECT 1 FROM activities WHERE activityType='deleteCard' AND cardId='soft-delete-card'").fetchone()
     status, _, body=request('GET',lists_path)
     assert status==200 and identity not in {row['_id'] for row in json.loads(body)},(status,body)
     status, _, body=request('GET','/board?id=protected&view=all&sessionId='+token)
