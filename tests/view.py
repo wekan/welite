@@ -197,7 +197,7 @@ def pure_checks(tmp):
     print('PASS: CLI transactions use one Exec')
 
 
-def http_checks(server, tmp, backend):
+def http_checks(server, tmp, backend, suite=None):
     data = tmp / ('data-' + backend)
     # All requests use localhost. Avoid walking directories the server may remove.
     database_paths = (data / 'local/files/db/wekan.db',)
@@ -296,6 +296,8 @@ def http_checks(server, tmp, backend):
                                      {'title': 'View Card', 'description': 'The card <b>text</b>',
                                       'authorId': login['id'], 'swimlaneId': lane},
                                      headers=auth, as_json=True)[2])['_id']
+        if suite is not None:
+            return suite(request, auth, board_id, lane, list_id, card_id)
         route = '/b/%s/view-board' % board_id
 
         # The User-Agent chooses: Chromium gets WeKan's sign-in form, IBrowse
@@ -4866,7 +4868,7 @@ end.
 
 
 
-def main():
+def main(suite=None):
     backends = {'linked': [], 'cli': ['-dWLDB_CLI']}
     selected = os.environ.get('WELITE_VIEW_BACKEND')
     if selected is not None:
@@ -4876,8 +4878,9 @@ def main():
     base = Path(os.environ.get('TMPDIR') or tempfile.gettempdir())
     with tempfile.TemporaryDirectory(prefix='view.', dir=base) as name:
         tmp = Path(name)
-        pure_checks(tmp)
-        recovery_checksum_check(tmp)
+        if suite is None:
+            pure_checks(tmp)
+            recovery_checksum_check(tmp)
         for backend, flags in backends.items():
             out = tmp / ('build-' + backend)
             out.mkdir(parents=True, exist_ok=True)
@@ -4887,7 +4890,7 @@ def main():
             server = out / ('wlhttp.exe' if sys.platform == 'win32' else 'wlhttp')
             if sys.platform == 'win32' and os.environ.get('WELITE_TEST_WEBP_DLL'):
                 shutil.copyfile(os.environ['WELITE_TEST_WEBP_DLL'], server.with_name('libwebp.dll'))
-            http_checks(server, tmp, backend)
+            http_checks(server, tmp, backend, suite)
 
 
 if __name__ == '__main__':

@@ -45,3 +45,38 @@ jobs:
           install_tool gnatprove 16.2.0-1 dd9f64eb8c42cbac6344564e9197c2d4b4a7180db5aecbe7313c8a68f2099597
           python3 comparisons/security-core/python/secvec.py
           SEC_OBJ="$work" gnatprove -Pcomparisons/security-core/spark-ada/core.gpr --mode=prove --checks-as-errors=on
+
+  http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch the Free Pascal 3.3.1 source used for the HTTP server
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: fpc/FPCSource
+          ref: 5205ce30f4fd31e56701aa9bc09ae2b56a79dede
+          path: .tools/fpcsource
+          persist-credentials: false
+      - name: Run named regressions with linked and command-line SQLite
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/tmp
+          export TMPDIR="$PWD/.tools/tmp"
+          work="$(mktemp -d "$TMPDIR/http.XXXXXX")"
+          trap 'rm -rf "$work"' EXIT
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-utils libsqlite3-dev sqlite3
+          # The distribution compiler bootstraps the compiler and FCL with fpsha256.
+          make -C .tools/fpcsource -j2 all
+          make -C .tools/fpcsource install INSTALL_PREFIX="$work/fpc"
+          export FPC="$work/ppc"
+          cat > "$FPC" <<'SH'
+          #!/bin/sh
+          base="$(dirname "$0")/fpc/lib/fpc/3.3.1"
+          exec "$base/ppcx64" -n "-Fu$base/units/x86_64-linux/*" "$@"
+          SH
+          chmod +x "$FPC"
+          python3 -Bu tests/hofhttp.py

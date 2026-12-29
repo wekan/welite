@@ -762,6 +762,7 @@
       "requiredChecks": [
         "adminPermission"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -938,6 +939,7 @@
       "requiredChecks": [
         "sameBoard"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1319,6 +1321,7 @@
       "requiredChecks": [
         "trustedOwner"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1358,6 +1361,7 @@
       "requiredChecks": [
         "boardWrite"
       ],
+      "httpRegressionTest": true,
       "regressionTest": true
     },
     {
@@ -1386,6 +1390,7 @@
       "requiredChecks": [
         "assignmentScope"
       ],
+      "httpRegressionTest": true,
       "regressionTest": true
     },
     {
@@ -1477,6 +1482,7 @@
       "requiredChecks": [
         "activeMembers"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1504,6 +1510,7 @@
       "requiredChecks": [
         "trustedActor"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1580,8 +1587,10 @@
       "category": "authorization",
       "operation": "deleteComment",
       "requiredChecks": [
-        "authorPermission"
+        "authorPermission",
+        "restrictCommentEditing"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1960,6 +1969,7 @@
       "requiredChecks": [
         "bothBoardPermissions"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

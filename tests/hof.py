@@ -1,9 +1,12 @@
 """Audit policy records and optionally reconcile a local Hall of Fame checkout."""
 from pathlib import Path
+import argparse
 import html
 import json
 import re
 import sys
+
+from hofhttp import check_catalog, CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / 'security/hof.json'
@@ -33,6 +36,7 @@ def audit(data, source=None):
     names = [item['name'] for item in records]
     if not records or len(names) != len(set(names)):
         raise ValueError('Empty catalog or duplicate names')
+    check_catalog(records)
     cases = json.loads((ROOT / 'security/cases.json').read_text())
     sys.path.insert(0, str(ROOT / 'comparisons/security-core/python'))
     try:
@@ -62,12 +66,23 @@ def audit(data, source=None):
         if sorted(expected, key=lambda x: x['name']) != sorted(actual, key=lambda x: x['name']):
             raise ValueError('Update catalog from Hall of Fame and review the policy mappings')
     ids = {ghsa for r in records for ghsa in r['ghsa']}
-    print(len(records), 'records,', len(ids), 'GHSA identifiers,', len(cases), 'policy regressions')
-    return [r['name'] for r in records if r['ghsa'] and not r['regressionTest']]
+    gaps = [r['name'] for r in records if r['ghsa'] and not r['regressionTest']]
+    uncovered = [name for name in gaps if name not in CASES]
+    print(len(records), 'records,', len(ids), 'GHSA identifiers,', len(cases), 'policy regressions,',
+          len(CASES), 'HTTP regressions,', len(uncovered), 'GHSA records without either test')
+    return gaps
 
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if a != '--strict']
-    gaps = audit(json.loads(CATALOG.read_text()), Path(args[0]) if args else None)
-    if '--strict' in sys.argv and gaps:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source', nargs='?', type=Path)
+    parser.add_argument('--strict', action='store_true', help='require a portable policy test for every GHSA row')
+    parser.add_argument('--pending', action='store_true', help='list GHSA rows missing both HTTP and policy tests')
+    args = parser.parse_args()
+    gaps = audit(json.loads(CATALOG.read_text()), args.source)
+    if args.pending:
+        for name in gaps:
+            if name not in CASES:
+                print(name)
+    if args.strict and gaps:
         sys.exit('GHSA records needing policy tests: ' + ', '.join(gaps))
