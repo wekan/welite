@@ -3096,7 +3096,7 @@ begin
 end;
 
 function RestoreViewItem(const T:TWLTenant;const UserId,BoardId,Kind,ItemId,ToList:string;out Error:string):Integer;
-var Table,Scope,Extra,Move,ListTitle,Stamp:string;R,Destination:TWLRows;
+var Table,Scope,Extra,Move,ListTitle,Stamp,AccessGuard:string;R,Destination:TWLRows;
 begin
   Error:='';
   if (BoardId='') or (ItemId='') or (Pos(#0,BoardId+ItemId)>0) then begin Error:='Not found';Exit(404);end;
@@ -3137,8 +3137,10 @@ begin
     if not RestoreArchivedCard(T,UserId,BoardId,ItemId,Move,ToList) then begin Error:='Could not restore';Exit(500);end;
     Exit(200);
   end;
+  if not ListChange(T.Db,UserId,BoardId,ItemId,'',wlsec.WriteBoard,AccessGuard) then
+  begin Error:='List write forbidden';Exit(403);end;
   Stamp:=QuotedStr(NowIso);
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+Table+' WHERE '+Scope+
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+AccessGuard+') AND EXISTS(SELECT 1 FROM '+Table+' WHERE '+Scope+
     ') THEN 1 ELSE json(''Archive scope changed'') END; UPDATE '+Table+' SET archived=0,archivedAt=NULL'+Move+',modifiedAt='+Stamp+' WHERE '+Scope+
     '; SELECT CASE WHEN (SELECT count(*) FROM '+Table+' WHERE id='+QuotedStr(ItemId)+' AND archived=0)=1 THEN 1 '+
     'ELSE json(''Restore failed'') END; '+ContainerActivitySql(T.Db,UserId,BoardId,ItemId,Stamp,'restoredList',True)+'COMMIT;') then
@@ -22686,7 +22688,7 @@ begin
 end;
 
 function SetViewContainerTitle(const T:TWLTenant;const UserId,BoardId,LaneId,Title:string; const Kind, TableName: string;out Error:string):Integer;
-var Scope, NewTitle, OldTitle: string; Rows: TWLRows;
+var Scope, NewTitle, OldTitle,AccessGuard: string; Rows: TWLRows;
 begin
   Error := '';
   if not BoardCanWrite(T.Db, UserId, BoardId) then begin Error := 'Board access forbidden'; Exit(403); end;
@@ -22700,9 +22702,12 @@ begin
   if Kind = 'list' then Scope := Scope + ' AND deletedAt IS NULL';
   Rows := T.Db.Query('SELECT title FROM '+TableName+' WHERE '+Scope+';');
   if Length(Rows) <> 1 then begin Error := 'Container not found'; Exit(404); end;
+  AccessGuard:='1';
+  if (Kind='list') and not ListChange(T.Db,UserId,BoardId,LaneId,'',wlsec.WriteBoard,AccessGuard) then
+  begin Error:='List write forbidden';Exit(403);end;
   OldTitle := Rows[0][0];
   if OldTitle = NewTitle then Exit(200);
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+AccessGuard+') AND EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+
     ' AND title='+QuotedStr(OldTitle)+') THEN 1 ELSE json(''Container title changed'') END; '+
     ContainerTitleActivitySql(T.Db,UserId,BoardId,LaneId,Kind,Scope,NewTitle,QuotedStr(NowIso))+
     'UPDATE '+TableName+' SET title='+QuotedStr(NewTitle)+' WHERE '+Scope+'; COMMIT;') then
@@ -23788,12 +23793,14 @@ begin
   Scope:='id='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL';
   Rows:=T.Db.Query('SELECT title,COALESCE(color,''''),CASE WHEN typeof(wip_value)=''real'' THEN printf(''%!.26g'',wip_value) ELSE COALESCE(wip_value,1) END,COALESCE(wip_enabled,0),COALESCE(wip_soft,0) FROM lists WHERE '+Scope+';');
   if Length(Rows)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
+  if not ListChange(T.Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,Permission) then
+  begin SendError(aResponse,403,'List write forbidden');Exit;end;
   Revision:=ResourceRevision(T.Db,'lists',ListId,RevisionGuard);
   if not CheckResourceRevision(aRequest,aResponse,Revision) then Exit;
   OldTitle:=Rows[0][0];NewTitle:=OldTitle;OldColor:=Rows[0][1];NewColor:=OldColor;
   NumberFormat:=DefaultFormatSettings;NumberFormat.DecimalSeparator:='.';NumberFormat.ThousandSeparator:=#0;
   OldLimit:=StrToFloatDef(Rows[0][2],1,NumberFormat);OldEnabled:=Rows[0][3]='1';OldSoft:=Rows[0][4]='1';
-  Body:=nil;Policy:=nil;Sets:='';Permission:='1';HasTitle:=False;Placement:='1';MoveCards:='';
+  Body:=nil;Policy:=nil;Sets:='';HasTitle:=False;Placement:='1';MoveCards:='';
   try
     try
       if Pos('application/json',LowerCase(aRequest.ContentType))=1 then Body:=ExactObject(aRequest.Content)
@@ -23870,7 +23877,7 @@ begin
         Soft:=Flag=1;
         SetColumn('wip_soft',IntToStr(Flag));
         Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
-        Permission:=Policy.ScopeAdminExpression;
+        Permission:='('+Permission+') AND ('+Policy.ScopeAdminExpression+')';
       end;
     except SendJson(aResponse,'{"error":"Invalid list update"}',400);Exit;end;
     if Sets='' then begin SendJson(aResponse,'{"message":"Error"}',404);Exit;end;
@@ -23915,7 +23922,7 @@ end;
 
 procedure ListArchive(const T:TWLTenant;const UserId,BoardId,ListId:string; Archive:Boolean; aResponse:TResponse);
 const NotFound='{"error":"List not found"}';
-var BoardKey,Scope,Predicate,Stamp,CardArchivedAt,Sql,CardScope,CardIdQuery:string;
+var BoardKey,Scope,Predicate,Stamp,CardArchivedAt,Sql,CardScope,CardIdQuery,AccessGuard:string;
   Target:string;Rows,CardIds:TWLRows;Reply:TJSONObject;ChangedCards:TJSONData;I:Integer;
 begin
   if not ApiAuthBoard(T,aResponse,UserId,BoardId,True) then Exit;
@@ -23925,6 +23932,8 @@ begin
   Predicate:=Scope+' AND archived='+IntToStr(Ord(not Archive));
   Rows:=T.Db.Query('SELECT id FROM lists WHERE '+Predicate+';');
   if Length(Rows)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
+  if not ListChange(T.Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,AccessGuard) then
+  begin SendError(aResponse,403,'List write forbidden');Exit;end;
   Stamp:=QuotedStr(NowIso);CardArchivedAt:='NULL';
   if Archive then CardArchivedAt:=Stamp;
   CardScope:='listId='+QuotedStr(ListId)+' AND boardId='+BoardKey+' AND deletedAt IS NULL AND archived<> '+Target+
@@ -23932,7 +23941,7 @@ begin
   CardIdQuery:='SELECT json_group_array(id) FROM (SELECT id FROM cards WHERE '+CardScope+' ORDER BY id)';
   Rows:=T.Db.Query(CardIdQuery+';');
   if Length(Rows)<>1 then begin SendError(aResponse,500,'Could not read archive scope');Exit;end;
-  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM lists WHERE '+Predicate+
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN ('+AccessGuard+') AND (SELECT count(*) FROM lists WHERE '+Predicate+
     ')=1 AND ('+CardIdQuery+')='+QuotedStr(Rows[0][0])+' THEN 1 ELSE json(''List archive scope changed'') END; '+
     'UPDATE cards SET archived='+Target+',archivedAt='+CardArchivedAt+' WHERE '+CardScope+'; '+
     'UPDATE lists SET archived='+Target+',modifiedAt='+Stamp;

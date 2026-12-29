@@ -1,7 +1,7 @@
 program access;
 {$mode objfpc}{$H+}
 uses SysUtils, Classes, wldb, wlaccess, wlguard, wlsec, wlsjson;
-var Db:TWLDb; P:TStringList; Guard:string; Rows:TWLRows;
+var Db:TWLDb; P:TStringList; Guard,EditGuard:string; Rows:TWLRows;
 procedure Check(B:Boolean; const Msg:string);
 begin if not B then raise Exception.Create('FAIL: '+Msg); end;
 begin
@@ -44,6 +44,16 @@ begin
     Check(not ListChange(Db,'editor','private','archlist','dest',MoveCard,Guard),'archived source');
     Check(not ListChange(Db,'assigned','private','src','',DeleteList,Guard),'assigned list deletion');
     Check(ListChange(Db,'editor','private','src','',DeleteList,Guard),'editor list deletion');
+    Check(not ListChange(Db,'assigned','private','src','',WriteBoard,Guard),'assigned list edit');
+    Check(not ListChange(Db,'reader','private','src','',WriteBoard,Guard),'reader list edit');
+    Check(not ListChange(Db,'editor','private','outside','',WriteBoard,Guard),'foreign list edit');
+    Check(not ListChange(Db,'editor','private','src','dest',WriteBoard,Guard),'unexpected destination');
+    Check(ListChange(Db,'editor','private','archlist','',WriteBoard,Guard),'restore archived list');
+    Check(ListChange(Db,'editor','private','src','',WriteBoard,Guard),'edit active list');
+    Check(Db.Exec('UPDATE board_members SET isReadOnly=1 WHERE userId=''editor'';'),'downgrade');
+    Rows:=Db.Query('SELECT ('+Guard+');');
+    Check(Rows[0][0]='0','role downgraded before list update');
+    Check(Db.Exec('UPDATE board_members SET isReadOnly=0 WHERE userId=''editor'';'),'restore writer');
     {$IFNDEF WLDB_CLI}
     // Project the account through a view and use real typed list documents.
     Check(Db.Exec('ALTER TABLE users RENAME TO accounts; CREATE VIEW users AS SELECT * FROM accounts;'+
@@ -53,11 +63,16 @@ begin
       'INSERT INTO docs VALUES('+QuotedStr(TypedDocument('{"_id":"src","boardId":"private"}','',''))+'),('+
       QuotedStr(TypedDocument('{"_id":"dest","boardId":"private"}','',''))+');'),'shared lists');
     Check(ListChange(Db,'editor','private','src','dest',MoveCard,Guard),'unlocked lists');
+    Check(ListChange(Db,'editor','private','dest','',WriteBoard,EditGuard),'unlocked list edit');
     Check(Db.Exec('UPDATE docs SET _ferretdb_sjson='+QuotedStr(TypedDocument(
       '{"_id":"dest","boardId":"private","roleExceptions":{"normal":{"write":false}}}','',''))+
       ' WHERE json_extract(_ferretdb_sjson,''$._id'')=''dest'';'),'lock destination');
     Rows:=Db.Query('SELECT ('+Guard+');');
     Check(Rows[0][0]='0','destination locked after preflight');
+    Rows:=Db.Query('SELECT ('+EditGuard+');');
+    Check(Rows[0][0]='0','list locked before edit');
+    Check(not ListChange(Db,'editor','private','dest','',WriteBoard,EditGuard),'locked list edit');
+    Check(EditGuard='0','failed guard denies writes');
     Check(not ListChange(Db,'editor','private','src','dest',MoveCard,Guard),'destination denied');
     Check(not ListChange(Db,'editor','private','dest','src',MoveCard,Guard),'source denied');
     Check(not ListChange(Db,'editor','private','dest','',DeleteList,Guard),'locked list deletion');

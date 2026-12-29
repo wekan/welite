@@ -3,8 +3,9 @@ unit wlguard;
 interface
 uses SysUtils, wldb, wlsec;
 
-// The caller checks the card and its parent. Return the SQL predicate to
-// check the same permissions again inside the write transaction.
+// WriteBoard is the whole-list prerequisite used by Meteor listChangeAccess.
+// Also enforce the list rule here. Callers bind state and card identity and
+// evaluate Guard again after BEGIN IMMEDIATE.
 function ListChange(Db:TWLDb; const UserId,BoardId,Source,Destination:string;
   Op:TAction; out Guard:string):Boolean;
 implementation
@@ -30,8 +31,8 @@ var Policy:TFieldPolicy; F:TFacts; Rows:TWLRows;
   end;
 begin
   Result:=False;Guard:='0';
-  if not (Op in [MoveCard,DeleteList]) or (UserId='') or (BoardId='') or
-    (Source='') or ((Op=MoveCard) and (Destination='')) or
+  if not (Op in [WriteBoard,MoveCard,DeleteList]) or (UserId='') or (BoardId='') or
+    (Source='') or ((Op<>MoveCard) and (Destination<>'')) or ((Op=MoveCard) and (Destination='')) or
     (Pos(#0,UserId+BoardId+Source+Destination)>0) then Exit;
   Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
   try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
@@ -64,7 +65,7 @@ begin
   end;
   F.SourceListPermission:=Rows[0][1]='1';
   F.DestinationListPermission:=Rows[0][2]='1';
-  Result:=Allows(Op,F);
+  Result:=F.SourceListPermission and Allows(Op,F);
   if not Result then Exit;
   Guard:='('+Permission+') AND ('+SourceSql+')';
   if Op=MoveCard then Guard:=Guard+' AND ('+DestSql+')';

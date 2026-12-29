@@ -31,8 +31,10 @@ member role. Assigned roles cannot fall back to public full-board access.
 Reader includes comment-only and worker roles for the modeled operations.
 
 The current adapters in src/wlaccess.pas and src/wlguard.pas cover board
-access, PlanCardMove and SoftRemoveViewList. These writes still require
-unrestricted board edit rights. Their callers bind resource identifiers.
+access, planned card moves, list edits, archive, restore and soft removal.
+Whole-list changes require unrestricted board edit rights and the current
+list write permission. WIP settings also require board administration.
+Callers bind resource identifiers and check the expected archive state.
 The SQL guard rechecks membership and list permissions in the transaction.
 Other modeled actions are specifications for later integration. The proof
 does not cover the database, HTTP handlers, issuer validation or the mapping
