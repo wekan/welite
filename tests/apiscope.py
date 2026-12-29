@@ -65,7 +65,10 @@ def run(request, db, token):
         if name.group(1) in {'ApiBoardCopy', 'ApiUserBoards'}:
             continue  # Copy only reads its source board; UserBoards uses a user route.
         if name.group(1) == 'ApiDependencies':
-            assert 'SourceScope:=CardScope(Source)' in handler and 'Guard:=CanEdit(Source)' in handler
+            assert 'SourceScope:=CardScope(Source)' in handler and 'Guard:=EditableCard(Source,SourceScope)' in handler
+            assert 'EditableCard(Target,TargetScope)' in handler
+            assert 'Result:=CanEdit(Card)' in handler and 'ParentListCondition(T.Db,UserId,' in handler
+            assert 'AfterWrite:=Guard+' in handler
             assert "SELECT CASE WHEN '+Guard+" in handler
             checked += 1
             continue  # Dependencies allow narrower write roles and guard their card scope directly.
