@@ -14,6 +14,7 @@
   "GET /wekan/boards": {"handler": "WeKanBoardsEndpoint", "operation": "readDataFolder", "checks": ["tenantAdmin", "globalAdminTenant"]},
   "GET /wekan/card": {"handler": "WeKanCardEndpoint", "operation": "readDataFolder", "checks": ["tenantAdmin", "globalAdminTenant"]},
   "GET /wekan/file": {"handler": "WeKanFileEndpoint", "operation": "readDataFolder", "checks": ["tenantAdmin", "globalAdminTenant"]},
+  "HEAD /healthz": {"handler": "HealthProbe", "operation": "probeHealth", "checks": ["tenant", "databaseAvailable", "emptyBody", "noStore"]},
   "HEAD /wekan/archive": {"handler": "WeKanArchiveEndpoint", "operation": "readDataFolder", "checks": ["tenantAdmin", "globalAdminTenant"]},
   "HEAD /wekan/avatars": {"handler": "WeKanAvatarsEndpoint", "operation": "readDataFolder", "checks": ["tenantAdmin", "globalAdminTenant"]},
   "HEAD /wekan/file": {"handler": "WeKanFileEndpoint", "operation": "readDataFolder", "checks": ["tenantAdmin", "globalAdminTenant"]},

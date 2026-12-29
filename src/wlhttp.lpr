@@ -131,6 +131,8 @@ procedure HealthProbe(aRequest:TRequest; aResponse:TResponse);
 var T:TWLTenant;
 begin
   aResponse.SetCustomHeader('Cache-Control','no-store');
+  if DesktopInstance<>'' then
+    aResponse.SetCustomHeader('X-WeLite-Instance',DesktopInstance);
   aResponse.Code:=503;
   try
     if ResolveTenant(aRequest,T) and TenantOpen(T) and
@@ -1002,6 +1004,7 @@ begin
 
   // REST API (subset of public/api/wekan.yml) so the WeKan Python CLI api.py works — see wlapi
   HTTPRouter.RegisterRoute('/healthz', rmGet, @HealthProbe);
+  HTTPRouter.RegisterRoute('/healthz', rmHead, @HealthProbe);
   HTTPRouter.RegisterRoute('/support', rmGet, @Html5Support);
   HTTPRouter.RegisterRoute('/announcement/dismiss', rmPost, @Html5DismissAnnouncement);
   HTTPRouter.RegisterRoute('/admin/settings/private-boards', rmPost, @Html5SavePrivateBoards);
@@ -1305,6 +1308,7 @@ begin
   Application.Threaded := True;
   Application.Initialize;
   Writeln('WeKan-Lite listening on :', Application.Port, ' (data root: ', DataDir, ')');
+  Flush(Output);
   StartHTTPStop;
   try
     // The scheduled rules of every shared store, from the maintenance pass.

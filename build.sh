@@ -436,6 +436,8 @@ while true; do
   5) Select platform and build for it
   6) Install FPC cross-compilers via fpcupdeluxe (Ubuntu amd64/arm64)
   7) Quit
+  8) Build Lazarus Desktop with embedded SQLite server
+  9) Run Lazarus Desktop
 MENU
   printf "  Choice: "
   read -r c || exit 0
@@ -447,6 +449,13 @@ MENU
     5) select_platform ;;
     6) install_toolchains ;;
     7) exit 0 ;;
-    *) echo "  Pick 1-7." ;;
+    8) FPC="$FPC" python3 -IB releases/desktop.py --language "${DESKTOP_LANGUAGE:-en}" ;;
+    9)
+      desktop="$OUTDIR/desktop/wdesk.exe"
+      if [ "$(uname -s)" = Darwin ]; then
+        desktop="$OUTDIR/desktop/WeLite.app/Contents/MacOS/wdesk.exe"
+      fi
+      if [ -x "$desktop" ]; then "$desktop"; else echo "  Build Desktop with option 8 first."; fi ;;
+    *) echo "  Pick 1-9." ;;
   esac
 done

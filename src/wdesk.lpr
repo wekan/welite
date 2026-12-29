@@ -1,0 +1,183 @@
+program wdesk;
+{$mode objfpc}{$H+}{$codepage utf8}
+{$IFDEF DARWIN}{$linkframework UserNotifications}{$ENDIF}
+{$IFDEF WINDOWS}{$APPTYPE GUI}{$ENDIF}
+uses {$IFDEF UNIX}cthreads,{$ENDIF}
+  Interfaces, Forms, Controls, Graphics, StdCtrls, ExtCtrls, Menus,
+  Classes, SysUtils, LCLIntf, wldctrl;
+{$I tray.inc}
+
+// Adapted from WeKan Desktop. Buttons and tray actions share one handler.
+type
+  TActionId = (acOpen,acStart,acStop,acRestart,acData,acQuit);
+  TDashboard = class(TForm)
+  private
+    Tray: TTrayIcon;
+    MenuItems: TPopupMenu;
+    Buttons: array[TActionId] of TButton;
+    Items: array[TActionId] of TMenuItem;
+    Status: TLabel;
+    Logs: TMemo;
+    Timer: TTimer;
+    Server: TLocalServer;
+    Quitting: Boolean;
+    Smoke: Integer;
+    procedure RunAction(Sender:TObject);
+    procedure RestoreWindow(Sender:TObject);
+    procedure HideWindow(Sender:TObject; var CanClose:Boolean);
+    procedure Tick(Sender:TObject);
+  public
+    constructor Create(AOwner:TComponent);override;
+    destructor Destroy;override;
+  end;
+
+constructor TDashboard.Create(AOwner:TComponent);
+var A:TActionId; Picture:TPicture; Stream:TMemoryStream; Item:TMenuItem;
+    Info:TEdit; Bar:TPanel;
+begin
+  inherited CreateNew(AOwner);
+  Server:=TLocalServer.Create;
+  Caption:='WeLite Desktop';
+  Position:=poScreenCenter;
+  SetBounds(0,0,792,390);
+  Constraints.MinWidth:=790;
+  Constraints.MinHeight:=280;
+  BorderWidth:=14;
+  Status:=TLabel.Create(Self);
+  Status.Parent:=Self;
+  Status.Align:=alTop;
+  Status.Font.Size:=15;
+  Status.Font.Style:=[fsBold];
+  Status.BorderSpacing.Bottom:=10;
+  Info:=TEdit.Create(Self);
+  Info.Parent:=Self;
+  Info.ReadOnly:=True;
+  Info.Text:=Server.Directory;
+  Info.Top:=60;
+  Info.Align:=alTop;
+  Bar:=TPanel.Create(Self);
+  Bar.Parent:=Self;
+  Bar.BevelOuter:=bvNone;
+  Bar.Top:=100;
+  Bar.Height:=52;
+  Bar.Align:=alTop;
+  MenuItems:=TPopupMenu.Create(Self);
+  Item:=TMenuItem.Create(MenuItems);
+  Item.Caption:=DashboardTitle;
+  Item.OnClick:=@RestoreWindow;
+  MenuItems.Items.Add(Item);
+  for A in TActionId do
+  begin
+    Buttons[A]:=TButton.Create(Self);
+    with Buttons[A] do
+    begin
+      Parent:=Bar;
+      SetBounds(Ord(A)*124,9,121,34);
+      Caption:=ActionTitles[Ord(A)];
+      Tag:=Ord(A);
+      OnClick:=@RunAction;
+    end;
+    Items[A]:=TMenuItem.Create(MenuItems);
+    Items[A].Caption:=Buttons[A].Caption;
+    Items[A].Tag:=Ord(A);
+    Items[A].OnClick:=@RunAction;
+    MenuItems.Items.Add(Items[A]);
+  end;
+  Logs:=TMemo.Create(Self);
+  Logs.Parent:=Self;
+  Logs.Align:=alClient;
+  Logs.ReadOnly:=True;
+  Logs.ScrollBars:=ssAutoBoth;
+  Tray:=TTrayIcon.Create(Self);
+  Tray.PopupMenu:=MenuItems;
+  Tray.OnClick:=@RestoreWindow;
+  Picture:=TPicture.Create;
+  Stream:=TMemoryStream.Create;
+  try
+    Stream.WriteBuffer(TrayImage,SizeOf(TrayImage));
+    Stream.Position:=0;
+    Picture.LoadFromStream(Stream);
+    Tray.Icon.Assign(Picture.Bitmap);
+    Icon.Assign(Tray.Icon);
+  finally Picture.Free;Stream.Free end;
+  Tray.Visible:=True;
+  OnCloseQuery:=@HideWindow;
+  Timer:=TTimer.Create(Self);
+  Timer.Interval:=200;
+  Timer.OnTimer:=@Tick;
+  if ParamStr(1)='--smoke-stack' then Smoke:=1;
+  Server.Start;
+  Tick(Self);
+end;
+
+procedure TDashboard.RunAction(Sender:TObject);
+begin
+  if Quitting then Exit;
+  case TActionId(TComponent(Sender).Tag) of
+    acOpen: if Server.State=ssReady then OpenURL(Server.URL);
+    acStart: Server.Start;
+    acStop: Server.Stop;
+    acRestart: Server.Restart;
+    acData: OpenDocument(Server.Directory);
+    acQuit: begin Quitting:=True;Server.Stop end;
+  end;
+end;
+
+procedure TDashboard.Tick(Sender:TObject);
+var A:TActionId; Allowed:Boolean;
+begin
+  Server.Poll;
+  Status.Caption:='WeLite   '+StateTitles[Ord(Server.State)]+'    '+Server.URL;
+  Tray.Hint:=Status.Caption;
+  if Logs.Text<>Server.Log then
+  begin Logs.Text:=Server.Log;Logs.SelStart:=Length(Logs.Text) end;
+  for A in TActionId do
+  begin
+    case A of
+      acStart: Allowed:=Server.State in [ssStopped,ssFailed];
+      acStop,acRestart: Allowed:=Server.State in [ssStarting,ssReady];
+      acOpen: Allowed:=Server.State=ssReady;
+      else Allowed:=True;
+    end;
+    Buttons[A].Enabled:=Allowed and not Quitting;
+    Items[A].Enabled:=Buttons[A].Enabled;
+  end;
+  if Smoke>0 then
+    if Server.State=ssFailed then begin ExitCode:=1;Quitting:=True end
+    else if Server.State=ssReady then
+      case Smoke of
+        1: begin RunAction(Items[acRestart]);Smoke:=2 end;
+        2: begin RunAction(Buttons[acQuit]);Smoke:=3 end;
+      end;
+  if Quitting and (Server.State in [ssStopped,ssFailed]) then
+  begin
+    Timer.Enabled:=False;
+    {$IFNDEF WINDOWS}if Smoke>0 then Write(Server.Log);{$ENDIF}
+    Application.Terminate;
+  end;
+end;
+
+procedure TDashboard.RestoreWindow(Sender:TObject);
+begin WindowState:=wsNormal;Show;BringToFront end;
+
+procedure TDashboard.HideWindow(Sender:TObject;var CanClose:Boolean);
+begin
+  CanClose:=False;
+  // Some Linux panels do not display legacy tray icons.
+  {$IFDEF gtk2}WindowState:=wsMinimized;{$ELSE}Hide;{$ENDIF}
+end;
+
+destructor TDashboard.Destroy;
+begin
+  if Assigned(Timer) then Timer.Enabled:=False;
+  Server.Free;
+  inherited Destroy;
+end;
+
+var Dashboard:TDashboard;
+begin
+  if (ParamStr(1)='--smoke-stack') and (GetEnvironmentVariable('WELITE_DATA')='') then Halt(2);
+  Application.Initialize;
+  Application.CreateForm(TDashboard,Dashboard);
+  Application.Run;
+end.

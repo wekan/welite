@@ -3,6 +3,7 @@ unit wlstop;
 interface
 // Unix signals only request shutdown. All object/thread work runs outside handlers.
 procedure StartHTTPStop;
+function DesktopInstance:string;
 procedure FinishHTTPStop;
 procedure DoneHTTPStop;
 implementation
@@ -16,6 +17,34 @@ type
   TWLApplication=class(THTTPApplication)
     function InitializeWebHandler:TWebHandler;override;
   end;
+  TStopEvents=class
+    procedure Idle(Sender:TObject);
+    {$IFDEF UNIX}procedure AllowConnect(Sender:TObject;Socket:LongInt;var Allow:Boolean);{$ENDIF}
+  end;
+  TParentWatch=class(TThread)
+    procedure Execute;override;
+  end;
+
+var Requested:LongInt=0;Events:TStopEvents=nil;
+
+// Only a Desktop child uses stdin as a lifetime pipe. EOF also covers
+// unexpected termination of the controller. Never expose a raw env value.
+function DesktopInstance:string;
+var Id:TGUID;
+begin
+  Result:='';
+  if (ParamStr(1)='--desktop-child') and
+     TryStringToGUID(GetEnvironmentVariable('WELITE_DESKTOP_ID'),Id) then
+    Result:=GUIDToString(Id);
+end;
+procedure TParentWatch.Execute;
+var B:Byte;
+begin
+  while FileRead(StdInputHandle,B,1)>0 do ;
+  InterlockedExchange(Requested,1);
+end;
+procedure TStopEvents.Idle(Sender:TObject);
+begin if Requested<>0 then Application.Terminate;end;
 {$IFDEF UNIX}
 type
   TWLConnection=class(TFPHTTPConnection)
@@ -25,12 +54,7 @@ type
     function CreateConnection(Data:TSocketStream):TFPHTTPConnection;override;
     property ConnectionCount;
   end;
-  TStopEvents=class
-  procedure Idle(Sender:TObject);
-  procedure AllowConnect(Sender:TObject;Socket:LongInt;var Allow:Boolean);
-end;
-var Requested:LongInt=0;Events:TStopEvents=nil;
-    OldTerm,OldInt:SigActionRec;TermInstalled,IntInstalled:Boolean;
+var OldTerm,OldInt:SigActionRec;TermInstalled,IntInstalled:Boolean;
     Connections:TThreadList;
 destructor TWLConnection.Destroy;
 var Items:TList;
@@ -55,8 +79,6 @@ begin
 end;
 procedure StopSignal(Number:LongInt);cdecl;
 begin Requested:=1;end;
-procedure TStopEvents.Idle(Sender:TObject);
-begin if Requested<>0 then Application.Terminate;end;
 procedure TStopEvents.AllowConnect(Sender:TObject;Socket:LongInt;var Allow:Boolean);
 begin
   if Requested<>0 then begin Allow:=False;Application.Terminate;end;
@@ -87,11 +109,15 @@ begin
   if fpSigAction(SIGINT,@Action,@OldInt)<>0 then
   begin RestoreSignals;RaiseLastOSError;end;
   IntInstalled:=True;
+  {$ELSE}
+  if DesktopInstance='' then Exit;
+  {$ENDIF}
   Events:=TStopEvents.Create;
   Application.AcceptIdleTimeout:=100;
   Application.OnAcceptIdle:=@Events.Idle;
-  Application.OnAllowConnect:=@Events.AllowConnect;
-  {$ENDIF}
+  {$IFDEF UNIX}Application.OnAllowConnect:=@Events.AllowConnect;{$ENDIF}
+  if DesktopInstance<>'' then
+    with TParentWatch.Create(True) do begin FreeOnTerminate:=True;Start;end;
 end;
 procedure FinishHTTPStop;
 {$IFDEF UNIX}var Deadline:QWord;{$ENDIF}
@@ -112,7 +138,8 @@ begin
 end;
 procedure DoneHTTPStop;
 begin
-  {$IFDEF UNIX}RestoreSignals;FreeAndNil(Events);{$ENDIF}
+  {$IFDEF UNIX}RestoreSignals;{$ENDIF}
+  FreeAndNil(Events);
 end;
 procedure InitApplication;
 var Previous:THTTPApplication;
