@@ -125,6 +125,16 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                     if 'globalAdminTenant' in policy['checks']:
                         assert with_session(admin)==403,route
                 print('PASS: administrator, Designer, data folder and health route boundaries')
+                def check_board_api_access():
+                    policies=json.loads((ROOT/'security/board-api.json').read_text())
+                    for route, policy in policies.items():
+                        method, pattern=route.split()
+                        resource=re.sub(r':\w+', 'fixture', pattern)
+                        status, _, _=request(method, resource)
+                        expected=401 if 'apiAuth' in policy['checks'] else 200
+                        assert status==expected,(route,status,expected)
+                check_board_api_access()
+                print('PASS: board API routes require authentication except the public board list')
                 from notlang import check_admin_pages
                 check_admin_pages(request, member)
                 check_admin_tiers(request, tmp, admin)

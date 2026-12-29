@@ -97,6 +97,64 @@ class RouteTests(unittest.TestCase):
             for marker in markers:
                 position = body.index(marker, position + 1)
 
+    def test_api_guards(self):
+        code = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
+        def body(name):
+            start = code.index('procedure ' + name + '(')
+            stop = code.index('end;', start) if name in ('ApiOrgFeatures', 'ApiTeamFeatures', 'ApiIntegration') else code.index('\nend;', start)
+            return code[start:stop]
+        delegates = {'ApiIntegration': 'HandleIntegrations', 'ApiOrgFeatures': 'GroupFeatures',
+                     'ApiTeamFeatures': 'GroupFeatures', 'ApiCopyList': 'ApiCopyContainer',
+                     'ApiCopySwimlane': 'ApiCopyContainer'}
+        policies = json.loads((ROOT/'security/board-api.json').read_text())
+        for key, policy in policies.items():
+            name = policy['handler']
+            handler = body(name)
+            if name in delegates:
+                self.assertIn(delegates[name] + '(', handler)
+                handler = body(delegates[name])
+            self.assertIn('ApiTenant(', handler, key)
+            if name == 'ApiPublicBoards':
+                self.assertIn("permission=''public'' AND archived=0", handler)
+                continue
+            self.assertIn('apiAuth', policy['checks'], key)
+            self.assertIn('ApiAuth(', handler, key)
+            checks = policy['checks']
+            if 'siteAdministration' in checks or 'selfOrSiteAdmin' in checks:
+                self.assertIn('IsSiteAdmin(', handler, key)
+            if 'boardRead' in checks:
+                self.assertRegex(handler, r'Api(BoardGuard|AuthBoard)\(', key)
+            if 'transactionScope' in checks and name not in ('ApiBoardDelete', 'ApiBulkCardLabels'):
+                self.assertIn('BEGIN IMMEDIATE', handler, key)
+        self.assertIn('ScopeBoardExpression(True)', body('BulkCardSelectionForUser'))
+        self.assertIn('BoardArchivePermission(', code.split('function DeleteViewBoard(', 1)[1].split('\nend;', 1)[0])
+        self.assertIn('VerifyActionToken(', body('HandleIntegrations'))
+        self.assertIn('ScopeAdminExpression(True)', body('HandleIntegrations'))
+        for handler in ('ApiEditRule', 'ApiDeleteRule', 'ApiCreateRule', 'ApiBoardCardSettings', 'ApiBoardViewWidths'):
+            self.assertIn('ScopeAdminExpression(True)', body(handler))
+
+    def test_browser_guards(self):
+        http = (ROOT/'src/wlhttp.lpr').read_text()
+        board = (ROOT/'src/wlboard.pas').read_text().split('\nimplementation', 1)[1]
+        pages = (ROOT/'src/wldesign.pas').read_text().split('\nimplementation', 1)[1]
+        fallback = http.split('procedure CatchAll(', 1)[1].split('\nend;', 1)[0]
+        self.assertLess(fallback.index('ServeStatic('), fallback.index('RequireTenant('))
+        self.assertLess(fallback.index('ValidateSession('), fallback.index('TryServePage('))
+        self.assertIn('RoleAllows(', pages.split('function TryServePage(', 1)[1].split('\nend;', 1)[0])
+        for route, policy in json.loads((ROOT/'security/browser.json').read_text()).items():
+            name = policy['handler']
+            if name in ('BrowserIntegrations', 'CatchAll'):
+                continue
+            handler = (board + http).split('procedure ' + name + '(', 1)[1].split('\nend;', 1)[0]
+            self.assertIn('ValidateSession(', handler, route)
+            if 'actionToken' in policy['checks']:
+                self.assertIn('VerifyActionToken(', handler, route)
+            if name == 'BoardEndpoint':
+                self.assertIn('BoardHtml(', handler)
+                handler = board.split('function BoardHtml(', 1)[1].split('\nend;', 1)[0]
+            if 'boardRead' in policy['checks']:
+                self.assertIn('BoardCanRead(', handler)
+
     def test_import_guards(self):
         forms = (ROOT/'src/wlh5.pas').read_text().split('\nimplementation', 1)[1]
         form = forms.split('procedure Html5ExternalImport(', 1)[1].split('\nend;', 1)[0]

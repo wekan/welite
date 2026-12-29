@@ -1,0 +1,14 @@
+{
+  "ALL /*": {"handler": "CatchAll", "operation": "resolvePage", "checks": ["staticGetOrTenantPage", "optionalSession", "enabledPage", "minimumRole"]},
+  "GET /board": {"handler": "BoardEndpoint", "operation": "readBoard", "checks": ["tenant", "optionalSession", "boardRead"]},
+  "GET /board/calendar": {"handler": "BoardCalendarEndpoint", "operation": "readCalendar", "checks": ["tenant", "optionalSession", "boardRead"]},
+  "GET /board/card": {"handler": "BoardCardEndpoint", "operation": "readCard", "checks": ["tenant", "optionalSession", "boardRead", "cardScope"]},
+  "GET /board/webhooks": {"handler": "BrowserIntegrations", "operation": "manageWebhooks", "checks": ["tenant", "session", "boardAdministration", "actionTokenIfMutating"]},
+  "POST /board": {"handler": "BoardEndpoint", "operation": "readBoard", "checks": ["tenant", "optionalSession", "boardRead"]},
+  "POST /board/calendar": {"handler": "BoardCalendarEndpoint", "operation": "readCalendar", "checks": ["tenant", "optionalSession", "boardRead"]},
+  "POST /board/card": {"handler": "BoardCardEndpoint", "operation": "readCard", "checks": ["tenant", "optionalSession", "boardRead", "cardScope"]},
+  "POST /board/card/dropdown": {"handler": "BoardDropdownEndpoint", "operation": "changeDropdown", "checks": ["tenant", "session", "actionToken", "fieldWrite", "cardScope"]},
+  "POST /board/move": {"handler": "BoardMoveEndpoint", "operation": "moveCards", "checks": ["tenant", "session", "boardWrite", "selectionScope", "actionToken"]},
+  "POST /board/restore-list": {"handler": "BoardRestoreListEndpoint", "operation": "restoreList", "checks": ["tenant", "session", "boardWrite", "actionToken", "deletedListScope"]},
+  "POST /board/webhooks": {"handler": "BrowserIntegrations", "operation": "manageWebhooks", "checks": ["tenant", "session", "boardAdministration", "actionTokenIfMutating"]}
+}
