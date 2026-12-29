@@ -40,11 +40,15 @@ Whole-list changes require unrestricted board edit rights and the current
 list write permission. WIP settings also require board administration.
 Callers bind resource identifiers and check the expected archive state.
 The SQL guard rechecks membership and list permissions in the transaction.
-Run `python3 tests/routepol.py --pending` to see which HTTP handlers still
-need review. The inventory checks registered methods, paths and handler
-names. Use `python3 tests/routechk.py` for adapter checks and the HTTP suites
-for runtime behavior. The proof
-does not cover the database, HTTP handlers, issuer validation or the mapping
+CI checks every explicit HTTP method, path and handler name against the
+JSON files in security/. Use `python3 tests/routepol.py --pending` to list
+new registrations. These checks cover the registration table. HTML5 form
+dispatch, route rewriting and method calls also run before that table.
+`tests/methodpol.py` checks the session boundary of the named HTML5 methods.
+It does not establish per-resource access. Use `tests/routechk.py` for
+adapter checks and the HTTP suites for runtime behavior.
+
+The proof does not cover the database, HTTP handlers, issuer validation or the mapping
 of raw roles to facts.
 
 ## Reproduce from the WeLite root
@@ -56,6 +60,9 @@ With the repositories in their usual locations, run
 export TMPDIR="$(cd ../.. && pwd)/tmp"
 mkdir -p "$TMPDIR"
 python3 tests/hof.py ../wekan.fi/hall-of-fame
+python3 tests/routepol.py --strict
+python3 tests/methodpol.py
+python3 tests/routechk.py
 python3 comparisons/security-core/python/secvec.py
 python3 tests/access.py
 python3 tests/admin.py
