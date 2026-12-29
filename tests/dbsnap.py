@@ -38,7 +38,26 @@ with tempfile.TemporaryDirectory(prefix='wldbsnap-',dir=os.environ['TMPDIR']) as
                 line=proc.stdout.readline();assert line,(proc.poll(),proc.stderr.read() if proc.poll() is not None else '')
                 return json.loads(line)
             try:
+                assert not command('commit-write')['ok']
+                assert command('begin-write')['ok'] == (backend=='linked')
+                if backend=='linked':
+                    assert not command('begin-write')['ok']
+                    assert not command('begin')['ok']
+                    assert command('exec', sql="UPDATE t SET x='intermediate'")['ok']
+                    assert command()['rows']==[['intermediate']]
+                    with connect(db) as other:
+                        assert other.execute('SELECT x FROM t').fetchone()==('old',)
+                    command('end-write')
+                    assert command()['rows']==[['old']]
+                    assert command('begin-write')['ok']
+                    assert command('exec', sql="UPDATE t SET x='saved'")['ok']
+                    assert command('commit-write')['ok']
+                    command('end-write')
+                    with connect(db) as other:
+                        assert other.execute('SELECT x FROM t').fetchone()==('saved',)
+                        other.execute("UPDATE t SET x='old'")
                 assert command('begin')==dict(ok=True)
+                assert not command('begin-write')['ok']
                 assert command('begin')==dict(ok=False),'Nested begin must not end an existing read'
                 with connect(db) as con:
                     con.execute("UPDATE t SET x='new'");con.execute("CREATE TABLE added(value TEXT)")

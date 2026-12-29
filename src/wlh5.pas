@@ -8120,7 +8120,7 @@ begin
   if SyncDescription and MatchStr(Provider,['ticktickapi','asana','todoistapi','googletasks','mstodo','googlekeep','plannerapi']) then Description:=Body
   else if SyncDescription then Description:=Trim(Body+#10#10+'Source: #'+Number+' '+IssueUrl+Number)
   else Description:='';
-  if not Db.Exec('BEGIN IMMEDIATE;') then Exit(409);
+  if not Db.BeginSharedWrite then Exit(409);
   try
     if Length(Db.Query('SELECT 1 FROM '+ListsTable+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+
       QuotedStr(ListId)+' AND wl_plain(json(_ferretdb_sjson))='+QuotedStr(Raw)+
@@ -8132,15 +8132,13 @@ begin
     begin
       if Missing and (Length(Matches)<>1) then Exit(409);
       if Length(Matches)>1 then Exit(409);
-      if Length(Matches)=0 then
-      begin Db.Exec('ROLLBACK;'); Exit(204); end;
+      if Length(Matches)=0 then Exit(204);
       Doc:=GetJSON(Matches[0][0]) as TJSONObject;
       try
         if Missing and ((Doc.Get('_id','')<>ReviewedCard) or (Doc.Get('title','')<>Title)) then Exit(409);
         if (Doc.Get('syncSourceType','')<>Provider) or
           (Assigned(Doc.Find('deletedAt')) and not (Doc.Find('deletedAt') is TJSONNull)) then Exit(409);
-        if Doc.Get('archived',False) then
-        begin Db.Exec('ROLLBACK;'); Exit(204); end;
+        if Doc.Get('archived',False) then Exit(204);
         CardId:=Doc.Strings['_id'];
         if Length(Db.Query('SELECT 1 FROM '+CardsTable+
           ' WHERE COALESCE(json_extract(_ferretdb_sjson,''$.archived''),0)=0 AND ('+
@@ -8155,14 +8153,14 @@ begin
         if (Sql='') or not Db.Exec(Sql+
           'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
           'SELECT '+QuotedStr(NewId)+',''archivedCard'','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,archivedAt,modifiedAt,'+
-          'json_object(''cardTitle'',title) FROM cards WHERE id='+QuotedStr(CardId)+' AND archived=1; COMMIT;') then Exit(500);
+          'json_object(''cardTitle'',title) FROM cards WHERE id='+QuotedStr(CardId)+' AND archived=1;') then Exit(500);
+        if not Db.CommitSharedWrite then Exit(500);
         Exit(204);
       finally Doc.Free; end;
     end;
     if (Length(Matches)=0) and not CreateCards and (Review='') and (Detach='') then
     begin
       Conflict:='skipped';
-      Db.Exec('ROLLBACK;');
       Exit(204);
     end;
     if Length(Matches)>1 then
@@ -8197,7 +8195,7 @@ begin
           'syncLabelIds','syncIssueState','repositorySyncedMemberIds','asanaSyncedMemberIds','todoistSyncedMemberIds','plannerSyncedMemberIds','syncParentId','syncClosedByWeKan','syncArchivedFromSourceAt'] do
           Fields.Add(Key,TJSONNull.Create);
         Sql:=UpdateDocSql(Db,'cards',Detach,Fields,'{"modifiedAt":"date"}');
-        if not Db.Exec(Sql+'COMMIT;') then Exit(500);
+        if not Db.Exec(Sql) or not Db.CommitSharedWrite then Exit(500);
         Exit(205);
       finally Fields.Free; end;
     end;
@@ -8237,7 +8235,7 @@ begin
         begin
           if not IsOpen or (Doc.Get('syncArchivedFromSourceAt',Int64(0))<=0) or
             (Doc.Get('syncArchivedFromSourceAt',Int64(0))<>Doc.Get('archivedAt',Int64(0))) then
-          begin Db.Exec('ROLLBACK;'); Exit(204); end;
+            Exit(204);
           Fields.Add('archived',False);
           Fields.Add('archivedAt',TJSONNull.Create);
           Fields.Add('syncArchivedFromSourceAt',TJSONNull.Create);
@@ -8282,7 +8280,6 @@ begin
         CardId:=Doc.Strings['_id'];
         if (Fields.Count=0) and not SprintChanged and not EstimateChanged and not TaskChanged and (Review='') and not UseComments then
         begin
-          Db.Exec('ROLLBACK;');
           Exit(204);
         end;
         if (Fields.Count=0) and not SprintChanged and not EstimateChanged and not TaskChanged then Sql:=''
@@ -8303,10 +8300,10 @@ begin
     end;
     if (SprintSql+ReleaseSql+Sql<>'') and not Db.Exec(SprintSql+ReleaseSql+Sql) then Exit(500);
     if UseComments and not MergeIssueComments(Db,BoardId,CardId,UserId,IssueComments,Provider) then Exit(400);
-    if not Db.Exec('COMMIT;') then Exit(500);
+    if not Db.CommitSharedWrite then Exit(500);
     Result:=204;
   finally
-    if (Result<>204) and (Result<>205) then Db.Exec('ROLLBACK;');
+    Db.EndSharedWrite;
   end;
 end;
 
@@ -16029,7 +16026,6 @@ end;
 // transaction. Concurrent saves compare the entire list before activation.
 procedure SweepSyncCredentials(Db:TWLDb);
 var Raw,Lists,Credentials,Sql,Scope:string;
-    Committed:Boolean;
     Rows:TWLRows;
     Row:TWLRow;
     Fields:TJSONObject;
@@ -16037,8 +16033,7 @@ var Raw,Lists,Credentials,Sql,Scope:string;
 begin
   if not SharedStore(Db) or not CollectionTable(Db,'lists',Raw,Lists) or
     not CollectionTable(Db,'listSyncCredentials',Raw,Credentials) then Exit;
-  if not Db.Exec('BEGIN IMMEDIATE;') then Exit;
-  Committed:=False;
+  if not Db.BeginSharedWrite then Exit;
   try
     Rows:=Db.Query('SELECT json_extract(c._ferretdb_sjson,''$._id''),json_extract(c._ferretdb_sjson,''$.listId''),'+
       'CASE WHEN l._ferretdb_sjson IS NULL THEN 0 ELSE COALESCE(json_extract(wl_plain(json(l._ferretdb_sjson)),''$.syncCredentialGeneration''),0) END,l._ferretdb_sjson IS NULL '+
@@ -16065,9 +16060,9 @@ begin
         ' AND json_extract(_ferretdb_sjson,''$.listId'')='+QuotedStr(Row[1]);
       if not Db.Exec(Sql+'DELETE FROM '+Credentials+' WHERE '+Scope+';') then Exit;
     end;
-    Committed:=Db.Exec('COMMIT;');
+    if not Db.CommitSharedWrite then Exit;
   finally
-    if not Committed then Db.Exec('ROLLBACK;');
+    Db.EndSharedWrite;
   end;
 end;
 

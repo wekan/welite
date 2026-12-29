@@ -34,7 +34,7 @@ type
   private
     FPath: string;
     FGate:TRTLCriticalSection;
-    FGateReady,FRead,FBroken:Boolean;
+    FGateReady,FRead,FSharedWrite,FBroken:Boolean;
     FOldQueryOnly:string;
     {$IFDEF WLDB_CLI}FReadSession:TObject;{$ENDIF}
     {$IFNDEF WLDB_CLI}
@@ -54,6 +54,11 @@ type
     // A successful begin holds the handle gate until EndRead on this thread.
     function BeginRead:Boolean;
     function EndRead:Boolean;
+    // FerretDB operations that must read between writes require a linked handle.
+    // Always call EndSharedWrite in finally. It rolls back unless committed.
+    function BeginSharedWrite:Boolean;
+    function CommitSharedWrite:Boolean;
+    procedure EndSharedWrite;
     property Path: string read FPath;
   end;
 
@@ -759,6 +764,48 @@ begin
   finally LeaveCriticalSection(FGate);end;
 end;
 {$ENDIF}
+
+function TWLDb.BeginSharedWrite:Boolean;
+begin
+  Result:=False;
+  {$IFNDEF WLDB_CLI}
+  EnterCriticalSection(FGate);
+  try
+    if FBroken or FRead or FSharedWrite or (sqlite3_get_autocommit(FHandle)=0) then Exit;
+    FSharedWrite:=Exec('BEGIN IMMEDIATE;');
+    Result:=FSharedWrite;
+  finally
+    if not Result then LeaveCriticalSection(FGate);
+  end;
+  {$ENDIF}
+end;
+
+function TWLDb.CommitSharedWrite:Boolean;
+begin
+  Result:=False;
+  {$IFNDEF WLDB_CLI}
+  EnterCriticalSection(FGate);
+  try
+    if FSharedWrite and (sqlite3_get_autocommit(FHandle)=0) then
+      Result:=Exec('COMMIT;');
+  finally LeaveCriticalSection(FGate);end;
+  {$ENDIF}
+end;
+
+procedure TWLDb.EndSharedWrite;
+begin
+  {$IFNDEF WLDB_CLI}
+  EnterCriticalSection(FGate);
+  try
+    if not FSharedWrite then Exit;
+    FSharedWrite:=False;
+    try
+      if sqlite3_get_autocommit(FHandle)=0 then
+        if not Exec('ROLLBACK;') then FBroken:=True;
+    finally LeaveCriticalSection(FGate);end;
+  finally LeaveCriticalSection(FGate);end;
+  {$ENDIF}
+end;
 
 function TWLDb.BeginRead:Boolean;
 var Rows:TWLRows;Started:Boolean;

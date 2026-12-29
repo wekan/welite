@@ -186,9 +186,15 @@ def pure_checks(tmp):
     # it was meant to guard.
     for pas in sorted((ROOT / 'src').glob('*.pas')):
         text = pas.read_text(encoding='utf-8', errors='replace')
+        # Only the linked shared-store API may hold a write across calls.
+        if pas.name == 'wldb.pas':
+            start = text.index('function TWLDb.BeginSharedWrite:')
+            end = text.index('function TWLDb.BeginRead:', start)
+            assert text[start:end].count('{$IFNDEF WLDB_CLI}') == 3
+            text = text[:start] + text[end:]
         bad = _re.findall(r"Exec\('(?:BEGIN(?: IMMEDIATE)?|COMMIT);?'\)", text)
         assert not bad, (pas.name, bad)
-    print('PASS: every transaction is one Exec')
+    print('PASS: CLI transactions use one Exec')
 
 
 def http_checks(server, tmp, backend):

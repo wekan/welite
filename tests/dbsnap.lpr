@@ -25,6 +25,9 @@ begin
       try
         Op:=Doc.Get('op','read');
         if Op='begin' then Answer.Add('ok',Db.BeginRead)
+        else if Op='begin-write' then Answer.Add('ok',Db.BeginSharedWrite)
+        else if Op='commit-write' then Answer.Add('ok',Db.CommitSharedWrite)
+        else if Op='end-write' then begin Db.EndSharedWrite;Answer.Add('ok',True);end
         else if Op='end' then Answer.Add('ok',Db.EndRead)
         else if Op='exec' then Answer.Add('ok',Db.Exec(Doc.Get('sql','')))
         else if Op='scan-fail' then
@@ -46,7 +49,7 @@ begin
       finally Answer.Free;Doc.Free;end;
     end;
   finally
-    Db.EndRead;
+    Db.EndSharedWrite;Db.EndRead;
     if Writer<>nil then begin Writer.WaitFor;Writer.Free;end;
     Db.Free;
   end;
