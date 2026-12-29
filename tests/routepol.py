@@ -36,7 +36,7 @@ def unique(pairs):
 
 def requirements():
     policies = {}
-    for filename in ('routes.json', 'admin.json'):
+    for filename in ('routes.json', 'admin.json', 'accounts.json'):
         entries = json.loads((ROOT/'security'/filename).read_text(), object_pairs_hook=unique)
         for key, policy in entries.items():
             if key in policies:

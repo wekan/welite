@@ -72,6 +72,31 @@ class RouteTests(unittest.TestCase):
             for marker in markers:
                 self.assertIn(marker, body('procedure ' + name))
 
+    def test_account_guards(self):
+        web = (ROOT/'src/wlhttp.lpr').read_text()
+        api = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
+        checks = {
+            'HomeEndpoint': ['ValidateSession(', 'BoardListHtml('],
+            'SignInEndpoint': ['ReserveLoginAttempt(', 'AuthenticateAccount(', 'IssueAccountToken(', 'CreateAuthenticatedSession('],
+            'RegisterEndpoint': ['if T.IsAdmin then', 'ResolvedFactorPolicy(', 'disableRegistration', 'Profile,PolicyCondition'],
+            'EnrollmentEndpoint': ['EnrollmentAdmission(', 'AuthenticateEnrollment(', 'StartOTPEnrollment(', 'EnrollmentBinding('],
+            'EnrollmentConfirmEndpoint': ['EnrollmentBinding(', 'EnrollmentAdmission(', 'ConfirmOTPEnrollment('],
+            'ApiLogin': ['ReserveLoginAttempt(', 'AuthenticateAccount(', 'IssueAccountToken('],
+            'ApiLogout': ['ValidateLoginToken(', 'RevokeLoginSessionsSQL(', 'RevokeTokenSQL('],
+            'ApiCreateToken': ['ApiAuth(', 'IsSiteAdmin(', "if Reason='' then", 'IssueLoginToken('],
+            'ApiDeleteToken': ['ApiAuth(', 'IsSiteAdmin(', 'RevokeStoredTokenSQL(', 'BEGIN IMMEDIATE'],
+            'ApiUser': ['ApiAuth(', 'QuotedStr(UserId)']
+        }
+        accounts = json.loads((ROOT/'security/accounts.json').read_text())
+        self.assertEqual(set(checks), {policy['handler'] for policy in accounts.values()})
+        for name, markers in checks.items():
+            source, gate = (api, 'ApiTenant(') if name.startswith('Api') else (web, 'RequireTenant(')
+            target = 'ShowHome' if name == 'HomeEndpoint' else name
+            body = source.split('procedure ' + target + '(', 1)[1].split('\nend;', 1)[0]
+            position = body.index(gate)
+            for marker in markers:
+                position = body.index(marker, position + 1)
+
     def test_import_guards(self):
         forms = (ROOT/'src/wlh5.pas').read_text().split('\nimplementation', 1)[1]
         form = forms.split('procedure Html5ExternalImport(', 1)[1].split('\nend;', 1)[0]

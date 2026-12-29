@@ -1,0 +1,16 @@
+{
+  "GET /": {"handler": "HomeEndpoint", "operation": "home", "checks": ["tenant", "optionalSession", "visibleBoards"]},
+  "GET /api/user": {"handler": "ApiUser", "operation": "readOwnAccount", "checks": ["tenant", "apiAuth", "currentPrincipal"]},
+  "GET /register": {"handler": "RegisterEndpoint", "operation": "registerForm", "checks": ["tenant", "excludeGlobalTenant"]},
+  "GET /sign-in": {"handler": "SignInEndpoint", "operation": "signInForm", "checks": ["tenant"]},
+  "GET /two-factor/setup": {"handler": "EnrollmentEndpoint", "operation": "enrollFactorForm", "checks": ["tenant"]},
+  "POST /": {"handler": "HomeEndpoint", "operation": "home", "checks": ["tenant", "optionalSession", "visibleBoards"]},
+  "POST /api/createtoken/:userId": {"handler": "ApiCreateToken", "operation": "issueLoginToken", "checks": ["tenant", "apiAuth", "siteAdministration", "reason", "auditRecord"]},
+  "POST /api/deletetoken": {"handler": "ApiDeleteToken", "operation": "revokeLoginToken", "checks": ["tenant", "apiAuth", "siteAdministration", "transactionScope"]},
+  "POST /register": {"handler": "RegisterEndpoint", "operation": "register", "checks": ["tenant", "excludeGlobalTenant", "registrationPolicy", "factorPolicy", "transactionScope"]},
+  "POST /sign-in": {"handler": "SignInEndpoint", "operation": "signIn", "checks": ["tenant", "attemptLimit", "accountProof", "sessionOrToken"]},
+  "POST /two-factor/confirm": {"handler": "EnrollmentConfirmEndpoint", "operation": "confirmFactor", "checks": ["tenant", "attemptLimit", "clientBinding", "setupToken", "confirmationCode"]},
+  "POST /two-factor/setup": {"handler": "EnrollmentEndpoint", "operation": "enrollFactor", "checks": ["tenant", "attemptLimit", "enrollmentProof", "clientBinding"]},
+  "POST /users/login": {"handler": "ApiLogin", "operation": "signIn", "checks": ["tenant", "attemptLimit", "accountProof", "issueToken"]},
+  "POST /users/logout": {"handler": "ApiLogout", "operation": "logout", "checks": ["tenant", "validatedToken", "currentPrincipal", "revokeOneOrAll"]}
+}
