@@ -1,5 +1,8 @@
 # ChangeLog
 
+- [List edits, archive and restore](https://github.com/wekan/welite/commit/5b04b53fa5abde2ee1ec1b6294ded1bdfd770fa4) recheck board and list write permissions in the SQLite transaction. Changing WIP limits still requires board administration. Tests cover revoked write access and list locks.
+- The [HTTP policy inventory](https://github.com/wekan/welite/commit/09070610da490ad9735d3f620f11590c4eaaa6b0) checks four list routes in CI. Run `python3 tests/routepol.py --pending` to see which registrations still need review. The [delivery plan](https://github.com/wekan/welite/commit/19a7258aa9f10673f93434d04976fff20632f38d) groups the remaining work by dependency and estimates effort.
+
 - [Generate Card Settings from WeKan Core](https://github.com/wekan/welite/commit/c86a6ccf6f909319b356c77599bd287d43be9ed1). The FreePascal build includes both layouts, drag options and legacy field names. A native test checks the default order and saved aliases.
 
 - The [VB.NET comparison](https://github.com/wekan/welite/commit/4f652ecb1a507a8f79447ef33d14964fcde9f8e0) includes WeNe’s native Amiga policy. The WeNe emulator test checks all 67,584 decisions against the Python reference on 68000, 68020 and 68040.
