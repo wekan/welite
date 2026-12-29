@@ -1,0 +1,122 @@
+"""Card relationships use live board grants in both directions."""
+import sqlite3
+
+from hofexp import private_card
+
+
+def parent_access(api, board, lane, lists, card, users):
+    other, _, parent = private_card(api, 'Parent')
+    path = lists+'/cards'
+    args = dict(title='Child', swimlaneId=lane, parentId=parent)
+    api('worker', 'POST', path, 403, **args)
+    api('worker', 'POST', path, 404, **dict(args, parentId='missing-parent'))
+    api('worker', 'POST', path, 400, **dict(args, parentId=[parent]))
+    # A legitimate cross-board link remains visible only to readers of both boards.
+    child = api('owner', 'POST', path, **args)['_id']
+    url = path+'/'+child
+    assert api('owner', 'GET', url)['parentId'] == parent
+    assert 'parentId' not in api('worker', 'GET', url)
+    membership = other+'/members/'+users['worker']
+    api('owner', 'POST', membership+'/add', action='add', isAdmin=False)
+    assert api('worker', 'GET', url)['parentId'] == parent
+    assert api('worker', 'POST', path, **args)['_id']
+    api('owner', 'POST', membership+'/remove', action='remove')
+    assert 'parentId' not in api('worker', 'GET', url)
+    with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE cards SET archived=1 WHERE id=?', (parent,))
+    assert 'parentId' not in api('owner', 'GET', url)
+    api('owner', 'POST', path, 404, **args)
+
+
+def bulk_parent(api, board, lane, lists, card, users):
+    _, _, foreign = private_card(api, 'Private parent')
+    path = lists+'/cards'
+    batch = [dict(title='Local child', parentId=card),
+             dict(title='Private child', parentId=foreign),
+             dict(title='Missing child', parentId='missing-parent'),
+             dict(title='No parent', parentId=None)]
+    before = len(api('owner', 'GET', path))
+    rows = api('worker', 'POST', path+'/bulk', swimlaneId=lane, cards=batch)
+    assert [row['index'] for row in rows] == list(range(4))
+    assert rows[1:3] == [dict(index=i, error='Forbidden') for i in (1, 2)]
+    assert len(api('owner', 'GET', path)) == before+2
+    assert api('worker', 'GET', path+'/'+rows[0]['_id'])['parentId'] == card
+    assert 'parentId' not in api('worker', 'GET', path+'/'+rows[3]['_id'])
+
+
+def parent_transaction(api, board, lane, lists, card, users):
+    path = lists+'/cards'
+    args = dict(title='Atomic child', swimlaneId=lane, parentId=card)
+    before = api('owner', 'GET', path)
+    with sqlite3.connect(api.db) as db:
+        db.execute("CREATE TRIGGER archive_parent AFTER INSERT ON cards WHEN NEW.title='Atomic child' "
+                   "BEGIN UPDATE cards SET archived=1 WHERE id=NEW.parentId; END")
+    try:
+        api('worker', 'POST', path, 500, **args)
+        rows = api('worker', 'POST', path+'/bulk', cards=[args])
+        assert rows == [dict(index=0, error='Could not create card')]
+        assert api('owner', 'GET', path) == before
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute('DROP TRIGGER archive_parent')
+    assert api('worker', 'POST', path, **args)['_id']
+
+
+def checklist_scope(api, board, lane, lists, card, users):
+    other, _, foreign = private_card(api, 'Other checklist card')
+    base = board+'/cards/'+card+'/checklists'
+    hidden = other+'/cards/'+foreign+'/checklists'
+    check = api('owner', 'POST', hidden, title='Private list', items=['Item'])['_id']
+    source = hidden+'/'+check
+    original = api('owner', 'GET', source)
+    item = original['items'][0]['_id']
+    local = api('worker', 'POST', base, title='Local list')['_id']
+    api('worker', 'POST', hidden, 403, title='Rejected')
+    api('worker', 'POST', board+'/cards/'+foreign+'/checklists', 404, title='Rejected')
+    for actor in ('owner', 'worker'):
+        wrong = base+'/'+check
+        api(actor, 'POST', wrong+'/items', 404, title='Rejected')
+        api(actor, 'PUT', wrong, 404, title='Rejected')
+        api(actor, 'DELETE', wrong, 404)
+        for parent in (wrong, base+'/'+local):
+            api(actor, 'PUT', parent+'/items/'+item, 404, isFinished=True)
+            api(actor, 'DELETE', parent+'/items/'+item, 404)
+    assert api('owner', 'GET', source) == original
+    assert not api('worker', 'GET', base+'/'+local)['items']
+    api('worker', 'DELETE', base+'/'+local)
+
+
+def checklist_transaction(api, board, lane, lists, card, users):
+    key = board.rsplit('/', 1)[1]
+    rest = board+'/cards/'+card+'/checklists'
+    form = '/b/'+key+'/cards/'+card+'/checklists'
+    check = api('worker', 'POST', rest, title='Transaction')['_id']
+    suffix = '/'+check+'/items'
+
+    def snapshot():
+        with sqlite3.connect(api.db) as db:
+            return tuple(db.execute('SELECT count(*) FROM '+table).fetchone()[0]
+                         for table in ('checklists', 'checklist_items', 'activities'))
+
+    before = snapshot()
+    with sqlite3.connect(api.db) as db:
+        db.execute("CREATE TRIGGER checklist_revoke AFTER INSERT ON checklists "
+                   "WHEN NEW.title='Revoked' BEGIN UPDATE board_members SET isActive=0 "
+                   "WHERE boardId=NEW.boardId; END")
+        db.execute("CREATE TRIGGER checklist_move AFTER INSERT ON checklist_items "
+                   "WHEN NEW.title='Moved' BEGIN UPDATE checklist_items SET cardId='other' "
+                   "WHERE id=NEW.id; END")
+    try:
+        api('worker', 'POST', rest, 500, title='Revoked')
+        assert api.form('worker', form, {'title': 'Revoked'}) == 500
+        api('worker', 'POST', rest, 500, title='Bundle', items=['First', 'Moved'])
+        api('worker', 'POST', rest+suffix, 500, title='Moved')
+        assert api.form('worker', form+suffix, {'title': 'Moved'}) == 500
+        assert snapshot() == before
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute('DROP TRIGGER checklist_revoke')
+            db.execute('DROP TRIGGER checklist_move')
+    assert api.form('worker', form+suffix, {'title': 'Retry'}) == 200
+    assert [row['title'] for row in api('worker', 'GET', rest+'/'+check)['items']] == ['Retry']
+    api('worker', 'DELETE', rest+'/'+check)

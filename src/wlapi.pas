@@ -24162,9 +24162,34 @@ begin
     'A card on a board the user cannot see was named as a parent.');
 end;
 
+// A parent may live on a different board. Bind the grant to the exact
+// active card and board observed here, both before and after the write.
+function CardParentScope(Db:TWLDb;const UserId,ParentId:string;out Guard:string):Integer;
+var Source:TSelectionScope;Rows:TWLRows;Scope:string;Policy:TFieldPolicy;
+begin
+  Guard:='';
+  if ParentId='' then Exit(200);
+  if Pos(#0,ParentId)>0 then Exit(400);
+  Source:=TSelectionScope.Create(Db);
+  try
+    Scope:='id='+QuotedStr(ParentId)+' AND archived=0 AND deletedAt IS NULL AND '+
+      Source.StringField('cards','boardId');
+  finally Source.Free;end;
+  Rows:=Db.Query('SELECT boardId FROM cards WHERE '+Scope+';');
+  if Length(Rows)<>1 then Exit(404);
+  if not BoardCanRead(Db,UserId,Rows[0][0]) then Exit(403);
+  Policy:=TFieldPolicy.Create(Db,UserId,Rows[0][0],'');
+  try
+    Guard:='SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND boardId='+
+      QuotedStr(Rows[0][0])+') AND '+Policy.ScopeBoardExpression(False)+
+      ' THEN 1 ELSE json(''Card parent scope changed'') END; ';
+  finally Policy.Free;end;
+  Result:=200;
+end;
+
 procedure ApiBulkCards(aRequest:TRequest;aResponse:TResponse);
 var T:TWLTenant;UserId,BoardId,ListId,Lane,Parent,ParentSql,ParentGuard,CardId,Relations,Sql,Guard,WritePermission,LaneGuard:string;
-  Body,Entry,Item:TJSONObject;Input,ParentField,LaneValue,DefaultLane:TJSONData;Items,Reply:TJSONArray;Rows:TWLRows;I:Integer;
+  Body,Entry,Item:TJSONObject;Input,ParentField,LaneValue,DefaultLane:TJSONData;Items,Reply:TJSONArray;I,ParentCode:Integer;
   function Permission(const Board:string;WriteAccess:Boolean):string;
   var Policy:TFieldPolicy;
   begin
@@ -24223,13 +24248,13 @@ begin
       end;
       if Parent<>'' then
       begin
-        Rows:=T.Db.Query('SELECT boardId FROM cards WHERE id='+QuotedStr(Parent)+' AND deletedAt IS NULL AND archived=0;');
-        if Length(Rows)<>1 then begin Item.Add('error','Forbidden');Continue;end;
-        if not BoardCanRead(T.Db,UserId,Rows[0][0]) then
-        begin RecordParentDenial(T.Db,UserId);Item.Add('error','Forbidden');Continue;end;
+        ParentCode:=CardParentScope(T.Db,UserId,Parent,ParentGuard);
+        if ParentCode<>200 then
+        begin
+          if ParentCode=403 then RecordParentDenial(T.Db,UserId);
+          Item.Add('error','Forbidden');Continue;
+        end;
         ParentSql:=QuotedStr(Parent);
-        ParentGuard:=' AND EXISTS(SELECT 1 FROM cards WHERE id='+ParentSql+
-          ' AND boardId='+QuotedStr(Rows[0][0])+' AND archived=0 AND deletedAt IS NULL) AND '+Permission(Rows[0][0],False);
       end;
       CardId:=NewId;
       if not CardRelationSql(T,nil,nil,BoardId,CardId,Relations,True,Entry) then
@@ -24239,7 +24264,7 @@ begin
           ParentSql,'(SELECT count(*) FROM cards WHERE boardId='+QuotedStr(BoardId)+' AND listId='+QuotedStr(ListId)+
           ' AND archived=0 AND deletedAt IS NULL)')+Relations+InitializeCardFields(T.Db,BoardId,CardId);
         if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+WritePermission+' AND EXISTS(SELECT 1 FROM lists WHERE '+Guard+')'+
-          LaneGuard+ParentGuard+' THEN 1 ELSE json(''Card placement changed'') END; '+Sql+'COMMIT;') then
+          LaneGuard+' THEN 1 ELSE json(''Card placement changed'') END; '+ParentGuard+Sql+ParentGuard+'COMMIT;') then
           raise Exception.Create('Bulk card creation failed');
         Item.Add('_id',CardId);
       except
@@ -24467,7 +24492,7 @@ end;
 
 procedure ApiCards(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId,BoardId,ListId,Id,Author,Title,Descr,Swimlane,Relations,InitialFields,LinkedId,
-  ParentId,ParentSql,ParentScope,ParentGuard:string;Body:TJSONObject;Field:TJSONData;Rows:TWLRows;Policy:TFieldPolicy;
+  ParentId,ParentSql,ParentGuard:string;Body:TJSONObject;Field:TJSONData;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -24498,24 +24523,12 @@ begin
     finally Body.Free;end;
   end
   else ParentId:=aRequest.ContentFields.Values['parentId'];
-  if Pos(#0,ParentId)>0 then
-  begin SendJson(aResponse,'{"error":"Invalid parentId"}',400);Exit;end;
-  ParentSql:=QuotedStr(ParentId);
-  if ParentId<>'' then
-  begin
-    ParentScope:='id='+ParentSql+' AND deletedAt IS NULL';
-    Rows:=T.Db.Query('SELECT boardId FROM cards WHERE '+ParentScope+';');
-    if Length(Rows)<>1 then
-    begin SendJson(aResponse,'{"error":"Card not found"}',404);Exit;end;
-    if not BoardCanRead(T.Db,UserId,Rows[0][0]) then
-    begin RecordParentDenial(T.Db,UserId);SendError(aResponse,403,'Board access forbidden');Exit;end;
-    Policy:=TFieldPolicy.Create(T.Db,UserId,Rows[0][0],'');
-    try
-      ParentGuard:='SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+ParentScope+' AND boardId='+
-        QuotedStr(Rows[0][0])+') AND '+Policy.ScopeBoardExpression(False)+
-        ' THEN 1 ELSE json(''Card parent scope changed'') END; ';
-    finally Policy.Free;end;
+  case CardParentScope(T.Db,UserId,ParentId,ParentGuard) of
+    400: begin SendJson(aResponse,'{"error":"Invalid parentId"}',400);Exit;end;
+    404: begin SendJson(aResponse,'{"error":"Card not found"}',404);Exit;end;
+    403: begin RecordParentDenial(T.Db,UserId);SendError(aResponse,403,'Board access forbidden');Exit;end;
   end;
+  ParentSql:=QuotedStr(ParentId);
   Author   := BodyField(aRequest, 'authorId'); if Author = '' then Author := UserId;
   if not ValidAuthor(T.Db,BoardId,UserId,Author) then
   begin SendError(aResponse,403,'Invalid author attribution'); Exit; end;
@@ -24532,7 +24545,7 @@ begin
   try InitialFields:=InitializeCardFields(T.Db,BoardId,Id);
   except SendError(aResponse,500,'Could not initialize custom fields');Exit;end;
   if not T.Db.Exec('BEGIN IMMEDIATE; '+ParentGuard+CardCreateSql(T.Db,BoardId,ListId,Swimlane,Id,Author,Title,Descr,ParentSql,'0')+
-    Relations+InitialFields+' COMMIT;') then
+    Relations+InitialFields+ParentGuard+' COMMIT;') then
   begin T.Db.Exec('ROLLBACK;'); SendError(aResponse,500,'Could not create card'); Exit; end;
   SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
 end;
@@ -25731,39 +25744,79 @@ begin
   end;
 end;
 
+function ChecklistPermission(Db:TWLDb;const Actor,BoardId,CardId,ChecklistId:string;
+  out Permission:string):Boolean;
+begin
+  Result:=StoredCardPermission(Db,Actor,BoardId,CardId,False,Permission);
+  if Result and (ChecklistId<>'') then
+    Permission:=Permission+' AND EXISTS(SELECT 1 FROM checklists WHERE id='+QuotedStr(ChecklistId)+
+      ' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+'))';
+end;
+
+// The form and REST endpoints create the same relationships. Verify both
+// the grant and the stored parent keys before publishing any history.
+function CommitChecklistCreation(Db:TWLDb;const Permission,BoardId,CardId,ChecklistId:string;
+  const ItemIds:array of string;const Mutation:string):Boolean;
+var Guard,Scope,Check,Ids:string;I:Integer;
+begin
+  Guard:='SELECT CASE WHEN ('+Permission+') THEN 1 ELSE json(''Checklist permission changed'') END; ';
+  Scope:=' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
+  Check:='EXISTS(SELECT 1 FROM checklists WHERE id='+QuotedStr(ChecklistId)+Scope+')';
+  if Length(ItemIds)>0 then
+  begin
+    Ids:='';
+    for I:=0 to High(ItemIds) do
+    begin
+      if I>0 then Ids:=Ids+',';
+      Ids:=Ids+QuotedStr(ItemIds[I]);
+    end;
+    Check:=Check+' AND (SELECT count(*) FROM checklist_items WHERE checklistId='+QuotedStr(ChecklistId)+
+      Scope+' AND id IN ('+Ids+'))='+IntToStr(Length(ItemIds));
+  end;
+  Result:=Db.Exec('BEGIN IMMEDIATE; '+Guard+Mutation+Guard+'SELECT CASE WHEN '+Check+
+    ' THEN 1 ELSE json(''Checklist placement changed'') END; COMMIT;');
+  if not Result then Db.Exec('ROLLBACK;');
+end;
+
 function CreateViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out ChecklistId,Error:string):Integer;
-var Stamp:string;
+var Stamp,Permission:string;
 begin
   ChecklistId:='';
   Result:=ViewChecklistScope(T,UserId,BoardId,CardId,'','',Error);
   if Result<>200 then Exit;
   if not ValidViewTitle(Title) then begin Error:='Invalid checklist title';Exit(400);end;
+  if not ChecklistPermission(T.Db,UserId,BoardId,CardId,'',Permission) then
+  begin Error:='Checklist write forbidden';Exit(403);end;
   ChecklistId:=NewId;Stamp:=QuotedStr(NowIso);
   // Last among the card's checklists.
-  if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('+
+  if not CommitChecklistCreation(T.Db,Permission,BoardId,CardId,ChecklistId,[],
+    'INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('+
     QuotedStr(ChecklistId)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+
     ',(SELECT coalesce(max(sort),-1)+1 FROM checklists WHERE cardId='+QuotedStr(CardId)+'),'+Stamp+','+Stamp+'); '+
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists','entry.id='+QuotedStr(ChecklistId),
-      'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')+'COMMIT;') then
-  begin T.Db.Exec('ROLLBACK;');ChecklistId:='';Error:='Could not create checklist';Exit(500);end;
+      'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')) then
+  begin ChecklistId:='';Error:='Could not create checklist';Exit(500);end;
   RecordAddedChecklist(T.Db,UserId,BoardId,CardId,ChecklistId);
 end;
 
 function AddViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,Title:string;out ItemId,Error:string):Integer;
-var Stamp:string;
+var Stamp,Permission:string;
 begin
   ItemId:='';
   if ChecklistId='' then begin Error:='Checklist not found';Exit(404);end;
   Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,'',Error);
   if Result<>200 then Exit;
   if not ValidViewTitle(Title) then begin Error:='Invalid item title';Exit(400);end;
+  if not ChecklistPermission(T.Db,UserId,BoardId,CardId,ChecklistId,Permission) then
+  begin Error:='Checklist write forbidden';Exit(403);end;
   ItemId:=NewId;Stamp:=QuotedStr(NowIso);
-  if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('+
+  if not CommitChecklistCreation(T.Db,Permission,BoardId,CardId,ChecklistId,[ItemId],
+    'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('+
     QuotedStr(ItemId)+','+QuotedStr(ChecklistId)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+
     ',(SELECT coalesce(max(sort),-1)+1 FROM checklist_items WHERE checklistId='+QuotedStr(ChecklistId)+'),'+Stamp+','+Stamp+'); '+
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items','entry.id='+QuotedStr(ItemId),
-      'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+'COMMIT;') then
-  begin T.Db.Exec('ROLLBACK;');ItemId:='';Error:='Could not create checklist item';Exit(500);end;
+      'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')) then
+  begin ItemId:='';Error:='Could not create checklist item';Exit(500);end;
   RecordAddedChecklist(T.Db,UserId,BoardId,CardId,ItemId,True);
 end;
 
@@ -25823,15 +25876,6 @@ end;
 
 // Pin the card to its current list and any existing checklist to its card.
 // Use the predicate after BEGIN IMMEDIATE, before activity or history writes.
-function ChecklistPermission(Db:TWLDb;const Actor,BoardId,CardId,ChecklistId:string;
-  out Permission:string):Boolean;
-begin
-  Result:=StoredCardPermission(Db,Actor,BoardId,CardId,False,Permission);
-  if Result and (ChecklistId<>'') then
-    Permission:=Permission+' AND EXISTS(SELECT 1 FROM checklists WHERE id='+QuotedStr(ChecklistId)+
-      ' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+'))';
-end;
-
 function DeleteChecklistWithHistory(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string;RecordActivity:Boolean):Integer;
 var Permission:string; Predicate, SnapshotQuery, Activity: string; Rows: TWLRows; Snapshot: TJSONObject;
 begin
@@ -25938,7 +25982,7 @@ end;
 const CardNotFound = '{"error":"Card not found"}';
 
 function SendCardById(aResponse: TResponse; Db: TWLDb; const CardId,UserId: string; IncludeChecklists:Boolean=False; const RequiredBoardId:string=''; const ActiveListId:string=''; WithRevision:Boolean=False): Boolean;
-var ReadSql,ParentId,Revision,RevisionGuard,Payload:string; R, L: TWLRows; O: TJSONObject; A: TJSONArray; i: Integer;Policy:TFieldPolicy; ReadOk:Boolean;
+var ReadSql,ParentId,Revision,RevisionGuard,Payload:string; R, L: TWLRows; O: TJSONObject; A: TJSONArray; i: Integer;Policy:TFieldPolicy; ReadOk:Boolean;Source:TSelectionScope;
 begin
   Result := False;
   if WithRevision and not Db.BeginRead then
@@ -25955,10 +25999,16 @@ begin
       O.Add('listId', R[0][3]); O.Add('swimlaneId', R[0][4]); O.Add('boardId', R[0][5]);
       O.Add('color', R[0][6]); O.Add('isOvertime', R[0][7]='1'); O.Add('sort',GetJSON(R[0][8]));
       if WithRevision and (R[0][10]<>'') then O.Add('dueAt',R[0][10]);
-    ParentId:=R[0][9];
+      ParentId:=R[0][9];
       if (ParentId<>'') and (Pos(#0,ParentId)=0) then
       begin
-        L:=Db.Query('SELECT boardId FROM cards WHERE id='+QuotedStr(ParentId)+' AND deletedAt IS NULL;');
+        Source:=TSelectionScope.Create(Db);
+        try
+          L:=Db.Query('SELECT boardId FROM cards WHERE id='+QuotedStr(ParentId)+
+            ' AND archived=0 AND deletedAt IS NULL AND '+Source.StringField('cards','boardId')+
+            ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND parentId='+
+            QuotedStr(ParentId)+' AND '+Source.StringField('cards','parentId')+');');
+        finally Source.Free;end;
         if (Length(L)=1) and BoardCanRead(Db,UserId,L[0][0]) then O.Add('parentId',ParentId);
       end;
       A := TJSONArray.Create;
@@ -27291,7 +27341,7 @@ begin
             else raise Exception.Create('Invalid checklist items');
           end;
         Id:=NewId;Stamp:=QuotedStr(NowIso);
-        Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Checklist permission changed'') END; INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) VALUES('+
+        Sql:='INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) VALUES('+
           QuotedStr(Id)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+',0,'+Stamp+','+Stamp+','+Due+'); ';
         Sql:=Sql+CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists',
           'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)');
@@ -27308,8 +27358,8 @@ begin
               'entry.id='+QuotedStr(ItemId),'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)');
         end;
       except SendJson(aResponse,'{"error":"Invalid checklist title, items or dueAt"}',400);Exit;end;
-      if not T.Db.Exec(Sql+'COMMIT;') then
-      begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create checklist');Exit;end;
+      if not CommitChecklistCreation(T.Db,Permission,BoardId,CardId,Id,AddedItems,Sql) then
+      begin SendError(aResponse,500,'Could not create checklist');Exit;end;
       RecordAddedChecklist(T.Db,UserId,BoardId,CardId,Id);
       for i:=0 to High(AddedItems) do RecordAddedChecklist(T.Db,UserId,BoardId,CardId,AddedItems[i],True);
       SendJson(aResponse,Format('{"_id":%s}',[AnsiQuotedStr(Id,'"')]));
@@ -27464,14 +27514,14 @@ begin
     except SendJson(aResponse,'{"error":"Invalid item title or dueAt"}',400);Exit;end;
   finally Body.Free;end;
   Id := NewId;Stamp:=QuotedStr(NowIso);
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Checklist permission changed'') END; '+Format(
+  if not CommitChecklistCreation(T.Db,Permission,BoardId,CardId,ChecklistId,[Id],Format(
     'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) ' +
     'VALUES(%s,%s,%s,%s,%s,0,%s,%s,%s); ',
     [QuotedStr(Id), QuotedStr(ChecklistId), QuotedStr(CardId), QuotedStr(BoardId),
      QuotedStr(Title), Stamp, Stamp,Due])+
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items',
-      'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+'COMMIT;') then
-  begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create checklist item');Exit;end;
+      'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')) then
+  begin SendError(aResponse,500,'Could not create checklist item');Exit;end;
   RecordAddedChecklist(T.Db,UserId,BoardId,CardId,Id,True);
   SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
 end;

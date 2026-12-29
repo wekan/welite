@@ -1585,9 +1585,18 @@
       "category": "authorization",
       "operation": "linkParent",
       "requiredChecks": [
-        "sameBoard"
+        "parentBoardRead",
+        "activeParent",
+        "eachEntry",
+        "atomicScope"
       ],
-      "regressionTest": false
+      "findings": {
+        "parentVisibility": ["parentBoardRead", "activeParent"],
+        "bulkPlacement": ["parentBoardRead", "eachEntry"],
+        "atomicPlacement": ["activeParent", "atomicScope"]
+      },
+      "regressionTest": false,
+      "httpRegressionTest": true
     },
     {
       "name": "RevokeBleed",
@@ -1951,9 +1960,17 @@
       "category": "authorization",
       "operation": "editChecklist",
       "requiredChecks": [
-        "sameBoard"
+        "sameBoard",
+        "sameCard",
+        "currentGrant",
+        "atomicScope"
       ],
-      "regressionTest": false
+      "findings": {
+        "resourceChain": ["sameBoard", "sameCard"],
+        "atomicCreation": ["currentGrant", "sameCard", "atomicScope"]
+      },
+      "regressionTest": false,
+      "httpRegressionTest": true
     },
     {
       "name": "InputBleed",

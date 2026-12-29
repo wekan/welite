@@ -5,6 +5,7 @@ import os
 import sqlite3
 from pathlib import Path
 
+from hofcard import parent_access, bulk_parent, parent_transaction, checklist_scope, checklist_transaction
 from hofexp import revoked_export, card_export, checklist_export, delimited_export, subtask_export
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -402,6 +403,15 @@ def account_fields(api, board, lane, lists, card, users):
 
 
 CASES = {
+    'ParentBleed': {
+        'parentVisibility': parent_access,
+        'bulkPlacement': bulk_parent,
+        'atomicPlacement': parent_transaction,
+    },
+    'ChecklistBleed': {
+        'resourceChain': checklist_scope,
+        'atomicCreation': checklist_transaction,
+    },
     'HashBleed': account_fields,
     'CacheBleed': attachment_cache,
     'UserSearchBleed': {

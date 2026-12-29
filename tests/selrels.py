@@ -90,3 +90,28 @@ def run_shared(request,client,db):
     finally:
         with sqlite3.connect(db) as con:con.execute('DROP TRIGGER selection_relation_epoch')
     print('PASS: live typed embedded selection keys exclude lookalikes, retain null/default dependencies, reject duplicate shadows, preserve BSON and roll back relation epoch changes')
+
+    # Keep the actual BSON type of each reference, including legacy cards
+    # already in FerretDB before the HTTP server started.
+    path='/api/boards/'+board+'/lists/relation-list/cards'
+    parent='typed-parent'
+    child='typed-child'
+    cards=[dict(_id=parent,boardId=board,listId='relation-list',title='Parent'),
+           dict(_id=child,boardId=board,listId='relation-list',title='Child',parentId=parent)]
+    assert client.command({'insert':'cards','documents':cards})['n']==2
+    def read_child():
+        status,_,body=request('GET',path+'/'+child,token=token)
+        assert status==200,(status,body)
+        return json.loads(body)
+    assert read_child()['parentId']==parent
+    update('cards',child,dict(parentId=Regex(parent,'')))
+    assert 'parentId' not in read_child()
+    update('cards',child,dict(parentId=parent))
+    update('cards',parent,dict(boardId=Regex(board,'')))
+    assert 'parentId' not in read_child()
+    assert request('POST',path,dict(title='Rejected',parentId=parent),token)[0]==404
+    update('cards',parent,dict(boardId=board))
+    status,_,body=request('POST',path,dict(title='Accepted',parentId=parent),token)
+    assert status==200,(status,body)
+    assert client.find('cards',json.loads(body)['_id'])[0]['parentId']==parent
+    print('PASS: shared parent and board references retain string identity on read and creation')
