@@ -18,6 +18,8 @@ with tempfile.TemporaryDirectory(prefix='wlaccess-', dir=os.environ['TMPDIR']) a
             for user in ['editor', 'reader', 'comment', 'assigned', 'inactive', 'disabled', 'admin']:
                 con.execute("INSERT INTO users(id,username,isAdmin,loginDisabled,createdAt,modifiedAt) VALUES(?,?,?,?,'now','now')", (user,user,int(user in ['admin','disabled']),int(user=='disabled')))
                 con.execute("INSERT INTO board_members(boardId,userId,isReadOnly,isCommentOnly,isReadAssignedOnly,isActive) VALUES('private',?,?,?,?,?)", (user,int(user=='reader'),int(user=='comment'),int(user=='assigned'),int(user!='inactive')))
+            for lid, board in [('src','private'), ('dest','private'), ('outside','public')]:
+                con.execute("INSERT INTO lists(id,boardId,title,createdAt) VALUES(?,?,?,'now')", (lid,board,lid))
             for card, board in [('c', 'private'), ('foreign', 'public')]:
                 con.execute("INSERT INTO cards(id,boardId,userId,createdAt,modifiedAt,dateLastActivity) VALUES(?,?,'editor','now','now','now')", (card,board))
             con.execute("INSERT INTO lists(id,boardId,title,archived,createdAt) VALUES('archlist','private','archived',1,'now')")

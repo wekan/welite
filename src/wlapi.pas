@@ -617,7 +617,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -29150,7 +29150,7 @@ end;
 
 function PlanCardMove(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList,Reason:string;
   out Error,Sql:string;out Card:TWLRows):Integer;
-var Scope,Stamp,Sort,ActivityId,MoveReason,CardScope,Destination:string;
+var AccessGuard,Scope,Stamp,Sort,ActivityId,MoveReason,CardScope,Destination:string;
 
 begin
   Sql:='';
@@ -29172,6 +29172,8 @@ begin
     ' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Scope)+' AND boardId='+QuotedStr(BoardId)+')';
   if Length(T.Db.Query('SELECT 1 WHERE '+Destination+';'))<>1 then
   begin Error:='Invalid card move destination';Exit(400);end;
+  if not ListChange(T.Db,UserId,BoardId,Card[0][1],DestList,wlsec.MoveCard,AccessGuard) then
+  begin Error:='List write forbidden';Exit(403);end;
   if (Scope=Card[0][0]) and (DestList=Card[0][1]) then Exit(200);
   Stamp:=QuotedStr(NowIso);
   Sort:='(SELECT coalesce(max(sort),-1)+1 FROM cards WHERE boardId='+QuotedStr(BoardId)+' AND listId='+QuotedStr(DestList)+
@@ -29182,7 +29184,7 @@ begin
   CardScope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL'+
     ' AND listId='+QuotedStr(Card[0][1])+' AND COALESCE(swimlaneId,'''')='+QuotedStr(Card[0][0]);
   Sql:='SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
-    ') AND '+Destination+' THEN 1 ELSE json(''Card move scope changed'') END; INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+    ') AND '+AccessGuard+' AND '+Destination+' THEN 1 ELSE json(''Card move scope changed'') END; INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
     'SELECT '+QuotedStr(ActivityId)+',''moveCard'','+QuotedStr(UserId)+',boardId,id,'+QuotedStr(DestList)+','+QuotedStr(Scope)+','+Stamp+','+Stamp+
     ',json_object(''cardTitle'',title,''oldListId'',listId,''oldSwimlaneId'',swimlaneId,'+
     '''listName'',(SELECT title FROM lists WHERE id='+QuotedStr(DestList)+'),''oldListName'',(SELECT title FROM lists WHERE id=cards.listId),'+
@@ -29572,7 +29574,7 @@ end;
 // softRemoveList): marked, not destroyed, and recorded in History, so undo
 // restores it whole. 200 also for a list already deleted; 404 for none.
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string; RequireLive:Boolean):Integer;
-var Scope,CardScope,Markers,Batch,BatchId,Sql,Stamp:string;Position:TWLRows;
+var AccessGuard,Scope,CardScope,Markers,Batch,BatchId,Sql,Stamp:string;Position:TWLRows;
 begin
   Error:='';
   if (BoardId='') or (ListId='') or (Pos(#0,BoardId+ListId)>0) then begin Error:='List not found';Exit(404);end;
@@ -29583,11 +29585,13 @@ begin
     if RequireLive then begin Error:='List not found';Exit(404);end;
     Exit(200);
   end;
+  if not ListChange(T.Db,UserId,BoardId,ListId,'',wlsec.DeleteList,AccessGuard) then
+  begin Error:='List write forbidden';Exit(403);end;
   BatchId:=NewId;Batch:=QuotedStr(BatchId);Stamp:=NowIso;
   Markers:='deletedAt='+QuotedStr(Stamp)+',deletedBy='+QuotedStr(UserId)+',deleteBatchId='+Batch;
   Position:=T.Db.Query('SELECT swimlaneId,sort FROM lists WHERE '+Scope+' AND deletedAt IS NULL;');
   CardScope:='listId='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
-  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM lists WHERE '+Scope+
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+AccessGuard+' AND (SELECT count(*) FROM lists WHERE '+Scope+
     ' AND deletedAt IS NULL)=1 THEN 1 ELSE json(''List delete scope changed'') END; '+
     'UPDATE cards SET '+Markers+' WHERE '+CardScope+'; UPDATE lists SET '+Markers+
     ' WHERE '+Scope+' AND deletedAt IS NULL; SELECT CASE WHEN (SELECT count(*) FROM lists WHERE '+

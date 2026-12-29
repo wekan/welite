@@ -1,0 +1,42 @@
+name: WeKan Security Core
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wekan/wekan.fi
+          ref: 92378654a4031ce26a2c4be9f856e86ccb25c2b7
+          path: .tools/site
+          sparse-checkout: hall-of-fame
+          persist-credentials: false
+      - name: Check Hall of Fame records and policy test links
+        run: python3 tests/hof.py .tools/site/hall-of-fame
+      - name: Compare all decisions and prove the SPARK contract
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/tmp
+          export TMPDIR="$PWD/.tools/tmp"
+          work="$(mktemp -d "$TMPDIR/sec.XXXXXX")"
+          trap 'rm -rf "$work"' EXIT
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fp-compiler
+          install_tool() {
+            local archive="$1-x86_64-linux-$2.tar.gz"
+            curl --fail --location --retry 3 -o "$work/$archive" "https://github.com/alire-project/GNAT-FSF-builds/releases/download/$1-$2/$archive"
+            echo "$3  $work/$archive" | sha256sum --check
+            mkdir "$work/$1"
+            tar xzf "$work/$archive" --strip-components=1 -C "$work/$1"
+            export PATH="$work/$1/bin:$PATH"
+          }
+          install_tool gnat 16.1.0-1 9f74f58a827a2ad40dd84c72a413e75ea52888e0d8f7e252fba4d26762402703
+          install_tool gprbuild 26.0.0-1 e3f27f2515ec04d963f6badade6595993b1c091ba15d1919a7c75aad1b7ed49b
+          install_tool gnatprove 16.2.0-1 dd9f64eb8c42cbac6344564e9197c2d4b4a7180db5aecbe7313c8a68f2099597
+          python3 comparisons/security-core/python/secvec.py
+          SEC_OBJ="$work" gnatprove -Pcomparisons/security-core/spark-ada/core.gpr --mode=prove --checks-as-errors=on

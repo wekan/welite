@@ -1,0 +1,4 @@
+project Core is
+   for Source_Dirs use (".");
+   for Object_Dir use external ("SEC_OBJ", "obj");
+end Core;

@@ -1,7 +1,7 @@
 program access;
 {$mode objfpc}{$H+}
-uses SysUtils, Classes, wldb, wlaccess;
-var Db:TWLDb; P:TStringList;
+uses SysUtils, Classes, wldb, wlaccess, wlguard, wlsec, wlsjson;
+var Db:TWLDb; P:TStringList; Guard:string; Rows:TWLRows;
 procedure Check(B:Boolean; const Msg:string);
 begin if not B then raise Exception.Create('FAIL: '+Msg); end;
 begin
@@ -35,6 +35,33 @@ begin
     Check(SafeReturnPath('/ok'+#13+#10+'Header: evil')='/','header injection');
     Check(SafeReturnPath('https://evil.example')='/','absolute redirect');
     Check(SafeReturnPath('/board?id=private')='/board?id=private','local redirect');
+    Check(ListChange(Db,'editor','private','src','dest',MoveCard,Guard),'move allowed');
+    Check(Db.Exec('UPDATE board_members SET isActive=0 WHERE userId=''editor'';'),'revoke');
+    Rows:=Db.Query('SELECT ('+Guard+');');
+    Check(Rows[0][0]='0','membership revoked after preflight');
+    Check(Db.Exec('UPDATE board_members SET isActive=1 WHERE userId=''editor'';'),'reactivate');
+    Check(not ListChange(Db,'editor','private','src','outside',MoveCard,Guard),'cross board');
+    Check(not ListChange(Db,'editor','private','archlist','dest',MoveCard,Guard),'archived source');
+    Check(not ListChange(Db,'assigned','private','src','',DeleteList,Guard),'assigned list deletion');
+    Check(ListChange(Db,'editor','private','src','',DeleteList,Guard),'editor list deletion');
+    {$IFNDEF WLDB_CLI}
+    // Project the account through a view and use real typed list documents.
+    Check(Db.Exec('ALTER TABLE users RENAME TO accounts; CREATE VIEW users AS SELECT * FROM accounts;'+
+      'CREATE TABLE _ferretdb_collections(name TEXT,table_name TEXT);'+
+      'INSERT INTO _ferretdb_collections VALUES(''lists'',''docs'');'+
+      'CREATE TABLE docs(_ferretdb_sjson TEXT);'+
+      'INSERT INTO docs VALUES('+QuotedStr(TypedDocument('{"_id":"src","boardId":"private"}','',''))+'),('+
+      QuotedStr(TypedDocument('{"_id":"dest","boardId":"private"}','',''))+');'),'shared lists');
+    Check(ListChange(Db,'editor','private','src','dest',MoveCard,Guard),'unlocked lists');
+    Check(Db.Exec('UPDATE docs SET _ferretdb_sjson='+QuotedStr(TypedDocument(
+      '{"_id":"dest","boardId":"private","roleExceptions":{"normal":{"write":false}}}','',''))+
+      ' WHERE json_extract(_ferretdb_sjson,''$._id'')=''dest'';'),'lock destination');
+    Rows:=Db.Query('SELECT ('+Guard+');');
+    Check(Rows[0][0]='0','destination locked after preflight');
+    Check(not ListChange(Db,'editor','private','src','dest',MoveCard,Guard),'destination denied');
+    Check(not ListChange(Db,'editor','private','dest','src',MoveCard,Guard),'source denied');
+    Check(not ListChange(Db,'editor','private','dest','',DeleteList,Guard),'locked list deletion');
+    {$ENDIF}
     Writeln('PASS: board read/write roles, item isolation and safe return URLs');
   finally P.Free; Db.Free; end;
 end.

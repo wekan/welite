@@ -1,0 +1,2315 @@
+{
+  "source": "https://wekan.fi/hall-of-fame/",
+  "revision": "92378654a4031ce26a2c4be9f856e86ccb25c2b7",
+  "records": [
+    {
+      "name": "RuleLinkBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "linkRule",
+      "requiredChecks": [
+        "sameBoard"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "IssueListBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "moveIssue",
+      "requiredChecks": [
+        "destinationListPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "LoginMetadataBleed",
+      "ghsa": [
+        "GHSA-fcvq-hfx3-www6"
+      ],
+      "cve": [],
+      "category": "privacy",
+      "operation": "loginMetadata",
+      "requiredChecks": [
+        "selfOrAdmin"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ImportAvatarBleed",
+      "ghsa": [
+        "GHSA-wpxf-jq2h-9r55"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "importAvatar",
+      "requiredChecks": [
+        "ownerPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MarkupBleed",
+      "ghsa": [
+        "GHSA-2xrc-qvc2-7989"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "parseMarkup",
+      "requiredChecks": [
+        "boundedWork"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SharedFieldBleed",
+      "ghsa": [
+        "GHSA-hrwr-r398-346g"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editSharedField",
+      "requiredChecks": [
+        "allBoardPermissions"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "OidcEmailBleed",
+      "ghsa": [
+        "GHSA-p623-hwv9-mjfj"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "updateOidcEmail",
+      "requiredChecks": [
+        "verifiedEmail"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "BoardStyleBleed",
+      "ghsa": [
+        "GHSA-pc68-2r2v-27fc"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "boardBackground",
+      "requiredChecks": [
+        "safeCssUrl"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ListDestinationBleed",
+      "ghsa": [
+        "GHSA-6jhf-fjpw-gg2f"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "moveCard",
+      "requiredChecks": [
+        "sourceListPermission",
+        "destinationListPermission",
+        "cardPermission"
+      ],
+      "regressionTest": true
+    },
+    {
+      "name": "AssignedDeleteBleed",
+      "ghsa": [
+        "GHSA-qcp3-rhf2-6x36"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "deleteCard",
+      "requiredChecks": [
+        "assignmentScope",
+        "cardPermission",
+        "containerScope"
+      ],
+      "regressionTest": true
+    },
+    {
+      "name": "GroupGrantBleed",
+      "ghsa": [
+        "GHSA-frwv-gfq6-f28m"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "revokeGroup",
+      "requiredChecks": [
+        "refreshGrants",
+        "activeGrant"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SamlReturnBleed",
+      "ghsa": [
+        "GHSA-789p-2xfm-5r48"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "returnSaml",
+      "requiredChecks": [
+        "browserBinding"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "PeopleBleed",
+      "ghsa": [
+        "GHSA-x2jm-323r-5crj"
+      ],
+      "cve": [],
+      "category": "privacy",
+      "operation": "searchPeople",
+      "requiredChecks": [
+        "allowedFilters"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "DependencyBleed",
+      "ghsa": [
+        "GHSA-pg8p-qfrv-x4qg"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "saveDependency",
+      "requiredChecks": [
+        "safeMarkup"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "TemplatePointerBleed",
+      "ghsa": [
+        "GHSA-f3jc-rx74-57pg"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "saveTemplate",
+      "requiredChecks": [
+        "targetBoardPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "DomainProofBleed",
+      "ghsa": [
+        "GHSA-mprq-vg65-wjvw"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "grantDomain",
+      "requiredChecks": [
+        "verifiedEmail",
+        "domainMatches"
+      ],
+      "regressionTest": true
+    },
+    {
+      "name": "ListDeleteBleed",
+      "ghsa": [
+        "GHSA-jw3p-pffx-r44m"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "deleteList",
+      "requiredChecks": [
+        "sourceListPermission",
+        "allCardsAllowed"
+      ],
+      "regressionTest": true
+    },
+    {
+      "name": "ListSyncSourceBleed",
+      "ghsa": [
+        "GHSA-7m6p-v2vj-r39h"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "configureListSync",
+      "requiredChecks": [
+        "fullBoardWrite"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "VoteScopeBleed",
+      "ghsa": [
+        "GHSA-4c76-w5pg-2qjj"
+      ],
+      "cve": [],
+      "category": "privacy",
+      "operation": "publishVotes",
+      "requiredChecks": [
+        "ballotVisibility"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CloudCustomerBleed",
+      "ghsa": [
+        "GHSA-r7rm-7pr6-hfjv"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "matchCustomer",
+      "requiredChecks": [
+        "verifiedIdentity"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "OidcInviteBleed",
+      "ghsa": [
+        "GHSA-wvjg-94fp-mw4g"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "acceptOidcInvite",
+      "requiredChecks": [
+        "successfulLogin"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ShopInsertBleed",
+      "ghsa": [
+        "GHSA-v3v2-wh4q-7pf2"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "saveShopSettings",
+      "requiredChecks": [
+        "adminPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ListLockSelectionBleed",
+      "ghsa": [
+        "GHSA-4f4j-9q5g-3fgg"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "moveSelection",
+      "requiredChecks": [
+        "sourceListPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SamlBrowserBleed",
+      "ghsa": [
+        "GHSA-p9wj-h32w-7qv9"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "loginSaml",
+      "requiredChecks": [
+        "browserBinding"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ListReactionBleed",
+      "ghsa": [
+        "GHSA-vcr5-cx5m-rwr9"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "reactToComment",
+      "requiredChecks": [
+        "sourceListPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ListLockMoveBleed",
+      "ghsa": [
+        "GHSA-394w-8q99-q4qx"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "moveSwimlane",
+      "requiredChecks": [
+        "allListPermissions"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CloudPanelBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "enableCloudPanel",
+      "requiredChecks": [
+        "serverConfiguration"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "BounceBleed",
+      "ghsa": [
+        "GHSA-2wcc-f289-3r95",
+        "GHSA-735h-p955-fwxp",
+        "GHSA-7w85-38ph-c96v"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "processBounce",
+      "requiredChecks": [
+        "trustedSender"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ListLockBulkBleed",
+      "ghsa": [
+        "GHSA-83w9-74mx-7v83"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "bulkEdit",
+      "requiredChecks": [
+        "allListPermissions"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RaceBleed",
+      "ghsa": [
+        "GHSA-3vjg-3p4q-8fwh"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "deleteCard",
+      "requiredChecks": [
+        "atomicScope"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ListLockAttachBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "attachFile",
+      "requiredChecks": [
+        "sourceListPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CreateBleed",
+      "ghsa": [
+        "GHSA-qcfm-2g4w-wqcc"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "createBoard",
+      "requiredChecks": [
+        "creationPolicy"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "GroupLinkBleed",
+      "ghsa": [
+        "GHSA-v544-rmr5-38gx"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "linkGroup",
+      "requiredChecks": [
+        "authorizedGroup"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ListLockBleed",
+      "ghsa": [
+        "GHSA-4734-8vrg-8j3w",
+        "GHSA-9c85-c4h7-hfvm"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editCard",
+      "requiredChecks": [
+        "sourceListPermission"
+      ],
+      "regressionTest": true
+    },
+    {
+      "name": "UnassignedArchiveBleed",
+      "ghsa": [
+        "GHSA-6xqf-jh8x-4wxc"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "archiveCard",
+      "requiredChecks": [
+        "assignmentScope"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "UnassignedAttachBleed",
+      "ghsa": [
+        "GHSA-w26g-rc43-q6cm"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "attachFile",
+      "requiredChecks": [
+        "assignmentScope"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CrossBoardExportBleed",
+      "ghsa": [
+        "GHSA-8885-xrq4-j47h"
+      ],
+      "cve": [
+        "CVE-2026-136622"
+      ],
+      "category": "authorization",
+      "operation": "exportCard",
+      "requiredChecks": [
+        "sameBoard"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ImportPlacementBleed",
+      "ghsa": [
+        "GHSA-pm7j-752h-qfvj"
+      ],
+      "cve": [
+        "CVE-2026-145163"
+      ],
+      "category": "authorization",
+      "operation": "importBoard",
+      "requiredChecks": [
+        "destinationListPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "UploadBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "uploadFile",
+      "requiredChecks": [
+        "ownerPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "StampBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editChecklist",
+      "requiredChecks": [
+        "trustedActor"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SamlSubjectBleed",
+      "ghsa": [
+        "GHSA-966m-4qgp-j8w4"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "loginSaml",
+      "requiredChecks": [
+        "stableSubject"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RepointBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "updateRule",
+      "requiredChecks": [
+        "immutableBoard"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "PrototypeBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "setLayout",
+      "requiredChecks": [
+        "safeKeys"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "BackgroundBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "network",
+      "operation": "downloadBackground",
+      "requiredChecks": [
+        "publicDestination"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CodeBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "identity",
+      "operation": "passwordlessLogin",
+      "requiredChecks": [
+        "boundedValidity"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "HookBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "manageWebhooks",
+      "requiredChecks": [
+        "adminPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ZipBombBleed",
+      "ghsa": [
+        "GHSA-rmcq-68x2-3g5j"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "importZip",
+      "requiredChecks": [
+        "decompressionLimit"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CasTokenBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "identity",
+      "operation": "returnCas",
+      "requiredChecks": [
+        "boundToken"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "TrayBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "privacy",
+      "operation": "publishTray",
+      "requiredChecks": [
+        "ownerOnly"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "HookUrlBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "privacy",
+      "operation": "publishWebhooks",
+      "requiredChecks": [
+        "adminOnly"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "DirectoryInfoBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "privacy",
+      "operation": "publishSettings",
+      "requiredChecks": [
+        "publicFields"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MigrationBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "readMigration",
+      "requiredChecks": [
+        "adminPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AuthMethodBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "privacy",
+      "operation": "authenticationMethods",
+      "requiredChecks": [
+        "allowedFields"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ArchiveBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "importBoard",
+      "requiredChecks": [
+        "targetPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RelayBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "network",
+      "operation": "downloadImport",
+      "requiredChecks": [
+        "publicDestination"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SyncBleed",
+      "ghsa": [
+        "GHSA-5q84-p3vr-f3xv"
+      ],
+      "cve": [],
+      "category": "network",
+      "operation": "syncList",
+      "requiredChecks": [
+        "publicDestination"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CacheBleed",
+      "ghsa": [
+        "GHSA-w3qg-pf27-g68r"
+      ],
+      "cve": [],
+      "category": "privacy",
+      "operation": "serveAttachment",
+      "requiredChecks": [
+        "privateCache"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ReplyBleed",
+      "ghsa": [
+        "GHSA-mc7c-cv99-64h7"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "replyByEmail",
+      "requiredChecks": [
+        "tokenScope"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CopyIdentityBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "copyCard",
+      "requiredChecks": [
+        "trustedActor"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AdminFieldBleed",
+      "ghsa": [
+        "GHSA-m8gh-2h78-f57x"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editAdminField",
+      "requiredChecks": [
+        "adminPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ExportScopeBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "exportBoard",
+      "requiredChecks": [
+        "allCardsAllowed"
+      ],
+      "regressionTest": true
+    },
+    {
+      "name": "HistoryScopeBleed",
+      "ghsa": [
+        "GHSA-hch8-69p8-ph6v"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "readHistory",
+      "requiredChecks": [
+        "cardPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "LdapBindBleed",
+      "ghsa": [
+        "GHSA-m87f-f43w-hwmc"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "bindLdap",
+      "requiredChecks": [
+        "validCredentials"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "DirectoryGroupBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "identity",
+      "operation": "syncLdapGroups",
+      "requiredChecks": [
+        "verifiedMembership"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SamlReplayBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "identity",
+      "operation": "loginSaml",
+      "requiredChecks": [
+        "singleUse"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "InactiveBleed",
+      "ghsa": [
+        "GHSA-f246-3x88-w3w3"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "login",
+      "requiredChecks": [
+        "enabledAccount"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AuthTraceBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "privacy",
+      "operation": "logAuthentication",
+      "requiredChecks": [
+        "redactSecrets"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SubtaskDepositBleed",
+      "ghsa": [
+        "GHSA-483r-px2x-cjcg"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "moveSubtask",
+      "requiredChecks": [
+        "targetBoardPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "LinkedWriteBleed",
+      "ghsa": [
+        "GHSA-jp39-3pf7-q5ww"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editLinkedCard",
+      "requiredChecks": [
+        "bothBoardPermissions"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "InvitationBoardBleed",
+      "ghsa": [
+        "GHSA-68q2-mh52-cjg7",
+        "GHSA-p9qq-frc9-qfhm"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "inviteToBoard",
+      "requiredChecks": [
+        "boardPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "InviteProfileBleed",
+      "ghsa": [
+        "GHSA-h2g5-h8g8-grxf"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "acceptInvite",
+      "requiredChecks": [
+        "validInvitation"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RuleButtonBleed",
+      "ghsa": [
+        "GHSA-7c42-4mc2-99g2"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "runRule",
+      "requiredChecks": [
+        "rulePermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ManageBoardBleed",
+      "ghsa": [
+        "GHSA-v368-jwmq-53h8"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "manageMembers",
+      "requiredChecks": [
+        "boardAdmin"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CommentBoundaryBleed",
+      "ghsa": [
+        "GHSA-47xv-5hh2-x5c9"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "commentOnCard",
+      "requiredChecks": [
+        "sameBoard"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MutationBleed",
+      "ghsa": [
+        "GHSA-8g7j-c3xh-36h7"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "mutateBoard",
+      "requiredChecks": [
+        "fullBoardWrite"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "VisibilityBleed",
+      "ghsa": [
+        "GHSA-9qg3-jfch-jwqv"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "changeVisibility",
+      "requiredChecks": [
+        "sitePolicy"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "WipeBleed",
+      "ghsa": [
+        "GHSA-xhc4-477v-jmg3"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "removeFile",
+      "requiredChecks": [
+        "ownerPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "UploadPathBleed",
+      "ghsa": [
+        "GHSA-32gm-7gcp-w2c6"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "uploadFile",
+      "requiredChecks": [
+        "safePath"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "PortraitBleed",
+      "ghsa": [
+        "GHSA-6h68-m988-228w"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editAvatar",
+      "requiredChecks": [
+        "ownerPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RelicAvatarBleed",
+      "ghsa": [
+        "GHSA-49wg-hc9w-fw45"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editLegacyAvatar",
+      "requiredChecks": [
+        "ownerPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SheetColorBleed",
+      "ghsa": [
+        "GHSA-crq2-phg8-4xvg"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "exportSheet",
+      "requiredChecks": [
+        "validColor"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MimeStorageBleed",
+      "ghsa": [
+        "GHSA-rv5g-5p4g-3v89"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "storeFile",
+      "requiredChecks": [
+        "validMime"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CookieTokenBleed",
+      "ghsa": [
+        "GHSA-8phm-9rqm-v9hc"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "persistSession",
+      "requiredChecks": [
+        "protectToken"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MailTitleBleed",
+      "ghsa": [
+        "GHSA-hp9m-vff5-7pvw"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "renderMail",
+      "requiredChecks": [
+        "escapeTitle"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SearchBleed",
+      "ghsa": [
+        "GHSA-33h9-rc5h-667p"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "searchCards",
+      "requiredChecks": [
+        "visibleBoards"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RuleBleed",
+      "ghsa": [
+        "GHSA-9w4x-hf2r-hc9v"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "runAutomation",
+      "requiredChecks": [
+        "actorPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AvatarMimeBleed",
+      "ghsa": [
+        "GHSA-4mjm-vj9f-p629"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "serveAvatar",
+      "requiredChecks": [
+        "safeMime"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "LegacyAttachBleed",
+      "ghsa": [
+        "GHSA-xcxp-hx9w-q5q9"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "serveAttachment",
+      "requiredChecks": [
+        "safeDisposition"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SwimlaneBleed",
+      "ghsa": [
+        "GHSA-2x89-6mq2-834r"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "createSwimlane",
+      "requiredChecks": [
+        "fullBoardWrite"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "HostnameBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "resolveTenant",
+      "requiredChecks": [
+        "exactHost"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SessionBleed",
+      "ghsa": [
+        "GHSA-5gcv-2hhj-7rg9"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "searchSession",
+      "requiredChecks": [
+        "ownerBinding"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ClaimBleed",
+      "ghsa": [
+        "GHSA-xwv8-m73h-68vg"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "applyClaims",
+      "requiredChecks": [
+        "allowedClaims"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MembershipBleed",
+      "ghsa": [
+        "GHSA-5r3j-h65h-fg22"
+      ],
+      "cve": [],
+      "category": "privacy",
+      "operation": "publishMembership",
+      "requiredChecks": [
+        "authenticated"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ResetBleed",
+      "ghsa": [
+        "GHSA-9cgp-m28v-64xv"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "recoverPassword",
+      "requiredChecks": [
+        "rateLimit"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "UserSearchBleed",
+      "ghsa": [
+        "GHSA-88mv-h439-rj8j",
+        "GHSA-9846-cj96-6hv5"
+      ],
+      "cve": [
+        "CVE-2026-119300"
+      ],
+      "category": "privacy",
+      "operation": "searchUsers",
+      "requiredChecks": [
+        "allowedFields"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MiniProfileBleed",
+      "ghsa": [
+        "GHSA-c3ch-34g5-x3x7"
+      ],
+      "cve": [],
+      "category": "privacy",
+      "operation": "publishProfile",
+      "requiredChecks": [
+        "authenticated"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "PositionHistoryBleed",
+      "ghsa": [
+        "GHSA-5fc2-m4gw-j6qq"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "undoPosition",
+      "requiredChecks": [
+        "validatedHistory"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SubtaskExportBleed",
+      "ghsa": [
+        "GHSA-hvvr-j425-5xxm"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "exportSubtasks",
+      "requiredChecks": [
+        "sameBoard"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CasAccountMergeBleed",
+      "ghsa": [
+        "GHSA-5797-pjx8-9h6m"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "linkCasAccount",
+      "requiredChecks": [
+        "verifiedIdentity"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ImportBleed",
+      "ghsa": [
+        "GHSA-qp32-wqxw-wq3h"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "importBoard",
+      "requiredChecks": [
+        "authenticated"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ChecklistWriteBleed",
+      "ghsa": [
+        "GHSA-5r4m-5xx6-96jf"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editChecklist",
+      "requiredChecks": [
+        "fullBoardWrite"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "TokenAuditBleed",
+      "ghsa": [
+        "GHSA-5r57-9vj7-c64f"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "issueToken",
+      "requiredChecks": [
+        "auditActor"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "OwnerBleed",
+      "ghsa": [
+        "GHSA-6jvj-85q3-6q2m"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "createBoard",
+      "requiredChecks": [
+        "trustedOwner"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RoleBleed",
+      "ghsa": [
+        "GHSA-cp24-5m9m-wm97"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "authorizeRequest",
+      "requiredChecks": [
+        "roleScope"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ErrorBleed",
+      "ghsa": [
+        "GHSA-h59p-76c3-8345"
+      ],
+      "cve": [],
+      "category": "privacy",
+      "operation": "returnError",
+      "requiredChecks": [
+        "redactSecrets"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CommentWriteBleed",
+      "ghsa": [
+        "GHSA-qf5c-63jx-mpv4"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editComment",
+      "requiredChecks": [
+        "authorPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "TenantBleed",
+      "ghsa": [
+        "GHSA-p4cq-83j9-7g73"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "configureTenant",
+      "requiredChecks": [
+        "tenantAdmin"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AssignedBleed",
+      "ghsa": [
+        "GHSA-3cgr-47wm-9cc9",
+        "GHSA-f396-42fx-vr88",
+        "GHSA-r4gm-mjj9-g3x8"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editCard",
+      "requiredChecks": [
+        "assignmentScope"
+      ],
+      "regressionTest": true
+    },
+    {
+      "name": "CalendarBleed",
+      "ghsa": [
+        "GHSA-fpm6-r5fg-2mrg"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editCalendar",
+      "requiredChecks": [
+        "fullBoardWrite"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RouteBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "matchExportRoute",
+      "requiredChecks": [
+        "literalPattern"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "JamBleed",
+      "ghsa": [
+        "GHSA-2g94-9x3m-hv37",
+        "GHSA-rf3w-rj48-jxcc"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "login",
+      "requiredChecks": [
+        "boundedAttempts"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SignupBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "identity",
+      "operation": "register",
+      "requiredChecks": [
+        "invitationPolicy"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "PurgeBleed",
+      "ghsa": [
+        "GHSA-6p5m-f9p2-wqm5",
+        "GHSA-8cqr-x6m5-v4w6",
+        "GHSA-gm7v-pc38-53jr"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "deleteCard",
+      "requiredChecks": [
+        "sameBoard"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "HashBleed",
+      "ghsa": [
+        "GHSA-6qpx-x7vr-p9w6"
+      ],
+      "cve": [],
+      "category": "privacy",
+      "operation": "readUsers",
+      "requiredChecks": [
+        "excludeSecrets"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "GuestBleed",
+      "ghsa": [
+        "GHSA-whxm-pxgj-7wqv"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "assignCard",
+      "requiredChecks": [
+        "activeMembers"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "StaleBleed",
+      "ghsa": [
+        "GHSA-gwc4-fw7p-gw58",
+        "GHSA-r8r3-23vr-8jh6"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "readBoard",
+      "requiredChecks": [
+        "activeGrant"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AuthorBleed",
+      "ghsa": [
+        "GHSA-6jr3-42jf-vhm5"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "writeActivity",
+      "requiredChecks": [
+        "trustedActor"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "PassBleed",
+      "ghsa": [
+        "GHSA-6p5m-f9p2-wqm5"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "exportCard",
+      "requiredChecks": [
+        "sameResource"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "WhereBleed",
+      "ghsa": [
+        "GHSA-phm4-4v26-j2vq"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "searchAdmin",
+      "requiredChecks": [
+        "typedFilters"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "PathBleed",
+      "ghsa": [
+        "GHSA-4mxf-m8pq-xc9p"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "saveAvatar",
+      "requiredChecks": [
+        "safePath"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ParentBleed",
+      "ghsa": [
+        "GHSA-jvv9-498p-hxrg"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "linkParent",
+      "requiredChecks": [
+        "sameBoard"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RevokeBleed",
+      "ghsa": [
+        "GHSA-gwc4-fw7p-gw58"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "readBoard",
+      "requiredChecks": [
+        "activeGrant"
+      ],
+      "regressionTest": true
+    },
+    {
+      "name": "CommentBleed",
+      "ghsa": [
+        "GHSA-pqr4-rxgp-hv2m"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "deleteComment",
+      "requiredChecks": [
+        "authorPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "PatternBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "matchPlatform",
+      "requiredChecks": [
+        "literalPattern"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "LockoutBleed",
+      "ghsa": [
+        "GHSA-2g94-9x3m-hv37"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "login",
+      "requiredChecks": [
+        "uniformFailure"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "FollowBleed",
+      "ghsa": [
+        "GHSA-j9p2-jm73-p549"
+      ],
+      "cve": [
+        "CVE-2026-158999",
+        "CVE-2026-30844"
+      ],
+      "category": "network",
+      "operation": "followRedirect",
+      "requiredChecks": [
+        "publicDestination"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "TransitBleed",
+      "ghsa": [
+        "GHSA-c5xr-mg26-vq5w"
+      ],
+      "cve": [
+        "CVE-2026-159000"
+      ],
+      "category": "network",
+      "operation": "fetchRemote",
+      "requiredChecks": [
+        "publicDestination"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CrashBleed",
+      "ghsa": [
+        "GHSA-3gcg-g6rf-w2rx"
+      ],
+      "cve": [
+        "CVE-2026-68901"
+      ],
+      "category": "validation",
+      "operation": "exportBoard",
+      "requiredChecks": [
+        "handleInvalidToken"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ZipBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "restoreZip",
+      "requiredChecks": [
+        "safePath"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ExportBleed",
+      "ghsa": [
+        "GHSA-8r5p-4q9j-f5jx"
+      ],
+      "cve": [
+        "CVE-2026-68900"
+      ],
+      "category": "validation",
+      "operation": "exportBoard",
+      "requiredChecks": [
+        "escapeMarkup"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RedirectBleed",
+      "ghsa": [
+        "GHSA-g98f-44gc-hqcc"
+      ],
+      "cve": [],
+      "category": "network",
+      "operation": "resolveAvatar",
+      "requiredChecks": [
+        "publicDestination"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SourceBleed",
+      "ghsa": [
+        "GHSA-x6fh-wrr5-3426"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "importSource",
+      "requiredChecks": [
+        "safeUrl"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "LiveBleed",
+      "ghsa": [
+        "GHSA-28hr-j65r-grj2"
+      ],
+      "cve": [],
+      "category": "network",
+      "operation": "importTrello",
+      "requiredChecks": [
+        "publicDestination"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CasRaceBleed",
+      "ghsa": [
+        "GHSA-mrhx-8xm7-chrq"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "loginCas",
+      "requiredChecks": [
+        "atomicBinding"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "OidcRaceBleed",
+      "ghsa": [
+        "GHSA-6944-p22h-3qpx"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "loginOidc",
+      "requiredChecks": [
+        "atomicBinding"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MetricsBleed",
+      "ghsa": [
+        "GHSA-83qj-w8mp-w4qf"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "readMetrics",
+      "requiredChecks": [
+        "authenticated"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ImpersonateBleed",
+      "ghsa": [
+        "GHSA-j4x8-689m-h4hv"
+      ],
+      "cve": [],
+      "category": "authorization",
+      "operation": "exportBoard",
+      "requiredChecks": [
+        "trustedActor"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "InviteBleed",
+      "ghsa": [
+        "GHSA-rg85-qx5c-qx67"
+      ],
+      "cve": [],
+      "category": "identity",
+      "operation": "invite",
+      "requiredChecks": [
+        "registrationPolicy"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SpliceBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "sanitizeMarkup",
+      "requiredChecks": [
+        "safeMarkup"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "IdentityBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "matchMenu",
+      "requiredChecks": [
+        "literalPattern"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "EscapeBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "matchPattern",
+      "requiredChecks": [
+        "literalPattern"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RandomBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "identity",
+      "operation": "initializeSecrets",
+      "requiredChecks": [
+        "secureRandom"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MimeBleed",
+      "ghsa": [
+        "GHSA-jhph-whx8-wq6p",
+        "GHSA-rv5g-5p4g-3v89"
+      ],
+      "cve": [
+        "CVE-2026-68899"
+      ],
+      "category": "validation",
+      "operation": "uploadFile",
+      "requiredChecks": [
+        "validMime"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SortBleed",
+      "ghsa": [
+        "GHSA-xm8x-c8wg-jhmf"
+      ],
+      "cve": [
+        "CVE-2026-55234",
+        "CVE-2026-68561"
+      ],
+      "category": "authorization",
+      "operation": "sortCards",
+      "requiredChecks": [
+        "boardPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ScannerBleed",
+      "ghsa": [
+        "GHSA-x3xm-pxrv-jg7p"
+      ],
+      "cve": [
+        "CVE-2026-52891",
+        "CVE-2026-68560"
+      ],
+      "category": "validation",
+      "operation": "scanFile",
+      "requiredChecks": [
+        "safeArguments"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ExcelBleed",
+      "ghsa": [
+        "GHSA-mwq8-ccpm-r533"
+      ],
+      "cve": [
+        "CVE-2026-68559"
+      ],
+      "category": "authorization",
+      "operation": "exportBoard",
+      "requiredChecks": [
+        "boardPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "DnsBleed",
+      "ghsa": [
+        "GHSA-66m2-4wfr-c45p"
+      ],
+      "cve": [
+        "CVE-2026-68558"
+      ],
+      "category": "network",
+      "operation": "resolveHost",
+      "requiredChecks": [
+        "pinnedAddress"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ChecklistBleed",
+      "ghsa": [
+        "GHSA-gv8h-5p3p-6hx7"
+      ],
+      "cve": [
+        "CVE-2026-59154"
+      ],
+      "category": "authorization",
+      "operation": "editChecklist",
+      "requiredChecks": [
+        "sameBoard"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "InputBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "sanitizeInput",
+      "requiredChecks": [
+        "safeMarkup"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ProxyBleed",
+      "ghsa": [
+        "GHSA-jggc-qvfc-jr6x"
+      ],
+      "cve": [
+        "CVE-2026-55652"
+      ],
+      "category": "identity",
+      "operation": "proxyLogin",
+      "requiredChecks": [
+        "trustedProxy"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "BoardBleed",
+      "ghsa": [
+        "GHSA-gm7v-pc38-53jr"
+      ],
+      "cve": [
+        "CVE-2026-55234"
+      ],
+      "category": "authorization",
+      "operation": "moveAcrossBoards",
+      "requiredChecks": [
+        "bothBoardPermissions"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "TokenBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "identity",
+      "operation": "issueToken",
+      "requiredChecks": [
+        "authenticated"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CloneBleed",
+      "ghsa": [
+        "GHSA-qfqv-42qw-vvwh"
+      ],
+      "cve": [
+        "CVE-2026-53447"
+      ],
+      "category": "authorization",
+      "operation": "cloneBoard",
+      "requiredChecks": [
+        "sourceBoardPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "OIDCBleed",
+      "ghsa": [
+        "GHSA-cv95-8h7c-2ffq",
+        "GHSA-mp7g-hj5q-gxhq"
+      ],
+      "cve": [
+        "CVE-2026-52893",
+        "CVE-2026-53444"
+      ],
+      "category": "authorization",
+      "operation": "configureOidc",
+      "requiredChecks": [
+        "adminPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ReadOnlyBleed",
+      "ghsa": [
+        "GHSA-6733-4wgq-8xvr"
+      ],
+      "cve": [
+        "CVE-2026-52892"
+      ],
+      "category": "authorization",
+      "operation": "editBoard",
+      "requiredChecks": [
+        "fullBoardWrite"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "WebhookBleed",
+      "ghsa": [
+        "GHSA-35j7-h385-2q9g",
+        "GHSA-7w2h-g83c-jqrp",
+        "GHSA-hc3x-hq3m-663q"
+      ],
+      "cve": [
+        "CVE-2026-52891",
+        "CVE-2026-53445",
+        "CVE-2026-53446"
+      ],
+      "category": "network",
+      "operation": "deliverWebhook",
+      "requiredChecks": [
+        "publicDestination"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "FilePathBleed",
+      "ghsa": [
+        "GHSA-g6vm-7757-pr88"
+      ],
+      "cve": [
+        "CVE-2026-52890"
+      ],
+      "category": "validation",
+      "operation": "readFile",
+      "requiredChecks": [
+        "safePath"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "BFLABleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "callRest",
+      "requiredChecks": [
+        "completedAuthorization"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AuthBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "copyBoard",
+      "requiredChecks": [
+        "sourceBoardPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AvatarBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "editAvatar",
+      "requiredChecks": [
+        "ownerPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "IntegrationBleed",
+      "ghsa": [],
+      "cve": [
+        "CVE-2026-41454",
+        "CVE-2026-41455"
+      ],
+      "category": "authorization",
+      "operation": "manageIntegration",
+      "requiredChecks": [
+        "adminPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AnchorBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "multiple",
+      "operation": "multiple",
+      "requiredChecks": [
+        "reviewIndividualFindings"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "FloppyBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "multiple",
+      "operation": "multiple",
+      "requiredChecks": [
+        "reviewIndividualFindings"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SnowBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "multiple",
+      "operation": "multiple",
+      "requiredChecks": [
+        "reviewIndividualFindings"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "MegaBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "multiple",
+      "operation": "multiple",
+      "requiredChecks": [
+        "reviewIndividualFindings"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SpaceBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "multiple",
+      "operation": "multiple",
+      "requiredChecks": [
+        "reviewIndividualFindings"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "FieldBleed",
+      "ghsa": [],
+      "cve": [
+        "CVE-2021-20654"
+      ],
+      "category": "validation",
+      "operation": "renderField",
+      "requiredChecks": [
+        "escapeMarkup"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "SocialBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "openSocialLink",
+      "requiredChecks": [
+        "safeNavigation"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "AdminBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "authorization",
+      "operation": "changeRole",
+      "requiredChecks": [
+        "adminPermission"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "InvisibleBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "renderComment",
+      "requiredChecks": [
+        "sanitizeMarkup"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "ReactionBleed",
+      "ghsa": [],
+      "cve": [
+        "CVE-2023-31779"
+      ],
+      "category": "validation",
+      "operation": "renderReaction",
+      "requiredChecks": [
+        "escapeMarkup"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "FileNameBleed",
+      "ghsa": [
+        "GHSA-g6vm-7757-pr88"
+      ],
+      "cve": [],
+      "category": "validation",
+      "operation": "renderFilename",
+      "requiredChecks": [
+        "escapeMarkup"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "EmailBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "privacy",
+      "operation": "readSettings",
+      "requiredChecks": [
+        "excludeSecrets"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "LDAPBleed",
+      "ghsa": [],
+      "cve": [
+        "CVE-2021-3309"
+      ],
+      "category": "identity",
+      "operation": "connectLdap",
+      "requiredChecks": [
+        "verifyCertificate"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "DUEBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "privacy",
+      "operation": "reportCards",
+      "requiredChecks": [
+        "visibleBoards"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "BypassBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "identity",
+      "operation": "login",
+      "requiredChecks": [
+        "authenticated"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "UserBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "privacy",
+      "operation": "publishUsers",
+      "requiredChecks": [
+        "allowedFields"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "BruteBleed",
+      "ghsa": [],
+      "cve": [
+        "CVE-2018-1000549"
+      ],
+      "category": "identity",
+      "operation": "login",
+      "requiredChecks": [
+        "uniformFailure"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "FrameBleed",
+      "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "framePage",
+      "requiredChecks": [
+        "framingPolicy"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "CVE-2026-59972",
+      "ghsa": [
+        "GHSA-2756-j7rr-9464"
+      ],
+      "cve": [
+        "CVE-2026-59972"
+      ],
+      "category": "validation",
+      "operation": "extractZip",
+      "requiredChecks": [
+        "safePath"
+      ],
+      "regressionTest": false
+    }
+  ]
+}

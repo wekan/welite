@@ -1,5 +1,37 @@
 # WeLite — FreePascal code + design
 
+## WeKan Security Core
+
+- [x] Turn the [Hall of Fame](https://wekan.fi/hall-of-fame/) into
+  [structured records](security/hof.json). Track the name, GHSA and CVE
+  identifiers, category, operation, required checks and policy regression
+  status. Reconcile the snapshot with the site in CI.
+- [x] Compare the [FreePascal, SPARK Ada and Python models](comparisons/security-core/README.md)
+  for membership, roles, assigned cards, list changes, exports, visibility
+  and verified domain grants. Prove the SPARK permission postcondition.
+- [x] Use the FreePascal decisions for board reads and writes, planned card
+  moves and list soft deletion. Recheck both lists inside move transactions.
+- [ ] Review each proposed mapping, split reports covering several findings,
+  and add a regression for every advisory. Track the remaining work with
+  `python3 tests/hof.py --strict`. Advance the site revision with each update.
+- [ ] Map every server route to an explicit requirement. Check equivalent
+  operations across REST, HTML, DDP methods and publications. Test field
+  redaction, revoked group grants, identity verification and concurrent changes.
+  Reject unmapped operations and missing regressions in CI once covered.
+- [ ] Extend the pilot to the remaining card and list mutations, board
+  exports and membership changes. Audit the database facts at each boundary.
+
+## WeKan integration
+
+- [ ] Connect Lazarus Desktop, its tray icon and local server controls.
+- [ ] Offer the modern WeKan interface alongside the retro interface.
+- [ ] Extend the FreePascal HTTP server with WebSocket and DDP support.
+- [ ] Keep direct SQLite access and test the same data across interfaces.
+- [ ] Complete WeKan REST API compatibility and permission parity.
+- [ ] Import MongoDB and FerretDB data including attachments and permissions.
+- [ ] Ship one executable with the interface, translations and SQL defaults.
+  Verify startup, data migration, memory use and updates on each platform.
+
 NOTE: This WeKan-Lite version has retro-look. Modern-look original WeKan is at
 https://wekan.fi and https://github.com/wekan/wekan .
 

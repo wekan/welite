@@ -1,0 +1,14 @@
+{
+  "ListDestinationBleed": [
+    ["moveCard", "editor", ["destinationListPermission"]],
+    ["moveCard", "editor", ["sourceListPermission"]],
+    ["moveCard", "editor", ["cardPermission"]]
+  ],
+  "AssignedDeleteBleed": [["deleteCard", "assignedEditor", ["assigned"]]],
+  "AssignedBleed": [["editCard", "assignedEditor", ["assigned"]]],
+  "ListDeleteBleed": [["deleteList", "editor", ["allCardsAllowed"]]],
+  "DomainProofBleed": [["grantDomain", "none", ["verifiedEmail"]]],
+  "RevokeBleed": [["readBoard", "reader", ["activeGrant"]]],
+  "ListLockBleed": [["editCard", "editor", ["sourceListPermission"]]],
+  "ExportScopeBleed": [["exportBoard", "reader", ["allCardsAllowed"]]]
+}

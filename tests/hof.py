@@ -1,0 +1,67 @@
+"""Audit policy records and optionally reconcile a local Hall of Fame checkout."""
+from pathlib import Path
+import html
+import json
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / 'security/hof.json'
+
+
+def source_records(folder):
+    source = (folder / 'index.html').read_text(encoding='utf-8')
+    for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>', source, re.I | re.S):
+        cells = re.findall(r'<td\b[^>]*>(.*?)</td>', row, re.I | re.S)
+        if not cells:
+            continue
+        if len(cells) != 8:
+            raise ValueError('Review changed Hall of Fame table layout')
+        name = html.unescape(re.sub('<[^>]+>', '', cells[2])).strip()
+        yield identity(name, row)
+    for page in folder.glob('cve-*/index.html'):
+        yield identity(page.parent.name.upper(), page.read_text(encoding='utf-8'))
+
+
+def identity(name, text):
+    return dict(name=name, ghsa=sorted(set(re.findall(r'GHSA-(?:[a-z0-9]{4}-){2}[a-z0-9]{4}', text))),
+                cve=sorted(set(re.findall(r'CVE-[0-9]{4}-[0-9]{4,}', text))))
+
+
+def audit(data, source=None):
+    records = data['records']
+    names = [item['name'] for item in records]
+    if not records or len(names) != len(set(names)):
+        raise ValueError('Empty catalog or duplicate names')
+    cases = json.loads((ROOT / 'security/cases.json').read_text())
+    if set(cases) - set(names):
+        raise ValueError('Unlinked policy case')
+    for row in records:
+        name = row['name']
+        if not all(isinstance(row[k], str) and row[k] for k in ('name','category','operation')):
+            raise ValueError(name)
+        for key in ('ghsa','cve','requiredChecks'):
+            values = row[key]
+            if not isinstance(values, list) or not all(isinstance(v, str) and v for v in values):
+                raise ValueError((name, key))
+        if not row['requiredChecks'] or row['regressionTest'] is not (name in cases):
+            raise ValueError('Invalid policy coverage for ' + name)
+        if name in cases and (not cases[name] or any(c[0] != row['operation'] for c in cases[name])):
+            raise ValueError('Case operation mismatch for ' + name)
+    if source:
+        if data['revision'] not in (ROOT/'.github/workflows/security.yml').read_text():
+            raise ValueError('Workflow and Hall of Fame revision differ')
+        expected = list(source_records(source))
+        actual = [{k: row[k] for k in ('name', 'ghsa', 'cve')} for row in records]
+        if sorted(expected, key=lambda x: x['name']) != sorted(actual, key=lambda x: x['name']):
+            raise ValueError('Update catalog from Hall of Fame and review the policy mappings')
+    ids = {ghsa for r in records for ghsa in r['ghsa']}
+    print(len(records), 'records,', len(ids), 'GHSA identifiers,', len(cases), 'policy regressions')
+    return [r['name'] for r in records if r['ghsa'] and not r['regressionTest']]
+
+
+if __name__ == '__main__':
+    args = [a for a in sys.argv[1:] if a != '--strict']
+    gaps = audit(json.loads(CATALOG.read_text()), Path(args[0]) if args else None)
+    if '--strict' in sys.argv and gaps:
+        sys.exit('GHSA records needing policy tests: ' + ', '.join(gaps))
