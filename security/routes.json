@@ -18,5 +18,15 @@
     "handler": "ApiListDelete",
     "operation": "deleteList",
     "checks": ["sourceListPermission", "allCardsAllowed"]
+  },
+  "POST /api/boards/:boardId/lists/:listId/cards/:cardId/archive": {
+    "handler": "ApiCardArchive",
+    "operation": "editCard",
+    "checks": ["sourceListPermission", "cardPermission", "archiveState"]
+  },
+  "POST /api/boards/:boardId/lists/:listId/cards/:cardId/unarchive": {
+    "handler": "ApiCardArchive",
+    "operation": "editCard",
+    "checks": ["sourceListPermission", "cardPermission", "archiveState"]
   }
 }

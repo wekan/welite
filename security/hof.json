@@ -453,11 +453,14 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "archiveCard",
+      "operation": "editCard",
+      "methods": ["archiveSelectedCards", "createBoardFromCard"],
       "requiredChecks": [
-        "assignmentScope"
+        "assignmentScope",
+        "sourceListPermission",
+        "activeGrant"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "UnassignedAttachBleed",

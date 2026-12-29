@@ -5654,7 +5654,7 @@ begin
       '"><i class="fa fa-id-card-o"></i> ' + E(Words.Text('card-settings', 'Card Settings')) + '</a></li>', '') +
     IfThen(BoardCanAdmin(Db,S.UserId,BoardId),'<li><a class="js-open-shop-settings" href="'+
       HtmlAttr(BoardRoute(BoardId,BoardSlug(Db,BoardId))+'/shop/settings')+'">'+
-      E(Words.Text('board-view-shop','Shop'))+' · '+E(Words.Text('settings','Settings'))+'</a></li>','')+
+      E(Words.Text('board-view-shop','Shop'))+' '#$C2#$B7' '+E(Words.Text('settings','Settings'))+'</a></li>','')+
     // Board Settings / Date (sidebar.jade boardMenuPopup).
     IfThen(BoardCanAdmin(Db,S.UserId,BoardId),'<li><a class="js-open-board-notifications" href="'+
       HtmlAttr(BoardRoute(BoardId,BoardSlug(Db,BoardId))+'/notifications')+'">'+
@@ -11587,8 +11587,8 @@ begin
             if Locked or (Sharing<>'') then
             begin
               Result:=Result+'<p class="scrum-release-openproject" data-release-id="'+HtmlAttr(Field)+'">OpenProject';
-              if Locked then Result:=Result+' · '+Text('status','Status')+': locked';
-              if Sharing<>'' then Result:=Result+' · '+Text('visibility','Visibility')+': '+E(Sharing);
+              if Locked then Result:=Result+' '#$C2#$B7' '+Text('status','Status')+': locked';
+              if Sharing<>'' then Result:=Result+' '#$C2#$B7' '+Text('visibility','Visibility')+': '+E(Sharing);
               Result:=Result+'</p>';
             end;
           end;
@@ -23436,7 +23436,7 @@ begin
   Title := Rows[0][0];
   Result := '<section class="global-search-page"><p><a href="/global-search?q=' + HtmlAttr(HTTPEncode(Term)) +
     '&amp;page=' + IntToStr(PageNumber) + '">' + E(Words.Text('back', 'Back')) + '</a></p><article class="js-card-details">' +
-    '<p>' + E(Words.Text('archived-items', 'Archive')) + ' · ' + E(Rows[0][2]) +
+    '<p>' + E(Words.Text('archived-items', 'Archive')) + ' '#$C2#$B7' ' + E(Rows[0][2]) +
     '</p><h1>' + E(Title) + '</h1>' + MarkdownViewer(Rows[0][1], True) + '</article></section>';
 end;
 
@@ -24750,8 +24750,8 @@ begin
     Language:=ViewerLanguage(T.Db,S,Request);
     Words:=TWLTranslator.Create(Language);
     try
-      Title:=Words.Text('board-view-shop','Shop')+' · '+Words.Text('settings','Settings');
-      Body:='<main class="website-view"><h1>'+E(Title)+'</h1><a href="'+HtmlAttr(Back)+'">'+E(Rows[0][0])+'</a> · <a href="'+
+      Title:=Words.Text('board-view-shop','Shop')+' '#$C2#$B7' '+Words.Text('settings','Settings');
+      Body:='<main class="website-view"><h1>'+E(Title)+'</h1><a href="'+HtmlAttr(Back)+'">'+E(Rows[0][0])+'</a> '#$C2#$B7' <a href="'+
         HtmlAttr(Back+'?view=shop')+'">'+E(Words.Text('board-view-shop','Shop'))+'</a><form method="post">';
       CatalogSettings(False);
       Body:=Body+'<p><label><input type="checkbox" name="publicDefault" value="1"'+
@@ -24848,7 +24848,7 @@ begin
     Words := TWLTranslator.Create(Language);
     try
       Body := '<div class="setting-content"><h1>' + E(Words.Text('editChecklistItemsAsTextPopup-title',
-        'Edit checklist items as text')) + ' · ' + E(Title) + '</h1><form class="js-edit-checklist-items-as-text-form" method="post" action="' +
+        'Edit checklist items as text')) + ' '#$C2#$B7' ' + E(Title) + '</h1><form class="js-edit-checklist-items-as-text-form" method="post" action="' +
         HtmlAttr(Path) + '">';
       if Editing then
         Body := Body + '<textarea name="text" class="js-checklist-items-as-text" rows="10" autofocus maxlength="256000" aria-label="' +

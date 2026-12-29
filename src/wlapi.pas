@@ -847,16 +847,6 @@ begin
     'AND a.userId='+QuotedStr(UserId)+');'))=1);
 end;
 
-// The same as SQL, for a write's own transaction guard: an assigned-only
-// writer (isNormalAssignedOnly) of a live board, on their own card.
-function AssignedWriterSql(const UserId,BoardId,CardId:string):string;
-begin
-  Result:='(EXISTS(SELECT 1 FROM board_members m JOIN boards b ON b.id=m.boardId JOIN users u ON u.id=m.userId WHERE m.boardId='+
-    QuotedStr(BoardId)+' AND m.userId='+QuotedStr(UserId)+' AND m.isActive=1 AND COALESCE(m.isNormalAssignedOnly,0)=1 AND '+
-    'b.archived=0 AND u.loginDisabled=0) AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId='+QuotedStr(CardId)+
-    ' AND a.userId='+QuotedStr(UserId)+'))';
-end;
-
 // allowIsBoardMemberWithWriteAccess: a writer of the board, or an active
 // assigned-only writer (isNormalAssignedOnly), whose cards are checked apart.
 function AssignedWriterOn(Db:TWLDb;const UserId,BoardId:string):Boolean;
@@ -2987,7 +2977,7 @@ begin
 end;
 
 function RestoreArchivedCard(const T:TWLTenant;const UserId,BoardId,CardId,Move,ToList:string):Boolean;
-var Scope,ArchivedScope,ListId,Stamp:string; Rows,Current:TWLRows; Before,After:TJSONObject;
+var Scope,ArchivedScope,ListId,Stamp,AccessGuard,DestGuard:string; Rows,Current:TWLRows; Before,After:TJSONObject;
   function Placement(const Row:TWLRow):TJSONObject;
   begin
     Result:=TJSONObject.Create(['boardId',BoardId,'listId',Row[0],'swimlaneId',Row[1],'sort',GetJSON(Row[2]),'lastMoveReason',Row[3],'archiveRestore',True]);
@@ -2998,8 +2988,14 @@ begin
   Rows:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,''''),json_quote(sort),COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''') FROM cards WHERE '+ArchivedScope+';');
   if Length(Rows)<>1 then Exit(False);
   ListId:=IfThen(ToList='',Rows[0][0],ToList);
+  if not CardChange(T.Db,UserId,BoardId,Rows[0][0],CardId,wlsec.EditCard,False,AccessGuard) then Exit(False);
+  if ListId<>Rows[0][0] then
+  begin
+    if not ListChange(T.Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,DestGuard) then Exit(False);
+    AccessGuard:=AccessGuard+' AND ('+DestGuard+')';
+  end;
   Stamp:=QuotedStr(NowIso);
-  Result:=T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+ArchivedScope+
+  Result:=T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+AccessGuard+') AND EXISTS(SELECT 1 FROM cards WHERE '+ArchivedScope+
     ') AND EXISTS(SELECT 1 FROM lists l WHERE l.id='+QuotedStr(ListId)+' AND l.boardId='+QuotedStr(BoardId)+
     ' AND l.archived=0 AND l.deletedAt IS NULL AND '+ListRoomCondition+
     ') THEN 1 ELSE json(''Archived card scope or destination changed'') END; UPDATE cards SET archived=0,archivedAt=NULL'+Move+
@@ -7070,11 +7066,11 @@ begin
 end;
 
 function CreateBoardFromViewCard(const T:TWLTenant;const UserId,CardId,Title,DefaultLane:string;out BoardId,Error:string):Integer;
-var R:TWLRows;Src,BoardTitle,Board,Lane,Stamp,Sql,AdminOnly,PrivateOnly,RegistryGuard,Actor,Permission,Visibility:string;
+var R:TWLRows;Src,BoardTitle,Board,Lane,Stamp,Sql,AdminOnly,PrivateOnly,RegistryGuard,Actor,Permission,Visibility,AccessGuard:string;
 begin
   Error:='';BoardId:='';
   if (CardId='') or (Pos(#0,CardId+Title)>0) then begin Error:='not-found';Exit(404);end;
-  R:=T.Db.Query('SELECT boardId,COALESCE(title,''''),archived,COALESCE(type,''cardType-card'') FROM cards WHERE id='+QuotedStr(CardId)+
+  R:=T.Db.Query('SELECT boardId,COALESCE(title,''''),archived,COALESCE(type,''cardType-card''),listId FROM cards WHERE id='+QuotedStr(CardId)+
     ' AND deletedAt IS NULL;');
   if Length(R)<>1 then begin Error:='not-found';Exit(404);end;
   if R[0][2]='1' then begin Error:='invalid-card';Exit(400);end;
@@ -7096,6 +7092,11 @@ begin
   end;
   if not ChecklistListAllowsWrite(T.Db,nil,UserId,Src,CardId,'method:createBoardFromCard') then
     begin Error:='not-authorized';Exit(403);end;
+  if not CardChange(T.Db,UserId,Src,R[0][4],CardId,wlsec.EditCard,True,AccessGuard) then
+  begin Error:='not-authorized';Exit(403);end;
+  AccessGuard:=AccessGuard+' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+
+    ' AND archived=0 AND COALESCE(type,''cardType-card'')='+QuotedStr(R[0][3])+
+    ' AND COALESCE(title,'''')='+QuotedStr(R[0][1])+')';
   BoardTitle:=Trim(Title);
   if BoardTitle='' then BoardTitle:=Trim(R[0][1]);
   if BoardTitle='' then begin Error:='invalid-title';Exit(400);end;
@@ -7108,10 +7109,13 @@ begin
   // The source board's visibility when it is open, private otherwise - and
   // private whenever Admin Panel allows private boards only.
   R:=T.Db.Query('SELECT COALESCE(permission,''private''),COALESCE(color,''belize'') FROM boards WHERE id='+QuotedStr(Src)+';');
+  if Length(R)<>1 then begin Error:='not-found';Exit(404);end;
+  AccessGuard:=AccessGuard+' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(Src)+
+    ' AND COALESCE(permission,''private'')='+QuotedStr(R[0][0])+')';
   Visibility:=R[0][0];
   if (Visibility<>'public') and (Visibility<>'instance') then Visibility:='private';
   BoardId:=NewId;Board:=QuotedStr(BoardId);Lane:=QuotedStr(NewId);Stamp:=QuotedStr(NowIso);
-  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+RegistryGuard+' AND '+Permission+' THEN 1 ELSE json(''Board creation policy changed'') END; '+
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN ('+AccessGuard+') AND '+RegistryGuard+' AND '+Permission+' THEN 1 ELSE json(''Board creation policy changed'') END; '+
     'INSERT INTO boards(id,title,slug,permission,color,createdAt,modifiedAt) VALUES('+Board+','+QuotedStr(BoardTitle)+','+
     QuotedStr(Slugify(BoardTitle))+',CASE WHEN '+PrivateOnly+' THEN ''private'' ELSE '+QuotedStr(Visibility)+' END,'+QuotedStr(R[0][1])+','+
     Stamp+','+Stamp+'); '+
@@ -7119,7 +7123,7 @@ begin
     'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES('+Lane+','+Board+','+QuotedStr(DefaultLane)+',0,'+Stamp+'); '+
     // The same two fields the "Link to board" flow sets; nothing else changes.
     'UPDATE cards SET type=''cardType-linkedBoard'',linkedId='+Board+',modifiedAt='+Stamp+' WHERE id='+QuotedStr(CardId)+
-    ' AND archived=0 AND deletedAt IS NULL; '+
+    ' AND boardId='+QuotedStr(Src)+' AND archived=0 AND deletedAt IS NULL; '+
     'SELECT CASE WHEN (SELECT linkedId FROM cards WHERE id='+QuotedStr(CardId)+')='+Board+' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+
     ') THEN 1 ELSE json(''Board creation incomplete'') END; '+
     BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
@@ -24869,7 +24873,7 @@ end;
 // the activity is there: a statement that wrote none notifies nobody.
 function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText:string;
   const ActivityType,MemberId,OldListId:string; RemovedCard:TJSONObject; const AssigneeId,OldSwimlaneId:string):TStringArray;
-var Participants,Watchers,Scoped,Watching,Tracking,Members,Names:TStringArray;R:TWLRows;i,j:Integer;
+var Participants,Watchers,Scoped,Watching,Tracking,Members,Names,MentionTargets:TStringArray;R:TWLRows;i,j:Integer;
   WatchedListId,SnapshotField:string; Mentioned:Boolean;Doc:TJSONData;Arr:TJSONData;
   EventPattern:string; EventRegex:TRegExpr;
 begin
@@ -24940,13 +24944,13 @@ begin
       'WHERE cards.id='+QuotedStr(CardId)+';');
     AddRows(Scoped,R);AddRows(Watchers,R);
   end;
-  Mentioned:=False;
+  Mentioned:=False;MentionTargets:=nil;
   Names:=CommentMentions(CommentText);
   for i:=0 to High(Names) do
   begin
-    if Names[i]='board_members' then for j:=0 to High(Members) do AddId(Watchers,Members[j])
+    if Names[i]='board_members' then for j:=0 to High(Members) do AddId(MentionTargets,Members[j])
     else if Names[i]='board_assignees' then
-      AddRows(Watchers,Db.Query('SELECT DISTINCT a.userId FROM card_assignees a JOIN cards c ON c.id=a.cardId WHERE c.boardId='+QuotedStr(BoardId)+';'))
+      AddRows(MentionTargets,Db.Query('SELECT DISTINCT a.userId FROM card_assignees a JOIN cards c ON c.id=a.cardId WHERE c.boardId='+QuotedStr(BoardId)+';'))
     else if (Names[i]='card_members') or (Names[i]='card_assignees') then
     begin
       if RemovedCard=nil then
@@ -24954,14 +24958,14 @@ begin
         R:=Db.Query('SELECT rel.userId FROM '+Names[i]+' rel JOIN cards c ON c.id=rel.cardId WHERE c.id='+
           QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+';');
         if Length(R)=0 then Continue;
-        AddRows(Watchers,R);
+        AddRows(MentionTargets,R);
       end
       else
       begin
         Arr:=RemovedCard.Find(Copy(Names[i],6,Length(Names[i])));
         if not (Arr is TJSONArray) or (TJSONArray(Arr).Count=0) then Continue;
         for j:=0 to TJSONArray(Arr).Count-1 do
-          if TJSONArray(Arr).Items[j] is TJSONString then AddId(Watchers,TJSONArray(Arr).Items[j].AsString);
+          if TJSONArray(Arr).Items[j] is TJSONString then AddId(MentionTargets,TJSONArray(Arr).Items[j].AsString);
       end;
     end
     else
@@ -24971,10 +24975,11 @@ begin
       R:=Db.Query('SELECT u.id FROM users u JOIN board_members m ON m.userId=u.id WHERE u.username='+
         QuotedStr(Names[i])+' AND m.boardId='+QuotedStr(BoardId)+';');
       if Length(R)<>1 then Continue;
-      AddId(Watchers,R[0][0]);
+      AddId(MentionTargets,R[0][0]);
     end;
     Mentioned:=True;
   end;
+  for i:=0 to High(MentionTargets) do AddId(Watchers,MentionTargets[i]);
   R:=Db.Query('SELECT json_extract(w.value,''$.userId''),json_extract(w.value,''$.level'') FROM boards,json_each(CASE WHEN json_valid(boards.settings_json) '+
     'THEN boards.settings_json ELSE ''{}'' END,''$.watchers'') w WHERE boards.id='+QuotedStr(BoardId)+' AND w.type=''object'';');
   for i:=0 to High(R) do
@@ -25007,7 +25012,7 @@ begin
   end;
   for i:=0 to High(Watchers) do
     if HasId(Members,Watchers[i]) and (HasId(Watching,Watchers[i]) or HasId(Tracking,Watchers[i]) or HasId(Scoped,Watchers[i])) and
-      ((Watchers[i]<>ActorId) or Mentioned) then
+      ((Watchers[i]<>ActorId) or HasId(MentionTargets,ActorId)) then
       AddId(Result,Watchers[i]);
 end;
 
@@ -28725,7 +28730,8 @@ begin
   Result:=200;
 end;
 
-function ArchiveCheckedCard(const T:TWLTenant;const UserId,BoardId,CardId:string;out Error:string):Integer; forward;
+function ArchiveCheckedCards(const T:TWLTenant;const UserId,BoardId:string;
+  const Ids:array of string;AllowAssigned:Boolean;out Error:string):Integer; forward;
 
 function ArchiveViewCards(const T:TWLTenant;const UserId,BoardId:string;const Ids:array of string;out Error:string):Integer;
 var Unique:array of string;i,j:Integer;Seen:Boolean;List,U:string;
@@ -28759,12 +28765,7 @@ begin
     end;
     Error:='not-authorized';Exit(403);
   end;
-  for i:=0 to High(Unique) do
-  begin
-    Result:=ArchiveCheckedCard(T,UserId,BoardId,Unique[i],Error);
-    if Result<>200 then Exit;
-  end;
-  Result:=200;
+  Result:=ArchiveCheckedCards(T,UserId,BoardId,Unique,True,Error);
 end;
 
 function SetViewBoardVisibility(const T:TWLTenant;const UserId,BoardId,Visibility:string;out Error:string):Integer;
@@ -29260,25 +29261,42 @@ begin
   if Trim(Title)<>'' then Result:=RenameViewCard(T,UserId,Board,NewCard,Title,Error) else Result:=200;
 end;
 
-// The archive itself, once the caller's right to it is checked.
-function ArchiveCheckedCard(const T:TWLTenant;const UserId,BoardId,CardId:string;out Error:string):Integer;
-var Scope,Stamp,ActivityId:string;R:TWLRows;
+// Build the entire selection before writing. A changed assignment, list or
+// archive state rolls back the batch, including activities and notifications.
+function ArchiveCheckedCards(const T:TWLTenant;const UserId,BoardId:string;
+  const Ids:array of string;AllowAssigned:Boolean;out Error:string):Integer;
+var Scope,Stamp,AccessGuard,CardId,ListId,ActivityId:string;
+  R:TWLRows; Statements:TStringList;
 begin
-  Error:='';Result:=200;
-  Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL';
-  R:=T.Db.Query('SELECT COALESCE(listId,'''') FROM cards WHERE '+Scope+';');
-  if Length(R)<>1 then begin Error:='Card not found';Exit(404);end;
-  Stamp:=QuotedStr(NowIso);ActivityId:=NewId;
-  // As POST .../cards/:cardId/archive archives it, with WeKan's archivedCard
-  // activity and its notifications.
-  if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
-    'SELECT '+QuotedStr(ActivityId)+',''archivedCard'','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
-    ',json_object(''cardTitle'',title) FROM cards WHERE '+Scope+'; UPDATE cards SET archived=1,archivedAt='+Stamp+',modifiedAt='+Stamp+
-    ' WHERE '+Scope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM activities WHERE id='+QuotedStr(ActivityId)+
-    ') AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=1) THEN 1 '+
-    'ELSE json(''Archive write failed'') END; '+NotificationsSql(T.Db,UserId,BoardId,R[0][0],CardId,'',ActivityId,'archivedCard')+'COMMIT;') then
-  begin T.Db.Exec('ROLLBACK;');Error:='Could not change card archive state';Exit(500);end;
-  RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'archived',False,True);
+  Error:='';Stamp:=QuotedStr(NowIso);
+  Statements:=TStringList.Create;
+  try
+    Statements.Add('BEGIN IMMEDIATE;');
+    for CardId in Ids do
+    begin
+      Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
+      R:=T.Db.Query('SELECT listId FROM cards WHERE '+Scope+' AND archived=0;');
+      if Length(R)<>1 then begin Error:='Card not found';Exit(404);end;
+      ListId:=R[0][0];
+      if not CardChange(T.Db,UserId,BoardId,ListId,CardId,wlsec.EditCard,AllowAssigned,AccessGuard) then
+      begin Error:='Card write forbidden';Exit(403);end;
+      Scope:=Scope+' AND listId='+QuotedStr(ListId);
+      ActivityId:=NewId;
+      Statements.Add('SELECT CASE WHEN ('+AccessGuard+') AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+        ' AND archived=0) THEN 1 ELSE json(''Card archive scope changed'') END; '+
+        'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+        'SELECT '+QuotedStr(ActivityId)+',''archivedCard'','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
+        ',json_object(''cardTitle'',title) FROM cards WHERE '+Scope+'; UPDATE cards SET archived=1,archivedAt='+Stamp+',modifiedAt='+Stamp+
+        ' WHERE '+Scope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM activities WHERE id='+QuotedStr(ActivityId)+
+        ') AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND archived=1) THEN 1 '+
+        'ELSE json(''Archive write failed'') END; '+NotificationsSql(T.Db,UserId,BoardId,ListId,CardId,'',ActivityId,'archivedCard'));
+    end;
+    Statements.Add('COMMIT;');
+    if not T.Db.Exec(Statements.Text) then
+    begin T.Db.Exec('ROLLBACK;');Error:='Could not change card archive state';Exit(500);end;
+  finally Statements.Free;end;
+  for CardId in Ids do RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'archived',False,True);
+  Result:=200;
 end;
 
 function SetViewCardArchived(const T:TWLTenant;const UserId,BoardId,CardId:string;Archived:Boolean;out Error:string):Integer;
@@ -29290,7 +29308,7 @@ begin
     ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
   if Length(Rows)<>1 then begin Error:='Card not found';Exit(404);end;
   if (Rows[0][0]='1')=Archived then Exit;
-  if Archived then Exit(ArchiveCheckedCard(T,UserId,BoardId,CardId,Error));
+  if Archived then Exit(ArchiveCheckedCards(T,UserId,BoardId,[CardId],False,Error));
   if not RestoreArchivedCard(T,UserId,BoardId,CardId,'','') then
   begin Error:='Could not restore';Exit(409);end;
 end;
@@ -29299,7 +29317,7 @@ function ArchiveViewCard(const T:TWLTenant;const UserId,BoardId,CardId:string;ou
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
-  Result:=ArchiveCheckedCard(T,UserId,BoardId,CardId,Error);
+  Result:=ArchiveCheckedCards(T,UserId,BoardId,[CardId],False,Error);
 end;
 
 function SetViewCardRecurrence(const T:TWLTenant;const UserId,BoardId,CardId,Interval:string;out Error:string):Integer;
@@ -29346,7 +29364,7 @@ end;
 
 // POST card archive — archives by default; body isArchive=false unarchives.
 procedure ApiCardArchive(aRequest: TRequest; aResponse: TResponse);
-var T:TWLTenant;UserId,CardId,BoardId,LegacyValue,Scope,Predicate,Stamp,ArchivedAt,Activity:string;
+var T:TWLTenant;UserId,CardId,BoardId,LegacyValue,Scope,Predicate,Stamp,ArchivedAt,Activity,AccessGuard:string;
   Legacy,Archive,WasArchived:Boolean;Rows:TWLRows;Reply:TJSONObject;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
@@ -29362,6 +29380,8 @@ begin
   if not Legacy then Predicate:=Predicate+' AND archived='+IntToStr(Ord(not Archive));
   Rows:=T.Db.Query('SELECT archived FROM cards WHERE '+Predicate+';');
   if Length(Rows)<>1 then begin SendJson(aResponse,CardNotFound,404);Exit;end;
+  if not CardChange(T.Db,UserId,BoardId,aRequest.RouteParams['listId'],CardId,wlsec.EditCard,False,AccessGuard) then
+  begin SendError(aResponse,403,'Card write forbidden');Exit;end;
   WasArchived:=Rows[0][0]='1';
   if Legacy then Predicate:=Predicate+' AND archived='+IntToStr(Ord(WasArchived));
   Stamp:=NowIso;ArchivedAt:='NULL';
@@ -29370,7 +29390,7 @@ begin
   if Archive<>WasArchived then
     Activity:=CardArchiveActivitySql(T.Db,UserId,BoardId,CardId,aRequest.RouteParams['listId'],Scope,
       QuotedStr(Stamp),IfThen(Archive,'archivedCard','restoredCard'));
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Predicate+
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+AccessGuard+') AND (SELECT count(*) FROM cards WHERE '+Predicate+
     ')=1 THEN 1 ELSE json(''Archive scope changed'') END; UPDATE cards SET archived='+IntToStr(Ord(Archive))+
     ',archivedAt='+ArchivedAt+',modifiedAt='+QuotedStr(Stamp)+' WHERE '+Predicate+
     '; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+' AND archived='+IntToStr(Ord(Archive))+

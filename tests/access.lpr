@@ -54,6 +54,23 @@ begin
     Rows:=Db.Query('SELECT ('+Guard+');');
     Check(Rows[0][0]='0','role downgraded before list update');
     Check(Db.Exec('UPDATE board_members SET isReadOnly=0 WHERE userId=''editor'';'),'restore writer');
+    Check(Db.Exec('UPDATE cards SET listId=''src'' WHERE id=''c'';'+
+      'UPDATE board_members SET isReadAssignedOnly=0,isNormalAssignedOnly=1 WHERE userId=''assigned'';'),'card fixture');
+    Check(not CardChange(Db,'assigned','private','src','c',EditCard,True,Guard),'unassigned card');
+    Check(Db.Exec('INSERT INTO card_assignees VALUES(''c'',''assigned'');'),'assign card');
+    Check(not CardChange(Db,'assigned','private','src','c',EditCard,False,Guard),'full access required');
+    Check(CardChange(Db,'assigned','private','src','c',EditCard,True,Guard),'assigned archive');
+    Check(Db.Exec('DELETE FROM card_assignees WHERE cardId=''c'';'),'revoke assignment');
+    Rows:=Db.Query('SELECT ('+Guard+');');
+    Check(Rows[0][0]='0','assignment revoked before archive');
+    Check(not CardChange(Db,'editor','private','dest','c',EditCard,False,Guard),'wrong list');
+    Check(not CardChange(Db,'editor','private','src','foreign',EditCard,False,Guard),'wrong board');
+    Check(not CardChange(Db,'editor','private','src','',EditCard,False,Guard),'empty card');
+    Check(not CardChange(Db,'editor','private','src','c',WriteBoard,False,Guard),'wrong operation');
+    Check(CardChange(Db,'editor','private','src','c',EditCard,False,Guard),'editor archive');
+    Check(Db.Exec('UPDATE cards SET listId=''dest'' WHERE id=''c'';'),'move before archive');
+    Rows:=Db.Query('SELECT ('+Guard+');');
+    Check(Rows[0][0]='0','card moved before archive');
     {$IFNDEF WLDB_CLI}
     // Project the account through a view and use real typed list documents.
     Check(Db.Exec('ALTER TABLE users RENAME TO accounts; CREATE VIEW users AS SELECT * FROM accounts;'+
@@ -73,6 +90,7 @@ begin
     Check(Rows[0][0]='0','list locked before edit');
     Check(not ListChange(Db,'editor','private','dest','',WriteBoard,EditGuard),'locked list edit');
     Check(EditGuard='0','failed guard denies writes');
+    Check(not CardChange(Db,'editor','private','dest','c',EditCard,False,Guard),'locked card archive');
     Check(not ListChange(Db,'editor','private','src','dest',MoveCard,Guard),'destination denied');
     Check(not ListChange(Db,'editor','private','dest','src',MoveCard,Guard),'source denied');
     Check(not ListChange(Db,'editor','private','dest','',DeleteList,Guard),'locked list deletion');

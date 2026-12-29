@@ -28,6 +28,8 @@ class RouteTests(unittest.TestCase):
 
         base = '/api/boards/:boardId/lists/:listId'
         for method, suffix, target, action in [
+            ('POST', '/cards/:cardId/archive', 'ApiCardArchive', 'EditCard'),
+            ('POST', '/cards/:cardId/unarchive', 'ApiCardArchive', 'EditCard'),
             ('PUT', '', 'ApiListEdit', 'WriteBoard'),
             ('POST', '/archive', 'ListArchive', 'WriteBoard'),
             ('POST', '/unarchive', 'ListArchive', 'WriteBoard'),
@@ -41,7 +43,11 @@ class RouteTests(unittest.TestCase):
             if policy['handler'] != target:
                 self.assertIn(target + '(T,UserId,', handler)
             write = body(target)
-            guard = re.search(r'if not ListChange\(.*?wlsec\.' + action + r',(\w+)\)', write)
+            if action == 'EditCard':
+                self.assertIn('cardPermission', policy['checks'])
+                guard = re.search(r'if not CardChange\(.*?wlsec\.EditCard,False,(\w+)\)', write)
+            else:
+                guard = re.search(r'if not ListChange\(.*?wlsec\.' + action + r',(\w+)\)', write)
             self.assertIsNotNone(guard)
             self.assertLess(guard.start(), write.index('BEGIN IMMEDIATE'))
             self.assertIn('+' + guard[1] + '+', write.split('BEGIN IMMEDIATE', 1)[1].split(' THEN 1', 1)[0])

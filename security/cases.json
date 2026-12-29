@@ -1,4 +1,9 @@
 {
+  "UnassignedArchiveBleed": [
+    ["editCard", "assignedEditor", ["assigned"]],
+    ["editCard", "assignedEditor", ["sourceListPermission"]],
+    ["editCard", "assignedEditor", ["activeGrant"]]
+  ],
   "ListDestinationBleed": [
     ["moveCard", "editor", ["destinationListPermission"]],
     ["moveCard", "editor", ["sourceListPermission"]],

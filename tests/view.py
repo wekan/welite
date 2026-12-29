@@ -2000,6 +2000,7 @@ def http_checks(server, tmp, backend):
         assert method('/customFields/update', [{'_id': template_id}, {'$set': {
             'settings.stringtemplateFormat': alternate_format}}])[0] == 200
         alternate_page = html.unescape(request('GET', '%s/%s' % (route, card_id), cookie=owner)[2].decode())
+        assert 'Shop · Settings' in alternate_page
         assert current_title + '=a%20%2B%20%C3%A9{%unknown}%{value}" + é' in alternate_page
         assert current_title + '=%25%7Bcard.title%7D{%unknown}%{c%{value}"rd.title}' in alternate_page
         print('PASS: native String Template context, encoding and Regex replacement (%s SQLite)' % backend)
@@ -3905,6 +3906,15 @@ def http_checks(server, tmp, backend):
         assert arch(pair, stranger)[0] == 403 and arch(pair + ['nope'])[0] == 400 and arch([])[0] == 400
         assert arch([pair[0], 5])[0] == 400
         assert card_db('SELECT count(*) FROM cards WHERE id IN (?,?) AND archived=0', *pair)[0] == 2, 'nothing archived by a refused selection'
+        # A late failure must roll back earlier cards and their activity rows.
+        card_db("CREATE TRIGGER stop_second BEFORE UPDATE OF archived ON cards "
+                "WHEN NEW.id='%s' AND NEW.archived=1 BEGIN SELECT RAISE(ABORT,'test'); END" % pair[1])
+        try:
+            assert arch(pair)[0] == 500
+            assert card_db('SELECT count(*) FROM cards WHERE id IN (?,?) AND archived=0', *pair)[0] == 2
+            assert card_db("SELECT count(*) FROM activities WHERE activityType='archivedCard' AND cardId IN (?,?)", *pair)[0] == 0
+        finally:
+            card_db("DROP TRIGGER stop_second")
         status, _, body, _ = arch(pair + [pair[0]])
         assert status == 200 and json.loads(body)['result'] == {'archived': 2}, ('each card once', body)
         assert card_db('SELECT count(*) FROM cards WHERE id IN (?,?) AND archived=1', *pair)[0] == 2
@@ -4045,6 +4055,8 @@ def http_checks(server, tmp, backend):
         card_db("UPDATE cards SET extra_json=json_set(extra_json,'$.watchers',json('[]')) WHERE id=?", card_id)
         assert comment_on('@worker and nobody else')[0] == 200
         assert len(notes(users['worker'])) == 2, 'a mention does not opt a muted member back in'
+        assert comment_on('@owner personal reminder')[0] == 200
+        assert len(notes(login['id'])) == 2, 'a direct self-mention still reaches a tracking author'
         # The card's other activities notify the same way (activities.js):
         # moved, put on the card - the member it is about takes part (#5833) -
         # and archived; a muted member is told nothing.
