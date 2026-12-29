@@ -77,7 +77,7 @@ class RouteTests(unittest.TestCase):
                 self.assertIn('+Permission+', write if target == 'StoreAttachment' else write.split('BEGIN IMMEDIATE')[1])
         for name in ('ApiBoardAttachments', 'ApiCardAttachmentsList', 'BoardAttachmentsEndpoint'):
             self.assertIn('LiveAttachmentSQL(', body(name))
-        self.assertIn('CardChange(', body('AttachmentPermission'))
+        self.assertIn('StoredCardPermission(', body('AttachmentPermission'))
         self.assertIn('ListChange(', body('AttachmentPermission'))
 
     def test_export_guards(self):
@@ -134,7 +134,12 @@ class RouteTests(unittest.TestCase):
         def body(name):
             return re.search(r'^(?:function|procedure) ' + name + r'\(.*?^end;', code, re.M | re.S)[0]
 
-        self.assertIn('CardChange(', body('ChecklistPermission'))
+        self.assertIn('CardChange(', body('StoredCardPermission'))
+        self.assertIn('StoredCardPermission(', body('ChecklistPermission'))
+        self.assertIn('CardChange(', body('ChangeCardAssignment'))
+        self.assertIn('StoredCardPermission(', body('ToggleViewCardMember'))
+        self.assertIn("SELECT CASE WHEN '+Permission+' AND '+Snapshot+", body('WriteCardAssignment'))
+        self.assertIn('+Guard+TargetGuard+', body('CardAssignmentSql'))
         self.assertIn('ChecklistPermission(', body('RestChecklistPermission'))
         for key, policy in policies.items():
             if '/checklists' not in key:

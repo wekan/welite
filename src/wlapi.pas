@@ -855,20 +855,23 @@ begin
     ' AND userId='+QuotedStr(UserId)+' AND isActive=1 AND COALESCE(isNormalAssignedOnly,0)=1;'))=1);
 end;
 
-// Resolve the current parent from the card. Attachment metadata can still
-// name an old list after the card moves. CardChange pins the resolved list.
-function AttachmentPermission(Db:TWLDb;const UserId,BoardId,CardId,ListId:string;
-  out Permission:string):Boolean;
-var Rows:TWLRows;Policy:TFieldPolicy;
+// Child records can still name an old list after the card moves.
+function StoredCardPermission(Db:TWLDb;const UserId,BoardId,CardId:string;
+  AllowAssigned:Boolean;out Permission:string):Boolean;
+var Rows:TWLRows;
 begin
   Permission:='0';
-  if CardId<>'' then
-  begin
-    Rows:=Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+
-      ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
-    if Length(Rows)<>1 then Exit(False);
-    Exit(CardChange(Db,UserId,BoardId,Rows[0][0],CardId,wlsec.EditCard,True,Permission));
-  end;
+  Rows:=Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+
+    ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
+  if Length(Rows)<>1 then Exit(False);
+  Result:=CardChange(Db,UserId,BoardId,Rows[0][0],CardId,wlsec.EditCard,AllowAssigned,Permission);
+end;
+
+function AttachmentPermission(Db:TWLDb;const UserId,BoardId,CardId,ListId:string;
+  out Permission:string):Boolean;
+var Policy:TFieldPolicy;
+begin
+  if CardId<>'' then Exit(StoredCardPermission(Db,UserId,BoardId,CardId,True,Permission));
   if ListId<>'' then Exit(ListChange(Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,Permission));
   Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
   try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
@@ -25746,13 +25749,8 @@ end;
 // Use the predicate after BEGIN IMMEDIATE, before activity or history writes.
 function ChecklistPermission(Db:TWLDb;const Actor,BoardId,CardId,ChecklistId:string;
   out Permission:string):Boolean;
-var Rows:TWLRows;
 begin
-  Permission:='0';
-  Rows:=Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+
-    ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
-  if Length(Rows)<>1 then Exit(False);
-  Result:=CardChange(Db,Actor,BoardId,Rows[0][0],CardId,wlsec.EditCard,False,Permission);
+  Result:=StoredCardPermission(Db,Actor,BoardId,CardId,False,Permission);
   if Result and (ChecklistId<>'') then
     Permission:=Permission+' AND EXISTS(SELECT 1 FROM checklists WHERE id='+QuotedStr(ChecklistId)+
       ' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+'))';
@@ -27783,7 +27781,7 @@ begin
     'SELECT CASE WHEN '+FinalState+' THEN 1 ELSE json(''Assignment change failed'') END; '+Notify+'COMMIT;';
 end;
 
-function WriteCardAssignment(Db:TWLDb;const Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId:string;
+function WriteCardAssignment(Db:TWLDb;const Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId,Permission:string;
   Remove:Boolean):Boolean;
 var Selection, Snapshot, NextSelection, Guard, Field:string; Rows:TWLRows; Before,After:TJSONObject;
 begin
@@ -27794,7 +27792,7 @@ begin
   Rows:=Db.Query('SELECT '+Snapshot+', (SELECT json_group_array(userId) FROM ('+
     NextSelection+' ORDER BY userId));');
   if Length(Rows)<>1 then Exit(False);
-  Guard:='SELECT CASE WHEN '+Snapshot+'='+QuotedStr(Rows[0][0])+
+  Guard:='SELECT CASE WHEN '+Permission+' AND '+Snapshot+'='+QuotedStr(Rows[0][0])+
     ' THEN 1 ELSE json(''Card assignments changed'') END; ';
   Result:=Db.Exec(CardAssignmentSql(Db,Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId,Remove,Guard));
   if not Result or (Rows[0][0]=Rows[0][1]) then Exit;
@@ -27812,7 +27810,7 @@ end;
 
 procedure ChangeCardAssignment(aRequest:TRequest;aResponse:TResponse;
   const RouteKey,TableName,ActivityNoun,ActivityKey:string);
-var T:TWLTenant;Actor,CardId,BoardId,ListId,TargetId,Scope:string;Remove:Boolean;
+var T:TWLTenant;Actor,CardId,BoardId,ListId,TargetId,Scope,Permission:string;Remove:Boolean;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,Actor) then Exit;
@@ -27823,10 +27821,12 @@ begin
     ' AND listId='+QuotedStr(ListId)+' AND archived=0 AND deletedAt IS NULL';
   if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+';'))<>1 then
   begin SendJson(aResponse,CardNotFound,404);Exit;end;
+  if not CardChange(T.Db,Actor,BoardId,ListId,CardId,wlsec.EditCard,False,Permission) then
+  begin SendError(aResponse,403,'Card assignment forbidden');Exit;end;
   Remove:=aRequest.Method='DELETE';
   if not Remove and not EnabledBoardMember(T.Db,BoardId,TargetId) then
   begin SendJson(aResponse,'{"error":"userId is not an active member of this board"}',400);Exit;end;
-  if not WriteCardAssignment(T.Db,Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId,Remove) then
+  if not WriteCardAssignment(T.Db,Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId,Permission,Remove) then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not update card membership');Exit;end;
   SendCardById(aResponse,T.Db,CardId,Actor,False,BoardId);
 end;
@@ -28144,16 +28144,18 @@ begin
 end;
 
 function ToggleViewCardMember(const T:TWLTenant;const UserId,BoardId,CardId,MemberId:string;out Error:string):Integer;
-var Scope:string;Remove:Boolean;
+var Scope,Permission:string;Remove:Boolean;
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
   if (MemberId='') or (Pos(#0,MemberId)>0) then begin Error:='Member not found';Exit(404);end;
+  if not StoredCardPermission(T.Db,UserId,BoardId,CardId,False,Permission) then
+  begin Error:='Card assignment forbidden';Exit(403);end;
   Remove:=Length(T.Db.Query('SELECT 1 FROM card_members WHERE cardId='+QuotedStr(CardId)+' AND userId='+QuotedStr(MemberId)+';'))=1;
   if not Remove and not EnabledBoardMember(T.Db,BoardId,MemberId) then
   begin Error:='userId is not an active member of this board';Exit(400);end;
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
-  if not WriteCardAssignment(T.Db,UserId,BoardId,CardId,Scope,'card_members','Member','memberId',MemberId,Remove) then
+  if not WriteCardAssignment(T.Db,UserId,BoardId,CardId,Scope,'card_members','Member','memberId',MemberId,Permission,Remove) then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not update card membership';Exit(500);end;
 end;
 

@@ -1565,6 +1565,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     original=client.find('cards',card['_id'])
                     assert request('PUT',locked_path,dict(title='Locked edit'),token)[0]==403
                     assert request('PUT',locked_path.replace('/l/','/stale/'),dict(archive=True),token)[0]==403
+                    for assignment in ('members','assignees'):
+                        for verb in ('POST','DELETE'):
+                            assert request(verb,locked_path+'/'+assignment+'/u',token=token)[0]==403
                     checklist_path='/api/boards/b/cards/'+card['_id']+'/checklists'
                     assert request('GET',checklist_path,token=token)[0]==200
                     assert request('POST',checklist_path,dict(title='Locked checklist'),token)[0]==403

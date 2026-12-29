@@ -118,5 +118,25 @@
     "handler": "ApiChecklistItem",
     "operation": "editCard",
     "checks": ["apiAuth", "boardAccess", "cardPermission", "checklistParent", "itemParent", "sourceListPermission", "transactionScope"]
+  },
+  "POST /api/boards/:boardId/lists/:listId/cards/:cardId/members/:member": {
+    "handler": "ApiCardMember",
+    "operation": "editCard",
+    "checks": ["sourceListPermission", "cardPermission", "assignmentSnapshot", "enabledBoardMember"]
+  },
+  "DELETE /api/boards/:boardId/lists/:listId/cards/:cardId/members/:member": {
+    "handler": "ApiCardMember",
+    "operation": "editCard",
+    "checks": ["sourceListPermission", "cardPermission", "assignmentSnapshot"]
+  },
+  "POST /api/boards/:boardId/lists/:listId/cards/:cardId/assignees/:assignee": {
+    "handler": "ApiCardAssignee",
+    "operation": "editCard",
+    "checks": ["sourceListPermission", "cardPermission", "assignmentSnapshot", "enabledBoardMember"]
+  },
+  "DELETE /api/boards/:boardId/lists/:listId/cards/:cardId/assignees/:assignee": {
+    "handler": "ApiCardAssignee",
+    "operation": "editCard",
+    "checks": ["sourceListPermission", "cardPermission", "assignmentSnapshot"]
   }
 }
