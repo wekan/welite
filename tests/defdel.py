@@ -80,7 +80,6 @@ def native(call, db, board, snapshot):
         con.execute("INSERT INTO custom_field_boards VALUES(?,'def-other')", (identity,))
     before = snapshot()
     assert call('PUT', route, dict(name='Denied'))[0] == 403
-    assert call('DELETE', route, None)[0] == 403
     assert snapshot() == before
     with connect(db) as con:
         con.execute("UPDATE boards SET archived=0 WHERE id='def-other'")
@@ -92,8 +91,9 @@ def native(call, db, board, snapshot):
         assert con.execute("SELECT value FROM card_custom_field_values WHERE cardId='def-card' AND customFieldId=?", (identity,)).fetchall() == [(None,)]
     assert call('DELETE', route, None)[0] == 200
     with connect(db) as con:
-        assert con.execute('SELECT count(*) FROM card_custom_field_values WHERE customFieldId=?', (identity,)).fetchone() == (0,)
-    print('PASS: multi-board field mutations require every board and cover card values on every bound board')
+        assert con.execute('SELECT cardId FROM card_custom_field_values WHERE customFieldId=?', (identity,)).fetchall() == [('def-card',)]
+        assert con.execute('SELECT boardId FROM custom_field_boards WHERE customFieldId=?', (identity,)).fetchall() == [('def-other',)]
+    print('PASS: native shared field edits check all boards and unlink retains other values')
 
 
 def shared(call, client, db, board, snapshot):
@@ -144,7 +144,6 @@ def shared(call, client, db, board, snapshot):
     set_fields('customFields', identity, boardIds=[board, second_board])
     before = snapshot()
     assert call('PUT', route, dict(name='Denied'))[0] == 403
-    assert call('DELETE', route, None)[0] == 403
     assert snapshot() == before
     set_fields('boards', second_board, archived=False)
     status, _, body = call('PUT', route, dict(name='Shared update', alwaysOnCard=True))
@@ -152,9 +151,9 @@ def shared(call, client, db, board, snapshot):
     assert client.find('cards', second_card)[0]['customFields'] == [dict(_id=identity, value=None)]
     status, _, body = call('DELETE', route, None)
     assert status == 200, (status, body)
-    assert client.find('cards', second_card)[0]['customFields'] == []
-    assert client.find('customFields', identity) == []
-    print('PASS: shared multi-board definition mutations enforce every board and update associated cards')
+    assert client.find('cards', second_card)[0]['customFields'] == [dict(_id=identity, value=None)]
+    assert client.find('customFields', identity)[0]['boardIds'] == [second_board]
+    print('PASS: shared multi-board definition edits check every board and unlink retains other values')
 
 
 def install_failure(db, table):

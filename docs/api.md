@@ -175,8 +175,11 @@ createlist → addcard → cardsbyswimlane → editcard/editcardcolor → counts
 copyboard → createlabel → addchecklist/checklistid, with rows persisting to the tenant's
 SQLite DB.
 
-Definition PUT and DELETE require write access on every board bound to the
-definition. Deletion removes its card values and related activity on those boards. Deleting a dropdown option keeps
+Definition PUT requires write access on every board bound to the definition.
+DELETE requires write access on the board named in the route and removes that
+board's binding, card values and related activity. Other boards keep the field
+and their values. Removing the last binding deletes the definition.
+Deleting a dropdown option keeps
 existing card selections. New API cards initialize automatic and always-on
 fields as null. Enabling always-on backfills missing values on existing cards.
 

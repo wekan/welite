@@ -74,6 +74,7 @@
       "requiredChecks": [
         "allBoardPermissions"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -246,11 +247,14 @@
         "GHSA-4c76-w5pg-2qjj"
       ],
       "cve": [],
-      "category": "privacy",
-      "operation": "publishVotes",
+      "category": "authorization",
+      "operation": "castVote",
       "requiredChecks": [
-        "ballotVisibility"
+        "assignmentScope",
+        "activeQuestion",
+        "unexpiredDeadline"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

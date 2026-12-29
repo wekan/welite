@@ -23151,13 +23151,15 @@ end;
 
 // Pin both the authorized boards and the exact size of the binding set.
 procedure DefinitionWriteScope(Db:TWLDb;const UserId,FieldId,RouteBoardId:string;
-  out BoardIds,Permission,AfterDelete:string);
-var Rows:TWLRows;Row:TWLRow;Policy:TFieldPolicy;Previous:string;RouteFound:Boolean;
+  out BoardIds,Permission,AfterDelete:string;Unlink:Boolean=False);
+var Rows:TWLRows;Row:TWLRow;Policy:TFieldPolicy;Previous,BindingGuard:string;RouteFound:Boolean;
 begin
   Rows:=Db.Query('SELECT boardId FROM custom_field_boards WHERE customFieldId='+QuotedStr(FieldId)+' ORDER BY boardId;');
   if Length(Rows)=0 then raise Exception.Create('Missing definition bindings');
   BoardIds:='';AfterDelete:='1';Previous:='';RouteFound:=False;
   Permission:='(SELECT count(*) FROM custom_field_boards WHERE customFieldId='+QuotedStr(FieldId)+')='+IntToStr(Length(Rows));
+  if Unlink then AfterDelete:='(SELECT count(*) FROM custom_field_boards WHERE customFieldId='+
+    QuotedStr(FieldId)+')='+IntToStr(Length(Rows)-1);
   for Row in Rows do
   begin
     if (Length(Row)<>1) or (Row[0]='') then raise Exception.Create('Invalid definition binding');
@@ -23165,6 +23167,15 @@ begin
     Previous:=Row[0];RouteFound:=RouteFound or (Row[0]=RouteBoardId);
     if BoardIds<>'' then BoardIds:=BoardIds+',';
     BoardIds:=BoardIds+QuotedStr(Row[0]);
+    if Unlink and (Row[0]<>RouteBoardId) then
+    begin
+      // An unlink changes only the route board. Preserve the exact other bindings.
+      BindingGuard:=' AND (SELECT count(*) FROM custom_field_boards WHERE customFieldId='+QuotedStr(FieldId)+
+        ' AND boardId='+QuotedStr(Row[0])+')=1';
+      Permission:=Permission+BindingGuard;
+      AfterDelete:=AfterDelete+BindingGuard;
+      Continue;
+    end;
     Policy:=TFieldPolicy.Create(Db,UserId,Row[0],'');
     try
       Permission:=Permission+' AND '+Policy.ScopeWriteExpression(FieldId);
@@ -23274,10 +23285,9 @@ begin
       if (Length(Rows)<>1) or (Length(Rows[0])<>1) then
         Exit(500);
       if Rows[0][0]='0' then begin Error:='Custom field not found';Exit(404);end;
-      DefinitionWriteScope(T.Db,UserId,FieldId,BoardId,BoardIds,Permission,AfterDelete);
-      // The card picker removes the current board's link. The REST route
-      // deletes the definition and its values on every linked board.
-      Shared:=False;
+      DefinitionWriteScope(T.Db,UserId,FieldId,BoardId,BoardIds,Permission,AfterDelete,CardId='');
+      Shared:=BoardIds<>'('+Q(BoardId)+')';
+      BoardIds:='('+Q(BoardId)+')';
       if CardId<>'' then
       begin
         if Length(T.Db.Query('SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId='+Q(BoardId)+';'))=0 then
@@ -23286,8 +23296,6 @@ begin
           ' AND NOT EXISTS(SELECT 1 FROM custom_field_boards b WHERE b.customFieldId='+Q(FieldId)+
           ' AND NOT EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.boardId AND m.userId='+Q(UserId)+
           ' AND m.isActive=1 AND m.isAdmin=1))';
-        Shared:=BoardIds<>'('+Q(BoardId)+')';
-        BoardIds:='('+Q(BoardId)+')';
       end;
       RemoveDefinition:='DELETE'+DefinitionRows+'; ';
       Removed:='NOT EXISTS(SELECT 1'+DefinitionRows+') AND '+AfterDelete;
@@ -23295,6 +23303,7 @@ begin
       begin
         RemoveDefinition:='DELETE'+Binding+'; ';
         Removed:='NOT EXISTS(SELECT 1'+Binding+') AND EXISTS(SELECT 1'+DefinitionRows+')';
+        if CardId='' then Removed:=Removed+' AND '+AfterDelete;
       end;
       Rows:=T.Db.Query('SELECT '+Permission+';');
       if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
@@ -28246,14 +28255,42 @@ begin
 end;
 
 // Whether the card's <Path>.end - a date as an ISO string, milliseconds, or
-// {"$date": ...} - is before now.
+// {"$date": ...} - has passed. An invalid date (2) blocks both voting and disclosure of results.
 function CardEndedSql(const Path:string):string;
-var Ms,Iso,P:string;
+var Value,Clock:string;
 begin
-  Ms:=IntToStr(UnixMillis(LocalTimeToUniversal(Now)));Iso:=QuotedStr(NowIso);P:='''$.'+Path+'.end''';
-  Result:='CASE json_type(extra_json,'+P+') WHEN ''text'' THEN json_extract(extra_json,'+P+')<'+Iso+
-    ' WHEN ''integer'' THEN json_extract(extra_json,'+P+')<'+Ms+' WHEN ''real'' THEN json_extract(extra_json,'+P+')<'+Ms+
-    ' WHEN ''object'' THEN COALESCE(json_extract(extra_json,''$.'+Path+'.end."$date"'')<'+Iso+',0) ELSE 0 END';
+  // Evaluate the time in SQLite, including after waiting for the writer lock.
+  Value:='json_extract(extra_json,''$.'+Path+'.end'')';
+  Clock:='CASE WHEN json_type(extra_json,''$.'+Path+'.end'')=''object'' THEN '+
+    'json_extract(extra_json,''$.'+Path+'.end."$date"'') ELSE '+Value+' END';
+  Result:='CASE WHEN '+Value+' IS NULL THEN 0 WHEN typeof('+Clock+') IN (''integer'',''real'') THEN '+
+    Clock+'<=round((julianday(''now'')-2440587.5)*86400000) ELSE COALESCE(julianday('+Clock+')<=julianday(''now''),2) END';
+end;
+
+// An assigned role cannot use a guest vote to bypass its card scope.
+function BallotScope(const UserId,Path:string;Voting:Boolean=True):string;
+var U,Member:string;
+begin
+  U:=QuotedStr(UserId);
+  Member:='SELECT 1 FROM board_members bm WHERE bm.boardId=cards.boardId AND bm.userId='+U+' AND bm.isActive=1';
+  Result:='EXISTS(SELECT 1 FROM boards b JOIN users u ON u.id='+U+' AND u.loginDisabled=0 '+
+    'WHERE b.id=cards.boardId AND b.archived=0 AND (EXISTS('+Member+') OR (';
+  if Voting then Result:=Result+'json_type(cards.extra_json,''$.'+Path+'.allowNonBoardMembers'')=''true'' AND ';
+  Result:=Result+'(b.permission IN (''public'',''instance'') OR u.isAdmin=1)))';
+  if Voting and (Path='poker') then Result:=Result+' AND COALESCE(json_extract(b.settings_json,''$.allowsPoker''),1)=1';
+  Result:=Result+') AND (NOT EXISTS('+Member+' AND (bm.isNormalAssignedOnly=1 OR bm.isReadAssignedOnly=1 OR '+
+    'bm.isCommentAssignedOnly=1)) OR EXISTS(SELECT 1 FROM card_assignees ca WHERE ca.cardId=cards.id AND ca.userId='+U+'))';
+end;
+
+function BallotGuard(const UserId,BoardId,CardId,Path,Question,Deadline:string;Enabled:Boolean):string;
+var Q:string;
+begin
+  Q:='json_type(extra_json,''$.'+Path+'.question'')=';
+  if Enabled then Q:=Q+'''true'''
+  else Q:=Q+'''text'' AND json_extract(extra_json,''$.'+Path+'.question'')='+QuotedStr(Question);
+  Result:='SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
+    ' AND deletedAt IS NULL AND '+Q+' AND COALESCE(extra_json -> ''$.'+Path+'.end'',''null'')='+QuotedStr(Deadline)+
+    ' AND ('+CardEndedSql(Path)+')=0 AND '+BallotScope(UserId,Path)+') THEN 1 ELSE json(''Ballot changed'') END; ';
 end;
 
 function ReadCardVote(Db:TWLDb;const UserId,BoardId,CardId:string):TCardVote;
@@ -28269,9 +28306,9 @@ begin
     '(SELECT count(*) FROM json_each(extra_json,''$.vote.positive'')),'+
     '(SELECT count(*) FROM json_each(extra_json,''$.vote.negative'')),'+
     'EXISTS(SELECT 1 FROM json_each(extra_json,''$.vote.positive'') WHERE value='+U+'),'+
-    'EXISTS(SELECT 1 FROM json_each(extra_json,''$.vote.negative'') WHERE value='+U+'),'+Ended+',COALESCE(extra_json -> ''$.vote.end'',''null'')'+
+    'EXISTS(SELECT 1 FROM json_each(extra_json,''$.vote.negative'') WHERE value='+U+'),'+Ended+',COALESCE(extra_json -> ''$.vote.end'',''null''),'+BallotScope(UserId,'vote')+
     ' FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
-    ' AND deletedAt IS NULL AND json_valid(extra_json);');
+    ' AND deletedAt IS NULL AND json_valid(extra_json) AND '+BallotScope(UserId,'vote',False)+';');
   if (Length(Rows)<>1) or (Rows[0][0]='') then Exit;
   Result.Present:=True;
   Result.Question:=Rows[0][0];
@@ -28282,20 +28319,21 @@ begin
   Result.Negative:=StrToIntDef(Rows[0][4],0);
   Result.ForIt:=Rows[0][5]='1';
   Result.Against:=Rows[0][6]='1';
-  Result.CanVote:=(Rows[0][7]<>'1') and (EnabledBoardMember(Db,BoardId,UserId) or
-    ((Rows[0][2]='1') and BoardCanRead(Db,UserId,BoardId)));
+  Result.CanVote:=(Rows[0][7]='0') and (Rows[0][9]='1');
 end;
 
 function VoteViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Side:string;out Error:string):Integer;
-var V:TCardVote;Scope,Owned,Stamp,U,Add,Drop,Without:string;
+var V:TCardVote;Scope,Owned,Stamp,U,Add,Drop,Without,Guard:string;
 begin
   Error:='';
   if (Side<>'positive') and (Side<>'negative') then begin Error:='Invalid vote';Exit(400);end;
   if (BoardId='') or (CardId='') or (UserId='') or (Pos(#0,BoardId+CardId+UserId)>0) or
-    not BoardCanRead(T.Db,UserId,BoardId) or
+    not (BoardCanRead(T.Db,UserId,BoardId) or (AssignedOnlyMember(T.Db,UserId,BoardId) and
+      CardAssignedTo(T.Db,UserId,BoardId,CardId))) or
     not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then begin Error:='Card not found';Exit(404);end;
   V:=ReadCardVote(T.Db,UserId,BoardId,CardId);
   if not (V.Present and V.CanVote) then begin Error:='this vote is not open to you';Exit(403);end;
+  Guard:=BallotGuard(UserId,BoardId,CardId,'vote',V.Question,V.Deadline,False);
   U:=QuotedStr(UserId);
   Without:='(SELECT json_group_array(value) FROM json_each(extra_json,''$.vote.%s'') WHERE value<>'+U+')';
   if Side='positive' then begin Add:='positive';Drop:='negative';end else begin Add:='negative';Drop:='positive';end;
@@ -28305,17 +28343,17 @@ begin
   Stamp:=QuotedStr(NowIso);
   if (not V.ForIt and not V.Against) or (V.Against and (Side='positive')) or (V.ForIt and (Side='negative')) then
     // $pull the other side, $addToSet this one.
-    Result:=Ord(T.Db.Exec('BEGIN IMMEDIATE; UPDATE cards SET extra_json=json_set(extra_json,''$.vote.'+Drop+''',json('+
+    Result:=Ord(T.Db.Exec('BEGIN IMMEDIATE; '+Guard+'UPDATE cards SET extra_json=json_set(extra_json,''$.vote.'+Drop+''',json('+
       Format(Without,[Drop])+'),''$.vote.'+Add+''',json_insert(json('+Format(Without,[Add])+'),''$[#]'','+U+')),modifiedAt='+
       Stamp+',dateLastActivity='+Stamp+' WHERE '+Scope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards,json_each(cards.extra_json,''$.vote.'+
-      Add+''') WHERE '+Owned+' AND value='+U+') THEN 1 ELSE json(''Vote failed'') END; COMMIT;'))
+      Add+''') WHERE '+Owned+' AND value='+U+') THEN 1 ELSE json(''Vote failed'') END; '+Guard+'COMMIT;'))
   else
     // The same side again: $pull from both.
-    Result:=Ord(T.Db.Exec('BEGIN IMMEDIATE; UPDATE cards SET extra_json=json_set(extra_json,''$.vote.positive'',json('+
+    Result:=Ord(T.Db.Exec('BEGIN IMMEDIATE; '+Guard+'UPDATE cards SET extra_json=json_set(extra_json,''$.vote.positive'',json('+
       Format(Without,['positive'])+'),''$.vote.negative'',json('+Format(Without,['negative'])+')),modifiedAt='+Stamp+
       ',dateLastActivity='+Stamp+' WHERE '+Scope+'; SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM cards,json_each(cards.extra_json,''$.vote'') v,'+
       'json_each(v.value) WHERE '+Owned+' AND v.key IN (''positive'',''negative'') AND json_each.value='+U+
-      ') THEN 1 ELSE json(''Vote failed'') END; COMMIT;'));
+      ') THEN 1 ELSE json(''Vote failed'') END; '+Guard+'COMMIT;'));
   if Result=1 then Result:=200
   else begin T.Db.Exec('ROLLBACK;');Error:='Could not vote';Result:=500;end;
 end;
@@ -28403,8 +28441,8 @@ begin
     ',CASE WHEN json_type(extra_json,''$.poker.estimation'') IN (''text'',''integer'',''real'') '+
     'THEN json_extract(extra_json,''$.poker.estimation'') ELSE '''' END,'+
     'COALESCE(json_type(extra_json,''$.poker.question'')=''true'',0),'+
-    'COALESCE(extra_json -> ''$.poker.end'',''null'')'+Counts+
-    ' FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND json_valid(extra_json);');
+    'COALESCE(extra_json -> ''$.poker.end'',''null''),'+BallotScope(UserId,'poker')+Counts+
+    ' FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND json_valid(extra_json) AND '+BallotScope(UserId,'poker',False)+';');
   if Length(Rows)<>1 then Exit;
   Result.Enabled:=Rows[0][5]='1';
   Result.AllowGuests:=Rows[0][1]='1';
@@ -28420,28 +28458,29 @@ begin
     if not Minicard then
       for i:=0 to High(POKER_FIELDS) do
       begin
-        Result.Counts[i]:=StrToIntDef(Rows[0][7+i],0);
+        Result.Counts[i]:=StrToIntDef(Rows[0][8+i],0);
         if (Result.Counts[i]>0) and EnabledBoardMember(Db,BoardId,UserId) then
           Result.Voters[i]:=Db.Query('SELECT u.username FROM cards c, json_each(c.extra_json,''$.poker.'+
             POKER_FIELDS[i]+''') v JOIN users u ON u.id=v.value WHERE c.boardId='+QuotedStr(BoardId)+
             ' AND c.id='+QuotedStr(CardId)+' AND c.deletedAt IS NULL AND '+CardEndedSql('poker')+'=1 ORDER BY v.key;');
       end;
   end;
-  Result.CanVote:=(Rows[0][2]<>'1') and (EnabledBoardMember(Db,BoardId,UserId) or
-    ((Rows[0][1]='1') and BoardCanRead(Db,UserId,BoardId)));
+  Result.CanVote:=(Rows[0][2]='0') and (Rows[0][7]='1');
 end;
 
 function PokerViewCard(const T:TWLTenant;const UserId,BoardId,CardId,State:string;out Error:string):Integer;
-var P:TCardPoker;U,Sets,Owned,Stamp:string;i:Integer;Known:Boolean;
+var P:TCardPoker;U,Sets,Owned,Stamp,Guard:string;i:Integer;Known:Boolean;
 begin
   Error:='';Known:=False;
   for i:=0 to High(POKER_FIELDS) do if POKER_FIELDS[i]=State then Known:=True;
   if not Known then begin Error:='Invalid Planning Poker card';Exit(400);end;
   if (BoardId='') or (CardId='') or (UserId='') or (Pos(#0,BoardId+CardId+UserId)>0) or
-    not BoardCanRead(T.Db,UserId,BoardId) or
+    not (BoardCanRead(T.Db,UserId,BoardId) or (AssignedOnlyMember(T.Db,UserId,BoardId) and
+      CardAssignedTo(T.Db,UserId,BoardId,CardId))) or
     not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then begin Error:='Card not found';Exit(404);end;
   P:=ReadCardPoker(T.Db,UserId,BoardId,CardId);
   if not (P.Present and P.CanVote) then begin Error:='this Planning Poker is not open to you';Exit(403);end;
+  Guard:=BallotGuard(UserId,BoardId,CardId,'poker',P.Question,P.Deadline,P.Enabled);
   U:=QuotedStr(UserId);Sets:='';
   // setPoker: $pull from every other card, $addToSet to this one.
   for i:=0 to High(POKER_FIELDS) do
@@ -28454,11 +28493,11 @@ begin
   end;
   Owned:='cards.id='+QuotedStr(CardId)+' AND cards.boardId='+QuotedStr(BoardId)+' AND cards.deletedAt IS NULL';
   Stamp:=QuotedStr(NowIso);
-  if not T.Db.Exec('BEGIN IMMEDIATE; UPDATE cards SET extra_json=json_set(extra_json,'+Sets+'),modifiedAt='+Stamp+
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+'UPDATE cards SET extra_json=json_set(extra_json,'+Sets+'),modifiedAt='+Stamp+
     ',dateLastActivity='+Stamp+' WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
     ' AND deletedAt IS NULL; SELECT CASE WHEN (SELECT count(*) FROM cards,json_each(cards.extra_json,''$.poker'') f,json_each(f.value) v '+
     'WHERE '+Owned+' AND f.type=''array'' AND v.value='+U+')=1 AND EXISTS(SELECT 1 FROM cards,json_each(cards.extra_json,''$.poker.'+
-    State+''') v WHERE '+Owned+' AND v.value='+U+') THEN 1 ELSE json(''Planning Poker failed'') END; COMMIT;') then
+    State+''') v WHERE '+Owned+' AND v.value='+U+') THEN 1 ELSE json(''Planning Poker failed'') END; '+Guard+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not play the card';Exit(500);end;
   Result:=200;
 end;

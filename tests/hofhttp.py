@@ -1,5 +1,6 @@
 """Named Hall of Fame checks against a disposable native WeLite server."""
 import json
+import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -115,8 +116,6 @@ def protected_values(api, board, lane, lists, card, users):
 
 def assigned_access(api, board, lane, lists, card, users):
     target = users['silent']
-    api('owner', 'POST', board+'/members/'+target+'/add', action='add',
-        isAdmin=False, isCommentAssignedOnly=True)
     comments = board + '/cards/' + card + '/comments'
     assignment = lists + '/cards/' + card + '/assignees/' + target
     api('silent', 'GET', comments, 403)
@@ -131,6 +130,79 @@ def assigned_access(api, board, lane, lists, card, users):
     assert api('owner', 'GET', item)['comment'] == 'Assigned'
 
 
+def shared_field(api, board, lane, lists, card, users):
+    field = api('owner', 'POST', board+'/custom-fields', name='Shared', type='text',
+                automaticallyOnCard=True)['_id']
+    path = board+'/custom-fields/'+field
+    second = api('owner', 'POST', '/api/boards', title='Other field owner')
+    other = '/api/boards/'+second['_id']
+    with sqlite3.connect(api.db) as db:
+        db.execute('INSERT INTO custom_field_boards(customFieldId,boardId) VALUES (?,?)', (field, second['_id']))
+    other_list = api('owner', 'POST', other+'/lists', title='Second list')['_id']
+    cards = other+'/lists/'+other_list+'/cards'
+    target = api('owner', 'POST', cards, title='Retained', swimlaneId=second['defaultSwimlaneId'])['_id']
+    api('owner', 'POST', cards+'/'+target+'/customFields/'+field, match=True, value='Keep')
+    api('worker', 'PUT', path, 403, name='Refused')
+    api('commenter', 'DELETE', path, 403)
+    assert api('owner', 'GET', path)['name'] == 'Shared'
+    api('owner', 'PUT', path, name='Renamed')
+    api('worker', 'DELETE', path)
+    api('owner', 'GET', path, 404)
+    assert api('owner', 'GET', other+'/custom-fields/'+field)['name'] == 'Renamed'
+    data = api('owner', 'GET', cards+'/'+target)
+    assert next(f['value'] for f in data['customFields'] if f['_id'] == field) == 'Keep'
+
+
+def ballot_scope(api, board, lane, lists, card, users):
+    target = users['silent']
+    current = lists+'/cards/'+card
+    assignment = current+'/assignees/'+target
+    path = '/b/'+board.split('/')[-1]+'/cards/'+card
+    def state():
+        with sqlite3.connect(api.db) as db:
+            return json.loads(db.execute('SELECT extra_json FROM cards WHERE id=?', (card,)).fetchone()[0])
+    def submit(kind, status):
+        fields = {'vote': 'positive'} if kind == 'vote' else {'state': 'five'}
+        response = api.form('silent', path+'/'+kind, fields)
+        assert response == status, (kind, response)
+    for kind, choice in [('vote', 'positive'), ('poker', 'five')]:
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE cards SET extra_json=json_set(extra_json,?,json(?)) WHERE id=?',
+                       ('$.'+kind, json.dumps(dict(question='Ready?', allowNonBoardMembers=True)), card))
+        initial = state()
+        submit(kind, 404)
+        assert state() == initial
+        api('owner', 'POST', assignment)
+        for change in (
+            'DELETE FROM card_assignees WHERE cardId=NEW.id',
+            f"UPDATE cards SET extra_json=json_set(extra_json,'$.{kind}.question','Replaced') WHERE id=NEW.id",
+            f"UPDATE cards SET extra_json=json_set(extra_json,'$.{kind}.end',1) WHERE id=NEW.id",
+        ):
+            with sqlite3.connect(api.db) as db:
+                db.execute('CREATE TRIGGER revoke_ballot AFTER UPDATE OF extra_json ON cards '
+                           f"WHEN json_extract(NEW.extra_json,'$.{kind}.question')='Ready?' AND "
+                           f"json_type(NEW.extra_json,'$.{kind}.end') IS NULL BEGIN {change}; END")
+            try:
+                submit(kind, 500)
+                assert state()[kind] == initial[kind]
+                with sqlite3.connect(api.db) as db:
+                    assert db.execute('SELECT 1 FROM card_assignees WHERE cardId=? AND userId=?', (card, target)).fetchone()
+            finally:
+                with sqlite3.connect(api.db) as db:
+                    db.execute('DROP TRIGGER revoke_ballot')
+        submit(kind, 200)
+        assert state()[kind][choice] == [target]
+        api('owner', 'DELETE', assignment)
+        submit(kind, 404)
+        api('owner', 'POST', assignment)
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE cards SET extra_json=json_set(extra_json,?,?) WHERE id=?',
+                       ('$.'+kind+'.end', '2001-01-01T00:00:00Z', card))
+        submit(kind, 403)
+        assert state()[kind][choice] == [target]
+        api('owner', 'DELETE', assignment)
+
+
 CASES = {
     'CommentBoundaryBleed': comment_boundary,
     'CommentWriteBleed': comment_write,
@@ -141,6 +213,8 @@ CASES = {
     'AuthorBleed': attribution,
     'AdminFieldBleed': protected_values,
     'AssignedBleed': assigned_access,
+    'SharedFieldBleed': shared_field,
+    'VoteScopeBleed': ballot_scope,
 }
 
 
@@ -152,7 +226,7 @@ def check_catalog(records):
         raise ValueError('Expected boolean httpRegressionTest')
 
 
-def run(request, auth, board_id, lane, list_id, card_id):
+def run(request, auth, board_id, lane, list_id, card_id, db_path, cookie_value):
     check_catalog(json.loads((ROOT/'security/hof.json').read_text())['records'])
     board = '/api/boards/' + board_id
     users = {u['username']: u['_id'] for u in json.loads(request('GET', '/api/users', headers=auth)[2])}
@@ -168,6 +242,15 @@ def run(request, auth, board_id, lane, list_id, card_id):
         assert status == expected, (name, method, url, status, body[:300])
         return json.loads(body) if body else None
 
+    cookies = {}
+    def form(name, path, values):
+        if name not in cookies:
+            response = request('POST', '/sign-in', {'username': name, 'password': 'test-password'})
+            assert response[0] == 302
+            cookies[name] = 'meteor_login_token=' + cookie_value(response[3], 'meteor_login_token')
+        return request('POST', path, values, cookie=cookies[name])[0]
+    api.form = form
+    api.db = db_path
     for name in ('stranger', 'silent', 'commenter', 'worker'):
         login = json.loads(request('POST', '/users/login', {'username': name, 'password': 'test-password'})[2])
         headers[name] = {'Authorization': 'Bearer ' + login['token']}
@@ -176,6 +259,8 @@ def run(request, auth, board_id, lane, list_id, card_id):
         # The account called worker gets ordinary board membership here.
         api('owner', 'POST', board+'/members/'+users[name]+'/add', action='add',
             isAdmin=False, isCommentOnly=name == 'commenter')
+    api('owner', 'POST', board+'/members/'+users['silent']+'/add', action='add',
+        isAdmin=False, isCommentAssignedOnly=True)
     for name, case in CASES.items():
         case(api, board, lane, board+'/lists/'+list_id, card_id, users)
         print('PASS:', name)
