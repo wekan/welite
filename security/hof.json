@@ -1354,11 +1354,11 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "editComment",
+      "operation": "writeBoard",
       "requiredChecks": [
-        "authorPermission"
+        "boardWrite"
       ],
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "TenantBleed",

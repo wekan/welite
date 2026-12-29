@@ -1927,6 +1927,13 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         rules={'normal':{'write':False},'comment-only':{'comment':value,'write':False}}
                         client.command({'update':'lists','updates':[dict(q={'_id':locked_list},u={'$set':{'roleExceptions':rules}})]})
                     set_card_membership([dict(m,isAdmin=False,isCommentOnly=True) if m['userId']=='u' else m for m in previous_members])
+                    # CommentWriteBleed: exercise an unlocked list so that only
+                    # the member's role can account for the denial.
+                    for path,fields in [('/api/boards/b/lists/l/cards',dict(title='Refused',swimlaneId='s')),
+                                        (f'/api/boards/b/cards/{open_card}/checklists',dict(title='Refused'))]:
+                        status,_,payload=request('POST',path,fields,token)
+                        assert status==403,(path,status,payload)
+                    print('PASS: CommentWriteBleed denies card and checklist creation to a commenter')
                     comment_access(False)
                     assert request('POST',comment_url,dict(comment='Refused'),token)[0]==403
                     comment_access(True)

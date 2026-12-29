@@ -1,4 +1,7 @@
 {
+  "CommentWriteBleed": [
+    ["writeBoard", "editor", [], "reader"]
+  ],
   "ListSyncSourceBleed": [
     ["writeBoard", "editor", [], "assignedEditor"],
     ["writeBoard", "editor", ["activeGrant"]]
