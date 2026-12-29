@@ -63,8 +63,8 @@ months. A prototype does not establish platform or permission parity.
 - [x] Use the FreePascal decisions for board reads and writes, planned card
   moves and list soft deletion. Recheck both lists inside move transactions.
 - [ ] Review each proposed mapping, split reports covering several findings,
-  and add a regression for every advisory. The snapshot has 24 named policy
-  examples. 101 records with a GHSA still need coverage. Track the gaps with
+  and add a regression for every advisory. The snapshot has 25 named policy
+  examples. 100 records with a GHSA still need coverage. Track the gaps with
   `python3 tests/hof.py --strict`. Advance the site revision with each update.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
@@ -89,9 +89,19 @@ months. A prototype does not establish platform or permission parity.
 - [x] Recheck card participants, comment edits and removals, bulk labels
   and membership, and selected lists in structural moves. Verify rollback
   if a list changes during a batch and reject a locked second list.
-- [ ] Extend list checks to remaining mutations such as dependencies,
-  bulk edits and copies. Review the separate comment-only role, checklist
-  moves and history replay. Test permission changes during each operation.
+- [x] Check each revisioned bulk edit and both ends of new dependencies.
+  Test locked descendants, reused destination lists, selection editing,
+  cloning and deletion, and moves of checklists and individual items.
+- [x] Use the comment grant for REST posting. Check the list comment flag
+  separately from writing. Test CommentWriteBleed with card and checklist
+  creation requests from a comment-only account on an unrestricted list.
+- [x] Recheck card and list grants for comment and checklist lifecycle,
+  child field, checklist text and item position replay. Test rollback and
+  retry when a card changes lists during item undo.
+- [ ] Review remaining history paths including card fields, attachments
+  and voting. Test permission changes during each operation. Compare
+  custom roles, assigned commenters and explicit list grants with Meteor,
+  including restrictCommentEditing and comment reactions.
 - [x] Keep linked SQLite transactions on one handle during list sync and
   credential cleanup. Verify rollback and handle reuse with tests/dbsnap.py.
 

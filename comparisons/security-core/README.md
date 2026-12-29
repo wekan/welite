@@ -40,6 +40,20 @@ Whole-list changes require unrestricted board edit rights and the current
 list write permission. WIP settings also require board administration.
 Callers bind resource identifiers and check the expected archive state.
 The SQL guard rechecks membership and list permissions in the transaction.
+A selection edit checks the rows on the form. A deep clone or deletion
+also checks the stored lists of descendants. Moving a checklist or item
+resolves the parent card even when the selection omits it. Dependency
+creation checks both endpoint lists alongside the dependency role checks.
+Editing or removing a dependency changes the source card.
+
+Comment posting uses the board comment grant and the list comment rule.
+The CommentWriteBleed example models the board write decision. The HTTP
+test in tests/shrhttp.py verifies that comment-only users can post where
+allowed and cannot create cards or checklists. History replay checks the
+stored card before and after modifying comments and checklist entries.
+The native test in tests/store.py changes a parent during undo and checks
+that both changes roll back and the same undo can be retried.
+
 CI checks every explicit HTTP method, path and handler name against the
 JSON files in security/. Use `python3 tests/routepol.py --pending` to list
 new registrations. These checks cover the registration table. HTML5 form
