@@ -1584,6 +1584,17 @@ var T:TWLTenant;UserId,Actor,Board,Source,Target,Method,Member,Allowed,SourceSco
       'AND COALESCE(board_members.isCommentOnly,0)=0 AND COALESCE(board_members.isReadAssignedOnly,0)=0 '+
       'AND COALESCE(board_members.isCommentAssignedOnly,0)=0))'+Assignee+'))))';
   end;
+  function EditableCard(const Card,CardWhere:string):string;
+  var Parents:TWLRows;ListId:string;
+  begin
+    Result:='0';
+    Parents:=T.Db.Query('SELECT listId FROM cards WHERE '+CardWhere+';');
+    if Length(Parents)<>1 then Exit;
+    ListId:=Parents[0][0];
+    Result:=CanEdit(Card)+' AND EXISTS(SELECT 1 FROM cards WHERE '+CardWhere+
+      ' AND archived=0 AND listId='+QuotedStr(ListId)+' AND '+Selector.StringField('cards','listId')+') AND '+
+      ParentListCondition(T.Db,UserId,aRequest.RouteParams['boardId'],ListId);
+  end;
   function SnapshotOf(const Selection:string):string;
   begin
     Result:='(SELECT json_group_array(json_object(''cardId'',targetCardId,''type'',type,''color'',color,''icon'',icon)) '+
@@ -1644,7 +1655,7 @@ begin
     begin SendError(aResponse,403,'Board access forbidden');Exit;end;
     if Length(T.Db.Query('SELECT id FROM cards WHERE '+SourceScope+';'))<>1 then
     begin SendJson(aResponse,'{"error":"Card not found"}',404);Exit;end;
-    Guard:=CanEdit(Source)+' AND EXISTS(SELECT 1 FROM cards WHERE '+SourceScope+' AND archived=0)';
+    Guard:=EditableCard(Source,SourceScope);
     if Method<>'DELETE' then
     begin
       try
@@ -1684,7 +1695,7 @@ begin
       TargetScope:=CardScope(Target);
       if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+TargetScope+';'))<>1 then
       begin InvalidRequest('Target card is not on this board');Exit;end;
-      Guard:=Guard+' AND '+CanEdit(Target)+' AND EXISTS(SELECT 1 FROM cards WHERE '+TargetScope+' AND archived=0)';
+      Guard:=Guard+' AND '+EditableCard(Target,TargetScope);
     end;
     if Length(T.Db.Query('SELECT 1 WHERE '+Guard+';'))<>1 then
     begin SendError(aResponse,403,'Card access forbidden');Exit;end;

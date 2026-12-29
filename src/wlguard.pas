@@ -14,6 +14,9 @@ function CardChange(Db:TWLDb; const UserId,BoardId,Source,CardId:string;
 // Run the resulting assertions after BEGIN IMMEDIATE and before any mutation.
 function CheckSelectedLists(Db:TWLDb;const Actor,BoardId,Selection:string;
   out Assertions:string):Boolean;
+// Additional list restriction for operations with their own role checks.
+// This expression alone does not grant access.
+function ParentListCondition(Db:TWLDb;const UserId,BoardId,Source:string):string;
 implementation
 uses wlcfpol;
 
@@ -29,10 +32,9 @@ begin
     ' AND a.userId='+QuotedStr(UserId)+'))';
 end;
 
-function ChangeGuard(Db:TWLDb; const UserId,BoardId,Source,Destination,CardId:string;
-  Op:TAction; AllowAssigned:Boolean; out Guard:string):Boolean;
-var Policy:TFieldPolicy; F:TFacts; Rows:TWLRows;
-    AssignedSql,CardSql,Permission,SourceSql,DestSql,TableName,RoleSql:string;
+function ListConditions(Db:TWLDb;const UserId,BoardId,Source,Destination:string;
+  Op:TAction;out SourceSql,DestSql,Binding:string):Boolean;
+var Rows:TWLRows;TableName,RoleSql:string;
   function ListSql(const Id:string):string;
   var WhereSql,Doc,Rule:string;
   begin
@@ -47,6 +49,42 @@ var Policy:TFieldPolicy; F:TFacts; Rows:TWLRows;
       ' AND json_extract('+Doc+',''$.boardId'')='+QuotedStr(BoardId)+
       ' AND (('+RoleSql+')=''board-admin'' OR COALESCE('+Rule+',''true'')=''true''))';
   end;
+begin
+  Result:=False;
+  Binding:='1';
+  TableName:='';
+  Rows:=Db.Query('SELECT type FROM sqlite_master WHERE name=''users'';');
+  if (Length(Rows)<>1) or not ((Rows[0][0]='table') or (Rows[0][0]='view')) then Exit;
+  if Rows[0][0]='view' then
+  begin
+    Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''lists'';');
+    if (Length(Rows)<>1) or (Rows[0][0]='') then Exit;
+    TableName:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
+    Binding:='EXISTS(SELECT 1 FROM _ferretdb_collections WHERE name=''lists'' AND table_name='+QuotedStr(Rows[0][0])+')';
+    RoleSql:='SELECT CASE WHEN u.isAdmin=1 OR m.isAdmin=1 THEN ''board-admin'' '+
+      'WHEN m.isNormalAssignedOnly=1 THEN ''normal-assigned-only'' WHEN m.isNoComments=1 THEN ''no-comments'' ELSE ''normal'' END FROM users u '+
+      'LEFT JOIN board_members m ON m.userId=u.id AND m.boardId='+QuotedStr(BoardId)+
+      ' AND m.isActive=1 WHERE u.id='+QuotedStr(UserId)+' AND u.loginDisabled=0';
+  end;
+  SourceSql:=ListSql(Source);
+  DestSql:='0';
+  if Op=MoveCard then DestSql:=ListSql(Destination);
+  Result:=True;
+end;
+
+function ParentListCondition(Db:TWLDb;const UserId,BoardId,Source:string):string;
+var Condition,Unused,Binding:string;
+begin
+  Result:='0';
+  if (Source='') or (Pos(#0,UserId+BoardId+Source)>0) then Exit;
+  if ListConditions(Db,UserId,BoardId,Source,'',EditCard,Condition,Unused,Binding) then
+    Result:='('+Binding+' AND '+Condition+')';
+end;
+
+function ChangeGuard(Db:TWLDb; const UserId,BoardId,Source,Destination,CardId:string;
+  Op:TAction; AllowAssigned:Boolean; out Guard:string):Boolean;
+var Policy:TFieldPolicy; F:TFacts; Rows:TWLRows;
+    AssignedSql,CardSql,Permission,SourceSql,DestSql,Binding:string;
 begin
   Result:=False;Guard:='0';
   if not (Op in [WriteBoard,MoveCard,DeleteList,EditCard,DeleteCard]) or (UserId='') or (BoardId='') or
@@ -63,23 +101,8 @@ begin
       ' AND listId='+QuotedStr(Source)+' AND deletedAt IS NULL)';
     if AllowAssigned then AssignedSql:=AssignedWriterSql(UserId,BoardId,CardId);
   end;
-  TableName:='';
-  Rows:=Db.Query('SELECT type FROM sqlite_master WHERE name=''users'';');
-  if (Length(Rows)<>1) or not ((Rows[0][0]='table') or (Rows[0][0]='view')) then Exit;
-  if Rows[0][0]='view' then
-  begin
-    Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''lists'';');
-    if (Length(Rows)<>1) or (Rows[0][0]='') then Exit;
-    TableName:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
-    CardSql:='('+CardSql+') AND EXISTS(SELECT 1 FROM _ferretdb_collections WHERE name=''lists'' AND table_name='+QuotedStr(Rows[0][0])+')';
-    RoleSql:='SELECT CASE WHEN u.isAdmin=1 OR m.isAdmin=1 THEN ''board-admin'' '+
-      'WHEN m.isNormalAssignedOnly=1 THEN ''normal-assigned-only'' WHEN m.isNoComments=1 THEN ''no-comments'' ELSE ''normal'' END FROM users u '+
-      'LEFT JOIN board_members m ON m.userId=u.id AND m.boardId='+QuotedStr(BoardId)+
-      ' AND m.isActive=1 WHERE u.id='+QuotedStr(UserId)+' AND u.loginDisabled=0';
-  end;
-  SourceSql:=ListSql(Source);
-  DestSql:='0';
-  if Op=MoveCard then DestSql:=ListSql(Destination);
+  if not ListConditions(Db,UserId,BoardId,Source,Destination,Op,SourceSql,DestSql,Binding) then Exit;
+  CardSql:='('+CardSql+') AND '+Binding;
   Rows:=Db.Query('SELECT ('+Permission+'),('+SourceSql+'),('+DestSql+'),('+AssignedSql+'),('+CardSql+');');
   if (Length(Rows)<>1) or (Length(Rows[0])<>5) then Exit;
   F:=Default(TFacts);

@@ -1933,6 +1933,17 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert client.find('cards',locked_card)[0]['title']=='Locked card'
                     assert client.find('cards',open_card)[0]['title']=='Updated'
                     print('PASS: bulk edits preserve per-card success and locked source refusal')
+                    for source,target in [(locked_card,open_card),(open_card,locked_card)]:
+                        edge=f'/api/boards/b/cards/{source}/dependencies'
+                        assert request('POST',edge,dict(cardId=target,type='blocks'),token)[0]==403
+                        assert not client.find('cards',source)[0].get('cardDependencies')
+                    edge=f'/api/boards/b/cards/{locked_card}/dependencies/{open_card}'
+                    original_edge=[dict(cardId=open_card,type='blocks')]
+                    client.command({'update':'cards','updates':[dict(q={'_id':locked_card},u={'$set':{'cardDependencies':original_edge}})]})
+                    assert request('PUT',edge,dict(type='fixes'),token)[0]==403
+                    assert request('DELETE',edge,token=token)[0]==403
+                    assert client.find('cards',locked_card)[0]['cardDependencies']==original_edge
+                    print('PASS: list locks protect dependency creation, editing and removal')
                     def copy_card(source,identity,target,lane):
                         return request('POST',f'/api/boards/b/lists/{source}/cards/{identity}/copy',
                                        dict(toListId=target,toSwimlaneId=lane),token)
