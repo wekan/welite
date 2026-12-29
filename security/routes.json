@@ -147,27 +147,27 @@
   "GET /api/boards/:boardId/cards/:cardId/comments": {
     "handler": "ApiCardComments",
     "operation": "readComments",
-    "checks": ["apiAuth", "boardAccess", "cardScope"]
+    "checks": ["apiAuth", "boardAccess", "cardScope", "assignmentScope"]
   },
   "POST /api/boards/:boardId/cards/:cardId/comments": {
     "handler": "ApiCardComments",
     "operation": "addComment",
-    "checks": ["apiAuth", "boardAccess", "cardScope", "commentGrant", "listCommentPermission", "authorAttribution", "parentComment", "transactionScope"]
+    "checks": ["apiAuth", "boardAccess", "cardScope", "assignmentScope", "commentGrant", "listCommentPermission", "authorAttribution", "parentComment", "transactionScope"]
   },
   "GET /api/boards/:boardId/cards/:cardId/comments/:commentId": {
     "handler": "ApiCardComment",
     "operation": "readComments",
-    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope"]
+    "checks": ["apiAuth", "boardAccess", "cardScope", "assignmentScope", "commentScope"]
   },
   "PUT /api/boards/:boardId/cards/:cardId/comments/:commentId": {
     "handler": "ApiCardComment",
     "operation": "editComment",
-    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope", "authorOrBoardAdmin", "restrictCommentEditing", "listCommentPermission", "transactionScope"]
+    "checks": ["apiAuth", "boardAccess", "cardScope", "assignmentScope", "commentScope", "authorOrBoardAdmin", "restrictCommentEditing", "listCommentPermission", "transactionScope"]
   },
   "DELETE /api/boards/:boardId/cards/:cardId/comments/:commentId": {
     "handler": "ApiCardComment",
     "operation": "deleteComment",
-    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope", "authorOrBoardAdmin", "restrictCommentEditing", "listCommentPermission", "transactionScope"]
+    "checks": ["apiAuth", "boardAccess", "cardScope", "assignmentScope", "commentScope", "authorOrBoardAdmin", "restrictCommentEditing", "listCommentPermission", "transactionScope"]
   },
   "POST /logout": {
     "handler": "Html5LogoutEndpoint",

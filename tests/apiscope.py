@@ -90,6 +90,9 @@ def run(request, db, token):
             continue  # The static bulk route has no card ID and checks the list directly.
         if any("RouteParams['"+key+"']" in handler for key in ['cardId','listId','swimlaneId','customField','checklistId','commentId','item']):
             guard = 'BoardDownloadAccess' if name.group(1) == 'ApiBoardDocument' else 'ApiBoardGuard'
+            if name.group(1) in {'ApiCardComments','ApiCardComment'}:
+                guard = 'ApiCommentReadGuard'
+                assert 'CanCommentOnCard(' in handler and 'ApiChildrenBelong(' in handler
             assert f'if not {guard}(' in handler, name.group(1)
             checked += 1
     assert checked >= 20, checked

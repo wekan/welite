@@ -335,10 +335,14 @@ class RouteTests(unittest.TestCase):
                 self.assertIn('ChecklistPermission(', handler)
             self.assertIn("BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+", handler)
 
-        for name in ('ApiCardComments', 'ApiCardComment', 'ApiBoardComments'):
-            self.assertIn('ApiBoardGuard(', body(name))
+        for name in ('ApiCardComments', 'ApiCardComment'):
+            self.assertIn('ApiCommentReadGuard(', body(name))
+        self.assertIn('ApiBoardGuard(', body('ApiBoardComments'))
+        self.assertIn('ApiBoardGuard(', body('ApiCommentReadGuard'))
+        self.assertIn('CommentGrant(', body('ApiCommentReadGuard'))
+        self.assertIn("Selector.StringField('card_assignees','userId')", body('CommentGrant'))
         posting = body('ApiCardComments').split('Code:=AddViewComment(', 1)[0]
-        self.assertIn('BoardCanComment(', posting)
+        self.assertIn('CanCommentOnCard(', posting)
         self.assertIn('ApiChildrenBelong(', posting)
         self.assertNotIn('ApiBoardGuard(', posting)
         self.assertIn('CardCommentPermission(', body('AddViewComment'))

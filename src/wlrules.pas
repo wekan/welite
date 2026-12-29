@@ -5166,9 +5166,10 @@ end;
 // Replay may restore or remove children, but must keep their cards and
 // current list permissions intact through the entire transaction.
 function ReplayCardGuard(Db:TWLDb;const UserId,BoardId,CardId:string;out Assertion:string;const Author:string=''):Boolean;
-var Permission,Admin:string;
+var Permission,Admin,ListId,LaneId:string;
 begin
-  Result:=StoredCardPermission(Db,UserId,BoardId,CardId,False,Permission);
+  if Author<>'' then Result:=CardCommentPermission(Db,UserId,BoardId,CardId,ListId,LaneId,Permission)
+  else Result:=StoredCardPermission(Db,UserId,BoardId,CardId,False,Permission);
   if Result and (Author<>'') and (Author<>UserId) then
   begin
     Result:=CommentModerationPermission(Db,UserId,BoardId,Admin);

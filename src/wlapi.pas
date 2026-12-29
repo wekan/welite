@@ -355,7 +355,6 @@ function SetViewProfileValue(const T:TWLTenant;const UserId,Map,BoardId,Key,Json
 // comment - everyone but No comments, Read only and Read assigned only.
 function CardCommentPermission(Db:TWLDb;const UserId,BoardId,CardId:string;
   out ListId,LaneId,Permission:string):Boolean;
-function BoardCanComment(Db:TWLDb;const UserId,BoardId:string):Boolean;
 // A comment on a card from a view (the HTML5 view's comment form), stored as
 // POST /api/boards/:boardId/cards/:cardId/comments stores one.
 procedure RecordAddedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId:string);
@@ -24835,20 +24834,38 @@ begin
 end;
 
 // Comment-only members may post without gaining general card edit rights.
-function CommentGrant(const UserId,BoardId:string):string;
+function CommentGrant(Db:TWLDb;const UserId,BoardId,CardId:string;ReadOnly:Boolean=False):string;
+var Selector:TSelectionScope;Assignment,Roles:string;
 begin
+  Result:='0';
+  if (UserId='') or (BoardId='') or (CardId='') or (Pos(#0,UserId+BoardId+CardId)>0) then Exit;
+  // A full-board grant may become assigned-only before the write. In that
+  // case require a fresh request, even if the actor still holds the card.
+  Assignment:='COALESCE(m.isNormalAssignedOnly,0)=0 AND COALESCE(m.isCommentAssignedOnly,0)=0 '+
+    'AND COALESCE(m.isReadAssignedOnly,0)=0';
+  if AssignedOnlyMember(Db,UserId,BoardId) then
+  begin
+    Selector:=TSelectionScope.Create(Db);
+    try
+      Assignment:='EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
+        ' AND deletedAt IS NULL AND '+Selector.StringField('cards','boardId')+
+        ' AND EXISTS(SELECT 1 FROM card_assignees WHERE cardId=cards.id AND userId=u.id AND '+
+        Selector.StringField('card_assignees','userId')+'))';
+    finally Selector.Free;end;
+  end;
+  Roles:='';
+  if not ReadOnly then Roles:=' AND COALESCE(m.isNoComments,0)=0 AND COALESCE(m.isReadOnly,0)=0 '+
+    'AND COALESCE(m.isReadAssignedOnly,0)=0';
   Result:='EXISTS(SELECT 1 FROM users u JOIN boards b ON b.id='+QuotedStr(BoardId)+
     ' WHERE u.id='+QuotedStr(UserId)+' AND u.loginDisabled=0 AND b.archived=0 AND (u.isAdmin=1 OR '+
     '(SELECT count(*) FROM board_members m WHERE m.boardId=b.id AND m.userId=u.id AND m.isActive=1)=1 AND '+
     'EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id AND m.userId=u.id AND m.isActive=1 '+
-    'AND COALESCE(m.isNoComments,0)=0 AND COALESCE(m.isReadOnly,0)=0 AND COALESCE(m.isReadAssignedOnly,0)=0 '+
-    'AND COALESCE(m.isNormalAssignedOnly,0)=0 AND COALESCE(m.isCommentAssignedOnly,0)=0)))';
+    'AND ('+Assignment+')'+Roles+')))';
 end;
 
-function BoardCanComment(Db:TWLDb;const UserId,BoardId:string):Boolean;
+function CanCommentOnCard(Db:TWLDb;const UserId,BoardId,CardId:string):Boolean;
 begin
-  Result:=(UserId<>'') and (BoardId<>'') and BoardCanRead(Db,UserId,BoardId) and
-    (Length(Db.Query('SELECT 1 WHERE '+CommentGrant(UserId,BoardId)+';'))=1);
+  Result:=Length(Db.Query('SELECT 1 WHERE '+CommentGrant(Db,UserId,BoardId,CardId)+';'))=1;
 end;
 
 // WeKan's @mentions in a comment: @name or @"a name".
@@ -25185,12 +25202,11 @@ var Card:TWLRows;
 begin
   Result:=False;
   Permission:='0';
-  if not BoardCanComment(Db,UserId,BoardId) then Exit;
   Card:=Db.Query('SELECT listId,COALESCE(swimlaneId,'''') FROM cards WHERE id='+QuotedStr(CardId)+
     ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
   if Length(Card)<>1 then Exit;
   ListId:=Card[0][0];LaneId:=Card[0][1];
-  Permission:=ParentListCondition(Db,UserId,BoardId,ListId,True)+' AND '+CommentGrant(UserId,BoardId)+
+  Permission:=ParentListCondition(Db,UserId,BoardId,ListId,True)+' AND '+CommentGrant(Db,UserId,BoardId,CardId)+
     ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
     ' AND deletedAt IS NULL AND listId='+QuotedStr(ListId)+' AND COALESCE(swimlaneId,'''')='+QuotedStr(LaneId)+')';
   Result:=Length(Db.Query('SELECT 1 WHERE '+Permission+';'))=1;
@@ -25201,7 +25217,7 @@ var Stamp,ActivityId,ParentGuard,Permission,ListId,LaneId:string;
 begin
   CommentId:='';Error:='';
   if (BoardId='') or (CardId='') or (Pos(#0,BoardId+CardId+Text)>0) then begin Error:='Card not found';Exit(404);end;
-  if not BoardCanComment(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
+  if not CanCommentOnCard(T.Db,UserId,BoardId,CardId) then begin Error:='Board access forbidden';Exit(403);end;
   if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then
   begin Error:='Resource does not belong to this board or parent';Exit(404);end;
   if (Trim(Text)='') or (Length(Text)>100000) then begin Error:='Invalid comment';Exit(400);end;
@@ -25222,7 +25238,8 @@ begin
     QuotedStr(Parent)+','+Stamp+','+Stamp+'); INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) VALUES('+
     QuotedStr(ActivityId)+',''addComment'','+QuotedStr(UserId)+','+QuotedStr(BoardId)+','+QuotedStr(CardId)+','+QuotedStr(ListId)+','+
     QuotedStr(LaneId)+','+Stamp+','+Stamp+',json_object(''commentId'','+QuotedStr(CommentId)+',''commentText'','+QuotedStr(Text)+')); '+
-    NotificationsSql(T.Db,UserId,BoardId,ListId,CardId,Text,ActivityId)+'COMMIT;') then
+    NotificationsSql(T.Db,UserId,BoardId,ListId,CardId,Text,ActivityId)+
+    'SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Comment permission changed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');CommentId:='';Error:='Could not add comment';Exit(500);end;
   RecordAddedComment(T.Db,UserId,BoardId,CardId,CommentId);
   Result:=200;
@@ -27624,6 +27641,18 @@ begin
   SendCommentList(T.Db,aResponse,Filter,'m.modifiedAt',True);
 end;
 
+function ApiCommentReadGuard(const T:TWLTenant;Request:TRequest;Response:TResponse;const UserId:string):Boolean;
+var BoardId,CardId:string;
+begin
+  BoardId:=Request.RouteParams['boardId'];
+  CardId:=Request.RouteParams['cardId'];
+  if not AssignedOnlyMember(T.Db,UserId,BoardId) then Exit(ApiBoardGuard(T,Request,Response,UserId));
+  Result:=Length(T.Db.Query('SELECT 1 WHERE '+CommentGrant(T.Db,UserId,BoardId,CardId,True)+';'))=1;
+  if not Result then begin SendError(Response,403,'Card access forbidden');Exit;end;
+  Result:=ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','',Request.RouteParams['commentId'],'');
+  if not Result then SendError(Response,404,'Comment not found');
+end;
+
 procedure ApiCardComments(aRequest: TRequest; aResponse: TResponse);
 var T:TWLTenant; UserId,BoardId,CardId,Author,Text1,Id,Error,Parent,Scope:string; Code:Integer;
     R:TWLRows; Body:TJSONObject; Field:TJSONData;
@@ -27635,7 +27664,7 @@ begin
   if aRequest.Method='POST' then
   begin
     // Posting uses the comment grant, including comment-only members.
-    if not BoardCanComment(T.Db,UserId,BoardId) then
+    if not CanCommentOnCard(T.Db,UserId,BoardId,CardId) then
     begin SendError(aResponse,403,'Board access forbidden');Exit;end;
     if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then
     begin SendError(aResponse,404,'Resource does not belong to this board or parent');Exit;end;
@@ -27674,7 +27703,7 @@ begin
     SendJson(aResponse,Format('{"_id":%s}',[AnsiQuotedStr(Id,'"')]));
     Exit;
   end;
-  if not ApiBoardGuard(T,aRequest,aResponse,UserId) then Exit;
+  if not ApiCommentReadGuard(T,aRequest,aResponse,UserId) then Exit;
   SendCommentList(T.Db,aResponse,'c.id='+QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+
     ' AND c.deletedAt IS NULL','m.createdAt',False);
 end;
@@ -27705,7 +27734,7 @@ function EditViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId
 var Permission,Scope, Text, Activity, Stamp:string; R:TWLRows; Before,After:TJSONObject;
 begin
   Error:='';
-  if not BoardCanComment(T.Db,UserId,BoardId) then begin Error:='Comment edit forbidden';Exit(403);end;
+  if not CanCommentOnCard(T.Db,UserId,BoardId,CardId) then begin Error:='Comment edit forbidden';Exit(403);end;
   if (CommentId='') or (Pos(#0,BoardId+CardId+CommentId)>0) then begin Error:='Comment not found';Exit(404);end;
   Scope:='id='+QuotedStr(CommentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+
     ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL)';
@@ -27741,7 +27770,7 @@ function DeleteViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Comment
 var Permission,Scope,Activity:string; R:TWLRows; Snapshot:TJSONObject;
 begin
   Error:='';
-  if not BoardCanComment(T.Db,UserId,BoardId) then begin Error:='Comment deletion forbidden';Exit(403);end;
+  if not CanCommentOnCard(T.Db,UserId,BoardId,CardId) then begin Error:='Comment deletion forbidden';Exit(403);end;
   Scope:='id='+QuotedStr(CommentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+
     ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL)';
   R:=T.Db.Query('SELECT id,text,userId,COALESCE(createdAt,''''),COALESCE(modifiedAt,''''),COALESCE(parentId,'''') FROM card_comments WHERE '+Scope+';');
@@ -27777,10 +27806,10 @@ begin
   CardId:=aRequest.RouteParams['cardId'];
   if aRequest.Method='GET' then
   begin
-    if not ApiBoardGuard(T,aRequest,aResponse,UserId) then Exit;
+    if not ApiCommentReadGuard(T,aRequest,aResponse,UserId) then Exit;
   end else
   begin
-    if not BoardCanComment(T.Db,UserId,BoardId) then
+    if not CanCommentOnCard(T.Db,UserId,BoardId,CardId) then
     begin SendError(aResponse,403,'Board access forbidden');Exit;end;
     if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','',CommentId,'') then
     begin SendError(aResponse,404,'Comment not found');Exit;end;

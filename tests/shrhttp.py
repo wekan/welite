@@ -1980,6 +1980,33 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert request('DELETE',own_comment,token=token)[0]==403
                     comment_access(True)
                     assert request('DELETE',own_comment,token=token)[0]==200
+                    def limited_role(role):
+                        set_card_membership([dict(userId='u',isActive=True,isAdmin=False,**{role:True})])
+                    def assign_to(ids):
+                        client.command({'update':'cards','updates':[dict(q={'_id':locked_card},u={'$set':{'assignees':ids}})]})
+                    limited_role('isCommentAssignedOnly')
+                    assign_to(['u'])
+                    status,_,payload=request('POST',comment_url,dict(comment='Assigned'),token)
+                    assert status==200,(status,payload)
+                    assigned_comment=comment_url+'/'+json.loads(payload)['_id']
+                    assert request('GET',comment_url,token=token)[0]==200
+                    assert request('GET',assigned_comment,token=token)[0]==200
+                    assert request('POST',f'/api/boards/b/cards/{open_card}/comments',dict(comment='Refused'),token)[0]==403
+                    assert request('GET',f'/api/boards/b/cards/{open_card}/comments',token=token)[0]==403
+                    assert request('PUT',assigned_comment,dict(comment='Revision'),token)[0]==200
+                    limited_role('isReadAssignedOnly')
+                    assert request('GET',assigned_comment,token=token)[0]==200
+                    assert request('PUT',assigned_comment,dict(comment='Refused'),token)[0]==403
+                    assert request('POST',comment_url,dict(comment='Refused'),token)[0]==403
+                    limited_role('isNormalAssignedOnly')
+                    for ids in ([],['other'],[Regex('u','')]):
+                        assign_to(ids)
+                        assert request('GET',assigned_comment,token=token)[0]==403
+                        assert request('DELETE',assigned_comment,token=token)[0]==403
+                    assign_to(['u'])
+                    assert request('DELETE',assigned_comment,token=token)[0]==200
+                    assign_to([])
+                    print('PASS: assigned comment access tracks typed assignees, revocation and read-only roles')
                     set_card_membership([dict(m,isAdmin=False) if m['userId']=='u' else m for m in previous_members])
                     print('PASS: list comment rules apply independently from list writes')
                     def edit_entry(identity, parent):

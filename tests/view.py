@@ -1669,6 +1669,10 @@ def http_checks(server, tmp, backend):
         check_comment_controls(silent, set())
         assert revise_comment(other, 'Moderated') == 200
         assert restrict_comments(True) == 200
+        # The moderator's last edit is still in history, but the live board
+        # now reserves it to the original author.
+        status, _, reply, _ = request('POST', '/_methods/changeHistory.undoLast', [board_id], cookie=owner, as_json=True)
+        assert status == 403 and b'not-authorized' in reply, (status, reply)
         assert restrict_comments('invalid') == 400
         assert revise_comment(other, 'Refused') == 403
         assert request('DELETE', other, headers=auth)[0] == 403
@@ -3287,6 +3291,25 @@ def http_checks(server, tmp, backend):
         board_db('UPDATE board_members SET isWorker=0, isNormalAssignedOnly=1 WHERE boardId=? AND userId=?', board_id, users['worker'])
         mine_card, hidden_card = wip_card(list_id, 'AO mine'), wip_card(list_id, 'AO hidden')
         card_db('INSERT INTO card_assignees(cardId,userId) VALUES(?,?)', mine_card, users['worker'])
+        mine_comments = '/api/boards/%s/cards/%s/comments' % (board_id, mine_card)
+        hidden_comments = '/api/boards/%s/cards/%s/comments' % (board_id, hidden_card)
+        assert request('GET', hidden_comments, headers=worker_auth)[0] == 403
+        assert request('POST', hidden_comments, {'comment': 'Refused'}, headers=worker_auth, as_json=True)[0] == 403
+        card_db("CREATE TRIGGER revoke_comment_access AFTER INSERT ON card_comments "
+                "BEGIN DELETE FROM card_assignees WHERE cardId=NEW.cardId AND userId=NEW.userId; END")
+        try:
+            status, _, reply, _ = request('POST', mine_comments, {'comment': 'Revoke'}, headers=worker_auth, as_json=True)
+            assert status == 500, (status, reply)
+            assert card_db('SELECT count(*) FROM card_comments WHERE cardId=?', mine_card) == (0,)
+            assert card_db('SELECT userId FROM card_assignees WHERE cardId=?', mine_card) == (users['worker'],)
+        finally:
+            card_db('DROP TRIGGER revoke_comment_access')
+        status, _, reply, _ = request('POST', mine_comments, {'comment': 'Allowed'}, headers=worker_auth, as_json=True)
+        assert status == 200, (status, reply)
+        mine_comment = mine_comments+'/'+json.loads(reply)['_id']
+        assert request('GET', mine_comment, headers=worker_auth)[0] == 200
+        assert request('DELETE', mine_comment, headers=worker_auth)[0] == 200
+        print('PASS: assigned comments roll back on revocation and allow retry')
         def raw_upload(card, headers, name='a.txt'):
             return request('POST', '/api/attachment/upload?boardId=%s&swimlaneId=%s&listId=%s&cardId=%s&fileName=%s&fileType=text/plain'
                            % (board_id, lane, list_id, card, name), b'synthetic file', headers=dict(headers, **{'Content-Type': 'text/plain'}))
