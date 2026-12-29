@@ -28189,11 +28189,17 @@ begin
   end;
 end;
 
+function SettingsAdministrator(Request:TRequest;out T:TWLTenant;out S:TWLSession):Boolean;
+begin
+  Result:=ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and
+    IsSiteAdmin(T.Db,S.UserId);
+end;
+
 procedure Html5SaveCardDetailsDefaultWidth(Request:TRequest; Response:TResponse);
 var T: TWLTenant; S: TWLSession; Value: string; Width: Integer; Fields, Settings: TJSONObject;
 begin
   Response.Code := 404;
-  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  if SettingsAdministrator(Request,T,S) then
   begin
     Value := Trim(Request.ContentFields.Values['width']);
     Response.Code := 400;
@@ -28226,7 +28232,7 @@ procedure Html5SaveCommentEditorHint(Request:TRequest; Response:TResponse);
 var T: TWLTenant; S: TWLSession; Choice: TWLLanguage; Tag, Hint: string; Fields, Settings: TJSONObject;
 begin
   Response.Code := 404;
-  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  if SettingsAdministrator(Request,T,S) then
   begin
     Tag := Request.ContentFields.Values['language'];
     Hint := Trim(Request.ContentFields.Values['hint']);
@@ -28261,7 +28267,7 @@ procedure Html5SaveLegalNoticeAppearance(Request:TRequest; Response:TResponse);
 var T: TWLTenant; S: TWLSession; Fields, Settings: TJSONObject;
 begin
   Response.Code := 404;
-  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  if SettingsAdministrator(Request,T,S) then
   begin
     Response.Code := 500;
     Fields := TJSONObject.Create;
@@ -28288,7 +28294,7 @@ procedure Html5SaveSupportAppearance(Request:TRequest; Response:TResponse);
 var T: TWLTenant; S: TWLSession; Fields, Settings: TJSONObject;
 begin
   Response.Code := 404;
-  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  if SettingsAdministrator(Request,T,S) then
   begin
     Response.Code := 500;
     Fields := TJSONObject.Create;
@@ -28318,7 +28324,7 @@ procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
 var T:TWLTenant; S:TWLSession; Fields:TJSONObject;
 begin
   Response.Code:=404;
-  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  if SettingsAdministrator(Request,T,S) then
   begin
     Response.Code:=500;
     Fields:=TJSONObject.Create;
@@ -28342,7 +28348,7 @@ procedure SaveBoardPolicy(Request: TRequest; Response: TResponse; const Id, Fiel
 var T: TWLTenant; S: TWLSession;
 begin
   Response.Code := 404;
-  if ResolveTenant(Request, T) and TenantOpen(T) and Html5User(T.Db, Request, S) and IsSiteAdmin(T.Db, S.UserId) then
+  if SettingsAdministrator(Request,T,S) then
   begin
     Response.Code := 500;
     if SaveBoardPolicySetting(T.Db, Id, Request.ContentFields.Values[Field] = 'on') then
@@ -28368,7 +28374,7 @@ procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
 var T:TWLTenant; S:TWLSession; Fields:TJSONObject;
 begin
   Response.Code:=404;
-  if ResolveTenant(Request,T) and TenantOpen(T) and Html5User(T.Db,Request,S) and IsSiteAdmin(T.Db,S.UserId) then
+  if SettingsAdministrator(Request,T,S) then
   begin
     Response.Code:=500;
     Fields:=TJSONObject.Create;

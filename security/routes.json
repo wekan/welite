@@ -168,5 +168,65 @@
     "handler": "ApiCardComment",
     "operation": "deleteComment",
     "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope", "authorOrBoardAdmin", "sourceListPermission", "transactionScope"]
+  },
+  "POST /logout": {
+    "handler": "Html5LogoutEndpoint",
+    "operation": "logout",
+    "checks": ["html5SessionIfPresent", "revokeCurrentToken", "clearCookie"]
+  },
+  "GET /support": {
+    "handler": "Html5Support",
+    "operation": "readSupport",
+    "checks": ["tenant", "publicOrSignedIn", "supportEnabled"]
+  },
+  "POST /announcement/dismiss": {
+    "handler": "Html5DismissAnnouncement",
+    "operation": "dismissAnnouncement",
+    "checks": ["tenant", "html5Session", "currentVersion", "ownProfile"]
+  },
+  "POST /admin/settings/private-boards": {
+    "handler": "Html5SavePrivateBoards",
+    "operation": "changeSettings",
+    "checks": ["tenant", "html5Session", "siteAdministration"]
+  },
+  "POST /admin/settings/board-creation": {
+    "handler": "Html5SaveBoardCreation",
+    "operation": "changeSettings",
+    "checks": ["tenant", "html5Session", "siteAdministration"]
+  },
+  "POST /admin/settings/announcement": {
+    "handler": "Html5SaveAnnouncement",
+    "operation": "changeSettings",
+    "checks": ["tenant", "html5Session", "siteAdministration"]
+  },
+  "POST /admin/settings/card-details-width": {
+    "handler": "Html5SaveCardDetailsDefaultWidth",
+    "operation": "changeSettings",
+    "checks": ["tenant", "html5Session", "siteAdministration"]
+  },
+  "POST /admin/settings/comment-editor-hint": {
+    "handler": "Html5SaveCommentEditorHint",
+    "operation": "changeSettings",
+    "checks": ["tenant", "html5Session", "siteAdministration"]
+  },
+  "POST /admin/settings/legal-notice": {
+    "handler": "Html5SaveLegalNoticeAppearance",
+    "operation": "changeSettings",
+    "checks": ["tenant", "html5Session", "siteAdministration"]
+  },
+  "POST /admin/settings/support": {
+    "handler": "Html5SaveSupportAppearance",
+    "operation": "changeSettings",
+    "checks": ["tenant", "html5Session", "siteAdministration"]
+  },
+  "POST /admin/settings/accessibility": {
+    "handler": "Html5SaveAccessibility",
+    "operation": "changeSettings",
+    "checks": ["tenant", "html5Session", "siteAdministration"]
+  },
+  "GET /accessibility": {
+    "handler": "Html5Accessibility",
+    "operation": "readAccessibility",
+    "checks": ["tenant", "html5Session"]
   }
 }

@@ -1200,6 +1200,13 @@ def http_checks(server, tmp, backend):
         # site admin only - here there is no shared settings document at all.
         status, _, page, _ = request('GET', '/admin/settings/appearance', cookie=owner)
         assert status == 200 and b'id="global-date-format"' in page and b'id="global-date-format-enabled"' in page
+        def check_settings_access():
+            for key, policy in json.loads((ROOT / 'security/routes.json').read_text()).items():
+                if policy['operation'] == 'changeSettings':
+                    verb, resource = key.split()
+                    for viewer in (None, stranger):
+                        assert request(verb, resource, {}, cookie=viewer)[0] == 404, resource
+        check_settings_access()
         status, _, page, _ = request('GET', '/admin/settings/appearance', cookie=stranger)
         assert status == 404 and b'id="global-date-format"' not in page and b'js-visibility-date-save' not in page
         assert method('/settings/update', [{'_id': 'x'}, {'$set': {'hideDateFormat': True}}], cookie=stranger)[0] == 403

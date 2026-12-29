@@ -50,6 +50,28 @@ class RouteTests(unittest.TestCase):
             if 'actionToken' in policy['checks']:
                 self.assertIn('VerifyActionToken(', code)
 
+    def test_settings_guards(self):
+        code = (ROOT/'src/wlh5.pas').read_text().split('\nimplementation', 1)[1]
+        def body(name):
+            return code.split(name + '(', 1)[1].split('\nend;', 1)[0]
+        gate = body('function SettingsAdministrator')
+        for guard in ('ResolveTenant(', 'TenantOpen(', 'Html5User(', 'IsSiteAdmin('):
+            self.assertIn(guard, gate)
+        for route, policy in requirements().items():
+            if route.startswith('POST /admin/settings/'):
+                handler = body('procedure ' + policy['handler'])
+                if 'SaveBoardPolicy(' in handler:
+                    handler = body('procedure SaveBoardPolicy')
+                self.assertIn('if SettingsAdministrator(', handler)
+        for name, markers in {
+            'Html5Support': ('not SignedIn and not PublicPage', 'not Enabled'),
+            'Html5DismissAnnouncement': ('Html5User(', 'SiteAnnouncementVersion(', 'QuotedStr(S.UserId)'),
+            'Html5Accessibility': ('if not Html5User(',),
+            'Html5LogoutEndpoint': ('Html5User(', 'RevokeTokenSQL(', 'Html5ClearLoginCookie(')
+        }.items():
+            for marker in markers:
+                self.assertIn(marker, body('procedure ' + name))
+
     def test_import_guards(self):
         forms = (ROOT/'src/wlh5.pas').read_text().split('\nimplementation', 1)[1]
         form = forms.split('procedure Html5ExternalImport(', 1)[1].split('\nend;', 1)[0]
