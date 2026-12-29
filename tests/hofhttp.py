@@ -236,7 +236,106 @@ def import_access(api, board, lane, lists, card, users):
     assert state() == (before[0]+1, before[1]+2, before[2])
 
 
+def user_search(api, board, lane, lists, card, users):
+    board_id = board.rsplit('/', 1)[1]
+    args = ['stran', board_id]
+    api.method(None, 'searchUsers', args, 401)
+    api.method('owner', 'searchUsers', ['stran', 'absent-board'], 403)
+    for name in ('stranger', 'worker'):
+        api.method(name, 'searchUsers', args, 403)
+        api.page(name, '/b/'+board_id+'/members/search?q=stran', 404)
+    api.method('owner', 'searchUsers', [{'username': 'stranger'}, board_id], 400)
+    assert api.method('owner', 'searchUsers', ['s', board_id], 200)['result'] == []
+    url = '/b/'+board_id+'/members/search?q=stran'
+
+    def search():
+        return (api.method('owner', 'searchUsers', args, 200)['result'],
+                json.loads(api.page('owner', url, 200)))
+
+    for rows in search():
+        assert len(rows) == 1 and rows[0]['_id'] == users['stranger']
+        assert set(rows[0]) == {'_id', 'username', 'fullname'}
+    with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE users SET loginDisabled=1 WHERE id=?', (users['stranger'],))
+    try:
+        assert search() == ([], [])
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE users SET loginDisabled=0 WHERE id=?', (users['stranger'],))
+
+
+def bounded_search(api, board, lane, lists, card, users):
+    board_id = board.rsplit('/', 1)[1]
+    url = '/b/'+board_id+'/members/search?q='
+    for term in ('%%', '.*', 'stran.er'):
+        assert api.method('owner', 'searchUsers', [term, board_id], 200)['result'] == []
+    assert json.loads(api.page('owner', url+'%25', 200)) == []
+    # Pin the last slot of the window without depending on server speed.
+    with sqlite3.connect(api.db) as db:
+        assert db.execute("UPDATE _wl_attempt SET attempts=19,started=unixepoch() "
+                          "WHERE bucket GLOB 'search:*'").rowcount == 1
+    try:
+        assert api.method('owner', 'searchUsers', ['stran', board_id], 200)['result']
+        api.page('owner', url+'stran', 429)
+        api.method('owner', 'searchUsers', ['stran', board_id], 429)
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute("UPDATE _wl_attempt SET started=0 WHERE bucket GLOB 'search:*'")
+    assert json.loads(api.page('owner', url+'stran', 200))
+
+
+def invitation(api, board, lane, lists, card, users):
+    board_id = api('owner', 'POST', '/api/boards', title='Invitation test')['_id']
+    target = users['worker']
+    api('owner', 'POST', '/api/boards/'+board_id+'/members/'+target+'/add',
+        action='add', isAdmin=False)
+    assert api.method('worker', 'quitBoard', [board_id], 200)['result'] is True
+
+    def invite(value):
+        with sqlite3.connect(api.db) as db:
+            db.execute("UPDATE users SET profile_json=json_set(profile_json,'$.invitedBoards',json(?)) WHERE id=?",
+                       (json.dumps(value), target))
+
+    def state():
+        with sqlite3.connect(api.db) as db:
+            return db.execute("SELECT isActive,json_extract(profile_json,'$.invitedBoards') "
+                              "FROM board_members JOIN users ON users.id=board_members.userId "
+                              "WHERE boardId=? AND userId=?", (board_id, target)).fetchone()
+
+    def accept(status=200):
+        return api.method('worker', 'acceptInvite', [board_id], status).get('result')
+
+    api.method(None, 'acceptInvite', [board_id], 401)
+    api.method('worker', '/users/update',
+               [{'_id': target}, {'$addToSet': {'profile.invitedBoards': board_id}}], 403)
+    assert accept() is False and state()[0] == 0
+    for invalid in [board_id, {'board': board_id}, ['other']]:
+        invite(invalid)
+        assert accept() is False and state()[0] == 0
+    invite(['other', board_id])
+    before = state()
+    with sqlite3.connect(api.db) as db:
+        db.execute("CREATE TRIGGER withdraw_invite AFTER UPDATE OF isActive ON board_members "
+                   "WHEN NEW.isActive=1 BEGIN UPDATE users SET profile_json=json_remove("
+                   "profile_json,'$.invitedBoards') WHERE id=NEW.userId; END")
+    try:
+        accept(500)
+        assert state() == before
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute('DROP TRIGGER withdraw_invite')
+    assert api.method('stranger', 'acceptInvite', [board_id], 200)['result'] is False
+    assert accept() is True and state() == (1, '["other"]')
+    assert api.method('worker', 'quitBoard', [board_id], 200)['result'] is True
+    assert accept() is False and state()[0] == 0
+
+
 CASES = {
+    'UserSearchBleed': {
+        'identityFields': user_search,
+        'boundedSearch': bounded_search,
+    },
+    'InviteProfileBleed': invitation,
     'CommentBoundaryBleed': comment_boundary,
     'CommentWriteBleed': comment_write,
     'CommentBleed': comment_moderation,
@@ -308,7 +407,13 @@ def run(request, auth, board_id, lane, list_id, card_id, db_path, cookie_value):
         status, _, reply, _ = request('POST', '/_methods/'+action, args,
                                       cookie=session(name) if name else None, as_json=True)
         assert status == expected, (action, status, reply[:160])
+        return json.loads(reply) if reply else None
     api.method = method
+    def page(name, path, expected):
+        status, _, reply, _ = request('GET', path, cookie=session(name))
+        assert status == expected, (path, status, reply[:160])
+        return reply
+    api.page = page
     def setting(name, field, enabled, expected=200):
         method(name, '/settings/update', [{'_id': 'local'}, {'$set': {field: enabled}}], expected)
     def settings_page(name):

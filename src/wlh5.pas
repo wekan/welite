@@ -4549,8 +4549,8 @@ end;
 // addMemberPopup's search (members.go's searchMembers in Weddy): for a board
 // admin, up to ten enabled users whose username, full name or address starts
 // with Q, case-insensitive, who are not active members yet.
-function MemberSearchJson(Db: TWLDb; const UserId, BoardId, Q: string; out Json: string; MethodSearch: Boolean = False): Boolean;
-var R: TWLRows; i: Integer; Text, Starts, Scope, RowLimit: string;
+function MemberSearchJson(Db: TWLDb; const UserId, BoardId, Q: string; out Json: string; MethodSearch: Boolean = False): Integer;
+var R: TWLRows; i: Integer; Text, Starts, Scope, RowLimit, Permission: string;
   function Prefix(const Column: string): string;
   begin
     if MethodSearch then Exit('instr(lower(COALESCE(' + Column + ','''')),lower(' + QuotedStr(Text) + '))>0');
@@ -4558,8 +4558,9 @@ var R: TWLRows; i: Integer; Text, Starts, Scope, RowLimit: string;
   end;
 begin
   Json := '[]';
-  Result := (UserId <> '') and (Pos(#0, BoardId + Q) = 0) and BoardCanAdmin(Db, UserId, BoardId);
-  if not Result then Exit;
+  if (Pos(#0, Q) <> 0) or not BoardCanAdmin(Db, UserId, BoardId, Permission) then Exit(403);
+  if not ReserveUserSearch(Db, UserId, DateTimeToUnix(Now, False)) then Exit(429);
+  Result := 200;
   Text := Trim(Q);
   if (Text = '') or (Length(Text) > 100) then Exit;
   Scope := ' AND NOT EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=' +
@@ -4573,7 +4574,8 @@ begin
   Starts := '(' + Prefix('u.username') + ' OR ' + Prefix('CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END') +
     ' OR EXISTS(SELECT 1 FROM user_emails e WHERE e.userId=u.id AND ' + Prefix('e.address') + '))';
   R := Db.Query('SELECT u.id,u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,'''') ' +
-    'FROM users u WHERE COALESCE(u.loginDisabled,0)=0 AND ' + Starts + Scope + ' ORDER BY u.username,u.id LIMIT ' + RowLimit + ';');
+    'FROM users u WHERE COALESCE(u.loginDisabled,0)=0 AND (' + Permission +
+    ') AND EXISTS(SELECT 1 FROM boards WHERE id=' + QuotedStr(BoardId) + ') AND ' + Starts + Scope + ' ORDER BY u.username,u.id LIMIT ' + RowLimit + ';');
   Json := '[';
   for i := 0 to High(R) do
   begin
@@ -22165,9 +22167,11 @@ begin
       if not (Args is TJSONArray) or (Args.Count<>2) or not (Args.Items[0] is TJSONString) or
         not (Args.Items[1] is TJSONString) then
       begin SendJsonAnswer(Response,400,'{"error":400,"reason":"Match failed"}'); Exit; end;
-      if MemberSearchJson(T.Db,S.UserId,Args.Items[1].AsString,Args.Items[0].AsString,Error,True) then
-        SendJsonAnswer(Response,200,'{"result":'+Error+'}')
-      else SendJsonAnswer(Response,403,'{"error":"not-authorized","reason":"Board access forbidden"}');
+      case MemberSearchJson(T.Db,S.UserId,Args.Items[1].AsString,Args.Items[0].AsString,Error,True) of
+        200: SendJsonAnswer(Response,200,'{"result":'+Error+'}');
+        429: SendJsonAnswer(Response,429,'{"error":429}');
+        else SendJsonAnswer(Response,403,'{"error":"not-authorized","reason":"Board access forbidden"}');
+      end;
     finally Args.Free; end;
     Exit;
   end;
@@ -25281,8 +25285,11 @@ begin
       Html5User(T.Db, Request, S) then
     begin
       Result := True;
-      if MemberSearchJson(T.Db, S.UserId, P[1], Request.QueryFields.Values['q'], Content) then SendJsonAnswer(Response, 200, Content)
-      else SendJsonAnswer(Response, 404, '{"error":"not found"}');
+      case MemberSearchJson(T.Db, S.UserId, P[1], Request.QueryFields.Values['q'], Content) of
+        200: SendJsonAnswer(Response, 200, Content);
+        429: SendJsonAnswer(Response, 429, '{"error":429}');
+        else SendJsonAnswer(Response, 404, '{"error":"not found"}');
+      end;
     end;
     Exit;
   end;

@@ -13,6 +13,18 @@ with tempfile.TemporaryDirectory(prefix='wlattempt-',dir=os.environ['TMPDIR']) a
         assert built.returncode==0,built.stdout+built.stderr
         def run(user='user',peer='127.0.0.1',at=1000,database=db):
             return subprocess.check_output([str(out/'attempt'),str(database),user,peer,str(at)],text=True,timeout=30).strip()
+        def search(user='member', at=1000):
+            return subprocess.check_output([str(out/'attempt'),str(out/'search.db'),user,'',str(at),'search'],
+                                           text=True,timeout=30).strip()
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            responses=list(pool.map(lambda i:search(),range(24)))
+        assert responses.count('yes')==20 and responses.count('no')==4,responses
+        assert search(at=999)=='no' and search(at=1009)=='no'
+        assert search('other')=='yes' and search(at=1010)=='yes'
+        assert run(database=out/'search.db',at=1010)=='yes'
+        assert search(at=1021)=='yes'
+        with sqlite3.connect(out/'search.db') as con:
+            assert con.execute('SELECT count(*) FROM _wl_attempt').fetchone()==(4,)
         with ThreadPoolExecutor(max_workers=16) as pool:
             answers=list(pool.map(lambda i:run(),range(16)))
         assert answers.count('yes')==5 and answers.count('no')==11,answers

@@ -911,7 +911,8 @@
       "requiredChecks": [
         "validInvitation"
       ],
-      "regressionTest": false
+      "regressionTest": false,
+      "httpRegressionTest": true
     },
     {
       "name": "RuleButtonBleed",
@@ -1225,9 +1226,16 @@
       "category": "privacy",
       "operation": "searchUsers",
       "requiredChecks": [
-        "allowedFields"
+        "allowedFields",
+        "literalSearch",
+        "rateLimit"
       ],
-      "regressionTest": false
+      "findings": {
+        "identityFields": ["allowedFields"],
+        "boundedSearch": ["literalSearch", "rateLimit"]
+      },
+      "regressionTest": false,
+      "httpRegressionTest": true
     },
     {
       "name": "MiniProfileBleed",

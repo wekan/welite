@@ -247,7 +247,8 @@ function CommentModerationPermission(Db:TWLDb;const UserId,BoardId:string;out Pe
 function BoardAdminPermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
 function BoardArchivePermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
 function ChangeBoardArchive(Db:TWLDb;const UserId,BoardId:string;Archive:Boolean):Integer;
-function BoardCanAdmin(Db:TWLDb;const UserId,BoardId:string):Boolean;
+function BoardCanAdmin(Db:TWLDb;const UserId,BoardId:string):Boolean;overload;
+function BoardCanAdmin(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;overload;
 // The board's new title, as PUT /api/boards/:boardId/title renames it.
 function RenameBoard(const T:TWLTenant;const UserId,BoardId,Title:string;out Error:string;const RevisionGuard:string='1'):Integer;
 // WeKan's toggleBoardStar: the board in the user's starredBoards, or out of it.
@@ -2866,8 +2867,11 @@ begin
   Result:=200;
 end;
 
-function BoardCanAdmin(Db:TWLDb;const UserId,BoardId:string):Boolean;
+function BoardCanAdmin(Db:TWLDb;const UserId,BoardId:string):Boolean;overload;
 var Permission:string;
+begin Result:=BoardCanAdmin(Db,UserId,BoardId,Permission);end;
+
+function BoardCanAdmin(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;overload;
 begin
   Result:=(UserId<>'') and (BoardId<>'') and (Pos(#0,BoardId)=0) and
     (Length(Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+';'))=1) and
@@ -28907,10 +28911,18 @@ begin
   Result:=200;
 end;
 
+function ViewInvitationSql(const UserId,BoardId:string):string;
+begin
+  Result:='EXISTS(SELECT 1 FROM users,json_each(CASE WHEN json_valid(users.profile_json) '+
+    'THEN users.profile_json ELSE ''{}'' END,''$.invitedBoards'') i WHERE users.id='+QuotedStr(UserId)+
+    ' AND CASE WHEN json_valid(users.profile_json) THEN json_type(users.profile_json,''$.invitedBoards'') END=''array'''+
+    ' AND i.type=''text'' AND i.value='+QuotedStr(BoardId)+')';
+end;
+
 function ViewInvited(Db:TWLDb;const UserId,BoardId:string):Boolean;
 begin
-  Result:=(UserId<>'') and (Pos(#0,UserId+BoardId)=0) and (Length(Db.Query('SELECT 1 FROM users,json_each(CASE WHEN json_valid(users.profile_json) '+
-    'THEN users.profile_json ELSE ''{}'' END,''$.invitedBoards'') i WHERE users.id='+QuotedStr(UserId)+' AND i.value='+QuotedStr(BoardId)+';'))>0);
+  Result:=(UserId<>'') and (BoardId<>'') and (Pos(#0,UserId+BoardId)=0) and
+    (Length(Db.Query('SELECT 1 WHERE '+ViewInvitationSql(UserId,BoardId)+';'))=1);
 end;
 
 // The statement that clears the user's invitation to the board.
@@ -28922,14 +28934,23 @@ begin
 end;
 
 function AcceptViewInvite(const T:TWLTenant;const UserId,BoardId:string;out Error:string):Integer;
+var Invitation,Member,Active:string;
 begin
   Error:='';
-  if (BoardId='') or (Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+';'))<>1) then
+  if (BoardId='') or (Pos(#0,BoardId)>0) or (Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+';'))<>1) then
   begin Error:='error-board-doesNotExist';Exit(404);end;
-  // #4730: only a user holding an invitation (re)activates their membership.
-  if not ViewInvited(T.Db,UserId,BoardId) then Exit(204);
-  if not T.Db.Exec('BEGIN IMMEDIATE; '+ViewPullInviteSql(UserId,BoardId)+'UPDATE board_members SET isActive=1 WHERE boardId='+
-    QuotedStr(BoardId)+' AND userId='+QuotedStr(UserId)+'; COMMIT;') then
+  Member:='boardId='+QuotedStr(BoardId)+' AND userId='+QuotedStr(UserId);
+  if not ViewInvited(T.Db,UserId,BoardId) or
+    (Length(T.Db.Query('SELECT 1 FROM board_members WHERE '+Member+';'))<>1) then Exit(204);
+  // Recheck the invitation under the write lock and consume it only after
+  // activation. A changed invitation or missing membership rolls both back.
+  Invitation:=ViewInvitationSql(UserId,BoardId);
+  Active:='EXISTS(SELECT 1 FROM board_members WHERE '+Member+' AND isActive=1)';
+  if not T.Db.Exec('BEGIN IMMEDIATE; UPDATE board_members SET isActive=1 WHERE '+Member+
+    ' AND '+Invitation+' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+'); '+
+    'SELECT CASE WHEN '+Active+' AND '+Invitation+' THEN 1 ELSE json(''Invitation changed'') END; '+
+    ViewPullInviteSql(UserId,BoardId)+
+    'SELECT CASE WHEN '+Active+' AND NOT '+Invitation+' THEN 1 ELSE json(''Acceptance failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not accept';Exit(500);end;
   Result:=200;
 end;

@@ -79,4 +79,5 @@ jobs:
           exec "$base/ppcx64" -n "-Fu$base/units/x86_64-linux/*" "$@"
           SH
           chmod +x "$FPC"
+          python3 -Bu tests/attempt.py
           python3 -Bu tests/hofhttp.py
