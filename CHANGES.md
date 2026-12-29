@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Generate Card Settings from WeKan Core](https://github.com/wekan/welite/commit/c86a6ccf6f909319b356c77599bd287d43be9ed1). The FreePascal build includes both layouts, drag options and legacy field names. A native test checks the default order and saved aliases.
+
 - The [VB.NET comparison](https://github.com/wekan/welite/commit/4f652ecb1a507a8f79447ef33d14964fcde9f8e0) includes WeNe’s native Amiga policy. The WeNe emulator test checks all 67,584 decisions against the Python reference on 68000, 68020 and 68040.
 
 - The [Security Core comparison](comparisons/security-core/README.md) now checks the JavaScript policy used in Meteor 3 against FreePascal, SPARK Ada and the Python reference for all 67,584 input combinations. [Change](https://github.com/wekan/welite/commit/41e7b227df83abd0ccce09374db4d5fc90eba7af).
