@@ -67,7 +67,7 @@ const
 
 type
   TLayoutSection = record Key: string; Fields: array of string; PinnedFirst: Boolean; end;
-  TLayout = record Head, Tail: array of string; Sections: array of TLayoutSection; end;
+  TLayout = record Head, Tail, Attached, Anchors: array of string; Sections: array of TLayoutSection; end;
 
 var
   Table: TJSONObject;
@@ -119,14 +119,20 @@ end;
 
 {$I tpl/cardlay.inc}
 
-function LayoutApply(const Side: string; const Stored: array of string): TStringArray;
+// New writes keep Meteor's positioned fields only. On display, honor older
+// WeLite documents that explicitly positioned a normally attached piece.
+function FieldOrder(const Side: string; const Stored: array of string; Display: Boolean): TStringArray;
 var L: TLayout; All, Fields, Keys, InSec, More: TStringArray; i, k, j: Integer; Legacy, SomeNotField, Found: Boolean;
-  First: string;
+  First, Field: string;
 begin
   L := LayoutOf(Side);
   All := nil;
   for i := 0 to High(L.Head) do Push(All, L.Head[i]);
-  for i := 0 to High(L.Sections) do for k := 0 to High(L.Sections[i].Fields) do Push(All, L.Sections[i].Fields[k]);
+  for i := 0 to High(L.Sections) do for k := 0 to High(L.Sections[i].Fields) do
+  begin
+    Field := L.Sections[i].Fields[k];
+    if not Contains(L.Attached, Field) or (Display and Contains(Stored, Field)) then Push(All, Field);
+  end;
   for i := 0 to High(L.Tail) do Push(All, L.Tail[i]);
   Legacy := Length(Stored) > 0;
   SomeNotField := False;
@@ -150,7 +156,8 @@ begin
       for k := 0 to High(L.Sections) do
         if L.Sections[k].Key = Stored[i] then
         begin
-          for j := 0 to High(L.Sections[k].Fields) do Push(Fields, L.Sections[k].Fields[j]);
+          for j := 0 to High(L.Sections[k].Fields) do
+            if Contains(All, L.Sections[k].Fields[j]) then Push(Fields, L.Sections[k].Fields[j]);
           Found := True;
         end;
       if not Found and AliasOf(Side, Stored[i], More) then
@@ -173,7 +180,8 @@ begin
         for j := 0 to High(Fields) do
           if Contains(L.Sections[k].Fields, Fields[j]) and not Contains(InSec, Fields[j]) then Push(InSec, Fields[j]);
         for j := 0 to High(L.Sections[k].Fields) do
-          if not Contains(InSec, L.Sections[k].Fields[j]) then Push(InSec, L.Sections[k].Fields[j]);
+          if Contains(All, L.Sections[k].Fields[j]) and not Contains(InSec, L.Sections[k].Fields[j]) then
+            Push(InSec, L.Sections[k].Fields[j]);
         if L.Sections[k].PinnedFirst then
         begin
           First := L.Sections[k].Fields[0];
@@ -184,6 +192,20 @@ begin
           for j := 0 to High(InSec) do Push(Result, InSec[j]);
       end;
   for i := 0 to High(L.Tail) do Push(Result, L.Tail[i]);
+  if not Display then Exit;
+  for i := 0 to High(L.Attached) do
+    if not Contains(Result, L.Attached[i]) then
+      for j := 0 to High(Result) do
+        if Result[j] = L.Anchors[i] then
+        begin
+          Insert(L.Attached[i], Result, j + 1);
+          Break;
+        end;
+end;
+
+function LayoutApply(const Side: string; const Stored: array of string): TStringArray;
+begin
+  Result := FieldOrder(Side, Stored, True);
 end;
 
 function StringsOf(Data: TJSONData): TStringArray;
@@ -241,11 +263,12 @@ begin
 end;
 
 // The side's field order of an already read board document (nil: none).
-function FieldOrderOf(B: TJSONObject; const Side: string): TStringArray;
+function FieldOrderOf(B: TJSONObject; const Side: string; Display: Boolean): TStringArray;
+var Key: string;
 begin
-  if B = nil then Exit(LayoutApply(Side, []));
-  if Side = 'minicard' then Result := LayoutApply(Side, StringsOf(B.Find('minicardFieldOrder')))
-  else Result := LayoutApply(Side, StringsOf(B.Find('cardFieldOrder')));
+  if B = nil then Exit(FieldOrder(Side, [], Display));
+  if Side = 'minicard' then Key := 'minicardFieldOrder' else Key := 'cardFieldOrder';
+  Result := FieldOrder(Side, StringsOf(B.Find(Key)), Display);
 end;
 
 function BoardFieldOrder(Db: TWLDb; const BoardId, Side: string): TStringArray;
@@ -253,9 +276,7 @@ var B: TJSONObject;
 begin
   B := BoardSettings(Db, BoardId);
   try
-    if B = nil then Exit(LayoutApply(Side, []));
-    if Side = 'minicard' then Result := LayoutApply(Side, StringsOf(B.Find('minicardFieldOrder')))
-    else Result := LayoutApply(Side, StringsOf(B.Find('cardFieldOrder')));
+    Result := FieldOrderOf(B, Side, True);
   finally
     B.Free;
   end;
@@ -568,7 +589,7 @@ begin
       Hidden := nil;
       if (B <> nil) and (Side = 'minicard') then Hidden := StringsOf(B.Find('cardSettingsHiddenOnMinicard'))
       else if B <> nil then Hidden := StringsOf(B.Find('cardSettingsHiddenOnCard'));
-      Rows := RowsForSide(Side, FieldOrderOf(B, Side));
+      Rows := RowsForSide(Side, FieldOrderOf(B, Side, False));
       try
         if B <> nil then
         begin
@@ -825,7 +846,7 @@ begin
     begin
       if not StringList(V, Ids) then Exit;
       if Path = 'minicardFieldOrder' then Side := 'minicard' else Side := 'card';
-      Clean.Add(Path, Arr(LayoutApply(Side, Ids)));
+      Clean.Add(Path, Arr(FieldOrder(Side, Ids, False)));
     end
     else Exit;
   end;
@@ -881,7 +902,7 @@ begin
     if B <> nil then
     begin
       Sections := CardSettingsSectionOrder(B.Find('minicardSettingsSectionOrder'), 'minicard');
-      Fields := LayoutApply('minicard', StringsOf(B.Find('minicardFieldOrder')));
+      Fields := FieldOrderOf(B, 'minicard', True);
       Hidden := StringsOf(B.Find('cardSettingsHiddenOnMinicard'));
     end
     else

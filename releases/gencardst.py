@@ -64,19 +64,26 @@ for side, layout in layouts.items():
         values = layout[key]
         expr = f'Strs({strings(values)})' if values else 'nil'
         lines.append(f'  {var}.{key.capitalize()} := {expr};')
+    # WeLite draws these options as separate pieces. Their default positions
+    # follow the side-specific Meteor rows, including chains of attachments.
+    pieces = ['atRisk', 'forecast']
+    if side == 'minicard':
+        pieces += ['blocked', 'classOfService', 'moscow', 'wsjf', 'cardButtons']
     sections = layout['sections']
+    groups = [list(section['fields']) for section in sections]
+    anchors = []
+    for key in pieces:
+        spec = next(row[side] for row in data['rows'] if row['key'] == key)
+        anchor = spec['after']
+        if any(key in fields for fields in groups):
+            raise ValueError(f'{side}.{key} already has a position in the portable layout')
+        fields, = [fields for fields in groups if anchor in fields]
+        fields.insert(fields.index(anchor) + 1, key)
+        anchors.append(anchor)
+    lines.append(f'  {var}.Attached := Strs({strings(pieces)});')
+    lines.append(f'  {var}.Anchors := Strs({strings(anchors)});')
     lines.append(f'  SetLength({var}.Sections, {len(sections)});')
-    for index, section in enumerate(sections):
-        fields = list(section['fields'])
-        # WeLite renders these attached options as independently ordered pieces.
-        def insert_after(anchor, extra):
-            pos = fields.index(anchor) + 1
-            fields[pos:pos] = [key for key in extra if key not in fields]
-        if section['key'] == 'date':
-            insert_after('dueDate', ['atRisk', 'forecast'])
-        if side == 'minicard' and section['key'] == 'card':
-            insert_after('dependencies', ['blocked', 'classOfService', 'moscow', 'wsjf'])
-            insert_after('cardSortingByNumber', ['cardButtons'])
+    for index, (section, fields) in enumerate(zip(sections, groups)):
         pinned = ', True' if section.get('pinnedFirst') else ''
         lines.append(f"  {var}.Sections[{index}] := Sec({quote(section['key'])}, {strings(fields)}{pinned});")
 lines.append('end;')

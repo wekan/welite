@@ -1880,6 +1880,21 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 status,_,body=request('GET',settings_path,token=token)
                 assert status==200 and json.loads(body)['allowsDueDate'] is True
                 assert 'legacySetting' not in json.loads(body)
+                flags = {'allows'+field+'On'+side: side=='Card'
+                         for field in ('Blocked','ClassOfService','Moscow','Wsjf') for side in ('Card','Minicard')}
+                flags.update(allowsMinicardMenu=False,showCardAvatarFullNames=True,showMinicardAvatarFullNames=False)
+                assert not flags.keys() & json.loads(body).keys()
+                set_list_admin(False)
+                try:
+                    assert request('PUT',settings_path,flags,token)[0]==403
+                finally:
+                    set_list_admin(True)
+                assert not flags.keys() & client.find('boards','b')[0].keys()
+                assert request('PUT',settings_path,flags,token)[0]==200
+                saved=json.loads(request('GET',settings_path,token=token)[2])
+                raw=client.find('boards','b')[0]
+                for key,value in flags.items():
+                    assert saved[key] is value and raw[key] is value,key
                 assert request('PUT',settings_path,dict(unknownSetting=True),token)[0]==400
                 set_list_admin(False)
                 try:

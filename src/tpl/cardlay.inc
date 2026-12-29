@@ -25,9 +25,11 @@ procedure LoadLayouts;
 begin
   CardLayout.Head := Strs(['dueComplete', 'cardNumber', 'cover']);
   CardLayout.Tail := Strs(['attachmentCount', 'activities']);
+  CardLayout.Attached := Strs(['atRisk', 'forecast']);
+  CardLayout.Anchors := Strs(['dueDate', 'endDate']);
   SetLength(CardLayout.Sections, 14);
   CardLayout.Sections[0] := Sec('labels', ['labels', 'stickers', 'location']);
-  CardLayout.Sections[1] := Sec('date', ['receivedDate', 'startDate', 'dueDate', 'atRisk', 'forecast', 'endDate']);
+  CardLayout.Sections[1] := Sec('date', ['receivedDate', 'startDate', 'dueDate', 'atRisk', 'endDate', 'forecast']);
   CardLayout.Sections[2] := Sec('members', ['members', 'assignee', 'creator', 'requestedBy', 'assignedBy']);
   CardLayout.Sections[3] := Sec('card', ['dependencies', 'cardSortingByNumber', 'showLists', 'cardButtons', 'similarCards']);
   CardLayout.Sections[4] := Sec('time', ['spentTime', 'flowtime', 'pomodoro']);
@@ -42,6 +44,8 @@ begin
   CardLayout.Sections[13] := Sec('comments', ['comments']);
   MinicardLayout.Head := Strs(['dueComplete', 'cardNumber', 'cover']);
   MinicardLayout.Tail := nil;
+  MinicardLayout.Attached := Strs(['atRisk', 'forecast', 'blocked', 'classOfService', 'moscow', 'wsjf', 'cardButtons']);
+  MinicardLayout.Anchors := Strs(['dueDate', 'atRisk', 'dependencies', 'blocked', 'classOfService', 'moscow', 'cardSortingByNumber']);
   SetLength(MinicardLayout.Sections, 14);
   MinicardLayout.Sections[0] := Sec('scrum', ['scrumSprint', 'scrumPastSprints', 'scrumRelease', 'scrumAcceptanceCriteria', 'scrumBacklogRank', 'scrumIssueType']);
   MinicardLayout.Sections[1] := Sec('date', ['receivedDate', 'startDate', 'dueDate', 'atRisk', 'forecast', 'endDate']);

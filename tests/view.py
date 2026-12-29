@@ -1245,6 +1245,7 @@ def http_checks(server, tmp, backend, suite=None):
                     assert len(settings['cardSettingsSectionOrder']) == 14
                     assert settings['cardSettingsHiddenOnCard'] == ['labels', 'vote']
                     order = settings['cardFieldOrder']
+                    assert not {'atRisk', 'forecast'}.intersection(order), order
                     assert order.index('dueDate') < order.index('receivedDate') and 'nope' not in order, order
         page = shown()
         assert page.index(b'data-card-section="comments"') < page.index(b'data-card-section="date"') if b'data-card-section="comments"' in page else True
@@ -1796,6 +1797,10 @@ def http_checks(server, tmp, backend, suite=None):
         assert b'data-pop="edit-date"' in board_page, 'the date picker without an opened card'
         assert request('POST', dates + 'start', {'at': '2099-12-30T17:00:00.000Z', 'delete': ''}, cookie=owner)[0] == 200
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'minicardFieldOrder': ['dueDate', 'startDate']}}])[0] == 200
+        with sqlite3.connect(data / 'local/files/db/wekan.db') as con:
+            stored = con.execute('SELECT settings_json FROM boards WHERE id=?', (board_id,)).fetchone()[0]
+            order = json.loads(stored)['minicardFieldOrder']
+            assert not {'atRisk', 'forecast', 'blocked', 'classOfService', 'moscow', 'wsjf', 'cardButtons'}.intersection(order), order
         reordered = request('GET', route, cookie=owner)[2]
         assert reordered.index(b'minicard-date-due') < reordered.index(b'minicard-date-start')
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'minicardFieldOrder': []}}])[0] == 200
