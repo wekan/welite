@@ -166,6 +166,17 @@ class RouteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             methodpol.inventory(html.replace("Copy(Name, 1, 6) = 'rules.'", "Copy(Name, 1, 6) = 'other.'"), rules)
 
+    def test_selection_list_guards(self):
+        code = (ROOT/'src/wlh5.pas').read_text()
+        move = code.split('function MoveSelectedBoardCards(', 1)[1].split('\nend;', 1)[0]
+        self.assertIn('CheckSelectedLists(Db,UserId,Source,SourceLists,SourceChecks)', move)
+        self.assertIn('CheckSelectedLists(Db,UserId,TargetBoard,', move)
+        self.assertIn("BEGIN IMMEDIATE; ' + SourceChecks + TargetChecks + BeforeMove", move)
+        api = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
+        bulk = api.split('procedure BulkCardSelectionForUser(', 1)[1].split('\nend;', 1)[0]
+        self.assertIn('CheckSelectedLists(', bulk)
+        self.assertEqual(bulk.count('Bindings+VerifyLists+'), 2)
+
     def test_import_guards(self):
         forms = (ROOT/'src/wlh5.pas').read_text().split('\nimplementation', 1)[1]
         form = forms.split('procedure Html5ExternalImport(', 1)[1].split('\nend;', 1)[0]

@@ -29553,7 +29553,7 @@ begin
 end;
 
 procedure BulkCardSelectionForUser(const T:TWLTenant; aRequest:TRequest; aResponse:TResponse; const UserId,BoardId:string; Strict,Members:Boolean);
-var TableName, ValueColumn, ResponseKey, Suffix, RequiredScope,Cards,AddIds,RemoveIds,CardScope,TargetCheck,Permission,Bindings,Sql,CardId,ListGuard,VerifyLists,Parents:string;
+var TableName, ValueColumn, ResponseKey, Suffix, RequiredScope,Cards,AddIds,RemoveIds,CardScope,TargetCheck,Permission,Bindings,Sql,CardId,VerifyLists:string;
   Body,Reply,Item:TJSONObject;Input:TJSONData;Updated,NotFound,Labels:TJSONArray;
   Source:TSelectionScope;Policy:TFieldPolicy;Rows:TWLRows;I,J:Integer;
   function ReadIds(const Name:string;Required:Boolean):string;
@@ -29612,23 +29612,8 @@ begin
       begin SendError(aResponse,400,'A selected card is not on the board');Exit;end;
       RequiredScope:=' AND '+RequiredScope;
     end;
-    // A selection may span up to 500 lists. Evaluate each distinct parent
-    // separately so the SQL expression depth stays bounded. Pin the set of
-    // parents while acquiring the write lock, including the empty selection.
-    Rows:=T.Db.Query('SELECT DISTINCT listId FROM cards WHERE '+CardScope+';');
-    VerifyLists:='';
-    Parents:='';
-    for I:=0 to High(Rows) do
-    begin
-      if not ListChange(T.Db,UserId,BoardId,Rows[I][0],'',wlsec.WriteBoard,ListGuard) then
-      begin SendError(aResponse,403,'List write forbidden');Exit;end;
-      VerifyLists:=VerifyLists+'SELECT CASE WHEN '+ListGuard+
-        ' THEN 1 ELSE json(''List permission changed'') END; ';
-      if Parents<>'' then Parents:=Parents+',';
-      Parents:=Parents+QuotedStr(Rows[I][0]);
-    end;
-    RequiredScope:=RequiredScope+' AND NOT EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
-      ' AND (listId IS NULL OR listId NOT IN ('+Parents+')))';
+    if not CheckSelectedLists(T.Db,UserId,BoardId,'SELECT listId FROM cards WHERE '+CardScope,VerifyLists) then
+    begin SendError(aResponse,403,'List write forbidden');Exit;end;
     Sql:='BEGIN IMMEDIATE; '+Bindings+VerifyLists+'SELECT CASE WHEN '+Permission+' AND '+TargetCheck+RequiredScope+
       ' THEN 1 ELSE json(''Card label scope changed'') END; '+
       'DELETE FROM '+TableName+' WHERE cardId IN (SELECT id FROM cards WHERE '+CardScope+

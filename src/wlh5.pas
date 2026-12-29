@@ -148,7 +148,7 @@ function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string
 
 implementation
 
-uses URIParser, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
+uses URIParser, wlguard, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlreset, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -17675,7 +17675,7 @@ const OpenCard = 'archived=0 AND deletedAt IS NULL';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
   ListStorage,ListColumn,ListPatch,ContainerMoveSql,ReasonValue,ActivitiesSql:string;
-  RootListMap,RootListCardSql:string;
+  RootListMap,RootListCardSql,SourceLists,SourceChecks,TargetChecks,TargetBoard,TargetList:string;
   Rows, BeforePositions, AfterPosition: TWLRows;
   BeforePosition, NewPosition: TJSONObject;
   I, Count, RootCount, ListCount, LaneCount, ChecklistCount, Code: Integer; Drag, CrossBoard: Boolean;
@@ -17786,6 +17786,8 @@ begin
     (Target.Get('itemId', '') <> '')) then Exit(Failure(400, 'invalid-destination'));
   if (Lane = '') and ((ListCount > 0) or (LaneCount = 0) or (ListId <> '')) then Exit(Failure(400, 'invalid-destination'));
   if (ListId = '') and ((RootCount > 0) or (Anchor <> '') or (ChecklistCount > 0)) then Exit(Failure(400, 'invalid-destination'));
+  TargetBoard:=Board;
+  TargetList:=ListId;
   Board := QuotedStr(Board);
   Lane := QuotedStr(Lane);
   ListId := QuotedStr(ListId);
@@ -17802,6 +17804,17 @@ begin
   begin
     if Length(Db.Query('SELECT 1 FROM lists WHERE ' + ListScope)) <> 1 then Exit(Failure(400, 'invalid-destination'));
   end;
+  // Check standalone lists, lists owned by a selected lane and the
+  // shared lists of its cards, including lists omitted from the request.
+  SourceLists:='SELECT id AS listId FROM lists WHERE boardId='+QuotedStr(Source)+
+    ' AND (id IN ('+ListSelection+') OR swimlaneId IN ('+LaneSelection+')) '+
+    'UNION SELECT listId FROM cards WHERE boardId='+QuotedStr(Source)+
+    ' AND (id IN ('+Ids+') OR id IN ('+ChildIds+'))';
+  if not CheckSelectedLists(Db,UserId,Source,SourceLists,SourceChecks) then
+    Exit(Failure(403,'not-authorized'));
+  if not CheckSelectedLists(Db,UserId,TargetBoard,'SELECT id AS listId FROM lists WHERE boardId='+
+    Board+' AND id='+QuotedStr(TargetList)+' AND id<>''''',TargetChecks) then
+    Exit(Failure(403,'not-authorized'));
   Capacity := '1=1';
   if Lane <> QuotedStr('') then
     Capacity := 'EXISTS(SELECT 1 FROM swimlanes WHERE id=' + Lane + ' AND boardId=' + Board + ' AND archived=0)';
@@ -18005,7 +18018,7 @@ begin
   if (CrossBoard or Drag) and (RootCount > 0) and (ReplaySort = '') then
     BeforePositions := Db.Query('SELECT ' + PositionFields + ' FROM cards WHERE boardId=' +
       QuotedStr(Source) + ' AND id IN (' + RootIds + ')');
-  Sql := 'BEGIN IMMEDIATE; ' + BeforeMove + 'SELECT CASE WHEN (SELECT count(*) FROM cards WHERE ' + CardScope + ' AND id IN (' + Ids +
+  Sql := 'BEGIN IMMEDIATE; ' + SourceChecks + TargetChecks + BeforeMove + 'SELECT CASE WHEN (SELECT count(*) FROM cards WHERE ' + CardScope + ' AND id IN (' + Ids +
     '))=' + IntToStr(Count) + ' AND ' + Capacity +
     IfThen(Anchor <> '', ' AND EXISTS(SELECT 1 FROM cards WHERE ' + Destination + ' AND id=' + Anchor + ')', '') +
     ' AND (SELECT count(*) FROM (' + ListSelection + '))=' + IntToStr(ListCount) +

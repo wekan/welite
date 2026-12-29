@@ -10,6 +10,10 @@ function ListChange(Db:TWLDb; const UserId,BoardId,Source,Destination:string;
   Op:TAction; out Guard:string):Boolean;
 function CardChange(Db:TWLDb; const UserId,BoardId,Source,CardId:string;
   Op:TAction; AllowAssigned:Boolean; out Guard:string):Boolean;
+// Selection is server-generated SQL returning a single column named listId.
+// Run the resulting assertions after BEGIN IMMEDIATE and before any mutation.
+function CheckSelectedLists(Db:TWLDb;const Actor,BoardId,Selection:string;
+  out Assertions:string):Boolean;
 implementation
 uses wlcfpol;
 
@@ -106,6 +110,42 @@ function ListChange(Db:TWLDb; const UserId,BoardId,Source,Destination:string;
   Op:TAction; out Guard:string):Boolean;
 begin
   Result:=ChangeGuard(Db,UserId,BoardId,Source,Destination,'',Op,False,Guard);
+end;
+
+// Selection is server-generated SQL returning a single column named listId.
+// Run the resulting assertions after BEGIN IMMEDIATE and before any mutation.
+function CheckSelectedLists(Db:TWLDb;const Actor,BoardId,Selection:string;
+  out Assertions:string):Boolean;
+var Parents,Permission,Query:string;Rows:TWLRows;I:Integer;Policy:TFieldPolicy;
+begin
+  Result:=False;
+  Assertions:='';
+  Query:='SELECT DISTINCT listId FROM ('+Selection+')';
+  Rows:=Db.Query(Query);
+  Parents:='';
+  // Emit separate statements to avoid the expression depth limit on large boards.
+  for I:=0 to High(Rows) do
+  begin
+    if not ListChange(Db,Actor,BoardId,Rows[I][0],'',wlsec.WriteBoard,Permission) then Exit;
+    Assertions:=Assertions+'SELECT CASE WHEN '+Permission+
+      ' THEN 1 ELSE json(''List permission changed'') END; ';
+    if Parents<>'' then Parents:=Parents+',';
+    Parents:=Parents+QuotedStr(Rows[I][0]);
+  end;
+  if Parents='' then
+  begin
+    // Empty swimlanes and selections containing only missing cards still
+    // require a grant, and must remain empty until the transaction starts.
+    Policy:=TFieldPolicy.Create(Db,Actor,BoardId,'');
+    try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
+    Assertions:='SELECT CASE WHEN '+Permission+' AND NOT EXISTS('+Query+
+      ') THEN 1 ELSE json(''Empty selection changed'') END; ';
+  end
+  else
+    Assertions:=Assertions+'SELECT CASE WHEN (SELECT count(*) FROM ('+Query+'))='+IntToStr(Length(Rows))+
+      ' AND NOT EXISTS(SELECT 1 FROM ('+Query+') WHERE listId IS NULL OR listId NOT IN ('+Parents+
+      ')) THEN 1 ELSE json(''List selection changed'') END; ';
+  Result:=True;
 end;
 
 function CardChange(Db:TWLDb; const UserId,BoardId,Source,CardId:string;
