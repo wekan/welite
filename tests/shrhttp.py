@@ -1572,6 +1572,10 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     for assignment in ('members','assignees'):
                         for verb in ('POST','DELETE'):
                             assert request(verb,locked_path+'/'+assignment+'/u',token=token)[0]==403
+                    # A list write restriction alone does not revoke comment privileges.
+                    assert request('PUT',comment_path,dict(comment='Comment allowed'),token)[0]==200
+                    assert request('PUT',comment_path,dict(comment='Checklist review'),token)[0]==200
+                    attachment_rule({'$set':{'roleExceptions':{'normal':{'write':False,'comment':False}}}})
                     assert request('PUT',comment_path,dict(comment='Locked edit'),token)[0]==403
                     assert request('DELETE',comment_path,token=token)[0]==403
                     assert b'Checklist review' in request('GET',comment_path,token=token)[2]
@@ -1969,7 +1973,13 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     comment_access(True)
                     status,_,payload=request('POST',comment_url,dict(comment='Allowed'),token)
                     assert status==200,(status,payload)
-                    client.command({'delete':'card_comments','deletes':[dict(q={'_id':json.loads(payload)['_id']},limit=1)]})
+                    own_comment=comment_url+'/'+json.loads(payload)['_id']
+                    assert request('PUT',own_comment,dict(comment='My edit'),token)[0]==200
+                    comment_access(False)
+                    assert request('PUT',own_comment,dict(comment='Refused'),token)[0]==403
+                    assert request('DELETE',own_comment,token=token)[0]==403
+                    comment_access(True)
+                    assert request('DELETE',own_comment,token=token)[0]==200
                     set_card_membership([dict(m,isAdmin=False) if m['userId']=='u' else m for m in previous_members])
                     print('PASS: list comment rules apply independently from list writes')
                     def edit_entry(identity, parent):

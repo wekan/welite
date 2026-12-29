@@ -1658,12 +1658,28 @@ def http_checks(server, tmp, backend):
             return request('PUT', settings_url, {'restrictCommentEditing': flag}, headers=auth, as_json=True)[0]
         def revise_comment(url, text):
             return request('PUT', url, {'comment': text}, headers=auth, as_json=True)[0]
+        def check_comment_controls(viewer, expected):
+            html = request('GET', '%s/%s' % (route, card_id), cookie=viewer)[2]
+            for entry in comments:
+                for verb in ('edit', 'delete'):
+                    path = (comments_path + '/' + entry['_id'] + '/' + verb).encode()
+                    assert (path in html) == (entry['_id'] in expected), (path, expected)
+        check_comment_controls(owner, {c['_id'] for c in comments})
+        check_comment_controls(commenter, {comments[1]['_id']})
+        check_comment_controls(silent, set())
         assert revise_comment(other, 'Moderated') == 200
         assert restrict_comments(True) == 200
         assert restrict_comments('invalid') == 400
         assert revise_comment(other, 'Refused') == 403
         assert request('DELETE', other, headers=auth)[0] == 403
         assert json.loads(request('GET', other, headers=auth)[2])['comment'] == 'Moderated'
+        check_comment_controls(owner, {comments[0]['_id']})
+        check_comment_controls(commenter, {comments[1]['_id']})
+        other_form = comments_path + '/' + comments[1]['_id']
+        assert request('POST', other_form+'/edit', {'comment': 'Refused'}, cookie=owner)[0] == 403
+        assert request('POST', other_form+'/delete', {}, cookie=owner)[0] == 403
+        assert request('POST', other_form+'/edit', {'comment': 'Own revision'}, cookie=commenter)[0] == 200
+        assert json.loads(request('GET', other, headers=auth)[2])['comment'] == 'Own revision'
         assert revise_comment(own, 'My edit') == 200
         assert revise_comment(own, texts[0]) == 200
         assert restrict_comments(False) == 200

@@ -2896,9 +2896,12 @@ begin
   Result := Result + ']';
 end;
 
-function CommentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, UserId, LanguageTag: string; Writable, CanComment, PlainLinks, PlainSource: Boolean): string;
-var R: TWLRows; i: Integer; Shown, Hint: string;
+function CommentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, UserId, LanguageTag: string; PlainLinks, PlainSource: Boolean): string;
+var R: TWLRows; i: Integer; Shown, Hint, ListId, LaneId, Permission: string;
+  CanComment, Moderate: Boolean;
 begin
+  CanComment := (UserId<>'') and CardCommentPermission(Db,UserId,BoardId,CardId,ListId,LaneId,Permission);
+  Moderate := CanComment and CommentModerationPermission(Db,UserId,BoardId,Permission);
   Result := '<h3 class="card-details-item-title js-toggle-card-section" data-section="comments"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
     '<i class="fa fa-comment-o" aria-hidden="true"></i> ' + E(Words.Text('comments', 'Comments')) + '</button></h3><div class="comments" data-copy-code-label="'+
     HtmlAttr(Words.Text('copy-to-clipboard','Copy to clipboard'))+'" data-copy-code-success="'+
@@ -2926,14 +2929,14 @@ begin
     Result := Result + '<div class="comment" data-id="' + HtmlAttr(R[i][0]) + '"><span class="comment-member">' + E(R[i][3]) +
       '</span><div class="comment-text">' + MarkdownViewer(R[i][1], PlainLinks, PlainSource) + '</div><time class="activity-time" datetime="' +
       HtmlAttr(R[i][2]) + '">' + E(Shown) + '</time>';
-    if Writable and ((R[i][4]=UserId) or BoardCanAdmin(Db,UserId,BoardId)) then
+    if CanComment and ((R[i][4]=UserId) or Moderate) then
       Result := Result + '<details class="js-edit-comment"><summary>' + E(Words.Text('edit','Edit')) +
         '</summary><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
         HtmlAttr(HTTPEncode(CardId)) + '/comments/' + HtmlAttr(HTTPEncode(R[i][0])) +
         '/edit" up-submit up-target=".board-wrapper"><textarea name="comment" required aria-label="' +
         HtmlAttr(Words.Text('comment','Comment')) + '">' + E(R[i][1]) + '</textarea><button type="submit">' +
         E(Words.Text('save','Save')) + '</button></form></details>';
-    if Writable and (R[i][4]=UserId) then
+    if CanComment and ((R[i][4]=UserId) or Moderate) then
       Result := Result + '<details class="js-delete-comment"><summary>' + E(Words.Text('delete','Delete')) +
         '</summary><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
         HtmlAttr(HTTPEncode(CardId)) + '/comments/' + HtmlAttr(HTTPEncode(R[i][0])) +
@@ -14315,8 +14318,7 @@ begin
       PutSection(Sections, 'checklists', ChecklistsSection(Db, Words, BoardId, CardId, Writable, PlainLinks, PlainSource,
         ProfileFlag(Db, S.UserId, 'showDesktopDragHandles')));
     if BoardAllows(Db, BoardId, 'allowsComments') then
-      PutSection(Sections, 'comments', CommentsSection(Db, Words, BoardId, CardId, S.UserId, LanguageTag, Writable,
-        (S.UserId <> '') and BoardCanComment(Db, S.UserId, BoardId), PlainLinks, PlainSource));
+      PutSection(Sections, 'comments', CommentsSection(Db, Words, BoardId, CardId, S.UserId, LanguageTag, PlainLinks, PlainSource));
     Details := Details + CardSectionsHtml(Db, Words, BoardId, Sections);
     Details := Details +
       // The card's activities, opened by their heading.
@@ -25973,7 +25975,7 @@ begin
   else if Action = 'edit-comment' then
     Code := EditViewComment(T,S.UserId,BoardId,CardId,P[5],Request.ContentFields.Values['comment'],Error)
   else if Action = 'delete-comment' then
-    Code := DeleteViewComment(T,S.UserId,BoardId,CardId,P[5],Error,True)
+    Code := DeleteViewComment(T,S.UserId,BoardId,CardId,P[5],Error)
   else if Action = 'add-comment' then
     Code := AddViewComment(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['comment'], NewId, Error)
   else if Action = 'transfer-checklist' then
