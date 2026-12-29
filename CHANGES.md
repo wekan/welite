@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The [Security Core comparison](comparisons/security-core/README.md) now checks the JavaScript policy used in Meteor 3 against FreePascal, SPARK Ada and the Python reference for all 67,584 input combinations. [Change](https://github.com/wekan/welite/commit/41e7b227df83abd0ccce09374db4d5fc90eba7af).
+
 - WeKan Security Core checks board access and rechecks list permissions when moving cards or deleting lists. The [comparison](comparisons/security-core/README.md) tests FreePascal and SPARK Ada against a Python reference. The [Hall of Fame catalog](security/hof.json) tracks named policy tests and remaining reviews. [Change](https://github.com/wekan/welite/commit/52ef252649796f0d959a552ddbe42a7b8eaaea02).
 
 - List Sync can now look up Asana projects across workspaces, Microsoft Planner plans, open TickTick projects and active Todoist projects. Select a result to fill in the project ID. Append a section, bucket or column ID to narrow the import. [Change](https://github.com/wekan/welite/commit/b47863d411e60c538cb07955b907303a169aba66). [Shared tests](https://github.com/wekan/weddy/commit/8237e145191b0308bb6c9c08dcde2219090c7ba7).
