@@ -1,5 +1,7 @@
 # ChangeLog
 
+- WeKan Security Core checks board access and rechecks list permissions when moving cards or deleting lists. The [comparison](comparisons/security-core/README.md) tests FreePascal and SPARK Ada against a Python reference. The [Hall of Fame catalog](security/hof.json) tracks named policy tests and remaining reviews. [Change](https://github.com/wekan/welite/commit/52ef252649796f0d959a552ddbe42a7b8eaaea02).
+
 - List Sync can now look up Asana projects across workspaces, Microsoft Planner plans, open TickTick projects and active Todoist projects. Select a result to fill in the project ID. Append a section, bucket or column ID to narrow the import. [Change](https://github.com/wekan/welite/commit/b47863d411e60c538cb07955b907303a169aba66). [Shared tests](https://github.com/wekan/weddy/commit/8237e145191b0308bb6c9c08dcde2219090c7ba7).
 
 - Board administrators can edit saved task sync fields, pause sync or turn off new card creation. The original owner can leave the token blank to keep it. A new token replaces it, and an outdated form cannot overwrite a newer configuration. [Change](https://github.com/wekan/welite/commit/a9b08560173f755572b0064c4386f291b8bf13d5). [Shared tests](https://github.com/wekan/weddy/commit/7f6bb06c285e448382a2bb12b8d9d89ba4b798bb).
