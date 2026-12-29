@@ -3448,5 +3448,11 @@
   "billing-title": "Miisaaniyadda iyo biilasha",
   "email-domain-allowed-to-invite": "Magaca goobta iimaylka ee loo oggol yahay inuu dadka martiqaado marka isdiiwaangelinta qofku dansan tahay",
   "self-registration": "Is-diiwaangelin",
-  "login-allow": "Gelitaan: Oggolow"
+  "login-allow": "Gelitaan: Oggolow",
+  "disable-all-import": "Dami dhammaan soo dejinta",
+  "disable-all-import-description": "Marka ay shidan tahay, dhammaan awoodaha soo dejintu way dansan yihiin: ka soo dejinta sabuurad WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea iyo Forgejo, iyo sidoo kale koobiyeynta sabuurad. Xulashooyinka liiska soo dejinta waa qarsoon yihiin, adeeguhuna wuu diidayaa codsi kasta oo soo dejin ah. Asal ahaan way dansan tahay.",
+  "disable-all-export": "Dami dhammaan dhoofinta",
+  "disable-all-export-description": "Marka ay shidan tahay, dhammaan awoodaha dhoofintu way dansan yihiin: u dhoofinta sabuurad WeKan JSON, CSV, Excel, Kanboard, ama NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, iyo dhoofinta hal lifaaq. Xulashooyinka liiska dhoofinta waa qarsoon yihiin, adeeguhuna wuu diidayaa codsi kasta oo dhoofin ah. Asal ahaan way dansan tahay.",
+  "anonymize-export-users": "Qari aqoonsiga isticmaalayaasha la dhoofiyo",
+  "anonymize-export-users-description": "Marka ay shidan tahay, dhoofinta sabuuraddu waxay magaca isticmaalaha, magaca buuxa iyo xarfaha hore ee isticmaale kasta oo la dhoofiyey ku beddeshaa meeleeyayaal tiro leh (user1, user2, ...), waxay tuurtaa sawirkooda astaanta, waxayna dib u qortaa xusitaanka @username (iyo goobaha requested-by / assigned-by) ee nuxurka kaarka iyo faallada. Faylka la dhoofiyey ma sido wax aqoonsi isticmaale oo dhab ah. Erayga \"isticmaale\" wuxuu raacaa luqadda qofka wax dhoofinaya. Asal ahaan way dansan tahay."
 }

@@ -3448,5 +3448,11 @@
   "billing-title": "Fjárhagsáætlun og reikningar",
   "email-domain-allowed-to-invite": "Netfangslén sem má bjóða fólki þegar sjálfsskráning er óvirk",
   "self-registration": "Sjálfsskráning",
-  "login-allow": "Innskráning: Leyfa"
+  "login-allow": "Innskráning: Leyfa",
+  "disable-all-import": "Gera allan innflutning óvirkan",
+  "disable-all-import-description": "Þegar virkt er slökkt á öllum innflutningi: innflutningi töflu úr WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea og Forgejo, ásamt afritun töflu. Innflutningsvalkostir eru faldir og þjónninn hafnar öllum innflutningsbeiðnum. Sjálfgefið er slökkt.",
+  "disable-all-export": "Gera allan útflutning óvirkan",
+  "disable-all-export-description": "Þegar virkt er slökkt á öllum útflutningi: útflutningi töflu sem WeKan JSON, CSV, Excel, Kanboard eða í NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, og útflutningi staks viðhengis. Útflutningsvalkostir eru faldir og þjónninn hafnar öllum útflutningsbeiðnum. Sjálfgefið er slökkt.",
+  "anonymize-export-users": "Nafnleynda útflutta notendur",
+  "anonymize-export-users-description": "Þegar virkt skiptir útflutningur töflu notandanafni, fullu nafni og upphafsstöfum hvers útflutts notanda út fyrir númeraða staðgengla (notandi1, notandi2, ...), sleppir notandamynd og endurskrifar @notandanafn-tilvísanir (og reitina beðið um af / úthlutað af) í efni spjalda og athugasemda. Útflutta skráin inniheldur engin raunveruleg auðkenni notenda. Orðið „notandi“ fylgir tungumáli þess sem flytur út. Sjálfgefið er slökkt."
 }

@@ -3448,5 +3448,11 @@
   "billing-title": "Buget shi facturari",
   "email-domain-allowed-to-invite": "Domeniul di email tsi poati s-cljamã oaminj, cãndu ãnscriarea singur easti dizactivatã",
   "self-registration": "Ãnscriari singur",
-  "login-allow": "Intrari: Alasã"
+  "login-allow": "Intrari: Alasã",
+  "disable-all-import": "Dizactiveadzã tut importul",
+  "disable-all-import-description": "Cãndu easti activat, tuti functsiili di import suntu astãmãtsiti: importul a unei tabelã dit WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea shi Forgejo, shi copiarea a unei tabelã. Optsiunli dit meniul di import s-ascundu shi serverlu arucã itsi cireari di import. Predefinit easti dizactivat.",
+  "disable-all-export": "Dizactiveadzã tut exportul",
+  "disable-all-export-description": "Cãndu easti activat, tuti functsiili di export suntu astãmãtsiti: exportul a unei tabelã ca WeKan JSON, CSV, Excel, Kanboard, i la NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, shi exportul a unui singur atashament. Optsiunli dit meniul di export s-ascundu shi serverlu arucã itsi cireari di export. Predefinit easti dizactivat.",
+  "anonymize-export-users": "Anonimizeadzã utilizatorlji la export",
+  "anonymize-export-users-description": "Cãndu easti activat, exportul a unei tabelã alãxeashti numa di utilizator, numa ntreagã shi initsialili a cathi utilizator exportat cu semni numirati (user1, user2, ...), scoati avatarlu a lor, shi scrie diznou pumeanirli @username (shi cãmpurli cirut-di / dat-di) tu contsinutul a cãrtsãlor shi a comentariilor. Fishierlu exportat nu ari vãrnã identitati adivãratã di utilizator. Zborlu \"user\" urmeadzã limba a omlui tsi exportã. Predefinit easti dizactivat."
 }

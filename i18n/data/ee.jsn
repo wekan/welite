@@ -3448,5 +3448,11 @@
   "billing-title": "Ga ŋuɖoɖo kple fexegbalẽwo",
   "email-domain-allowed-to-invite": "Email domenyinyi si womɔ be wòayɔ amewo ne woxe mɔ na ŋutɔ ƒe ŋkɔŋlɔŋlɔ",
   "self-registration": "Ŋutɔ ƒe ŋkɔŋlɔŋlɔ",
-  "login-allow": "Gegeɖeme: Na mɔ"
+  "login-allow": "Gegeɖeme: Na mɔ",
+  "disable-all-import": "Xe mɔ na nu tsɔtsɔ vavã katã",
+  "disable-all-import-description": "Ne womɔe la, woxe mɔ na nu tsɔtsɔ vavã ƒe dɔwɔnawo katã: kpekpeɖeŋu tsɔtsɔ vavã tso WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea kple Forgejo, kple kpekpeɖeŋu ƒe evelia wɔwɔ. Woɣla nu tsɔtsɔ vavã ƒe menu tiatiwo eye dɔdzikpɔla la gbea nu tsɔtsɔ vavã ƒe biabia ɖesiaɖe. Gɔmedzedze nye mɔxexlẽ.",
+  "disable-all-export": "Xe mɔ na nu tsɔtsɔ ɖe go katã",
+  "disable-all-export-description": "Ne womɔe la, woxe mɔ na nu tsɔtsɔ ɖe go ƒe dɔwɔnawo katã: kpekpeɖeŋu tsɔtsɔ ɖe go abe WeKan JSON, CSV, Excel, Kanboard, alo yi NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, kple nusi wokpe ɖe eŋu ɖeka ƒe nuɖeɖego. Woɣla nu tsɔtsɔ ɖe go ƒe menu tiatiwo eye dɔdzikpɔla la gbea nu tsɔtsɔ ɖe go ƒe biabia ɖesiaɖe. Gɔmedzedze nye mɔxexlẽ.",
+  "anonymize-export-users": "Ɣla zazãla siwo wotsɔ ɖe go ƒe dzenawo",
+  "anonymize-export-users-description": "Ne womɔe la, kpekpeɖeŋu tsɔtsɔ ɖe go trɔ̃a zazãla ɖesiaɖe si wotsɔ ɖe go ƒe zazãlaŋkɔ, ŋkɔ bliboa kple ŋkɔwo ƒe dzesi gbãtɔwo wozua xexlẽla ƒe teƒenɔlawo (user1, user2, ...), gblẽa eƒe nɔnɔmetata ɖi, eye wòŋlɔa @username yɔyɔwo (kple ame-si-bia / ame-si-de-dɔ agblewo) yeye le kaɖi kple nyaŋuɖoɖo ƒe emenyawo me. Agbalẽ si wotsɔ ɖe go makɔ zazãla ŋutɔ ƒe dzenawo o. Nya \"user\" dzea ame si le nu tsɔm ɖe go la ƒe gbe yome. Gɔmedzedze nye mɔxexlẽ."
 }

@@ -3448,5 +3448,11 @@
   "billing-title": "Budjit as billey",
   "email-domain-allowed-to-invite": "Ard-ennym post-l ta kied echey deiney y chuirrey, tra ta hene-scryssey jeant ass",
   "self-registration": "Hene-scryssey",
-  "login-allow": "Çheet stiagh: Kied"
+  "login-allow": "Çheet stiagh: Kied",
+  "disable-all-import": "Cur dy chooilley chur stiagh ass bree",
+  "disable-all-import-description": "Tra t'eh er, ta dy chooilley veayr cur stiagh currit ass bree: boayrd y chur stiagh ass WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea as Forgejo, chammah as boayrd y choip. Ta reihyn y valley cur stiagh follit as ta'n server jiooldey aghin cur stiagh erbee. Ta'n bun-reih ass.",
+  "disable-all-export": "Cur dy chooilley chur magh ass bree",
+  "disable-all-export-description": "Tra t'eh er, ta dy chooilley veayr cur magh currit ass bree: boayrd y chur magh myr WeKan JSON, CSV, Excel, Kanboard, ny gys NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, as cur magh un chiangltagh. Ta reihyn y valley cur magh follit as ta'n server jiooldey aghin cur magh erbee. Ta'n bun-reih ass.",
+  "anonymize-export-users": "Jean ymmydeyryn currit magh gyn ennym",
+  "anonymize-export-users-description": "Tra t'eh er, ta cur boayrd magh cur cowraghyn coontey (user1, user2, ...) ayns ynnyd ennym ymmydeyr, ennym slane as lettyryn toshiaght dagh ymmydeyr, cur lhiettal er y jalloo persoonagh, as scrieu noa imraaghyn @username (as magheryn er hirrey liorish / er rheynn liorish) ayns çheshaght kaart as baght. Cha nel enney firrinagh ymmydeyr erbee ayns y coadan currit magh. Ta'n fockle \"ymmydeyr\" lurg çhengey yn pheiagh ta cur magh. Ta'n bun-reih ass."
 }

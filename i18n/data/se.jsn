@@ -3448,5 +3448,11 @@
   "billing-title": "Bušeahtta ja fakturen",
   "email-domain-allowed-to-invite": "E-boasta domena mii oažžu bovdet olbmuid go iešregistreren lea eret alde",
   "self-registration": "Iešregistreren",
-  "login-allow": "Sisaloggema: Divtte"
+  "login-allow": "Sisaloggema: Divtte",
+  "disable-all-import": "Bija buot sisafievrrideami eret alde",
+  "disable-all-import-description": "Go dát lea alde, buot sisafievrridandoaimmat leat eret alde: távvala sisafievrrideapmi WeKan JSON:s, Trello:s, CSV/Excel:s, Jira:s, Kanboard:s, NextCloud Deck:s, OpenProject:s, GitHub:s, GitLab:s, Gitea:s ja Forgejo:s, ja maiddái távvala klonen. Sisafievrridanválljenráđit čihkojuvvojit ja bálvá hilgu buot sisafievrridanbivdduid. Standárdan dát lea eret alde.",
+  "disable-all-export": "Bija buot olggosfievrrideami eret alde",
+  "disable-all-export-description": "Go dát lea alde, buot olggosfievrridandoaimmat leat eret alde: távvala olggosfievrrideapmi WeKan JSON, CSV, Excel, Kanboard hámis dahje NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo báikái, ja ovtta mielddusa olggosfievrrideapmi. Olggosfievrridanválljenráđit čihkojuvvojit ja bálvá hilgu buot olggosfievrridanbivdduid. Standárdan dát lea eret alde.",
+  "anonymize-export-users": "Daga olggosfievrriduvvon geavaheddjiid namahis",
+  "anonymize-export-users-description": "Go dát lea alde, távvala olggosfievrrideapmi buhtte juohke olggosfievrriduvvon geavaheaddji geavaheaddjenama, olles nama ja álggusbustávaid lohkkisadjásaččaiguin (user1, user2, ...), guođđá avatara eret ja čállá @username-namahusaid (ja bivdojuvvon / ovddasvástideaddjin bidjon giettit) ođđasit goarttaid ja kommeanttaid sisdoalus. Olggosfievrriduvvon fiillas ii leat duohta geavaheaddjiidentitehta. Sátni \"geavaheaddji\" čuovvu olggosfievrrideaddji olbmo giela. Standárdan dát lea eret alde."
 }

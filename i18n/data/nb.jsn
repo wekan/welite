@@ -3448,5 +3448,11 @@
   "billing-title": "Budsjett og fakturering",
   "email-domain-allowed-to-invite": "E-postdomene som får invitere personer, når selvregistrering er slått av",
   "self-registration": "Selvregistrering",
-  "login-allow": "Innlogging: tillat"
+  "login-allow": "Innlogging: tillat",
+  "disable-all-import": "Deaktiver all import",
+  "disable-all-import-description": "Når dette er aktivert, slås alle importfunksjoner av: import av en tavle fra WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea og Forgejo, samt kloning av en tavle. Importmenyvalgene skjules, og serveren avviser enhver importforespørsel. Standard er av.",
+  "disable-all-export": "Deaktiver all eksport",
+  "disable-all-export-description": "Når dette er aktivert, slås alle eksportfunksjoner av: eksport av en tavle som WeKan JSON, CSV, Excel, Kanboard, eller til NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, og eksport av enkeltvedlegg. Eksportmenyvalgene skjules, og serveren avviser enhver eksportforespørsel. Standard er av.",
+  "anonymize-export-users": "Anonymiser eksportbrukere",
+  "anonymize-export-users-description": "Når dette er aktivert, erstatter eksport av en tavle hver eksportert brukers brukernavn, fulle navn og initialer med teller-plassholdere (user1, user2, …), fjerner avataren deres, og skriver om @brukernavn-omtaler (og feltene requested-by / assigned-by) inne i kort- og kommentarinnhold. Den eksporterte filen bærer ingen reell brukeridentitet. Ordet «user» følger språket til personen som eksporterer. Standard er av."
 }

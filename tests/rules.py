@@ -282,6 +282,15 @@ def main():
             assert status == 200, done
             stored = find('settings', {'_id': 'date-settings'})[0]
             assert stored['hideDateFormat'] is True and stored['globalDateFormat'] == 'DD-MM-YYYY', stored
+            for key in ('disableAllExport', 'anonymizeExportUsers', 'disableAllImport'):
+                change = {'$set': {key: True}}
+                assert call('stranger', '/settings/update', {'_id': 'date-settings'}, change)[0] == 403
+                assert call('admin', '/settings/update', {'_id': 'date-settings'}, change)[0] == 200
+                assert find('settings', {'_id': 'date-settings'})[0][key] is True
+                page = request('GET', '/admin/settings/security', cookie=cookies['admin'])[2]
+                assert ('data-option="'+key+'" aria-checked="true"').encode() in page
+                assert call('admin', '/settings/update', {'_id': 'date-settings'}, {'$set': {key: False}})[0] == 200
+            print('PASS: shared import and export settings require site administration and retain boolean values')
             for modifier, code in [({'$set': {'globalDateFormat': 'invalid'}}, 400), ({'$set': {'smtpHost': 'evil'}}, 403),
                                    ({'$push': {'globalDateFormat': 'x'}}, 400), ({'$set': {'hideDateFormat': 'yes'}}, 400)]:
                 status, refused = call('admin', '/settings/update', {'_id': 'date-settings'}, modifier)

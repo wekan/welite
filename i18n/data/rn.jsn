@@ -3448,5 +3448,11 @@
   "billing-title": "Ingengo y'imari n'inyemezabuguzi",
   "email-domain-allowed-to-invite": "Indangarubuga ya imeyili yemerewe gutumira abantu igihe kwiyandikisha ubwawe bizimye",
   "self-registration": "Kwiyandikisha wewe nyene",
-  "login-allow": "Kwinjira: Emera"
+  "login-allow": "Kwinjira: Emera",
+  "disable-all-import": "Zimya ukwinjiza kwose",
+  "disable-all-import-description": "Igihe bikora, ubushobozi bwose bwo kwinjiza burazimwa: kwinjiza icapa kivuye muri WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea na Forgejo, hamwe no gukopa icapa. Amahitamwo yo kwinjiza aranyegezwa kandi seriveri ikanka ubusabe bwose bwo kwinjiza. Ku buryo mburabuzi birazimye.",
+  "disable-all-export": "Zimya ugusohora kwose",
+  "disable-all-export-description": "Igihe bikora, ubushobozi bwose bwo gusohora burazimwa: gusohora icapa nka WeKan JSON, CSV, Excel, Kanboard, canke muri NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, hamwe no gusohora umugereka umwe. Amahitamwo yo gusohora aranyegezwa kandi seriveri ikanka ubusabe bwose bwo gusohora. Ku buryo mburabuzi birazimye.",
+  "anonymize-export-users": "Nyegeza umwidondoro w'abakoresha basohorwa",
+  "anonymize-export-users-description": "Igihe bikora, gusohora icapa bisubiriza izina ry'uwukoresha, izina ryuzuye n'inyuguti z'intango vy'uwukoresha wese asohorwa n'ibisubirizi bifise ibitigiri (user1, user2, ...), bigakuraho ishusho yiwe kandi bikongera kwandika aho @username ivugwa (n'imirima y'uwabisavye / uwabishinze) mu makarata n'insasanuro. Dosiye isohowe nta mwidondoro nyakuri w'uwukoresha itwara. Ijambo \"uwukoresha\" rikurikira ururimi rw'uwusohora. Ku buryo mburabuzi birazimye."
 }

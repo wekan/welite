@@ -3448,5 +3448,11 @@
   "billing-title": "Tomintlaliliztli ihuan tlaxtlahuiliztli",
   "email-domain-allowed-to-invite": "Correo tlalnemachiyotl cahuililli ic quinonotzaz tlacame ihcuac isel motlacuiloliztli amo tequiti",
   "self-registration": "Nehmatcah tlacuiloliztli",
-  "login-allow": "Calaquiliztli: Xiccahua"
+  "login-allow": "Calaquiliztli: Xiccahua",
+  "disable-all-import": "Xicquetza mochi calaquiliztli",
+  "disable-all-import-description": "Ihcuac tequiti, mochtin calaquiliztli tlatequipanoliztin moquetzah: huapalli calaquiliztli itech WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ihuan Forgejo, noihqui huapalli copinaliztli. Calaquiliztli menu tlamantli motlatiah ihuan teposcalli quitzacua mochi calaquiliztli tlatlaniliztli. Achto amo tequiti.",
+  "disable-all-export": "Xicquetza mochi quixtiliztli",
+  "disable-all-export-description": "Ihcuac tequiti, mochtin quixtiliztli tlatequipanoliztin moquetzah: huapalli quixtiliztli quen WeKan JSON, CSV, Excel, Kanboard, noso itech NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ihuan ce tlanamictilli quixtiliztli. Quixtiliztli menu tlamantli motlatiah ihuan teposcalli quitzacua mochi quixtiliztli tlatlaniliztli. Achto amo tequiti.",
+  "anonymize-export-users": "Xiquintlatitoca quixtiah tlacame",
+  "anonymize-export-users-description": "Ihcuac tequiti, ce huapalli quixtiliztli quipatla cece quixtia tlacatl itlacatoca, itoca mochi ihuan achto tlahcuiloltin ica tlapohua tlacahuililtin (tlacatl1, tlacatl2, ...), quicahua ixiptlatzin ihuan quicuepa @tlacatoca tenehualtin (ihuan aquin quitlatlani / aquin quimaca tlaltin) ihtec amatlapalli ihuan tlahtolli tlahtolli. Quixtilli tlanamactli amo quihuica nelli tlacatl ixiptli. In tlahtolli “tlacatl” quitoca itlahtol in aquin quixtia. Achto amo tequiti."
 }

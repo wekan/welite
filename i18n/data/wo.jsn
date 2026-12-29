@@ -3448,5 +3448,11 @@
   "billing-title": "Budse ak faktiir",
   "email-domain-allowed-to-invite": "Domen imel bu ñu may ngir woo ay nit, bu bindu boppam tëju",
   "self-registration": "Bindu boppam",
-  "login-allow": "Dugg: may"
+  "login-allow": "Dugg: may",
+  "disable-all-import": "Taxawal dugal yépp",
+  "disable-all-import-description": "Bu doxee, feature yu dugal yépp ñu leen di taxawal: dugal benn tablo jóge ci WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ak Forgejo, ak it duppal benn tablo. Menu yu dugal yi ñu leen di nëbb te serwër bi day dëddu bépp laaj bu dugal. Défo mooy taxaw.",
+  "disable-all-export": "Taxawal génne yépp",
+  "disable-all-export-description": "Bu doxee, feature yu génne yépp ñu leen di taxawal: génne benn tablo ni WeKan JSON, CSV, Excel, Kanboard, walla ci NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ak génne takkaay bu benn. Menu yu génne yi ñu leen di nëbb te serwër bi day dëddu bépp laaj bu génne. Défo mooy taxaw.",
+  "anonymize-export-users": "Suturaal jëfandikukat yu ñu génne",
+  "anonymize-export-users-description": "Bu doxee, génne benn tablo day wuutu turu jëfandikukat bu nekk, tur bu mat ak initiale ci ay placeholder yu kont (user1, user2, ...), day dindi seen avatar, te day bindaat mention yu @username (ak champ yu requested-by / assigned-by) ci biir kart ak komanter. Fiise bi ñu génne du yóbbaale benn identité bu dëgg bu jëfandikukat. Baatu \"user\" day topp làkku ku génne. Défo mooy taxaw."
 }

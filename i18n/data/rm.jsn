@@ -3448,5 +3448,11 @@
   "billing-title": "Preventiv e facturaziun",
   "email-domain-allowed-to-invite": "Domain dad e-mail autorisà d’envidar persunas, sche l’autoregistraziun è deactivada",
   "self-registration": "Autoregistraziun",
-  "login-allow": "S'annunziar: permetter"
+  "login-allow": "S'annunziar: permetter",
+  "disable-all-import": "Deactivar tut ils imports",
+  "disable-all-import-description": "Sche activà, èn tut las funcziuns d’import deactivadas: importar ina tabella da WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, sco era clonar ina tabella. Las opziuns dal menu d’import èn zuppadas ed il server refusescha mintga dumonda d’import. Sco standard è l’opziun deactivada.",
+  "disable-all-export": "Deactivar tut ils exports",
+  "disable-all-export-description": "Sche activà, èn tut las funcziuns d’export deactivadas: exportar ina tabella sco WeKan JSON, CSV, Excel, Kanboard u a NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ed exportar singulas agiuntas. Las opziuns dal menu d’export èn zuppadas ed il server refusescha mintga dumonda d’export. Sco standard è l’opziun deactivada.",
+  "anonymize-export-users": "Anonimisar ils utilisaders en l’export",
+  "anonymize-export-users-description": "Sche activà, remplazza l’export d’ina tabella il num d’utilisader, il num cumplet e las inizialas da mintga utilisader exportà cun substituts numerads (user1, user2, ...), allontanescha ses avatar e riscriva las menziuns @username (ed ils champs dumandà-da / attribuì-da) en il text da las cartas e dals commentaris. La datoteca exportada na cuntegna nagina identitad reala d’utilisader. Il pled \"user\" suonda la lingua da la persuna che exporta. Sco standard è l’opziun deactivada."
 }

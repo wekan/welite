@@ -3448,5 +3448,11 @@
   "billing-title": "Rozpočet a wotličenje",
   "email-domain-allowed-to-invite": "E-mejlowa domena, kotraž smě ludźi přeprosyć, hdyž je swójska registracija znjemóžnjena",
   "self-registration": "Samoregistrowanje",
-  "login-allow": "Přizjewjenje: dowolić"
+  "login-allow": "Přizjewjenje: dowolić",
+  "disable-all-import": "Wšón import znjemóžnić",
+  "disable-all-import-description": "Hdyž je zmóžnjene, su wšě importowe funkcije wupinjene: importowanje tafle z WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea a Forgejo, kaž tež klonowanje tafle. Opcije importoweho menija su schowane a serwer kóžde importowe naprašowanje wotpokaza. Standardnje je to wupinjene.",
+  "disable-all-export": "Wšón eksport znjemóžnić",
+  "disable-all-export-description": "Hdyž je zmóžnjene, su wšě eksportowe funkcije wupinjene: eksportowanje tafle jako WeKan JSON, CSV, Excel, Kanboard abo do NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo a eksport jednotliwych přiwěškow. Opcije eksportoweho menija su schowane a serwer kóžde eksportowe naprašowanje wotpokaza. Standardnje je to wupinjene.",
+  "anonymize-export-users": "Eksportowanych wužiwarjow anonymizować",
+  "anonymize-export-users-description": "Hdyž je zmóžnjene, eksport tafle wužiwarske mjeno, połne mjeno a iniciale kóždeho eksportowaneho wužiwarja z naměstnymi ličbami (user1, user2, ...) narunuje, jeho awatar wotstroni a přepisa naspomnjenja @username (a pola požadał-wot / připokazał-wot) we wobsahu kartow a komentarow. Eksportowana dataja žanu woprawdźitu identitu wužiwarja njewobsahuje. Słowo \"user\" so po rěči wosoby, kotraž eksportuje, měri. Standardnje je to wupinjene."
 }

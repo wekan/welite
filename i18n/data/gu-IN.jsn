@@ -3448,5 +3448,11 @@
   "billing-title": "બજેટ અને બિલિંગ",
   "email-domain-allowed-to-invite": "સ્વ-નોંધણી બંધ હોય ત્યારે લોકોને આમંત્રણ આપવા માટે માન્ય ઈમેલ ડોમેન",
   "self-registration": "સ્વ-નોંધણી",
-  "login-allow": "લોગિન: પરવાનગી આપો"
+  "login-allow": "લોગિન: પરવાનગી આપો",
+  "disable-all-import": "બધી આયાત અક્ષમ કરો",
+  "disable-all-import-description": "સક્ષમ હોય ત્યારે, બધી આયાત સુવિધાઓ બંધ થાય છે: WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea અને Forgejo માંથી બોર્ડ આયાત કરવું, તેમજ બોર્ડ ક્લોન કરવું. આયાત મેનૂ વિકલ્પો છુપાવાય છે અને સર્વર કોઈપણ આયાત વિનંતી નકારે છે. ડિફૉલ્ટ બંધ છે.",
+  "disable-all-export": "બધી નિકાસ અક્ષમ કરો",
+  "disable-all-export-description": "સક્ષમ હોય ત્યારે, બધી નિકાસ સુવિધાઓ બંધ થાય છે: બોર્ડને WeKan JSON, CSV, Excel, Kanboard તરીકે નિકાસ કરવું, અથવા NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo માં, અને એકલ-જોડાણ નિકાસ. નિકાસ મેનૂ વિકલ્પો છુપાવાય છે અને સર્વર કોઈપણ નિકાસ વિનંતી નકારે છે. ડિફૉલ્ટ બંધ છે.",
+  "anonymize-export-users": "નિકાસ વપરાશકર્તાઓને અનામી કરો",
+  "anonymize-export-users-description": "સક્ષમ હોય ત્યારે, બોર્ડ નિકાસ કરવાથી દરેક નિકાસ કરેલા વપરાશકર્તાનું વપરાશકર્તા નામ, પૂરું નામ અને આદ્યાક્ષરો કાઉન્ટર પ્લેસહોલ્ડર (user1, user2, ...) સાથે બદલાય છે, તેમનો avatar છોડી દેવાય છે, અને કાર્ડ અને ટિપ્પણી સામગ્રીમાં @username ઉલ્લેખો (અને requested-by / assigned-by ફીલ્ડ) ફરીથી લખાય છે. નિકાસ કરેલી ફાઇલમાં કોઈ વાસ્તવિક વપરાશકર્તા ઓળખ હોતી નથી. \"user\" શબ્દ નિકાસ કરનાર વ્યક્તિની ભાષાને અનુસરે છે. ડિફૉલ્ટ બંધ છે."
 }

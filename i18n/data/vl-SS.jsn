@@ -3448,5 +3448,11 @@
   "billing-title": "Begroting en facturatie",
   "email-domain-allowed-to-invite": "E-maildomein dat mensen mag uitnodigen, wanneer zelfregistratie is uitgeschakeld",
   "self-registration": "Zelfregistratie",
-  "login-allow": "Aanmelden: toestaan"
+  "login-allow": "Aanmelden: toestaan",
+  "disable-all-import": "Alle import uitschakelen",
+  "disable-all-import-description": "Wanneer ingeschakeld, worden alle importfuncties uitgeschakeld: een bord importeren uit WeKan-JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea en Forgejo, evenals het klonen van een bord. De importmenu-opties worden verborgen en de server weigert elk importverzoek. Standaard uit.",
+  "disable-all-export": "Alle export uitschakelen",
+  "disable-all-export-description": "Wanneer ingeschakeld, worden alle exportfuncties uitgeschakeld: een bord exporteren als WeKan-JSON, CSV, Excel, Kanboard, of naar NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, en export van losse bijlagen. De exportmenu-opties worden verborgen en de server weigert elk exportverzoek. Standaard uit.",
+  "anonymize-export-users": "Exportgebruikers anonimiseren",
+  "anonymize-export-users-description": "Wanneer ingeschakeld, vervangt het exporteren van een bord de gebruikersnaam, volledige naam en initialen van elke geëxporteerde gebruiker door tellerplaceholders (user1, user2, ...), verwijdert hun avatar en herschrijft @username-vermeldingen (en de velden requested-by / assigned-by) binnen kaart- en aantekeninginhoud. Het geëxporteerde bestand bevat geen echte gebruikersidentiteit. Het woord \"user\" volgt de taal van de persoon die exporteert. Standaard uit."
 }

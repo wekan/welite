@@ -3448,5 +3448,11 @@
   "billing-title": "Budgèt e facturacion",
   "email-domain-allowed-to-invite": "Domeni de corrièl autorizat a convidar de gents, quand l'auto-inscripcion es desactivada",
   "self-registration": "Auto-inscripcion",
-  "login-allow": "Connexion : autorizar"
+  "login-allow": "Connexion : autorizar",
+  "disable-all-import": "Desactivar totas las importacions",
+  "disable-all-import-description": "Quand es activat, totas las foncionalitats d'importacion son desactivadas : importar un tablèu dempuèi WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, e tanben clonar un tablèu. Las opcions del menú d'importacion son amagadas e lo servidor regèta tota requèsta d'importacion. Per defaut es desactivat.",
+  "disable-all-export": "Desactivar totas las exportacions",
+  "disable-all-export-description": "Quand es activat, totas las foncionalitats d'exportacion son desactivadas : exportar un tablèu coma WeKan JSON, CSV, Excel, Kanboard, o cap a NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e l'exportacion d'una pèça joncha unica. Las opcions del menú d'exportacion son amagadas e lo servidor regèta tota requèsta d'exportacion. Per defaut es desactivat.",
+  "anonymize-export-users": "Anonimizar los utilizaires a l'exportacion",
+  "anonymize-export-users-description": "Quand es activat, l'exportacion d'un tablèu remplaça lo nom d'utilizaire, lo nom complet e las inicialas de cada utilizaire exportat per de plaçatenents numerotats (user1, user2, ...), lèva son avatar, e torna escriure las mencions @username (e los camps requested-by / assigned-by) dins lo contengut de las cartas e comentaris. Lo fichièr exportat pòrta cap d'identitat reala d'utilizaire. Lo mot « user » seguís la lenga de la persona qu'expòrta. Per defaut es desactivat."
 }

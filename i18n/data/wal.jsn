@@ -3448,5 +3448,11 @@
   "billing-title": "Baajetaa nne qanxxaa",
   "email-domain-allowed-to-invite": "Ba huuphen gelanaw gorddettiyo wode, asaa shoobbanaw paqqadettida iimeeliyaa domeenee",
   "self-registration": "Ba huuphen xaafettiyoogaa",
-  "login-allow": "Gelanaw: Paqqadda"
+  "login-allow": "Gelanaw: Paqqadda",
+  "disable-all-import": "Gelissiyoogaa ubbaa gordda",
+  "disable-all-import-description": "Dooyettiyo wode, gelissiyo oosoti ubbay gorddettoosona: bookkiyaa WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea qassi Forgejo-ppe gelissiyoogee, qassi bookkiyaa dammissiyoogee. Gelissiyo menu dooruwati qottettoosona qassi serveree gelissiyo oychchuwaa ubbaa ixxees. Kase giigissuwan gorddettiis.",
+  "disable-all-export": "Kessiyoogaa ubbaa gordda",
+  "disable-all-export-description": "Dooyettiyo wode, kessiyo oosoti ubbay gorddettoosona: bookkiyaa WeKan JSON, CSV, Excel, Kanboard mala woykko NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-kko kessiyoogee, qassi issi gattidobaa kessiyoogee. Kessiyo menu dooruwati qottettoosona qassi serveree kessiyo oychchuwaa ubbaa ixxees. Kase giigissuwan gorddettiis.",
+  "anonymize-export-users": "Kessettiya oosanchchatu sunttaa qotta",
+  "anonymize-export-users-description": "Dooyettiyo wode, bookkiyaa kessiyoogee kessettida oosanchchaa ubbaa oosanchchaa sunttaa, kumetta sunttaanne koyro birshshettata qoodiya sohuwaa malaatatun (user1, user2, ...) laammees, avataara misiliyaa diggees, qassi kaardiyaanne qofaa giddon @username xeesuwatanne (requested-by / assigned-by sohotanne) zaarettada xaafees. Kessettida fayliyan tumu oosanchchaa erettay baawa. \"user\" giya qaalay kessiya asaa qaalaa kaallees. Kase giigissuwan gorddettiis."
 }

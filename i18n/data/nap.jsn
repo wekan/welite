@@ -3448,5 +3448,11 @@
   "billing-title": "Bilancio e fatturazione",
   "email-domain-allowed-to-invite": "Dominio email autorizzato a invitare perzone, quanno l'autoregistrazione è disattivata",
   "self-registration": "Autoregistrazzione",
-  "login-allow": "Accesso: permette"
+  "login-allow": "Accesso: permette",
+  "disable-all-import": "Disattiva tutte ll'importazzione",
+  "disable-all-import-description": "Se abilitato, tutte 'e funzionalità 'e importazione so disattivate: importazione 'e na tavula da WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, così comme 'a clonazione 'e na tavula. 'E opzioni d' 'o menu 'e importazione so nascoste e 'o server rifiuta qualsiasi richiesta 'e importazione. 'O valore predefinito è disattivato.",
+  "disable-all-export": "Disattiva tutte ll'esportazzione",
+  "disable-all-export-description": "Se abilitato, tutte 'e funzionalità 'e esportazione so disattivate: esportazione 'e na tavula comme WeKan JSON, CSV, Excel, Kanboard, o verso NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e l'esportazione 'e singoli allegate. 'E opzioni d' 'o menu 'e esportazione so nascoste e 'o server rifiuta qualsiasi richiesta 'e esportazione. 'O valore predefinito è disattivato.",
+  "anonymize-export-users": "Anonimizza 'e utiente 'n esportazione",
+  "anonymize-export-users-description": "Se abilitato, l'esportazione 'e na tavula sostituisce nomme utente, nomme completo e iniziali 'e ogne utente esportato cu segnaposto progressivi (user1, user2, ...), rimuove 'o loro avatar e riscrive 'e menzioni @username (e 'e campi richiesto-da / assegnato-da) a ll'interno d' 'o contenuto d' 'e carte e d''e commenti. 'O file esportato nun contiene alcuna identità utente reale. 'A parola \"user\" segue 'a lengua d' 'a perzona che sporta. 'O valore predefinito è disattivato."
 }

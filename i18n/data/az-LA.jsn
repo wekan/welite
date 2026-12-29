@@ -3448,5 +3448,11 @@
   "billing-title": "Büdcə və hesab-faktura",
   "email-domain-allowed-to-invite": "Öz-özünə qeydiyyat söndürüldükdə insanları dəvət etməyə icazə verilən e-poçt domeni",
   "self-registration": "Öz-özünə qeydiyyat",
-  "login-allow": "Giriş: icazə ver"
+  "login-allow": "Giriş: icazə ver",
+  "disable-all-import": "Bütün idxalı söndür",
+  "disable-all-import-description": "Aktiv olduqda, bütün idxal funksiyaları söndürülür: WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea və Forgejo-dan lövhə idxalı, həmçinin lövhənin klonlanması. İdxal menyusu seçimləri gizlədilir və server istənilən idxal sorğusunu rədd edir. Defolt söndürülüb.",
+  "disable-all-export": "Bütün ixracı söndür",
+  "disable-all-export-description": "Aktiv olduqda, bütün ixrac funksiyaları söndürülür: lövhənin WeKan JSON, CSV, Excel, Kanboard kimi və ya NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-ya ixracı və tək qoşma ixracı. İxrac menyusu seçimləri gizlədilir və server istənilən ixrac sorğusunu rədd edir. Defolt söndürülüb.",
+  "anonymize-export-users": "İxrac istifadəçilərini anonimləşdir",
+  "anonymize-export-users-description": "Aktiv olduqda, lövhə ixrac edilərkən hər ixrac edilmiş istifadəçinin istifadəçi adı, tam adı və baş hərfləri sayğac yer tutucuları ilə əvəz edilir (user1, user2, ...), avatarları atılır və kart və şərh məzmunu daxilində @username qeydləri (və requested-by / assigned-by sahələri) yenidən yazılır. İxrac edilmiş fayl heç bir real istifadəçi kimliyi daşımır. \"user\" sözü ixrac edən şəxsin dilinə uyğun olur. Defolt söndürülüb."
 }

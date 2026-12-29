@@ -3448,5 +3448,11 @@
   "billing-title": "Budget a Rechnungen",
   "email-domain-allowed-to-invite": "E-Mail-Domäne, déi Personen einladen darf, wann déi Selbstregistrierung deaktiviert ass",
   "self-registration": "Selwer registréieren",
-  "login-allow": "Umeldung: erlauben"
+  "login-allow": "Umeldung: erlauben",
+  "disable-all-import": "Gesamten Import desaktivéieren",
+  "disable-all-import-description": "Wann aktivéiert, ginn all Importfunktiounen ausgeschalt: eng Tafel aus WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea a Forgejo importéieren, an och eng Tafel klonen. D'Optiounen am Importmenü ginn verstoppt an de Server refuséiert all Importufro. Standardméisseg ausgeschalt.",
+  "disable-all-export": "Gesamten Export desaktivéieren",
+  "disable-all-export-description": "Wann aktivéiert, ginn all Exportfunktiounen ausgeschalt: eng Tafel als WeKan JSON, CSV, Excel, Kanboard oder op NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo exportéieren, an den Export vun eenzelnen Unhäng. D'Optiounen am Exportmenü ginn verstoppt an de Server refuséiert all Exportufro. Standardméisseg ausgeschalt.",
+  "anonymize-export-users": "Exportéiert Benotzer anonymiséieren",
+  "anonymize-export-users-description": "Wann aktivéiert, ersetzt den Export vun enger Tafel de Benotzernumm, de vollen Numm an d'Initiale vun all exportéierte Benotzer duerch nummeréiert Plazhalter (user1, user2, ...), läscht säin Avatar a schreift @username-Ernimmungen (an d'Felder „ugefrot vun“ / „zougewise vun“) am Inhalt vu Kaarten a Kommentaren ëm. De exportéierte Fichier enthält keng richteg Benotzeridentitéit. D'Wuert „user“ riicht sech no der Sprooch vun der Persoun, déi exportéiert. Standardméisseg ausgeschalt."
 }

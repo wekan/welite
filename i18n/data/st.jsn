@@ -3471,5 +3471,11 @@
   "billing-title": "Tekanyetso le ho lefisa",
   "email-domain-allowed-to-invite": "Domeine ya imeile e dumelletsweng ho mema batho ha ho ingodisa ka bowena ho timilwe",
   "self-registration": "Ho ingodisa",
-  "login-allow": "Ho kena: Dumella"
+  "login-allow": "Ho kena: Dumella",
+  "disable-all-import": "Tima ho kenya hohle",
+  "disable-all-import-description": "Ha e butswe, dikarolo tsohle tsa ho kenya di timilwe: ho kenya boto ho tswa ho WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea le Forgejo, hammoho le ho klona boto. Dikgetho tsa lenane la ho kenya di patilwe mme seva e hana kopo efe kapa efe ya ho kenya. Ka kamehla e timme.",
+  "disable-all-export": "Tima ho ntsha hohle",
+  "disable-all-export-description": "Ha e butswe, dikarolo tsohle tsa ho ntsha di timilwe: ho ntsha boto e le WeKan JSON, CSV, Excel, Kanboard, kapa ho ya NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, le ho ntsha sephuthelwana se le seng. Dikgetho tsa lenane la ho ntsha di patilwe mme seva e hana kopo efe kapa efe ya ho ntsha. Ka kamehla e timme.",
+  "anonymize-export-users": "Pata boitsebiso ba basebedisi ba ntshuwang",
+  "anonymize-export-users-description": "Ha e butswe, ho ntsha boto ho nkela lebitso la mosebedisi, lebitso le felletseng le ditlhaku tsa pele tsa mosebedisi e mong le e mong ya ntshuwang sebaka ka disupa-palo (mosebedisi1, mosebedisi2, ...), ho lahla avatar ya hae, le ho ngola botjha ditshupo tsa @username (le mabala a kopilweng-ke / abetsweng-ke) ka hara dikahare tsa dikarete le ditshwaelo. Faele e ntshuwang ha e nke boitsebiso ba nnete ba mosebedisi. Lentswe \"mosebedisi\" le latela puo ya motho ya ntshang. Ka kamehla e timme."
 }

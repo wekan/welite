@@ -3448,5 +3448,11 @@
   "billing-title": "予算と請求",
   "email-domain-allowed-to-invite": "セルフ登録が無効なときに、招待を許可するメールドメイン",
   "self-registration": "セルフ登録",
-  "login-allow": "ログイン: 許可"
+  "login-allow": "ログイン: 許可",
+  "disable-all-import": "すべてのインポートを無効化",
+  "disable-all-import-description": "有効にすると、すべてのインポート機能がオフになります: WeKan JSON、Trello、CSV/Excel、Jira、Kanboard、NextCloud Deck、OpenProject、GitHub、GitLab、Gitea、Forgejo からのボードのインポート、およびボードの複製が対象です。インポートメニューの項目は非表示になり、サーバーはあらゆるインポートリクエストを拒否します。デフォルトはオフです。",
+  "disable-all-export": "すべてのエクスポートを無効化",
+  "disable-all-export-description": "有効にすると、すべてのエクスポート機能がオフになります: ボードを WeKan JSON、CSV、Excel、Kanboard としてエクスポートする、または NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo へエクスポートする、および単一添付ファイルのエクスポートが対象です。エクスポートメニューの項目は非表示になり、サーバーはあらゆるエクスポートリクエストを拒否します。デフォルトはオフです。",
+  "anonymize-export-users": "エクスポートするユーザーを匿名化",
+  "anonymize-export-users-description": "有効にすると、ボードのエクスポート時に、エクスポートされる各ユーザーのユーザー名、氏名、イニシャルを連番のプレースホルダー(user1、user2、...)に置き換え、アバターを削除し、カードとコメントの内容内の @username メンション(および依頼者 / 割り当て者フィールド)を書き換えます。エクスポートされたファイルには実際のユーザー ID は含まれません。「user」という語はエクスポートする人の言語に従います。デフォルトはオフです。"
 }

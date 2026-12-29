@@ -3448,5 +3448,11 @@
   "billing-title": "Budjet et facturaedje",
   "email-domain-allowed-to-invite": "Dominne d' emile ki pout convî des djins, cwand l' si-minme eredjistraedje est dismetou",
   "self-registration": "Si-minme eredjistraedje",
-  "login-allow": "Elodjaedje : permete"
+  "login-allow": "Elodjaedje : permete",
+  "disable-all-import": "Côper tos les abaguaedjes",
+  "disable-all-import-description": "Cwand c' est en alaedje, totes les fonccionålités d' abaguaedje sont côpêyes: abaguer on tåvlea di WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea et Forgejo, insi ki cloner on tåvlea. Les tchuzes do menu d' abaguaedje sont catcheyes eyet li sierveu rfuze tote dimande d' abaguaedje. Prémetou côpé.",
+  "disable-all-export": "Côper tos les eberwetaedjes",
+  "disable-all-export-description": "Cwand c' est en alaedje, totes les fonccionålités d' eberwetaedje sont côpêyes: eberweter on tåvlea come WeKan JSON, CSV, Excel, Kanboard, ou viè NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, eyet l' eberwetaedje d' ene seule pîce djondowe. Les tchuzes do menu d' eberwetaedje sont catcheyes eyet li sierveu rfuze tote dimande d' eberwetaedje. Prémetou côpé.",
+  "anonymize-export-users": "Rinde les uzeus eberwetés anonimes",
+  "anonymize-export-users-description": "Cwand c' est en alaedje, eberweter on tåvlea rimplace li no d' uzeu, li no etir eyet les initiåles di tchaeke uzeu eberweté avou des placeu a conteu (user1, user2, ...), oistêye leu avatår, et rescrît les mincionaedjes @username (et les tchamps dmandé-pa / assigné-pa) å dvins do contnou des cåtes et rimåkes. Li fitchî eberweté n' poite nole vraiye idintité d' uzeu. Li mot « user » shût l' lingaedje del djin ki fwait l' eberwetaedje. Prémetou côpé."
 }

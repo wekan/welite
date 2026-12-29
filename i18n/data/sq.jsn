@@ -3448,5 +3448,11 @@
   "billing-title": "Buxheti dhe faturimi",
   "email-domain-allowed-to-invite": "Domeni i emailit që lejohet të ftojë njerëz kur vetëregjistrimi është çaktivizuar",
   "self-registration": "Vetëregjistrimi",
-  "login-allow": "Hyrja: Lejo"
+  "login-allow": "Hyrja: Lejo",
+  "disable-all-import": "Çaktivizo të gjitha importimet",
+  "disable-all-import-description": "Kur aktivizohet, çaktivizohen importimet nga WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea dhe Forgejo, si dhe klonimi. Opsionet fshihen dhe shërbyesi refuzon kërkesat. Si parazgjedhje është çaktivizuar.",
+  "disable-all-export": "Çaktivizo të gjitha eksportimet",
+  "disable-all-export-description": "Kur aktivizohet, çaktivizohen eksportimet si WeKan JSON, CSV, Excel, Kanboard ose në NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, dhe eksportimi i një bashkëngjitjeje. Opsionet fshihen dhe shërbyesi refuzon kërkesat. Si parazgjedhje është çaktivizuar.",
+  "anonymize-export-users": "Anonimizo përdoruesit e eksportuar",
+  "anonymize-export-users-description": "Kur aktivizohet, eksportimi zëvendëson emrin e përdoruesit, emrin e plotë dhe inicialet me mbajtëse të numëruara (përdorues1, përdorues2, ...), heq avatarin dhe rishkruan përmendjet @username dhe fushat kërkuar-nga / caktuar-nga. Skedari nuk përmban identitet real. Fjala «përdorues» ndjek gjuhën e eksportuesit. Si parazgjedhje është çaktivizuar."
 }

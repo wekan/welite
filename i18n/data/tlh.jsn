@@ -3448,5 +3448,11 @@
   "billing-title": "Huch nab DIlmeH ghItlh je",
   "email-domain-allowed-to-invite": "QIn De' Daq: ngoQ ghItlh je' chu'be'DI', nuvpu' rI'laH",
   "self-registration": "ngoQ ghItlh je'",
-  "login-allow": "'el: chaw'"
+  "login-allow": "'el: chaw'",
+  "disable-all-import": "Hoch qem chu'Ha'",
+  "disable-all-import-description": "chu'lu'DI', Hoch qem laHmey chu'Ha'lu': WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea, Forgejo vo' 'echlet qem, 'ej 'echlet velqa' je. So'lu' qem DuHmey tetlh, 'ej Hoch qem tlhob lajQo' QumwI'. motlh: chu'Ha'lu'.",
+  "disable-all-export": "Hoch ngeH chu'Ha'",
+  "disable-all-export-description": "chu'lu'DI', Hoch ngeH laHmey chu'Ha'lu': WeKan JSON, CSV, Excel, Kanboard ngeH, pagh NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-vaD ngeH, 'ej wa' rarDoch ngeH. So'lu' ngeH DuHmey tetlh, 'ej Hoch ngeH tlhob lajQo' QumwI'. motlh: chu'Ha'lu'.",
+  "anonymize-export-users": "ngeH lo'wI'pu' So'",
+  "anonymize-export-users-description": "chu'lu'DI', 'echlet ngeHlu'DI', Hoch ngeHlu'pu'bogh lo'wI' pong, pong naQ, tlhoy' je 'ISmoH mI' Deghmey (user1, user2, ...), lo'wI' DeghDaj woD, 'ej 'echletHom QInHom De'Daq @username pongmey (tlhobwI' / nobwI' 'ay'mey je) choHqa'. lo'wI' 'IDnar teH qengbe' ngeHlu'pu'bogh ghItlh. mu' \"user\" ngeHwI' Hol tlha'. motlh: chu'Ha'lu'."
 }

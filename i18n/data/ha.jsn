@@ -3448,5 +3448,11 @@
   "billing-title": "Kasafin kuɗi da lissafin biya",
   "email-domain-allowed-to-invite": "Yankin imel da aka ba izinin gayyatar mutane, idan rajistar kai a kashe take",
   "self-registration": "Rajistar kai",
-  "login-allow": "Shiga: Ba da izini"
+  "login-allow": "Shiga: Ba da izini",
+  "disable-all-import": "Kashe dukkan shigo da kaya",
+  "disable-all-import-description": "Idan an kunna, ana kashe dukkan fasalin shigo da kaya: shigo da allo daga WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea da Forgejo, da yin kwafin allo. Ana ɓoye zaɓuɓɓukan menu na shigo da kaya kuma saba tana ƙin kowace buƙatar shigo da kaya. A tsoho yana kashe.",
+  "disable-all-export": "Kashe dukkan fitar da kaya",
+  "disable-all-export-description": "Idan an kunna, ana kashe dukkan fasalin fitar da kaya: fitar da allo a matsayin WeKan JSON, CSV, Excel, Kanboard, ko zuwa NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, da fitar da maƙala guda. Ana ɓoye zaɓuɓɓukan menu na fitar da kaya kuma saba tana ƙin kowace buƙatar fitar da kaya. A tsoho yana kashe.",
+  "anonymize-export-users": "Ɓoye shaidar masu amfani da ake fitarwa",
+  "anonymize-export-users-description": "Idan an kunna, fitar da allo yana maye gurbin sunan mai amfani, cikakken suna da baƙaƙen farkon kowane mai amfani da aka fitar da madadin ƙidaya (user1, user2, ...), yana cire hoton fuskarsa, kuma yana sake rubuta ambaton @username (da filayen wanda-ya-nema / wanda-aka-sanya-wa) cikin abin kati da sharhi. Fayil ɗin da aka fitar ba ya ɗauke da ainihin shaidar mai amfani. Kalmar \"mai-amfani\" tana bin harshen mutumin da yake fitarwa. A tsoho yana kashe."
 }

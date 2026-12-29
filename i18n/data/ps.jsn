@@ -3448,5 +3448,11 @@
   "billing-title": "بودجه او بلونه",
   "email-domain-allowed-to-invite": "هغه برېښناليک ډومېن چې د ځان‌نوم‌ليکنې د بندېدو پر مهال د خلکو بللو اجازه لري",
   "self-registration": "خپله نوم‌ليکنه",
-  "login-allow": "ننوتل: اجازه"
+  "login-allow": "ننوتل: اجازه",
+  "disable-all-import": "ټول واردول بند کړئ",
+  "disable-all-import-description": "کله چې فعال وي، د واردولو ټولې وړتياوې بندېږي: له WeKan JSON، Trello، CSV/Excel، Jira، Kanboard، NextCloud Deck، OpenProject، GitHub، GitLab، Gitea او Forgejo څخه د تختې واردول، او د تختې کاپي کول. د واردولو غورنۍ غوراوي پټېږي او پالنګر هره واردولو غوښتنه ردوي. تلواله بند دی.",
+  "disable-all-export": "ټول صادرول بند کړئ",
+  "disable-all-export-description": "کله چې فعال وي، د صادرولو ټولې وړتياوې بندېږي: د تختې صادرول د WeKan JSON، CSV، Excel، Kanboard په توګه يا NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo ته، او د يوې ضميمې صادرول. د صادرولو غورنۍ غوراوي پټېږي او پالنګر هره صادرولو غوښتنه ردوي. تلواله بند دی.",
+  "anonymize-export-users": "صادرېدونکي کاروونکي بې‌نومه کړئ",
+  "anonymize-export-users-description": "کله چې فعال وي، د تختې صادرول د هر صادر شوي کاروونکي کارن‌نوم، بشپړ نوم او لومړني توري په شمېره‌لرونکو ځای‌نيونکو (user1، user2، ...) بدلوي، څېره يې لرې کوي، او د کارت او څرګندونو په منځپانګه کې د @username يادونې (او requested-by / assigned-by ډګرونه) بيا ليکي. صادره شوې دوتنه هېڅ رښتينی کاروونکي هويت نه لري. د \"user\" ټکی د صادروونکي کس ژبه تعقيبوي. تلواله بند دی."
 }

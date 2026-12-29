@@ -3448,5 +3448,11 @@
   "billing-title": "بجيٽ ۽ بلنگ",
   "email-domain-allowed-to-invite": "جڏهن پاڻمرادو رجسٽريشن بند هجي، تڏهن ماڻهن کي دعوت ڏيڻ لاءِ اجازت ڏنل اي ميل ڊومين",
   "self-registration": "پاڻ رجسٽريشن",
-  "login-allow": "لاگ ان: اجازت ڏيو"
+  "login-allow": "لاگ ان: اجازت ڏيو",
+  "disable-all-import": "سڀ درآمد بند ڪريو",
+  "disable-all-import-description": "فعال هئڻ تي سڀ درآمدي سهولتون بند ٿين ٿيون: WeKan JSON، Trello، CSV/Excel، Jira، Kanboard، NextCloud Deck، OpenProject، GitHub، GitLab، Gitea ۽ Forgejo مان بورڊ درآمد ڪرڻ، ۽ بورڊ نقل ڪرڻ پڻ. درآمد واري فهرست جا اختيار لڪايا وڃن ٿا ۽ سرور هر درآمدي درخواست رد ڪري ٿو. ڊفالٽ طور بند آهي.",
+  "disable-all-export": "سڀ برآمد بند ڪريو",
+  "disable-all-export-description": "فعال هئڻ تي سڀ برآمدي سهولتون بند ٿين ٿيون: بورڊ کي WeKan JSON، CSV، Excel، Kanboard طور يا NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo ڏانهن برآمد ڪرڻ، ۽ هڪ منسلڪ جي برآمد پڻ. برآمد واري فهرست جا اختيار لڪايا وڃن ٿا ۽ سرور هر برآمدي درخواست رد ڪري ٿو. ڊفالٽ طور بند آهي.",
+  "anonymize-export-users": "برآمد ٿيل استعمال ڪندڙن کي گمنام ڪريو",
+  "anonymize-export-users-description": "فعال هئڻ تي بورڊ برآمد ڪندي هر برآمد ٿيل استعمال ڪندڙ جو استعمال ڪندڙ نالو، پورو نالو ۽ شروعاتي اکر ڳڻپ وارن جاءِ ڀريندڙن (user1، user2، ...) سان بدلجن ٿا، سندن اوتار ڇڏيو وڃي ٿو، ۽ ڪارڊ ۽ تبصري جي مواد ۾ @username ذڪر (۽ requested-by / assigned-by خانا) ٻيهر لکجن ٿا. برآمد ٿيل فائيل ۾ ڪا حقيقي استعمال ڪندڙ سڃاڻپ نٿي رهي. لفظ \"user\" برآمد ڪندڙ ماڻهوءَ جي ٻوليءَ موجب هوندو. ڊفالٽ طور بند آهي."
 }

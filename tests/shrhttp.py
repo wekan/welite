@@ -1205,6 +1205,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert status==403 and 'users' not in json.loads(body),(status,body)
                 status,_,body=request('GET',export_path+'Zip',token=token)
                 assert status==403 and not zipfile.is_zipfile(io.BytesIO(body)),(status,body)
+                for delimiter in (',','\t'):
+                    status,_,body=request('GET',export_path+'/csv?'+urlencode(dict(delimiter=delimiter)),token=token)
+                    assert status==403 and 'error' in json.loads(body),(status,body[:150])
                 for chart in ('burnup','burndown'):
                     assert request('GET','/api/boards/b/charts/'+chart+'/exportExcel',token=token)[0]==403
                 status,_,body=request('GET',export_path+'?download=1',token=token)

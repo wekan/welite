@@ -3448,5 +3448,11 @@
   "billing-title": "Ñamlannde e njoɓdi",
   "email-domain-allowed-to-invite": "Domen iimeel yamiraaɗo noddude yimɓe, so binnditagol hoore mum dartinaama",
   "self-registration": "Binnditagol hoore mum",
-  "login-allow": "Ceŋagol: Yamir"
+  "login-allow": "Ceŋagol: Yamir",
+  "disable-all-import": "Dartin naatnugol fof",
+  "disable-all-import-description": "So hurminaama, baawɗe naatnugol fof dartinte: naatnugol alluwal iwde e WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, e kadi sowtinde alluwal. Cuɓe dosol naatnugol cuuɗetee tee sarworde sala ñaagol naatnugol kala. E goowangol ɗum dartii.",
+  "disable-all-export": "Dartin yaltinugol fof",
+  "disable-all-export-description": "So hurminaama, baawɗe yaltinugol fof dartinte: yaltinugol alluwal hono WeKan JSON, CSV, Excel, Kanboard, walla to NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e yaltinugol ceŋaagal gootol. Cuɓe dosol yaltinugol cuuɗetee tee sarworde sala ñaagol yaltinugol kala. E goowangol ɗum dartii.",
+  "anonymize-export-users": "Suuɗ inɗe kuutorooɓe yaltinaaɓe",
+  "anonymize-export-users-description": "So hurminaama, yaltinugol alluwal lommbata innde kuutoro, innde timmunde e alkule arane kala kuutoro yaltinaaɗo e lommbirɗe limtorɗe (user1, user2, ...), yoppita natal mum, tee winndita yettagol @username (e galle requested-by / assigned-by) nder loowdi kartal e yowre. Fiilde yaltinaande ndee jogotaako innde goonga kuutoro. Helmere \"kuutoro\" jokkat ɗemngal neɗɗo yaltinoowo. E goowangol ɗum dartii."
 }

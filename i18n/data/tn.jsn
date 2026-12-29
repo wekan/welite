@@ -3448,5 +3448,11 @@
   "billing-title": "Tekanyetsokabo le dikoloto",
   "email-domain-allowed-to-invite": "Imeile lefelo la inthanete letleletswe go laletsa batho, fa self-registration ke e timilwe",
   "self-registration": "Go ikwadisa",
-  "login-allow": "Go tsena: Letlelela"
+  "login-allow": "Go tsena: Letlelela",
+  "disable-all-import": "Tima tsotlhe tlisa",
+  "disable-all-import-description": "Fa e tshubilwe, tsotlhe tlisa features di turned timilwe: go tlisa e boto go tswa WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea le Forgejo, jaaka well jaaka cloning e boto. tlisa menu options di e fitlhilwe le seabi rejects le fa e le efe tlisa kopo. Ya tlwaelo ke timilwe.",
+  "disable-all-export": "Tima tsotlhe romelela kwa ntle",
+  "disable-all-export-description": "Fa e tshubilwe, tsotlhe romelela kwa ntle features di turned timilwe: go romelela kwa ntle e boto jaaka WeKan JSON, CSV, Excel, Kanboard, kgotsa go NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, le single-attachment romelela kwa ntle. romelela kwa ntle menu options di e fitlhilwe le seabi rejects le fa e le efe romelela kwa ntle kopo. Ya tlwaelo ke timilwe.",
+  "anonymize-export-users": "Anonymize romelela kwa ntle badirisi",
+  "anonymize-export-users-description": "Fa e tshubilwe, go romelela kwa ntle e boto emisetsa nngwe le nngwe e rometswe kwa ntle user's leina la modirisi, tletse leina le initials ka sebaledi placeholders (modirisi1, modirisi2,...), drops tsa bone setshwantsho sa motho, le rewrites @leina la modirisi mentions (le requested-by / assigned-by mafelo) mo teng karata le tlhaloso diteng. e rometswe kwa ntle faele carries nnyaa real modirisi identity. word \"modirisi\" e latela puo ya motho go romelela kwa ntle. Ya tlwaelo ke timilwe."
 }

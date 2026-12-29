@@ -3448,5 +3448,11 @@
   "billing-title": "Orçamento e faturamento",
   "email-domain-allowed-to-invite": "Domínio de e-mail autorizado a convidar pessoas, quando o autocadastro está desativado",
   "self-registration": "Autocadastro",
-  "login-allow": "Login: permitir"
+  "login-allow": "Login: permitir",
+  "disable-all-import": "Desativar todas as importações",
+  "disable-all-import-description": "Quando ativada, todas as funcionalidades de importação são desativadas: importar um quadro do WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, bem como clonar um quadro. As opções do menu de importação ficam ocultas e o servidor rejeita qualquer solicitação de importação. A configuração padrão é desativada.",
+  "disable-all-export": "Desativar todas as exportações",
+  "disable-all-export-description": "Quando ativada, todas as funcionalidades de exportação são desativadas: exportar um quadro como WeKan JSON, CSV, Excel, Kanboard ou para NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e exportação de anexo único. As opções do menu de exportação ficam ocultas e o servidor rejeita qualquer solicitação de exportação. A configuração padrão é desativada.",
+  "anonymize-export-users": "Anonimizar exportação de usuários",
+  "anonymize-export-users-description": "Quando ativada, a exportação de um quadro substitui o nome de usuário, o nome completo e as iniciais de cada usuário exportado por marcadores (usuário1, usuário2, ...), remove o avatar e reescreve as menções a @nome de usuário (e os campos solicitado por / atribuído por) no conteúdo dos cartões e comentários. O arquivo exportado não contém a identidade real do usuário. A palavra \"usuário\" segue o idioma da pessoa que exportou o arquivo. A opção padrão é desativada."
 }

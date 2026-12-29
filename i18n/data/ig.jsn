@@ -3448,5 +3448,11 @@
   "billing-title": "Mmefu ego na ịkwụ ụgwọ",
   "email-domain-allowed-to-invite": "Ngalaba email ekwere ka ọ kpọọ ndị mmadụ, mgbe ndebanye aha onwe gbanyụrụ",
   "self-registration": "Ndebanye aha onwe",
-  "login-allow": "Nbanye: kwe"
+  "login-allow": "Nbanye: kwe",
+  "disable-all-import": "Gbanyụọ mbubata niile",
+  "disable-all-import-description": "Mgbe emenyere ya, a na-agbanyụ atụmatụ mbubata niile: ibubata bọọdụ site na WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea na Forgejo, yana ịmịpụ bọọdụ. A na-ezochi nhọrọ menu mbubata, nkesa na-ajụ arịrịọ mbubata ọ bụla. Ntọala bụ gbanyụọ.",
+  "disable-all-export": "Gbanyụọ mbupụ niile",
+  "disable-all-export-description": "Mgbe emenyere ya, a na-agbanyụ atụmatụ mbupụ niile: ibupụ bọọdụ dị ka WeKan JSON, CSV, Excel, Kanboard, ma ọ bụ na NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, na mbupụ ihe agbakwụnyere otu. A na-ezochi nhọrọ menu mbupụ, nkesa na-ajụ arịrịọ mbupụ ọ bụla. Ntọala bụ gbanyụọ.",
+  "anonymize-export-users": "Zoo njirimara ndị ọrụ mbupụ",
+  "anonymize-export-users-description": "Mgbe emenyere ya, ibupụ bọọdụ na-eji aha nnọchi ọnụọgụ (user1, user2, ...) dochie aha njirimara, aha zuru ezu na akara mmalite onye ọ bụla ebupụrụ, na-ahapụ avatar ya, ma na-edegharị @username ndetu (na ubi requested-by / assigned-by) n'ime ọdịnaya kaadị na okwu. Faịlụ ebupụrụ enweghị ezi njirimara onye ọrụ. Okwu \"user\" na-eso asụsụ nke onye na-ebupụ. Ntọala bụ gbanyụọ."
 }

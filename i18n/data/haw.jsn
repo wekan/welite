@@ -3471,5 +3471,11 @@
   "billing-title": "Moākāki a me ka pila",
   "email-domain-allowed-to-invite": "leka uila komaina ʻae ʻia i kono peopale, wahena kelapalekikakalakiona he pio",
   "self-registration": "kelapalekikakalakiona",
-  "login-allow": "ʻeʻe: ʻae"
+  "login-allow": "ʻeʻe: ʻae",
+  "disable-all-import": "hoʻopau a pau hoʻokomo",
+  "disable-all-import-description": "wahena ʻā, a pau hoʻokomo peakuleka he kulaneka pio: imapolakinaka he papa mai wekana JSON, kalelalo, CSV/ekakela, kila, kanapoalaka, nekakakalouka kekaka, openapalokekaka, kikupa, kikalapa, kikea a polakeko, aka welala aka kaloninaka he papa. ka hoʻokomo papa koho opakionaka he hikakena a ka kikowaena lekekakaka kekahi hoʻokomo lekuekaka. paʻamau he pio.",
+  "disable-all-export": "hoʻopau a pau hoʻokuʻu aku",
+  "disable-all-export-description": "wahena ʻā, a pau hoʻokuʻu aku peakuleka he kulaneka pio: ekapolakinaka he papa aka wekana JSON, CSV, ekakela, kanapoalaka, a i ʻole i nekakakalouka kekaka / openapalokekaka / kikupa / kikalapa / kikea / polakeko, a kinakaleakakakamenaka hoʻokuʻu aku. ka hoʻokuʻu aku papa koho opakionaka he hikakena a ka kikowaena lekekakaka kekahi hoʻokuʻu aku lekuekaka. paʻamau he pio.",
+  "anonymize-export-users": "anonawamike hoʻokuʻu aku nā mea hoʻohana",
+  "anonymize-export-users-description": "wahena ʻā, ekapolakinaka he papa lepalakeka kēlā me kēia ekapolakeka ukelaka inoa mea hoʻohana, pulala inoa a inikialaka me kounakela palakeholakelaka (mea hoʻohana1, mea hoʻohana2, ...), kalopaka keila kiʻi helehelena, a lewalikeka @inoa mea hoʻohana menakionaka (a ka lekuekakekapawa / akakikanekapawa pielakaka) inakike kāleka a manaʻo ʻike. ka ekapolakeka waihona kalalieka ʻaʻole leala mea hoʻohana ikenakikawa. ka wolaka \"mea hoʻohana\" polalowaka ka ʻōlelo o ka pelakona ekapolakinaka. paʻamau he pio."
 }

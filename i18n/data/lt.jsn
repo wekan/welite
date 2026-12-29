@@ -3448,5 +3448,11 @@
   "billing-title": "Biudžetas ir sąskaitos",
   "email-domain-allowed-to-invite": "El. pašto sritis, kuriai leidžiama kviesti žmones, kai savarankiška registracija išjungta",
   "self-registration": "Savarankiška registracija",
-  "login-allow": "Prisijungimas: leisti"
+  "login-allow": "Prisijungimas: leisti",
+  "disable-all-import": "Išjungti visą importą",
+  "disable-all-import-description": "Kai įjungta, visos importo funkcijos išjungiamos: lentos importas iš WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ir Forgejo, taip pat lentos klonavimas. Importo meniu parinktys paslepiamos, o serveris atmeta bet kokią importo užklausą. Numatyta išjungta.",
+  "disable-all-export": "Išjungti visą eksportą",
+  "disable-all-export-description": "Kai įjungta, visos eksporto funkcijos išjungiamos: lentos eksportas kaip WeKan JSON, CSV, Excel, Kanboard, arba į NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, bei vieno priedo eksportas. Eksporto meniu parinktys paslepiamos, o serveris atmeta bet kokią eksporto užklausą. Numatyta išjungta.",
+  "anonymize-export-users": "Anonimizuoti eksportuojamus vartotojus",
+  "anonymize-export-users-description": "Kai įjungta, eksportuojant lentą kiekvieno eksportuoto vartotojo vartotojo vardas, pilnas vardas ir inicialai pakeičiami skaitiklio vietaženkliais (user1, user2, ...), pašalinamas jų avataras ir perrašomos @username paminėjimai (bei laukai requested-by / assigned-by) kortelių ir komentarų turinyje. Eksportuotas failas neturi jokios tikros vartotojo tapatybės. Žodis „user\" atitinka eksportuojančio asmens kalbą. Numatyta išjungta."
 }

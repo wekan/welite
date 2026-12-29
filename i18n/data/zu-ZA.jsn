@@ -3448,5 +3448,11 @@
   "billing-title": "Isabelomali nokukhokhisa",
   "email-domain-allowed-to-invite": "Isizinda se-imeyili esivumelekile ukumema abantu, uma ukuzibhalisa kuvaliwe",
   "self-registration": "Ukuzibhalisa",
-  "login-allow": "Ukungena: vumela"
+  "login-allow": "Ukungena: vumela",
+  "disable-all-import": "Khubaza konke ukungenisa",
+  "disable-all-import-description": "Uma kunikwe amandla, zonke izici zokungenisa zicishiwe: ukungenisa ibhodi kusuka ku-WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ne-Forgejo, kanye nokuklona ibhodi. Izinketho zemenyu yokungenisa zifihliwe futhi iseva yenqaba noma isiphi isicelo sokungenisa. Okuzenzakalelayo kuvaliwe.",
+  "disable-all-export": "Khubaza konke ukukhipha",
+  "disable-all-export-description": "Uma kunikwe amandla, zonke izici zokukhipha zicishiwe: ukukhipha ibhodi njenge-WeKan JSON, CSV, Excel, Kanboard, noma ku-NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, nokukhipha okunamathiselwe okukodwa. Izinketho zemenyu yokukhipha zifihliwe futhi iseva yenqaba noma isiphi isicelo sokukhipha. Okuzenzakalelayo kuvaliwe.",
+  "anonymize-export-users": "Fihla ubunikazi babasebenzisi abakhishiwe",
+  "anonymize-export-users-description": "Uma kunikwe amandla, ukukhipha ibhodi kuthatha indawo yegama lomsebenzisi ngamunye okhishiwe, igama eliphelele nezinhlamvu zokuqala ngezibambi zezibalo (user1, user2, ...), kususe i-avatar yakhe, futhi ubhale kabusha @username okushiwo (kanye nezinkambu ze-requested-by / assigned-by) ngaphakathi kokuqukethwe kwekhadi nezwana. Ifayela elikhishiwe alinabunikazi bomsebenzisi bangempela. Igama elithi \"user\" lilandela ulimi lomuntu okhiphayo. Okuzenzakalelayo kuvaliwe."
 }

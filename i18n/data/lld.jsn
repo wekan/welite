@@ -3448,5 +3448,11 @@
   "billing-title": "Budget y fatures",
   "email-domain-allowed-to-invite": "Domin e-mail che possa nvië jënt, canche l se registré da sëul ie desativà",
   "self-registration": "Se registré da sëul",
-  "login-allow": "Azes: lascé"
+  "login-allow": "Azes: lascé",
+  "disable-all-import": "Desativé dut l import",
+  "disable-all-import-description": "Canche ie ativà, ie dutes la funzions de import desativedes: importé na tofl da WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea y Forgejo, y nce copië na tofl. La opzions dl menu de import vën platedes y l server refuda uni dumanda de import. Da standard ie desativà.",
+  "disable-all-export": "Desativé dut l esport",
+  "disable-all-export-description": "Canche ie ativà, ie dutes la funzions de esport desativedes: esporté na tofl coche WeKan JSON, CSV, Excel, Kanboard, o a NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, y l esport de una na injunta. La opzions dl menu de esport vën platedes y l server refuda uni dumanda de esport. Da standard ie desativà.",
+  "anonymize-export-users": "Fé anonims i utënc tl esport",
+  "anonymize-export-users-description": "Canche ie ativà, muda l esport de na tofl l inom utënt, l inom dut y la inizieles de uni utënt esportà cun segnes cuntei (user1, user2, ...), tol demez si avatar, y scrij inò la menzions @username (y i ciamps dumandà-da / dat-da) tl cuntenut dla ciartes y di comënc. L file esportà ne à deguna identità vëira de utënt. La parola \"user\" va do la rujeneda dla persona che esportea. Da standard ie desativà."
 }

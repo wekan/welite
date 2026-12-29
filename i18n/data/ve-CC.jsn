@@ -3448,5 +3448,11 @@
   "billing-title": "Bilanso e fature",
   "email-domain-allowed-to-invite": "Dominio de email che pol invitar zente, co la registrasion da soli la xe dismessa",
   "self-registration": "Autorejistrasion",
-  "login-allow": "Entrada: parmeti"
+  "login-allow": "Entrada: parmeti",
+  "disable-all-import": "Destuda tute le inportasion",
+  "disable-all-import-description": "Cuando ativà, tute le funzionalità de importazion xe spente: importar na bacheca da WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, cussì come clonar na bacheca. Le opzioni de'l menù de importazion xe sconte e el server refuda cualsiasi richiesta de importazion. Predefinìo xe disativà.",
+  "disable-all-export": "Destuda tute le esportasion",
+  "disable-all-export-description": "Cuando ativà, tute le funzionalità de esportazion xe spente: esportar na bacheca come WeKan JSON, CSV, Excel, Kanboard, o verso NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e l'esport de singolo alegato. Le opzioni de'l menù de esportazion xe sconte e el server refuda cualsiasi richiesta de esportazion. Predefinìo xe disativà.",
+  "anonymize-export-users": "Anonimiza i utenti esportà",
+  "anonymize-export-users-description": "Cuando ativà, esportar na bacheca sostituisse el nome utente, el nome completo e le inisiali de ogni utente esportà co segnaposti a contatore (user1, user2, ...), moła via el so avatar, e riscrive le menzioni @username (e i campi richiesto-da / asegnà-da) drento el contenùo de schede e comenti. El fił esportà no'l porta nissuna identità reale de utente. La parola \"user\" ła segue la łengua de la persona che esporta. Predefinìo xe disativà."
 }

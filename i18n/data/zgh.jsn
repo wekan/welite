@@ -3448,5 +3448,11 @@
   "billing-title": "ⴰⴱⵓⴷⵊⵉ ⴷ ⵜⴼⴰⴽⵜⵓⵔⵉⵏ",
   "email-domain-allowed-to-invite": "ⴰⵙⵎⵎⵓⵇⵇⵏ ⵏ ⵉⵎⴰⵢⵍ ⵉⵜⵜⵢⴰⵔⴰⵏ ⴰⴷ ⵉⵄⵔⴹ ⵎⴷⴷⵏ, ⵎⴽ ⵉⵅⵙⵉ ⵓⵣⵎⵎⴻⵎ ⵙ ⵉⵅⴼ",
   "self-registration": "ⴰⵣⵎⵎⴻⵎ ⵙ ⵉⵅⴼ",
-  "login-allow": "ⴰⴽⵛⵛⵓⵎ: ⵙⵔⵃ"
+  "login-allow": "ⴰⴽⵛⵛⵓⵎ: ⵙⵔⵃ",
+  "disable-all-import": "ⵙⴻⵏⵙⵉ ⵎⴰⵔⵔⴰ ⴰⴽⵜⴻⵔ",
+  "disable-all-import-description": "ⵎⴻⵍⵉ ⵢⴻⵔⴻⵎⴷ, ⵎⴰⵔⵔⴰ ⵜⵉⵎⴻⵥⵍⵉⵢⵉⵏ ⵏ ⵓⴽⵜⴻⵔ ⵏⵙⴰⵏⵜ: ⴰⴽⵜⴻⵔ ⵏ ⵜⴼⴻⵍⵡⵉⵜ ⵣⴻⴳ WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ⴷ Forgejo, ⵓⵍⴰ ⴷ ⴰⵙⴻⵏⵖⴻⵍ ⵏ ⵜⴼⴻⵍⵡⵉⵜ. ⵉⴼⵔⴰⵏⴻⵏ ⵏ ⵓⴽⵜⴻⵔ ⴼⴼⵔⴻⵏ, ⴰⵇⴻⴷⴷⴰⵛ ⵉⴳⴳⵓⵎⴰ ⵢⴰⵍ ⴰⵙⵓⵜⴻⵔ ⵏ ⵓⴽⵜⴻⵔ. ⴰⵎⵣⵡⴻⵔ ⴷ ⴰⵏⵙⴰ.",
+  "disable-all-export": "ⵙⴻⵏⵙⵉ ⵎⴰⵔⵔⴰ ⴰⵙⵉⴼⴻⴹ",
+  "disable-all-export-description": "ⵎⴻⵍⵉ ⵢⴻⵔⴻⵎⴷ, ⵎⴰⵔⵔⴰ ⵜⵉⵎⴻⵥⵍⵉⵢⵉⵏ ⵏ ⵓⵙⵉⴼⴻⴹ ⵏⵙⴰⵏⵜ: ⴰⵙⵉⴼⴻⴹ ⵏ ⵜⴼⴻⵍⵡⵉⵜ ⴷ WeKan JSON, CSV, Excel, Kanboard, ⵏⴻⵖ ⵖⴻⵔ NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ⴷ ⵓⵙⵉⴼⴻⴹ ⵏ ⵢⵉⵡⴻⵜ ⵏ ⵜⵎⴻⵔⵔⴰⵢⵜ. ⵉⴼⵔⴰⵏⴻⵏ ⵏ ⵓⵙⵉⴼⴻⴹ ⴼⴼⵔⴻⵏ, ⴰⵇⴻⴷⴷⴰⵛ ⵉⴳⴳⵓⵎⴰ ⵢⴰⵍ ⴰⵙⵓⵜⴻⵔ ⵏ ⵓⵙⵉⴼⴻⴹ. ⴰⵎⵣⵡⴻⵔ ⴷ ⴰⵏⵙⴰ.",
+  "anonymize-export-users": "ⵙⴷⴻⵔⵖⴻⵍ ⵉⵎⵙⴻⵇⴷⴰⵛⴻⵏ ⵏ ⵓⵙⵉⴼⴻⴹ",
+  "anonymize-export-users-description": "ⵎⴻⵍⵉ ⵢⴻⵔⴻⵎⴷ, ⴰⵙⵉⴼⴻⴹ ⵏ ⵜⴼⴻⵍⵡⵉⵜ ⵢⴻⵜⵜⴱⴻⴷⴷⵉⵍ ⵢⴰⵍ ⵉⵙⴻⵎ, ⵉⵙⴻⵎ ⵓⵎⵎⵉⴷ ⴷ ⵉⵙⴻⴽⴽⵉⵍⴻⵏ ⵉⵎⵣⵡⵓⵔⴰ ⵏ ⵢⴰⵍ ⵓⵎⵙⴻⵇⴷⴰⵛ ⵢⴻⵜⵜⵡⴰⵙⵉⴼⴹⴻⵏ ⵙ ⵉⵙⴰⵜⴹⴻⵏ ⵏ ⵡⴰⴷⴻⴳ (user1, user2, ...), ⵢⴻⵟⵟⴰⴼ ⵜⴰⵎⴻⵔⵖⵉⵜ-ⵉⵏⴻⵙ, ⵓ ⵢⴻⵜⵜⴰⵍⴻⵙ ⵜⵉⵔⴰ ⵏ @username (ⴷ ⵓⵔⵜⵉⵢⴻⵏ requested-by / assigned-by) ⴷⴻⴳ ⵓⴳⴱⵓⵔ ⵏ ⵜⴽⴰⵔⴹⴰ ⴷ ⵓⵡⴻⵏⵏⵉ. ⵜⴰⴼⴰⵢⵍⵓⵜ ⵢⴻⵜⵜⵡⴰⵙⵉⴼⴹⴻⵏ ⵓⵔ ⵜⴻⵟⵟⵉⴼ ⵓⵍⴰ ⴷ ⵜⵉⴷⴻⵜ ⵏ ⵓⵎⵙⴻⵇⴷⴰⵛ. ⴰⵡⴰⵍ \"ⵓⵙⴻⵔ\" ⵢⴻⵜⴱⴻⵄ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵡⵉⵏ ⵉⵙⵉⴼⴹⴻⵏ. ⴰⵎⵣⵡⴻⵔ ⴷ ⴰⵏⵙⴰ."
 }

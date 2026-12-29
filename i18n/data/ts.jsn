@@ -3448,5 +3448,11 @@
   "billing-title": "Bajete na ti-inivoyisi",
   "email-domain-allowed-to-invite": "Domeni ya imeyili leyi pfumeleriweke ku rhamba vanhu, loko ku titsarisa hi wexe ku timiwile",
   "self-registration": "Ku titsarisa",
-  "login-allow": "nghena: pfumelela"
+  "login-allow": "nghena: pfumelela",
+  "disable-all-import": "pfala hinkwavo nghenisa",
+  "disable-all-import-description": "Loko swi pfuriwile, swiendlo hinkwaswo swa ku nghenisa swa tsimiwa: ku nghenisa bodo ku suka eka WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea na Forgejo, swin'we na ku kopa bodo. Swihlawulekisi swa menyu ya ku nghenisa swa fihliwa naswona sevha yi ala xikombelo xin'wana na xin'wana xa ku nghenisa. Hi ntolovelo swi tsimiwile.",
+  "disable-all-export": "pfala hinkwavo humesa",
+  "disable-all-export-description": "Loko swi pfuriwile, swiendlo hinkwaswo swa ku humesa swa tsimiwa: ku humesa bodo tanihi WeKan JSON, CSV, Excel, Kanboard, kumbe eka NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, na ku humesa xikhomanisiwa xin'we. Swihlawulekisi swa menyu ya ku humesa swa fihliwa naswona sevha yi ala xikombelo xin'wana na xin'wana xa ku humesa. Hi ntolovelo swi tsimiwile.",
+  "anonymize-export-users": "mhaka humesa vatirhisi",
+  "anonymize-export-users-description": "Loko swi pfuriwile, ku humesa bodo swi siva vito ro tirhisa, vito hinkwaro na masungulo ya vito ya mutirhisi un'wana na un'wana loyi a humesiweke hi swinyikiwa swa nhlayo (user1, user2, ...), swi susa xifaniso xa yena xa phurofayili, naswona swi tsala nakambe ku vitaniwa ka @username (na swiphemu swa lowu kombeleke / lowu averiweke) endzeni ka leswi nga eka makhadi na mbulavulo. Fayili leyi humesiweke a yi na vutivi bya xiviri bya mutirhisi. Rito \"user\" ri landzela ririmi ra munhu loyi a humesaka. Hi ntolovelo swi tsimiwile."
 }

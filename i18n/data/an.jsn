@@ -3448,5 +3448,11 @@
   "billing-title": "Presupuesto y facturación",
   "email-domain-allowed-to-invite": "Dominio de correu autorizau a invitar personas, quan l’autorregistro ye desactivau",
   "self-registration": "Autorregistro",
-  "login-allow": "Inicio de sesión: permitir"
+  "login-allow": "Inicio de sesión: permitir",
+  "disable-all-import": "Desactivar toda a importación",
+  "disable-all-import-description": "Cuando está habilitado, todas as funciones de importación se desactivan: importar un tablero dende WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea y Forgejo, así como clonar un tablero. As opciones d'o menú de importación se ocultan y el servidor rechaza cualquier solicitud de importación. Por defecto está desactivado.",
+  "disable-all-export": "Desactivar toda a exportación",
+  "disable-all-export-description": "Cuando está habilitado, todas as funciones de exportación se desactivan: exportar un tablero como WeKan JSON, CSV, Excel, Kanboard, o a NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, y la exportación de un solo adjunto. As opciones d'o menú de exportación se ocultan y el servidor rechaza cualquier solicitud de exportación. Por defecto está desactivado.",
+  "anonymize-export-users": "Anonimizar os usuarios d’a exportación",
+  "anonymize-export-users-description": "Cuando está habilitado, t'o exportar un tablero se reemplaza el nombre de usuario, el nombre completo y as iniciales de cada usuario exportado con marcadores de posición numerados (user1, user2, ...), se descarta su avatar y se reescriben as menciones @username (y os campos solicitado-por / asignado-por) dentro d'o contenido de as tarchetas y comentarios. El fichero exportado no contiene ninguna identidad de usuario real. La palabra \"user\" sigue el idioma de la persona que exporta. Por defecto está desactivado."
 }

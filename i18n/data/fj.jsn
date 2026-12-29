@@ -3448,5 +3448,11 @@
   "billing-title": "Patiseti kei na kerekere ni ivoli",
   "email-domain-allowed-to-invite": "Yasana ni imeli e vakatarai me sureti ira na tamata, ni boko na vola-yaca vakataki iko",
   "self-registration": "Vola-yaca vakataki iko",
-  "login-allow": "Curu: Vakatara"
+  "login-allow": "Curu: Vakatara",
+  "disable-all-import": "Bokoca na vakacurumi kece",
+  "disable-all-import-description": "Ni vakatarai, e boko na itovo kece ni vakacurumi: vakacurumi ni vola mai WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea kei Forgejo, vaka kina na lavetaki ni vola. E vunitaki na digidigi ni menu vakacurumi ka besetaka na server na kerekere vakacurumi kece. E boko ena kena tudei.",
+  "disable-all-export": "Bokoca na vakau kece",
+  "disable-all-export-description": "Ni vakatarai, e boko na itovo kece ni vakau: vakau ni vola me WeKan JSON, CSV, Excel, Kanboard, se ki na NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, kei na vakau ni dua na ka e semati. E vunitaki na digidigi ni menu vakau ka besetaka na server na kerekere vakau kece. E boko ena kena tudei.",
+  "anonymize-export-users": "Vunitaka na kilakilai ni vakayagataka vakau",
+  "anonymize-export-users-description": "Ni vakatarai, na vakau ni dua na vola e sosomitaka na yaca ni vakayagataka, yaca taucoko kei na matai ni matanivola ni vakayagataka vakau yadua ena ivakatakilakila iwiliwili (user1, user2, ...), biuta tani na nona iyaloyalo, ka vola tale na cavuti @username (kei na vanua requested-by / assigned-by) ena lewena ni kadi kei na vakasama. E sega ni tiko ena faile vakau e dua na kilakilai dina ni vakayagataka. Na vosa \"vakayagataka\" e muria na vosa ni tamata e vakauta. E boko ena kena tudei."
 }

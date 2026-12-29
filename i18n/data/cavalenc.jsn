@@ -3377,5 +3377,11 @@
   "billing-title": "Pressupost i facturació",
   "email-domain-allowed-to-invite": "Domini de correu autoritzat a convidar persones, quan l'autoregistre està desactivat",
   "self-registration": "Autoregistre",
-  "login-allow": "Inici de sessió: permet"
+  "login-allow": "Inici de sessió: permet",
+  "disable-all-import": "Desactiva tota la importació",
+  "disable-all-import-description": "Quan està activat, totes les funcionalitats d'importació estan desactivades: importar un tauler des de WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea i Forgejo, així com clonar un tauler. Les opcions del menú d'importació s'amaguen i el servidor rebutja qualsevol sol·licitud d'importació. Per defecte està desactivat.",
+  "disable-all-export": "Desactiva tota l'exportació",
+  "disable-all-export-description": "Quan està activat, totes les funcionalitats d'exportació estan desactivades: exportar un tauler com a WeKan JSON, CSV, Excel, Kanboard, o a NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, i l'exportació d'un sol adjunt. Les opcions del menú d'exportació s'amaguen i el servidor rebutja qualsevol sol·licitud d'exportació. Per defecte està desactivat.",
+  "anonymize-export-users": "Anonimitza els usuaris exportats",
+  "anonymize-export-users-description": "Quan està activat, exportar un tauler substitueix el nom d'usuari, el nom complet i les inicials de cada usuari exportat per marcadors de posició de comptador (user1, user2, ...), n'elimina l'avatar i reescriu les mencions @username (i els camps requested-by / assigned-by) dins del contingut de les fitxes i comentaris. El fitxer exportat no porta cap identitat d'usuari real. La paraula \"user\" segueix l'idioma de la persona que exporta. Per defecte està desactivat."
 }

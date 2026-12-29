@@ -3448,5 +3448,11 @@
   "billing-title": "Byudjet va hisob-fakturalar",
   "email-domain-allowed-to-invite": "O'z-o'zini ro'yxatdan o'tkazish o'chirilganda, odamlarni taklif qilishga ruxsat berilgan e-pochta domeni",
   "self-registration": "O'z-o'zini ro'yxatdan o'tkazish",
-  "login-allow": "Kirish: ruxsat berish"
+  "login-allow": "Kirish: ruxsat berish",
+  "disable-all-import": "Barcha importni oʻchirish",
+  "disable-all-import-description": "Yoqilganda, barcha import xususiyatlari oʻchiriladi: taxtani WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea va Forgejo dan import qilish, shuningdek taxtani klonlash. Import menyusi opsiyalari yashiriladi va server har qanday import soʻrovini rad etadi. Standart holat oʻchirilgan.",
+  "disable-all-export": "Barcha eksportni oʻchirish",
+  "disable-all-export-description": "Yoqilganda, barcha eksport xususiyatlari oʻchiriladi: taxtani WeKan JSON, CSV, Excel, Kanboard sifatida yoki NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo ga eksport qilish va bitta biriktirma eksporti. Eksport menyusi opsiyalari yashiriladi va server har qanday eksport soʻrovini rad etadi. Standart holat oʻchirilgan.",
+  "anonymize-export-users": "Eksport foydalanuvchilarini anonimlashtirish",
+  "anonymize-export-users-description": "Yoqilganda, taxtani eksport qilish har bir eksport qilingan foydalanuvchining foydalanuvchi nomi, toʻliq ismi va bosh harflarini hisoblagich oʻrnini bosuvchilar bilan almashtiradi (user1, user2, ...), ularning avatarini olib tashlaydi va karta va izoh mazmunidagi @username eslatmalarini (hamda soʻralgan-tomonidan / tayinlangan-tomonidan maydonlarini) qayta yozadi. Eksport qilingan fayl hech qanday haqiqiy foydalanuvchi shaxsini oʻz ichiga olmaydi. \"user\" soʻzi eksport qiluvchi shaxsning tiliga ergashadi. Standart holat oʻchirilgan."
 }

@@ -3448,5 +3448,11 @@
   "billing-title": "ᎠᏕᎳ ᎠᏓᏅᏖᏗ ᎠᎴ ᎠᎫᏴᏗ ᎪᏪᎵ",
   "email-domain-allowed-to-invite": "ᎢᎦᎵᏍᏓᏴᏗ ᎠᏰᎵ ᏴᏫ ᎤᏂᏯᏅᏗ ᎤᎵᏍᎪᎸᏓ, ᎤᏩᏒ ᎠᏴᎯᎲ ᎠᏍᏚᎲᎢ ᎨᏒ",
   "self-registration": "ᎤᏩᏒ ᎬᏗᏍᎩ ᎪᏪᎵ ᎠᏓᏁᎸ",
-  "login-allow": "ᎠᏴᎯᎲ: ᎤᎵᏍᎪᎸᏓ"
+  "login-allow": "ᎠᏴᎯᎲ: ᎤᎵᏍᎪᎸᏓ",
+  "disable-all-import": "ᏂᎦᏛ ᎤᏴᏔᏅ ᎠᏍᏚᏗ",
+  "disable-all-import-description": "ᎤᎵᏍᏓᏁᎲ, ᏂᎦᏛ ᎤᏴᏔᏅ ᎠᏛᏁᏗ ᎠᏍᏚᎲᎢ: WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ᎠᎴ Forgejo ᏙᏗᏢ ᎦᏍᎩᎸ ᎤᏴᏔᏅ, ᎠᎴ ᎦᏍᎩᎸ ᎤᏠᏯᏍᏗ. ᎤᏴᏔᏅ ᎠᏑᏰᏍᏗ ᏗᏍᎦᏍᏔᏅ ᎠᎴ ᎠᏯᏙᎯᎯ ᏂᎦᎥ ᎤᏴᏔᏅ ᎠᏔᏲᎯᎲ ᏓᏲᏍᏗ. ᎤᏙᏢᏒ ᎠᏍᏚᎲᎢ.",
+  "disable-all-export": "ᏂᎦᏛ ᎦᏄᎪᏫᏍᏗ ᎠᏍᏚᏗ",
+  "disable-all-export-description": "ᎤᎵᏍᏓᏁᎲ, ᏂᎦᏛ ᎦᏄᎪᏫᏍᏗ ᎠᏛᏁᏗ ᎠᏍᏚᎲᎢ: ᎦᏍᎩᎸ WeKan JSON, CSV, Excel, Kanboard ᎠᎴ NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo ᏗᎦᏄᎪᏫᏍᏗ, ᎠᎴ ᏌᏊ ᎦᏛᎯᏍᏔᏅ ᎦᏄᎪᏫᏍᏗ. ᎦᏄᎪᏫᏍᏗ ᎠᏑᏰᏍᏗ ᏗᏍᎦᏍᏔᏅ ᎠᎴ ᎠᏯᏙᎯᎯ ᏂᎦᎥ ᎦᏄᎪᏫᏍᏗ ᎠᏔᏲᎯᎲ ᏓᏲᏍᏗ. ᎤᏙᏢᏒ ᎠᏍᏚᎲᎢ.",
+  "anonymize-export-users": "ᎦᏄᎪᏫᏍᏔᏅ ᎬᏗᏍᎩ ᏚᏙᎥ ᏗᏍᎦᏍᏗ",
+  "anonymize-export-users-description": "ᎤᎵᏍᏓᏁᎲ, ᎦᏍᎩᎸ ᎦᏄᎪᏫᏍᏔᏅ ᏂᎦᎥ ᎦᏄᎪᏫᏍᏔᏅ ᎬᏗᏍᎩ ᎤᏙᎥ, ᎤᎧᎵᏨ ᎤᏙᎥ ᎠᎴ ᎢᎬᏱ ᎪᏪᎵ ᎢᎦᎢ placeholders (user1, user2, ...) ᏓᏁᏟᏴᏍᎦ, ᎤᏙᏢᏍᏗ ᎠᏲᎯᎭ, ᎠᎴ @username ᎧᏃᎮᏗ (ᎠᎴ requested-by / assigned-by ᎧᏃᎮᏗ) ᎪᏪᎵ ᎠᎴ ᎧᏃᎮᏓ ᎭᏫᏂ ᏓᏁᏟᏴᏍᎦ. ᎦᏄᎪᏫᏍᏔᏅ ᎪᏪᎵ ᎤᏙᎯᏳ ᎬᏗᏍᎩ ᎤᏙᎥ Ꮭ ᏱᎧᎵᎭ. \"ᎬᏗᏍᎩ\" ᎪᏪᎵ ᎦᏄᎪᏫᏍᏗ ᏴᏫ ᎤᏬᏂᎯᏍᏗ ᎤᏍᏓᏩᏕᎦ. ᎤᏙᏢᏒ ᎠᏍᏚᎲᎢ."
 }

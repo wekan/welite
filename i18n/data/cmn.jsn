@@ -3448,5 +3448,11 @@
   "billing-title": "预算与计费",
   "email-domain-allowed-to-invite": "在关闭自助注册时，允许邀请他人的电子邮件域名",
   "self-registration": "自助注册",
-  "login-allow": "登录：允许"
+  "login-allow": "登录：允许",
+  "disable-all-import": "禁用所有导入",
+  "disable-all-import-description": "启用后，所有导入功能都将关闭：从 WeKan JSON、Trello、CSV/Excel、Jira、Kanboard、NextCloud Deck、OpenProject、GitHub、GitLab、Gitea 和 Forgejo 导入看板，以及克隆看板。导入菜单选项将被隐藏，服务器将拒绝任何导入请求。默认关闭。",
+  "disable-all-export": "禁用所有导出",
+  "disable-all-export-description": "启用后，所有导出功能都将关闭：将看板导出为 WeKan JSON、CSV、Excel、Kanboard，或导出到 NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo，以及单个附件导出。导出菜单选项将被隐藏，服务器将拒绝任何导出请求。默认关闭。",
+  "anonymize-export-users": "匿名化导出用户",
+  "anonymize-export-users-description": "启用后，导出看板会将每个导出用户的用户名、全名和缩写替换为计数占位符（user1、user2、...），删除其头像，并重写卡片和评论内容中的 @username 提及（以及 requested-by / assigned-by 字段）。导出的文件不含任何真实用户身份。“user”一词遵循导出者的语言。默认关闭。"
 }

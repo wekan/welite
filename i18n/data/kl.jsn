@@ -3448,5 +3448,11 @@
   "billing-title": "Aningaasaliissutit akiliisitsinerlu",
   "email-domain-allowed-to-invite": "Nammineq nalunaarsorneq atorunnaarsimappat emailip domænia inunnik qaaqqusisinnaatitaasoq",
   "self-registration": "Nammineq nalunaarsorneq",
-  "login-allow": "Iserneq: Akueriguk"
+  "login-allow": "Iserneq: Akueriguk",
+  "disable-all-import": "Eqqussinerit tamarmik atorunnaarsikkit",
+  "disable-all-import-description": "Atulersinneqarsimappat eqqussinermut periarfissat tamarmik atorunnaarsinneqassapput: ilisarnaammik WeKan JSON-imit, Trello-mit, CSV/Excel-imit, Jira-mit, Kanboard-imit, NextCloud Deck-imit, OpenProject-imit, GitHub-imit, GitLab-imit, Gitea-mit Forgejo-millu eqqussineq kiisalu ilisarnaammik kloneriineq. Eqqussinermut menu-mi toqqagassat isertorneqassapput serverillu eqqussinermut qinnuteqaatit tamaasa itigartissavai. Nalinginnaasumik atorunnaarsitaavoq.",
+  "disable-all-export": "Annissinerit tamarmik atorunnaarsikkit",
+  "disable-all-export-description": "Atulersinneqarsimappat annissinermut periarfissat tamarmik atorunnaarsinneqassapput: ilisarnaammik WeKan JSON-itut, CSV-tut, Excel-itut, Kanboard-itut imaluunniit NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-mut annissineq, kiisalu ilanngussamik ataasiinnarmik annissineq. Annissinermut menu-mi toqqagassat isertorneqassapput serverillu annissinermut qinnuteqaatit tamaasa itigartissavai. Nalinginnaasumik atorunnaarsitaavoq.",
+  "anonymize-export-users": "Atuisut anninneqartut kinaassusii isertukkit",
+  "anonymize-export-users-description": "Atulersinneqarsimappat ilisarnaammik annissineq atuisut anninneqartut tamarmik atuisup aqqinik, aqqinik tamakkiisumik aqqinillu naalisakkanik kisitsisartumik placeholderinik (user1, user2, ...) taarsissavai, avatarii ilanngunnagu, aamma @username-mik eqqaaneqarnerit (requested-by / assigned-by immikkoortullu) kortsit oqaaseqaatillu imarisaanni allaqqissavai. Fili anninneqartoq atuisup kinaassusianik piviusumik imaqassanngilaq. Oqaaseq \"user\" annissisup oqaasii malillugit allanngussaaq. Nalinginnaasumik atorunnaarsitaavoq."
 }

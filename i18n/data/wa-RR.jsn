@@ -3448,5 +3448,11 @@
   "billing-title": "Badyet ngan pagsingil",
   "email-domain-allowed-to-invite": "Domain han email nga gintutugotan mag-imbitar hin mga tawo kon diri gintutugotan an pagrehistro ha kalugaringon",
   "self-registration": "Kalugaringon nga pagparehistro",
-  "login-allow": "Pag-log in: Tuguti"
+  "login-allow": "Pag-log in: Tuguti",
+  "disable-all-import": "I-disable an ngatanan nga import",
+  "disable-all-import-description": "Kon naka-enable, an ngatanan nga feature han import gin-paparong: pag-import hin board tikang ha WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ngan Forgejo, ngan pati na an pagclone hin board. An mga opsyon han menu han import gintatago ngan an server nagdidiri hin bisan ano nga import nga hangyo. Naka-off ha default.",
+  "disable-all-export": "I-disable an ngatanan nga export",
+  "disable-all-export-description": "Kon naka-enable, an ngatanan nga feature han export gin-paparong: pag-export hin board bilang WeKan JSON, CSV, Excel, Kanboard, o ngadto ha NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ngan pag-export hin usa nga attachment. An mga opsyon han menu han export gintatago ngan an server nagdidiri hin bisan ano nga export nga hangyo. Naka-off ha default.",
+  "anonymize-export-users": "I-anonymize an mga tagagamit ha export",
+  "anonymize-export-users-description": "Kon naka-enable, an pag-export hin board nagsasaliwan han kada gin-export nga tagagamit han iya username, bug-os nga ngaran ngan mga inisyal hin counter nga placeholder (user1, user2, ...), naghuhulog han iya avatar, ngan nagsusurat utro han @username nga mga mention (ngan an requested-by / assigned-by nga mga field) ha sulod han card ngan komento. An gin-export nga file waray totoo nga identidad han tagagamit. An pulong nga \"user\" nasunod ha yinaknan han tawo nga nag-eexport. Naka-off ha default."
 }

@@ -62,7 +62,7 @@ function PasswordChangeRequiredContent(Db: TWLDb; Words: TWLTranslator): string;
 function SaveBoardPolicySetting(Db: TWLDb; const Id: string; Enabled: Boolean): Boolean;
 function SaveAnnouncementFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveAccessibilityFields(Db:TWLDb; Fields:TJSONObject):Boolean;
-function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): Boolean;
+function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject; const AdminId:string=''): Boolean;
 
 implementation
 
@@ -188,7 +188,7 @@ end;
 // The document of the collection that Where (SQL over the document) finds:
 // Fields set on it - a null removes one - its other fields and types kept.
 // Insert, when there is none, makes it from Insert. True when written.
-function WriteDoc(Db: TWLDb; const Collection, Where: string; Fields: TJSONObject; Insert: TJSONObject; const Hints: string; GuardSnapshot: Boolean=False): Boolean;
+function WriteDoc(Db: TWLDb; const Collection, Where: string; Fields: TJSONObject; Insert: TJSONObject; const Hints: string; GuardSnapshot: Boolean=False; const AdminId:string=''): Boolean;
 var Raw, Tbl, Previous, Name, Root, Scope, Statement: string; R: TWLRows; Plain: TJSONObject; States: TJSONData; Target: TJSONObject; i: Integer;
 begin
   Result := False;
@@ -232,6 +232,8 @@ begin
     Scope := 'json_extract(_ferretdb_sjson,''$._id'')=' + Q(R[0][1]);
     Statement := 'UPDATE ' + Tbl + ' SET _ferretdb_sjson=' + Literal(Raw, TypedDocument(Plain.AsJSON, Previous, Hints)) +
       ' WHERE ' + Scope + ';';
+    if AdminId<>'' then
+      Statement := SettingsAdminGuard(AdminId)+Statement+SettingsAdminGuard(AdminId);
     if GuardSnapshot then
       Statement := 'BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + Tbl +
         ' WHERE ' + Scope + ' AND json(_ferretdb_sjson)=' + Q(Previous) +
@@ -1860,11 +1862,11 @@ begin
   finally InsertDoc.Free; end;
 end;
 
-function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): Boolean;
+function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject; const AdminId:string=''): Boolean;
 begin
   Result := False;
   if (Id = '') or (Pos(#0, Id) <> 0) then Exit;
-  Result := WriteDoc(Db, 'settings', 'json_extract(_ferretdb_sjson,''$._id'')=' + Q(Id), Fields, nil, '{}', True);
+  Result := WriteDoc(Db, 'settings', 'json_extract(_ferretdb_sjson,''$._id'')=' + Q(Id), Fields, nil, '{}', True, AdminId);
 end;
 
 end.

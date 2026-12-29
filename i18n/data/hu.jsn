@@ -3448,5 +3448,11 @@
   "billing-title": "Költségvetés és számlázás",
   "email-domain-allowed-to-invite": "E-mail tartomány, amely meghívhat felhasználókat, ha az önregisztráció ki van kapcsolva",
   "self-registration": "Önregisztráció",
-  "login-allow": "Bejelentkezés: engedélyezés"
+  "login-allow": "Bejelentkezés: engedélyezés",
+  "disable-all-import": "Az összes importálás letiltása",
+  "disable-all-import-description": "Ha engedélyezve van, minden importálási funkció ki van kapcsolva: tábla importálása WeKan JSON-ból, Trellóból, CSV/Excelből, Jirából, Kanboardból, NextCloud Deckből, OpenProjectből, GitHubról, GitLabról, Giteáról és Forgejóról, valamint tábla klónozása. Az importálás menüpontjai el vannak rejtve, és a szerver elutasít minden importálási kérést. Alapértelmezetten ki van kapcsolva.",
+  "disable-all-export": "Az összes exportálás letiltása",
+  "disable-all-export-description": "Ha engedélyezve van, minden exportálási funkció ki van kapcsolva: tábla exportálása WeKan JSON-ként, CSV-ként, Excelként, Kanboardként, vagy ide: NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, valamint egyetlen melléklet exportálása. Az exportálás menüpontjai el vannak rejtve, és a szerver elutasít minden exportálási kérést. Alapértelmezetten ki van kapcsolva.",
+  "anonymize-export-users": "Exportálandó felhasználók anonimizálása",
+  "anonymize-export-users-description": "Ha engedélyezve van, egy tábla exportálása minden exportált felhasználó felhasználónevét, teljes nevét és monogramját számláló helyőrzőkkel (user1, user2, ...) helyettesíti, elveti az avatárjukat, és átírja a @felhasználónév említéseket (valamint a kérte / hozzárendelte mezőket) a kártya- és megjegyzéstartalmon belül. Az exportált fájl nem hordoz valódi felhasználói identitást. A \"user\" szó az exportáló személy nyelvét követi. Alapértelmezetten ki van kapcsolva."
 }

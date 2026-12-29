@@ -3448,5 +3448,11 @@
   "billing-title": "Patiseti mo e ngaahi tohi totongi",
   "email-domain-allowed-to-invite": "Tomeni ʻīmeili ʻoku ngofua ke fakaafeʻi ha kakai, ʻi he taimi kuo tāmateʻi ai ʻa e lēsista fakafoʻituitui",
   "self-registration": "Lesisita Fakafoʻituitui",
-  "login-allow": "Hū ki loto: Ngofua"
+  "login-allow": "Hū ki loto: Ngofua",
+  "disable-all-import": "Tāmateʻi ʻa e ʻomi ki loto kotoa",
+  "disable-all-import-description": "ʻI he taimi kuo fakaava ai, ʻoku tāmateʻi ʻa e ngaahi meʻa ʻomi ki loto kotoa: ʻomi ki loto ha papa mei he WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea mo Forgejo, pea mo hono fai ha tatau ʻo ha papa. ʻOku fakafufū ʻa e ngaahi fili ʻi he lisi ʻomi ki loto pea ʻoku fakafisingaʻi ʻe he sēvea ha kole ʻomi ki loto pē. ʻOku tāmateʻi ʻi he tuʻumaʻu.",
+  "disable-all-export": "Tāmateʻi ʻa e ʻave kotoa",
+  "disable-all-export-description": "ʻI he taimi kuo fakaava ai, ʻoku tāmateʻi ʻa e ngaahi meʻa ʻave kotoa: ʻave ha papa ko e WeKan JSON, CSV, Excel, Kanboard, pe ki he NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, pea mo e ʻave ʻo ha meʻa fakahoko ʻe taha. ʻOku fakafufū ʻa e ngaahi fili ʻi he lisi ʻave pea ʻoku fakafisingaʻi ʻe he sēvea ha kole ʻave pē. ʻOku tāmateʻi ʻi he tuʻumaʻu.",
+  "anonymize-export-users": "Fakataʻehingoa ʻa e kau ngāue ʻoku ʻave",
+  "anonymize-export-users-description": "ʻI he taimi kuo fakaava ai, ʻoku fetongi ʻe hono ʻave ha papa ʻa e hingoa ngāue, hingoa kakato mo e ngaahi mataʻitohi ʻuluaki ʻo e tokotaha ngāue taki taha kuo ʻave ʻaki ha ngaahi fetongiʻanga lau (user1, user2, ...), toʻo ʻenau ʻata fakafofonga, pea toe tohi ʻa e ngaahi lave @username (mo e ngaahi feituʻu requested-by / assigned-by) ʻi loto ʻi he ngaahi kaati mo e fakamatala ʻi lalo. ʻOku ʻikai ha fakamatala moʻoni ʻo ha tokotaha ngāue ʻi he faile kuo ʻave. ʻOku muimui ʻa e foʻi lea \"user\" ki he lea ʻa e tokotaha ʻoku ne ʻave. ʻOku tāmateʻi ʻi he tuʻumaʻu."
 }

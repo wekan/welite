@@ -3448,5 +3448,11 @@
   "billing-title": "Qullqi wakicht'awi ukat factura",
   "email-domain-allowed-to-invite": "aruskipäwi domain iyaw sata ukaru invite people, when self-registration awa jiwtʼayata",
   "self-registration": "Pachpa qillqantaña",
-  "login-allow": "Mantaña: Iyawsaña"
+  "login-allow": "Mantaña: Iyawsaña",
+  "disable-all-import": "jiwtʼayaña taqi anqäxat apaniña",
+  "disable-all-import-description": "When naktayata, taqi anqäxat apaniña features apxi turned off: importing a pirqa ukata WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ukat Forgejo, as well as cloning a pirqa. The anqäxat apaniña menu options apxi hidden ukat the server rejects kawkiri anqäxat apaniña request. nayrïri awa off.",
+  "disable-all-export": "jiwtʼayaña taqi anqäxar apayaña",
+  "disable-all-export-description": "When naktayata, taqi anqäxar apayaña features apxi turned off: exporting a pirqa as WeKan JSON, CSV, Excel, Kanboard, jan ukax ukaru NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ukat single-attachment anqäxar apayaña. The anqäxar apayaña menu options apxi hidden ukat the server rejects kawkiri anqäxar apayaña request. nayrïri awa off.",
+  "anonymize-export-users": "Anonymize anqäxar apayaña apnaqirinaka",
+  "anonymize-export-users-description": "When naktayata, exporting a pirqa replaces every apayata user's username, full suti ukat initials mpi counter placeholders (apnaqiri1, apnaqiri2, ...), drops their avatar, ukat rewrites @username mentions (ukat the requested-by / assigned-by fields) inside tarjeta ukat amuytʼawi content. The apayata qillqa-wayaqa carries janiwa real apnaqiri identity. The word \"apnaqiri\" follows the aru -na the person exporting. nayrïri awa off."
 }

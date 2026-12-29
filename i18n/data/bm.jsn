@@ -3448,5 +3448,11 @@
   "billing-title": "Wari labɛnni ni jatebɔ",
   "email-domain-allowed-to-invite": "Imɛli domɛni min yamaruyalen don ka mɔgɔw wele ni i yɛrɛ tɔgɔsɛbɛnni datugulen don",
   "self-registration": "I yɛrɛ tɔgɔsɛbɛnni",
-  "login-allow": "Donni: A yamaruya"
+  "login-allow": "Donni: A yamaruya",
+  "disable-all-import": "Ladonni bɛɛ datugu",
+  "disable-all-import-description": "Ni a dalen don, ladonni kɛcogow bɛɛ datugulen don: tabali ladonni ka bɔ WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ani Forgejo la, ani tabali bɔli kopi. Ladonni mɛni suganditaw dogolen don, sɛrvɛri bɛ ladonni ɲininkali o ɲininkali ban. Ka a to a la a datugulen don.",
+  "disable-all-export": "Labɔli bɛɛ datugu",
+  "disable-all-export-description": "Ni a dalen don, labɔli kɛcogow bɛɛ datugulen don: tabali labɔli i n'a fɔ WeKan JSON, CSV, Excel, Kanboard, walima ka taa NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo la, ani ɲɔgɔnnan kelen labɔli. Labɔli mɛni suganditaw dogolen don, sɛrvɛri bɛ labɔli ɲininkali o ɲininkali ban. Ka a to a la a datugulen don.",
+  "anonymize-export-users": "Baarakɛla labɔlenw tɔgɔ dogo",
+  "anonymize-export-users-description": "Ni a dalen don, tabali labɔli bɛ baarakɛla labɔlen kelen kelen bɛɛ ka baarakɛla tɔgɔ, tɔgɔ dafalen ni tɔgɔ daminɛw yɛlɛma jateminɛ yɔrɔw la (user1, user2, ...), ka u avatar bɔ, ani ka @username tɔgɔfɔliw (ani requested-by / assigned-by forobaw) sɛbɛn kokura karata ni kuma kɔnɔkow kɔnɔ. Dosiye labɔlen kɔnɔ baarakɛla lakika tɔgɔ si tɛ. Kuma \"user\" bɛ mɔgɔ labɔbaga ka kan taama. Ka a to a la a datugulen don."
 }

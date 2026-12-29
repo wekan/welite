@@ -3448,5 +3448,11 @@
   "billing-title": "Bajeti na ankara",
   "email-domain-allowed-to-invite": "Kikoa cha barua pepe kinachoruhusiwa kualika watu, wakati kujisajili kumezimwa",
   "self-registration": "Kujisajili",
-  "login-allow": "Kuingia: ruhusu"
+  "login-allow": "Kuingia: ruhusu",
+  "disable-all-import": "Zima uingizaji wote",
+  "disable-all-import-description": "Ikiwashwa, vipengele vyote vya uingizaji vinazimwa: kuingiza bodi kutoka WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea na Forgejo, pamoja na kunakili bodi. Chaguo za menyu ya uingizaji hufichwa na seva hukataa ombi lolote la uingizaji. Chaguomsingi ni kuzimwa.",
+  "disable-all-export": "Zima uhamishaji wote",
+  "disable-all-export-description": "Ikiwashwa, vipengele vyote vya uhamishaji vinazimwa: kuhamisha bodi kama WeKan JSON, CSV, Excel, Kanboard, au kwenda NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, na uhamishaji wa kiambatisho kimoja. Chaguo za menyu ya uhamishaji hufichwa na seva hukataa ombi lolote la uhamishaji. Chaguomsingi ni kuzimwa.",
+  "anonymize-export-users": "Fanya watumiaji wa uhamishaji wasijulikane",
+  "anonymize-export-users-description": "Ikiwashwa, kuhamisha bodi hubadilisha jina la mtumiaji, jina kamili na herufi za mwanzo za kila mtumiaji aliyehamishwa kwa vishika nafasi vya kihesabu (user1, user2, ...), huondoa avatar yao, na huandika upya @username mentions (na sehemu za requested-by / assigned-by) ndani ya maudhui ya kadi na maoni. Faili iliyohamishwa haina utambulisho halisi wa mtumiaji. Neno \"user\" hufuata lugha ya mtu anayehamisha. Chaguomsingi ni kuzimwa."
 }

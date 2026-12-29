@@ -3448,5 +3448,11 @@
   "billing-title": "Paketi ma le pili",
   "email-domain-allowed-to-invite": "Domeini imeli ua faatagaina e valaaulia tagata pe a tape le lesitala e le tagata lava ia",
   "self-registration": "Lesitalaina e le Tagata Lava Ia",
-  "login-allow": "Ulufale: Faataga"
+  "login-allow": "Ulufale: Faataga",
+  "disable-all-import": "Tape le aumaia uma",
+  "disable-all-import-description": "Pe a mafai, e tape tomai uma e aumai ai: aumaia o se laupapa mai WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ma Forgejo, faapea le kopiina o se laupapa. E nana filifiliga o le lisi aumai ma e teena e le sapalai soo se talosaga e aumai. E tape i le tulaga faaletonu.",
+  "disable-all-export": "Tape le auina atu uma",
+  "disable-all-export-description": "Pe a mafai, e tape tomai uma e auina atu ai: auina atu o se laupapa o WeKan JSON, CSV, Excel, Kanboard, po o le auina i NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ma le auina atu o se faapipii e tasi. E nana filifiliga o le lisi auina atu ma e teena e le sapalai soo se talosaga e auina atu. E tape i le tulaga faaletonu.",
+  "anonymize-export-users": "Aveese faailoaga o tagata faaaoga e auina atu",
+  "anonymize-export-users-description": "Pe a mafai, o le auina atu o se laupapa e sui ai igoa o tagata faaaoga, igoa atoa ma mataitusi amata o tagata uma ua auina atu i mea suitulaga faitau (user1, user2, ...), aveese a latou ata, ma toe tusia ta'ua @username (ma fanua requested-by / assigned-by) i totonu o anotusi o pepa ma faamatalaga. E leai se faailoaga moni o se tagata faaaoga i le faila ua auina atu. O le upu \"tagata faaaoga\" e mulimuli i le gagana a le tagata o loo auina atu. E tape i le tulaga faaletonu."
 }

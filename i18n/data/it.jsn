@@ -3448,5 +3448,11 @@
   "billing-title": "Budget e fatturazione",
   "email-domain-allowed-to-invite": "Dominio email autorizzato a invitare persone, quando l'autoregistrazione è disattivata",
   "self-registration": "Autoregistrazione",
-  "login-allow": "Accesso: consenti"
+  "login-allow": "Accesso: consenti",
+  "disable-all-import": "Disabilita tutte le importazioni",
+  "disable-all-import-description": "Se abilitato, tutte le funzionalità di importazione sono disattivate: importazione di una bacheca da WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, così come la clonazione di una bacheca. Le opzioni del menu di importazione sono nascoste e il server rifiuta qualsiasi richiesta di importazione. Il valore predefinito è disattivato.",
+  "disable-all-export": "Disabilita tutte le esportazioni",
+  "disable-all-export-description": "Se abilitato, tutte le funzionalità di esportazione sono disattivate: esportazione di una bacheca come WeKan JSON, CSV, Excel, Kanboard, o verso NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e l'esportazione di singoli allegati. Le opzioni del menu di esportazione sono nascoste e il server rifiuta qualsiasi richiesta di esportazione. Il valore predefinito è disattivato.",
+  "anonymize-export-users": "Anonimizza gli utenti in esportazione",
+  "anonymize-export-users-description": "Se abilitato, l'esportazione di una bacheca sostituisce nome utente, nome completo e iniziali di ogni utente esportato con segnaposto progressivi (user1, user2, ...), rimuove il loro avatar e riscrive le menzioni @username (e i campi richiesto-da / assegnato-da) all'interno del contenuto delle schede e dei commenti. Il file esportato non contiene alcuna identità utente reale. La parola \"user\" segue la lingua della persona che esporta. Il valore predefinito è disattivato."
 }

@@ -2,6 +2,8 @@ unit wlshared;
 {$mode objfpc}{$H+}
 interface
 uses SysUtils,DateUtils,Math,wllife,fpjson,wldb,wlautsrc,wlresume,wlcrypt,wlsjson,wlpolicy,wlpair;
+function SettingsAdminGuard(const Actor:string):string;
+function LocalBooleanSetting(Db:TWLDb;const Key:string):Boolean;
 function LoginDisabledFlag(Db:TWLDb;const Key:string):Boolean;
 function RegistrationDisabled(Db:TWLDb):Boolean;
 function AccountPolicyCondition(Db:TWLDb):string;
@@ -69,7 +71,7 @@ function RegistrationDisabled(Db:TWLDb):Boolean;
 begin Result:=LoginDisabledFlag(Db,'disableRegistration');end;
 
 function LoginDisabledFlag(Db:TWLDb;const Key:string):Boolean;
-var Doc:TJSONObject; Snapshot:string; Rows:TWLRows;
+var Doc:TJSONObject; Snapshot:string;
 begin
   if SharedStore(Db) then
   begin
@@ -77,6 +79,18 @@ begin
     try Result:=Doc.Get(Key,False); finally Doc.Free; end;
     Exit;
   end;
+  Result:=LocalBooleanSetting(Db,Key);
+end;
+
+function SettingsAdminGuard(const Actor:string):string;
+begin
+  Result:='SELECT CASE WHEN (SELECT count(*) FROM users WHERE id='+QuotedStr(Actor)+
+    ' AND loginDisabled=0 AND isAdmin=1)=1 THEN 1 ELSE json(''Admin grant changed'') END; ';
+end;
+
+function LocalBooleanSetting(Db:TWLDb;const Key:string):Boolean;
+var Rows:TWLRows;
+begin
   Rows:=Db.Query('SELECT count(*) FROM sqlite_master WHERE name=''_wl_account_settings''');
   if Length(Rows)<>1 then Exit(True);
   if Rows[0][0]='0' then Exit(False);
@@ -120,6 +134,8 @@ end;
 function SharedSettingOn(Db:TWLDb;const Key:string):Boolean;
 var Doc:TJSONObject;Snapshot:string;Value:TJSONData;
 begin
+  if ((Key='disableAllExport') or (Key='anonymizeExportUsers') or (Key='disableAllImport')) and
+     not SharedStore(Db) then Exit(LocalBooleanSetting(Db,Key));
   Result:=False;Doc:=nil;
   try
     try

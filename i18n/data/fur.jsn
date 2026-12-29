@@ -3448,5 +3448,11 @@
   "billing-title": "Budget e fatturazion",
   "email-domain-allowed-to-invite": "Dominio email autorizzato a invitare persone, quando l'autorisgistrazione è disattivata",
   "self-registration": "Autorisgistrazione",
-  "login-allow": "Jentrade: Permet"
+  "login-allow": "Jentrade: Permet",
+  "disable-all-import": "Disabilite dutis le impuartezioni",
+  "disable-all-import-description": "Se abiliteto, dutis le funzionalità di impuartezione a son disattivate: impuartezione di una taule da WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, così come la clonazione di una taule. Le opzioni dal menu di impuartezione a son nascoste e il server rifiuta qualsiasi richiesta di impuartezione. Il valoris predefinît è disattivato.",
+  "disable-all-export": "Disabilite dutis le espuartezioni",
+  "disable-all-export-description": "Se abiliteto, dutis le funzionalità di espuartezione a son disattivate: espuartezione di una taule come WeKan JSON, CSV, Excel, Kanboard, o verso NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e l'espuartezione di singoli zontis. Le opzioni dal menu di espuartezione a son nascoste e il server rifiuta qualsiasi richiesta di espuartezione. Il valoris predefinît è disattivato.",
+  "anonymize-export-users": "Anonimizza gli utents in espuartezione",
+  "anonymize-export-users-description": "Se abiliteto, l'espuartezione di una taule sostituisce nome utent, nome completo e iniziali di ogni utent espuarteto cun segnaposto progressivi (user1, user2, ...), rimuove il loro avatar e riscrive le menzioni @username (e i campi necessari-da / assegnato-da) all'interno dal contenuto des cjartis e dai commenti. Il file espuarteto no contiene alcuna identità utent reale. La parola \"user\" segue la lenghe de persona che espuarte. Il valoris predefinît è disattivato."
 }

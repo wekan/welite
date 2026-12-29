@@ -3448,5 +3448,11 @@
   "billing-title": "Baset na bil",
   "email-domain-allowed-to-invite": "Domen bilong imel i gat rait bilong singautim manmeri i kam, taim ol i no ken raitim nem bilong ol yet",
   "self-registration": "Raitim nem bilong yu yet",
-  "login-allow": "Go insait: Orait long en"
+  "login-allow": "Go insait: Orait long en",
+  "disable-all-import": "Pasim olgeta kisim i kam",
+  "disable-all-import-description": "Sapos dispela i wok, olgeta rot bilong kisim i kam insait i pas: kisim bot long WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea na Forgejo, na mekim kopi bilong bot tu. Ol rot bilong kisim i kam insait long menyu i hait na server i no orait long wanpela rikwes bilong kisim i kam insait. Dispela seting i no wok long stat.",
+  "disable-all-export": "Pasim olgeta salim i go",
+  "disable-all-export-description": "Sapos dispela i wok, olgeta rot bilong salim i go aut i pas: salim bot olsem WeKan JSON, CSV, Excel, Kanboard, o i go long NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, na salim wanpela fail i pas i go aut tu. Ol rot bilong salim i go aut long menyu i hait na server i no orait long wanpela rikwes bilong salim i go aut. Dispela seting i no wok long stat.",
+  "anonymize-export-users": "Haitim tru nem na mak bilong ol yusa i go aut",
+  "anonymize-export-users-description": "Sapos dispela i wok, taim yu salim bot i go aut, em i senisim nem bilong yusa, fulnem na ol fes leta bilong nem bilong olgeta yusa i go aut wantaim ol nem i gat namba (user1, user2, ...). Em i rausim piksa bilong ol na raitim gen ol @username (na ol bokis requested-by / assigned-by) insait long ol kat na ol tok. Fail i go aut i no gat tru nem o mak bilong wanpela yusa. Tok \"user\" i bihainim tokples bilong man i salim bot i go aut. Dispela seting i no wok long stat."
 }

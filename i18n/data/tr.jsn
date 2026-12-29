@@ -3448,5 +3448,11 @@
   "billing-title": "Bütçe ve faturalandırma",
   "email-domain-allowed-to-invite": "Kendi kendine kayıt kapalıyken kişi davet edebilecek e-posta alan adı",
   "self-registration": "Kendi kendine kayıt",
-  "login-allow": "Giriş: izin ver"
+  "login-allow": "Giriş: izin ver",
+  "disable-all-import": "Tüm içe aktarmayı devre dışı bırak",
+  "disable-all-import-description": "Etkinleştirildiğinde, tüm içe aktarma özellikleri kapatılır: WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ve Forgejo'dan pano içe aktarma ve ayrıca bir panoyu klonlama. İçe aktarma menüsü seçenekleri gizlenir ve sunucu herhangi bir içe aktarma isteğini reddeder. Varsayılan kapalıdır.",
+  "disable-all-export": "Tüm dışa aktarmayı devre dışı bırak",
+  "disable-all-export-description": "Etkinleştirildiğinde, tüm dışa aktarma özellikleri kapatılır: bir panoyu WeKan JSON, CSV, Excel, Kanboard olarak veya NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo'ya dışa aktarma ve tek eklenti dışa aktarma. Dışa aktarma menüsü seçenekleri gizlenir ve sunucu herhangi bir dışa aktarma isteğini reddeder. Varsayılan kapalıdır.",
+  "anonymize-export-users": "Dışa aktarılan kullanıcıları anonimleştir",
+  "anonymize-export-users-description": "Etkinleştirildiğinde, bir panoyu dışa aktarmak, her dışa aktarılan kullanıcının kullanıcı adını, tam adını ve baş harflerini sayaç yer tutucularıyla (user1, user2, ...) değiştirir, avatarını kaldırır ve kart ve yorum içeriğindeki @kullanıcıadı bahislerini (ve requested-by / assigned-by alanlarını) yeniden yazar. Dışa aktarılan dosya gerçek kullanıcı kimliği taşımaz. \"user\" kelimesi dışa aktaran kişinin dilini takip eder. Varsayılan kapalıdır."
 }

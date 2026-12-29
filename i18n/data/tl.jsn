@@ -3448,5 +3448,11 @@
   "billing-title": "Badyet at paniningil",
   "email-domain-allowed-to-invite": "E-liham sakop pinapayagan sa imbitahan people, kapag self-pagpaparehistro ay hindi pinagana",
   "self-registration": "Self-Pagpaparehistro",
-  "login-allow": "Mag-login: Payagan"
+  "login-allow": "Mag-login: Payagan",
+  "disable-all-import": "Huwag paganahin lahat i-import",
+  "disable-all-import-description": "Kapag pinagana, lahat i-import mga tampok ay turned naka-off: importing a pisara mula sa WeKan JSON, Trello, CSV/Excel, Jira, Kanpisara, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea at Forgejo, bilang well bilang cloning a pisara. The i-import talaan mga opsyon ay hidden at the tagapaghain rejects any i-import kahilingan. Paunang-takda ay naka-off.",
+  "disable-all-export": "Huwag paganahin lahat i-export",
+  "disable-all-export-description": "Kapag pinagana, lahat i-export mga tampok ay turned naka-off: exporting a pisara bilang WeKan JSON, CSV, Excel, Kanpisara, o sa NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, at single-kalakip i-export. The i-export talaan mga opsyon ay hidden at the tagapaghain rejects any i-export kahilingan. Paunang-takda ay naka-off.",
+  "anonymize-export-users": "Anonymize i-export mga gumagamit",
+  "anonymize-export-users-description": "Kapag pinagana, exporting a pisara replaces bawat exported user's pangalan ng gumagamit, full pangalan at mga inisyal kasama ang counter placeholders (gumagamit1, gumagamit2, ...), drops their avatar, at rewrites @pangalan ng gumagamit mentions (at the requested-ni / itinalaga-ni fields) inside kard at komento nilalaman. The exported talaksan carries hindi real gumagamit identity. The word \"gumagamit\" follows the wika of the tao exporting. Paunang-takda ay naka-off."
 }

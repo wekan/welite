@@ -3448,5 +3448,11 @@
   "billing-title": "बजेट आनी बिलिंग",
   "email-domain-allowed-to-invite": "स्वनोंदणी बंद आसतना लोकांक आमंत्रण दिवंक परवानगी आशिल्लें ईमेल डोमेन",
   "self-registration": "स्वनोंदणी",
-  "login-allow": "प्रवेश: परवानगी"
+  "login-allow": "प्रवेश: परवानगी",
+  "disable-all-import": "सगळी आयात बंद करात",
+  "disable-all-import-description": "सक्षम आसतना सगळ्यो आयात सुविधा बंद जातात: WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea आनी Forgejo तल्यान फळो आयात करप, तशेंच फळो नकल करप. आयात मेनू पर्याय लिपतात आनी सर्व्हर खंयचीय आयात विनंती नाकारता. मुळाव्यान बंद.",
+  "disable-all-export": "सगळी निर्यात बंद करात",
+  "disable-all-export-description": "सक्षम आसतना सगळ्यो निर्यात सुविधा बंद जातात: फळो WeKan JSON, CSV, Excel, Kanboard वा NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo क निर्यात करप, आनी एकोडी जोडणी निर्यात. निर्यात मेनू पर्याय लिपतात आनी सर्व्हर खंयचीय निर्यात विनंती नाकारता. मुळाव्यान बंद.",
+  "anonymize-export-users": "निर्यात वापरपी अनामिक करात",
+  "anonymize-export-users-description": "सक्षम आसतना फळो निर्यात दरेक निर्यात वापरप्याचें नांव, पुराय नांव आनी आद्याक्षरां मोजपी जागाधारकांनीं (user1, user2, ...) बदलता, अवतार वगळटा, आनी कार्ड आनी टिप्पणी मजकुरांतले @username उल्लेख (आनी requested-by / assigned-by क्षेत्रां) परत बरयता. निर्यात फायलींत खरी वापरपी वळख उरना. \"user\" शब्द निर्यात करपी व्यक्तीच्या भाशेंत आसता. मुळाव्यान बंद."
 }

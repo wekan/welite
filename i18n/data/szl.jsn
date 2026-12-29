@@ -3448,5 +3448,11 @@
   "billing-title": "Budżet i fakturowanie",
   "email-domain-allowed-to-invite": "Domena mejl uprawniona do zapraszania osób, gdy samodzielna rejestracja je wyłączona",
   "self-registration": "Samodzielna rejestracja",
-  "login-allow": "Logowanie: zezwól"
+  "login-allow": "Logowanie: zezwól",
+  "disable-all-import": "Wyłōncz cały import",
+  "disable-all-import-description": "Gdy włączone, wszyskie funkcje importu sōm wyłączone: importowanie tabule z WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea i Forgejo, a także klonowanie tabule. Opcje menu importu sōm ukryte, a serwer odrzuca każde żądanie importu. Domyślnie wyłączone.",
+  "disable-all-export": "Wyłōncz cały eksport",
+  "disable-all-export-description": "Gdy włączone, wszyskie funkcje eksportu sōm wyłączone: eksportowanie tabule jako WeKan JSON, CSV, Excel, Kanboard abo do NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo i tyż eksport pojedynczego przidŏwka. Opcje menu eksportu sōm ukryte, a serwer odrzuca każde żądanie eksportu. Domyślnie wyłączone.",
+  "anonymize-export-users": "Anonimizuj eksportowanych używŏczōw",
+  "anonymize-export-users-description": "Gdy włączone, eksport tabule zastępuje miano używŏcza, imię i nazwisko i tyż inicjały każdego eksportowanego używŏcza zastępczymi licznikami (user1, user2, ...), usuwa jego awatar i przepisuje wzmianki @username (i tyż pola requested-by / assigned-by) wewnątrz zawartości kart i kōmyntŏrzy. Wyeksportowany plik niy zawiera żadnej prawdziwej tożsamości używŏcza. Słowo \"user\" podąża za językiem osoby eksportującej. Domyślnie wyłączone."
 }

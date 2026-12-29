@@ -3448,5 +3448,11 @@
   "billing-title": "Anggaran lan tagihan",
   "email-domain-allowed-to-invite": "Domain email sing diidini ngundang wong nalika pendaftaran mandiri dipateni",
   "self-registration": "Pendaftaran Mandiri",
-  "login-allow": "Mlebu: Idini"
+  "login-allow": "Mlebu: Idini",
+  "disable-all-import": "Pateni kabeh impor",
+  "disable-all-import-description": "Yen diaktifake, kabeh fitur impor dipateni: ngimpor papan saka WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea lan Forgejo, uga kloning papan. Pilihan menu impor didhelikake lan server nolak panyuwunan impor apa wae. Gawané mati.",
+  "disable-all-export": "Pateni kabeh ekspor",
+  "disable-all-export-description": "Yen diaktifake, kabeh fitur ekspor dipateni: ngekspor papan minangka WeKan JSON, CSV, Excel, Kanboard, utawa menyang NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, lan ekspor lampiran siji. Pilihan menu ekspor didhelikake lan server nolak panyuwunan ekspor apa wae. Gawané mati.",
+  "anonymize-export-users": "Anonimake pangguna ekspor",
+  "anonymize-export-users-description": "Yen diaktifake, ngekspor papan ngganti jeneng pangguna, jeneng lengkap lan inisial saben pangguna sing diekspor nganggo placeholder cacah (user1, user2, ...), mbuwang avataré, lan nulis maneh sebutan @username (lan kolom dijaluk-dening / ditugasake-dening) ing isi kertu lan komentar. Berkas sing diekspor ora ngemot identitas pangguna nyata. Tembung \"pangguna\" manut basa wong sing ngekspor. Gawané mati."
 }

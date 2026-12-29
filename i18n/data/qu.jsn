@@ -3448,5 +3448,11 @@
   "billing-title": "Qullqi yupay chaninchaywan",
   "email-domain-allowed-to-invite": "Runakunata invitanapaq saqisqa email suyu, kikin qillqakuy wañusqa kaptin",
   "self-registration": "Kikinmanta qillqakuy",
-  "login-allow": "Yaykuy: Saqiy"
+  "login-allow": "Yaykuy: Saqiy",
+  "disable-all-import": "Llapa yaykuchiyta wañuchiy",
+  "disable-all-import-description": "Kawsachisqa kaptin, llapa yaykuchiykunam wañuchisqa: pirqata WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea, Forgejo nisqakunamanta yaykuchiy, pirqata kikinchaypas. Yaykuchiy menu akllanakunam pakasqa, servidortaq ima yaykuchiy mañakuytapas mana chaskinchu. Ñawpaq kamachisqaqa wañusqam.",
+  "disable-all-export": "Llapa hurquyta wañuchiy",
+  "disable-all-export-description": "Kawsachisqa kaptin, llapa hurquykunam wañuchisqa: pirqata WeKan JSON, CSV, Excel, Kanboard hina hurquy, utaq NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-man hurquy, huk watasqalla hurquypas. Hurquy menu akllanakunam pakasqa, servidortaq ima hurquy mañakuytapas mana chaskinchu. Ñawpaq kamachisqaqa wañusqam.",
+  "anonymize-export-users": "Hurqusqa llamk'achiqkunata mana riqsiy atinata ruray",
+  "anonymize-export-users-description": "Kawsachisqa kaptin, pirqata hurquspa sapa hurqusqa llamk'achiqpa sutinta, hunt'a sutinta, qallariy sananchankunatapas yupay rantikunawan (user1, user2, ...) tikran, avatarninta qichun, @sutin rimachiykunatapas (requested-by / assigned-by pampakunatapas) karta rimay ukhunkunapi musuqmanta qillqan. Hurqusqa willañiqiqa manam ima chiqap llamk'achiq riqsichiytapas apanchu. \"user\" simiqa hurquq runapa siminta qatin. Ñawpaq kamachisqaqa wañusqam."
 }

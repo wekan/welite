@@ -3448,5 +3448,11 @@
   "billing-title": "예산 및 청구",
   "email-domain-allowed-to-invite": "자가 가입이 꺼져 있을 때 초대할 수 있는 이메일 도메인",
   "self-registration": "자가 가입",
-  "login-allow": "로그인: 허용"
+  "login-allow": "로그인: 허용",
+  "disable-all-import": "모든 가져오기 비활성화",
+  "disable-all-import-description": "활성화하면 모든 가져오기 기능이 꺼집니다: WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea, Forgejo에서 보드 가져오기 및 보드 복제. 가져오기 메뉴 옵션이 숨겨지고 서버가 모든 가져오기 요청을 거부합니다. 기본값은 꺼짐입니다.",
+  "disable-all-export": "모든 내보내기 비활성화",
+  "disable-all-export-description": "활성화하면 모든 내보내기 기능이 꺼집니다: 보드를 WeKan JSON, CSV, Excel, Kanboard로 내보내기 또는 NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo로 내보내기 및 단일 첨부 파일 내보내기. 내보내기 메뉴 옵션이 숨겨지고 서버가 모든 내보내기 요청을 거부합니다. 기본값은 꺼짐입니다.",
+  "anonymize-export-users": "내보내기 사용자 익명화",
+  "anonymize-export-users-description": "활성화하면 보드를 내보낼 때 내보낸 모든 사용자의 사용자명, 전체 이름, 이니셜을 카운터 자리 표시자(user1, user2, ...)로 대체하고, 아바타를 제거하며, 카드 및 댓글 내용의 @username 언급(및 요청자 / 지정자 필드)을 다시 작성합니다. 내보낸 파일에는 실제 사용자 신원이 포함되지 않습니다. \"user\"라는 단어는 내보내는 사람의 언어를 따릅니다. 기본값은 꺼짐입니다."
 }

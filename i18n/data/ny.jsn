@@ -3448,5 +3448,11 @@
   "billing-title": "Bajeti ndi kulipiritsa",
   "email-domain-allowed-to-invite": "Domeni ya imelo yololedwa kuitanira anthu pamene kudzilembetsa kwayimitsidwa",
   "self-registration": "Kudzilembetsa",
-  "login-allow": "Kulowa: Lolani"
+  "login-allow": "Kulowa: Lolani",
+  "disable-all-import": "Zimitsani kulowetsa konse",
+  "disable-all-import-description": "Izi zikayatsidwa, njira zonse zolowetsera zimazimitsidwa: kulowetsa bolodi kuchokera ku WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ndi Forgejo, komanso kubwereza bolodi. Zosankha zolowetsera mu menyu zimabisidwa ndipo seva imakana pempho lililonse lolowetsa. Mwachizolowezi zimakhala zozimitsidwa.",
+  "disable-all-export": "Zimitsani kutumiza konse",
+  "disable-all-export-description": "Izi zikayatsidwa, njira zonse zotumizira zimazimitsidwa: kutumiza bolodi ngati WeKan JSON, CSV, Excel, Kanboard, kapena ku NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ndi kutumiza cholumikizidwa chimodzi. Zosankha zotumizira mu menyu zimabisidwa ndipo seva imakana pempho lililonse lotumiza. Mwachizolowezi zimakhala zozimitsidwa.",
+  "anonymize-export-users": "Bisani zizindikiritso za ogwiritsa ntchito otumizidwa",
+  "anonymize-export-users-description": "Izi zikayatsidwa, kutumiza bolodi kumalowetsa dzina la wogwiritsa ntchito, dzina lonse ndi zilembo zoyambira za aliyense ndi zosungira malo zowerengedwa (wogwiritsa1, wogwiritsa2, ...), kumachotsa chithunzi chake cha mbiri, ndi kulembanso matchulidwe a @username (ndi malo a requested-by / assigned-by) mkati mwa zomwe zili mu khadi ndi ndemanga. Fayilo yotumizidwa ilibe chizindikiritso chenicheni cha wogwiritsa ntchito. Mawu akuti \"wogwiritsa\" amatsatira chinenero cha munthu amene akutumiza. Mwachizolowezi zimakhala zozimitsidwa."
 }

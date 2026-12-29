@@ -3448,5 +3448,11 @@
   "billing-title": "Eelarve ja arveldus",
   "email-domain-allowed-to-invite": "E-posti domeen, mis tohib inimesi kutsuda, kui iseregistreerumine on välja lülitatud",
   "self-registration": "Iseregistreerumine",
-  "login-allow": "Sisselogimine: luba"
+  "login-allow": "Sisselogimine: luba",
+  "disable-all-import": "Keela kogu import",
+  "disable-all-import-description": "Kui lubatud, lülitatakse kõik impordifunktsioonid välja: tahvli importimine WeKan JSON-ist, Trellost, CSV/Excelist, Jirast, Kanboardist, NextCloud Deckist, OpenProjectist, GitHubist, GitLabist, Giteast ja Forgejost, samuti tahvli kloonimine. Impordimenüü valikud on peidetud ja server lükkab tagasi mis tahes impordipäringu. Vaikimisi väljas.",
+  "disable-all-export": "Keela kogu eksport",
+  "disable-all-export-description": "Kui lubatud, lülitatakse kõik ekspordifunktsioonid välja: tahvli eksportimine WeKan JSON-ina, CSV-na, Excelina, Kanboardina või teenustesse NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo ning üksiku manuse eksport. Ekspordimenüü valikud on peidetud ja server lükkab tagasi mis tahes ekspordipäringu. Vaikimisi väljas.",
+  "anonymize-export-users": "Anonümiseeri eksporditavad kasutajad",
+  "anonymize-export-users-description": "Kui lubatud, asendab tahvli eksportimine iga eksporditud kasutaja kasutajanime, täisnime ja initsiaalid loenduri kohatäidetega (user1, user2, ...), eemaldab nende avatari ning kirjutab ümber @username mainimised (ja väljad requested-by / assigned-by) kaardi- ja kommentaarisisu sees. Eksporditud fail ei sisalda ühtki tegelikku kasutajaidentiteeti. Sõna „kasutaja“ järgib eksportija keelt. Vaikimisi väljas."
 }

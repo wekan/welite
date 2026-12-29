@@ -3448,5 +3448,11 @@
   "billing-title": "Budjet ha reknansow",
   "email-domain-allowed-to-invite": "Domayn ebost grontys dhe elwel tus, pan yw omrolya an honan marow",
   "self-registration": "Omrolya an honan",
-  "login-allow": "Omgelmi: Alowa"
+  "login-allow": "Omgelmi: Alowa",
+  "disable-all-import": "Marownhe pub ynperthi",
+  "disable-all-import-description": "Pan vo byw, pub nas ynperthi yw marow: ynperthi estyllen dhyworth WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ha Forgejo, keffrys ha klona estyllen. Dewisyow an rol ynperthi yw kudhys ha'n servyer a nac pub govyn ynperthi. Marow yw dre dhefowt.",
+  "disable-all-export": "Marownhe pub esperthi",
+  "disable-all-export-description": "Pan vo byw, pub nas esperthi yw marow: esperthi estyllen avel WeKan JSON, CSV, Excel, Kanboard, po dhe NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, hag esperthi unn stagell. Dewisyow an rol esperthi yw kudhys ha'n servyer a nac pub govyn esperthi. Marow yw dre dhefowt.",
+  "anonymize-export-users": "Diethenwhe devnydhyoryon esperthys",
+  "anonymize-export-users-description": "Pan vo byw, esperthi estyllen a aslea hanow devnydhyer, hanow leun ha lythrennennow kynsa pub devnydhyer esperthys gans tyllerghow konter (user1, user2, ...), a hedhya aga avatar, hag a dhaskrif @username kampoellyansow (ha'n meys govynnys-gans / rannya-gans) yn dalgh kartennow ha kampoellyansow. An restr esperthys ny dheg honanieth gwir devnydhyer vyth. An ger \"devnydhyer\" a sew yeth an den owth esperthi. Marow yw dre dhefowt."
 }

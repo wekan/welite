@@ -3448,5 +3448,11 @@
   "billing-title": "Embalirira n'okusasula",
   "email-domain-allowed-to-invite": "Imeyilo domain allowed eri yita abantu, nga self-registration kiri kiremesezza",
   "self-registration": "Okwewandiisa ggwe kennyini",
-  "login-allow": "Okuyingira: Allow"
+  "login-allow": "Okuyingira: Allow",
+  "disable-all-import": "Lemesa byonna leeta",
+  "disable-all-import-description": "Nga kisobozeseddwa, byonna leeta features biri turned off: importing lubaawo okuva WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ne Forgejo, nga well nga cloning lubaawo. leeta menyu options biri hidden ne seva rejects kyonna leeta request. Ekya bulijjo kiri off.",
+  "disable-all-export": "Lemesa byonna fulumya",
+  "disable-all-export-description": "Nga kisobozeseddwa, byonna fulumya features biri turned off: exporting lubaawo nga WeKan JSON, CSV, Excel, Kanboard, oba eri NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ne single-attachment fulumya. fulumya menyu options biri hidden ne seva rejects kyonna fulumya request. Ekya bulijjo kiri off.",
+  "anonymize-export-users": "Anonymize fulumya bakozesa",
+  "anonymize-export-users-description": "Nga kisobozeseddwa, exporting lubaawo replaces every exported user's erinnya-ly'omukozesa, kijjudde linnya ne initials na counter placeholders (mukozesa1, mukozesa2,...), drops byabwe avatar, ne rewrites @erinnya-ly'omukozesa mentions (ne requested-by / assigned-by nnimiro) inside kaadi ne ky'okwogera birimu. exported fayiro carries nedda real mukozesa identity. word \"mukozesa\" follows lulimi lya muntu exporting. Ekya bulijjo kiri off."
 }

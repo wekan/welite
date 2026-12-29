@@ -3448,5 +3448,11 @@
   "billing-title": "Budget und Abrechnung",
   "email-domain-allowed-to-invite": "E-Mail-Domäne, die Personen einladen darf, wenn die Selbstregistrierung deaktiviert ist",
   "self-registration": "Selbstregistrierung",
-  "login-allow": "Anmeldung: erlauben"
+  "login-allow": "Anmeldung: erlauben",
+  "disable-all-import": "Gesamten Import deaktivieren",
+  "disable-all-import-description": "Wenn aktiviert, werden alle Importfunktionen ausgeschaltet: Importieren eines Boards aus WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea und Forgejo sowie das Klonen eines Boards. Die Importmenüoptionen werden ausgeblendet und der Server lehnt jede Importanfrage ab. Standardmäßig ausgeschaltet.",
+  "disable-all-export": "Gesamten Export deaktivieren",
+  "disable-all-export-description": "Wenn aktiviert, werden alle Exportfunktionen ausgeschaltet: Exportieren eines Boards als WeKan JSON, CSV, Excel, Kanboard oder nach NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo sowie der Export einzelner Anhänge. Die Exportmenüoptionen werden ausgeblendet und der Server lehnt jede Exportanfrage ab. Standardmäßig ausgeschaltet.",
+  "anonymize-export-users": "Exportierte Benutzer anonymisieren",
+  "anonymize-export-users-description": "Wenn aktiviert, ersetzt der Export eines Boards den Benutzernamen, den vollständigen Namen und die Initialen jedes exportierten Benutzers durch Zählerplatzhalter (user1, user2, ...), entfernt dessen Profilbild und schreibt @username-Erwähnungen (sowie die Felder „angefordert von“ / „zugewiesen von“) im Karten- und Kommentarinhalt um. Die exportierte Datei enthält keine echte Benutzeridentität. Das Wort „user“ richtet sich nach der Sprache der exportierenden Person. Standardmäßig ausgeschaltet."
 }

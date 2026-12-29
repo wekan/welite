@@ -3448,5 +3448,11 @@
   "billing-title": "Sika nhyehyɛe ne ka krataa",
   "email-domain-allowed-to-invite": "Email domain a wɔama kwan sɛ ɛnto nsa mfrɛ nnipa bere a wɔadum obi ankasa ne din kyerɛw",
   "self-registration": "Wo ankasa wo din kyerɛw",
-  "login-allow": "Mu a wɔkɔ: ma ho kwan"
+  "login-allow": "Mu a wɔkɔ: ma ho kwan",
+  "disable-all-import": "Dum nsɛm a wɔde ba mu no nyinaa",
+  "disable-all-import-description": "Sɛ wɔasɔ a, wɔadum nsɛm a wɔde ba mu no nyinaa: bɔɔd a wɔde fi WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea ne Forgejo ba mu, ne bɔɔd a wɔyɛ bi foforo. Wɔde nea wubetumi apaw de aba mu no sie, na som afiri no po adesrɛ biara sɛ wɔmfa nsɛm mmra mu. Wɔadum fi mfiase.",
+  "disable-all-export": "Dum nsɛm a woyi kɔ abɔnten no nyinaa",
+  "disable-all-export-description": "Sɛ wɔasɔ a, wɔadum nsɛm a woyi kɔ abɔnten no nyinaa: bɔɔd a woyi sɛ WeKan JSON, CSV, Excel, Kanboard, anaa kɔ NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ne ade biako a wɔde abata ho a woyi kɔ abɔnten. Wɔde nea wubetumi apaw de ayi akɔ abɔnten no sie, na som afiri no po adesrɛ biara sɛ wonyi nsɛm nkɔ abɔnten. Wɔadum fi mfiase.",
+  "anonymize-export-users": "Yi nnipa a woyi wɔn nsɛm kɔ abɔnten no din ankasa fi hɔ",
+  "anonymize-export-users-description": "Sɛ wɔasɔ a, bɔɔd a woyi kɔ abɔnten no de din a wɔakan (user1, user2, ...) si obiara din, ne din nyinaa ne din mfiase nkyerɛwde ananmu, yi ne mfonini fi hɔ, na san kyerɛw @username a wɔabɔ din (ne requested-by / assigned-by afã) wɔ kaad ne adwenkyerɛ mu. Fael a woyi no nkura obiara din ankasa. Asɛmfua \"user\" no di nea oyi nsɛm no no kasa akyi. Wɔadum fi mfiase."
 }

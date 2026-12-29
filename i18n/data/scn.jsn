@@ -3448,5 +3448,11 @@
   "billing-title": "Bilanciu e fatturazzioni",
   "email-domain-allowed-to-invite": "Dominio emalu autorizzato a invitare persone, quannu l'autoregistrazzzioni è disattivata",
   "self-registration": "Autoregistrazzzioni",
-  "login-allow": "Trasuta: pirmetti"
+  "login-allow": "Trasuta: pirmetti",
+  "disable-all-import": "Disabbìlita tutti li mpurtazzioni",
+  "disable-all-import-description": "Se abbìlitato, tutte li funzionalità di importazzzioni sunnu disattivate: importazzzioni di na tàvula da WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, così comu la clonazzzioni di na tàvula. Li opzzioni del menu di importazzzioni sunnu nascoste e lu server rifiuta qualsiasi richiesta di importazzzioni. Lu valore pridifinitu è disattivato.",
+  "disable-all-export": "Disabbìlita tutti l'esportazzioni",
+  "disable-all-export-description": "Se abbìlitato, tutte li funzionalità di esportazzzioni sunnu disattivate: esportazzzioni di na tàvula comu WeKan JSON, CSV, Excel, Kanboard, o verso NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e l'esportazzzioni di singoli allegati. Li opzzioni del menu di esportazzzioni sunnu nascoste e lu server rifiuta qualsiasi richiesta di esportazzzioni. Lu valore pridifinitu è disattivato.",
+  "anonymize-export-users": "Anonimizza li utenti in esportazzzioni",
+  "anonymize-export-users-description": "Se abbìlitato, l'esportazzzioni di na tàvula sostituisce nomu utenti, nomu completo e iniziali di ogni utenti esportato cu segnaposto progressivi (user1, user2, ...), rimuove lu loro avatar e riscrive li menzzioni @username (e i campi richiesto-da / assegnato-da) all'interno del contenuto dî schede e dei commenti. Lu fili esportato nnu contiene alcna identità utenti reale. La parola \"user\" segue la lingua dâ persona che esporta. Lu valore pridifinitu è disattivato."
 }

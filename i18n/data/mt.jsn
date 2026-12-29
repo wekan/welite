@@ -3448,5 +3448,11 @@
   "billing-title": "Baġit u fatturazzjoni",
   "email-domain-allowed-to-invite": "Dominju tal-posta elettronika li jista’ jistieden nies, meta r-reġistrazzjoni personali tkun mitfija",
   "self-registration": "Reġistrazzjoni minn jeddek",
-  "login-allow": "Dħul: Ippermetti"
+  "login-allow": "Dħul: Ippermetti",
+  "disable-all-import": "Iddiżattiva l-importazzjoni kollha",
+  "disable-all-import-description": "Meta jkun attivat, il-funzjonijiet kollha tal-importazzjoni jintfew: l-importazzjoni ta’ bord minn WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea u Forgejo, kif ukoll il-klonazzjoni ta’ bord. L-għażliet tal-menu tal-importazzjoni jinħbew u s-servitur jiċħad kull talba ta’ importazzjoni. Il-predefinit huwa mitfi.",
+  "disable-all-export": "Iddiżattiva l-esportazzjoni kollha",
+  "disable-all-export-description": "Meta jkun attivat, il-funzjonijiet kollha tal-esportazzjoni jintfew: l-esportazzjoni ta’ bord bħala WeKan JSON, CSV, Excel, Kanboard, jew lejn NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, u l-esportazzjoni ta’ mehmuż wieħed. L-għażliet tal-menu tal-esportazzjoni jinħbew u s-servitur jiċħad kull talba ta’ esportazzjoni. Il-predefinit huwa mitfi.",
+  "anonymize-export-users": "Anonymize export utenti",
+  "anonymize-export-users-description": "Meta jkun attivat, l-esportazzjoni ta’ bord tissostitwixxi l-isem tal-utent, l-isem sħiħ u l-inizjali ta’ kull utent esportat b’segnaposti numerati (user1, user2, ...), tneħħi l-avatar tiegħu, u terġa’ tikteb is-semmijiet @username (u l-oqsma requested-by / assigned-by) fil-kontenut tal-karti u tal-kummenti. Il-fajl esportat ma jġorr ebda identità reali ta’ utent. Il-kelma \"user\" issegwi l-lingwa tal-persuna li qed tesporta. Il-predefinit huwa mitfi."
 }

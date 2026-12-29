@@ -4126,6 +4126,12 @@ begin
       Anonymize:=Rows[0][1]<>'0';
     end else if Length(Rows)>1 then
     begin SendError(Response,500,'Ambiguous export settings source');Exit;end;
+  end
+  else
+  begin
+    if LocalBooleanSetting(Db,'disableAllExport') then
+    begin SendError(Response,403,'Board export restricted by instance settings');Exit;end;
+    Anonymize:=LocalBooleanSetting(Db,'anonymizeExportUsers');
   end;
   Result:=True;
 end;
@@ -20149,7 +20155,13 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ReadImportPolicy;
   var Found:TWLRows;Physical,Registry:string;
   begin
-    if Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))<>1 then Exit;
+    if Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))<>1 then
+    begin
+      if Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_wl_account_settings'';'))=0 then
+        Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name=''_wl_account_settings'')'
+      else Permission:=Permission+' AND NOT EXISTS(SELECT 1 FROM _wl_account_settings WHERE id=''disableAllImport'' AND booleanValue=1)';
+      Exit;
+    end;
     Registry:=' FROM _ferretdb_collections WHERE name=''settings''';
     Found:=T.Db.Query('SELECT table_name'+Registry+';');
     if Length(Found)=0 then
@@ -20186,10 +20198,13 @@ begin
     (aRequest.Authorization = '') and (aRequest.QueryFields.Values['authToken'] = '') and
     (aRequest.QueryFields.Values['token'] = '') and Html5User(T.Db, aRequest, Session) then Actor := Session.UserId
   else if not ApiAuth(T,aRequest,aResponse,Actor) then Exit;
+  if SharedSettingOn(T.Db,'disableAllImport') then
+  begin
+    if not Quiet then SendJson(aResponse,'{"error":"import-disabled"}',403);
+    Exit;
+  end;
   if TrelloHTTP then
   begin
-    if SharedSettingOn(T.Db,'disableAllImport') then
-    begin SendJson(aResponse,'{"error":"import-disabled"}',403); Exit; end;
     if not IsZip and not SameText(Trim(aRequest.ContentType.Split([';'])[0]),'application/json') then
     begin SendError(aResponse,400,'Invalid Trello export'); Exit; end;
     if Length(aRequest.Content)>64*1024*1024 then

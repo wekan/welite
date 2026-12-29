@@ -3448,5 +3448,11 @@
   "billing-title": "Isabelomali lokubhadalisa",
   "email-domain-allowed-to-invite": "Isizinda se-imeyili esivunyelwe ukumema abantu nxa ukuzibhalisa kuvaliwe",
   "self-registration": "Ukuzibhalisa",
-  "login-allow": "Ukungena: Vumela"
+  "login-allow": "Ukungena: Vumela",
+  "disable-all-import": "Vala konke ukungenisa",
+  "disable-all-import-description": "Nxa kuvuliwe, zonke izici zokungenisa ziyavalwa: ukungenisa ibhodi kusuka ku-WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea le-Forgejo, kanye lokuphinda ibhodi. Izinketho zemenyu yokungenisa ziyafihlwa njalo iseva iyala zonke izicelo zokungenisa. Ngokuzenzakalela kuvaliwe.",
+  "disable-all-export": "Vala konke ukukhupha",
+  "disable-all-export-description": "Nxa kuvuliwe, zonke izici zokukhupha ziyavalwa: ukukhupha ibhodi njenge-WeKan JSON, CSV, Excel, Kanboard, loba ku-NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, kanye lokukhupha okunamathiselweyo okukodwa. Izinketho zemenyu yokukhupha ziyafihlwa njalo iseva iyala zonke izicelo zokukhupha. Ngokuzenzakalela kuvaliwe.",
+  "anonymize-export-users": "Fihla ubunikazi babasebenzisi abakhutshwayo",
+  "anonymize-export-users-description": "Nxa kuvuliwe, ukukhupha ibhodi kutshintsha ibizo lomsebenzisi, ibizo eligcweleyo lezinhlamvu zokuqala zomsebenzisi ngamunye abe yizibambi zenani (user1, user2, ...), kususe isithombe sakhe, njalo kubhale kutsha ukukhulunywa kwe-@username (lezinkambu zokucelwa ngu / kwabelwa ngu) phakathi kokumunyethwe ngamakhadi lamazwana. Ifayela elikhutshiweyo alilabunikazi bangempela bomsebenzisi. Ibala elithi \"umsebenzisi\" lilandela ulimi lomuntu okhiphayo. Ngokuzenzakalela kuvaliwe."
 }

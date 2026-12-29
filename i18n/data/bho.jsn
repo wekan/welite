@@ -3448,5 +3448,11 @@
   "billing-title": "बजट आ बिलिंग",
   "email-domain-allowed-to-invite": "आपन पंजीकरण बंद होखे पर लोगन के नेवता देवे खातिर अनुमति वाला ईमेल डोमेन",
   "self-registration": "आपन पंजीकरण",
-  "login-allow": "लॉग इन: अनुमति दीं"
+  "login-allow": "लॉग इन: अनुमति दीं",
+  "disable-all-import": "सभ आयात बंद करीं",
+  "disable-all-import-description": "चालू होखे त सभ आयात सुविधा बंद हो जाला: WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea आ Forgejo से बोर्ड आयात, आ बोर्ड नकलो। आयात मेनू विकल्प छिप जाला आ सर्वर हर आयात अनुरोध अस्वीकार करेला। पहिले से बंद बा।",
+  "disable-all-export": "सभ निर्यात बंद करीं",
+  "disable-all-export-description": "चालू होखे त सभ निर्यात सुविधा बंद हो जाला: बोर्ड के WeKan JSON, CSV, Excel, Kanboard के रूप में चाहे NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo में निर्यात, आ अकेला संलग्नक निर्यात। निर्यात मेनू विकल्प छिप जाला आ सर्वर हर निर्यात अनुरोध अस्वीकार करेला। पहिले से बंद बा।",
+  "anonymize-export-users": "निर्यात उपयोगकर्ता गुमनाम करीं",
+  "anonymize-export-users-description": "चालू होखे त बोर्ड निर्यात हर निर्यातित उपयोगकर्ता के उपयोगकर्ता नाँव, पूरा नाँव आ पहिला अक्षर के गिनती जगहधारक (user1, user2, ...) से बदल देला, अवतार छोड़ देला, आ कार्ड/टिप्पणी सामग्री में @username जिक्र (requested-by / assigned-by खेत समेत) फेर लिखेला। निर्यात फाइल में असली पहचान ना रहेला। \"user\" शब्द निर्यात करे वाला व्यक्ति के भाषा मानेले। पहिले से बंद बा।"
 }

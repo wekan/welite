@@ -3448,5 +3448,11 @@
   "billing-title": "Anggaran dan penagihan",
   "email-domain-allowed-to-invite": "Domain surel yang boleh mengundang orang, saat registrasi mandiri dimatikan",
   "self-registration": "Registrasi mandiri",
-  "login-allow": "Masuk: izinkan"
+  "login-allow": "Masuk: izinkan",
+  "disable-all-import": "Nonaktifkan semua impor",
+  "disable-all-import-description": "Saat diaktifkan, semua fitur impor dimatikan: mengimpor papan dari WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea dan Forgejo, serta mengkloning papan. Opsi menu impor disembunyikan dan server menolak permintaan impor apa pun. Bawaannya nonaktif.",
+  "disable-all-export": "Nonaktifkan semua ekspor",
+  "disable-all-export-description": "Saat diaktifkan, semua fitur ekspor dimatikan: mengekspor papan sebagai WeKan JSON, CSV, Excel, Kanboard, atau ke NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, dan ekspor lampiran tunggal. Opsi menu ekspor disembunyikan dan server menolak permintaan ekspor apa pun. Bawaannya nonaktif.",
+  "anonymize-export-users": "Anonimkan pengguna ekspor",
+  "anonymize-export-users-description": "Saat diaktifkan, mengekspor papan mengganti nama pengguna, nama lengkap, dan inisial setiap pengguna yang diekspor dengan placeholder penghitung (user1, user2, ...), menghapus avatarnya, dan menulis ulang sebutan @username (serta bidang requested-by / assigned-by) di dalam konten kartu dan komentar. File yang diekspor tidak membawa identitas pengguna nyata. Kata \"user\" mengikuti bahasa orang yang mengekspor. Bawaannya nonaktif."
 }

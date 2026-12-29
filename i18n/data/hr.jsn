@@ -3448,5 +3448,11 @@
   "billing-title": "Proračun i naplata",
   "email-domain-allowed-to-invite": "Domena e-pošte koja smije pozivati osobe, kada je samostalna registracija isključena",
   "self-registration": "Samostalna registracija",
-  "login-allow": "Prijava: dopusti"
+  "login-allow": "Prijava: dopusti",
+  "disable-all-import": "Onemogući sav uvoz",
+  "disable-all-import-description": "Kada je omogućeno, sve značajke uvoza su isključene: uvoz ploče iz WeKan JSON-a, Trella, CSV/Excela, Jire, Kanboarda, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea i Forgejo, kao i kloniranje ploče. Opcije izbornika uvoza su skrivene, a poslužitelj odbija svaki zahtjev za uvoz. Zadano je isključeno.",
+  "disable-all-export": "Onemogući sav izvoz",
+  "disable-all-export-description": "Kada je omogućeno, sve značajke izvoza su isključene: izvoz ploče kao WeKan JSON, CSV, Excel, Kanboard, ili u NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, te izvoz pojedinačnog privitka. Opcije izbornika izvoza su skrivene, a poslužitelj odbija svaki zahtjev za izvoz. Zadano je isključeno.",
+  "anonymize-export-users": "Anonimiziraj korisnike pri izvozu",
+  "anonymize-export-users-description": "Kada je omogućeno, izvoz ploče zamjenjuje korisničko ime, puno ime i inicijale svakog izvezenog korisnika brojčanim rezerviranim mjestima (user1, user2, ...), izostavlja njihov avatar i prepisuje @username spominjanja (te polja tražio / dodijelio) unutar sadržaja kartica i komentara. Izvezena datoteka ne nosi stvarni identitet korisnika. Riječ \"user\" prati jezik osobe koja izvozi. Zadano je isključeno."
 }

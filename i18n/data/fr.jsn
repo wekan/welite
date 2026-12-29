@@ -3448,5 +3448,11 @@
   "billing-title": "Budget et facturation",
   "email-domain-allowed-to-invite": "Domaine de messagerie autorisé à inviter des personnes, lorsque l'auto-inscription est désactivée",
   "self-registration": "Auto-inscription",
-  "login-allow": "Connexion : autoriser"
+  "login-allow": "Connexion : autoriser",
+  "disable-all-import": "Désactiver tous les imports",
+  "disable-all-import-description": "Lorsque cette option est activée, toutes les fonctionnalités d'import sont désactivées : import d'un tableau depuis WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea et Forgejo, ainsi que le clonage d'un tableau. Les options d'import du menu sont masquées et le serveur rejette toute demande d'import. Désactivé par défaut.",
+  "disable-all-export": "Désactiver tous les exports",
+  "disable-all-export-description": "Lorsque cette option est activée, toutes les fonctionnalités d'export sont désactivées : export d'un tableau au format WeKan JSON, CSV, Excel, Kanboard, ou vers NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, et export de pièce jointe unique. Les options d'export du menu sont masquées et le serveur rejette toute demande d'export. Désactivé par défaut.",
+  "anonymize-export-users": "Anonymiser les utilisateurs à l'export",
+  "anonymize-export-users-description": "Lorsque cette option est activée, l'export d'un tableau remplace le nom d'utilisateur, le nom complet et les initiales de chaque utilisateur exporté par des espaces réservés numérotés (user1, user2, ...), supprime leur avatar, et réécrit les mentions @nomutilisateur (ainsi que les champs demandé-par / assigné-par) dans le contenu des cartes et commentaires. Le fichier exporté ne contient aucune identité réelle d'utilisateur. Le mot « user » suit la langue de la personne qui exporte. Désactivé par défaut."
 }

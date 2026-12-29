@@ -1889,20 +1889,19 @@ begin
 end;
 
 function ImportSecurityContent(Db:TWLDb; Words:TWLTranslator):string;
-var Doc:TJSONData; Id, Caption:string; Enabled:Boolean;
+var Id:string;
+  function Toggle(const Key,Name,Fallback:string):string;
+  begin
+    Result:='<button type="button" class="js-toggle-'+Key+'" role="switch" data-setting="'+HtmlAttr(Id)+
+      '" data-option="'+Name+'" aria-checked="'+IfThen(SharedSettingOn(Db,Name),'true','false')+'">'+
+      E(Words.Text(Key,Fallback))+'</button><p>'+E(Words.Text(Key+'-description',''))+'</p>';
+  end;
 begin
-  Id:='';
-  Doc:=nil;
-  try
-    try Doc:=GetJSON(SharedFirstDocument(Db,'settings')); except Doc:=nil; end;
-    if Doc is TJSONObject then Id:=TJSONObject(Doc).Get('_id','');
-  finally Doc.Free; end;
-  Enabled:=SharedSettingOn(Db,'disableAllImport');
-  Caption:=E(Words.Text('disable-all-import','Disable all import'));
-  Result:='<div class="setting-content admin-import-security"><h1>'+Caption+'</h1>'+
-    '<button type="button" class="js-toggle-disable-all-import" role="switch" data-setting="'+HtmlAttr(Id)+
-    '" aria-checked="'+IfThen(Enabled,'true','false')+'">'+Caption+'</button>'+
-    '<p>'+E(Words.Text('disable-all-import-description','Disable all board imports.'))+'</p>'+
+  if IsShared(Db) then Id:=SharedSettingText(Db,'_id') else Id:='local';
+  Result:='<div class="setting-content admin-import-security"><h1>'+E(Words.Text('features-security','Security'))+'</h1>'+
+    Toggle('disable-all-import','disableAllImport','Disable all import')+
+    Toggle('disable-all-export','disableAllExport','Disable all export')+
+    Toggle('anonymize-export-users','anonymizeExportUsers','Anonymize export users')+
     '<p class="js-admin-import-error" role="alert" hidden></p></div>';
 end;
 
@@ -1984,7 +1983,7 @@ begin
           (Name <> 'customPrivateBoardDesc') and (Name <> 'customPublicBoardDesc') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
-          (Name <> 'webhooksDisabled') and
+          (Name <> 'webhooksDisabled') and (Name <> 'disableAllExport') and (Name <> 'anonymizeExportUsers') and
           (Name <> 'disableForgotPassword') and (Name <> 'disableRegistration') and (Name <> 'allowDomainInvitations') and (Name <> 'mailDomainName') and
           (Name <> 'featureStates.billing') and (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
@@ -2010,13 +2009,17 @@ begin
       end;
     end;
     if not IsShared(Db) and (Selector.Get('_id','')='local') and (Fields.Count=1) and
-      ((Fields.Find('disableRegistration',jtBoolean)<>nil) or (Fields.Find('disableForgotPassword',jtBoolean)<>nil)) then
+      ((Fields.Find('disableRegistration',jtBoolean)<>nil) or (Fields.Find('disableForgotPassword',jtBoolean)<>nil) or
+       (Fields.Find('disableAllImport',jtBoolean)<>nil) or (Fields.Find('disableAllExport',jtBoolean)<>nil) or
+       (Fields.Find('anonymizeExportUsers',jtBoolean)<>nil)) then
     begin
-      if not Db.Exec('CREATE TABLE IF NOT EXISTS _wl_account_settings(id TEXT PRIMARY KEY,booleanValue INTEGER NOT NULL); '+
-        'INSERT OR REPLACE INTO _wl_account_settings VALUES('+QuotedStr(Fields.Names[0])+','+IntToStr(Ord(Fields.Items[0].AsBoolean))+');') then
-        begin Error:='Could not save'; Exit(500); end;
+      if not Db.Exec('BEGIN IMMEDIATE; '+SettingsAdminGuard(UserId)+
+        'CREATE TABLE IF NOT EXISTS _wl_account_settings(id TEXT PRIMARY KEY,booleanValue INTEGER NOT NULL); '+
+        'INSERT OR REPLACE INTO _wl_account_settings VALUES('+QuotedStr(Fields.Names[0])+','+
+        IntToStr(Ord(Fields.Items[0].AsBoolean))+'); '+SettingsAdminGuard(UserId)+'COMMIT;') then
+        begin Db.Exec('ROLLBACK;'); Error:='Could not save'; Exit(500); end;
     end
-    else if not SaveSettingsFields(Db, Selector.Get('_id', ''), Fields) then begin Error := 'Could not save'; Exit(500); end;
+    else if not SaveSettingsFields(Db, Selector.Get('_id', ''), Fields, UserId) then begin Error := 'Could not save'; Exit(500); end;
   finally
     Fields.Free;
   end;
@@ -27927,7 +27930,7 @@ begin
         Send(404, Page(Request, Language, Words, S, Title, '',
           '<div class="big-message quiet"><h1>' + E(Title) + '</h1></div>'));
       end
-      else Send(200, Page(Request, Language, Words, S, Words.Text('disable-all-import', 'Disable all import'), '',
+      else Send(200, Page(Request, Language, Words, S, Words.Text('features-security', 'Security'), '',
         ImportSecurityContent(T.Db, Words), AdminQuickAccess(Words, Words.Text('settings', 'Settings'),
           Words.Text('features-security', 'Security'))));
       Exit;

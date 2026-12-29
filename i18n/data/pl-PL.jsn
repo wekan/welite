@@ -3448,5 +3448,11 @@
   "billing-title": "Budżet i rozliczenia",
   "email-domain-allowed-to-invite": "Domena e-mail uprawniona do zapraszania osób, gdy samodzielna rejestracja jest wyłączona",
   "self-registration": "Samodzielna rejestracja",
-  "login-allow": "Logowanie: zezwól"
+  "login-allow": "Logowanie: zezwól",
+  "disable-all-import": "Wyłącz cały import",
+  "disable-all-import-description": "Gdy włączone, wszystkie funkcje importu są wyłączone: importowanie tablicy z WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea i Forgejo, a także klonowanie tablicy. Opcje menu importu są ukryte, a serwer odrzuca każde żądanie importu. Domyślnie wyłączone.",
+  "disable-all-export": "Wyłącz cały eksport",
+  "disable-all-export-description": "Gdy włączone, wszystkie funkcje eksportu są wyłączone: eksportowanie tablicy jako WeKan JSON, CSV, Excel, Kanboard lub do NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo oraz eksport pojedynczego załącznika. Opcje menu eksportu są ukryte, a serwer odrzuca każde żądanie eksportu. Domyślnie wyłączone.",
+  "anonymize-export-users": "Anonimizuj eksportowanych użytkowników",
+  "anonymize-export-users-description": "Gdy włączone, eksport tablicy zastępuje nazwę użytkownika, imię i nazwisko oraz inicjały każdego eksportowanego użytkownika zastępczymi licznikami (user1, user2, ...), usuwa jego awatar i przepisuje wzmianki @username (oraz pola requested-by / assigned-by) wewnątrz zawartości kart i komentarzy. Wyeksportowany plik nie zawiera żadnej prawdziwej tożsamości użytkownika. Słowo \"user\" podąża za językiem osoby eksportującej. Domyślnie wyłączone."
 }

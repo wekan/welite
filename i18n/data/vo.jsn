@@ -3448,5 +3448,11 @@
   "billing-title": "Budet e kalots",
   "email-domain-allowed-to-invite": "Ryegädadomän padälon ad kaledön menis, ven regäd itik pestopon",
   "self-registration": "Regäd itik",
-  "login-allow": "Nendunam: dälön"
+  "login-allow": "Nendunam: dälön",
+  "disable-all-import": "Neaktivükön valik importi",
+  "disable-all-import-description": "Ven aktivik, valik importasärvots pasistons: importön tabi de WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, asä kopiön tabi. Importamenüs pakläons e server refudon alseimik importanedi. Defaultik binon neaktivik.",
+  "disable-all-export": "Neaktivükön valik eksporti",
+  "disable-all-export-description": "Ven aktivik, valik eksporasärvots pasistons: eksportön tabi as WeKan JSON, CSV, Excel, Kanboard, u al NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e balik-keblünota-ekspor. Eksporamenüs pakläons e server refudon alseimik eksporanedi. Defaultik binon neaktivik.",
+  "anonymize-export-users": "Nenemükön eksporagebanis",
+  "anonymize-export-users-description": "Ven aktivik, eksportön tabi geplason gebana alseimik peeksportöl gebananemi, plenanemi e primalitis ko numaplasüls (user1, user2, ...), sedropon avatari onas, e geskribon @gebanem-nemamevs (e requested-by / assigned-by felds) ini kad e koment. Fil peeksportöl tävon nö reik gebanaidäntifoni. Vöd \"user\" seifon linädi pösoda eksportöl. Defaultik binon neaktivik."
 }

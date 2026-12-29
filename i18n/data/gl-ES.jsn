@@ -3448,5 +3448,11 @@
   "billing-title": "Orzamento e facturación",
   "email-domain-allowed-to-invite": "Dominio de correo autorizado a convidar persoas, cando o autorrexistro está desactivado",
   "self-registration": "Autorrexistro",
-  "login-allow": "Acceso: permitir"
+  "login-allow": "Acceso: permitir",
+  "disable-all-import": "Desactivar toda a importación",
+  "disable-all-import-description": "Cando está activado, todas as funcionalidades de importación están desactivadas: importar un taboleiro desde WeKan JSON, Trello, CSV/Excel, Jira, Kanboard, NextCloud Deck, OpenProject, GitHub, GitLab, Gitea e Forgejo, así como clonar un taboleiro. As opcións do menú de importación ocúltanse e o servidor rexeita calquera solicitude de importación. De forma predeterminada está desactivado.",
+  "disable-all-export": "Desactivar toda a exportación",
+  "disable-all-export-description": "Cando está activado, todas as funcionalidades de exportación están desactivadas: exportar un taboleiro como WeKan JSON, CSV, Excel, Kanboard, ou a NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e a exportación de anexos individuais. As opcións do menú de exportación ocúltanse e o servidor rexeita calquera solicitude de exportación. De forma predeterminada está desactivado.",
+  "anonymize-export-users": "Anonimizar os usuarios exportados",
+  "anonymize-export-users-description": "Cando está activado, ao exportar un taboleiro substitúese o nome de usuario, o nome completo e as iniciais de cada usuario exportado por marcadores de posición con contador (user1, user2, ...), elimínase o seu avatar e reescríbense as mencións @username (e os campos requested-by / assigned-by) dentro do contido das tarxetas e comentarios. O ficheiro exportado non leva ningunha identidade real de usuario. A palabra \"user\" segue o idioma da persoa que exporta. De forma predeterminada está desactivado."
 }
