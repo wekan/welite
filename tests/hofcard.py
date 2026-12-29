@@ -120,3 +120,28 @@ def checklist_transaction(api, board, lane, lists, card, users):
     assert api.form('worker', form+suffix, {'title': 'Retry'}) == 200
     assert [row['title'] for row in api('worker', 'GET', rest+'/'+check)['items']] == ['Retry']
     api('worker', 'DELETE', rest+'/'+check)
+
+
+def checklist_readonly(api, board, lane, lists, card, users):
+    base = board+'/cards/'+card+'/checklists'
+    check = api('owner', 'POST', base, title='Read only', items=['First'])['_id']
+    url = base+'/'+check
+    saved = api('owner', 'GET', url)
+    item = url+'/items/'+saved['items'][0]['_id']
+    board_id = board.rsplit('/', 1)[1]
+    with sqlite3.connect(api.db) as db:
+        assert db.execute('UPDATE board_members SET isReadOnly=1 WHERE boardId=? AND userId=?',
+                          (board_id, users['worker'])).rowcount == 1
+    try:
+        assert api('worker', 'GET', url) == saved
+        api('worker', 'POST', base, 403, title='No creation')
+        api('worker', 'POST', url+'/items', 403, title='No addition')
+        for path in (url, item):
+            api('worker', 'PUT', path, 403, title='No edit')
+            api('worker', 'DELETE', path, 403)
+        assert api('owner', 'GET', url) == saved
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE board_members SET isReadOnly=0 WHERE boardId=? AND userId=?',
+                       (board_id, users['worker']))
+    api('worker', 'DELETE', url)

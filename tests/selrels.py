@@ -1,4 +1,5 @@
 """Live selection relations cannot turn nonstring BSON keys into string authority."""
+from chkshare import run as check_shared_checklists
 from signin import session_of, signed_in
 import json
 import sqlite3
@@ -115,3 +116,21 @@ def run_shared(request,client,db):
     assert status==200,(status,body)
     assert client.find('cards',json.loads(body)['_id'])[0]['parentId']==parent
     print('PASS: shared parent and board references retain string identity on read and creation')
+
+    # Normal board members cannot create children on a locked list, even
+    # when allowed to read the parent and write elsewhere on this board.
+    assert client.command({'insert':'swimlanes','documents':[
+        dict(_id='relation-lane',boardId=board,title='Lane') ]})['n']==1
+    update('boards',board,dict(members=[dict(userId='u',isActive=True,isAdmin=False)]))
+    update('lists','relation-list',dict(roleExceptions={'normal':{'write':False}}))
+    single=dict(title='Restricted',parentId=parent,swimlaneId='relation-lane')
+    linked=dict(linkedId=parent,swimlaneId='relation-lane')
+    for route,body in [(path,single),(path+'/bulk',dict(cards=[single])),(path,linked)]:
+        assert request('POST',route,body,token)[0]==403,route
+    update('lists','relation-list',dict(roleExceptions={'normal':{'write':True}}))
+    assert request('POST',path,single,token)[0]==200
+    status,_,body=request('POST',path+'/bulk',dict(cards=[single]),token)
+    assert status==200 and '_id' in json.loads(body)[0],(status,body)
+    assert request('POST',path,linked,token)[0]==200
+    print('PASS: shared list permission governs single, bulk and linked card creation')
+    check_shared_checklists(request, client, token, cards[1], board)

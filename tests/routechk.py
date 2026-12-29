@@ -359,7 +359,25 @@ class RouteTests(unittest.TestCase):
                 self.assertIn(target + '(', handler)
                 handler = body(target)
                 self.assertIn('ChecklistPermission(', handler)
-            self.assertIn("BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+", handler)
+            if key.startswith('POST '):
+                self.assertIn('CommitChecklistCreation(T.Db,Permission,', handler)
+            else:
+                self.assertIn("BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+", handler)
+
+        for name in ('CreateViewChecklist', 'AddViewChecklistItem'):
+            self.assertIn('ChecklistPermission(', body(name))
+            self.assertIn('CommitChecklistCreation(T.Db,Permission,', body(name))
+        creation = body('CommitChecklistCreation')
+        self.assertIn("Guard:='SELECT CASE WHEN ('+Permission+", creation)
+        self.assertIn("BEGIN IMMEDIATE; '+Guard+Mutation+Guard+", creation)
+        self.assertIn('FROM checklist_items WHERE checklistId=', creation)
+        self.assertIn('FROM checklists WHERE id=', creation)
+        for name in ('ApiCards', 'ApiBulkCards', 'CreateLinkedRestCard'):
+            self.assertIn('ListChange(', body(name))
+            self.assertIn('CardPlacementGuard(', body(name))
+        for name in ('ApiCards', 'ApiBulkCards'):
+            self.assertIn('CardParentScope(', body(name))
+            self.assertEqual(body(name).count('+ParentGuard+'), 2)
 
         for name in ('ApiCardComments', 'ApiCardComment'):
             self.assertIn('ApiCommentReadGuard(', body(name))

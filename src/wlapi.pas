@@ -24187,15 +24187,26 @@ begin
   Result:=200;
 end;
 
+// The same placement must still be writable when the transaction finishes.
+// Empty lanes are supported by the legacy single-card route.
+function CardPlacementGuard(const Permission,BoardId,ListId,Lane:string):string;
+var Scope,LaneScope:string;
+begin
+  Scope:='id='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL';
+  LaneScope:='';
+  if Lane<>'' then
+  begin
+    Scope:=Scope+' AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId='+QuotedStr(Lane)+')';
+    LaneScope:=' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+
+      ' AND boardId='+QuotedStr(BoardId)+' AND archived=0)';
+  end;
+  Result:='SELECT CASE WHEN ('+Permission+') AND EXISTS(SELECT 1 FROM lists WHERE '+Scope+')'+
+    LaneScope+' THEN 1 ELSE json(''Card placement changed'') END; ';
+end;
+
 procedure ApiBulkCards(aRequest:TRequest;aResponse:TResponse);
 var T:TWLTenant;UserId,BoardId,ListId,Lane,Parent,ParentSql,ParentGuard,CardId,Relations,Sql,Guard,WritePermission,LaneGuard:string;
   Body,Entry,Item:TJSONObject;Input,ParentField,LaneValue,DefaultLane:TJSONData;Items,Reply:TJSONArray;I,ParentCode:Integer;
-  function Permission(const Board:string;WriteAccess:Boolean):string;
-  var Policy:TFieldPolicy;
-  begin
-    Policy:=TFieldPolicy.Create(T.Db,UserId,Board,'');
-    try Result:=Policy.ScopeBoardExpression(WriteAccess);finally Policy.Free;end;
-  end;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
@@ -24204,7 +24215,8 @@ begin
   Guard:='id='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL';
   if Length(T.Db.Query('SELECT id FROM lists WHERE '+Guard+';'))<>1 then
   begin SendError(aResponse,400,'Invalid card list');Exit;end;
-  WritePermission:=Permission(BoardId,True);
+  if not ListChange(T.Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,WritePermission) then
+  begin SendError(aResponse,403,'List write forbidden');Exit;end;
   Body:=nil;Reply:=TJSONArray.Create;
   try
     try Body:=ExactObject(aRequest.Content);
@@ -24233,9 +24245,7 @@ begin
         ((Lane<>'') and (Length(T.Db.Query('SELECT id FROM lists WHERE '+Guard+
           ' AND (swimlaneId='''' OR swimlaneId='+QuotedStr(Lane)+');'))<>1)) then
       begin Item.Add('error','swimlaneId does not belong to this board.');Continue;end;
-      LaneGuard:='';
-      if Lane<>'' then LaneGuard:=' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+
-        ' AND boardId='+QuotedStr(BoardId)+' AND archived=0)';
+      LaneGuard:=CardPlacementGuard(WritePermission,BoardId,ListId,Lane);
       Parent:='';ParentSql:='NULL';ParentGuard:='';
       ParentField:=Entry.Find('parentId');
       if (ParentField<>nil) and (ParentField.JSONType<>jtNull) then
@@ -24263,8 +24273,7 @@ begin
         Sql:=CardCreateSql(T.Db,BoardId,ListId,Lane,CardId,UserId,Entry.Get('title',''),Entry.Get('description',''),
           ParentSql,'(SELECT count(*) FROM cards WHERE boardId='+QuotedStr(BoardId)+' AND listId='+QuotedStr(ListId)+
           ' AND archived=0 AND deletedAt IS NULL)')+Relations+InitializeCardFields(T.Db,BoardId,CardId);
-        if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+WritePermission+' AND EXISTS(SELECT 1 FROM lists WHERE '+Guard+')'+
-          LaneGuard+' THEN 1 ELSE json(''Card placement changed'') END; '+ParentGuard+Sql+ParentGuard+'COMMIT;') then
+        if not T.Db.Exec('BEGIN IMMEDIATE; '+LaneGuard+ParentGuard+Sql+ParentGuard+LaneGuard+'COMMIT;') then
           raise Exception.Create('Bulk card creation failed');
         Item.Add('_id',CardId);
       except
@@ -24276,7 +24285,7 @@ begin
 end;
 
 procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
-var Rows:TWLRows;Source,Title,Id,Board,ListKey,LaneKey,Scope,Placement,Permission,Stamp,Sql,Bindings,LinkedType,DuplicateGuard:string;
+var Rows:TWLRows;Source,Title,Id,Board,ListKey,LaneKey,Scope,Placement,Permission,Stamp,Sql,Bindings,LinkedType,DuplicateGuard,Destination:string;
   Policy:TFieldPolicy;Selector:TSelectionScope;I:Integer;
   function WritePermission(const BoardKey:string):string;
   begin
@@ -24337,13 +24346,16 @@ begin
   end;
   Rows:=Db.Query('SELECT 1 WHERE '+Placement+' AND EXISTS('+Scope+');');
   if Length(Rows)<>1 then begin SendJson(Response,'{"error":"invalid-linked-card"}',400);Exit;end;
+  if not ListChange(Db,Actor,BoardId,ListId,'',wlsec.WriteBoard,Destination) then
+  begin SendError(Response,403,'List write forbidden');Exit;end;
+  Destination:=CardPlacementGuard(Destination,BoardId,ListId,Lane);
   Id:=NewId;Stamp:=QuotedStr(NowIso);
-  Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+Placement+
+  Sql:='BEGIN IMMEDIATE; '+Bindings+Destination+'SELECT CASE WHEN '+Permission+' AND '+Placement+
     ' AND EXISTS('+Scope+' AND COALESCE(title,'''')='+QuotedStr(Title)+
     ')'+DuplicateGuard+' THEN 1 ELSE json(''Linked card scope changed'') END; '+
     CardCreateSql(Db,BoardId,ListId,Lane,Id,Actor,Title,'','NULL',
       '(SELECT count(*) FROM cards WHERE listId='+ListKey+' AND boardId='+Board+
-      ' AND archived=0 AND deletedAt IS NULL)',LinkedId,'',LinkedType)+InitializeSharedAssignments(Db,BoardId,Id,True,True)+'COMMIT;';
+      ' AND archived=0 AND deletedAt IS NULL)',LinkedId,'',LinkedType)+InitializeSharedAssignments(Db,BoardId,Id,True,True)+Destination+'COMMIT;';
   if not Db.Exec(Sql) then
   begin
     Db.Exec('ROLLBACK;');
@@ -24492,7 +24504,7 @@ end;
 
 procedure ApiCards(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId,BoardId,ListId,Id,Author,Title,Descr,Swimlane,Relations,InitialFields,LinkedId,
-  ParentId,ParentSql,ParentGuard:string;Body:TJSONObject;Field:TJSONData;
+  ParentId,ParentSql,ParentGuard,Placement,Permission:string;Body:TJSONObject;Field:TJSONData;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -24540,12 +24552,15 @@ begin
   if (Swimlane<>'') and (Length(T.Db.Query('SELECT id FROM lists WHERE id='+QuotedStr(ListId)+
     ' AND (swimlaneId='''' OR swimlaneId='+QuotedStr(Swimlane)+');'))=0) then
   begin SendError(aResponse,400,'List is in another swimlane'); Exit; end;
+  if not ListChange(T.Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,Permission) then
+  begin SendError(aResponse,403,'List write forbidden');Exit;end;
+  Placement:=CardPlacementGuard(Permission,BoardId,ListId,Swimlane);
   Id := NewId;
   if not CardRelationSql(T,aRequest,aResponse,BoardId,Id,Relations,True) then Exit;
   try InitialFields:=InitializeCardFields(T.Db,BoardId,Id);
   except SendError(aResponse,500,'Could not initialize custom fields');Exit;end;
-  if not T.Db.Exec('BEGIN IMMEDIATE; '+ParentGuard+CardCreateSql(T.Db,BoardId,ListId,Swimlane,Id,Author,Title,Descr,ParentSql,'0')+
-    Relations+InitialFields+ParentGuard+' COMMIT;') then
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+Placement+ParentGuard+CardCreateSql(T.Db,BoardId,ListId,Swimlane,Id,Author,Title,Descr,ParentSql,'0')+
+    Relations+InitialFields+ParentGuard+Placement+' COMMIT;') then
   begin T.Db.Exec('ROLLBACK;'); SendError(aResponse,500,'Could not create card'); Exit; end;
   SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
 end;

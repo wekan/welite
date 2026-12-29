@@ -5,7 +5,8 @@ import os
 import sqlite3
 from pathlib import Path
 
-from hofcard import parent_access, bulk_parent, parent_transaction, checklist_scope, checklist_transaction
+from hofcard import (bulk_parent, checklist_readonly, checklist_scope,
+                     checklist_transaction, parent_access, parent_transaction)
 from hofexp import revoked_export, card_export, checklist_export, delimited_export, subtask_export
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -408,6 +409,7 @@ CASES = {
         'bulkPlacement': bulk_parent,
         'atomicPlacement': parent_transaction,
     },
+    'ChecklistWriteBleed': checklist_readonly,
     'ChecklistBleed': {
         'resourceChain': checklist_scope,
         'atomicCreation': checklist_transaction,

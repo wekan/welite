@@ -4,9 +4,9 @@ import json
 from wire import DateMs
 
 
-def run(request, client, token, card):
+def run(request, client, token, card, board='b'):
     card_id = card['_id']
-    base = '/api/boards/b/cards/' + card_id + '/checklists'
+    base = '/api/boards/'+board+'/cards/' + card_id + '/checklists'
 
     def call(method, path, data=None):
         status, _, body = request(method, path, data, token)
@@ -35,7 +35,7 @@ def run(request, client, token, card):
     checklist = call('GET', path)
     assert checklist['dueAt'] == due and [item['title'] for item in checklist['items']] == ['first','second']
     assert checklist in call('GET', base)
-    card_path = '/api/boards/b/lists/' + card['listId'] + '/cards/' + card_id
+    card_path = '/api/boards/'+board+'/lists/' + card['listId'] + '/cards/' + card_id
     assert checklist in call('GET', card_path)['checklists']
     item_id = call('POST', path + '/items', dict(title='Deadline', dueAt=due))['_id']
     assert client.find('checklistItems', item_id)[0]['dueAt'] == stored['dueAt']

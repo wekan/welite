@@ -1317,7 +1317,8 @@
       "requiredChecks": [
         "fullBoardWrite"
       ],
-      "regressionTest": true
+      "regressionTest": true,
+      "httpRegressionTest": true
     },
     {
       "name": "TokenAuditBleed",
