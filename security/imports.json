@@ -1,0 +1,74 @@
+{
+  "Html5ExternalImport": {
+    "operation": "viewImportForm",
+    "checks": [
+      "tenant",
+      "session",
+      "registeredFormat"
+    ],
+    "routes": [
+      "GET /import/asana",
+      "GET /import/azuredevops",
+      "GET /import/businessmap",
+      "GET /import/clickup",
+      "GET /import/csv",
+      "GET /import/deck",
+      "GET /import/excel",
+      "GET /import/focalboard",
+      "GET /import/forgejo",
+      "GET /import/gitea",
+      "GET /import/github",
+      "GET /import/gitlab",
+      "GET /import/jira",
+      "GET /import/kanboard",
+      "GET /import/kanri",
+      "GET /import/leo",
+      "GET /import/linear",
+      "GET /import/markdown",
+      "GET /import/meistertask",
+      "GET /import/monday",
+      "GET /import/mslists",
+      "GET /import/notion",
+      "GET /import/nullboard",
+      "GET /import/obsidian",
+      "GET /import/openproject",
+      "GET /import/opml",
+      "GET /import/orgmode",
+      "GET /import/pivotal",
+      "GET /import/plane",
+      "GET /import/planner",
+      "GET /import/quire",
+      "GET /import/redmine",
+      "GET /import/superproductivity",
+      "GET /import/taiga",
+      "GET /import/tasksorg",
+      "GET /import/taskwarrior",
+      "GET /import/teamwork",
+      "GET /import/ticktick",
+      "GET /import/todoist",
+      "GET /import/todotxt",
+      "GET /import/trello",
+      "GET /import/vikunja",
+      "GET /import/wekan",
+      "GET /import/wrike",
+      "GET /import/zenkit"
+    ]
+  },
+  "ApiImportBoard": {
+    "operation": "importBoard",
+    "checks": [
+      "tenant",
+      "apiAuthOrImportSession",
+      "sourceFormat",
+      "targetBoardWriteIfScoped",
+      "boardCreationSettingsIfNew"
+    ],
+    "routes": [
+      "POST /api/boards/import",
+      "POST /api/boards/import/jira",
+      "POST /api/boards/import/openproject",
+      "POST /api/import/zip",
+      "POST /import-trello"
+    ]
+  }
+}

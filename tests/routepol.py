@@ -36,7 +36,7 @@ def unique(pairs):
 
 def requirements():
     policies = json.loads((ROOT/'security/routes.json').read_text(), object_pairs_hook=unique)
-    for filename in ('exports.json', 'attachments.json'):
+    for filename in ('exports.json', 'attachments.json', 'imports.json'):
         groups = json.loads((ROOT/'security'/filename).read_text(), object_pairs_hook=unique)
         for handler, group in groups.items():
             if not group['routes']:

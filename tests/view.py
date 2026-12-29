@@ -4437,6 +4437,16 @@ def http_checks(server, tmp, backend):
                       'Acceptance Criteria,Tags,Work Item Type,Completed Work,Story Points,Board Column Done\r\n'
                       '10,,Parent,Doing,New,Expedite,<p>Parent &amp; notes</p>,,roadmap,Epic,0,0,2\r\n'
                       '11,Child,,,Active,Expedite,,<p>Ready</p>,urgent,Task,1.5,3,1\r\n')
+        import_routes = json.loads((ROOT / 'security/imports.json').read_text())
+        for route in import_routes['Html5ExternalImport']['routes']:
+            method, path = route.split()
+            assert request(method, path)[0] == 401, path
+            status, _, page, _ = request(method, path, cookie=owner)
+            assert status == 200 and ('data-source="' + path.split('/')[-1] + '"').encode() in page, path
+        for route in import_routes['ApiImportBoard']['routes']:
+            method, path = route.split()
+            assert request(method, path, {}, as_json=True)[0] == 401, path
+        print(f'PASS: import forms require a session and anonymous board imports are refused ({backend} SQLite)')
         status, _, import_page, _ = request('GET', '/import/azuredevops', cookie=owner)
         assert status == 200 and b'data-source="azuredevops"' in import_page and b'accept=".csv,text/csv"' in import_page
         status, _, body, _ = request('POST', '/_methods/importBoard', [azure_tree, {}, 'azuredevops'],

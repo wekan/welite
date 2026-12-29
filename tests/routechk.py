@@ -19,6 +19,22 @@ class RouteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             json.loads('{"a":1,"a":2}', object_pairs_hook=unique)
 
+    def test_import_guards(self):
+        forms = (ROOT/'src/wlh5.pas').read_text().split('\nimplementation', 1)[1]
+        form = forms.split('procedure Html5ExternalImport(', 1)[1].split('\nend;', 1)[0]
+        self.assertLess(form.index('if not Html5User('), form.index('case Source of'))
+        formats = set(re.findall(r"^      '(\w+)': FormatName:=", form, re.M))
+        groups = json.loads((ROOT/'security/imports.json').read_text(), object_pairs_hook=unique)
+        self.assertEqual({'GET /import/' + name for name in formats},
+                         set(groups['Html5ExternalImport']['routes']))
+        api = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
+        wrapper = api.split('procedure ApiImportBoard(', 1)[1].split('\nend;', 1)[0]
+        self.assertIn("ImportBoardRequest(aRequest,aResponse,Default(TWLTenant),'','','')", wrapper)
+        importer = api.split('procedure ImportBoardRequest(', 1)[1].split('\nend;', 1)[0]
+        for guard in ('ApiTenant(', 'ExternalImportSupported(', 'ApiAuth(', 'Html5User(',
+                      'HTTPXRequestedWith', 'BoardCanWrite(', 'BoardCreationSettings('):
+            self.assertIn(guard, importer)
+
     def test_attachment_guards(self):
         def body(name):
             unit = 'wlboard' if name.startswith(('Board', 'Rename')) else 'wlapi'
