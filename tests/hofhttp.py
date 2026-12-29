@@ -4,7 +4,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-from hofexp import card_export, checklist_export, delimited_export, subtask_export
+from hofexp import revoked_export, card_export, checklist_export, delimited_export, subtask_export
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -348,6 +348,7 @@ CASES = {
     'SharedFieldBleed': shared_field,
     'VoteScopeBleed': ballot_scope,
     'ImportBleed': import_access,
+    'CrashBleed': revoked_export,
     'PassBleed': card_export,
     'SubtaskExportBleed': subtask_export,
     'CrossBoardExportBleed': {
@@ -425,6 +426,7 @@ def run(request, auth, board_id, lane, list_id, card_id, db_path, cookie_value):
         assert status == expected, (url, status, body[:160])
         return body
     api.download = download
+    api.request = request
     api.form = form
     api.db = db_path
     for name in ('stranger', 'silent', 'commenter', 'worker'):
@@ -450,7 +452,7 @@ def run(request, auth, board_id, lane, list_id, card_id, db_path, cookie_value):
     for name, case in CASES.items():
         checks = case if isinstance(case, dict) else {'': case}
         for finding, check in checks.items():
-            args = export_args if check in (card_export, subtask_export, checklist_export, delimited_export) else main_args
+            args = export_args if check in (revoked_export, card_export, subtask_export, checklist_export, delimited_export) else main_args
             check(api, *args, users)
             print('PASS:', name + ('.'+finding if finding else ''))
 

@@ -4,6 +4,8 @@ import json
 import re
 import sqlite3
 import zipfile
+from pathlib import Path
+from urllib.parse import urlencode
 
 
 def private_card(api, title):
@@ -121,3 +123,31 @@ def delimited_export(api, board, lane, lists, card, users):
     finally:
         with sqlite3.connect(api.db) as db:
             db.execute('UPDATE users SET isAdmin=? WHERE id=?', (admin, users['owner']))
+
+
+def revoked_export(api, board, lane, lists, card, users):
+    # Signing out revokes this link without closing another active session.
+    login = api.request('POST', '/users/login', {'username': 'worker', 'password': 'test-password'})
+    assert login[0] == 200
+    token = json.loads(login[2])['token']
+    query = '?' + urlencode({'authToken': token})
+    assert api.request('GET', board+'/export'+query)[0] == 200
+    bearer = {'Authorization': 'Bearer '+token}
+    assert api.request('POST', '/users/logout', {}, headers=bearer)[0] == 200
+    inventory = json.loads((Path(__file__).resolve().parents[1]/'security/exports.json').read_text())
+    checked = set()
+    for handler, spec in inventory.items():
+        if not handler.startswith('Api'):
+            continue
+        for route in spec['routes']:
+            verb, path = route.split()
+            assert verb == 'GET' and path.startswith('/api/')
+            path = path.replace(':boardId', board.split('/')[-1]).replace(':listId', lists.split('/')[-1])
+            path = path.replace(':cardId', card).replace(':format', 'wekan')
+            assert ':' not in path
+            status, _, reply, _ = api.request(verb, path+query)
+            assert status == 401 and token.encode() not in reply, (handler, route, status)
+            checked.add(handler)
+    assert {'ApiBoardExport', 'ApiBoardZip', 'ApiBoardDocument', 'ApiBoardCsv'} <= checked
+    assert api.request('GET', '/healthz')[0] == 200
+    assert api('worker', 'GET', board+'/export')['cards']
