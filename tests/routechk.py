@@ -181,6 +181,17 @@ class RouteTests(unittest.TestCase):
         self.assertIn('CheckSelectedLists(', bulk)
         self.assertEqual(bulk.count('Bindings+VerifyLists+'), 2)
 
+    def test_copy_list_guards(self):
+        code = (ROOT/'src/wlselect.pas').read_text().split('\nimplementation', 1)[1]
+        card = code.split('function CopyRestCard(', 1)[1].split('\nend;', 1)[0]
+        container = code.split('function CopyStandaloneContainer(', 1)[1].split('\nend;', 1)[0]
+        for body, target in [(card,'DestList'), (container,'ExistingList')]:
+            self.assertIn('ListChange(T.Db,UserId,DestBoard,'+target, body)
+            self.assertIn('SelectionListGuards(T.Db,Graph.Objects', body)
+            self.assertIn(':=ListGuards+', body)
+        self.assertIn("BEGIN IMMEDIATE; '+ListGuards+Bindings", code)
+        self.assertIn('Request.ContentFields,ListGuards+CloneGuards', code)
+
     def test_import_guards(self):
         forms = (ROOT/'src/wlh5.pas').read_text().split('\nimplementation', 1)[1]
         form = forms.split('procedure Html5ExternalImport(', 1)[1].split('\nend;', 1)[0]

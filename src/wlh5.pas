@@ -20371,7 +20371,7 @@ begin
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
-var OutDoc,CheckpointReply: TJSONObject;
+var OutDoc,CheckpointReply: TJSONObject; CopyDenied:Boolean;
     CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql,RepositoryAnswer,RepositoryIssue:string;
     CheckpointApplied,CheckpointTotal:Integer; CheckpointCanRollback,CheckpointCanDiscard:Boolean;
     RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args: TJSONData; CopyParts:TBoardCopyParts; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
@@ -20642,9 +20642,11 @@ begin
       if (Ids[3]<>'') and (Ids[3]<>'above') and (Ids[3]<>'below') then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Invalid swimlane position"}'); Exit; end;
       Enabled_:=False;
-      try Enabled_:=CopyStandaloneContainer(T,S.UserId,'swimlane',Ids[0],Ids[1],'',Ids[4],Ids[2],Ids[3],Id);
+      CopyDenied:=False;
+      try Enabled_:=CopyStandaloneContainer(T,S.UserId,'swimlane',Ids[0],Ids[1],'',Ids[4],Ids[2],Ids[3],Id,CopyDenied);
       except Enabled_:=False; end;
       if Enabled_ then SendJsonAnswer(Response,200,'{"result":true}')
+      else if CopyDenied then SendJsonAnswer(Response,403,'{"error":"not-authorized"}')
       else SendJsonAnswer(Response,409,'{"error":"copy-failed","reason":"Could not copy swimlane"}');
     finally Args.Free; end;
     Exit;
@@ -20748,10 +20750,12 @@ begin
         begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Invalid list copy arguments"}'); Exit; end;
         Ids[n]:=Args.Items[n].AsString;
       end;
+      CopyDenied:=False;
       try
-        if not CopyStandaloneContainer(T,S.UserId,'list',Ids[0],Ids[1],Ids[2],Ids[3],Ids[4],Ids[5],Id) then Id:='';
+        if not CopyStandaloneContainer(T,S.UserId,'list',Ids[0],Ids[1],Ids[2],Ids[3],Ids[4],Ids[5],Id,CopyDenied) then Id:='';
       except Id:=''; end;
-      if Id='' then SendJsonAnswer(Response,409,'{"error":"copy-failed","reason":"Could not copy list"}')
+      if CopyDenied then SendJsonAnswer(Response,403,'{"error":"not-authorized"}')
+      else if Id='' then SendJsonAnswer(Response,409,'{"error":"copy-failed","reason":"Could not copy list"}')
       else SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}');
     finally Args.Free; end;
     Exit;

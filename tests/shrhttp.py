@@ -1933,6 +1933,34 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert client.find('cards',locked_card)[0]['title']=='Locked card'
                     assert client.find('cards',open_card)[0]['title']=='Updated'
                     print('PASS: bulk edits preserve per-card success and locked source refusal')
+                    def copy_card(source,identity,target,lane):
+                        return request('POST',f'/api/boards/b/lists/{source}/cards/{identity}/copy',
+                                       dict(toListId=target,toSwimlaneId=lane),token)
+                    assert copy_card(locked_list,locked_card,'l','s')[0]==403
+                    assert copy_card('l',open_card,locked_list,locked_lane)[0]==403
+                    assert request('POST','/api/boards/b/lists/'+locked_list+'/copy',
+                                   dict(toSwimlaneId='s'),token)[0]==403
+                    assert request('POST','/api/boards/b/swimlanes/'+locked_lane+'/copy',
+                                   dict(title='Blocked'),token)[0]==403
+                    client.command({'update':'cards','updates':[dict(q={'_id':locked_card},u={'$set':{'parentId':open_card}})]})
+                    assert copy_card('l',open_card,'l','s')[0]==403
+                    client.command({'update':'cards','updates':[dict(q={'_id':locked_card},u={'$unset':{'parentId':''}})]})
+                    status,_,payload=copy_card('l',open_card,'l','s')
+                    assert status==200,payload
+                    copied=json.loads(payload)['_id']
+                    assert copied!=open_card and client.find('cards',copied)[0]['title']=='Updated'
+                    client.command({'delete':'cards','deletes':[dict(q={'_id':copied},limit=1)]})
+                    client.command({'insert':'boards','documents':[dict(_id='reuse-b',title='Reuse',archived=False,
+                        members=client.find('boards','b')[0]['members'])]})
+                    client.command({'insert':'lists','documents':[dict(_id='reuse-l',boardId='reuse-b',title='Locked',archived=False)]})
+                    try:
+                        status,_,payload=request('POST','/api/boards/reuse-b/lists/reuse-l/copy',
+                                                 dict(toBoardId='b',toSwimlaneId=locked_lane),token)
+                        assert status==403,payload
+                    finally:
+                        for collection,identity in [('lists','reuse-l'),('boards','reuse-b')]:
+                            client.command({'delete':collection,'deletes':[dict(q={'_id':identity},limit=1)]})
+                    print('PASS: copy checks source, destination, descendants and reused lists')
                     selection=dict(cardIds=[card['_id'],locked_card],addLabelIds=[label_id])
                     assert request('POST','/api/boards/b/lists/'+locked_list+'/move',
                                    dict(toSwimlaneId='s'),token)[0]==403

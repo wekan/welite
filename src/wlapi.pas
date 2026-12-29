@@ -24314,7 +24314,7 @@ begin
 end;
 
 procedure ApiCopyContainer(aRequest:TRequest;aResponse:TResponse;const Kind:string);
-var T:TWLTenant; Actor,BoardId,ListId,DestBoard,DestLane,NewList,Position,Title:string;
+var T:TWLTenant; Actor,BoardId,ListId,DestBoard,DestLane,NewList,Position,Title:string; Denied:Boolean;
   Rows:TWLRows; Body:TJSONObject; Value:TJSONData;
   function OptionalText(const Name:string;out Text:string):Boolean;
   var Field:TJSONData;
@@ -24374,8 +24374,12 @@ begin
   if (Kind='list') and (((DestLane='') and (DestBoard<>BoardId)) or
     not ApiChildrenBelong(T.Db,DestBoard,DestLane,'','','','','','')) then
   begin SendError(aResponse,400,'Invalid list copy destination'); Exit; end;
-  if not CopyStandaloneContainer(T,Actor,Kind,ListId,DestBoard,DestLane,Title,'',Position,NewList,True) then
-  begin SendError(aResponse,409,'Could not copy '+Kind); Exit; end;
+  if not CopyStandaloneContainer(T,Actor,Kind,ListId,DestBoard,DestLane,Title,'',Position,NewList,Denied,True) then
+  begin
+    if Denied then SendError(aResponse,403,'List write forbidden')
+    else SendError(aResponse,409,'Could not copy '+Kind);
+    Exit;
+  end;
   SendJson(aResponse,'{"_id":"'+StringToJSONString(NewList)+'"}');
 end;
 
@@ -24390,7 +24394,7 @@ begin
 end;
 
 procedure ApiCopyCard(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant;Actor,BoardId,ListId,CardId,DestBoard,DestList,DestLane,Raw,NewCard:string;
+var T:TWLTenant;Actor,BoardId,ListId,CardId,DestBoard,DestList,DestLane,Raw,NewCard:string; Denied:Boolean;
   Position:Int64;Body:TJSONObject;Value:TJSONData;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
@@ -24417,8 +24421,12 @@ begin
   if TryStrToInt64(Raw,Position) then
   begin if Position<0 then Position:=0;end else Position:=-1;
   try
-    if not CopyRestCard(T,Actor,BoardId,ListId,CardId,DestBoard,DestList,DestLane,Position,NewCard) then
-      raise Exception.Create('Card copy failed');
+    if not CopyRestCard(T,Actor,BoardId,ListId,CardId,DestBoard,DestList,DestLane,Position,NewCard,Denied) then
+    begin
+      if Denied then SendError(aResponse,403,'List write forbidden')
+      else SendError(aResponse,500,'Could not copy card');
+      Exit;
+    end;
   except SendError(aResponse,500,'Could not copy card');Exit;end;
   SendJson(aResponse,'{"_id":"'+StringToJSONString(NewCard)+'"}');
 end;
@@ -29315,7 +29323,7 @@ end;
 
 function CopyViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList,Title:string;
   out NewCard,Error:string):Integer;
-var Card:TWLRows;Board:string;
+var Card:TWLRows;Board:string;Denied:Boolean;
 begin
   NewCard:='';
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
@@ -29328,8 +29336,11 @@ begin
   Card:=T.Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL;');
   if Length(Card)<>1 then begin Error:='Card not found';Exit(404);end;
   try
-    if not CopyRestCard(T,UserId,BoardId,Card[0][0],CardId,Board,DestList,DestLane,-1,NewCard) then
-    begin Error:='Could not copy card';Exit(500);end;
+    if not CopyRestCard(T,UserId,BoardId,Card[0][0],CardId,Board,DestList,DestLane,-1,NewCard,Denied) then
+    begin
+      if Denied then begin Error:='List write forbidden';Exit(403);end;
+      Error:='Could not copy card';Exit(500);
+    end;
   except Error:='Could not copy card';Exit(500);end;
   // copyCardPopup's title: the copy's own.
   if Trim(Title)<>'' then Result:=RenameViewCard(T,UserId,Board,NewCard,Title,Error) else Result:=200;

@@ -11,11 +11,11 @@ function ReadRestBoardExport(const T:TWLTenant;const UserId,BoardId:string;Inclu
 function ExportPlainDescription(const Text:string):string;
 procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
-  Position:Int64;out NewId:string):Boolean;
+  Position:Int64;out NewId:string;out Denied:Boolean):Boolean;
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
-  out CopyId:string; RestEndpoint:Boolean=False):Boolean;
+  out CopyId:string;out Denied:Boolean; RestEndpoint:Boolean=False):Boolean;
 implementation
-uses StrUtils,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
+uses StrUtils,wlguard,wlsec,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
 type EInvalidSelection=class(Exception);
 function q(const V:string):string;
 begin Result:=QuotedStr(V); end;
@@ -774,7 +774,24 @@ begin
   finally FieldTypes.Free;CardRelations.Free;UserIds.Free;Files.Free;Graph.Free;Params.Free;end;
 end;
 
-function DeleteSelection(const T:TWLTenant;Graph:TJSONObject;const BoardId,UserId:string):Boolean;
+// The graph includes descendants even when only their parent was selected.
+// Verify every stored parent, plus selected lists without cards. Repeat the
+// SQL checks under the write lock before changing the graph.
+function SelectionListGuards(Db:TWLDb;Data:TJSONObject;const BoardId,UserId:string;
+  out Guards:string):Boolean;
+var Cards,Lists,Selection,Counts:string;
+begin
+  Cards:=' FROM cards WHERE boardId='+q(BoardId)+' AND id IN ('+ArrayIds(Data,'cards')+')';
+  Lists:=' FROM lists WHERE boardId='+q(BoardId)+' AND id IN ('+ArrayIds(Data,'lists')+')';
+  Selection:='SELECT listId'+Cards+' UNION SELECT id AS listId'+Lists;
+  if not CheckSelectedLists(Db,UserId,BoardId,Selection,Guards) then Exit(False);
+  Counts:='(SELECT count(*)'+Cards+')='+IntToStr(Data.Arrays['cards'].Count)+
+    ' AND (SELECT count(*)'+Lists+')='+IntToStr(Data.Arrays['lists'].Count);
+  Guards:=Guards+'SELECT CASE WHEN '+Counts+' THEN 1 ELSE json(''Selection changed'') END; ';
+  Result:=True;
+end;
+
+function DeleteSelection(const T:TWLTenant;Graph:TJSONObject;const BoardId,UserId,ListGuards:string):Boolean;
 var Data:TJSONObject;CardIds,ListIds,LaneIds,AttachmentIds,ActivityIds,Sql,AttachmentSql,
   Board,Scope,Bindings,Permission,BatchId:string;
   A:TJSONArray;I:Integer;Shared:Boolean;Selector:TSelectionScope;Policy:TFieldPolicy;
@@ -800,7 +817,7 @@ begin
     finally Selector.Free;end;
   end
   else AttachmentSql:='DELETE FROM attachments WHERE boardId='+Board+' AND id IN ('+AttachmentIds+'); ';
-  Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+
+  Sql:='BEGIN IMMEDIATE; '+ListGuards+Bindings+'SELECT CASE WHEN '+Permission+
     ' THEN 1 ELSE json(''Selection deletion permission changed'') END; '+AttachmentSql+
     'DELETE FROM card_dependencies WHERE targetCardId IN ('+CardIds+
     ') AND cardId IN (SELECT id FROM cards WHERE boardId='+Board+'); '+
@@ -1252,17 +1269,21 @@ begin
 end;
 
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
-  Position:Int64;out NewId:string):Boolean;
+  Position:Int64;out NewId:string;out Denied:Boolean):Boolean;
 var Graph:TJSONObject;Params:TStringList;Session:TWLSession;Policy:TFieldPolicy;
-  Guard,Permission,Placement,SourceId,Name:string;Rows:TWLRows;Values:TJSONArray;I:Integer;Allowed:Boolean;Dropped:TStringList;
+  Guard,ListGuards,Permission,Placement,SourceId,Name:string;Rows:TWLRows;Values:TJSONArray;I:Integer;Allowed:Boolean;Dropped:TStringList;
 begin
-  Result:=False;NewId:='';Graph:=nil;Params:=TStringList.Create;Dropped:=TStringList.Create;
+  Result:=False;Denied:=False;NewId:='';Graph:=nil;Params:=TStringList.Create;Dropped:=TStringList.Create;
   try
     Session:=Default(TWLSession);Session.UserId:=UserId;
     Params.Values['action']:='clone';Params.Values['boardId']:=BoardId;Params.Values['sel_card']:=CardId;
     Params.Values['toBoardId']:=DestBoard;Params.Values['toListId']:=DestList;
     Params.Values['toSwimlaneId']:=DestLane;if Position>=0 then Params.Values['position']:=IntToStr(Position);
+    if not ListChange(T.Db,UserId,DestBoard,DestList,'',wlsec.WriteBoard,Permission) then
+    begin Denied:=True;Exit;end;
     Graph:=SelectionGraph(T,Params);
+    if not SelectionListGuards(T.Db,Graph.Objects['data'],BoardId,UserId,ListGuards) then
+    begin Denied:=True;Exit;end;
     // WeKan's copyCard copies the values its copier may write and leaves the
     // rest out - an admin-only field's value stays with the original card.
     Values:=TJSONArray(TJSONObject(Graph.Find('data')).Find('card_custom_field_values'));
@@ -1306,8 +1327,6 @@ begin
             TJSONObject(Values.Items[I]).Strings['_wl_source']:=WithoutFields(TJSONObject(Values.Items[I]).Strings['_wl_source'],Dropped);
       end;
     if not ClonePermissionGuards(T,Session,Graph,Guard,True) then Exit;
-    Policy:=TFieldPolicy.Create(T.Db,UserId,DestBoard,'');
-    try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
     Placement:='EXISTS(SELECT 1 FROM swimlanes WHERE id='+q(DestLane)+' AND boardId='+q(DestBoard)+' AND archived=0)'+
       ' AND EXISTS(SELECT 1 FROM lists WHERE id='+q(DestList)+' AND boardId='+q(DestBoard)+
       ' AND archived=0 AND deletedAt IS NULL AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId='+q(DestLane)+'))';
@@ -1315,7 +1334,7 @@ begin
       ' AND listId='+q(ListId)+' AND archived=0 AND deletedAt IS NULL)';
     Rows:=T.Db.Query('SELECT '+Permission+' AND '+Placement+' AND '+SourceId+';');
     if (Length(Rows)<>1) or (Rows[0][0]<>'1') then Exit;
-    Guard:=Guard+'SELECT CASE WHEN '+Permission+' AND '+Placement+' AND '+SourceId+
+    Guard:=ListGuards+Guard+'SELECT CASE WHEN '+Permission+' AND '+Placement+' AND '+SourceId+
       ' THEN 1 ELSE json(''Card copy scope changed'') END; ';
     Result:=CloneSelection(T,Session,Graph,Params,Guard,True);
     if Result then NewId:=Params.Values['clonedCardId'];
@@ -1323,11 +1342,11 @@ begin
 end;
 
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
-  out CopyId:string; RestEndpoint:Boolean):Boolean;
+  out CopyId:string;out Denied:Boolean; RestEndpoint:Boolean):Boolean;
 var Graph:TJSONObject; Params:TStringList; Session:TWLSession; Policy:TFieldPolicy;
-  Rows:TWLRows; SourceBoard,Guards,Scope,Permission,SourcePermission,TableName,ActiveScope,ExistingList,MatchScope:string;
+  Rows:TWLRows; SourceBoard,Guards,ListGuards,Scope,Permission,SourcePermission,TableName,ActiveScope,ExistingList,MatchScope:string;
 begin
-  Result:=False; CopyId:='';
+  Result:=False;Denied:=False; CopyId:='';
   if Kind='swimlane' then begin TableName:='swimlanes'; ActiveScope:='archived=0'; end
   else begin TableName:='lists'; ActiveScope:='archived=0 AND deletedAt IS NULL'; end;
   Rows:=T.Db.Query('SELECT boardId FROM '+TableName+' WHERE id='+q(ContainerId)+' AND '+ActiveScope);
@@ -1352,7 +1371,9 @@ begin
     if Length(Rows)>0 then
     begin
       ExistingList:=Rows[0][0];
-      Scope:=Scope+' AND EXISTS(SELECT 1'+MatchScope+' AND id='+q(ExistingList)+')';
+      if not ListChange(T.Db,UserId,DestBoard,ExistingList,'',wlsec.WriteBoard,Permission) then
+      begin Denied:=True;Exit;end;
+      Scope:=Scope+' AND ('+Permission+') AND EXISTS(SELECT 1'+MatchScope+' AND id='+q(ExistingList)+')';
     end
     else Scope:=Scope+' AND NOT EXISTS(SELECT 1'+MatchScope+')';
   end;
@@ -1368,8 +1389,10 @@ begin
     Params.Values['existingList']:=ExistingList;
     if RestEndpoint then Params.Values['activeCardsOnly']:='1';
     Graph:=SelectionGraph(T,Params);
+    if not SelectionListGuards(T.Db,Graph.Objects['data'],SourceBoard,UserId,ListGuards) then
+    begin Denied:=True;Exit;end;
     if not ClonePermissionGuards(T,Session,Graph,Guards) then Exit;
-    Guards:=Guards+'SELECT CASE WHEN '+Scope+' THEN 1 ELSE json(''List copy scope changed'') END; ';
+    Guards:=ListGuards+Guards+'SELECT CASE WHEN '+Scope+' THEN 1 ELSE json(''List copy scope changed'') END; ';
     Result:=CloneSelection(T,Session,Graph,Params,Guards,True);
     if Result then CopyId:=Params.Values['clonedCardId'];
   finally Graph.Free; Params.Free; end;
@@ -1417,7 +1440,7 @@ begin
 end;
 
 function HandleSelection(const T:TWLTenant; const S:TWLSession; Request:TRequest; Response:TResponse):Boolean;
-var Action,Body,CloneGuards:string; Graph,Data:TJSONObject; Count:Integer;Words:TWLTranslator;Language:TWLLanguage;
+var Action,Body,CloneGuards,ListGuards:string; Graph,Data:TJSONObject; Count:Integer;Words:TWLTranslator;Language:TWLLanguage;
 begin
   Action:=Request.ContentFields.Values['action']; Result:=Action<>'';
   if not Result then Exit;
@@ -1464,9 +1487,12 @@ begin
       finally Words.Free;end;
       Exit;
     end;
+    if ((Action='confirm-delete') or (Action='clone')) and
+      not SelectionListGuards(T.Db,Data,Request.ContentFields.Values['boardId'],S.UserId,ListGuards) then
+    begin Error(T,S,Request,Response,403,'List write forbidden');Exit;end;
     if Action='confirm-delete' then
     begin
-      if not DeleteSelection(T,Graph,Request.ContentFields.Values['boardId'],S.UserId) then Error(T,S,Request,Response,500,'Delete failed; selection is unchanged')
+      if not DeleteSelection(T,Graph,Request.ContentFields.Values['boardId'],S.UserId,ListGuards) then Error(T,S,Request,Response,500,'Delete failed; selection is unchanged')
       else Redirect(Response,S,Request.ContentFields);
       Exit;
     end;
@@ -1474,7 +1500,7 @@ begin
     begin
       if not ClonePermissionGuards(T,S,Graph,CloneGuards) then
       begin Error(T,S,Request,Response,403,'Clone requires permission to copy custom-field values');Exit;end;
-      if not CloneSelection(T,S,Graph,Request.ContentFields,CloneGuards) then Error(T,S,Request,Response,500,'Clone failed; originals are unchanged')
+      if not CloneSelection(T,S,Graph,Request.ContentFields,ListGuards+CloneGuards) then Error(T,S,Request,Response,500,'Clone failed; originals are unchanged')
       else Redirect(Response,S,Request.ContentFields);
       Exit;
     end;
