@@ -3493,7 +3493,7 @@ begin
       else begin Coll := 'actions'; IdsKey := 'extraActionIds'; end;
       V := Content.Find(Key); W := Rule.Find(IdsKey);
       if (V = nil) and ((W = nil) or (W.Count = 0)) then Continue;
-      if not (V is TJSONArray) or not (W is TJSONArray) or (V.Count <> W.Count) then Exit;
+      if not ValidExtraCount(V) or not ValidExtraCount(W) or (V.Count <> W.Count) then Exit;
       for i := 0 to V.Count - 1 do
       begin
         Part := Obj(V.Items[i]);

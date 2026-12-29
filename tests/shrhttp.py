@@ -865,6 +865,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 import_path='/api/boards/import'
                 invalid_export=dict(exported,rules=[dict(exported['rules'][0],triggerId='missing')])
                 assert request('POST',import_path,dict(board=invalid_export),token)[0]==400
+                for key, part in [('extraTriggerIds', 'trigger-extra'), ('extraActionIds', 'action-extra')]:
+                    oversized = dict(exported['rules'][0], **{key: [part]*11})
+                    invalid = dict(exported, rules=[oversized])
+                    assert request('POST', import_path, dict(board=invalid), token)[0] == 400
+                print('PASS: shared workflow import rejects more than ten extra triggers or actions')
                 input_card=exported['cards'][0]['_id']
                 imported_payload=dict(exported,comments=[dict(_id='import-comment',cardId=input_card,text='Imported comment')],
                     checklists=[dict(_id='import-checklist',cardId=input_card,title='Imported checklist',

@@ -37,6 +37,14 @@ def save(name, content):
         path.write_text(result, encoding='utf8')
 
 
+limits = catalog('validation')
+tables = ''
+for key, name in [('maxExtraRuleParts', 'MaxExtraRuleParts'), ('maxTimezoneLength', 'MaxTimezoneLength')]:
+    value = limits[key]
+    if type(value) is not int or not 0 < value <= 2147483647:
+        raise ValueError('Invalid limit ' + key)
+    tables += f'  {name} = {value};\n'
+save('limits', 'const\n' + tables)
 dates = catalog('date-formats')
 if not all(re.fullmatch(r'(YYYY-MM-DD|DD-MM-YYYY|MM-DD-YYYY)(-date-only)?', fmt) for fmt in dates):
     raise ValueError('Update FormatShownDate for the new date format')

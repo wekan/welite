@@ -16,6 +16,7 @@ begin
   end;
 end;
 begin
+  SetMultiByteConversionCodePage(CP_UTF8);
   Reply := TJSONObject.Create;
   try
     Fields := TJSONObject.Create;
@@ -33,6 +34,9 @@ begin
     Data := GetJSON(Line) as TJSONObject;
     Reply := TJSONObject.Create;
     try
+      if Data.Find('query') <> nil then
+        Reply.Add('preferences', ExportPreferences(Data.Objects['query'], Data.Objects['profile']));
+      if Data.Find('parts') <> nil then Reply.Add('valid', ValidExtraCount(Data.Find('parts')));
       Actions := TJSONArray.Create;
       Reply.Add('ids', Actions);
       for Id in RuleActionIds(Data) do Actions.Add(Id);

@@ -20038,7 +20038,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   var Items:TJSONArray;Parts:TJSONData;K:Integer;
   begin
     Parts:=Obj.Find(Key);if Parts=nil then Exit;
-    if not (Parts is TJSONArray) then raise EConvertError.Create('Invalid workflow extras');
+    if not ValidExtraCount(Parts) then raise EConvertError.Create('Invalid workflow extras');
     Items:=TJSONArray.Create;
     try
       for K:=0 to Parts.Count-1 do
@@ -22053,7 +22053,8 @@ var Graph,Part:TJSONObject;Copies:TJSONArray;Rows:TWLRows;Raw,TableName,Physical
     Id:=IdMap.Get(Row.Get(Primary,''),'');
     if Id='' then raise Exception.Create('Missing workflow component');
     SetString(Row,Primary,Id);
-    V:=Row.Find(Extra);if not (V is TJSONArray) then Exit;
+    V:=Row.Find(Extra);if V=nil then Exit;
+    if not ValidExtraCount(V) then raise EConvertError.Create('Invalid workflow extras');
     Parts:=TJSONArray.Create;
     for N:=0 to V.Count-1 do
       if V.Items[N] is TJSONString then
