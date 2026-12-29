@@ -14,7 +14,7 @@ procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
 
 implementation
-uses SysUtils, StrUtils, DateUtils, Math, RegExpr, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors, wlcase, wloutlineexp;
+uses wltransf, SysUtils, StrUtils, DateUtils, Math, RegExpr, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors, wlcase, wloutlineexp;
 
 const
   MainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -1164,10 +1164,8 @@ var Report,Cards,Lanes,Ids,Members,Dependencies,Predecessors,Definitions,Header,
   I,J,K,NextKey:Integer; LaneName,BoardName,Key,ParentKey,Title,Status,Group,Name,Field,Target,Predecessor,Depends,Ref:string;
 
   function Day(const DateField:string):string;
-  var At:TDateTime;
   begin
-    Result:='';
-    if TryISO8601ToDate(Card.Get(DateField,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At);
+    Result:=ExportDay(Card.Find(DateField));
   end;
 
   function CardLane(Item:TJSONObject):string;
@@ -1366,10 +1364,8 @@ var Report,Cards,Definitions:TJSONArray; Rows,Lists,Users,Labels,Children:TFPHas
   end;
 
   function Day(Item:TJSONObject; const Field:string):string;
-  var At:TDateTime;
   begin
-    Result:='';
-    if TryISO8601ToDate(Item.Get(Field,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At);
+    Result:=ExportDay(Item.Find(Field));
   end;
 
   function ListTitle(Item:TJSONObject):string;
@@ -1502,10 +1498,8 @@ var Report,Cards,Values,Header,Cells,Definitions:TJSONArray;
   end;
 
   function Day(const Name:string):string;
-  var At:TDateTime;
   begin
-    Result:='';
-    if TryISO8601ToDate(Card.Get(Name,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At);
+    Result:=ExportDay(Card.Find(Name));
   end;
 
   function Active(Item:TJSONObject):Boolean;
@@ -1681,10 +1675,8 @@ var Report,Cards,Values,Definitions,Header,Row:TJSONArray; Card,Fields:TJSONObje
   end;
 
   function Day(const Name:string):string;
-  var At:TDateTime;
   begin
-    Result:='';
-    if TryISO8601ToDate(Card.Get(Name,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At);
+    Result:=ExportDay(Card.Find(Name));
   end;
 
   procedure Append(var Text:string; const Value:string);

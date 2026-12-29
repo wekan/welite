@@ -12,37 +12,16 @@ function CustomFieldHistorySnapshot(Db: TWLDb; const CardId: string): TJSONObjec
 function ReadCustomFieldHistory(Db: TWLDb; const CardId: string; out Raw: string): TJSONObject;
 procedure ValidateBoardCustomFields(Db:TWLDb;const BoardId:string);
 implementation
+uses wltransf;
 procedure Invalid;
 begin raise Exception.Create('Invalid custom-field source');end;
 function Field(Value:TJSONData;const Name:string):TJSONData;
 begin
   if Value is TJSONObject then Result:=TJSONObject(Value).Find(Name) else Result:=nil;
 end;
-function Pad(Value:Int64;Width:Integer):string;
-begin
-  Result:=IntToStr(Value);while Length(Result)<Width do Result:='0'+Result;
-end;
 function JsonDate(Ms:Int64):TJSONData;
-var Days,Rest,Z,Era,YearEra,DayYear,MarchMonth,Year,Month,Day:Int64;YearText,Text:string;
 begin
-  // JSON.stringify(Date) uses TimeClip and proleptic Gregorian UTC, including
-  // year zero and signed six-digit years beyond 0000..9999.
-  if (Ms< -8640000000000000) or (Ms>8640000000000000) then Exit(TJSONNull.Create);
-  Days:=Ms div 86400000;Rest:=Ms mod 86400000;
-  if Rest<0 then begin Dec(Days);Inc(Rest,86400000);end;
-  Z:=Days+719468;
-  if Z>=0 then Era:=Z div 146097 else Era:=(Z-146096) div 146097;
-  Z:=Z-Era*146097;
-  YearEra:=(Z-Z div 1460+Z div 36524-Z div 146096) div 365;
-  Year:=YearEra+Era*400;DayYear:=Z-(365*YearEra+YearEra div 4-YearEra div 100);
-  MarchMonth:=(5*DayYear+2) div 153;Day:=DayYear-(153*MarchMonth+2) div 5+1;
-  if MarchMonth<10 then Month:=MarchMonth+3 else Month:=MarchMonth-9;
-  if Month<=2 then Inc(Year);
-  if Year<0 then YearText:='-'+Pad(-Year,6)
-  else if Year>9999 then YearText:='+'+Pad(Year,6) else YearText:=Pad(Year,4);
-  Text:=YearText+'-'+Pad(Month,2)+'-'+Pad(Day,2)+'T'+Pad(Rest div 3600000,2)+':'+
-    Pad((Rest div 60000) mod 60,2)+':'+Pad((Rest div 1000) mod 60,2)+'.'+Pad(Rest mod 1000,3)+'Z';
-  Result:=TJSONString.Create(Text);
+  Result:=MillisecondDate(Ms);
 end;
 function JsonValue(Value,Schema:TJSONData):TJSONData;
 var Kind:string;Ms:Int64;i:Integer;Items,Props:TJSONData;ArrayValue:TJSONArray;ObjectValue:TJSONObject;

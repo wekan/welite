@@ -48,7 +48,7 @@ procedure WriteBoardAssignees(Card,Target:TJSONObject; UserNames:TStringList);
 
 implementation
 
-uses SysUtils, DateUtils, RegExpr, Character, StrUtils, Math, MD5;
+uses wltransf, SysUtils, DateUtils, RegExpr, Character, StrUtils, Math, MD5;
 
 const WhiteSpace = '\s| | | | | | | | | | | | | | | | | |　|﻿';
   TerminalList = '(?i)done|closed|complete|archiv|finished';
@@ -2187,10 +2187,8 @@ var PlanningLines,ReleaseIds:TStringList; PlanningLine:string;
   Cards,Definitions:TJSONArray; Card,Fields,SprintNames,ReleaseNames:TJSONObject; Values:TJSONData;
   CleanHeader:TRegExpr; I,J:Integer; Name,Key,Text:string; Cells:TStringArray;
   function Day(const Field:string):string;
-  var At:TDateTime;
   begin
-    if TryISO8601ToDate(Card.Get(Field,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At)
-    else Result:='';
+    Result:=ExportDay(Card.Find(Field));
   end;
   function Joined(Items:TStringList):string;
   var Value:string;
@@ -3834,10 +3832,8 @@ var UserNames, Assigned, Lines, ListNames, LabelNames, Words, Tags, ReleaseIds: 
   Done: Boolean;
 
   function Day(const Key: string): string;
-  var At: TDateTime;
   begin
-    Result := '';
-    if TryISO8601ToDate(Card.Get(Key, ''), At, True) then Result := FormatDateTime('yyyy-mm-dd', At);
+    Result:=ExportDay(Card.Find(Key));
   end;
 
   function Respace(const Value: string): string;

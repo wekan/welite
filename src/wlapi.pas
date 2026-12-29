@@ -574,7 +574,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wltransf,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -10007,7 +10007,7 @@ var Field:TJSONData; Text:string;
 begin
   Result:=TJSONObject.Create;
   Field:=Source.Find('description');
-  if (Field is TJSONString) and (Length(UTF8Decode(Field.AsString))<=4000) and (Pos(#0,Field.AsString)=0) then
+  if ValidText(Field,4000) then
     Result.Add('description',Field.Clone);
   Field:=Source.Find('isRequired');
   if Field is TJSONBoolean then Result.Add('isRequired',Field.Clone);
@@ -11118,11 +11118,9 @@ begin
     Data:=TJSONObject(Source).Find('wekanScrumMapping');
     if Data<>nil then
     begin
-      if not (Data is TJSONObject) then raise EJiraEstimateImport.Create('Invalid Jira estimate field mapping');
+      if not PlainObject(Data,['estimateFieldId','estimateUnit']) then
+        raise EJiraEstimateImport.Create('Invalid Jira estimate field mapping');
       Mapping:=TJSONObject(Data);
-      for J:=0 to Mapping.Count-1 do
-        if (Mapping.Names[J]<>'estimateFieldId') and (Mapping.Names[J]<>'estimateUnit') then
-          raise EJiraEstimateImport.Create('Invalid Jira estimate field mapping');
       Value:=Mapping.Find('estimateFieldId');
       if not (Value is TJSONString) or not ExecRegExpr('^customfield_[0-9]{1,20}$',Value.AsString) then
         raise EJiraEstimateImport.Create('Invalid Jira estimate field mapping');
@@ -21244,10 +21242,10 @@ begin
     not (Args.Items[2].JSONType in [jtArray,jtNull]) then
   begin SendError(aResponse,400,'Invalid scoped import'); Exit; end;
   Target:=TJSONObject(Args.Items[0]);
+  if not PlainObject(Target,['boardId','listId','swimlaneId','cardId']) then
+  begin SendError(aResponse,400,'Invalid scoped import destination'); Exit; end;
   for I:=0 to Target.Count-1 do
     if not (Target.Items[I] is TJSONString) or
-      ((Target.Names[I]<>'boardId') and (Target.Names[I]<>'listId') and
-       (Target.Names[I]<>'swimlaneId') and (Target.Names[I]<>'cardId')) or
       (Target.Items[I].AsString='') or (Pos(#0,Target.Items[I].AsString)>0) then
     begin SendError(aResponse,400,'Invalid scoped import destination'); Exit; end;
   BoardId:=Target.Get('boardId','');
@@ -26000,42 +25998,9 @@ begin
 end;
 
 // PUT card — update any of title/description/color and replace labelIds if given.
-function ChecklistDeadlineSql(Value:TJSONData;out Literal:string):Boolean; forward;
-
 function CardDateSql(Value:TJSONData;out Literal:string):Boolean;
-const TimeClip=8640000000000000;
-var Text:string;Ms:Int64;I:Integer;Number:Double;Formatted,Input:TJSONData;
 begin
-  if Value.JSONType=jtNull then begin Literal:='NULL';Exit(True);end;
-  Text:='';Result:=False;
-  if Value.JSONType=jtString then
-  begin
-    Text:=Trim(Value.AsString);
-    if (Value.AsString='') or (Value.AsString='null') then
-    begin Literal:='NULL';Exit(True);end;
-    I:=1;
-    if (Text<>'') and (Text[1]='-') then Inc(I);
-    while (I<=Length(Text)) and (Text[I] in ['0'..'9']) do Inc(I);
-    if not ((I>1) and (I>Length(Text)) and TryStrToInt64(Text,Ms)) then
-    begin
-      if (Length(Text)=10) then Text:=Text+'T00:00:00Z';
-      Input:=TJSONString.Create(Text);
-      try Exit(ChecklistDeadlineSql(Input,Literal));finally Input.Free;end;
-    end;
-  end else if Value.JSONType=jtNumber then
-  begin
-    Number:=Value.AsFloat;
-    if IsNan(Number) or IsInfinite(Number) or (Abs(Number)>TimeClip) then Exit;
-    Ms:=Trunc(Number);
-  end else Exit;
-  if (Ms< -TimeClip) or (Ms>TimeClip) then Exit;
-  Formatted:=JsonDate(Ms);
-  try
-    Text:=Formatted.AsString;
-    if (Length(Text)=24) and (Copy(Text,1,4)<>'0000') then Literal:=QuotedStr(Text)
-    else Literal:=QuotedStr(IntToStr(Ms));
-  finally Formatted.Free;end;
-  Result:=True;
+  Result:=TransferDateSql(Value,Literal);
 end;
 
 procedure ApiMyCards(aRequest:TRequest;aResponse:TResponse);
@@ -26863,40 +26828,6 @@ begin
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
   SendConditionalJson(aRequest,aResponse,CardListWithCounts(T.Db,UserId,aRequest.RouteParams['boardId'],
     'swimlaneId',aRequest.RouteParams['swimlaneId']));
-end;
-
-function ChecklistDeadlineSql(Value:TJSONData;out Literal:string):Boolean;
-const Prefix='0000-00-00T00:00:00';
-var Text,Zone:string;Stamp:TDateTime;i,Offset:Integer;
-begin
-  if Value.JSONType=jtNull then begin Literal:='NULL';Exit(True);end;
-  Result:=False;
-  if Value.JSONType<>jtString then Exit;
-  Text:=Value.AsString;
-  if Length(Text)<20 then Exit;
-  for i:=1 to Length(Prefix) do
-    if Prefix[i]='0' then begin if not (Text[i] in ['0'..'9']) then Exit;end
-    else if Text[i]<>Prefix[i] then Exit;
-  Offset:=20;
-  if Text[Offset]='.' then
-  begin
-    Inc(Offset);
-    while (Offset<=Length(Text)) and (Text[Offset] in ['0'..'9']) do Inc(Offset);
-    if (Offset<22) or (Offset>24) then Exit;
-  end;
-  Zone:=Copy(Text,Offset,MaxInt);
-  if Zone<>'Z' then
-  begin
-    if Length(Zone)<>6 then Exit;
-    if not (Zone[1] in ['+','-']) or (Zone[4]<>':') then Exit;
-    for i in [2,3,5,6] do if not (Zone[i] in ['0'..'9']) then Exit;
-    if (StrToInt(Copy(Zone,2,2))>23) or (StrToInt(Copy(Zone,5,2))>59) then Exit;
-  end;
-  try
-    if not TryISO8601ToDate(Text,Stamp,True) then Exit;
-    Literal:=QuotedStr(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Stamp));
-    Result:=True;
-  except Result:=False;end;
 end;
 
 function WriteViewChecklistField(const T: TWLTenant; const BoardId, CardId, ChecklistId, ItemId, Field, Literal: string;
