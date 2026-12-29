@@ -36,6 +36,7 @@
   "GET /api/cards/:cardId": {"handler": "ApiCard", "operation": "readCard", "checks": ["tenant", "apiAuth", "boardRead", "storedBoard", "cardScope", "fieldProjection"]},
   "GET /api/user/cards": {"handler": "ApiMyCards", "operation": "readMyCards", "checks": ["tenant", "apiAuth", "activeMembership", "assignedCardScope"]},
   "GET /api/users": {"handler": "ApiUsers", "operation": "listUsers", "checks": ["tenant", "apiAuth", "siteAdministration"]},
+  "GET /api/users/:userId": {"handler": "ApiUserDetails", "operation": "readUsers", "checks": ["tenant", "apiAuth", "siteAdministration", "targetIdentity", "excludeSecrets"]},
   "GET /api/users/:userId/boards": {"handler": "ApiUserBoards", "operation": "listUserBoards", "checks": ["tenant", "apiAuth", "selfOrSiteAdmin"]},
   "POST /api/boards": {"handler": "ApiCreateBoard", "operation": "createBoard", "checks": ["tenant", "apiAuth", "boardCreationPolicy", "enabledActor"]},
   "POST /api/boards/:boardId/cards/:cardId/dependencies": {"handler": "ApiDependencies", "operation": "changeDependency", "checks": ["tenant", "apiAuth", "sourceCardEdit", "sourceListPermission", "customRole", "dependencyIdentity", "transactionScope", "targetCardEdit", "targetListPermission"]},

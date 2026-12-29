@@ -379,7 +379,30 @@ def attachment_cache(api, board, lane, lists, card, users):
                        (users['worker'], board.split('/')[-1]))
 
 
+def account_fields(api, board, lane, lists, card, users):
+    target = users['worker']
+    url = '/api/users/'+target
+    assert api.request('GET', url)[0] == 401
+    api('worker', 'GET', url, 403)
+    api('worker', 'PUT', url, 403, action='enableLogin')
+    api('owner', 'GET', '/api/users/unknown-user-fixture', 404)
+    assert api('worker', 'GET', '/api/user') == {'_id': target, 'username': 'worker'}
+    assert all(set(row) == {'_id', 'username'} for row in api('owner', 'GET', '/api/users'))
+    account = api('owner', 'GET', url)
+    assert account == api('owner', 'GET', '/api/users/worker')
+    assert set(account) == {'_id', 'username', 'isAdmin', 'loginDisabled', 'boards'}
+    assert account['_id'] == target and not account['isAdmin'] and not account['loginDisabled']
+    assert any(item['boardId'] == board.split('/')[-1] and item['isActive'] for item in account['boards'])
+    for item in account['boards']:
+        assert set(item) == {'boardId', 'isActive', 'isAdmin', 'isNoComments', 'isCommentOnly',
+                             'isWorker', 'isNormalAssignedOnly', 'isCommentAssignedOnly',
+                             'isReadOnly', 'isReadAssignedOnly'}
+    assert api('owner', 'PUT', url, action='enableLogin') == {
+        '_id': target, 'username': 'worker', 'loginDisabled': False}
+
+
 CASES = {
+    'HashBleed': account_fields,
     'CacheBleed': attachment_cache,
     'UserSearchBleed': {
         'identityFields': user_search,

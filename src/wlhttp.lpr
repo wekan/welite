@@ -1029,6 +1029,7 @@ begin
   HTTPRouter.RegisterRoute('/api/admin/teams/features', rmPut, @ApiTeamFeatures);
   HTTPRouter.RegisterRoute('/api/admin/orgs/:orgId/features', rmPut, @ApiOrgFeatures);
   HTTPRouter.RegisterRoute('/api/admin/teams/:teamId/features', rmPut, @ApiTeamFeatures);
+  HTTPRouter.RegisterRoute('/api/users/:userId', rmGet, @ApiUserDetails);
   HTTPRouter.RegisterRoute('/api/users/:userId', rmDelete, @ApiChangeUser);
   HTTPRouter.RegisterRoute('/api/users/:userId', rmPut, @ApiChangeUser);
   HTTPRouter.RegisterRoute('/api/boards', rmGet, @ApiPublicBoards);

@@ -1491,7 +1491,8 @@
       "requiredChecks": [
         "excludeSecrets"
       ],
-      "regressionTest": false
+      "regressionTest": false,
+      "httpRegressionTest": true
     },
     {
       "name": "GuestBleed",

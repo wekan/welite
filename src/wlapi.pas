@@ -55,6 +55,7 @@ function ReadGroupMembers(Db:TWLDb; const Kind:string):TWLRows;
 function ReadGroupFeatures(Db:TWLDb;const Kind:string):TJSONArray;
 procedure ApiOrgFeatures(aRequest:TRequest;aResponse:TResponse);
 procedure ApiTeamFeatures(aRequest:TRequest;aResponse:TResponse);
+procedure ApiUserDetails(aRequest:TRequest;aResponse:TResponse);
 procedure ApiChangeUser(aRequest:TRequest;aResponse:TResponse);
 procedure ApiUsers(aRequest: TRequest; aResponse: TResponse);
 procedure ApiPublicBoards(aRequest: TRequest; aResponse: TResponse);
@@ -2228,6 +2229,54 @@ begin
     if not Db.Exec(Sql+'COMMIT;') then raise Exception.Create('Ownership transfer failed');
     SendJson(Response,RowsAsIdTitle(Rows));
   finally Source.Free;end;
+end;
+
+// Look up an account by ID first, then by username as in WeKan. Keep the
+// projection explicit. Account service and session data never enter the result.
+procedure ApiUserDetails(aRequest:TRequest;aResponse:TResponse);
+const Flags:array[0..8] of string=('isActive','isAdmin','isNoComments','isCommentOnly','isWorker',
+  'isNormalAssignedOnly','isCommentAssignedOnly','isReadOnly','isReadAssignedOnly');
+var T:TWLTenant;Actor,Target,Key,Fields,MemberScope,Query:string;Source:TSelectionScope;
+  Rows:TWLRows;Reply,Member:TJSONObject;Boards:TJSONArray;I,J:Integer;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,Actor) then Exit;
+  if not IsSiteAdmin(T.Db,Actor) then
+  begin SendError(aResponse,403,'Site administration required');Exit;end;
+  Target:=aRequest.RouteParams['userId'];
+  if (Target='') or (Pos(#0,Target)<>0) then
+  begin SendError(aResponse,404,'User not found');Exit;end;
+  Target:=QuotedStr(Target);
+  Fields:='';
+  for I:=Low(Flags) to High(Flags) do Fields:=Fields+',m.'+Flags[I];
+  Source:=TSelectionScope.Create(T.Db);
+  try
+    Key:=Source.StringField('users','id');
+    MemberScope:=Source.StringField('board_members','userId')+' AND '+Source.StringField('boards','id');
+    Query:='WITH account AS (SELECT id,username,isAdmin,loginDisabled FROM users WHERE '+Key+
+      ' AND (id='+Target+' OR username='+Target+') AND EXISTS(SELECT 1 FROM users WHERE id='+
+      QuotedStr(Actor)+' AND isAdmin=1 AND COALESCE(loginDisabled,0)=0 AND '+Key+')'+
+      ' ORDER BY (id='+Target+') DESC,id LIMIT 1) '+
+      'SELECT a.id,a.username,a.isAdmin,a.loginDisabled,m.boardId'+Fields+
+      ' FROM account a LEFT JOIN (SELECT board_members.* FROM board_members JOIN boards ON boards.id=board_members.boardId'+
+      ' WHERE boards.type=''board'' AND '+MemberScope+') m ON m.userId=a.id ORDER BY m.boardId;';
+    Rows:=T.Db.Query(Query);
+  finally Source.Free;end;
+  if Length(Rows)=0 then begin SendError(aResponse,404,'User not found');Exit;end;
+  Reply:=TJSONObject.Create(['_id',Rows[0][0],'username',Rows[0][1],'isAdmin',Rows[0][2]='1',
+    'loginDisabled',Rows[0][3]='1']);
+  try
+    Boards:=TJSONArray.Create;Reply.Add('boards',Boards);
+    for I:=0 to High(Rows) do
+      if Rows[I][4]<>'' then
+      begin
+        Member:=TJSONObject.Create(['boardId',Rows[I][4]]);
+        Boards.Add(Member);
+        for J:=Low(Flags) to High(Flags) do Member.Add(Flags[J],Rows[I][5+J]='1');
+      end;
+    aResponse.SetCustomHeader('Cache-Control','private, no-store');
+    SendJson(aResponse,Reply.AsJSON);
+  finally Reply.Free;end;
 end;
 
 procedure ApiChangeUser(aRequest:TRequest;aResponse:TResponse);

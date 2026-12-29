@@ -21,6 +21,26 @@ def run_shared(request,client,db):
     session=session_of(body)
     def update(collection,identity,changes):
         assert client.command({'update':collection,'updates':[dict(q=dict(_id=identity),u={'$set':changes})]})['n']==1
+    # Account details select a live typed membership and public fields only.
+    response=request('POST','/users/login',dict(username='user',password='test-password'))
+    assert response[0]==200,response[0]
+    token=json.loads(response[2])['token']
+    assert request('GET','/api/users/user',token=token)[0]==403
+    update('users','u',dict(isAdmin=True))
+    try:
+        for target in ['u','user']:
+            status,_,body=request('GET','/api/users/'+target,token=token)
+            assert status==200,status
+            account=json.loads(body)
+            assert set(account)=={'_id','username','isAdmin','loginDisabled','boards'}
+            assert account['_id']=='u' and account['isAdmin']
+            assert [m['boardId'] for m in account['boards']]==[board],account['boards']
+        update('boards',board,dict(members=[dict(userId=Regex('u',''),isActive=True,isAdmin=True)]))
+        assert not json.loads(request('GET','/api/users/u',token=token)[2])['boards']
+    finally:
+        update('boards',board,dict(members=[dict(userId='u',isActive=True,isAdmin=True)]))
+        update('users','u',dict(isAdmin=False))
+    assert request('GET','/api/users/u',token=token)[0]==403
     def snapshot():
         result=[]
         for collection,condition in [('boards',dict(_id=board)),('cards',dict(boardId=board)),('customFields',dict(_id={'$in':[field,badfield]})),('activities',dict(boardId=board))]:
