@@ -392,10 +392,37 @@ begin
   end;
   Result:=Result+'<input type="submit" name="action_save" value="'+HtmlAttr(Words.Text('save','Save'))+'"></form>';
 end;
-function SaveSelection(Db:TWLDb; Params:TStrings):Boolean;
+function SelectedParentGuards(Db:TWLDb;const BoardId,UserId,CardIds,ListIds:string;
+  CardCount,ListCount:Integer;out Guards:string):Boolean;
+var Cards,Lists,Selection,Counts:string;
+begin
+  Cards:=' FROM cards WHERE boardId='+q(BoardId)+' AND id IN ('+CardIds+')';
+  Lists:=' FROM lists WHERE boardId='+q(BoardId)+' AND id IN ('+ListIds+')';
+  Selection:='SELECT listId'+Cards+' UNION SELECT id AS listId'+Lists;
+  if not CheckSelectedLists(Db,UserId,BoardId,Selection,Guards) then Exit(False);
+  Counts:='(SELECT count(*)'+Cards+')='+IntToStr(CardCount)+
+    ' AND (SELECT count(*)'+Lists+')='+IntToStr(ListCount);
+  Guards:=Guards+'SELECT CASE WHEN '+Counts+' THEN 1 ELSE json(''Selection changed'') END; ';
+  Result:=True;
+end;
+
+// A title edit changes only the rows on the form, even when the selection
+// graph also contains descendants for preview, cloning or deletion.
+function EditListGuards(Db:TWLDb;Params:TStrings;const UserId:string;out Guards:string):Boolean;
+var Cards,Lists:TStringList;
+begin
+  Cards:=TStringList.Create; Lists:=TStringList.Create;
+  try
+    Collect(Params,'sel_card',Cards); Collect(Params,'sel_list',Lists);
+    Result:=SelectedParentGuards(Db,Params.Values['boardId'],UserId,IdSet(Cards),IdSet(Lists),
+      Cards.Count,Lists.Count,Guards);
+  finally Lists.Free;Cards.Free;end;
+end;
+
+function SaveSelection(Db:TWLDb; Params:TStrings;const ListGuards:string):Boolean;
 var i:Integer; Name,Kind,Id,TableName,Key,Title,Color,Sql:string;
 begin
-  Result:=False; Sql:='BEGIN IMMEDIATE; ';
+  Result:=False; Sql:='BEGIN IMMEDIATE; '+ListGuards;
   for i:=0 to Params.Count-1 do
   begin
     Name:=LowerCase(Params.Names[i]); if Copy(Name,1,4)<>'sel_' then Continue;
@@ -779,16 +806,9 @@ end;
 // SQL checks under the write lock before changing the graph.
 function SelectionListGuards(Db:TWLDb;Data:TJSONObject;const BoardId,UserId:string;
   out Guards:string):Boolean;
-var Cards,Lists,Selection,Counts:string;
 begin
-  Cards:=' FROM cards WHERE boardId='+q(BoardId)+' AND id IN ('+ArrayIds(Data,'cards')+')';
-  Lists:=' FROM lists WHERE boardId='+q(BoardId)+' AND id IN ('+ArrayIds(Data,'lists')+')';
-  Selection:='SELECT listId'+Cards+' UNION SELECT id AS listId'+Lists;
-  if not CheckSelectedLists(Db,UserId,BoardId,Selection,Guards) then Exit(False);
-  Counts:='(SELECT count(*)'+Cards+')='+IntToStr(Data.Arrays['cards'].Count)+
-    ' AND (SELECT count(*)'+Lists+')='+IntToStr(Data.Arrays['lists'].Count);
-  Guards:=Guards+'SELECT CASE WHEN '+Counts+' THEN 1 ELSE json(''Selection changed'') END; ';
-  Result:=True;
+  Result:=SelectedParentGuards(Db,BoardId,UserId,ArrayIds(Data,'cards'),ArrayIds(Data,'lists'),
+    Data.Arrays['cards'].Count,Data.Arrays['lists'].Count,Guards);
 end;
 
 function DeleteSelection(const T:TWLTenant;Graph:TJSONObject;const BoardId,UserId,ListGuards:string):Boolean;
@@ -1468,7 +1488,9 @@ begin
     end;
     if Action='save' then
     begin
-      if not SaveSelection(T.Db,Request.ContentFields) then Error(T,S,Request,Response,400,'Invalid fields or save failed; selection is unchanged')
+      if not EditListGuards(T.Db,Request.ContentFields,S.UserId,ListGuards) then
+      begin Error(T,S,Request,Response,403,'List write forbidden');Exit;end;
+      if not SaveSelection(T.Db,Request.ContentFields,ListGuards) then Error(T,S,Request,Response,400,'Invalid fields or save failed; selection is unchanged')
       else Redirect(Response,S,Request.ContentFields);
       Exit;
     end;

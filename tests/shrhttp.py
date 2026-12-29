@@ -1944,11 +1944,26 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                                    dict(title='Blocked'),token)[0]==403
                     client.command({'update':'cards','updates':[dict(q={'_id':locked_card},u={'$set':{'parentId':open_card}})]})
                     assert copy_card('l',open_card,'l','s')[0]==403
+                    def submit_selection(action,**items):
+                        forms=Forms()
+                        forms.feed(request('GET','/board?id=b&sessionId='+web_session)[2].decode())
+                        form=next(fields for path,fields in forms.forms if path=='/board/move')
+                        return request('POST','/board/move',urlencode(dict(form,action=action,**items)))[0]
+                    for action in ('clone','confirm-delete'):
+                        assert submit_selection(action,sel_card=open_card)==403,action
+                    assert submit_selection('save',sel_card=open_card,sel_list=locked_list,
+                        **{'title_card_'+open_card:'Rejected','title_list_'+locked_list:'Rejected'})==403
+                    assert client.find('cards',open_card)[0]['title']=='Updated'
+                    assert client.find('lists',locked_list)[0]['title']=='Locked'
+                    assert submit_selection('save',sel_card=locked_card,**{'title_card_'+locked_card:'Rejected'})==403
+                    assert submit_selection('save',sel_card=open_card,**{'title_card_'+open_card:'Allowed'})==302
+                    assert client.find('cards',open_card)[0]['title']=='Allowed'
+                    print('PASS: selection edits check direct rows and deep actions check descendants')
                     client.command({'update':'cards','updates':[dict(q={'_id':locked_card},u={'$unset':{'parentId':''}})]})
                     status,_,payload=copy_card('l',open_card,'l','s')
                     assert status==200,payload
                     copied=json.loads(payload)['_id']
-                    assert copied!=open_card and client.find('cards',copied)[0]['title']=='Updated'
+                    assert copied!=open_card and client.find('cards',copied)[0]['title']=='Allowed'
                     client.command({'delete':'cards','deletes':[dict(q={'_id':copied},limit=1)]})
                     client.command({'insert':'boards','documents':[dict(_id='reuse-b',title='Reuse',archived=False,
                         members=client.find('boards','b')[0]['members'])]})
