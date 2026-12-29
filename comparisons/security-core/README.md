@@ -32,11 +32,18 @@ Reader includes comment-only and worker roles for the modeled operations.
 
 The current adapters in src/wlaccess.pas and src/wlguard.pas cover board
 access, planned card moves, list edits, archive, restore and soft removal.
+Board exports check visibility and full card scope. Membership and domain
+writes require management rights. Domain enrollment with a verified email
+remains a separate modeled operation. REST card edits, checklist changes
+and card attachment writes bind the card to its stored list before writing.
 Whole-list changes require unrestricted board edit rights and the current
 list write permission. WIP settings also require board administration.
 Callers bind resource identifiers and check the expected archive state.
 The SQL guard rechecks membership and list permissions in the transaction.
-Other modeled actions are specifications for later integration. The proof
+Run `python3 tests/routepol.py --pending` to see which HTTP handlers still
+need review. The inventory checks registered methods, paths and handler
+names. Use `python3 tests/routechk.py` for adapter checks and the HTTP suites
+for runtime behavior. The proof
 does not cover the database, HTTP handlers, issuer validation or the mapping
 of raw roles to facts.
 

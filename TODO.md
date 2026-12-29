@@ -63,20 +63,31 @@ months. A prototype does not establish platform or permission parity.
 - [x] Use the FreePascal decisions for board reads and writes, planned card
   moves and list soft deletion. Recheck both lists inside move transactions.
 - [ ] Review each proposed mapping, split reports covering several findings,
-  and add a regression for every advisory. Track the remaining work with
+  and add a regression for every advisory. The snapshot has 15 named policy
+  examples. 110 records with a GHSA still need coverage. Track the gaps with
   `python3 tests/hof.py --strict`. Advance the site revision with each update.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
   List edits, archive and restore now recheck list rules in the transaction.
-- [ ] Map every remaining server route to an explicit requirement. Run
+- [x] Inventory [downloads](security/exports.json), [attachments](security/attachments.json)
+  and [imports](security/imports.json). Test anonymous import refusals and
+  authenticated form selection for each registered format.
+- [ ] Map every remaining server route to an explicit requirement. 207 of
+  360 registrations have requirements. Run
   `python3 tests/routepol.py --pending` to list unmapped HTTP registrations.
   Review dynamic dispatch separately, including the catch-all handler.
   Enable `python3 tests/routepol.py --strict` in CI once mapped. Check equivalent
   operations across REST, HTML, DDP methods and publications. Test field
   redaction, revoked group grants, identity verification and concurrent changes.
   Reject unmapped operations and missing regressions in CI once covered.
-- [ ] Extend the pilot to the remaining card and list mutations, board
-  exports and membership changes. Audit the database facts at each boundary.
+- [x] Check card PUT, archive, restore and deletion, checklist and item
+  writes, attachment upload, rename and removal, board exports and
+  membership and domain changes against current grants.
+- [ ] Extend the checks to remaining card and list mutations, including
+  dependencies, comments and participant changes. Audit the database facts
+  for each operation. Cover role changes between validation and commit.
+- [x] Keep linked SQLite transactions on one handle during list sync and
+  credential cleanup. Verify rollback and handle reuse with tests/dbsnap.py.
 
 ## Shared WeKan Core
 
