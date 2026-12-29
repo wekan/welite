@@ -27,6 +27,15 @@ executable on linked/CLI SQLite without source or asset directories. Disk builds
 also need the SQL files or explicit path overrides. See [embedded builds](docs/static.md#build)
 and [SQL bootstrap](docs/static.md#private-bootstrap-sql); cross-target acceptance remains in TODO.
 
+## Card settings
+
+The executable uses the checked-in Pascal tables. To refresh them, run
+`python3 -I releases/gencardst.py ../../..` with WeKan's development
+dependencies installed. The argument can also be the JSON file produced
+by `node releases/core/card-settings.cjs` in WeKan. Add `--check` to
+compare both includes without writing them. Compile `tests/cardcore.lpr`
+with `-Fusrc` and run it to check the native layout and aliases.
+
 ## Run with standalone SQLite
 
 From the repository root, use Free Pascal with its FCL (including

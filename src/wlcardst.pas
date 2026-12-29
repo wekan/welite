@@ -10,7 +10,7 @@ unit wlcardst;
   setting for that side.
 
   The table is WeKan's own (models/lib/cardSettingsRows.js and
-  cardSettingsSections.js), from Weddy's card_settings.json
+  cardSettingsSections.js), from releases/core/card-settings.cjs
   (releases/gencardst.py writes src/tpl/cardset.inc). A row's checkbox is a
   board admin's: weddy.js writes it with /boards/update, which lets through
   exactly Card Settings' own fields (CardSettingsBoardWrite), as WeKan's allow
@@ -61,10 +61,6 @@ uses StrUtils, Math, wlhtml, wlaccess, wlshared;
 {$I tpl/cardset.inc}
 
 const
-  // WeKan's DRAG_SETTINGS of the Card section: kind, board field, label.
-  DRAG_KINDS: array[0..3] of array[0..2] of string = (('card', 'allowsCardDragging', 'card'),
-    ('checklist', 'allowsChecklistDragging', 'checklists'), ('item', 'allowsChecklistItemDragging', 'r-item'),
-    ('subtask', 'allowsSubtaskDragging', 'subtasks'));
   // The Boards schema's presentParentTask, each its own translation key.
   PARENT_TASKS: array[0..4] of string = ('prefix-with-full-path', 'prefix-with-parent', 'subtext-with-full-path',
     'subtext-with-parent', 'no-parent');
@@ -121,41 +117,7 @@ begin
   Result := '';
 end;
 
-// WeKan's legacy keys and aliases (cardFieldOrder.js), each a list of fields.
-function LegacyOf(const Side, Key: string; out Fields: TStringArray): Boolean;
-begin
-  Result := True;
-  if Side = 'card' then
-    case Key of
-      'labels': Fields := Strs(['labels', 'stickers', 'location']);
-      'dates': Fields := Strs(['receivedDate', 'startDate', 'dueDate', 'endDate']);
-      'members': Fields := Strs(['members', 'assignee', 'creator', 'requestedBy', 'assignedBy', 'dependencies', 'cardSortingByNumber',
-        'showLists', 'spentTime', 'flowtime', 'pomodoro']);
-      'customFields': Fields := Strs(['customFields', 'vote', 'poker']);
-      'description': Fields := Strs(['descriptionTitle', 'descriptionText']);
-    else Result := False;
-    end
-  else Result := False;
-end;
-
-function AliasOf(const Side, Key: string; out Fields: TStringArray): Boolean;
-begin
-  Result := True;
-  if Side = 'card' then
-    case Key of
-      'dates': Fields := Strs(['receivedDate', 'startDate', 'dueDate', 'endDate']);
-      'sort': Fields := Strs(['cardSortingByNumber', 'showLists', 'spentTime', 'flowtime', 'pomodoro']);
-      'voteAndPoker': Fields := Strs(['vote', 'poker']);
-    else Result := False;
-    end
-  else
-    case Key of
-      'dates': Fields := Strs(['receivedDate', 'startDate', 'dueDate', 'endDate', 'spentTime']);
-      'badges': Fields := Strs(['scrumIssueType', 'dependencies', 'stickers', 'commentCount', 'vote', 'poker', 'attachmentCount',
-        'subtasks', 'checklistCount', 'cardSortingByNumber']);
-    else Result := False;
-    end;
-end;
+{$I tpl/cardlay.inc}
 
 function LayoutApply(const Side: string; const Stored: array of string): TStringArray;
 var L: TLayout; All, Fields, Keys, InSec, More: TStringArray; i, k, j: Integer; Legacy, SomeNotField, Found: Boolean;
@@ -978,42 +940,7 @@ begin
       S := SideOf(TJSONObject(Rows.Items[i]), Side);
       if (S <> nil) and (S.Get('kind', '') = 'board') then BoardFields.Add(S.Get('field', ''));
     end;
-  CardLayout.Head := Strs(['dueComplete', 'cardNumber', 'cover']);
-  CardLayout.Tail := Strs(['attachmentCount', 'activities']);
-  SetLength(CardLayout.Sections, 14);
-  CardLayout.Sections[0] := Sec('labels', ['labels', 'stickers', 'location']);
-  CardLayout.Sections[1] := Sec('date', ['receivedDate', 'startDate', 'dueDate', 'atRisk', 'forecast', 'endDate']);
-  CardLayout.Sections[2] := Sec('members', ['members', 'assignee', 'creator', 'requestedBy', 'assignedBy']);
-  CardLayout.Sections[3] := Sec('card', ['dependencies', 'cardSortingByNumber', 'showLists', 'cardButtons', 'similarCards']);
-  CardLayout.Sections[4] := Sec('time', ['spentTime', 'flowtime', 'pomodoro']);
-  CardLayout.Sections[5] := Sec('customFields', ['customFields']);
-  CardLayout.Sections[6] := Sec('vote', ['vote']);
-  CardLayout.Sections[7] := Sec('poker', ['poker']);
-  CardLayout.Sections[8] := Sec('description', ['descriptionTitle', 'descriptionText'], True);
-  CardLayout.Sections[9] := Sec('scrum', ['scrumSprint', 'scrumPastSprints', 'scrumRelease', 'scrumIssueType', 'scrumAcceptanceCriteria',
-    'scrumBacklogRank']);
-  CardLayout.Sections[10] := Sec('checklists', ['checklistCount', 'checklists']);
-  CardLayout.Sections[11] := Sec('subtasks', ['subtasks']);
-  CardLayout.Sections[12] := Sec('attachments', ['attachments', 'textNotes']);
-  CardLayout.Sections[13] := Sec('comments', ['comments']);
-  MinicardLayout.Head := Strs(['dueComplete', 'cardNumber', 'cover']);
-  MinicardLayout.Tail := nil;
-  SetLength(MinicardLayout.Sections, 14);
-  MinicardLayout.Sections[0] := Sec('scrum', ['scrumSprint', 'scrumPastSprints', 'scrumRelease', 'scrumAcceptanceCriteria', 'scrumBacklogRank',
-    'scrumIssueType']);
-  MinicardLayout.Sections[1] := Sec('date', ['receivedDate', 'startDate', 'dueDate', 'atRisk', 'forecast', 'endDate']);
-  MinicardLayout.Sections[2] := Sec('time', ['spentTime', 'flowtime', 'pomodoro']);
-  MinicardLayout.Sections[3] := Sec('labels', ['labels', 'stickers', 'location']);
-  MinicardLayout.Sections[4] := Sec('customFields', ['customFields']);
-  MinicardLayout.Sections[5] := Sec('members', ['assignee', 'members', 'creator', 'requestedBy', 'assignedBy']);
-  MinicardLayout.Sections[6] := Sec('checklists', ['checklists', 'checklistCount']);
-  MinicardLayout.Sections[7] := Sec('card', ['dependencies', 'blocked', 'classOfService', 'moscow', 'wsjf', 'cardSortingByNumber', 'cardButtons', 'showLists', 'swimlaneName']);
-  MinicardLayout.Sections[8] := Sec('comments', ['commentCount', 'comments', 'activities']);
-  MinicardLayout.Sections[9] := Sec('vote', ['vote']);
-  MinicardLayout.Sections[10] := Sec('poker', ['poker']);
-  MinicardLayout.Sections[11] := Sec('attachments', ['attachmentCount', 'attachments', 'textNotes']);
-  MinicardLayout.Sections[12] := Sec('subtasks', ['subtasks']);
-  MinicardLayout.Sections[13] := Sec('description', ['descriptionText']);
+  LoadLayouts;
 end;
 
 initialization

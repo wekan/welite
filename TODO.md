@@ -21,6 +21,18 @@
 - [ ] Extend the pilot to the remaining card and list mutations, board
   exports and membership changes. Audit the database facts at each boundary.
 
+## Shared WeKan Core
+
+- [x] Generate Card Fields and Settings from WeKan's portable catalog.
+  Check both layouts, legacy aliases, pinned fields and drag settings with
+  `python3 -I releases/gencardst.py --check` and `tests/cardcore.lpr`.
+- [ ] Compare stored Board and UI settings with Meteor, especially native
+  risk, forecast and workflow fields that have separate positions.
+- [ ] Compare the Import/Export, Date Time and Validation helpers against
+  WeKan fixtures before replacing native parsers with shared tables.
+- [ ] Map Compatibility API, Rules and Activity support to the matching
+  WeKan presets as native handlers become available.
+
 ## WeKan integration
 
 - [ ] Connect Lazarus Desktop, its tray icon and local server controls.
