@@ -3487,8 +3487,8 @@ end;
 // Direction undo puts previousContent back, redo newContent, restore the
 // row's content whatever the rule is now. Error is set (Meteor's error) when
 // refused; False without one when there is nothing it may write.
-function ApplyRuleHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
-var BoardId, RuleId, Sql: string; Current, Content, Expected, Rule, Trig, Act, CurRule, Part, Existing: TJSONObject;
+function ApplyRuleHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
+var BoardId, RuleId, Sql, Permission, Grant: string; Current, Content, Expected, Rule, Trig, Act, CurRule, Part, Existing: TJSONObject;
   Parts: TJSONArray; Colls, Fields: TStringList; V, W: TJSONData; i: Integer; Shared: Boolean; Key, Coll, IdsKey: string;
   function Obj(Data: TJSONData): TJSONObject;
   begin
@@ -3497,7 +3497,8 @@ var BoardId, RuleId, Sql: string; Current, Content, Expected, Rule, Trig, Act, C
 begin
   Result := False; Error := '';
   BoardId := Str(Row, 'boardId'); RuleId := Str(Row, 'entityId');
-  if not BoardCanAdmin(Db, UserId, BoardId) then begin Error := 'not-authorized'; Exit; end;
+  if not BoardCanAdmin(Db, UserId, BoardId, Permission) then begin Error := 'not-authorized'; Exit; end;
+  Grant := 'SELECT CASE WHEN (' + Permission + ') THEN 1 ELSE json(''Rule administration changed'') END; ';
   Current := RuleSnapshot(Db, RuleId);
   Parts := TJSONArray.Create; Colls := TStringList.Create; Fields := TStringList.Create;
   try
@@ -3520,8 +3521,8 @@ begin
     begin
       if CurRule = nil then Exit;
       Sql := RemoveRuleSql(Db, CurRule);
-      Result := Db.Exec('BEGIN IMMEDIATE; ' + Sql + 'COMMIT;');
-      if not Result then Db.Exec('ROLLBACK;');
+      Result := Db.Exec('BEGIN IMMEDIATE; ' + Grant + Sql + StackSql + Grant + 'COMMIT;');
+      if not Result then begin Db.Exec('ROLLBACK;'); Error := 'history-conflict'; end;
       Exit;
     end;
     Trig := Obj(Content.Find('trigger')); Act := Obj(Content.Find('action'));
@@ -3571,8 +3572,8 @@ begin
       end;
     end;
     Sql := Sql + ReplaceDocSql(Db, 'rules', Rule);
-    Result := Db.Exec('BEGIN IMMEDIATE; ' + Sql + 'COMMIT;');
-    if not Result then begin Db.Exec('ROLLBACK;'); Exit; end;
+    Result := Db.Exec('BEGIN IMMEDIATE; ' + Grant + Sql + StackSql + Grant + 'COMMIT;');
+    if not Result then begin Db.Exec('ROLLBACK;'); Error := 'history-conflict'; Exit; end;
     // The parts the rule used before and uses no more.
     if CurRule <> nil then RemoveUnusedParts(Db, CurRule);
   finally
@@ -4184,7 +4185,7 @@ end;
 // A list's lifecycle row undone (the list and the cards of its delete batch
 // back) or redone (the list and its live cards deleted again, in the same
 // batch). A card deleted on its own, in another batch, is not touched.
-function ApplyContainerTextHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
+function ApplyContainerTextHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
 var Prior, Next, Put, Expect: TJSONData; BoardId, Scope, Guard, Title, Entity, TableName, Field, ColumnValue, Literal, ExpectedText: string;
   Current: TWLRows; Before, After: TJSONObject;
   function SnapshotText(Content: TJSONData; out Text: string): Boolean;
@@ -4236,8 +4237,8 @@ begin
   end;
   Result := Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE ' + Guard +
     ') THEN 1 ELSE json(''Container field changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' + Literal +
-    ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Guard + '; COMMIT;');
-  if not Result then begin Db.Exec('ROLLBACK;'); Exit; end;
+    ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Guard + '; ' + StackSql + 'COMMIT;');
+  if not Result then begin Db.Exec('ROLLBACK;'); Error := 'history-conflict'; Exit; end;
   if Direction = 'restore' then
   begin
     Before := TJSONObject.Create(['field', Field, 'value', Current[0][0]]);
@@ -4253,7 +4254,7 @@ begin
   end;
 end;
 
-function ApplyListWipHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
+function ApplyListWipHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
 var Prior, Next, Put, Expect: TJSONData; BoardId, ListId, Scope, Guard, Sets, Expected, Current, Permission, ChangeType: string;
   Policy: TFieldPolicy; Rows: TWLRows; Before, After: TJSONObject;
   function Snapshot(const Values: string): TJSONObject;
@@ -4314,8 +4315,8 @@ begin
   Guard := Guard + '=(' + Current + ')';
   Result := Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM lists WHERE ' + Guard +
     ') THEN 1 ELSE json(''List WIP limit changed'') END; UPDATE lists SET (wip_value,wip_enabled,wip_soft)=(' +
-    Sets + '),modifiedAt=' + Q(NowIso) + ' WHERE ' + Guard + '; COMMIT;');
-  if not Result then begin Db.Exec('ROLLBACK;'); Exit; end;
+    Sets + '),modifiedAt=' + Q(NowIso) + ' WHERE ' + Guard + '; ' + StackSql + 'COMMIT;');
+  if not Result then begin Db.Exec('ROLLBACK;'); Error := 'history-conflict'; Exit; end;
   if Direction = 'restore' then
   begin
     Before := Snapshot(Current);
@@ -4332,14 +4333,14 @@ begin
   end;
 end;
 
-function ApplyListFieldHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
+function ApplyListFieldHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
 var Content: TJSONData;
 begin
   Content := Row.Find('newContent');
   if not (Content is TJSONObject) then Content := Row.Find('previousContent');
   if (Content is TJSONObject) and (Str(TJSONObject(Content), 'field') = 'wipLimit') then
-    Exit(ApplyListWipHistory(Db, UserId, Row, Direction, Error));
-  Result := ApplyContainerTextHistory(Db, UserId, Row, Direction, Error);
+    Exit(ApplyListWipHistory(Db, UserId, Row, Direction, Error, StackSql));
+  Result := ApplyContainerTextHistory(Db, UserId, Row, Direction, Error, StackSql);
 end;
 
 // A legacy archive flag can be absent while the entity is active.
@@ -4368,7 +4369,7 @@ begin
     HistoryArchiveLiteral(Row.Find('newContent'),Literal);
 end;
 
-function ApplyContainerArchiveHistory(Db:TWLDb;const UserId:string;Row:TJSONObject;const Direction:string;out Error:string):Boolean;
+function ApplyContainerArchiveHistory(Db:TWLDb;const UserId:string;Row:TJSONObject;const Direction:string;out Error:string; const StackSql:string=''):Boolean;
 var Entity,TableName,BoardId,EntityId,Scope,Before,After,Stamp,ChildSql,Assignment:string;Current:TWLRows; Snapshot,Recorded:TJSONObject;
   function ChildUpdate(const ChildTable,Key:string):Boolean;
   var Ids,Item:TJSONData; ChildScope,Count:string; I:Integer;
@@ -4432,7 +4433,7 @@ begin
     ' AND COALESCE(archived,0)='+Before+') THEN 1 ELSE json(''Archive state changed'') END; '+ChildSql+'UPDATE '+TableName+
     ' SET '+Assignment+',modifiedAt='+Stamp+' WHERE '+Scope+
     '; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+' AND archived='+After+
-    ') THEN 1 ELSE json(''Archive replay failed'') END; COMMIT;');
+    ') THEN 1 ELSE json(''Archive replay failed'') END; '+StackSql+'COMMIT;');
   if not Result then
   begin Db.Exec('ROLLBACK;');Error:='history-conflict';Exit;end;
   if Direction='restore' then
@@ -4450,12 +4451,12 @@ begin
   end;
 end;
 
-function ApplyListHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; Checkpoint:Boolean=False): Boolean;
+function ApplyListHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; Checkpoint:Boolean=False; const StackSql:string=''): Boolean;
 var ListId, BoardId, Batch, Markers, ListScope, Guard, Mutation: string;
-  Before, After, Flags: TJSONObject; PutBack:Boolean;
+  Before, After: TJSONObject; PutBack:Boolean;
 begin
   Result := False; Error := '';
-  if Str(Row, 'group') = 'title' then Exit(ApplyListFieldHistory(Db, UserId, Row, Direction, Error));
+  if Str(Row, 'group') = 'title' then Exit(ApplyListFieldHistory(Db, UserId, Row, Direction, Error, StackSql));
   if Str(Row, 'group') <> 'lifecycle' then Exit;
   ListId := Str(Row, 'entityId'); BoardId := Str(Row, 'boardId'); Batch := Str(Row, 'batchId');
   if (ListId = '') or (Batch = '') then Exit;
@@ -4481,13 +4482,11 @@ begin
   begin
     Before:=TJSONObject.Create(['deleted',PutBack]);
     After:=TJSONObject.Create(['deleted',not PutBack]);
-    Flags:=TJSONObject.Create(['undone',Direction='undo']);
     try
-      if Direction='undo' then Flags.Add('undoneAt',NowMs);
-      Mutation:=Mutation+UpdateDocSql(Db,'changeHistory',Str(Row,'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
+      Mutation:=Mutation+StackSql;
       Result:=RecordHistoryRow(Db,UserId,BoardId,'list',ListId,'lifecycle','restored',
         Before,After,Str(Row,'_id'),UserId,'',Guard,Mutation,ListId,Str(Row,'swimlaneId'),True);
-    finally Flags.Free;After.Free;Before.Free;end;
+    finally After.Free;Before.Free;end;
   end
   else
   begin
@@ -4938,10 +4937,10 @@ begin
   Result:=1;
 end;
 
-function ReplayBoardLabel(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;out Error:string):Boolean;
+function ReplayBoardLabel(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;out Error:string; const StackSql:string=''):Boolean;
 var BoardId,LabelId,RowId,Board,LabelKey,Permission,Guard,Mutation,Raw,Tbl,Scope,
     Assignments,CardIds,LabelsQuery,HistoryColumn,HistoryScope,Patch:string;
-    Previous,LabelDoc,Fields,Existing,Next,Before:TJSONObject;
+    Previous,LabelDoc,Existing,Next,Before:TJSONObject;
     Labels,Ids:TJSONArray; Rows:TWLRows; Policy:TFieldPolicy;
     Value:TJSONData; Position,Index,I:Integer; Redo:Boolean; WantedIndex:Int64;
 begin
@@ -4975,7 +4974,7 @@ begin
       'FROM (SELECT id,name,color FROM board_labels WHERE boardId='+Board+' ORDER BY rowid)';
   Rows:=Db.Query('SELECT ('+LabelsQuery+'),'+CardIds+';');
   if Length(Rows)<>1 then Exit;
-  Labels:=nil; Before:=nil; Next:=nil; Fields:=nil;
+  Labels:=nil; Before:=nil; Next:=nil;
   try
     Value:=GetJSON(Rows[0][0]);
     if not (Value is TJSONArray) then begin Value.Free; Exit; end;
@@ -5038,19 +5037,17 @@ begin
       Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+HistoryScope+' AND '+Scope+
         ' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen(Redo,'''true''','''false''')+
         ' AND COALESCE(json_type('+HistoryColumn+',''$.superseded''),'''')<>''true'')';
-      Fields:=TJSONObject.Create(['undone',not Redo]);
-      if Redo then Fields.Add('undoneAt',TJSONNull.Create) else Fields.Add('undoneAt',NowMs);
-      Mutation:=Mutation+UpdateDocSql(Db,'changeHistory',RowId,Fields,'{"undoneAt":"date","createdAt":"date"}');
+      Mutation:=Mutation+StackSql;
     end;
     Result:=RecordHistoryRow(Db,UserId,BoardId,'board',LabelId,'labels','restored',Before,Next,
       RowId,UserId,'',Guard,Mutation,'','',Direction<>'restore','web');
     if not Result then Error:='history-conflict';
-  finally Fields.Free; Next.Free; Before.Free; Labels.Free; end;
+  finally Next.Free; Before.Free; Labels.Free; end;
 end;
 
 function ReplayAttachmentRestore(Db:TWLDb;const UserId,Direction:string;
-  Row:TJSONObject;Readable:THistoryScope;out Error:string):Boolean;
-var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation,Grant:string; Fields,Before,After:TJSONObject; Snapshot,Document:TJSONData; Name,BatchId:string; Remove:Boolean;
+  Row:TJSONObject;Readable:THistoryScope;out Error:string; const StackSql:string=''):Boolean;
+var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation,Grant:string; Before,After:TJSONObject; Snapshot,Document:TJSONData; Name,BatchId:string; Remove:Boolean;
 begin
   Result:=False;
   BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row);
@@ -5112,14 +5109,9 @@ begin
   end;
   Guard:=Guard+' AND EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId='+Q(BoardId)+
     ' AND archived=0 AND deletedAt IS NULL)';
-  Fields:=TJSONObject.Create(['undone',Direction='undo']);
-  try
-    if Direction='undo' then Fields.Add('undoneAt',NowMs);
-    Result:=Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN '+Guard+
-      ' THEN 1 ELSE json(''Attachment restore changed'') END; '+Mutation+
-      UpdateDocSql(Db,'changeHistory',RowId,Fields,'{"undoneAt":"date","createdAt":"date"}')+Grant+'COMMIT;');
-    if not Result then begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
-  finally Fields.Free;end;
+  Result:=Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN '+Guard+
+    ' THEN 1 ELSE json(''Attachment restore changed'') END; '+Mutation+StackSql+Grant+'COMMIT;');
+  if not Result then begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
   if Result and (Direction='restore') then
   begin
     Before:=TJSONObject.Create(['deleted',True,'name',Name]);
@@ -5134,13 +5126,14 @@ begin
   end;
 end;
 
-function ReplayAttachmentName(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;Readable:THistoryScope):Integer;
-var BoardId,CardId,Id,Scope,Guard,Name,Current,Sql:string;
+function ReplayAttachmentName(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;Readable:THistoryScope; const StackSql:string=''):Integer;
+var BoardId,CardId,Id,Scope,Guard,Name,Current,Sql,Grant:string;
     Target,Expected,Value:TJSONData; Rows:TWLRows; Before:TJSONObject;
 begin
   BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row); Id:=Str(Row,'entityId');
   if (CardId='') or (Id='') or (Pos(#0,BoardId+CardId+Id)>0) then Exit(0);
   if not Readable.Readable(Row) or (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:rename-attachment')<>200) then Exit(-1);
+  if not CardReplayGrant(Db,UserId,BoardId,CardId,Grant) then Exit(-1);
   Target:=Row.Find('newContent'); Expected:=Row.Find('previousContent');
   if Direction='undo' then begin Target:=Expected; Expected:=Row.Find('newContent');end
   else if (Direction='restore') and not (Target is TJSONObject) then Target:=Expected;
@@ -5162,7 +5155,7 @@ begin
   end;
   Scope:=Scope+' AND name='+Q(Current);
   Guard:='(SELECT count(*) FROM attachments WHERE '+Scope+')=1';
-  Sql:='UPDATE attachments SET name='+Q(Name)+' WHERE '+Scope+';'+LineEnding;
+  Sql:=Grant+'UPDATE attachments SET name='+Q(Name)+' WHERE '+Scope+';'+Grant+LineEnding;
   if Direction='restore' then
   begin
     Before:=TJSONObject.Create(['field','name','value',Current]);
@@ -5172,7 +5165,7 @@ begin
     finally Before.Free;end;
   end
   else if not Db.Exec('BEGIN IMMEDIATE;'+LineEnding+'SELECT CASE WHEN '+Guard+
-    ' THEN 1 ELSE json(''Attachment name changed'') END;'+LineEnding+Sql+'COMMIT;') then
+    ' THEN 1 ELSE json(''Attachment name changed'') END;'+LineEnding+Sql+StackSql+Grant+'COMMIT;') then
   begin Db.Exec('ROLLBACK;');Exit(-2);end;
   Result:=1;
 end;
@@ -5193,7 +5186,7 @@ begin
     ' THEN 1 ELSE json(''History card permission changed'') END; ';
 end;
 
-function ReplayCommentLifecycle(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject;const Direction:string;Remove,Added:Boolean):Integer;
+function ReplayCommentLifecycle(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject;const Direction:string;Remove,Added:Boolean; const StackSql:string):Integer;
 var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope, MatchComment, Permission:string;
 begin
   Doc:=Content.Find('document');
@@ -5217,7 +5210,7 @@ begin
     if Modified<>'' then MatchComment:=MatchComment+' AND modifiedAt='+Q(Modified);
     if not Db.Exec('BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
       MatchComment+') THEN 1 ELSE json(''Comment changed'') END; DELETE FROM card_comments WHERE '+
-      MatchComment+'; '+Permission+'COMMIT;') then
+      MatchComment+'; '+StackSql+Permission+'COMMIT;') then
     begin Db.Exec('ROLLBACK;');Exit(-2);end;
     Exit(1);
   end;
@@ -5226,8 +5219,8 @@ begin
   if not Db.Exec('BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
     ') AND NOT EXISTS(SELECT 1 FROM card_comments WHERE id='+Q(CommentId)+') THEN 1 ELSE json(''Comment cannot be restored'') END; '+
     'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
-    Q(CommentId)+','+Q(BoardId)+','+Q(CardId)+','+Q(Author)+','+Q(Text)+','+Q(Parent)+','+Q(Created)+','+Q(Modified)+'); '+Permission+'COMMIT;') then
-  begin Db.Exec('ROLLBACK;');Exit(0);end;
+    Q(CommentId)+','+Q(BoardId)+','+Q(CardId)+','+Q(Author)+','+Q(Text)+','+Q(Parent)+','+Q(Created)+','+Q(Modified)+'); '+StackSql+Permission+'COMMIT;') then
+  begin Db.Exec('ROLLBACK;');if StackSql<>'' then Exit(-2);Exit(0);end;
   if Direction='restore' then
     try
       RecordHistoryRow(Db,UserId,BoardId,'comment',CommentId,'comments','restored',nil,Content,RowId,UserId,CardId);
@@ -5238,7 +5231,7 @@ begin
 end;
 
 function ReplayChecklistLifecycle(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId, RowId: string;
-  Content: TJSONObject; const Direction: string; Remove, Added: Boolean): Integer;
+  Content: TJSONObject; const Direction: string; Remove, Added: Boolean; const StackSql:string): Integer;
 var Value: TJSONData; Saved, Item: TJSONObject; Items: TJSONArray;
   Stamp, Created, Due, Finished, ResetInterval, LastReset, ItemId, Assignee, Statement, Permission, Scope, ChecklistMatch, ItemScope, ItemMatch, Guards, ActiveAssignee: string; I, ItemCount: Integer;
 
@@ -5332,8 +5325,8 @@ begin
   if Remove then
     Statement:=Statement+'SELECT CASE WHEN '+Guards+' THEN 1 ELSE json(''Checklist changed'') END; '+
       'DELETE FROM checklists WHERE '+ChecklistMatch+'; ';
-  if not Db.Exec(Statement+Permission+'COMMIT;') then
-  begin Db.Exec('ROLLBACK;');Exit(0);end;
+  if not Db.Exec(Statement+StackSql+Permission+'COMMIT;') then
+  begin Db.Exec('ROLLBACK;');if StackSql<>'' then Exit(-2);Exit(0);end;
   if Direction='restore' then
     try
       RecordHistoryRow(Db,UserId,BoardId,'checklist',ChecklistId,'checklists','restored',nil,Content,RowId,UserId,CardId);
@@ -5344,7 +5337,7 @@ begin
 end;
 
 function ReplayChecklistItemLifecycle(Db: TWLDb; const UserId, BoardId, CardId, ItemId, RowId: string;
-  Content: TJSONObject; const Direction: string; Remove: Boolean): Integer;
+  Content: TJSONObject; const Direction: string; Remove: Boolean; const StackSql:string): Integer;
 var Document, Value: TJSONData; Saved: TJSONObject; ChecklistId, Title, Assignee, Created, Due, Permission, Scope, MatchItem, ActiveAssignee: string;
   SortOrder: Double;
 begin
@@ -5383,7 +5376,7 @@ begin
       ' AND EXISTS(SELECT 1 FROM checklists l JOIN cards c ON c.id=l.cardId WHERE ' + Scope + ')';
     if not Db.Exec('BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM checklist_items WHERE ' +
       MatchItem + ') THEN 1 ELSE json(''Checklist item changed'') END; DELETE FROM checklist_items WHERE ' +
-      MatchItem + '; '+Permission+'COMMIT;') then
+      MatchItem + '; '+StackSql+Permission+'COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(-2); end;
     Exit(1);
   end;
@@ -5393,8 +5386,8 @@ begin
     'INSERT INTO checklist_items(id,boardId,cardId,checklistId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) VALUES(' +
     Q(ItemId) + ',' + Q(BoardId) + ',' + Q(CardId) + ',' + Q(ChecklistId) + ',' + Q(Title) + ',' +
     CanonicalHistoryValue(Saved.Find('sort')) + ',' + IntToStr(Ord(Saved.Get('isFinished', False))) + ',' +
-    Created + ',' + Due + ',' + ActiveAssignee + ',' + Q(NowIso) + '); '+Permission+'COMMIT;') then
-  begin Db.Exec('ROLLBACK;'); Exit(0); end;
+    Created + ',' + Due + ',' + ActiveAssignee + ',' + Q(NowIso) + '); '+StackSql+Permission+'COMMIT;') then
+  begin Db.Exec('ROLLBACK;'); if StackSql<>'' then Exit(-2); Exit(0); end;
   if Direction <> 'restore' then Exit(1);
   try
     RecordHistoryRow(Db, UserId, BoardId, 'checklistItem', ItemId, 'checklists', 'restored',
@@ -5406,13 +5399,13 @@ begin
 end;
 
 function ReplayChecklistTextHistory(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId: string;
-  Row: TJSONObject; Content, Expected: TJSONData; const Direction: string): Integer;
+  Row: TJSONObject; Content, Expected: TJSONData; const Direction: string; const StackSql:string): Integer;
 var Target, Source: TChecklistTextEntries;
-    Before, Snapshot, Entry, Live, Flags: TJSONObject;
+    Before, Snapshot, Entry, Live: TJSONObject;
     Values: TJSONArray;
     Items: TWLRows;
     i: Integer;
-    Scope, Guard, Permission, CheckSql, WriteSql, Query, Stamp, Id, CardFilter, Raw, HistTable, HistColumn, Author: string;
+    Scope, Guard, Permission, CheckSql, WriteSql, Query, Stamp, Id, CardFilter, Author: string;
     TargetSort, TargetFinished, TargetTitle, TargetCreated, TargetDue, TargetAssignee, TargetBoard: string;
     SourceSort, SourceFinished, SourceTitle, SourceCreated, SourceDue, SourceAssignee, SourceBoard: string;
 
@@ -5551,36 +5544,7 @@ begin
           TargetTitle + ' AND sort=' + TargetSort + ' AND COALESCE(isFinished,0)=' + TargetFinished +
           ' AND ' + SameDue(TargetDue) + ' AND assigneeId IS ' + TargetAssignee + ' AND boardId IS ' + TargetBoard + ')');
     end;
-    if Direction <> 'restore' then
-    begin
-      if not IsShared(Db) then
-      begin
-        HistTable := '_wl_change_history';
-        HistColumn := 'document';
-      end
-      else
-      begin
-        if not CollectionTable(Db, 'changeHistory', Raw, HistTable) then Exit(-2);
-        HistColumn := '_ferretdb_sjson';
-      end;
-      Scope := 'json_extract(' + HistColumn + ',''$._id'')=' + Q(Str(Row, '_id')) +
-        ' AND json_type(' + HistColumn + ',''$.undone'')=' + Q(IfThen(Direction = 'undo', 'false', 'true')) +
-        ' AND COALESCE(json_type(' + HistColumn + ',''$.superseded''),'''')<>''true''';
-      Items := Db.Query('SELECT json(' + HistColumn + ') FROM ' + HistTable + ' WHERE ' + Scope + ';');
-      if Length(Items) <> 1 then Exit(-2);
-      CheckSql := CheckSql + Require('EXISTS(SELECT 1 FROM ' + HistTable + ' WHERE ' + Scope +
-        ' AND json(' + HistColumn + ')=' + Q(Items[0][0]) + ')');
-      Flags := TJSONObject.Create(['undone', Direction = 'undo']);
-      try
-        if Direction = 'undo' then Flags.Add('undoneAt', NowMs)
-        else Flags.Add('undoneAt', TJSONNull.Create);
-        WriteSql := WriteSql + UpdateDocSql(Db, 'changeHistory', Str(Row, '_id'), Flags,
-          '{"undoneAt":"date","createdAt":"date"}') + LineEnding;
-      finally
-        Flags.Free;
-      end;
-    end;
-    if not Db.Exec('BEGIN IMMEDIATE;' + LineEnding + Permission + CheckSql + WriteSql + LineEnding + Permission + 'COMMIT;') then
+    if not Db.Exec('BEGIN IMMEDIATE;' + LineEnding + Permission + CheckSql + WriteSql + LineEnding + StackSql + Permission + 'COMMIT;') then
     begin
       Db.Exec('ROLLBACK;');
       Exit(-2);
@@ -5606,7 +5570,7 @@ begin
 end;
 
 function ReplayChecklistCard(Db:TWLDb; const UserId,BoardId,ChecklistId,Direction:string;
-  Row:TJSONObject; Readable:THistoryScope):Integer;
+  Row:TJSONObject; Readable:THistoryScope; const StackSql:string):Integer;
 var Source,Destination:TJSONData; SourceCard,DestinationCard,Error:string; Tenant:TWLTenant;
 
   function ReadCard(Snapshot:TJSONData; out CardId:string):Integer;
@@ -5633,7 +5597,7 @@ begin
   if Result<>1 then Exit;
   if SourceCard=DestinationCard then Exit(0);
   Tenant:=Default(TWLTenant); Tenant.Db:=Db;
-  case TransferViewChecklist(Tenant,UserId,BoardId,SourceCard,ChecklistId,BoardId,DestinationCard,False,Error,False) of
+  case TransferViewChecklist(Tenant,UserId,BoardId,SourceCard,ChecklistId,BoardId,DestinationCard,False,Error,False,StackSql) of
     200: Result:=1;
     403: Result:=-1;
     else Result:=-2;
@@ -5648,7 +5612,7 @@ begin
 end;
 
 function ReplayChecklistItemPosition(Db:TWLDb; const UserId,BoardId,ItemId,Direction:string;
-  Row:TJSONObject; Readable:THistoryScope):Integer;
+  Row:TJSONObject; Readable:THistoryScope; const StackSql:string):Integer;
 var SourceCard,DestinationCard,SourceList,DestinationList,SourceSort,DestinationSort,Scope,Guard,SourceGuard,TargetGuard:string;
   Source,Destination:TJSONData;
 
@@ -5694,7 +5658,7 @@ begin
     ' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+Scope+')';
   if not Db.Exec('BEGIN IMMEDIATE; '+SourceGuard+TargetGuard+'SELECT CASE WHEN '+Guard+
     ' THEN 1 ELSE json(''Checklist item moved'') END; UPDATE checklist_items SET cardId='+Q(DestinationCard)+
-    ',checklistId='+Q(DestinationList)+',sort='+DestinationSort+',modifiedAt='+Q(NowIso)+' WHERE '+Scope+'; '+SourceGuard+TargetGuard+'COMMIT;') then
+    ',checklistId='+Q(DestinationList)+',sort='+DestinationSort+',modifiedAt='+Q(NowIso)+' WHERE '+Scope+'; '+StackSql+SourceGuard+TargetGuard+'COMMIT;') then
   begin Db.Exec('ROLLBACK;');Exit(-2);end;
   if Direction='restore' then
     try
@@ -5705,7 +5669,7 @@ begin
     end;
 end;
 
-function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'): Integer;
+function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'; const StackSql:string=''): Integer;
 var Content, Value, Expected: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue, ExpectedDate: string;
   Items: TWLRows; Before: TJSONObject; Stamp: TDateTime; OldSort: Double; Decimal: TFormatSettings;
   Normalized: TJSONObject; MissingSide, Permission, Author: string;
@@ -5741,7 +5705,7 @@ begin
           else Value := TJSONBoolean.Create(False);
         end;
         Normalized.Add(MissingSide,TJSONObject.Create(['field',Field,'value',Value]));
-        Exit(RestoreChildField(Db,UserId,Normalized,Readable,Direction));
+        Exit(RestoreChildField(Db,UserId,Normalized,Readable,Direction,StackSql));
       finally
         Normalized.Free;
       end;
@@ -5763,41 +5727,41 @@ begin
     Content:=Row.Find('newContent');
     if not (Content is TJSONObject) then Exit(0);
     Exit(ReplayCommentLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
-      Direction,Direction='undo',True));
+      Direction,Direction='undo',True,StackSql));
   end;
   if (EntityType='checklistItem') and (Group='checklists') and (Str(Row,'changeType')='added') and (Direction<>'restore') then
   begin
     Content:=Row.Find('newContent');
     if not (Content is TJSONObject) then Exit(0);
     Exit(ReplayChecklistItemLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
-      Direction,Direction='undo'));
+      Direction,Direction='undo',StackSql));
   end;
   if (EntityType='checklist') and (Group='checklists') and (Str(Row,'changeType')='added') and (Direction<>'restore') then
   begin
     Content:=Row.Find('newContent');
     if not (Content is TJSONObject) then Exit(0);
     Exit(ReplayChecklistLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
-      Direction,Direction='undo',True));
+      Direction,Direction='undo',True,StackSql));
   end;
   if not (Content is TJSONObject) then Exit(0);
   if (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(ReplayCommentLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
-      Direction,Direction='redo',False));
+      Direction,Direction='redo',False,StackSql));
   if (EntityType='checklist') and
     (Group='checklists') and (Str(Row,'changeType')='removed') then
     Exit(ReplayChecklistLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
-      Direction,Direction='redo',False));
+      Direction,Direction='redo',False,StackSql));
   if (EntityType = 'checklistItem') and (Group = 'checklists') and
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
-    Exit(ReplayChecklistItemLifecycle(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction, Direction='redo'));
+    Exit(ReplayChecklistItemLifecycle(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction, Direction='redo',StackSql));
   Field := Str(TJSONObject(Content), 'field');
   if (EntityType='checklist') and (Group='checklists') and (Field='checklistCard') then
-    Exit(ReplayChecklistCard(Db,UserId,BoardId,EntityId,Direction,Row,Readable));
+    Exit(ReplayChecklistCard(Db,UserId,BoardId,EntityId,Direction,Row,Readable,StackSql));
   if (EntityType='checklistItem') and (Group='checklists') and (Field='checklistPosition') then
-    Exit(ReplayChecklistItemPosition(Db,UserId,BoardId,EntityId,Direction,Row,Readable));
+    Exit(ReplayChecklistItemPosition(Db,UserId,BoardId,EntityId,Direction,Row,Readable,StackSql));
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
-    Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
+    Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction,StackSql));
   if MatchStr(EntityType, ['checklist', 'checklistItem']) and (Group <> 'checklists') then Exit(0);
   if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title') or (Field = 'dueAt') or (Field = 'assigneeId') or (Field = 'sort')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
@@ -5913,7 +5877,7 @@ begin
   else Scope := Scope + ' AND ' + CurrentValue + IfThen(Field = 'dueAt', ' IS ', '=') + OldValue;
   if not Db.Exec('BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE ' +
     Scope + ') THEN 1 ELSE json(''Card entry changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' +
-    NewValue + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+Permission+'COMMIT;') then
+    NewValue + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+StackSql+Permission+'COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
     if Direction <> 'restore' then Exit(-2);
@@ -7917,9 +7881,9 @@ end;
 
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
   const RestoreBoard, RestoreCard, RestoreList, RestoreLane: string; MemberRestore: Boolean): Integer;
-var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: string; Rows: TJSONArray; Row, Fields, Before, After: TJSONObject; Ids: TStringList; ListState: TWLRows;
+var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: string; Rows: TJSONArray; Row, Before, After: TJSONObject; Ids: TStringList; ListState: TWLRows;
   ArchiveSide, StackSql: string; ArchiveRow: TJSONObject; Head: THistoryHead;
-  i, Restored, Skipped, Done, ReceiptCode: Integer; Applied, StackApplied: Boolean; Readable: THistoryScope;
+  i, Restored, Skipped, Done, ReceiptCode: Integer; Applied: Boolean; Readable: THistoryScope;
 
   function ReadReceipt: Integer;
   var Receipt:TJSONObject;
@@ -8375,10 +8339,10 @@ begin
     if Rows.Count = 0 then begin Answer := '{"result":{"' + Key + '":false}}'; Exit(SaveReceipt(200)); end;
     Row := Rows.Objects[0];
     ArchiveSide:=MissingArchiveSide(Row);
-    StackApplied := Str(Row,'entityType')='card';
+    // Scrum records its operation and receipt together. Every other
+    // handler must execute the guarded flag update in its own transaction.
     StackSql := '';
-    if (Str(Row,'entityType')='card') or
-       ((Str(Row,'entityType')='board') and (Str(Row,'group')='attachments')) then
+    if Str(Row,'entityType')<>'scrum' then
       StackSql := HistoryFlagSql(T.Db, Row, Direction, Head);
     if (Str(Row,'entityType')='scrum') and (Str(Row,'group')='scrum') then
     begin
@@ -8404,7 +8368,6 @@ begin
     end
     else if (Str(Row,'entityType')='board') and (Str(Row,'group')='attachments') then
     begin
-      StackApplied:=True;
       Done:=ReplayBoardBackground(T.Db,UserId,Direction,Row,StackSql);
       Applied:=Done=1;
       if Done=-2 then Error:='history-conflict';
@@ -8412,8 +8375,7 @@ begin
     end
     else if (Str(Row,'entityType')='board') and (Str(Row,'group')='labels') then
     begin
-      StackApplied:=True;
-      Applied:=ReplayBoardLabel(T.Db,UserId,Direction,Row,Error);
+      Applied:=ReplayBoardLabel(T.Db,UserId,Direction,Row,Error,StackSql);
     end
     else if ArchiveSide<>'' then
     begin
@@ -8423,20 +8385,19 @@ begin
         ArchiveRow.Add(ArchiveSide,TJSONObject.Create(['field','archived','value',False]));
         if Str(Row,'entityType')='card' then
           Applied:=ApplyCardHistory(T.Db,UserId,ArchiveRow,Direction,StackSql,Error)
-        else Applied:=ApplyContainerArchiveHistory(T.Db,UserId,ArchiveRow,Direction,Error);
+        else Applied:=ApplyContainerArchiveHistory(T.Db,UserId,ArchiveRow,Direction,Error,StackSql);
       finally
         ArchiveRow.Free;
       end;
     end
     else if Str(Row, 'entityType') = 'card' then Applied := ApplyCardHistory(T.Db, UserId, Row, Direction, StackSql, Error)
     else if ((Str(Row,'entityType')='list') or (Str(Row,'entityType')='swimlane')) and ContainerArchiveHistory(Row) then
-      Applied:=ApplyContainerArchiveHistory(T.Db,UserId,Row,Direction,Error)
+      Applied:=ApplyContainerArchiveHistory(T.Db,UserId,Row,Direction,Error,StackSql)
     else if (Str(Row, 'entityType') = 'swimlane') and (Str(Row, 'group') = 'title') then
-      Applied := ApplyContainerTextHistory(T.Db, UserId, Row, Direction, Error)
+      Applied := ApplyContainerTextHistory(T.Db, UserId, Row, Direction, Error, StackSql)
     else if Str(Row, 'entityType') = 'list' then
     begin
-      StackApplied:=Str(Row,'group')='lifecycle';
-      Applied:=ApplyListHistory(T.Db, UserId, Row, Direction, Error, StackApplied);
+      Applied:=ApplyListHistory(T.Db, UserId, Row, Direction, Error, Str(Row,'group')='lifecycle', StackSql);
     end
     else if (((Str(Row, 'entityType') = 'checklistItem') or (Str(Row, 'entityType') = 'checklist')) and
       (Str(Row, 'group') = 'checklists')) or
@@ -8444,11 +8405,8 @@ begin
     begin
       Readable := THistoryScope.Create(T.Db, UserId);
       try
-        Done := RestoreChildField(T.Db, UserId, Row, Readable, Direction);
+        Done := RestoreChildField(T.Db, UserId, Row, Readable, Direction, StackSql);
         Applied := Done = 1;
-        if Applied and (Str(Row, 'entityType') = 'checklist') and
-          (Row.Find('newContent') is TJSONObject) then
-          StackApplied := Str(TJSONObject(Row.Find('newContent')), 'field') = ChecklistTextHistoryField;
         if Done = -2 then Error := 'history-conflict';
         if Done = -1 then Error := 'not-authorized';
       finally
@@ -8459,22 +8417,21 @@ begin
       (((Str(Row,'group')='lifecycle') and ((Str(Row,'changeType')='restored') or (Str(Row,'changeType')='removed'))) or
        ((Str(Row,'group')='attachments') and (Str(Row,'changeType')='added'))) then
     begin
-      StackApplied:=True;
       Readable:=THistoryScope.Create(T.Db,UserId);
-      try Applied:=ReplayAttachmentRestore(T.Db,UserId,Direction,Row,Readable,Error);
+      try Applied:=ReplayAttachmentRestore(T.Db,UserId,Direction,Row,Readable,Error,StackSql);
       finally Readable.Free;end;
     end
     else if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='attachments') then
     begin
       Readable:=THistoryScope.Create(T.Db,UserId);
       try
-        Done:=ReplayAttachmentName(T.Db,UserId,Direction,Row,Readable);
+        Done:=ReplayAttachmentName(T.Db,UserId,Direction,Row,Readable,StackSql);
         Applied:=Done=1;
         if Done=-2 then Error:='history-conflict';
         if Done=-1 then Error:='not-authorized';
       finally Readable.Free;end;
     end
-    else if Str(Row, 'entityType') = 'rule' then Applied := ApplyRuleHistory(T.Db, UserId, Row, Direction, Error)
+    else if Str(Row, 'entityType') = 'rule' then Applied := ApplyRuleHistory(T.Db, UserId, Row, Direction, Error, StackSql)
     else begin Answer := '{"result":{"' + Key + '":false}}'; Exit(200); end;
     if Error = 'history-conflict' then
     begin
@@ -8486,17 +8443,6 @@ begin
     begin
       MethodError(403, Error, Error, Answer);
       Exit(SaveReceipt(403));
-    end;
-    if Applied and not StackApplied and (Str(Row,'entityType')<>'scrum') then
-    begin
-      Fields := TJSONObject.Create(['undone', Direction = 'undo']);
-      try
-        if Direction = 'undo' then Fields.Add('undoneAt', NowMs);
-        if T.Db.Exec('BEGIN IMMEDIATE; ' + UpdateDocSql(T.Db, 'changeHistory', Str(Row, '_id'), Fields, '{"undoneAt":"date","createdAt":"date"}') +
-          'COMMIT;') then else T.Db.Exec('ROLLBACK;');
-      finally
-        Fields.Free;
-      end;
     end;
     if Applied then AnnounceToAll;
     Answer := ReplayAnswer(Row,Applied);

@@ -306,7 +306,7 @@ function ViewUsersUpdate(Db:TWLDb;const UserId,Content:string):Integer;
 // notification of the user read now, or none left.
 function MarkAllNotificationsRead(Db:TWLDb;const UserId:string):Boolean;
 function DeleteAllNotifications(Db:TWLDb;const UserId:string):Boolean;
-function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string; RecordMove:Boolean=True):Integer;
+function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string; RecordMove:Boolean=True;const StackSql:string=''):Integer;
 function SetViewProfileValue(const T:TWLTenant;const UserId,Map,BoardId,Key,JsonValue:string;out Error:string):Integer;
 // WeKan's comment capability (models/lib/boardRoleCapabilities.js): a site
 // admin, or an active member who may read the board and whose role may
@@ -25630,8 +25630,8 @@ begin
   end;
 end;
 
-function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string;RecordMove:Boolean):Integer;
-var Source,Target,Checklist,Items,Sql,Stamp,CopyId,CopyKey:string; Before,After,Snapshot:TJSONObject; Titles,CopiedItems:TWLRows; CopiedItem:TWLRow;
+function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string;RecordMove:Boolean;const StackSql:string):Integer;
+var Source,Target,Checklist,Items,Sql,Stamp,CopyId,CopyKey,FromGrant,ToGrant,Grants:string; Before,After,Snapshot:TJSONObject; Titles,CopiedItems:TWLRows; CopiedItem:TWLRow;
 begin
   if (ChecklistId='') or (DestinationBoard='') or (DestinationCard='') then
   begin Error:='Checklist or destination missing';Exit(400);end;
@@ -25640,12 +25640,17 @@ begin
   Result:=ViewChecklistScope(T,UserId,DestinationBoard,DestinationCard,'','',Error);
   if Result<>200 then Exit;
   if not CopyList and (CardId=DestinationCard) then Exit;
+  if not StoredCardPermission(T.Db,UserId,BoardId,CardId,False,FromGrant) or
+     not StoredCardPermission(T.Db,UserId,DestinationBoard,DestinationCard,False,ToGrant) then
+  begin Error:='Checklist write forbidden'; Exit(403); end;
+  Grants:='SELECT CASE WHEN ('+FromGrant+') AND ('+ToGrant+
+    ') THEN 1 ELSE json(''Checklist permissions changed'') END; ';
   Source:=QuotedStr(CardId);
   Target:=QuotedStr(DestinationCard);
   Checklist:='id='+QuotedStr(ChecklistId)+' AND cardId='+Source+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
   Items:='checklistId='+QuotedStr(ChecklistId)+' AND cardId='+Source+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
   Stamp:=QuotedStr(NowIso);
-  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM checklists WHERE '+Checklist+
+  Sql:='BEGIN IMMEDIATE; '+Grants+'SELECT CASE WHEN EXISTS(SELECT 1 FROM checklists WHERE '+Checklist+
     ') AND EXISTS(SELECT 1 FROM cards WHERE id='+Source+' AND boardId='+QuotedStr(BoardId)+
     ' AND archived=0 AND deletedAt IS NULL) AND EXISTS(SELECT 1 FROM cards WHERE id='+Target+' AND boardId='+QuotedStr(DestinationBoard)+
     ' AND archived=0 AND deletedAt IS NULL) THEN 1 ELSE json(''Checklist scope changed'') END; ';
@@ -25668,7 +25673,7 @@ begin
       ' AND json_extract(data_json,''$.checklistId'')='+QuotedStr(ChecklistId)+'; ';
   if RecordMove and not CopyList and (BoardId<>DestinationBoard) then
     Titles:=T.Db.Query('SELECT title FROM checklists WHERE '+Checklist+';');
-  if not T.Db.Exec(Sql+'UPDATE cards SET modifiedAt='+Stamp+' WHERE id IN ('+Source+','+Target+'); COMMIT;') then
+  if not T.Db.Exec(Sql+'UPDATE cards SET modifiedAt='+Stamp+' WHERE id IN ('+Source+','+Target+'); '+StackSql+Grants+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not transfer checklist';Exit(409);end;
   if CopyList then
   begin

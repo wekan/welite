@@ -1,4 +1,4 @@
-"""Card history must not commit a field change after a concurrent list move."""
+"""History mutations and their undo flags must commit together."""
 import json
 import sqlite3
 import time
@@ -29,9 +29,9 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
             assert json.loads(reply)['result'][{'undoLast': 'undone', 'redoLast': 'redone',
                                                 'restore': 'restored'}[action]]
 
-    def fixture(field, group, old, new, kind='card'):
-        row = dict(_id='fixture', boardId=board, cardId=card if kind == 'card' else '',
-                   entityId=card if kind == 'card' else board, entityType=kind,
+    def fixture(field, group, old, new, kind='card', identity=None):
+        row = dict(_id='fixture', boardId=board, cardId='' if kind in ('list', 'board', 'swimlane') else card,
+                   entityId=identity or (card if kind == 'card' else board), entityType=kind,
                    userId=user, group=group, listId=list_id, swimlaneId=lane, changeType='edited',
                    createdAt=int(time.time()*1000), undone=False, superseded=False, isCheckpoint=False,
                    previousContent=dict(field=field, value=old), newContent=dict(field=field, value=new))
@@ -166,6 +166,67 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
     replay('redoLast', 200)
     replay('undoLast', 200)
     print('PASS: history checks board administration during background changes')
+
+    with sqlite3.connect(database) as db:
+        db.execute("INSERT INTO checklists(id,boardId,cardId,title,sort,createdAt,modifiedAt) "
+                   "VALUES('steps',?,?,'Steps',1,datetime('now'),datetime('now'))", (board, card))
+        db.execute("INSERT INTO checklist_items(id,boardId,cardId,checklistId,title,sort,modifiedAt) "
+                   "VALUES('step',?,?,'steps','Step',1,datetime('now'))", (board, card))
+        db.execute("INSERT INTO card_comments(id,boardId,cardId,userId,text,createdAt,modifiedAt) "
+                   "VALUES('note',?,?,?,'Note',datetime('now'),datetime('now'))", (board, card, user))
+
+    for kind, group, table, identity, field in [
+            ('list', 'title', 'lists', list_id, 'title'),
+            ('swimlane', 'title', 'swimlanes', lane, 'title'),
+            ('comment', 'comments', 'card_comments', 'note', 'text'),
+            ('checklist', 'checklists', 'checklists', 'steps', 'title'),
+            ('checklistItem', 'checklists', 'checklist_items', 'step', 'title'),
+            ('attachment', 'attachments', 'attachments', cover, 'name')]:
+        def saved():
+            with sqlite3.connect(database) as db:
+                return db.execute('SELECT '+field+' FROM '+table+' WHERE id=?', (identity,)).fetchone()[0]
+
+        current = saved()
+        fixture(field, group, 'Earlier', current, kind, identity)
+        blocked_history('undoLast', 'IGNORE')
+        assert saved() == current, kind
+        replay('undoLast', 200)
+        assert saved() == 'Earlier', kind
+        blocked_history('redoLast', "ABORT,'history unavailable'")
+        assert saved() == 'Earlier', kind
+        replay('redoLast', 200)
+        assert saved() == current, kind
+        print('PASS: history flags and field edits commit together for', kind)
+
+    field = 'checklistCard'
+    fixture(field, 'checklists', 'original-card', card, 'checklist', 'steps')
+    with sqlite3.connect(database) as db:
+        db.execute("INSERT INTO cards(id,boardId,listId,swimlaneId,userId,dateLastActivity,createdAt,modifiedAt) "
+                   "SELECT 'original-card',boardId,listId,swimlaneId,userId,dateLastActivity,createdAt,modifiedAt "
+                   "FROM cards WHERE id=?", (card,))
+
+    def checklist_owner(expected):
+        with sqlite3.connect(database) as db:
+            assert db.execute("SELECT cardId FROM checklists WHERE id='steps'").fetchone() == (expected,)
+            assert db.execute("SELECT cardId FROM checklist_items WHERE id='step'").fetchone() == (expected,)
+            assert db.execute("SELECT listId FROM cards WHERE id='original-card'").fetchone() == (list_id,)
+
+    blocked_history('undoLast', 'IGNORE')
+    checklist_owner(card)
+    with sqlite3.connect(database) as db:
+        db.execute("CREATE TRIGGER switch_list AFTER UPDATE OF cardId ON checklists BEGIN "
+                   "UPDATE cards SET listId='earlier-list' WHERE id=NEW.cardId; END")
+    replay('undoLast', 409)
+    checklist_owner(card)
+    with sqlite3.connect(database) as db:
+        db.execute('DROP TRIGGER switch_list')
+    replay('undoLast', 200)
+    checklist_owner('original-card')
+    blocked_history('redoLast', 'IGNORE')
+    checklist_owner('original-card')
+    replay('redoLast', 200)
+    checklist_owner(card)
+    print('PASS: checklist transfers recheck both cards and commit the undo flag with all items')
 
     # Start a real history chain after the synthetic field fixtures.
     with sqlite3.connect(database) as db:

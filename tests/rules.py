@@ -258,6 +258,32 @@ def main():
             assert status == 409 and conflict['error'] == 'history-conflict', conflict
             assert len(find('rules', {'_id': linked_rule})) == 1
             client.command({'update': 'actions', 'updates': [{'q': {'_id': rule['actionId']}, 'u': {'$set': {'boardId': away}}}]})
+
+            database = data / 'wekan.sqlite'
+            assert database.is_file()
+            with sqlite3.connect(database) as db:
+                tables = {name: '"' + table.replace('"', '""') + '"' for name, table in
+                          db.execute('SELECT name, table_name FROM _ferretdb_collections')}
+
+            def interrupted_undo(board_id, trigger):
+                with sqlite3.connect(database) as db:
+                    db.execute('CREATE TRIGGER interrupt_replay ' + trigger)
+                try:
+                    code, response = call('owner', 'changeHistory.undoLast', board_id)
+                    assert code == 409 and response['error'] == 'history-conflict', (code, response)
+                finally:
+                    with sqlite3.connect(database) as db:
+                        db.execute('DROP TRIGGER interrupt_replay')
+
+            skip_flag = 'BEFORE UPDATE ON ' + tables['changeHistory'] + ' BEGIN SELECT RAISE(IGNORE); END'
+            interrupted_undo(home, skip_flag)
+            assert find('rules', {'_id': linked_rule}) == [original_rule]
+            # The board must still exist when a rule removal finishes.
+            interrupted_undo(home, 'AFTER DELETE ON ' + tables['rules'] + ' BEGIN DELETE FROM ' +
+                             tables['boards'] + " WHERE json_extract(_ferretdb_sjson,'$._id')="
+                             "json_extract(OLD._ferretdb_sjson,'$.boardId'); END")
+            assert find('boards', {'_id': home})
+            assert find('rules', {'_id': linked_rule}) == [original_rule]
             status, undone = call('owner', 'changeHistory.undoLast', home)
             assert status == 200 and undone['result']['undone'] is True, undone
             assert find('rules', {'_id': linked_rule}) == []
@@ -362,22 +388,9 @@ def main():
             put({'description': ''})
             assert current('description') == ''
             assert any(r['changeType'] == 'removed' and r['previousContent']['value'] == 'Kept in History' for r in rows('description')), rows('description')
-            # Ignore a write to the real typed BSON collection. The card update
-            # must roll back and leave this exact history entry available to retry.
-            database = data / 'wekan.sqlite'
-            assert database.is_file()
-            with sqlite3.connect(database) as db:
-                table, = db.execute("SELECT table_name FROM _ferretdb_collections WHERE name='changeHistory'").fetchone()
-                db.execute('CREATE TRIGGER skip_history BEFORE UPDATE ON "' + table.replace('"', '""') +
-                           '" BEGIN SELECT RAISE(IGNORE); END')
             before = rows('description')
-            try:
-                status, response = call('owner', 'changeHistory.undoLast', texts)
-                assert status == 409 and response['error'] == 'history-conflict', (status, response)
-                assert current('description') == '' and rows('description') == before
-            finally:
-                with sqlite3.connect(database) as db:
-                    db.execute('DROP TRIGGER skip_history')
+            interrupted_undo(texts, skip_flag)
+            assert current('description') == '' and rows('description') == before
             assert call('owner', 'changeHistory.undoLast', texts)[1]['result']['undone'] is True
             assert current('description') == 'Kept in History'
             assert call('owner', 'changeHistory.redoLast', texts)[1]['result']['redone'] is True
