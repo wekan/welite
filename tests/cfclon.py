@@ -1,5 +1,4 @@
 """Shared HTML clone permissions and transaction-time field/role changes."""
-from signin import session_of, signed_in
 import json
 import copy
 import sqlite3
@@ -9,7 +8,7 @@ from clroots import run as check_root_presence
 from wire import DateMs,Long,Binary,ObjectId,Timestamp,Regex,encode
 
 
-def run_shared(request,client,db,token):
+def run_shared(request,client,db,token,session):
     uid='u';board='clone-policy';cid='clone-original';field='clone-field'
     original_user=client.find('users',uid)[0]
     opaque=dict(boardId=DateMs(0),_wl_source='literal source text',other_json='ordinary text',date=DateMs(-7),long=Long(9007199254740993),binary=Binary(bytes(range(16)),4),oid=ObjectId(bytes(range(12))),timestamp=Timestamp(2**63+3),regex=Regex('漢.*','im'),zero=-0.0,nan=float('nan'),infinity=float('inf'),array=[DateMs(0),Long(7),Binary(b'keep',128)],nullable=None)
@@ -20,9 +19,6 @@ def run_shared(request,client,db,token):
     assert client.command({'insert':'lists','documents':[dict(_id='clone-list',boardId=board,title='Clone')]})['n']==1
     assert client.command({'insert':'customFields','documents':[dict(_id=field,name='Clone field',type='text',boardIds=[board],adminOnly=False,readOnly=False)]})['n']==1
     assert client.command({'insert':'cards','documents':[dict(_id=cid,boardId=board,listId='clone-list',userId=uid,title='Clone card',opaque=opaque,createdAt=DateMs(0),modifiedAt=DateMs(0),dateLastActivity=DateMs(0),customFields=[dict(_id=field,value='original')])]})['n']==1
-    status,headers,body=request('POST','/sign-in',urlencode(dict(username='user',password='test-password')))
-    assert status==200 and 'Location' not in headers,(status,body[:300])
-    session=session_of(body)
     def cards():return client.command({'find':'cards','filter':dict(boardId=board)})['cursor']['firstBatch']
     def snapshot():
         result=[]

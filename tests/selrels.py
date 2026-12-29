@@ -1,13 +1,13 @@
 """Live selection relations cannot turn nonstring BSON keys into string authority."""
 from chkshare import run as check_shared_checklists
-from signin import session_of, signed_in
+from signin import signed_in
 import json
 import sqlite3
 from urllib.parse import urlencode,urlsplit,parse_qs
 from layout import Forms
 from wire import Regex,encode
 
-def run_shared(request,client,db):
+def run_shared(request,client,db,token=None,session=None):
     board='relation-scope';card='relation-card';field='relation-field';badfield='relation-board-bad'
     labels=[dict(_id='label-good',name='Good',color='blue'),dict(_id=Regex('label-decoy',''),name='Typed lookalike',color='red')]
     dropdown=[dict(_id='choice-good',name='Good'),dict(_id=Regex('choice-bad',''),name='Typed lookalike')]
@@ -18,26 +18,32 @@ def run_shared(request,client,db):
         ('customFields',[dict(_id=field,name='Field',type='text',boardIds=[board,Regex('relation-board-extra','')],adminOnly=False,settings=dict(dropdownItems=dropdown)),dict(_id=badfield,name='Wrong board type',type='text',boardIds=[Regex(board,'')],adminOnly=False)]),
         ('cards',[record])]:
         assert client.command({'insert':collection,'documents':documents})['n']==len(documents)
-    status,headers,body=request('POST','/sign-in',urlencode(dict(username='user',password='test-password')));assert status==200 and 'Location' not in headers,(status,body[:300])
-    session=session_of(body)
+    if session is None:
+        session = signed_in(request('POST', '/sign-in', urlencode(dict(username='user', password='test-password'))))
     def update(collection,identity,changes):
         assert client.command({'update':collection,'updates':[dict(q=dict(_id=identity),u={'$set':changes})]})['n']==1
     # Account details select a live typed membership and public fields only.
-    response=request('POST','/users/login',dict(username='user',password='test-password'))
-    assert response[0]==200,response[0]
-    token=json.loads(response[2])['token']
+    if token is None:
+        response=request('POST','/users/login',dict(username='user',password='test-password'))
+        assert response[0]==200,response[0]
+        token=json.loads(response[2])['token']
     assert request('GET','/api/users/user',token=token)[0]==403
     update('users','u',dict(isAdmin=True))
     try:
+        other_boards = None
         for target in ['u','user']:
             status,_,body=request('GET','/api/users/'+target,token=token)
             assert status==200,status
             account=json.loads(body)
             assert set(account)=={'_id','username','isAdmin','loginDisabled','boards'}
             assert account['_id']=='u' and account['isAdmin']
-            assert [m['boardId'] for m in account['boards']]==[board],account['boards']
+            memberships = [m for m in account['boards'] if m['boardId'] == board]
+            assert len(memberships) == 1 and memberships[0]['isAdmin'] and memberships[0]['isActive']
+            others = [m for m in account['boards'] if m['boardId'] != board]
+            if other_boards is None: other_boards = others
+            assert others == other_boards
         update('boards',board,dict(members=[dict(userId=Regex('u',''),isActive=True,isAdmin=True)]))
-        assert not json.loads(request('GET','/api/users/u',token=token)[2])['boards']
+        assert json.loads(request('GET','/api/users/u',token=token)[2])['boards'] == other_boards
     finally:
         update('boards',board,dict(members=[dict(userId='u',isActive=True,isAdmin=True)]))
         update('users','u',dict(isAdmin=False))

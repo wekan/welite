@@ -2004,7 +2004,12 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     comment_access(True)
                     assert request('DELETE',own_comment,token=token)[0]==200
                     def limited_role(role):
-                        set_card_membership([dict(userId='u',isActive=True,isAdmin=False,**{role:True})])
+                        # Some FerretDB builds report nModified=0 when only the key
+                        # of a true flag changes. Exercise an explicit role transition.
+                        roles = ('isCommentAssignedOnly', 'isReadAssignedOnly', 'isNormalAssignedOnly')
+                        assert role in roles
+                        set_card_membership([dict(userId='u', isActive=True, isAdmin=False,
+                                                  **{key: key == role for key in roles})])
                     def assign_to(ids):
                         client.command({'update':'cards','updates':[dict(q={'_id':locked_card},u={'$set':{'assignees':ids}})]})
                     limited_role('isCommentAssignedOnly')
@@ -2141,9 +2146,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
 
                 check_custom_api(request,client,database,token)
                 check_export_policy(request,client,database)
-                check_relation_scope(request,client,database)
+                check_relation_scope(request,client,database,token,web_session)
                 check_graph_snapshot(request,client,database,snapshot_control)
-                check_clone_policy(request,client,database,token)
+                check_clone_policy(request,client,database,token,web_session)
                 board_url='/board?id=b&sessionId='+web_session
                 if os.environ.get('WELITE_UI')=='1':
                     client.command({'insert':'lists','documents':[dict(_id='brow-list',boardId='b',
