@@ -1,17 +1,20 @@
 # WeKan Security Core
 
 The server runs the FreePascal policy. SPARK Ada provides an independently
-compiled model with contracts. JavaScript runs the same policy in Meteor. Python checks all three implementations. The
-server needs neither GNAT nor a Python interpreter.
+compiled model with contracts. JavaScript runs the same policy in Meteor.
+WeNe compiles VB.NET to native Amiga code. All four implementations use
+the same Python reference. WeLite needs only FreePascal at build time for
+the policy itself.
 
 | Model | Role | Verification |
 | --- | --- | --- |
 | [FreePascal](freepascal/wlsec.pas) | Shared with the server through a link to src/wlsec.pas | Checked build, SQLite and HTTP tests |
 | [SPARK Ada](spark-ada/wlsec.ads) | Pure function with an explicit postcondition | GNATprove checks necessary conditions for every grant, termination and data dependencies |
 | [JavaScript](javascript/securityCore.js) | Dependency-free CommonJS policy for Meteor 3 | Same decision vectors under Node.js |
+| [VB.NET](vbnet/SecurityCore.vb) | WeNe offline editor and CardVB | CopperSharp HUNK decisions in vamos on 68000, 68020 and 68040 |
 | [Python](python/secvec.py) | Independent reference and test runner | Checks both grants and refusals, including named regressions |
 
-All three functions decide 11 actions including the unknown action,
+All four functions decide 11 actions including the unknown action,
 six normalized roles and ten Boolean facts. All 67,584 combinations agreed
 in a macOS ARM64 run with FPC 3.3.1, GNAT 16.1, GNATprove 16.2 and Node.js 26.15.1.
 Removing the destination permission check from a temporary SPARK copy
@@ -60,6 +63,16 @@ WeKan. From the usual WeLite checkout, verify this with
 `cmp comparisons/security-core/javascript/securityCore.js ../../../models/lib/securityCore.js`.
 WeKan keeps its own copy so release builds need no companion checkout.
 The proof also needs GNATprove and GPRbuild.
+
+## Native WeNe comparison
+
+With WeNe and its CopperSharp and vamos prerequisites installed alongside
+WeLite, run `(cd ../wene && ./build.sh security-test)`. This separate test
+checks that vbnet/SecurityCore.vb matches WeNe src/SecurityCore.vb and
+compares 67,584 decisions per emulated CPU against the Python reference.
+WeNe keeps its own source so standalone builds work. Its SQLite editor
+applies normal-role list locks to an offline copy without authenticating
+a user. The full role matrix is tested in the comparison executable.
 
 ## Catalog maintenance
 
