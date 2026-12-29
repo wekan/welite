@@ -1554,6 +1554,10 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     listId='l',cardId=card['_id'],fileName='rollback.bin'))
                 file_store=data.parent/'attachme'
                 before_files=set(file_store.rglob('*.bin'))
+                comments_path='/api/boards/b/cards/'+card['_id']+'/comments'
+                status,_,body=request('POST',comments_path,dict(comment='Checklist review'),token)
+                assert status==200,(status,body)
+                comment_path=comments_path+'/'+json.loads(body)['_id']
                 saved_members=client.find('boards','b')[0]['members']
                 saved_list,=client.find('lists','l')
                 def attachment_rule(update):
@@ -1568,6 +1572,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     for assignment in ('members','assignees'):
                         for verb in ('POST','DELETE'):
                             assert request(verb,locked_path+'/'+assignment+'/u',token=token)[0]==403
+                    assert request('PUT',comment_path,dict(comment='Locked edit'),token)[0]==403
+                    assert request('DELETE',comment_path,token=token)[0]==403
+                    assert b'Checklist review' in request('GET',comment_path,token=token)[2]
                     checklist_path='/api/boards/b/cards/'+card['_id']+'/checklists'
                     assert request('GET',checklist_path,token=token)[0]==200
                     assert request('POST',checklist_path,dict(title='Locked checklist'),token)[0]==403
@@ -1580,6 +1587,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     attachment_rule({'$set':{'roleExceptions':saved_list['roleExceptions']}}
                                     if 'roleExceptions' in saved_list else {'$unset':{'roleExceptions':''}})
                     set_webhook_members(saved_members)
+                assert request('PUT',comment_path,dict(comment='Review completed'),token)[0]==200
+                assert request('DELETE',comment_path,token=token)[0]==200
+                print('PASS: card edits, checklist creation, participant and comment changes honor list permissions')
                 print('PASS: list write lock blocks card attachment upload and deletion')
                 with sqlite3.connect(database) as con:
                     con.execute("CREATE TRIGGER fail_attachment_insert INSTEAD OF INSERT ON attachments "

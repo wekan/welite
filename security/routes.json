@@ -138,5 +138,35 @@
     "handler": "ApiCardAssignee",
     "operation": "editCard",
     "checks": ["sourceListPermission", "cardPermission", "assignmentSnapshot"]
+  },
+  "GET /api/boards/:boardId/comments": {
+    "handler": "ApiBoardComments",
+    "operation": "readComments",
+    "checks": ["apiAuth", "boardAccess"]
+  },
+  "GET /api/boards/:boardId/cards/:cardId/comments": {
+    "handler": "ApiCardComments",
+    "operation": "readComments",
+    "checks": ["apiAuth", "boardAccess", "cardScope"]
+  },
+  "POST /api/boards/:boardId/cards/:cardId/comments": {
+    "handler": "ApiCardComments",
+    "operation": "addComment",
+    "checks": ["apiAuth", "boardAccess", "cardScope", "commentGrant", "authorAttribution", "parentComment", "transactionScope"]
+  },
+  "GET /api/boards/:boardId/cards/:cardId/comments/:commentId": {
+    "handler": "ApiCardComment",
+    "operation": "readComments",
+    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope"]
+  },
+  "PUT /api/boards/:boardId/cards/:cardId/comments/:commentId": {
+    "handler": "ApiCardComment",
+    "operation": "editComment",
+    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope", "authorOrBoardAdmin", "sourceListPermission", "transactionScope"]
+  },
+  "DELETE /api/boards/:boardId/cards/:cardId/comments/:commentId": {
+    "handler": "ApiCardComment",
+    "operation": "deleteComment",
+    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope", "authorOrBoardAdmin", "sourceListPermission", "transactionScope"]
   }
 }

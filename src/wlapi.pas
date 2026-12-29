@@ -24822,13 +24822,21 @@ begin
   Result:=200;
 end;
 
+// Comment-only members may post without gaining general card edit rights.
+function CommentGrant(const UserId,BoardId:string):string;
+begin
+  Result:='EXISTS(SELECT 1 FROM users u JOIN boards b ON b.id='+QuotedStr(BoardId)+
+    ' WHERE u.id='+QuotedStr(UserId)+' AND u.loginDisabled=0 AND b.archived=0 AND (u.isAdmin=1 OR '+
+    '(SELECT count(*) FROM board_members m WHERE m.boardId=b.id AND m.userId=u.id AND m.isActive=1)=1 AND '+
+    'EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id AND m.userId=u.id AND m.isActive=1 '+
+    'AND COALESCE(m.isNoComments,0)=0 AND COALESCE(m.isReadOnly,0)=0 AND COALESCE(m.isReadAssignedOnly,0)=0 '+
+    'AND COALESCE(m.isNormalAssignedOnly,0)=0 AND COALESCE(m.isCommentAssignedOnly,0)=0)))';
+end;
+
 function BoardCanComment(Db:TWLDb;const UserId,BoardId:string):Boolean;
 begin
-  Result:=False;
-  if (UserId='') or (BoardId='') or not BoardCanRead(Db,UserId,BoardId) then Exit;
-  if Length(Db.Query('SELECT 1 FROM users WHERE id='+QuotedStr(UserId)+' AND isAdmin=1 AND COALESCE(loginDisabled,0)=0;'))=1 then Exit(True);
-  Result:=Length(Db.Query('SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+' AND userId='+QuotedStr(UserId)+
-    ' AND isActive=1 AND COALESCE(isNoComments,0)=0 AND COALESCE(isReadOnly,0)=0 AND COALESCE(isReadAssignedOnly,0)=0;'))=1;
+  Result:=(UserId<>'') and (BoardId<>'') and BoardCanRead(Db,UserId,BoardId) and
+    (Length(Db.Query('SELECT 1 WHERE '+CommentGrant(UserId,BoardId)+';'))=1);
 end;
 
 // WeKan's @mentions in a comment: @name or @"a name".
@@ -25160,7 +25168,7 @@ begin
 end;
 
 function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author,Parent:string):Integer;
-var Stamp,ActivityId,ParentGuard:string;Card:TWLRows;
+var Stamp,ActivityId,ParentGuard,Permission:string;Card:TWLRows;
 begin
   CommentId:='';Error:='';
   if (BoardId='') or (CardId='') or (Pos(#0,BoardId+CardId+Text)>0) then begin Error:='Card not found';Exit(404);end;
@@ -25171,12 +25179,19 @@ begin
   CommentId:=NewId;ActivityId:=NewId;Stamp:=QuotedStr(NowIso);
   Card:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,'''') FROM cards WHERE id='+QuotedStr(CardId)+';');
   if Length(Card)<>1 then begin Error:='Card not found';Exit(404);end;
+  Permission:=CommentGrant(UserId,BoardId)+' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+
+    ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND COALESCE(listId,'''')='+QuotedStr(Card[0][0])+
+    ' AND COALESCE(swimlaneId,'''')='+QuotedStr(Card[0][1])+')';
+  if (Author<>'') and (Author<>UserId) then
+    Permission:=Permission+' AND EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(UserId)+' AND isAdmin=1)'+
+      ' AND EXISTS(SELECT 1 FROM users u JOIN board_members m ON m.userId=u.id WHERE u.id='+QuotedStr(Author)+
+      ' AND m.boardId='+QuotedStr(BoardId)+' AND m.isActive=1 AND u.loginDisabled=0)';
   ParentGuard:='';
   if Parent<>'' then
     ParentGuard:='SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE id='+QuotedStr(Parent)+
-      ' AND cardId='+QuotedStr(CardId)+' AND COALESCE(parentId,'''')='''') THEN 1 ELSE json(''Parent comment changed'') END; ';
+      ' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+' AND COALESCE(parentId,'''')='''') THEN 1 ELSE json(''Parent comment changed'') END; ';
   // WeKan's addComment activity, and the notifications it makes.
-  if not T.Db.Exec('BEGIN IMMEDIATE; '+ParentGuard+'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Comment scope changed'') END; '+ParentGuard+'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
     QuotedStr(CommentId)+','+QuotedStr(BoardId)+','+QuotedStr(CardId)+','+QuotedStr(IfThen(Author='',UserId,Author))+','+QuotedStr(Text)+','+
     QuotedStr(Parent)+','+Stamp+','+Stamp+'); INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) VALUES('+
     QuotedStr(ActivityId)+',''addComment'','+QuotedStr(UserId)+','+QuotedStr(BoardId)+','+QuotedStr(CardId)+','+QuotedStr(Card[0][0])+','+
@@ -27636,8 +27651,18 @@ begin
 end;
 
 // GET one comment / DELETE one comment
+function CommentChangePermission(Db:TWLDb;const UserId,BoardId,CardId,Author:string;
+  AuthorOnly:Boolean;out Permission:string):Boolean;
+var AdminGuard:string;
+begin
+  Result:=StoredCardPermission(Db,UserId,BoardId,CardId,False,Permission);
+  if not Result or (Author=UserId) then Exit;
+  Result:=not AuthorOnly and BoardAdminPermission(Db,UserId,BoardId,AdminGuard);
+  if Result then Permission:=Permission+' AND ('+AdminGuard+')';
+end;
+
 function EditViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId,Input:string;out Error:string):Integer;
-var Scope, Text, Activity, Stamp:string; R:TWLRows; Before,After:TJSONObject;
+var Permission,Scope, Text, Activity, Stamp:string; R:TWLRows; Before,After:TJSONObject;
 begin
   Error:='';
   if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Comment edit forbidden';Exit(403);end;
@@ -27646,7 +27671,7 @@ begin
     ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL)';
   R:=T.Db.Query('SELECT text,userId FROM card_comments WHERE '+Scope+';');
   if Length(R)<>1 then begin Error:='Comment not found';Exit(404);end;
-  if (R[0][1]<>UserId) and not BoardCanAdmin(T.Db,UserId,BoardId) then
+  if not CommentChangePermission(T.Db,UserId,BoardId,CardId,R[0][1],False,Permission) then
   begin Error:='Comment edit forbidden';Exit(403);end;
   Text:=Trim(Input);
   if (Text='') or (Length(Text)>100000) or (Pos(#0,Text)>0) then
@@ -27656,7 +27681,7 @@ begin
   Stamp:=QuotedStr(NowIso);
   Activity:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'editComment','card_comments',
     'entry.id='+QuotedStr(CommentId),'json_object(''commentId'',entry.id,''commentText'',entry.text)');
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND EXISTS(SELECT 1 FROM card_comments WHERE '+
     Scope+') THEN 1 ELSE json(''Comment changed'') END; UPDATE card_comments SET text='+QuotedStr(Text)+
     ',modifiedAt='+Stamp+' WHERE '+Scope+'; '+Activity+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not edit comment';Exit(500);end;
@@ -27674,7 +27699,7 @@ end;
 
 function DeleteViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId:string;out Error:string;
   AuthorOnly:Boolean):Integer;
-var Scope,Activity:string; R:TWLRows; Snapshot:TJSONObject;
+var Permission,Scope,Activity:string; R:TWLRows; Snapshot:TJSONObject;
 begin
   Error:='';
   if AuthorOnly and not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Comment deletion forbidden';Exit(403);end;
@@ -27682,13 +27707,13 @@ begin
     ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL)';
   R:=T.Db.Query('SELECT id,text,userId,COALESCE(createdAt,''''),COALESCE(modifiedAt,''''),COALESCE(parentId,'''') FROM card_comments WHERE '+Scope+';');
   if Length(R)<>1 then begin Error:='Comment not found';Exit(404);end;
-  if (R[0][2]<>UserId) and (AuthorOnly or not BoardCanAdmin(T.Db,UserId,BoardId)) then
+  if not CommentChangePermission(T.Db,UserId,BoardId,CardId,R[0][2],AuthorOnly,Permission) then
   begin Error:='Comment deletion forbidden';Exit(403);end;
   Scope:=Scope+' AND text='+QuotedStr(R[0][1])+' AND userId='+QuotedStr(R[0][2])+
     ' AND COALESCE(modifiedAt,'''')='+QuotedStr(R[0][4])+' AND COALESCE(parentId,'''')='+QuotedStr(R[0][5]);
   Activity:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'deleteComment','card_comments',
     'entry.id='+QuotedStr(CommentId),'json_object(''commentId'',entry.id,''commentText'',entry.text)');
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND EXISTS(SELECT 1 FROM card_comments WHERE '+
     Scope+') THEN 1 ELSE json(''Comment changed'') END; '+Activity+'DELETE FROM card_comments WHERE '+Scope+'; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not delete comment';Exit(500);end;
   Snapshot:=TJSONObject.Create(['document',TJSONObject.Create(['_id',CommentId,'boardId',BoardId,

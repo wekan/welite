@@ -159,6 +159,14 @@ class RouteTests(unittest.TestCase):
                 self.assertIn('ChecklistPermission(', handler)
             self.assertIn("BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+", handler)
 
+        for name in ('ApiCardComments', 'ApiCardComment', 'ApiBoardComments'):
+            self.assertIn('ApiBoardGuard(', body(name))
+        self.assertIn('CommentGrant(', body('AddViewComment'))
+        self.assertIn('BoardAdminPermission(', body('CommentChangePermission'))
+        for name in ('EditViewComment', 'DeleteViewComment'):
+            self.assertIn('CommentChangePermission(', body(name))
+        for name in ('AddViewComment', 'EditViewComment', 'DeleteViewComment'):
+            self.assertIn("BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+", body(name))
         edit = policies['PUT /api/boards/:boardId/lists/:listId/cards/:cardId']
         self.assertEqual(edit['operation'], 'editCard')
         update = body(edit['handler'])
