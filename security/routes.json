@@ -1,4 +1,9 @@
 {
+  "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": {
+    "handler": "ApiCardEdit",
+    "operation": "editCard",
+    "checks": ["sourceListPermission", "cardPermission", "revision", "destinationListPermissionIfMoving"]
+  },
   "PUT /api/boards/:boardId/lists/:listId": {
     "handler": "ApiListEdit",
     "operation": "writeBoard",

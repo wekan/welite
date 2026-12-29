@@ -26328,7 +26328,8 @@ end;
 
 procedure ApiCardEdit(aRequest:TRequest; aResponse:TResponse);
 const DateFields:array[0..3] of string=('receivedAt','startAt','dueAt','endAt');
-var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId,TextActivities,MoveSql,EditSql:string;
+var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId,TextActivities,MoveSql,EditSql,AccessGuard,DestinationGuard:string;
+  ParentRows:TWLRows;
   HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle,CrossBoardMove:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
   FieldName,FieldSets,Literal:string;HasDate:Boolean;SortNumber,SpentHours:Double;NumberFormat:TFormatSettings;
   Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime,OldInterval,NewInterval:string;
@@ -26464,15 +26465,17 @@ begin
   if HasArchive and not HasEdits then
   begin
     if not ApiAuthBoard(T,aResponse,UserId,BoardId,True) then Exit;
-    if Length(T.Db.Query('SELECT id FROM cards WHERE '+Scope+';'))<>1 then
-    begin SendJson(aResponse,CardNotFound,404);Exit;end;
   end else
   begin
     if not ApiBoardGuard(T,aRequest,aResponse,UserId,CardNotFound) then Exit;
     Scope:=Scope+' AND listId='+QuotedStr(aRequest.RouteParams['listId']);
   end;
-  if Length(T.Db.Query('SELECT id FROM cards WHERE '+Scope+';'))<>1 then
+  // Archive-only PUT accepts a stale list in the URL. Authorize the stored parent.
+  ParentRows:=T.Db.Query('SELECT listId FROM cards WHERE '+Scope+';');
+  if Length(ParentRows)<>1 then
   begin SendJson(aResponse,CardNotFound,404);Exit;end;
+  if not CardChange(T.Db,UserId,BoardId,ParentRows[0][0],CardId,wlsec.EditCard,False,AccessGuard) then
+  begin SendError(aResponse,403,'Card edit forbidden');Exit;end;
   Revision:=ResourceRevision(T.Db,'cards',CardId,RevisionGuard);
   if not CheckResourceRevision(aRequest,aResponse,Revision) then Exit;
   NewBoardId:=BodyField(aRequest,'newBoardId');
@@ -26486,6 +26489,9 @@ begin
     begin SendError(aResponse,403,'Destination board access forbidden');Exit;end;
     if not ApiChildrenBelong(T.Db,NewBoardId,NewLaneId,NewListId,'','','','','') then
     begin SendError(aResponse,400,'Invalid card move destination');Exit;end;
+    if not ListChange(T.Db,UserId,NewBoardId,NewListId,'',wlsec.WriteBoard,DestinationGuard) then
+    begin SendError(aResponse,403,'Destination list access forbidden');Exit;end;
+    AccessGuard:=AccessGuard+' AND ('+DestinationGuard+')';
   end;
   if HasTitle then
   begin
@@ -26591,7 +26597,7 @@ begin
       Value,RestMoveReason,MoveError,MoveSql,MoveBefore);
     if Code<>200 then begin SendError(aResponse,Code,MoveError);Exit;end;
   end;
-  EditSql:='SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+' AND '+RevisionGuard+
+  EditSql:='SELECT CASE WHEN '+AccessGuard+' AND (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+' AND '+RevisionGuard+
     ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+RelationGuard+TextActivities+Sets+ArchiveSql+Relations;
   CrossBoardMove:=(NewBoardId<>'') and (NewBoardId<>BoardId);
   if CrossBoardMove then

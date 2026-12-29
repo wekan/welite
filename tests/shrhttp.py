@@ -1554,6 +1554,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 set_webhook_members([dict(m,isAdmin=False) if m['userId']=='u' else m for m in saved_members])
                 try:
                     attachment_rule({'$set':{'roleExceptions':{'normal':{'write':False}}}})
+                    locked_path='/api/boards/b/lists/l/cards/'+card['_id']
+                    original=client.find('cards',card['_id'])
+                    assert request('PUT',locked_path,dict(title='Locked edit'),token)[0]==403
+                    assert request('PUT',locked_path.replace('/l/','/stale/'),dict(archive=True),token)[0]==403
+                    assert client.find('cards',card['_id'])==original
                     assert request('POST',upload_path,b'locked',token,content_type='application/octet-stream')[0]==403
                     assert request('DELETE','/api/attachment/delete/'+attachment_id,token=token)[0]==403
                     assert set(file_store.rglob('*.bin'))==before_files

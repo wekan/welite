@@ -108,6 +108,14 @@ class RouteTests(unittest.TestCase):
         def body(name):
             return re.search(r'^(?:function|procedure) ' + name + r'\(.*?^end;', code, re.M | re.S)[0]
 
+        edit = policies['PUT /api/boards/:boardId/lists/:listId/cards/:cardId']
+        self.assertEqual(edit['operation'], 'editCard')
+        update = body(edit['handler'])
+        self.assertIn('CardChange(T.Db,UserId,BoardId,ParentRows[0][0],CardId,wlsec.EditCard,False,AccessGuard)', update)
+        self.assertIn('ListChange(T.Db,UserId,NewBoardId,NewListId', update)
+        self.assertIn("EditSql:='SELECT CASE WHEN '+AccessGuard+", update)
+        self.assertIn("BEGIN IMMEDIATE; '+EditSql+MoveSql", update)
+        self.assertIn('MoveError,EditSql)', update)
         for route, auth in [
             ('DELETE /api/boards/:boardId/lists/:listId/cards/:cardId', 'ApiBoardGuard'),
             ('DELETE /api/boards/:boardId/cards/bulk', 'ApiAuthBoard'),
