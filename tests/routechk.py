@@ -343,7 +343,9 @@ class RouteTests(unittest.TestCase):
         self.assertNotIn('ApiBoardGuard(', posting)
         self.assertIn('CommentGrant(', body('AddViewComment'))
         self.assertIn('ParentListCondition(T.Db,UserId,BoardId,Card[0][0],True)', body('AddViewComment'))
-        self.assertIn('BoardAdminPermission(', body('CommentChangePermission'))
+        self.assertIn('CommentModerationPermission(', body('CommentChangePermission'))
+        self.assertIn('BoardAdminPermission(', body('CommentModerationPermission'))
+        self.assertIn('$.restrictCommentEditing', body('CommentModerationPermission'))
         for name in ('EditViewComment', 'DeleteViewComment'):
             self.assertIn('CommentChangePermission(', body(name))
         for name in ('AddViewComment', 'EditViewComment', 'DeleteViewComment'):

@@ -1889,6 +1889,36 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert settings_board['legacySetting']==now
                 print('PASS: shared REST card settings return defaults, enforce admin access and preserve unrelated BSON')
 
+                # CommentBleed: membership alone cannot moderate another author's comment.
+                moderation_id='other-author-comment'
+                moderation_path=comments_path+'/'+moderation_id
+                client.command({'insert':'card_comments','documents':[dict(_id=moderation_id,
+                    boardId='b',cardId=card['_id'],userId='other',text='Original')]})
+                try:
+                    def assert_moderation_denied():
+                        assert request('PUT',moderation_path,dict(comment='Refused'),token)[0]==403
+                        assert request('DELETE',moderation_path,token=token)[0]==403
+                        assert client.find('card_comments',moderation_id)[0]['text']=='Original'
+                    set_list_admin(False)
+                    assert_moderation_denied()
+                    assert request('PUT',settings_path,dict(restrictCommentEditing=False),token)[0]==403
+                    set_list_admin(True)
+                    # Direct Meteor-style changes must take effect on the next request.
+                    for restricted in (True,'invalid'):
+                        client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{
+                            'restrictCommentEditing':restricted}})]})
+                        assert_moderation_denied()
+                    assert request('PUT',settings_path,dict(restrictCommentEditing=False),token)[0]==200
+                    assert client.find('boards','b')[0]['restrictCommentEditing'] is False
+                    assert request('PUT',moderation_path,dict(comment='Moderated'),token)[0]==200
+                    assert request('DELETE',moderation_path,token=token)[0]==200
+                    assert not client.find('card_comments',moderation_id)
+                finally:
+                    set_list_admin(True)
+                    client.command({'delete':'card_comments','deletes':[dict(q={'_id':moderation_id},limit=1)]})
+                    client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$unset':{'restrictCommentEditing':''}})]})
+                print('PASS: CommentBleed checks stored author, administrator and live board moderation policy')
+
                 label_path='/api/boards/b/labels'
                 assert request('PUT',label_path,dict(label=dict(name='Bad',color='invalid')),token)[0]==400
                 status,_,body=request('PUT',label_path,dict(label=' Bug '),token)

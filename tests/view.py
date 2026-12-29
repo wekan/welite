@@ -1649,6 +1649,27 @@ def http_checks(server, tmp, backend):
         assert status == 200 and matches == [{'id': card_id, 'title': 'Renamed Card', 'url': card_path}], matches
         assert search_cards('from comment only', stranger)[0] == 404
 
+        # Only the author may change a comment on a restricted board.
+        settings_url = '/api/boards/%s/cardSettings' % board_id
+        comment_url = '/api/boards/%s/cards/%s/comments' % (board_id, card_id)
+        comments = json.loads(request('GET', comment_url, headers=auth)[2])
+        own, other = [comment_url + '/' + c['_id'] for c in comments]
+        def restrict_comments(flag):
+            return request('PUT', settings_url, {'restrictCommentEditing': flag}, headers=auth, as_json=True)[0]
+        def revise_comment(url, text):
+            return request('PUT', url, {'comment': text}, headers=auth, as_json=True)[0]
+        assert revise_comment(other, 'Moderated') == 200
+        assert restrict_comments(True) == 200
+        assert restrict_comments('invalid') == 400
+        assert revise_comment(other, 'Refused') == 403
+        assert request('DELETE', other, headers=auth)[0] == 403
+        assert json.loads(request('GET', other, headers=auth)[2])['comment'] == 'Moderated'
+        assert revise_comment(own, 'My edit') == 200
+        assert revise_comment(own, texts[0]) == 200
+        assert restrict_comments(False) == 200
+        assert revise_comment(other, texts[1]) == 200
+        print('PASS: native board setting protects comments from moderation while preserving author edits')
+
         # Add a list: the swimlane's Add list form (last), and weddy.js's
         # createListAfter after a given list (server/models/lists.js).
         page = request('GET', route, cookie=owner)[2]

@@ -162,12 +162,12 @@
   "PUT /api/boards/:boardId/cards/:cardId/comments/:commentId": {
     "handler": "ApiCardComment",
     "operation": "editComment",
-    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope", "authorOrBoardAdmin", "sourceListPermission", "transactionScope"]
+    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope", "authorOrBoardAdmin", "restrictCommentEditing", "sourceListPermission", "transactionScope"]
   },
   "DELETE /api/boards/:boardId/cards/:cardId/comments/:commentId": {
     "handler": "ApiCardComment",
     "operation": "deleteComment",
-    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope", "authorOrBoardAdmin", "sourceListPermission", "transactionScope"]
+    "checks": ["apiAuth", "boardAccess", "cardScope", "commentScope", "authorOrBoardAdmin", "restrictCommentEditing", "sourceListPermission", "transactionScope"]
   },
   "POST /logout": {
     "handler": "Html5LogoutEndpoint",

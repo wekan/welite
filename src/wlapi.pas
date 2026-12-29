@@ -70,7 +70,7 @@ const
     '"allowsMinicardCollapse":true,"labelsAboveTitleOnMinicard":false,"allowsChecklistDueDate":true,'+
     '"allowsChecklistTitle":true,"allowsCardCounterList":false,"cardAging":false,'+
     '"askForMoveReason":false,"allowsBoardMemberList":false,"allowsShowLists":true,'+
-    '"allowsAttachments":true,"allowsChecklists":true,"allowsComments":true,'+
+    '"allowsAttachments":true,"allowsChecklists":true,"allowsComments":true,"restrictCommentEditing":false,'+
     '"allowsCommentsOnMinicard":false,"allowsDescriptionTitle":true,"allowsDescriptionText":true,'+
     '"allowsActivities":true,"allowsLabels":true,"allowsCreator":true,"allowsAssignee":true,'+
     '"allowsMembers":true,"allowsRequestedBy":true,"allowsCardSortingByNumber":true,'+
@@ -287,6 +287,7 @@ function CardCreateSql(Db:TWLDb;const BoardId,ListId,Lane,CardId,Author,Title,De
 // by the caller and recorded here in Admin Panel / Problems.
 function AdminFieldForgery(Db:TWLDb;const UserId,BoardId,CardId:string;Fields:TJSONData;const Source:string):Boolean;
 procedure RecordAdminFieldAttempt(Db:TWLDb;const UserId,Source,Detail:string);
+function CommentModerationPermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
 function BoardAdminPermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
 function BoardArchivePermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
 function ChangeBoardArchive(Db:TWLDb;const UserId,BoardId:string;Archive:Boolean):Integer;
@@ -2848,6 +2849,8 @@ begin
           begin
             Raw:='';
             if Value.JSONType in [jtBoolean,jtString] then Raw:=Value.AsString;
+            if (Key='restrictCommentEditing') and not (SameText(Raw,'true') or SameText(Raw,'false')) then
+            begin SendError(aResponse,400,'Expected a boolean setting');Exit;end;
             Patch.Add(Key,SameText(Raw,'true'));
           end;
         end;
@@ -27665,13 +27668,24 @@ begin
 end;
 
 // GET one comment / DELETE one comment
+// Only a missing or explicitly false flag permits moderation. Reuse the
+// expression inside the write transaction, including history replay.
+function CommentModerationPermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
+begin
+  Result:=BoardAdminPermission(Db,UserId,BoardId,Permission);
+  if not Result then Exit;
+  Permission:='('+Permission+') AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
+    ' AND COALESCE(json_type(settings_json,''$.restrictCommentEditing''),''false'')=''false'')';
+  Result:=Length(Db.Query('SELECT 1 WHERE '+Permission+';'))=1;
+end;
+
 function CommentChangePermission(Db:TWLDb;const UserId,BoardId,CardId,Author:string;
   AuthorOnly:Boolean;out Permission:string):Boolean;
 var AdminGuard:string;
 begin
   Result:=StoredCardPermission(Db,UserId,BoardId,CardId,False,Permission);
   if not Result or (Author=UserId) then Exit;
-  Result:=not AuthorOnly and BoardAdminPermission(Db,UserId,BoardId,AdminGuard);
+  Result:=not AuthorOnly and CommentModerationPermission(Db,UserId,BoardId,AdminGuard);
   if Result then Permission:=Permission+' AND ('+AdminGuard+')';
 end;
 
@@ -27697,7 +27711,7 @@ begin
     'entry.id='+QuotedStr(CommentId),'json_object(''commentId'',entry.id,''commentText'',entry.text)');
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND EXISTS(SELECT 1 FROM card_comments WHERE '+
     Scope+') THEN 1 ELSE json(''Comment changed'') END; UPDATE card_comments SET text='+QuotedStr(Text)+
-    ',modifiedAt='+Stamp+' WHERE '+Scope+'; '+Activity+'COMMIT;') then
+    ',modifiedAt='+Stamp+' WHERE '+Scope+'; '+Activity+'SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Comment permission changed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not edit comment';Exit(500);end;
   Before:=TJSONObject.Create(['field','text','value',R[0][0]]);
   After:=TJSONObject.Create(['field','text','value',Text]);
@@ -27728,7 +27742,7 @@ begin
   Activity:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'deleteComment','card_comments',
     'entry.id='+QuotedStr(CommentId),'json_object(''commentId'',entry.id,''commentText'',entry.text)');
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND EXISTS(SELECT 1 FROM card_comments WHERE '+
-    Scope+') THEN 1 ELSE json(''Comment changed'') END; '+Activity+'DELETE FROM card_comments WHERE '+Scope+'; COMMIT;') then
+    Scope+') THEN 1 ELSE json(''Comment changed'') END; '+Activity+'DELETE FROM card_comments WHERE '+Scope+'; SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Comment permission changed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not delete comment';Exit(500);end;
   Snapshot:=TJSONObject.Create(['document',TJSONObject.Create(['_id',CommentId,'boardId',BoardId,
     'cardId',CardId,'userId',R[0][2],'text',R[0][1],'createdAt',R[0][3],'modifiedAt',R[0][4],'parentId',R[0][5]])]);

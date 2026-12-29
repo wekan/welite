@@ -5171,7 +5171,7 @@ begin
   Result:=StoredCardPermission(Db,UserId,BoardId,CardId,False,Permission);
   if Result and (Author<>'') and (Author<>UserId) then
   begin
-    Result:=BoardAdminPermission(Db,UserId,BoardId,Admin);
+    Result:=CommentModerationPermission(Db,UserId,BoardId,Admin);
     if Result then Permission:='('+Permission+') AND ('+Admin+')';
   end;
   if Result then Assertion:='SELECT CASE WHEN '+Permission+
