@@ -48,6 +48,39 @@ Set `FPC` and `NODE` to select the tools. The comparison covers stored card and
 minicard order, display positions, visibility, date preferences, transfer dates,
 input validation, rule presets, action IDs and notification groups.
 
+## Lazarus Desktop
+
+Set `LAZARUS_DIR` to a Lazarus source tree and use options 8 and 9 of
+`./build.sh` to build and run. The controller starts a local SQLite server,
+waits for its own database health response and enables Open in the window
+and tray. Close hides the window or minimizes it on GTK2. Exit stops the
+child and quits. Stop → Start restarts it. Path opens the data directory.
+
+The build needs Python 3, FPC with the server units listed below, `fpcres`,
+and Cocoa, Win32 or GTK2 development libraries. Set `DESKTOP_FPC` if the
+LCL needs a different compiler. The macOS arm64 test used Lazarus 4.4,
+FPC 3.2.2 for Cocoa and FPC 3.3.1 for HTTP. With custom compiler wrappers,
+search LCL before the FPC unit directories and univint before fv to resolve
+the different Menus units. Pass `--language fi` for Finnish controls
+(default English), or set `DESKTOP_LANGUAGE=fi` for the build menu.
+
+```sh
+python3 -IB releases/desktop.py --language fi
+# Include the test driver in a separate build
+python3 -IB releases/desktop.py --tests --output build/desktest
+python3 -IB tests/desk.py build/desktest --ui
+```
+
+Open `build/desktop/WeLite.app` on macOS or run `build/desktop/wdesk.exe`
+elsewhere. Keep the two executables together. The server `wcurrent.exe`
+contains the assets, catalogs and SQL defaults and can also run alone.
+The Desktop child listens only on 127.0.0.1, port 5500 by default.
+Set `WELITE_PORT` and `WELITE_DATA` before launch to override the port and
+data folder. The default is WeLite under macOS Application Support,
+Windows LocalAppData or XDG_DATA_HOME (normally ~/.local/share). Existing
+database selection settings apply. The test uses a temporary native SQLite
+database. Omit `--ui` on hosts without a graphical session.
+
 ## Run with standalone SQLite
 
 From the repository root, use Free Pascal with its FCL (including

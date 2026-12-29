@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Lazarus Desktop](https://github.com/wekan/welite/commit/2962011bdc2f8933546929636193caf4739bd92a) starts the embedded SQLite server and offers window and tray controls. The launcher checks its own server instance and shuts it down through a private pipe. The macOS arm64 bundle passed the restart, occupied port, resource and SQLite integrity tests.
+
 - [Import and export settings](https://github.com/wekan/welite/commit/2e918c64fcd4e2f00ddc6be398bba63dd650e1e4) let site administrators disable imports or exports and anonymize exported users on standalone SQLite and shared FerretDB. The security page uses WeKan's translations.
 - [Hall of Fame regressions](https://github.com/wekan/welite/commit/e0a61239425564e0aa1f9e27b062691c4ffca500) cover import authentication, card and subtask exports, checklist scope and CSV/TSV export policy. The catalog tracks separate findings within a report.
 

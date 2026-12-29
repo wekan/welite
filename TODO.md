@@ -85,7 +85,7 @@ months. A prototype does not establish platform or permission parity.
   and [imports](security/imports.json). Test anonymous import refusals and
   authenticated form selection for each registered format.
 - [x] Require a policy for every explicitly registered HTTP method and path.
-  All 360 registrations, including the fallback, pass
+  All 361 registrations, including the fallback, pass
   `python3 tests/routepol.py --strict`. CI checks the inventory and adapters.
 - [x] Map the session boundary for 169 [HTML5 methods](security/methods.json).
   Test the single public method, refusals without a session and the response
@@ -142,7 +142,9 @@ months. A prototype does not establish platform or permission parity.
 
 ## WeKan integration
 
-- [ ] Connect Lazarus Desktop, its tray icon and local server controls.
+- [x] Connect Lazarus Desktop, its tray icon and local server controls.
+  [Build and test](README.md#lazarus-desktop) the Cocoa app. GTK2 and
+  Windows runtime acceptance remain open under platform testing.
 - [ ] Offer the modern WeKan interface alongside the retro interface.
 - [ ] Extend the FreePascal HTTP server with WebSocket and DDP support.
 - [ ] Keep direct SQLite access and test the same data across interfaces.
@@ -150,6 +152,14 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Import MongoDB and FerretDB data including attachments and permissions.
 - [ ] Ship one executable with the interface, translations and SQL defaults.
   Verify startup, data migration, memory use and updates on each platform.
+  macOS arm64 local build 2962011bd ships two executables in one app.
+  The embedded server is 105,498,336 bytes and the GUI 12,824,744 bytes.
+  With WELITE_SHARED=0 and fresh directories, launch to HEAD /healthz 200
+  took 2.66 s on the first Desktop run, 138–163 ms on three repeats and
+  25–38 ms on three server-only runs (10 ms polling). Darwin getrusage
+  RUSAGE_CHILDREN peak RSS was 113–118 MiB for Desktop smoke runs with
+  restart and 13–14 MiB for server-only probes. These are separate runs,
+  not steady-state or combined concurrent memory. No browser was opened.
 
 NOTE: This WeKan-Lite version has retro-look. Modern-look original WeKan is at
 https://wekan.fi and https://github.com/wekan/wekan .
