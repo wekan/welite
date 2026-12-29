@@ -1909,6 +1909,24 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 status,_,body=request('POST',labels_path,dict(cardIds=[card['_id']],removeLabelIds=[label_id]),token)
                 assert status==200 and json.loads(body)['updated'][0]['labelIds']==[]
                 assert client.find('cards',card['_id'])[0]['labelIds']==[]
+                locked_list='label-locked-parent'
+                locked_card='label-locked-card'
+                client.command({'insert':'lists','documents':[dict(_id=locked_list,boardId='b',title='Locked',
+                    roleExceptions={'normal':{'write':False}})]})
+                client.command({'insert':'cards','documents':[dict(_id=locked_card,boardId='b',listId=locked_list,
+                    title='Locked card',archived=False)]})
+                previous_members=client.find('boards','b')[0]['members']
+                set_card_membership([dict(m,isAdmin=False) if m['userId']=='u' else m for m in previous_members])
+                try:
+                    selection=dict(cardIds=[card['_id'],locked_card],addLabelIds=[label_id])
+                    assert request('POST',labels_path,selection,token)[0]==403
+                    for identity in selection['cardIds']:
+                        assert not client.find('cards',identity)[0].get('labelIds')
+                finally:
+                    set_card_membership(previous_members)
+                    for collection, identity in [('cards',locked_card),('lists',locked_list)]:
+                        client.command({'delete':collection,'deletes':[dict(q={'_id':identity},limit=1)]})
+                print('PASS: a locked second list refuses the entire bulk label change')
                 print('PASS: shared bulk labels preserve request order, report missing cards and clear the last label')
 
 

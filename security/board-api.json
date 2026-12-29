@@ -39,7 +39,7 @@
   "GET /api/users/:userId/boards": {"handler": "ApiUserBoards", "operation": "listUserBoards", "checks": ["tenant", "apiAuth", "selfOrSiteAdmin"]},
   "POST /api/boards": {"handler": "ApiCreateBoard", "operation": "createBoard", "checks": ["tenant", "apiAuth", "boardCreationPolicy", "enabledActor"]},
   "POST /api/boards/:boardId/cards/:cardId/dependencies": {"handler": "ApiDependencies", "operation": "changeDependency", "checks": ["tenant", "apiAuth", "sourceCardEdit", "customRole", "dependencyIdentity", "transactionScope", "targetCardEdit"]},
-  "POST /api/boards/:boardId/cards/labels": {"handler": "ApiBulkCardLabels", "operation": "changeCardLabels", "checks": ["tenant", "apiAuth", "boardWrite", "labelScope", "cardScope", "transactionScope"]},
+  "POST /api/boards/:boardId/cards/labels": {"handler": "ApiBulkCardLabels", "operation": "changeCardLabels", "checks": ["tenant", "apiAuth", "boardWrite", "labelScope", "cardScope", "allListPermissions", "transactionScope"]},
   "POST /api/boards/:boardId/copy": {"handler": "ApiBoardCopy", "operation": "copyBoard", "checks": ["tenant", "apiAuth", "boardAdministration", "boardCreationPolicy"]},
   "POST /api/boards/:boardId/custom-fields": {"handler": "ApiCustomFields", "operation": "createCustomField", "checks": ["tenant", "apiAuth", "boardWrite", "boardIdentity"]},
   "POST /api/boards/:boardId/custom-fields/:customField/dropdown-items": {"handler": "ApiAppendDropdownItems", "operation": "changeDropdown", "checks": ["tenant", "apiAuth", "boardWrite", "fieldParent", "fieldWrite", "transactionScope"]},

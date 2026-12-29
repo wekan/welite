@@ -29553,7 +29553,7 @@ begin
 end;
 
 procedure BulkCardSelectionForUser(const T:TWLTenant; aRequest:TRequest; aResponse:TResponse; const UserId,BoardId:string; Strict,Members:Boolean);
-var TableName, ValueColumn, ResponseKey, Suffix, RequiredScope,Cards,AddIds,RemoveIds,CardScope,TargetCheck,Permission,Bindings,Sql,CardId:string;
+var TableName, ValueColumn, ResponseKey, Suffix, RequiredScope,Cards,AddIds,RemoveIds,CardScope,TargetCheck,Permission,Bindings,Sql,CardId,ListGuard,VerifyLists,Parents:string;
   Body,Reply,Item:TJSONObject;Input:TJSONData;Updated,NotFound,Labels:TJSONArray;
   Source:TSelectionScope;Policy:TFieldPolicy;Rows:TWLRows;I,J:Integer;
   function ReadIds(const Name:string;Required:Boolean):string;
@@ -29584,7 +29584,7 @@ begin
     Source:=TSelectionScope.Create(T.Db);
     try
       CardScope:='boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL AND '+
-        Source.StringField('cards','id')+' AND '+Source.StringField('cards','boardId');
+        Source.StringField('cards','id')+' AND '+Source.StringField('cards','boardId')+' AND '+Source.StringField('cards','listId');
       TargetCheck:='NOT EXISTS(SELECT 1 FROM json_each('+AddIds+') wanted WHERE NOT EXISTS(SELECT 1 FROM board_labels'+
         ' WHERE boardId='+QuotedStr(BoardId)+' AND id=wanted.value AND '+Source.StringField('board_labels','id')+'))';
       if Strict then
@@ -29612,13 +29612,32 @@ begin
       begin SendError(aResponse,400,'A selected card is not on the board');Exit;end;
       RequiredScope:=' AND '+RequiredScope;
     end;
-    Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+TargetCheck+RequiredScope+
+    // A selection may span up to 500 lists. Evaluate each distinct parent
+    // separately so the SQL expression depth stays bounded. Pin the set of
+    // parents while acquiring the write lock, including the empty selection.
+    Rows:=T.Db.Query('SELECT DISTINCT listId FROM cards WHERE '+CardScope+';');
+    VerifyLists:='';
+    Parents:='';
+    for I:=0 to High(Rows) do
+    begin
+      if not ListChange(T.Db,UserId,BoardId,Rows[I][0],'',wlsec.WriteBoard,ListGuard) then
+      begin SendError(aResponse,403,'List write forbidden');Exit;end;
+      VerifyLists:=VerifyLists+'SELECT CASE WHEN '+ListGuard+
+        ' THEN 1 ELSE json(''List permission changed'') END; ';
+      if Parents<>'' then Parents:=Parents+',';
+      Parents:=Parents+QuotedStr(Rows[I][0]);
+    end;
+    RequiredScope:=RequiredScope+' AND NOT EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
+      ' AND (listId IS NULL OR listId NOT IN ('+Parents+')))';
+    Sql:='BEGIN IMMEDIATE; '+Bindings+VerifyLists+'SELECT CASE WHEN '+Permission+' AND '+TargetCheck+RequiredScope+
       ' THEN 1 ELSE json(''Card label scope changed'') END; '+
       'DELETE FROM '+TableName+' WHERE cardId IN (SELECT id FROM cards WHERE '+CardScope+
       ') AND '+ValueColumn+' IN (SELECT value FROM json_each('+RemoveIds+')); '+
       'INSERT INTO '+TableName+'(cardId,'+ValueColumn+') SELECT c.id,l.value FROM (SELECT id FROM cards WHERE '+CardScope+
       ') c CROSS JOIN (SELECT value,min(key) position FROM json_each('+AddIds+') GROUP BY value) l '+
-      'WHERE NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE cardId=c.id AND '+ValueColumn+'=l.value) ORDER BY c.id,l.position; COMMIT;';
+      'WHERE NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE cardId=c.id AND '+ValueColumn+'=l.value) ORDER BY c.id,l.position; '+
+      Bindings+VerifyLists+'SELECT CASE WHEN '+Permission+RequiredScope+
+      ' THEN 1 ELSE json(''Card selection changed'') END; COMMIT;';
     if not T.Db.Exec(Sql) then
     begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,IfThen(Members,'Could not update card members','Could not update card labels'));Exit;end;
     Reply:=TJSONObject.Create;Updated:=TJSONArray.Create;Reply.Add('updated',Updated);

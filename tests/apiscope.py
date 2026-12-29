@@ -113,6 +113,27 @@ def run(request, db, token):
     with sqlite3.connect(db) as con:
         con.execute("INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,modifiedAt) VALUES('deleteitem','check','card','protected','Item',0,'now')")
         con.execute("CREATE TRIGGER reject_check_delete AFTER DELETE ON checklists BEGIN SELECT RAISE(FAIL,'test'); END")
+    # A change in the parent state during a batch must roll back both writes.
+    labels_url='/api/boards/protected/cards/labels?token='+token
+    label_change=json.dumps(dict(cardIds=['card'],addLabelIds=['guard-test'])).encode()
+    with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO board_labels(boardId,id,color) VALUES('protected','guard-test','green')")
+        con.execute("CREATE TRIGGER invalidate_parent AFTER INSERT ON card_labels WHEN NEW.labelId='guard-test' "
+                    "BEGIN UPDATE lists SET deletedAt='changed' WHERE id=(SELECT listId FROM cards WHERE id=NEW.cardId); END")
+    try:
+        assert request('POST',labels_url,label_change)[0]==500
+        with sqlite3.connect(db) as con:
+            assert not con.execute("SELECT 1 FROM card_labels WHERE labelId='guard-test'").fetchall()
+            assert con.execute("SELECT deletedAt FROM lists WHERE id=?",(current_list,)).fetchone()==(None,)
+    finally:
+        with sqlite3.connect(db) as con:
+            con.execute('DROP TRIGGER invalidate_parent')
+    assert request('POST',labels_url,label_change)[0]==200
+    with sqlite3.connect(db) as con:
+        con.execute("DELETE FROM card_labels WHERE labelId='guard-test'")
+        con.execute("DELETE FROM board_labels WHERE id='guard-test'")
+    print('PASS: bulk labels roll back a concurrent parent change and retry cleanly')
+
     path = '/api/boards/protected/cards/card/checklists/check?token='+token
     def read():
         status, _, body = request('GET',path)
