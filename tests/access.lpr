@@ -22,6 +22,15 @@ begin
     Check(BoardCanWrite(Db,'admin','private'),'admin write');
     Check(not BoardCanWrite(Db,'admin','missing'),'missing board');
     Check(not BoardCanWrite(Db,'admin','archived'),'archived board');
+    Check(BoardCanExport(Db,'reader','private'),'reader can export');
+    Check(not BoardCanExport(Db,'assigned','private'),'assigned cannot export');
+    Check(not BoardCanExport(Db,'disabled','private'),'disabled cannot export');
+    Check(not BoardCanExport(Db,'inactive','private'),'revoked cannot export');
+    Check(not BoardCanExport(Db,'admin','archived'),'archived cannot export');
+    Check(BoardCanExport(Db,'','public'),'public export');
+    Check(Db.Exec('INSERT INTO board_members(boardId,userId,isActive,isNormalAssignedOnly) '+
+      'VALUES(''public'',''assigned'',1,1);'),'limited public membership');
+    Check(not BoardCanExport(Db,'assigned','public'),'public visibility cannot override assigned role');
     P.Add('sel_card=c');
     Check(BoardSelectionAllowed(Db,'editor','private',P),'own selection');
     P.Add('sel_card=foreign');

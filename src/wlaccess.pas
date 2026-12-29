@@ -3,6 +3,7 @@ unit wlaccess;
 interface
 uses SysUtils, Classes, wldb;
 function BoardCanRead(Db: TWLDb; const UserId, BoardId: string): Boolean;
+function BoardCanExport(Db:TWLDb; const UserId,BoardId:string):Boolean;
 function BoardCanWrite(Db: TWLDb; const UserId, BoardId: string): Boolean;
 function BoardSelectionAllowed(Db: TWLDb; const UserId, BoardId: string; Params: TStrings): Boolean;
 function SafeReturnPath(const Value: string): string;
@@ -44,6 +45,20 @@ end;
 
 function BoardCanRead(Db: TWLDb; const UserId, BoardId: string): Boolean;
 begin Result:=Allows(ReadBoard,BoardFacts(Db,UserId,BoardId));end;
+function BoardCanExport(Db:TWLDb; const UserId,BoardId:string):Boolean;
+var F:TFacts;
+begin
+  F:=BoardFacts(Db,UserId,BoardId);
+  // A visibility grant can supply read access to a non-member. A limited
+  // member must never fall back to visibility, even on a public board.
+  if (F.Role=NoRole) and F.VisibleBoard then
+  begin
+    F.Role:=Reader;
+    F.ActiveGrant:=True;
+  end;
+  F.AllCardsAllowed:=F.Role in [Reader,Editor,Manager];
+  Result:=Allows(ExportBoard,F);
+end;
 function BoardCanWrite(Db: TWLDb; const UserId, BoardId: string): Boolean;
 begin Result:=Allows(WriteBoard,BoardFacts(Db,UserId,BoardId));end;
 function BoardSelectionAllowed(Db: TWLDb; const UserId, BoardId: string; Params: TStrings): Boolean;

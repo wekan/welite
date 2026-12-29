@@ -4250,9 +4250,14 @@ begin
   if Board[0][0] <> 'public' then
   begin
     if UserId = '' then begin SendError(aResponse, 401, 'Sign in to download a board'); Exit; end;
-    if not BoardHasMember(T.Db, UserId, BoardId) or (not ScopedScrum and AssignedOnlyMember(T.Db, UserId, BoardId)) then
+    if not BoardHasMember(T.Db, UserId, BoardId) then
     begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
   end;
+  // The daily, velocity and sprint loaders filter cards for the viewer.
+  // All other downloads need the full board, including public boards.
+  if ScopedScrum and AssignedOnlyMember(T.Db,UserId,BoardId) then Exit(True);
+  if not BoardCanExport(T.Db,UserId,BoardId) or AssignedOnlyMember(T.Db,UserId,BoardId) then
+  begin SendError(aResponse,403,'Board access forbidden');Exit;end;
   Result := True;
 end;
 
@@ -6832,7 +6837,7 @@ end;
 
 procedure ApiBoardCalendar(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, Base, Slug, Stamp, StartAt, EndAt, Title, Description, Link: string;
-  Board, Cards: TWLRows; Card: TWLRow; Calendar: TStringStream; Session: TWLSession; C: Char;
+  Board, Cards: TWLRows; Card: TWLRow; Calendar: TStringStream; C: Char;
   Anonymize:Boolean; Payload,ExportedCard:TJSONObject; ExportedCards:TJSONArray; CardsById:TStringList; I,J:Integer;
   function EscapeText(const Value: string): string;
   begin
@@ -6876,30 +6881,14 @@ var T: TWLTenant; BoardId, UserId, Base, Slug, Stamp, StartAt, EndAt, Title, Des
     Line('END:VEVENT');
   end;
 begin
-  if not ApiTenant(aRequest, aResponse, T) then Exit;
-
-  BoardId := aRequest.RouteParams['boardId'];
-  if (BoardId = '') or (Pos(#0, BoardId) > 0) then
-  begin SendError(aResponse, 404, 'Board not found'); Exit; end;
-  Board := T.Db.Query('SELECT title,slug,permission FROM boards WHERE id=' + QuotedStr(BoardId) + ' AND archived=0;');
-  if Length(Board) <> 1 then begin SendError(aResponse, 404, 'Board not found'); Exit; end;
-  if Board[0][2] <> 'public' then
-  begin
-    if (aRequest.Authorization = '') and (aRequest.QueryFields.Values['authToken'] = '') and
-      (aRequest.QueryFields.Values['token'] = '') and
-      (Html5User(T.Db, aRequest, Session) or
-        ValidateSession(T.Db, aRequest, SessionIdFromRequest(aRequest), Session)) then UserId := Session.UserId
-    else if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
-    if not BoardHasMember(T.Db, UserId, BoardId) or AssignedOnlyMember(T.Db, UserId, BoardId) then
-    begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
-  end;
+  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId) then Exit;
   if not T.Db.BeginRead then begin SendError(aResponse, 500, 'Could not export calendar'); Exit; end;
   try
     if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
     Board := T.Db.Query('SELECT title,slug,permission FROM boards WHERE id=' + QuotedStr(BoardId) + ' AND archived=0;');
     if Length(Board) <> 1 then begin SendError(aResponse, 404, 'Board not found'); Exit; end;
-    if (Board[0][2] <> 'public') and
-      (not BoardHasMember(T.Db, UserId, BoardId) or AssignedOnlyMember(T.Db, UserId, BoardId)) then
+    if not BoardCanExport(T.Db,UserId,BoardId) or AssignedOnlyMember(T.Db,UserId,BoardId) or
+      ((Board[0][2]<>'public') and not BoardHasMember(T.Db,UserId,BoardId)) then
     begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
     Cards := T.Db.Query('SELECT id,COALESCE(title,''''),COALESCE(description,''''),COALESCE(startAt,''''),' +
       'COALESCE(endAt,''''),COALESCE(dueAt,''''),COALESCE(receivedAt,'''') FROM cards WHERE boardId=' +

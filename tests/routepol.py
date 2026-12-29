@@ -34,6 +34,19 @@ def unique(pairs):
     return dict(pairs)
 
 
+def requirements():
+    policies = json.loads((ROOT/'security/routes.json').read_text(), object_pairs_hook=unique)
+    exports = json.loads((ROOT/'security/exports.json').read_text(), object_pairs_hook=unique)
+    for handler, group in exports.items():
+        if not group['routes']:
+            raise ValueError('Empty group ' + handler)
+        for key in group['routes']:
+            if key in policies:
+                raise ValueError('Duplicate route policy ' + key)
+            policies[key] = dict(handler=handler, operation=group['operation'], checks=group['checks'])
+    return policies
+
+
 def audit(routes, policies):
     for key, policy in policies.items():
         if key not in routes or routes[key] != policy['handler']:
@@ -51,7 +64,7 @@ if __name__ == '__main__':
     parser.add_argument('--pending', action='store_true')
     options = parser.parse_args()
     routes = registrations((ROOT/'src/wlhttp.lpr').read_text())
-    policies = json.loads((ROOT/'security/routes.json').read_text(), object_pairs_hook=unique)
+    policies = requirements()
     missing = audit(routes, policies)
     print(f'{len(routes)} HTTP registrations, {len(policies)} mapped, {len(missing)} pending')
     if options.pending:

@@ -579,7 +579,7 @@ var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Fil
   end;
 begin
   Result:=nil;Graph:=nil;Files:=nil;
-  if not BoardCanRead(T.Db,UserId,BoardId) or not BoardFieldExportAllowed(T.Db,UserId,BoardId,AllowPublicGuest) then Exit;
+  if not BoardCanExport(T.Db,UserId,BoardId) or not BoardFieldExportAllowed(T.Db,UserId,BoardId,AllowPublicGuest) then Exit;
   Params:=TStringList.Create;
   UserIds:=TStringList.Create;UserIds.CaseSensitive:=True;UserIds.Sorted:=True;UserIds.Duplicates:=dupIgnore;
   FieldTypes:=TStringList.Create;FieldTypes.CaseSensitive:=True;
@@ -589,7 +589,7 @@ begin
     Params.Values['boardId']:=BoardId;Params.Values['action']:='export';
     Graph:=SelectionGraph(T,Params,True);
     Data:=TJSONObject(Graph.Find('data'));Audit:=TJSONObject(Graph.Find('_export_audit'));
-    if not BoardCanRead(T.Db,UserId,BoardId) or not BoardFieldExportAllowed(T.Db,UserId,BoardId,AllowPublicGuest) or
+    if not BoardCanExport(T.Db,UserId,BoardId) or not BoardFieldExportAllowed(T.Db,UserId,BoardId,AllowPublicGuest) or
       not ExportPayloadAllowed(T.Db,UserId,BoardId,Audit,AllowPublicGuest) or
       not FieldExportRowsAllowed(T.Db,UserId,BoardId,TJSONArray(Data.Find('card_custom_field_values')),AllowPublicGuest) then Exit;
     if not SelectionBindingsValid(T.Db,TJSONArray(Graph.Find('_export_bindings'))) then
@@ -1422,7 +1422,8 @@ begin
   Action:=Request.ContentFields.Values['action']; Result:=Action<>'';
   if not Result then Exit;
   if Action='clear' then begin Redirect(Response,S,Request.ContentFields); Exit; end;
-  if (Action='export') and not BoardFieldExportAllowed(T.Db,S.UserId,Request.ContentFields.Values['boardId']) then
+  if (Action='export') and (not BoardCanExport(T.Db,S.UserId,Request.ContentFields.Values['boardId']) or
+    not BoardFieldExportAllowed(T.Db,S.UserId,Request.ContentFields.Values['boardId'])) then
   begin Error(T,S,Request,Response,403,'Export requires access to every custom-field value on this board');Exit;end;
   try Graph:=SelectionGraph(T,Request.ContentFields);
   except
@@ -1481,7 +1482,8 @@ begin
     begin
       try ExportSelection(T,Graph);
       except Error(T,S,Request,Response,500,'Could not export attachment content'); Exit; end;
-      if not BoardFieldExportAllowed(T.Db,S.UserId,Request.ContentFields.Values['boardId']) or
+      if not BoardCanExport(T.Db,S.UserId,Request.ContentFields.Values['boardId']) or
+        not BoardFieldExportAllowed(T.Db,S.UserId,Request.ContentFields.Values['boardId']) or
         not ExportPayloadAllowed(T.Db,S.UserId,Request.ContentFields.Values['boardId'],Graph.Find('_export_audit')) or
         not FieldExportRowsAllowed(T.Db,S.UserId,Request.ContentFields.Values['boardId'],TJSONArray(Data.Find('card_custom_field_values'))) then
       begin Error(T,S,Request,Response,403,'Export requires access to every custom-field value on this board');Exit;end;

@@ -2,7 +2,7 @@
 import json
 import re
 import unittest
-from routepol import ROOT, registrations, audit, unique
+from routepol import ROOT, registrations, audit, unique, requirements
 
 
 class RouteTests(unittest.TestCase):
@@ -18,6 +18,30 @@ class RouteTests(unittest.TestCase):
             audit(routes, {'POST /a': {'handler': 'Read'}})
         with self.assertRaises(ValueError):
             json.loads('{"a":1,"a":2}', object_pairs_hook=unique)
+
+    def test_export_guards(self):
+        code = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
+        selection = (ROOT/'src/wlselect.pas').read_text()
+        self.assertIn('if not BoardCanExport(T.Db,UserId,BoardId)', code)
+        self.assertIn('not BoardCanExport(T.Db,UserId,BoardId) or not BoardFieldExportAllowed', selection)
+        groups = json.loads((ROOT/'security/exports.json').read_text(), object_pairs_hook=unique)
+        policies = requirements()
+        for handler, group in groups.items():
+            name = 'BoardExport' if handler in ('ApiBoardExport', 'BrowserBoardExport') else handler
+            body = re.search(r'^procedure ' + name + r'\(.*?^end;', code, re.M | re.S)[0]
+            self.assertIn('NativeExportPolicy(', body, handler)
+            if name != 'ApiAllBoardZip':
+                self.assertIn('BoardDownloadAccess(', body, handler)
+            if 'customFieldAccess' in group['checks']:
+                self.assertIn('ReadRestBoardExport(', body, handler)
+            scoped = handler in ('ApiScrumDailyReport', 'ApiScrumVelocityReport')
+            self.assertEqual("BoardId,UserId,True,'',True)" in body.replace(' ', ''), scoped)
+            for key in group['routes']:
+                if scoped:
+                    self.assertRegex(key, r'/charts/scrum(Daily|Velocity|Sprint)/export(PDF|Excel)$')
+                    self.assertIn('viewerScopedCards', policies[key]['checks'])
+                else:
+                    self.assertIn('allCardsAllowed', policies[key]['checks'])
 
     def test_list_guards(self):
         policies = json.loads((ROOT/'security/routes.json').read_text(), object_pairs_hook=unique)

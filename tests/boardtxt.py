@@ -82,6 +82,18 @@ def run(request,database,administrator,member,base):
         con.execute("UPDATE swimlanes SET createdAt=?, modifiedAt=? WHERE id='txtlane'", container_dates)
         con.execute("UPDATE custom_fields SET sort=4.25, createdAt=?, modifiedAt=? WHERE id='port-field'",
                     container_dates)
+    with sqlite3.connect(database) as con:
+        limited, = con.execute("SELECT id FROM users WHERE username='member'").fetchone()
+        con.execute("INSERT INTO board_members(boardId,userId,isActive,isNormalAssignedOnly) VALUES('boardtxt',?,1,1)", (limited,))
+    try:
+        for path in ('calendar.ics', 'export', 'exportZip', 'export/csv', 'exportPDF', 'charts/burndown/exportExcel'):
+            status, _, body = request('GET', '/api/boards/boardtxt/' + path + '?' + urlencode(dict(token=member)))
+            assert status == 403, (path, status, body[:100])
+        assert request('GET', '/api/boards/boardtxt/calendar.ics')[0] == 200
+    finally:
+        with sqlite3.connect(database) as con:
+            con.execute("DELETE FROM board_members WHERE boardId='boardtxt' AND userId=?", (limited,))
+    print('PASS: public board downloads respect signed-in assigned-only scope')
     for fields in ('dependencies,locations,stickers,people,labels,custom-fields,sort,board-header', 'description'):
         status, _, body = request('GET', '/api/boards/boardtxt/export?' +
                                   urlencode(dict(token=administrator, fields=fields)))

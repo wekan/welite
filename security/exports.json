@@ -1,0 +1,258 @@
+{
+  "ApiBoardTextExport": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed",
+      "customFieldAccess",
+      "selectionBindings"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/export/asana",
+      "GET /api/boards/:boardId/export/azuredevops",
+      "GET /api/boards/:boardId/export/clickup",
+      "GET /api/boards/:boardId/export/deck",
+      "GET /api/boards/:boardId/export/enex",
+      "GET /api/boards/:boardId/export/focalboard",
+      "GET /api/boards/:boardId/export/forgejo",
+      "GET /api/boards/:boardId/export/gitea",
+      "GET /api/boards/:boardId/export/github",
+      "GET /api/boards/:boardId/export/gitlab",
+      "GET /api/boards/:boardId/export/jira",
+      "GET /api/boards/:boardId/export/kanboard",
+      "GET /api/boards/:boardId/export/kanri",
+      "GET /api/boards/:boardId/export/leo",
+      "GET /api/boards/:boardId/export/linear",
+      "GET /api/boards/:boardId/export/markdown",
+      "GET /api/boards/:boardId/export/mbox",
+      "GET /api/boards/:boardId/export/meistertask",
+      "GET /api/boards/:boardId/export/mslists",
+      "GET /api/boards/:boardId/export/notion",
+      "GET /api/boards/:boardId/export/nullboard",
+      "GET /api/boards/:boardId/export/obsidian",
+      "GET /api/boards/:boardId/export/openproject",
+      "GET /api/boards/:boardId/export/opml",
+      "GET /api/boards/:boardId/export/orgmode",
+      "GET /api/boards/:boardId/export/pivotal",
+      "GET /api/boards/:boardId/export/quire",
+      "GET /api/boards/:boardId/export/redmine",
+      "GET /api/boards/:boardId/export/superproductivity",
+      "GET /api/boards/:boardId/export/taiga",
+      "GET /api/boards/:boardId/export/tasksorg",
+      "GET /api/boards/:boardId/export/taskwarrior",
+      "GET /api/boards/:boardId/export/ticktick",
+      "GET /api/boards/:boardId/export/todoist",
+      "GET /api/boards/:boardId/export/todotxt",
+      "GET /api/boards/:boardId/export/trello",
+      "GET /api/boards/:boardId/export/wrikeworkflow",
+      "GET /api/boards/:boardId/export/zenkit"
+    ]
+  },
+  "ApiBoardVikunja": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed",
+      "customFieldAccess",
+      "selectionBindings"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/export/vikunja"
+    ]
+  },
+  "ApiBoardCsv": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed",
+      "customFieldAccess",
+      "selectionBindings"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/export/csv"
+    ]
+  },
+  "ApiBoardDocument": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed",
+      "customFieldAccess",
+      "selectionBindings",
+      "cardParentIfPresent"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/export/businessmap",
+      "GET /api/boards/:boardId/export/monday",
+      "GET /api/boards/:boardId/export/planner",
+      "GET /api/boards/:boardId/export/teamwork",
+      "GET /api/boards/:boardId/export/wrike",
+      "GET /api/boards/:boardId/exportExcel",
+      "GET /api/boards/:boardId/exportPDF",
+      "GET /api/boards/:boardId/lists/:listId/cards/:cardId/exportExcel",
+      "GET /api/boards/:boardId/lists/:listId/cards/:cardId/exportPDF"
+    ]
+  },
+  "ApiBoardZip": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed",
+      "customFieldAccess",
+      "selectionBindings"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/export/trellozip",
+      "GET /api/boards/:boardId/exportZip"
+    ]
+  },
+  "ApiBoardSeriesReport": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/charts/activityHeatmap/exportExcel",
+      "GET /api/boards/:boardId/charts/activityHeatmap/exportPDF",
+      "GET /api/boards/:boardId/charts/agingWip/exportExcel",
+      "GET /api/boards/:boardId/charts/agingWip/exportPDF",
+      "GET /api/boards/:boardId/charts/averageAge/exportExcel",
+      "GET /api/boards/:boardId/charts/averageAge/exportPDF",
+      "GET /api/boards/:boardId/charts/blockerAnalysis/exportExcel",
+      "GET /api/boards/:boardId/charts/blockerAnalysis/exportPDF",
+      "GET /api/boards/:boardId/charts/burndown/exportExcel",
+      "GET /api/boards/:boardId/charts/burndown/exportPDF",
+      "GET /api/boards/:boardId/charts/burnup/exportExcel",
+      "GET /api/boards/:boardId/charts/burnup/exportPDF",
+      "GET /api/boards/:boardId/charts/controlChart/exportExcel",
+      "GET /api/boards/:boardId/charts/controlChart/exportPDF",
+      "GET /api/boards/:boardId/charts/createdResolved/exportExcel",
+      "GET /api/boards/:boardId/charts/createdResolved/exportPDF",
+      "GET /api/boards/:boardId/charts/cumulativeFlow/exportExcel",
+      "GET /api/boards/:boardId/charts/cumulativeFlow/exportPDF",
+      "GET /api/boards/:boardId/charts/cycleTime/exportExcel",
+      "GET /api/boards/:boardId/charts/cycleTime/exportPDF",
+      "GET /api/boards/:boardId/charts/dashboard/exportExcel",
+      "GET /api/boards/:boardId/charts/dashboard/exportPDF",
+      "GET /api/boards/:boardId/charts/dependencyMap/exportExcel",
+      "GET /api/boards/:boardId/charts/dependencyMap/exportPDF",
+      "GET /api/boards/:boardId/charts/distribution/exportExcel",
+      "GET /api/boards/:boardId/charts/distribution/exportPDF",
+      "GET /api/boards/:boardId/charts/dueDatePerformance/exportExcel",
+      "GET /api/boards/:boardId/charts/dueDatePerformance/exportPDF",
+      "GET /api/boards/:boardId/charts/epicProgress/exportExcel",
+      "GET /api/boards/:boardId/charts/epicProgress/exportPDF",
+      "GET /api/boards/:boardId/charts/flowEfficiency/exportExcel",
+      "GET /api/boards/:boardId/charts/flowEfficiency/exportPDF",
+      "GET /api/boards/:boardId/charts/leadTime/exportExcel",
+      "GET /api/boards/:boardId/charts/leadTime/exportPDF",
+      "GET /api/boards/:boardId/charts/monteCarlo/exportExcel",
+      "GET /api/boards/:boardId/charts/monteCarlo/exportPDF",
+      "GET /api/boards/:boardId/charts/netFlow/exportExcel",
+      "GET /api/boards/:boardId/charts/netFlow/exportPDF",
+      "GET /api/boards/:boardId/charts/processBehavior/exportExcel",
+      "GET /api/boards/:boardId/charts/processBehavior/exportPDF",
+      "GET /api/boards/:boardId/charts/releaseBurndown/exportExcel",
+      "GET /api/boards/:boardId/charts/releaseBurndown/exportPDF",
+      "GET /api/boards/:boardId/charts/sizeCycleTime/exportExcel",
+      "GET /api/boards/:boardId/charts/sizeCycleTime/exportPDF",
+      "GET /api/boards/:boardId/charts/throughputHistogram/exportExcel",
+      "GET /api/boards/:boardId/charts/throughputHistogram/exportPDF",
+      "GET /api/boards/:boardId/charts/throughputRun/exportExcel",
+      "GET /api/boards/:boardId/charts/throughputRun/exportPDF",
+      "GET /api/boards/:boardId/charts/timeInList/exportExcel",
+      "GET /api/boards/:boardId/charts/timeInList/exportPDF",
+      "GET /api/boards/:boardId/charts/wipRun/exportExcel",
+      "GET /api/boards/:boardId/charts/wipRun/exportPDF",
+      "GET /api/boards/:boardId/charts/workload/exportExcel",
+      "GET /api/boards/:boardId/charts/workload/exportPDF"
+    ]
+  },
+  "ApiBoardTimeReport": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/charts/time/exportExcel",
+      "GET /api/boards/:boardId/charts/time/exportPDF"
+    ]
+  },
+  "ApiScrumDailyReport": {
+    "operation": "scopedScrumReport",
+    "checks": [
+      "instanceExportPolicy",
+      "activeMemberOrPublic",
+      "viewerScopedCards"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/charts/scrumDaily/exportExcel",
+      "GET /api/boards/:boardId/charts/scrumDaily/exportPDF"
+    ]
+  },
+  "ApiScrumVelocityReport": {
+    "operation": "scopedScrumReport",
+    "checks": [
+      "instanceExportPolicy",
+      "activeMemberOrPublic",
+      "viewerScopedCards"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/charts/scrumSprint/exportExcel",
+      "GET /api/boards/:boardId/charts/scrumSprint/exportPDF",
+      "GET /api/boards/:boardId/charts/scrumVelocity/exportExcel",
+      "GET /api/boards/:boardId/charts/scrumVelocity/exportPDF"
+    ]
+  },
+  "ApiBoardCalendar": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed",
+      "readSnapshot"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/calendar.ics"
+    ]
+  },
+  "ApiBoardExport": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed",
+      "customFieldAccess",
+      "selectionBindings"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/export"
+    ]
+  },
+  "BrowserBoardExport": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed",
+      "customFieldAccess",
+      "selectionBindings"
+    ],
+    "routes": [
+      "GET /board/export",
+      "POST /board/export"
+    ]
+  },
+  "ApiAllBoardZip": {
+    "operation": "exportBoard",
+    "checks": [
+      "instanceExportPolicy",
+      "allCardsAllowed",
+      "customFieldAccess",
+      "selectionBindings",
+      "perBoardMembership"
+    ],
+    "routes": [
+      "GET /api/export-all-boards/:format"
+    ]
+  }
+}
