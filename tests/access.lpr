@@ -22,6 +22,14 @@ begin
     Check(BoardCanWrite(Db,'admin','private'),'admin write');
     Check(not BoardCanWrite(Db,'admin','missing'),'missing board');
     Check(not BoardCanWrite(Db,'admin','archived'),'archived board');
+    Check(BoardCanManageMembers(Db,'admin','private'),'site administrator membership');
+    Check(not BoardCanManageMembers(Db,'disabled','private'),'disabled administrator membership');
+    Check(not BoardCanManageMembers(Db,'admin','archived'),'archived board membership');
+    Check(not BoardCanManageMembers(Db,'editor','private'),'ordinary editor membership');
+    Check(Db.Exec('UPDATE board_members SET isAdmin=1 WHERE userId=''editor'';'),'promote');
+    Check(BoardCanManageMembers(Db,'editor','private'),'board administrator membership');
+    Check(Db.Exec('UPDATE board_members SET isAdmin=0 WHERE userId=''editor'';'),'demote');
+    Check(not BoardCanManageMembers(Db,'editor','private'),'revoked manager');
     Check(BoardCanExport(Db,'reader','private'),'reader can export');
     Check(not BoardCanExport(Db,'assigned','private'),'assigned cannot export');
     Check(not BoardCanExport(Db,'disabled','private'),'disabled cannot export');

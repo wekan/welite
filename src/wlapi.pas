@@ -2377,18 +2377,24 @@ end;
 function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText,ActivityId:string;
   const ActivityType:string='';const MemberId:string=''):string; forward;
 
+// REST validates before parsing role flags. HTML and REST both check the
+// current grant at the write boundary, including the typed storage predicate.
+function MembershipPermission(Db:TWLDb;const Actor,BoardId:string;out Permission:string):Boolean;
+begin
+  Permission:='0';
+  Result:=BoardCanManageMembers(Db,Actor,BoardId) and BoardAdminPermission(Db,Actor,BoardId,Permission);
+end;
+
 function ChangeBoardMembership(const T:TWLTenant;const Actor,BoardId,TargetId:string;Add:Boolean;
   const Columns,Values,Sets:string;out Error:string):Integer;
-var Board,Target,Scope,UserScope,Permission,Bindings,Sql,AdminCheck,MemberKey,ActivityId,ActivitySql,Kind,Stamp:string;Policy:TFieldPolicy;
+var Board,Target,Scope,UserScope,Permission,Bindings,Sql,AdminCheck,MemberKey,ActivityId,ActivitySql,Kind,Stamp:string;
   Source:TSelectionScope;Rows:TWLRows;I:Integer;
 begin
   Error:='';Board:=QuotedStr(BoardId);
   if (BoardId='') or (Pos(#0,BoardId+TargetId)>0) or (Length(T.Db.Query('SELECT id FROM boards WHERE id='+Board+';'))<>1) then
   begin Error:='Board not found';Exit(404);end;
-  Policy:=TFieldPolicy.Create(T.Db,Actor,BoardId,'');
-  try Permission:=Policy.ScopeAdminExpression(True);finally Policy.Free;end;
-  Rows:=T.Db.Query('SELECT '+Permission+';');
-  if (Length(Rows)<>1) or (Rows[0][0]<>'1') then begin Error:='Board administration required';Exit(403);end;
+  if not MembershipPermission(T.Db,Actor,BoardId,Permission) then
+  begin Error:='Board administration required';Exit(403);end;
   Target:=QuotedStr(TargetId);
   Source:=TSelectionScope.Create(T.Db);
   try
@@ -2524,7 +2530,7 @@ const Flags:array[0..7] of string=('isAdmin','isNoComments','isCommentOnly','isW
   'isNormalAssignedOnly','isCommentAssignedOnly','isReadOnly','isReadAssignedOnly');
   Roles:array[0..7] of string=('admin','nocomments','commentonly','worker',
   'normalassignedonly','commentassignedonly','readonly','readassignedonly');
-var T:TWLTenant;Actor,BoardId,Board,Permission,Action,Role,Columns,Values,Sets:string;Policy:TFieldPolicy;
+var T:TWLTenant;Actor,BoardId,Board,Permission,Action,Role,Columns,Values,Sets:string;
   Body:TJSONObject;Value:TJSONData;Rows:TWLRows;I,RoleIndex,Code:Integer;Enabled:Boolean;Error:string;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
@@ -2532,10 +2538,7 @@ begin
   BoardId:=aRequest.RouteParams['boardId'];Board:=QuotedStr(BoardId);
   Rows:=T.Db.Query('SELECT id FROM boards WHERE id='+Board+';');
   if Length(Rows)<>1 then begin SendJson(aResponse,'{"error":"Board not found"}',404);Exit;end;
-  Policy:=TFieldPolicy.Create(T.Db,Actor,BoardId,'');
-  try Permission:=Policy.ScopeAdminExpression(True);finally Policy.Free;end;
-  Rows:=T.Db.Query('SELECT '+Permission+';');
-  if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
+  if not MembershipPermission(T.Db,Actor,BoardId,Permission) then
   begin SendError(aResponse,403,'Board administration required');Exit;end;
   if Add then Action:='add' else Action:='remove';
   if BodyField(aRequest,'action')<>Action then

@@ -38,5 +38,15 @@
     "handler": "ApiBulkCardDelete",
     "operation": "deleteCard",
     "checks": ["sourceListPermission", "cardPermission", "parentBinding", "attachmentScope"]
+  },
+  "POST /api/boards/:boardId/members/:userId/add": {
+    "handler": "ApiAddBoardMember",
+    "operation": "manageMembers",
+    "checks": ["boardAdministration", "enabledTarget", "memberIdentity", "roleFlags"]
+  },
+  "POST /api/boards/:boardId/members/:userId/remove": {
+    "handler": "ApiRemoveBoardMember",
+    "operation": "manageMembers",
+    "checks": ["boardAdministration", "memberIdentity", "lastAdministrator"]
   }
 }

@@ -3,6 +3,7 @@ unit wlaccess;
 interface
 uses SysUtils, Classes, wldb;
 function BoardCanRead(Db: TWLDb; const UserId, BoardId: string): Boolean;
+function BoardCanManageMembers(Db:TWLDb; const UserId,BoardId:string):Boolean;
 function BoardCanExport(Db:TWLDb; const UserId,BoardId:string):Boolean;
 function BoardCanWrite(Db: TWLDb; const UserId, BoardId: string): Boolean;
 function BoardSelectionAllowed(Db: TWLDb; const UserId, BoardId: string; Params: TStrings): Boolean;
@@ -45,6 +46,10 @@ end;
 
 function BoardCanRead(Db: TWLDb; const UserId, BoardId: string): Boolean;
 begin Result:=Allows(ReadBoard,BoardFacts(Db,UserId,BoardId));end;
+function BoardCanManageMembers(Db:TWLDb; const UserId,BoardId:string):Boolean;
+begin
+  Result:=Allows(ManageMembers,BoardFacts(Db,UserId,BoardId));
+end;
 function BoardCanExport(Db:TWLDb; const UserId,BoardId:string):Boolean;
 var F:TFacts;
 begin

@@ -43,6 +43,19 @@ class RouteTests(unittest.TestCase):
                 else:
                     self.assertIn('allCardsAllowed', policies[key]['checks'])
 
+    def test_membership_guards(self):
+        code = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
+        policies = requirements()
+        for suffix, flag in [('add', 'True'), ('remove', 'False')]:
+            key = 'POST /api/boards/:boardId/members/:userId/' + suffix
+            self.assertEqual(policies[key]['operation'], 'manageMembers')
+            self.assertIn('ApiBoardMembership(aRequest,aResponse,' + flag + ')', code)
+        self.assertIn('BoardCanManageMembers(Db,Actor,BoardId) and BoardAdminPermission(', code)
+        change = code.split('function ChangeBoardMembership(', 1)[1].split('\nend;', 1)[0]
+        self.assertIn('if not MembershipPermission(T.Db,Actor,BoardId,Permission)', change)
+        self.assertIn("SELECT CASE WHEN '+Permission+", change.split('BEGIN IMMEDIATE', 1)[1])
+        self.assertIn('AdminCheck', change)
+
     def test_list_guards(self):
         policies = json.loads((ROOT/'security/routes.json').read_text(), object_pairs_hook=unique)
         code = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
