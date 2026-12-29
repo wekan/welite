@@ -1416,11 +1416,19 @@ begin
   except Result.Free;raise;end;
 end;
 
+// REST validates before parsing role flags. HTML and REST both check the
+// current grant at the write boundary, including the typed storage predicate.
+function MembershipPermission(Db:TWLDb;const Actor,BoardId:string;out Permission:string):Boolean;
+begin
+  Permission:='0';
+  Result:=BoardCanManageMembers(Db,Actor,BoardId) and BoardAdminPermission(Db,Actor,BoardId,Permission);
+end;
+
 procedure ApiBoardDomains(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"Board not found"}';
   Forbidden='{"error":"Only a board admin can change board domains"}';
 var T:TWLTenant;Actor,BoardId,Board,Domain,Scope,KeyScope,Permission,Bindings,Mutation,Guard,Method,AfterWrite,Normalize,Storage,Patch:string;
-  Policy:TFieldPolicy;Selector:TSelectionScope;Rows:TWLRows;I:Integer;
+  Selector:TSelectionScope;Rows:TWLRows;I:Integer;
   Reply:TJSONArray;Input:TJSONObject;Value:TJSONData;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
@@ -1436,9 +1444,7 @@ begin
     KeyScope:=Scope+' AND '+Selector.StringField('board_domains','domain');
     if Method<>'GET' then
     begin
-      Policy:=TFieldPolicy.Create(T.Db,Actor,BoardId,'');
-      try Permission:=Policy.ScopeAdminExpression(True);finally Policy.Free;end;
-      if Length(T.Db.Query('SELECT 1 WHERE '+Permission+';'))<>1 then
+      if not MembershipPermission(T.Db,Actor,BoardId,Permission) then
       begin SendJson(aResponse,Forbidden,403);Exit;end;
       Domain:=aRequest.RouteParams['domain'];
       if Method='POST' then
@@ -2398,14 +2404,6 @@ end;
 
 function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText,ActivityId:string;
   const ActivityType:string='';const MemberId:string=''):string; forward;
-
-// REST validates before parsing role flags. HTML and REST both check the
-// current grant at the write boundary, including the typed storage predicate.
-function MembershipPermission(Db:TWLDb;const Actor,BoardId:string;out Permission:string):Boolean;
-begin
-  Permission:='0';
-  Result:=BoardCanManageMembers(Db,Actor,BoardId) and BoardAdminPermission(Db,Actor,BoardId,Permission);
-end;
 
 function ChangeBoardMembership(const T:TWLTenant;const Actor,BoardId,TargetId:string;Add:Boolean;
   const Columns,Values,Sets:string;out Error:string):Integer;

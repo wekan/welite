@@ -107,6 +107,16 @@ class RouteTests(unittest.TestCase):
     def test_membership_guards(self):
         code = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
         policies = requirements()
+        domains = code.split('procedure ApiBoardDomains(', 1)[1].split('\nend;', 1)[0]
+        self.assertIn("if (Method='GET') and not IsSiteAdmin(", domains)
+        self.assertIn('if not MembershipPermission(', domains)
+        self.assertEqual(domains.split('BEGIN IMMEDIATE', 1)[1].count("SELECT CASE WHEN '+Permission+"), 2)
+        for key in ('POST /api/boards/:boardId/domains', 'DELETE /api/boards/:boardId/domains/:domain'):
+            self.assertEqual(policies[key]['operation'], 'manageMembers')
+        members = code.split('procedure ApiBoardMembers(', 1)[1].split('\nend;', 1)[0]
+        self.assertIn('IsSiteAdmin(', members)
+        self.assertIn('$.capabilities.seesAllCards', members)
+        self.assertIn('if not Allowed then', members)
         for suffix, flag in [('add', 'True'), ('remove', 'False')]:
             key = 'POST /api/boards/:boardId/members/:userId/' + suffix
             self.assertEqual(policies[key]['operation'], 'manageMembers')

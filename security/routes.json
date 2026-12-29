@@ -1,4 +1,24 @@
 {
+  "GET /api/boards/:boardId/domains": {
+    "handler": "ApiBoardDomains",
+    "operation": "readDomains",
+    "checks": ["apiAuth", "siteAdministration", "typedBoardIdentity"]
+  },
+  "POST /api/boards/:boardId/domains": {
+    "handler": "ApiBoardDomains",
+    "operation": "manageMembers",
+    "checks": ["boardAdministration", "domainSyntax", "typedBoardIdentity", "transactionScope"]
+  },
+  "DELETE /api/boards/:boardId/domains/:domain": {
+    "handler": "ApiBoardDomains",
+    "operation": "manageMembers",
+    "checks": ["boardAdministration", "domainIdentity", "typedBoardIdentity", "transactionScope"]
+  },
+  "GET /api/boards/:boardId/members": {
+    "handler": "ApiBoardMembers",
+    "operation": "readMembers",
+    "checks": ["apiAuth", "boardIdentity", "siteAdminOrActiveMemberWithAllCards", "customRoleCapabilities"]
+  },
   "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": {
     "handler": "ApiCardEdit",
     "operation": "editCard",

@@ -702,6 +702,13 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert status==200 and json.loads(body)==[dict(domain='partner.example',isActive=True)]
                 status,_,body=request('POST',domain_path,dict(domain='second.example'),token)
                 assert status==200 and len(json.loads(body))==2
+                domain_members=client.find('boards','b')[0]['members']
+                set_card_membership([dict(m,isAdmin=False) if m['userId']=='u' else m for m in domain_members])
+                try:
+                    assert request('POST',domain_path,dict(domain='third.example'),token)[0]==403
+                    assert request('DELETE',domain_path+'/partner.example',token=token)[0]==403
+                finally:
+                    set_card_membership(domain_members)
                 normalized_delete=domain_path+'/%20PARTNER.EXAMPLE%20'
                 status,_,body=request('DELETE',normalized_delete,token=token)
                 assert status==200 and json.loads(body)==[dict(domain='second.example',isActive=True)],(status,body)
