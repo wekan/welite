@@ -17459,7 +17459,7 @@ end;
 
 function PrepareChecklistMove(Db: TWLDb; const UserId, Source, Board, Lane, ListId, CardId,
   ChecklistId, ItemId, Position, CardIds, IncomingCardIds: string; Selected: TJSONArray; Drag: Boolean;
-  out Sql, NewCard, Answer: string; out MovedCount: Integer): Integer;
+  out Sql, NewCard, Answer, ParentCards: string; out MovedCount: Integer): Integer;
 var Seen, Entry: TJSONObject; Choice: TJSONData; I, Count: Integer; Rows: TWLRows;
   Kind, Id, Checks, Items, SourceCards, TargetCards, SourceChecks, SourceItems, DestCard, DestCheck,
   DestBoard, Stamp, Title, CardSql, ChecklistSql, ItemSort, CheckSort, Guard, TargetGuard, NewChecklist: string;
@@ -17476,6 +17476,7 @@ var Seen, Entry: TJSONObject; Choice: TJSONData; I, Count: Integer; Rows: TWLRow
 begin
   Sql := '';
   NewCard := '';
+  ParentCards := '';
   MovedCount := 0;
   Checks := '';
   Items := '';
@@ -17512,6 +17513,9 @@ begin
     'WHERE i.id IN (' + Items + ') AND i.cardId IN (' + SourceCards + ')';
   Guard := '(SELECT count(*) FROM (' + SourceChecks + '))+(SELECT count(*) FROM (' + SourceItems + '))=' + IntToStr(Count);
   if Length(Db.Query('SELECT 1 WHERE ' + Guard)) <> 1 then Exit(Fail(400, 'invalid-selection'));
+  // The selection can name a checklist or item without naming its card.
+  // Resolve its parent before excluding cards that already move as a unit.
+  ParentCards := 'SELECT cardId FROM (' + SourceChecks + ') UNION SELECT cardId FROM (' + SourceItems + ')';
   SourceChecks := SourceChecks + ' AND NOT COALESCE(cardId IN (' + CardIds + '),0)';
   SourceItems := SourceItems + ' AND NOT COALESCE(i.cardId IN (' + CardIds + '),0)';
   Rows := Db.Query('SELECT (SELECT count(*) FROM (' + SourceChecks + '))+(SELECT count(*) FROM (' + SourceItems +
@@ -17675,7 +17679,7 @@ const OpenCard = 'archived=0 AND deletedAt IS NULL';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
   ListStorage,ListColumn,ListPatch,ContainerMoveSql,ReasonValue,ActivitiesSql:string;
-  RootListMap,RootListCardSql,SourceLists,SourceChecks,TargetChecks,TargetBoard,TargetList:string;
+  RootListMap,RootListCardSql,ChecklistParents,SourceLists,SourceChecks,TargetChecks,TargetBoard,TargetList:string;
   Rows, BeforePositions, AfterPosition: TWLRows;
   BeforePosition, NewPosition: TJSONObject;
   I, Count, RootCount, ListCount, LaneCount, ChecklistCount, Code: Integer; Drag, CrossBoard: Boolean;
@@ -17780,7 +17784,7 @@ begin
   RootIds := 'SELECT id FROM cards WHERE id IN (' + Ids + ') AND id NOT IN (' + ChildIds + ')';
   RootCount := Length(Db.Query(RootIds));
   Code := PrepareChecklistMove(Db, UserId, Source, Board, Lane, ListId, Anchor, Target.Get('checklistId', ''),
-    Target.Get('itemId', ''), Position, RootIds + ' UNION ' + ChildIds, RootIds, Selected, Drag, ChecklistSql, ChecklistCard, Answer, ChecklistCount);
+    Target.Get('itemId', ''), Position, RootIds + ' UNION ' + ChildIds, RootIds, Selected, Drag, ChecklistSql, ChecklistCard, Answer, ChecklistParents, ChecklistCount);
   if Code <> 200 then Exit(Code);
   if (Count > 0) and (ChecklistSql = '') and ((Target.Get('checklistId', '') <> '') or
     (Target.Get('itemId', '') <> '')) then Exit(Failure(400, 'invalid-destination'));
@@ -17810,6 +17814,9 @@ begin
     ' AND (id IN ('+ListSelection+') OR swimlaneId IN ('+LaneSelection+')) '+
     'UNION SELECT listId FROM cards WHERE boardId='+QuotedStr(Source)+
     ' AND (id IN ('+Ids+') OR id IN ('+ChildIds+'))';
+  if ChecklistParents<>'' then
+    SourceLists:=SourceLists+' UNION SELECT listId FROM cards WHERE boardId='+QuotedStr(Source)+
+      ' AND id IN ('+ChecklistParents+')';
   if not CheckSelectedLists(Db,UserId,Source,SourceLists,SourceChecks) then
     Exit(Failure(403,'not-authorized'));
   if not CheckSelectedLists(Db,UserId,TargetBoard,'SELECT id AS listId FROM lists WHERE boardId='+

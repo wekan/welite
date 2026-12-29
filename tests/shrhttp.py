@@ -1987,6 +1987,31 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         for collection,identity in [('lists','reuse-l'),('boards','reuse-b')]:
                             client.command({'delete':collection,'deletes':[dict(q={'_id':identity},limit=1)]})
                     print('PASS: copy checks source, destination, descendants and reused lists')
+                    client.command({'insert':'checklists','documents':[dict(_id='move-check',boardId='b',
+                        cardId=locked_card,title='Steps',sort=0)]})
+                    client.command({'insert':'checklistItems','documents':[dict(_id='move-item',boardId='b',
+                        cardId=locked_card,checklistId='move-check',title='Step',sort=0)]})
+                    def move_child(kind,identity):
+                        destination=dict(boardId='b',swimlaneId='s',listId='l',cardId=open_card)
+                        args=['b',[dict(kind=kind,id=identity)],destination]
+                        return request('POST','/_methods/moveBoardObjects',json.dumps(args).encode(),
+                                       cookie='meteor_login_token='+token)
+                    try:
+                        for kind,identity in [('checklist','move-check'),('item','move-item')]:
+                            status,_,payload=move_child(kind,identity)
+                            assert status==403 and b'not-authorized' in payload,(status,payload)
+                        assert client.find('checklists','move-check')[0]['cardId']==locked_card
+                        assert client.find('checklistItems','move-item')[0]['cardId']==locked_card
+                        client.command({'update':'cards','updates':[dict(q={'_id':locked_card},u={'$set':{'listId':'l','swimlaneId':'s'}})]})
+                        status,_,payload=move_child('checklist','move-check')
+                        assert status==200,(status,payload)
+                        assert client.find('checklists','move-check')[0]['cardId']==open_card
+                        assert client.find('checklistItems','move-item')[0]['cardId']==open_card
+                    finally:
+                        client.command({'update':'cards','updates':[dict(q={'_id':locked_card},u={'$set':{'listId':locked_list,'swimlaneId':locked_lane}})]})
+                        for collection,identity in [('checklistItems','move-item'),('checklists','move-check')]:
+                            client.command({'delete':collection,'deletes':[dict(q={'_id':identity},limit=1)]})
+                    print('PASS: checklist and item moves honor the stored source card list')
                     selection=dict(cardIds=[card['_id'],locked_card],addLabelIds=[label_id])
                     assert request('POST','/api/boards/b/lists/'+locked_list+'/move',
                                    dict(toSwimlaneId='s'),token)[0]==403
