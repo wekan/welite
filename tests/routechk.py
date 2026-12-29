@@ -6,6 +6,32 @@ from routepol import ROOT, registrations, audit, unique, requirements
 
 
 class RouteTests(unittest.TestCase):
+    def test_export_findings(self):
+        from hofhttp import check_catalog
+        records = json.loads((ROOT/'security/hof.json').read_text(), object_pairs_hook=unique)['records']
+        check_catalog(records)
+        report = next(item for item in records if item['name'] == 'CrossBoardExportBleed')
+        original = report['findings']
+        for broken in ({}, {'checklistScope': ['sameBoard']},
+                       dict(original, delimitedExportPolicy=[]),
+                       dict(original, delimitedExportPolicy=['instanceExportPolicy']),
+                       dict(original, untested=['sameBoard'])):
+            report['findings'] = broken
+            with self.assertRaises(ValueError):
+                check_catalog(records)
+
+    def test_security_settings_translations(self):
+        keys = [name+suffix for name in ('disable-all-import', 'disable-all-export', 'anonymize-export-users')
+                for suffix in ('', '-description')]
+        paths = list((ROOT/'i18n/data').glob('*.jsn'))
+        self.assertTrue(paths)
+        for path in paths:
+            if path.is_symlink():
+                continue
+            catalog = json.loads(path.read_text(encoding='utf8'))
+            for key in keys:
+                self.assertTrue(catalog.get(key), (path, key))
+
     def test_inventory(self):
         line = "HTTPRouter.RegisterRoute('/a', rmPost, @Update);"
         routes = registrations(line)

@@ -493,10 +493,17 @@
         "CVE-2026-136622"
       ],
       "category": "authorization",
-      "operation": "exportCard",
+      "operation": "exportBoard",
       "requiredChecks": [
-        "sameBoard"
+        "sameBoard",
+        "instanceExportPolicy",
+        "anonymizeExportUsers"
       ],
+      "findings": {
+        "checklistScope": ["sameBoard"],
+        "delimitedExportPolicy": ["instanceExportPolicy", "anonymizeExportUsers"]
+      },
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1259,6 +1266,7 @@
       "requiredChecks": [
         "sameBoard"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1285,6 +1293,7 @@
       "requiredChecks": [
         "authenticated"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1528,6 +1537,7 @@
       "requiredChecks": [
         "sameResource"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

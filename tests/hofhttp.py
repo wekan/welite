@@ -1,7 +1,10 @@
 """Named Hall of Fame checks against a disposable native WeLite server."""
 import json
+import os
 import sqlite3
 from pathlib import Path
+
+from hofexp import card_export, checklist_export, delimited_export, subtask_export
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -203,6 +206,36 @@ def ballot_scope(api, board, lane, lists, card, users):
         api('owner', 'DELETE', assignment)
 
 
+def import_access(api, board, lane, lists, card, users):
+    source = dict(title='ImportedBoardMarker', swimlanes=[dict(_id='lane', title='Import')],
+                  lists=[dict(_id='list', title='Import')],
+                  cards=[dict(_id='card', title='ImportedCardMarker', listId='list', swimlaneId='lane')])
+    methods = {
+        'importBoard': [source, {}, 'wekan'],
+        'importScoped': [dict(boardId=board.split('/')[-1], listId=lists.split('/')[-1]),
+                         dict(cards=[dict(_id='row', title='ScopedCardMarker')]), ['board-header', 'sort']],
+    }
+    def state():
+        with sqlite3.connect(api.db) as db:
+            return tuple(db.execute('SELECT count(*) FROM '+table).fetchone()[0]
+                         for table in ('boards', 'cards', 'users'))
+    before = state()
+    for method, args in methods.items():
+        api.method(None, method, args, 401)
+    assert state() == before
+    api.setting('owner', 'disableAllImport', True)
+    try:
+        for method, args in methods.items():
+            api.method('owner', method, args, 403)
+        api('owner', 'POST', '/api/boards/import', 403, board=source)
+        assert state() == before
+    finally:
+        api.setting('owner', 'disableAllImport', False)
+    for method, args in methods.items():
+        api.method('owner', method, args, 200)
+    assert state() == (before[0]+1, before[1]+2, before[2])
+
+
 CASES = {
     'CommentBoundaryBleed': comment_boundary,
     'CommentWriteBleed': comment_write,
@@ -215,6 +248,13 @@ CASES = {
     'AssignedBleed': assigned_access,
     'SharedFieldBleed': shared_field,
     'VoteScopeBleed': ballot_scope,
+    'ImportBleed': import_access,
+    'PassBleed': card_export,
+    'SubtaskExportBleed': subtask_export,
+    'CrossBoardExportBleed': {
+        'checklistScope': checklist_export,
+        'delimitedExportPolicy': delimited_export,
+    },
 }
 
 
@@ -222,6 +262,19 @@ def check_catalog(records):
     linked = {entry['name'] for entry in records if entry.get('httpRegressionTest') is True}
     if linked != set(CASES) or not linked:
         raise ValueError(f'HTTP case links differ: {sorted(linked ^ set(CASES))}')
+    for entry in records:
+        test = CASES.get(entry['name'])
+        findings = entry.get('findings')
+        if isinstance(test, dict):
+            if not test or not isinstance(findings, dict) or set(findings) != set(test):
+                raise ValueError('Missing finding or test for ' + entry['name'])
+            for key, checks in findings.items():
+                if not isinstance(checks, list) or not checks or not all(isinstance(c, str) and c for c in checks):
+                    raise ValueError('Missing checks for ' + key)
+            if set(entry['requiredChecks']) != {check for checks in findings.values() for check in checks}:
+                raise ValueError('Incomplete finding requirements for ' + entry['name'])
+        elif findings is not None:
+            raise ValueError('Missing individual tests for ' + entry['name'])
     if any(type(entry.get('httpRegressionTest', False)) is not bool for entry in records):
         raise ValueError('Expected boolean httpRegressionTest')
 
@@ -243,12 +296,30 @@ def run(request, auth, board_id, lane, list_id, card_id, db_path, cookie_value):
         return json.loads(body) if body else None
 
     cookies = {}
-    def form(name, path, values):
+    def session(name):
         if name not in cookies:
             response = request('POST', '/sign-in', {'username': name, 'password': 'test-password'})
             assert response[0] == 302
             cookies[name] = 'meteor_login_token=' + cookie_value(response[3], 'meteor_login_token')
-        return request('POST', path, values, cookie=cookies[name])[0]
+        return cookies[name]
+    def form(name, path, values):
+        return request('POST', path, values, cookie=session(name))[0]
+    def method(name, action, args, expected):
+        status, _, reply, _ = request('POST', '/_methods/'+action, args,
+                                      cookie=session(name) if name else None, as_json=True)
+        assert status == expected, (action, status, reply[:160])
+    api.method = method
+    def setting(name, field, enabled, expected=200):
+        method(name, '/settings/update', [{'_id': 'local'}, {'$set': {field: enabled}}], expected)
+    def settings_page(name):
+        return request('GET', '/admin/settings/security', cookie=session(name))[:3]
+    api.setting = setting
+    api.settings_page = settings_page
+    def download(name, url, expected=200):
+        status, _, body, _ = request('GET', url, headers=headers[name])
+        assert status == expected, (url, status, body[:160])
+        return body
+    api.download = download
     api.form = form
     api.db = db_path
     for name in ('stranger', 'silent', 'commenter', 'worker'):
@@ -261,13 +332,28 @@ def run(request, auth, board_id, lane, list_id, card_id, db_path, cookie_value):
             isAdmin=False, isCommentOnly=name == 'commenter')
     api('owner', 'POST', board+'/members/'+users['silent']+'/add', action='add',
         isAdmin=False, isCommentAssignedOnly=True)
+    # A board with a protected custom field intentionally blocks whole-board
+    # downloads for ordinary members. Use a separate board for export tests.
+    source = api('owner', 'POST', '/api/boards', title='Export source')
+    url = '/api/boards/'+source['_id']
+    api('owner', 'POST', url+'/members/'+users['worker']+'/add', action='add', isAdmin=False)
+    export_list = url+'/lists/'+api('owner', 'POST', url+'/lists', title='Export list')['_id']
+    export_lane = source['defaultSwimlaneId']
+    parent = api('owner', 'POST', export_list+'/cards', title='Export parent', swimlaneId=export_lane)['_id']
+    export_args = (url, export_lane, export_list, parent)
+    main_args = (board, lane, board+'/lists/'+list_id, card_id)
     for name, case in CASES.items():
-        case(api, board, lane, board+'/lists/'+list_id, card_id, users)
-        print('PASS:', name)
+        checks = case if isinstance(case, dict) else {'': case}
+        for finding, check in checks.items():
+            args = export_args if check in (card_export, subtask_export, checklist_export, delimited_export) else main_args
+            check(api, *args, users)
+            print('PASS:', name + ('.'+finding if finding else ''))
 
 
 if __name__ == '__main__':
     import view
     if not __debug__:
         raise SystemExit('Run HTTP checks without Python optimization')
+    # Pin PDF text encoding for content assertions on hosts with different fonts.
+    os.environ['WELITE_PDF_TTF'] = str(ROOT/'tests/absent.ttf')
     view.main(run)
