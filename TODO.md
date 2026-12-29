@@ -66,17 +66,28 @@ months. A prototype does not establish platform or permission parity.
   and add a regression for every advisory. The snapshot has 25 named policy
   examples. 100 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run 16 named HTTP checks for 15 Hall of Fame reports against both
+- [x] Run 22 named HTTP checks for 20 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
   finding against its requirements and test in the catalog.
 - [x] Check anonymous board and scoped imports, single-card Excel and PDF
   access, subtask isolation across six export paths, scoped checklist
   ownership and CSV/TSV export restrictions and anonymization. Split
   CrossBoardExportBleed into two individually tested findings.
+- [x] Restrict user search to public result fields and literal terms. Share
+  the 20 searches per 10 seconds limit between board and method requests
+  for each authenticated account. Recheck live board administration during
+  selection. Recheck and consume invitations in the activation transaction.
+- [x] Exercise logout on export links for all 116 API routes in
+  security/exports.json. Check that the other session can still export.
+- [x] Apply private caching to stored files, thumbnails, raw and JSON
+  attachment downloads. Test conditional requests after membership loss.
+- [x] Read account details by ID or username for site administrators. Check
+  account field allowlists on GET and PUT and typed memberships on shared
+  SQLite. Never return credentials or session data.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 87 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 82 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
@@ -85,7 +96,7 @@ months. A prototype does not establish platform or permission parity.
   and [imports](security/imports.json). Test anonymous import refusals and
   authenticated form selection for each registered format.
 - [x] Require a policy for every explicitly registered HTTP method and path.
-  All 361 registrations, including the fallback, pass
+  All 362 registrations, including the fallback, pass
   `python3 tests/routepol.py --strict`. CI checks the inventory and adapters.
 - [x] Map the session boundary for 169 [HTML5 methods](security/methods.json).
   Test the single public method, refusals without a session and the response

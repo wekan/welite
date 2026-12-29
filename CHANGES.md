@@ -1,5 +1,9 @@
 # ChangeLog
 
+- [Account lookup](https://github.com/wekan/welite/commit/675491afe89848263eac4323fa5b3e752ebb5a42) lets site administrators read a user by ID or username with an explicit set of identity and membership fields. Tests cover disabled access after demotion, typed FerretDB membership and field selection for account reads and updates.
+- [Stored downloads and thumbnails](https://github.com/wekan/welite/commit/0d399636da0886027b4b5932cce0f50fd42e19a6) share private cache headers with JSON attachment responses. Conditional requests check current access. [Export link tests](https://github.com/wekan/welite/commit/6cf5941f04873b2e41a285ac6515b052da6ae7f6) exercise all 116 API export routes after logout.
+- [Board member searches and invitations](https://github.com/wekan/welite/commit/62a76ad07656ab06f63e905a77e071602fb2f52e) recheck current permissions when selecting identities and activating membership. Search methods and forms share a limit of 20 requests per account per 10 seconds.
+
 - [Lazarus Desktop](https://github.com/wekan/welite/commit/2962011bdc2f8933546929636193caf4739bd92a) starts the embedded SQLite server and offers window and tray controls. The launcher checks its own server instance and shuts it down through a private pipe. The macOS arm64 bundle passed the restart, occupied port, resource and SQLite integrity tests.
 
 - [Import and export settings](https://github.com/wekan/welite/commit/2e918c64fcd4e2f00ddc6be398bba63dd650e1e4) let site administrators disable imports or exports and anonymize exported users on standalone SQLite and shared FerretDB. The security page uses WeKan's translations.
