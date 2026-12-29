@@ -183,6 +183,20 @@ Deleting a dropdown option keeps
 existing card selections. New API cards initialize automatic and always-on
 fields as null. Enabling always-on backfills missing values on existing cards.
 
+## Import and export policy
+
+Site administrators can change `disableAllImport`, `disableAllExport` and
+`anonymizeExportUsers` at `/admin/settings/security`. The page uses
+`/settings/update` with the tenant's settings ID and one Boolean per
+request. Standalone SQLite uses the ID `local` and stores the flags in
+`_wl_account_settings`. Shared installations use the FerretDB settings
+document. Each write rechecks the administrator's active account in the
+transaction.
+
+Disabling board exports takes precedence over anonymization. Disabling
+imports rejects both whole-board and scoped imports. An enabled import
+still requires an authenticated user and the applicable board permissions.
+
 ## Notes & TODO
 
 - Routes use httproute `:param` patterns; handlers read `aRequest.RouteParams['boardId']` etc.

@@ -129,7 +129,8 @@ When updating, review the changed rows against the site and update the
 revision in both hof.json and the workflow.
 
 
-The separate `httpRegressionTest` flag links a report to a named function in
+The separate `httpRegressionTest` flag links a report to a function or a
+group of functions in
 [tests/hofhttp.py](../../tests/hofhttp.py). Run `python3 tests/hofhttp.py`
 from the repository root with the server build prerequisites and sqlite3.
 The suite starts a fresh local server for each SQLite backend, creates
@@ -138,3 +139,12 @@ Set `WELITE_VIEW_BACKEND=linked` or `WELITE_VIEW_BACKEND=cli` to choose one.
 The Security Core workflow runs both. `python3 tests/hof.py --pending` lists
 GHSA records missing both kinds of tests. A named HTTP test covers the
 operation it exercises. Other findings in the same report may remain open.
+
+For a report with separately reviewed findings, use a `findings` object
+in `security/hof.json`. Its keys name the individual tests in the report's
+`CASES` entry. Each value lists the checks for that finding. Their union
+must equal the record's `requiredChecks`. CrossBoardExportBleed has one
+test for checklist scope in JSON and ZIP and another for CSV and TSV
+export policy. The inventory counts both tests and counts the report once.
+The PDF content checks use the built-in WinAnsi fallback so the tests can
+read the text runs without an external PDF reader.

@@ -66,12 +66,17 @@ months. A prototype does not establish platform or permission parity.
   and add a regression for every advisory. The snapshot has 25 named policy
   examples. 100 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run eleven named Hall of Fame HTTP tests against both linked and CLI
-  SQLite with `python3 tests/hofhttp.py`. Check their links in the catalog.
+- [x] Run 16 named HTTP checks for 15 Hall of Fame reports against both
+  linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
+  finding against its requirements and test in the catalog.
+- [x] Check anonymous board and scoped imports, single-card Excel and PDF
+  access, subtask isolation across six export paths, scoped checklist
+  ownership and CSV/TSV export restrictions and anonymization. Split
+  CrossBoardExportBleed into two individually tested findings.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 91 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 87 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).

@@ -1,5 +1,8 @@
 # ChangeLog
 
+- [Import and export settings](https://github.com/wekan/welite/commit/2e918c64fcd4e2f00ddc6be398bba63dd650e1e4) let site administrators disable imports or exports and anonymize exported users on standalone SQLite and shared FerretDB. The security page uses WeKan's translations.
+- [Hall of Fame regressions](https://github.com/wekan/welite/commit/e0a61239425564e0aa1f9e27b062691c4ffca500) cover import authentication, card and subtask exports, checklist scope and CSV/TSV export policy. The catalog tracks separate findings within a report.
+
 - [Voting and shared fields](https://github.com/wekan/welite/commit/a190c59171cb42cb6fef790aa6b8e6362231cfac) recheck assignment, question and deadline for votes and Planning Poker. Removing a shared field through REST now preserves the other boards' definitions and values. The Hall of Fame suite covers both changes on both SQLite backends.
 - [Board settings](https://github.com/wekan/welite/commit/0f98e4494775d92fd29f2d1da9007fa0682bcce8) add 11 REST flags and place risk, forecast and workflow fields relative to their current anchors. [Transfer dates and input checks](https://github.com/wekan/welite/commit/b30fe21a99539eed10927a0eab631a9ac59ec165) share Pascal helpers. [Workflow and notification presets](https://github.com/wekan/welite/commit/a43d495003ec8ccb2358a8286bae88b42084ae14) follow WeKan's catalogs and repeated references run each action once.
 
