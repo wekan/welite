@@ -238,6 +238,16 @@ def import_access(api, board, lane, lists, card, users):
         api.method('owner', method, args, 200)
     assert state() == (before[0]+1, before[1]+2, before[2])
 
+    # Successful imports after the restriction is lifted also exercise both HTML readers.
+    html = '<p>&#x1F7E2;&NbSp;A&#39;s &amp;lt; &#xD800;</p>'
+    for kind, data in [
+            ('azuredevops', 'Title,Description\nEntityCSV,'+html),
+            ('vikunja', [dict(id=1, title='Project', tasks=[dict(id=1, title='EntityJSON', description=html)])])]:
+        result = api.method('owner', 'importBoard', [data, {}, kind], 200)['result']
+        with sqlite3.connect(api.db) as db:
+            rows = db.execute('SELECT description FROM cards WHERE boardId=?', (result['boardId'],)).fetchall()
+        assert rows == [("🟢 A's &lt; &#xD800;",)], (kind, rows)
+
 
 def user_search(api, board, lane, lists, card, users):
     board_id = board.rsplit('/', 1)[1]

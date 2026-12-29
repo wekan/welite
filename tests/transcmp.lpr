@@ -11,7 +11,12 @@ begin
     Reply := TJSONObject.Create;
     try
       Value := Input.Find('value');
-      if Input.Get('date', False) then
+      if Input.Get('entity', False) then
+      begin
+        Reply.Add('xml', DecodeImportEntities(Value.AsString, False));
+        Reply.Add('html', DecodeImportEntities(Value.AsString, True));
+      end
+      else if Input.Get('date', False) then
       begin
         if TransferDateSql(Value, Text) then
           if Text = 'NULL' then Reply.Add('iso', TJSONNull.Create)

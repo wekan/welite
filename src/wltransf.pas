@@ -3,6 +3,8 @@ unit wltransf;
 interface
 uses fpjson;
 
+function DecodeImportEntities(const Text:string;Html:Boolean):string;
+
 function MillisecondDate(Ms:Int64):TJSONData;
 function ChecklistDeadlineSql(Value:TJSONData;out Literal:string):Boolean;
 function TransferDateSql(Value:TJSONData;out Literal:string):Boolean;
@@ -13,6 +15,83 @@ function ReadText(Value:TJSONData;Max:Integer;Optional:Boolean;out Text:string):
 
 implementation
 uses SysUtils,DateUtils,Math;
+
+// Decode once, as in models/lib/importEntities.js. An encoded ampersand
+// must not cause another entity to be decoded in the same pass.
+function DecodeImportEntities(const Text:string;Html:Boolean):string;
+var I,J,N,Used,Start,Base,Digit,Code:SizeInt; Name,Replacement:string; Pair:UnicodeString;
+begin
+  N:=Length(Text);
+  if Pos('&',Text)=0 then Exit(Text);
+  SetLength(Result,N);
+  I:=1; Used:=0;
+  while I<=N do
+  begin
+    Replacement:='';
+    if Text[I]='&' then
+    begin
+      J:=I+1;
+      if (J<=N) and (Text[J]='#') then
+      begin
+        Inc(J); Base:=10;
+        if (J<=N) and (Text[J] in ['x','X']) then begin Base:=16; Inc(J); end;
+        Code:=0;
+        while J<=N do
+        begin
+          case Text[J] of
+            '0'..'9':Digit:=Ord(Text[J])-Ord('0');
+            'a'..'f':Digit:=Ord(Text[J])-Ord('a')+10;
+            'A'..'F':Digit:=Ord(Text[J])-Ord('A')+10;
+            else break;
+          end;
+          if Digit>=Base then break;
+          Code:=Code*Base+Digit;
+          if Code>$10FFFF then break;
+          Inc(J);
+        end;
+        // Keep lone UTF-16 surrogate references literal in UTF-8 storage.
+        if (J<=N) and (Text[J]=';') and (Code>0) and (Code<=$10FFFF) and
+           ((Code<$D800) or (Code>$DFFF)) then
+        begin
+          if Code<$10000 then Pair:=WideChar(Code)
+          else
+          begin
+            Dec(Code,$10000); SetLength(Pair,2);
+            Pair[1]:=WideChar($D800+(Code shr 10));
+            Pair[2]:=WideChar($DC00+(Code and $3FF));
+          end;
+          Replacement:=UTF8Encode(Pair);
+        end;
+      end
+      else
+      begin
+        Start:=J;
+        while (J<=N) and (J-Start<4) and (Text[J] in ['A'..'Z','a'..'z']) do Inc(J);
+        if (J<=N) and (Text[J]=';') then
+        begin
+          Name:=LowerCase(Copy(Text,Start,J-Start));
+          case Name of
+            'amp':Replacement:='&';
+            'lt':Replacement:='<';
+            'gt':Replacement:='>';
+            'quot':Replacement:='"';
+            'apos':Replacement:=#39;
+            'nbsp':if Html then Replacement:=' ';
+          end;
+        end;
+      end;
+    end;
+    if Replacement='' then
+    begin Inc(Used); Result[Used]:=Text[I]; Inc(I); end
+    else
+    begin
+      Move(Replacement[1],Result[Used+1],Length(Replacement));
+      Inc(Used,Length(Replacement)); I:=J+1;
+    end;
+  end;
+  SetLength(Result,Used);
+end;
+
 
 function PlainObject(Value:TJSONData;const Keys:array of string):Boolean;
 var I,J:Integer;

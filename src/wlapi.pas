@@ -15123,13 +15123,7 @@ var Csv:TCSVDocument; Board,Card,Authors:TJSONObject;
   function PlainText(const Text:string):string;
   begin
     Result:=HtmlTag.Replace(HtmlBreak.Replace(HtmlSuppressed.Replace(Text,'',False),#10,False),'',False);
-    Result:=StringReplace(Result,'&#10;',#10,[rfReplaceAll]);
-    Result:=StringReplace(Result,'&nbsp;',' ',[rfReplaceAll]);
-    Result:=StringReplace(Result,'&lt;','<',[rfReplaceAll]);
-    Result:=StringReplace(Result,'&gt;','>',[rfReplaceAll]);
-    Result:=StringReplace(Result,'&quot;','"',[rfReplaceAll]);
-    Result:=StringReplace(Result,'&#39;',#39,[rfReplaceAll]);
-    Result:=Trim(StringReplace(Result,'&amp;','&',[rfReplaceAll]));
+    Result:=Trim(DecodeImportEntities(Result,True));
   end;
   procedure AppendSection(const Caption,Text:string);
   var Content:string;
@@ -15711,12 +15705,7 @@ var Data,Owned,Projects,Views,Buckets,Placements,Tasks,Relations,ParentRows,Entr
     Result:=SuppressedRe.Replace(Value,'',False);
     Result:=BreakRe.Replace(Result,#10,False);
     Result:=HtmlTagRe.Replace(Result,'',False);
-    Result:=StringReplace(Result,'&nbsp;',' ',[rfReplaceAll]);
-    Result:=StringReplace(Result,'&lt;','<',[rfReplaceAll]);
-    Result:=StringReplace(Result,'&gt;','>',[rfReplaceAll]);
-    Result:=StringReplace(Result,'&quot;','"',[rfReplaceAll]);
-    Result:=StringReplace(Result,'&#39;',#39,[rfReplaceAll]);
-    Result:=Trim(StringReplace(Result,'&amp;','&',[rfReplaceAll]));
+    Result:=Trim(DecodeImportEntities(Result,True));
   end;
 
   procedure AddDate(ToEntry,FromEntry:TJSONObject;const Target,Field:string);
