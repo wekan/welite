@@ -334,7 +334,12 @@ class RouteTests(unittest.TestCase):
 
         for name in ('ApiCardComments', 'ApiCardComment', 'ApiBoardComments'):
             self.assertIn('ApiBoardGuard(', body(name))
+        posting = body('ApiCardComments').split('Code:=AddViewComment(', 1)[0]
+        self.assertIn('BoardCanComment(', posting)
+        self.assertIn('ApiChildrenBelong(', posting)
+        self.assertNotIn('ApiBoardGuard(', posting)
         self.assertIn('CommentGrant(', body('AddViewComment'))
+        self.assertIn('ParentListCondition(T.Db,UserId,BoardId,Card[0][0],True)', body('AddViewComment'))
         self.assertIn('BoardAdminPermission(', body('CommentChangePermission'))
         for name in ('EditViewComment', 'DeleteViewComment'):
             self.assertIn('CommentChangePermission(', body(name))

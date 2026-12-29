@@ -25198,7 +25198,10 @@ begin
   CommentId:=NewId;ActivityId:=NewId;Stamp:=QuotedStr(NowIso);
   Card:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,'''') FROM cards WHERE id='+QuotedStr(CardId)+';');
   if Length(Card)<>1 then begin Error:='Card not found';Exit(404);end;
-  Permission:=CommentGrant(UserId,BoardId)+' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+
+  Permission:=ParentListCondition(T.Db,UserId,BoardId,Card[0][0],True);
+  if Length(T.Db.Query('SELECT 1 WHERE '+Permission+';'))<>1 then
+  begin Error:='List comment forbidden';Exit(403);end;
+  Permission:=Permission+' AND '+CommentGrant(UserId,BoardId)+' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+
     ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND COALESCE(listId,'''')='+QuotedStr(Card[0][0])+
     ' AND COALESCE(swimlaneId,'''')='+QuotedStr(Card[0][1])+')';
   if (Author<>'') and (Author<>UserId) then
@@ -27623,11 +27626,15 @@ var T:TWLTenant; UserId,BoardId,CardId,Author,Text1,Id,Error,Parent,Scope:string
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  if not ApiBoardGuard(T,aRequest,aResponse,UserId) then Exit;
   BoardId:=aRequest.RouteParams['boardId'];
   CardId:=aRequest.RouteParams['cardId'];
   if aRequest.Method='POST' then
   begin
+    // Posting uses the comment grant, including comment-only members.
+    if not BoardCanComment(T.Db,UserId,BoardId) then
+    begin SendError(aResponse,403,'Board access forbidden');Exit;end;
+    if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then
+    begin SendError(aResponse,404,'Resource does not belong to this board or parent');Exit;end;
     Author:=BodyField(aRequest,'authorId'); if Author='' then Author:=UserId;
     if not ValidAuthor(T.Db,BoardId,UserId,Author) then
     begin SendError(aResponse,403,'Invalid author attribution');Exit;end;
@@ -27663,6 +27670,7 @@ begin
     SendJson(aResponse,Format('{"_id":%s}',[AnsiQuotedStr(Id,'"')]));
     Exit;
   end;
+  if not ApiBoardGuard(T,aRequest,aResponse,UserId) then Exit;
   SendCommentList(T.Db,aResponse,'c.id='+QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+
     ' AND c.deletedAt IS NULL','m.createdAt',False);
 end;

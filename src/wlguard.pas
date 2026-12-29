@@ -16,7 +16,7 @@ function CheckSelectedLists(Db:TWLDb;const Actor,BoardId,Selection:string;
   out Assertions:string):Boolean;
 // Additional list restriction for operations with their own role checks.
 // This expression alone does not grant access.
-function ParentListCondition(Db:TWLDb;const UserId,BoardId,Source:string):string;
+function ParentListCondition(Db:TWLDb;const UserId,BoardId,Source:string;ForComment:Boolean=False):string;
 implementation
 uses wlcfpol;
 
@@ -33,17 +33,18 @@ begin
 end;
 
 function ListConditions(Db:TWLDb;const UserId,BoardId,Source,Destination:string;
-  Op:TAction;out SourceSql,DestSql,Binding:string):Boolean;
+  Op:TAction;ForComment:Boolean;out SourceSql,DestSql,Binding:string):Boolean;
 var Rows:TWLRows;TableName,RoleSql:string;
   function ListSql(const Id:string):string;
-  var WhereSql,Doc,Rule:string;
+  var WhereSql,Doc,Rule,Capability:string;
   begin
     WhereSql:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
     if Op=MoveCard then WhereSql:=WhereSql+' AND archived=0';
     Result:='EXISTS(SELECT 1 FROM lists WHERE '+WhereSql+')';
     if TableName='' then Exit;
     Doc:='wl_plain(json(l._ferretdb_sjson))';
-    Rule:='json_type('+Doc+',''$.roleExceptions.''||('+RoleSql+')||''.write'')';
+    if ForComment then Capability:='comment' else Capability:='write';
+    Rule:='json_type('+Doc+',''$.roleExceptions.''||('+RoleSql+')||''.'+Capability+''')';
     Result:=Result+' AND EXISTS(SELECT 1 FROM '+TableName+' l WHERE '+
       'json_extract(l._ferretdb_sjson,''$._id'')='+QuotedStr(Id)+
       ' AND json_extract('+Doc+',''$.boardId'')='+QuotedStr(BoardId)+
@@ -62,7 +63,10 @@ begin
     TableName:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
     Binding:='EXISTS(SELECT 1 FROM _ferretdb_collections WHERE name=''lists'' AND table_name='+QuotedStr(Rows[0][0])+')';
     RoleSql:='SELECT CASE WHEN u.isAdmin=1 OR m.isAdmin=1 THEN ''board-admin'' '+
-      'WHEN m.isNormalAssignedOnly=1 THEN ''normal-assigned-only'' WHEN m.isNoComments=1 THEN ''no-comments'' ELSE ''normal'' END FROM users u '+
+      'WHEN m.isNormalAssignedOnly=1 THEN ''normal-assigned-only'' WHEN m.isNoComments=1 THEN ''no-comments'' '+
+      'WHEN m.isCommentOnly=1 THEN ''comment-only'' WHEN m.isCommentAssignedOnly=1 THEN ''comment-assigned-only'' '+
+      'WHEN m.isWorker=1 THEN ''worker'' WHEN m.isReadOnly=1 THEN ''read-only'' '+
+      'WHEN m.isReadAssignedOnly=1 THEN ''read-assigned-only'' ELSE ''normal'' END FROM users u '+
       'LEFT JOIN board_members m ON m.userId=u.id AND m.boardId='+QuotedStr(BoardId)+
       ' AND m.isActive=1 WHERE u.id='+QuotedStr(UserId)+' AND u.loginDisabled=0';
   end;
@@ -72,12 +76,12 @@ begin
   Result:=True;
 end;
 
-function ParentListCondition(Db:TWLDb;const UserId,BoardId,Source:string):string;
+function ParentListCondition(Db:TWLDb;const UserId,BoardId,Source:string;ForComment:Boolean):string;
 var Condition,Unused,Binding:string;
 begin
   Result:='0';
   if (Source='') or (Pos(#0,UserId+BoardId+Source)>0) then Exit;
-  if ListConditions(Db,UserId,BoardId,Source,'',EditCard,Condition,Unused,Binding) then
+  if ListConditions(Db,UserId,BoardId,Source,'',EditCard,ForComment,Condition,Unused,Binding) then
     Result:='('+Binding+' AND '+Condition+')';
 end;
 
@@ -101,7 +105,7 @@ begin
       ' AND listId='+QuotedStr(Source)+' AND deletedAt IS NULL)';
     if AllowAssigned then AssignedSql:=AssignedWriterSql(UserId,BoardId,CardId);
   end;
-  if not ListConditions(Db,UserId,BoardId,Source,Destination,Op,SourceSql,DestSql,Binding) then Exit;
+  if not ListConditions(Db,UserId,BoardId,Source,Destination,Op,False,SourceSql,DestSql,Binding) then Exit;
   CardSql:='('+CardSql+') AND '+Binding;
   Rows:=Db.Query('SELECT ('+Permission+'),('+SourceSql+'),('+DestSql+'),('+AssignedSql+'),('+CardSql+');');
   if (Length(Rows)<>1) or (Length(Rows[0])<>5) then Exit;

@@ -1922,6 +1922,19 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 previous_members=client.find('boards','b')[0]['members']
                 set_card_membership([dict(m,isAdmin=False) if m['userId']=='u' else m for m in previous_members])
                 try:
+                    comment_url='/api/boards/b/cards/'+locked_card+'/comments'
+                    def comment_access(value):
+                        rules={'normal':{'write':False},'comment-only':{'comment':value,'write':False}}
+                        client.command({'update':'lists','updates':[dict(q={'_id':locked_list},u={'$set':{'roleExceptions':rules}})]})
+                    set_card_membership([dict(m,isAdmin=False,isCommentOnly=True) if m['userId']=='u' else m for m in previous_members])
+                    comment_access(False)
+                    assert request('POST',comment_url,dict(comment='Refused'),token)[0]==403
+                    comment_access(True)
+                    status,_,payload=request('POST',comment_url,dict(comment='Allowed'),token)
+                    assert status==200,(status,payload)
+                    client.command({'delete':'card_comments','deletes':[dict(q={'_id':json.loads(payload)['_id']},limit=1)]})
+                    set_card_membership([dict(m,isAdmin=False) if m['userId']=='u' else m for m in previous_members])
+                    print('PASS: list comment rules apply independently from list writes')
                     def edit_entry(identity, parent):
                         path='/api/boards/b/lists/'+parent+'/cards/'+identity
                         status,_,body=request('GET',path,token=token)

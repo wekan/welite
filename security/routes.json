@@ -152,7 +152,7 @@
   "POST /api/boards/:boardId/cards/:cardId/comments": {
     "handler": "ApiCardComments",
     "operation": "addComment",
-    "checks": ["apiAuth", "boardAccess", "cardScope", "commentGrant", "authorAttribution", "parentComment", "transactionScope"]
+    "checks": ["apiAuth", "boardAccess", "cardScope", "commentGrant", "listCommentPermission", "authorAttribution", "parentComment", "transactionScope"]
   },
   "GET /api/boards/:boardId/cards/:cardId/comments/:commentId": {
     "handler": "ApiCardComment",
