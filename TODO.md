@@ -66,11 +66,12 @@ months. A prototype does not establish platform or permission parity.
   and add a regression for every advisory. The snapshot has 25 named policy
   examples. 100 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run nine named Hall of Fame HTTP tests against both linked and CLI
+- [x] Run eleven named Hall of Fame HTTP tests against both linked and CLI
   SQLite with `python3 tests/hofhttp.py`. Check their links in the catalog.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
-  moves, membership, attribution, protected field values and assignment.
-  `python3 tests/hof.py --pending` lists the 93 GHSA records with neither a
+  moves, membership, attribution, protected values, assignment, shared
+  field removal, card votes and Planning Poker.
+  `python3 tests/hof.py --pending` lists the 91 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
@@ -107,6 +108,9 @@ months. A prototype does not establish platform or permission parity.
 - [x] Honor restrictCommentEditing for moderation, HTML controls and
   history replay. Test own comments, live policy changes, read-only and
   assigned roles, and rollback on assignment revocation during insertion.
+- [x] Recheck assignment, question and deadline during votes and Planning
+  Poker writes. Test rollback after changes inside the transaction. Preserve
+  other boards' values when unlinking a shared field through REST.
 - [ ] Review remaining history paths including card fields, attachments
   and voting. Test permission changes during each operation. Compare
   custom roles, explicit list grants and comment reactions with Meteor.
@@ -118,12 +122,18 @@ months. A prototype does not establish platform or permission parity.
 - [x] Generate Card Fields and Settings from WeKan's portable catalog.
   Check both layouts, legacy aliases, pinned fields and drag settings with
   `python3 -I releases/gencardst.py --check` and `tests/cardcore.lpr`.
-- [ ] Compare stored Board and UI settings with Meteor, especially native
-  risk, forecast and workflow fields that have separate positions.
-- [ ] Compare the Import/Export, Date Time and Validation helpers against
-  WeKan fixtures before replacing native parsers with shared tables.
-- [ ] Map Compatibility API, Rules and Activity support to the matching
-  WeKan presets as native handlers become available.
+- [x] Compare stored Board and UI settings with Meteor. Check the 128 REST
+  settings and 104 layout and visibility cases with `python3 -IB tests/corecmp.py`.
+  Preserve legacy display positions and store only draggable field IDs.
+- [x] Compare the transfer date and input validation helpers against the
+  shared Core fixtures. Verify the 512 date preference combinations and
+  generate the date formats from WeKan.
+- [ ] Compare XML and HTML entity decoding, export preferences, timezone
+  limits and extra rule part limits before sharing the remaining parsers.
+- [x] Generate the Rules palette, Blockly fields and Activity groups from
+  WeKan. Compare notification grouping and unique rule action ordering.
+- [ ] Map Compatibility API handlers to WeKan's GitHub, Gitea, Jira and
+  Trello adapters. WeLite does not register these optional API routes.
 
 ## WeKan integration
 

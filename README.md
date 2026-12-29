@@ -27,14 +27,26 @@ executable on linked/CLI SQLite without source or asset directories. Disk builds
 also need the SQL files or explicit path overrides. See [embedded builds](docs/static.md#build)
 and [SQL bootstrap](docs/static.md#private-bootstrap-sql); cross-target acceptance remains in TODO.
 
-## Card settings
+## Shared WeKan Core
 
-The executable uses the checked-in Pascal tables. To refresh them, run
-`python3 -I releases/gencardst.py ../../..` with WeKan's development
-dependencies installed. The argument can also be the JSON file produced
-by `node releases/core/card-settings.cjs` in WeKan. Add `--check` to
-compare both includes without writing them. Compile `tests/cardcore.lpr`
-with `-Fusrc` and run it to check the native layout and aliases.
+WeLite builds from checked-in Pascal tables. To refresh them, install WeKan's
+development dependencies in the WeKan checkout and run these commands from
+WeLite. Replace `../../..` with the path to WeKan for a standalone checkout.
+
+```sh
+python3 -I releases/gencardst.py ../../..
+node releases/boardset.cjs ../../..
+python3 -I releases/genprefs.py ../../..
+python3 -IB tests/corecmp.py ../../..
+```
+
+Each generator accepts `--check` to report drift without rewriting files.
+The first also accepts the JSON output of WeKan's `releases/core/card-settings.cjs`.
+The last command checks all three generators, compiles the Pascal test programs
+with range and overflow checks and compares their output to WeKan's JavaScript.
+Set `FPC` and `NODE` to select the tools. The comparison covers stored card and
+minicard order, display positions, visibility, date preferences, transfer dates,
+input validation, rule presets, action IDs and notification groups.
 
 ## Run with standalone SQLite
 
