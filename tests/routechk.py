@@ -124,6 +124,26 @@ class RouteTests(unittest.TestCase):
         def body(name):
             return re.search(r'^(?:function|procedure) ' + name + r'\(.*?^end;', code, re.M | re.S)[0]
 
+        self.assertIn('CardChange(', body('ChecklistPermission'))
+        self.assertIn('ChecklistPermission(', body('RestChecklistPermission'))
+        for key, policy in policies.items():
+            if '/checklists' not in key:
+                continue
+            handler = body(policy['handler'])
+            self.assertIn('ApiAuth(', handler)
+            self.assertIn('RestChecklistPermission(', handler)
+            if key.startswith('GET '):
+                self.assertEqual(policy['operation'], 'readCard')
+                continue
+            self.assertEqual(policy['operation'], 'editCard')
+            self.assertIn('sourceListPermission', policy['checks'])
+            if key.startswith('DELETE '):
+                target = 'DeleteViewChecklistItem' if ':item' in key else 'DeleteChecklistWithHistory'
+                self.assertIn(target + '(', handler)
+                handler = body(target)
+                self.assertIn('ChecklistPermission(', handler)
+            self.assertIn("BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+", handler)
+
         edit = policies['PUT /api/boards/:boardId/lists/:listId/cards/:cardId']
         self.assertEqual(edit['operation'], 'editCard')
         update = body(edit['handler'])

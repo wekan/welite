@@ -25744,8 +25744,24 @@ begin
   RecordChecklistCompletionEdit(T.Db,UserId,BoardId,CardId,ItemId,WasFinished,not WasFinished);
 end;
 
+// Pin the card to its current list and any existing checklist to its card.
+// Use the predicate after BEGIN IMMEDIATE, before activity or history writes.
+function ChecklistPermission(Db:TWLDb;const Actor,BoardId,CardId,ChecklistId:string;
+  out Permission:string):Boolean;
+var Rows:TWLRows;
+begin
+  Permission:='0';
+  Rows:=Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+
+    ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
+  if Length(Rows)<>1 then Exit(False);
+  Result:=CardChange(Db,Actor,BoardId,Rows[0][0],CardId,wlsec.EditCard,False,Permission);
+  if Result and (ChecklistId<>'') then
+    Permission:=Permission+' AND EXISTS(SELECT 1 FROM checklists WHERE id='+QuotedStr(ChecklistId)+
+      ' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+'))';
+end;
+
 function DeleteChecklistWithHistory(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string;RecordActivity:Boolean):Integer;
-var Predicate, SnapshotQuery, Activity: string; Rows: TWLRows; Snapshot: TJSONObject;
+var Permission:string; Predicate, SnapshotQuery, Activity: string; Rows: TWLRows; Snapshot: TJSONObject;
 begin
   Predicate:='id='+QuotedStr(ChecklistId)+' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
   SnapshotQuery:='SELECT json_object(''_id'',id,''cardId'',cardId,''boardId'','+QuotedStr(BoardId)+
@@ -25764,7 +25780,9 @@ begin
   if RecordActivity then
     Activity:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
       'entry.id='+QuotedStr(ChecklistId),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)');
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+SnapshotQuery+')='+QuotedStr(Rows[0][0])+
+  if not ChecklistPermission(T.Db,UserId,BoardId,CardId,ChecklistId,Permission) then
+  begin Error:='Checklist write forbidden';Exit(403);end;
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND ('+SnapshotQuery+')='+QuotedStr(Rows[0][0])+
     ' THEN 1 ELSE json(''Checklist changed'') END; '+Activity+
     'DELETE FROM checklists WHERE '+Predicate+
     '; SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM checklists WHERE '+Predicate+') THEN 1 ELSE json(''Checklist write failed'') END; COMMIT;') then
@@ -25789,7 +25807,7 @@ end;
 
 function DeleteViewChecklistItem(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId: string;
   out Error: string): Integer;
-var Scope, Guard: string;
+var Permission:string; Scope, Guard: string;
   Rows: TWLRows; Snapshot: TJSONObject;
 begin
   if (ChecklistId = '') or (ItemId = '') then begin Error := 'Item not found'; Exit(404); end;
@@ -25804,7 +25822,9 @@ begin
   if Length(Rows) <> 1 then begin Error := 'Item not found'; Exit(404); end;
   Guard := 'SELECT CASE WHEN EXISTS(SELECT 1 FROM checklist_items WHERE ' + Scope +
     ' AND modifiedAt IS ' + Rows[0][1] + ') THEN 1 ELSE json(''Checklist item changed'') END; ';
-  if not T.Db.Exec('BEGIN IMMEDIATE; ' + Guard +
+  if not ChecklistPermission(T.Db,UserId,BoardId,CardId,ChecklistId,Permission) then
+  begin Error:='Checklist write forbidden';Exit(403);end;
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Checklist permission changed'') END; ' + Guard +
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removedChecklistItem','checklist_items',
       'entry.id='+QuotedStr(ItemId)+' AND entry.checklistId='+QuotedStr(ChecklistId),
       'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+
@@ -27213,16 +27233,30 @@ begin
   end;
 end;
 
+function RestChecklistPermission(Db:TWLDb;Request:TRequest;Response:TResponse;
+  const Actor,Source:string;out Permission:string):Boolean;
+var BoardId,CardId:string;
+begin
+  Permission:='0';
+  if Request.Method='GET' then Exit(True);
+  BoardId:=Request.RouteParams['boardId'];
+  CardId:=Request.RouteParams['cardId'];
+  if not ChecklistListAllowsWrite(Db,Response,Actor,BoardId,CardId,Source) then Exit(False);
+  // Deletion shares its transaction and guard with the HTML handlers.
+  if Request.Method='DELETE' then Exit(True);
+  Result:=ChecklistPermission(Db,Actor,BoardId,CardId,Request.RouteParams['checklistId'],Permission);
+  if not Result then SendError(Response,403,'Checklist write forbidden');
+end;
+
 // GET checklists of a card / POST create a checklist
 procedure ApiCardChecklists(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, CardId, Title, Id, Due, Sql, Stamp, ItemTitle, ItemId: string;
+var Permission:string; T: TWLTenant; UserId, BoardId, CardId, Title, Id, Due, Sql, Stamp, ItemTitle, ItemId: string;
   Body:TJSONObject;Value,Items,Item:TJSONData;i,Count:Integer;Rows:TWLRows;AddedItems:TStringArray;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  if (aRequest.Method<>'GET') and not ChecklistListAllowsWrite(T.Db,aResponse,UserId,
-    aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],'rest:checklist') then Exit;
+  if not RestChecklistPermission(T.Db,aRequest,aResponse,UserId,'rest:checklist',Permission) then Exit;
   BoardId := aRequest.RouteParams['boardId'];
   CardId  := aRequest.RouteParams['cardId'];
   if aRequest.Method = 'POST' then
@@ -27254,7 +27288,7 @@ begin
             else raise Exception.Create('Invalid checklist items');
           end;
         Id:=NewId;Stamp:=QuotedStr(NowIso);
-        Sql:='BEGIN IMMEDIATE; INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) VALUES('+
+        Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Checklist permission changed'') END; INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) VALUES('+
           QuotedStr(Id)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+',0,'+Stamp+','+Stamp+','+Due+'); ';
         Sql:=Sql+CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists',
           'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)');
@@ -27330,7 +27364,7 @@ end;
 procedure ApiChecklist(aRequest: TRequest; aResponse: TResponse);
 const CardScopeError = '{"error":"Card not found or does not belong to the specified board"}';
   NotFound = '{"error":"Checklist not found or does not belong to the specified card"}';
-var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Completion, NewTitle, OldTitle, UpdateScope, Statement, FinalCheck, DeadlineLiteral, OldDate, Error: string; Code: Integer; R: TWLRows; O: TJSONObject;
+var Permission:string; T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Completion, NewTitle, OldTitle, UpdateScope, Statement, FinalCheck, DeadlineLiteral, OldDate, Error: string; Code: Integer; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -27342,8 +27376,7 @@ begin
     begin SendJson(aResponse,CardScopeError,404);Exit;end;
   end
   else if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound) then Exit;
-  if (aRequest.Method<>'GET') and not ChecklistListAllowsWrite(T.Db,aResponse,UserId,
-    aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],'rest:checklist') then Exit;
+  if not RestChecklistPermission(T.Db,aRequest,aResponse,UserId,'rest:checklist',Permission) then Exit;
   ChecklistId := aRequest.RouteParams['checklistId'];
   if aRequest.Method <> 'GET' then
   begin
@@ -27376,7 +27409,7 @@ begin
       FinalCheck:='(SELECT count(*) FROM checklists WHERE '+Predicate+')=1';
       Predicate:=UpdateScope;
     end;
-    if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklists WHERE '+
+    if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM checklists WHERE '+
       Predicate+')=1 THEN 1 ELSE json(''Checklist scope changed'') END; '+Statement+
       '; SELECT CASE WHEN '+FinalCheck+' THEN 1 ELSE json(''Checklist write failed'') END; COMMIT;') then
     begin T.Db.Exec('ROLLBACK;'); SendError(aResponse,500,'Could not change checklist');Exit;end;
@@ -27396,14 +27429,13 @@ end;
 
 // POST add an item to a checklist
 procedure ApiChecklistItems(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Title, Id, Due, Stamp: string;
+var Permission:string; T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Title, Id, Due, Stamp: string;
   Body:TJSONObject;Value:TJSONData;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  if (aRequest.Method<>'GET') and not ChecklistListAllowsWrite(T.Db,aResponse,UserId,
-    aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],'rest:checklist-item') then Exit;
+  if not RestChecklistPermission(T.Db,aRequest,aResponse,UserId,'rest:checklist-item',Permission) then Exit;
   BoardId     := aRequest.RouteParams['boardId'];
   CardId      := aRequest.RouteParams['cardId'];
   ChecklistId := aRequest.RouteParams['checklistId'];
@@ -27429,8 +27461,8 @@ begin
     except SendJson(aResponse,'{"error":"Invalid item title or dueAt"}',400);Exit;end;
   finally Body.Free;end;
   Id := NewId;Stamp:=QuotedStr(NowIso);
-  if not T.Db.Exec(Format(
-    'BEGIN IMMEDIATE; INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) ' +
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Checklist permission changed'') END; '+Format(
+    'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) ' +
     'VALUES(%s,%s,%s,%s,%s,0,%s,%s,%s); ',
     [QuotedStr(Id), QuotedStr(ChecklistId), QuotedStr(CardId), QuotedStr(BoardId),
      QuotedStr(Title), Stamp, Stamp,Due])+
@@ -27443,13 +27475,12 @@ end;
 
 // GET item / PUT toggle-or-edit (isFinished/title) / DELETE a checklist item
 procedure ApiChecklistItem(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion, NewTitle, OldTitle, Error, Stamp, BeforeChange, AfterChange, DeadlineLiteral, OldDate: string; Code: Integer; R: TWLRows; O: TJSONObject;
+var Permission:string; T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion, NewTitle, OldTitle, Error, Stamp, BeforeChange, AfterChange, DeadlineLiteral, OldDate: string; Code: Integer; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  if (aRequest.Method<>'GET') and not ChecklistListAllowsWrite(T.Db,aResponse,UserId,
-    aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],'rest:checklist-item') then Exit;
+  if not RestChecklistPermission(T.Db,aRequest,aResponse,UserId,'rest:checklist-item',Permission) then Exit;
   ItemId := aRequest.RouteParams['item'];
   if aRequest.Method = 'DELETE' then
   begin
@@ -27486,7 +27517,7 @@ begin
       if (Completion<>'') and (Completion<>OldCompletion) then
         ChecklistCompletionActivities(T,UserId,aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],
           aRequest.RouteParams['checklistId'],ItemId,Stamp,Completion='1',BeforeChange,AfterChange);
-      if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklist_items WHERE '+
+      if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM checklist_items WHERE '+
         Predicate+')=1 THEN 1 ELSE json(''Checklist item scope changed'') END; '+BeforeChange+'UPDATE checklist_items SET '+
         Changes+',modifiedAt='+Stamp+' WHERE '+Predicate+'; '+AfterChange+'COMMIT;') then
       begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not update checklist item');Exit;end;

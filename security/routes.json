@@ -53,5 +53,50 @@
     "handler": "ApiRemoveBoardMember",
     "operation": "manageMembers",
     "checks": ["boardAdministration", "memberIdentity", "lastAdministrator"]
+  },
+  "DELETE /api/boards/:boardId/cards/:cardId/checklists/:checklistId": {
+    "handler": "ApiChecklist",
+    "operation": "editCard",
+    "checks": ["apiAuth", "boardAccess", "cardPermission", "checklistParent", "sourceListPermission", "transactionScope"]
+  },
+  "DELETE /api/boards/:boardId/cards/:cardId/checklists/:checklistId/items/:item": {
+    "handler": "ApiChecklistItem",
+    "operation": "editCard",
+    "checks": ["apiAuth", "boardAccess", "cardPermission", "checklistParent", "itemParent", "sourceListPermission", "transactionScope"]
+  },
+  "GET /api/boards/:boardId/cards/:cardId/checklists": {
+    "handler": "ApiCardChecklists",
+    "operation": "readCard",
+    "checks": ["apiAuth", "boardAccess", "cardPermission"]
+  },
+  "GET /api/boards/:boardId/cards/:cardId/checklists/:checklistId": {
+    "handler": "ApiChecklist",
+    "operation": "readCard",
+    "checks": ["apiAuth", "boardAccess", "cardPermission", "checklistParent"]
+  },
+  "GET /api/boards/:boardId/cards/:cardId/checklists/:checklistId/items/:item": {
+    "handler": "ApiChecklistItem",
+    "operation": "readCard",
+    "checks": ["apiAuth", "boardAccess", "cardPermission", "checklistParent", "itemParent"]
+  },
+  "POST /api/boards/:boardId/cards/:cardId/checklists": {
+    "handler": "ApiCardChecklists",
+    "operation": "editCard",
+    "checks": ["apiAuth", "boardAccess", "cardPermission", "sourceListPermission", "transactionScope"]
+  },
+  "POST /api/boards/:boardId/cards/:cardId/checklists/:checklistId/items": {
+    "handler": "ApiChecklistItems",
+    "operation": "editCard",
+    "checks": ["apiAuth", "boardAccess", "cardPermission", "checklistParent", "sourceListPermission", "transactionScope"]
+  },
+  "PUT /api/boards/:boardId/cards/:cardId/checklists/:checklistId": {
+    "handler": "ApiChecklist",
+    "operation": "editCard",
+    "checks": ["apiAuth", "boardAccess", "cardPermission", "checklistParent", "sourceListPermission", "transactionScope"]
+  },
+  "PUT /api/boards/:boardId/cards/:cardId/checklists/:checklistId/items/:item": {
+    "handler": "ApiChecklistItem",
+    "operation": "editCard",
+    "checks": ["apiAuth", "boardAccess", "cardPermission", "checklistParent", "itemParent", "sourceListPermission", "transactionScope"]
   }
 }
