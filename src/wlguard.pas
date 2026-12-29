@@ -17,6 +17,8 @@ function CheckSelectedLists(Db:TWLDb;const Actor,BoardId,Selection:string;
 // Additional list restriction for operations with their own role checks.
 // This expression alone does not grant access.
 function ParentListCondition(Db:TWLDb;const UserId,BoardId,Source:string;ForComment:Boolean=False):string;
+function StoredCardPermission(Db:TWLDb;const UserId,BoardId,CardId:string;
+  AllowAssigned:Boolean;out Permission:string):Boolean;
 implementation
 uses wlcfpol;
 
@@ -182,4 +184,15 @@ begin
   if (CardId='') or not (Op in [EditCard,DeleteCard]) then Exit(False);
   Result:=ChangeGuard(Db,UserId,BoardId,Source,'',CardId,Op,AllowAssigned,Guard);
 end;
+function StoredCardPermission(Db:TWLDb;const UserId,BoardId,CardId:string;
+  AllowAssigned:Boolean;out Permission:string):Boolean;
+var Rows:TWLRows;
+begin
+  Permission:='0';
+  Rows:=Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+
+    ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
+  if Length(Rows)<>1 then Exit(False);
+  Result:=CardChange(Db,UserId,BoardId,Rows[0][0],CardId,wlsec.EditCard,AllowAssigned,Permission);
+end;
+
 end.

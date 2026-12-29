@@ -856,17 +856,6 @@ begin
 end;
 
 // Child records can still name an old list after the card moves.
-function StoredCardPermission(Db:TWLDb;const UserId,BoardId,CardId:string;
-  AllowAssigned:Boolean;out Permission:string):Boolean;
-var Rows:TWLRows;
-begin
-  Permission:='0';
-  Rows:=Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+
-    ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
-  if Length(Rows)<>1 then Exit(False);
-  Result:=CardChange(Db,UserId,BoardId,Rows[0][0],CardId,wlsec.EditCard,AllowAssigned,Permission);
-end;
-
 function AttachmentPermission(Db:TWLDb;const UserId,BoardId,CardId,ListId:string;
   out Permission:string):Boolean;
 var Policy:TFieldPolicy;

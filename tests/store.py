@@ -353,6 +353,24 @@ def run(request,db,session):
         con.execute("UPDATE _wl_change_history SET document=json_set(document,'$.createdAt',?) WHERE id=?",
                     (rows[0][2],rows[1][0]))
 
+    # A parent change after deletion must roll back both changes and
+    # leave the same history entry available for a retry.
+    with sqlite3.connect(db) as con:
+        previous_list, = con.execute('SELECT listId FROM cards WHERE id=?',(destination,)).fetchone()
+        con.execute("CREATE TRIGGER change_history_parent AFTER DELETE ON checklist_items "
+                    "WHEN OLD.cardId='history-copy-target' BEGIN UPDATE cards SET listId='moved-during-undo' "
+                    "WHERE id=OLD.cardId; END")
+    try:
+        reply=request('POST','/_methods/changeHistory.undoLast',json.dumps(['protected']).encode(),
+                      extra_headers=headers)
+        assert reply[0]==409 and b'history-conflict' in reply[2],reply
+        with sqlite3.connect(db) as con:
+            assert con.execute('SELECT listId FROM cards WHERE id=?',(destination,)).fetchone()==(previous_list,)
+            assert con.execute('SELECT id FROM checklist_items WHERE cardId=?',(destination,)).fetchall()==[(copied_item,)]
+    finally:
+        with sqlite3.connect(db) as con:con.execute('DROP TRIGGER change_history_parent')
+    print('PASS: checklist undo rolls back a concurrent parent change and keeps the item')
+
     for entity_type, identity in [('checklistItem',copied_item),('checklist',copied_checklist)]:
         result = replay('undoLast')
         assert result['undone'] and result['entityType'] == entity_type and result['entityId'] == identity, result

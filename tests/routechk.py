@@ -307,7 +307,10 @@ class RouteTests(unittest.TestCase):
         def body(name):
             return re.search(r'^(?:function|procedure) ' + name + r'\(.*?^end;', code, re.M | re.S)[0]
 
-        self.assertIn('CardChange(', body('StoredCardPermission'))
+        guard = (ROOT/'src/wlguard.pas').read_text().split('\nimplementation', 1)[1]
+        stored = guard.split('function StoredCardPermission(', 1)[1].split('\nend;', 1)[0]
+        self.assertIn('CardChange(', stored)
+        self.assertIn('SELECT listId FROM cards', stored)
         self.assertIn('StoredCardPermission(', body('ChecklistPermission'))
         self.assertIn('CardChange(', body('ChangeCardAssignment'))
         self.assertIn('StoredCardPermission(', body('ToggleViewCardMember'))
