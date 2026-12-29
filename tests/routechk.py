@@ -155,6 +155,17 @@ class RouteTests(unittest.TestCase):
             if 'boardRead' in policy['checks']:
                 self.assertIn('BoardCanRead(', handler)
 
+    def test_method_session_boundary(self):
+        import methodpol
+        catalog = methodpol.audit()
+        self.assertEqual(catalog['public'], ['getPasswordPolicy'])
+        html = (ROOT/'src/wlh5.pas').read_text()
+        rules = (ROOT/'src/wlrules.pas').read_text()
+        with self.assertRaises(ValueError):
+            methodpol.inventory(html.replace("Name = 'getPasswordPolicy'", "Name = 'other'"), rules)
+        with self.assertRaises(ValueError):
+            methodpol.inventory(html.replace("Copy(Name, 1, 6) = 'rules.'", "Copy(Name, 1, 6) = 'other.'"), rules)
+
     def test_import_guards(self):
         forms = (ROOT/'src/wlh5.pas').read_text().split('\nimplementation', 1)[1]
         form = forms.split('procedure Html5ExternalImport(', 1)[1].split('\nend;', 1)[0]

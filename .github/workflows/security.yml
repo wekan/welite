@@ -21,6 +21,7 @@ jobs:
       - name: Require a policy for every registered HTTP handler
         run: |
           python3 tests/routepol.py --strict
+          python3 tests/methodpol.py
           python3 tests/routechk.py
       - name: Compare all decisions and prove the SPARK contract
         run: |

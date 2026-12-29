@@ -3952,6 +3952,16 @@ def http_checks(server, tmp, backend):
         assert request('POST', '/b/%s/visibility' % board_id, {'visibility': 'private'}, cookie=owner)[0] == 303
         assert visibility() == 'private' and request('GET', route, cookie=outsider)[0] == 404
 
+        def check_method_sessions():
+            methods = json.loads((ROOT / 'security/methods.json').read_text())
+            for method_name in methods['session']:
+                endpoint = '/_methods/' + quote(method_name, safe='')
+                status, _, reply, _ = request('POST', endpoint, [], as_json=True)
+                assert status == 401 and json.loads(reply)['error'] == 401, (method_name, status)
+            assert request('POST', '/_methods/unknownFixture', [], cookie=owner, as_json=True)[0] == 404
+        check_method_sessions()
+        print(f'PASS: HTML5 method session requirements and unknown method refusal ({backend} SQLite)')
+
         # WeKan's password policy (passwordPolicy.js): getPasswordPolicy answers
         # signed out; an enforced minimum refuses a shorter password at sign-up.
         status, _, body, _ = request('POST', '/_methods/getPasswordPolicy', [], as_json=True)
