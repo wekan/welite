@@ -81,9 +81,11 @@ def main():
                        WELITE_PUBLIC=str(ROOT / 'public'), WELITE_I18N=str(ROOT / 'i18n'))
             app = subprocess.Popen([str(build / 'wlhttp')], env=env, cwd=tmp, stdout=app_log, stderr=app_log)
 
-            def request(method, path, data=None, cookie=None, token=None, as_json=False, agent='Mozilla/5.0 Chrome/120.0'):
+            def request(method, path, data=None, cookie=None, token=None, as_json=False, agent='Mozilla/5.0 Chrome/120.0', revision=None):
                 con = http.client.HTTPConnection('127.0.0.1', http_port, timeout=20)
                 h = {'Host': 'localhost', 'User-Agent': agent}
+                if revision:
+                    h['If-Match'] = revision
                 if cookie:
                     h['Cookie'] = cookie
                 if token:
@@ -184,8 +186,14 @@ def main():
                                 {'actionType': 'createCard', 'cardName': 'Review {card}', 'listName': 'Todo', 'swimlaneName': '*'})
             assert status == 200, made
             moved = find('cards', {'listId': lists['Todo'], 'title': 'apple'})[0]['_id']
-            status, _, body = request('PUT', '/api/boards/%s/lists/%s/cards/%s' % (home, lists['Todo'], moved),
-                                      {'listId': lists['Done']}, token=tokens['owner'], as_json=True)
+            def card_revision(path):
+                status, _, body = request('GET', path, token=tokens['owner'])
+                assert status == 200, body
+                return json.dumps(json.loads(body)['revision'])
+
+            move_path = '/api/boards/%s/lists/%s/cards/%s' % (home, lists['Todo'], moved)
+            status, _, body = request('PUT', move_path, {'listId': lists['Done']}, token=tokens['owner'],
+                                      as_json=True, revision=card_revision(move_path))
             assert status == 200, body
             assert len(find('cards', {'listId': lists['Todo'], 'title': 'Review apple'})) == 1
             call('owner', 'rules.deleteRule', made['result']['_id'])
@@ -203,9 +211,17 @@ def main():
                                 {'actionType': 'linkCard', 'boardId': away, 'listName': 'Inbox', 'swimlaneName': '*'})
             assert status == 200, made
             linked_rule = made['result']['_id']
+            original_rule = find('rules', {'_id': linked_rule})[0]
+            action_id = original_rule['actionId']
+            # A repeated reference must not run the action twice.
+            assert client.command({'update': 'rules', 'updates': [{'q': {'_id': linked_rule},
+                'u': {'$set': {'extraActionIds': [action_id, '', action_id]}}}]})['n'] == 1
             source = card('owner', home, lists['Done'], lane, 'Shared work')
             links = find('cards', {'boardId': away, 'linkedId': source})
             assert len(links) == 1 and links[0]['type'] == 'cardType-linkedCard' and links[0]['listId'] == away_lists['Inbox'], links
+            # Restore the original document for the history replay check below.
+            assert client.command({'update': 'rules', 'updates': [{'q': {'_id': linked_rule},
+                'u': original_rule}]})['n'] == 1
             print('PASS: linkCard links the card into a board its user may change')
 
             # Negative: the same action, stored as naming a board the user may
@@ -325,7 +341,7 @@ def main():
             note = card('owner', texts, texts_lists['Inbox'], texts_lane, 'Alpha Card')
             path = '/api/boards/%s/lists/%s/cards/%s' % (texts, texts_lists['Inbox'], note)
             def put(fields):
-                status, _, body = request('PUT', path, fields, token=tokens['owner'], as_json=True)
+                status, _, body = request('PUT', path, fields, token=tokens['owner'], as_json=True, revision=card_revision(path))
                 assert status == 200, (fields, status, body)
             def rows(field):
                 return [r for r in find('changeHistory', {'entityType': 'card', 'entityId': note})
@@ -352,7 +368,10 @@ def main():
             put({'title': 'Beta'})
             assert call('owner', 'changeHistory.undoLast', texts)[1]['result']['undone'] is True
             assert current('title') == 'Alpha Card'
-            request('PUT', path, {'title': 'Gamma'}, token=tokens['owner'], as_json=True)
+            previous = card_revision(path)
+            put({'title': 'Gamma'})
+            assert request('PUT', path, {'title': 'Stale'}, token=tokens['owner'], as_json=True, revision=previous)[0] == 412
+            assert current('title') == 'Gamma'
             client.command({'update': 'cards', 'updates': [{'q': {'_id': note}, 'u': {'$set': {'title': 'Changed elsewhere'}}}]})
             status, conflict = call('owner', 'changeHistory.undoLast', texts)
             assert status == 409 and conflict['error'] == 'history-conflict', conflict

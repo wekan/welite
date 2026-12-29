@@ -574,7 +574,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wltransf,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlpreset,wltransf,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -25054,20 +25054,7 @@ end;
 function ActivityNotificationsUnmutedSql(const ActivityType:string):string;
 var GroupName:string;
 begin
-  GroupName:='';
-  case ActivityType of
-    'addedLabel','removedLabel': GroupName:='labels';
-    'joinMember','unjoinMember','addBoardMember','removeBoardMember': GroupName:='members';
-    'joinAssignee','unjoinAssignee': GroupName:='assignees';
-    'addComment','editComment','deleteComment': GroupName:='comments';
-    'moveCard','moveCardToOtherBoard','moveCardBoard': GroupName:='moves';
-    'a-dueAt','a-endAt','a-startAt','a-receivedAt': GroupName:='dates';
-    'addChecklist','addChecklistItem','removeChecklist','removeChecklistItem','removedChecklistItem','checkedItem','uncheckedItem','completeChecklist','uncompleteChecklist': GroupName:='checklists';
-    'addAttachment','deleteAttachment': GroupName:='attachments';
-    'setCustomField': GroupName:='customFields';
-    'archivedCard','restoredCard','archivedList','archivedSwimlane','deleteCard','restoredList','restoredSwimlane': GroupName:='archive';
-    'createCard','createList','createSwimlane','addSubtask','importCard','importList': GroupName:='created';
-  end;
+  GroupName:=NotificationGroupOf(ActivityType);
   if GroupName='' then Exit('1');
   Result:='NOT EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(profile_json) THEN '+
     'CASE WHEN json_type(profile_json,''$.notifyMutedActivities'')=''array'' THEN json_extract(profile_json,''$.notifyMutedActivities'') ELSE ''[]'' END '+

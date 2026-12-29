@@ -122,7 +122,7 @@ const
 
 implementation
 
-uses URIParser, wlguard, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
+uses wlpreset, URIParser, wlguard, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
 
 threadvar
   ArmedRequest: TRequest;
@@ -295,58 +295,12 @@ begin
   for Key in ['_id', 'boardId', 'createdAt', 'modifiedAt', 'updatedAt'] do Result.Delete(Key);
 end;
 
-function RuleActionIds(Rule: TJSONObject): TStringArray;
-var V: TJSONData; i: Integer;
-begin
-  Result := nil;
-  if Str(Rule, 'actionId') <> '' then
-  begin
-    SetLength(Result, 1);
-    Result[0] := Str(Rule, 'actionId');
-  end;
-  V := Rule.Find('extraActionIds');
-  if V is TJSONArray then
-    for i := 0 to V.Count - 1 do
-      if V.Items[i].JSONType = jtString then
-      begin
-        SetLength(Result, Length(Result) + 1);
-        Result[High(Result)] := V.Items[i].AsString;
-      end;
-end;
-
 function Palette(Words: TWLTranslator; Triggers: Boolean): TJSONArray;
-const
-  TriggerKeys: array[0..12] of string = ('r-w-card-created', 'r-when-a-card-is-moved', 'r-w-card-archived',
-    'r-w-card-unarchived', 'r-w-label-added', 'r-w-label-removed', 'r-w-member-added', 'r-w-member-removed',
-    'r-w-assignee-added', 'r-w-assignee-removed', 'r-w-checklist-added', 'r-w-attachment-added', 'r-w-every-day-at');
-  TriggerDocs: array[0..12] of string = (
-    '{"activityType":"createCard","listName":"*","swimlaneName":"*","cardTitle":"*","userId":"*"}',
-    '{"activityType":"moveCard","listName":"*","oldListName":"*","swimlaneName":"*","cardTitle":"*","userId":"*"}',
-    '{"activityType":"archivedCard","userId":"*"}',
-    '{"activityType":"restoredCard","userId":"*"}',
-    '{"activityType":"addedLabel","labelId":"*","userId":"*"}',
-    '{"activityType":"removedLabel","labelId":"*","userId":"*"}',
-    '{"activityType":"joinMember","username":"*","userId":"*"}',
-    '{"activityType":"unjoinMember","username":"*","userId":"*"}',
-    '{"activityType":"joinAssignee","username":"*","userId":"*"}',
-    '{"activityType":"unjoinAssignee","username":"*","userId":"*"}',
-    '{"activityType":"addChecklist","checklistName":"*","userId":"*"}',
-    '{"activityType":"addAttachment","userId":"*"}',
-    '{"activityType":"scheduledTrigger","scheduleKind":"calendar","scheduleType":"daily","atTime":"09:00","listName":"*","swimlaneName":"*"}');
-  ActionKeys: array[0..8] of string = ('r-d-move-to-top-gen', 'r-d-move-to-bottom-gen', 'r-d-archive', 'r-d-unarchive',
-    'r-mark-complete', 'r-mark-incomplete', 'r-remove-all', 'r-remove-all-assignees', 'r-w-set-received-now');
-  ActionDocs: array[0..8] of string = (
-    '{"actionType":"moveCardToTop","listName":"*","swimlaneName":"*"}',
-    '{"actionType":"moveCardToBottom","listName":"*","swimlaneName":"*"}',
-    '{"actionType":"archive"}', '{"actionType":"unarchive"}',
-    '{"actionType":"markCardComplete"}', '{"actionType":"markCardIncomplete"}',
-    '{"actionType":"removeMember","username":"*"}', '{"actionType":"removeAssignee","username":"*"}',
-    '{"actionType":"setDate","dateField":"receivedAt"}');
 var i: Integer; Doc: TJSONObject; Lbl: string;
   procedure Add(const Key, Json: string);
   begin
-    Lbl := StringReplace(Words.Text(Key, Key), '__time__', '09:00', [rfReplaceAll]);
     Doc := TJSONObject(GetJSON(Json));
+    Lbl := StringReplace(Words.Text(Key, Key), '__time__', Doc.Get('atTime', ''), [rfReplaceAll]);
     Doc.Add('desc', Lbl);
     Result.Add(TJSONObject.Create(['Idx', Result.Count, 'Label', Lbl, 'Doc', Doc.AsJSON]));
     Doc.Free;
@@ -377,12 +331,6 @@ end;
 
 function BlocksPayload(Words: TWLTranslator; const Lang: string): TJSONObject;
 const
-  FieldNames: array[0..13] of string = ('listName', 'oldListName', 'swimlaneName', 'oldSwimlaneName',
-    'cardTitle', 'checklistName', 'itemName', 'username', 'atTime', 'text', 'comment',
-    'emailTo', 'emailSubject', 'emailMsg');
-  FieldKeys: array[0..13] of string = ('r-list-name', 'r-moved-from', 'r-swimlane-name', 'r-moved-from',
-    'title', 'r-checklist', 'r-item', 'username', 'time', 'text', 'comment',
-    'r-to', 'r-subject', 'r-d-send-email-message');
   WordKeys: array[0..10] of string = ('r-when', 'r-action', 'r-trigger', 'r-edit-rule-trigger-action',
     'r-blocks-discard', 'r-blocks-unavailable', 'r-blocks-invalid', 'r-blocks-conflict',
     'r-rule-title-required', 'r-blocks-saved', 'r-blocks-unsaved');

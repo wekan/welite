@@ -18,9 +18,7 @@ unit wldatef;
 
 interface
 
-const
-  DATE_FORMATS: array[0..5] of string = ('YYYY-MM-DD', 'DD-MM-YYYY', 'MM-DD-YYYY',
-    'YYYY-MM-DD-date-only', 'DD-MM-YYYY-date-only', 'MM-DD-YYYY-date-only');
+{$I tpl/datefmt.inc}
 
 function ValidDateFormat(const Format: string): Boolean;
 function ResolveDateFormat(const Member: string; MemberOverride: Boolean; const Board: string; BoardOverride: Boolean;
