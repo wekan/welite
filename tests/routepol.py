@@ -36,14 +36,15 @@ def unique(pairs):
 
 def requirements():
     policies = json.loads((ROOT/'security/routes.json').read_text(), object_pairs_hook=unique)
-    exports = json.loads((ROOT/'security/exports.json').read_text(), object_pairs_hook=unique)
-    for handler, group in exports.items():
-        if not group['routes']:
-            raise ValueError('Empty group ' + handler)
-        for key in group['routes']:
-            if key in policies:
-                raise ValueError('Duplicate route policy ' + key)
-            policies[key] = dict(handler=handler, operation=group['operation'], checks=group['checks'])
+    for filename in ('exports.json', 'attachments.json'):
+        groups = json.loads((ROOT/'security'/filename).read_text(), object_pairs_hook=unique)
+        for handler, group in groups.items():
+            if not group['routes']:
+                raise ValueError('Empty group ' + handler)
+            for key in group['routes']:
+                if key in policies:
+                    raise ValueError('Duplicate route policy ' + key)
+                policies[key] = dict(handler=handler, operation=group['operation'], checks=group['checks'])
     return policies
 
 

@@ -1547,6 +1547,22 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     listId='l',cardId=card['_id'],fileName='rollback.bin'))
                 file_store=data.parent/'attachme'
                 before_files=set(file_store.rglob('*.bin'))
+                saved_members=client.find('boards','b')[0]['members']
+                saved_list,=client.find('lists','l')
+                def attachment_rule(update):
+                    assert client.command({'update':'lists','updates':[dict(q={'_id':'l'},u=update)]})['n']==1
+                set_webhook_members([dict(m,isAdmin=False) if m['userId']=='u' else m for m in saved_members])
+                try:
+                    attachment_rule({'$set':{'roleExceptions':{'normal':{'write':False}}}})
+                    assert request('POST',upload_path,b'locked',token,content_type='application/octet-stream')[0]==403
+                    assert request('DELETE','/api/attachment/delete/'+attachment_id,token=token)[0]==403
+                    assert set(file_store.rglob('*.bin'))==before_files
+                    assert 'deletedAt' not in client.find('attachments',attachment_id)[0]
+                finally:
+                    attachment_rule({'$set':{'roleExceptions':saved_list['roleExceptions']}}
+                                    if 'roleExceptions' in saved_list else {'$unset':{'roleExceptions':''}})
+                    set_webhook_members(saved_members)
+                print('PASS: list write lock blocks card attachment upload and deletion')
                 with sqlite3.connect(database) as con:
                     con.execute("CREATE TRIGGER fail_attachment_insert INSTEAD OF INSERT ON attachments "
                                 "BEGIN SELECT RAISE(ABORT,'fixture metadata write'); END")

@@ -19,6 +19,51 @@ class RouteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             json.loads('{"a":1,"a":2}', object_pairs_hook=unique)
 
+    def test_attachment_guards(self):
+        def body(name):
+            unit = 'wlboard' if name.startswith(('Board', 'Rename')) else 'wlapi'
+            code = (ROOT/'src'/(unit + '.pas')).read_text().split('\nimplementation', 1)[1]
+            return re.search(r'^(?:function|procedure) ' + name + r'\(.*?^end;', code, re.M | re.S)[0]
+
+        policies = requirements()
+        groups = json.loads((ROOT/'security/attachments.json').read_text(), object_pairs_hook=unique)
+        for handler, group in groups.items():
+            code = body(handler)
+            for key in group['routes']:
+                self.assertEqual(policies[key]['handler'], handler)
+            if handler.startswith('Api'):
+                self.assertIn('ApiAuth(', code)
+            if 'actionToken' in group['checks']:
+                self.assertIn('VerifyActionToken(', code)
+                self.assertIn('BoardCanWrite(', code)
+            if 'session' in group['checks']:
+                self.assertIn('ValidateSession(', code)
+            if 'boardRead' in group['checks']:
+                self.assertIn('BoardCanRead(', code)
+            if 'boardGuard' in group['checks']:
+                self.assertIn('ApiBoardGuard(', code)
+            if handler in ('ApiAttachmentInfo', 'ApiAttachmentDownload'):
+                self.assertIn('AttachmentReadAllowed(', code)
+                self.assertIn('LoadAttachment(aResponse, T.Db, Id, R)', code)
+            if handler == 'ApiCardAttachmentsList':
+                self.assertIn('AssignedOnlyMember(', code)
+                self.assertIn('CardAssignedTo(', code)
+            if 'transactionScope' in group['checks']:
+                target = ('StoreAttachment' if 'Upload' in handler else
+                          'DeleteStoredAttachment' if 'Delete' in handler else 'RenameCardAttachment')
+                self.assertIn(target + '(', code)
+                write = body(target)
+                if target == 'RenameCardAttachment':
+                    self.assertIn('CardChange(', write)
+                else:
+                    self.assertIn('AttachmentPermission(', write)
+                self.assertIn('BEGIN IMMEDIATE', write)
+                self.assertIn('+Permission+', write if target == 'StoreAttachment' else write.split('BEGIN IMMEDIATE')[1])
+        for name in ('ApiBoardAttachments', 'ApiCardAttachmentsList', 'BoardAttachmentsEndpoint'):
+            self.assertIn('LiveAttachmentSQL(', body(name))
+        self.assertIn('CardChange(', body('AttachmentPermission'))
+        self.assertIn('ListChange(', body('AttachmentPermission'))
+
     def test_export_guards(self):
         code = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
         selection = (ROOT/'src/wlselect.pas').read_text()

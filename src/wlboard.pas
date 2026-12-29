@@ -20,7 +20,7 @@ procedure BoardAttachmentRenameEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardAttachmentDeleteEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardDropdownEndpoint(aRequest:TRequest;aResponse:TResponse);
 implementation
-uses DateUtils,Math,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes,wlchhist,wlmd,wlshared;
+uses DateUtils,Math,wlguard,wlsec,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes,wlchhist,wlmd,wlshared;
 // WeKan's card route /b/:boardId/:slug/:cardId (wlroutes), with the board's own slug.
 function CardUrl(Db:TWLDb;const BoardId,CardId:string;const S:TWLSession):string;
 begin
@@ -1041,28 +1041,28 @@ begin
 end;
 
 function RenameCardAttachment(Db:TWLDb; const UserId,Board,Card,Id,NewStem:string):Integer;
-var Name,Scope,CardScope,Guard,Sql:string; Before,After:TJSONObject; Rows:TWLRows; Selector:TSelectionScope; Policy:TFieldPolicy; I:Integer;
+var Name,Scope,CardScope,Guard,Sql,Permission:string; Before,After:TJSONObject; Rows:TWLRows; Selector:TSelectionScope; I:Integer;
 begin
   Name:=Trim(NewStem);
   if (Board='') or (Card='') or (Id='') or (Pos(#0,Board+Card+Id)>0) or not ValidAttachmentStem(Name) then Exit(400);
   if not BoardCanWrite(Db,UserId,Board) then Exit(403);
   Selector:=TSelectionScope.Create(Db);
-  Policy:=nil;
   try
-    Policy:=TFieldPolicy.Create(Db,UserId,Board,'');
     CardScope:='id='+QuotedStr(Card)+' AND boardId='+QuotedStr(Board)+
       ' AND archived=0 AND deletedAt IS NULL AND '+Selector.StringField('cards','id')+
       ' AND '+Selector.StringField('cards','boardId');
     Scope:='id='+QuotedStr(Id)+' AND '+ActiveCardAttachments(Db,Selector,Board,Card)+
       ' AND (SELECT count(*) FROM cards WHERE '+CardScope+')=1';
-    Rows:=Db.Query('SELECT name FROM attachments WHERE '+Scope+';');
+    Rows:=Db.Query('SELECT name,(SELECT listId FROM cards WHERE '+CardScope+') FROM attachments WHERE '+Scope+';');
     if Length(Rows)<>1 then Exit(404);
+    if not CardChange(Db,UserId,Board,Rows[0][1],
+      Card,wlsec.EditCard,False,Permission) then Exit(403);
     Name:=Name+ExtractFileExt(Rows[0][0]);
     if Name=Rows[0][0] then Exit(200);
     Scope:=Scope+' AND name='+QuotedStr(Rows[0][0]);
     Guard:='';
     for I:=0 to Selector.Bindings.Count-1 do Guard:=Guard+Selector.Bindings[I];
-    Sql:='BEGIN IMMEDIATE;'+LineEnding+Guard+LineEnding+'SELECT CASE WHEN '+Policy.ScopeBoardExpression(True)+
+    Sql:='BEGIN IMMEDIATE;'+LineEnding+Guard+LineEnding+'SELECT CASE WHEN '+Permission+
       ' AND (SELECT count(*) FROM attachments WHERE '+Scope+')=1 THEN 1 '+
       'ELSE json(''Attachment scope changed'') END;'+LineEnding+'UPDATE attachments SET name='+QuotedStr(Name)+
       ' WHERE '+Scope+';'+LineEnding+'COMMIT;';
@@ -1076,7 +1076,7 @@ begin
       After.Free;
       Before.Free;
     end;
-  finally Policy.Free;Selector.Free;end;
+  finally Selector.Free;end;
   Result:=200;
 end;
 

@@ -21410,7 +21410,7 @@ begin
     if Length(R) <> 1 then begin SendJsonAnswer(Response, 404, '{"error":"attachment-not-found","reason":"Attachment not found"}'); Exit; end;
     if AttachmentWriteAllowed(T.Db, S.UserId, R[0][0], R[0][1], 'attachment-method:delete') <> 200 then
     begin SendJsonAnswer(Response, 403, '{"error":"not-authorized","reason":"You do not have permission to delete this attachment"}'); Exit; end;
-    if not DeleteStoredAttachment(T, S.UserId, R[0][0], Id, IfThen(AssignedOnlyMember(T.Db, S.UserId, R[0][0]), R[0][1], '')) then
+    if not DeleteStoredAttachment(T, S.UserId, R[0][0], Id, R[0][1]) then
     begin SendJsonAnswer(Response, 500, '{"error":500,"reason":"Could not delete attachment"}'); Exit; end;
     AnnounceToAll;
     SendJsonAnswer(Response, 200, '{"result":{"success":true,"attachmentId":"' + StringToJSONString(Id) + '","fileName":"' +

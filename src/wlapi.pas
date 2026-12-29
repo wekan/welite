@@ -580,7 +580,7 @@ procedure ApiAttachmentUpload(aRequest: TRequest; aResponse: TResponse);   // PO
 procedure ApiAttachmentDownload(aRequest: TRequest; aResponse: TResponse); // GET  /api/attachment/download/:id
 procedure ApiAttachmentInfo(aRequest: TRequest; aResponse: TResponse);     // GET  /api/attachment/info/:id
 function DeleteStoredAttachment(const T:TWLTenant;const Actor,BoardId,AttachmentId:string;
-  const CardId:string=''):Boolean;
+  const CardId:string):Boolean;
 procedure ApiAttachmentDelete(aRequest: TRequest; aResponse: TResponse);   // DELETE /api/attachment/delete/:id
 // May UserId change the attachments of CardId on BoardId (WeKan's
 // userHasBoardWriteAccess, then mayWriteCardAttachment): a board writer, or an
@@ -855,7 +855,28 @@ begin
     ' AND userId='+QuotedStr(UserId)+' AND isActive=1 AND COALESCE(isNormalAssignedOnly,0)=1;'))=1);
 end;
 
+// Resolve the current parent from the card. Attachment metadata can still
+// name an old list after the card moves. CardChange pins the resolved list.
+function AttachmentPermission(Db:TWLDb;const UserId,BoardId,CardId,ListId:string;
+  out Permission:string):Boolean;
+var Rows:TWLRows;Policy:TFieldPolicy;
+begin
+  Permission:='0';
+  if CardId<>'' then
+  begin
+    Rows:=Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+
+      ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
+    if Length(Rows)<>1 then Exit(False);
+    Exit(CardChange(Db,UserId,BoardId,Rows[0][0],CardId,wlsec.EditCard,True,Permission));
+  end;
+  if ListId<>'' then Exit(ListChange(Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,Permission));
+  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+  try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
+  Result:=True;
+end;
+
 function AttachmentWriteAllowed(Db:TWLDb;const UserId,BoardId,CardId,Source:string):Integer;
+var Permission:string;
 begin
   if not AssignedWriterOn(Db,UserId,BoardId) then Exit(403);
   if AssignedOnlyMember(Db,UserId,BoardId) and not CardAssignedTo(Db,UserId,BoardId,CardId) then
@@ -868,6 +889,7 @@ begin
     end;
     Exit(403);
   end;
+  if (CardId<>'') and not AttachmentPermission(Db,UserId,BoardId,CardId,'',Permission) then Exit(403);
   Result:=200;
 end;
 
@@ -29870,7 +29892,7 @@ end;
 
 function StoreAttachment(const T:TWLTenant;const UserId,BoardId,Sw,Lst,Crd,FileName,FileType:string; Content:TStream;
   out Id:string;RequireLiveCard:Boolean;const SyncUrl:string):Boolean;
-var Physical,TableName,Patch,Path,Sql,Guard,SearchText,MediaType:string;Policy:TFieldPolicy;OwnsPath:Boolean;FileSize,OriginalPosition:Int64;Destination:TFileStream;
+var Physical,TableName,Patch,Path,Sql,Guard,SearchText,MediaType,Permission:string;OwnsPath:Boolean;FileSize,OriginalPosition:Int64;Destination:TFileStream;
   Preview,Snapshot:TJSONObject;Stamp:TDateTime;
 begin
   Id:=NewId;
@@ -29887,8 +29909,8 @@ begin
       ') AND ('+QuotedStr(Sw)+'='''' OR swimlaneId='+QuotedStr(Sw)+'))';
   if RequireLiveCard then Guard:=Guard+' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(Crd)+
     ' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL)';
-  Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
-  try Guard:=Guard+' AND ('+Policy.ScopeBoardExpression(True)+' OR '+AssignedWriterSql(UserId,BoardId,Crd)+')';finally Policy.Free;end;
+  if not AttachmentPermission(T.Db,UserId,BoardId,Crd,Lst,Permission) then Exit(False);
+  Guard:=Guard+' AND ('+Permission+')';
   FileSize:=Content.Size;
   OwnsPath:=False;
   try
@@ -30070,23 +30092,31 @@ end;
 
 function DeleteStoredAttachment(const T:TWLTenant;const Actor,BoardId,AttachmentId:string;
   const CardId:string):Boolean;
-var Db:TWLDb;Scope,Permission,Bindings,Sql,BatchId,Notification:string; Rows:TWLRows;Policy:TFieldPolicy;Selector:TSelectionScope;I:Integer;
+var Db:TWLDb;Scope,Permission,Bindings,Sql,BatchId,Notification,ParentList:string; Rows:TWLRows;Selector:TSelectionScope;I:Integer;
 begin
   Db:=T.Db;
   Selector:=TSelectionScope.Create(Db);
   try
     Scope:='id='+QuotedStr(AttachmentId)+' AND boardId='+QuotedStr(BoardId)+
       ' AND '+Selector.StringField('attachments','id')+' AND '+Selector.StringField('attachments','boardId');
-    if CardId<>'' then
+    if CardId='' then
+      Scope:=Scope+' AND COALESCE(cardId,'''')='''''
+    else
       Scope:=Scope+' AND cardId='+QuotedStr(CardId)+' AND '+Selector.StringField('attachments','cardId')+
         ' AND (SELECT count(*) FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
         ' AND archived=0 AND deletedAt IS NULL AND '+Selector.StringField('cards','id')+
         ' AND '+Selector.StringField('cards','boardId')+')=1';
     Bindings:='';for I:=0 to Selector.Bindings.Count-1 do Bindings:=Bindings+Selector.Bindings[I];
   finally Selector.Free;end;
-  Policy:=TFieldPolicy.Create(Db,Actor,BoardId,'');
-  try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
-  if CardId<>'' then Permission:='('+Permission+' OR '+AssignedWriterSql(Actor,BoardId,CardId)+')';
+  ParentList:='';
+  if CardId='' then
+  begin
+    Rows:=Db.Query('SELECT COALESCE(listId,'''') FROM attachments WHERE '+Scope+';');
+    if Length(Rows)<>1 then Exit(False);
+    ParentList:=Rows[0][0];
+    Scope:=Scope+' AND COALESCE(listId,'''')='+QuotedStr(ParentList);
+  end;
+  if not AttachmentPermission(Db,Actor,BoardId,CardId,ParentList,Permission) then Exit(False);
   BatchId:=NewId;
   if not SharedStore(Db) then
   begin
@@ -30130,10 +30160,7 @@ begin
   if not LoadAttachment(aResponse,T.Db,Id,Rows) then Exit;
   if AttachmentWriteAllowed(T.Db,UserId,Rows[0][0],Rows[0][3],'attachment-api:delete')<>200 then
   begin SendError(aResponse,403,'You do not have permission to delete this attachment');Exit;end;
-  // The card in the delete's own guard only for an assigned-only writer,
-  // whose write is that card's; a board writer deletes as before.
-  if AssignedOnlyMember(T.Db,UserId,Rows[0][0]) then Ok:=DeleteStoredAttachment(T,UserId,Rows[0][0],Id,Rows[0][3])
-  else Ok:=DeleteStoredAttachment(T,UserId,Rows[0][0],Id);
+  Ok:=DeleteStoredAttachment(T,UserId,Rows[0][0],Id,Rows[0][3]);
   if not Ok then
   begin SendError(aResponse,500,'Could not delete attachment');Exit;end;
   Reply:=TJSONObject.Create(['success',True,'attachmentId',Id,'fileName',Rows[0][4]]);

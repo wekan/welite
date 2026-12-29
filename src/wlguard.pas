@@ -10,7 +10,6 @@ function ListChange(Db:TWLDb; const UserId,BoardId,Source,Destination:string;
   Op:TAction; out Guard:string):Boolean;
 function CardChange(Db:TWLDb; const UserId,BoardId,Source,CardId:string;
   Op:TAction; AllowAssigned:Boolean; out Guard:string):Boolean;
-function AssignedWriterSql(const UserId,BoardId,CardId:string):string;
 implementation
 uses wlcfpol;
 

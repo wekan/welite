@@ -1,0 +1,145 @@
+{
+  "ApiAttachmentDownload": {
+    "operation": "readAttachment",
+    "checks": [
+      "apiAuth",
+      "attachmentIdentity",
+      "boardReadOrMembership",
+      "assignedCardScope"
+    ],
+    "routes": [
+      "GET /api/attachment/download/:attachmentId"
+    ]
+  },
+  "ApiAttachmentInfo": {
+    "operation": "readAttachment",
+    "checks": [
+      "apiAuth",
+      "attachmentIdentity",
+      "boardReadOrMembership",
+      "assignedCardScope"
+    ],
+    "routes": [
+      "GET /api/attachment/info/:attachmentId"
+    ]
+  },
+  "ApiBoardAttachments": {
+    "operation": "readBoard",
+    "checks": [
+      "apiAuth",
+      "boardGuard",
+      "liveAttachment"
+    ],
+    "routes": [
+      "GET /api/boards/:boardId/attachments"
+    ]
+  },
+  "ApiCardAttachmentsList": {
+    "operation": "readAttachment",
+    "checks": [
+      "apiAuth",
+      "boardReadOrMembership",
+      "assignedCardScope",
+      "liveAttachment",
+      "requestedParents"
+    ],
+    "routes": [
+      "GET /api/attachment/list/:boardId",
+      "GET /api/attachment/list/:boardId/:swimlaneId",
+      "GET /api/attachment/list/:boardId/:swimlaneId/:listId",
+      "GET /api/attachment/list/:boardId/:swimlaneId/:listId/:cardId"
+    ]
+  },
+  "ApiAttachmentUpload": {
+    "operation": "writeAttachment",
+    "checks": [
+      "apiAuth",
+      "boardWriteOrAssignedCard",
+      "sourceListPermissionIfPresent",
+      "cardPermissionIfPresent",
+      "transactionScope"
+    ],
+    "routes": [
+      "POST /api/attachment/upload"
+    ]
+  },
+  "ApiAttachmentDelete": {
+    "operation": "writeAttachment",
+    "checks": [
+      "apiAuth",
+      "boardWriteOrAssignedCard",
+      "sourceListPermissionIfPresent",
+      "cardPermissionIfPresent",
+      "transactionScope"
+    ],
+    "routes": [
+      "DELETE /api/attachment/delete/:attachmentId"
+    ]
+  },
+  "BoardAttachmentUploadEndpoint": {
+    "operation": "editCard",
+    "checks": [
+      "session",
+      "actionToken",
+      "boardWrite",
+      "sourceListPermission",
+      "cardPermission",
+      "transactionScope"
+    ],
+    "routes": [
+      "POST /board/attachment/upload"
+    ]
+  },
+  "BoardAttachmentDeleteEndpoint": {
+    "operation": "editCard",
+    "checks": [
+      "session",
+      "actionToken",
+      "boardWrite",
+      "sourceListPermission",
+      "cardPermission",
+      "transactionScope"
+    ],
+    "routes": [
+      "POST /board/attachment/delete"
+    ]
+  },
+  "BoardAttachmentRenameEndpoint": {
+    "operation": "editCard",
+    "checks": [
+      "session",
+      "actionToken",
+      "boardWrite",
+      "sourceListPermission",
+      "cardPermission",
+      "transactionScope"
+    ],
+    "routes": [
+      "POST /board/attachment/rename"
+    ]
+  },
+  "BoardAttachmentEndpoint": {
+    "operation": "readCard",
+    "checks": [
+      "boardRead",
+      "liveCard",
+      "activeCardAttachment"
+    ],
+    "routes": [
+      "GET /board/attachment"
+    ]
+  },
+  "BoardAttachmentsEndpoint": {
+    "operation": "readBoard",
+    "checks": [
+      "session",
+      "boardRead",
+      "liveAttachment",
+      "boardCardJoin"
+    ],
+    "routes": [
+      "GET /board/attachments",
+      "POST /board/attachments"
+    ]
+  }
+}
