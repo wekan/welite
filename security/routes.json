@@ -1,0 +1,22 @@
+{
+  "PUT /api/boards/:boardId/lists/:listId": {
+    "handler": "ApiListEdit",
+    "operation": "writeBoard",
+    "checks": ["sourceListPermission", "adminForWip", "revision", "placement"]
+  },
+  "POST /api/boards/:boardId/lists/:listId/archive": {
+    "handler": "ApiListArchive",
+    "operation": "writeBoard",
+    "checks": ["sourceListPermission", "archiveState", "templateCardSet"]
+  },
+  "POST /api/boards/:boardId/lists/:listId/unarchive": {
+    "handler": "ApiListArchive",
+    "operation": "writeBoard",
+    "checks": ["sourceListPermission", "archiveState", "templateCardSet"]
+  },
+  "DELETE /api/boards/:boardId/lists/:listId": {
+    "handler": "ApiListDelete",
+    "operation": "deleteList",
+    "checks": ["sourceListPermission", "allCardsAllowed"]
+  }
+}

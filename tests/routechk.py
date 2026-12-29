@@ -1,0 +1,51 @@
+"""Check inventory failures and the list policy adapters in the server."""
+import json
+import re
+import unittest
+from routepol import ROOT, registrations, audit, unique
+
+
+class RouteTests(unittest.TestCase):
+    def test_inventory(self):
+        line = "HTTPRouter.RegisterRoute('/a', rmPost, @Update);"
+        routes = registrations(line)
+        self.assertEqual(audit(routes, {}), ['POST /a'])
+        with self.assertRaises(ValueError):
+            registrations(line + '\n' + line)
+        with self.assertRaises(ValueError):
+            registrations(line.replace("'/a'", 'path'))
+        with self.assertRaises(ValueError):
+            audit(routes, {'POST /a': {'handler': 'Read'}})
+        with self.assertRaises(ValueError):
+            json.loads('{"a":1,"a":2}', object_pairs_hook=unique)
+
+    def test_list_guards(self):
+        policies = json.loads((ROOT/'security/routes.json').read_text(), object_pairs_hook=unique)
+        code = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
+
+        def body(name):
+            return re.search(r'^(?:function|procedure) ' + name + r'\(.*?^end;', code, re.M | re.S)[0]
+
+        base = '/api/boards/:boardId/lists/:listId'
+        for method, suffix, target, action in [
+            ('PUT', '', 'ApiListEdit', 'WriteBoard'),
+            ('POST', '/archive', 'ListArchive', 'WriteBoard'),
+            ('POST', '/unarchive', 'ListArchive', 'WriteBoard'),
+            ('DELETE', '', 'SoftRemoveViewList', 'DeleteList'),
+        ]:
+            policy = policies[method + ' ' + base + suffix]
+            self.assertEqual(policy['operation'], action[0].lower() + action[1:])
+            self.assertIn('sourceListPermission', policy['checks'])
+            handler = body(policy['handler'])
+            self.assertIn('if not ApiBoardGuard(', handler)
+            if policy['handler'] != target:
+                self.assertIn(target + '(T,UserId,', handler)
+            write = body(target)
+            guard = re.search(r'if not ListChange\(.*?wlsec\.' + action + r',(\w+)\)', write)
+            self.assertIsNotNone(guard)
+            self.assertLess(guard.start(), write.index('BEGIN IMMEDIATE'))
+            self.assertIn('+' + guard[1] + '+', write.split('BEGIN IMMEDIATE', 1)[1].split(' THEN 1', 1)[0])
+
+
+if __name__ == '__main__':
+    unittest.main()

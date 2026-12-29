@@ -65,7 +65,13 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Review each proposed mapping, split reports covering several findings,
   and add a regression for every advisory. Track the remaining work with
   `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [ ] Map every server route to an explicit requirement. Check equivalent
+- [x] Inventory explicit HTTP registrations and link list PUT, archive,
+  unarchive and soft deletion to [policy requirements](security/routes.json).
+  List edits, archive and restore now recheck list rules in the transaction.
+- [ ] Map every remaining server route to an explicit requirement. Run
+  `python3 tests/routepol.py --pending` to list unmapped HTTP registrations.
+  Review dynamic dispatch separately, including the catch-all handler.
+  Enable `python3 tests/routepol.py --strict` in CI once mapped. Check equivalent
   operations across REST, HTML, DDP methods and publications. Test field
   redaction, revoked group grants, identity verification and concurrent changes.
   Reject unmapped operations and missing regressions in CI once covered.
