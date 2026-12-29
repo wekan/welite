@@ -1,4 +1,4 @@
-"""Enumerate the complete normalized input space in both implementations."""
+"""Enumerate the complete normalized input space in the three implementations."""
 from pathlib import Path
 import json
 import os
@@ -56,6 +56,8 @@ def run():
                         '-o', 'adavec'], cwd=work, check=True)
         vectors = [subprocess.check_output([Path(work)/name]).strip()
                    for name in ('pasvec', 'adavec')]
+        vectors.append(subprocess.check_output(
+            [os.environ.get('NODE', 'node'), BASE/'javascript/secvec.cjs']))
         count = 0
         for op in ACTIONS:
             for role in ROLES:
