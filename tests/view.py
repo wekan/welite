@@ -44,6 +44,14 @@ OLD_CHROME = 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko
 IE = 'Mozilla/5.0 (Windows NT 6.1; Trident/7.0; rv:11.0) like Gecko'
 
 
+def schema(value):
+    if isinstance(value, dict):
+        return {'t': 'object', '$s': {'$k': list(value), 'p': {k: schema(v) for k, v in value.items()}}}
+    if isinstance(value, list):
+        return {'t': 'array', 'i': [schema(v) for v in value]}
+    return {'t': {type(None): 'null', bool: 'bool', int: 'long', str: 'string'}[type(value)]}
+
+
 def load_test_webp(server=None):
     webp = None
     if sys.platform.startswith(('linux', 'freebsd')):
@@ -541,13 +549,6 @@ def http_checks(server, tmp, backend, suite=None):
                 dict(title='Gone item', lifecycle=True, value=None),
             ]),
         )
-        def schema(value):
-            if isinstance(value, dict):
-                return {'t': 'object', '$s': {'$k': list(value), 'p': {k: schema(v) for k, v in value.items()}}}
-            if isinstance(value, list):
-                return {'t': 'array', 'i': [schema(v) for v in value]}
-            return {'t': {type(None): 'null', bool: 'bool', int: 'long', str: 'string'}[type(value)]}
-
         replay_db = data / 'local/files/db/wekan.db'
         checklist_id = 'bulkReplayChecklist'
         replay_id = 'bulkReplayHistory'
@@ -4709,12 +4710,6 @@ end.
     result = subprocess.run([FPC, '-Fu' + str(ROOT / 'src'), '-FU' + str(out), '-FE' + str(out), str(program)],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     assert result.returncode == 0, result.stdout
-    def recovery_schema(value):
-        if isinstance(value, dict):
-            return {'t': 'object', '$s': {'$k': list(value), 'p': {k: recovery_schema(v) for k, v in value.items()}}}
-        if isinstance(value, list):
-            return {'t': 'array', 'i': [recovery_schema(v) for v in value]}
-        return {'t': {type(None): 'null', bool: 'bool', int: 'long', str: 'string'}[type(value)]}
     def recovery_digest(value):
         canonical = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
         return hashlib.sha256(canonical.encode()).hexdigest()
@@ -4741,7 +4736,7 @@ end.
                 conn.execute(f'CREATE TABLE "{table}" (_ferretdb_sjson TEXT NOT NULL)')
                 conn.execute('INSERT INTO _ferretdb_collections(name,table_name,settings) VALUES(?,?,?)',
                              (collection, table, '{}'))
-            document = dict(document, **{'$s': recovery_schema(document)['$s']})
+            document = dict(document, **{'$s': schema(document)['$s']})
             conn.execute(f'INSERT INTO "{table}" (_ferretdb_sjson) VALUES(?)', (json.dumps(document),))
     def report():
         return subprocess.check_output([str(out / ('recoverycheck.exe' if sys.platform == 'win32' else 'recoverycheck')), str(db_path)], text=True)
@@ -4812,14 +4807,14 @@ end.
     for field, value in (('version', '1'), ('dispatchUserId', '')):
         invalid_plan = dict(plan, **{field: value})
         document = dict(_id=plan_id, checksum=recovery_digest(invalid_plan), plan=invalid_plan)
-        document['$s'] = recovery_schema(document)['$s']
+        document['$s'] = schema(document)['$s']
         with sqlite3.connect(db_path) as conn:
             conn.execute(f'UPDATE "{table}" SET _ferretdb_sjson=?', (json.dumps(document),))
         assert json.loads(report())['rows'][0]['status'] == 'inconsistent', field
     print('PASS: Activity Recovery rejects incorrectly typed plan metadata')
     del plan['recipients']
     malformed = dict(_id=plan_id, checksum=recovery_digest(plan), plan=plan)
-    malformed['$s'] = recovery_schema(malformed)['$s']
+    malformed['$s'] = schema(malformed)['$s']
     with sqlite3.connect(db_path) as conn:
         conn.execute(f'UPDATE "{table}" SET _ferretdb_sjson=?', (json.dumps(malformed),))
     assert json.loads(report())['rows'][0]['status'] == 'inconsistent'
@@ -4838,8 +4833,8 @@ end.
 
     plan['recipients'] = []
     saved_plan = dict(_id=plan_id, checksum=recovery_digest(plan), plan=plan)
-    saved_plan['$s'] = recovery_schema(saved_plan)['$s']
-    saved_intent = dict(intent, **{'$s': recovery_schema(intent)['$s']})
+    saved_plan['$s'] = schema(saved_plan)['$s']
+    saved_intent = dict(intent, **{'$s': schema(intent)['$s']})
     with sqlite3.connect(db_path) as conn:
         conn.execute(f'UPDATE "{table}" SET _ferretdb_sjson=?', (json.dumps(saved_plan),))
         conn.execute('UPDATE test_recovery_activityNotificationIntents SET _ferretdb_sjson=?',

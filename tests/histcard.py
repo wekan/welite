@@ -1,0 +1,142 @@
+"""Card history must not commit a field change after a concurrent list move."""
+import json
+import sqlite3
+import time
+
+import view
+
+
+def run(request, auth, board, lane, list_id, card, database, cookie_value):
+    user = json.loads(request('GET', '/api/user', headers=auth)[2])['_id']
+    login = request('POST', '/sign-in', {'username': 'owner', 'password': 'test-password'})
+    cookie = 'meteor_login_token='+cookie_value(login[3], 'meteor_login_token')
+
+    url = ('/api/attachment/upload?boardId='+board+'&swimlaneId='+lane+
+           '&listId='+list_id+'&cardId='+card+'&fileName=test.png&fileType=image/png')
+    image = (view.ROOT/'public/achr192.png').read_bytes()
+    status, _, reply, _ = request('POST', url, image, headers={**auth, 'Content-Type': 'image/png'})
+    assert status == 200, reply
+    cover = json.loads(reply)['attachmentId']
+
+    def replay(action, expected):
+        status, _, reply, _ = request('POST', '/_methods/changeHistory.'+action,
+                                      ['fixture' if action == 'restore' else board],
+                                      cookie=cookie, as_json=True)
+        assert status == expected, (field, action, status, reply)
+        if expected == 409:
+            assert json.loads(reply)['error'] == 'history-conflict'
+        else:
+            assert json.loads(reply)['result'][{'undoLast': 'undone', 'redoLast': 'redone',
+                                                'restore': 'restored'}[action]]
+
+    def fixture(field, group, old, new, kind='card'):
+        row = dict(_id='fixture', boardId=board, cardId=card if kind == 'card' else '',
+                   entityId=card if kind == 'card' else board, entityType=kind,
+                   userId=user, group=group, listId=list_id, swimlaneId=lane, changeType='edited',
+                   createdAt=int(time.time()*1000), undone=False, superseded=False, isCheckpoint=False,
+                   previousContent=dict(field=field, value=old), newContent=dict(field=field, value=new))
+        row['$s'] = view.schema(row)['$s']
+        with sqlite3.connect(database) as db:
+            db.execute('CREATE TABLE IF NOT EXISTS _wl_change_history(id TEXT PRIMARY KEY, boardId TEXT '
+                       'NOT NULL,userId TEXT NOT NULL,integrityHash TEXT NOT NULL,document TEXT NOT NULL)')
+            db.execute('DELETE FROM _wl_change_history')
+            db.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) '
+                       'VALUES(?,?,?,?,?)', ('fixture', board, user, '0'*64, json.dumps(row)))
+
+    for field, group, old, new in [
+            ('title', 'title', 'Old', 'Current'),
+            ('description', 'description', 'Previous', 'Current'),
+            ('color', 'title', 'green', 'red'),
+            ('showListOnMinicard', 'title', False, True),
+            ('isOvertime', 'dates', False, True),
+            ('dueComplete', 'dates', False, True),
+            ('archived', 'lifecycle', False, True),
+            ('vote', 'customFields', {'question': 'Old'}, {'question': 'Current'}),
+            ('poker', 'customFields', {'estimation': 3}, {'estimation': 8}),
+            ('coverId', 'attachments', '', cover)]:
+        meta = field in ('vote', 'poker')
+        column = 'extra_json' if meta else field
+        fixture(field, group, old, new)
+        with sqlite3.connect(database) as db:
+            db.execute('UPDATE cards SET archived=0 WHERE id=?', (card,))
+            db.execute('UPDATE cards SET '+column+'=? WHERE id=?',
+                       (json.dumps({field: new, 'keep': True}) if meta else new, card))
+
+        def verify(value, undone):
+            with sqlite3.connect(database) as db:
+                current, location = db.execute('SELECT '+column+',listId FROM cards WHERE id=?',
+                                               (card,)).fetchone()
+                assert location == list_id
+                assert (json.loads(current) == {field: value, 'keep': True} if meta else current == value)
+                assert db.execute("SELECT json_extract(document,'$.undone') FROM _wl_change_history "
+                                  "WHERE id='fixture'").fetchone() == (undone,)
+
+        def conflict(action, value, undone):
+            with sqlite3.connect(database) as db:
+                db.execute('CREATE TRIGGER move_on_replay AFTER UPDATE OF '+column+' ON cards '
+                           "BEGIN UPDATE cards SET listId='moved' WHERE id=NEW.id; END")
+            try:
+                replay(action, 409)
+                verify(value, undone)
+            finally:
+                with sqlite3.connect(database) as db:
+                    db.execute('DROP TRIGGER move_on_replay')
+
+        conflict('undoLast', new, False)
+        replay('undoLast', 200)
+        verify(old, True)
+        conflict('restore', old, True)
+        conflict('redoLast', old, True)
+        replay('redoLast', 200)
+        verify(new, False)
+        replay('undoLast', 200)
+        replay('restore', 200)
+        verify(new, True)
+        with sqlite3.connect(database) as db:
+            assert db.execute("SELECT count(*) FROM _wl_change_history WHERE id!='fixture' "
+                              "AND json_extract(document,'$.entityId')=?", (card,)).fetchone() == (1,), field
+        print('PASS: history checks the current list for', field)
+
+
+    field = 'backgroundImageURL'
+    url = '/cdn/storage/attachments/'+cover
+    fixture(field, 'attachments', '', url, 'board')
+    with sqlite3.connect(database) as db:
+        db.execute("UPDATE cards SET coverId='' WHERE id=?", (card,))
+        db.execute('UPDATE boards SET backgroundImageURL=?,backgroundImageId=? WHERE id=?', (url, cover, board))
+        db.execute('CREATE TRIGGER demote AFTER UPDATE OF backgroundImageURL ON boards BEGIN '
+                   'UPDATE users SET isAdmin=0; UPDATE board_members SET isAdmin=0; END')
+    replay('undoLast', 409)
+    with sqlite3.connect(database) as db:
+        assert db.execute('SELECT backgroundImageURL,backgroundImageId FROM boards WHERE id=?',
+                          (board,)).fetchone() == (url, cover)
+        db.execute('DROP TRIGGER demote')
+    replay('undoLast', 200)
+    replay('redoLast', 200)
+    replay('undoLast', 200)
+    print('PASS: history checks board administration during background changes')
+
+    # Start a real history chain after the synthetic field fixtures.
+    with sqlite3.connect(database) as db:
+        db.execute('DELETE FROM _wl_change_history')
+    assert request('DELETE', '/api/attachment/delete/'+cover, headers=auth)[0] == 200
+    with sqlite3.connect(database) as db:
+        removed = db.execute("SELECT id FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+                              "AND json_extract(document,'$.changeType')='removed'", (cover,)).fetchone()
+        assert removed, db.execute('SELECT document FROM _wl_change_history').fetchall()
+        removed, = removed
+        db.execute('CREATE TRIGGER move_on_restore AFTER INSERT ON attachments BEGIN '
+                   "UPDATE cards SET listId='moved' WHERE id=NEW.cardId; END")
+    for count in (0, 1):
+        status, _, reply, _ = request('POST', '/_methods/changeHistory.restore', [[removed]],
+                                      cookie=cookie, as_json=True)
+        assert status == 200 and json.loads(reply)['result']['restored'] == count, (status, reply)
+        with sqlite3.connect(database) as db:
+            assert db.execute('SELECT listId FROM cards WHERE id=?', (card,)).fetchone() == (list_id,)
+            db.execute('DROP TRIGGER IF EXISTS move_on_restore')
+        assert request('GET', '/api/attachment/download/'+cover, headers=auth)[0] == (200 if count else 404)
+    print('PASS: a list change rolls back attachment restoration and allows retry')
+
+
+if __name__ == '__main__':
+    view.main(run)
