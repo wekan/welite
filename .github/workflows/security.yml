@@ -86,3 +86,5 @@ jobs:
           python3 -Bu tests/histcard.py
           python3 -Bu tests/histscrum.py
           python3 -Bu tests/reacthttp.py
+          python3 -Bu tests/exploc.py
+          node tests/exploc.cjs

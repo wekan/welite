@@ -1,22 +1,25 @@
 unit wlcsvexp;
 {$mode objfpc}{$H+}{$CODEPAGE UTF8}
 interface
-uses Classes, fpjson;
+uses Classes, fpjson, wlexploc;
 type
   TBoardCell = record Text: string; LiteralText: Boolean; end;
   TBoardRow = array of TBoardCell;
   TBoardRowWriter = procedure(const Row: TBoardRow; Card: TJSONObject) of object;
-procedure ReadBoardRows(Board: TJSONObject; const Fields: string; Write: TBoardRowWriter; SkipArchived: Boolean = False; CardOrder: TFPList = nil);
+procedure ReadBoardRows(Board: TJSONObject; const Fields: string; Write: TBoardRowWriter; SkipArchived: Boolean = False; CardOrder: TFPList = nil; Locale: TExportLocale = nil);
 procedure WriteBoardCsv(Stream: TStream; Board: TJSONObject; const Fields, Separator: string);
 
 implementation
 uses SysUtils, StrUtils;
 
-procedure ReadBoardRows(Board: TJSONObject; const Fields: string; Write: TBoardRowWriter; SkipArchived: Boolean; CardOrder: TFPList);
+procedure ReadBoardRows(Board: TJSONObject; const Fields: string; Write: TBoardRowWriter; SkipArchived: Boolean; CardOrder: TFPList; Locale: TExportLocale);
 const
   Captions: array[0..19] of string = ('Title','Description','List','Swimlane','Owner','Requested By','Assigned By',
     'Members','Assignee','Labels','Start','Due','End','Overtime (hours)','Spent time (hours)',
     'Created at','Last modified at','Last activity','Voting','Archived');
+  CaptionKeys: array[0..19] of string = ('title','description','list','swimlane','owner','requested-by','assigned-by',
+    'members','assignee','labels','card-start','card-due','card-end','overtime-hours','spent-time-hours',
+    'createdAt','last-modified-at','last-activity','voting','archived');
   Parts: array[0..19] of string = ('','description','board-info','board-info','people','people','people',
     'people','people','labels','dates','dates','dates','dates','dates','dates','dates','dates','voting','');
 var Selected: TStringArray; All: Boolean; Row: TBoardRow; Cells: array[0..19] of string;
@@ -128,6 +131,7 @@ var Selected: TStringArray; All: Boolean; Row: TBoardRow; Cells: array[0..19] of
       else Text := JoinNames(V, Items, 'name', ', ');
       Add(Text);
     end
+    else if (Locale <> nil) and (Kind = 'date') and (V.JSONType = jtString) then Add(Locale.DateText(V.AsString))
     else if V.JSONType in [jtString, jtNumber, jtBoolean] then Add(V.AsString, V.JSONType = jtString)
     else Add(V.AsJSON);
   end;
@@ -165,7 +169,8 @@ begin
   Row := nil;
   Cards := Board.Find('cards'); Lists := Board.Find('lists'); Lanes := Board.Find('swimlanes');
   Labels := Board.Find('labels'); Users := Board.Find('users'); Definitions := Board.Find('customFields');
-  for I := Low(Captions) to High(Captions) do if Includes(Parts[I]) then Add(Captions[I]);
+  for I := Low(Captions) to High(Captions) do if Includes(Parts[I]) then
+    if Locale = nil then Add(Captions[I]) else Add(Locale.Caption(CaptionKeys[I], Captions[I]));
   if (Definitions is TJSONArray) and Includes('custom-fields') then
     for F := 0 to Definitions.Count - 1 do
     begin
@@ -205,6 +210,7 @@ begin
     for Key in ['startAt','dueAt','endAt','isOvertime','spentTime','createdAt','modifiedAt','dateLastActivity'] do
     begin
       Cells[J] := GetText(Card, Key, ' ');
+      if (Locale <> nil) and (J in [10..12,15..17]) then Cells[J] := Locale.DateText(Cells[J]);
       Inc(J);
     end;
     Cells[18] := VoteSummary;

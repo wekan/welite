@@ -2,10 +2,10 @@ unit wlxlsxexp;
 {$mode objfpc}{$H+}{$modeswitch nestedprocvars}{$CODEPAGE UTF8}
 
 interface
-uses Classes, Types, fpjson;
+uses Classes, Types, fpjson, wlexploc;
 type
   TAttachmentPreview = function(Attachment: TJSONObject; Output: TStream; out Size: TPoint): Boolean is nested;
-procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil; ReportNotes:TJSONArray = nil);
+procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil; ReportNotes:TJSONArray = nil; Locale:TExportLocale = nil);
 function ReportSheetName(const Title: string): string;
 procedure WriteMondayDocument(Output:TStream; Board:TJSONObject);
 procedure WriteBusinessmapDocument(Output:TStream; Board:TJSONObject);
@@ -25,6 +25,7 @@ const
 
 type
   TSheetWriter = class
+    Locale: TExportLocale;
     Output: TStream;
     Pdf: TPdfCardWriter;
     Head: TBoardRow;
@@ -242,6 +243,16 @@ begin
   end;
 end;
 
+function LocalDate(Locale: TExportLocale; const Value: string): string;
+begin
+  if Locale = nil then Result := Value else Result := Locale.DateText(Value);
+end;
+
+function LocalCaption(Locale: TExportLocale; const Key, Fallback: string): string;
+begin
+  if Locale = nil then Result := Fallback else Result := Locale.Caption(Key, Fallback);
+end;
+
 procedure TSheetWriter.DetailRows(Card: TJSONObject);
 var Pair: TBoardRow; CardId, State, Author, Created, Name: string; Group, Children: TFPList;
   Entry, Child, User: TJSONObject; Data: TJSONData; I, J: Integer;
@@ -282,7 +293,7 @@ begin
       for I := 0 to Group.Count - 1 do
       begin
         Entry := TJSONObject(Group[I]);
-        AddDetail('Checklist', Entry.Get('title', ''));
+        AddDetail(LocalCaption(Locale, 'checklist', 'Checklist'), Entry.Get('title', ''));
         Children := TFPList(Items.Find(Entry.Get('_id', '')));
         if Children <> nil then
           for J := 0 to Children.Count - 1 do
@@ -315,9 +326,9 @@ begin
         Entry := TJSONObject(Group[I]);
         Author := UserName(Entry.Get('userId', ''));
         Created := Entry.Get('createdAt', '');
-        AddDetail('Comment', ExportPlainDescription(Entry.Get('text', '')));
+        AddDetail(LocalCaption(Locale, 'comment', 'Comment'), ExportPlainDescription(Entry.Get('text', '')));
         if Author <> '' then AddDetail('Author', Author);
-        if Created <> '' then AddDetail('Created at', Created);
+        if Created <> '' then AddDetail(LocalCaption(Locale, 'createdAt', 'Created at'), LocalDate(Locale, Created));
       end;
   end;
   if Attachments <> nil then
@@ -333,9 +344,9 @@ begin
         Created := Entry.Get('uploadedAt', '');
         if Created = '' then Created := Entry.Get('uploadedAtOstrio', '');
         if Created = '' then Created := Entry.Get('createdAt', '');
-        if Created <> '' then AddDetail('Uploaded at', Created);
+        if Created <> '' then AddDetail(LocalCaption(Locale, 'export-card-attachment-uploaded-at', 'Uploaded at'), LocalDate(Locale, Created));
         Author := UserName(Entry.Get('userId', ''));
-        if Author <> '' then AddDetail('Uploader', Author);
+        if Author <> '' then AddDetail(LocalCaption(Locale, 'export-card-attachment-uploaded-by', 'Uploader'), Author);
         AddImage(Entry);
       end;
   end;
@@ -430,7 +441,7 @@ begin
   Lane := LaneRows.Objects[Position];
   if not ShowLaneHeadings or Lane.Get('archived', False) or
     (Lane.Get('type', '') = 'template-swimlane') then Exit;
-  WriteHeading('Swimlane: ' + Lane.Get('title', ''));
+  WriteHeading(LocalCaption(Locale, 'swimlane', 'Swimlane') + ': ' + Lane.Get('title', ''));
 end;
 
 procedure TSheetWriter.ListHeading(Position: Integer; Empty: Boolean);
@@ -447,7 +458,7 @@ begin
     Home := List.Get('swimlaneId', '');
     if (Home <> '') and (Home <> Lane.Get('_id', '')) then Exit;
   end;
-  WriteHeading('List: ' + List.Get('title', ''));
+  WriteHeading(LocalCaption(Locale, 'list', 'List') + ': ' + List.Get('title', ''));
 end;
 
 procedure TSheetWriter.EmptyListsBefore(Position: Integer);
@@ -536,7 +547,7 @@ begin
     TableRow(Pair, I = 0, True);
     if (I = 0) and (BoardTitle <> '') then
     begin
-      Pair[0].Text := 'Board';
+      Pair[0].Text := LocalCaption(Locale, 'board', 'Board');
       Pair[1].Text := BoardTitle;
       Pair[0].LiteralText := True;
       Pair[1].LiteralText := True;
@@ -547,7 +558,7 @@ begin
   TableRow(nil);
 end;
 
-procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray; const ReportSheet: string; ReportHeading: Integer; MassBoards,ReportNotes:TJSONArray);
+procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray; const ReportSheet: string; ReportHeading: Integer; MassBoards,ReportNotes:TJSONArray; Locale:TExportLocale);
 var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Part, Section: string;
   I: Integer; Known, CardDetails, ActivitySheet, BoardHeader, WithChecklists, WithComments, WithAttachments, WithSubtasks, WithPoker, WithStickers, WithLocations, WithDependencies, WithBoardInfo: Boolean;
   Users: TJSONArray; User: TJSONObject;
@@ -677,7 +688,7 @@ var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Pa
         Names.Add(Utf8Lower(Name));
         StartSheet(XmlText(Name));
         Writer.Line('<sheetData>');
-        ReadBoardRows(Item,'',@Writer.Add,False,nil);
+        ReadBoardRows(Item,'',@Writer.Add,False,nil,Locale);
         EndSheet;
       end;
     finally Names.Free; end;
@@ -758,16 +769,17 @@ var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Pa
       if Names <> '' then Names := Names + ', ';
       Names := Names + Name;
     end;
-    Field('Members', Names);
-    Field('Created at', Board.Get('createdAt', ''));
-    Field('Last modified at', Board.Get('modifiedAt', ''));
-    Field('Description', ExportPlainDescription(Board.Get('description', '')));
+    Field(LocalCaption(Locale, 'members', 'Members'), Names);
+    Field(LocalCaption(Locale, 'createdAt', 'Created at'), LocalDate(Locale, Board.Get('createdAt', '')));
+    Field(LocalCaption(Locale, 'last-modified-at', 'Last modified at'), LocalDate(Locale, Board.Get('modifiedAt', '')));
+    Field(LocalCaption(Locale, 'description', 'Description'), ExportPlainDescription(Board.Get('description', '')));
     Writer.TableRow(nil);
   end;
 
   procedure WriteActivity;
   const Captions: array[0..5] of string =
     ('Number', 'Activity', 'Card', 'Owner', 'Created at', 'Last modified at');
+    Keys: array[0..5] of string = ('number','activity','card','owner','createdAt','last-modified-at');
   var Cards, Users: TStringList; Comments: TJSONArray; Comment, Card, User: TJSONObject;
     Row: TBoardRow; J, Index, Number: Integer;
     procedure IndexRows(const Key: string; Rows: TStringList; LiveCards: Boolean);
@@ -793,7 +805,7 @@ var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Pa
     SetLength(Row, Length(Captions));
     for J := Low(Captions) to High(Captions) do
     begin
-      Row[J].Text := Captions[J];
+      Row[J].Text := LocalCaption(Locale, Keys[J], Captions[J]);
       Row[J].LiteralText := True;
     end;
     Writer.TableRow(Row, True);
@@ -820,8 +832,8 @@ var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Pa
           User := TJSONObject(Users.Objects[Index]);
           Row[3].Text := User.Get('username', Row[3].Text);
         end;
-        Row[4].Text := Comment.Get('createdAt', '');
-        Row[5].Text := Comment.Get('modifiedAt', '');
+        Row[4].Text := LocalDate(Locale, Comment.Get('createdAt', ''));
+        Row[5].Text := LocalDate(Locale, Comment.Get('modifiedAt', ''));
         Writer.TableRow(Row);
       end;
     finally
@@ -870,6 +882,7 @@ begin
   Zip := TZipper.Create;
   Streams := TList.Create;
   Writer := TSheetWriter.Create;
+  Writer.Locale := Locale;
   Writer.Zip := Zip;
   Writer.Streams := Streams;
   Writer.Preview := Preview;
@@ -977,7 +990,7 @@ begin
       if not SingleCard then WriteBoardTitle;
       if not Scoped and (BoardHeader or not Known) then WriteBoardHeader;
     end;
-    ReadBoardRows(Board, Fields, @Writer.Add, CardDetails and not SingleCard, CardOrder);
+    ReadBoardRows(Board, Fields, @Writer.Add, CardDetails and not SingleCard, CardOrder, Locale);
     if CardDetails then Writer.FinishGroupHeadings;
     end;
     if AsPdf then

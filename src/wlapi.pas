@@ -584,7 +584,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wlgrants, wlprof, wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlbdpol,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlexploc, wlgrants, wlprof, wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlbdpol,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -4821,8 +4821,31 @@ begin
   end;
 end;
 
+function DocumentLocale(Db: TWLDb; Request: TRequest; const UserId: string; Excel: Boolean): TExportLocale;
+var Query, Profile: TJSONObject; Rows: TWLRows;
+begin
+  Query := TJSONObject.Create(['lang', Request.QueryFields.Values['lang'],
+    'tz', Request.QueryFields.Values['tz'], 'dateFormat', Request.QueryFields.Values['dateFormat']]);
+  Profile := TJSONObject.Create;
+  try
+    if UserId <> '' then
+    begin
+      Rows := Db.Query('SELECT CASE WHEN json_valid(profile_json) THEN CASE WHEN json_type(profile_json,''$.language'')=''text'' ' +
+        'THEN json_extract(profile_json,''$.language'') END END, ' +
+        'CASE WHEN json_valid(profile_json) THEN CASE WHEN json_type(profile_json,''$.dateFormat'')=''text'' ' +
+        'THEN json_extract(profile_json,''$.dateFormat'') END END FROM users WHERE id=' + QuotedStr(UserId) + ';');
+      if Length(Rows) = 1 then
+      begin
+        Profile.Add('language', Rows[0][0]);
+        Profile.Add('dateFormat', Rows[0][1]);
+      end;
+    end;
+    Result := TExportLocale.Create(Query, Profile, Excel);
+  finally Profile.Free; Query.Free; end;
+end;
+
 procedure ApiAllBoardZip(aRequest:TRequest; aResponse:TResponse);
-var T:TWLTenant; Session:TWLSession;
+var Locale:TExportLocale; T:TWLTenant; Session:TWLSession;
   Format,MediaType,Extension,UserId,Fields,BoardId,IdFilter,Id,RequestedId,Body,Base,Name,Skipped:string;
   Rows:TWLRows; Row:TWLRow; Payload:TJSONObject; Boards,SkippedBoards:TJSONArray;
   Archive:TZipper; Output:TMemoryStream; Files:TList; Used,SelectedIds:TStringList;
@@ -5006,7 +5029,9 @@ begin
     end;
     if Format='excel' then
     begin
-      WriteBoardDocument(Output,nil,'',False,nil,'','',nil,False,False,nil,'',0,Boards);
+      Locale:=DocumentLocale(T.Db,aRequest,UserId,True);
+      try WriteBoardDocument(Output,nil,'',False,nil,'','',nil,False,False,nil,'',0,Boards,nil,Locale);
+      finally Locale.Free; end;
       aResponse.ContentType:='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       aResponse.SetCustomHeader('Content-Disposition','attachment; filename="wekan-boards.xlsx"');
     end
@@ -5587,7 +5612,7 @@ end;
 procedure ApiScrumDailyReport(aRequest:TRequest; aResponse:TResponse);
 const Groups:array[0..2] of string=('scope','remaining','completed');
   GroupKeys:array[0..2] of string=('scrum-observed-scope','scrum-incomplete','scrum-completed');
-var T:TWLTenant; Session:TWLSession; Words:TWLTranslator; BoardId,UserId,SprintId,Key,Caption,Filename:string;
+var T:TWLTenant; Locale:TExportLocale; Words:TWLTranslator; BoardId,UserId,SprintId,Key,Caption,Filename:string;
   Reply,Item,Totals,Aliases:TJSONObject; Report,Notes,Header,Row,Rows,PdfRows:TJSONArray; Output:TMemoryStream;
   AsPdf,Partial,Anonymize:Boolean; Code,I,J,K:Integer;
 begin
@@ -5604,8 +5629,8 @@ begin
     Exit;
   end;
   AsPdf:=AnsiEndsStr('/exportPDF',aRequest.PathInfo);
-  Session:=Default(TWLSession); Session.UserId:=UserId;
-  Words:=TWLTranslator.Create(ViewerLanguage(T.Db,Session,aRequest));
+  Locale:=DocumentLocale(T.Db,aRequest,UserId,not AsPdf);
+  Words:=Locale.Translator;
   Report:=TJSONArray.Create;
   Notes:=TJSONArray.Create;
   Output:=TMemoryStream.Create;
@@ -5626,7 +5651,7 @@ begin
     if Reply.Get('truncated',False) then
       Notes.Add(TJSONArray.Create([Words.Text('scrum-daily-truncated','Older observations omitted')]));
     Header:=TJSONArray.Create([Words.Text('scrum-sprint','Sprint'),Words.Text('date','Date'),
-      'UTC',Words.Text('scrum-estimate-unit','Estimate unit')]);
+      Locale.Timezone,Words.Text('scrum-estimate-unit','Estimate unit')]);
     Report.Add(TJSONArray.Create([Words.Text('scrum-daily-observations','Daily observations')]));
     Report.Add(Header);
     for J:=0 to High(Groups) do
@@ -5642,7 +5667,7 @@ begin
     for I:=0 to Rows.Count-1 do
     begin
       Item:=Rows.Objects[I];
-      Row:=TJSONArray.Create([Reply.Get('sprintName',''),Item.Get('day',''),Item.Get('capturedAt',''),Item.Get('unit','')]);
+      Row:=TJSONArray.Create([Reply.Get('sprintName',''),Locale.DayText(Item.Get('day','')),Locale.DateText(Item.Get('capturedAt','')),Item.Get('unit','')]);
       Report.Add(Row);
       for J:=0 to High(Groups) do
       begin
@@ -5677,7 +5702,7 @@ begin
     aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
     Output.Position:=0; aResponse.ContentLength:=Output.Size; aResponse.ContentStream:=Output;
     try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
-  finally Output.Free; Notes.Free; Report.Free; Words.Free; Reply.Free; end;
+  finally Output.Free; Notes.Free; Report.Free; Locale.Free; Reply.Free; end;
 end;
 
 function ScrumWorkingDayCount(Sprint,CloseSnap:TJSONObject):TJSONData;
@@ -5771,7 +5796,7 @@ begin
 end;
 
 procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, SprintTable, ChunkTable, PendingTable,
+var T: TWLTenant; Locale: TExportLocale; Words: TWLTranslator; BoardId, UserId, SprintTable, ChunkTable, PendingTable,
   Scope, Name, Caption, Filename, EstimateField, SprintId, SprintColumn, ChartName: string;
   Restricted, AsPdf, Admin, SingleSprint, Shared, Anonymize: Boolean;
   Report, Header, Row, StartRows, CloseRows: TJSONArray; Sprint, Aliases: TJSONObject; CloseSnap: TJSONData;
@@ -5900,8 +5925,8 @@ begin
   if (PendingTable<>'') and (Length(T.Db.Query('SELECT 1 FROM '+PendingTable+
     ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(BoardId)))>0) then
   begin SendError(aResponse,409,'The Scrum import is incomplete. Report exports are unavailable.'); Exit; end;
-  Session:=Default(TWLSession); Session.UserId:=UserId;
-  Words:=TWLTranslator.Create(ViewerLanguage(T.Db,Session,aRequest));
+  Locale:=DocumentLocale(T.Db,aRequest,UserId,not AsPdf);
+  Words:=Locale.Translator;
   Report:=TJSONArray.Create;
   Output:=TMemoryStream.Create;
   Visible:=nil;
@@ -5965,11 +5990,11 @@ begin
     aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
     Output.Position:=0; aResponse.ContentLength:=Output.Size; aResponse.ContentStream:=Output;
     try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
-  finally Aliases.Free; Visible.Free; Output.Free; Report.Free; Words.Free; end;
+  finally Aliases.Free; Visible.Free; Output.Free; Report.Free; Locale.Free; end;
 end;
 
 procedure ApiBoardSeriesReport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename, Header, ViewSlug, SizeField: string;
+var T: TWLTenant; Locale: TExportLocale; Words: TWLTranslator; BoardId, UserId, Filename, Header, ViewSlug, SizeField: string;
   AsPdf, Burnup, Distribution, CreatedResolved, NetFlow, Throughput, DuePerformance, AverageAge, EpicProgress, Heatmap, DependencyMap, ReleaseBurndown, TimeInList, Workload, Dashboard, Histogram, LeadTime, CycleTime, ControlChart, FlowEfficiency, WipRun, CumulativeFlow, AgingWip, ProcessBehavior, SizeCycleTime, BlockerAnalysis, MonteCarlo, Anonymize: Boolean; Rows, Episodes: TWLRows; Row, Columns: TWLRow; Report, Headers, Cells: TJSONArray; Output: TMemoryStream; I:Integer;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
@@ -6052,10 +6077,8 @@ begin
   else if DependencyMap then ViewSlug := 'dependency-map'
   else if ReleaseBurndown then ViewSlug := 'release-burndown'
   else if TimeInList then ViewSlug := 'time-in-list';
-  Session := Default(TWLSession);
-  Session.UserId := UserId;
-  Session.TenantDb := ExpandFileName(T.Db.Path);
-  Words := TWLTranslator.Create(ViewerLanguage(T.Db, Session, aRequest));
+  Locale := DocumentLocale(T.Db, aRequest, UserId, not AsPdf);
+  Words := Locale.Translator;
   Report := TJSONArray.Create;
   Output := TMemoryStream.Create;
   try
@@ -6078,7 +6101,7 @@ begin
       begin
         Header:=Row[1];
         if (SizeField='') or (SizeField='poker') then Header:=Words.Text(Header,Header);
-        Report.Add(TJSONArray.Create([Row[0],Header,GetJSON(Row[2]),GetJSON(Row[3]),Row[4]]));
+        Report.Add(TJSONArray.Create([Row[0],Header,GetJSON(Row[2]),GetJSON(Row[3]),Locale.DateText(Row[4])]));
       end;
     end
     else if MonteCarlo then
@@ -6095,8 +6118,9 @@ begin
         Report.Add(Cells);
         if Row[2]='flow-unknown' then Cells.Add(Words.Text(Row[2],Row[2]))
         else Cells.Add(GetJSON(Row[2]));
-        Cells.Add(Words.Text(Row[3],Row[3]));
-        Cells.Add(Row[4]);
+        if Row[3]='flow-beyond-horizon' then Cells.Add(Words.Text(Row[3],Row[3]))
+        else Cells.Add(Locale.DayText(Row[3]));
+        Cells.Add(Locale.DayText(Row[4]));
         Cells.Add(GetJSON(Row[5]));
         Cells.Add(GetJSON(Row[6]));
       end;
@@ -6104,7 +6128,7 @@ begin
       begin
         Report.Add(TJSONArray.Create);
         Report.Add(TJSONArray.Create([Words.Text('date','Date'),Words.Text('completed','Completed')]));
-        for Row in Episodes do Report.Add(TJSONArray.Create([Row[0],GetJSON(Row[1])]));
+        for Row in Episodes do Report.Add(TJSONArray.Create([Locale.DayText(Row[0]),GetJSON(Row[1])]));
       end;
     end
     else if BlockerAnalysis then
@@ -6130,7 +6154,9 @@ begin
       begin
         Cells:=TJSONArray.Create([Row[0],Row[1],Row[2]]);
         Report.Add(Cells);
-        for I:=3 to 4 do Cells.Add(Words.Text(Row[I],Row[I]));
+        for I:=3 to 4 do
+          if StartsStr('flow-', Row[I]) then Cells.Add(Words.Text(Row[I],Row[I]))
+          else Cells.Add(Locale.DateText(Row[I]));
         if Row[5]='flow-unknown' then Cells.Add(Words.Text(Row[5],'Unknown'))
         else Cells.Add(GetJSON(Row[5]));
       end;
@@ -6142,7 +6168,8 @@ begin
       for Header in BoardFlowHeaders(Filename) do Headers.Add(Words.Text(Header,Header));
       for Row in BoardFlowRows(T.Db,BoardId,Filename) do
       begin
-        Cells:=TJSONArray.Create([Row[0],Row[1]]);
+        if ProcessBehavior then Cells:=TJSONArray.Create([Row[0],Locale.DateText(Row[1])])
+        else Cells:=TJSONArray.Create([Row[0],Row[1]]);
         Report.Add(Cells);
         for I:=2 to High(Row)-1 do
           if Row[I]='flow-unknown' then Cells.Add(Words.Text(Row[I],'Unknown'))
@@ -6165,7 +6192,8 @@ begin
       for Header in Columns do Headers.Add(Header);
       for Row in Rows do
       begin
-        Cells:=TJSONArray.Create([Row[0]]);
+        if CumulativeFlow then Cells:=TJSONArray.Create([Locale.DayText(Row[0])])
+        else Cells:=TJSONArray.Create([Row[0]]);
         Report.Add(Cells);
         for Header in Copy(Row,1,High(Row)) do Cells.Add(GetJSON(Header));
       end;
@@ -6190,17 +6218,20 @@ begin
       for Row in BoardFlowRows(T.Db,BoardId,Filename) do
         if WipRun then
         begin
-          Cells:=TJSONArray.Create([Row[0],GetJSON(Row[1])]);
+          Cells:=TJSONArray.Create([Locale.DayText(Row[0]),GetJSON(Row[1])]);
           Report.Add(Cells);
           if Row[2]='-' then Cells.Add(Row[2]) else Cells.Add(GetJSON(Row[2]));
         end
-        else if ControlChart then Report.Add(TJSONArray.Create([Row[0],Row[1],GetJSON(Row[2]),GetJSON(Row[3]),GetJSON(Row[4])]))
-        else if LeadTime or CycleTime then Report.Add(TJSONArray.Create([Row[0],Row[1],GetJSON(Row[2]),GetJSON(Row[3])]))
+        else if ControlChart then Report.Add(TJSONArray.Create([Row[0],Locale.DateText(Row[1]),GetJSON(Row[2]),GetJSON(Row[3]),GetJSON(Row[4])]))
+        else if LeadTime or CycleTime then Report.Add(TJSONArray.Create([Row[0],Locale.DateText(Row[1]),GetJSON(Row[2]),GetJSON(Row[3])]))
         else if Histogram then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1])]))
-        else if ReleaseBurndown then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3]), Row[4]]))
+        else if ReleaseBurndown then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3]), Locale.DayText(Row[4])]))
         else if DependencyMap then Report.Add(TJSONArray.Create([Row[0], Row[1], Row[2], Words.Text(Row[3],Row[3]), GetJSON(Row[4])]))
-        else if DuePerformance or EpicProgress then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3]), GetJSON(Row[4])]))
-        else if Throughput or AverageAge then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2])]))
+        else if DuePerformance then Report.Add(TJSONArray.Create([Locale.DayText(Row[0]), GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3]), GetJSON(Row[4])]))
+        else if EpicProgress then Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3]), GetJSON(Row[4])]))
+        else if Throughput or AverageAge then Report.Add(TJSONArray.Create([Locale.DayText(Row[0]), GetJSON(Row[1]), GetJSON(Row[2])]))
+        else if CreatedResolved or NetFlow then
+          Report.Add(TJSONArray.Create([Locale.DayText(Row[0]), GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3])]))
         else
           Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2]), GetJSON(Row[3])]));
     end
@@ -6211,7 +6242,7 @@ begin
       else
         Report.Add(TJSONArray.Create([Words.Text('date', 'Date'), Words.Text('board-view-burndown', 'Burndown'), 'Ideal']));
       for Row in BoardFlowRows(T.Db,BoardId,Filename) do
-        Report.Add(TJSONArray.Create([Row[0], GetJSON(Row[1]), GetJSON(Row[2])]));
+        Report.Add(TJSONArray.Create([Locale.DayText(Row[0]), GetJSON(Row[1]), GetJSON(Row[2])]));
     end;
     try
       WriteBoardDocument(Output, nil, '', True, nil, '', '', nil, False, AsPdf, Report,
@@ -6235,11 +6266,11 @@ begin
     aResponse.ContentLength := Output.Size;
     aResponse.ContentStream := Output;
     try aResponse.SendContent; finally aResponse.ContentStream := nil; end;
-  finally Output.Free; Report.Free; Words.Free; end;
+  finally Output.Free; Report.Free; Locale.Free; end;
 end;
 
 procedure ApiBoardTimeReport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; Session: TWLSession; Words: TWLTranslator;
+var T: TWLTenant; Locale: TExportLocale; Words: TWLTranslator;
   BoardId, UserId, Filename, CardId, Author: string; AsPdf, Anonymize: Boolean;
   Report, Adjustments: TJSONArray; Row: TJSONObject; Output: TMemoryStream;
   Person, Totals: TWLRows; I: Integer;
@@ -6250,10 +6281,9 @@ begin
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if AssignedOnlyMember(T.Db, UserId, BoardId) then
   begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
-  Session := Default(TWLSession);
-  Session.UserId := UserId;
-  Session.TenantDb := ExpandFileName(T.Db.Path);
-  Words := TWLTranslator.Create(ViewerLanguage(T.Db, Session, aRequest));
+  AsPdf := AnsiEndsStr('/exportPDF', aRequest.PathInfo);
+  Locale := DocumentLocale(T.Db, aRequest, UserId, not AsPdf);
+  Words := Locale.Translator;
   Report := TJSONArray.Create;
   Output := TMemoryStream.Create;
   People:=nil;
@@ -6305,7 +6335,6 @@ begin
         Report.Add(TJSONArray.Create([CardId, Author, Row.Find('delta').Clone, Row.Find('value').Clone]));
       end;
     finally Adjustments.Free; end;
-    AsPdf := AnsiEndsStr('/exportPDF', aRequest.PathInfo);
     try
       WriteBoardDocument(Output, nil, '', True, nil, '', '', nil, False, AsPdf, Report,
         ReportSheetName(Words.Text('board-view-time','Time')));
@@ -6328,14 +6357,14 @@ begin
     aResponse.ContentLength := Output.Size;
     aResponse.ContentStream := Output;
     try aResponse.SendContent; finally aResponse.ContentStream := nil; end;
-  finally Mentions.Free; People.Free; Output.Free; Report.Free; Words.Free; end;
+  finally Mentions.Free; People.Free; Output.Free; Report.Free; Locale.Free; end;
 end;
 
 procedure ApiBoardDocument(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, CardId, ChecklistId, LaneId, ListId, RouteCardId, RouteListId, Filename: string;
   Payload, Card, Checklist: TJSONObject; Cards, Checklists, OtherCards: TJSONArray;
   Output: TMemoryStream; I: Integer; Matches, Scoped, SingleCard, AsPdf, ExternalWorkbook, Anonymize: Boolean;
-  Format:string;
+  Format:string; Locale:TExportLocale;
   function LoadPreview(Attachment: TJSONObject; Target: TStream; out Size: TPoint): Boolean;
   var Mime, Id, OutputType: string; Metadata: TWLRows;
   begin
@@ -6422,7 +6451,14 @@ begin
       end;
       if ExternalWorkbook then
         WriteExternalWorkbook(Output,T,BoardId,Format,Payload,aRequest.QueryFields.Values['fields'],Anonymize)
-      else WriteBoardDocument(Output, Payload, aRequest.QueryFields.Values['fields'], Scoped, OtherCards, LaneId, ListId, @LoadPreview, SingleCard, AsPdf);
+      else
+      begin
+        Locale := DocumentLocale(T.Db, aRequest, UserId, not AsPdf);
+        try
+          WriteBoardDocument(Output, Payload, aRequest.QueryFields.Values['fields'], Scoped, OtherCards,
+            LaneId, ListId, @LoadPreview, SingleCard, AsPdf, nil, '', 0, nil, nil, Locale);
+        finally Locale.Free; end;
+      end;
     except SendError(aResponse, 500, 'Could not export board'); Exit; end;
     aResponse.Code := 200;
     if AsPdf then

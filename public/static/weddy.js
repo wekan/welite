@@ -1186,6 +1186,18 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   document.addEventListener('welite:desktop-drag-handles', function () {
     syncPopupDragHandle(document.querySelector('.js-pop-over'));
   });
+  function setDocumentPreferences(url) {
+    if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) return;
+    if (!url.pathname.endsWith('/exportExcel') && !url.pathname.endsWith('/exportPDF') &&
+        url.pathname !== '/api/export-all-boards/excel') return;
+    var format = document.documentElement.getAttribute('data-date-format');
+    if (format) url.searchParams.set('dateFormat', format);
+    if (document.documentElement.lang) url.searchParams.set('lang', document.documentElement.lang);
+    try {
+      var zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (zone) url.searchParams.set('tz', zone);
+    } catch (e) { /* The server defaults to UTC. */ }
+  }
   function openPopOverTemplate(t) {
     var p = document.createElement('div');
     p.className = 'pop-over js-pop-over';
@@ -1194,6 +1206,11 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     // WeKan's pop-over names itself by its template (popup.jade data-popup).
     if (t.dataset.popup) p.setAttribute('data-popup', t.dataset.popup);
     p.appendChild(t.content.cloneNode(true));
+    p.querySelectorAll('a[download][href^="/api/"]').forEach(function (a) {
+      var url = new URL(a.href);
+      setDocumentPreferences(url);
+      if (url.href !== a.href) a.href = url.href;
+    });
     if (!p.querySelector(':scope > .header')) {
       var header = document.createElement('div');
       header.className = 'header';
@@ -2556,6 +2573,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       else if (['/export/trello', '/export/kanboard', '/export/asana', '/export/zenkit', '/export/todoist', '/export/pivotal', '/export/clickup', '/export/ticktick'].some(function (suffix) { return url.pathname.endsWith(suffix); })) selected = fields.concat(documentOnly.filter(function (key) { return key === 'checklists' || key === 'comments'; }));
       else if (url.pathname.endsWith('/export/trellozip')) selected = fields.concat(documentOnly.filter(function (key) { return key === 'checklists' || key === 'comments' || key === 'attachments'; }));
       url.searchParams.set('fields', selected.join(','));
+      setDocumentPreferences(url);
       a.setAttribute('href', url.pathname + url.search);
     });
   }
