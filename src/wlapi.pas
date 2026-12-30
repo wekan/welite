@@ -3165,18 +3165,6 @@ begin
   Result:=200;
 end;
 
-// Like WeKan's joinOnEdit, join a first-time instance editor only after
-// the list write and its permission check, under the same write lock.
-function JoinListEditorSql(Db:TWLDb;const UserId,BoardId:string):string;
-var Member:string;
-begin
-  if not SharedStore(Db) then Exit('');
-  Member:='SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+' AND userId='+QuotedStr(UserId);
-  Result:='INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker) '+
-    'SELECT '+QuotedStr(BoardId)+','+QuotedStr(UserId)+',0,1,0,0,0 WHERE NOT EXISTS('+Member+'); '+
-    'SELECT CASE WHEN EXISTS('+Member+' AND isActive=1) THEN 1 ELSE json(''List editor changed'') END; ';
-end;
-
 function RestoreViewItem(const T:TWLTenant;const UserId,BoardId,Kind,ItemId,ToList:string;out Error:string):Integer;
 var Table,Scope,Extra,Move,ListTitle,Stamp,AccessGuard:string;R,Destination:TWLRows;
 begin

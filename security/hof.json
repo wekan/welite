@@ -233,7 +233,8 @@
         "sourceListPermission",
         "allCardsAllowed"
       ],
-      "regressionTest": true
+      "regressionTest": true,
+      "httpRegressionTest": true
     },
     {
       "name": "ListSyncSourceBleed",

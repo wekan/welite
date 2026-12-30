@@ -11,6 +11,7 @@ function ListChange(Db:TWLDb; const UserId,BoardId,Source,Destination:string;
 // Existing list edits may affect cards outside the caller's assignment.
 function WholeListChange(Db:TWLDb;const UserId,BoardId,ListId:string;Op:TAction;
   out Guard:string;const ReplayBatch:string=''):Boolean;
+function JoinListEditorSql(Db:TWLDb;const UserId,BoardId:string):string;
 function ListReplayGrant(Db:TWLDb;const UserId,BoardId,ListId,Batch:string;out Guard:string):Boolean;
 function CardChange(Db:TWLDb; const UserId,BoardId,Source,CardId:string;
   Op:TAction; AllowAssigned:Boolean; out Guard:string):Boolean;
@@ -24,7 +25,7 @@ function ParentListCondition(Db:TWLDb;const UserId,BoardId,Source:string;ForComm
 function StoredCardPermission(Db:TWLDb;const UserId,BoardId,CardId:string;
   AllowAssigned:Boolean;out Permission:string):Boolean;
 implementation
-uses wlcfpol;
+uses wlcfpol,wlshared;
 
 // The same as SQL, for a write's own transaction guard: an assigned-only
 // writer (isNormalAssignedOnly) of a live board, on their own card.
@@ -242,6 +243,18 @@ begin
   Facts.LiveBoard:=True;Facts.ActiveGrant:=True;Facts.AllCardsAllowed:=True;
   Facts.Role:=Editor;Facts.SourceListPermission:=True;Facts.CardPermission:=True;
   Result:=Allows(Op,Facts);
+end;
+
+// Like WeKan's joinOnEdit, join a first-time instance editor only after
+// the list write and its permission check, under the same write lock.
+function JoinListEditorSql(Db:TWLDb;const UserId,BoardId:string):string;
+var Member:string;
+begin
+  if not SharedStore(Db) then Exit('');
+  Member:='SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+' AND userId='+QuotedStr(UserId);
+  Result:='INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker) '+
+    'SELECT '+QuotedStr(BoardId)+','+QuotedStr(UserId)+',0,1,0,0,0 WHERE NOT EXISTS('+Member+'); '+
+    'SELECT CASE WHEN EXISTS('+Member+' AND isActive=1) THEN 1 ELSE json(''List editor changed'') END; ';
 end;
 
 // Replay checks this grant both before and after the deletion markers change.

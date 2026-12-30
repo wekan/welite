@@ -63,12 +63,12 @@ function ApplyCardDrop(Db:TWLDb; Params:TStrings):Boolean;
 function ApplyMove(Db: TWLDb; Params: TStrings; RightToLeft:Boolean=False): Boolean;
 
 function RestoreListAction(const BoardId,ListId,BatchId:string):string;
-function RestoreDeletedList(Db:TWLDb;const UserId,BoardId,ListId,BatchId:string):Boolean;
+function RestoreDeletedList(Db:TWLDb;const UserId,BoardId,ListId,BatchId:string):Integer;
 
 implementation
 
 uses
-  StrUtils,wli18n,wlposhis;
+  StrUtils,wli18n,wlposhis,wlguard;
 
 function q(const V: string): string;
 begin
@@ -364,23 +364,29 @@ begin
     IntToStr(Length(ListId))+':'+ListId+BatchId;
 end;
 
-function RestoreDeletedList(Db:TWLDb;const UserId,BoardId,ListId,BatchId:string):Boolean;
+function RestoreDeletedList(Db:TWLDb;const UserId,BoardId,ListId,BatchId:string):Integer;
 const ClearMarkers='deletedAt=NULL,deletedBy=NULL,deleteBatchId=NULL';
-var Scope,Deleted,Sql:string;Position:TWLRows;
+var Scope,Deleted,Sql,Permission,Children:string;Position:TWLRows;
 begin
+  Children:='boardId='+q(BoardId)+' AND listId='+q(ListId)+
+    ' AND deletedAt IS NOT NULL AND deleteBatchId='+q(BatchId);
   Scope:='id='+q(ListId)+' AND boardId='+q(BoardId);
   Deleted:=Scope+' AND deletedAt IS NOT NULL AND COALESCE(deleteBatchId,'''')='+q(BatchId);
   Position:=Db.Query('SELECT swimlaneId,sort,deletedAt FROM lists WHERE '+Deleted+';');
-  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM lists WHERE '+Deleted+
+  // The endpoint has verified the one-use token for this exact deletion.
+  if Length(Position)<>1 then Exit(409);
+  if not ListReplayGrant(Db,UserId,BoardId,ListId,BatchId,Permission) then Exit(403);
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN ('+Permission+') AND (SELECT count(*) FROM lists WHERE '+Deleted+
     ')=1 THEN 1 ELSE json(''List is no longer deleted'') END; '+
-    'UPDATE cards SET '+ClearMarkers+' WHERE boardId='+q(BoardId)+' AND listId='+q(ListId)+
-    ' AND deletedAt IS NOT NULL AND deleteBatchId=(SELECT deleteBatchId FROM lists WHERE '+Deleted+'); '+
+    'UPDATE cards SET '+ClearMarkers+' WHERE '+Children+'; '+
     'UPDATE lists SET '+ClearMarkers+' WHERE '+Deleted+
-    '; SELECT CASE WHEN (SELECT count(*) FROM lists WHERE '+Scope+
-    ' AND deletedAt IS NULL)=1 THEN 1 ELSE json(''Could not restore list'') END; COMMIT;';
-  Result:=Db.Exec(Sql);
-  if not Result then Db.Exec('ROLLBACK;')
-  else if Length(Position)=1 then
-    try RecordListPosition(Db,UserId,BoardId,ListId,BatchId,Position[0][2],Position[0],True);except end;
+    '; SELECT CASE WHEN ('+Permission+') AND NOT EXISTS(SELECT 1 FROM cards WHERE '+Children+
+    ') AND (SELECT count(*) FROM lists WHERE '+Scope+
+    ' AND deletedAt IS NULL)=1 THEN 1 ELSE json(''Could not restore list'') END; '+
+    JoinListEditorSql(Db,UserId,BoardId)+'COMMIT;';
+  if not Db.Exec(Sql) then
+  begin Db.Exec('ROLLBACK;');Exit(409);end;
+  Result:=200;
+  try RecordListPosition(Db,UserId,BoardId,ListId,BatchId,Position[0][2],Position[0],True);except end;
 end;
 end.

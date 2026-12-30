@@ -3,6 +3,9 @@
 
 import sqlite3
 
+from layout import Forms
+from signin import signed_in
+
 
 def check(client, board, find, request, ids, tokens, revision, database):
     board_id, _, columns = board('owner', 'List permissions', ['Tasks'])
@@ -73,6 +76,34 @@ def check(client, board, find, request, ids, tokens, revision, database):
         change('customBoardRoles', role_id, capabilities=caps)
         edit('Insufficient board capability', 403)
     change('customBoardRoles', role_id, capabilities=dict(write=True, seesAllCards=True))
+    # A custom editor with read-only fallback can restore a deleted list.
+    # A token from the old page cannot override a new list restriction.
+    member(isActive=True, customRoleId=role_id, isReadOnly=True)
+    assert request('DELETE', path, token=tokens['other'])[0] == 200
+    [deleted] = find('lists', dict(_id=column))
+    assert deleted['deleteBatchId']
+
+    agent = 'shared-http-test'
+    session = signed_in(request('POST', '/sign-in', dict(username='other', password='test-password'), agent=agent))
+
+    def restore_forms():
+        code, _, body = request('GET', '/board?id='+board_id+'&view=all&sessionId='+session, agent=agent)
+        assert code == 200, (code, body[:100])
+        page = Forms()
+        page.feed(body.decode())
+        return [fields for action, fields in page.forms
+                if action == '/board/restore-list' and fields.get('listId') == column]
+
+    [fields] = restore_forms()
+    rule('custom:' + role_id, False)
+    assert not restore_forms()
+    assert request('POST', '/board/restore-list', fields, agent=agent)[0] == 403
+    assert find('lists', dict(_id=column))[0]['deleteBatchId'] == deleted['deleteBatchId']
+    rule('custom:' + role_id, True)
+    [fields] = restore_forms()
+    assert request('POST', '/board/restore-list', fields, agent=agent)[0] == 302
+    assert not find('lists', dict(_id=column))[0].get('deletedAt')
+    print('PASS: shared list restoration checks current role exceptions after the form was issued')
     member(isActive=True, customRoleId=role_id, isNormalAssignedOnly=True)
     edit('Assignment restriction', 403)
     member(isActive=True, customRoleId=role_id, isReadAssignedOnly=True)

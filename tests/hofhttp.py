@@ -5,6 +5,7 @@ import os
 import sqlite3
 from pathlib import Path
 
+from layout import Forms
 from hofgroup import SHARED_CASES
 from hofuser import inactive
 from hofboard import creation, visibility, clone
@@ -241,6 +242,57 @@ def protected_values(api, board, lane, lists, card, users):
     api('worker', 'POST', value_path, 403, match=True, value='Refused')
     assert read('owner') == 'Admin value'
     api('worker', 'POST', board+'/custom-fields', 403, name='Refused', type='text', adminOnly=True)
+
+
+def list_delete(api, board, lane, lists, card, users):
+    # The editor owns one assignment, but not every card in the list.
+    board_id = board.rsplit('/', 1)[1]
+    column = api('owner', 'POST', board+'/lists', title='Restore scope')['_id']
+    url = board+'/lists/'+column
+    path = '/board?id='+board_id+'&view=all&sessionId='+api.session('worker').split('=', 1)[1]
+    children = [api('owner', 'POST', url+'/cards', title=title, swimlaneId=lane)['_id']
+                for title in ('Assigned', 'Unassigned')]
+    api('owner', 'POST', url+'/cards/'+children[0]+'/assignees/'+users['worker'])
+
+    def restrict(value):
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE board_members SET isNormalAssignedOnly=? WHERE boardId=? AND userId=?',
+                       (value, board_id, users['worker']))
+
+    def markers():
+        with sqlite3.connect(api.db) as db:
+            parent = db.execute('SELECT deleteBatchId FROM lists WHERE id=?', (column,)).fetchone()
+            rows = db.execute('SELECT deleteBatchId FROM cards WHERE listId=?', (column,)).fetchall()
+            assert rows == [parent, parent], rows
+            return parent[0]
+
+    def forms(expected=200):
+        code, _, body, _ = api.request('GET', path)
+        assert code == expected, (code, body[:100])
+        page = Forms()
+        page.feed(body.decode())
+        return [fields for action, fields in page.forms
+                if action == '/board/restore-list' and fields.get('listId') == column]
+
+    restrict(True)
+    try:
+        api('worker', 'DELETE', url, 403)
+        assert markers() is None
+        restrict(False)
+        api('worker', 'DELETE', url)
+        batch = markers()
+        assert batch
+        [fields] = forms()
+        restrict(True)
+        assert not forms(404)
+        assert api.form('worker', '/board/restore-list', fields) == 403
+        assert markers() == batch
+        restrict(False)
+        [fields] = forms()
+        assert api.form('worker', '/board/restore-list', fields) == 302
+        assert markers() is None
+    finally:
+        restrict(False)
 
 
 def assigned_access(api, board, lane, lists, card, users):
@@ -669,6 +721,7 @@ CASES = {
     'GuestBleed': card_people,
     'AuthorBleed': attribution,
     'AdminFieldBleed': protected_values,
+    'ListDeleteBleed': list_delete,
     'AssignedBleed': assigned_access,
     'SharedFieldBleed': shared_field,
     'VoteScopeBleed': ballot_scope,

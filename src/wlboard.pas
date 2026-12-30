@@ -281,7 +281,7 @@ end;
 function BoardHtml(Db:TWLDb; const BoardId:string; const S:TWLSession; const Dir:string; X:Integer; Y:Integer; AllItems:Boolean;const OriginWidget,OriginPath,LanguageTag,ExpandedList,SubtaskCard,HeaderNavigation:string;Columns,VisibleRows:Integer;const ViewCommand:string):string;
 var B,Lanes,Lists,Cards,Subtasks,Permissions:TWLRows; i,j,k,c,Child,Width,MapX,MapY,MapCol,MapCols,BlockWidth,BlockHeight:Integer;
   MapLists:array of TWLRows;
-  Writable,ShowSpentTime,ShowCustomFields,Occupied,Edge:Boolean; Route,Back,BoardPath,Align,CellDir,Map,Url,Color,CellText,MapBottom,ViewDir,SizeQuery:string; Words:TWLTranslator;Tag:string;Language:TWLLanguage;Policy:TFieldPolicy;NavState:TWLSession;
+  Writable,ShowSpentTime,ShowCustomFields,Occupied,Edge:Boolean; Route,Back,BoardPath,Align,CellDir,Map,Url,Color,CellText,MapBottom,ViewDir,SizeQuery,Grant:string; Words:TWLTranslator;Tag:string;Language:TWLLanguage;Policy:TFieldPolicy;NavState:TWLSession;
   function ViewPath(AX,AY:Integer):string;
   begin
     Result:=Route+'?x='+IntToStr(AX)+'&y='+IntToStr(AY)+SizeQuery;
@@ -553,13 +553,14 @@ begin
     end;
     Result:=Result+'</tr></table>';
   end;
-  if Writable then
+  if Writable then Result:=Result+MoveFormEnd;
+  if S.UserId<>'' then
   begin
-    Result:=Result+MoveFormEnd;
     Lists:=Db.Query('SELECT id,title,deleteBatchId FROM lists WHERE boardId='+QuotedStr(BoardId)+
       ' AND deletedAt IS NOT NULL ORDER BY deletedAt DESC,id;');
     for i:=0 to High(Lists) do
-      Result:=Result+'<form method="POST" action="/board/restore-list">'+
+      if ListReplayGrant(Db,S.UserId,BoardId,Lists[i][0],Lists[i][2],Grant) then
+        Result:=Result+'<form method="POST" action="/board/restore-list">'+
         AuthHiddenFields(S,RestoreListAction(BoardId,Lists[i][0],Lists[i][2]))+
         '<input type="hidden" name="sessionId" value="'+HtmlAttr(S.SessionId)+'">'+
         '<input type="hidden" name="boardId" value="'+HtmlAttr(BoardId)+'">'+

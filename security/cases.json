@@ -67,7 +67,12 @@
   ],
   "AssignedDeleteBleed": [["deleteCard", "assignedEditor", ["assigned"]]],
   "AssignedBleed": [["editCard", "assignedEditor", ["assigned"]]],
-  "ListDeleteBleed": [["deleteList", "editor", ["allCardsAllowed"]]],
+  "ListDeleteBleed": [
+    ["deleteList", "editor", ["allCardsAllowed"]],
+    ["deleteList", "editor", ["sourceListPermission"]],
+    ["deleteList", "editor", [], "assignedEditor"],
+    ["deleteList", "editor", ["activeGrant"]]
+  ],
   "DomainProofBleed": [["grantDomain", "none", ["verifiedEmail"]]],
   "RevokeBleed": [["readBoard", "reader", ["activeGrant"]]],
   "ListLockBleed": [["editCard", "editor", ["sourceListPermission"]]],
