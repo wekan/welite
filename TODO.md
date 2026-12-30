@@ -71,7 +71,7 @@ months. A prototype does not establish platform or permission parity.
   and add a regression for every advisory. The snapshot has 29 named policy
   examples. 96 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run 41 named HTTP checks for 36 Hall of Fame reports against both
+- [x] Run 42 named HTTP checks for 37 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
   finding against its requirements and test in the catalog.
 - [x] Cover CreateBleed, VisibilityBleed and CloneBleed. Persist the
@@ -185,10 +185,13 @@ months. A prototype does not establish platform or permission parity.
   and colors, list WIP limits and card custom fields. Commit each restore
   with its history record. Test skipped writes, permission changes and
   retries in tests/histcard.py and shared list exceptions in tests/rules.py.
-- [ ] Align whole-list permissions with Meteor listChangeAccess.js and
-  boardRoleCapabilities.js. WeLite checks built-in roles and shared list
-  exceptions. Compare customRoleId, seesAllCards and instance editing grants
-  for non-members, including explicit list grants and denials.
+- [x] Align shared whole-list changes with Meteor listChangeAccess.js and
+  boardRoleCapabilities.js. Resolve customRoleId, write and seesAllCards
+  from live roles. Test deleted roles, assignment limits, list exceptions,
+  first edits on open boards and revocation during updates in tests/listrole.py.
+- [x] Cover ListDeleteBleed on both SQLite drivers in tests/hofhttp.py.
+  Check assignment limits on deletion and restore. Recheck signed HTML
+  forms against current permissions, including shared list exceptions.
 - [x] Restore card positions within and between boards in the same
   transaction as the checkpoint. Recheck both lists, card and attachment
   placement and sort order. Exercise cross-board cleanup and rollback.

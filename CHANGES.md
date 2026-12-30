@@ -1,5 +1,9 @@
 # ChangeLog
 
+- [Restoring a deleted list](https://github.com/wekan/welite/commit/39490bcca977a43e4a0b58b03d276ccf73c439be) from the HTML board now checks current list permissions when displaying the form and again during the write. A user restricted to assigned cards cannot delete or restore a whole list. The ListDeleteBleed tests cover changes in access after opening the form.
+
+- [Shared list edits](https://github.com/wekan/welite/commit/48fa495f62d43af3e475e002c922946aee85dcad) now use the current custom role and require both write access and visibility of all cards. The first successful edit by a non-member on an open board adds them as a normal member when the site and board both allow instance editing. A list denial or previous membership removal still blocks the edit.
+
 - [Scrum restores](https://github.com/wekan/welite/commit/04cc52cf747d76760542c8a46af97bcbfe5e7670) now save planning changes, metadata, cards and history in one transaction. If the last part of a sprint closure fails, WeLite rolls back earlier parts and leaves the board history unchanged. The Security workflow tests both SQLite drivers.
 
 - [Bulk checklist restores](https://github.com/wekan/welite/commit/aa45f108884482f99a1a619ee6cf708999b722d2) now save all items and history entries together. When someone restores another user's edit, the history chain records both users. A failed insert for either user cancels the restore.
