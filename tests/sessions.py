@@ -34,6 +34,16 @@ def run(request,db,admin):
     duplicate=request('POST','/register',dict(username=user,password=password,confirm=password))
     assert duplicate[0]==200 and USERNAME_TAKEN in duplicate[2] and 'Location' not in duplicate[1]
     with sqlite3.connect(db) as con:con.execute('UPDATE users SET loginDisabled=0 WHERE id=?',(uid,))
+    for action, field in [('disable','loginDisabled'),('promote','isAdmin')]:
+        with sqlite3.connect(db) as con:
+            con.execute(f'CREATE TRIGGER skip_account BEFORE UPDATE OF {field} ON users BEGIN SELECT RAISE(IGNORE); END')
+        try:
+            assert people(action)[0]==500
+            with sqlite3.connect(db) as con:
+                assert con.execute('SELECT loginDisabled,isAdmin FROM users WHERE id=?',(uid,)).fetchone()==(0,0)
+        finally:
+            with sqlite3.connect(db) as con:con.execute('DROP TRIGGER skip_account')
+    assert people('promote')[0]==302 and people('demote')[0]==302
     assert people('disable')[0]==302
     with sqlite3.connect(db) as con:assert con.execute('SELECT COUNT(*) FROM login_tokens WHERE userId=?',(uid,)).fetchone()[0]==0
     assert request('GET','/api/user?token='+old)[0]==401

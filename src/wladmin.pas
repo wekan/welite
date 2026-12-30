@@ -518,8 +518,9 @@ procedure AdminPeople(aRequest: TRequest; aResponse: TResponse);
 var
   T: TWLTenant; S: TWLSession;
   Rows: TWLRows;
-  Body, Action, Uid, Uname, IsAdm, Disabled, SetClause, Kind, GroupId, Feature: string;
-  i: Integer;
+  Body, Action, Uid, Uname, IsAdm, Disabled, Error, Kind, GroupId, Feature: string;
+  i, Code: Integer;
+  Fields:TStringList;
   SelfTarget: Boolean;
   Words:TWLTranslator;
 begin
@@ -598,25 +599,26 @@ begin
     begin
       AdminError(aRequest,aResponse,T.Db,S,403,'Bad token');Exit;
     end;
-    SelfTarget := (Uid <> '') and (Uid = S.UserId);
-    SetClause := '';
-    case Action of
-      'promote': SetClause := 'isAdmin=1';
-      'demote':  if not SelfTarget then SetClause := 'isAdmin=0';        // never self-demote
-      'enable':  SetClause := 'loginDisabled=0';
-      'disable': if not SelfTarget then SetClause := 'loginDisabled=1';  // never self-lockout
-    end;
-    if (Uid <> '') and (SetClause <> '') then
+    // Only the selected action determines the field. Reuse the HTML5 transaction
+    // without passing any other submitted values to the account editor.
+    if (Uid<>'') and (Uid<>S.UserId) then
     begin
+      Fields:=TStringList.Create;
       try
-        if Action='disable' then SetClause:='BEGIN IMMEDIATE; '+RevokeUserTokensSQL(T.Db,Uid)+
-          'UPDATE users SET '+SetClause+',modifiedAt='+QuotedStr(NowIso)+' WHERE id='+QuotedStr(Uid)+'; COMMIT;'
-        else SetClause:=Format('UPDATE users SET %s,modifiedAt=%s WHERE id=%s;',[SetClause,QuotedStr(NowIso),QuotedStr(Uid)]);
-      except
-        AdminError(aRequest,aResponse,T.Db,S,500,'Could not update account');Exit;
-      end;
-      if not T.Db.Exec(SetClause) then
-      begin T.Db.Exec('ROLLBACK;'); AdminError(aRequest,aResponse,T.Db,S,500,'Could not update account');Exit; end;
+        case Action of
+          'promote': Fields.Values['isAdmin']:='true';
+          'demote':  Fields.Values['isAdmin']:='false';
+          'enable':  Fields.Values['loginDisabled']:='false';
+          'disable': Fields.Values['loginDisabled']:='true';
+        end;
+        if Fields.Count>0 then
+        begin
+          try Code:=AdminUpdateViewUser(T,S.UserId,Uid,Fields,True,Error);
+          except Code:=500;end;
+          if Code<>200 then
+          begin AdminError(aRequest,aResponse,T.Db,S,Code,'Could not update account');Exit;end;
+        end;
+      finally Fields.Free;end;
     end;
     aResponse.Code := 302;
     aResponse.SetCustomHeader('Location', SessionUrl('/admin/people',S));

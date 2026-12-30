@@ -861,6 +861,7 @@
       "requiredChecks": [
         "enabledAccount"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

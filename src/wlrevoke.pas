@@ -58,7 +58,9 @@ begin
   if not AuthSourceCurrent(Db) then raise Exception.Create('Authentication source changed');
   Result:=SharedTokenEdit(Db,UserId,'',True)+
     'DELETE FROM authmeta WHERE hashedToken IN (SELECT hashedToken FROM login_tokens WHERE userId='+QuotedStr(UserId)+'); '+
-    'DELETE FROM login_tokens WHERE userId='+QuotedStr(UserId)+'; ';
+    'DELETE FROM login_tokens WHERE userId='+QuotedStr(UserId)+'; '+
+    'SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM login_tokens WHERE userId='+QuotedStr(UserId)+
+    ') THEN 1 ELSE json(''Session revocation failed'') END; ';
 end;
 function RevokeUserTokensSQL(Db:TWLDb;const UserId:string):string;
 var Rows:TWLRows;

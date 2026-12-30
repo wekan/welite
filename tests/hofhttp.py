@@ -6,6 +6,7 @@ import sqlite3
 from pathlib import Path
 
 from hofgroup import SHARED_CASES
+from hofuser import inactive
 from hofboard import creation, visibility, clone
 from hoftmpl import template_pointers
 from hofcard import (import_placement, bulk_parent, checklist_readonly, checklist_scope,
@@ -649,6 +650,7 @@ CASES = {
         'boundedSearch': bounded_search,
     },
     'TemplatePointerBleed': template_pointers,
+    'InactiveBleed': inactive,
     'PeopleBleed': people_directory,
     'LoginMetadataBleed': login_metadata,
     'InviteProfileBleed': invitation,

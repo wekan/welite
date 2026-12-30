@@ -2339,7 +2339,8 @@ begin
     end;
     Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+AuthSourceCondition(T.Db)+' AND '+Admin+
       ' AND (SELECT count(*) FROM users WHERE '+Scope+')=1 THEN 1 ELSE json(''User scope changed'') END; '+
-      Mutation+'COMMIT;';
+      Mutation+'SELECT CASE WHEN '+AuthSourceCondition(T.Db)+' AND '+Admin+
+      ' THEN 1 ELSE json(''User administrator changed'') END; COMMIT;';
     if not T.Db.Exec(Sql) then raise Exception.Create('User change failed');
   except T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not change user');Exit;end;
   if aRequest.Method='DELETE' then
@@ -29260,7 +29261,7 @@ begin
 end;
 
 function AdminUpdateViewUser(const T:TWLTenant;const Actor,Target:string;Values:TStrings;Partial:Boolean;out Error:string):Integer;
-var Scope,Bindings,Guard,Sets,Mutation,Username,Fullname,Initials,Email,Password,Profile,Hash:string;
+var Scope,Bindings,Guard,Sets,Mutation,Expected,Username,Fullname,Initials,Email,Password,Profile,Hash:string;
   Rows:TWLRows;Revoke:Boolean;
   function Has(const Name:string):Boolean;
   begin Result:=not Partial or (Values.IndexOfName(Name)>=0);end;
@@ -29271,7 +29272,7 @@ begin
   Guard:=ViewAdminGuard(T,Actor,Target,Scope,Bindings);
   Rows:=T.Db.Query('SELECT username,COALESCE(authenticationMethod,'''') FROM users WHERE '+Scope+';');
   if Length(Rows)<>1 then begin Error:='User not found';Exit(404);end;
-  Sets:='modifiedAt='+QuotedStr(NowIso);Mutation:='';Revoke:=False;
+  Sets:='modifiedAt='+QuotedStr(NowIso);Mutation:='';Expected:=Scope;Revoke:=False;
   Profile:='CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END';
   if Has('fullname') or Has('initials') then
   begin
@@ -29300,9 +29301,18 @@ begin
   end;
   if Target<>Actor then
   begin
-    if Has('isAdmin') then Sets:=Sets+',isAdmin='+IntToStr(Ord(Values.Values['isAdmin']='true'));
-    if Has('loginDisabled') then
+    if Values.IndexOfName('isAdmin')>=0 then
     begin
+      if not MatchStr(Values.Values['isAdmin'],['true','false']) then
+      begin Error:='invalid-parameters';Exit(400);end;
+      Expected:=Expected+' AND isAdmin='+IntToStr(Ord(Values.Values['isAdmin']='true'));
+      Sets:=Sets+',isAdmin='+IntToStr(Ord(Values.Values['isAdmin']='true'));
+    end;
+    if Values.IndexOfName('loginDisabled')>=0 then
+    begin
+      if not MatchStr(Values.Values['loginDisabled'],['true','false']) then
+      begin Error:='invalid-parameters';Exit(400);end;
+      Expected:=Expected+' AND loginDisabled='+IntToStr(Ord(Values.Values['loginDisabled']='true'));
       Sets:=Sets+',loginDisabled='+IntToStr(Ord(Values.Values['loginDisabled']='true'));
       Revoke:=Values.Values['loginDisabled']='true';
     end;
@@ -29319,7 +29329,9 @@ begin
   end;
   if Revoke then Mutation:=RevokeUserTokensSQL(T.Db,Target)+Mutation;
   if not T.Db.Exec('BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Guard+' AND (SELECT count(*) FROM users WHERE '+Scope+
-    ')=1 THEN 1 ELSE json(''User scope changed'') END; UPDATE users SET '+Sets+' WHERE '+Scope+'; '+Mutation+'COMMIT;') then
+    ')=1 THEN 1 ELSE json(''User scope changed'') END; UPDATE users SET '+Sets+' WHERE '+Scope+'; '+Mutation+
+    'SELECT CASE WHEN '+Guard+' AND (SELECT count(*) FROM users WHERE '+Expected+
+    ')=1 THEN 1 ELSE json(''Account status changed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not update account';Exit(500);end;
   Result:=200;
 end;
@@ -29351,7 +29363,9 @@ begin
     QuotedStr(Username)+','+Stamp+','+Stamp+','+QuotedStr('{"password":'+HashMeteorPassword(Password)+'}')+','+
     'json_object(''fullname'','+QuotedStr(Fullname)+',''initials'','+QuotedStr(Initials)+'),'+IntToStr(Ord(IsAdmin='true'))+','+
     IntToStr(Ord(LoginDisabled='true'))+'); INSERT INTO user_emails(userId,address,verified) VALUES('+QuotedStr(NewId)+','+QuotedStr(Mail)+
-    ',0); SELECT CASE WHEN EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(NewId)+') THEN 1 ELSE json(''User creation failed'') END; COMMIT;') then
+    ',0); SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM users WHERE '+Scope+
+    ' AND isAdmin='+IntToStr(Ord(IsAdmin='true'))+' AND loginDisabled='+IntToStr(Ord(LoginDisabled='true'))+
+    ') THEN 1 ELSE json(''User creation failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');NewId:='';Error:='error-user-notCreated';Exit(500);end;
   Result:=200;
 end;
