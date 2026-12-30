@@ -715,6 +715,10 @@ def portrait(api, board, lane, lists, card, users):
         code, _, data, _ = api.request('GET', path+'?boardId='+bid)
         assert code == 200 and data == png
     with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE boards SET archived=1 WHERE id=?', (bid,))
+    assert api.request('GET', path+'?boardId='+bid)[0] == 401
+    with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE boards SET archived=0 WHERE id=?', (bid,))
         db.execute('UPDATE board_members SET isActive=0 WHERE userId=? AND boardId=?', (users['worker'],bid))
     assert api.request('GET', path+'?boardId='+bid)[0] == 401
     with sqlite3.connect(api.db) as db:

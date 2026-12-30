@@ -28,4 +28,14 @@ for (const operation of ['unknown', 'createBoard', 'cloneBoard', 'changeVisibili
     results.push(String(decideBoard(operation, facts)));
   }
 }
+const { canReadAvatar, inlineRaster } = require('./filePolicy.cjs');
+const avatarFlags = ['signedIn', 'knownOwner', 'namedPublicBoard', 'activeMember'];
+for (const op of ['unknown', 'readAvatar', 'readLegacyAvatar']) {
+  for (let mask = 0; mask < 16; ++mask) {
+    const facts = {};
+    avatarFlags.forEach((key, index) => { facts[key] = Boolean(mask & (1 << index)); });
+    results.push(canReadAvatar(op, facts) ? '1' : '0');
+  }
+}
+for (const mime of process.argv.slice(2)) results.push(inlineRaster(mime) ? '1' : '0');
 process.stdout.write(results.join(''));

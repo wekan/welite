@@ -76,7 +76,51 @@ def expected_board(op, mask):
     return 'deny'
 
 
-def check_board_cases(name, examples, vectors):
+AVATAR_ACTIONS = ('unknown', 'readAvatar', 'readLegacyAvatar')
+AVATAR_FACTS = ('signedIn', 'knownOwner', 'namedPublicBoard', 'activeMember')
+AVATAR_START = BOARD_START + len(BOARD_ACTIONS) * BOARD_COUNT
+MIME_START = AVATAR_START + len(AVATAR_ACTIONS) * (1 << len(AVATAR_FACTS))
+RASTER = ('image/png', 'image/jpeg', 'image/pjpeg', 'image/gif', 'image/webp', 'image/bmp')
+MIMES = RASTER + ('', 'text/html', 'application/javascript', 'application/xml', 'image/svg+xml',
+                  'image/avif', 'image/png; charset=utf-8', 'image/png ', 'IMAGE/PNG',
+                  'image/pngx', 'application/octet-stream', 'text/plain')
+
+
+def expected_avatar(op, mask):
+    if op not in AVATAR_ACTIONS[1:]:
+        return 'deny'
+    if mask & 1:
+        return 'allow'
+    return 'allow' if op == 'readAvatar' and mask == 14 else 'deny'
+
+
+MODELS = (
+    ('board', BOARD_ACTIONS, BOARD_FACTS, BOARD_OUTCOMES, BOARD_START, expected_board),
+    ('avatar', AVATAR_ACTIONS, AVATAR_FACTS, ('deny', 'allow'), AVATAR_START, expected_avatar),
+)
+
+
+def check_mime_cases(name, examples, vectors):
+    seen = set()
+    for example in examples:
+        if not isinstance(example, list) or len(example) != 3 or example[0] != examples[0][0]:
+            raise ValueError((name, example))
+        _, mime, decision = example
+        if mime not in MIMES or mime in seen:
+            raise ValueError((name, mime))
+        seen.add(mime)
+        offset = MIME_START + MIMES.index(mime)
+        inline = mime in RASTER
+        if decision != ('inline' if inline else 'download') or any(
+                v[offset] != ord('1' if inline else '0') for v in vectors):
+            raise AssertionError((name, mime, decision))
+    if not {'image/png', 'image/svg+xml', 'application/javascript', 'text/html', 'application/xml'} <= seen:
+        raise ValueError((name, 'incomplete MIME cases'))
+
+
+def check_decisions(name, examples, vectors, model):
+    label, actions, flags, outcomes, start, reference_fn = model
+    count = 1 << len(flags)
     operation = examples[0][0]
     decisions = {}
     for example in examples:
@@ -85,23 +129,23 @@ def check_board_cases(name, examples, vectors):
         op, facts, decision = example
         if op != operation or not isinstance(facts, list) or len(set(facts)) != len(facts):
             raise ValueError((name, facts))
-        mask = sum(1 << BOARD_FACTS.index(key) for key in facts)
+        mask = sum(1 << flags.index(key) for key in facts)
         if mask in decisions:
-            raise ValueError((name, 'duplicate board case', facts))
-        offset = BOARD_START + BOARD_ACTIONS.index(op) * BOARD_COUNT + mask
-        result = ord('0') + BOARD_OUTCOMES.index(decision)
-        if expected_board(op, mask) != decision or any(v[offset] != result for v in vectors):
+            raise ValueError((name, f'duplicate {label} case', facts))
+        offset = start + actions.index(op) * count + mask
+        result = ord('0') + outcomes.index(decision)
+        if reference_fn(op, mask) != decision or any(v[offset] != result for v in vectors):
             raise AssertionError((name, op, facts, decision))
         decisions[mask] = decision
 
     # A refusal due to an unrelated fact cannot cover a missing permission.
     # Every fact that matters for this action must change a named outcome
     # when toggled alone. Derive the relevant facts from the full reference.
-    reference = [expected_board(operation, mask) for mask in range(BOARD_COUNT)]
+    reference = [reference_fn(operation, mask) for mask in range(count)]
     if set(decisions.values()) != set(reference):
-        raise ValueError((name, 'incomplete board decisions'))
+        raise ValueError((name, f'incomplete {label} decisions'))
     missing = []
-    for bit, field in enumerate(BOARD_FACTS):
+    for bit, field in enumerate(flags):
         flag = 1 << bit
         if any(value != reference[mask ^ flag] for mask, value in enumerate(reference)):
             if not any((mask ^ flag) in decisions and decisions[mask ^ flag] != value
@@ -120,8 +164,15 @@ def check_cases(vectors, cases=None):
     for name, examples in cases.items():
         if not isinstance(examples, list) or not examples:
             raise ValueError(name)
-        if isinstance(examples[0], list) and examples[0] and examples[0][0] in BOARD_ACTIONS[1:]:
-            check_board_cases(name, examples, vectors)
+        if not isinstance(examples[0], list) or not examples[0]:
+            raise ValueError(name)
+        action = examples[0][0]
+        if action in ('serveAvatar', 'serveAttachment'):
+            check_mime_cases(name, examples, vectors)
+            continue
+        model = next((m for m in MODELS if action in m[1][1:]), None)
+        if model:
+            check_decisions(name, examples, vectors, model)
             continue
         for example in examples:
             if not isinstance(example, list) or len(example) not in (3, 4):
@@ -150,10 +201,10 @@ def run():
         subprocess.run(['gnatmake', '-q', '-gnat2022', '-gnata', '-O2',
                         '-I'+str(BASE/'spark-ada'), BASE/'spark-ada/secvec.adb',
                         '-o', 'adavec'], cwd=work, check=True)
-        vectors = [subprocess.check_output([Path(work)/name]).strip()
+        vectors = [subprocess.check_output([Path(work)/name, *MIMES]).strip()
                    for name in ('pasvec', 'adavec')]
         vectors.append(subprocess.check_output(
-            [os.environ.get('NODE', 'node'), BASE/'javascript/secvec.cjs']))
+            [os.environ.get('NODE', 'node'), BASE/'javascript/secvec.cjs', *MIMES]))
         count = 0
         for op in ACTIONS:
             for role in ROLES:
@@ -162,13 +213,21 @@ def run():
                     if any(v[count] != bit for v in vectors):
                         raise AssertionError((op, role, mask, bit, [v[count] for v in vectors]))
                     count += 1
-        for op in BOARD_ACTIONS:
-            for mask in range(BOARD_COUNT):
-                outcome = expected_board(op, mask)
-                value = ord('0') + BOARD_OUTCOMES.index(outcome)
-                if any(v[count] != value for v in vectors):
-                    raise AssertionError((op, mask, outcome, [v[count] for v in vectors]))
-                count += 1
+        for label, actions, flags, outcomes, start, reference in MODELS:
+            if count != start:
+                raise AssertionError((label, count, start))
+            for op in actions:
+                for mask in range(1 << len(flags)):
+                    outcome = reference(op, mask)
+                    value = ord('0') + outcomes.index(outcome)
+                    if any(v[count] != value for v in vectors):
+                        raise AssertionError((op, mask, outcome, [v[count] for v in vectors]))
+                    count += 1
+        for mime in MIMES:
+            value = ord('1' if mime in RASTER else '0')
+            if any(v[count] != value for v in vectors):
+                raise AssertionError((mime, value, [v[count] for v in vectors]))
+            count += 1
         if any(len(v) != count for v in vectors):
             raise AssertionError('Unexpected vector length')
         check_cases(vectors)

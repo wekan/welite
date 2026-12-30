@@ -17,6 +17,7 @@ function AttachmentTagMatches(const Header,Tag:string):Boolean;
 // there. Changed and Removed say whether the stored file had active content.
 function SendSvgImage(Response:TResponse;const Path,Name:string;Download:Boolean;out Changed:Boolean;out Removed:string):Boolean;
 implementation
+uses wlfilpol;
 procedure PrivateFileHeaders(Response:TResponse;Revalidate:Boolean);
 begin
   if Revalidate then Response.SetCustomHeader('Cache-Control','private, no-cache')
@@ -47,8 +48,7 @@ end;
 
 function RasterAttachment(const FileType:string):Boolean;
 begin
-  Result:=(FileType='image/png') or (FileType='image/jpeg') or (FileType='image/pjpeg') or
-    (FileType='image/gif') or (FileType='image/webp') or (FileType='image/bmp');
+  Result := InlineRaster(FileType);
 end;
 function StoreFilePath(const FilesDir,Kind,Id:string):string;
 var Digest:string;i:Integer;

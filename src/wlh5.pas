@@ -148,7 +148,7 @@ function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string
 
 implementation
 
-uses wlprof, wldep, URIParser, wlguard, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
+uses wlfilpol, wlprof, wldep, URIParser, wlguard, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlreset, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -22787,7 +22787,7 @@ end;
 // a page (nosniff, sandboxed). An anonymous request for an avatar there is
 // none of is refused and recorded (RelicAvatarBleed).
 function ServeAvatarFile(Request: TRequest; Response: TResponse; const Path: string): Boolean;
-var T: TWLTenant; S: TWLSession; P: TStringArray; Id: string; R: TWLRows; Signed: Boolean; i: Integer;
+var T: TWLTenant; S: TWLSession; P: TStringArray; Id: string; R: TWLRows; Facts: TAvatarFacts; Op: TAvatarRead; i: Integer;
 begin
   Result := False;
   P := PathParts(Path);
@@ -22801,32 +22801,37 @@ begin
   if i > 0 then Id := Copy(Id, 1, i - 1);
   for i := 1 to Length(Id) do
     if not (Id[i] in ['A'..'Z', 'a'..'z', '0'..'9', '-', '_']) then begin SendJsonAnswer(Response, 404, '{"error":"Avatar not found"}'); Exit; end;
-  Signed := Html5User(T.Db, Request, S);
+  Facts := Default(TAvatarFacts);
+  Facts.SignedIn := Html5User(T.Db, Request, S);
   EnsureAvatarTable(T.Db);
-  R := T.Db.Query('SELECT userId,type,name FROM _wl_avatars WHERE id=' + QuotedStr(Id) + ';');
-  // Old URLs may point to migrated rows. Without an owner there is no
-  // board membership to verify, even if a public board was supplied.
-  if not Signed and ((Length(R) <> 1) or (R[0][0] = '')) then
+  // Read the owner and the grant in one snapshot. A migrated avatar may
+  // have either URL format. Only its stored owner establishes the link.
+  R := T.Db.Query('SELECT a.userId,a.type,a.name,b.permission,m.isActive FROM _wl_avatars a ' +
+    'LEFT JOIN boards b ON b.id=' + QuotedStr(Request.QueryFields.Values['boardId']) +
+    ' AND b.id<>'''' AND b.archived=0 LEFT JOIN board_members m ON m.boardId=b.id AND m.userId=a.userId ' +
+    'WHERE a.id=' + QuotedStr(Id) + ';');
+  Op := arLegacy;
+  if Length(R) = 1 then
+  begin
+    Facts.KnownOwner := R[0][0] <> '';
+    if Facts.KnownOwner then Op := arCurrent;
+    Facts.NamedPublicBoard := R[0][3] = 'public';
+    Facts.ActiveMember := R[0][4] = '1';
+  end;
+  if not CanReadAvatar(Op, Facts) then
   begin
     try
-      RecordSecurityEvent(T.Db, '', 'RelicAvatarBleed', '/'+P[0]+'/'+P[1]+'/avatars/:fileName', 'authz', 'high', 'CWE-862', 'blocked',
-        'refused an anonymous request for an avatar without a known owner');
+      if Op = arLegacy then
+        RecordSecurityEvent(T.Db, '', 'RelicAvatarBleed', '/'+P[0]+'/'+P[1]+'/avatars/:fileName', 'authz', 'high', 'CWE-862', 'blocked',
+          'refused an anonymous request for an avatar without a known owner')
+      else
+        RecordSecurityEvent(T.Db, '', 'PortraitBleed', 'Avatars.protected', 'authz', 'high', 'CWE-862', 'blocked',
+          'refused an anonymous avatar download outside its public board');
     except { logging must never break the guard } end;
     SendJsonAnswer(Response, 401, '{"error":"Authentication required"}');
     Exit;
   end;
   if Length(R) <> 1 then begin SendJsonAnswer(Response, 404, '{"error":"Avatar not found"}'); Exit; end;
-  if not Signed and (Length(T.Db.Query('SELECT 1 FROM boards b JOIN board_members m ON m.boardId=b.id WHERE b.permission=''public'' AND ' +
-    'b.archived=0 AND b.id=' + QuotedStr(Request.QueryFields.Values['boardId']) +
-    ' AND m.userId=' + QuotedStr(R[0][0]) + ' AND m.isActive=1 LIMIT 1;')) = 0) then
-  begin
-    try
-      RecordSecurityEvent(T.Db, '', 'PortraitBleed', 'Avatars.protected', 'authz', 'high', 'CWE-862', 'blocked',
-        'refused an anonymous avatar download outside its public board');
-    except { logging must never break the guard } end;
-    SendJsonAnswer(Response, 401, '{"error":"Authentication required"}');
-    Exit;
-  end;
   if not SendStoredDownload(Response, StoreFilePath(T.FilesDir, 'avatars', Id), R[0][2], R[0][1]) then
     SendJsonAnswer(Response, 404, '{"error":"Avatar file not found in storage"}');
 end;

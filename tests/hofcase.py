@@ -1,4 +1,4 @@
-"""Verify that named board examples exercise each independent policy condition."""
+"""Verify that named policy examples exercise each independent policy condition."""
 import json
 from pathlib import Path
 import runpy
@@ -12,7 +12,9 @@ CASES = json.loads((ROOT / 'security/cases.json').read_text())
 class BoardPolicyCases(unittest.TestCase):
     def test_isolated_pairs(self):
         for name, field in [('CreateBleed', 'creationOpen'), ('CloneBleed', 'liveBoard'),
-                            ('VisibilityBleed', 'ordersClear'), ('TemplatePointerBleed', 'laneBelongs')]:
+                            ('VisibilityBleed', 'ordersClear'), ('TemplatePointerBleed', 'laneBelongs'),
+                            ('PortraitBleed', 'activeMember'), ('PortraitBleed', 'knownOwner'),
+                            ('PortraitBleed', 'namedPublicBoard')]:
             with self.subTest(name=name):
                 # Remove one condition's refusal witnesses while leaving both
                 # positive and negative outcomes for unrelated conditions.
@@ -22,6 +24,24 @@ class BoardPolicyCases(unittest.TestCase):
                 self.assertIn('deny', [row[2] for row in rows])
                 with self.assertRaisesRegex(ValueError, 'missing isolated decision pairs.*'+field):
                     POLICY['check_cases']([], {name: rows})
+
+    def test_ownerless_avatar_requires_login(self):
+        rows = [[op, fields, 'allow' if 'activeMember' in fields else result]
+                for op, fields, result in CASES['RelicAvatarBleed']]
+        with self.assertRaises(AssertionError):
+            POLICY['check_cases']([], {'RelicAvatarBleed': rows})
+
+    def test_raw_file_disposition(self):
+        for name in ('AvatarMimeBleed', 'LegacyAttachBleed'):
+            rows = CASES[name]
+            for mime in ('image/png', 'image/svg+xml', 'application/javascript', 'text/html', 'application/xml'):
+                with self.subTest(name=name, mime=mime):
+                    others = [row for row in rows if row[1] != mime]
+                    with self.assertRaisesRegex(ValueError, 'incomplete MIME cases'):
+                        POLICY['check_cases']([], {name: others})
+                    wrong = 'download' if mime == 'image/png' else 'inline'
+                    with self.assertRaises(AssertionError):
+                        POLICY['check_cases']([], {name: others + [[rows[0][0], mime, wrong]]})
 
     def test_invalid_facts(self):
         cases = CASES['CreateBleed']

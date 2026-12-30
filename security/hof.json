@@ -1036,7 +1036,7 @@
         "authenticatedOrNamedPublicBoardMember"
       ],
       "httpRegressionTest": true,
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "RelicAvatarBleed",
@@ -1050,7 +1050,7 @@
         "authenticated"
       ],
       "httpRegressionTest": true,
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "SheetColorBleed",
@@ -1142,7 +1142,7 @@
         "safeMime"
       ],
       "httpRegressionTest": true,
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "LegacyAttachBleed",
@@ -1156,7 +1156,7 @@
         "safeDisposition"
       ],
       "httpRegressionTest": true,
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "SwimlaneBleed",

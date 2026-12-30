@@ -121,5 +121,37 @@
     ["saveTemplate", ["siteAdmin", "enabled", "liveBoard", "boardAdmin", "templateContainer", "profileMatches", "liveTemplateLane"], "deny"],
     ["saveTemplate", ["siteAdmin", "enabled", "liveBoard", "boardAdmin", "templateContainer", "profileMatches", "laneBelongs"], "deny"],
     ["saveTemplate", ["siteAdmin", "enabled", "liveBoard", "boardAdmin", "templateContainer", "profileMatches", "laneBelongs", "liveTemplateLane"], "allow"]
+  ],
+  "PortraitBleed": [
+    ["readAvatar", [], "deny"],
+    ["readAvatar", ["signedIn"], "allow"],
+    ["readAvatar", ["knownOwner", "namedPublicBoard", "activeMember"], "allow"],
+    ["readAvatar", ["namedPublicBoard", "activeMember"], "deny"],
+    ["readAvatar", ["knownOwner", "activeMember"], "deny"],
+    ["readAvatar", ["knownOwner", "namedPublicBoard"], "deny"]
+  ],
+  "RelicAvatarBleed": [
+    ["readLegacyAvatar", ["knownOwner", "namedPublicBoard", "activeMember"], "deny"],
+    ["readLegacyAvatar", ["signedIn", "knownOwner", "namedPublicBoard", "activeMember"], "allow"],
+    ["readLegacyAvatar", ["signedIn"], "allow"],
+    ["readLegacyAvatar", [], "deny"]
+  ],
+  "AvatarMimeBleed": [
+    ["serveAvatar", "image/png", "inline"],
+    ["serveAvatar", "text/html", "download"],
+    ["serveAvatar", "application/javascript", "download"],
+    ["serveAvatar", "application/xml", "download"],
+    ["serveAvatar", "image/svg+xml", "download"],
+    ["serveAvatar", "image/png; charset=utf-8", "download"],
+    ["serveAvatar", "", "download"]
+  ],
+  "LegacyAttachBleed": [
+    ["serveAttachment", "image/png", "inline"],
+    ["serveAttachment", "text/html", "download"],
+    ["serveAttachment", "application/javascript", "download"],
+    ["serveAttachment", "application/xml", "download"],
+    ["serveAttachment", "image/svg+xml", "download"],
+    ["serveAttachment", "image/png; charset=utf-8", "download"],
+    ["serveAttachment", "", "download"]
   ]
 }

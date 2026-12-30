@@ -1,7 +1,8 @@
 program secvec;
 {$mode objfpc}{$H+}
-uses wlsec, wlbdpol;
+uses wlsec, wlbdpol, wlfilpol;
 var A:TAction; R:TRole; M:Integer; F:TFacts; Op:TBoardOperation; Board:TBoardFacts;
+    ReadOp:TAvatarRead; Avatar:TAvatarFacts;
 begin
   for A in TAction do
     for R in TRole do
@@ -37,4 +38,14 @@ begin
       Board.LiveTemplateLane:=M and 2048<>0;
       Write(Ord(DecideBoard(Op,Board)));
     end;
+  for ReadOp in TAvatarRead do
+    for M:=0 to 15 do
+    begin
+      Avatar.SignedIn:=M and 1<>0;
+      Avatar.KnownOwner:=M and 2<>0;
+      Avatar.NamedPublicBoard:=M and 4<>0;
+      Avatar.ActiveMember:=M and 8<>0;
+      Write(Ord(CanReadAvatar(ReadOp,Avatar)));
+    end;
+  for M:=1 to ParamCount do Write(Ord(InlineRaster(ParamStr(M))));
 end.
