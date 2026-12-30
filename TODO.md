@@ -67,9 +67,13 @@ months. A prototype does not establish platform or permission parity.
   Python. Check all 20,480 board decisions, including forced privacy.
   Require a pair of named examples for each fact that affects the result.
   Prove the three outcomes and exercise the server on both SQLite drivers.
+- [x] Compare public and legacy avatar access and inline file types across
+  FreePascal, SPARK Ada, JavaScript and Python. Exercise all 48 access
+  decisions and 18 MIME values. Prove the SPARK postconditions and
+  check archived boards through both SQLite drivers.
 - [ ] Review each proposed mapping, split reports covering several findings,
-  and add a regression for every advisory. The snapshot has 29 named policy
-  examples. 96 GHSA records still need portable policy tests. Track these
+  and add a regression for every advisory. The snapshot has 33 named policy
+  examples. 92 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
 - [x] Run 46 named HTTP checks for 41 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named

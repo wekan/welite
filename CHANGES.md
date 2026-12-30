@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Security Core](https://github.com/wekan/welite/commit/c86c77f0318cd330632ebb6009bdb74c12591c4b) now checks avatar ownership and board membership in one database query. The server and comparison models agree on anonymous access, sign-in for legacy pictures and the six raster types allowed for inline display. The four new named policy tests cover PortraitBleed, RelicAvatarBleed, AvatarMimeBleed and LegacyAttachBleed.
+
 - [Public avatar links](https://github.com/wekan/welite/commit/e7789c812745bf2edf9608b331ab25229f7ee5f7) now name the board. Visitors can see a picture only while that board is public and the owner is an active member. Old CollectionFS links can serve migrated avatars. Pictures without an owner require sign-in. Legacy attachment links download SVG files, while the current preview route continues to sanitize them.
 
 - [Restoring a deleted list](https://github.com/wekan/welite/commit/39490bcca977a43e4a0b58b03d276ccf73c439be) from the HTML board now checks current list permissions when displaying the form and again during the write. A user restricted to assigned cards cannot delete or restore a whole list. The ListDeleteBleed tests cover changes in access after opening the form.

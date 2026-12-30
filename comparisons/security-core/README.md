@@ -26,8 +26,7 @@ one-way contract, so the positive tests matter too.
 [FreePascal](freepascal/wlbdpol.pas), [SPARK Ada](spark-ada/board_policy.ads)
 and [JavaScript](javascript/boardPolicy.cjs) also evaluate a separate matrix
 of five operations including the unknown operation, each with 12 Boolean
-facts. Python checks all 20,480 results, bringing the comparison to
-88,064 decisions per implementation. The JavaScript board model runs
+facts. Python checks all 20,480 board results. The JavaScript board model runs
 only in this comparison. The Meteor and WeNe role comparisons keep their
 original 67,584 inputs.
 
@@ -47,6 +46,27 @@ the HTTP tests in `tests/hoftmpl.py` and `tests/hofboard.py`.
 The Ada postcondition specifies all three outcomes. GNATprove 16.2
 proved it on macOS ARM64. A temporary version that returned `Allowed`
 instead of `Force_Private` failed the postcondition check.
+
+## Avatar access and raw file downloads
+
+[FreePascal](freepascal/wlfilpol.pas), [SPARK Ada](spark-ada/file_policy.ads)
+and [JavaScript](javascript/filePolicy.cjs) share 48 avatar decisions
+and 18 MIME inputs with the Python reference. This brings the comparison
+to 88,130 decisions per implementation. Only FreePascal runs in WeLite.
+
+The server reads the owner, named board and current membership in one
+query. A signed-in user can read a stored avatar. Anonymous access requires
+a known owner with active membership on the named public, unarchived
+board. The URL prefix alone cannot establish ownership. Unknown operations
+are denied. The 48 decisions cover three operations and all combinations
+of four Boolean facts.
+
+The second check applies after authorization. The test runner passes
+the same MIME strings to each implementation, including empty input,
+parameters and near matches. Only six exact raster types allow inline
+display of raw bytes. The separate sanitized SVG preview has its own HTTP
+tests. The SPARK contracts cover both the access decision and exact
+membership in the raster allowlist.
 
 ## Scope
 
@@ -148,11 +168,14 @@ The regressionTest flag means a named positive and negative policy example in
 allowed role and facts removed from an otherwise permitted input. An
 optional fourth value changes the role for the refusal. For example, an
 editor cannot perform management actions even with every Boolean fact set.
-Board examples instead specify an operation, a list of true facts and the
+Board and avatar examples specify an operation, a list of true facts and the
 expected decision. Omitted facts are false. For each fact that can change
 an outcome, the catalog must contain two cases that differ in that fact
 alone and produce different decisions. The audit also requires every
 reachable outcome, including forced privacy for creation and copying.
+File disposition examples give an operation, MIME string and either
+`inline` or `download`. Both file routes require examples for PNG, SVG,
+JavaScript, HTML and XML.
 
 The optional resourceOperation field keeps the original operation name when
 the policy models its authorization as a more general action. This covers one
