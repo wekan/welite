@@ -1147,17 +1147,50 @@ begin
   TJSONObject(Result).Delete('modifiedAt');
 end;
 
-function RuleSnapshot(Db: TWLDb; const RuleId: string): TJSONObject;
+// Pin each document read for replay, including an absent rule or part.
+// A competing writer cannot replace it between the snapshot and BEGIN.
+function ReplayRuleDoc(Db:TWLDb;const Collection,Id:string;var Checks:string):TJSONObject;
+var Raw,Tbl,Scope,Guard:string; Rows:TWLRows;
+begin
+  Result:=nil;
+  Guard:='0';
+  if (Id<>'') and (Pos(#0,Id)=0) and CollectionTable(Db,Collection,Raw,Tbl) then
+  begin
+    Scope:=' FROM '+Tbl+' WHERE '+DocField('_id')+'='+Q(Id);
+    Rows:=Db.Query('SELECT json(_ferretdb_sjson)'+Scope+';');
+    if Length(Rows)=0 then Guard:='NOT EXISTS(SELECT 1'+Scope+')'
+    else if Length(Rows)=1 then
+    begin
+      try
+        Result:=DocumentJson(Rows[0][0]);
+      except
+        Checks:=Checks+'SELECT json(''Invalid rule document''); ';
+        Exit;
+      end;
+      Guard:='EXISTS(SELECT 1'+Scope+' AND '+DocField('$s.p._id.t')+'=''string'' AND json(_ferretdb_sjson)='+Q(Rows[0][0])+')';
+    end;
+    Guard:=Guard+' AND EXISTS(SELECT 1 FROM _ferretdb_collections WHERE name='+Q(Collection)+' AND table_name='+Q(Raw)+')';
+  end;
+  Checks:=Checks+'SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Rule document changed'') END; ';
+end;
+
+function ReadRuleSnapshot(Db: TWLDb; const RuleId: string; Checks:PAnsiString): TJSONObject;
 var Rule, Part: TJSONObject; V: TJSONData; Docs: TJSONArray; i: Integer; Key, Coll, Field: string;
+  function ReadPart(const Collection,Id:string):TJSONObject;
+  begin
+    if Checks=nil then Exit(FindDoc(Db,Collection,Id));
+    Result:=ReplayRuleDoc(Db,Collection,Id,Checks^);
+  end;
+
 begin
   Result := TJSONObject.Create;
-  Rule := FindDoc(Db, 'rules', RuleId);
+  Rule := ReadPart('rules', RuleId);
   if Rule = nil then begin Result.Add('rule', TJSONNull.Create); Exit; end;
   try
     Result.Add('rule', Untimed(Rule));
-    Part := FindDoc(Db, 'triggers', Str(Rule, 'triggerId'));
+    Part := ReadPart('triggers', Str(Rule, 'triggerId'));
     Result.Add('trigger', Untimed(Part)); Part.Free;
-    Part := FindDoc(Db, 'actions', Str(Rule, 'actionId'));
+    Part := ReadPart('actions', Str(Rule, 'actionId'));
     Result.Add('action', Untimed(Part)); Part.Free;
     for Key in ['extraTriggers', 'extraActions'] do
     begin
@@ -1168,7 +1201,7 @@ begin
       Docs := TJSONArray.Create;
       for i := 0 to V.Count - 1 do
       begin
-        if V.Items[i].JSONType = jtString then Part := FindDoc(Db, Coll, V.Items[i].AsString) else Part := nil;
+        if V.Items[i].JSONType = jtString then Part := ReadPart(Coll, V.Items[i].AsString) else Part := nil;
         Docs.Add(Untimed(Part));
         Part.Free;
       end;
@@ -1177,6 +1210,11 @@ begin
   finally
     Rule.Free;
   end;
+end;
+
+function RuleSnapshot(Db:TWLDb;const RuleId:string):TJSONObject;
+begin
+  Result:=ReadRuleSnapshot(Db,RuleId,nil);
 end;
 
 procedure RecordRuleHistory(Db: TWLDb; const UserId: string; Before, After: TJSONObject);
@@ -3430,9 +3468,28 @@ begin
   end;
 end;
 
-// A document written back whole, with its id: the one there now replaced.
-function ReplaceDocSql(Db: TWLDb; const Collection: string; Doc: TJSONObject): string;
-var Copy_: TJSONObject; Stamp: Int64;
+// An explicit restore appends a row. Undo and redo change the selected row.
+// In either case check the result after the history write, inside its transaction.
+function CommitFieldReplay(Db:TWLDb;const UserId,BoardId,Entity,EntityId,Group,RestoreId,
+  Guard,Mutation,StackSql,Verify:string;Before,After:TJSONData):Boolean;
+var CardId:string;
+begin
+  if RestoreId<>'' then
+  begin
+    CardId:='';
+    if Entity='card' then CardId:=EntityId;
+    Exit(RecordHistoryRow(Db,UserId,BoardId,Entity,EntityId,Group,'restored',Before,After,
+      RestoreId,UserId,CardId,Guard,Mutation,'','',False,'',Verify));
+  end;
+  if StackSql='' then Exit(False);
+  Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+Guard+') THEN 1 ELSE json(''History target changed'') END; '+
+    Mutation+StackSql+Verify+'COMMIT;');
+  if not Result then Db.Exec('ROLLBACK;');
+end;
+
+// Replace a document and verify its typed content after writing history.
+function ReplaceDocSql(Db: TWLDb; const Collection: string; Doc: TJSONObject; var Verify:string): string;
+var Copy_: TJSONObject; Stamp: Int64; Raw,Tbl:string;
 begin
   Stamp := NowMs;
   Copy_ := TJSONObject(Doc.Clone);
@@ -3440,6 +3497,10 @@ begin
     Copy_.Delete('createdAt'); Copy_.Add('createdAt', Stamp);
     if Collection = 'triggers' then begin Copy_.Delete('updatedAt'); Copy_.Add('updatedAt', Stamp); end
     else begin Copy_.Delete('modifiedAt'); Copy_.Add('modifiedAt', Stamp); end;
+    if not CollectionTable(Db,Collection,Raw,Tbl) then raise Exception.Create('Missing rule collection');
+    Verify:=Verify+'SELECT CASE WHEN EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+DocField('_id')+'='+Q(Str(Doc,'_id'))+
+      ' AND json(_ferretdb_sjson)=json('+Q(TypedDocument(Copy_.AsJSON,'',DateHints))+
+      ')) THEN 1 ELSE json(''Rule replacement failed'') END; ';
     Result := DeleteDocSql(Db, Collection, Str(Doc, '_id')) + InsertDocSql(Db, Collection, Copy_, DateHints);
   finally
     Copy_.Free;
@@ -3447,24 +3508,20 @@ begin
 end;
 
 // Whether a rule other than RuleId names the part Id (Field: trigger or action).
-function PartUsedElsewhere(Db: TWLDb; const Field, Id, RuleId: string): Boolean;
-var Others: TJSONArray; Extra: string;
+function RuleUsesPart(const Rules,Field,Id,RuleId:string):string;
+var Extra:string;
 begin
-  Extra := 'extra' + UpperCase(Field[1]) + Copy(Field, 2, MaxInt) + 'Ids';
-  Others := FindDocs(Db, 'rules', DocField('_id') + '<>' + Q(RuleId) + ' AND (' + DocField(Field + 'Id') + '=' + Q(Id) +
-    ' OR EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,''$.' + Extra + ''') WHERE value=' + Q(Id) + '))', '');
-  try
-    Result := Others.Count > 0;
-  finally
-    Others.Free;
-  end;
+  Extra:='extra'+UpperCase(Field[1])+Copy(Field,2,MaxInt)+'Ids';
+  Result:='EXISTS(SELECT 1 FROM '+Rules+' WHERE '+DocField('_id')+'<>'+Q(RuleId)+
+    ' AND ('+DocField(Field+'Id')+'='+Q(Id)+' OR EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,''$.'+
+    Extra+''') WHERE value='+Q(Id)+')))';
 end;
 
-// The parts a rule used that no rule uses now: removed.
-procedure RemoveUnusedParts(Db: TWLDb; Rule: TJSONObject);
-var Field, Coll, Id, Sql: string; Ids: TStringArray; V: TJSONData; i: Integer;
+// Decide which old parts are unused after replacing the rule, under the write lock.
+function UnusedRulePartsSql(Db:TWLDb;const Rules:string;Rule:TJSONObject;var Verify:string):string;
+var Field,Coll,Id,Raw,Tbl,Unused,Scope:string;Ids:TStringArray;V:TJSONData;i:Integer;
 begin
-  Sql := '';
+  Result:='';
   for Field in ['trigger', 'action'] do
   begin
     if Field = 'trigger' then Coll := 'triggers' else Coll := 'actions';
@@ -3474,9 +3531,15 @@ begin
       for i := 0 to V.Count - 1 do
         if V.Items[i].JSONType = jtString then begin SetLength(Ids, Length(Ids) + 1); Ids[High(Ids)] := V.Items[i].AsString; end;
     for Id in Ids do
-      if (Id <> '') and not PartUsedElsewhere(Db, Field, Id, '') then Sql := Sql + DeleteDocSql(Db, Coll, Id);
+      if (Id<>'') and CollectionTable(Db,Coll,Raw,Tbl) then
+      begin
+        Unused:='NOT '+RuleUsesPart(Rules,Field,Id,'');
+        Scope:=' FROM '+Tbl+' WHERE '+DocField('_id')+'='+Q(Id);
+        Result:=Result+'DELETE'+Scope+' AND '+Unused+'; ';
+        Verify:=Verify+'SELECT CASE WHEN '+Unused+' AND EXISTS(SELECT 1'+Scope+
+          ') THEN json(''Unused part retained'') ELSE 1 END; ';
+      end;
   end;
-  if (Sql <> '') and not Db.Exec('BEGIN IMMEDIATE; ' + Sql + 'COMMIT;') then Db.Exec('ROLLBACK;');
 end;
 
 // WeKan's applyRuleHistory: a snapshot of the row put back, a board admin's.
@@ -3484,18 +3547,29 @@ end;
 // row's content whatever the rule is now. Error is set (Meteor's error) when
 // refused; False without one when there is nothing it may write.
 function ApplyRuleHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
-var BoardId, RuleId, Sql, Permission, Grant: string; Current, Content, Expected, Rule, Trig, Act, CurRule, Part, Existing: TJSONObject;
+var BoardId, RuleId, Sql, Permission, Checks, Verify, RestoreId, Raw, Rules, Usage, PartChecks: string; Current, Content, Expected, Rule, Trig, Act, CurRule, Part, Existing: TJSONObject;
   Parts: TJSONArray; Colls, Fields: TStringList; V, W: TJSONData; i: Integer; Shared: Boolean; Key, Coll, IdsKey: string;
   function Obj(Data: TJSONData): TJSONObject;
   begin
     if Data is TJSONObject then Result := TJSONObject(Data) else Result := nil;
   end;
+  function CommitReplay:Boolean;
+  begin
+    if CurRule<>nil then Sql:=Sql+UnusedRulePartsSql(Db,Rules,CurRule,Verify);
+    Result:=CommitFieldReplay(Db,UserId,BoardId,'rule',RuleId,'rules',RestoreId,
+      Permission,Checks+Sql,StackSql,Verify,Current,Content);
+    if not Result then Error:='history-conflict';
+  end;
+
 begin
   Result := False; Error := '';
   BoardId := Str(Row, 'boardId'); RuleId := Str(Row, 'entityId');
   if not BoardCanAdmin(Db, UserId, BoardId, Permission) then begin Error := 'not-authorized'; Exit; end;
-  Grant := 'SELECT CASE WHEN (' + Permission + ') THEN 1 ELSE json(''Rule administration changed'') END; ';
-  Current := RuleSnapshot(Db, RuleId);
+  if not CollectionTable(Db,'rules',Raw,Rules) then Exit;
+  Checks:='';RestoreId:='';
+  if Direction='restore' then RestoreId:=Str(Row,'_id');
+  Verify := 'SELECT CASE WHEN (' + Permission + ') THEN 1 ELSE json(''Rule administration changed'') END; ';
+  Current := ReadRuleSnapshot(Db,RuleId,@Checks);
   Parts := TJSONArray.Create; Colls := TStringList.Create; Fields := TStringList.Create;
   try
     CurRule := Obj(Current.Find('rule'));
@@ -3516,10 +3590,10 @@ begin
     if Rule = nil then
     begin
       if CurRule = nil then Exit;
-      Sql := RemoveRuleSql(Db, CurRule);
-      Result := Db.Exec('BEGIN IMMEDIATE; ' + Grant + Sql + StackSql + Grant + 'COMMIT;');
-      if not Result then begin Db.Exec('ROLLBACK;'); Error := 'history-conflict'; end;
-      Exit;
+      Sql:=DeleteDocSql(Db,'rules',RuleId);
+      Verify:=Verify+'SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM '+Rules+' WHERE '+DocField('_id')+
+        '='+Q(RuleId)+') THEN 1 ELSE json(''Rule removal failed'') END; ';
+      Exit(CommitReplay);
     end;
     Trig := Obj(Content.Find('trigger')); Act := Obj(Content.Find('action'));
     if (Str(Rule, '_id') <> RuleId) or (Str(Rule, 'boardId') <> BoardId) or (Trig = nil) or (Act = nil) or
@@ -3548,10 +3622,13 @@ begin
     for i := 0 to Parts.Count - 1 do
     begin
       Part := Parts.Objects[i];
-      Existing := FindDoc(Db, Colls[i], Str(Part, '_id'));
+      PartChecks:='';
+      Existing:=ReplayRuleDoc(Db,Colls[i],Str(Part,'_id'),PartChecks);
+      Checks:=Checks+PartChecks;
       try
         if (Existing <> nil) and (Str(Existing, 'boardId') <> Str(Part, 'boardId')) then Exit;
-        Shared := PartUsedElsewhere(Db, Fields[i], Str(Part, '_id'), RuleId);
+        Usage:=RuleUsesPart(Rules,Fields[i],Str(Part,'_id'),RuleId);
+        Shared:=Length(Db.Query('SELECT 1 WHERE '+Usage+';'))=1;
         if Shared then
         begin
           W := Untimed(Existing);
@@ -3560,18 +3637,18 @@ begin
           finally
             W.Free;
           end;
+          Verify:=Verify+PartChecks;
           Continue;
         end;
-        Sql := Sql + ReplaceDocSql(Db, Colls[i], Part);
+        Checks:=Checks+'SELECT CASE WHEN '+Usage+' THEN json(''Rule part became shared'') ELSE 1 END; ';
+        Verify:=Verify+'SELECT CASE WHEN '+Usage+' THEN json(''Rule part became shared'') ELSE 1 END; ';
+        Sql := Sql + ReplaceDocSql(Db, Colls[i], Part, Verify);
       finally
         Existing.Free;
       end;
     end;
-    Sql := Sql + ReplaceDocSql(Db, 'rules', Rule);
-    Result := Db.Exec('BEGIN IMMEDIATE; ' + Grant + Sql + StackSql + Grant + 'COMMIT;');
-    if not Result then begin Db.Exec('ROLLBACK;'); Error := 'history-conflict'; Exit; end;
-    // The parts the rule used before and uses no more.
-    if CurRule <> nil then RemoveUnusedParts(Db, CurRule);
+    Sql := Sql + ReplaceDocSql(Db, 'rules', Rule, Verify);
+    Result:=CommitReplay;
   finally
     Fields.Free; Colls.Free; Parts.Free; Current.Free;
   end;
@@ -3629,25 +3706,6 @@ begin
   if Result then Assertion:='SELECT CASE WHEN ('+Permission+
     ') THEN 1 ELSE json(''Card history permission changed'') END; '
   else Assertion:='';
-end;
-
-// An explicit restore appends a row. Undo and redo change the selected row.
-// In either case check the result after the history write, inside its transaction.
-function CommitFieldReplay(Db:TWLDb;const UserId,BoardId,Entity,EntityId,Group,RestoreId,
-  Guard,Mutation,StackSql,Verify:string;Before,After:TJSONData):Boolean;
-var CardId:string;
-begin
-  if RestoreId<>'' then
-  begin
-    CardId:='';
-    if Entity='card' then CardId:=EntityId;
-    Exit(RecordHistoryRow(Db,UserId,BoardId,Entity,EntityId,Group,'restored',Before,After,
-      RestoreId,UserId,CardId,Guard,Mutation,'','',False,'',Verify));
-  end;
-  if StackSql='' then Exit(False);
-  Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+Guard+') THEN 1 ELSE json(''History target changed'') END; '+
-    Mutation+StackSql+Verify+'COMMIT;');
-  if not Result then Db.Exec('ROLLBACK;');
 end;
 
 function RestoreCustomFieldSnapshot(Db: TWLDb; const UserId, BoardId, CardId: string; Content, Expected: TJSONData; const StackSql,RestoreId:string): Integer;
@@ -7967,7 +8025,7 @@ end;
 
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
   const RestoreBoard, RestoreCard, RestoreList, RestoreLane: string; MemberRestore: Boolean): Integer;
-var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: string; Rows: TJSONArray; Row, Before, After: TJSONObject; Ids: TStringList;
+var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: string; Rows: TJSONArray; Row: TJSONObject; Ids: TStringList;
   ArchiveSide, StackSql: string; ArchiveRow: TJSONObject; Head: THistoryHead;
   i, Restored, Skipped, Done, ReceiptCode: Integer; Applied: Boolean; Readable: THistoryScope;
 
@@ -8235,8 +8293,6 @@ begin
       for i := 0 to Rows.Count - 1 do
       begin
         Row := Rows.Objects[i];
-        Before := nil; After := nil;
-        try
           if (Str(Row,'entityType')='board') and (Str(Row,'group')='attachments') then
           begin
             Done:=ReplayBoardBackground(T.Db,UserId,'restore',Row);
@@ -8351,18 +8407,12 @@ begin
           end;
           if not BoardCanAdmin(T.Db, UserId, Str(Row, 'boardId')) then Exit(MethodError(403, 'not-authorized', 'Must be a board admin', Answer));
           if Str(Row, 'entityType') <> 'rule' then begin Inc(Skipped); Continue; end;
-          Before := RuleSnapshot(T.Db, Str(Row, 'entityId'));
           Applied := ApplyRuleHistory(T.Db, UserId, Row, 'restore', Error);
+          if Error='history-conflict' then Exit(MethodError(409,Error,'Rule changed during restore',Answer));
           if Error <> '' then Exit(MethodError(403, Error, Error, Answer));
           if not Applied then begin Inc(Skipped); Continue; end;
-          After := RuleSnapshot(T.Db, Str(Row, 'entityId'));
-          RecordHistoryRow(T.Db, UserId, Str(Row, 'boardId'), 'rule', Str(Row, 'entityId'), 'rules', 'restored', Before, After,
-            Str(Row, '_id'), UserId);
           AnnounceToAll;
           Inc(Restored);
-        finally
-          After.Free; Before.Free;
-        end;
       end;
       finally
         Readable.Free;

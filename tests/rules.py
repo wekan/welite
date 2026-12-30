@@ -290,6 +290,43 @@ def main():
             status, redone = call('owner', 'changeHistory.redoLast', home)
             assert status == 200 and redone['result']['redone'] is True, redone
             assert len(find('rules', {'_id': linked_rule})) == 1
+            source = next(r['_id'] for r in rule_rows if r['entityId'] == linked_rule and r['changeType'] == 'added')
+            assert call('owner', 'changeHistory.undoLast', home)[1]['result']['undone']
+
+            def stored_rule():
+                return (find('rules', dict(_id=linked_rule)), find('actions', dict(_id=action_id)),
+                        find('triggers', dict(_id=original_rule['triggerId'])))
+
+            assert stored_rule() == ([], [], [])
+            for table in ('changeHistory', 'actions', 'triggers', 'rules'):
+                with sqlite3.connect(database) as db:
+                    db.execute('CREATE TRIGGER skip_rule BEFORE INSERT ON ' + tables[table] +
+                               ' BEGIN SELECT RAISE(IGNORE); END')
+                try:
+                    code, response = call('owner', 'changeHistory.restore', [source])
+                    assert code == 409 and response['error'] == 'history-conflict', (table, code, response)
+                    assert stored_rule() == ([], [], [])
+                    assert not find('changeHistory', dict(restoredFromId=source))
+                finally:
+                    with sqlite3.connect(database) as db:
+                        db.execute('DROP TRIGGER skip_rule')
+            status, body = call('owner', 'changeHistory.restore', [source])
+            assert status == 200 and body['result']['restored'] == 1, body
+            assert all(stored_rule())
+            [restored_rule] = find('changeHistory', dict(restoredFromId=source))
+            assert restored_rule['previousContent'] == {'rule': None}
+            assert restored_rule['newContent']['rule']['_id'] == linked_rule
+            sibling = dict(original_rule, _id='shared-rule')
+            assert client.command({'insert': 'rules', 'documents': [sibling]})['n'] == 1
+            status, body = call('owner', 'changeHistory.undoLast', home)
+            assert status == 200 and body['result']['undone'], body
+            remaining, actions, triggers = stored_rule()
+            assert not remaining and actions and triggers
+            status, body = call('owner', 'changeHistory.redoLast', home)
+            assert status == 200 and body['result']['redone'], body
+            assert stored_rule()[1:] == (actions, triggers)
+            client.command({'delete': 'rules', 'deletes': [dict(q=dict(_id='shared-rule'), limit=1)]})
+            print('PASS: rule restore preserves shared parts and rolls back skipped inserts')
             # Negative: a stranger may not undo the board's history, nor make its rules.
             status, denied = call('stranger', 'changeHistory.undoLast', home)
             assert status == 403 and denied['error'] == 'not-authorized', denied
