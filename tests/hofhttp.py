@@ -5,6 +5,7 @@ import os
 import sqlite3
 from pathlib import Path
 
+from hofgroup import SHARED_CASES
 from hofcard import (import_placement, bulk_parent, checklist_readonly, checklist_scope,
                      checklist_transaction, parent_access, parent_transaction)
 from hofexp import revoked_export, card_export, checklist_export, delimited_export, subtask_export
@@ -677,11 +678,14 @@ CASES = {
 
 
 def check_catalog(records):
-    linked = {entry['name'] for entry in records if entry.get('httpRegressionTest') is True}
-    if linked != set(CASES) or not linked:
-        raise ValueError(f'HTTP case links differ: {sorted(linked ^ set(CASES))}')
+    for flag, suite in [('httpRegressionTest', CASES), ('sharedHttpRegressionTest', SHARED_CASES)]:
+        if any(type(entry.get(flag, False)) is not bool for entry in records):
+            raise ValueError('Expected boolean '+flag)
+        linked = {entry['name'] for entry in records if entry.get(flag)}
+        if linked != set(suite) or not linked:
+            raise ValueError(f'{flag} links differ: {sorted(linked ^ set(suite))}')
     for entry in records:
-        test = CASES.get(entry['name'])
+        test = CASES.get(entry['name'], SHARED_CASES.get(entry['name']))
         findings = entry.get('findings')
         if isinstance(test, dict):
             if not test or not isinstance(findings, dict) or set(findings) != set(test):
@@ -693,8 +697,6 @@ def check_catalog(records):
                 raise ValueError('Incomplete finding requirements for ' + entry['name'])
         elif findings is not None:
             raise ValueError('Missing individual tests for ' + entry['name'])
-    if any(type(entry.get('httpRegressionTest', False)) is not bool for entry in records):
-        raise ValueError('Expected boolean httpRegressionTest')
 
 
 def run(request, auth, board_id, lane, list_id, card_id, db_path, cookie_value):

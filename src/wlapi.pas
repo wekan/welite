@@ -580,7 +580,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wlprof, wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlgrants, wlprof, wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -2034,9 +2034,7 @@ begin
       ') ELSE 0 END';
     Remaining:='SELECT value FROM json_each(m.value,''$.grantedBy'') WHERE type=''text'' AND value<>'+Grant;
     Expr:='wl_sjson(json_set('+Plain+',''$.members'',json((SELECT json_group_array(CASE WHEN '+Match+
-      ' THEN CASE WHEN EXISTS('+Remaining+') THEN json_set(m.value,''$.grantedBy'',json((SELECT json_group_array(value) FROM ('+Remaining+
-      ')))) WHEN json_type(m.value,''$.isAdmin'')=''true'' THEN json(json_remove(m.value,''$.grantedBy'')) '+
-      'ELSE json_set(m.value,''$.grantedBy'',json(''[]''),''$.isActive'',json(''false'')) END '+
+      ' THEN '+MemberAfterRemoval('m.value','(SELECT json_group_array(value) FROM ('+Remaining+'))')+' '+
       'WHEN m.type IN (''object'',''array'') THEN json(m.value) WHEN m.type=''true'' THEN json(''true'') '+
       'WHEN m.type=''false'' THEN json(''false'') ELSE m.value END) FROM json_each('+Plain+
       ',''$.members'') m))),json(_ferretdb_sjson),''{}'')';

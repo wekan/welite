@@ -6,6 +6,19 @@ from routepol import ROOT, registrations, audit, unique, requirements
 
 
 class RouteTests(unittest.TestCase):
+    def test_shared_http_links(self):
+        from hofhttp import check_catalog
+        records = json.loads((ROOT/'security/hof.json').read_text(), object_pairs_hook=unique)['records']
+        report = next(item for item in records if item['name'] == 'GroupGrantBleed')
+        for bad in (False, 1, 'true', None):
+            report['sharedHttpRegressionTest'] = bad
+            with self.assertRaises(ValueError):
+                check_catalog(records)
+        report['sharedHttpRegressionTest'] = True
+        report['httpRegressionTest'] = True
+        with self.assertRaises(ValueError):
+            check_catalog(records)
+
     def test_export_findings(self):
         from hofhttp import check_catalog
         records = json.loads((ROOT/'security/hof.json').read_text(), object_pairs_hook=unique)['records']

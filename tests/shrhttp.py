@@ -19,6 +19,7 @@ from urllib.parse import urlencode,urlsplit,parse_qs
 from wire import Client,DateMs,Long,Regex,encode
 from layout import Forms
 from signin import signed_in
+from hofgroup import SHARED_CASES
 from custapi import run_shared as check_custom_api, shared_card_request
 from chkshare import run as check_shared_checklists
 from listsoft import run as check_list_soft_delete
@@ -71,6 +72,10 @@ relation_scope_only = os.environ.get('WELITE_SHARED_RELATION_SCOPE') == '1'
 definition_roundtrip = os.environ.get('WELITE_SHARED_DEFINITION_ROUNDTRIP') == '1'
 dropdown_editor_only = os.environ.get('WELITE_SHARED_DROPDOWN_EDITOR') == '1'
 field_policy_only = os.environ.get('WELITE_SHARED_FIELD_POLICY') == '1'
+group_grants_only = os.environ.get('WELITE_SHARED_GROUP_GRANTS') == '1'
+if group_grants_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or
+                          relation_scope_only or definition_roundtrip or dropdown_editor_only or field_policy_only):
+    raise SystemExit('Run the shared group grant fixture on its own')
 if field_policy_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only or definition_roundtrip or dropdown_editor_only):
     raise SystemExit('Run the field policy fixture on its own')
 if dropdown_editor_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only or definition_roundtrip):
@@ -276,6 +281,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 if not strict_shared:
                     for collection in ['boards','swimlanes','lists','cards','card_comments','checklists','checklistItems','customFields','users','activities','attachments']:
                         client.command({'create':collection})
+                if group_grants_only:
+                    for name, check in SHARED_CASES.items():
+                        check(client, database, start, request)
+                        print('PASS:', name, backend)
+                    continue
                 if graph_snapshot_only or relation_scope_only:
                     password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}
                     client.command({'insert': 'users', 'documents': [

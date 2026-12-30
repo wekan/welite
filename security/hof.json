@@ -148,6 +148,7 @@
         "refreshGrants",
         "activeGrant"
       ],
+      "sharedHttpRegressionTest": true,
       "regressionTest": false
     },
     {

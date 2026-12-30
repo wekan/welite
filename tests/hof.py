@@ -7,6 +7,9 @@ import re
 import sys
 
 from hofhttp import check_catalog, CASES
+from hofgroup import SHARED_CASES
+
+HTTP_REPORTS = set(CASES) | set(SHARED_CASES)
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / 'security/hof.json'
@@ -67,10 +70,11 @@ def audit(data, source=None):
             raise ValueError('Update catalog from Hall of Fame and review the policy mappings')
     ids = {ghsa for r in records for ghsa in r['ghsa']}
     gaps = [r['name'] for r in records if r['ghsa'] and not r['regressionTest']]
-    uncovered = [name for name in gaps if name not in CASES]
+    uncovered = [name for name in gaps if name not in HTTP_REPORTS]
     http_checks = sum(len(test) if isinstance(test, dict) else 1 for test in CASES.values())
     print(len(records), 'records,', len(ids), 'GHSA identifiers,', len(cases), 'policy regressions,',
-          http_checks, 'HTTP checks across', len(CASES), 'reports,', len(uncovered), 'GHSA records without either test')
+          'HTTP checks (native', str(http_checks)+', shared', str(len(SHARED_CASES))+') across',
+          len(HTTP_REPORTS), 'reports,', len(uncovered), 'GHSA records without either test')
     return gaps
 
 
@@ -83,7 +87,7 @@ if __name__ == '__main__':
     gaps = audit(json.loads(CATALOG.read_text()), args.source)
     if args.pending:
         for name in gaps:
-            if name not in CASES:
+            if name not in HTTP_REPORTS:
                 print(name)
     if args.strict and gaps:
         sys.exit('GHSA records needing policy tests: ' + ', '.join(gaps))

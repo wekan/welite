@@ -10,6 +10,7 @@ function EnsureSharedCollection(Db:TWLDb;const Collection:string):Boolean;
 function LiveAttachmentSQL(Db:TWLDb):string;
 function SharedGroupNameSQL(Db:TWLDb;const Collection,GroupId,Name:string):string;
 implementation
+uses wlgrants;
 const DocCol='_ferretdb_sjson';
 function Q(const Text:string):string;
 begin Result:=QuotedStr(Text);end;
@@ -290,7 +291,8 @@ begin
       Sql:=Sql+'CREATE TRIGGER '+Ident('_wl_'+ViewName+'_d')+' INSTEAD OF DELETE ON '+Ident(ViewName)+' BEGIN '+
         DeleteCascades(Models,ViewName,Tables)+'DELETE FROM '+Ident(TableName)+' WHERE '+Expr('_id')+'=OLD.id; END; ';
     end;
-    Result:=Sql+DeferredCustom+RelationScript(Db,Tables)+PrivateScript(Db,Tables)+'COMMIT;';
+    Result:=Sql+DeferredCustom+RelationScript(Db,Tables)+PrivateScript(Db,Tables)+
+      UpgradeGroupGrants(Tables.Values['boards'],Tables.Values['users'])+'COMMIT;';
   finally Tables.Free;Roots.Free;Used.Free;Models.Free;end;
 end;
 function InstallRootModels(Db:TWLDb;RequireEmpty:Boolean):Boolean;
