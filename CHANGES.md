@@ -1,5 +1,9 @@
 # ChangeLog
 
+- [Account status and session revocation](https://github.com/wekan/welite/commit/03adf012326861eaf2f10f420c38342ba0516743) now roll back together if the database skips a change. The HTML4 and HTML5 People panels share one account update transaction. InactiveBleed tests cover disabled accounts at creation, reactivation and the continued refusal of old browser and API sessions.
+
+- [Board creation and visibility settings](https://github.com/wekan/welite/commit/e01730cc7b7c669a3c34c3fdbbc270d63521b066) are now available to administrators on native SQLite as well as FerretDB. WeLite rechecks site policy before committing new boards and verifies source access when copying. Tests cover CreateBleed, VisibilityBleed and CloneBleed.
+
 - [Card and board templates](https://github.com/wekan/welite/commit/243cfe3419ddbf49f586f19270c85e05e02830e4) can now be saved through the WeKan methods. A new board template is private and starts with its creator as the only member. WeLite checks the destination again before committing and rolls back the copy if access changes. TemplatePointerBleed tests cover SQLite and shared FerretDB stores.
 
 - [GroupGrantBleed repair](https://github.com/wekan/welite/commit/a0e05997d5f70631579882135a837a0010351a5f) removes stale team and organization grants when WeLite first opens a shared FerretDB store after upgrading. The repair preserves direct access, board administrators and unrelated grants. Aborted or skipped updates roll back so the next open can retry.

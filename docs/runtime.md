@@ -41,6 +41,19 @@ Other empty scratch directories can remain. CLI SQL input uses a private `query.
 inside a reserved directory, removed after each command. Unix directories/files have
 0700/0600 permissions; the script and user values are absent from process arguments.
 
+## Board settings per tenant
+
+Site administrators can open `/admin/settings/appearance` and save each
+board setting separately. **Only admins can create boards** also applies
+to copying a board, importing a new board and converting a card into one.
+**Allow private boards only** keeps new boards private and blocks switching
+a board to public or instance visibility. Enabling this setting leaves
+the visibility of existing boards unchanged.
+
+Native SQLite stores these switches in `_wl_account_settings` on first
+save. Shared stores use WeKan's `tableVisibilityModeSettings` collection.
+Both switches default to off when their records are absent.
+
 ## SQLite auxiliary files
 
 SQLite normally appends `-wal`, `-shm` or `-journal`, which violates 8.3 even when

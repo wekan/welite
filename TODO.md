@@ -66,9 +66,17 @@ months. A prototype does not establish platform or permission parity.
   and add a regression for every advisory. The snapshot has 25 named policy
   examples. 100 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run 37 named HTTP checks for 32 Hall of Fame reports against both
+- [x] Run 41 named HTTP checks for 36 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
   finding against its requirements and test in the catalog.
+- [x] Cover CreateBleed, VisibilityBleed and CloneBleed. Persist the
+  administrator-only creation and private-only visibility settings in
+  native SQLite and FerretDB. Verify new boards before commit, including
+  copies, imports, templates and card conversions. Check source access
+  again when copying and recheck administration on visibility changes.
+- [x] Cover InactiveBleed. Exercise inactive account creation, People
+  and REST status changes, session revocation and reactivation. Share
+  account updates between HTML4 and HTML5 and test skipped writes.
 - [x] Cover TemplatePointerBleed in template creation, listing and
   `saveCardAsTemplate` and `saveBoardAsTemplate`. Check the live owner,
   destination lane, list and source permissions during each save.
@@ -122,7 +130,7 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 71 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 67 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
