@@ -1,5 +1,8 @@
 # ChangeLog
 
+- [Card and background history](https://github.com/wekan/welite/commit/8e58ccc585418ee5e7a4ee51984032a012f34a0b) and [list, rule and discussion history](https://github.com/wekan/welite/commit/ded9d74b7ab4d0a79f675ae302d3151853ab85cc) commit undo and redo flags with the change. A changed history entry or skipped flag update rolls back the operation. Checklist transfers recheck permissions on both cards.
+- [Jira and OpenProject reactions](https://github.com/wekan/welite/commit/212f8c7becfae0ae990a4e91ec38d3fc288c5d9d) follow the selected author mapping on standalone SQLite and shared FerretDB. Imports merge equivalent emoji and report omitted reactions. Exports check the comment, card and board together and omit reactions when people are excluded or anonymized.
+
 - [Shared database tests](https://github.com/wekan/welite/commit/240e40a14cc2788f8fd797973533d9fec50d513b) reuse the signed-in session, check transitions between assigned roles and verify that changing one membership preserves the others.
 - [Parent cards and checklists](https://github.com/wekan/welite/commit/60ab1a7db96d01ac32a511697db1ce253e221c14) use the stored relationships and current access rights. [Card creation](https://github.com/wekan/welite/commit/3ab1cc4731f543c09b6b773d0245febbf079604a) checks destination list permissions on single, bulk and linked inserts. The Hall of Fame suite now runs 28 HTTP checks for 23 reports on each SQLite driver.
 - [History replay](https://github.com/wekan/welite/commit/5a245b6725ce0070ffac96e6aa9d79f97fbe0b45) checks access before and after changes to card fields, votes, covers, attachments and board backgrounds. Tests exercise rollback after a list move or administrator demotion and retry the operation.

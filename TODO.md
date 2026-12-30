@@ -134,9 +134,18 @@ months. A prototype does not establish platform or permission parity.
 - [x] Recheck card permissions during field, archive, cover, vote, poker
   and attachment replay. Recheck board administration for backgrounds.
   Exercise rollback and retry with both SQLite drivers in tests/histcard.py.
-- [ ] Review remaining history paths and atomicity of history flags with
-  their mutations. Compare custom roles, explicit list grants and comment
-  reactions with Meteor.
+- [x] Commit undo and redo flags with their mutations. Check the selected
+  history entry again inside the transaction. Test ignored writes, errors,
+  list changes and retries in tests/histcard.py and shared tests/rules.py.
+- [ ] Review permissions on remaining history paths, including custom field
+  and list settings replay. Compare custom roles and explicit list grants
+  with Meteor. Check restore operations that write a separate history row.
+- [x] Compare comment reaction imports with WeKan. Preserve mapped authors
+  in Jira and OpenProject on both stores. Exclude mismatched card references
+  and typed lookalikes. Check anonymization and omitted People fields.
+- [ ] Implement interactive comment reactions with Meteor's ownership,
+  assignment and list comment permissions. Test ListReactionBleed when the
+  list changes during a reaction.
 - [x] Keep linked SQLite transactions on one handle during list sync and
   credential cleanup. Verify rollback and handle reuse with tests/dbsnap.py.
 
@@ -157,6 +166,9 @@ months. A prototype does not establish platform or permission parity.
   Generate validation limits and check workflow imports, copies and replay.
 - [ ] Apply export preferences to localized output formats and test timezone
   conversion. Keep machine-readable export dates stable.
+- [x] Generate 54 reaction names with `node releases/reactgen.mjs`.
+  Check the code points, author mappings, merging and loss counts with
+  `python3 -IB tests/corecmp.py` and the HTTP adapters in tests/reacthttp.py.
 - [x] Generate the Rules palette, Blockly fields and Activity groups from
   WeKan. Compare notification grouping and unique rule action ordering.
 - [ ] Map Compatibility API handlers to WeKan's GitHub, Gitea, Jira and
