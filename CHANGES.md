@@ -1,5 +1,9 @@
 # ChangeLog
 
+- [Rule buttons](https://github.com/wekan/welite/commit/3bcd6f635dcd8c82f921a7dc99754d3baaf77dc6) now check all actions before starting and recheck the card before each action. Assigned editors can apply card-local actions to their assigned cards on writable lists. A button cannot use that permission to add a swimlane or change another board's card.
+
+- [Automation settings](https://github.com/wekan/welite/commit/b6d4687e2fc06a44c02b3aa5adb126adc4092460) show triggers from the current board and actions from boards the reader can access in full. Rule downloads and board copies stay on their source board. Scheduled rules and activity triggers now validate the stored board and trigger reference types.
+
 - [Linked cards](https://github.com/wekan/welite/commit/ac3ac8a9dd8b214b8a550851d5e21842ec2439be) now permit assigned-only editors to link their own assigned cards to a writable destination. The server checks both lists and rolls back if the source permission changes during insertion. FerretDB membership and assignment references must be strings.
 
 - [Hall of Fame records](https://github.com/wekan/welite/commit/d5aaae4db38bfee71387b4903c3f86281ec3f75d) include OdfTextBleed and the published GHSA identifiers for RuleLinkBleed and IssueListBleed.

@@ -72,12 +72,17 @@ months. A prototype does not establish platform or permission parity.
   decisions and 18 MIME values. Prove the SPARK postconditions and
   check archived boards through both SQLite drivers.
 - [ ] Review each proposed mapping, split reports covering several findings,
-  and add a regression for every advisory. The snapshot has 34 named policy
-  examples. 93 GHSA records still need portable policy tests. Track these
+  and add a regression for every advisory. The snapshot has 35 named policy
+  examples. 92 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
 - [x] Run 49 named HTTP checks for 43 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
   finding against its requirements and test in the catalog.
+- [x] Check RuleLinkBleed on both REST reads, the rules page, Blockly and
+  rule exports. Check scheduled trigger ownership and typed references in
+  tests/rules.py. Check RuleButtonBleed for board and card buttons, including
+  loss of assignment during a sequence of actions. Run the [shared rule
+  tests](comparisons/security-core/README.md#shared-rule-tests) on both drivers.
 - [x] Check LinkedWriteBleed against independent source and destination
   roles. Exercise assignment removal during insertion and typed FerretDB
   references with `WELITE_SHARED_RELATION_SCOPE=1 python3 tests/shrhttp.py`.
@@ -149,7 +154,7 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 63 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 61 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).

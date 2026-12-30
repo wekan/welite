@@ -183,6 +183,24 @@ Deleting a dropdown option keeps
 existing card selections. New API cards initialize automatic and always-on
 fields as null. Enabling always-on backfills missing values on existing cards.
 
+## Automation rules
+
+Both `GET /api/boards/:boardId/rules` and
+`GET /api/boards/:boardId/rules/:ruleId` require whole-board membership
+or site administration. Triggers must belong to the requested board. An
+action may belong to another board when the reader also has whole-board
+access there. Public visibility alone does not grant access to rule settings.
+Inaccessible primary parts appear as `null`. Extra parts retain their order
+with inaccessible entries omitted. Board and rule exports include only
+components owned by the exported board.
+
+A card button requires permission to edit that card on its stored list.
+Assigned editors can use card-local actions on their assigned cards.
+Board-wide actions require board write access. The server checks every
+action before starting and checks again as each action runs. If an earlier
+action removes the caller's assignment, later actions requiring it are
+skipped. Completed actions remain in effect.
+
 ## Linked cards
 
 To create a link, POST `linkedId` (the original card ID) and `swimlaneId`

@@ -210,3 +210,24 @@ test for checklist scope in JSON and ZIP and another for CSV and TSV
 export policy. The inventory counts both tests and counts the report once.
 The PDF content checks use the built-in WinAnsi fallback so the tests can
 read the text runs without an external PDF reader.
+
+## Shared rule tests
+
+Point `FERRETDB` at a FerretDB executable with SQLite support and set
+`FPC` to the compiler used for the HTTP server. The CLI backend needs a
+sqlite3 executable with extension loading. From the WeLite checkout run
+
+```sh
+for backend in linked cli
+do
+  WELITE_SHARED_BACKEND="$backend" WELITE_SHARED_RULE_LINKS=1 python3 -Bu tests/shrhttp.py
+  WELITE_SHARED_BACKEND="$backend" WELITE_SHARED_RULE_BUTTONS=1 python3 -Bu tests/shrhttp.py
+done
+python3 -Bu tests/rules.py
+```
+
+The first two runs use independent databases and exercise live role changes.
+The final suite waits for a scheduler tick and verifies that cross-board and
+non-string references cannot activate a disabled rule's trigger on another
+card. The portable RuleButtonBleed cases model the card edit decision.
+The shared HTTP tests also check cardless buttons and multi-action commands.
