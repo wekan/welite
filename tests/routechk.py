@@ -210,7 +210,15 @@ class RouteTests(unittest.TestCase):
         move = code.split('function MoveSelectedBoardCards(', 1)[1].split('\nend;', 1)[0]
         self.assertIn('CheckSelectedLists(Db,UserId,Source,SourceLists,SourceChecks)', move)
         self.assertIn('CheckSelectedLists(Db,UserId,TargetBoard,', move)
-        self.assertIn("BEGIN IMMEDIATE; ' + SourceChecks + TargetChecks + BeforeMove", move)
+        # Normal moves own the transaction. Replay passes the same guarded
+        # statements to the history writer, which also commits the checkpoint.
+        guarded = move.split('Sql := SourceChecks + TargetChecks + BeforeMove', 1)[1]
+        self.assertIn("Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;')", guarded)
+        self.assertIn('PreparedMove^:=Sql;', guarded)
+        replay = (ROOT/'src/wlrules.pas').read_text().split('function ReplayCardPosition(', 1)[1].split('\nend;', 1)[0]
+        self.assertIn('PutSort,@Mutation)', replay)
+        self.assertIn('Guard,Mutation,StackSql,Verify,Expect,Put)', replay)
+        self.assertIn("Guard,Mutation,ListId,LaneId,True,'',Verify)", replay)
         api = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
         edit = api.split('procedure ApiBulkCardEdit(', 1)[1].split('\nend;', 1)[0]
         self.assertIn('CardChange(T.Db,UserId,BoardId,Rows[0][0],Id,wlsec.EditCard,False,Permission)', edit)
