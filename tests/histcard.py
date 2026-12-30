@@ -23,7 +23,9 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
                                       ['fixture' if action == 'restore' else board],
                                       cookie=cookie, as_json=True)
         assert status == expected, (field, action, status, reply)
-        if expected == 409:
+        if expected == 403:
+            assert json.loads(reply)['error'] == 'not-authorized'
+        elif expected == 409:
             assert json.loads(reply)['error'] == 'history-conflict'
         else:
             assert json.loads(reply)['result'][{'undoLast': 'undone', 'redoLast': 'redone',
@@ -197,6 +199,93 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         replay('redoLast', 200)
         assert saved() == current, kind
         print('PASS: history flags and field edits commit together for', kind)
+
+    def failed_replay(action, trigger, saved):
+        def history(db):
+            return db.execute('SELECT id,document FROM _wl_change_history ORDER BY id').fetchall()
+        before = saved()
+        with sqlite3.connect(database) as db:
+            entries = history(db)
+            db.execute('CREATE TRIGGER blocked_replay '+trigger)
+        try:
+            replay(action, 409)
+            assert saved() == before, (field, action)
+            with sqlite3.connect(database) as db:
+                assert history(db) == entries
+        finally:
+            with sqlite3.connect(database) as db:
+                db.execute('DROP TRIGGER blocked_replay')
+
+    def check_restore(saved, expected, revoke):
+        for failure in ('IGNORE', "ABORT,'history unavailable'"):
+            failed_replay('restore', 'BEFORE INSERT ON _wl_change_history BEGIN SELECT RAISE('+failure+'); END', saved)
+        failed_replay('restore', 'AFTER INSERT ON _wl_change_history BEGIN '
+                      'DELETE FROM _wl_change_history WHERE id=NEW.id; END', saved)
+        failed_replay('restore', 'AFTER INSERT ON _wl_change_history BEGIN '+revoke+' END', saved)
+        replay('restore', 200)
+        assert saved() == expected, (field, saved(), expected)
+        with sqlite3.connect(database) as db:
+            [(row,)] = db.execute("SELECT document FROM _wl_change_history WHERE id<>'fixture'").fetchall()
+            history = json.loads(row)
+            assert history['changeType'] == 'restored' and history['restoredFromId'] == 'fixture', history
+            assert history['previousContent'] != history['newContent']
+
+    revoke = 'UPDATE users SET isAdmin=0; UPDATE board_members SET isAdmin=0,isActive=0;'
+    for kind, table, identity, field in [('list', 'lists', list_id, 'title'),
+                                         ('list', 'lists', list_id, 'color'),
+                                         ('swimlane', 'swimlanes', lane, 'title'),
+                                         ('list', 'lists', list_id, 'wipLimit')]:
+        wip = field == 'wipLimit'
+        columns = 'wip_value,wip_enabled,wip_soft' if wip else field
+        old, new = (dict(value=2, enabled=True, soft=False), dict(value=4, enabled=True, soft=True)) if wip else (
+            ('blue', 'green') if field == 'color' else ('Old title', 'New title'))
+        def read_container():
+            with sqlite3.connect(database) as db:
+                result = db.execute('SELECT '+columns+' FROM '+table+' WHERE id=?', (identity,)).fetchone()
+                return dict(zip(('value', 'enabled', 'soft'), result)) if wip else result[0]
+
+        fixture(field, 'title', old, new, kind, identity)
+        with sqlite3.connect(database) as db:
+            if wip:
+                db.execute('UPDATE lists SET wip_value=4,wip_enabled=1,wip_soft=1 WHERE id=?', (identity,))
+            else:
+                db.execute('UPDATE '+table+' SET '+field+'=? WHERE id=?', (new, identity))
+        failed_replay('undoLast', 'BEFORE UPDATE ON '+table+' BEGIN SELECT RAISE(IGNORE); END', read_container)
+        failed_replay('undoLast', 'AFTER UPDATE ON _wl_change_history BEGIN '+revoke+' END', read_container)
+        replay('undoLast', 200)
+        assert read_container() == old
+        blocked_history('redoLast', 'IGNORE')
+        check_restore(read_container, new, revoke)
+        print('PASS: atomic restore, live permissions and history flags for', kind, field)
+
+    field = 'customFields'
+    old = [dict(_id='fixture-field', value='Earlier')]
+    new = [dict(_id='fixture-field', value='Current')]
+    with sqlite3.connect(database) as db:
+        db.execute("INSERT INTO custom_fields(id,name,type,modifiedAt) VALUES('fixture-field','Test','text','now')")
+        db.execute("INSERT INTO custom_field_boards(customFieldId,boardId) VALUES('fixture-field',?)", (board,))
+        db.execute("DELETE FROM card_custom_field_values WHERE cardId=?", (card,))
+        db.execute("INSERT INTO card_custom_field_values VALUES(?,'fixture-field','Current')", (card,))
+
+    def read_fields():
+        with sqlite3.connect(database) as db:
+            assert db.execute('SELECT listId FROM cards WHERE id=?', (card,)).fetchone() == (list_id,)
+            return db.execute('SELECT customFieldId,value FROM card_custom_field_values WHERE cardId=?', (card,)).fetchall()
+
+    fixture(field, field, old, new, identity='wrong-card')
+    replay('restore', 403)
+    assert read_fields() == [('fixture-field', 'Current')]
+    fixture(field, field, old, new)
+    move = ("UPDATE cards SET listId='earlier-list' WHERE id=(SELECT cardId "
+            "FROM card_custom_field_values WHERE customFieldId='fixture-field');")
+    failed_replay('undoLast', 'AFTER UPDATE ON _wl_change_history BEGIN '+move+' END', read_fields)
+    failed_replay('undoLast', "AFTER UPDATE ON _wl_change_history BEGIN DELETE FROM custom_field_boards WHERE customFieldId='fixture-field'; END", read_fields)
+    failed_replay('undoLast', 'BEFORE INSERT ON card_custom_field_values BEGIN SELECT RAISE(IGNORE); END', read_fields)
+    replay('undoLast', 200)
+    assert read_fields() == [('fixture-field', 'Earlier')]
+    blocked_history('redoLast', 'IGNORE')
+    check_restore(read_fields, [('fixture-field', 'Current')], move)
+    print('PASS: custom field restore checks current list and field grants through history insertion')
 
     field = 'checklistCard'
     fixture(field, 'checklists', 'original-card', card, 'checklist', 'steps')

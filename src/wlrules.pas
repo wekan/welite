@@ -3620,9 +3620,39 @@ begin
   Result := CardDateSql(V, Literal);
 end;
 
-function RestoreCustomFieldSnapshot(Db: TWLDb; const UserId, BoardId, CardId: string; Content, Expected: TJSONData; const StackSql:string=''): Integer;
+// History records describe the old content, not authority to change it.
+// Pin the current list and any assignment through the end of the mutation.
+function CardReplayGrant(Db:TWLDb;const Actor,BoardId,CardId:string;out Assertion:string):Boolean;
+var Permission:string;
+begin
+  Result:=StoredCardPermission(Db,Actor,BoardId,CardId,True,Permission);
+  if Result then Assertion:='SELECT CASE WHEN ('+Permission+
+    ') THEN 1 ELSE json(''Card history permission changed'') END; '
+  else Assertion:='';
+end;
+
+// An explicit restore appends a row. Undo and redo change the selected row.
+// In either case check the result after the history write, inside its transaction.
+function CommitFieldReplay(Db:TWLDb;const UserId,BoardId,Entity,EntityId,Group,RestoreId,
+  Guard,Mutation,StackSql,Verify:string;Before,After:TJSONData):Boolean;
+var CardId:string;
+begin
+  if RestoreId<>'' then
+  begin
+    CardId:='';
+    if Entity='card' then CardId:=EntityId;
+    Exit(RecordHistoryRow(Db,UserId,BoardId,Entity,EntityId,Group,'restored',Before,After,
+      RestoreId,UserId,CardId,Guard,Mutation,'','',False,'',Verify));
+  end;
+  if StackSql='' then Exit(False);
+  Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+Guard+') THEN 1 ELSE json(''History target changed'') END; '+
+    Mutation+StackSql+Verify+'COMMIT;');
+  if not Result then Db.Exec('ROLLBACK;');
+end;
+
+function RestoreCustomFieldSnapshot(Db: TWLDb; const UserId, BoardId, CardId: string; Content, Expected: TJSONData; const StackSql,RestoreId:string): Integer;
 var Policy: TFieldPolicy; Current, Def: TWLRows; Row: TWLRow; Values, Paths, Value: TJSONData;
-  Entry: TJSONObject; Id, Literal, Sql, Guards, Kind, ExpectedPath, RawName, TableName, Original: string; I, J, Dates: Integer;
+  Entry: TJSONObject; Id, Literal, Sql, Guards, Verify, Kind, ExpectedPath, RawName, TableName, Original: string; I, J, Dates: Integer;
   Ids: TStringList; IsDate, Shared: Boolean; Snapshot: TJSONObject;
 begin
   if not (Content is TJSONObject) or (Str(TJSONObject(Content), 'field') <> 'customFields') then Exit(0);
@@ -3630,6 +3660,7 @@ begin
   Paths := TJSONObject(Content).Find('datePaths');
   if not (Values is TJSONArray) or ((Paths <> nil) and not (Paths is TJSONArray)) then Exit(0);
   Result := 0;
+  if not CardReplayGrant(Db,UserId,BoardId,CardId,Guards) then Exit(-1);
   Policy := nil;
   Ids := TStringList.Create;
   Ids.CaseSensitive := True;
@@ -3654,7 +3685,9 @@ begin
     end;
     Policy := TFieldPolicy.Create(Db, UserId, BoardId, CardId);
     Current := Db.Query('SELECT customFieldId FROM card_custom_field_values WHERE cardId=' + Q(CardId) + ';');
-    Guards := ''; Sql := ''; Dates := 0;
+    Sql := ''; Dates := 0;
+    Verify:='SELECT CASE WHEN (SELECT count(*) FROM card_custom_field_values WHERE cardId='+Q(CardId)+
+      ')='+IntToStr(Values.Count)+' THEN 1 ELSE json(''Field count changed'') END; ';
     for Row in Current do
     begin
       if not Policy.Allowed(Row[0], True) then Exit(-1);
@@ -3673,6 +3706,8 @@ begin
       Def := Db.Query('SELECT type FROM custom_fields WHERE id=' + Q(Id) + ';');
       if Length(Def) <> 1 then Exit;
       Kind := Def[0][0];
+      Guards:=Guards+'SELECT CASE WHEN EXISTS(SELECT 1 FROM custom_fields WHERE id='+Q(Id)+
+        ' AND type='+Q(Kind)+') THEN 1 ELSE json(''Field type changed'') END; ';
       Value := Entry.Find('value');
       ExpectedPath := '["' + IntToStr(I) + '","value"]';
       IsDate := False;
@@ -3703,11 +3738,15 @@ begin
       else Exit;
       Sql := Sql + 'INSERT INTO card_custom_field_values(cardId,customFieldId,value) VALUES(' +
         Q(CardId) + ',' + Q(Id) + ',' + Literal + '); ';
+      Verify:=Verify+'SELECT CASE WHEN EXISTS(SELECT 1 FROM card_custom_field_values WHERE cardId='+Q(CardId)+
+        ' AND customFieldId='+Q(Id);
+      if not Shared then Verify:=Verify+' AND value IS '+Literal;
+      Verify:=Verify+') THEN 1 ELSE json(''Field replacement failed'') END; ';
     end;
     if (Paths <> nil) and (Dates <> Paths.Count) then Exit;
-    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(' + Original + ') THEN 1 ELSE json(''Card values changed'') END; ' + Guards + 'DELETE FROM card_custom_field_values WHERE cardId=' + Q(CardId) +
-      '; ' + Sql + StackSql + Guards + 'COMMIT;') then
-    begin Db.Exec('ROLLBACK;'); if StackSql<>'' then Exit(-2); Exit; end;
+    Sql:=Guards+'DELETE FROM card_custom_field_values WHERE cardId='+Q(CardId)+'; '+Sql;
+    if not CommitFieldReplay(Db,UserId,BoardId,'card',CardId,'customFields',RestoreId,
+      'EXISTS('+Original+')',Sql,StackSql,Guards+Verify,Expected,Content) then Exit(-2);
     Result := 1;
   finally Policy.Free; Ids.Free; end;
 end;
@@ -3817,17 +3856,6 @@ begin
   if not HistoryImageValue(Row,'newContent',Field,Target) then Exit(False);
   if Direction='restore' then Exit(Row.Find('newContent') is TJSONObject);
   Result:=HistoryImageValue(Row,'previousContent',Field,Expected);
-end;
-
-// History records describe the old content, not authority to change it.
-// Pin the current list and any assignment through the end of the mutation.
-function CardReplayGrant(Db:TWLDb;const Actor,BoardId,CardId:string;out Assertion:string):Boolean;
-var Permission:string;
-begin
-  Result:=StoredCardPermission(Db,Actor,BoardId,CardId,True,Permission);
-  if Result then Assertion:='SELECT CASE WHEN ('+Permission+
-    ') THEN 1 ELSE json(''Card history permission changed'') END; '
-  else Assertion:='';
 end;
 
 function ReplayCardCover(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject;const StackSql:string=''):Integer;
@@ -4093,8 +4121,11 @@ begin
       BoardId := Str(Row, 'boardId');
       if Field = 'customFields' then
       begin
-        case RestoreCustomFieldSnapshot(Db, UserId, BoardId, CardId, Put, Expect, StackSql) of
+        if (Str(Row,'cardId')<>'') and (Str(Row,'cardId')<>CardId) then
+        begin Error:='not-authorized';Exit(False);end;
+        case RestoreCustomFieldSnapshot(Db, UserId, BoardId, CardId, Put, Expect, StackSql, '') of
           1: Exit(True);
+          -1: Error := 'not-authorized';
           -2: Error := 'history-conflict';
         end;
         Exit(False);
@@ -4178,11 +4209,8 @@ begin
   if not Result then begin Db.Exec('ROLLBACK;');Error:='history-conflict';end;
 end;
 
-// A list's lifecycle row undone (the list and the cards of its delete batch
-// back) or redone (the list and its live cards deleted again, in the same
-// batch). A card deleted on its own, in another batch, is not touched.
 function ApplyContainerTextHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
-var Prior, Next, Put, Expect: TJSONData; BoardId, Scope, Guard, Title, Entity, TableName, Field, ColumnValue, Literal, ExpectedText: string;
+var Prior, Next, Put, Expect: TJSONData; BoardId, Scope, Guard, Title, Entity, TableName, Field, ColumnValue, Literal, ExpectedText, Permission, Mutation, Verify, RestoreId: string; Policy:TFieldPolicy;
   Current: TWLRows; Before, After: TJSONObject;
   function SnapshotText(Content: TJSONData; out Text: string): Boolean;
   var Value: TJSONData;
@@ -4206,7 +4234,17 @@ begin
   else Exit;
   end;
   BoardId := Str(Row, 'boardId');
-  if not BoardCanWrite(Db, UserId, BoardId) then Exit;
+  if Entity='list' then
+  begin
+    if not ListChange(Db,UserId,BoardId,Str(Row,'entityId'),'',wlsec.WriteBoard,Permission) then
+    begin Error:='not-authorized';Exit;end;
+  end else
+  begin
+    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+    try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
+    if Length(Db.Query('SELECT 1 WHERE '+Permission+';'))<>1 then
+    begin Error:='not-authorized';Exit;end;
+  end;
   Prior := Row.Find('previousContent'); Next := Row.Find('newContent');
   if Direction = 'undo' then begin Put := Prior; Expect := Next; end
   else begin Put := Next; Expect := Prior; end;
@@ -4231,27 +4269,26 @@ begin
     if not SnapshotText(Expect, ExpectedText) then Exit;
     if Current[0][0] <> ExpectedText then begin Error := 'history-conflict'; Exit; end;
   end;
-  Result := Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE ' + Guard +
-    ') THEN 1 ELSE json(''Container field changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' + Literal +
-    ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Guard + '; ' + StackSql + 'COMMIT;');
-  if not Result then begin Db.Exec('ROLLBACK;'); Error := 'history-conflict'; Exit; end;
-  if Direction = 'restore' then
-  begin
-    Before := TJSONObject.Create(['field', Field, 'value', Current[0][0]]);
-    After := TJSONObject.Create(['field', Field, 'value', Title]);
-    try
-      try
-        RecordHistoryRow(Db, UserId, BoardId, Entity, Str(Row, 'entityId'), 'title', 'restored',
-          Before, After, Str(Row, '_id'), UserId);
-      except
-        // History never fails the restore it records.
-      end;
-    finally Before.Free; After.Free; end;
-  end;
+  Mutation:='UPDATE '+TableName+' SET '+Field+'='+Literal+',modifiedAt='+Q(NowIso)+' WHERE '+Guard+'; ';
+  Guard:='('+Permission+') AND EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Guard+')';
+  Verify:='SELECT CASE WHEN ('+Permission+') AND EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+
+    ' AND '+ColumnValue+'='+Q(Title)+') THEN 1 ELSE json(''Container replay failed'') END; ';
+  Before:=nil;After:=nil;RestoreId:='';
+  try
+    if Direction='restore' then
+    begin
+      RestoreId:=Str(Row,'_id');
+      Before:=TJSONObject.Create(['field',Field,'value',Current[0][0]]);
+      After:=TJSONObject.Create(['field',Field,'value',Title]);
+    end;
+    Result:=CommitFieldReplay(Db,UserId,BoardId,Entity,Str(Row,'entityId'),'title',RestoreId,
+      Guard,Mutation,StackSql,Verify,Before,After);
+    if not Result then Error:='history-conflict';
+  finally Before.Free;After.Free;end;
 end;
 
 function ApplyListWipHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
-var Prior, Next, Put, Expect: TJSONData; BoardId, ListId, Scope, Guard, Sets, Expected, Current, Permission, ChangeType: string;
+var Prior, Next, Put, Expect: TJSONData; BoardId, ListId, Scope, Guard, Sets, Expected, Current, Permission, ChangeType, Mutation, Verify, RestoreId: string;
   Policy: TFieldPolicy; Rows: TWLRows; Before, After: TJSONObject;
   function Snapshot(const Values: string): TJSONObject;
   var Parts: TJSONArray;
@@ -4289,7 +4326,8 @@ var Prior, Next, Put, Expect: TJSONData; BoardId, ListId, Scope, Guard, Sets, Ex
 begin
   Result := False; Error := '';
   BoardId := Str(Row, 'boardId'); ListId := Str(Row, 'entityId');
-  if not BoardCanAdmin(Db, UserId, BoardId) then Exit;
+  if not ListChange(Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,Permission) then
+  begin Error:='not-authorized';Exit;end;
   Prior := Row.Find('previousContent'); Next := Row.Find('newContent');
   if Direction = 'undo' then begin Put := Prior; Expect := Next; end
   else begin Put := Next; Expect := Prior; end;
@@ -4303,30 +4341,30 @@ begin
   if (Direction <> 'restore') and not WipValues(Expect, Expected,
     ((Direction = 'undo') and (ChangeType = 'removed')) or ((Direction = 'redo') and (ChangeType = 'added'))) then Exit;
   Policy := TFieldPolicy.Create(Db, UserId, BoardId, '');
-  try Permission := Policy.ScopeAdminExpression; finally Policy.Free; end;
+  try Permission:='('+Permission+') AND ('+Policy.ScopeAdminExpression+')';finally Policy.Free;end;
+  if Length(Db.Query('SELECT 1 WHERE '+Permission+';'))<>1 then
+  begin Error:='not-authorized';Exit;end;
   Guard := Scope + ' AND ' + Permission + ' AND (COALESCE(wip_value,1),COALESCE(wip_enabled,0),COALESCE(wip_soft,0))';
   if Direction <> 'restore' then
     if Length(Db.Query('SELECT 1 FROM lists WHERE ' + Guard + '=(' + Expected + ');')) <> 1 then
     begin Error := 'history-conflict'; Exit; end;
-  Guard := Guard + '=(' + Current + ')';
-  Result := Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM lists WHERE ' + Guard +
-    ') THEN 1 ELSE json(''List WIP limit changed'') END; UPDATE lists SET (wip_value,wip_enabled,wip_soft)=(' +
-    Sets + '),modifiedAt=' + Q(NowIso) + ' WHERE ' + Guard + '; ' + StackSql + 'COMMIT;');
-  if not Result then begin Db.Exec('ROLLBACK;'); Error := 'history-conflict'; Exit; end;
-  if Direction = 'restore' then
-  begin
-    Before := Snapshot(Current);
-    After := nil;
-    try
-      After := Snapshot(Sets);
-      try
-        RecordHistoryRow(Db, UserId, BoardId, 'list', ListId, 'title', 'restored', Before, After,
-          Str(Row, '_id'), UserId);
-      except
-        // History never fails the restore it records.
-      end;
-    finally Before.Free; After.Free; end;
-  end;
+  Verify:='SELECT CASE WHEN EXISTS(SELECT 1 FROM lists WHERE '+Guard+'=('+Sets+
+    ')) THEN 1 ELSE json(''List WIP replay failed'') END; ';
+  Guard:=Guard+'=('+Current+')';
+  Mutation:='UPDATE lists SET (wip_value,wip_enabled,wip_soft)=('+Sets+'),modifiedAt='+Q(NowIso)+' WHERE '+Guard+'; ';
+  Guard:='EXISTS(SELECT 1 FROM lists WHERE '+Guard+')';
+  Before:=nil;After:=nil;RestoreId:='';
+  try
+    if Direction='restore' then
+    begin
+      RestoreId:=Str(Row,'_id');
+      Before:=Snapshot(Current);
+      After:=Snapshot(Sets);
+    end;
+    Result:=CommitFieldReplay(Db,UserId,BoardId,'list',ListId,'title',RestoreId,
+      Guard,Mutation,StackSql,Verify,Before,After);
+    if not Result then Error:='history-conflict';
+  finally Before.Free;After.Free;end;
 end;
 
 function ApplyListFieldHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
@@ -4447,6 +4485,9 @@ begin
   end;
 end;
 
+// A list's lifecycle row undone (the list and the cards of its delete batch
+// back) or redone (the list and its live cards deleted again, in the same
+// batch). A card deleted on its own, in another batch, is not touched.
 function ApplyListHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; Checkpoint:Boolean=False; const StackSql:string=''): Boolean;
 var ListId, BoardId, Batch, Markers, ListScope, Guard, Mutation: string;
   Before, After: TJSONObject; PutBack:Boolean;
@@ -6153,15 +6194,11 @@ begin
   end;
   if (Field = 'customFields') and (Group = 'customFields') then
   begin
+    if (R[0][0]<>Str(Row,'boardId')) or (Str(Row,'_id')='') or
+      (Str(Row,'entityId')<>CardId) then Exit(-1);
     Before := CustomFieldHistorySnapshot(Db, CardId);
     try
-      Result := RestoreCustomFieldSnapshot(Db, UserId, R[0][0], CardId, Content, Before);
-      if Result = 1 then
-        try
-          RecordHistoryRow(Db, UserId, R[0][0], 'card', CardId, Group, 'restored', Before, Content, Str(Row, '_id'), UserId);
-        except
-          // History never fails the restore it records.
-        end;
+      Result := RestoreCustomFieldSnapshot(Db, UserId, R[0][0], CardId, Content, Before, '', Str(Row,'_id'));
     finally Before.Free; end;
     Exit;
   end;
@@ -8237,6 +8274,8 @@ begin
             if Str(Row, 'entityType') = 'list' then
               Applied := ApplyListFieldHistory(T.Db, UserId, Row, 'restore', Error)
             else Applied := ApplyContainerTextHistory(T.Db, UserId, Row, 'restore', Error);
+            if Error='not-authorized' then Exit(MethodError(403,Error,'You cannot restore this list.',Answer));
+            if Error='history-conflict' then Exit(MethodError(409,Error,'It changed after this history entry',Answer));
             if Applied then
             begin Inc(Restored); AnnounceToAll; end
             else Inc(Skipped);

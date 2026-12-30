@@ -481,6 +481,52 @@ def main():
             status, _, body = request('POST', base, {'url': 'https://1.1.1.1/back'}, token=tokens['owner'], as_json=True)
             assert status == 200, ('turned on again', body)
             print('PASS: Turn off all webhooks: no webhook added or changed while it is on, recorded; a delete allowed')
+
+            settings, _, columns = board('owner', 'Settings', ['Tasks'])
+            column = columns['Tasks']
+            base = '/api/boards/' + settings
+            status, _, body = request('POST', base + '/members/' + ids['other'] + '/add',
+                                      dict(action='add', isAdmin=False), token=tokens['owner'], as_json=True)
+            assert status == 200, body
+            list_path = base + '/lists/' + column
+            status, _, body = request('PUT', list_path, dict(title='Renamed'),
+                                      token=tokens['other'], as_json=True, revision=card_revision(list_path))
+            assert status == 200, body
+            source = next(r['_id'] for r in find('changeHistory', dict(entityId=column))
+                          if r['changeType'] == 'edited')
+
+            def allow_write(allowed):
+                rule = dict(roleExceptions=dict(normal=dict(write=allowed)))
+                client.command({'update': 'lists', 'updates': [dict(q=dict(_id=column), u={'$set': rule})]})
+
+            def title():
+                return find('lists', dict(_id=column))[0]['title']
+
+            allow_write(False)
+            assert call('other', 'changeHistory.undoLast', settings)[0] == 403
+            assert title() == 'Renamed'
+            allow_write(True)
+            assert call('other', 'changeHistory.undoLast', settings)[0] == 200
+            assert title() == 'Tasks'
+            allow_write(False)
+            assert call('other', 'changeHistory.redoLast', settings)[0] == 403
+            assert call('other', 'changeHistory.restore', [source])[0] == 403
+            assert title() == 'Tasks'
+            allow_write(True)
+            with sqlite3.connect(database) as db:
+                db.execute('CREATE TRIGGER ignore_history BEFORE INSERT ON ' + tables['changeHistory'] +
+                           ' BEGIN SELECT RAISE(IGNORE); END')
+            try:
+                assert call('other', 'changeHistory.restore', [source])[0] == 409
+                assert title() == 'Tasks'
+                assert not find('changeHistory', dict(restoredFromId=source))
+            finally:
+                with sqlite3.connect(database) as db:
+                    db.execute('DROP TRIGGER ignore_history')
+            assert call('other', 'changeHistory.restore', [source])[0] == 200
+            assert title() == 'Renamed'
+            assert len(find('changeHistory', dict(restoredFromId=source))) == 1
+            print('PASS: list history follows current write permissions and rolls back a skipped restore record')
         finally:
             for proc in (app, ferret):
                 if proc is not None and proc.poll() is None:
