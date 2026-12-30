@@ -201,6 +201,18 @@ action before starting and checks again as each action runs. If an earlier
 action removes the caller's assignment, later actions requiring it are
 skipped. Completed actions remain in effect.
 
+When saving a rule that targets another board, the creator needs write
+access there. At execution time the server checks the triggering user's
+current permissions. A move requires write access to both lists. A rule
+can move a card to the top or bottom of a destination list. Without a
+destination board, the action uses the card's current board.
+
+`moveAllCardsInList` processes active cards in list order, breaking ties by
+card ID. Each card moves in its own transaction. If a move fails or access
+is revoked, the action stops and completed moves remain in effect.
+When `linkCard` runs on a linked card, it checks access to the link and
+the original card and creates a direct link to the original.
+
 ## Linked cards
 
 To create a link, POST `linkedId` (the original card ID) and `swimlaneId`

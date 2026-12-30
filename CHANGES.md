@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Automation rules](https://github.com/wekan/welite/commit/d42971e3ec308b05fa7afb406717cb4125643b47) now move cards between authorized boards and preserve list order during bulk moves. WeLite checks the creator's access when saving a rule and the triggering user's current access when running it. Links created by rules point directly to the original card.
+
 - [Rule buttons](https://github.com/wekan/welite/commit/3bcd6f635dcd8c82f921a7dc99754d3baaf77dc6) now check all actions before starting and recheck the card before each action. Assigned editors can apply card-local actions to their assigned cards on writable lists. A button cannot use that permission to add a swimlane or change another board's card.
 
 - [Automation settings](https://github.com/wekan/welite/commit/b6d4687e2fc06a44c02b3aa5adb126adc4092460) show triggers from the current board and actions from boards the reader can access in full. Rule downloads and board copies stay on their source board. Scheduled rules and activity triggers now validate the stored board and trigger reference types.

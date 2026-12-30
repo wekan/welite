@@ -222,11 +222,15 @@ for backend in linked cli
 do
   WELITE_SHARED_BACKEND="$backend" WELITE_SHARED_RULE_LINKS=1 python3 -Bu tests/shrhttp.py
   WELITE_SHARED_BACKEND="$backend" WELITE_SHARED_RULE_BUTTONS=1 python3 -Bu tests/shrhttp.py
+  WELITE_SHARED_BACKEND="$backend" WELITE_SHARED_RULE_DESTINATIONS=1 python3 -Bu tests/shrhttp.py
 done
 python3 -Bu tests/rules.py
 ```
 
-The first two runs use independent databases and exercise live role changes.
+Each HTTP run uses an independent database and exercises live role changes.
+The 16 portable RuleBleed cases combine board write and card move decisions
+for the creator and the triggering user. The destination suite also checks
+stored reference types, direct links, list locks and the order of moved cards.
 The final suite waits for a scheduler tick and verifies that cross-board and
 non-string references cannot activate a disabled rule's trigger on another
 card. The portable RuleButtonBleed cases model the card edit decision.
