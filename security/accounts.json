@@ -1,6 +1,6 @@
 {
   "GET /": {"handler": "HomeEndpoint", "operation": "home", "checks": ["tenant", "optionalSession", "visibleBoards"]},
-  "GET /api/user": {"handler": "ApiUser", "operation": "readOwnAccount", "checks": ["tenant", "apiAuth", "currentPrincipal"]},
+  "GET /api/user": {"handler": "ApiUser", "operation": "readOwnAccount", "checks": ["tenant", "apiAuth", "currentPrincipal", "activeBoardMembership"]},
   "GET /register": {"handler": "RegisterEndpoint", "operation": "registerForm", "checks": ["tenant", "excludeGlobalTenant"]},
   "GET /sign-in": {"handler": "SignInEndpoint", "operation": "signInForm", "checks": ["tenant"]},
   "GET /two-factor/setup": {"handler": "EnrollmentEndpoint", "operation": "enrollFactorForm", "checks": ["tenant"]},

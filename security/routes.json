@@ -22,22 +22,22 @@
   "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": {
     "handler": "ApiCardEdit",
     "operation": "editCard",
-    "checks": ["sourceListPermission", "cardPermission", "revision", "destinationListPermissionIfMoving"]
+    "checks": ["tenant", "apiAuth", "sourceListPermission", "cardPermission", "revision", "destinationListPermissionIfMoving"]
   },
   "PUT /api/boards/:boardId/lists/:listId": {
     "handler": "ApiListEdit",
     "operation": "writeBoard",
-    "checks": ["sourceListPermission", "adminForWip", "revision", "placement"]
+    "checks": ["tenant", "apiAuth", "sourceListPermission", "adminForWip", "revision", "placement"]
   },
   "POST /api/boards/:boardId/lists/:listId/archive": {
     "handler": "ApiListArchive",
     "operation": "writeBoard",
-    "checks": ["sourceListPermission", "archiveState", "templateCardSet"]
+    "checks": ["tenant", "apiAuth", "sourceListPermission", "archiveState", "templateCardSet"]
   },
   "POST /api/boards/:boardId/lists/:listId/unarchive": {
     "handler": "ApiListArchive",
     "operation": "writeBoard",
-    "checks": ["sourceListPermission", "archiveState", "templateCardSet"]
+    "checks": ["tenant", "apiAuth", "sourceListPermission", "archiveState", "templateCardSet"]
   },
   "DELETE /api/boards/:boardId/lists/:listId": {
     "handler": "ApiListDelete",
@@ -47,12 +47,12 @@
   "POST /api/boards/:boardId/lists/:listId/cards/:cardId/archive": {
     "handler": "ApiCardArchive",
     "operation": "editCard",
-    "checks": ["sourceListPermission", "cardPermission", "archiveState"]
+    "checks": ["tenant", "apiAuth", "sourceListPermission", "cardPermission", "archiveState"]
   },
   "POST /api/boards/:boardId/lists/:listId/cards/:cardId/unarchive": {
     "handler": "ApiCardArchive",
     "operation": "editCard",
-    "checks": ["sourceListPermission", "cardPermission", "archiveState"]
+    "checks": ["tenant", "apiAuth", "sourceListPermission", "cardPermission", "archiveState"]
   },
   "DELETE /api/boards/:boardId/lists/:listId/cards/:cardId": {
     "handler": "ApiCardDelete",

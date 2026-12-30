@@ -136,6 +136,26 @@ class RouteTests(unittest.TestCase):
             for marker in markers:
                 position = body.index(marker, position + 1)
 
+    def test_compatibility_targets(self):
+        adapters = json.loads((ROOT/'security/compat.json').read_text(), object_pairs_hook=unique)
+        policies = requirements()
+        self.assertEqual(set(adapters), {'github', 'gitea', 'trello', 'jira'})
+        self.assertEqual(adapters['github']['routes'], adapters['gitea']['routes'])
+        for key, api in adapters.items():
+            self.assertTrue(api['base'].startswith('/api/compat/'+key))
+            self.assertTrue(api['routes'])
+            for route, targets in api['routes'].items():
+                with self.subTest(api=key, route=route):
+                    self.assertTrue(targets)
+                    for target, handler in targets.items():
+                        self.assertEqual(policies[target]['handler'], handler)
+                        self.assertIn('apiAuth', policies[target]['checks'])
+                        self.assertFalse(target.startswith('DELETE '))
+                        if route.startswith('GET ') or route == 'POST /search':
+                            self.assertTrue(target.startswith('GET '))
+                    if route in ('DELETE /cards/:cardId', 'DELETE /issue/:issue'):
+                        self.assertIn('ApiCardArchive', targets.values())
+
     def test_api_guards(self):
         code = (ROOT/'src/wlapi.pas').read_text().split('\nimplementation', 1)[1]
         def body(name):

@@ -1,0 +1,353 @@
+{
+  "trello": {
+    "base": "/api/compat/trello/1",
+    "routes": {
+      "GET /members/me": {
+        "GET /api/user": "ApiUser"
+      },
+      "GET /members/me/boards": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /boards/:boardId": {
+        "GET /api/boards/:boardId": "ApiBoard"
+      },
+      "GET /boards/:boardId/lists": {
+        "GET /api/boards/:boardId/lists": "ApiLists"
+      },
+      "GET /boards/:boardId/cards": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard"
+      },
+      "GET /boards/:boardId/members": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/members": "ApiBoardMembers"
+      },
+      "POST /boards/:boardId/labels": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "PUT /api/boards/:boardId/labels": "ApiCreateLabel"
+      },
+      "GET /boards/:boardId/labels": {
+        "GET /api/boards/:boardId": "ApiBoard"
+      },
+      "POST /lists": {
+        "POST /api/boards/:boardId/lists": "ApiLists"
+      },
+      "PUT /lists/:listId": {
+        "GET /api/boards/:boardId/lists/:listId": "ApiList",
+        "POST /api/boards/:boardId/lists/:listId/archive": "ApiListArchive",
+        "POST /api/boards/:boardId/lists/:listId/unarchive": "ApiListArchive",
+        "PUT /api/boards/:boardId/lists/:listId": "ApiListEdit"
+      },
+      "POST /cards": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId": "ApiList",
+        "GET /api/boards/:boardId/swimlanes": "ApiSwimlanes",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/lists/:listId/cards": "ApiCards",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "GET /lists/:listId/cards": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard"
+      },
+      "GET /cards/:cardId": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/cards/:cardId": "ApiCard"
+      },
+      "PUT /cards/:cardId": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/cards/:cardId": "ApiCard",
+        "POST /api/boards/:boardId/lists/:listId/cards/:cardId/archive": "ApiCardArchive",
+        "POST /api/boards/:boardId/lists/:listId/cards/:cardId/unarchive": "ApiCardArchive",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "POST /cards/:cardId/idLabels": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/cards/:cardId": "ApiCard",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "DELETE /cards/:cardId/idLabels/:labelId": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/cards/:cardId": "ApiCard",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "POST /cards/:cardId/actions/comments": {
+        "GET /api/cards/:cardId": "ApiCard",
+        "POST /api/boards/:boardId/cards/:cardId/comments": "ApiCardComments"
+      },
+      "GET /cards/:cardId/actions": {
+        "GET /api/boards/:boardId/cards/:cardId/comments": "ApiCardComments",
+        "GET /api/cards/:cardId": "ApiCard"
+      },
+      "POST /checklists": {
+        "GET /api/cards/:cardId": "ApiCard",
+        "POST /api/boards/:boardId/cards/:cardId/checklists": "ApiCardChecklists"
+      },
+      "GET /cards/:cardId/checklists": {
+        "GET /api/cards/:cardId": "ApiCard"
+      },
+      "DELETE /cards/:cardId": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/cards/:cardId": "ApiCard",
+        "POST /api/boards/:boardId/lists/:listId/cards/:cardId/archive": "ApiCardArchive"
+      }
+    }
+  },
+  "jira": {
+    "base": "/api/compat/jira/rest/api/2",
+    "routes": {
+      "GET /myself": {
+        "GET /api/user": "ApiUser"
+      },
+      "GET /project": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /project/:project": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /project/:project/statuses": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "POST /issue": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/boards/:boardId/swimlanes": "ApiSwimlanes",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/lists/:listId/cards": "ApiCards",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "GET /issue/:issue": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "PUT /issue/:issue": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "GET /search": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "POST /search": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /issue/:issue/transitions": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "POST /issue/:issue/transitions": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "POST /issue/:issue/comment": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/cards/:cardId/comments": "ApiCardComments"
+      },
+      "GET /issue/:issue/comment": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/cards/:cardId/comments": "ApiCardComments",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "DELETE /issue/:issue": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/lists/:listId/cards/:cardId/archive": "ApiCardArchive"
+      }
+    }
+  },
+  "github": {
+    "base": "/api/compat/github",
+    "routes": {
+      "GET /user": {
+        "GET /api/user": "ApiUser"
+      },
+      "GET /user/repos": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /repos/:owner/:repo": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /repos/:owner/:repo/labels": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /repos/:owner/:repo/milestones": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/user": "ApiUser"
+      },
+      "POST /repos/:owner/:repo/issues": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/boards/:boardId/swimlanes": "ApiSwimlanes",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/lists": "ApiLists",
+        "POST /api/boards/:boardId/lists/:listId/cards": "ApiCards",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "GET /repos/:owner/:repo/issues": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /repos/:owner/:repo/issues/:number": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "PATCH /repos/:owner/:repo/issues/:number": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/lists": "ApiLists",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "POST /repos/:owner/:repo/issues/:number/comments": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/cards/:cardId/comments": "ApiCardComments"
+      },
+      "GET /repos/:owner/:repo/issues/:number/comments": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/cards/:cardId/comments": "ApiCardComments",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      }
+    }
+  },
+  "gitea": {
+    "base": "/api/compat/gitea/api/v1",
+    "routes": {
+      "GET /user": {
+        "GET /api/user": "ApiUser"
+      },
+      "GET /user/repos": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /repos/:owner/:repo": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /repos/:owner/:repo/labels": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /repos/:owner/:repo/milestones": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/user": "ApiUser"
+      },
+      "POST /repos/:owner/:repo/issues": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/boards/:boardId/swimlanes": "ApiSwimlanes",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/lists": "ApiLists",
+        "POST /api/boards/:boardId/lists/:listId/cards": "ApiCards",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "GET /repos/:owner/:repo/issues": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "GET /repos/:owner/:repo/issues/:number": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      },
+      "PATCH /repos/:owner/:repo/issues/:number": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/lists": "ApiLists",
+        "PUT /api/boards/:boardId/lists/:listId/cards/:cardId": "ApiCardEdit"
+      },
+      "POST /repos/:owner/:repo/issues/:number/comments": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser",
+        "POST /api/boards/:boardId/cards/:cardId/comments": "ApiCardComments"
+      },
+      "GET /repos/:owner/:repo/issues/:number/comments": {
+        "GET /api/boards/:boardId": "ApiBoard",
+        "GET /api/boards/:boardId/cards/:cardId/comments": "ApiCardComments",
+        "GET /api/boards/:boardId/lists": "ApiLists",
+        "GET /api/boards/:boardId/lists/:listId/cards": "ApiListCards",
+        "GET /api/cards/:cardId": "ApiCard",
+        "GET /api/user": "ApiUser"
+      }
+    }
+  }
+}

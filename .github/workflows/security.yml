@@ -55,6 +55,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Read the WeKan compatibility adapters
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wekan/wekan
+          ref: 8c1b2b679e4638f0f8d3c341703c915584c5b31a
+          path: .tools/wekan
+          sparse-checkout: |
+            server/compatApi
+            models/lib
+          persist-credentials: false
       - name: Fetch the Free Pascal 3.3.1 source used for the HTTP server
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -83,6 +93,7 @@ jobs:
           chmod +x "$FPC"
           python3 -Bu tests/attempt.py
           python3 -Bu tests/hofhttp.py
+          python3 -Bu tests/compat.py .tools/wekan
           python3 -Bu tests/histcard.py
           python3 -Bu tests/histscrum.py
           python3 -Bu tests/reacthttp.py

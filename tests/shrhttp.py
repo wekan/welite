@@ -665,6 +665,20 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     set_card_membership(board_members)
                 assert update_resource(card_path, dict(members=[]), token)[0]==200
                 stored=client.find('cards',card['_id'])[0]
+                def discovered_boards():
+                    status,headers,body=request('GET','/api/user?include=boards',token=token)
+                    assert status==200 and 'no-store' in headers['Cache-Control'],(status,body)
+                    return {row['boardId'] for row in json.loads(body)['boards']}
+                try:
+                    assert 'b' in discovered_boards()
+                    set_card_membership([dict(board_members[0],isActive=False)])
+                    assert 'b' not in discovered_boards()
+                    status,_,body=request('GET','/api/users/u/boards',token=token)
+                    assert status==200 and all(row['_id']!='b' for row in json.loads(body))
+                finally:
+                    set_card_membership(board_members)
+                assert 'b' in discovered_boards()
+                print('PASS: shared tracker discovery follows membership removal and reactivation')
                 print('PASS: shared My Cards requires active board membership and applies due date bounds')
                 dep_source='dep-source';dep_target='dep-target'
                 client.command({'insert':'cards','documents':[dict(_id=card_id,boardId='b',

@@ -305,6 +305,7 @@ def http_checks(server, tmp, backend, suite=None):
                                       'authorId': login['id'], 'swimlaneId': lane},
                                      headers=auth, as_json=True)[2])['_id']
         if suite is not None:
+            request.port = listen
             return suite(request, auth, board_id, lane, list_id, card_id, database_paths[0], cookie_value)
         route = '/b/%s/view-board' % board_id
 

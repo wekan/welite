@@ -1748,8 +1748,20 @@ begin
   finally Input.Free;Selector.Free;end;
 end;
 
+function ActiveUserBoards(Db: TWLDb; const UserId: string): TWLRows;
+var Scope: TSelectionScope;
+begin
+  Scope := TSelectionScope.Create(Db);
+  try
+    Result := Db.Query('SELECT boards.id,boards.title FROM boards WHERE boards.archived=0 AND ' +
+      Scope.StringField('boards','id') + ' AND EXISTS (SELECT 1 FROM board_members WHERE ' +
+      'board_members.boardId=boards.id AND userId=' + QuotedStr(UserId) + ' AND isActive=1 AND ' +
+      Scope.StringField('board_members','userId') + ') ORDER BY boards.title,boards.id;');
+  finally Scope.Free; end;
+end;
+
 procedure ApiUser(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId: string; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId: string; R: TWLRows; O: TJSONObject; Boards: TJSONArray; Row: TWLRow;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -1758,6 +1770,13 @@ begin
   O := TJSONObject.Create;
   try
     O.Add('_id', R[0][0]); O.Add('username', R[0][1]);
+    if aRequest.QueryFields.Values['include']='boards' then
+    begin
+      Boards:=TJSONArray.Create;
+      O.Add('boards',Boards);
+      for Row in ActiveUserBoards(T.Db,UserId) do Boards.Add(TJSONObject.Create(['boardId',Row[0]]));
+    end;
+    aResponse.CacheControl:='private, no-store';
     SendJson(aResponse, O.AsJSON);
   finally O.Free; end;
 end;
@@ -2409,15 +2428,12 @@ begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if (UserId <> aRequest.RouteParams['userId']) and not IsSiteAdmin(T.Db, UserId) then begin SendError(aResponse, 403, 'Forbidden'); Exit; end;
-  // boards the path's user is a member of
-  SendJson(aResponse, RowsAsIdTitle(T.Db.Query(Format(
-    'SELECT b.id,b.title FROM boards b JOIN board_members m ON m.boardId=b.id ' +
-    'WHERE m.userId=%s AND b.archived=0 ORDER BY b.title;',
-    [QuotedStr(aRequest.RouteParams['userId'])]))));
+  aResponse.CacheControl:='private, no-store';
+  SendJson(aResponse, RowsAsIdTitle(ActiveUserBoards(T.Db,aRequest.RouteParams['userId'])));
 end;
 
 procedure ApiBoard(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId,Scope: string; R: TWLRows; O: TJSONObject; Selector:TSelectionScope;
+var T: TWLTenant; UserId,Scope: string; R, Labels: TWLRows; O: TJSONObject; Selector:TSelectionScope;
   Revision,RevisionGuard,Body:string; ReadOk:Boolean;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
@@ -2438,6 +2454,12 @@ begin
         Selector:=TSelectionScope.Create(T.Db);
         try Scope:=Selector.StringField('board_domains','domain');finally Selector.Free;end;
         O.Add('domains',BoardDomains(T.Db,'boardId='+QuotedStr(R[0][0])+' AND '+Scope));
+      end;
+      if aRequest.QueryFields.Values['include']='labels' then
+      begin
+        Labels:=T.Db.Query('SELECT json_group_array(json_object(''_id'',id,''name'',name,''color'',color)) '+
+          'FROM board_labels WHERE boardId='+QuotedStr(R[0][0])+';');
+        O.Add('labels',GetJSON(Labels[0][0]));
       end;
       Revision:=ResourceRevision(T.Db,'boards',R[0][0],RevisionGuard);
       Body:=O.AsJSON;
@@ -24172,7 +24194,7 @@ end;
 procedure ApiList(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"List not found"}';
 var T:TWLTenant;UserId,BoardId,ListId:string;Rows:TWLRows;
-  Revision,RevisionGuard:string; ReadOk:Boolean;
+  Revision,RevisionGuard,ArchiveFilter,Grant:string; ReadOk:Boolean;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
@@ -24181,13 +24203,18 @@ begin
   if not T.Db.BeginRead then
   begin SendError(aResponse,500,'Could not read list'); Exit; end;
   try
+    ArchiveFilter:=' AND archived=0';
+    // The Trello client reads a list back after closing it. Keep the
+    // normal GET active-only and recheck whole-list access in this snapshot.
+    if (aRequest.QueryFields.Values['include']='archived') and
+      WholeListChange(T.Db,UserId,BoardId,ListId,wlsec.WriteBoard,Grant) then ArchiveFilter:='';
     Rows:=T.Db.Query('SELECT json_object(''_id'',id,''boardId'',boardId,''swimlaneId'',swimlaneId,'+
       '''title'',title,''type'',type,''color'',color,''sort'',sort,''width'',width,'+
-      '''starred'',json(CASE WHEN starred=1 THEN ''true'' ELSE ''false'' END),''archived'',json(''false''),'+
+      '''starred'',json(CASE WHEN starred=1 THEN ''true'' ELSE ''false'' END),''archived'',json(CASE WHEN archived=1 THEN ''true'' ELSE ''false'' END),'+
       '''archivedAt'',archivedAt,''createdAt'',createdAt,''modifiedAt'',modifiedAt,''updatedAt'',updatedAt,'+
       '''wipLimit'',json_object(''value'',wip_value,''enabled'',json(CASE WHEN wip_enabled=1 THEN ''true'' ELSE ''false'' END),'+
       '''soft'',json(CASE WHEN wip_soft=1 THEN ''true'' ELSE ''false'' END))) FROM lists WHERE id='+
-      QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL;');
+      QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+ArchiveFilter+' AND deletedAt IS NULL;');
     Revision:=ResourceRevision(T.Db,'lists',ListId,RevisionGuard);
   finally ReadOk:=T.Db.EndRead; end;
   if not ReadOk then
@@ -26652,7 +26679,7 @@ begin
   if WithRevision and not Db.BeginRead then
   begin SendError(aResponse,500,'Could not read card'); Exit; end;
   try
-    ReadSql:='SELECT id,title,description,listId,swimlaneId,boardId,color,isOvertime,json_quote(sort),parentId,dueAt FROM cards WHERE deletedAt IS NULL AND id='+QuotedStr(CardId);
+    ReadSql:='SELECT id,title,description,listId,swimlaneId,boardId,color,isOvertime,json_quote(sort),parentId,dueAt,cardNumber,archived,startAt,dueComplete,createdAt,modifiedAt FROM cards WHERE deletedAt IS NULL AND id='+QuotedStr(CardId);
     if RequiredBoardId<>'' then ReadSql:=ReadSql+' AND boardId='+QuotedStr(RequiredBoardId);
     if ActiveListId<>'' then ReadSql:=ReadSql+' AND listId='+QuotedStr(ActiveListId)+' AND archived=0';
     R:=Db.Query(ReadSql+' LIMIT 1;');
@@ -26662,7 +26689,16 @@ begin
       O.Add('_id', R[0][0]); O.Add('title', R[0][1]); O.Add('description', R[0][2]);
       O.Add('listId', R[0][3]); O.Add('swimlaneId', R[0][4]); O.Add('boardId', R[0][5]);
       O.Add('color', R[0][6]); O.Add('isOvertime', R[0][7]='1'); O.Add('sort',GetJSON(R[0][8]));
-      if WithRevision and (R[0][10]<>'') then O.Add('dueAt',R[0][10]);
+      if WithRevision then
+      begin
+        if R[0][10]<>'' then O.Add('dueAt',R[0][10]);
+        O.Add('cardNumber',StrToIntDef(R[0][11],0));
+        O.Add('archived',R[0][12]='1');
+        if R[0][13]<>'' then O.Add('startAt',R[0][13]);
+        O.Add('dueComplete',R[0][14]='1');
+        O.Add('createdAt',R[0][15]);
+        O.Add('modifiedAt',R[0][16]);
+      end;
       ParentId:=R[0][9];
       if (ParentId<>'') and (Pos(#0,ParentId)=0) then
       begin
