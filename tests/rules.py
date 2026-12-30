@@ -33,6 +33,7 @@ from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wire import Client  # noqa: E402
+import listrole  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FERRET = Path(os.environ['FERRETDB'])
@@ -195,6 +196,8 @@ def main():
                 status, _, body = request('GET', path, token=tokens['owner'])
                 assert status == 200, body
                 return json.dumps(json.loads(body)['revision'])
+
+            listrole.check(client, board, find, request, ids, tokens, card_revision, data / 'wekan.sqlite')
 
             move_path = '/api/boards/%s/lists/%s/cards/%s' % (home, lists['Todo'], moved)
             status, _, body = request('PUT', move_path, {'listId': lists['Done']}, token=tokens['owner'],

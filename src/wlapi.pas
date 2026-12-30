@@ -971,9 +971,16 @@ begin
 end;
 
 function ApiBoardGuard(const T: TWLTenant; aRequest: TRequest; aResponse: TResponse;
-  const UserId: string; const ScopeErrorJson: string = ''): Boolean;
+  const UserId: string; const ScopeErrorJson: string = ''; WholeList:Boolean=False): Boolean;
+var Permission:string;
 begin
-  Result := ApiAuthBoard(T, aResponse, UserId, aRequest.RouteParams['boardId'],
+  if WholeList and not BoardCanWrite(T.Db,UserId,aRequest.RouteParams['boardId']) then
+  begin
+    Result:=WholeListChange(T.Db,UserId,aRequest.RouteParams['boardId'],aRequest.RouteParams['listId'],
+      wlsec.WriteBoard,Permission);
+    if not Result then SendError(aResponse,403,'Board access forbidden');
+  end
+  else Result := ApiAuthBoard(T, aResponse, UserId, aRequest.RouteParams['boardId'],
     aRequest.Method <> 'GET');
   if not Result then Exit;
   Result:=ApiChildrenBelong(T.Db,aRequest.RouteParams['boardId'],aRequest.RouteParams['swimlaneId'],
@@ -3158,12 +3165,25 @@ begin
   Result:=200;
 end;
 
+// Like WeKan's joinOnEdit, join a first-time instance editor only after
+// the list write and its permission check, under the same write lock.
+function JoinListEditorSql(Db:TWLDb;const UserId,BoardId:string):string;
+var Member:string;
+begin
+  if not SharedStore(Db) then Exit('');
+  Member:='SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+' AND userId='+QuotedStr(UserId);
+  Result:='INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker) '+
+    'SELECT '+QuotedStr(BoardId)+','+QuotedStr(UserId)+',0,1,0,0,0 WHERE NOT EXISTS('+Member+'); '+
+    'SELECT CASE WHEN EXISTS('+Member+' AND isActive=1) THEN 1 ELSE json(''List editor changed'') END; ';
+end;
+
 function RestoreViewItem(const T:TWLTenant;const UserId,BoardId,Kind,ItemId,ToList:string;out Error:string):Integer;
 var Table,Scope,Extra,Move,ListTitle,Stamp,AccessGuard:string;R,Destination:TWLRows;
 begin
   Error:='';
   if (BoardId='') or (ItemId='') or (Pos(#0,BoardId+ItemId)>0) then begin Error:='Not found';Exit(404);end;
-  if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
+  if not BoardCanWrite(T.Db,UserId,BoardId) and
+    ((Kind<>'lists') or not WholeListChange(T.Db,UserId,BoardId,ItemId,wlsec.WriteBoard,AccessGuard)) then begin Error:='Board access forbidden';Exit(403);end;
   Extra:='';
   if Kind='cards' then begin Table:='cards';Extra:=' AND deletedAt IS NULL';end
   else if Kind='lists' then begin Table:='lists';Extra:=' AND deletedAt IS NULL';end
@@ -3200,13 +3220,13 @@ begin
     if not RestoreArchivedCard(T,UserId,BoardId,ItemId,Move,ToList) then begin Error:='Could not restore';Exit(500);end;
     Exit(200);
   end;
-  if not ListChange(T.Db,UserId,BoardId,ItemId,'',wlsec.WriteBoard,AccessGuard) then
+  if not WholeListChange(T.Db,UserId,BoardId,ItemId,wlsec.WriteBoard,AccessGuard) then
   begin Error:='List write forbidden';Exit(403);end;
   Stamp:=QuotedStr(NowIso);
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+AccessGuard+') AND EXISTS(SELECT 1 FROM '+Table+' WHERE '+Scope+
     ') THEN 1 ELSE json(''Archive scope changed'') END; UPDATE '+Table+' SET archived=0,archivedAt=NULL'+Move+',modifiedAt='+Stamp+' WHERE '+Scope+
-    '; SELECT CASE WHEN (SELECT count(*) FROM '+Table+' WHERE id='+QuotedStr(ItemId)+' AND archived=0)=1 THEN 1 '+
-    'ELSE json(''Restore failed'') END; '+ContainerActivitySql(T.Db,UserId,BoardId,ItemId,Stamp,'restoredList',True)+'COMMIT;') then
+    '; SELECT CASE WHEN ('+AccessGuard+') AND (SELECT count(*) FROM '+Table+' WHERE id='+QuotedStr(ItemId)+' AND archived=0)=1 THEN 1 '+
+    'ELSE json(''Restore failed'') END; '+ContainerActivitySql(T.Db,UserId,BoardId,ItemId,Stamp,'restoredList',True)+JoinListEditorSql(T.Db,UserId,BoardId)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not restore';Exit(500);end;
   RecordArchiveHistory(T.Db,UserId,BoardId,'list',ItemId,False);
   Result:=200;
@@ -23094,10 +23114,11 @@ begin
 end;
 
 function SetViewContainerTitle(const T:TWLTenant;const UserId,BoardId,LaneId,Title:string; const Kind, TableName: string;out Error:string):Integer;
-var Scope, NewTitle, OldTitle,AccessGuard: string; Rows: TWLRows;
+var Scope, NewTitle, OldTitle,AccessGuard,JoinSql: string; Rows: TWLRows;
 begin
   Error := '';
-  if not BoardCanWrite(T.Db, UserId, BoardId) then begin Error := 'Board access forbidden'; Exit(403); end;
+  if not BoardCanWrite(T.Db, UserId, BoardId) and
+    ((Kind<>'list') or not WholeListChange(T.Db,UserId,BoardId,LaneId,wlsec.WriteBoard,AccessGuard)) then begin Error := 'Board access forbidden'; Exit(403); end;
   if (LaneId = '') or (Pos(#0, LaneId) > 0) then begin Error := 'Container not found'; Exit(404); end;
   NewTitle := Trim(StringReplace(StringReplace(Title,#13#10,#10,[rfReplaceAll]),#13,#10,[rfReplaceAll]));
   try
@@ -23109,14 +23130,17 @@ begin
   Rows := T.Db.Query('SELECT title FROM '+TableName+' WHERE '+Scope+';');
   if Length(Rows) <> 1 then begin Error := 'Container not found'; Exit(404); end;
   AccessGuard:='1';
-  if (Kind='list') and not ListChange(T.Db,UserId,BoardId,LaneId,'',wlsec.WriteBoard,AccessGuard) then
+  if (Kind='list') and not WholeListChange(T.Db,UserId,BoardId,LaneId,wlsec.WriteBoard,AccessGuard) then
   begin Error:='List write forbidden';Exit(403);end;
+  JoinSql:='';
+  if Kind='list' then JoinSql:=JoinListEditorSql(T.Db,UserId,BoardId);
   OldTitle := Rows[0][0];
   if OldTitle = NewTitle then Exit(200);
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ('+AccessGuard+') AND EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+
     ' AND title='+QuotedStr(OldTitle)+') THEN 1 ELSE json(''Container title changed'') END; '+
     ContainerTitleActivitySql(T.Db,UserId,BoardId,LaneId,Kind,Scope,NewTitle,QuotedStr(NowIso))+
-    'UPDATE '+TableName+' SET title='+QuotedStr(NewTitle)+' WHERE '+Scope+'; COMMIT;') then
+    'UPDATE '+TableName+' SET title='+QuotedStr(NewTitle)+' WHERE '+Scope+
+    '; SELECT CASE WHEN '+AccessGuard+' THEN 1 ELSE json(''Container grant changed'') END; '+JoinSql+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;'); Error := 'Could not update title'; Exit(500); end;
   RecordContainerText(T.Db, UserId, BoardId, Kind, LaneId, 'title', OldTitle, NewTitle);
   Result := 200;
@@ -24203,12 +24227,12 @@ var T:TWLTenant;UserId,BoardId,ListId,Scope,Sets,Permission,Value,Sql,OldTitle,N
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound) then Exit;
+  if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound,True) then Exit;
   BoardId:=aRequest.RouteParams['boardId'];ListId:=aRequest.RouteParams['listId'];
   Scope:='id='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL';
   Rows:=T.Db.Query('SELECT title,COALESCE(color,''''),CASE WHEN typeof(wip_value)=''real'' THEN printf(''%!.26g'',wip_value) ELSE COALESCE(wip_value,1) END,COALESCE(wip_enabled,0),COALESCE(wip_soft,0) FROM lists WHERE '+Scope+';');
   if Length(Rows)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
-  if not ListChange(T.Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,Permission) then
+  if not WholeListChange(T.Db,UserId,BoardId,ListId,wlsec.WriteBoard,Permission) then
   begin SendError(aResponse,403,'List write forbidden');Exit;end;
   Revision:=ResourceRevision(T.Db,'lists',ListId,RevisionGuard);
   if not CheckResourceRevision(aRequest,aResponse,Revision) then Exit;
@@ -24306,7 +24330,7 @@ begin
       Sql:=Sql+ContainerTitleActivitySql(T.Db,UserId,BoardId,ListId,'list',Scope,NewTitle,QuotedStr(NowIso));
     Sql:=Sql+'UPDATE lists SET '+Sets+' WHERE '+Scope+
       '; '+MoveCards+'SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM lists WHERE '+Scope+
-      ')=1 THEN 1 ELSE json(''List edit scope changed'') END; COMMIT;';
+      ')=1 THEN 1 ELSE json(''List edit scope changed'') END; '+JoinListEditorSql(T.Db,UserId,BoardId)+'COMMIT;';
     if not T.Db.Exec(Sql) then
     begin
       T.Db.Exec('ROLLBACK;');
@@ -24340,14 +24364,16 @@ const NotFound='{"error":"List not found"}';
 var BoardKey,Scope,Predicate,Stamp,CardArchivedAt,Sql,CardScope,CardIdQuery,AccessGuard:string;
   Target:string;Rows,CardIds:TWLRows;Reply:TJSONObject;ChangedCards:TJSONData;I:Integer;
 begin
-  if not ApiAuthBoard(T,aResponse,UserId,BoardId,True) then Exit;
+  if not BoardCanWrite(T.Db,UserId,BoardId) and
+    not WholeListChange(T.Db,UserId,BoardId,ListId,wlsec.WriteBoard,AccessGuard) then
+  begin SendError(aResponse,403,'Board access forbidden');Exit;end;
   BoardKey:=QuotedStr(BoardId);
   Target:=IntToStr(Ord(Archive));
   Scope:='id='+QuotedStr(ListId)+' AND boardId='+BoardKey+' AND deletedAt IS NULL';
   Predicate:=Scope+' AND archived='+IntToStr(Ord(not Archive));
   Rows:=T.Db.Query('SELECT id FROM lists WHERE '+Predicate+';');
   if Length(Rows)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
-  if not ListChange(T.Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,AccessGuard) then
+  if not WholeListChange(T.Db,UserId,BoardId,ListId,wlsec.WriteBoard,AccessGuard) then
   begin SendError(aResponse,403,'List write forbidden');Exit;end;
   Stamp:=QuotedStr(NowIso);CardArchivedAt:='NULL';
   if Archive then CardArchivedAt:=Stamp;
@@ -24361,9 +24387,9 @@ begin
     'UPDATE cards SET archived='+Target+',archivedAt='+CardArchivedAt+' WHERE '+CardScope+'; '+
     'UPDATE lists SET archived='+Target+',modifiedAt='+Stamp;
   if Archive then Sql:=Sql+',archivedAt='+Stamp;
-  Sql:=Sql+' WHERE '+Predicate+'; SELECT CASE WHEN (SELECT count(*) FROM lists WHERE '+Scope+
+  Sql:=Sql+' WHERE '+Predicate+'; SELECT CASE WHEN ('+AccessGuard+') AND (SELECT count(*) FROM lists WHERE '+Scope+
     ' AND archived='+Target+')=1 THEN 1 ELSE json(''List archive failed'') END; '+
-    ContainerActivitySql(T.Db,UserId,BoardId,ListId,Stamp,IfThen(Archive,'archivedList','restoredList'),True)+'COMMIT;';
+    ContainerActivitySql(T.Db,UserId,BoardId,ListId,Stamp,IfThen(Archive,'archivedList','restoredList'),True)+JoinListEditorSql(T.Db,UserId,BoardId)+'COMMIT;';
   if not T.Db.Exec(Sql) then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not change list archive state');Exit;end;
   ChangedCards:=GetJSON(Rows[0][0]);
@@ -24392,7 +24418,7 @@ procedure ApiListArchive(aRequest:TRequest;aResponse:TResponse);
 var T:TWLTenant; UserId:string;
 begin
   if not ApiTenant(aRequest,aResponse,T) or not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  if not ApiBoardGuard(T,aRequest,aResponse,UserId,'{"error":"List not found"}') then Exit;
+  if not ApiBoardGuard(T,aRequest,aResponse,UserId,'{"error":"List not found"}',True) then Exit;
   ListArchive(T,UserId,aRequest.RouteParams['boardId'],aRequest.RouteParams['listId'],
     not AnsiEndsStr('/unarchive',aRequest.PathInfo),aResponse);
 end;
@@ -30457,19 +30483,19 @@ begin
     if RequireLive then begin Error:='List not found';Exit(404);end;
     Exit(200);
   end;
-  if not ListChange(T.Db,UserId,BoardId,ListId,'',wlsec.DeleteList,AccessGuard) then
-  begin Error:='List write forbidden';Exit(403);end;
   BatchId:=NewId;Batch:=QuotedStr(BatchId);Stamp:=NowIso;
+  if not WholeListChange(T.Db,UserId,BoardId,ListId,wlsec.DeleteList,AccessGuard,BatchId) then
+  begin Error:='List write forbidden';Exit(403);end;
   Markers:='deletedAt='+QuotedStr(Stamp)+',deletedBy='+QuotedStr(UserId)+',deleteBatchId='+Batch;
   Position:=T.Db.Query('SELECT swimlaneId,sort FROM lists WHERE '+Scope+' AND deletedAt IS NULL;');
   CardScope:='listId='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+AccessGuard+' AND (SELECT count(*) FROM lists WHERE '+Scope+
     ' AND deletedAt IS NULL)=1 THEN 1 ELSE json(''List delete scope changed'') END; '+
     'UPDATE cards SET '+Markers+' WHERE '+CardScope+'; UPDATE lists SET '+Markers+
-    ' WHERE '+Scope+' AND deletedAt IS NULL; SELECT CASE WHEN (SELECT count(*) FROM lists WHERE '+
+    ' WHERE '+Scope+' AND deletedAt IS NULL; SELECT CASE WHEN ('+AccessGuard+') AND (SELECT count(*) FROM lists WHERE '+
     Scope+' AND deleteBatchId='+Batch+')=1 AND NOT EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
     ') THEN 1 ELSE json(''Could not mark list and cards deleted'') END; '+
-    ContainerActivitySql(T.Db,UserId,BoardId,ListId,QuotedStr(Stamp),'removeList',True)+'COMMIT;';
+    ContainerActivitySql(T.Db,UserId,BoardId,ListId,QuotedStr(Stamp),'removeList',True)+JoinListEditorSql(T.Db,UserId,BoardId)+'COMMIT;';
   if not T.Db.Exec(Sql) then
   begin
     T.Db.Exec('ROLLBACK;');
@@ -30489,7 +30515,7 @@ var T:TWLTenant;UserId,ListId,BoardId,Error:string;Reply:TJSONObject;Code:Intege
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound) then Exit;
+  if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound,True) then Exit;
   ListId:=aRequest.RouteParams['listId'];BoardId:=aRequest.RouteParams['boardId'];
   Code:=SoftRemoveViewList(T,UserId,BoardId,ListId,Error,True);
   if Code=404 then begin SendJson(aResponse,NotFound,404);Exit;end;

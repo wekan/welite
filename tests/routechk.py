@@ -463,7 +463,7 @@ class RouteTests(unittest.TestCase):
                 self.assertIn('cardPermission', policy['checks'])
                 guard = re.search(r'if not CardChange\(.*?wlsec\.EditCard,False,(\w+)\)', write)
             else:
-                guard = re.search(r'if not ListChange\(.*?wlsec\.' + action + r',(\w+)\)', write)
+                guard = re.search(r'if not WholeListChange\(.*?wlsec\.' + action + r',(\w+)(?:,BatchId)?\)', write)
             self.assertIsNotNone(guard)
             self.assertLess(guard.start(), write.index('BEGIN IMMEDIATE'))
             self.assertIn('+' + guard[1] + '+', write.split('BEGIN IMMEDIATE', 1)[1].split(' THEN 1', 1)[0])

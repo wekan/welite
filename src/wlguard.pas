@@ -8,6 +8,9 @@ uses SysUtils, wldb, wlsec;
 // evaluate Guard again after BEGIN IMMEDIATE.
 function ListChange(Db:TWLDb; const UserId,BoardId,Source,Destination:string;
   Op:TAction; out Guard:string):Boolean;
+// Existing list edits may affect cards outside the caller's assignment.
+function WholeListChange(Db:TWLDb;const UserId,BoardId,ListId:string;Op:TAction;
+  out Guard:string;const ReplayBatch:string=''):Boolean;
 function ListReplayGrant(Db:TWLDb;const UserId,BoardId,ListId,Batch:string;out Guard:string):Boolean;
 function CardChange(Db:TWLDb; const UserId,BoardId,Source,CardId:string;
   Op:TAction; AllowAssigned:Boolean; out Guard:string):Boolean;
@@ -145,12 +148,108 @@ begin
   Result:=ChangeGuard(Db,UserId,BoardId,Source,Destination,'',Op,False,Guard);
 end;
 
+// Resolve the current role in the same statement that tests the list.
+// A list grant cannot supply the board-wide access needed for a whole list.
+// Missing custom roles use the saved built-in flags, as in memberRoleOf.
+function WholeListChange(Db:TWLDb;const UserId,BoardId,ListId:string;Op:TAction;
+  out Guard:string;const ReplayBatch:string):Boolean;
+var Binding,Users,Boards,Lists,Roles,Settings,RoleRows,InstanceGrant,Live,Actor,Board,Item:string;
+    Rows:TWLRows;Facts:TFacts;
+
+  function Source(const Collection:string):string;
+  var Names:TWLRows;Name:string;
+  begin
+    Result:='';
+    Names:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(Collection)+';');
+    if Length(Names)=0 then
+    begin
+      Binding:=Binding+' AND NOT EXISTS(SELECT 1 FROM _ferretdb_collections WHERE name='+QuotedStr(Collection)+')';
+      Exit;
+    end;
+    if (Length(Names)<>1) or (Names[0][0]='') then begin Binding:='0';Exit;end;
+    Name:=Names[0][0];
+    Binding:=Binding+' AND (SELECT count(*) FROM _ferretdb_collections WHERE name='+QuotedStr(Collection)+
+      ' OR table_name='+QuotedStr(Name)+')=1 AND EXISTS(SELECT 1 FROM _ferretdb_collections WHERE name='+
+      QuotedStr(Collection)+' AND table_name='+QuotedStr(Name)+')';
+    Result:='"'+StringReplace(Name,'"','""',[rfReplaceAll])+'"';
+  end;
+
+  function Document(const Tbl,Id:string):string;
+  begin
+    Result:='SELECT _ferretdb_sjson AS raw,wl_plain(json(_ferretdb_sjson)) AS doc FROM '+Tbl+
+      ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+Id+
+      ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+  end;
+
+begin
+  Result:=False;Guard:='0';
+  if not (Op in [WriteBoard,DeleteList]) or (UserId='') or (BoardId='') or (ListId='') or
+    (Pos(#0,UserId+BoardId+ListId+ReplayBatch)>0) then Exit;
+  Rows:=Db.Query('SELECT type FROM sqlite_master WHERE name=''users'';');
+  if Length(Rows)<>1 then Exit;
+  if Rows[0][0]='table' then
+    Exit(ChangeGuard(Db,UserId,BoardId,ListId,'','',Op,False,Guard,ReplayBatch));
+  if Rows[0][0]<>'view' then Exit;
+  Actor:=QuotedStr(UserId);Board:=QuotedStr(BoardId);Item:=QuotedStr(ListId);
+  Binding:='1';
+  Users:=Source('users');Boards:=Source('boards');Lists:=Source('lists');
+  Roles:=Source('customBoardRoles');Settings:=Source('tableVisibilityModeSettings');
+  if (Users='') or (Boards='') or (Lists='') then Exit;
+  RoleRows:='SELECT NULL AS id,0 AS allowed WHERE 0';
+  if Roles<>'' then
+    RoleRows:='SELECT json_extract(raw,''$._id'') AS id,'+
+      'json_type(doc,''$.capabilities.write'') IS ''true'' AND '+
+      'json_type(doc,''$.capabilities.seesAllCards'') IS ''true'' AS allowed FROM ('+
+      Document(Roles,'(SELECT json_extract(person,''$.customRoleId'') FROM membership)')+')';
+  InstanceGrant:='0';
+  if Settings<>'' then
+    InstanceGrant:='json_extract(b.raw,''$.$s.p.permission.t'')=''string'' AND json_extract(b.doc,''$.permission'') IN (''public'',''instance'') AND '+
+      'json_type(b.doc,''$.allowsInstanceEditing'')=''true'' AND EXISTS(SELECT 1 FROM ('+
+      Document(Settings,QuotedStr('tableVisibilityMode-allowInstanceEditing'))+
+      ') WHERE json_type(doc,''$.booleanValue'')=''true'')';
+  Live:='deletedAt IS NULL';
+  if ReplayBatch<>'' then Live:='(deletedAt IS NULL OR deleteBatchId='+QuotedStr(ReplayBatch)+')';
+  Guard:='('+Binding+' AND EXISTS(SELECT 1 FROM ('+Document(Users,Actor)+
+    ') WHERE COALESCE(json_type(doc,''$.loginDisabled''),''false'')=''false'')'+
+    ' AND EXISTS(SELECT 1 FROM lists WHERE id='+Item+' AND boardId='+Board+' AND '+Live+')'+
+    ' AND EXISTS(WITH b AS ('+Document(Boards,Board)+'), target AS ('+Document(Lists,Item)+'), '+
+    'membership AS (SELECT m.value AS person,json_extract(b.raw,''$.$s.p.members.i[''||m.key||'']."$s".p'') AS meta '+
+    'FROM b,json_each(b.doc,''$.members'') m WHERE m.type=''object'' AND json_extract(m.value,''$.userId'')='+Actor+'), '+
+    'roles AS ('+RoleRows+'), effective AS (SELECT CASE '+
+    'WHEN person IS NULL THEN CASE WHEN '+InstanceGrant+' THEN ''signed-in'' END '+
+    'WHEN json_extract(meta,''$.userId.t'') IS NOT ''string'' OR json_type(person,''$.isActive'') IS NOT ''true'' THEN NULL '+
+    'WHEN EXISTS(SELECT 1 FROM json_each(person) f WHERE f.key IN (''isReadOnly'',''isWorker'',''isCommentOnly'','+
+    '''isNormalAssignedOnly'',''isReadAssignedOnly'',''isCommentAssignedOnly'') AND f.type NOT IN (''false'',''true'',''null'')) THEN NULL '+
+    'WHEN json_type(person,''$.isNormalAssignedOnly'') IS ''true'' OR json_type(person,''$.isReadAssignedOnly'') IS ''true'' '+
+    'OR json_type(person,''$.isCommentAssignedOnly'') IS ''true'' THEN NULL '+
+    'WHEN json_type(person,''$.isAdmin'')=''true'' THEN ''board-admin'' '+
+    'WHEN json_type(person,''$.customRoleId'') IS NOT NULL AND json_type(person,''$.customRoleId'')<>''null'' '+
+    'AND json_extract(meta,''$.customRoleId.t'') IS NOT ''string'' THEN NULL '+
+    'WHEN roles.id IS NOT NULL THEN CASE WHEN allowed THEN ''custom:''||roles.id END '+
+    'WHEN json_type(person,''$.isNoComments'')=''true'' THEN ''no-comments'' '+
+    'WHEN json_type(person,''$.isCommentOnly'') IS ''true'' OR json_type(person,''$.isWorker'') IS ''true'' '+
+    'OR json_type(person,''$.isReadOnly'') IS ''true'' THEN NULL ELSE ''normal'' END AS role '+
+    'FROM b LEFT JOIN membership ON 1 LEFT JOIN roles ON roles.id=json_extract(person,''$.customRoleId'') '+
+    'WHERE json_type(b.doc,''$.members'')=''array'' AND COALESCE(json_type(b.doc,''$.archived''),''false'')=''false'' '+
+    'AND COALESCE(json_type(b.doc,''$.deletedAt''),''null'')=''null'') '+
+    'SELECT 1 FROM effective,target WHERE (SELECT count(*) FROM effective)=1 AND role IS NOT NULL '+
+    'AND json_extract(target.raw,''$.$s.p.boardId.t'')=''string'' AND json_extract(target.doc,''$.boardId'')='+Board+
+    ' AND (role=''board-admin'' OR NOT EXISTS(SELECT 1 FROM json_each(target.doc,''$.roleExceptions'') e '+
+    'WHERE e.key=effective.role AND e.type=''object'' AND json_type(e.value,''$.write'')=''false''))))';
+  Rows:=Db.Query('SELECT 1 WHERE '+Guard+';');
+  if Length(Rows)<>1 then Exit;
+  Facts:=Default(TFacts);
+  Facts.LiveBoard:=True;Facts.ActiveGrant:=True;Facts.AllCardsAllowed:=True;
+  Facts.Role:=Editor;Facts.SourceListPermission:=True;Facts.CardPermission:=True;
+  Result:=Allows(Op,Facts);
+end;
+
 // Replay checks this grant both before and after the deletion markers change.
 // The caller separately pins the exact transition and its batch.
 function ListReplayGrant(Db:TWLDb;const UserId,BoardId,ListId,Batch:string;out Guard:string):Boolean;
 begin
   Result:=(Batch<>'') and (Pos(#0,Batch)=0) and
-    ChangeGuard(Db,UserId,BoardId,ListId,'','',DeleteList,False,Guard,Batch);
+    WholeListChange(Db,UserId,BoardId,ListId,DeleteList,Guard,Batch);
 end;
 
 // Selection is server-generated SQL returning a single column named listId.

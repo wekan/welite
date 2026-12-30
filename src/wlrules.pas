@@ -4313,7 +4313,7 @@ begin
   BoardId := Str(Row, 'boardId');
   if Entity='list' then
   begin
-    if not ListChange(Db,UserId,BoardId,Str(Row,'entityId'),'',wlsec.WriteBoard,Permission) then
+    if not WholeListChange(Db,UserId,BoardId,Str(Row,'entityId'),wlsec.WriteBoard,Permission) then
     begin Error:='not-authorized';Exit;end;
   end else
   begin
@@ -4403,7 +4403,7 @@ var Prior, Next, Put, Expect: TJSONData; BoardId, ListId, Scope, Guard, Sets, Ex
 begin
   Result := False; Error := '';
   BoardId := Str(Row, 'boardId'); ListId := Str(Row, 'entityId');
-  if not ListChange(Db,UserId,BoardId,ListId,'',wlsec.WriteBoard,Permission) then
+  if not WholeListChange(Db,UserId,BoardId,ListId,wlsec.WriteBoard,Permission) then
   begin Error:='not-authorized';Exit;end;
   Prior := Row.Find('previousContent'); Next := Row.Find('newContent');
   if Direction = 'undo' then begin Put := Prior; Expect := Next; end
@@ -4525,7 +4525,8 @@ var Entity,TableName,BoardId,EntityId,Scope,Before,After,Stamp,ChildSql,Assignme
 begin
   Result:=False;Error:='';
   Entity:=Str(Row,'entityType');BoardId:=Str(Row,'boardId');EntityId:=Str(Row,'entityId');
-  if not BoardCanWrite(Db,UserId,BoardId) or not ContainerArchiveHistory(Row) then Exit;
+  if not ContainerArchiveHistory(Row) then Exit;
+  if (Entity<>'list') and not BoardCanWrite(Db,UserId,BoardId) then Exit;
   case Entity of
     'list':TableName:='lists';
     'swimlane':TableName:='swimlanes';
@@ -4553,7 +4554,6 @@ begin
   Stamp:=Q(NowIso);
   ChildSql:=''; Verify:=''; TemplateLists:='';
   Selection:='SELECT id AS listId FROM lists WHERE 0';
-  if Entity='list' then Selection:='SELECT id AS listId FROM lists WHERE '+Scope;
   Assignment:=ArchiveHistoryAssignment(After,Stamp);
   Snapshot:=Row.Objects['newContent'];
   if (Snapshot.Find('archiveLists')<>nil) or (Snapshot.Find('archiveCards')<>nil) then
@@ -4563,7 +4563,13 @@ begin
     if After='1' then Assignment:='archived=1,archivedAt='+Stamp;
     if not ChildUpdate('lists','archiveLists') or not ChildUpdate('cards','archiveCards') then Exit;
   end;
-  if not CheckSelectedLists(Db,UserId,BoardId,Selection,Checks) then
+  if Entity='list' then
+  begin
+    if not WholeListChange(Db,UserId,BoardId,EntityId,wlsec.WriteBoard,Guard) then
+    begin Error:='not-authorized';Exit;end;
+    Checks:='SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''List permission changed'') END; ';
+  end
+  else if not CheckSelectedLists(Db,UserId,BoardId,Selection,Checks) then
   begin Error:='not-authorized';Exit;end;
   Guard:='EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+' AND COALESCE(archived,0)='+Before+')';
   Mutation:=Checks+ChildSql+'UPDATE '+TableName+' SET '+Assignment+',modifiedAt='+Stamp+' WHERE '+Scope+'; ';
