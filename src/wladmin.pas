@@ -625,7 +625,9 @@ begin
 
   Rows := T.Db.Query('SELECT id, username, isAdmin, loginDisabled, authenticationMethod, '+
     'CASE WHEN json_valid(services_json) THEN json_extract(services_json,''$.twoFactorAuthentication.type'') ELSE '+QuotedStr('')+' END '+
-    'FROM users ORDER BY createdAt,id;');
+    'FROM users WHERE '+PeopleDirectoryCondition(T.Db,S.UserId)+' ORDER BY createdAt,id;');
+  if Length(Rows)=0 then
+  begin AdminError(aRequest,aResponse,T.Db,S,403,'Tenant administrator only.');Exit;end;
   Words:=TWLTranslator.Create(ViewerLanguage(T.Db,S,aRequest));
   try
   Body:='<h2>'+HtmlEncode(Words.Text('people','People'))+'</h2>'+

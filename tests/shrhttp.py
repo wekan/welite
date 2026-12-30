@@ -2464,6 +2464,21 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     flag=(kind+'SyncMembersFromAuth').encode()
                     marker=b'data-feature="'+flag+b'"'
                     assert marker+(b' checked' if expected else b'')+b'>' in page
+                # Organization administration does not confer site directory access.
+                account=client.find('users','u')[0]
+                try:
+                    client.command({'update':'users','updates':[dict(q={'_id':'u'},
+                        u={'$set':{'orgs':[dict(orgId='group',isAdmin=True)]}})]})
+                    for query in ('','?filter=authenticationMethod&value=private-probe'):
+                        assert request('GET','/api/users'+query,token=target_token)[0]==403
+                        status,headers,body=request('GET','/api/users'+query,token=admin_token)
+                        assert status==200 and 'no-store' in headers['Cache-Control'],(status,body[:120])
+                        assert any(u['_id']=='fixture-admin' for u in json.loads(body))
+                        assert all(set(u)=={'_id','username'} for u in json.loads(body))
+                finally:
+                    restore={'$set':{'orgs':account['orgs']}} if 'orgs' in account else {'$unset':{'orgs':''}}
+                    client.command({'update':'users','updates':[dict(q={'_id':'u'},u=restore)]})
+                print('PASS: PeopleBleed excludes organization admins from the site directory')
                 assert request('GET','/admin/people')[0]==302
                 for group in ['org','team']:
                     endpoint='/api/admin/'+group+'s'
@@ -2591,31 +2606,64 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     legacy_memberships=['legacy group label',False,None,
                                         {group+'Id':'legacy-group','counter':Long(9007199254740993)}]
                     direct=dict(userId='fixture-admin',isActive=True,isReadOnly=True)
+                    admin_member=dict(userId='fixture-admin',isActive=True,isReadOnly=False,isAdmin=True)
+                    inactive=dict(direct,isActive=False,grantedBy=[])
                     for derived,after in [(dict(direct,grantedBy=[grant,'team:other']),
-                                           [dict(direct,grantedBy=['team:other'])]),
-                                          (dict(direct,grantedBy=[grant]),[]),
-                                          (direct,[direct])]:
+                                           dict(direct,grantedBy=['team:other'])),
+                                          (dict(direct,grantedBy=[grant,grant]),inactive),
+                                          (dict(admin_member,grantedBy=[grant]),admin_member),
+                                          (dict(admin_member,grantedBy=[grant,'org:other']),
+                                           dict(admin_member,grantedBy=['org:other'])),
+                                          (direct,direct),
+                                          (dict(direct,isActive=False),dict(direct,isActive=False)),
+                                          (dict(direct,grantedBy=[grant]),inactive)]:
                         assert add_group_member('fixture-admin')==303
                         client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
                             'u':{'$set':{group+'s':[{group+'Id':group_id}]+legacy_memberships}}}]})
                         page=request('GET',people_url)[2]
                         assert b'<ul class="group-members"><li>fixture-admin' in page
-                        client.command({'update':'boards','updates':[{'q':{'_id':'b'},
-                            'u':{'$set':{'members':board_before+[derived]}}}]})
+                        set_card_membership(board_before+[derived])
                         parser=Forms()
                         parser.feed(page.decode())
                         payload=next(data for path,data in parser.forms if path=='/admin/people' and
                                      data.get('action')=='group-member-remove' and data.get('groupId')==group_id)
+                        # A concurrent removal may have dropped the group
+                        # link but left an active board grant behind.
+                        if derived.get('grantedBy')==[grant,grant]:
+                            client.command({'update':'users','updates':[dict(q={'_id':'fixture-admin'},
+                                u={'$set':{group+'s':legacy_memberships}})]})
                         assert request('POST','/admin/people',urlencode(payload))[0]==303
                         remaining=client.find('users','fixture-admin')[0][group+'s']
                         assert remaining==legacy_memberships,remaining
                         assert isinstance(remaining[-1]['counter'],Long)
-                        assert client.find('boards','b')[0]['members']==board_before+after
+                        actual=client.find('boards','b')[0]['members']
+                        assert actual==board_before+[after],(group,derived,after,actual,board_before)
+                        assert request('POST','/admin/people',urlencode(payload))[0]==403
+                    assert add_group_member('fixture-admin')==303
+                    assert client.find('boards','b')[0]['members']==board_before+[dict(direct,grantedBy=[grant])]
+                    # Check actual HTTP access with a non-site-admin token.
+                    # The same session must lose access and regain it on rejoin.
+                    set_card_membership([admin_member])
+                    def board_status():
+                        return request('GET','/api/boards/b',token=target_token)[0]
+                    assert board_status()==403
+                    for attempt in range(2):
+                        assert add_group_member('user')==303
+                        assert board_status()==200
+                        parser=Forms()
+                        parser.feed(request('GET',people_url)[2].decode())
+                        payload=next(data for path,data in parser.forms if path=='/admin/people' and
+                                     data.get('action')=='group-member-remove' and data.get('groupId')==group_id and
+                                     data.get('userId')=='u')
+                        assert request('POST','/admin/people',urlencode(payload))[0]==303
+                        assert board_status()==403
+                        assert client.find('boards','b')[0]['members']==[
+                            admin_member,dict(userId='u',isActive=False,grantedBy=[])]
                     client.command({'update':'boards','updates':[{'q':{'_id':'b'},
                         'u':{'$set':{'members':board_before},'$unset':{group+'s':''}}}]})
                     client.command({'update':'users','updates':[{'q':{'_id':'fixture-admin'},
                         'u':{'$unset':{group+'s':''}}}]})
-                print('PASS: People member removal revokes the sole grant and preserves direct or other group access')
+                print('PASS: GroupGrantBleed revokes sole grants, preserves admins and direct access, and reactivates returning members')
                 print('PASS: People forms assign existing users to organizations and teams without duplicates')
                 print('PASS: People forms create and rename organizations and teams and reject duplicate short names')
                 print('PASS: native People forms save individual and bulk organization and team feature flags')

@@ -400,6 +400,33 @@ def import_access(api, board, lane, lists, card, users):
         assert rows == [("🟢 A's &lt; &#xD800;",)], (kind, rows)
 
 
+def people_directory(api, board, lane, lists, card, users):
+    # WeLite has a fixed directory, with no user-selectable account
+    # filters. Neither the list nor its length can depend on private fields.
+    expected = api('owner', 'GET', '/api/users')
+    assert all(set(row) == {'_id', 'username'} for row in expected)
+    assert {row['_id'] for row in expected} >= {users['worker'], users['owner']}
+    for query in ('', '?filter=authenticationMethod&value=private-probe',
+                  '?services.password=private-probe&limit=1&skip=1', '?isAdmin=true'):
+        api('worker', 'GET', '/api/users'+query, 403)
+        denied = api.page('worker', '/admin/people'+query, 404)
+        assert b'js-person' not in denied and b'js-edit-user' not in denied
+        assert users['stranger'].encode() not in denied
+        status, headers, body, _ = api.request('GET', '/api/users'+query, headers=api.headers['owner'])
+        assert status == 200 and json.loads(body) == expected
+        assert 'no-store' in headers['Cache-Control']
+        page = api.page('owner', '/admin/people'+query, 200)
+        # Navigation links preserve the current URL. Compare the displayed
+        # count and the entire table independently of those links.
+        directory = page.split(b'<h2 class="pane-title">')[-1].split(b'</table>')[0]
+        if not query:
+            baseline = directory
+        assert directory == baseline and b'private-probe' not in directory
+        assert page.count(b'<tr class="js-person"') == len(expected)
+        for row in expected:
+            assert b'data-user="'+row['_id'].encode()+b'"' in page
+
+
 def login_metadata(api, board, lane, lists, card, users):
     target = users['owner']
     api('owner', 'PUT', lists+'/cards/'+card, match=True, members=[target])
@@ -618,6 +645,7 @@ CASES = {
         'identityFields': user_search,
         'boundedSearch': bounded_search,
     },
+    'PeopleBleed': people_directory,
     'LoginMetadataBleed': login_metadata,
     'InviteProfileBleed': invitation,
     'DependencyBleed': dependency_style,

@@ -57,6 +57,7 @@ procedure ApiOrgFeatures(aRequest:TRequest;aResponse:TResponse);
 procedure ApiTeamFeatures(aRequest:TRequest;aResponse:TResponse);
 procedure ApiUserDetails(aRequest:TRequest;aResponse:TResponse);
 procedure ApiChangeUser(aRequest:TRequest;aResponse:TResponse);
+function PeopleDirectoryCondition(Db:TWLDb; const Actor:string):string;
 procedure ApiUsers(aRequest: TRequest; aResponse: TResponse);
 procedure ApiPublicBoards(aRequest: TRequest; aResponse: TResponse);
 procedure ApiUserBoards(aRequest: TRequest; aResponse: TResponse);
@@ -1838,7 +1839,7 @@ begin
     'WHERE json_type(CASE WHEN bg.type=''object'' THEN bg.value ELSE ''{}'' END,''$.isActive'')=''true'' AND json_type(u._ferretdb_sjson,''$._id'')=''text'' '+
     IfThen(OnlyUser<>'','AND json_extract(u._ferretdb_sjson,''$._id'')='+QuotedStr(OnlyUser)+' ','')+
     'GROUP BY uid,grant';
-  Existing:='SELECT CASE WHEN m.type=''object'' AND json_type(m.value,''$.grantedBy'') IS NOT NULL '+
+  Existing:='SELECT CASE WHEN m.type=''object'' AND json_type(m.value,''$.grantedBy'')=''array'' '+
     'AND EXISTS(SELECT 1 FROM grants WHERE uid=json_extract(m.value,''$.userId'')) THEN '+
     'json_set(m.value,''$.isActive'',json(''true''),''$.grantedBy'',json((SELECT json_group_array(grant) FROM ('+
     'SELECT value AS grant FROM json_each(m.value,''$.grantedBy'') WHERE type=''text'' UNION '+
@@ -2024,14 +2025,21 @@ begin
     BoardTable:='"'+StringReplace(Boards,'"','""',[rfReplaceAll])+'"';
     Plain:='wl_plain(json(_ferretdb_sjson))';
     Grant:=QuotedStr(Kind+':'+Id);
+    // Match groupBoardMembership.js. An absent grant list means direct
+    // membership. An empty list allows later propagation to reactivate
+    // the same entry without losing its role or reordering the board.
     Match:='CASE WHEN m.type=''object'' THEN json_extract(m.value,''$.userId'') IS '+QuotedStr(UserId)+
-      ' AND EXISTS(SELECT 1 FROM json_each(m.value,''$.grantedBy'') WHERE type=''text'' AND value='+Grant+
+      ' AND json_type(m.value,''$.grantedBy'')=''array'' AND EXISTS('+
+      'SELECT 1 FROM json_each(m.value,''$.grantedBy'') WHERE type=''text'' AND value='+Grant+
       ') ELSE 0 END';
-    Remaining:='SELECT value FROM json_each(m.value,''$.grantedBy'') WHERE value IS NOT '+Grant;
+    Remaining:='SELECT value FROM json_each(m.value,''$.grantedBy'') WHERE type=''text'' AND value<>'+Grant;
     Expr:='wl_sjson(json_set('+Plain+',''$.members'',json((SELECT json_group_array(CASE WHEN '+Match+
-      ' THEN json_set(m.value,''$.grantedBy'',json((SELECT json_group_array(value) FROM ('+Remaining+
-      ')))) WHEN m.type IN (''object'',''array'') THEN json(m.value) ELSE m.value END) FROM json_each('+Plain+
-      ',''$.members'') m WHERE NOT ('+Match+') OR EXISTS('+Remaining+')))),json(_ferretdb_sjson),''{}'')';
+      ' THEN CASE WHEN EXISTS('+Remaining+') THEN json_set(m.value,''$.grantedBy'',json((SELECT json_group_array(value) FROM ('+Remaining+
+      ')))) WHEN json_type(m.value,''$.isAdmin'')=''true'' THEN json(json_remove(m.value,''$.grantedBy'')) '+
+      'ELSE json_set(m.value,''$.grantedBy'',json(''[]''),''$.isActive'',json(''false'')) END '+
+      'WHEN m.type IN (''object'',''array'') THEN json(m.value) WHEN m.type=''true'' THEN json(''true'') '+
+      'WHEN m.type=''false'' THEN json(''false'') ELSE m.value END) FROM json_each('+Plain+
+      ',''$.members'') m))),json(_ferretdb_sjson),''{}'')';
     Sql:=Sql+' UPDATE '+BoardTable+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Boards)+
       ')=''blob'' THEN jsonb('+Expr+') ELSE '+Expr+' END WHERE EXISTS(SELECT 1 FROM json_each('+Plain+
       ',''$.members'') m WHERE '+Match+');';
@@ -2343,13 +2351,27 @@ begin
   end;
 end;
 
+// Keep directory reads scoped to a live site administrator in the
+// same snapshot as the results. Request fields never become selectors.
+function PeopleDirectoryCondition(Db:TWLDb; const Actor:string):string;
+var Source:TSelectionScope;
+begin
+  Source:=TSelectionScope.Create(Db);
+  try
+    Result:=AuthSourceCondition(Db)+' AND EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Actor)+
+      ' AND isAdmin=1 AND COALESCE(loginDisabled,0)=0 AND '+Source.StringField('users','id')+')';
+  finally Source.Free;end;
+end;
+
 procedure ApiUsers(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId: string; R: TWLRows; A: TJSONArray; O: TJSONObject; i: Integer;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not IsSiteAdmin(T.Db, UserId) then begin SendError(aResponse, 403, 'Admin only'); Exit; end;
-  R := T.Db.Query('SELECT id,username FROM users ORDER BY username;');
+  R := T.Db.Query('SELECT id,username FROM users WHERE '+PeopleDirectoryCondition(T.Db,UserId)+' ORDER BY username;');
+  if Length(R)=0 then begin SendError(aResponse,403,'Admin only');Exit;end;
+  aResponse.CacheControl:='private, no-store';
   A := TJSONArray.Create;
   try
     for i := 0 to High(R) do

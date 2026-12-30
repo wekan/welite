@@ -4638,7 +4638,7 @@ begin
   R := Db.Query('SELECT u.id,u.username,COALESCE('+PublicProfileText(pfFullname)+',''''),' +
     'COALESCE('+PublicProfileText(pfInitials)+',''''),' +
     'COALESCE((SELECT group_concat(address,'' '') FROM user_emails e WHERE e.userId=u.id),''''),COALESCE(u.isAdmin,0),COALESCE(u.loginDisabled,0) ' +
-    'FROM users u ORDER BY u.username LIMIT 1000;');
+    'FROM users u WHERE '+PeopleDirectoryCondition(Db,S.UserId)+' ORDER BY u.username LIMIT 1000;');
   Result := '<div class="setting-content people"><div class="admin-panel-tabs"><a class="people is-active" href="/admin/people">' +
     E(Words.Text('people', 'People')) + '</a></div><div class="content-body"><div class="side-menu"><ul>' +
     '<li class="active"><a class="js-left-menu-item" href="/admin/people" data-id="people-setting">' + E(Words.Text('people', 'People')) +
@@ -28021,6 +28021,7 @@ begin
     end;
     if (Path = '/people') or (Path = '/admin/people') then
     begin
+      Response.SetCustomHeader('Cache-Control','private, no-store');
       if not IsSiteAdmin(T.Db, S.UserId) then
         Send(404, Page(Request, Language, Words, S, Words.Text('error-notAuthorized', 'You are not authorized to view this page.'), '',
           '<div class="big-message quiet"><h1>' + E(Words.Text('error-notAuthorized', 'You are not authorized to view this page.')) + '</h1></div>'))
