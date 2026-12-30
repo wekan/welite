@@ -66,9 +66,17 @@ months. A prototype does not establish platform or permission parity.
   and add a regression for every advisory. The snapshot has 25 named policy
   examples. 100 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run 30 named HTTP checks for 25 Hall of Fame reports against both
+- [x] Run 33 named HTTP checks for 28 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
   finding against its requirements and test in the catalog.
+- [x] Cover BoardStyleBleed and DependencyBleed. Restrict board backgrounds
+  to live attachments on the board. Compare dependency icons and colors
+  with WeKan in 350 cases, including SVG and VML output. Check generated
+  defaults with `node releases/depgen.mjs ../../.. --check`.
+- [x] Cover ImportPlacementBleed on scoped and ZIP imports. Recheck
+  destination rows and list permissions before and after writes. Verify
+  rollback on a changed anchor and test both allowed and denied FerretDB
+  destinations as the same board member.
 - [x] Check anonymous board and scoped imports, single-card Excel and PDF
   access, subtask isolation across six export paths, scoped checklist
   ownership and CSV/TSV export restrictions and anonymization. Split
@@ -91,7 +99,7 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 79 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 76 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).

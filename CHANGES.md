@@ -1,5 +1,9 @@
 # ChangeLog
 
+- [Scoped and ZIP imports](https://github.com/wekan/welite/commit/c4efaf2a6e8f2c3199a12f03d92c1ca4db0aec0f) check list permissions even when matching a list by title. The server rolls back the import if the destination changes during the transaction. Tests cover ImportPlacementBleed on SQLite and FerretDB.
+
+- [Dependency styles](https://github.com/wekan/welite/commit/eb168653b57f7938f1c492f57dd0f0545bdb80c2) use WeKan’s icon list and color defaults when saving, copying, replaying and displaying dependencies. The Hall of Fame suite now covers DependencyBleed and BoardStyleBleed.
+
 - [WeLite Desktop](https://github.com/wekan/welite/commit/c97cd70527cb073c9ae86e40ac6fee3720a76165) adds a View menu for switching between a native read-only Kanban board and WeKan Desktop settings. Stop the local server to edit the HTTP port. The Cocoa test opens a real card in the native viewer and restarts the server through the tray.
 
 - [Comment reactions](https://github.com/wekan/welite/commit/079dcd5371142a7d889470d100713aa16b20fa5f) work in HTML4 and HTML5 on SQLite and FerretDB. The server checks list and card permissions on each change and preserves other users’ reactions. The Hall of Fame suite covers ReactionBleed and ListReactionBleed.
