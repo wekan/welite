@@ -95,6 +95,8 @@
     "rules.runButton",
     "rules.setEnabled",
     "rules.updateRule",
+    "saveBoardAsTemplate",
+    "saveCardAsTemplate",
     "scrum.cancelSprint",
     "scrum.closeSprint",
     "scrum.configure",

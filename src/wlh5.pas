@@ -20573,18 +20573,9 @@ begin
   end;
   if Name='currentBoardTemplates' then
   begin
-    R:=T.Db.Query('SELECT c.linkedId,c.title,b.id FROM users u JOIN boards b ON b.id=json_extract(u.profile_json,''$.templatesBoardId'') '+
-      'JOIN cards c ON c.boardId=b.id AND c.swimlaneId=json_extract(u.profile_json,''$.boardTemplatesSwimlaneId'') '+
-      'JOIN boards target ON target.id=c.linkedId WHERE u.id='+QuotedStr(S.UserId)+' AND json_valid(u.profile_json) '+
-      'AND b.type=''template-container'' AND b.archived=0 AND c.archived=0 AND c.deletedAt IS NULL AND c.type=''cardType-linkedBoard'' '+
-      'AND target.archived=0 AND target.type=''template-board'' ORDER BY c.sort,c.id;');
-    Args:=TJSONArray.Create;
-    try
-      for n:=0 to High(R) do
-        if BoardCanAdmin(T.Db,S.UserId,R[n][2]) and BoardCanAdmin(T.Db,S.UserId,R[n][0]) then
-          TJSONArray(Args).Add(TJSONObject.Create(['id',R[n][0],'title',R[n][1]]));
-      SendJsonAnswer(Response,200,'{"result":'+Args.AsJSON+'}');
-    finally Args.Free; end;
+    Error:=CurrentBoardTemplates(T.Db,S.UserId);
+    if Error='' then SendJsonAnswer(Response,500,'{"error":"read-failed"}')
+    else SendJsonAnswer(Response,200,'{"result":'+Error+'}');
     Exit;
   end;
   if Name='copyBoard' then
@@ -20608,16 +20599,22 @@ begin
   end;
   if Name='ensureTemplatesBoard' then
   begin
-    RulesWords:=TWLTranslator.Create(ViewerLanguage(T.Db,S,Request));
-    Args:=TJSONArray.Create;
+    Code:=EnsureUserTemplates(T,S,Request,Id,Error);
+    if Code=200 then SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}')
+    else SendJsonAnswer(Response,Code,'{"error":"creation-failed","reason":"'+StringToJSONString(Error)+'"}');
+    Exit;
+  end;
+  if (Name='saveCardAsTemplate') or (Name='saveBoardAsTemplate') then
+  begin
+    Args:=nil;
     try
-      TJSONArray(Args).Add(TJSONObject.Create(['role','card','sort',1,'title',RulesWords.Text('card-templates-swimlane','Card Templates')]));
-      TJSONArray(Args).Add(TJSONObject.Create(['role','list','sort',2,'title',RulesWords.Text('list-templates-swimlane','List Templates')]));
-      TJSONArray(Args).Add(TJSONObject.Create(['role','board','sort',3,'title',RulesWords.Text('board-templates-swimlane','Board Templates')]));
-      Code:=CreateViewBoardWithLists(T,S.UserId,RulesWords.Text('templates','Templates'),'Default',[],Id,Error,'private',Args,True,True);
-      if Code=200 then SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}')
-      else SendJsonAnswer(Response,Code,'{"error":"creation-failed","reason":"'+StringToJSONString(Error)+'"}');
-    finally Args.Free; RulesWords.Free; end;
+      try Args:=GetJSON(Request.Content);except end;
+      if not (Args is TJSONArray) or (Args.Count<>1) or not (Args.Items[0] is TJSONString) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}');Exit;end;
+      Code:=SaveViewTemplate(T,S,Request,IfThen(Name='saveCardAsTemplate','card','board'),Args.Items[0].AsString,Error);
+      if Code=200 then SendJsonAnswer(Response,200,'{"result":'+Error+'}')
+      else SendJsonAnswer(Response,Code,'{"error":"template-save-failed"}');
+    finally Args.Free;end;
     Exit;
   end;
   if Name='createBoardWithInitialSwimlanes' then

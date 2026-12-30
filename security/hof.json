@@ -203,6 +203,8 @@
       "requiredChecks": [
         "targetBoardPermission"
       ],
+      "sharedHttpRegressionTest": true,
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

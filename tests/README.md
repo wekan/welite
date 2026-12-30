@@ -344,6 +344,13 @@ build and load the WeLite SQLite extension. Use a
 `PRAGMA compile_options`. The Homebrew SQLite CLI worked for the suite's
 startup and shared-store checks.
 
+Run `WELITE_SHARED_TEMPLATES=1 python3 tests/shrhttp.py` with
+`FERRETDB` set to the maintained server binary for TemplatePointerBleed.
+It creates a private template container through HTTP, saves a card and a
+board, and checks that a foreign lane or BSON regular expression cannot
+stand in for a string ID. The native `tests/hofhttp.py` case also
+changes the destination during insertion to verify rollback.
+
 Run `WELITE_SHARED_GROUP_GRANTS=1 python3 tests/shrhttp.py` with
 `FERRETDB` set to the maintained server binary for the GroupGrantBleed
 upgrade test. It starts disposable servers, checks both denied and allowed

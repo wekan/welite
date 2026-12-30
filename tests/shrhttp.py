@@ -73,9 +73,10 @@ definition_roundtrip = os.environ.get('WELITE_SHARED_DEFINITION_ROUNDTRIP') == '
 dropdown_editor_only = os.environ.get('WELITE_SHARED_DROPDOWN_EDITOR') == '1'
 field_policy_only = os.environ.get('WELITE_SHARED_FIELD_POLICY') == '1'
 group_grants_only = os.environ.get('WELITE_SHARED_GROUP_GRANTS') == '1'
-if group_grants_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or
+templates_only = os.environ.get('WELITE_SHARED_TEMPLATES') == '1'
+if (templates_only or group_grants_only) and ((templates_only and group_grants_only) or upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or
                           relation_scope_only or definition_roundtrip or dropdown_editor_only or field_policy_only):
-    raise SystemExit('Run the shared group grant fixture on its own')
+    raise SystemExit('Run each shared security fixture on its own')
 if field_policy_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only or definition_roundtrip or dropdown_editor_only):
     raise SystemExit('Run the field policy fixture on its own')
 if dropdown_editor_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only or definition_roundtrip):
@@ -281,10 +282,10 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 if not strict_shared:
                     for collection in ['boards','swimlanes','lists','cards','card_comments','checklists','checklistItems','customFields','users','activities','attachments']:
                         client.command({'create':collection})
-                if group_grants_only:
-                    for name, check in SHARED_CASES.items():
-                        check(client, database, start, request)
-                        print('PASS:', name, backend)
+                if group_grants_only or templates_only:
+                    name = 'GroupGrantBleed' if group_grants_only else 'TemplatePointerBleed'
+                    SHARED_CASES[name](client, database, start, request)
+                    print('PASS:', name, backend)
                     continue
                 if graph_snapshot_only or relation_scope_only:
                     password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}

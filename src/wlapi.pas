@@ -500,6 +500,10 @@ function CreateBoardFromViewCard(const T:TWLTenant;const UserId,CardId,Title,Def
 // swimlane, unless Admin Panel lets only admins make boards; MayCreateBoard
 // answers whether they may, for the header's Create Board.
 function CreateViewBoard(const T:TWLTenant;const UserId,Title,DefaultLane:string;out BoardId,Error:string):Integer;
+function EnsureUserTemplates(const T:TWLTenant;const S:TWLSession;Request:TRequest;out Id,Error:string):Integer;
+function SaveViewTemplate(const T:TWLTenant;const S:TWLSession;Request:TRequest;
+  const Role,Source:string;out Answer:string):Integer;
+function CurrentBoardTemplates(Db:TWLDb;const UserId:string):string;
 function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string;Visibility:string='private';Lanes:TJSONData=nil;Container:Boolean=False;EnsureContainer:Boolean=False):Integer;
 function PrivateBoardsOnly(Db: TWLDb): Boolean;
 function BoardCreationAdminOnly(Db: TWLDb): Boolean;
@@ -7204,8 +7208,88 @@ begin
   Result:=CreateViewBoardWithLists(T,UserId,Title,DefaultLane,[],BoardId,Error);
 end;
 
+// Treat profile IDs as hints. Even a site administrator must have an active
+// administrator membership in this particular template container.
+function TemplateDestinationSql(Db:TWLDb;const UserId,Role:string):string;
+var Profile,Tables,Predicate,Columns,Path:string;
+  function Physical(const Name:string):string;
+  var Source:string;
+  begin
+    Source:=GroupStorage(Db,Name);
+    if Source='' then raise Exception.Create('Missing template source');
+    Predicate:=Predicate+' AND EXISTS(SELECT 1 FROM _ferretdb_collections WHERE name='+QuotedStr(Name)+
+      ' AND table_name='+QuotedStr(Source)+')';
+    Result:='"'+StringReplace(Source,'"','""',[rfReplaceAll])+'"';
+  end;
+begin
+  if not MatchStr(Role,['','card','list','board']) then raise Exception.Create('Invalid template role');
+  Profile:='CASE WHEN json_valid(u.profile_json) THEN u.profile_json END';
+  Columns:='b.id AS boardId';
+  Tables:='users u JOIN boards b ON b.id=json_extract('+Profile+',''$.templatesBoardId'')';
+  Predicate:='u.id='+QuotedStr(UserId)+' AND COALESCE(u.loginDisabled,0)=0 '+
+    'AND json_type('+Profile+',''$.templatesBoardId'')=''text'' AND b.id<>'''' '+
+    'AND b.type=''template-container'' AND b.archived=0';
+  if Role<>'' then
+  begin
+    Path:=Role+'TemplatesSwimlaneId';
+    Columns:=Columns+',swimlanes.id AS laneId';
+    Tables:=Tables+' JOIN swimlanes ON swimlanes.boardId=b.id AND swimlanes.id=json_extract('+Profile+','+
+      QuotedStr('$.'+Path)+')';
+    Predicate:=Predicate+' AND json_type('+Profile+','+QuotedStr('$.'+Path)+')=''text'' AND swimlanes.id<>'''' '+
+      'AND swimlanes.archived=0 AND swimlanes.type=''template-container''';
+  end;
+  if SharedStore(Db) then
+  begin
+    Tables:=Tables+' JOIN '+Physical('users')+' su ON json_extract(su._ferretdb_sjson,''$._id'')=u.id '+
+      'JOIN '+Physical('boards')+' sb ON json_extract(sb._ferretdb_sjson,''$._id'')=b.id';
+    Predicate:=Predicate+' AND '+AuthSourceCondition(Db)+
+      ' AND json_extract(su._ferretdb_sjson,''$.$s.p._id.t'')=''string'' '+
+      'AND json_extract(su._ferretdb_sjson,''$.$s.p.profile.$s.p.templatesBoardId.t'')=''string'' '+
+      'AND json_extract(sb._ferretdb_sjson,''$.$s.p._id.t'')=''string'' '+
+      'AND json_extract(sb._ferretdb_sjson,''$.$s.p.type.t'')=''string'' '+
+      'AND EXISTS(SELECT 1 FROM json_each(sb._ferretdb_sjson,''$.members'') m WHERE CASE WHEN m.type=''object'' THEN '+
+      'json_extract(m.value,''$.userId'')=u.id AND json_type(m.value,''$.isActive'')=''true'' '+
+      'AND json_type(m.value,''$.isAdmin'')=''true'' AND json_extract(sb._ferretdb_sjson,'+
+      '''$.$s.p.members.i[''||m.key||''].$s.p.userId.t'')=''string'' ELSE 0 END)';
+    if Role<>'' then
+    begin
+      Tables:=Tables+' JOIN '+Physical('swimlanes')+' sl ON json_extract(sl._ferretdb_sjson,''$._id'')=swimlanes.id';
+      Predicate:=Predicate+' AND json_extract(su._ferretdb_sjson,'+QuotedStr('$.$s.p.profile.$s.p.'+Path+'.t')+
+        ')=''string'' AND json_extract(sl._ferretdb_sjson,''$.$s.p._id.t'')=''string'' '+
+        'AND json_extract(sl._ferretdb_sjson,''$.$s.p.boardId.t'')=''string'' '+
+        'AND json_extract(sl._ferretdb_sjson,''$.$s.p.type.t'')=''string''';
+    end;
+  end
+  else Predicate:=Predicate+' AND EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id '+
+    'AND m.userId=u.id AND m.isActive=1 AND m.isAdmin=1)';
+  Result:='SELECT '+Columns+' FROM '+Tables+' WHERE '+Predicate;
+end;
+
+function CurrentBoardTemplates(Db:TWLDb;const UserId:string):string;
+var Scope:TSelectionScope;Rows:TWLRows;Row:TWLRow;Items:TJSONArray;Ok:Boolean;
+begin
+  Result:='';
+  if not Db.BeginRead then Exit;
+  try
+    Scope:=TSelectionScope.Create(Db);
+    Items:=TJSONArray.Create;
+    try
+      Rows:=Db.Query('SELECT cards.linkedId,cards.title FROM ('+TemplateDestinationSql(Db,UserId,'board')+
+        ') d JOIN cards ON cards.boardId=d.boardId AND cards.swimlaneId=d.laneId '+
+        'JOIN boards target ON target.id=cards.linkedId WHERE cards.archived=0 AND cards.deletedAt IS NULL '+
+        'AND cards.type=''cardType-linkedBoard'' AND target.archived=0 AND target.type=''template-board'' AND '+
+        Scope.StringField('cards','boardId')+' AND '+Scope.StringField('cards','swimlaneId')+' AND '+
+        Scope.StringField('cards','linkedId')+' ORDER BY cards.sort,cards.id;');
+      for Row in Rows do
+        if BoardCanAdmin(Db,UserId,Row[0]) then Items.Add(TJSONObject.Create(['id',Row[0],'title',Row[1]]));
+      Result:=Items.AsJSON;
+    finally Items.Free;Scope.Free;end;
+  finally Ok:=Db.EndRead;end;
+  if not Ok then Result:='';
+end;
+
 function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string;Visibility:string;Lanes:TJSONData;Container,EnsureContainer:Boolean):Integer;
-var BoardTitle,Board,Lane,Stamp,Sql,AdminOnly,PrivateOnly,RegistryGuard,Actor,Permission,ListSql,LaneSql,LaneTitle,LaneSort,BoardKind,LaneKind,Roles,Role,Lookup:string; I:Integer; Item:TJSONObject;
+var BoardTitle,Board,Lane,Stamp,Sql,AdminOnly,PrivateOnly,RegistryGuard,Actor,Permission,ListSql,LaneSql,LaneTitle,LaneSort,BoardKind,LaneKind,Roles,Role,Lookup,Verify:string; I:Integer; Item:TJSONObject;
   function ExistingContainer:Boolean;
   var Rows:TWLRows;
   begin
@@ -7216,15 +7300,13 @@ var BoardTitle,Board,Lane,Stamp,Sql,AdminOnly,PrivateOnly,RegistryGuard,Actor,Pe
 begin
   Error:='';BoardId:='';
   Actor:=QuotedStr(UserId);
-  BoardKind:='board'; LaneKind:='swimlane'; Roles:='';
+  BoardKind:='board'; LaneKind:='swimlane'; Roles:='';Verify:='';
   if Container then
   begin
     BoardKind:='template-container'; LaneKind:=BoardKind;
     if EnsureContainer then
     begin
-      Lookup:='SELECT b.id FROM boards b JOIN users u ON u.id='+Actor+
-        ' AND json_extract(u.profile_json,''$.templatesBoardId'')=b.id JOIN board_members m ON m.boardId=b.id AND m.userId=u.id '+
-        'WHERE b.type=''template-container'' AND b.archived=0 AND m.isActive=1 AND m.isAdmin=1 AND COALESCE(u.loginDisabled,0)=0';
+      Lookup:=TemplateDestinationSql(T.Db,UserId,'');
       if ExistingContainer then Exit(200);
     end;
   end;
@@ -7257,7 +7339,11 @@ begin
       if I>0 then Lane:=QuotedStr(NewId);
       Role:=Item.Get('role','');
       if Container and MatchStr(Role,['card','list','board']) then
+      begin
         Roles:=Roles+',''$.'+Role+'TemplatesSwimlaneId'','+Lane;
+        Verify:=Verify+'SELECT CASE WHEN EXISTS('+TemplateDestinationSql(T.Db,UserId,Role)+
+          ' AND b.id='+Board+' AND swimlanes.id='+Lane+') THEN 1 ELSE json(''Template scope changed'') END; ';
+      end;
       LaneSql:=LaneSql+'INSERT INTO swimlanes(id,boardId,title,sort,createdAt,type) VALUES('+Lane+','+Board+','+QuotedStr(LaneTitle)+','+LaneSort+','+Stamp+','+QuotedStr(LaneKind)+'); ';
     end;
     Error:='';
@@ -7278,7 +7364,7 @@ begin
     'INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker) VALUES('+Board+','+Actor+',1,1,0,0,0); '+
     LaneSql+
     'SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+') THEN 1 ELSE json(''Board creation incomplete'') END; '+
-    ListSql+BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
+    ListSql+BoardCreationActivitySql(Board,Actor,Stamp)+Verify+'COMMIT;';
   if not T.Db.Exec(Sql) then
   begin
     T.Db.Exec('ROLLBACK;');
@@ -22544,10 +22630,60 @@ begin
     Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Missing attachment'') END; ';
 end;
 
-function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Parts:TBoardCopyParts;
-  out NewBoard,Error:string; AsBoard:Boolean):Integer;
+type TTemplateTarget=record
+  Board,Lane,ListId,Prepare,Guard:string;
+end;
+
+function PrepareTemplateTarget(Db:TWLDb;const Actor,Role,Container:string;out Target:TTemplateTarget):Boolean;
+var Lookup,Scope,Check,Stamp,Destination:string;Rows:TWLRows;Selector:TSelectionScope;
+begin
+  Result:=False;
+  Target:=Default(TTemplateTarget);
+  Lookup:=TemplateDestinationSql(Db,Actor,Role)+' AND b.id='+QuotedStr(Container);
+  Rows:=Db.Query(Lookup+';');
+  if Length(Rows)<>1 then Exit;
+  Target.Board:=Container;Target.Lane:=Rows[0][1];
+  Destination:='EXISTS('+Lookup+' AND swimlanes.id='+QuotedStr(Target.Lane)+')';
+  Scope:='boardId='+QuotedStr(Container)+' AND swimlaneId='+QuotedStr(Target.Lane)+
+    ' AND archived=0 AND deletedAt IS NULL';
+  Rows:=Db.Query('SELECT id FROM lists WHERE '+Scope+' ORDER BY sort,id LIMIT 1;');
+  if Length(Rows)=1 then Target.ListId:=Rows[0][0]
+  else
+  begin
+    Target.ListId:=NewId;Stamp:=QuotedStr(NowIso);
+    // The first list and its template must commit or roll back together.
+    Target.Prepare:='SELECT CASE WHEN '+Destination+' AND NOT EXISTS(SELECT 1 FROM lists WHERE '+Scope+
+      ') THEN 1 ELSE json(''Template destination changed'') END; '+
+      'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt) VALUES('+
+      QuotedStr(Target.ListId)+','+QuotedStr(Container)+','+QuotedStr(Target.Lane)+',''Default'',0,'+Stamp+','+Stamp+'); ';
+  end;
+  Selector:=TSelectionScope.Create(Db);
+  try
+    Check:=Destination+' AND EXISTS(SELECT 1 FROM lists WHERE '+Scope+' AND id='+QuotedStr(Target.ListId)+
+      ' AND '+Selector.StringField('lists','boardId')+' AND '+Selector.StringField('lists','swimlaneId')+')'+
+      ' AND '+ParentListCondition(Db,Actor,Container,Target.ListId);
+  finally Selector.Free;end;
+  Target.Guard:='SELECT CASE WHEN '+Check+' THEN 1 ELSE json(''Template permission changed'') END; ';
+  Result:=(Target.Prepare<>'') or (Length(Db.Query('SELECT 1 WHERE '+Check+';'))=1);
+end;
+
+function EnsureUserTemplates(const T:TWLTenant;const S:TWLSession;Request:TRequest;out Id,Error:string):Integer;
+var Words:TWLTranslator;Lanes:TJSONArray;
+begin
+  Words:=TWLTranslator.Create(ViewerLanguage(T.Db,S,Request));
+  Lanes:=TJSONArray.Create;
+  try
+    Lanes.Add(TJSONObject.Create(['role','card','sort',1,'title',Words.Text('card-templates-swimlane','Card Templates')]));
+    Lanes.Add(TJSONObject.Create(['role','list','sort',2,'title',Words.Text('list-templates-swimlane','List Templates')]));
+    Lanes.Add(TJSONObject.Create(['role','board','sort',3,'title',Words.Text('board-templates-swimlane','Board Templates')]));
+    Result:=CreateViewBoardWithLists(T,S.UserId,Words.Text('templates','Templates'),'Default',[],Id,Error,'private',Lanes,True,True);
+  finally Lanes.Free;Words.Free;end;
+end;
+
+function CopyBoardTo(const T:TWLTenant; const UserId,SrcId,Title:string; Parts:TBoardCopyParts;
+  out NewBoard,Error:string; AsBoard:Boolean;const Target:TTemplateTarget;const TemplateLink:string):Integer;
 var
-  CopyTitle,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
+  SortSql,CopyTitle,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
   Policy:TFieldPolicy;
   B, Rows, ListRows, CardRows, FieldRows: TWLRows;
   FieldRow:TWLRow;
@@ -22565,7 +22701,9 @@ begin
   NewBoard:=''; Error:='';
   if (SrcId='') or (Pos(#0,SrcId)>0) then begin Error:='Invalid source board'; Exit(400);end;
   Policy:=TFieldPolicy.Create(T.Db,UserId,SrcId,'');
-  try Permission:=Policy.ScopeAdminExpression(True);finally Policy.Free;end;
+  try Permission:=Policy.ScopeAdminExpression(TemplateLink='');finally Policy.Free;end;
+  if TemplateLink<>'' then Permission:=Permission+' AND EXISTS(SELECT 1 FROM boards WHERE id='+
+    QuotedStr(SrcId)+' AND type=''board'' AND archived=0)';
   Rows:=T.Db.Query('SELECT '+Permission+';');
   if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
   begin Error:='Board administration required';Exit(403);end;
@@ -22581,8 +22719,10 @@ begin
   B := T.Db.Query(Format('SELECT title,permission,type,color FROM boards WHERE id=%s LIMIT 1;',
     [QuotedStr(SrcId)]));
   if Length(B) = 0 then begin Error:='Board not found';Exit(404); end;
+  if TemplateLink<>'' then
+  begin B[0][1]:='private';B[0][2]:='template-board';end;
   if AsBoard and (B[0][2]='template-board') then B[0][2]:='board';
-  if CopyTitle = '' then CopyTitle := B[0][0] + ' Copy';
+  if (CopyTitle = '') and (TemplateLink='') then CopyTitle := B[0][0] + ' Copy';
   if Pos(#0,CopyTitle)>0 then begin Error:='Invalid board title';Exit(400);end;
   NewBoard := NewId;
   Visibility:='CASE WHEN '+PrivateOnly+' THEN ''private'' ELSE '+QuotedStr(B[0][1])+' END';
@@ -22635,7 +22775,12 @@ begin
   end;
 
   // Preserve the full member roles, including flags absent on older boards.
-  if IsShared(T.Db) then
+  if TemplateLink<>'' then
+  begin
+    if IsShared(T.Db) then Sql:=Sql+InitializeRelationSql(T.Db,'',NewBoard,'board_members','members');
+    Sql:=Sql+'INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker) VALUES('+
+      QuotedStr(NewBoard)+','+QuotedStr(UserId)+',1,1,0,0,0); ';
+  end else if IsShared(T.Db) then
   begin
     if not CollectionTable(T.Db,'boards',Scope,ListStorage) then
     begin Error:='Missing board collection'; Exit(500); end;
@@ -22763,7 +22908,19 @@ begin
             ' AND EXISTS(SELECT 1 FROM cards WHERE boardId='+QuotedStr(SrcId)+' AND id='+QuotedStr(FileRow[1])+
             ' AND coverId='+QuotedStr(FileRow[0])+'); ';
         end;
-      Sql:=Sql+CopyBoardWorkflows(T.Db,SrcId,NewBoard,UserId,Parts)+'COMMIT;';
+      Sql:=Sql+CopyBoardWorkflows(T.Db,SrcId,NewBoard,UserId,Parts);
+      if TemplateLink<>'' then
+      begin
+        SortSql:='(SELECT COALESCE(MAX(sort)+1,0) FROM cards WHERE boardId='+QuotedStr(Target.Board)+
+          ' AND listId='+QuotedStr(Target.ListId)+')';
+        Sql:=Sql+Target.Prepare+Target.Guard+CardCreateSql(T.Db,Target.Board,Target.ListId,Target.Lane,
+          TemplateLink,UserId,CopyTitle,'','NULL',SortSql,NewBoard,'','cardType-linkedBoard')+Target.Guard+
+          'SELECT CASE WHEN '+Permission+' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(TemplateLink)+
+          ' AND boardId='+QuotedStr(Target.Board)+' AND swimlaneId='+QuotedStr(Target.Lane)+
+          ' AND listId='+QuotedStr(Target.ListId)+' AND linkedId='+QuotedStr(NewBoard)+
+          ' AND type=''cardType-linkedBoard'') THEN 1 ELSE json(''Template link changed'') END; ';
+      end;
+      Sql:=Sql+'COMMIT;';
       if not T.Db.Exec(Sql) then raise Exception.Create('Board copy failed');
     except
       T.Db.Exec('ROLLBACK;');
@@ -22774,6 +22931,58 @@ begin
     CopiedFiles.Free; ReleaseIds.Free; SprintIds.Free; swMap.Free; listMap.Free; cardMap.Free;
   end;
   Result:=200;
+end;
+
+function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Parts:TBoardCopyParts;
+  out NewBoard,Error:string; AsBoard:Boolean):Integer;
+var Target:TTemplateTarget;
+begin
+  Target:=Default(TTemplateTarget);
+  Result:=CopyBoardTo(T,UserId,SrcId,Title,Parts,NewBoard,Error,AsBoard,Target,'');
+end;
+
+function SaveViewTemplate(const T:TWLTenant;const S:TWLSession;Request:TRequest;
+  const Role,Source:string;out Answer:string):Integer;
+var Target:TTemplateTarget;Rows:TWLRows;Board,SourceList,Permission,Container,Error,Id,CopyId:string;
+  Policy:TFieldPolicy;Denied:Boolean;Reply:TJSONObject;
+begin
+  Answer:='';
+  if (Source='') or (Pos(#0,Source)>0) then Exit(400);
+  if Role='board' then
+  begin
+    Policy:=TFieldPolicy.Create(T.Db,S.UserId,Source,'');
+    try Permission:=Policy.ScopeAdminExpression(False);finally Policy.Free;end;
+    Rows:=T.Db.Query('SELECT title FROM boards WHERE id='+QuotedStr(Source)+' AND type=''board'' AND '+Permission+';');
+    if Length(Rows)<>1 then Exit(403);
+  end
+  else if Role='card' then
+  begin
+    Rows:=T.Db.Query('SELECT boardId,listId FROM cards WHERE id='+QuotedStr(Source)+' AND archived=0 AND deletedAt IS NULL;');
+    if Length(Rows)<>1 then Exit(404);
+    Board:=Rows[0][0];SourceList:=Rows[0][1];
+    if not BoardHasMember(T.Db,S.UserId,Board) or
+      not StoredCardPermission(T.Db,S.UserId,Board,Source,False,Permission) then Exit(403);
+  end else Exit(400);
+  Result:=EnsureUserTemplates(T,S,Request,Container,Error);
+  if Result<>200 then Exit;
+  if not PrepareTemplateTarget(T.Db,S.UserId,Role,Container,Target) then Exit(403);
+  if Role='board' then
+  begin
+    Id:=NewId;
+    Result:=CopyBoardTo(T,S.UserId,Source,Rows[0][0],AllBoardParts,CopyId,Error,False,Target,Id);
+    if Result<>200 then Exit;
+    Reply:=TJSONObject.Create(['boardId',CopyId,'slug',Slugify(Rows[0][0]),'cardId',Id]);
+    try Answer:=Reply.AsJSON;finally Reply.Free;end;
+  end else
+  begin
+    Target.Guard:=Target.Guard+'SELECT CASE WHEN '+Permission+' AND EXISTS(SELECT 1 FROM board_members '+
+      'WHERE boardId='+QuotedStr(Board)+' AND userId='+QuotedStr(S.UserId)+' AND isActive=1) '+
+      'THEN 1 ELSE json(''Template source changed'') END; ';
+    if not CopyRestCard(T,S.UserId,Board,SourceList,Source,Container,Target.ListId,Target.Lane,-1,Id,Denied,
+      Target.Guard,Target.Prepare) then
+    begin if Denied then Exit(403);Exit(500);end;
+    Answer:='"'+StringToJSONString(Id)+'"';
+  end;
 end;
 
 procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);

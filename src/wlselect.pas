@@ -11,7 +11,7 @@ function ReadRestBoardExport(const T:TWLTenant;const UserId,BoardId:string;Inclu
 function ExportPlainDescription(const Text:string):string;
 procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
-  Position:Int64;out NewId:string;out Denied:Boolean):Boolean;
+  Position:Int64;out NewId:string;out Denied:Boolean;const TemplateGuard:string='';const TemplatePrepare:string=''):Boolean;
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
   out CopyId:string;out Denied:Boolean; RestEndpoint:Boolean=False):Boolean;
 implementation
@@ -974,7 +974,7 @@ begin
     except Result:=False;end;
   finally Policy.Free;end;
 end;
-function CloneSelection(const T:TWLTenant; const S:TWLSession; Graph:TJSONObject; Params:TStrings;const Guards:string;RestCopy:Boolean=False):Boolean;
+function CloneSelection(const T:TWLTenant; const S:TWLSession; Graph:TJSONObject; Params:TStrings;const Guards:string;RestCopy:Boolean=False;const Prepare:string=''):Boolean;
 var Data,Maps,Map,Original,Row,Activity,Seed:TJSONObject; A:TJSONArray;
   Used,Copied,Models:TStringList; i,j,k:Integer;
   TableName,Id,Sql,Scope,Expr,Stamp,SourcePath,DestPath,Backend,DestGuards,RelationSql,Physical,Expression:string;Policy:TFieldPolicy;
@@ -1136,7 +1136,7 @@ begin
         finally Source.Free; end;
       end;
       Stamp:=FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',LocalTimeToUniversal(Now));
-      Sql:='BEGIN IMMEDIATE; '+Guards;
+      Sql:='BEGIN IMMEDIATE; '+Prepare+Guards;
       for i:=0 to High(CloneTables) do
       begin
         TableName:=CloneTables[i];
@@ -1159,6 +1159,8 @@ begin
             end;
             if RestCopy then
             begin
+              if (TableName='cards') and (Id=SelectedCard) and (Params.Values['templateCard']='1') then
+                PutString(Row,'type','template-card');
               if Row.Find('boardId')<>nil then PutString(Row,'boardId',DestinationBoard);
               if (SelectedLane='') and (Row.Find('listId')<>nil) then PutString(Row,'listId',DestinationList)
               else if (SelectedLane<>'') and (TableName='cards') and (Params.Values['activeCardsOnly']='1') then
@@ -1265,6 +1267,10 @@ begin
       if RestCopy and (SelectedLane<>'') and (DestinationBoard<>Graph.Get('boardId','')) then
         RelationSql:=RelationSql+RemapSwimlaneScrumSql(T.Db,q(Graph.Get('boardId','')),q(DestinationBoard),
           'SELECT '+q(RootCopyId),True);
+      if RestCopy and (Params.Values['templateCard']='1') then
+        DestGuards:=DestGuards+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+q(RootCopyId)+
+          ' AND boardId='+q(DestinationBoard)+' AND listId='+q(DestinationList)+' AND swimlaneId='+q(DestinationLane)+
+          ' AND type=''template-card'') THEN 1 ELSE json(''Template card changed'') END; ';
       Result:=T.Db.Exec(Sql+Guards+DestGuards+RelationSql+Guards+DestGuards+'COMMIT;');
       if not Result then T.Db.Exec('ROLLBACK;')
       else if RestCopy then Params.Values['clonedCardId']:=RootCopyId;
@@ -1296,7 +1302,7 @@ begin
 end;
 
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
-  Position:Int64;out NewId:string;out Denied:Boolean):Boolean;
+  Position:Int64;out NewId:string;out Denied:Boolean;const TemplateGuard,TemplatePrepare:string):Boolean;
 var Graph:TJSONObject;Params:TStringList;Session:TWLSession;Policy:TFieldPolicy;
   Guard,ListGuards,Permission,Placement,SourceId,Name:string;Rows:TWLRows;Values:TJSONArray;I:Integer;Allowed:Boolean;Dropped:TStringList;
 begin
@@ -1306,7 +1312,11 @@ begin
     Params.Values['action']:='clone';Params.Values['boardId']:=BoardId;Params.Values['sel_card']:=CardId;
     Params.Values['toBoardId']:=DestBoard;Params.Values['toListId']:=DestList;
     Params.Values['toSwimlaneId']:=DestLane;if Position>=0 then Params.Values['position']:=IntToStr(Position);
-    if not ListChange(T.Db,UserId,DestBoard,DestList,'',wlsec.WriteBoard,Permission) then
+    if TemplateGuard<>'' then
+    begin
+      Params.Values['templateCard']:='1';
+      Permission:=ParentListCondition(T.Db,UserId,DestBoard,DestList);
+    end else if not ListChange(T.Db,UserId,DestBoard,DestList,'',wlsec.WriteBoard,Permission) then
     begin Denied:=True;Exit;end;
     Graph:=SelectionGraph(T,Params);
     if not SelectionListGuards(T.Db,Graph.Objects['data'],BoardId,UserId,ListGuards) then
@@ -1359,11 +1369,14 @@ begin
       ' AND archived=0 AND deletedAt IS NULL AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId='+q(DestLane)+'))';
     SourceId:='EXISTS(SELECT 1 FROM cards WHERE id='+q(CardId)+' AND boardId='+q(BoardId)+
       ' AND listId='+q(ListId)+' AND archived=0 AND deletedAt IS NULL)';
-    Rows:=T.Db.Query('SELECT '+Permission+' AND '+Placement+' AND '+SourceId+';');
-    if (Length(Rows)<>1) or (Rows[0][0]<>'1') then Exit;
-    Guard:=ListGuards+Guard+'SELECT CASE WHEN '+Permission+' AND '+Placement+' AND '+SourceId+
+    if TemplatePrepare='' then
+    begin
+      Rows:=T.Db.Query('SELECT '+Permission+' AND '+Placement+' AND '+SourceId+';');
+      if (Length(Rows)<>1) or (Rows[0][0]<>'1') then Exit;
+    end;
+    Guard:=ListGuards+TemplateGuard+Guard+'SELECT CASE WHEN '+Permission+' AND '+Placement+' AND '+SourceId+
       ' THEN 1 ELSE json(''Card copy scope changed'') END; ';
-    Result:=CloneSelection(T,Session,Graph,Params,Guard,True);
+    Result:=CloneSelection(T,Session,Graph,Params,Guard,True,TemplatePrepare);
     if Result then NewId:=Params.Values['clonedCardId'];
   finally Dropped.Free;Graph.Free;Params.Free;end;
 end;

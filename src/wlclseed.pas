@@ -54,6 +54,7 @@ begin
       Name:=Field.Get('name','');Value:=After.Find(Name);if Value=nil then Continue;
       Old:=Before.Find(Name);Changed:=(Old=nil) or (Old.AsJSON<>Value.AsJSON);
       CopyValue:=(Name='id') or (Name='createdAt') or (Name='modifiedAt') or (Name='dateLastActivity') or
+        ((TableName='cards') and (Name='type') and Changed and (After.Get('type','')='template-card')) or
         ((Name='title') and Changed) or ((Name='sort') and NewSort) or ((Name='cardNumber') and NewNumber);
       if not CopyValue and Changed and (CloneReferenceTable(Name,TableName)<>'') then
       begin
