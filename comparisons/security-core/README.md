@@ -21,6 +21,33 @@ Removing the destination permission check from a temporary SPARK copy
 caused the proof to fail. A function denying everything could satisfy the
 one-way contract, so the positive tests matter too.
 
+## Creating boards, changing visibility and saving templates
+
+[FreePascal](freepascal/wlbdpol.pas), [SPARK Ada](spark-ada/board_policy.ads)
+and [JavaScript](javascript/boardPolicy.cjs) also evaluate a separate matrix
+of five operations including the unknown operation, each with 12 Boolean
+facts. Python checks all 20,480 results, bringing the comparison to
+88,064 decisions per implementation. The JavaScript board model runs
+only in this comparison. The Meteor and WeNe role comparisons keep their
+original 67,584 inputs.
+
+The WeLite server reads the facts for creation, copying and visibility
+changes from SQLite. It checks template destinations against the user's
+typed profile pointers and active membership. SQL rechecks permissions
+inside the write transaction. The model covers destination selection for
+templates. Source access, list placement and concurrent changes also need
+the HTTP tests in `tests/hoftmpl.py` and `tests/hofboard.py`.
+
+| Decision | Effect |
+| --- | --- |
+| `deny` | Refuse the operation. |
+| `allow` | Proceed with the selected visibility or template destination. |
+| `forcePrivate` | Create or copy the board with private visibility. |
+
+The Ada postcondition specifies all three outcomes. GNATprove 16.2
+proved it on macOS ARM64. A temporary version that returned `Allowed`
+instead of `Force_Private` failed the postcondition check.
+
 ## Scope
 
 Only server code may derive the facts. Bind every identifier to the current
@@ -78,6 +105,7 @@ With the repositories in their usual locations, run
 export TMPDIR="$(cd ../.. && pwd)/tmp"
 mkdir -p "$TMPDIR"
 python3 tests/hof.py ../wekan.fi/hall-of-fame
+python3 tests/hofcase.py
 python3 tests/routepol.py --strict
 python3 tests/methodpol.py
 python3 tests/routechk.py
@@ -116,10 +144,16 @@ group several findings. Categories, primary operations and checks are proposed
 review labels. Multiple findings may require other checks.
 
 The regressionTest flag means a named positive and negative policy example in
-[cases.json](../../security/cases.json). Each example specifies the action,
+[cases.json](../../security/cases.json). Each role example specifies the action,
 allowed role and facts removed from an otherwise permitted input. An
 optional fourth value changes the role for the refusal. For example, an
 editor cannot perform management actions even with every Boolean fact set.
+Board examples instead specify an operation, a list of true facts and the
+expected decision. Omitted facts are false. For each fact that can change
+an outcome, the catalog must contain two cases that differ in that fact
+alone and produce different decisions. The audit also requires every
+reachable outcome, including forced privacy for creation and copying.
+
 The optional resourceOperation field keeps the original operation name when
 the policy models its authorization as a more general action. This covers one
 policy property and makes no claim about full incident reproduction or tests

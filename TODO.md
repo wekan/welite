@@ -62,9 +62,14 @@ months. A prototype does not establish platform or permission parity.
   and verified domain grants. Prove the SPARK permission postcondition.
 - [x] Use the FreePascal decisions for board reads and writes, planned card
   moves and list soft deletion. Recheck both lists inside move transactions.
+- [x] Compare CreateBleed, CloneBleed, VisibilityBleed and
+  TemplatePointerBleed across FreePascal, SPARK Ada, JavaScript and
+  Python. Check all 20,480 board decisions, including forced privacy.
+  Require a pair of named examples for each fact that affects the result.
+  Prove the three outcomes and exercise the server on both SQLite drivers.
 - [ ] Review each proposed mapping, split reports covering several findings,
-  and add a regression for every advisory. The snapshot has 25 named policy
-  examples. 100 GHSA records still need portable policy tests. Track these
+  and add a regression for every advisory. The snapshot has 29 named policy
+  examples. 96 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
 - [x] Run 41 named HTTP checks for 36 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
