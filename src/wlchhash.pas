@@ -433,16 +433,15 @@ begin
 end;
 
 // These are the enumerable properties of the BSON values returned by
-// WeKan's Mongo driver with default promotions (bson 7.3.3).
-function CanonicalBsonInteger(Bits:QWord;Unsigned:Boolean):string;
+// WeKan's Mongo driver with default promotions (BSON 8).
+function CanonicalBsonLong(Bits:QWord):string;
 var LowBits,HighBits:LongWord;LowValue,HighValue:LongInt;
 begin
   LowBits:=LongWord(Bits and $ffffffff);
   HighBits:=LongWord(Bits shr 32);
   Move(LowBits,LowValue,SizeOf(LowValue));
   Move(HighBits,HighValue,SizeOf(HighValue));
-  Result:='{"high":'+IntToStr(HighValue)+',"low":'+IntToStr(LowValue)+',"unsigned":';
-  if Unsigned then Result:=Result+'true}' else Result:=Result+'false}';
+  Result:='{"high":'+IntToStr(HighValue)+',"low":'+IntToStr(LowValue)+',"unsigned":false}';
 end;
 
 function CanonicalBinary(const Encoded:string;Subtype:Integer):string;
@@ -504,10 +503,15 @@ begin
         else
         begin
           Move(Number,Bits,SizeOf(Bits));
-          Result:=CanonicalBsonInteger(Bits,False);
+          Result:=CanonicalBsonLong(Bits);
         end;
       end;
-    'timestamp':Result:=CanonicalBsonInteger(StrToQWord(Value.AsJSON),True);
+    'timestamp':
+      begin
+        // Timestamp has its own unsigned increment and seconds fields in BSON 8.
+        Bits:=StrToQWord(Value.AsJSON);
+        Result:='{"_i":'+UIntToStr(Bits and $ffffffff)+',"_t":'+UIntToStr(Bits shr 32)+'}';
+      end;
     'objectId':
       begin
         Result:='{';
