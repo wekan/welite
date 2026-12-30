@@ -253,10 +253,14 @@ def run(request, client, db, token, session):
             if isinstance(value, DateMs):
                 value=datetime.fromtimestamp(int(value)/1000,timezone.utc)
                 return {'$date':value.isoformat(timespec='milliseconds').replace('+00:00','Z')}
-            if isinstance(value, Timestamp) or (isinstance(value, Long) and abs(value) > 2**53):
+            # BSON 8 exposes Timestamp as seconds and increment. tests/chhash.py
+            # compares this representation with the installed WeKan driver.
+            if isinstance(value, Timestamp):
+                return {'_i': value & 0xffffffff, '_t': value >> 32 & 0xffffffff}
+            if isinstance(value, Long) and abs(value) > 2**53:
                 signed = lambda part: part if part < 2**31 else part - 2**32
                 return {'high': signed(value >> 32 & 0xffffffff), 'low': signed(value & 0xffffffff),
-                        'unsigned': isinstance(value, Timestamp)}
+                        'unsigned': False}
             if isinstance(value, ObjectId):
                 return {f'i{i}': int.from_bytes(value[i*3:i*3+3], 'big') for i in range(4)}
             if isinstance(value, Regex):
