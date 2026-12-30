@@ -12,6 +12,69 @@ from hofexp import revoked_export, card_export, checklist_export, delimited_expo
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def reaction_markup(api, board, lane, lists, card, users):
+    comments = board + '/cards/' + card + '/comments'
+    cid = api('commenter', 'POST', comments, comment='Reaction validation')['_id']
+    url = comments.replace('/api/boards/', '/b/') + '/' + cid + '/reaction'
+    marker = '<b>untrusted-reaction</b>'
+    assert api.form('worker', url, dict(reaction='add:'+marker)) == 400
+    assert api.form('worker', url, dict(reaction='add:10084')) == 200
+    # Invalid legacy values must never reach markup, even alongside a valid count.
+    with sqlite3.connect(api.db) as db:
+        db.execute('INSERT INTO _wl_comment_reactions(commentId,code,userId) VALUES(?,?,?)',
+                   (cid, marker, users['worker']))
+    status, _, page, _ = api.request('POST', url, dict(reaction='add:10084'), cookie=api.session('worker'))
+    assert status == 200 and b'value="remove:10084"' in page and b'untrusted-reaction' not in page
+    api('commenter', 'DELETE', comments + '/' + cid)
+
+
+def list_reaction(api, board, lane, lists, card, users):
+    comments = board + '/cards/' + card + '/comments'
+    cid = api('commenter', 'POST', comments, comment='React')['_id']
+    url = comments.replace('/api/boards/', '/b/') + '/' + cid + '/reaction'
+    def submit(actor, choice, expected):
+        status, _, page, _ = api.request('POST', url, dict(reaction=choice, userId=users['owner']),
+                                          cookie=api.session(actor))
+        if expected == status == 200:
+            assert (b'value="remove:128077"' in page) == (choice == 'add:128077')
+        assert status == expected, (actor, choice, status)
+    def members():
+        with sqlite3.connect(api.db) as db:
+            return sorted(db.execute('SELECT userId,code FROM _wl_comment_reactions WHERE commentId=?', (cid,)))
+    add, remove = 'add:128077', 'remove:128077'
+    submit('silent', add, 403)
+    submit('worker', 'add:<script>', 400)
+    submit('worker', 'add:55296', 400)
+    assert api.form('worker', url.replace(cid, 'missing'), dict(reaction=add)) == 404
+    for actor in ('worker', 'worker', 'commenter'):
+        submit(actor, add, 200)
+    assert members() == sorted((users[a], '&#128077;') for a in ('commenter', 'worker'))
+    submit('commenter', remove, 200)
+    submit('commenter', remove, 200)
+    assert members() == [(users['worker'], '&#128077;')]
+    assignment = lists + '/cards/' + card + '/assignees/' + users['silent']
+    api('owner', 'POST', assignment)
+    submit('silent', add, 200)
+    api('owner', 'DELETE', assignment)
+    submit('silent', remove, 403)
+    other = api('owner', 'POST', board+'/lists', title='Moved')['_id']
+    for operation, choice in [('INSERT', 'add:10084'), ('DELETE', remove)]:
+        before = members()
+        with sqlite3.connect(api.db) as db:
+            db.execute(f"CREATE TRIGGER move_reaction AFTER {operation} ON _wl_comment_reactions "
+                       f"BEGIN UPDATE cards SET listId='{other}' WHERE id='{card}'; END")
+        try:
+            submit('worker', choice, 409)
+            assert members() == before
+            with sqlite3.connect(api.db) as db:
+                assert db.execute('SELECT listId FROM cards WHERE id=?', (card,)).fetchone()[0] == lists.split('/')[-1]
+        finally:
+            with sqlite3.connect(api.db) as db:
+                db.execute('DROP TRIGGER move_reaction')
+    api('commenter', 'DELETE', comments + '/' + cid)
+    assert members() == []
+
+
 def comment_boundary(api, board, lane, lists, card, users):
     # The actor owns both boards. Only the parent relationship differs.
     second = api('owner', 'POST', '/api/boards', title='Second', owner=users['owner'])
@@ -431,6 +494,8 @@ CASES = {
         'boundedSearch': bounded_search,
     },
     'InviteProfileBleed': invitation,
+    'ReactionBleed': reaction_markup,
+    'ListReactionBleed': list_reaction,
     'CommentBoundaryBleed': comment_boundary,
     'CommentWriteBleed': comment_write,
     'CommentBleed': comment_moderation,

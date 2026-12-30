@@ -2038,6 +2038,61 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert status==200,(status,payload)
                     own_comment=comment_url+'/'+json.loads(payload)['_id']
                     assert request('PUT',own_comment,dict(comment='My edit'),token)[0]==200
+                    cid=own_comment.split('/')[-1]
+                    retro='/board/card?id=b&card='+locked_card
+                    def reaction_form():
+                        forms=Forms()
+                        forms.feed(request('GET',retro+'&sessionId='+web_session)[2].decode())
+                        return next(f for path,f in forms.forms if f.get('commentId')==cid)
+                    def react(fields,choice,expected):
+                        status,_,payload=request('POST',retro,urlencode(dict(fields,reaction=choice)))
+                        assert status==expected,(status,payload[:200])
+                    def reaction_doc():
+                        record,=client.command({'find':'card_comment_reactions',
+                            'filter':{'cardCommentId':cid}})['cursor']['firstBatch']
+                        return record
+                    fields=reaction_form()
+                    react(dict(fields,commentId='other'),'add:128077',403)
+                    react(fields,'add:128077',303)
+                    react(fields,'add:128077',403)  # consumed token
+                    react(reaction_form(),'add:128077',303)
+                    assert reaction_doc()['reactions']==[dict(reactionCodepoint='&#128077;',userIds=['u'])]
+                    assert b'value="remove:128077"' in request('GET',retro+'&sessionId='+web_session)[2]
+                    for choice in ('remove:128077','add:10084'):
+                        fields=reaction_form()
+                        comment_access(False)
+                        react(fields,choice,403)
+                        comment_access(True)
+                    def replace_reaction(**updates):
+                        client.command({'update':'card_comment_reactions','updates':[
+                            dict(q={'cardCommentId':cid},u={'$set':updates})]})
+                    replace_reaction(cardId='foreign')
+                    react(reaction_form(),'remove:128077',409)
+                    replace_reaction(cardId=locked_card,reactions=[dict(reactionCodepoint='&#128077;',userIds=['u','other'])])
+                    react(reaction_form(),'remove:128077',303)
+                    assert reaction_doc()['reactions']==[dict(reactionCodepoint='&#128077;',userIds=['other'])]
+                    assert b'value="remove:128077"' not in request('GET',retro+'&sessionId='+web_session)[2]
+                    def set_reaction_role(**role):
+                        set_card_membership([dict(m,isAdmin=False,**role) if m['userId']=='u' else m for m in previous_members])
+                    def reaction_rules(rules):
+                        client.command({'update':'lists','updates':[dict(q={'_id':locked_list},u={'$set':{'roleExceptions':rules}})]})
+                        assert client.find('lists',locked_list)[0]['roleExceptions']==rules
+                    set_reaction_role(isReadOnly=True)
+                    assert b'class="comment-reactions"' not in request('GET',retro+'&sessionId='+web_session)[2]
+                    reaction_rules({'read-only':{'comment':True}})
+                    react(reaction_form(),'add:10084',303)
+                    assert request('POST','/api/boards/b/cards/'+locked_card+'/checklists',dict(title='Rejected'),token)[0]==403
+                    client.command({'insert':'customBoardRoles','documents':[dict(_id='react-role',
+                        name='Reaction role',capabilities=dict(comment=False))]})
+                    fields=reaction_form()
+                    set_reaction_role(customRoleId='react-role')
+                    react(fields,'remove:10084',403)
+                    reaction_rules({})
+                    reaction_rules({'custom:react-role':{'comment':True}})
+                    react(reaction_form(),'remove:10084',303)
+                    client.command({'delete':'customBoardRoles','deletes':[dict(q={'_id':'react-role'},limit=1)]})
+                    set_reaction_role(isCommentOnly=True)
+                    print('PASS: ListReactionBleed requires current list permission and a comment-bound HTML4 token')
                     comment_access(False)
                     assert request('PUT',own_comment,dict(comment='Refused'),token)[0]==403
                     assert request('DELETE',own_comment,token=token)[0]==403

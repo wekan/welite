@@ -2,6 +2,10 @@ unit wlreact;
 {$mode objfpc}{$H+}
 interface
 uses fpjson;
+const NativeReactionSchema='CREATE TABLE IF NOT EXISTS _wl_comment_reactions('+
+  'commentId TEXT NOT NULL REFERENCES card_comments(id) ON DELETE CASCADE,'+
+  'code TEXT NOT NULL,userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,'+
+  'PRIMARY KEY(commentId,code,userId)); ';
 
 // models/lib/importedReactions.js and models/cardCommentReactions.js
 function ReactionCodepoint(Entry:TJSONObject):string;
@@ -9,32 +13,34 @@ function ReactionEmoji(const Encoded:string):string;
 function MappedReactions(Source:TJSONData; Members:TJSONObject; out Unknown, Unmapped:Int64):TJSONArray;
 
 function ReactionMembersSql(const Storage,BoardId,CardId,CommentId:string):string;
+function CardReactionMembersSql(const Storage,BoardId,CardId:string):string;
 
 implementation
 uses SysUtils, Math;
 
 // Both mail and issue export must select the same typed relationship.
 // A BSON regex can have exactly the same JSON text as a real user ID.
-function ReactionMembersSql(const Storage,BoardId,CardId,CommentId:string):string;
+function CardReactionMembersSql(const Storage,BoardId,CardId:string):string;
 var TableName,Doc,Meta:string;
 begin
-  Result:='SELECT NULL AS code,NULL AS person,NULL AS seq WHERE 0';
-  if (BoardId='') or (CardId='') or (CommentId='') or
-    (Pos(#0,Storage+BoardId+CardId+CommentId)>0) then Exit;
+  Result:='SELECT NULL AS code,NULL AS person,NULL AS seq,NULL AS commentId WHERE 0';
+  if (BoardId='') or (CardId='') or
+    (Pos(#0,Storage+BoardId+CardId)>0) then Exit;
   if Storage='' then
-    Exit('SELECT r.code,r.userId AS person,r.rowid AS seq FROM _wl_comment_reactions r '+
+    Exit('SELECT r.code,r.userId AS person,r.rowid AS seq,r.commentId FROM _wl_comment_reactions r '+
       'JOIN card_comments c ON c.id=r.commentId WHERE c.boardId='+QuotedStr(BoardId)+
-      ' AND c.cardId='+QuotedStr(CardId)+' AND c.id='+QuotedStr(CommentId));
+      ' AND c.cardId='+QuotedStr(CardId));
   TableName:='"'+StringReplace(Storage,'"','""',[rfReplaceAll])+'"';
   Doc:='d._ferretdb_sjson';
   Meta:='''$.$s.p.reactions.i[''||r.key||''].$s.p.';
   Result:='SELECT json_extract(r.value,''$.reactionCodepoint'') AS code,u.value AS person,'+
+    'json_extract('+Doc+',''$.cardCommentId'') AS commentId,'+
     'row_number() OVER (ORDER BY d.rowid,r.key,u.key) AS seq '+
     'FROM '+TableName+' d,json_each('+Doc+',''$.reactions'') r,'+
     'json_each(CASE WHEN r.type=''object'' THEN r.value END,''$.userIds'') u '+
     'WHERE json_extract('+Doc+',''$.boardId'')='+QuotedStr(BoardId)+
     ' AND json_extract('+Doc+',''$.cardId'')='+QuotedStr(CardId)+
-    ' AND json_extract('+Doc+',''$.cardCommentId'')='+QuotedStr(CommentId)+
+    ' AND json_type('+Doc+',''$.cardCommentId'')=''text'''+
     ' AND json_extract('+Doc+',''$.$s.p.boardId.t'')=''string'''+
     ' AND json_extract('+Doc+',''$.$s.p.cardId.t'')=''string'''+
     ' AND json_extract('+Doc+',''$.$s.p.cardCommentId.t'')=''string'''+
@@ -46,6 +52,13 @@ begin
     ' AND u.type=''text'' AND u.value<>'''' AND instr(u.value,char(0))=0';
 end;
 
+
+function ReactionMembersSql(const Storage,BoardId,CardId,CommentId:string):string;
+begin
+  Result:='SELECT code,person,seq FROM ('+CardReactionMembersSql(Storage,BoardId,CardId)+') WHERE ';
+  if (CommentId='') or (Pos(#0,CommentId)>0) then Exit(Result+'0');
+  Result:=Result+'commentId='+QuotedStr(CommentId);
+end;
 
 function ValidPoint(Code:Integer):Boolean;
 begin

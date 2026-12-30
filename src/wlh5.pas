@@ -2900,8 +2900,8 @@ begin
 end;
 
 function CommentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, UserId, LanguageTag: string; PlainLinks, PlainSource: Boolean): string;
-var R: TWLRows; i: Integer; Shown, Hint, ListId, LaneId, Permission: string;
-  CanComment, Moderate: Boolean;
+var R,Counts: TWLRows; i: Integer; Shown, Hint, ListId, LaneId, Permission: string;
+  CanComment, CanReact, Moderate: Boolean;
 begin
   CanComment := (UserId<>'') and CardCommentPermission(Db,UserId,BoardId,CardId,ListId,LaneId,Permission);
   Moderate := CanComment and CommentModerationPermission(Db,UserId,BoardId,Permission);
@@ -2925,6 +2925,11 @@ begin
   end;
   R := Db.Query('SELECT c.id,c.text,COALESCE(c.createdAt,''''),COALESCE(u.username,''''),c.userId FROM card_comments c LEFT JOIN users u ON u.id=c.userId ' +
     'WHERE c.cardId=' + QuotedStr(CardId) + ' AND (c.boardId IS NULL OR c.boardId=' + QuotedStr(BoardId) + ') ORDER BY c.createdAt,c.id;');
+  if Length(R)>0 then
+  begin
+    Counts:=ViewReactionCounts(Db,UserId,BoardId,CardId);
+    CanReact:=CardReactionPermission(Db,UserId,BoardId,CardId,Permission);
+  end;
   for i := 0 to High(R) do
   begin
     // The stored time, as minutes: 2026-11-26T01:02:03.456Z -> 2026-11-26 01:02.
@@ -2932,6 +2937,8 @@ begin
     Result := Result + '<div class="comment" data-id="' + HtmlAttr(R[i][0]) + '"><span class="comment-member">' + E(R[i][3]) +
       '</span><div class="comment-text">' + MarkdownViewer(R[i][1], PlainLinks, PlainSource) + '</div><time class="activity-time" datetime="' +
       HtmlAttr(R[i][2]) + '">' + E(Shown) + '</time>';
+    Result:=Result+CommentReactionsHtml(Counts,Words,R[i][0],
+      '/b/'+HTTPEncode(BoardId)+'/cards/'+HTTPEncode(CardId)+'/comments/'+HTTPEncode(R[i][0])+'/reaction','',CanReact);
     if CanComment and ((R[i][4]=UserId) or Moderate) then
       Result := Result + '<details class="js-edit-comment"><summary>' + E(Words.Text('edit','Edit')) +
         '</summary><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
@@ -25663,6 +25670,7 @@ begin
   else if (n = 6) and (P[4] = 'pomodoro') then Action := 'set-pomodoro'
   else if (n = 5) and (P[4] = 'subtasks') then Action := 'add-subtask'
   else if (n = 5) and (P[4] = 'checklists') then Action := 'add-checklist'
+  else if (n = 7) and (P[2] = 'cards') and (P[4] = 'comments') and (P[6] = 'reaction') then Action := 'react-comment'
   else if (n = 7) and (P[4] = 'comments') and (P[6] = 'edit') then Action := 'edit-comment'
   else if (n = 7) and (P[4] = 'comments') and (P[6] = 'delete') then Action := 'delete-comment'
   else if (n = 5) and (P[4] = 'comments') then Action := 'add-comment'
@@ -25982,6 +25990,8 @@ begin
     Code := ToggleViewCardLabel(T, S.UserId, BoardId, CardId, P[5], Error)
   else if Action = 'toggle-member' then
     Code := ToggleViewCardMember(T, S.UserId, BoardId, CardId, P[5], Error)
+  else if Action = 'react-comment' then
+    Code := SetViewReaction(T.Db,S.UserId,BoardId,CardId,P[5],Request.ContentFields.Values['reaction'],Error)
   else if Action = 'edit-comment' then
     Code := EditViewComment(T,S.UserId,BoardId,CardId,P[5],Request.ContentFields.Values['comment'],Error)
   else if Action = 'delete-comment' then

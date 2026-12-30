@@ -311,6 +311,9 @@ function SetViewProfileValue(const T:TWLTenant;const UserId,Map,BoardId,Key,Json
 // WeKan's comment capability (models/lib/boardRoleCapabilities.js): a site
 // admin, or an active member who may read the board and whose role may
 // comment - everyone but No comments, Read only and Read assigned only.
+function CardReactionPermission(Db:TWLDb;const UserId,BoardId,CardId:string;out Permission:string):Boolean;
+function ViewReactionCounts(Db:TWLDb;const UserId,BoardId,CardId:string):TWLRows;
+function SetViewReaction(Db:TWLDb;const UserId,BoardId,CardId,CommentId,Choice:string;out Error:string):Integer;
 function CardCommentPermission(Db:TWLDb;const UserId,BoardId,CardId:string;
   out ListId,LaneId,Permission:string):Boolean;
 // A comment on a card from a view (the HTML5 view's comment form), stored as
@@ -19902,10 +19905,7 @@ var ReactionUnknown,ReactionUnmapped:Int64;
         begin
           if not NativeReactions then
           begin
-            Sql:=Sql+'CREATE TABLE IF NOT EXISTS _wl_comment_reactions('+
-              'commentId TEXT NOT NULL REFERENCES card_comments(id) ON DELETE CASCADE,'+
-              'code TEXT NOT NULL,userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,'+
-              'PRIMARY KEY(commentId,code,userId)); ';
+            Sql:=Sql+NativeReactionSchema;
             NativeReactions:=True;
           end;
           for N:=0 to Values.Count-1 do
@@ -25258,6 +25258,215 @@ begin
     ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
     ' AND deletedAt IS NULL AND listId='+QuotedStr(ListId)+' AND COALESCE(swimlaneId,'''')='+QuotedStr(LaneId)+')';
   Result:=Length(Db.Query('SELECT 1 WHERE '+Permission+';'))=1;
+end;
+
+// models/lib/listPermissions.js: a list may grant as well as deny reactions.
+// Keep the assignment test outside the exception, including for custom roles.
+function CardReactionPermission(Db:TWLDb;const UserId,BoardId,CardId:string;out Permission:string):Boolean;
+var BoardTable,ListTable,RoleTable,Binding,Roles,Assignment,ListId,LaneId,Scope:string;
+  Selector:TSelectionScope;Rows:TWLRows;
+  function Source(const Kind:string):string;
+  var Storage:string;
+  begin
+    Storage:=GroupStorage(Db,Kind);
+    if Storage='' then
+    begin
+      Binding:=Binding+' AND NOT EXISTS(SELECT 1 FROM _ferretdb_collections WHERE name='+QuotedStr(Kind)+')';
+      Exit('');
+    end;
+    Binding:=Binding+' AND (SELECT count(*) FROM _ferretdb_collections WHERE name='+QuotedStr(Kind)+
+      ' AND table_name='+QuotedStr(Storage)+')=1';
+    Result:='"'+StringReplace(Storage,'"','""',[rfReplaceAll])+'"';
+  end;
+begin
+  Result:=False;Permission:='0';
+  if (UserId='') or (BoardId='') or (CardId='') or (Pos(#0,UserId+BoardId+CardId)>0) then Exit;
+  if not IsShared(Db) then Exit(CardCommentPermission(Db,UserId,BoardId,CardId,ListId,LaneId,Permission));
+  Rows:=Db.Query('SELECT listId FROM cards WHERE boardId='+QuotedStr(BoardId)+' AND id='+QuotedStr(CardId)+
+    ' AND archived=0 AND deletedAt IS NULL;');
+  if Length(Rows)<>1 then Exit;
+  ListId:=Rows[0][0];if (ListId='') or (Pos(#0,ListId)>0) then Exit;
+  Binding:='1';BoardTable:=Source('boards');ListTable:=Source('lists');RoleTable:=Source('customBoardRoles');
+  if (BoardTable='') or (ListTable='') then Exit;
+  Roles:='SELECT NULL AS id,0 AS allowed WHERE 0';
+  if RoleTable<>'' then
+    Roles:='SELECT json_extract(_ferretdb_sjson,''$._id'') AS id,'+
+      'json_type(_ferretdb_sjson,''$.capabilities.comment'') IS ''true'' AS allowed FROM '+RoleTable+
+      ' WHERE json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+  Selector:=TSelectionScope.Create(Db);
+  try
+    Assignment:='EXISTS(SELECT 1 FROM card_assignees WHERE cardId='+QuotedStr(CardId)+' AND userId='+QuotedStr(UserId)+
+      ' AND '+Selector.StringField('card_assignees','userId')+')';
+    Scope:='EXISTS(SELECT 1 FROM lists WHERE id='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+
+      ' AND deletedAt IS NULL AND '+Selector.StringField('lists','boardId')+') AND '+
+      'EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
+      ' AND listId='+QuotedStr(ListId)+' AND archived=0 AND deletedAt IS NULL)';
+  finally Selector.Free;end;
+  Permission:='('+Binding+' AND '+Scope+' AND EXISTS(WITH roles AS ('+Roles+'), '+
+    'members AS (SELECT m.value AS person,json_extract(b._ferretdb_sjson,''$.$s.p.members.i[''||m.key||''].$s.p'') AS meta '+
+    'FROM '+BoardTable+' b,json_each(b._ferretdb_sjson,''$.members'') m WHERE json_extract(b._ferretdb_sjson,''$._id'')='+
+    QuotedStr(BoardId)+' AND m.type=''object'' AND json_extract(m.value,''$.userId'')='+QuotedStr(UserId)+'), '+
+    'access AS (SELECT CASE WHEN users.isAdmin=1 OR json_type(person,''$.isAdmin'')=''true'' THEN ''board-admin'' '+
+    'WHEN person IS NULL THEN ''signed-in'' WHEN roles.id IS NOT NULL THEN ''custom:''||roles.id '+
+    'WHEN json_type(person,''$.isNormalAssignedOnly'')=''true'' THEN ''normal-assigned-only'' '+
+    'WHEN json_type(person,''$.isNoComments'')=''true'' THEN ''no-comments'' '+
+    'WHEN json_type(person,''$.isCommentOnly'')=''true'' THEN ''comment-only'' '+
+    'WHEN json_type(person,''$.isCommentAssignedOnly'')=''true'' THEN ''comment-assigned-only'' '+
+    'WHEN json_type(person,''$.isWorker'')=''true'' THEN ''worker'' '+
+    'WHEN json_type(person,''$.isReadOnly'')=''true'' THEN ''read-only'' '+
+    'WHEN json_type(person,''$.isReadAssignedOnly'')=''true'' THEN ''read-assigned-only'' ELSE ''normal'' END AS role,'+
+    'roles.allowed FROM users JOIN boards ON boards.id='+QuotedStr(BoardId)+' LEFT JOIN members ON 1 '+
+    'LEFT JOIN roles ON roles.id=json_extract(person,''$.customRoleId'') AND json_extract(meta,''$.customRoleId.t'')=''string'' '+
+    'WHERE users.id='+QuotedStr(UserId)+' AND users.loginDisabled=0 AND boards.archived=0 AND '+
+    '((person IS NULL AND (users.isAdmin=1 OR boards.permission IN (''public'',''instance''))) OR '+
+    '(json_type(person,''$.isActive'')=''true'' AND json_extract(meta,''$.userId.t'')=''string'')) AND '+
+    '((json_type(person,''$.isNormalAssignedOnly'') IS NOT ''true'' AND json_type(person,''$.isCommentAssignedOnly'') IS NOT ''true'' '+
+    'AND json_type(person,''$.isReadAssignedOnly'') IS NOT ''true'') OR '+Assignment+')), '+
+    'decision AS (SELECT role,allowed,(SELECT json_type(e.value,''$.comment'') FROM json_each(l._ferretdb_sjson,''$.roleExceptions'') e '+
+    'WHERE e.key=access.role AND e.type=''object'') AS exception FROM access,'+ListTable+' l '+
+    'WHERE json_extract(l._ferretdb_sjson,''$._id'')='+QuotedStr(ListId)+') '+
+    'SELECT 1 FROM decision WHERE (SELECT count(*) FROM decision)=1 AND (role=''board-admin'' OR CASE exception '+
+    'WHEN ''true'' THEN 1 WHEN ''false'' THEN 0 ELSE COALESCE(allowed,role NOT IN '+
+    '(''no-comments'',''read-only'',''read-assigned-only'',''signed-in'')) END)))';
+  Result:=Length(Db.Query('SELECT 1 WHERE '+Permission+';'))=1;
+end;
+
+function ViewReactionCounts(Db:TWLDb;const UserId,BoardId,CardId:string):TWLRows;
+var Storage:string;
+begin
+  Result:=nil;Storage:='';
+  if IsShared(Db) then
+  begin
+    Storage:=GroupStorage(Db,'card_comment_reactions');
+    if Storage='' then Exit;
+  end
+  else if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE type=''table'' AND name=''_wl_comment_reactions'';'))=0 then Exit;
+  Result:=Db.Query('SELECT code,count(DISTINCT person),max(person='+QuotedStr(UserId)+'),commentId FROM ('+
+    CardReactionMembersSql(Storage,BoardId,CardId)+') GROUP BY commentId,code ORDER BY min(seq);');
+end;
+
+function SharedReactionSql(Db:TWLDb;const UserId,BoardId,CardId,CommentId,Code:string;
+  Adding:Boolean;out Sql:string):Boolean;
+var Storage,TableName,Scope,Original,Encoded,Value,Key:string;Rows:TWLRows;
+  Doc,Raw,Props,Fields:TJSONObject;Groups,Members,Types:TJSONArray;
+  I,J,Target:Integer;Found,Removed:Boolean;
+begin
+  Result:=False;Doc:=nil;Raw:=nil;
+  if not EnsureSharedCollection(Db,'card_comment_reactions') then Exit;
+  Storage:=GroupStorage(Db,'card_comment_reactions');
+  if Storage='' then Exit;
+  TableName:='"'+StringReplace(Storage,'"','""',[rfReplaceAll])+'"';
+  Scope:=' FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,''$.cardCommentId'')='+QuotedStr(CommentId);
+  Rows:=Db.Query('SELECT json(_ferretdb_sjson)'+Scope+' LIMIT 2;');
+  if Length(Rows)>1 then Exit;
+  Original:='';
+  try
+    if Length(Rows)=0 then
+      Doc:=TJSONObject.Create(['_id',NewId,'boardId',BoardId,'cardId',CardId,
+        'cardCommentId',CommentId,'reactions',TJSONArray.Create])
+    else
+    begin
+      Original:=Rows[0][0];
+      Doc:=ExactObject(PlainDocument(Original));
+      Raw:=ExactObject(Original);
+      Props:=Raw.Objects['$s'].Objects['p'];
+      for Key in ['_id','boardId','cardId','cardCommentId'] do
+        if Props.Objects[Key].Get('t','')<>'string' then Exit;
+      if (Doc.Get('boardId','')<>BoardId) or (Doc.Get('cardId','')<>CardId) or
+        (Doc.Get('cardCommentId','')<>CommentId) or (Doc.Get('_id','')='') or
+        (Props.Objects['reactions'].Get('t','')<>'array') then Exit;
+      Types:=Props.Objects['reactions'].Arrays['i'];
+    end;
+    Groups:=Doc.Arrays['reactions'];
+    Found:=False;Target:=-1;
+    for I:=Groups.Count-1 downto 0 do
+    begin
+      Fields:=Types.Objects[I].Objects['$s'].Objects['p'];
+      if (Fields.Objects['reactionCodepoint'].Get('t','')<>'string') or
+         (Fields.Objects['userIds'].Get('t','')<>'array') then Exit;
+      if Groups.Objects[I].Get('reactionCodepoint','')<>Code then Continue;
+      Target:=I;Removed:=False;
+      Members:=Groups.Objects[I].Arrays['userIds'];
+      for J:=Members.Count-1 downto 0 do
+      begin
+        if Fields.Objects['userIds'].Arrays['i'].Objects[J].Get('t','')<>'string' then Exit;
+        if Members.Strings[J]<>UserId then Continue;
+        Found:=True;
+        if not Adding then begin Members.Delete(J);Removed:=True;end;
+      end;
+      if Removed and (Members.Count=0) then Groups.Delete(I);
+    end;
+    if Adding and not Found then
+    begin
+      if Target<0 then Groups.Add(TJSONObject.Create(['reactionCodepoint',Code,'userIds',TJSONArray.Create([UserId])]))
+      else Groups.Objects[Target].Arrays['userIds'].Add(UserId);
+    end;
+    // Refuse to overwrite a concurrent reaction, including another user's addition.
+    Sql:='SELECT CASE WHEN EXISTS(SELECT 1 FROM _ferretdb_collections WHERE name=''card_comment_reactions'' AND table_name='+
+      QuotedStr(Storage)+') AND (SELECT count(*)'+Scope+')='+IntToStr(Length(Rows))+
+      ' THEN 1 ELSE json(''Reaction collection changed'') END; ';
+    if Original<>'' then
+      Sql:=Sql+'SELECT CASE WHEN (SELECT json(_ferretdb_sjson)'+Scope+')='+QuotedStr(Original)+
+        ' THEN 1 ELSE json(''Reaction changed'') END; ';
+    if Adding<>Found then
+    begin
+      Encoded:=QuotedStr(TypedDocument(Doc.AsJSON,Original,'{}'));
+      Value:='CASE WHEN wl_storage('+QuotedStr(Storage)+')=''blob'' THEN jsonb('+Encoded+') ELSE '+Encoded+' END';
+      if Original='' then Sql:=Sql+'INSERT INTO '+TableName+'(_ferretdb_sjson) VALUES('+Value+'); '
+      else Sql:=Sql+'UPDATE '+TableName+' SET _ferretdb_sjson='+Value+' WHERE json(_ferretdb_sjson)='+QuotedStr(Original)+'; ';
+      Sql:=Sql+'SELECT CASE WHEN (SELECT count(*)'+Scope+')=1 AND (SELECT json(_ferretdb_sjson)'+Scope+
+        ')=json('+Encoded+') THEN 1 ELSE json(''Reaction not saved'') END; ';
+    end;
+    Result:=True;
+  finally Raw.Free;Doc.Free;end;
+end;
+
+function SetViewReaction(Db:TWLDb;const UserId,BoardId,CardId,CommentId,Choice:string;out Error:string):Integer;
+var Permission,Code,Scope,Guard,Sql,Binding:string;Adding:Boolean;Selector:TSelectionScope;
+begin
+  Error:='Invalid reaction';
+  if (UserId='') or (BoardId='') or (CardId='') or (CommentId='') or
+    (Pos(#0,UserId+BoardId+CardId+CommentId+Choice)>0) then Exit(400);
+  Adding:=Copy(Choice,1,4)='add:';
+  if not Adding and (Copy(Choice,1,7)<>'remove:') then Exit(400);
+  Code:='&#'+Copy(Choice,Pos(':',Choice)+1,MaxInt)+';';
+  if ReactionEmoji(Code)='' then Exit(400);
+  if not CardReactionPermission(Db,UserId,BoardId,CardId,Permission) then
+  begin Error:='List comment forbidden';Exit(403);end;
+  Selector:=TSelectionScope.Create(Db);
+  try
+    Scope:='EXISTS(SELECT 1 FROM card_comments WHERE id='+QuotedStr(CommentId)+' AND boardId='+QuotedStr(BoardId)+
+      ' AND cardId='+QuotedStr(CardId)+' AND '+Selector.StringField('card_comments','id')+
+      ' AND '+Selector.StringField('card_comments','cardId')+' AND '+Selector.StringField('card_comments','boardId')+
+      ') AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
+      ' AND archived=0 AND deletedAt IS NULL AND '+Selector.StringField('cards','id')+
+      ' AND '+Selector.StringField('cards','boardId')+' AND '+Selector.StringField('cards','listId')+')';
+    if Length(Db.Query('SELECT 1 WHERE '+Scope+';'))<>1 then begin Error:='Comment not found';Exit(404);end;
+    Guard:='';
+    for Binding in Selector.Bindings do Guard:=Guard+Binding+' ';
+    Guard:=Guard+'SELECT CASE WHEN '+Scope+' AND '+Permission+' THEN 1 ELSE json(''Reaction permission changed'') END; ';
+  finally Selector.Free;end;
+  Error:='Reaction conflict';
+  if IsShared(Db) then
+  begin
+    try
+      if not SharedReactionSql(Db,UserId,BoardId,CardId,CommentId,Code,Adding,Sql) then Exit(409);
+    except on E:Exception do Exit(409);end;
+  end
+  else
+  begin
+    Scope:=' FROM _wl_comment_reactions WHERE commentId='+QuotedStr(CommentId)+
+      ' AND code='+QuotedStr(Code)+' AND userId='+QuotedStr(UserId);
+    Sql:=NativeReactionSchema;
+    if Adding then Sql:=Sql+'INSERT INTO _wl_comment_reactions(commentId,code,userId) VALUES('+
+      QuotedStr(CommentId)+','+QuotedStr(Code)+','+QuotedStr(UserId)+') ON CONFLICT(commentId,code,userId) DO NOTHING; '
+    else Sql:=Sql+'DELETE'+Scope+'; ';
+    Sql:=Sql+'SELECT CASE WHEN (SELECT count(*)'+Scope+')='+IntToStr(Ord(Adding))+
+      ' THEN 1 ELSE json(''Reaction not saved'') END; ';
+  end;
+  if not Db.Exec('BEGIN IMMEDIATE; '+Guard+Sql+Guard+'COMMIT;') then
+  begin Db.Exec('ROLLBACK;');Exit(409);end;
+  Error:='';Result:=200;
 end;
 
 function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author,Parent:string):Integer;

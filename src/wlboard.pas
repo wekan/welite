@@ -4,6 +4,7 @@ unit wlboard;
 interface
 uses SysUtils, Classes, HTTPDefs, fpjson, jsonparser, wldb, wlauth, wltenant,
   wlhtml, wli18n, wlcolors, wlmove, wlaccess, wldesign, wlenhanc, wlbrowse;
+function CommentReactionsHtml(const Counts:TWLRows;Words:TWLTranslator;const CommentId,Action,Hidden:string;CanComment:Boolean):string;
 function MiniCardFieldsInSnapshot(Db:TWLDb;const S:TWLSession;const BoardId,CardId:string;Words:TWLTranslator):string;
 function BoardListHtml(Db:TWLDb; const S:TWLSession; const LanguageTag:string=''):string;
 function BoardHtml(Db:TWLDb; const BoardId:string; const S:TWLSession; const Dir:string; X:Integer=1; Y:Integer=1; AllItems:Boolean=False; const OriginWidget:string=''; const OriginPath:string='';const LanguageTag:string='';const ExpandedList:string='';const SubtaskCard:string='';const HeaderNavigation:string='';Columns:Integer=6;VisibleRows:Integer=4;const ViewCommand:string=''):string;
@@ -20,7 +21,7 @@ procedure BoardAttachmentRenameEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardAttachmentDeleteEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardDropdownEndpoint(aRequest:TRequest;aResponse:TResponse);
 implementation
-uses DateUtils,Math,wlguard,wlsec,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes,wlchhist,wlmd,wlshared;
+uses wlreact,DateUtils,Math,wlguard,wlsec,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes,wlchhist,wlmd,wlshared;
 // WeKan's card route /b/:boardId/:slug/:cardId (wlroutes), with the board's own slug.
 function CardUrl(Db:TWLDb;const BoardId,CardId:string;const S:TWLSession):string;
 begin
@@ -769,10 +770,46 @@ begin
   finally Words.Free;end;
 end;
 
+function ReactionAction(const Board,Card,CommentId:string):string;
+begin
+  Result:='board:reaction:'+IntToStr(Length(Board))+':'+Board+IntToStr(Length(Card))+':'+Card+CommentId;
+end;
+
+function CommentReactionsHtml(const Counts:TWLRows;Words:TWLTranslator;const CommentId,Action,Hidden:string;CanComment:Boolean):string;
+var Row:TWLRow;Code,Buttons,Caption:string;Seen:Boolean;
+  procedure Button(const Encoded,Count:string;Mine:Boolean);
+  var Emoji,Verb,Pressed:string;
+  begin
+    Emoji:=ReactionEmoji(Encoded);
+    if Emoji='' then Exit;
+    if Count<>'' then Emoji:=Emoji+' '+Count;
+    if not CanComment then begin Buttons:=Buttons+'<span>'+HtmlEncode(Emoji)+'</span> ';Exit;end;
+    if Mine then begin Verb:='remove:';Pressed:='true';end
+    else begin Verb:='add:';Pressed:='false';end;
+    Buttons:=Buttons+'<button type="submit" name="reaction" value="'+Verb+Copy(Encoded,3,Length(Encoded)-3)+
+      '" aria-pressed="'+Pressed+'">'+HtmlEncode(Emoji)+'</button> ';
+  end;
+begin
+  Buttons:='';
+  for Row in Counts do if Row[3]=CommentId then Button(Row[0],Row[1],Row[2]='1');
+  if CanComment then
+    for Code in ['&#128077;','&#128078;','&#10084;','&#128516;','&#127881;','&#128064;'] do
+    begin
+      Seen:=False;
+      for Row in Counts do if (Row[3]=CommentId) and (Row[0]=Code) then begin Seen:=True;Break;end;
+      if not Seen then Button(Code,'',False);
+    end;
+  if not CanComment then Exit(Buttons);
+  Caption:=Words.Text('addReactionPopup-title','Add reaction');
+  Result:='<form class="comment-reactions" action="'+HtmlAttr(Action)+'" method="post" aria-label="'+
+    HtmlAttr(Caption)+'">'+Hidden+Buttons+'</form>';
+end;
+
 procedure BoardCardEndpoint(aRequest:TRequest; aResponse:TResponse);
 var T:TWLTenant;S:TWLSession;Language:TWLLanguage;Words:TWLTranslator;Selector:TSelectionScope;
   Board,Card,BoardKey,CardKey,ChecklistKey,Scope,Title,Body,Dir,TimeLabel,FieldsHtml:string;
-  Rows,Subtasks,Checklists,Items,Files:TWLRows;Subtask,Checklist,Item,Attached:TWLRow;Open,Snapshot,Writable:Boolean;
+  ReactionId,Permission,Error,Hidden:string;CanComment:Boolean;Comment:TWLRow;
+  Rows,Subtasks,Checklists,Items,Files,Counts:TWLRows;Subtask,Checklist,Item,Attached:TWLRow;Open,Snapshot,Writable:Boolean;
   function Assignments(const TableName,Caption:string):string;
   var Names:TWLRows;Name:TWLRow;
   begin
@@ -796,6 +833,18 @@ begin
   try
     Title:=Words.Text('card','Card');Body:='';aResponse.Code:=404;
     Board:=aRequest.QueryFields.Values['id'];Card:=aRequest.QueryFields.Values['card'];
+    if Open and SameText(aRequest.Method,'POST') and (aRequest.ContentFields.Values['reaction']<>'') then
+    begin
+      ReactionId:=aRequest.ContentFields.Values['commentId'];
+      if (S.UserId='') or not VerifyActionToken(aRequest,S,ReactionAction(Board,Card,ReactionId)) then aResponse.Code:=403
+      else aResponse.Code:=SetViewReaction(T.Db,S.UserId,Board,Card,ReactionId,aRequest.ContentFields.Values['reaction'],Error);
+      if aResponse.Code=200 then
+      begin
+        aResponse.Code:=303;
+        aResponse.SetCustomHeader('Location',CardUrl(T.Db,Board,Card,S));
+      end;
+      aResponse.SendContent;Exit;
+    end;
     if Open and (Board<>'') and (Card<>'') and (Pos(#0,Board+Card)=0) and T.Db.BeginRead then
     begin
       try
@@ -865,6 +914,24 @@ begin
                   '<label for="attachment-file">'+HtmlEncode(Words.Text('attachment','Attachment'))+'</label> '+
                   '<input id="attachment-file" type="file" name="file"> <input type="submit" value="'+
                   HtmlAttr(Words.Text('upload','Upload'))+'"></form>';
+              Rows:=T.Db.Query('SELECT id,text FROM card_comments WHERE cardId='+CardKey+' AND boardId='+BoardKey+
+                ' AND '+Selector.StringField('card_comments','id')+' AND '+Selector.StringField('card_comments','boardId')+
+                ' AND '+Selector.StringField('card_comments','cardId')+' ORDER BY createdAt,id;');
+              if Length(Rows)>0 then
+              begin
+                Body:=Body+'<h2>'+HtmlEncode(Words.Text('comments','Comments'))+'</h2>';
+                CanComment:=(S.UserId<>'') and CardReactionPermission(T.Db,S.UserId,Board,Card,Permission);
+                Hidden:='';
+                Counts:=ViewReactionCounts(T.Db,S.UserId,Board,Card);
+                for Comment in Rows do
+                begin
+                  if CanComment then Hidden:=AuthHiddenFields(S,ReactionAction(Board,Card,Comment[0]))+
+                    '<input type="hidden" name="commentId" value="'+HtmlAttr(Comment[0])+'">';
+                  Body:=Body+'<p>'+HtmlEncode(Comment[1])+'</p>'+
+                    CommentReactionsHtml(Counts,Words,Comment[0],
+                      '/board/card?id='+HTTPEncode(Board)+'&card='+HTTPEncode(Card),Hidden,CanComment);
+                end;
+              end;
               Scope:='cardId='+CardKey+' AND '+Selector.StringField('checklists','cardId')+
                 ' AND (COALESCE(boardId,'''')='''' OR (boardId='+BoardKey+' AND '+
                 Selector.StringField('checklists','boardId')+'))';

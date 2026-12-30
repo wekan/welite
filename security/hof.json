@@ -334,6 +334,7 @@
       "requiredChecks": [
         "sourceListPermission"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -2267,6 +2268,7 @@
       "requiredChecks": [
         "escapeMarkup"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
