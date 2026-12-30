@@ -19,11 +19,11 @@ function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Grou
 function RecordScrumReplayCheckpoint(Db:TWLDb; const UserId,Direction,OperationId,MutationSql:string; Source:TJSONObject):Boolean;
 function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
   Previous,Next:TJSONObject; const BatchId:string=''):Boolean;
-procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
-  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray; const RestoredFromId:string='');
+function RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
+  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray; const RestoredFromId:string=''; const MutationSql:string=''; const VerifySql:string=''):Boolean;
 procedure StripScrumPlanningRuntime(Doc:TJSONObject);
-procedure RecordScrumPlanningHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string='');
-procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string='');
+function RecordScrumPlanningHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string=''; const MutationSql:string=''; const VerifySql:string=''):Boolean;
+function RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string=''; const MutationSql:string=''; const VerifySql:string=''):Boolean;
 
 
 procedure RecordCardRemoval(Db:TWLDb;const UserId,BoardId,ListId,LaneId,CardId,Title:string);
@@ -162,7 +162,7 @@ procedure RecordLifecycleChange(Db:TWLDb;const UserId,BoardId,ListId,LaneId,Batc
   EntityType,EntityId,CardId,Name:string;Restored:Boolean;const OwnGroup:string='';const OwnChange:string='';
   OwnPrevious:TJSONData=nil;OwnNext:TJSONData=nil;const RestoredFromId:string='';const RestoredByUserId:string='';
   Written:PBoolean=nil;const MutationGuard:string='1';const MutationSql:string='';
-  const FixedId:string='';Checkpoint:Boolean=False;const Origin:string='';const AfterHistorySql:string='');
+  const FixedId:string='';Checkpoint:Boolean=False;const Origin:string='';const AfterHistorySql:string=''; Parts:TJSONArray=nil);
 const GateCollections:array[0..1] of string=('historyWriterGates','historyChainHeads');
   Schema='CREATE TABLE IF NOT EXISTS _wl_change_history('+
   'id TEXT PRIMARY KEY,boardId TEXT NOT NULL,userId TEXT NOT NULL,integrityHash TEXT NOT NULL,'+
@@ -175,7 +175,7 @@ const GateCollections:array[0..1] of string=('historyWriterGates','historyChainH
 var Row,BeforeState,AfterState,DateState,Hints,ContentHints:TJSONObject;Rows,Place:TWLRows;
   BoardSql,UserSql,Lookup,LookupSource,Previous,Stamp,Id,ChangeType,DateKey,Hash,Doc,Sql,
     TableName,TableSql,Gate,GateTable,Guard,BoardScope,RedoSql,InsertSql,Inserted,HeadTable,HeadScope,HeadWrite,HeadValue,GateScope,AlreadyRecorded:string;
-  Attempt:Integer;Shared,Coordinated:Boolean;
+  Attempt,PartIndex:Integer;Shared,Coordinated:Boolean;
   Author,AuthorId,AuthorHash,AuthorQuery:string;
   AuthorRow:TJSONObject;
 
@@ -357,6 +357,74 @@ var Row,BeforeState,AfterState,DateState,Hints,ContentHints:TJSONObject;Rows,Pla
     if not Db.Exec(RecoverySql) then Db.Exec('ROLLBACK;');
   end;
 
+  procedure AppendContent(Prior,Target:TJSONData;const ParentHash:string);
+  begin
+    // A row with its own content: no list lifecycle in it.
+    ChangeType:=OwnChange;
+    // A card's own row carries the card and where it is, as WeKan writes
+    // every applicable id: the card's, list's and swimlane's History find it.
+    Place:=nil;
+    if ((EntityType='card') and (CardId='')) or ((EntityType='scrum') and (CardId=EntityId) and (CardId<>'')) then
+      Place:=Db.Query('SELECT COALESCE(swimlaneId,''''),COALESCE(listId,'''') FROM cards WHERE id='+
+        QuotedStr(EntityId)+' AND boardId='+QuotedStr(BoardId)+';');
+    Row:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'swimlaneId',TJSONNull.Create,'listId',TJSONNull.Create,
+      'entityType',EntityType,'entityId',EntityId,'group',OwnGroup,'changeType',ChangeType,
+      'userId',UserId,'createdAt',Stamp,'undone',False,'superseded',False,'isCheckpoint',Checkpoint]);
+    Hints:=TJSONObject.Create(['createdAt','date']);
+    try
+      Row.Add('cardId',TJSONNull.Create);
+      if Length(Place)=1 then
+      begin
+        Row.Delete('cardId');Row.Add('cardId',EntityId);
+        if Place[0][0]<>'' then begin Row.Delete('swimlaneId');Row.Add('swimlaneId',Place[0][0]);end;
+        if Place[0][1]<>'' then begin Row.Delete('listId');Row.Add('listId',Place[0][1]);end;
+      end
+      else if CardId<>'' then
+      begin
+        Row.Delete('cardId');Row.Add('cardId',CardId);
+      end;
+      if Length(Place)<>1 then
+      begin
+        if LaneId<>'' then begin Row.Delete('swimlaneId');Row.Add('swimlaneId',LaneId);end;
+        if ListId<>'' then begin Row.Delete('listId');Row.Add('listId',ListId);end;
+      end;
+      if RestoredFromId='' then Row.Add('restoredFromId',TJSONNull.Create) else Row.Add('restoredFromId',RestoredFromId);
+      if RestoredByUserId='' then Row.Add('restoredByUserId',TJSONNull.Create) else Row.Add('restoredByUserId',RestoredByUserId);
+      Row.Add('undoneAt',TJSONNull.Create);
+      if BatchId='' then Row.Add('batchId',TJSONNull.Create) else Row.Add('batchId',BatchId);
+      if ParentHash='' then Row.Add('previousHash',TJSONNull.Create) else Row.Add('previousHash',ParentHash);
+      if Prior=nil then Row.Add('previousContent',TJSONNull.Create) else Row.Add('previousContent',Prior.Clone);
+      if Target=nil then Row.Add('newContent',TJSONNull.Create) else Row.Add('newContent',Target.Clone);
+      if Origin<>'' then Row.Add('source',Origin);
+      if (Author<>'') and (Author<>UserId) then
+      begin
+        AuthorRow:=TJSONObject(Row.Clone);
+        try
+          AuthorRow.Strings['_id']:=AuthorId;
+          AuthorRow.Strings['userId']:=Author;
+          AuthorHash:=HistoryRowHash(AuthorRow);
+          AuthorRow.Add('integrityHash',AuthorHash);
+          AuthorRow.Delete('createdAt');AuthorRow.Add('createdAt',Milliseconds(Stamp));
+          AppendInsert(AuthorId,Author,AuthorHash,QuotedStr(TypedDocument(AuthorRow.AsJSON,'',Hints.AsJSON)));
+          Row.Delete('previousHash');Row.Add('previousHash',AuthorHash);
+        finally AuthorRow.Free;end;
+      end;
+      Hash:=HistoryRowHash(Row);
+      Row.Add('integrityHash',Hash);
+      Row.Delete('createdAt');Row.Add('createdAt',Milliseconds(Stamp));
+      if EntityType='scrum' then
+      begin
+        ContentHints:=TJSONObject.Create; Hints.Add('previousContent',ContentHints);
+        EncodeHistoryContentDates(Row.Find('previousContent'),ContentHints);
+        ContentHints:=TJSONObject.Create; Hints.Add('newContent',ContentHints);
+        EncodeHistoryContentDates(Row.Find('newContent'),ContentHints);
+      end;
+
+      Doc:=QuotedStr(TypedDocument(Row.AsJSON,'',Hints.AsJSON));
+    finally Hints.Free;Row.Free;end;
+    AppendInsert(Id,UserId,Hash,Doc);
+  end;
+
 begin
   Shared:=Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))<>0;
   BoardSql:=QuotedStr(BoardId);UserSql:=QuotedStr(UserId);Guard:='1';LookupSource:='';Coordinated:=False;AlreadyRecorded:='';
@@ -506,69 +574,23 @@ begin
     if Restored then begin ChangeType:='added';DateKey:='previousContent';end;
     if OwnGroup<>'' then
     begin
-      // A row with its own content: no list lifecycle in it.
-      ChangeType:=OwnChange;
-      // A card's own row carries the card and where it is, as WeKan writes
-      // every applicable id: the card's, list's and swimlane's History find it.
-      Place:=nil;
-      if ((EntityType='card') and (CardId='')) or ((EntityType='scrum') and (CardId=EntityId) and (CardId<>'')) then
-        Place:=Db.Query('SELECT COALESCE(swimlaneId,''''),COALESCE(listId,'''') FROM cards WHERE id='+
-          QuotedStr(EntityId)+' AND boardId='+QuotedStr(BoardId)+';');
-      Row:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'swimlaneId',TJSONNull.Create,'listId',TJSONNull.Create,
-        'entityType',EntityType,'entityId',EntityId,'group',OwnGroup,'changeType',ChangeType,
-        'userId',UserId,'createdAt',Stamp,'undone',False,'superseded',False,'isCheckpoint',Checkpoint]);
-      Hints:=TJSONObject.Create(['createdAt','date']);
-      try
-        Row.Add('cardId',TJSONNull.Create);
-        if Length(Place)=1 then
+      if Parts=nil then AppendContent(OwnPrevious,OwnNext,Previous)
+      else
+      begin
+        // Every part follows the previous part, but the board head moves
+        // only once, from the original tip to the last part.
+        for PartIndex:=0 to Parts.Count-1 do
         begin
-          Row.Delete('cardId');Row.Add('cardId',EntityId);
-          if Place[0][0]<>'' then begin Row.Delete('swimlaneId');Row.Add('swimlaneId',Place[0][0]);end;
-          if Place[0][1]<>'' then begin Row.Delete('listId');Row.Add('listId',Place[0][1]);end;
-        end
-        else if CardId<>'' then
-        begin
-          Row.Delete('cardId');Row.Add('cardId',CardId);
+          if PartIndex=0 then Hash:=Previous
+          else
+          begin
+            Rows:=Db.Query('SELECT lower(hex(randomblob(12)));');
+            if Length(Rows)<>1 then Exit;
+            Id:=Rows[0][0];
+          end;
+          AppendContent(Parts.Objects[PartIndex].Find('before'),Parts.Objects[PartIndex].Find('after'),Hash);
         end;
-        if Length(Place)<>1 then
-        begin
-          if LaneId<>'' then begin Row.Delete('swimlaneId');Row.Add('swimlaneId',LaneId);end;
-          if ListId<>'' then begin Row.Delete('listId');Row.Add('listId',ListId);end;
-        end;
-        if RestoredFromId='' then Row.Add('restoredFromId',TJSONNull.Create) else Row.Add('restoredFromId',RestoredFromId);
-        if RestoredByUserId='' then Row.Add('restoredByUserId',TJSONNull.Create) else Row.Add('restoredByUserId',RestoredByUserId);
-        Row.Add('undoneAt',TJSONNull.Create);
-        if BatchId='' then Row.Add('batchId',TJSONNull.Create) else Row.Add('batchId',BatchId);
-        if Previous='' then Row.Add('previousHash',TJSONNull.Create) else Row.Add('previousHash',Previous);
-        if OwnPrevious=nil then Row.Add('previousContent',TJSONNull.Create) else Row.Add('previousContent',OwnPrevious.Clone);
-        if OwnNext=nil then Row.Add('newContent',TJSONNull.Create) else Row.Add('newContent',OwnNext.Clone);
-        if Origin<>'' then Row.Add('source',Origin);
-        if (Author<>'') and (Author<>UserId) then
-        begin
-          AuthorRow:=TJSONObject(Row.Clone);
-          try
-            AuthorRow.Strings['_id']:=AuthorId;
-            AuthorRow.Strings['userId']:=Author;
-            AuthorHash:=HistoryRowHash(AuthorRow);
-            AuthorRow.Add('integrityHash',AuthorHash);
-            AuthorRow.Delete('createdAt');AuthorRow.Add('createdAt',Milliseconds(Stamp));
-            AppendInsert(AuthorId,Author,AuthorHash,QuotedStr(TypedDocument(AuthorRow.AsJSON,'',Hints.AsJSON)));
-            Row.Delete('previousHash');Row.Add('previousHash',AuthorHash);
-          finally AuthorRow.Free;end;
-        end;
-        Hash:=HistoryRowHash(Row);
-        Row.Add('integrityHash',Hash);
-        Row.Delete('createdAt');Row.Add('createdAt',Milliseconds(Stamp));
-        if EntityType='scrum' then
-        begin
-          ContentHints:=TJSONObject.Create; Hints.Add('previousContent',ContentHints);
-          EncodeHistoryContentDates(Row.Find('previousContent'),ContentHints);
-          ContentHints:=TJSONObject.Create; Hints.Add('newContent',ContentHints);
-          EncodeHistoryContentDates(Row.Find('newContent'),ContentHints);
-        end;
-
-        Doc:=QuotedStr(TypedDocument(Row.AsJSON,'',Hints.AsJSON));
-      finally Hints.Free;Row.Free;end;
+      end;
     end
     else
     begin
@@ -612,7 +634,7 @@ begin
     end;
     // A restore is no new branch of the user's history: their redo stays.
     if ChangeType='restored' then RedoSql:='';
-    AppendInsert(Id,UserId,Hash,Doc);
+    if OwnGroup='' then AppendInsert(Id,UserId,Hash,Doc);
     HeadWrite:='';
     if Coordinated then
     begin
@@ -682,7 +704,7 @@ begin
     'rolloverTotal','rolloverDone','rolloverError','rolloverLease'] do Doc.Delete(Field);
 end;
 
-procedure RecordScrumPlanningHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string);
+function RecordScrumPlanningHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId,MutationSql,VerifySql:string):Boolean;
 var Previous,Next:TJSONObject; Change,RestoredBy:string;
   function Side(Doc:TJSONObject):TJSONObject;
   var Records:TJSONArray; Snapshot:TJSONData;
@@ -699,6 +721,7 @@ var Previous,Next:TJSONObject; Change,RestoredBy:string;
     Result:=TJSONObject.Create(['records',Records]);
   end;
 begin
+  Result:=False;
   Previous:=Side(Before); Next:=Side(After);
   try
     if (RestoredFromId='') and (CanonicalHistoryValue(Previous)=CanonicalHistoryValue(Next)) then Exit;
@@ -707,53 +730,46 @@ begin
     RestoredBy:='';
     if RestoredFromId<>'' then begin Change:='restored'; RestoredBy:=UserId; end;
     try
-      RecordHistoryRow(Db,UserId,BoardId,'scrum',Id,'scrum',Change,Previous,Next,RestoredFromId,RestoredBy);
+      Result:=RecordHistoryRow(Db,UserId,BoardId,'scrum',Id,'scrum',Change,Previous,Next,
+        RestoredFromId,RestoredBy,'','1',MutationSql,'','',False,'',VerifySql);
     except
-      // History never fails the edit it records.
+      // Restore callers check Result and report a conflict on failure.
     end;
   finally Next.Free; Previous.Free; end;
 end;
 
-procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
-  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray; const RestoredFromId:string);
+function RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
+  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray; const RestoredFromId,MutationSql,VerifySql:string):Boolean;
 const PartRecords=1000; PartBytes=3*1024*1024;
-var Previous,Next:TJSONObject; PriorRecords,NextRecords:TJSONArray;
+var Parts,PriorRecords,NextRecords:TJSONArray;
   PriorSprint,NextSprint:TJSONObject; EntityId,PartBatch,ChangeType,RestoredBy:string; I,Bytes,Cost:Integer;
 
   procedure NewPart;
   begin
     PriorRecords:=TJSONArray.Create;
     NextRecords:=TJSONArray.Create;
-    Previous:=TJSONObject.Create(['records',PriorRecords]);
-    Next:=TJSONObject.Create(['records',NextRecords]);
+    Parts.Add(TJSONObject.Create(['before',TJSONObject.Create(['records',PriorRecords]),
+      'after',TJSONObject.Create(['records',NextRecords])]));
     Bytes:=0;
   end;
 
-  procedure FlushPart;
-  begin
-    try
-      RecordLifecycleChange(Db,UserId,BoardId,'','',PartBatch,'','scrum',EntityId,'','',False,
-        'scrum',ChangeType,Previous,Next,RestoredFromId,RestoredBy);
-    finally Next.Free; Previous.Free; end;
-  end;
-
 begin
+  Result:=False;
+  if CardBefore.Count<>CardAfter.Count then Exit;
   if CardBefore.Count=0 then
-  begin
-    RecordScrumPlanningHistory(Db,UserId,BoardId,'scrum-sprint',SprintId,Before,After,RestoredFromId);
-    Exit;
-  end;
+    Exit(RecordScrumPlanningHistory(Db,UserId,BoardId,'scrum-sprint',SprintId,Before,After,
+      RestoredFromId,MutationSql,VerifySql));
   EntityId:=BoardId; PartBatch:=''; ChangeType:='edited'; RestoredBy:='';
   if RestoredFromId<>'' then begin ChangeType:='restored'; RestoredBy:=UserId; end;
-  NewPart;
+  Parts:=TJSONArray.Create;
   try
+    NewPart;
     for I:=0 to CardBefore.Count-1 do
     begin
       Cost:=Length(CardBefore.Items[I].AsJSON)+Length(CardAfter.Items[I].AsJSON);
       if (PriorRecords.Count>=PartRecords) or ((PriorRecords.Count>0) and (Bytes+Cost>PartBytes)) then
       begin
         PartBatch:=BatchId;
-        FlushPart;
         NewPart;
       end;
       PriorRecords.Add(CardBefore.Items[I].Clone);
@@ -768,18 +784,20 @@ begin
     if (PriorRecords.Count>=PartRecords) or ((PriorRecords.Count>0) and (Bytes+Cost>PartBytes)) then
     begin
       PartBatch:=BatchId;
-      FlushPart;
       NewPart;
     end;
     PriorRecords.Add(TJSONObject.Create(['type','scrum-sprint','id',SprintId,'document',PriorSprint]));
     NextRecords.Add(TJSONObject.Create(['type','scrum-sprint','id',SprintId,'document',NextSprint]));
-    FlushPart;
-  except
-    // History never fails the edit it records.
-  end;
+    try
+      RecordLifecycleChange(Db,UserId,BoardId,'','',PartBatch,'','scrum',EntityId,'','',False,
+        'scrum',ChangeType,nil,nil,RestoredFromId,RestoredBy,@Result,'1',MutationSql,'',False,'',VerifySql,Parts);
+    except
+      Result:=False;
+    end;
+  finally Parts.Free; end;
 end;
 
-procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string);
+function RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId,MutationSql,VerifySql:string):Boolean;
 var Previous,Next:TJSONObject; CardId,ListId,LaneId,Change,RestoredBy:string;
   function Side(Metadata:TJSONObject):TJSONObject;
   var Records:TJSONArray; RecordDoc:TJSONObject;
@@ -790,6 +808,7 @@ var Previous,Next:TJSONObject; CardId,ListId,LaneId,Change,RestoredBy:string;
     Result:=TJSONObject.Create(['records',Records]);
   end;
 begin
+  Result:=False;
   if (Before=nil) or (After=nil) or ((RestoredFromId='') and (CanonicalHistoryValue(Before)=CanonicalHistoryValue(After))) then Exit;
   Previous:=Side(Before); Next:=Side(After);
   try
@@ -801,9 +820,9 @@ begin
       Change:='edited'; RestoredBy:='';
       if RestoredFromId<>'' then begin Change:='restored'; RestoredBy:=UserId; end;
       RecordLifecycleChange(Db,UserId,BoardId,ListId,LaneId,'','','scrum',Id,CardId,'',False,
-        'scrum',Change,Previous,Next,RestoredFromId,RestoredBy);
+        'scrum',Change,Previous,Next,RestoredFromId,RestoredBy,@Result,'1',MutationSql,'',False,'',VerifySql);
     except
-      // History never fails the edit it records.
+      // Restore callers check Result and report a conflict on failure.
     end;
   finally Next.Free; Previous.Free; end;
 end;

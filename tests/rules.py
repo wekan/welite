@@ -16,6 +16,7 @@ them. Checked through FerretDB itself, as WeKan would read the board:
 - negative: a stranger cannot undo the board's history, nor run its rules'
   methods.
 """
+import hashlib
 import http.client
 import json
 import urllib.parse
@@ -771,6 +772,52 @@ def main():
             assert call('owner', 'changeHistory.redoLast', texts)[1]['result']['redone']
             assert metadata() == uploaded
             print('PASS: shared attachment restoration, undo and redo preserve the original metadata')
+
+            def scrum_list():
+                return find('lists', dict(_id=column))[0]
+
+            code, response = call('owner', 'scrum.updateList', settings, column, dict(category='done'), 0)
+            assert code == 200, response
+            [source] = find('changeHistory', dict(entityId=column, group='scrum'))
+            code, response = call('owner', 'scrum.updateList', settings, column, dict(category='doing'), 1)
+            assert code == 200 and scrum_list()['scrum']['category'] == 'doing', response
+            # Use WeKan's coordinated history head for the failed write and retry.
+            def board_key(kind):
+                return hashlib.sha256(json.dumps([kind, settings], separators=(',', ':')).encode()).hexdigest()
+
+            [latest] = find('changeHistory', dict(entityId=column, group='scrum', previousHash=source['integrityHash']))
+            gate = dict(_id=board_key('history-writer-gate'), boardId=settings, version=1, mode='coordinated',
+                        migrationId='11111111-2222-4333-8444-555555555555', writers=[])
+            head = dict(_id=board_key('history-chain'), boardId=settings, version=1,
+                        hash=latest['integrityHash'], pending=None, pendingHash=None)
+            for name, entry in [('historyWriterGates', gate), ('historyChainHeads', head)]:
+                client.command({'create': name})
+                assert client.command({'insert': name, 'documents': [entry]})['n'] == 1
+
+            def current_head():
+                return find('historyChainHeads', dict(_id=head['_id']))
+
+            skipped_card_restore(source['_id'], scrum_list)
+            assert current_head() == [head]
+            with sqlite3.connect(database) as db:
+                db.execute('CREATE TRIGGER lose_scrum AFTER INSERT ON ' + tables['changeHistory'] +
+                           ' BEGIN DELETE FROM ' + tables['changeHistory'] + ' WHERE rowid=NEW.rowid; END')
+            try:
+                code, response = call('owner', 'changeHistory.restore', [source['_id']])
+                assert code == 409 and response['error'] == 'history-conflict', response
+                assert scrum_list()['scrumRevision'] == 2 and current_head() == [head]
+                assert not find('changeHistory', dict(restoredFromId=source['_id']))
+            finally:
+                with sqlite3.connect(database) as db:
+                    db.execute('DROP TRIGGER lose_scrum')
+            code, response = call('owner', 'changeHistory.restore', [source['_id']])
+            assert code == 200 and response['result']['restored'] == 1, response
+            assert scrum_list()['scrum']['category'] == 'done' and scrum_list()['scrumRevision'] == 3
+            [restored] = find('changeHistory', dict(restoredFromId=source['_id']))
+            assert current_head() == [dict(head, hash=restored['integrityHash'])]
+            assert restored['previousHash'] == head['hash']
+            assert restored['previousContent']['records'][0]['document']['scrum']['category'] == 'doing'
+            print('PASS: shared Scrum list restore commits its revision and history together')
         finally:
             for proc in (app, ferret):
                 if proc is not None and proc.poll() is None:

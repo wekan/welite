@@ -6749,7 +6749,8 @@ const PlanningHints='{"revision":"int","createdAt":"date","updatedAt":"date","pl
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date",'+
   '"completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},'+
   '"closeSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
-var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
+var VerifySql,ContainerGuard,TargetScope:string;
+  Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
   Planning,Missing,Remove,BeforeNull,AfterNull,Closing,CardsOnly,WholeBatch,Container,ImportedCreation:Boolean;
@@ -6889,6 +6890,16 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     Result:=True;
   end;
 
+  // Check the resulting revision even for views with INSTEAD OF triggers,
+  // where SQLite changes() cannot tell us whether the document was stored.
+  procedure VerifyRevision(const Tbl,Col,WhereSql,Field:string; Revision:Int64);
+  begin
+    if Direction<>'restore' then Exit;
+    VerifySql:=VerifySql+'SELECT CASE WHEN EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+WhereSql+
+      ' AND json_extract('+Col+','+Q('$.'+Field)+')='+IntToStr(Revision)+
+      ') THEN 1 ELSE json(''Scrum revision changed'') END; '+LineEnding;
+  end;
+
   function NormalizePlanning(Doc:TJSONObject):Boolean;
   var Provenance,Snapshot:TJSONData; SnapshotKey:string;
   begin
@@ -6990,6 +7001,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
         if Entry<>nil then Target.Add(Field,Entry.Clone);
       end;
       Target.Add('revision',Revision+1);
+      VerifyRevision(TableName,ColumnName,Scope,'revision',Revision+1);
       Target.Add('updatedAt',NowMs);
       Target.Add('updatedBy',UserId);
       if IsShared(Db) then
@@ -7209,6 +7221,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
             TJSONObject.Create(['_id',CardId,'boardId',BoardId,'scrum',StoredMeta.Clone])]));
           TargetCards.Add(TJSONObject.Create(['type','card','id',CardId,'document',
             TJSONObject.Create(['_id',CardId,'boardId',BoardId,'scrum',Put.Clone])]));
+          if not Applied then VerifyRevision('cards','extra_json',CardScope,'scrumRevision',
+            Extra.Get('scrumRevision',Int64(0))+1);
           CardScope:=CardScope+' AND extra_json='+Q(CardRows[0][0]);
           CardChecks:=CardChecks+'SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
             ') THEN 1 ELSE json(''Scrum card changed'') END; ';
@@ -7595,6 +7609,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   end;
 
 begin
+  VerifySql:='';
   Result:=False; Error:=''; SprintApplied:=False; PendingOffset:=0; PendingCount:=0;
   BoardId:=Str(Row,'boardId');
   BatchId:=Str(Row,'batchId');
@@ -7692,8 +7707,17 @@ begin
       begin Error:='history-conflict'; Exit; end;
       ContainerRevision:=Current.Get('scrumRevision',Int64(0));
       if (ContainerRevision<0) or (ContainerRevision>=High(LongInt)) then begin Error:='history-conflict'; Exit; end;
+      TargetScope:='json_extract('+ColumnName+',''$._id'')='+Q(Id)+
+        ' AND json_extract('+ColumnName+',''$.boardId'')='+Q(BoardId);
+      if not IsShared(Db) then TargetScope:=TargetScope+' AND kind='+Q(Kind);
+      VerifyRevision(TableName,ColumnName,TargetScope,'scrumRevision',ContainerRevision+1);
+      if (Direction='restore') and (Kind='list') and not IsShared(Db) then
+        VerifySql:=VerifySql+'SELECT CASE WHEN EXISTS(SELECT 1 FROM lists WHERE '+Scope+
+          ' AND COALESCE(scrum_category,'''')='+Q(Str(Put,'category'))+
+          ') THEN 1 ELSE json(''Scrum list category changed'') END; '+LineEnding;
+      ContainerGuard:=Guard;
       Mutation:=ScrumContainerStorageSql(Db,BoardId,Kind,Id,TableName,ColumnName,Original,
-        Current,Put,ContainerRevision+1,Guard);
+        Current,Put,ContainerRevision+1,ContainerGuard);
     finally Current.Free; end;
   end
   else
@@ -7794,6 +7818,7 @@ begin
         NewIncarnation:=NewId;
         Current.Add('incarnation',NewIncarnation);
         Current.Add('revision',1);
+        VerifyRevision(TableName,ColumnName,Scope,'revision',1);
         Current.Add('updatedAt',NowMs);
         Current.Add('updatedBy',UserId);
         if IsShared(Db) then Mutation:=InsertDocSql(Db,Collection,Current,PlanningHints)
@@ -7810,6 +7835,7 @@ begin
     Original:=Rows[0][0];
     Current:=ExactObject(Original);
     try
+      VerifyRevision(TableName,ColumnName,Scope,'scrumRevision',Current.Get('scrumRevision',Int64(0))+1);
       Value:=Current.Find('scrum');
       if (Direction<>'restore') and ((Value=nil) or (CanonicalHistoryValue(Value)<>CanonicalHistoryValue(Expected))) then
       begin Error:='history-conflict'; Exit; end;
@@ -7878,7 +7904,8 @@ begin
       ',''$.boardId'')='+Q(BoardId)+' AND (json_type('+Key+',''$.scrumImportPending'')=''true'' OR '+
       'json_type('+Key+',''$.rolloverPending'')=''true'' OR json_array_length('+Key+',''$.rolloverPending'')>0))';
   if Planning then Key:='json('+ColumnName+')' else Key:=ColumnName;
-  if CardsOnly or Container then Predicate:=Guard
+  if Container then Predicate:='('+ContainerGuard+') AND ('+Guard+')'
+  else if CardsOnly then Predicate:=Guard
   else if Missing then Predicate:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+
       ',''$._id'')='+Q(Id)+') AND '+Guard
   else
@@ -7921,25 +7948,23 @@ begin
       '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Scrum checkpoint changed'') END; ';
   end;
   Sql:=Sql+ReceiptSql;
-  if Direction='restore' then SprintApplied:=Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;')
-  else
+  if Direction<>'restore' then
   begin
     OperationId:=NewId;
     if IsShared(Db) and (Pending=nil) then
       Sql:=Sql+InitialCompletionSql;
     SprintApplied:=RecordScrumReplayCheckpoint(Db,UserId,Direction,OperationId,Sql,Row);
-  end;
-  if not SprintApplied then
-  begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; Exit; end;
-  if Direction='restore' then
+  end
+  else
   begin
+    VerifySql:=VerifySql+'SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Scrum permission changed'') END; ';
     if CardsOnly then
     begin
       BeforeSide:=TJSONObject.Create(['records',LiveCards.Clone]);
       AfterSide:=TJSONObject.Create(['records',TargetCards.Clone]);
       try
-        RecordHistoryRow(Db,UserId,BoardId,'scrum',BoardId,'scrum','restored',
-          BeforeSide,AfterSide,Str(Row,'_id'),UserId);
+        SprintApplied:=RecordHistoryRow(Db,UserId,BoardId,'scrum',BoardId,'scrum','restored',
+          BeforeSide,AfterSide,Str(Row,'_id'),UserId,'','1',Sql,'','',False,'',VerifySql);
       finally AfterSide.Free; BeforeSide.Free; end;
     end
     else if Planning then
@@ -7948,8 +7973,10 @@ begin
       if not Missing then
         if IsShared(Db) then Current:=ExactObject(PlainDocument(Original)) else Current:=ExactObject(Original);
       try
-        if Closing then RecordScrumCloseHistory(Db,UserId,BoardId,Id,NewId,Current,Put,LiveCards,TargetCards,Str(Row,'_id'))
-        else RecordScrumPlanningHistory(Db,UserId,BoardId,Kind,Id,Current,Put,Str(Row,'_id'));
+        if Closing then
+          SprintApplied:=RecordScrumCloseHistory(Db,UserId,BoardId,Id,NewId,Current,Put,
+            LiveCards,TargetCards,Str(Row,'_id'),Sql,VerifySql)
+        else SprintApplied:=RecordScrumPlanningHistory(Db,UserId,BoardId,Kind,Id,Current,Put,Str(Row,'_id'),Sql,VerifySql);
       finally Current.Free; end;
     end
     else
@@ -7965,10 +7992,12 @@ begin
           Before:=TJSONObject.Create;
           Current.Add('scrum',Before);
         end;
-        RecordScrumMetadataHistory(Db,UserId,BoardId,Kind,Id,Before,Put,Str(Row,'_id'));
+        SprintApplied:=RecordScrumMetadataHistory(Db,UserId,BoardId,Kind,Id,Before,Put,Str(Row,'_id'),Sql,VerifySql);
       finally Current.Free; end;
     end;
   end;
+  if not SprintApplied then
+  begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; Exit; end;
   Result:=True;
   finally CardRevisions.Free; TargetCards.Free; LiveCards.Free; NextRecords.Free; PriorRecords.Free; Parts.Free; end;
 end;
