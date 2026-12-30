@@ -482,7 +482,7 @@ def main():
             assert status == 200, ('turned on again', body)
             print('PASS: Turn off all webhooks: no webhook added or changed while it is on, recorded; a delete allowed')
 
-            settings, _, columns = board('owner', 'Settings', ['Tasks'])
+            settings, settings_lane, columns = board('owner', 'Settings', ['Tasks'])
             column = columns['Tasks']
             base = '/api/boards/' + settings
             status, _, body = request('POST', base + '/members/' + ids['other'] + '/add',
@@ -597,6 +597,47 @@ def main():
             assert archive_state() == (True, True)
             assert len(find('changeHistory', dict(restoredFromId=archive['_id']))) == 1
             print('PASS: shared swimlane archive and card roll back on a skipped restore record')
+
+            active = card('owner', settings, column, settings_lane, 'Active')
+            assert request('DELETE', list_path, token=tokens['other'])[0] == 200
+            [removed] = find('changeHistory', dict(entityId=column, changeType='removed'))
+
+            def batch_state():
+                [parent] = find('lists', dict(_id=column))
+                [child] = find('cards', dict(_id=active))
+                assert parent.get('deleteBatchId') == child.get('deleteBatchId')
+                assert bool(parent.get('deletedAt')) == bool(child.get('deletedAt'))
+                return parent.get('deleteBatchId')
+
+            assert batch_state() == removed['batchId']
+            allow_write(False)
+            status, body = call('other', 'changeHistory.restore', [removed['_id']])
+            assert status == 403, body
+            assert batch_state() == removed['batchId']
+            allow_write(True)
+            with sqlite3.connect(database) as db:
+                db.execute('CREATE TRIGGER skip_list BEFORE INSERT ON ' + tables['changeHistory'] +
+                           ' BEGIN SELECT RAISE(IGNORE); END')
+            try:
+                status, body = call('other', 'changeHistory.restore', [removed['_id']])
+                assert status == 409, body
+                assert batch_state() == removed['batchId']
+                assert not find('changeHistory', dict(restoredFromId=removed['_id']))
+            finally:
+                with sqlite3.connect(database) as db:
+                    db.execute('DROP TRIGGER skip_list')
+            status, body = call('other', 'changeHistory.restore', [removed['_id']])
+            assert status == 200 and body['result']['restored'] == 1, body
+            assert batch_state() is None
+            [added] = find('changeHistory', dict(restoredFromId=removed['_id']))
+            assert added['batchId'] == removed['batchId']
+            status, body = call('other', 'changeHistory.undoLast', settings)
+            assert status == 200 and body['result']['undone'], body
+            assert batch_state() == removed['batchId']
+            status, body = call('other', 'changeHistory.redoLast', settings)
+            assert status == 200 and body['result']['redone'], body
+            assert batch_state() is None
+            print('PASS: shared list restoration checks current write access and commits only with its batch record')
         finally:
             for proc in (app, ferret):
                 if proc is not None and proc.poll() is None:

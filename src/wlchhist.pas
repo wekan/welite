@@ -5,6 +5,8 @@ uses wldb,fpjson;
 
 procedure RecordListChange(Db:TWLDb;const UserId,BoardId,ListId,LaneId,BatchId,DeletedAt:string;
   Restored:Boolean);
+function CommitListRestore(Db:TWLDb;const UserId,BoardId,ListId,LaneId,BatchId,DeletedAt,
+  SourceId,Guard,Mutation,Verify:string):Boolean;
 procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,CardId,AttachmentId,Name,BatchId,DeletedAt:string);
 // One row of WeKan's changeHistory with its own content (a rule's snapshots,
 // say): ChangeType added, edited, removed or restored, Previous and Next its
@@ -525,8 +527,8 @@ begin
       if CardId='' then Row.Add('cardId',TJSONNull.Create) else Row.Add('cardId',CardId);
       if (EntityType='attachment') and (ListId='') then begin Row.Delete('listId');Row.Add('listId',TJSONNull.Create);end;
       if (EntityType='attachment') and (LaneId='') then begin Row.Delete('swimlaneId');Row.Add('swimlaneId',TJSONNull.Create);end;
-      Row.Add('restoredFromId',TJSONNull.Create);
-      Row.Add('restoredByUserId',TJSONNull.Create);
+      if RestoredFromId='' then Row.Add('restoredFromId',TJSONNull.Create) else Row.Add('restoredFromId',RestoredFromId);
+      if RestoredByUserId='' then Row.Add('restoredByUserId',TJSONNull.Create) else Row.Add('restoredByUserId',RestoredByUserId);
       Row.Add('undoneAt',TJSONNull.Create);
       if BatchId='' then Row.Add('batchId',TJSONNull.Create) else Row.Add('batchId',BatchId);
       if Previous='' then Row.Add('previousHash',TJSONNull.Create) else Row.Add('previousHash',Previous);
@@ -830,6 +832,14 @@ procedure RecordListChange(Db:TWLDb;const UserId,BoardId,ListId,LaneId,BatchId,D
   Restored:Boolean);
 begin
   RecordLifecycleChange(Db,UserId,BoardId,ListId,LaneId,BatchId,DeletedAt,'list',ListId,'','',Restored);
+end;
+
+function CommitListRestore(Db:TWLDb;const UserId,BoardId,ListId,LaneId,BatchId,DeletedAt,
+  SourceId,Guard,Mutation,Verify:string):Boolean;
+begin
+  Result:=False;
+  RecordLifecycleChange(Db,UserId,BoardId,ListId,LaneId,BatchId,DeletedAt,'list',ListId,'','',
+    True,'','',nil,nil,SourceId,UserId,@Result,Guard,Mutation,'',False,'',Verify);
 end;
 
 procedure RecordCardRemoval(Db:TWLDb;const UserId,BoardId,ListId,LaneId,CardId,Title:string);

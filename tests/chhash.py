@@ -22,6 +22,7 @@ for restoring in (False, True):
                      createdAt='2026-11-18T08:20:01.001Z', batchId='batch/漢',
                      restoredFromId=None, restoredByUserId=None, previousHash='a'*64 if restoring else None))
 rows.append(dict(rows[0], undone=True, superseded=True))
+rows.append(dict(rows[1], restoredFromId='removed-list-row', restoredByUserId='member'))
 def typed(value):
     if value is None:
         return {'t': 'null'}

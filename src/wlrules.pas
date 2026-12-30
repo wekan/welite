@@ -4535,8 +4535,10 @@ end;
 // A list's lifecycle row undone (the list and the cards of its delete batch
 // back) or redone (the list and its live cards deleted again, in the same
 // batch). A card deleted on its own, in another batch, is not touched.
-function ApplyListHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; Checkpoint:Boolean=False; const StackSql:string=''): Boolean;
+function ApplyListHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
 var ListId, BoardId, Batch, Markers, ListScope, Guard, Mutation: string;
+  Permission,CardScope,Expected,Target,Verify,Stamp:string;
+  State:TWLRows;
   Before, After: TJSONObject; PutBack:Boolean;
 begin
   Result := False; Error := '';
@@ -4546,37 +4548,49 @@ begin
   if (ListId = '') or (Batch = '') then Exit;
   ListScope := 'id=' + Q(ListId) + ' AND boardId=' + Q(BoardId);
   // A removal undone and a restore redone put it back; the other two delete it.
-  PutBack := (Direction = 'undo') = (Str(Row, 'changeType') = 'removed');
+  PutBack := (Direction='restore') or ((Direction='undo')=(Str(Row,'changeType')='removed'));
   if PutBack then
   begin
-    Guard := 'EXISTS(SELECT 1 FROM lists WHERE ' + ListScope + ' AND deleteBatchId=' + Q(Batch) + ')';
-    Markers := 'deletedAt=NULL,deletedBy=NULL,deleteBatchId=NULL';
-    ListScope := ListScope + ' AND deleteBatchId=' + Q(Batch);
+    Expected:='deletedAt IS NOT NULL AND deleteBatchId='+Q(Batch);
+    Target:='deletedAt IS NULL AND deleteBatchId IS NULL AND deletedBy IS NULL';
+    Markers:='deletedAt=NULL,deletedBy=NULL,deleteBatchId=NULL';
   end
   else
   begin
-    Guard := 'EXISTS(SELECT 1 FROM lists WHERE ' + ListScope + ' AND deletedAt IS NULL)';
-    Markers := 'deletedAt=' + Q(NowIso) + ',deletedBy=' + Q(UserId) + ',deleteBatchId=' + Q(Batch);
-    ListScope := ListScope + ' AND deletedAt IS NULL';
+    Stamp:=Q(NowIso);
+    Expected:='deletedAt IS NULL';
+    Target:='deletedAt='+Stamp+' AND deletedBy='+Q(UserId)+' AND deleteBatchId='+Q(Batch);
+    Markers:='deletedAt='+Stamp+',deletedBy='+Q(UserId)+',deleteBatchId='+Q(Batch);
   end;
-  Mutation := 'UPDATE cards SET ' + Markers + ' WHERE listId=' + Q(ListId) + ' AND boardId=' + Q(BoardId) +
-    IfThen(PutBack,' AND deleteBatchId='+Q(Batch),' AND deletedAt IS NULL') +
-    '; UPDATE lists SET ' + Markers + ' WHERE ' + ListScope + '; ';
-  if Checkpoint then
+  State:=Db.Query('SELECT COALESCE(swimlaneId,''''),COALESCE(deletedAt,'''') FROM lists WHERE '+
+    ListScope+' AND '+Expected+';');
+  if Length(State)<>1 then begin Error:='history-conflict';Exit;end;
+  if not ListReplayGrant(Db,UserId,BoardId,ListId,Batch,Permission) then
+  begin Error:='not-authorized';Exit;end;
+  ListScope:=ListScope+' AND COALESCE(swimlaneId,'''')='+Q(State[0][0]);
+  Guard:='('+Permission+') AND EXISTS(SELECT 1 FROM lists WHERE '+ListScope+' AND '+Expected+
+    ' AND COALESCE(deletedAt,'''')='+Q(State[0][1])+')';
+  CardScope:='listId='+Q(ListId)+' AND boardId='+Q(BoardId);
+  // Only cards from this batch return. Preserve the selected IDs through
+  // the history write so a skipped update cannot leave a partial restore.
+  Mutation:='CREATE TEMP TABLE replay_list_cards AS SELECT id FROM cards WHERE '+CardScope+' AND '+Expected+
+    '; UPDATE cards SET '+Markers+' WHERE id IN (SELECT id FROM replay_list_cards) AND '+CardScope+
+    ' AND '+Expected+'; UPDATE lists SET '+Markers+' WHERE '+ListScope+' AND '+Expected+'; '+StackSql;
+  Verify:='SELECT CASE WHEN ('+Permission+') AND EXISTS(SELECT 1 FROM lists WHERE '+ListScope+' AND '+Target+
+    ') AND (SELECT count(*) FROM cards WHERE '+CardScope+' AND '+Target+
+    ' AND id IN (SELECT id FROM replay_list_cards))=(SELECT count(*) FROM replay_list_cards)'+
+    ' THEN 1 ELSE json(''List batch changed'') END; DROP TABLE replay_list_cards; ';
+  if Direction='restore' then
+    Result:=CommitListRestore(Db,UserId,BoardId,ListId,State[0][0],Batch,State[0][1],
+      Str(Row,'_id'),Guard,Mutation,Verify)
+  else if StackSql<>'' then
   begin
     Before:=TJSONObject.Create(['deleted',PutBack]);
     After:=TJSONObject.Create(['deleted',not PutBack]);
     try
-      Mutation:=Mutation+StackSql;
       Result:=RecordHistoryRow(Db,UserId,BoardId,'list',ListId,'lifecycle','restored',
-        Before,After,Str(Row,'_id'),UserId,'',Guard,Mutation,ListId,Str(Row,'swimlaneId'),True);
+        Before,After,Str(Row,'_id'),UserId,'',Guard,Mutation,ListId,State[0][0],True,'',Verify);
     finally After.Free;Before.Free;end;
-  end
-  else
-  begin
-    Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
-      ' THEN 1 ELSE json(''List deletion changed'') END; '+Mutation+'COMMIT;');
-    if not Result then Db.Exec('ROLLBACK;');
   end;
   if not Result then Error:='history-conflict';
 end;
@@ -7958,7 +7972,7 @@ end;
 
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
   const RestoreBoard, RestoreCard, RestoreList, RestoreLane: string; MemberRestore: Boolean): Integer;
-var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: string; Rows: TJSONArray; Row, Before, After: TJSONObject; Ids: TStringList; ListState: TWLRows;
+var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: string; Rows: TJSONArray; Row, Before, After: TJSONObject; Ids: TStringList;
   ArchiveSide, StackSql: string; ArchiveRow: TJSONObject; Head: THistoryHead;
   i, Restored, Skipped, Done, ReceiptCode: Integer; Applied: Boolean; Readable: THistoryScope;
 
@@ -8332,18 +8346,10 @@ begin
             BoardId := Str(Row, 'boardId');
             if not Readable.Readable(Row) or not BoardCanWrite(T.Db, UserId, BoardId) then
               Exit(MethodError(403, 'not-authorized', 'You cannot restore this list.', Answer));
-            ListState := T.Db.Query('SELECT swimlaneId,deletedAt FROM lists WHERE id=' + Q(Str(Row, 'entityId')) +
-              ' AND boardId=' + Q(BoardId) + ' AND deleteBatchId=' + Q(Str(Row, 'batchId')) + ';');
-            Applied := ApplyListHistory(T.Db, UserId, Row, 'undo', Error);
-            if Error = 'history-conflict' then Exit(MethodError(409, Error, 'It changed after this history entry', Answer));
+            Applied := ApplyListHistory(T.Db, UserId, Row, 'restore', Error);
+            if Error='not-authorized' then Exit(MethodError(403,Error,'You cannot restore this list.',Answer));
+            if Error='history-conflict' then Exit(MethodError(409,Error,'It changed after this history entry',Answer));
             if not Applied then begin Inc(Skipped); Continue; end;
-            if Length(ListState) = 1 then
-              try
-                RecordListChange(T.Db, UserId, BoardId, Str(Row, 'entityId'), ListState[0][0], Str(Row, 'batchId'),
-                  ListState[0][1], True);
-              except
-                // History never fails the restore it records.
-              end;
             AnnounceToAll;
             Inc(Restored);
             Continue;
@@ -8477,7 +8483,7 @@ begin
       Applied := ApplyContainerTextHistory(T.Db, UserId, Row, Direction, Error, StackSql)
     else if Str(Row, 'entityType') = 'list' then
     begin
-      Applied:=ApplyListHistory(T.Db, UserId, Row, Direction, Error, Str(Row,'group')='lifecycle', StackSql);
+      Applied:=ApplyListHistory(T.Db, UserId, Row, Direction, Error, StackSql);
     end
     else if (((Str(Row, 'entityType') = 'checklistItem') or (Str(Row, 'entityType') = 'checklist')) and
       (Str(Row, 'group') = 'checklists')) or

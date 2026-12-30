@@ -8,6 +8,7 @@ uses SysUtils, wldb, wlsec;
 // evaluate Guard again after BEGIN IMMEDIATE.
 function ListChange(Db:TWLDb; const UserId,BoardId,Source,Destination:string;
   Op:TAction; out Guard:string):Boolean;
+function ListReplayGrant(Db:TWLDb;const UserId,BoardId,ListId,Batch:string;out Guard:string):Boolean;
 function CardChange(Db:TWLDb; const UserId,BoardId,Source,CardId:string;
   Op:TAction; AllowAssigned:Boolean; out Guard:string):Boolean;
 // Selection is server-generated SQL returning a single column named listId.
@@ -35,12 +36,15 @@ begin
 end;
 
 function ListConditions(Db:TWLDb;const UserId,BoardId,Source,Destination:string;
-  Op:TAction;ForComment:Boolean;out SourceSql,DestSql,Binding:string):Boolean;
+  Op:TAction;ForComment:Boolean;out SourceSql,DestSql,Binding:string;const ReplayBatch:string=''):Boolean;
 var Rows:TWLRows;TableName,RoleSql:string;
   function ListSql(const Id:string):string;
   var WhereSql,Doc,Rule,Capability:string;
   begin
     WhereSql:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
+    if (Op=DeleteList) and (ReplayBatch<>'') then
+      WhereSql:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId)+
+        ' AND (deletedAt IS NULL OR deleteBatchId='+QuotedStr(ReplayBatch)+')';
     if Op=MoveCard then WhereSql:=WhereSql+' AND archived=0';
     Result:='EXISTS(SELECT 1 FROM lists WHERE '+WhereSql+')';
     if TableName='' then Exit;
@@ -88,7 +92,7 @@ begin
 end;
 
 function ChangeGuard(Db:TWLDb; const UserId,BoardId,Source,Destination,CardId:string;
-  Op:TAction; AllowAssigned:Boolean; out Guard:string):Boolean;
+  Op:TAction; AllowAssigned:Boolean; out Guard:string;const ReplayBatch:string=''):Boolean;
 var Policy:TFieldPolicy; F:TFacts; Rows:TWLRows;
     AssignedSql,CardSql,Permission,SourceSql,DestSql,Binding:string;
 begin
@@ -107,7 +111,7 @@ begin
       ' AND listId='+QuotedStr(Source)+' AND deletedAt IS NULL)';
     if AllowAssigned then AssignedSql:=AssignedWriterSql(UserId,BoardId,CardId);
   end;
-  if not ListConditions(Db,UserId,BoardId,Source,Destination,Op,False,SourceSql,DestSql,Binding) then Exit;
+  if not ListConditions(Db,UserId,BoardId,Source,Destination,Op,False,SourceSql,DestSql,Binding,ReplayBatch) then Exit;
   CardSql:='('+CardSql+') AND '+Binding;
   Rows:=Db.Query('SELECT ('+Permission+'),('+SourceSql+'),('+DestSql+'),('+AssignedSql+'),('+CardSql+');');
   if (Length(Rows)<>1) or (Length(Rows[0])<>5) then Exit;
@@ -139,6 +143,14 @@ function ListChange(Db:TWLDb; const UserId,BoardId,Source,Destination:string;
   Op:TAction; out Guard:string):Boolean;
 begin
   Result:=ChangeGuard(Db,UserId,BoardId,Source,Destination,'',Op,False,Guard);
+end;
+
+// Replay checks this grant both before and after the deletion markers change.
+// The caller separately pins the exact transition and its batch.
+function ListReplayGrant(Db:TWLDb;const UserId,BoardId,ListId,Batch:string;out Guard:string):Boolean;
+begin
+  Result:=(Batch<>'') and (Pos(#0,Batch)=0) and
+    ChangeGuard(Db,UserId,BoardId,ListId,'','',DeleteList,False,Guard,Batch);
 end;
 
 // Selection is server-generated SQL returning a single column named listId.

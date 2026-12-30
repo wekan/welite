@@ -18,9 +18,11 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
     assert status == 200, reply
     cover = json.loads(reply)['attachmentId']
 
+    source_id = 'fixture'
+
     def replay(action, expected):
         status, _, reply, _ = request('POST', '/_methods/changeHistory.'+action,
-                                      ['fixture' if action == 'restore' else board],
+                                      [source_id if action == 'restore' else board],
                                       cookie=cookie, as_json=True)
         assert status == expected, (field, action, status, reply)
         if expected == 403:
@@ -412,6 +414,50 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         assert record['listId'] == column and record['swimlaneId'] == swimlane
         assert record['previousContent'] == previous and record['newContent'] == restored, record
     print('PASS: position restores commit the card, attachment, field cleanup and checkpoint together')
+
+    field = 'deleted'
+    base = '/api/boards/'+board+'/lists'
+    deleted_list = json.loads(request('POST', base, dict(title='Delete'), headers=auth, as_json=True)[2])['_id']
+    path = base+'/'+deleted_list
+    def create_card(title):
+        return json.loads(request('POST', path+'/cards', dict(title=title, authorId=user, swimlaneId=lane),
+                                  headers=auth, as_json=True)[2])['_id']
+
+    deleted_card = create_card('In this batch')
+    unrelated = create_card('Already removed')
+    with sqlite3.connect(database) as db:
+        db.execute("UPDATE cards SET deletedAt=createdAt,deleteBatchId='older' WHERE id=?", (unrelated,))
+    assert request('DELETE', path, headers=auth)[0] == 200
+    with sqlite3.connect(database) as db:
+        source_id, = db.execute("SELECT id FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+                                "AND json_extract(document,'$.changeType')='removed'", (deleted_list,)).fetchone()
+
+    def deleted():
+        with sqlite3.connect(database) as db:
+            assert db.execute('SELECT deleteBatchId FROM cards WHERE id=?', (unrelated,)).fetchone() == ('older',)
+            states = [db.execute('SELECT deletedAt,deletedBy,deleteBatchId FROM '+table+' WHERE id=?',
+                                 (item,)).fetchone() for table, item in [('lists', deleted_list), ('cards', deleted_card)]]
+            assert states[0] == states[1], states
+            return states[0]
+
+    markers = deleted()
+    assert all(markers)
+    for table in ('lists', 'cards'):
+        failed_replay('restore', 'BEFORE UPDATE OF deletedAt ON '+table+' BEGIN SELECT RAISE(IGNORE); END', deleted)
+    failed_replay('restore', 'BEFORE INSERT ON _wl_change_history BEGIN SELECT RAISE(IGNORE); END', deleted)
+    failed_replay('restore', 'AFTER INSERT ON _wl_change_history BEGIN '+revoke+' END', deleted)
+    replay('restore', 200)
+    assert deleted() == (None, None, None)
+    with sqlite3.connect(database) as db:
+        [row] = db.execute("SELECT document FROM _wl_change_history WHERE json_extract(document,'$.restoredFromId')=?",
+                           (source_id,)).fetchall()
+        restored = json.loads(row[0])
+        assert restored['batchId'] == markers[2] and restored['changeType'] == 'added'
+    replay('undoLast', 200)
+    assert deleted()[2] == markers[2]
+    replay('redoLast', 200)
+    assert deleted() == (None, None, None)
+    print('PASS: list restore and undo/redo preserve other deletion batches and roll back skipped writes')
 
 
 if __name__ == '__main__':
