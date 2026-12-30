@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Comment reactions](https://github.com/wekan/welite/commit/079dcd5371142a7d889470d100713aa16b20fa5f) work in HTML4 and HTML5 on SQLite and FerretDB. The server checks list and card permissions on each change and preserves other users’ reactions. The Hall of Fame suite covers ReactionBleed and ListReactionBleed.
+
 - [Card and background history](https://github.com/wekan/welite/commit/8e58ccc585418ee5e7a4ee51984032a012f34a0b) and [list, rule and discussion history](https://github.com/wekan/welite/commit/ded9d74b7ab4d0a79f675ae302d3151853ab85cc) commit undo and redo flags with the change. A changed history entry or skipped flag update rolls back the operation. Checklist transfers recheck permissions on both cards.
 - [Jira and OpenProject reactions](https://github.com/wekan/welite/commit/212f8c7becfae0ae990a4e91ec38d3fc288c5d9d) follow the selected author mapping on standalone SQLite and shared FerretDB. Imports merge equivalent emoji and report omitted reactions. Exports check the comment, card and board together and omit reactions when people are excluded or anonymized.
 

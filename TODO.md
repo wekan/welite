@@ -66,7 +66,7 @@ months. A prototype does not establish platform or permission parity.
   and add a regression for every advisory. The snapshot has 25 named policy
   examples. 100 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run 28 named HTTP checks for 23 Hall of Fame reports against both
+- [x] Run 30 named HTTP checks for 25 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
   finding against its requirements and test in the catalog.
 - [x] Check anonymous board and scoped imports, single-card Excel and PDF
@@ -91,7 +91,7 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 80 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 79 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
@@ -143,9 +143,10 @@ months. A prototype does not establish platform or permission parity.
 - [x] Compare comment reaction imports with WeKan. Preserve mapped authors
   in Jira and OpenProject on both stores. Exclude mismatched card references
   and typed lookalikes. Check anonymization and omitted People fields.
-- [ ] Implement interactive comment reactions with Meteor's ownership,
-  assignment and list comment permissions. Test ListReactionBleed when the
-  list changes during a reaction.
+- [x] Support session-owned reactions in HTML4 and HTML5. Exercise
+  ReactionBleed and ListReactionBleed on both SQLite drivers. Test
+  concurrent list moves, assignments, custom role exceptions and stored
+  invalid markup. Preserve other users' reactions in shared documents.
 - [x] Keep linked SQLite transactions on one handle during list sync and
   credential cleanup. Verify rollback and handle reuse with tests/dbsnap.py.
 
