@@ -1652,13 +1652,11 @@ begin
     HtmlAttr(Words.Text('custom-public-desc-placeholder','Leave empty to use the default public board description'))+'">'+
     E(SharedSettingText(Db,'customPublicBoardDesc'))+'</textarea></label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
-  if IsShared(Db) then
-    Result := Result + '<form class="js-admin-board-creation" method="post" action="/admin/settings/board-creation">' +
+  Result := Result + '<form class="js-admin-board-creation" method="post" action="/admin/settings/board-creation">' +
       '<label><input type="checkbox" name="adminOnly"' + IfThen(BoardCreationAdminOnly(Db), ' checked', '') + '> ' +
       E(Words.Text('board-creation-admin-only', 'Only administrators can create boards')) + '</label>' +
       '<button type="submit">' + E(Words.Text('save', 'Save')) + '</button></form>';
-  if IsShared(Db) then
-    Result := Result + '<form class="js-admin-private-boards" method="post" action="/admin/settings/private-boards">' +
+  Result := Result + '<form class="js-admin-private-boards" method="post" action="/admin/settings/private-boards">' +
       '<label><input type="checkbox" name="privateOnly"' + IfThen(PrivateBoardsOnly(Db), ' checked', '') + '> ' +
       E(Words.Text('tableVisibilityMode-allowPrivateOnly', 'Boards visibility: Allow private boards only')) + '</label>' +
       '<button type="submit">' + E(Words.Text('save', 'Save')) + '</button></form>';
@@ -28388,7 +28386,7 @@ begin
   if SettingsAdministrator(Request,T,S) then
   begin
     Response.Code := 500;
-    if SaveBoardPolicySetting(T.Db, Id, Request.ContentFields.Values[Field] = 'on') then
+    if SaveBoardPolicySetting(T.Db, Id, S.UserId, Request.ContentFields.Values[Field] = 'on') then
     begin
       Response.Code := 303;
       Response.Location := '/admin/settings/appearance';

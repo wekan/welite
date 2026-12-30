@@ -566,14 +566,30 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert login['id']=='u' and request('GET','/api/boards/b',token=token)[0]==200
                 policy_collection='tableVisibilityModeSettings'
                 client.command({'create':policy_collection})
-                client.command({'insert':policy_collection,'documents':[
-                    dict(_id='tableVisibilityMode-boardCreationAdminOnly',booleanValue=True),
-                    dict(_id='tableVisibilityMode-allowPrivateOnly',booleanValue=True),
-                ]})
+                def board_setting(route, field, enabled, expected):
+                    status,_,body=request('POST','/admin/settings/'+route,
+                        urlencode({field:'on' if enabled else 'off'}),cookie='meteor_login_token='+token)
+                    assert status==expected,(status,body[:160])
+                def site_role(enabled):
+                    update={'$set':{'isAdmin':True}} if enabled else {'$unset':{'isAdmin':''}}
+                    client.command({'update':'users','updates':[dict(q=dict(_id='u'),u=update)]})
+                board_setting('board-creation','adminOnly',True,404)
+                site_role(True)
+                try:
+                    board_setting('board-creation','adminOnly',True,303)
+                    board_setting('private-boards','privateOnly',True,303)
+                finally:
+                    site_role(False)
                 board_body=dict(title='Created board',permission='public',owner='foreign-user')
                 assert request('POST','/api/boards',board_body,token)[0]==403
-                client.command({'update':policy_collection,'updates':[
-                    dict(q={'_id':'tableVisibilityMode-boardCreationAdminOnly'},u={'$set':{'booleanValue':False}})]})
+                site_role(True)
+                try:
+                    board_setting('board-creation','adminOnly',False,303)
+                finally:
+                    site_role(False)
+                for key, enabled in [('boardCreationAdminOnly',False),('allowPrivateOnly',True)]:
+                    saved,=client.find(policy_collection,'tableVisibilityMode-'+key)
+                    assert saved['booleanValue'] is enabled
                 status,_,body=request('POST','/api/boards',board_body,token)
                 assert status==200,(status,body)
                 created_board=json.loads(body)

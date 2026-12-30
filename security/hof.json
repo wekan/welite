@@ -434,6 +434,7 @@
       "requiredChecks": [
         "creationPolicy"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -992,6 +993,7 @@
       "requiredChecks": [
         "sitePolicy"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -2051,6 +2053,7 @@
       "requiredChecks": [
         "sourceBoardPermission"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

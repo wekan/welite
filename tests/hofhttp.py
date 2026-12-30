@@ -6,6 +6,7 @@ import sqlite3
 from pathlib import Path
 
 from hofgroup import SHARED_CASES
+from hofboard import creation, visibility, clone
 from hoftmpl import template_pointers
 from hofcard import (import_placement, bulk_parent, checklist_readonly, checklist_scope,
                      checklist_transaction, parent_access, parent_transaction)
@@ -659,6 +660,9 @@ CASES = {
     'CommentWriteBleed': comment_write,
     'CommentBleed': comment_moderation,
     'OwnerBleed': board_owner,
+    'CreateBleed': creation,
+    'VisibilityBleed': visibility,
+    'CloneBleed': clone,
     'BoardBleed': board_move,
     'GuestBleed': card_people,
     'AuthorBleed': attribution,

@@ -59,14 +59,14 @@ function SavePasswordLength(Db: TWLDb; const MinLength, Enforce: string): Boolea
 function PasswordChangeRequiredContent(Db: TWLDb; Words: TWLTranslator): string;
 // The shared store's settings document of Id, each of Fields set (a null
 // removes it), the rest as it was.
-function SaveBoardPolicySetting(Db: TWLDb; const Id: string; Enabled: Boolean): Boolean;
+function SaveBoardPolicySetting(Db: TWLDb; const Id, AdminId: string; Enabled: Boolean): Boolean;
 function SaveAnnouncementFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveAccessibilityFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject; const AdminId:string=''): Boolean;
 
 implementation
 
-uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt, wlpasswd, wlapi, wlh5, wlzone;
+uses DateUtils, StrUtils, Math, httpdefs, wlcfjson, wlsjson, wltpl, wlcase, wlshared, wlhtml, wlferr, wlchhash, wlcrypt, wlpasswd, wlapi, wlh5, wlzone, wlrules;
 
 {$I tpl/securityreport.inc}
 {$I tpl/passwordlength.inc}
@@ -197,7 +197,14 @@ begin
   if Length(R) = 0 then
   begin
     if Insert = nil then Exit;
-    Result := Db.Exec('INSERT INTO ' + Tbl + '(_ferretdb_sjson) VALUES(' + Literal(Raw, TypedDocument(Insert.AsJSON, '', Hints)) + ');');
+    Statement := 'INSERT INTO ' + Tbl + '(_ferretdb_sjson) VALUES(' + Literal(Raw, TypedDocument(Insert.AsJSON, '', Hints)) + ');';
+    if AdminId<>'' then
+      Statement:='BEGIN IMMEDIATE; '+SettingsAdminGuard(AdminId)+
+        'SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+Where+') THEN 1 ELSE json(''Settings changed'') END; '+
+        Statement+'SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Settings insert failed'') END; '+
+        SettingsAdminGuard(AdminId)+'COMMIT;';
+    Result:=Db.Exec(Statement);
+    if not Result and (AdminId<>'') then Db.Exec('ROLLBACK;');
     Exit;
   end;
   Previous := R[0][0];
@@ -233,7 +240,8 @@ begin
     Statement := 'UPDATE ' + Tbl + ' SET _ferretdb_sjson=' + Literal(Raw, TypedDocument(Plain.AsJSON, Previous, Hints)) +
       ' WHERE ' + Scope + ';';
     if AdminId<>'' then
-      Statement := SettingsAdminGuard(AdminId)+Statement+SettingsAdminGuard(AdminId);
+      Statement := SettingsAdminGuard(AdminId)+Statement+
+        'SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Settings update failed'') END; '+SettingsAdminGuard(AdminId);
     if GuardSnapshot then
       Statement := 'BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + Tbl +
         ' WHERE ' + Scope + ' AND json(_ferretdb_sjson)=' + Q(Previous) +
@@ -1835,15 +1843,27 @@ begin
   finally InsertDoc.Free; end;
 end;
 
-function SaveBoardPolicySetting(Db: TWLDb; const Id: string; Enabled: Boolean): Boolean;
+function SaveBoardPolicySetting(Db: TWLDb; const Id, AdminId: string; Enabled: Boolean): Boolean;
 const Collection = 'tableVisibilityModeSettings';
 var Fields, InsertDoc: TJSONObject;
 begin
+  if (AdminId='') or not MatchStr(Id,['tableVisibilityMode-boardCreationAdminOnly',
+    'tableVisibilityMode-allowPrivateOnly']) then Exit(False);
+  if not IsShared(Db) then
+  begin
+    Result:=Db.Exec('BEGIN IMMEDIATE; '+SettingsAdminGuard(AdminId)+
+      'CREATE TABLE IF NOT EXISTS _wl_account_settings(id TEXT PRIMARY KEY,booleanValue INTEGER NOT NULL); '+
+      'INSERT OR REPLACE INTO _wl_account_settings VALUES('+Q(Id)+','+IntToStr(Ord(Enabled))+'); '+
+      SettingsAdminGuard(AdminId)+'SELECT CASE WHEN (SELECT booleanValue FROM _wl_account_settings WHERE id='+
+      Q(Id)+')='+IntToStr(Ord(Enabled))+' THEN 1 ELSE json(''Board policy write failed'') END; COMMIT;');
+    if not Result then Db.Exec('ROLLBACK;');
+    Exit;
+  end;
   if not EnsureSharedCollection(Db, Collection) then Exit(False);
   Fields := TJSONObject.Create(['booleanValue', Enabled]);
   InsertDoc := TJSONObject.Create(['_id', Id, 'booleanValue', Enabled]);
   try
-    Result := WriteDoc(Db, Collection, 'json_extract(_ferretdb_sjson,''$._id'')=' + Q(Id), Fields, InsertDoc, '{}', True);
+    Result := WriteDoc(Db, Collection, 'json_extract(_ferretdb_sjson,''$._id'')=' + Q(Id), Fields, InsertDoc, '{}', True, AdminId);
   finally
     InsertDoc.Free;
     Fields.Free;

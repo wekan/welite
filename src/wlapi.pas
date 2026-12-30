@@ -7036,7 +7036,9 @@ var Registry,TableName:string;Rows:TWLRows;
   end;
 begin
   AdminOnly:='0';PrivateOnly:='0';RegistryGuard:='1';
-  if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))=1 then
+  Rows:=Db.Query('SELECT count(*) FROM sqlite_master WHERE name=''_ferretdb_collections'';');
+  if Length(Rows)<>1 then raise Exception.Create('Cannot identify board policy storage');
+  if Rows[0][0]='1' then
   begin
     Registry:=' FROM _ferretdb_collections WHERE name=''tableVisibilityModeSettings''';
     Rows:=Db.Query('SELECT table_name'+Registry+';');
@@ -7047,7 +7049,26 @@ begin
       RegistryGuard:='(SELECT count(*)'+Registry+' AND table_name='+QuotedStr(Rows[0][0])+')=1';
     end else if Length(Rows)=0 then RegistryGuard:='NOT EXISTS(SELECT 1'+Registry+')'
     else raise Exception.Create('Ambiguous board creation policy');
+  end else
+  begin
+    // Older native stores create this table on the first settings write.
+    Registry:='SELECT count(*) FROM sqlite_master WHERE name=''_wl_account_settings''';
+    Rows:=Db.Query(Registry+';');
+    if Length(Rows)<>1 then raise Exception.Create('Cannot read board policy');
+    RegistryGuard:='NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'') AND ('+
+      Registry+')='+Rows[0][0];
+    if Rows[0][0]='1' then
+    begin
+      AdminOnly:='EXISTS(SELECT 1 FROM _wl_account_settings WHERE id=''tableVisibilityMode-boardCreationAdminOnly'' AND booleanValue=1)';
+      PrivateOnly:='EXISTS(SELECT 1 FROM _wl_account_settings WHERE id=''tableVisibilityMode-allowPrivateOnly'' AND booleanValue=1)';
+    end;
   end;
+end;
+
+function VerifyNewBoard(const Board,Permission,PrivateOnly,RegistryGuard:string):string;
+begin
+  Result:='SELECT CASE WHEN ('+RegistryGuard+') AND ('+Permission+') AND EXISTS(SELECT 1 FROM boards WHERE id='+
+    Board+' AND (permission=''private'' OR NOT ('+PrivateOnly+'))) THEN 1 ELSE json(''Board policy changed'') END; ';
 end;
 
 function BoardCreationActivitySql(const Board,Actor,Stamp:string):string;
@@ -7106,7 +7127,7 @@ begin
     'SELECT CASE WHEN EXISTS(SELECT 1 FROM board_members WHERE boardId='+Board+' AND userId='+Actor+
     ' AND isAdmin=1 AND isActive=1) AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+
     ' AND boardId='+Board+') THEN 1 ELSE json(''Board creation incomplete'') END; '+
-    BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
+    BoardCreationActivitySql(Board,Actor,Stamp)+VerifyNewBoard(Board,Permission,PrivateOnly,RegistryGuard)+'COMMIT;';
   if not T.Db.Exec(Sql) then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create board');Exit;end;
   Reply:=TJSONObject.Create(['_id',BoardId,'defaultSwimlaneId',LaneId]);
@@ -7174,7 +7195,7 @@ begin
     ' AND boardId='+QuotedStr(Src)+' AND archived=0 AND deletedAt IS NULL; '+
     'SELECT CASE WHEN (SELECT linkedId FROM cards WHERE id='+QuotedStr(CardId)+')='+Board+' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+
     ') THEN 1 ELSE json(''Board creation incomplete'') END; '+
-    BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
+    BoardCreationActivitySql(Board,Actor,Stamp)+VerifyNewBoard(Board,Permission,PrivateOnly,RegistryGuard)+'COMMIT;';
   if not T.Db.Exec(Sql) then begin T.Db.Exec('ROLLBACK;');BoardId:='';Error:='Could not create board';Exit(500);end;
   Result:=200;
 end;
@@ -7349,7 +7370,7 @@ begin
     Error:='';
   end;
   if LaneSql='' then LaneSql:='INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES('+Lane+','+Board+','+QuotedStr(DefaultLane)+',0,'+Stamp+'); ';
-  if EnsureContainer then Permission:=Permission+' AND NOT EXISTS('+Lookup+')';
+  if EnsureContainer then RegistryGuard:=RegistryGuard+' AND NOT EXISTS('+Lookup+' AND b.id<>'+Board+')';
   if Container then
     LaneSql:=LaneSql+'UPDATE users SET profile_json=json_set(json_remove(COALESCE(profile_json,''{}''),'+
       '''$.cardTemplatesSwimlaneId'',''$.listTemplatesSwimlaneId'',''$.boardTemplatesSwimlaneId''),''$.templatesBoardId'','+
@@ -7364,7 +7385,8 @@ begin
     'INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker) VALUES('+Board+','+Actor+',1,1,0,0,0); '+
     LaneSql+
     'SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+') THEN 1 ELSE json(''Board creation incomplete'') END; '+
-    ListSql+BoardCreationActivitySql(Board,Actor,Stamp)+Verify+'COMMIT;';
+    ListSql+BoardCreationActivitySql(Board,Actor,Stamp)+Verify+
+    VerifyNewBoard(Board,Permission,PrivateOnly,RegistryGuard)+'COMMIT;';
   if not T.Db.Exec(Sql) then
   begin
     T.Db.Exec('ROLLBACK;');
@@ -21005,6 +21027,7 @@ begin
       end;
       Sql:='SELECT CASE WHEN '+AuthSourceCondition(T.Db)+' AND '+RegistryGuard+
         ' AND '+Guard+' AND '+Permission+' THEN 1 ELSE json(''Board import policy changed'') END; '+Sql;
+      if TargetBoard='' then Sql:=Sql+VerifyNewBoard(Board,Permission,PrivateOnly,RegistryGuard);
       if BatchSql<>nil then
       begin
         BatchSql.Add(Sql);
@@ -22920,7 +22943,7 @@ begin
           ' AND listId='+QuotedStr(Target.ListId)+' AND linkedId='+QuotedStr(NewBoard)+
           ' AND type=''cardType-linkedBoard'') THEN 1 ELSE json(''Template link changed'') END; ';
       end;
-      Sql:=Sql+'COMMIT;';
+      Sql:=Sql+VerifyNewBoard(QuotedStr(NewBoard),Permission,PrivateOnly,RegistryGuard)+'COMMIT;';
       if not T.Db.Exec(Sql) then raise Exception.Create('Board copy failed');
     except
       T.Db.Exec('ROLLBACK;');
@@ -29456,12 +29479,12 @@ begin
 end;
 
 function SetViewBoardVisibility(const T:TWLTenant;const UserId,BoardId,Visibility:string;out Error:string):Integer;
-var Privacy:string;
+var Privacy,Permission,AdminOnly,PrivateOnly,RegistryGuard,Check:string;
 begin
   Error:='';
   if (Visibility<>'private') and (Visibility<>'instance') and (Visibility<>'public') then begin Error:='Invalid visibility';Exit(400);end;
   if (BoardId='') or (Pos(#0,BoardId)>0) or not BoardCanRead(T.Db,UserId,BoardId) then begin Error:='Board not found';Exit(404);end;
-  if not BoardCanAdmin(T.Db,UserId,BoardId) then begin Error:='Board administration required';Exit(403);end;
+  if not BoardCanAdmin(T.Db,UserId,BoardId,Permission) then begin Error:='Board administration required';Exit(403);end;
   Privacy:='COALESCE(json_extract(settings_json,''$.shopOrderPrivacy''),0)=1 OR EXISTS('+
     'SELECT 1 FROM boards shop WHERE shop.archived=0 AND json_extract(shop.settings_json,''$.shopSettings.enabled'')=1 '+
     'AND COALESCE(json_extract(shop.settings_json,''$.shopSettings.ordersListId''),'''')<>'''' '+
@@ -29469,12 +29492,16 @@ begin
   if (Visibility<>'private') and (Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
     ' AND ('+Privacy+')'))>0) then
   begin Error:='Shop orders require a private board'; Exit(409); end;
-  if (Visibility <> 'private') and PrivateBoardsOnly(T.Db) then
+  try BoardCreationSettings(T.Db,AdminOnly,PrivateOnly,RegistryGuard);
+  except Error:='Could not read board policy';Exit(500);end;
+  if (Visibility <> 'private') and (Length(T.Db.Query('SELECT 1 WHERE NOT ('+PrivateOnly+');'))<>1) then
   begin Error := 'Only private boards are allowed'; Exit(403); end;
-  if not T.Db.Exec('BEGIN IMMEDIATE; UPDATE boards SET permission='+QuotedStr(Visibility)+',modifiedAt='+QuotedStr(NowIso)+' WHERE id='+
-    QuotedStr(BoardId)+' AND ('+QuotedStr(Visibility)+'=''private'' OR NOT ('+Privacy+'))'+
-    '; SELECT CASE WHEN (SELECT permission FROM boards WHERE id='+QuotedStr(BoardId)+')='+QuotedStr(Visibility)+
-    ' THEN 1 ELSE json(''Visibility failed'') END; COMMIT;') then
+  Check:='('+Permission+') AND ('+RegistryGuard+') AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
+    ' AND ('+QuotedStr(Visibility)+'=''private'' OR (NOT ('+PrivateOnly+') AND NOT ('+Privacy+'))))';
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Check+' THEN 1 ELSE json(''Visibility policy changed'') END; '+
+    'UPDATE boards SET permission='+QuotedStr(Visibility)+',modifiedAt='+QuotedStr(NowIso)+' WHERE id='+
+    QuotedStr(BoardId)+'; SELECT CASE WHEN '+Check+' AND (SELECT permission FROM boards WHERE id='+
+    QuotedStr(BoardId)+')='+QuotedStr(Visibility)+' THEN 1 ELSE json(''Visibility failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not change visibility';Exit(500);end;
   Result:=200;
 end;
