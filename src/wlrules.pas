@@ -122,7 +122,7 @@ const
 
 implementation
 
-uses wldep, wlpreset, wlreact, URIParser, wlguard, wlsec, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
+uses wlprof, wldep, wlpreset, wlreact, URIParser, wlguard, wlsec, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
 
 threadvar
   ArmedRequest: TRequest;
@@ -2307,7 +2307,7 @@ begin
   for I:=First to High(PeopleNames) do
   begin
     People:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
-      'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) AS name FROM users u WHERE u.id IN ('+
+      'COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username) AS name FROM users u WHERE u.id IN ('+
       IfThen(I<2,'SELECT userId FROM card_'+PeopleFields[I]+' WHERE cardId='+Q(A.CardId),
         'SELECT j.value FROM cards c,json_each(c.extra_json,'+Q('$.'+PeopleFields[I])+') j WHERE c.id='+Q(A.CardId)+
         ' AND c.boardId='+Q(A.BoardId)+' AND j.type=''text''')+') ORDER BY u.id);');
@@ -2349,7 +2349,7 @@ begin
   Add('Swimlane',Vars.Values['swimlanename']);
   Rows:=Db.Query('SELECT c.receivedAt,c.startAt,c.dueAt,c.endAt,c.createdAt,c.modifiedAt,c.archivedAt,c.dateLastActivity,'+
     'CASE WHEN c.userId<>'''' THEN '+
-    'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),NULLIF(u.username,''''),''Unknown user'') END,'+
+    'COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),NULLIF(u.username,''''),''Unknown user'') END,'+
     '(SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name FROM card_labels cl '+
     'JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)), '+
     'c.cardNumber,c.color,CASE c.archived WHEN 1 THEN ''true'' WHEN 0 THEN ''false'' END,c.sort,c.subtaskSort,'+
@@ -2394,11 +2394,11 @@ begin
     'json_extract(c.extra_json,''$.flowInterruptions''),json_extract(c.extra_json,''$.pomodoroPhase''),'+
     'json_extract(c.extra_json,''$.pomodoroCount''),json_extract(c.extra_json,''$.pomodoroWorkMinutes''),'+
     'CASE WHEN json_type(c.extra_json,''$.flowUserId'')=''text'' AND json_extract(c.extra_json,''$.flowUserId'')<>'''' THEN '+
-    'COALESCE(NULLIF(json_extract(fu.profile_json,''$.fullname''),''''),NULLIF(fu.username,''''),''Unknown user'') END,'+
+    'COALESCE(NULLIF('+PublicProfileText(pfFullname,'fu')+',''''),NULLIF(fu.username,''''),''Unknown user'') END,'+
     'CASE WHEN json_type(c.extra_json,''$.pomodoroUserId'')=''text'' AND json_extract(c.extra_json,''$.pomodoroUserId'')<>'''' THEN '+
-    'COALESCE(NULLIF(json_extract(pu.profile_json,''$.fullname''),''''),NULLIF(pu.username,''''),''Unknown user'') END,c.requestedBy,c.assignedBy,c.cardNumber,'+
+    'COALESCE(NULLIF('+PublicProfileText(pfFullname,'pu')+',''''),NULLIF(pu.username,''''),''Unknown user'') END,c.requestedBy,c.assignedBy,c.cardNumber,'+
     'CASE WHEN c.userId<>'''' THEN '+
-    'COALESCE(NULLIF(json_extract(creator.profile_json,''$.fullname''),''''),NULLIF(creator.username,''''),''Unknown user'') END,'+
+    'COALESCE(NULLIF('+PublicProfileText(pfFullname,'creator')+',''''),NULLIF(creator.username,''''),''Unknown user'') END,'+
     'c.color,c.locationName,c.locationAddress,c.locationLatitude,c.locationLongitude,'+
     '(SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId WHERE cl.cardId=c.id ORDER BY bl.id)),c.type FROM cards c JOIN boards b ON b.id=c.boardId '+
     'LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id LEFT JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=b.id '+
@@ -2501,7 +2501,7 @@ var Rows:TWLRows; Settings,Vote,Poker:TJSONObject; Data,Value:TJSONData; Deadlin
     if Length(Names)=1 then Add(CountLabel,Names[0][0]);
     if NamesLabel='' then Exit;
     Names:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
-      'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,j.value) AS name FROM '+
+      'COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username,j.value) AS name FROM '+
       Source+' LEFT JOIN users u ON u.id=j.value WHERE j.type=''text'' AND j.value<>'''' GROUP BY j.value ORDER BY min(j.key));');
     if Length(Names)=1 then Add(NamesLabel,Names[0][0]);
   end;
@@ -2568,7 +2568,7 @@ begin
         Result:=Result+#10+ScalarNames[I]+': '+Rows[0][Length(DateNames)+I];
   end;
   Rows:=Db.Query('SELECT group_concat(name,'', '') FROM (SELECT '+
-    'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) AS name '+
+    'COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username) AS name '+
     'FROM users u WHERE EXISTS(SELECT 1 FROM board_members bm WHERE bm.userId=u.id '+
     'AND bm.boardId='+Q(BoardId)+' AND bm.isActive=1) ORDER BY u.id);');
   if (Length(Rows)=1) and (Rows[0][0]<>'') then
@@ -2578,9 +2578,9 @@ end;
 function RuleMailAttachmentSelect(Db:TWLDb;const A:TActivity):string;
 var Raw,Tbl,Uploader:string;
 begin
-  Result:='SELECT f.id,f.name,f.type,f.size,f.createdAt,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,f.userId),'+
+  Result:='SELECT f.id,f.name,f.type,f.size,f.createdAt,COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username,f.userId),'+
     'CASE WHEN f.id=c.coverId THEN 1 ELSE 0 END,json_array(f.id,f.name,f.type,f.size,f.createdAt,f.userId,'+
-    'u.username,json_extract(u.profile_json,''$.fullname''),c.coverId,f.storageBackend) AS snapshot, NULL AS gridDoc '+
+    'u.username,'+PublicProfileText(pfFullname)+',c.coverId,f.storageBackend) AS snapshot, NULL AS gridDoc '+
     'FROM attachments f JOIN cards c ON c.id=f.cardId AND c.boardId=f.boardId '+
     'LEFT JOIN users u ON u.id=f.userId WHERE c.id='+Q(A.CardId)+' AND c.boardId='+Q(A.BoardId)+
     ' AND c.deletedAt IS NULL';
@@ -2589,7 +2589,7 @@ begin
     Uploader:='COALESCE(NULLIF('+DocField('userId')+',''''),'+DocField('meta.userId')+')';
     Result:=Result+' UNION ALL SELECT '+DocField('_id')+','+DocField('name')+','+DocField('type')+','+
       DocField('size')+',COALESCE('+DocField('uploadedAt')+','+DocField('uploadedAtOstrio')+','+
-      DocField('createdAt')+'),COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,'+Uploader+'),'+
+      DocField('createdAt')+'),COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username,'+Uploader+'),'+
       'CASE WHEN '+DocField('_id')+'=c.coverId THEN 1 ELSE 0 END,json_array(json(_ferretdb_sjson),c.coverId,u.username,u.profile_json),'+
       'json(_ferretdb_sjson) FROM '+Tbl+' JOIN cards c ON c.id='+DocField('meta.cardId')+' AND c.boardId='+Q(A.BoardId)+
       ' LEFT JOIN users u ON u.id='+Uploader+' WHERE c.id='+Q(A.CardId)+' AND c.deletedAt IS NULL AND '+

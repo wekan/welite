@@ -579,7 +579,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlprof, wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -2526,7 +2526,7 @@ begin
   end;
   Rows:=T.Db.Query('WITH members AS ('+Members+') SELECT json_object('+
     '''userId'',json_extract(member,''$.userId''),''username'',u.username,'+
-    '''fullname'',json_extract(u.profile_json,''$.fullname''),''initials'',json_extract(u.profile_json,''$.initials'')),'+
+    '''fullname'','+PublicProfileText(pfFullname)+',''initials'','+PublicProfileText(pfInitials)+'),'+
     'CASE WHEN json_extract(member,''$.isActive'')=1 THEN 1 ELSE 0 END,'+
     'CASE WHEN json_extract(member,''$.isAdmin'') THEN ''board-admin'' '+
     'WHEN json_extract(member,''$.isNormalAssignedOnly'') THEN ''normal-assigned-only'' '+

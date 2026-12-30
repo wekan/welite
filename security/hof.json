@@ -35,6 +35,7 @@
       "requiredChecks": [
         "selfOrAdmin"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -48,6 +49,7 @@
       "requiredChecks": [
         "ownerPermission"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

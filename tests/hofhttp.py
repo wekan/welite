@@ -328,6 +328,38 @@ def ballot_scope(api, board, lane, lists, card, users):
         api('owner', 'DELETE', assignment)
 
 
+def import_avatar(api, board, lane, lists, card, users):
+    target = users['worker']
+    png = (ROOT/'public/fav16.png').read_bytes()
+    image = dict(avatarFile=base64.b64encode(png).decode(), avatarUrl='/cdn/storage/avatars/other')
+    source = dict(title='Picture import', swimlanes=[dict(_id='lane', title='Import')],
+                  lists=[dict(_id='list', title='Import')],
+                  cards=[dict(_id='card', title='Picture card', listId='list', swimlaneId='lane', members=['mapped'])],
+                  members=[dict(userId='mapped', isActive=True)],
+                  users=[dict(_id=key, username='worker', profile=image) for key in ('mapped', target)])
+
+    def state():
+        with sqlite3.connect(api.db) as db:
+            return (db.execute('SELECT profile_json FROM users WHERE id=?', (target,)).fetchone()[0],
+                    db.execute('SELECT * FROM _wl_avatars WHERE userId=? ORDER BY id', (target,)).fetchall())
+
+    # The avatar table is created on first use of the profile popup.
+    assert b'js-change-avatar' in api.page('worker', '/', 200)
+    original, _ = state()
+    try:
+        for profile in [{}, dict(avatarUrl='/cdn/storage/avatars/original')]:
+            with sqlite3.connect(api.db) as db:
+                db.execute('UPDATE users SET profile_json=? WHERE id=?', (json.dumps(profile), target))
+            before = state()
+            result = api('owner', 'POST', '/api/boards/import', board=source, membersMapping={'mapped': target})
+            members = api('owner', 'GET', '/api/boards/'+result['_id']+'/members')
+            assert any(m['userId'] == target and not m['isActive'] for m in members), members
+            assert state() == before
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE users SET profile_json=? WHERE id=?', (original, target))
+
+
 def import_access(api, board, lane, lists, card, users):
     source = dict(title='ImportedBoardMarker', swimlanes=[dict(_id='lane', title='Import')],
                   lists=[dict(_id='list', title='Import')],
@@ -366,6 +398,43 @@ def import_access(api, board, lane, lists, card, users):
         with sqlite3.connect(api.db) as db:
             rows = db.execute('SELECT description FROM cards WHERE boardId=?', (result['boardId'],)).fetchall()
         assert rows == [("🟢 A's &lt; &#xD800;",)], (kind, rows)
+
+
+def login_metadata(api, board, lane, lists, card, users):
+    target = users['owner']
+    api('owner', 'PUT', lists+'/cards/'+card, match=True, members=[target])
+    api('worker', 'GET', '/api/users/'+target, 403)
+    assert api('owner', 'GET', '/api/users/'+target)['_id'] == target
+    with sqlite3.connect(api.db) as db:
+        original = db.execute('SELECT authenticationMethod,lastConnectionDate,profile_json FROM users WHERE id=?',
+                              (target,)).fetchone()
+
+    def update(method, date, profile):
+        with sqlite3.connect(api.db) as db:
+            assert db.execute('UPDATE users SET authenticationMethod=?,lastConnectionDate=?,profile_json=? WHERE id=?',
+                              (method, date, profile, target)).rowcount == 1
+
+    try:
+        private = dict(authenticationMethod='private-provider', lastConnectionDate='2025-01-19T13:34:25.000Z')
+        for provider, profile, expected in [
+                ('private-provider', dict(fullname='Board Owner', initials='BO'), dict(fullname='Board Owner', initials='BO')),
+                ('imported', dict(fullname=private, initials=[private], avatarUrl=private), {})]:
+            update(provider, private['lastConnectionDate'], json.dumps(dict(profile, **private)))
+            members = api('worker', 'GET', board+'/members')
+            member, = [m for m in members if m['userId'] == target]
+            assert member['username'] == 'owner'
+            assert member['fullname'] == expected.get('fullname') and member['initials'] == expected.get('initials')
+            exported = api('worker', 'GET', board+'/export')
+            user, = [u for u in exported['users'] if u['_id'] == target]
+            assert user == dict(_id=target, username='owner', profile=expected), user
+            page = api.page('worker', '/b/'+board.split('/')[-1]+'/view-board', 200)
+            assert b'Export parent' in page
+            if expected:
+                assert b'Board Owner' in page
+            for value in [*private, *private.values()]:
+                assert value not in json.dumps(members) and value.encode() not in page, value
+    finally:
+        update(*original)
 
 
 def user_search(api, board, lane, lists, card, users):
@@ -549,6 +618,7 @@ CASES = {
         'identityFields': user_search,
         'boundedSearch': bounded_search,
     },
+    'LoginMetadataBleed': login_metadata,
     'InviteProfileBleed': invitation,
     'DependencyBleed': dependency_style,
     'BoardStyleBleed': board_style,
@@ -566,6 +636,7 @@ CASES = {
     'SharedFieldBleed': shared_field,
     'VoteScopeBleed': ballot_scope,
     'ImportPlacementBleed': import_placement,
+    'ImportAvatarBleed': import_avatar,
     'ImportBleed': import_access,
     'CrashBleed': revoked_export,
     'PassBleed': card_export,
@@ -673,7 +744,7 @@ def run(request, auth, board_id, lane, list_id, card_id, db_path, cookie_value):
     for name, case in CASES.items():
         checks = case if isinstance(case, dict) else {'': case}
         for finding, check in checks.items():
-            args = export_args if check in (revoked_export, card_export, subtask_export, checklist_export, delimited_export) else main_args
+            args = export_args if check in (login_metadata, revoked_export, card_export, subtask_export, checklist_export, delimited_export) else main_args
             check(api, *args, users)
             print('PASS:', name + ('.'+finding if finding else ''))
 

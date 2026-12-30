@@ -15,7 +15,7 @@ function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestB
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
   out CopyId:string;out Denied:Boolean; RestEndpoint:Boolean=False):Boolean;
 implementation
-uses wldep,StrUtils,wlguard,wlsec,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
+uses wlprof, wldep,StrUtils,wlguard,wlsec,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
 type EInvalidSelection=class(Exception);
 function q(const V:string):string;
 begin Result:=QuotedStr(V); end;
@@ -793,9 +793,9 @@ begin
       if UserIds.Count>0 then
       begin
         Rows:=T.Db.Query('SELECT json_object(''_id'',id,''username'',username,'+
-          IfThen(IssuePeople,'''authenticationMethod'',authenticationMethod,','')+'''profile'',json_patch(''{}'',json_object('+
-          '''fullname'',CASE WHEN json_type(profile_json,''$.fullname'')=''text'' THEN json_extract(profile_json,''$.fullname'') END,'+
-          '''initials'',CASE WHEN json_type(profile_json,''$.initials'')=''text'' THEN json_extract(profile_json,''$.initials'') END))) '+
+          IfThen(IssuePeople,'''authenticationMethod'',CASE WHEN authenticationMethod=''imported'' THEN ''imported'' END,','')+'''profile'',json_patch(''{}'',json_object('+
+          '''fullname'','+PublicProfileText(pfFullname,'')+','+
+          '''initials'','+PublicProfileText(pfInitials,'')+'))) '+
           'FROM users WHERE id IN ('+IdSet(UserIds)+') ORDER BY id;');
         for I:=0 to High(Rows) do Target.Add(GetJSON(Rows[I][0]));
       end;

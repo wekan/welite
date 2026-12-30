@@ -609,6 +609,26 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     result=client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'members':members}})]})
                     assert result['n']==1 and not result.get('writeErrors'),result
                     assert client.find('boards','b')[0]['members']==members,(result,client.find('boards','b')[0]['members'],members)
+                private=dict(authenticationMethod='hidden-provider',lastConnectionDate=DateMs(1780876800000))
+                preview=dict(_id='profile-preview',username='preview-user',profile=dict(fullname=private,
+                    initials=[private],avatarUrl=private),**private)
+                assert client.command({'insert':'users','documents':[preview]})['n']==1
+                try:
+                    status,_,body=request('POST','/_methods/searchUsers',json.dumps(['preview-user','b']).encode(),
+                        cookie='meteor_login_token='+token)
+                    assert status==200 and json.loads(body)['result']==[
+                        dict(_id=preview['_id'],username='preview-user',fullname='')],(status,body)
+                    set_card_membership(board_members+[dict(userId=preview['_id'],isActive=True,isAdmin=False)])
+                    status,_,body=request('GET','/api/boards/b/members',token=token)
+                    assert status==200 and b'hidden-provider' not in body,(status,body)
+                    member,=[row for row in json.loads(body) if row['userId']==preview['_id']]
+                    assert member==dict(userId=preview['_id'],username='preview-user',fullname=None,initials=None,
+                                        isActive=True,role='normal'),member
+                    assert client.find('users',preview['_id'])[0]==preview
+                finally:
+                    set_card_membership(board_members)
+                    client.command({'delete':'users','deletes':[dict(q={'_id':preview['_id']},limit=1)]})
+                print('PASS: LoginMetadataBleed keeps BSON login fields out of member search and board profiles')
                 try:
                     set_card_membership([dict(board_members[0],isReadAssignedOnly=True)])
                     assert card['_id'] not in my_cards()

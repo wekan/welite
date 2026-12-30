@@ -148,7 +148,7 @@ function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string
 
 implementation
 
-uses wldep, URIParser, wlguard, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
+uses wlprof, wldep, URIParser, wlguard, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlreset, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -334,8 +334,8 @@ function EditProfilePopup(Db: TWLDb; Words: TWLTranslator; const UserId: string)
 var R: TWLRows; Admin, Names, Mails: Boolean;
 begin
   Result := '';
-  R := Db.Query('SELECT u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,''''),' +
-    'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.initials'') END,''''),' +
+  R := Db.Query('SELECT u.username,COALESCE('+PublicProfileText(pfFullname)+',''''),' +
+    'COALESCE('+PublicProfileText(pfInitials)+',''''),' +
     'COALESCE((SELECT address FROM user_emails e WHERE e.userId=u.id LIMIT 1),'''') FROM users u WHERE u.id=' + QuotedStr(UserId) + ';');
   if Length(R) <> 1 then Exit;
   Admin := IsSiteAdmin(Db, UserId);
@@ -625,7 +625,7 @@ begin
   R := Db.Query('SELECT json_extract(n.value,''$.activity''),CASE WHEN json_extract(n.value,''$.read'') IS NULL THEN 0 ELSE 1 END,' +
     'a.activityType,COALESCE(a.boardId,''''),COALESCE(a.cardId,''''),COALESCE(a.createdAt,''''),' +
     Title('boards', 'a.boardId') + ',COALESCE((SELECT slug FROM boards WHERE id=a.boardId),''''),' +
-    'COALESCE((SELECT COALESCE(NULLIF(CASE WHEN json_valid(x.profile_json) THEN json_extract(x.profile_json,''$.fullname'') END,''''),x.username) FROM users x WHERE x.id=a.userId),''''),' +
+    'COALESCE((SELECT COALESCE(NULLIF('+PublicProfileText(pfFullname,'x')+',''''),x.username) FROM users x WHERE x.id=a.userId),''''),' +
     'COALESCE(NULLIF(' + Data('cardTitle') + ',''''),(SELECT title FROM cards WHERE id=a.cardId),''''),' +
     'CASE WHEN a.activityType=''removeList'' THEN COALESCE('+Data('title')+','+Title('lists','a.listId')+
     ') ELSE '+Title('lists','a.listId')+' END,'+
@@ -2481,8 +2481,7 @@ var Rows: TWLRows; Row: TWLRow; Avatar: string;
 begin
   Result := '';
   if not BoardSettingFlag(Db, BoardId, 'allowsBoardMemberList', False) then Exit;
-  Rows := Db.Query('SELECT u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN ' +
-    'json_extract(u.profile_json,''$.avatarUrl'') END,'''') FROM board_members m JOIN users u ON u.id=m.userId ' +
+  Rows := Db.Query('SELECT u.username,COALESCE('+PublicProfileText(pfAvatarUrl)+','''') FROM board_members m JOIN users u ON u.id=m.userId ' +
     'WHERE m.boardId=' + QuotedStr(BoardId) + ' AND m.isActive=1 ORDER BY u.username;');
   if Length(Rows) = 0 then Exit;
   Result := '<div class="minicard-members">';
@@ -2768,7 +2767,7 @@ begin
   begin
     ChecklistUrl := Base + '/' + HTTPEncode(Lists[i][0]);
     Items := Db.Query('SELECT i.id,i.title,COALESCE(i.isFinished,0),COALESCE(i.dueAt,''''),COALESCE(i.assigneeId,''''),' +
-      'COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,'''') ' +
+      'COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username,'''') ' +
       'FROM checklist_items i LEFT JOIN users u ON u.id=i.assigneeId ' +
       'WHERE i.checklistId=' + QuotedStr(Lists[i][0]) + ' AND i.cardId=' + QuotedStr(CardId) + ' ORDER BY i.sort,i.id;');
     Done := 0;
@@ -2887,7 +2886,7 @@ end;
 function MentionMembersJson(Db: TWLDb; const BoardId: string): string;
 var R: TWLRows; i: Integer;
 begin
-  R := Db.Query('SELECT u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,'''') ' +
+  R := Db.Query('SELECT u.username,COALESCE('+PublicProfileText(pfFullname)+','''') ' +
     'FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId=' + QuotedStr(BoardId) +
     ' AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0 ORDER BY u.username;');
   Result := '[';
@@ -2961,7 +2960,7 @@ end;
 function ChecklistAssigneePopup(Db: TWLDb; Words: TWLTranslator; const BoardId: string): string;
 var Members: TWLRows; Member: TWLRow;
 begin
-  Members := Db.Query('SELECT u.id,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) ' +
+  Members := Db.Query('SELECT u.id,COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username) ' +
     'FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId=' + QuotedStr(BoardId) +
     ' AND m.isActive=1 ORDER BY u.username,u.id;');
   Result := '<template class="js-pop-over-template" data-pop="checklist-item-assignee" data-title="' +
@@ -4578,9 +4577,9 @@ begin
     Scope := ' AND length('+QuotedStr(Text)+')>=2';
     RowLimit := '5';
   end;
-  Starts := '(' + Prefix('u.username') + ' OR ' + Prefix('CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END') +
+  Starts := '(' + Prefix('u.username') + ' OR ' + Prefix(PublicProfileText(pfFullname)) +
     ' OR EXISTS(SELECT 1 FROM user_emails e WHERE e.userId=u.id AND ' + Prefix('e.address') + '))';
-  R := Db.Query('SELECT u.id,u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,'''') ' +
+  R := Db.Query('SELECT u.id,u.username,COALESCE('+PublicProfileText(pfFullname)+','''') ' +
     'FROM users u WHERE COALESCE(u.loginDisabled,0)=0 AND (' + Permission +
     ') AND EXISTS(SELECT 1 FROM boards WHERE id=' + QuotedStr(BoardId) + ') AND ' + Starts + Scope + ' ORDER BY u.username,u.id LIMIT ' + RowLimit + ';');
   Json := '[';
@@ -4600,7 +4599,7 @@ var R: TWLRows; i: Integer; Admin: Boolean;
 begin
   Result := '';
   Admin := (S.UserId <> '') and BoardCanAdmin(Db, S.UserId, BoardId);
-  R := Db.Query('SELECT u.id,u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,'''') ' +
+  R := Db.Query('SELECT u.id,u.username,COALESCE('+PublicProfileText(pfFullname)+','''') ' +
     'FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId=' + QuotedStr(BoardId) +
     ' AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0 ORDER BY u.username;');
   for i := 0 to High(R) do
@@ -4636,8 +4635,8 @@ var R: TWLRows; i: Integer; Id, YesNo: string;
     Result := '<option value="' + Value + '"' + IfThen(Selected, ' selected', '') + '>' + E(Caption) + '</option>';
   end;
 begin
-  R := Db.Query('SELECT u.id,u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,''''),' +
-    'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.initials'') END,''''),' +
+  R := Db.Query('SELECT u.id,u.username,COALESCE('+PublicProfileText(pfFullname)+',''''),' +
+    'COALESCE('+PublicProfileText(pfInitials)+',''''),' +
     'COALESCE((SELECT group_concat(address,'' '') FROM user_emails e WHERE e.userId=u.id),''''),COALESCE(u.isAdmin,0),COALESCE(u.loginDisabled,0) ' +
     'FROM users u ORDER BY u.username LIMIT 1000;');
   Result := '<div class="setting-content people"><div class="admin-panel-tabs"><a class="people is-active" href="/admin/people">' +
@@ -4703,7 +4702,7 @@ var R: TWLRows; i, k: Integer; Key, Fallback, Board, Text, Sentence, Part, Color
   end;
   function Person(const Column: string): string;
   begin
-    Result := '(SELECT COALESCE(NULLIF(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,''''),u.username) ' +
+    Result := '(SELECT COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username) ' +
       'FROM users u WHERE u.id=' + Column + ')';
   end;
   procedure Say(const AKey, AFallback: string; const AArgs: array of string);
@@ -5380,7 +5379,7 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
       'FROM boards WHERE id='+QuotedStr(BoardId)+';');
     if Length(Rows)=0 then Exit;
     Minutes := Rows[0][0];
-    People := Db.Query('SELECT COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,m.userId) '+
+    People := Db.Query('SELECT COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username,m.userId) '+
       'FROM board_members m LEFT JOIN users u ON u.id=m.userId WHERE m.boardId='+QuotedStr(BoardId)+
       ' AND m.isActive=1 ORDER BY m.userId;');
     Caption := Words.Text('dailyStandupPopup-title','Daily standup');
@@ -5606,7 +5605,7 @@ begin
     '<div class="archives-sidebar js-archives-view is-hidden"><h3>' + E(Words.Text('archives', 'Archives')) + '</h3>' + Archived + '</div>' +
     '<div class="board-widget board-widget-members membersWidget"><h3 class="board-widget-title">' + E(Words.Text('members', 'Members')) +
     '</h3><div class="board-widget-content">';
-  R := Db.Query('SELECT u.id,u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.avatarUrl'') END,'''') ' +
+  R := Db.Query('SELECT u.id,u.username,COALESCE('+PublicProfileText(pfAvatarUrl)+','''') ' +
     'FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId=' + QuotedStr(BoardId) +
     ' AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0 ORDER BY u.username;');
   for i := 0 to High(R) do
@@ -5774,7 +5773,7 @@ function MembersSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: 
 var R: TWLRows; i: Integer; ShowNames:Boolean; Avatar:string;
 begin
   ShowNames:=BoardAvatarNames(Db,BoardId,'card');
-  R := Db.Query('SELECT u.id,u.username,CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.avatarUrl'') END FROM card_members c JOIN users u ON u.id=c.userId WHERE c.cardId=' +
+  R := Db.Query('SELECT u.id,u.username,'+PublicProfileText(pfFullname)+','+PublicProfileText(pfAvatarUrl)+' FROM card_members c JOIN users u ON u.id=c.userId WHERE c.cardId=' +
     QuotedStr(CardId) + ' ORDER BY u.username;');
   Result := '<div class="card-details-item card-details-item-members"><h3 class="card-details-item-title">' +
     E(Words.Text('members', 'Members')) + '</h3>';
@@ -5797,7 +5796,7 @@ end;
 function MembersPopup(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string): string;
 var R: TWLRows; i: Integer; Selected: Boolean; Name: string;
 begin
-  R := Db.Query('SELECT u.id,u.username,COALESCE(json_extract(u.profile_json,''$.fullname''),''''),' +
+  R := Db.Query('SELECT u.id,u.username,COALESCE('+PublicProfileText(pfFullname)+',''''),' +
     'EXISTS(SELECT 1 FROM card_members c WHERE c.cardId=' + QuotedStr(CardId) + ' AND c.userId=u.id) ' +
     'FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId=' + QuotedStr(BoardId) +
     ' AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0 ORDER BY u.username;');
@@ -6375,9 +6374,8 @@ var People: TWLRows; i: Integer;
 begin
   Result := '';
   if (PeopleIDs = '') or (PeopleIDs = '[]') then Exit;
-  People := Db.Query('SELECT u.username,COALESCE(json_extract(p,''$.fullname''),u.username),' +
-    'COALESCE(json_extract(p,''$.initials''),''''),COALESCE(json_extract(p,''$.avatarUrl''),'''') FROM (' +
-    'SELECT u.*,CASE WHEN json_valid(u.profile_json) THEN u.profile_json ELSE ''{}'' END AS p FROM users u) u ' +
+  People := Db.Query('SELECT u.username,COALESCE('+PublicProfileText(pfFullname)+',u.username),' +
+    'COALESCE('+PublicProfileText(pfInitials)+',''''),COALESCE('+PublicProfileText(pfAvatarUrl)+','''') FROM users u ' +
     'JOIN board_members m ON m.userId=u.id AND m.boardId=' + QuotedStr(BoardId) + ' AND m.isActive=1 ' +
     'JOIN (SELECT value,MIN(key) AS ordinal FROM json_each(' + QuotedStr(PeopleIDs) +
     ') WHERE type=''text'' GROUP BY value) picked ON picked.value=u.id ' +
@@ -8477,9 +8475,9 @@ begin
   Piece('dates');
   if Shows.Members then
   begin
-    R := Db.Query('SELECT COALESCE(NULLIF(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,''''),u.username),' +
-      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.initials'') END,''''),' +
-      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.avatarUrl'') END,'''') ' +
+    R := Db.Query('SELECT COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username),' +
+      'COALESCE('+PublicProfileText(pfInitials)+',''''),' +
+      'COALESCE('+PublicProfileText(pfAvatarUrl)+','''') ' +
       'FROM card_members c JOIN users u ON u.id=c.userId WHERE c.cardId=' + QuotedStr(CardId) + ' ORDER BY u.username;');
     if Length(R) > 0 then
     begin
@@ -8497,9 +8495,9 @@ begin
   // WeKan's minicard assignees: an avatar each, their name its title.
   if Shows.Assignees then
   begin
-    R := Db.Query('SELECT COALESCE(NULLIF(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,''''),u.username),' +
-      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.initials'') END,''''),' +
-      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.avatarUrl'') END,'''') ' +
+    R := Db.Query('SELECT COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username),' +
+      'COALESCE('+PublicProfileText(pfInitials)+',''''),' +
+      'COALESCE('+PublicProfileText(pfAvatarUrl)+','''') ' +
       'FROM card_assignees c JOIN users u ON u.id=c.userId WHERE c.cardId=' + QuotedStr(CardId) + ' ORDER BY u.username;');
     if Length(R) > 0 then
     begin
@@ -9635,7 +9633,7 @@ begin
   for GroupIndex:=Low(Groups) to High(Groups) do
   begin
     case GroupIndex of
-      0: Source:='SELECT a.userId AS key,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),'+
+      0: Source:='SELECT a.userId AS key,COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),'+
         'NULLIF(u.username,''''),a.userId) AS name FROM scope s LEFT JOIN card_assignees a ON a.cardId=s.id '+
         'LEFT JOIN users u ON u.id=a.userId';
       1: Source:='SELECT a.labelId AS key,COALESCE(NULLIF(l.name,''''),NULLIF(l.color,''''),a.labelId) AS name '+
@@ -9692,7 +9690,7 @@ begin
       'AND NOT EXISTS(SELECT 1 FROM card_members m WHERE m.cardId=s.id)), '+
       'counts AS (SELECT userId,listId,count(*) AS n FROM people GROUP BY userId,listId), '+
       'totals AS (SELECT userId,sum(n) AS total FROM counts GROUP BY userId) '+
-      'SELECT t.userId,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),NULLIF(u.username,''''),t.userId) AS person,'+
+      'SELECT t.userId,COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),NULLIF(u.username,''''),t.userId) AS person,'+
       't.total,c.listId,c.n FROM totals t JOIN counts c ON c.userId=t.userId '+
       'LEFT JOIN users u ON u.id=t.userId ORDER BY t.total DESC,'+NameOrder+'t.userId,c.listId;');
     Row:=-1;
@@ -11198,7 +11196,7 @@ begin
       begin
         Key:=TJSONObject(V).Names[I]; Settings.Delete(Key); Settings.Add(Key,V.Items[I].Clone);
       end;
-    Members:=Db.Query('SELECT u.id,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) FROM board_members m '+
+    Members:=Db.Query('SELECT u.id,COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),u.username) FROM board_members m '+
       'JOIN users u ON u.id=m.userId WHERE m.boardId='+QuotedStr(BoardId)+' AND m.isActive=1 ORDER BY 2,1');
     Fields:=Db.Query('SELECT f.id,f.name FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
       'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.type=''number'' ORDER BY f.name,f.id');
@@ -17338,9 +17336,7 @@ begin
 end;
 
 function TimeChartReport(Db:TWLDb; const BoardId,UserId:string; const Filter:string):TJSONObject;
-const UserLabel='COALESCE(NULLIF(CASE WHEN json_valid(u.profile_json) THEN '+
-  'json_extract(u.profile_json,''$.fullname'') END,''''),NULLIF(u.username,''''),u.id)';
-var Scope, Timed, Id:string; Rows:TWLRows; Changes, Entries:TJSONArray;
+var UserLabel, Scope, Timed, Id:string; Rows:TWLRows; Changes, Entries:TJSONArray;
   Row, Group, Authors:TJSONObject; I:Integer;
   function SqlJson(const Sql:string):TJSONData;
   var Data:TWLRows;
@@ -17350,6 +17346,7 @@ var Scope, Timed, Id:string; Rows:TWLRows; Changes, Entries:TJSONArray;
     Result:=GetJSON(Data[0][0]);
   end;
 begin
+  UserLabel:='COALESCE(NULLIF('+PublicProfileText(pfFullname)+',''''),NULLIF(u.username,''''),u.id)';
   Result:=TJSONObject.Create;
   if UserId='' then Changes:=TJSONArray.Create else Changes:=TimeAdjustmentRows(Db,UserId,BoardId);
   Authors:=TJSONObject.Create;
