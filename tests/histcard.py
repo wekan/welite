@@ -338,6 +338,42 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         assert request('GET', '/api/attachment/download/'+cover, headers=auth)[0] == (200 if count else 404)
     print('PASS: a list change rolls back attachment restoration and allows retry')
 
+    field = 'position'
+    target = json.loads(request('POST', '/api/boards', dict(title='Destination', owner=user),
+                                headers=auth, as_json=True)[2])
+    dest = target['_id']
+    dest_lane = target['defaultSwimlaneId']
+    dest_list = json.loads(request('POST', '/api/boards/'+dest+'/lists', dict(title='Done'),
+                                   headers=auth, as_json=True)[2])['_id']
+
+    def move_state():
+        with sqlite3.connect(database) as db:
+            location = db.execute("SELECT boardId,swimlaneId,listId,sort,json_extract(extra_json,'$.lastMoveReason') "
+                                  "FROM cards WHERE id=?", (card,)).fetchone()
+            attachment = db.execute('SELECT boardId,swimlaneId,listId FROM attachments WHERE id=?', (cover,)).fetchone()
+            fields = db.execute('SELECT customFieldId,value FROM card_custom_field_values WHERE cardId=?',
+                                (card,)).fetchall()
+            return location, attachment, fields
+
+    for dest_board, swimlane, column in [(board, lane, 'earlier-list'), (dest, dest_lane, dest_list)]:
+        here, _, fields = move_state()
+        assert fields
+        previous = dict(boardId=here[0], swimlaneId=here[1], listId=here[2], sort=here[3],
+                        lastMoveReason=here[4] or '')
+        restored = dict(boardId=dest_board, swimlaneId=swimlane, listId=column, sort=7.5, lastMoveReason='Done')
+        fixture(field, field, previous, restored)
+        failed_replay('restore', 'BEFORE UPDATE ON attachments BEGIN SELECT RAISE(IGNORE); END', move_state)
+        failed_replay('restore', 'BEFORE UPDATE OF listId ON cards BEGIN SELECT RAISE(IGNORE); END', move_state)
+        failed_replay('restore', 'AFTER INSERT ON _wl_change_history BEGIN UPDATE cards SET sort=99; END', move_state)
+        location = (dest_board, swimlane, column)
+        check_restore(move_state, (location+(7.5, 'Done'), location, fields if dest_board == board else []), revoke)
+        with sqlite3.connect(database) as db:
+            record = json.loads(db.execute("SELECT document FROM _wl_change_history WHERE id<>'fixture'").fetchone()[0])
+        assert record['isCheckpoint'] and record['boardId'] == dest_board
+        assert record['listId'] == column and record['swimlaneId'] == swimlane
+        assert record['previousContent'] == previous and record['newContent'] == restored, record
+    print('PASS: position restores commit the card, attachment, field cleanup and checkpoint together')
+
 
 if __name__ == '__main__':
     view.main(run)

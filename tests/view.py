@@ -49,7 +49,7 @@ def schema(value):
         return {'t': 'object', '$s': {'$k': list(value), 'p': {k: schema(v) for k, v in value.items()}}}
     if isinstance(value, list):
         return {'t': 'array', 'i': [schema(v) for v in value]}
-    return {'t': {type(None): 'null', bool: 'bool', int: 'long', str: 'string'}[type(value)]}
+    return {'t': {type(None): 'null', bool: 'bool', int: 'long', float: 'double', str: 'string'}[type(value)]}
 
 
 def load_test_webp(server=None):

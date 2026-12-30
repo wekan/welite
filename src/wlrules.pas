@@ -3752,7 +3752,7 @@ begin
 end;
 
 function ReplayCardPosition(Db:TWLDb; const UserId:string; Row:TJSONObject; Put, Expect:TJSONData; out Error:string;const StackSql:string=''):Boolean;
-var BoardId, TargetBoard, RowBoard, CardId, ListId, LaneId, PutSort, ExpectedSort, Reason, Scope, Destination, Stamp, Permission:string; Code:Integer;
+var BoardId, TargetBoard, RowBoard, CardId, ListId, LaneId, PutSort, ExpectedSort, Reason, Scope, Destination, Stamp, Permission, TargetPermission, Guard, Mutation, Verify, SourceList:string; Code:Integer;
   function SortLiteral(Content:TJSONObject):string;
   var V:TJSONData;
   begin
@@ -3781,31 +3781,55 @@ begin
     ' AND listId='+Q(Str(TJSONObject(Expect),'listId'))+' AND swimlaneId='+Q(Str(TJSONObject(Expect),'swimlaneId'))+
     ' AND sort IS '+ExpectedSort+' AND COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''')='+
     Q(Str(TJSONObject(Expect),'lastMoveReason'));
+  if (Str(Row,'cardId')<>'') and (Str(Row,'cardId')<>CardId) then
+  begin Error:='not-authorized'; Exit; end;
+  SourceList:=Str(TJSONObject(Expect),'listId');
   if BoardId<>TargetBoard then
   begin
-    if not BoardCanWrite(Db,UserId,BoardId) or not BoardCanWrite(Db,UserId,TargetBoard) then
+    if not ListChange(Db,UserId,BoardId,SourceList,'',wlsec.WriteBoard,Permission) or
+      not ListChange(Db,UserId,TargetBoard,ListId,'',wlsec.WriteBoard,TargetPermission) then
     begin Error:='not-authorized'; Exit; end;
+    Permission:='('+Permission+') AND ('+TargetPermission+')';
+    Mutation:='';
     Code:=MoveCardToAnotherBoard(Db,UserId,BoardId,CardId,TargetBoard,LaneId,ListId,Reason,Error,
-      'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-      ') THEN 1 ELSE json(''Card position changed'') END; '+StackSql,PutSort);
-    Result:=Code=200;
-    if Result then Error:=''
-    else if Code=403 then Error:='not-authorized' else Error:='history-conflict';
-    Exit;
+      '',PutSort,@Mutation);
+    if (Code<>200) or (Mutation='') then
+    begin
+      if Code=403 then Error:='not-authorized' else Error:='history-conflict';
+      Exit;
+    end;
+    Reason:=Trim(Reason);
+  end
+  else
+  begin
+    if not ListChange(Db,UserId,BoardId,SourceList,ListId,wlsec.MoveCard,Permission) then
+    begin Error:='not-authorized'; Exit; end;
+    Stamp:=Q(NowIso);
+    Mutation:='UPDATE cards SET listId='+Q(ListId)+',swimlaneId='+Q(LaneId)+
+      ',sort='+PutSort+',extra_json=json_set(extra_json,''$.lastMoveReason'','+Q(Reason)+
+      IfThen(ListId<>SourceList,',''$.listEnteredAt'','+Stamp,'')+'),modifiedAt='+Stamp+
+      ' WHERE '+Scope+'; UPDATE attachments SET listId='+Q(ListId)+',swimlaneId='+Q(LaneId)+
+      ' WHERE cardId='+Q(CardId)+' AND boardId='+Q(BoardId)+'; ';
   end;
-  if not ListChange(Db,UserId,BoardId,Str(TJSONObject(Expect),'listId'),ListId,wlsec.MoveCard,Permission) then
-  begin Error:='not-authorized'; Exit; end;
-  Destination:='('+Permission+') AND EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId='+Q(BoardId)+
+  Destination:='('+Permission+') AND EXISTS(SELECT 1 FROM lists WHERE id='+Q(ListId)+' AND boardId='+Q(TargetBoard)+
     ' AND archived=0 AND deletedAt IS NULL AND COALESCE(swimlaneId,'''') IN ('''','+Q(LaneId)+
-    ')) AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Q(LaneId)+' AND boardId='+Q(BoardId)+' AND archived=0)';
-  Stamp:=Q(NowIso);
-  Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Destination+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-    ') THEN 1 ELSE json(''Card position changed'') END; UPDATE cards SET listId='+Q(ListId)+',swimlaneId='+Q(LaneId)+
-    ',sort='+PutSort+',extra_json=json_set(extra_json,''$.lastMoveReason'','+Q(Reason)+
-    IfThen(ListId<>Str(TJSONObject(Expect),'listId'),',''$.listEnteredAt'','+Stamp,'')+'),modifiedAt='+Stamp+
-    ' WHERE '+Scope+'; '+StackSql+'SELECT CASE WHEN '+Destination+
-    ' THEN 1 ELSE json(''Card destination changed'') END; COMMIT;');
-  if not Result then begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
+    ')) AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Q(LaneId)+' AND boardId='+Q(TargetBoard)+' AND archived=0)';
+  Guard:=Destination+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+')'+
+    ' AND NOT EXISTS(SELECT 1 FROM attachments WHERE cardId='+Q(CardId)+' AND boardId IS NOT '+Q(BoardId)+')';
+  Verify:='SELECT CASE WHEN '+Destination+' AND EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+
+    ' AND boardId='+Q(TargetBoard)+' AND deletedAt IS NULL AND listId='+Q(ListId)+
+    ' AND swimlaneId='+Q(LaneId)+' AND sort IS '+PutSort+
+    ' AND COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''')='+Q(Reason)+
+    ') AND NOT EXISTS(SELECT 1 FROM attachments WHERE cardId='+Q(CardId)+' AND (boardId IS NOT '+Q(TargetBoard)+
+    ' OR listId IS NOT '+Q(ListId)+' OR swimlaneId IS NOT '+Q(LaneId)+
+    ')) THEN 1 ELSE json(''Card destination changed'') END; ';
+  if StackSql<>'' then
+    Result:=CommitFieldReplay(Db,UserId,TargetBoard,'card',CardId,'position','',
+      Guard,Mutation,StackSql,Verify,Expect,Put)
+  else if Str(Row,'_id')<>'' then
+    Result:=RecordHistoryRow(Db,UserId,TargetBoard,'card',CardId,'position','restored',
+      Expect,Put,Str(Row,'_id'),UserId,CardId,Guard,Mutation,ListId,LaneId,True,'',Verify);
+  if not Result then Error:='history-conflict';
 end;
 
 function HistoryArchiveLiteral(Content:TJSONData; out Literal:string):Boolean;
@@ -6166,9 +6190,6 @@ begin
         if ReplayError = 'history-conflict' then Exit(-2);
         Exit(0);
       end;
-      RecordHistoryRow(Db, UserId, Str(TJSONObject(Content), 'boardId'), 'card', CardId, 'position',
-        'restored', Before, Content, Str(Row, '_id'), UserId, CardId, '1', '',
-        Str(TJSONObject(Content), 'listId'), Str(TJSONObject(Content), 'swimlaneId'), True);
       Exit(1);
     finally
       Before.Free;

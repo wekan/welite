@@ -527,6 +527,44 @@ def main():
             assert title() == 'Renamed'
             assert len(find('changeHistory', dict(restoredFromId=source))) == 1
             print('PASS: list history follows current write permissions and rolls back a skipped restore record')
+
+            origin, origin_lane, start = board('owner', 'Origin', ['Inbox'])
+            target, target_lane, end = board('owner', 'Target', ['Done'])
+            moving = card('owner', origin, start['Inbox'], origin_lane, 'Transfer')
+            path = '/api/boards/%s/lists/%s/cards/%s' % (origin, start['Inbox'], moving)
+            fields = dict(newBoardId=target, newListId=end['Done'], newSwimlaneId=target_lane, moveReason='Ready')
+            status, _, body = request('PUT', path, fields, token=tokens['owner'],
+                                      as_json=True, revision=card_revision(path))
+            assert status == 200, body
+            [move] = find('changeHistory', dict(entityId=moving, group='position'))
+
+            def location():
+                [current_card] = find('cards', dict(_id=moving))
+                return tuple(current_card.get(k) for k in ('boardId', 'swimlaneId', 'listId', 'sort'))
+
+            moved_to = location()
+            assert moved_to[:3] == (target, target_lane, end['Done'])
+            status, body = call('owner', 'changeHistory.undoLast', target)
+            assert status == 200 and body['result']['undone'], body
+            moved_from = location()
+            assert moved_from[:3] == (origin, origin_lane, start['Inbox'])
+            with sqlite3.connect(database) as db:
+                db.execute('CREATE TRIGGER skip_move BEFORE INSERT ON ' + tables['changeHistory'] +
+                           ' BEGIN SELECT RAISE(IGNORE); END')
+            try:
+                status, body = call('owner', 'changeHistory.restore', [move['_id']])
+                assert status == 409, body
+                assert location() == moved_from
+                assert not find('changeHistory', dict(restoredFromId=move['_id']))
+            finally:
+                with sqlite3.connect(database) as db:
+                    db.execute('DROP TRIGGER skip_move')
+            status, body = call('owner', 'changeHistory.restore', [move['_id']])
+            assert status == 200 and body['result']['restored'] == 1, body
+            assert location() == moved_to
+            [checkpoint] = find('changeHistory', dict(restoredFromId=move['_id']))
+            assert checkpoint['isCheckpoint'] and checkpoint['boardId'] == target
+            print('PASS: shared cross-board restore commits the move and its checkpoint together')
         finally:
             for proc in (app, ferret):
                 if proc is not None and proc.poll() is None:

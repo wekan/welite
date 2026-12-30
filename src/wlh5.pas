@@ -37,7 +37,7 @@ type TTaskListFetch=function(const Url,Header:string;out Body:string):Boolean;
 function DiscoverTaskLists(Args:TJSONData;out Answer:string;Fetch:TTaskListFetch):Boolean;
 
 function MoveCardToAnotherBoard(Db: TWLDb; const UserId, Source, CardId, Destination, LaneId, ListId,
-  Reason: string; out Error: string; const BeforeMove:string=''; const ReplaySort:string=''): Integer;
+  Reason: string; out Error: string; const BeforeMove:string=''; const ReplaySort:string=''; PreparedMove:PAnsiString=nil): Integer;
 function CrossBoardCardScrumSql(Db:TWLDb; const Source,Destination:string;
   const CardSelection:string='SELECT id FROM structural_moving_cards'):string;
 function RemapSwimlaneScrumSql(Db:TWLDb; const Source,Destination,LaneSelection:string;
@@ -17678,7 +17678,7 @@ begin
 end;
 
 function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData; out Answer: string;
-  const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil; const StandaloneListTitle:string=''; ReorderTitledLane:Boolean=False; RESTListPosition:Int64=-2; RESTKeepListLane:Boolean=False; const BeforeMove:string=''; const ReplaySort:string=''): Integer;
+  const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil; const StandaloneListTitle:string=''; ReorderTitledLane:Boolean=False; RESTListPosition:Int64=-2; RESTKeepListLane:Boolean=False; const BeforeMove:string=''; const ReplaySort:string=''; PreparedMove:PAnsiString=nil): Integer;
 const OpenCard = 'archived=0 AND deletedAt IS NULL';
   PositionFields = 'id,boardId,swimlaneId,listId,json_quote(sort),COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''')';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
@@ -18030,7 +18030,7 @@ begin
   if (CrossBoard or Drag) and (RootCount > 0) and (ReplaySort = '') then
     BeforePositions := Db.Query('SELECT ' + PositionFields + ' FROM cards WHERE boardId=' +
       QuotedStr(Source) + ' AND id IN (' + RootIds + ')');
-  Sql := 'BEGIN IMMEDIATE; ' + SourceChecks + TargetChecks + BeforeMove + 'SELECT CASE WHEN (SELECT count(*) FROM cards WHERE ' + CardScope + ' AND id IN (' + Ids +
+  Sql := SourceChecks + TargetChecks + BeforeMove + 'SELECT CASE WHEN (SELECT count(*) FROM cards WHERE ' + CardScope + ' AND id IN (' + Ids +
     '))=' + IntToStr(Count) + ' AND ' + Capacity +
     IfThen(Anchor <> '', ' AND EXISTS(SELECT 1 FROM cards WHERE ' + Destination + ' AND id=' + Anchor + ')', '') +
     ' AND (SELECT count(*) FROM (' + ListSelection + '))=' + IntToStr(ListCount) +
@@ -18063,8 +18063,15 @@ begin
     'UPDATE attachments SET boardId=' + Board + ',swimlaneId=(SELECT swimlaneId FROM cards WHERE id=attachments.cardId)' +
     ',listId=(SELECT listId FROM cards WHERE id=attachments.cardId) WHERE ' + Moved + '; ' +
     'DROP TABLE structural_lane_cards; DROP TABLE structural_root_lists; ' +
-    'DROP TABLE structural_card_order; DROP TABLE structural_moving_cards; DROP TABLE structural_child_cards; DROP TABLE structural_root_cards; COMMIT;';
-  if not Db.Exec(Sql) then
+    'DROP TABLE structural_card_order; DROP TABLE structural_moving_cards; DROP TABLE structural_child_cards; DROP TABLE structural_root_cards; ';
+  // Replay shares one transaction with the history writer, including all
+  // structural changes to labels, field values, attachments and Scrum data.
+  if PreparedMove<>nil then
+  begin
+    PreparedMove^:=Sql;
+    Exit(200);
+  end;
+  if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
     Exit(Failure(409, 'move-conflict'));
@@ -18092,7 +18099,7 @@ end;
 
 
 function MoveCardToAnotherBoard(Db: TWLDb; const UserId, Source, CardId, Destination, LaneId, ListId,
-  Reason: string; out Error: string; const BeforeMove, ReplaySort:string): Integer;
+  Reason: string; out Error: string; const BeforeMove, ReplaySort:string; PreparedMove:PAnsiString): Integer;
 var Args: TJSONArray; Reply: TJSONData; MoveReason: string;
 begin
   MoveReason := Trim(Reason);
@@ -18103,7 +18110,7 @@ begin
     Args.Add(Source);
     Args.Add(TJSONArray.Create([TJSONObject.Create(['kind', 'card', 'id', CardId])]));
     Args.Add(TJSONObject.Create(['boardId', Destination, 'swimlaneId', LaneId, 'listId', ListId]));
-    Result := MoveSelectedBoardCards(Db, UserId, Args, Error, '', @MoveReason, '', False, -2, False, BeforeMove, ReplaySort);
+    Result := MoveSelectedBoardCards(Db, UserId, Args, Error, '', @MoveReason, '', False, -2, False, BeforeMove, ReplaySort, PreparedMove);
     if Result <> 200 then
     begin
       Reply := GetJSON(Error);
