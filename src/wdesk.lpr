@@ -4,13 +4,30 @@ program wdesk;
 {$IFDEF WINDOWS}{$APPTYPE GUI}{$ENDIF}
 uses {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, Controls, Graphics, StdCtrls, ExtCtrls, Menus,
-  Classes, SysUtils, LCLIntf, wldctrl;
+  Classes, SysUtils, LCLIntf, wldctrl, fpjson, jsonparser, fphttpclient, HTTPDefs;
 {$I tray.inc}
 
 // Adapted from WeKan Desktop. Buttons and tray actions share one handler.
 type
   TActionId = (acOpen,acStart,acStop,acRestart,acData,acQuit);
   TDashboard = class(TForm)
+  private
+    SettingsPanel,BoardPanel:TPanel;
+    KanbanItem,SettingsItem:TMenuItem;
+    PortEdit,UserName,Password,SecondFactor:TEdit;
+    Login:TButton;
+    BoardNames:TComboBox;
+    BoardIds:TStringList;
+    BoardStatus:TLabel;
+    Columns:TScrollBox;
+    Account,Token:string;
+    function Api(const Path,Body:string):TJSONData;
+    procedure ClearBoard;
+    procedure SignOut;
+    procedure ShowBoard(Sender:TObject);
+    procedure LoadBoards(Sender:TObject);
+    procedure SwitchView(Sender:TObject);
+    procedure BuildViews;
   private
     Tray: TTrayIcon;
     MenuItems: TPopupMenu;
@@ -31,6 +48,8 @@ type
     destructor Destroy;override;
   end;
 
+{$I wkanban.inc}
+
 constructor TDashboard.Create(AOwner:TComponent);
 var A:TActionId; Picture:TPicture; Stream:TMemoryStream; Item:TMenuItem;
     Info:TEdit; Bar:TPanel;
@@ -43,20 +62,21 @@ begin
   Constraints.MinWidth:=790;
   Constraints.MinHeight:=280;
   BorderWidth:=14;
+  BuildViews;
   Status:=TLabel.Create(Self);
-  Status.Parent:=Self;
+  Status.Parent:=SettingsPanel;
   Status.Align:=alTop;
   Status.Font.Size:=15;
   Status.Font.Style:=[fsBold];
   Status.BorderSpacing.Bottom:=10;
   Info:=TEdit.Create(Self);
-  Info.Parent:=Self;
+  Info.Parent:=SettingsPanel;
   Info.ReadOnly:=True;
   Info.Text:=Server.Directory;
   Info.Top:=60;
   Info.Align:=alTop;
   Bar:=TPanel.Create(Self);
-  Bar.Parent:=Self;
+  Bar.Parent:=SettingsPanel;
   Bar.BevelOuter:=bvNone;
   Bar.Top:=100;
   Bar.Height:=52;
@@ -84,7 +104,7 @@ begin
     MenuItems.Items.Add(Items[A]);
   end;
   Logs:=TMemo.Create(Self);
-  Logs.Parent:=Self;
+  Logs.Parent:=SettingsPanel;
   Logs.Align:=alClient;
   Logs.ReadOnly:=True;
   Logs.ScrollBars:=ssAutoBoth;
@@ -105,17 +125,25 @@ begin
   Timer:=TTimer.Create(Self);
   Timer.Interval:=200;
   Timer.OnTimer:=@Tick;
-  if ParamStr(1)='--smoke-stack' then Smoke:=1;
-  Server.Start;
+  if ParamStr(1)='--smoke-stack' then
+  begin
+    Smoke:=1;
+    PortEdit.Text:=GetEnvironmentVariable('WELITE_SMOKE_PORT');
+    if PortEdit.Text='' then PortEdit.Text:=Server.PortNumber;
+    RunAction(Buttons[acStart]);
+  end
+  else Server.Start;
   Tick(Self);
 end;
 
 procedure TDashboard.RunAction(Sender:TObject);
 begin
   if Quitting then Exit;
+  if TActionId(TComponent(Sender).Tag) in [acStop,acRestart,acQuit] then SignOut;
   case TActionId(TComponent(Sender).Tag) of
     acOpen: if Server.State=ssReady then OpenURL(Server.URL);
-    acStart: Server.Start;
+    acStart: if Server.SetPort(PortEdit.Text) then Server.Start
+      else begin SwitchView(SettingsItem);RestoreWindow(Self);PortEdit.SetFocus;PortEdit.SelectAll end;
     acStop: Server.Stop;
     acRestart: Server.Restart;
     acData: OpenDocument(Server.Directory);
@@ -127,6 +155,11 @@ procedure TDashboard.Tick(Sender:TObject);
 var A:TActionId; Allowed:Boolean;
 begin
   Server.Poll;
+  if (Server.State<>ssReady) and (Token<>'') then SignOut;
+  Login.Enabled:=Server.State=ssReady;
+  if not Login.Enabled then BoardStatus.Caption:=DeskServer+' · '+StateTitles[Ord(Server.State)]
+  else if Pos(DeskServer+' · ',BoardStatus.Caption)=1 then BoardStatus.Caption:='';
+  PortEdit.Enabled:=Server.State in [ssStopped,ssFailed];
   Status.Caption:='WeLite   '+StateTitles[Ord(Server.State)]+'    '+Server.URL;
   Tray.Hint:=Status.Caption;
   if Logs.Text<>Server.Log then
@@ -146,7 +179,22 @@ begin
     if Server.State=ssFailed then begin ExitCode:=1;Quitting:=True end
     else if Server.State=ssReady then
       case Smoke of
-        1: begin RunAction(Items[acRestart]);Smoke:=2 end;
+        1: begin
+          if (Server.PortNumber<>PortEdit.Text) or PortEdit.Enabled then Halt(10);
+          KanbanItem.Click;
+          if not BoardPanel.Visible or SettingsPanel.Visible then Halt(7);
+          if GetEnvironmentVariable('WELITE_SMOKE_BOARD')='1' then
+          begin
+            UserName.Text:='viewer';Password.Text:='desktop-test';
+            Login.Click;
+            if (BoardNames.Text<>'Test board') or (Columns.ControlCount<>1) or
+              (TGroupBox(Columns.Controls[0]).Caption<>'Test list') or
+              (TLabel(TScrollBox(TGroupBox(Columns.Controls[0]).Controls[0]).Controls[0]).Caption<>'Test card') then Halt(8);
+          end;
+          SettingsItem.Click;
+          if BoardPanel.Visible or not SettingsPanel.Visible then Halt(9);
+          RunAction(Items[acRestart]);Smoke:=2
+        end;
         2: begin RunAction(Buttons[acQuit]);Smoke:=3 end;
       end;
   if Quitting and (Server.State in [ssStopped,ssFailed]) then
@@ -170,6 +218,7 @@ end;
 destructor TDashboard.Destroy;
 begin
   if Assigned(Timer) then Timer.Enabled:=False;
+  BoardIds.Free;
   Server.Free;
   inherited Destroy;
 end;

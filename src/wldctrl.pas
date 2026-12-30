@@ -19,6 +19,9 @@ type
   public
     constructor Create;
     destructor Destroy; override;
+    function SetPort(const Value:string):Boolean;
+    function Connected:Boolean;
+    property PortNumber:string read FPort;
     procedure Start;
     procedure Stop;
     procedure Restart;
@@ -33,7 +36,7 @@ implementation
 uses fphttpclient;
 
 constructor TLocalServer.Create;
-var Port: Integer;
+
 begin
   inherited Create;
   FDirectory := GetEnvironmentVariable('WELITE_DATA');
@@ -53,9 +56,24 @@ begin
     {$ENDIF}
   end;
   FDirectory := ExpandFileName(FDirectory);
-  Port := StrToIntDef(GetEnvironmentVariable('WELITE_PORT'),5500);
-  if (Port<1) or (Port>65535) then Port := 5500;
-  FPort := IntToStr(Port);
+  if not SetPort(GetEnvironmentVariable('WELITE_PORT')) then SetPort('5500');
+end;
+
+function TLocalServer.Connected:Boolean;
+begin
+  Result:=(FState=ssReady) and Assigned(Child) and Child.Running and Healthy;
+end;
+
+function TLocalServer.SetPort(const Value:string):Boolean;
+var I,Number:Integer;
+begin
+  Result:=False;
+  if Assigned(Child) or (Length(Value)<1) or (Length(Value)>5) then Exit;
+  for I:=1 to Length(Value) do if not (Value[I] in ['0'..'9']) then Exit;
+  Number:=StrToIntDef(Value,0);
+  if (Number<1) or (Number>65535) then Exit;
+  Result:=True;
+  FPort:=IntToStr(Number);
   FURL := 'http://127.0.0.1:'+FPort;
 end;
 

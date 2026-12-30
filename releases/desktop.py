@@ -31,6 +31,8 @@ def tray(work, language):
             print(','.join(map(str, icon[pos:pos+32])),
                   ',' if pos+32 < len(icon) else ');', sep='', file=out)
         print('DashboardTitle = '+quote('board-view-dashboard')+';', file=out)
+        for key in ('view', 'server', 'settings', 'login', 'logout', 'username', 'password', 'refresh', 'boards', 'error'):
+            print('Desk'+key+' = '+quote(key)+';', file=out)
         actions = [quote('open'), quote('start'), quote('stop'),
                    quote('stop')+"+' → '+"+quote('start'), quote('path'),
                    quote('blockly-SHORTCUTS_ESCAPE')]

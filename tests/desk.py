@@ -1,5 +1,7 @@
 """Check the staged Desktop bundle without reading data or assets from the checkout."""
 import argparse
+import json
+from urllib.parse import urlencode
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import os
@@ -79,6 +81,32 @@ def test(args, work):
             reply = con.getresponse()
             assert reply.status == 200 and reply.read(), url
             con.close()
+        if args.ui:
+            def post(url, values, token=None):
+                con = HTTPConnection('127.0.0.1', port, timeout=8)
+                headers = {'User-Agent':'Welite-test'}
+                if token:
+                    headers.update({'Content-Type':'application/json','Authorization':'Bearer '+token})
+                    content = json.dumps(values)
+                else:
+                    headers['Content-Type'] = 'application/x-www-form-urlencoded'
+                    content = urlencode(values)
+                con.request('POST', url, content, headers)
+                reply = con.getresponse()
+                body = reply.read()
+                con.close()
+                assert reply.status == 200, (url, reply.status, body[:100])
+                if url != '/sign-up':
+                    return json.loads(body)
+            account = dict(username='viewer', password='desktop-test')
+            post('/sign-up', dict(account, confirm=account['password']))
+            login = post('/users/login', account)
+            board = post('/api/boards',dict(title='Test board',owner=login['id']),login['token'])
+            lists = '/api/boards/'+board['_id']+'/lists'
+            todo = post(lists,dict(title='Test list'),login['token'])
+            post(lists+'/'+todo['_id']+'/cards',dict(title='Test card',swimlaneId=board['defaultSwimlaneId'],
+                authorId=login['id']),login['token'])
+            env['WELITE_SMOKE_BOARD']='1'
     finally:
         child.stdin.close()
         try:
@@ -88,6 +116,9 @@ def test(args, work):
             child.wait()
             raise
     if args.ui:
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            env['WELITE_SMOKE_PORT'] = str(sock.getsockname()[1])
         run([bundle / 'wdesk.exe', '--smoke-stack'])
     with sqlite3.connect(path) as db:
         assert db.execute('SELECT value FROM desktop_test').fetchall() == [(42,)]

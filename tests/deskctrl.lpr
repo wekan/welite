@@ -17,7 +17,12 @@ begin
   if GetEnvironmentVariable('WELITE_DATA')='' then Halt(2);
   Server:=TLocalServer.Create;
   try
+    if Server.SetPort('0') or Server.SetPort('65536') or Server.SetPort('$FF') or
+       Server.SetPort('12x') or Server.SetPort('') then Halt(3);
+    if not Server.SetPort('65535') or (Server.URL<>'http://127.0.0.1:65535') then Halt(4);
+    if not Server.SetPort(GetEnvironmentVariable('WELITE_PORT')) then Halt(5);
     Server.Start;
+    if Server.SetPort('5501') then Halt(6);
     if ParamStr(1)='--occupied' then AwaitState(ssFailed)
     else
     begin
