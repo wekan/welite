@@ -74,7 +74,10 @@ dropdown_editor_only = os.environ.get('WELITE_SHARED_DROPDOWN_EDITOR') == '1'
 field_policy_only = os.environ.get('WELITE_SHARED_FIELD_POLICY') == '1'
 group_grants_only = os.environ.get('WELITE_SHARED_GROUP_GRANTS') == '1'
 templates_only = os.environ.get('WELITE_SHARED_TEMPLATES') == '1'
-if (templates_only or group_grants_only) and ((templates_only and group_grants_only) or upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or
+security_cases = [name for name, enabled in [
+    ('GroupGrantBleed', group_grants_only), ('TemplatePointerBleed', templates_only),
+    ('ListLockBleed', os.environ.get('WELITE_SHARED_LIST_LOCKS') == '1')] if enabled]
+if security_cases and (len(security_cases) > 1 or upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or
                           relation_scope_only or definition_roundtrip or dropdown_editor_only or field_policy_only):
     raise SystemExit('Run each shared security fixture on its own')
 if field_policy_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only or definition_roundtrip or dropdown_editor_only):
@@ -282,10 +285,14 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 if not strict_shared:
                     for collection in ['boards','swimlanes','lists','cards','card_comments','checklists','checklistItems','customFields','users','activities','attachments']:
                         client.command({'create':collection})
-                if group_grants_only or templates_only:
-                    name = 'GroupGrantBleed' if group_grants_only else 'TemplatePointerBleed'
-                    SHARED_CASES[name](client, database, start, request)
-                    print('PASS:', name, backend)
+                if security_cases:
+                    name, = security_cases
+                    checks = SHARED_CASES[name]
+                    if not isinstance(checks, dict):
+                        checks = {'': checks}
+                    for suffix, check in checks.items():
+                        check(client, database, start, request)
+                        print('PASS:', name + ('.'+suffix if suffix else ''), backend)
                     continue
                 if graph_snapshot_only or relation_scope_only:
                     password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}

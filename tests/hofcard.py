@@ -122,24 +122,71 @@ def checklist_transaction(api, board, lane, lists, card, users):
     api('worker', 'DELETE', rest+'/'+check)
 
 
+def check_denied_mutations(api, actor, base, url):
+    saved = api('owner', 'GET', base)
+    original = api('owner', 'GET', url)
+    item = url+'/items/'+original['items'][0]['_id']
+    assert api(actor, 'GET', url) == original
+    api(actor, 'POST', base, 403, title='No creation')
+    api(actor, 'POST', url+'/items', 403, title='No addition')
+    for path in (url, item):
+        api(actor, 'PUT', path, 403, title='No edit')
+        api(actor, 'DELETE', path, 403)
+    api(actor, 'PUT', item, 403, isFinished=True)
+    assert api('owner', 'GET', base) == saved
+    assert api('owner', 'GET', url) == original
+
+
+def role_card(api, users):
+    # The same actor may edit a checklist and be forbidden to comment, or
+    # vice versa. A separate board keeps role changes out of other cases.
+    made = api('owner', 'POST', '/api/boards', title='Role matrix')
+    board = '/api/boards/'+made['_id']
+    for actor, role in [('worker','nocomments'), ('commenter','commentonly'), ('silent','readonly')]:
+        api('owner', 'POST', board+'/members/'+users[actor]+'/add', action='add', role=role)
+    lid = api('owner', 'POST', board+'/lists', title='Tasks')['_id']
+    cid = api('owner', 'POST', board+'/lists/'+lid+'/cards', title='Roles',
+              swimlaneId=made['defaultSwimlaneId'])['_id']
+    return board+'/cards/'+cid
+
+
+def checklist_roles(api, board, lane, lists, card, users):
+    base = role_card(api, users)+'/checklists'
+    url = base+'/'+api('worker', 'POST', base, title='Initial')['_id']
+    item = url+'/items/'+api('worker', 'POST', url+'/items', title='First')['_id']
+    for actor in ('commenter', 'silent'):
+        check_denied_mutations(api, actor, base, url)
+    api('worker', 'PUT', url, title='Changed')
+    api('worker', 'PUT', item, title='Second', isFinished=True)
+    saved = api('owner', 'GET', url)
+    assert saved['title'] == 'Changed' and saved['items'][0]['title'] == 'Second'
+    assert saved['items'][0]['isFinished']
+    api('worker', 'DELETE', item)
+    assert not api('owner', 'GET', url)['items']
+    api('worker', 'DELETE', url)
+    assert not api('owner', 'GET', base)
+
+
+def comment_roles(api, board, lane, lists, card, users):
+    base = role_card(api, users)+'/comments'
+    key = api('commenter', 'POST', base, comment='Permitted')['_id']
+    saved = api('owner', 'GET', base)
+    assert len(saved) == 1 and saved[0]['_id'] == key
+    for actor in ('worker', 'silent', 'stranger'):
+        api(actor, 'POST', base, 403, comment='Denied')
+    assert api('owner', 'GET', base) == saved
+
+
 def checklist_readonly(api, board, lane, lists, card, users):
     base = board+'/cards/'+card+'/checklists'
     check = api('owner', 'POST', base, title='Read only', items=['First'])['_id']
     url = base+'/'+check
-    saved = api('owner', 'GET', url)
-    item = url+'/items/'+saved['items'][0]['_id']
     board_id = board.rsplit('/', 1)[1]
     with sqlite3.connect(api.db) as db:
         assert db.execute('UPDATE board_members SET isReadOnly=1 WHERE boardId=? AND userId=?',
                           (board_id, users['worker'])).rowcount == 1
     try:
-        assert api('worker', 'GET', url) == saved
-        api('worker', 'POST', base, 403, title='No creation')
-        api('worker', 'POST', url+'/items', 403, title='No addition')
-        for path in (url, item):
-            api('worker', 'PUT', path, 403, title='No edit')
-            api('worker', 'DELETE', path, 403)
-        assert api('owner', 'GET', url) == saved
+        check_denied_mutations(api, 'worker', base, url)
     finally:
         with sqlite3.connect(api.db) as db:
             db.execute('UPDATE board_members SET isReadOnly=0 WHERE boardId=? AND userId=?',

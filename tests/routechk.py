@@ -19,6 +19,19 @@ class RouteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_catalog(records)
 
+    def test_independent_card_findings(self):
+        from hofhttp import check_catalog
+        records = json.loads((ROOT/'security/hof.json').read_text(), object_pairs_hook=unique)['records']
+        for name in ('ListLockBleed', 'RoleBleed'):
+            report = next(item for item in records if item['name'] == name)
+            findings = report['findings']
+            for key in findings:
+                report['findings'] = {k: v for k, v in findings.items() if k != key}
+                with self.assertRaises(ValueError):
+                    check_catalog(records)
+            report['findings'] = findings
+        check_catalog(records)
+
     def test_export_findings(self):
         from hofhttp import check_catalog
         records = json.loads((ROOT/'security/hof.json').read_text(), object_pairs_hook=unique)['records']

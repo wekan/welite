@@ -10,7 +10,7 @@ from hofgroup import SHARED_CASES
 from hofuser import inactive
 from hofboard import creation, visibility, clone
 from hoftmpl import template_pointers
-from hofcard import (import_placement, bulk_parent, checklist_readonly, checklist_scope,
+from hofcard import (checklist_roles, comment_roles, import_placement, bulk_parent, checklist_readonly, checklist_scope,
                      checklist_transaction, parent_access, parent_transaction)
 from hofexp import revoked_export, card_export, checklist_export, delimited_export, subtask_export
 
@@ -780,6 +780,10 @@ CASES = {
         'atomicPlacement': parent_transaction,
     },
     'ChecklistWriteBleed': checklist_readonly,
+    'RoleBleed': {
+        'checklistContent': checklist_roles,
+        'commentCreation': comment_roles,
+    },
     'ChecklistBleed': {
         'resourceChain': checklist_scope,
         'atomicCreation': checklist_transaction,

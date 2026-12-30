@@ -71,9 +71,10 @@ def audit(data, source=None):
     ids = {ghsa for r in records for ghsa in r['ghsa']}
     gaps = [r['name'] for r in records if r['ghsa'] and not r['regressionTest']]
     uncovered = [name for name in gaps if name not in HTTP_REPORTS]
-    http_checks = sum(len(test) if isinstance(test, dict) else 1 for test in CASES.values())
+    def count(suite):
+        return sum(len(test) if isinstance(test, dict) else 1 for test in suite.values())
     print(len(records), 'records,', len(ids), 'GHSA identifiers,', len(cases), 'policy regressions,',
-          'HTTP checks (native', str(http_checks)+', shared', str(len(SHARED_CASES))+') across',
+          'HTTP checks (native', str(count(CASES))+', shared', str(count(SHARED_CASES))+') across',
           len(HTTP_REPORTS), 'reports,', len(uncovered), 'GHSA records without either test')
     return gaps
 

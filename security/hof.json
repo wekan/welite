@@ -463,6 +463,11 @@
       "requiredChecks": [
         "sourceListPermission"
       ],
+      "sharedHttpRegressionTest": true,
+      "findings": {
+        "checklistWrites": ["sourceListPermission"],
+        "storedListDeletion": ["sourceListPermission"]
+      },
       "regressionTest": true
     },
     {
@@ -1374,10 +1379,16 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "authorizeRequest",
+      "operation": "authorizeCardContent",
       "requiredChecks": [
-        "roleScope"
+        "boardWrite",
+        "commentPermission"
       ],
+      "findings": {
+        "checklistContent": ["boardWrite"],
+        "commentCreation": ["commentPermission"]
+      },
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

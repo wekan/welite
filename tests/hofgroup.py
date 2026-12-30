@@ -2,6 +2,7 @@
 import json
 import sqlite3
 
+from hoflock import LIST_LOCKS
 from hoftmpl import shared_templates
 from wire import DateMs, Long, Regex, encode
 
@@ -91,4 +92,5 @@ def group_grants(client, database, start, request):
             assert db.execute("SELECT binding FROM _wl_upgrades WHERE name='stale-group-grants'").fetchone()
 
 
-SHARED_CASES = {'GroupGrantBleed': group_grants, 'TemplatePointerBleed': shared_templates}
+SHARED_CASES = {'GroupGrantBleed': group_grants, 'TemplatePointerBleed': shared_templates,
+                'ListLockBleed': LIST_LOCKS}
