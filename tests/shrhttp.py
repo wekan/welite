@@ -832,6 +832,46 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 status, _, body = request('GET', jira_export + '?fields=description', token=token)
                 assert status == 200 and 'scrum' not in json.loads(body), (status, body)
                 print('PASS: Jira estimates survive shared import and export with remapped Scrum settings')
+                reactions = [dict(emoji='❤️', authors=['Finn', 'Maya']),
+                             dict(name=':heart:', authors=['Finn']),
+                             dict(emoji='👍', authors=['Maya']),
+                             dict(emoji='🇫🇮', authors=['Ignored'])]
+                note = dict(body='Review', wekanCommentId='note', wekanReactions=reactions)
+                issue = dict(key='CHECK-1', fields=dict(summary='Review', comment=dict(comments=[note])))
+                payload = dict(board=dict(wekanTextFormat='markdown', issues=[issue]), membersMode='placeholder')
+                status, _, body = request('POST', '/api/boards/import/jira', payload, token)
+                assert status == 200, (status, body[:300])
+                reaction_board = json.loads(body)['_id']
+                record, = client.command({'find':'card_comment_reactions',
+                    'filter':{'boardId':reaction_board}})['cursor']['firstBatch']
+                codes = {entry['reactionCodepoint']:entry['userIds'] for entry in record['reactions']}
+                assert set(codes) == {'&#10084;', '&#128077;'}, codes
+                first, second = codes['&#10084;']
+                assert first != second and 'u' not in (first, second) and codes['&#128077;'] == [second]
+                for identity, username in [(first, 'Finn'), (second, 'Maya')]:
+                    imported = client.find('users', identity)[0]
+                    assert imported['username'] == username and imported['loginDisabled']
+                # Other cards and BSON lookalikes must never supply a reaction to this comment.
+                for k, other in enumerate(['foreign', Regex(record['cardId'], '')]):
+                    wrong = dict(record, _id='reaction-mismatch-'+str(k), cardId=other,
+                                 reactions=[dict(reactionCodepoint='&#128640;',userIds=['u'])])
+                    assert client.command({'insert':'card_comment_reactions','documents':[wrong]})['n'] == 1
+                extra = dict(record, _id='reaction-extra', reactions=[
+                    dict(reactionCodepoint='&#128640;',userIds=[Regex('u','')]),
+                    dict(reactionCodepoint=Regex('&#128640;',''),userIds=['u']),
+                    dict(reactionCodepoint='&#55296;',userIds=['u']),
+                    dict(reactionCodepoint='&#10084;',userIds=[second])])
+                assert client.command({'insert':'card_comment_reactions','documents':[extra]})['n'] == 1
+                path = '/api/boards/'+reaction_board+'/export/jira'
+                status, _, body = request('GET', path, token=token)
+                assert status == 200, (status, body[:300])
+                exported_note, = json.loads(body)['issues'][0]['fields']['comment']['comments']
+                assert exported_note['wekanReactions'] == [dict(emoji='❤', authors=['Finn','Maya']),
+                                                            dict(emoji='👍', authors=['Maya'])], exported_note
+                status, _, body = request('GET', path+'?fields=comments', token=token)
+                assert status == 200 and b'wekanReactions' not in body, (status, body[:300])
+                print('PASS: Jira reactions preserve mapped people, merge aliases and require the stored card')
+
 
                 export_path='/api/boards/b/export'
                 status, _, body = request('GET', export_path + '?listId=l', token=token)

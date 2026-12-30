@@ -576,7 +576,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wlpreset,wltransf,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlpreset,wltransf,wlreact,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -4485,57 +4485,44 @@ begin
 end;
 
 procedure SetIssueExportReactions(Db:TWLDb; Payload:TJSONObject; const BoardId:string);
-var Comments:TJSONArray; Comment,SourceRow,Reaction:TJSONObject; Rows,Users:TWLRows;
-  Row:TWLRow; Source,Key,Text,Emoji:string; I,J,K,Code:Integer; Data,SourceUsers:TJSONData;
-  OutputRows,Names:TJSONArray; UCS:UnicodeString;
+var Comments,OutputRows,Names:TJSONArray; Comment,Groups:TJSONObject;
+    Row:TWLRow; Source,Emoji,Sql:string; I:Integer;
 begin
-  if not IsShared(Db) then Exit;
-  Source:=GroupStorage(Db,'card_comment_reactions');
-  if Source='' then Exit;
+  Source:='';
+  if IsShared(Db) then
+  begin
+    Source:=GroupStorage(Db,'card_comment_reactions');
+    if Source='' then Exit;
+  end
+  else if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE type=''table'' AND name=''_wl_comment_reactions'';'))=0 then Exit;
   Comments:=Payload.Get('comments',TJSONArray(nil));
   if Comments=nil then Exit;
   for I:=0 to Comments.Count-1 do
   begin
     Comment:=Comments.Objects[I];
-    Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM "'+StringReplace(Source,'"','""',[rfReplaceAll])+
-      '" WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
-      ' AND json_extract(_ferretdb_sjson,''$.cardCommentId'')='+QuotedStr(Comment.Get('_id',''))+';');
-    for Row in Rows do
-    begin
-      SourceRow:=ExactObject(PlainDocument(Row[0]));
-      try
-        Data:=SourceRow.Find('reactions');
-        if not (Data is TJSONArray) then Continue;
-        OutputRows:=Comment.Get('wekanReactions',TJSONArray(nil));
+    Sql:=ReactionMembersSql(Source,BoardId,Comment.Get('cardId',''),Comment.Get('_id',''));
+    OutputRows:=nil;
+    Groups:=TJSONObject.Create;
+    try
+      for Row in Db.Query('SELECT p.code,u.username FROM ('+Sql+') p JOIN users u ON u.id=p.person '+
+        'WHERE u.username<>'''' GROUP BY p.code,u.username ORDER BY min(p.seq);') do
+      begin
+        Emoji:=ReactionEmoji(Row[0]);
+        if Emoji='' then Continue;
         if OutputRows=nil then
         begin
           OutputRows:=TJSONArray.Create;
           Comment.Add('wekanReactions',OutputRows);
         end;
-        for J:=0 to Data.Count-1 do
+        if Groups.Find(Row[0])=nil then
         begin
-          if not (Data.Items[J] is TJSONObject) then Continue;
-          Reaction:=TJSONObject(Data.Items[J]);
-          Text:=Reaction.Get('reactionCodepoint','');
-          if not ExecRegExpr('^&#[0-9]{3,7};$',Text) or
-            not TryStrToInt(Copy(Text,3,Length(Text)-3),Code) or (Code<128) or (Code>$10FFFF) or
-            ((Code>=$D800) and (Code<=$DFFF)) then Continue;
-          if Code<$10000 then UCS:=WideChar(Code)
-          else UCS:=WideChar($D800+((Code-$10000) shr 10))+WideChar($DC00+((Code-$10000) and $3FF));
-          Emoji:=UTF8Encode(UCS);
-          SourceUsers:=Reaction.Find('userIds');
-          if not (SourceUsers is TJSONArray) then Continue;
-          Names:=TJSONArray.Create;
-          OutputRows.Add(TJSONObject.Create(['emoji',Emoji,'authors',Names]));
-          for K:=0 to SourceUsers.Count-1 do
-          begin
-            Key:=SourceUsers.Items[K].AsString;
-            Users:=Db.Query('SELECT username FROM users WHERE id='+QuotedStr(Key)+';');
-            if Length(Users)=1 then Names.Add(Users[0][0]);
-          end;
+          Groups.Add(Row[0],OutputRows.Count);
+          OutputRows.Add(TJSONObject.Create(['emoji',Emoji,'authors',TJSONArray.Create]));
         end;
-      finally SourceRow.Free; end;
-    end;
+        Names:=OutputRows.Objects[Groups.Integers[Row[0]]].Arrays['authors'];
+        Names.Add(Row[1]);
+      end;
+    finally Groups.Free;end;
   end;
 end;
 
@@ -7334,6 +7321,28 @@ begin
   Authors.Add(Name,Result);
 end;
 
+// Resolve reaction authors through the same preview and member choices
+// as comment authors. Never infer an identity from the importing session.
+function ImportReactionAuthors(Authors:TJSONObject; Source:TJSONArray):TJSONArray;
+var I,J:Integer; Entry:TJSONObject; Keys:TJSONData; Name:string;
+begin
+  Result:=TJSONArray(Source.Clone);
+  for I:=0 to Result.Count-1 do
+  begin
+    if not (Result.Items[I] is TJSONObject) then Continue;
+    Entry:=Result.Objects[I];
+    Keys:=Entry.Find('authors');
+    if not (Keys is TJSONArray) or (ReactionCodepoint(Entry)='') then Continue;
+    for J:=0 to Keys.Count-1 do
+    begin
+      if not (Keys.Items[J].JSONType in [jtString,jtNumber]) then Continue;
+      Name:=Trim(Keys.Items[J].AsString);
+      if (Pos(#0,Name)>0) or (Length(Name)>1024) then Name:='';
+      TJSONArray(Keys).Items[J]:=TJSONString.Create(ImportAuthorIdentity(Authors,Name));
+    end;
+  end;
+end;
+
 // Kanboard JSON projects use numeric string IDs and Unix-second dates.
 function KanboardImport(const Source: TJSONObject): TJSONObject;
 var Meta, Board, Task, Entry, Card, Authors, Comment: TJSONObject; Columns, Lanes, Tasks, Lists, Swimlanes, Cards, Labels, Tags,
@@ -8681,7 +8690,7 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
       IdentityText:=Str(Activity,'wekanParentId');
       if IdentityText<>'' then Note.Add('parentId',Id+':comment:'+IdentityText);
       Entry:=Activity.Find('wekanReactions');
-      if Entry is TJSONArray then Note.Add('openProjectReactions',Entry.Clone);
+      if Entry is TJSONArray then Note.Add('openProjectReactions',ImportReactionAuthors(Authors,TJSONArray(Entry)));
       if Str(Activity,'createdAt')<>'' then Note.Add('createdAt',Str(Activity,'createdAt'));
       if Details.Count=0 then Exit;
       if Raw<>'' then Rendered:=Raw+#10#10+Rendered;
@@ -11813,7 +11822,7 @@ begin
           Name:=JiraCommentParent(TJSONArray(Data),Str(Entry,'wekanParentId'),J);
           if Name<>'' then Part.Add('parentId',Id+':comment:'+Name);
           Value:=Entry.Find('wekanReactions');
-          if Value is TJSONArray then Part.Add('openProjectReactions',Value.Clone);
+          if Value is TJSONArray then Part.Add('openProjectReactions',ImportReactionAuthors(Authors,TJSONArray(Value)));
         end;
         Comments.Add(Part); AddDate(Entry,Part,'created','createdAt');
       end;
@@ -18193,7 +18202,8 @@ end;
 procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil; const ScopedBoard: string = ''; const ScopedList: string = ''; const ScopedLane: string = ''; const ScopedCard: string = ''; const ScopedFields: string = ''; MethodBoardIdOnly:Boolean=False; WorkbookScrum:Boolean=True);
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
-var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId,ListTitle,LaneTitle:string;
+var ReactionUnknown,ReactionUnmapped:Int64;
+  T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId,ListTitle,LaneTitle:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases,JiraSnapshotRows:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
   Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J,CreatedLists,CreatedSwimlanes:Integer;Files,ImportedMembers,RowOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
   JiraOptionMaps:TJSONObject;
@@ -19873,44 +19883,41 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
   procedure ImportCardChildren;
   var K,L:Integer;Entry,Checklist:TJSONObject;Id,CardKey,CheckKey,OriginalCheck,Parent,Assignee,AssigneeSql,ResetInterval,LastReset:string;
+    NativeReactions:Boolean;
     JournalMeta:TJSONObject; JournalValue:TJSONData; JournalField,MetaSql:string;
     procedure ImportIssueReactions(Entry:TJSONObject; const CommentId,CardId:string);
-    var Source,Authors,Row:TJSONData; Values:TJSONArray; RecordRow:TJSONObject;
-      N,M,Code:Integer; Emoji:UnicodeString; Storage,Payload,Author:string; Users:TJSONArray; Duplicate:Boolean;
+    var Source:TJSONData; Values:TJSONArray; RecordRow:TJSONObject;
+      Storage,Payload:string; Unknown,Unmapped:Int64; N,M:Integer; People:TJSONArray;
     begin
-      if not MatchStr(SourceFormat,['jira','openproject']) or not IsShared(T.Db) then Exit;
+      if not MatchStr(SourceFormat,['jira','openproject']) then Exit;
       if (ScopedBoard<>'') and (ScopedFields<>'') and (Pos(',people,',','+ScopedFields+',')=0) then Exit;
       Source:=Entry.Find('openProjectReactions');
       if not (Source is TJSONArray) then Exit;
-      Values:=TJSONArray.Create;
+      Values:=MappedReactions(Source,MemberMap,Unknown,Unmapped);
       try
-        for N:=0 to Source.Count-1 do
-        begin
-          Row:=Source.Items[N];
-          if not (Row is TJSONObject) then Continue;
-          Emoji:=UTF8Decode(TJSONObject(Row).Get('emoji',''));
-          if Length(Emoji)=1 then Code:=Ord(Emoji[1])
-          else if (Length(Emoji)=2) and (Ord(Emoji[1])>=$D800) and (Ord(Emoji[1])<=$DBFF) and
-            (Ord(Emoji[2])>=$DC00) and (Ord(Emoji[2])<=$DFFF) then
-            Code:=$10000+(Ord(Emoji[1])-$D800)*1024+Ord(Emoji[2])-$DC00
-          else Continue;
-          Authors:=TJSONObject(Row).Find('authors');
-          if (Code<128) or not (Authors is TJSONArray) or (Authors.Count=0) then Continue;
-          Duplicate:=False;
-          for M:=0 to Values.Count-1 do
-            if Values.Objects[M].Get('reactionCodepoint','')='&#'+IntToStr(Code)+';' then Duplicate:=True;
-          if Duplicate then Continue;
-          Users:=TJSONArray.Create;
-          for M:=0 to Authors.Count-1 do
-            if (Authors.Items[M] is TJSONString) and (Authors.Items[M].AsString<>'') then
-            begin
-              Author:=Actor;
-              if Users.Count=0 then Users.Add(Author);
-            end;
-          if Users.Count=0 then Users.Free
-          else Values.Add(TJSONObject.Create(['reactionCodepoint','&#'+IntToStr(Code)+';','userIds',Users]));
-        end;
+        Inc(ReactionUnknown,Unknown);
+        Inc(ReactionUnmapped,Unmapped);
         if Values.Count=0 then Exit;
+        if not IsShared(T.Db) then
+        begin
+          if not NativeReactions then
+          begin
+            Sql:=Sql+'CREATE TABLE IF NOT EXISTS _wl_comment_reactions('+
+              'commentId TEXT NOT NULL REFERENCES card_comments(id) ON DELETE CASCADE,'+
+              'code TEXT NOT NULL,userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,'+
+              'PRIMARY KEY(commentId,code,userId)); ';
+            NativeReactions:=True;
+          end;
+          for N:=0 to Values.Count-1 do
+          begin
+            People:=Values.Objects[N].Arrays['userIds'];
+            for M:=0 to People.Count-1 do
+              Sql:=Sql+'INSERT INTO _wl_comment_reactions(commentId,code,userId) VALUES('+
+                QuotedStr(CommentId)+','+QuotedStr(Values.Objects[N].Strings['reactionCodepoint'])+','+
+                QuotedStr(People.Strings[M])+'); ';
+          end;
+          Exit;
+        end;
         if not EnsureSharedCollection(T.Db,'card_comment_reactions') then raise EConvertError.Create('Missing reaction collection');
         Storage:=GroupStorage(T.Db,'card_comment_reactions');
         if Storage='' then raise EConvertError.Create('Missing reaction storage');
@@ -19921,6 +19928,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       finally Values.Free; end;
     end;
   begin
+    NativeReactions:=False;
     if Arrays[6]<>nil then for K:=0 to Arrays[6].Count-1 do
     begin
       Entry:=Arrays[6].Objects[K];
@@ -20524,6 +20532,7 @@ begin
       Rows:=T.Db.Query('SELECT '+Permission+';');
       if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
       begin if not Quiet then SendError(aResponse,403,'Board import is restricted'); Exit; end;
+      ReactionUnknown:=0; ReactionUnmapped:=0;
       ReadMemberMapping;
       Stamp:=QuotedStr(NowIso);
       Sql := '';
@@ -20831,6 +20840,9 @@ begin
       ImportAttachments;
       for I:=3 to 5 do ImportWorkflow(I);
       LossDetail:=Body.Get('importLosses','');
+      if (ReactionUnknown>0) or (ReactionUnmapped>0) then
+        LossDetail:=Trim(LossDetail+#10+'Comment reactions omitted (unsupported: '+IntToStr(ReactionUnknown)+
+          ', unmapped: '+IntToStr(ReactionUnmapped)+')');
       if (SourceFormat<>'') and (LossDetail<>'') then
         Sql:=Sql+ImportRecoverySql(T.Db,Actor,BoardId,Title,SourceFormat,LossDetail);
       if ScopedBoard='' then

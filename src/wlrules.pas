@@ -122,7 +122,7 @@ const
 
 implementation
 
-uses wlpreset, URIParser, wlguard, wlsec, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
+uses wlpreset, wlreact, URIParser, wlguard, wlsec, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
 
 threadvar
   ArmedRequest: TRequest;
@@ -2021,26 +2021,22 @@ begin
 end;
 
 function RuleMailReactionSummary(Db:TWLDb;const A:TActivity;const CommentId:string):string;
-var Rows:TJSONArray; Row:TWLRow; Code:Integer; UCS:UnicodeString;
+var Row:TWLRow; Source,TableName,Sql,Emoji:string;
 begin
   Result:='';
-  if not EnsureSharedCollection(Db,'card_comment_reactions') then Exit;
-  Rows:=FindDocs(Db,'card_comment_reactions',DocField('boardId')+'='+Q(A.BoardId)+
-    ' AND '+DocField('cardId')+'='+Q(A.CardId)+' AND '+DocField('cardCommentId')+'='+Q(CommentId),'');
-  try
-    for Row in Db.Query('SELECT CAST(substr(json_extract(r.value,''$.reactionCodepoint''),3,'+
-      'length(json_extract(r.value,''$.reactionCodepoint''))-3) AS INTEGER) AS code,count(DISTINCT u.value) '+
-      'FROM json_each('+Q(Rows.AsJSON)+') d,json_each(d.value,''$.reactions'') r,json_each(r.value,''$.userIds'') u '+
-      'WHERE u.type=''text'' AND u.value<>'''' AND json_extract(r.value,''$.reactionCodepoint'') '+
-      '=printf(''&#%d;'',code) AND code BETWEEN 1000 AND 1114111 AND code NOT BETWEEN 55296 AND 57343 '+
-      'GROUP BY code ORDER BY code;') do
-    begin
-      Code:=StrToInt(Row[0]);
-      if Code<$10000 then UCS:=WideChar(Code)
-      else UCS:=WideChar($D800+((Code-$10000) shr 10))+WideChar($DC00+((Code-$10000) and $3FF));
-      Result:=Result+IfThen(Result<>'',', ','')+UTF8Encode(UCS)+' '+Row[1];
-    end;
-  finally Rows.Free; end;
+  Source:='';
+  if IsShared(Db) then
+  begin
+    if not CollectionTable(Db,'card_comment_reactions',Source,TableName) then Exit;
+  end
+  else if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE type=''table'' AND name=''_wl_comment_reactions'';'))=0 then Exit;
+  Sql:=ReactionMembersSql(Source,A.BoardId,A.CardId,CommentId);
+  for Row in Db.Query('SELECT code,count(DISTINCT person) FROM ('+Sql+
+    ') GROUP BY code ORDER BY length(code),code;') do
+  begin
+    Emoji:=ReactionEmoji(Row[0]);
+    if Emoji<>'' then Result:=Result+IfThen(Result<>'',', ','')+Emoji+' '+Row[1];
+  end;
 end;
 
 function RuleMailDiscussion(Db:TWLDb; const A:TActivity; out Text:string; CommentsOnly:Boolean=False):Boolean;

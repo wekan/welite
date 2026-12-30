@@ -82,3 +82,4 @@ jobs:
           python3 -Bu tests/attempt.py
           python3 -Bu tests/hofhttp.py
           python3 -Bu tests/histcard.py
+          python3 -Bu tests/reacthttp.py

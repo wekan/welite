@@ -26,10 +26,11 @@ def run(*args):
 
 for script in ('gencardst', 'genprefs'):
     run(sys.executable, '-IB', 'releases/'+script+'.py', wekan, '--check')
+run(node, 'releases/reactgen.mjs', wekan, '--check')
 run(node, 'releases/boardset.cjs', wekan, '--check')
 run(sys.executable, '-IB', 'tests/datefmt.py')
 with tempfile.TemporaryDirectory(dir=tmp, prefix='corecmp-') as name:
-    for unit, script in [('cardcore', 'cardcmp'), ('transcmp', 'transcmp'), ('presets', 'presets')]:
+    for unit, script in [('cardcore', 'cardcmp'), ('transcmp', 'transcmp'), ('presets', 'presets'), ('reactcmp', 'reactcmp')]:
         run(env.get('FPC', 'fpc'), '-B', '-Cr', '-Co', '-Fusrc', '-FU'+name, '-FE'+name, 'tests/'+unit+'.lpr')
         exe = Path(name)/(unit+'.exe' if os.name == 'nt' else unit)
         if unit == 'cardcore':
