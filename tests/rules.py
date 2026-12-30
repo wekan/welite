@@ -93,7 +93,10 @@ def main():
                     h['Authorization'] = 'Bearer ' + token
                 body = None
                 if data is not None:
-                    if as_json:
+                    if isinstance(data, bytes):
+                        h['Content-Type'] = 'application/octet-stream'
+                        body = data
+                    elif as_json:
                         h['Content-Type'] = 'application/json'
                         body = json.dumps(data)
                     else:
@@ -734,6 +737,28 @@ def main():
             [record] = find('changeHistory', dict(restoredFromId=deleted['_id']))
             assert record['cardId'] == note and record['entityId'] == checklist
             print('PASS: shared checklist restore commits its items and history together')
+
+            query = urlencode(dict(boardId=texts, swimlaneId=texts_lane, listId=texts_lists['Inbox'],
+                                   cardId=note, fileName='review.bin'))
+            status, _, body = request('POST', '/api/attachment/upload?'+query, b'review', token=tokens['owner'])
+            assert status == 200, body
+            attachment = json.loads(body)['attachmentId']
+            def metadata():
+                return find('attachments', dict(_id=attachment))[0]
+
+            uploaded = metadata()
+            assert request('DELETE', '/api/attachment/delete/'+attachment, token=tokens['owner'])[0] == 200
+            [deleted] = find('changeHistory', dict(entityId=attachment, changeType='removed'))
+            assert metadata()['deleteBatchId'] == deleted['batchId']
+            skipped_card_restore(deleted['_id'], metadata)
+            code, response = call('owner', 'changeHistory.restore', [deleted['_id']])
+            assert code == 200 and response['result']['restored'] == 1, response
+            assert metadata() == uploaded
+            assert call('owner', 'changeHistory.undoLast', texts)[1]['result']['undone']
+            assert 'deletedAt' in metadata()
+            assert call('owner', 'changeHistory.redoLast', texts)[1]['result']['redone']
+            assert metadata() == uploaded
+            print('PASS: shared attachment restoration, undo and redo preserve the original metadata')
         finally:
             for proc in (app, ferret):
                 if proc is not None and proc.poll() is None:

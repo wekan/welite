@@ -3941,7 +3941,7 @@ begin
 end;
 
 function ReplayCardCover(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject;const StackSql:string=''):Integer;
-var Target:TJSONData; Expected:string; BoardId,CardId,Cover,Current,Scope,Guard,Error,Grant:string;
+var Target:TJSONData; Expected:string; BoardId,CardId,Cover,Current,Scope,Guard,Error,Grant,Verify,RestoreId,Live:string;
   Tenant:TWLTenant; Rows:TWLRows; Before:TJSONObject;
 begin
   BoardId:=Str(Row,'boardId'); CardId:=Str(Row,'entityId');
@@ -3957,34 +3957,29 @@ begin
   Current:=Rows[0][0];
   if (Direction<>'restore') and (Expected<>Current) then Exit(-2);
   if Current=Cover then Exit(0);
-  Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND COALESCE(coverId,'''')='+Q(Current)+')';
+  Live:='';
   if Cover<>'' then
   begin
     Tenant:=Default(TWLTenant); Tenant.Db:=Db;
     if ViewImageAttachment(Tenant,BoardId,CardId,Cover,Error)<>200 then Exit(0);
-    Guard:=Guard+' AND EXISTS(SELECT 1 FROM attachments WHERE id='+Q(Cover)+' AND cardId='+Q(CardId)+
+    Live:=' AND EXISTS(SELECT 1 FROM attachments WHERE id='+Q(Cover)+' AND cardId='+Q(CardId)+
       ' AND boardId='+Q(BoardId)+' AND '+LiveAttachmentSQL(Db)+')';
   end;
-  if not Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN '+Guard+
-    ' THEN 1 ELSE json(''Cover changed'') END; UPDATE cards SET coverId='+Q(Cover)+' WHERE '+Scope+'; '+StackSql+Grant+'COMMIT;') then
-  begin Db.Exec('ROLLBACK;');Exit(-2);end;
-  if Direction='restore' then
-  begin
-    Before:=TJSONObject.Create(['field','coverId','value',Current]);
-    try
-      try
-        RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'attachments','restored',
-          Before,TJSONObject(Target),Str(Row,'_id'),UserId,CardId);
-      except
-        // History never fails the restore it records.
-      end;
-    finally Before.Free;end;
-  end;
+  Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND COALESCE(coverId,'''')='+Q(Current)+')'+Live;
+  Verify:=Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+    ' AND COALESCE(coverId,'''')='+Q(Cover)+')'+Live+' THEN 1 ELSE json(''Cover changed'') END; ';
+  RestoreId:='';
+  if Direction='restore' then RestoreId:=Str(Row,'_id');
+  Before:=TJSONObject.Create(['field','coverId','value',Current]);
+  try
+    if not CommitFieldReplay(Db,UserId,BoardId,'card',CardId,'attachments',RestoreId,Guard,
+      Grant+'UPDATE cards SET coverId='+Q(Cover)+' WHERE '+Scope+'; ',StackSql,Verify,Before,Target) then Exit(-2);
+  finally Before.Free;end;
   Result:=1;
 end;
 
 function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject;const StackSql:string=''):Integer;
-var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression,DeadlineValue,Grant:string; Deadline:Boolean; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows; DisplacedMillis:Int64;
+var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression,Grant,Verify,RestoreId:string; Deadline:Boolean; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows; DisplacedMillis:Int64;
 
   function ReadValue(const Side,PropertyName:string):TJSONData;
   var Snapshot,Value:TJSONData;
@@ -4038,6 +4033,30 @@ var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression,Deadlin
     Result:=True;
   end;
 
+  function Matches(Value:TJSONData;const Sql:string):string;
+  var DeadlineValue:string;Millis:Int64;
+  begin
+    Result:='json_extract(extra_json,'+Path+')='+Sql;
+    if Deadline and not (Value is TJSONNull) then
+    begin
+      DeadlineValue:='json_extract(extra_json,'+Path+')';
+      Result:='CASE json_type(extra_json,'+Path+') '+
+        'WHEN ''integer'' THEN '+DeadlineValue+' WHEN ''real'' THEN '+DeadlineValue+
+        ' WHEN ''object'' THEN COALESCE(CAST(json_extract('+DeadlineValue+
+          ',''$."$date"."$numberLong"'') AS INTEGER),'+
+          'CASE json_type('+DeadlineValue+',''$."$date"'') '+
+            'WHEN ''integer'' THEN json_extract('+DeadlineValue+',''$."$date"'') '+
+            'WHEN ''real'' THEN json_extract('+DeadlineValue+',''$."$date"'') '+
+            'ELSE ROUND((julianday(json_extract('+DeadlineValue+',''$."$date"''))-2440587.5)*86400000) END) '+
+        'ELSE ROUND((julianday('+DeadlineValue+')-2440587.5)*86400000) END';
+      if VotingDeadlineMillis(Value,Millis) then Result:=Result+'='+IntToStr(Millis)
+      else Exit('0');
+    end;
+    if Value is TJSONBoolean then
+      Result:='json_type(extra_json,'+Path+')='+Q(Value.AsJSON);
+    if Value is TJSONNull then Result:='json_extract(extra_json,'+Path+') IS NULL';
+  end;
+
 begin
   BoardId:=Str(Row,'boardId');CardId:=Str(Row,'entityId');
   if (CardId='') or (BoardId='') or (Pos(#0,CardId+BoardId)>0) then Exit(0);
@@ -4074,35 +4093,15 @@ begin
       Before:=Current;
     end;
     if not Literal(Before,BeforeSql) or not Literal(After,AfterSql) or (BeforeSql=AfterSql) then Exit(0);
-    Expected:='json_extract(extra_json,'+Path+')='+BeforeSql;
-    if Deadline and not (Before is TJSONNull) then
-    begin
-      DeadlineValue:='json_extract(extra_json,'+Path+')';
-      Expected:='CASE json_type(extra_json,'+Path+') '+
-        'WHEN ''integer'' THEN '+DeadlineValue+' WHEN ''real'' THEN '+DeadlineValue+
-        ' WHEN ''object'' THEN COALESCE(CAST(json_extract('+DeadlineValue+
-          ',''$."$date"."$numberLong"'') AS INTEGER),'+
-          'CASE json_type('+DeadlineValue+',''$."$date"'') '+
-            'WHEN ''integer'' THEN json_extract('+DeadlineValue+',''$."$date"'') '+
-            'WHEN ''real'' THEN json_extract('+DeadlineValue+',''$."$date"'') '+
-            'ELSE ROUND((julianday(json_extract('+DeadlineValue+',''$."$date"''))-2440587.5)*86400000) END) '+
-        'ELSE ROUND((julianday('+DeadlineValue+')-2440587.5)*86400000) END';
-      if VotingDeadlineMillis(Before,DisplacedMillis) then Expected:=Expected+'='+IntToStr(DisplacedMillis)
-      else Exit(0);
-    end;
-    if Before is TJSONBoolean then
-      Expected:='json_type(extra_json,'+Path+')='+Q(Before.AsJSON);
-    if Before is TJSONNull then Expected:='json_extract(extra_json,'+Path+') IS NULL';
+    Expected:=Matches(Before,BeforeSql);
     if Deadline and (Direction='restore') then
       Expected:='COALESCE(extra_json -> '+Path+',''null'')='+Q(Rows[0][0]);
     if After is TJSONNull then Expression:='json_remove(extra_json,'+Path+')'
     else Expression:='json_set(extra_json,'+Path+','+AfterSql+')';
-    if not Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-      ' AND '+Expected+') THEN 1 ELSE json(''Voting field changed'') END; '+
-      'UPDATE cards SET extra_json='+Expression+' WHERE '+Scope+'; '+StackSql+Grant+'COMMIT;') then
-    begin Db.Exec('ROLLBACK;');Exit(-2);end;
+    Saved:=nil;Next:=nil;RestoreId:='';
     if Direction='restore' then
     begin
+      RestoreId:=Str(Row,'_id');
       if Deadline then
       begin
         Saved:=TJSONObject.Create(['field',Field,'value',Before.Clone]);
@@ -4120,14 +4119,14 @@ begin
       Saved:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,Before.Clone])]);
       Next:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,After.Clone])]);
       end;
-      try
-        try
-          RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'customFields','restored',Saved,Next,Str(Row,'_id'),UserId,CardId);
-        except
-          // History never fails the restore it records.
-        end;
-      finally Saved.Free;Next.Free;end;
     end;
+    try
+      Verify:=Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND '+Matches(After,AfterSql)+
+        ') THEN 1 ELSE json(''Voting field changed'') END; ';
+      if not CommitFieldReplay(Db,UserId,BoardId,'card',CardId,'customFields',RestoreId,
+        'EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND '+Expected+')',
+        Grant+'UPDATE cards SET extra_json='+Expression+' WHERE '+Scope+'; ',StackSql,Verify,Saved,Next) then Exit(-2);
+    finally Saved.Free;Next.Free;end;
     Result:=1;
   finally Current.Free;end;
 end;
@@ -5006,40 +5005,9 @@ begin
   end;
 end;
 
-// changeHistory.restore of a supported card field: its
-// newContent made current (previousContent for a removal), as WeKan's
-// applyFieldContent does - only while the row is the caller's to read
-// (requireHistoryRowAccess), on a board they may change, and the card,
-// where it is NOW, one they may edit: a writer's, or an assigned-only
-// writer's own card (canEditCardOrLinkedCard). The answer: 1 restored, 0
-// nothing to put back, -1 refused.
-function RestoreAttachmentRow(Db:TWLDb;const UserId:string;Row:TJSONObject;Readable:THistoryScope):Integer;
-var BoardId,CardId,Id,Name,Grant:string; Before,After:TJSONObject;
-begin
-  BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row); Id:=Str(Row,'entityId');
-  if not Readable.Readable(Row) or (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:restore-attachment')<>200) then Exit(-1);
-  if (CardId='') or (Id='') or (Pos(#0,BoardId+CardId+Id+Str(Row,'batchId'))>0) then Exit(0);
-  if not CardReplayGrant(Db,UserId,BoardId,CardId,Grant) then Exit(-1);
-  if IsShared(Db) then
-  begin
-    if not RestoreSharedAttachment(Db,BoardId,CardId,Id,Str(Row,'batchId'),Grant,Name) then Exit(0);
-  end
-  else if not RestoreNativeAttachment(Db,BoardId,CardId,Id,Str(Row,'batchId'),Grant,Name) then Exit(0);
-  Before:=TJSONObject.Create(['deleted',True,'name',Name]);
-  After:=TJSONObject.Create(['deleted',False,'name',Name]);
-  try
-    try
-      RecordHistoryRow(Db,UserId,BoardId,'attachment',Id,'lifecycle','restored',Before,After,Str(Row,'_id'),UserId,CardId);
-    except
-      // History never fails the restore it records.
-    end;
-  finally Before.Free;After.Free;end;
-  Result:=1;
-end;
-
 function ReplayBoardBackground(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;const StackSql:string=''):Integer;
 const Prefix='/cdn/storage/attachments/';
-var BoardId,Target,Current,AttachmentId,CardId,Scope,Guard,Error,Permission,Grant:string;
+var BoardId,Target,Current,AttachmentId,CardId,Scope,Guard,Error,Permission,Grant,Verify,RestoreId,Live:string;
   After:TJSONData; Expected:string; Saved:TJSONObject; Rows:TWLRows; Tenant:TWLTenant;
 begin
   BoardId:=Str(Row,'boardId');
@@ -5054,7 +5022,7 @@ begin
   Current:=Rows[0][0];
   if (Direction<>'restore') and (Expected<>Current) then Exit(-2);
   if Current=Target then Exit(0);
-  Guard:='EXISTS(SELECT 1 FROM boards WHERE '+Scope+' AND COALESCE(backgroundImageURL,'''')='+Q(Current)+')';
+  Live:='';
   AttachmentId:='';
   if Target<>'' then
   begin
@@ -5067,25 +5035,21 @@ begin
     CardId:=Rows[0][0];
     Tenant:=Default(TWLTenant);Tenant.Db:=Db;
     if ViewImageAttachment(Tenant,BoardId,CardId,AttachmentId,Error)<>200 then Exit(0);
-    Guard:=Guard+' AND EXISTS(SELECT 1 FROM attachments WHERE id='+Q(AttachmentId)+
+    Live:=' AND EXISTS(SELECT 1 FROM attachments WHERE id='+Q(AttachmentId)+
       ' AND boardId='+Q(BoardId)+' AND '+LiveAttachmentSQL(Db)+')';
   end;
-  if not Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN '+Guard+
-    ' THEN 1 ELSE json(''Background changed'') END; UPDATE boards SET backgroundImageURL='+Q(Target)+
-    ',backgroundImageId='+Q(AttachmentId)+' WHERE '+Scope+'; '+StackSql+Grant+'COMMIT;') then
-  begin Db.Exec('ROLLBACK;');Exit(-2);end;
-  if Direction='restore' then
-  begin
-    Saved:=TJSONObject.Create(['field','backgroundImageURL','value',Current]);
-    try
-      try
-        RecordHistoryRow(Db,UserId,BoardId,'board',BoardId,'attachments','restored',
-          Saved,After,Str(Row,'_id'),UserId,'');
-      except
-        // History never fails the restore it records.
-      end;
-    finally Saved.Free;end;
-  end;
+  Guard:='EXISTS(SELECT 1 FROM boards WHERE '+Scope+' AND COALESCE(backgroundImageURL,'''')='+Q(Current)+')'+Live;
+  Verify:=Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM boards WHERE '+Scope+
+    ' AND COALESCE(backgroundImageURL,'''')='+Q(Target)+' AND COALESCE(backgroundImageId,'''')='+Q(AttachmentId)+
+    ')'+Live+' THEN 1 ELSE json(''Background changed'') END; ';
+  RestoreId:='';
+  if Direction='restore' then RestoreId:=Str(Row,'_id');
+  Saved:=TJSONObject.Create(['field','backgroundImageURL','value',Current]);
+  try
+    if not CommitFieldReplay(Db,UserId,BoardId,'board',BoardId,'attachments',RestoreId,Guard,
+      Grant+'UPDATE boards SET backgroundImageURL='+Q(Target)+',backgroundImageId='+Q(AttachmentId)+
+      ' WHERE '+Scope+'; ',StackSql,Verify,Saved,After) then Exit(-2);
+  finally Saved.Free;end;
   Result:=1;
 end;
 
@@ -5199,9 +5163,9 @@ end;
 
 function ReplayAttachmentRestore(Db:TWLDb;const UserId,Direction:string;
   Row:TJSONObject;Readable:THistoryScope;out Error:string; const StackSql:string=''):Boolean;
-var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation,Grant:string; Before,After:TJSONObject; Snapshot,Document:TJSONData; Name,BatchId:string; Remove:Boolean;
+var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation,Grant,Live,Deleted,Verify,RestoreId,Raw,Tbl:string; Before,After:TJSONObject; Snapshot,Document:TJSONData; Name,BatchId:string; Remove:Boolean;
 begin
-  Result:=False;
+  Result:=False;Error:='';
   BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row);
   Id:=Str(Row,'entityId'); RowId:=Str(Row,'_id');
   if (CardId='') or (Id='') or (RowId='') or (Pos(#0,BoardId+CardId+Id+RowId)>0) then Exit;
@@ -5233,49 +5197,49 @@ begin
     Scope:=Scope+' AND name='+Q(Name);
   end;
   BatchScope:=Scope+' AND batchId='+Q(BatchId);
+  Live:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+' AND '+LiveAttachmentSQL(Db)+')';
   if IsShared(Db) then
   begin
-    Guard:='1';
-    if Remove then
-    begin
-      Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+' AND '+LiveAttachmentSQL(Db)+')';
-      Mutation:=SharedAttachmentRemovalSQL(Db,UserId,BoardId,Scope,Q(BatchId),True,False);
-    end
-    else
-    begin
-      if Name<>'' then
-        Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+' AND NOT ('+LiveAttachmentSQL(Db)+'))';
-      Mutation:=SharedAttachmentRestoreSQL(Db,BoardId,CardId,Id,BatchId);
-    end;
+    if not CollectionTable(Db,'attachments',Raw,Tbl) then Exit;
+    Deleted:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+' AND NOT ('+LiveAttachmentSQL(Db)+'))'+
+      ' AND EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+DocField('_id')+'='+Q(Id)+
+      ' AND '+DocField('deleteBatchId')+'='+Q(BatchId)+')';
+    if Remove then Mutation:=SharedAttachmentRemovalSQL(Db,UserId,BoardId,Scope,Q(BatchId),True,False)
+    else Mutation:=SharedAttachmentRestoreSQL(Db,BoardId,CardId,Id,BatchId);
     if Mutation='' then Exit;
-  end
-  else if Remove then
-  begin
-    Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+')';
-    Mutation:=NativeAttachmentRemovalSQL(Scope,BatchId);
   end
   else
   begin
-    Guard:='EXISTS(SELECT 1 FROM _wl_removed_attachments WHERE '+BatchScope+')';
-    Mutation:=NativeAttachmentRestoreSQL(BatchScope);
+    Deleted:='EXISTS(SELECT 1 FROM _wl_removed_attachments WHERE '+BatchScope+')';
+    if Remove then Mutation:=NativeAttachmentRemovalSQL(Scope,BatchId)
+    else Mutation:=NativeAttachmentRestoreSQL(BatchScope);
+  end;
+  if Remove then
+  begin
+    Guard:=Live;
+    Verify:='('+Deleted+') AND NOT '+Live;
+  end
+  else
+  begin
+    Guard:=Deleted;
+    Verify:=Live+' AND NOT ('+Deleted+')';
   end;
   Guard:=Guard+' AND EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId='+Q(BoardId)+
     ' AND archived=0 AND deletedAt IS NULL)';
-  Result:=Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN '+Guard+
-    ' THEN 1 ELSE json(''Attachment restore changed'') END; '+Mutation+StackSql+Grant+'COMMIT;');
-  if not Result then begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
-  if Result and (Direction='restore') then
+  Verify:=Grant+'SELECT CASE WHEN '+Verify+' THEN 1 ELSE json(''Attachment state changed'') END; ';
+  RestoreId:='';
+  if Direction='restore' then
   begin
-    Before:=TJSONObject.Create(['deleted',True,'name',Name]);
-    After:=TJSONObject.Create(['deleted',False,'name',Name]);
-    try
-      try
-        RecordHistoryRow(Db,UserId,BoardId,'attachment',Id,'lifecycle','restored',Before,After,RowId,UserId,CardId);
-      except
-        // History never fails the restore it records.
-      end;
-    finally Before.Free;After.Free;end;
+    if Length(Db.Query('SELECT 1 WHERE '+Guard+';'))<>1 then Exit;
+    RestoreId:=RowId;
   end;
+  Before:=TJSONObject.Create(['deleted',True,'name',Name]);
+  After:=TJSONObject.Create(['deleted',False,'name',Name]);
+  try
+    Result:=CommitFieldReplay(Db,UserId,BoardId,'attachment',Id,'lifecycle',RestoreId,
+      Guard,Grant+Mutation,StackSql,Verify,Before,After,CardId);
+    if not Result then Error:='history-conflict';
+  finally Before.Free;After.Free;end;
 end;
 
 function ReplayAttachmentName(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;Readable:THistoryScope; const StackSql:string=''):Integer;
@@ -8310,11 +8274,13 @@ begin
             if Applied then begin Inc(Restored); AnnounceToAll; end else Inc(Skipped);
             Continue;
           end;
-          if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='attachments') and
-            (Str(Row,'changeType')='added') then
+          if (Str(Row,'entityType')='attachment') and
+            (((Str(Row,'group')='attachments') and (Str(Row,'changeType')='added')) or
+             ((Str(Row,'group')='lifecycle') and (Str(Row,'changeType')='removed'))) then
           begin
             Error:='';
             Applied:=ReplayAttachmentRestore(T.Db,UserId,'restore',Row,Readable,Error);
+            if Error='history-conflict' then Exit(MethodError(409,Error,'Attachment changed during restore',Answer));
             if Error='not-authorized' then Exit(MethodError(403,Error,'This history entry is outside your current access.',Answer));
             if Applied then begin Inc(Restored); AnnounceToAll; end else Inc(Skipped);
             Continue;
@@ -8325,14 +8291,6 @@ begin
             if Done=-2 then Exit(MethodError(409,'history-conflict','It changed after this history entry',Answer));
             if Done=-1 then Exit(MethodError(403,'not-authorized','This history entry is outside your current access.',Answer));
             if Done=1 then begin Inc(Restored); AnnounceToAll; end else Inc(Skipped);
-            Continue;
-          end;
-          if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='lifecycle') and
-            (Str(Row,'changeType')='removed') then
-          begin
-            Done:=RestoreAttachmentRow(T.Db,UserId,Row,Readable);
-            if Done<0 then Exit(MethodError(403,'not-authorized','This history entry is outside your current access.',Answer));
-            if Done=0 then Inc(Skipped) else begin Inc(Restored); AnnounceToAll; end;
             Continue;
           end;
           if ((Str(Row, 'entityType') = 'checklistItem') or (Str(Row, 'entityType') = 'checklist')) and

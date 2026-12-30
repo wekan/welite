@@ -39,6 +39,8 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
                    userId=user, group=group, listId=list_id, swimlaneId=lane, changeType='edited',
                    createdAt=int(time.time()*1000), undone=False, superseded=False, isCheckpoint=False,
                    previousContent=dict(field=field, value=old), newContent=dict(field=field, value=new))
+        if field in ('vote.end', 'poker.end'):
+            row['newContent']['isDate'] = row['previousContent']['isDate'] = True
         if removed is not None:
             row.update(changeType='removed', previousContent=dict(document=removed), newContent=None)
         if batch is not None:
@@ -142,19 +144,17 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         replay('undoLast', 200)
         verify(old, True)
         conflict('restore', old, True)
-        if not meta and field != 'coverId':
-            def current_field():
-                with sqlite3.connect(database) as db:
-                    return db.execute('SELECT '+column+',listId FROM cards WHERE id=?', (card,)).fetchone()
-
-            failed_replay('restore', 'BEFORE INSERT ON _wl_change_history BEGIN SELECT RAISE(IGNORE); END',
-                          current_field)
-            failed_replay('restore', 'BEFORE UPDATE OF '+column+' ON cards BEGIN SELECT RAISE(IGNORE); END',
-                          current_field)
-            failed_replay('restore', "AFTER INSERT ON _wl_change_history BEGIN UPDATE cards SET listId='moved'; END",
-                          current_field)
-            failed_replay('redoLast', 'BEFORE UPDATE OF '+column+' ON cards BEGIN SELECT RAISE(IGNORE); END',
-                          current_field)
+        def current_field():
+            with sqlite3.connect(database) as db:
+                return db.execute('SELECT '+column+',listId FROM cards WHERE id=?', (card,)).fetchone()
+        failed_replay('restore', 'BEFORE INSERT ON _wl_change_history BEGIN SELECT RAISE(IGNORE); END',
+                      current_field)
+        failed_replay('restore', 'BEFORE UPDATE OF '+column+' ON cards BEGIN SELECT RAISE(IGNORE); END',
+                      current_field)
+        failed_replay('restore', "AFTER INSERT ON _wl_change_history BEGIN UPDATE cards SET listId='moved'; END",
+                      current_field)
+        failed_replay('redoLast', 'BEFORE UPDATE OF '+column+' ON cards BEGIN SELECT RAISE(IGNORE); END',
+                      current_field)
         blocked_history('redoLast', 'IGNORE')
         verify(old, True)
         conflict('redoLast', old, True)
@@ -168,6 +168,20 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
                               "AND json_extract(document,'$.entityId')=?", (card,)).fetchone() == (1,), field
         print('PASS: history checks the current list for', field)
 
+
+    for field in ('vote.end', 'poker.end'):
+        fixture(field, 'customFields', 1704067200000, 1704153600000)
+        with sqlite3.connect(database) as db:
+            db.execute("UPDATE cards SET extra_json=json_set(extra_json,?,?) WHERE id=?",
+                       ('$.'+field, '2024-01-01T00:00:00.000Z', card))
+
+        def deadline():
+            with sqlite3.connect(database) as db:
+                return db.execute('SELECT json_extract(extra_json,?) FROM cards WHERE id=?',
+                                  ('$.'+field, card)).fetchone()[0]
+
+        check_restore(deadline, '2024-01-02T00:00:00.000Z', "UPDATE cards SET listId='moved';")
+        print('PASS: atomic deadline restore for', field)
 
     field = 'position'
     old_position = dict(boardId=board, listId='earlier-list', swimlaneId=lane, sort=1)
@@ -217,6 +231,14 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
     replay('undoLast', 200)
     replay('redoLast', 200)
     replay('undoLast', 200)
+
+    def background():
+        with sqlite3.connect(database) as db:
+            return db.execute('SELECT backgroundImageURL,backgroundImageId FROM boards WHERE id=?', (board,)).fetchone()
+
+    check_restore(background, (url, cover), "UPDATE users SET isAdmin=0; UPDATE board_members SET isAdmin=0;")
+    with sqlite3.connect(database) as db:
+        db.execute("UPDATE boards SET backgroundImageURL='',backgroundImageId='' WHERE id=?", (board,))
     print('PASS: history checks board administration during background changes')
 
     with sqlite3.connect(database) as db:
@@ -493,16 +515,24 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
                               "AND json_extract(document,'$.changeType')='removed'", (cover,)).fetchone()
         assert removed, db.execute('SELECT document FROM _wl_change_history').fetchall()
         removed, = removed
-        db.execute('CREATE TRIGGER move_on_restore AFTER INSERT ON attachments BEGIN '
-                   "UPDATE cards SET listId='moved' WHERE id=NEW.cardId; END")
-    for count in (0, 1):
-        status, _, reply, _ = request('POST', '/_methods/changeHistory.restore', [[removed]],
-                                      cookie=cookie, as_json=True)
-        assert status == 200 and json.loads(reply)['result']['restored'] == count, (status, reply)
+    source_id = removed
+    def attachment_state():
         with sqlite3.connect(database) as db:
             assert db.execute('SELECT listId FROM cards WHERE id=?', (card,)).fetchone() == (list_id,)
-            db.execute('DROP TRIGGER IF EXISTS move_on_restore')
-        assert request('GET', '/api/attachment/download/'+cover, headers=auth)[0] == (200 if count else 404)
+            return tuple(db.execute('SELECT count(*) FROM '+table+' WHERE id=?', (cover,)).fetchone()[0]
+                         for table in ('attachments', '_wl_removed_attachments'))
+
+    assert attachment_state() == (0, 1)
+    for trigger in ["AFTER INSERT ON attachments BEGIN UPDATE cards SET listId='moved' WHERE id=NEW.cardId; END",
+                    'BEFORE INSERT ON attachments BEGIN SELECT RAISE(IGNORE); END',
+                    'BEFORE DELETE ON _wl_removed_attachments BEGIN SELECT RAISE(IGNORE); END',
+                    'BEFORE INSERT ON _wl_change_history BEGIN SELECT RAISE(IGNORE); END']:
+        failed_replay('restore', trigger, attachment_state)
+        assert request('GET', '/api/attachment/download/'+cover, headers=auth)[0] == 404
+    replay('restore', 200)
+    assert attachment_state() == (1, 0)
+    assert request('GET', '/api/attachment/download/'+cover, headers=auth)[0] == 200
+    source_id = 'fixture'
     print('PASS: a list change rolls back attachment restoration and allows retry')
 
     field = 'position'

@@ -6,10 +6,8 @@ function SharedAttachmentRemovalSQL(Db:TWLDb;const Actor,BoardId,Scope,Claim:str
 procedure RecordSharedAttachmentRemovals(Db:TWLDb;const Actor,BoardId,BatchId:string);
 procedure RetrySharedAttachmentHistory(Db:TWLDb;const BoardId,AttachmentId:string);
 function SharedAttachmentRestoreSQL(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string):string;
-function RestoreSharedAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId,Grant:string;out Name:string):Boolean;
 function NativeAttachmentRemovalSQL(const Scope,BatchId:string):string;
 function NativeAttachmentRestoreSQL(const Scope:string):string;
-function RestoreNativeAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId,Grant:string;out Name:string):Boolean;
 implementation
 uses SysUtils,StrUtils,DateUtils,wlshared,wlferr,wlchhist;
 const
@@ -28,22 +26,6 @@ function NativeAttachmentRestoreSQL(const Scope:string):string;
 begin
   Result:='INSERT INTO attachments('+NativeColumns+') SELECT '+NativeColumns+' FROM _wl_removed_attachments WHERE '+
     Scope+'; DELETE FROM _wl_removed_attachments WHERE '+Scope+'; ';
-end;
-
-function RestoreNativeAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId,Grant:string;out Name:string):Boolean;
-var Scope:string; Rows:TWLRows;
-begin
-  Result:=False;Name:='';
-  if BatchId='' then Exit;
-  Scope:='id='+QuotedStr(AttachmentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+
-    ' AND batchId='+QuotedStr(BatchId);
-  Rows:=Db.Query('SELECT name FROM _wl_removed_attachments WHERE '+Scope+';');
-  if Length(Rows)<>1 then Exit;
-  Result:=Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM _wl_removed_attachments WHERE '+Scope+
-    ') AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
-    ' AND deletedAt IS NULL) THEN 1 ELSE json(''Attachment restore scope changed'') END; '+
-    NativeAttachmentRestoreSQL(Scope)+Grant+'COMMIT;');
-  if Result then Name:=Rows[0][0] else Db.Exec('ROLLBACK;');
 end;
 
 function SharedAttachmentRemovalSQL(Db:TWLDb;const Actor,BoardId,Scope,Claim:string;ClearCardCover,RecordActivity:Boolean):string;
@@ -115,19 +97,6 @@ begin
     ')=1 THEN 1 ELSE json(''Attachment restore scope changed'') END; UPDATE '+Physical+
     ' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+
     ' END WHERE '+Scope+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Attachment restore failed'') END; ';
-end;
-
-function RestoreSharedAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId,Grant:string;out Name:string):Boolean;
-var Rows:TWLRows; Mutation:string;
-begin
-  Result:=False; Name:='';
-  Mutation:=SharedAttachmentRestoreSQL(Db,BoardId,CardId,AttachmentId,BatchId);
-  if Mutation='' then Exit;
-  Rows:=Db.Query('SELECT name FROM attachments WHERE id='+QuotedStr(AttachmentId)+
-    ' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+' AND NOT ('+LiveAttachmentSQL(Db)+');');
-  if Length(Rows)<>1 then Exit;
-  Result:=Db.Exec('BEGIN IMMEDIATE; '+Grant+Mutation+Grant+'COMMIT;');
-  if Result then Name:=Rows[0][0] else Db.Exec('ROLLBACK;');
 end;
 
 procedure RecordSharedAttachmentRemovals(Db:TWLDb;const Actor,BoardId,BatchId:string);
