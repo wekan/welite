@@ -177,6 +177,9 @@ months. A prototype does not establish platform or permission parity.
 
 ## WeKan integration
 
+- [x] Switch between an authenticated native Kanban viewer and local
+  server settings. Verify a selected HTTP port, login, lists and card
+  titles in the Cocoa smoke test. Editing remains in the browser.
 - [x] Connect Lazarus Desktop, its tray icon and local server controls.
   [Build and test](README.md#lazarus-desktop) the Cocoa app. GTK2 and
   Windows runtime acceptance remain open under platform testing.

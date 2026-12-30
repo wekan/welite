@@ -56,6 +56,18 @@ waits for its own database health response and enables Open in the window
 and tray. Close hides the window or minimizes it on GTK2. Exit stops the
 child and quits. Stop → Start restarts it. Path opens the data directory.
 
+Use **View → Kanban** for the native read-only board viewer. Sign in
+with a local username, password and optional 2FA code. Choose a board
+from the list and use Refresh to reload its columns and card titles.
+The viewer calls the local REST API. It keeps its token in memory and
+signs out on stop, restart or exit. For editing, open the web interface.
+
+Choose **View → WeKan Desktop · Settings** to return to the server
+controls without interrupting the server. To change the port, click
+**Stop**, enter a decimal port from 1 to 65535 beside the loopback
+address and click **Start**. The new port lasts for this Desktop session.
+Use `WELITE_PORT` to set the startup port on subsequent launches.
+
 The build needs Python 3, FPC with the server units listed below, `fpcres`,
 and Cocoa, Win32 or GTK2 development libraries. Set `DESKTOP_FPC` if the
 LCL needs a different compiler. The macOS arm64 test used Lazarus 4.4,
