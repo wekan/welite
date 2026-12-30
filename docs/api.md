@@ -183,6 +183,24 @@ Deleting a dropdown option keeps
 existing card selections. New API cards initialize automatic and always-on
 fields as null. Enabling always-on backfills missing values on existing cards.
 
+## Compatibility API tests
+
+The production server exposes the native endpoints above. The optional
+`/api/compat/` routes run only in the test harness. With FPC and Node.js 22
+or newer, run `python3 -Bu tests/compat.py ../../..` from WeLite. Replace
+`../../..` with your WeKan checkout if it is elsewhere. The test loads the
+upstream handlers, checks their opt-in setting and sends their requests to
+a disposable WeLite server. Review upstream changes before regenerating
+[the route map](../security/compat.json) with `--write`.
+
+The test uses three optional parameters on native GET requests.
+
+- `/api/user?include=boards` includes the caller's active board memberships
+  on unarchived boards. Each entry contains a `boardId`.
+- `/api/boards/:boardId?include=labels` includes board labels.
+- `/api/boards/:boardId/lists/:listId?include=archived` can return a closed
+  list when the caller can modify the whole list. Deleted lists stay hidden.
+
 ## Import and export policy
 
 Site administrators can change `disableAllImport`, `disableAllExport` and

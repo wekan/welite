@@ -29,6 +29,9 @@ and [SQL bootstrap](docs/static.md#private-bootstrap-sql); cross-target acceptan
 
 ## Shared WeKan Core
 
+See the [compatibility API tests](docs/api.md#compatibility-api-tests) for
+the GitHub, Gitea, Jira and Trello adapter mapping.
+
 WeLite builds from checked-in Pascal tables. To refresh them, install WeKan's
 development dependencies in the WeKan checkout and run these commands from
 WeLite. Replace `../../..` with the path to WeKan for a standalone checkout.

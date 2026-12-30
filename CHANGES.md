@@ -1,5 +1,9 @@
 # ChangeLog
 
+- [RoleBleed and ListLockBleed tests](https://github.com/wekan/welite/commit/5b4acad7fa1ff443a82321f60c7267e4d3ae6677) check comment and checklist permissions independently. The FerretDB tests verify that a locked list protects checklist items and that naming a different list cannot delete the card or its children.
+
+- [Board discovery and compatibility tests](https://github.com/wekan/welite/commit/93635e0a17333b4662741b7ab942570d971cde5c) limit the account's board list to current memberships on unarchived boards. The test harness runs 57 upstream GitHub, Gitea, Jira and Trello routes against 20 native REST operations. The optional compatibility routes remain unavailable on the standalone server.
+
 - [Excel and PDF exports](https://github.com/wekan/welite/commit/ca2a24fc88ab0fe8f7bb80c5c0fa12e41dadf308) now use the reader's date format and timezone for timestamps in board, card and chart documents. The HTML5 export menu supplies the browser timezone. Localized column headings use the saved profile language when available. Daily chart totals keep their calendar day and CSV and JSON retain their original timestamps.
 
 - [Security Core](https://github.com/wekan/welite/commit/c86c77f0318cd330632ebb6009bdb74c12591c4b) now checks avatar ownership and board membership in one database query. The server and comparison models agree on anonymous access, sign-in for legacy pictures and the six raster types allowed for inline display. The four new named policy tests cover PortraitBleed, RelicAvatarBleed, AvatarMimeBleed and LegacyAttachBleed.
