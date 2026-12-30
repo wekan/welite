@@ -614,7 +614,7 @@ def invitation(api, board, lane, lists, card, users):
     assert accept() is False and state()[0] == 0
 
 
-def attachment_cache(api, board, lane, lists, card, users):
+def upload_png(api, board, lane, lists, card, users):
     url = ('/api/attachment/upload?boardId='+board.split('/')[-1]+'&swimlaneId='+lane+
            '&listId='+lists.split('/')[-1]+'&cardId='+card+'&fileName=test.png&fileType=image/png')
     image = (ROOT/'public/achr192.png').read_bytes()
@@ -622,6 +622,12 @@ def attachment_cache(api, board, lane, lists, card, users):
                                                                     **{'Content-Type':'image/png'}))
     assert status == 200
     identity = json.loads(reply)['attachmentId']
+
+    return identity, image
+
+
+def attachment_cache(api, board, lane, lists, card, users):
+    identity, image = upload_png(api, board, lane, lists, card, users)
 
     def check(reply, status, policy):
         code, headers, body, _ = reply
@@ -684,7 +690,86 @@ def account_fields(api, board, lane, lists, card, users):
         '_id': target, 'username': 'worker', 'loginDisabled': False}
 
 
+def avatar_fixture(api):
+    png = (ROOT/'public/achr192.png').read_bytes()
+    body = (b'--picture\r\nContent-Disposition: form-data; name="avatar"; filename="me.png"\r\n'
+            b'Content-Type: image/png\r\n\r\n'+png+b'\r\n--picture--\r\n')
+    status, headers, _, _ = api.request('POST', '/profile/avatar', body, cookie=api.session('worker'),
+        headers={'Content-Type': 'multipart/form-data; boundary=picture', 'Referer': 'http://localhost/'})
+    assert status == 303 and headers['Location'] == '/', headers
+    with sqlite3.connect(api.db) as db:
+        url, = db.execute("SELECT json_extract(profile_json,'$.avatarUrl') FROM users WHERE username='worker'").fetchone()
+    return url.rsplit('/',1)[1], png
+
+
+def portrait(api, board, lane, lists, card, users):
+    identity, png = avatar_fixture(api)
+    bid = board.split('/')[-1]
+    other = api('owner', 'POST', '/api/boards', title='Unrelated public board')['_id']
+    with sqlite3.connect(api.db) as db:
+        db.execute("UPDATE boards SET permission='public' WHERE id IN (?,?)", (bid,other))
+    for prefix in ('/cdn/storage/avatars/', '/cfs/files/avatars/'):
+        path = prefix+identity
+        for query in ('', '?boardId='+other):
+            assert api.request('GET', path+query)[0] == 401
+        code, _, data, _ = api.request('GET', path+'?boardId='+bid)
+        assert code == 200 and data == png
+    with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE board_members SET isActive=0 WHERE userId=? AND boardId=?', (users['worker'],bid))
+    assert api.request('GET', path+'?boardId='+bid)[0] == 401
+    with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE board_members SET isActive=1 WHERE userId=? AND boardId=?', (users['worker'],bid))
+        db.execute("UPDATE boards SET permission='private' WHERE id IN (?,?)", (bid,other))
+    assert api.request('GET', path+'?boardId='+bid)[0] == 401
+
+
+def relic_avatar(api, board, lane, lists, card, users):
+    identity, png = avatar_fixture(api)
+    bid = board.split('/')[-1]
+    with sqlite3.connect(api.db) as db:
+        db.execute("UPDATE _wl_avatars SET userId='' WHERE id=?", (identity,))
+        db.execute("UPDATE boards SET permission='public' WHERE id=?", (bid,))
+    for prefix in ('/cdn/storage/avatars/', '/cfs/files/avatars/'):
+        path = prefix+identity+'-original-me.png?boardId='+bid
+        assert api.request('GET', path)[0] == 401
+        code, _, data, _ = api.request('GET', path, cookie=api.session('owner'))
+        assert code == 200 and data == png
+    with sqlite3.connect(api.db) as db:
+        db.execute("UPDATE boards SET permission='private' WHERE id=?", (bid,))
+
+
+def file_headers(api, table, path, identity, png):
+    for mime in ('image/png','text/html','application/xml','image/svg+xml','application/javascript'):
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE '+table+' SET type=? WHERE id=?', (mime, identity))
+        code, headers, data, _ = api.request('GET', path+identity, cookie=api.session('owner'))
+        assert code == 200 and data == png, (mime,code)
+        inline = mime == 'image/png'
+        assert headers['Content-Type'].split(';')[0] == (mime if inline else 'application/octet-stream')
+        assert headers['Content-Disposition'].startswith('inline' if inline else 'attachment')
+        assert headers['X-Content-Type-Options'] == 'nosniff'
+        assert headers['X-Frame-Options'] == 'DENY'
+        assert 'sandbox' in headers['Content-Security-Policy']
+    with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE '+table+' SET type=? WHERE id=?', ('image/png', identity))
+
+
+def avatar_mime(api, board, lane, lists, card, users):
+    fixture = avatar_fixture(api)
+    for prefix in ('/cdn/storage/avatars/', '/cfs/files/avatars/'):
+        file_headers(api, '_wl_avatars', prefix, *fixture)
+
+
+def legacy_attachment(api, board, lane, lists, card, users):
+    fixture = upload_png(api, board, lane, lists, card, users)
+    file_headers(api, 'attachments', '/cfs/files/attachments/', *fixture)
+
+
 CASES = {
+    'PortraitBleed': portrait,
+    'RelicAvatarBleed': relic_avatar,
+    'AvatarMimeBleed': avatar_mime,
+    'LegacyAttachBleed': legacy_attachment,
     'ParentBleed': {
         'parentVisibility': parent_access,
         'bulkPlacement': bulk_parent,

@@ -1031,10 +1031,11 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "editAvatar",
+      "operation": "readAvatar",
       "requiredChecks": [
-        "ownerPermission"
+        "authenticatedOrNamedPublicBoardMember"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1044,10 +1045,11 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "editLegacyAvatar",
+      "operation": "readLegacyAvatar",
       "requiredChecks": [
-        "ownerPermission"
+        "authenticated"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1139,6 +1141,7 @@
       "requiredChecks": [
         "safeMime"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -1152,6 +1155,7 @@
       "requiredChecks": [
         "safeDisposition"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

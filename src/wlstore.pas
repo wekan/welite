@@ -286,8 +286,8 @@ begin
     Response.ContentType:=PreviewType;
     Header:='inline';
   end;
-  if Header='attachment' then
-    Response.SetCustomHeader('Content-Security-Policy','default-src ''none''; sandbox');
+  Response.SetCustomHeader('X-Frame-Options','DENY');
+  Response.SetCustomHeader('Content-Security-Policy','default-src ''none''; sandbox');
   Response.SetCustomHeader('Content-Disposition',Header+DispositionName(Name));
   if Response.CustomHeaders.Values['Cache-Control']='' then
     PrivateFileHeaders(Response);

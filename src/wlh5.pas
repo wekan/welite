@@ -2474,6 +2474,13 @@ begin
   Result:=Result+'</div>';
 end;
 
+function BoardAvatarUrl(const Stored, BoardId: string): string;
+begin
+  Result := AvatarDisplayUrl(Stored, '');
+  if (BoardId <> '') and (StartsStr('/cdn/storage/avatars/', Result) or StartsStr('/cfs/files/avatars/', Result)) then
+    Result := Result + '?boardId=' + HTTPEncode(BoardId);
+end;
+
 function BoardTileMembers(Db: TWLDb; const BoardId: string): string;
 var Rows: TWLRows; Row: TWLRow; Avatar: string;
 begin
@@ -2485,7 +2492,7 @@ begin
   Result := '<div class="minicard-members">';
   for Row in Rows do
   begin
-    Avatar := AvatarDisplayUrl(Row[1], '');
+    Avatar := BoardAvatarUrl(Row[1], BoardId);
     Result := Result + '<span class="member" title="' + HtmlAttr(Row[0]) + '">';
     if Avatar <> '' then
       Result := Result + '<img class="avatar avatar-image" src="' + HtmlAttr(Avatar) + '" alt="' + HtmlAttr(Row[0]) + '">'
@@ -5613,7 +5620,7 @@ begin
     // An uploaded avatar, at the path WeKan is served under now
     // (avatarDisplayUrl, wlavatar); its initials otherwise.
     if R[i][2] <> '' then
-      Result := Result + '<img class="avatar avatar-image" src="' + E(AvatarDisplayUrl(R[i][2], '')) + '" alt="' + E(R[i][1]) + '">'
+      Result := Result + '<img class="avatar avatar-image" src="' + E(BoardAvatarUrl(R[i][2], BoardId)) + '" alt="' + E(R[i][1]) + '">'
     else
       Result := Result + '<span class="member-initials">' + E(R[i][1]) + '</span>';
     Result := Result + '</a>';
@@ -5777,7 +5784,7 @@ begin
     E(Words.Text('members', 'Members')) + '</h3>';
   for i := 0 to High(R) do
   begin
-    Avatar := AvatarDisplayUrl(R[i][3], '');
+    Avatar := BoardAvatarUrl(R[i][3], BoardId);
     Result := Result + '<span class="card-member js-member member" data-user="' + HtmlAttr(R[i][0]) + '">' +
       IfThen(StartsStr('/cdn/storage/avatars/', Avatar) or StartsStr('/cfs/files/avatars/', Avatar),
         '<img class="avatar avatar-image" src="'+HtmlAttr(Avatar)+'" alt="">', '')+
@@ -6355,11 +6362,11 @@ begin
   end;
 end;
 
-function MinicardPersonMarkup(const Name, Initials, AvatarUrl, Classes: string): string;
+function MinicardPersonMarkup(const Name, Initials, AvatarUrl, Classes, BoardId: string): string;
 var Avatar: string;
 begin
   Result := '<span class="' + Classes + '" title="' + HtmlAttr(Name) + '">';
-  Avatar := AvatarDisplayUrl(AvatarUrl, '');
+  Avatar := BoardAvatarUrl(AvatarUrl, BoardId);
   if StartsStr('/cdn/storage/avatars/', Avatar) or StartsStr('/cfs/files/avatars/', Avatar) then
     Result := Result + '<img class="avatar avatar-image" src="' + HtmlAttr(Avatar) + '" alt="' + HtmlAttr(Name) + '">'
   else
@@ -6379,7 +6386,7 @@ begin
     ') WHERE type=''text'' GROUP BY value) picked ON picked.value=u.id ' +
     'WHERE COALESCE(u.loginDisabled,0)=0 ORDER BY picked.ordinal;');
   for i := 0 to High(People) do
-    Result := Result + MinicardPersonMarkup(People[i][1], People[i][2], People[i][3], 'member minicard-' + Role);
+    Result := Result + MinicardPersonMarkup(People[i][1], People[i][2], People[i][3], 'member minicard-' + Role, BoardId);
 end;
 
 function MinicardChecklists(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, FoldCardId: string;
@@ -8482,7 +8489,7 @@ begin
       Result := Result + '<div class="minicard-members js-minicard-members" role="group" aria-label="' + HtmlAttr(Words.Text('members', 'Members')) + '">';
       for i := 0 to High(R) do
         begin
-          Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member');
+          Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member', BoardId);
           if BoardAvatarNames(Db,BoardId,'minicard') and (Trim(R[i][0])<>'') then
             Result := Result + '<span class="card-avatar-full-name">'+E(Trim(R[i][0]))+'</span>';
         end;
@@ -8501,7 +8508,7 @@ begin
     begin
       Result := Result + '<div class="minicard-assignees js-minicard-assignees" role="group" aria-label="' + HtmlAttr(Words.Text('assignees', 'Assignees')) + '">';
       for i := 0 to High(R) do
-        Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member');
+        Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member', BoardId);
       Result := Result + '</div>';
     end;
   end;
@@ -22775,7 +22782,7 @@ begin
 end;
 
 // /cdn/storage/avatars/:id[/original/:name]: an uploaded avatar, for a
-// signed-in user - or for anybody when its owner is on a public board
+// signed-in user or a visitor to the owner's named public board
 // (WeKan's Avatars.protected; refused otherwise, as PortraitBleed). Only the picture it is, never
 // a page (nosniff, sandboxed). An anonymous request for an avatar there is
 // none of is refused and recorded (RelicAvatarBleed).
@@ -22784,7 +22791,8 @@ var T: TWLTenant; S: TWLSession; P: TStringArray; Id: string; R: TWLRows; Signed
 begin
   Result := False;
   P := PathParts(Path);
-  if (Length(P) < 4) or (P[0] <> 'cdn') or (P[1] <> 'storage') or (P[2] <> 'avatars') then Exit;
+  if (Length(P) < 4) or not (((P[0] = 'cdn') and (P[1] = 'storage')) or
+    ((P[0] = 'cfs') and (P[1] = 'files'))) or (P[2] <> 'avatars') then Exit;
   if not ((Length(P) = 4) or ((Length(P) = 6) and (P[4] = 'original'))) then Exit;
   if not (ResolveTenant(Request, T) and TenantOpen(T)) then Exit;
   Result := True;
@@ -22796,35 +22804,29 @@ begin
   Signed := Html5User(T.Db, Request, S);
   EnsureAvatarTable(T.Db);
   R := T.Db.Query('SELECT userId,type,name FROM _wl_avatars WHERE id=' + QuotedStr(Id) + ';');
-  if Length(R) <> 1 then
-  begin
-    if not Signed then
-    begin
-      try
-        RecordSecurityEvent(T.Db, '', 'RelicAvatarBleed', '/cdn/storage/avatars/:fileName', 'authz', 'high', 'CWE-862', 'blocked',
-          'refused an unauthenticated request for an avatar that is not there');
-      except
-        // logging must never break the guard
-      end;
-      SendJsonAnswer(Response, 401, '{"error":"Authentication required"}');
-    end
-    else SendJsonAnswer(Response, 404, '{"error":"Avatar not found"}');
-    Exit;
-  end;
-  // Avatars.protected: anybody, when the owner is on a public board.
-  if not Signed and (Length(T.Db.Query('SELECT 1 FROM boards b JOIN board_members m ON m.boardId=b.id WHERE b.permission=''public'' AND ' +
-    'm.userId=' + QuotedStr(R[0][0]) + ' AND m.isActive=1 LIMIT 1;')) = 0) then
+  // Old URLs may point to migrated rows. Without an owner there is no
+  // board membership to verify, even if a public board was supplied.
+  if not Signed and ((Length(R) <> 1) or (R[0][0] = '')) then
   begin
     try
-      RecordSecurityEvent(T.Db, '', 'PortraitBleed', 'Avatars.protected', 'authz', 'high', 'CWE-862', 'blocked',
-        'refused an anonymous download of a non-public avatar');
-    except
-      // logging must never break the guard
-    end;
+      RecordSecurityEvent(T.Db, '', 'RelicAvatarBleed', '/'+P[0]+'/'+P[1]+'/avatars/:fileName', 'authz', 'high', 'CWE-862', 'blocked',
+        'refused an anonymous request for an avatar without a known owner');
+    except { logging must never break the guard } end;
     SendJsonAnswer(Response, 401, '{"error":"Authentication required"}');
     Exit;
   end;
-  Response.SetCustomHeader('Content-Security-Policy', 'default-src ''none''; style-src ''unsafe-inline''; sandbox');
+  if Length(R) <> 1 then begin SendJsonAnswer(Response, 404, '{"error":"Avatar not found"}'); Exit; end;
+  if not Signed and (Length(T.Db.Query('SELECT 1 FROM boards b JOIN board_members m ON m.boardId=b.id WHERE b.permission=''public'' AND ' +
+    'b.archived=0 AND b.id=' + QuotedStr(Request.QueryFields.Values['boardId']) +
+    ' AND m.userId=' + QuotedStr(R[0][0]) + ' AND m.isActive=1 LIMIT 1;')) = 0) then
+  begin
+    try
+      RecordSecurityEvent(T.Db, '', 'PortraitBleed', 'Avatars.protected', 'authz', 'high', 'CWE-862', 'blocked',
+        'refused an anonymous avatar download outside its public board');
+    except { logging must never break the guard } end;
+    SendJsonAnswer(Response, 401, '{"error":"Authentication required"}');
+    Exit;
+  end;
   if not SendStoredDownload(Response, StoreFilePath(T.FilesDir, 'avatars', Id), R[0][2], R[0][1]) then
     SendJsonAnswer(Response, 404, '{"error":"Avatar file not found in storage"}');
 end;
@@ -22916,7 +22918,7 @@ begin
   end;
   // An SVG: sanitized again on its way out, whatever is stored
   // (server/lib/svgResponse.js); one stored with active content is recorded.
-  if (Length(Rows) = 1) and IsSvg(Rows[0][2], Rows[0][1]) and
+  if (P[0] = 'cdn') and (Length(Rows) = 1) and IsSvg(Rows[0][2], Rows[0][1]) and
     SendSvgImage(Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][1], Request.QueryFields.Values['download'] <> '',
       Changed, Removed) then
   begin
@@ -27771,7 +27773,7 @@ begin
     Result := ServeAttachmentFile(Request, Response, Path);
     Exit;
   end;
-  if Copy(Path, 1, 21) = '/cdn/storage/avatars/' then
+  if StartsStr('/cdn/storage/avatars/', Path) or StartsStr('/cfs/files/avatars/', Path) then
   begin
     Result := ServeAvatarFile(Request, Response, Path);
     Exit;

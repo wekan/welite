@@ -1156,7 +1156,7 @@ def http_checks(server, tmp, backend, suite=None):
                                     "WHERE id IN (SELECT userId FROM board_members WHERE boardId=?)", (value, board_id))
         set_avatar('https://old-name.example/wekan/cdn/storage/avatars/subPathAvatar1')
         page = request('GET', route, cookie=owner)[2]
-        assert b'<img class="avatar avatar-image" src="/cdn/storage/avatars/subPathAvatar1"' in page, page[-600:]
+        assert f'<img class="avatar avatar-image" src="/cdn/storage/avatars/subPathAvatar1?boardId={board_id}"'.encode() in page, page[-600:]
         assert b'old-name.example' not in page
         set_avatar('"><script>alert(1)</script>')
         page = request('GET', route, cookie=owner)[2]
@@ -4491,8 +4491,9 @@ def http_checks(server, tmp, backend, suite=None):
         assert request('GET', '/cdn/storage/avatars/nosuchavatar', cookie=owner)[0] == 404
         assert request('GET', '/cdn/storage/avatars/..%2f..%2fwekan.db', cookie=owner)[0] == 404
         card_db("UPDATE boards SET permission='public' WHERE id=?", board_id)
-        status, _, body, _ = request('GET', url)
-        assert status == 200 and body == png, 'the owner is on a public board'
+        assert request('GET', url)[0] == 401
+        status, _, body, _ = request('GET', url+'?boardId='+board_id)
+        assert status == 200 and body == png, 'the owner is on the named public board'
         card_db("UPDATE boards SET permission='private' WHERE id=?", board_id)
         assert request('GET', url)[0] == 401
         # Somebody else's avatar is neither chosen nor deleted.
