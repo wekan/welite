@@ -168,6 +168,11 @@ The regressionTest flag means a named positive and negative policy example in
 allowed role and facts removed from an otherwise permitted input. An
 optional fourth value changes the role for the refusal. For example, an
 editor cannot perform management actions even with every Boolean fact set.
+Linked card examples specify the source role, destination role, missing
+facts and expected outcome. The runner combines each model's `editCard`
+and `writeBoard` decisions with the destination list permission. The
+HTTP tests check the database facts and rollback separately.
+
 Board and avatar examples specify an operation, a list of true facts and the
 expected decision. Omitted facts are false. For each fact that can change
 an outcome, the catalog must contain two cases that differ in that fact

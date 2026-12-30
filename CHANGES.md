@@ -1,5 +1,9 @@
 # ChangeLog
 
+- [Linked cards](https://github.com/wekan/welite/commit/ac3ac8a9dd8b214b8a550851d5e21842ec2439be) now permit assigned-only editors to link their own assigned cards to a writable destination. The server checks both lists and rolls back if the source permission changes during insertion. FerretDB membership and assignment references must be strings.
+
+- [Hall of Fame records](https://github.com/wekan/welite/commit/d5aaae4db38bfee71387b4903c3f86281ec3f75d) include OdfTextBleed and the published GHSA identifiers for RuleLinkBleed and IssueListBleed.
+
 - [RoleBleed and ListLockBleed tests](https://github.com/wekan/welite/commit/5b4acad7fa1ff443a82321f60c7267e4d3ae6677) check comment and checklist permissions independently. The FerretDB tests verify that a locked list protects checklist items and that naming a different list cannot delete the card or its children.
 
 - [Board discovery and compatibility tests](https://github.com/wekan/welite/commit/93635e0a17333b4662741b7ab942570d971cde5c) limit the account's board list to current memberships on unarchived boards. The test harness runs 57 upstream GitHub, Gitea, Jira and Trello routes against 20 native REST operations. The optional compatibility routes remain unavailable on the standalone server.

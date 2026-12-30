@@ -183,6 +183,16 @@ Deleting a dropdown option keeps
 existing card selections. New API cards initialize automatic and always-on
 fields as null. Enabling always-on backfills missing values on existing cards.
 
+## Linked cards
+
+To create a link, POST `linkedId` (the original card ID) and `swimlaneId`
+(the destination lane) to `/api/boards/:boardId/lists/:listId/cards`.
+The caller needs permission to edit the original on its current list
+and to create a card in the destination list. An assigned-only editor
+can link an assigned source card to a board where they have full write
+access. Losing that assignment during insertion rolls back the link
+and its activity.
+
 ## Compatibility API tests
 
 The production server exposes the native endpoints above. The optional

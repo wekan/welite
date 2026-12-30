@@ -72,12 +72,15 @@ months. A prototype does not establish platform or permission parity.
   decisions and 18 MIME values. Prove the SPARK postconditions and
   check archived boards through both SQLite drivers.
 - [ ] Review each proposed mapping, split reports covering several findings,
-  and add a regression for every advisory. The snapshot has 33 named policy
-  examples. 92 GHSA records still need portable policy tests. Track these
+  and add a regression for every advisory. The snapshot has 34 named policy
+  examples. 93 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run 48 named HTTP checks for 42 Hall of Fame reports against both
+- [x] Run 49 named HTTP checks for 43 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
   finding against its requirements and test in the catalog.
+- [x] Check LinkedWriteBleed against independent source and destination
+  roles. Exercise assignment removal during insertion and typed FerretDB
+  references with `WELITE_SHARED_RELATION_SCOPE=1 python3 tests/shrhttp.py`.
 - [x] Check checklist editing and comment creation independently for
   RoleBleed. Verify list locks on checklist writes and card deletion with
   `WELITE_SHARED_LIST_LOCKS=1 python3 tests/shrhttp.py` against FerretDB.
@@ -146,7 +149,7 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 62 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 63 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
