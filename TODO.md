@@ -71,9 +71,13 @@ months. A prototype does not establish platform or permission parity.
   and add a regression for every advisory. The snapshot has 29 named policy
   examples. 96 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run 42 named HTTP checks for 37 Hall of Fame reports against both
+- [x] Run 46 named HTTP checks for 41 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
   finding against its requirements and test in the catalog.
+- [x] Cover PortraitBleed, RelicAvatarBleed, AvatarMimeBleed and
+  LegacyAttachBleed. Check the named public board, active membership
+  and ownerless avatar rows. Verify download headers on both avatar
+  URL formats and the legacy attachment route.
 - [x] Cover CreateBleed, VisibilityBleed and CloneBleed. Persist the
   administrator-only creation and private-only visibility settings in
   native SQLite and FerretDB. Verify new boards before commit, including
@@ -135,7 +139,7 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 67 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 63 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).

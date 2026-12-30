@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Public avatar links](https://github.com/wekan/welite/commit/e7789c812745bf2edf9608b331ab25229f7ee5f7) now name the board. Visitors can see a picture only while that board is public and the owner is an active member. Old CollectionFS links can serve migrated avatars. Pictures without an owner require sign-in. Legacy attachment links download SVG files, while the current preview route continues to sanitize them.
+
 - [Restoring a deleted list](https://github.com/wekan/welite/commit/39490bcca977a43e4a0b58b03d276ccf73c439be) from the HTML board now checks current list permissions when displaying the form and again during the write. A user restricted to assigned cards cannot delete or restore a whole list. The ListDeleteBleed tests cover changes in access after opening the form.
 
 - [Shared list edits](https://github.com/wekan/welite/commit/48fa495f62d43af3e475e002c922946aee85dcad) now use the current custom role and require both write access and visibility of all cards. The first successful edit by a non-member on an open board adds them as a normal member when the site and board both allow instance editing. A list denial or previous membership removal still blocks the edit.
