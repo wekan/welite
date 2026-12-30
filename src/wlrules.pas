@@ -3471,12 +3471,12 @@ end;
 // An explicit restore appends a row. Undo and redo change the selected row.
 // In either case check the result after the history write, inside its transaction.
 function CommitFieldReplay(Db:TWLDb;const UserId,BoardId,Entity,EntityId,Group,RestoreId,
-  Guard,Mutation,StackSql,Verify:string;Before,After:TJSONData):Boolean;
+  Guard,Mutation,StackSql,Verify:string;Before,After:TJSONData;const ParentCard:string=''):Boolean;
 var CardId:string;
 begin
   if RestoreId<>'' then
   begin
-    CardId:='';
+    CardId:=ParentCard;
     if Entity='card' then CardId:=EntityId;
     Exit(RecordHistoryRow(Db,UserId,BoardId,Entity,EntityId,Group,'restored',Before,After,
       RestoreId,UserId,CardId,Guard,Mutation,'','',False,'',Verify));
@@ -5338,8 +5338,24 @@ begin
     ' THEN 1 ELSE json(''History card permission changed'') END; ';
 end;
 
+function CommitChildReplay(Db:TWLDb;const UserId,BoardId,CardId,Entity,Id,Group,RowId,
+  Direction,Permission,Guard,Mutation,StackSql,Verify:string;Content:TJSONObject):Integer;
+var RestoreId:string;
+begin
+  RestoreId:='';
+  if Direction='restore' then
+  begin
+    if Length(Db.Query('SELECT 1 WHERE '+Guard+';'))<>1 then Exit(0);
+    RestoreId:=RowId;
+  end;
+  if not CommitFieldReplay(Db,UserId,BoardId,Entity,Id,Group,RestoreId,
+    Guard,Permission+Mutation,StackSql,Permission+'SELECT CASE WHEN '+Verify+
+    ' THEN 1 ELSE json(''Card child changed'') END; ',nil,Content,CardId) then Exit(-2);
+  Result:=1;
+end;
+
 function ReplayCommentLifecycle(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject;const Direction:string;Remove,Added:Boolean; const StackSql:string):Integer;
-var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope, MatchComment, Permission:string;
+var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope, MatchComment, Permission, Guard, Mutation, Verify:string;
 begin
   Doc:=Content.Find('document');
   if not (Doc is TJSONObject) then Exit(0);
@@ -5360,32 +5376,29 @@ begin
     if Created<>'' then MatchComment:=MatchComment+' AND createdAt='+Q(Created);
     if Modified='' then Modified:=Created;
     if Modified<>'' then MatchComment:=MatchComment+' AND modifiedAt='+Q(Modified);
-    if not Db.Exec('BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
-      MatchComment+') THEN 1 ELSE json(''Comment changed'') END; DELETE FROM card_comments WHERE '+
-      MatchComment+'; '+StackSql+Permission+'COMMIT;') then
-    begin Db.Exec('ROLLBACK;');Exit(-2);end;
-    Exit(1);
+    Guard:='EXISTS(SELECT 1 FROM card_comments WHERE '+MatchComment+')';
+    Mutation:='DELETE FROM card_comments WHERE '+MatchComment+'; ';
+    Verify:='NOT EXISTS(SELECT 1 FROM card_comments WHERE id='+Q(CommentId)+')';
+  end
+  else
+  begin
+    if Created='' then Created:=NowIso;
+    if Modified='' then Modified:=Created;
+    Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+      ') AND NOT EXISTS(SELECT 1 FROM card_comments WHERE id='+Q(CommentId)+')';
+    Mutation:='INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
+      Q(CommentId)+','+Q(BoardId)+','+Q(CardId)+','+Q(Author)+','+Q(Text)+','+Q(Parent)+','+Q(Created)+','+Q(Modified)+'); ';
+    Verify:='EXISTS(SELECT 1 FROM card_comments WHERE id='+Q(CommentId)+' AND boardId='+Q(BoardId)+
+      ' AND cardId='+Q(CardId)+' AND userId='+Q(Author)+' AND text='+Q(Text)+' AND COALESCE(parentId,'''')='+Q(Parent)+')';
   end;
-  if Created='' then Created:=NowIso;
-  if Modified='' then Modified:=Created;
-  if not Db.Exec('BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-    ') AND NOT EXISTS(SELECT 1 FROM card_comments WHERE id='+Q(CommentId)+') THEN 1 ELSE json(''Comment cannot be restored'') END; '+
-    'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
-    Q(CommentId)+','+Q(BoardId)+','+Q(CardId)+','+Q(Author)+','+Q(Text)+','+Q(Parent)+','+Q(Created)+','+Q(Modified)+'); '+StackSql+Permission+'COMMIT;') then
-  begin Db.Exec('ROLLBACK;');if StackSql<>'' then Exit(-2);Exit(0);end;
-  if Direction='restore' then
-    try
-      RecordHistoryRow(Db,UserId,BoardId,'comment',CommentId,'comments','restored',nil,Content,RowId,UserId,CardId);
-    except
-      // History never fails the restore it records.
-    end;
-  Result:=1;
+  Result:=CommitChildReplay(Db,UserId,BoardId,CardId,'comment',CommentId,'comments',RowId,
+    Direction,Permission,Guard,Mutation,StackSql,Verify,Content);
 end;
 
 function ReplayChecklistLifecycle(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId, RowId: string;
   Content: TJSONObject; const Direction: string; Remove, Added: Boolean; const StackSql:string): Integer;
 var Value: TJSONData; Saved, Item: TJSONObject; Items: TJSONArray;
-  Stamp, Created, Due, Finished, ResetInterval, LastReset, ItemId, Assignee, Statement, Permission, Scope, ChecklistMatch, ItemScope, ItemMatch, Guards, ActiveAssignee: string; I, ItemCount: Integer;
+  Stamp, Created, Due, Finished, ResetInterval, LastReset, ItemId, Assignee, Statement, Permission, Scope, ChecklistMatch, ItemScope, ItemMatch, Guards, ActiveAssignee, Guard, Verify: string; I, ItemCount: Integer;
 
   function OptionalDate(Value: TJSONData; out Literal: string): Boolean;
   begin
@@ -5423,25 +5436,21 @@ begin
   Stamp:=Q(NowIso);
   Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
   if not ReplayCardGuard(Db,UserId,BoardId,CardId,Permission) then Exit(-1);
-  Statement:='BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-    ') THEN 1 ELSE json(''Card unavailable'') END; ';
+  Statement:='';
+  Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+')';
   ChecklistMatch:='id='+Q(ChecklistId)+' AND boardId='+Q(BoardId)+' AND cardId='+Q(CardId);
   ItemScope:='checklistId='+Q(ChecklistId);
-  Guards:='';
-  if Remove then
-  begin
-    ChecklistMatch:=ChecklistMatch+' AND title='+Q(Str(Saved,'title'))+
-      ' AND sort='+CanonicalHistoryValue(Saved.Find('sort'))+' AND dueAt IS '+Due+' AND finishedAt IS '+Finished+
-      ' AND COALESCE(hideCheckedChecklistItems,0)='+IntToStr(Ord(Saved.Get('hideCheckedChecklistItems',False)))+
-      ' AND COALESCE(hideAllChecklistItems,0)='+IntToStr(Ord(Saved.Get('hideAllChecklistItems',False)))+
-      ' AND COALESCE(showChecklistAtMinicard,0)='+IntToStr(Ord(Saved.Get('showChecklistAtMinicard',False)));
-    if Saved.Find('resetInterval')<>nil then ChecklistMatch:=ChecklistMatch+' AND resetInterval IS '+ResetInterval;
-    if Saved.Find('lastResetAt')<>nil then ChecklistMatch:=ChecklistMatch+' AND lastResetAt IS '+LastReset;
-    if Created<>'NULL' then ChecklistMatch:=ChecklistMatch+' AND createdAt IS '+Created;
-    Guards:='EXISTS(SELECT 1 FROM checklists WHERE '+ChecklistMatch+') AND '+
-      '(SELECT count(*) FROM checklist_items WHERE '+ItemScope+')='+IntToStr(ItemCount);
-  end
-  else
+  ChecklistMatch:=ChecklistMatch+' AND title='+Q(Str(Saved,'title'))+
+    ' AND sort='+CanonicalHistoryValue(Saved.Find('sort'))+' AND dueAt IS '+Due+' AND finishedAt IS '+Finished+
+    ' AND COALESCE(hideCheckedChecklistItems,0)='+IntToStr(Ord(Saved.Get('hideCheckedChecklistItems',False)))+
+    ' AND COALESCE(hideAllChecklistItems,0)='+IntToStr(Ord(Saved.Get('hideAllChecklistItems',False)))+
+    ' AND COALESCE(showChecklistAtMinicard,0)='+IntToStr(Ord(Saved.Get('showChecklistAtMinicard',False)));
+  if Saved.Find('resetInterval')<>nil then ChecklistMatch:=ChecklistMatch+' AND resetInterval IS '+ResetInterval;
+  if Saved.Find('lastResetAt')<>nil then ChecklistMatch:=ChecklistMatch+' AND lastResetAt IS '+LastReset;
+  if Created<>'NULL' then ChecklistMatch:=ChecklistMatch+' AND createdAt IS '+Created;
+  Guards:='EXISTS(SELECT 1 FROM checklists WHERE '+ChecklistMatch+') AND '+
+    '(SELECT count(*) FROM checklist_items WHERE '+ItemScope+')='+IntToStr(ItemCount);
+  if not Remove then
     Statement:=Statement+'INSERT INTO checklists(id,boardId,cardId,title,sort,createdAt,modifiedAt,dueAt,finishedAt,'+
       'hideCheckedChecklistItems,hideAllChecklistItems,showChecklistAtMinicard,resetInterval,lastResetAt) VALUES('+
       Q(ChecklistId)+','+Q(BoardId)+','+Q(CardId)+','+Q(Str(Saved,'title'))+','+
@@ -5459,38 +5468,37 @@ begin
       not ValidDocument(Item) or not ReadDates(Item,Created,Due) then Exit(0);
     ActiveAssignee:='(SELECT userId FROM board_members WHERE boardId='+Q(BoardId)+
       ' AND userId='+Q(Assignee)+' AND isActive=1)';
-    if Remove then
-    begin
-      ItemMatch:=ItemScope+' AND id='+Q(ItemId)+' AND boardId='+Q(BoardId)+' AND cardId='+Q(CardId)+
-        ' AND title='+Q(Str(Item,'title'))+' AND sort='+CanonicalHistoryValue(Item.Find('sort'))+
-        ' AND isFinished='+IntToStr(Ord(Item.Get('isFinished',False)))+' AND createdAt IS '+Created+
-        ' AND dueAt IS '+Due+' AND assigneeId IS '+ActiveAssignee;
-      Guards:=Guards+' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+ItemMatch+')';
-    end
-    else
+    ItemMatch:=ItemScope+' AND id='+Q(ItemId)+' AND boardId='+Q(BoardId)+' AND cardId='+Q(CardId)+
+      ' AND title='+Q(Str(Item,'title'))+' AND sort='+CanonicalHistoryValue(Item.Find('sort'))+
+      ' AND isFinished='+IntToStr(Ord(Item.Get('isFinished',False)))+' AND createdAt IS '+Created+
+      ' AND dueAt IS '+Due+' AND assigneeId IS '+ActiveAssignee;
+    Guards:=Guards+' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+ItemMatch+')';
+    if not Remove then
       Statement:=Statement+
         'INSERT INTO checklist_items(id,boardId,cardId,checklistId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) VALUES('+
         Q(ItemId)+','+Q(BoardId)+','+Q(CardId)+','+Q(ChecklistId)+','+Q(Str(Item,'title'))+','+
         CanonicalHistoryValue(Item.Find('sort'))+','+IntToStr(Ord(Item.Get('isFinished',False)))+','+Created+','+Due+
         ','+ActiveAssignee+','+Stamp+'); ';
   end;
+  Verify:='NOT EXISTS(SELECT 1 FROM checklists WHERE id='+Q(ChecklistId)+
+    ') AND NOT EXISTS(SELECT 1 FROM checklist_items WHERE '+ItemScope+')';
   if Remove then
-    Statement:=Statement+'SELECT CASE WHEN '+Guards+' THEN 1 ELSE json(''Checklist changed'') END; '+
-      'DELETE FROM checklists WHERE '+ChecklistMatch+'; ';
-  if not Db.Exec(Statement+StackSql+Permission+'COMMIT;') then
-  begin Db.Exec('ROLLBACK;');if StackSql<>'' then Exit(-2);Exit(0);end;
-  if Direction='restore' then
-    try
-      RecordHistoryRow(Db,UserId,BoardId,'checklist',ChecklistId,'checklists','restored',nil,Content,RowId,UserId,CardId);
-    except
-      // History never fails the restore it records.
-    end;
-  Result:=1;
+  begin
+    Guard:=Guard+' AND '+Guards;
+    Statement:='DELETE FROM checklist_items WHERE '+ItemScope+'; DELETE FROM checklists WHERE '+ChecklistMatch+'; ';
+  end
+  else
+  begin
+    Guard:=Guard+' AND '+Verify;
+    Verify:=Guards;
+  end;
+  Result:=CommitChildReplay(Db,UserId,BoardId,CardId,'checklist',ChecklistId,'checklists',RowId,
+    Direction,Permission,Guard,Statement,StackSql,Verify,Content);
 end;
 
 function ReplayChecklistItemLifecycle(Db: TWLDb; const UserId, BoardId, CardId, ItemId, RowId: string;
   Content: TJSONObject; const Direction: string; Remove: Boolean; const StackSql:string): Integer;
-var Document, Value: TJSONData; Saved: TJSONObject; ChecklistId, Title, Assignee, Created, Due, Permission, Scope, MatchItem, ActiveAssignee: string;
+var Document, Value: TJSONData; Saved: TJSONObject; ChecklistId, Title, Assignee, Created, Due, Permission, Scope, MatchItem, ActiveAssignee, Guard, Mutation, Verify: string;
   SortOrder: Double;
 begin
   Document := Content.Find('document');
@@ -5518,36 +5526,31 @@ begin
   ActiveAssignee := '(SELECT userId FROM board_members WHERE boardId=' + Q(BoardId) +
     ' AND userId=' + Q(Assignee) + ' AND isActive=1)';
   if not ReplayCardGuard(Db,UserId,BoardId,CardId,Permission) then Exit(-1);
-  if Remove then
-  begin
-    MatchItem := 'id=' + Q(ItemId) + ' AND boardId=' + Q(BoardId) + ' AND cardId=' + Q(CardId) +
+  MatchItem := 'id=' + Q(ItemId) + ' AND boardId=' + Q(BoardId) + ' AND cardId=' + Q(CardId) +
       ' AND checklistId=' + Q(ChecklistId) + ' AND title=' + Q(Title) +
       ' AND sort=' + CanonicalHistoryValue(Saved.Find('sort')) +
       ' AND isFinished=' + IntToStr(Ord(Saved.Get('isFinished', False))) +
       ' AND createdAt IS ' + Created + ' AND dueAt IS ' + Due + ' AND assigneeId IS ' + ActiveAssignee +
       ' AND EXISTS(SELECT 1 FROM checklists l JOIN cards c ON c.id=l.cardId WHERE ' + Scope + ')';
-    if not Db.Exec('BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM checklist_items WHERE ' +
-      MatchItem + ') THEN 1 ELSE json(''Checklist item changed'') END; DELETE FROM checklist_items WHERE ' +
-      MatchItem + '; '+StackSql+Permission+'COMMIT;') then
-    begin Db.Exec('ROLLBACK;'); Exit(-2); end;
-    Exit(1);
-  end;
-  if not Db.Exec('BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM checklists l JOIN cards c ON c.id=l.cardId WHERE ' +
-    Scope + ') AND NOT EXISTS(SELECT 1 FROM checklist_items WHERE id=' + Q(ItemId) +
-    ') THEN 1 ELSE json(''Checklist item cannot be restored'') END; ' +
+  Guard:='EXISTS(SELECT 1 FROM checklists l JOIN cards c ON c.id=l.cardId WHERE '+Scope+')';
+  Verify:='NOT EXISTS(SELECT 1 FROM checklist_items WHERE id='+Q(ItemId)+')';
+  if Remove then
+  begin
+    Guard:=Guard+' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+MatchItem+')';
+    Mutation:='DELETE FROM checklist_items WHERE '+MatchItem+'; ';
+  end
+  else
+  begin
+    Guard:=Guard+' AND '+Verify;
+    Verify:='EXISTS(SELECT 1 FROM checklist_items WHERE '+MatchItem+')';
+    Mutation:=
     'INSERT INTO checklist_items(id,boardId,cardId,checklistId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) VALUES(' +
     Q(ItemId) + ',' + Q(BoardId) + ',' + Q(CardId) + ',' + Q(ChecklistId) + ',' + Q(Title) + ',' +
     CanonicalHistoryValue(Saved.Find('sort')) + ',' + IntToStr(Ord(Saved.Get('isFinished', False))) + ',' +
-    Created + ',' + Due + ',' + ActiveAssignee + ',' + Q(NowIso) + '); '+StackSql+Permission+'COMMIT;') then
-  begin Db.Exec('ROLLBACK;'); if StackSql<>'' then Exit(-2); Exit(0); end;
-  if Direction <> 'restore' then Exit(1);
-  try
-    RecordHistoryRow(Db, UserId, BoardId, 'checklistItem', ItemId, 'checklists', 'restored',
-      nil, Content, RowId, UserId, CardId);
-  except
-    // History never fails the restore it records.
+    Created + ',' + Due + ',' + ActiveAssignee + ',' + Q(NowIso) + '); ';
   end;
-  Result := 1;
+  Result:=CommitChildReplay(Db,UserId,BoardId,CardId,'checklistItem',ItemId,'checklists',RowId,
+    Direction,Permission,Guard,Mutation,StackSql,Verify,Content);
 end;
 
 function ReplayChecklistTextHistory(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId: string;
@@ -5723,7 +5726,7 @@ end;
 
 function ReplayChecklistCard(Db:TWLDb; const UserId,BoardId,ChecklistId,Direction:string;
   Row:TJSONObject; Readable:THistoryScope; const StackSql:string):Integer;
-var Source,Destination:TJSONData; SourceCard,DestinationCard,Error:string; Tenant:TWLTenant;
+var Source,Destination:TJSONData; SourceCard,DestinationCard,Error,RestoreId:string; Tenant:TWLTenant;
 
   function ReadCard(Snapshot:TJSONData; out CardId:string):Integer;
   var ScopeRow:TJSONObject;
@@ -5749,23 +5752,18 @@ begin
   if Result<>1 then Exit;
   if SourceCard=DestinationCard then Exit(0);
   Tenant:=Default(TWLTenant); Tenant.Db:=Db;
-  case TransferViewChecklist(Tenant,UserId,BoardId,SourceCard,ChecklistId,BoardId,DestinationCard,False,Error,False,StackSql) of
+  RestoreId:='';
+  if Direction='restore' then RestoreId:=Str(Row,'_id');
+  case TransferViewChecklist(Tenant,UserId,BoardId,SourceCard,ChecklistId,BoardId,DestinationCard,False,Error,False,StackSql,RestoreId) of
     200: Result:=1;
     403: Result:=-1;
     else Result:=-2;
   end;
-  if (Result=1) and (Direction='restore') then
-    try
-      RecordHistoryRow(Db,UserId,BoardId,'checklist',ChecklistId,'checklists','restored',
-        TJSONObject(Source),TJSONObject(Destination),Str(Row,'_id'),UserId,DestinationCard);
-    except
-      // History never fails the restore it records.
-    end;
 end;
 
 function ReplayChecklistItemPosition(Db:TWLDb; const UserId,BoardId,ItemId,Direction:string;
   Row:TJSONObject; Readable:THistoryScope; const StackSql:string):Integer;
-var SourceCard,DestinationCard,SourceList,DestinationList,SourceSort,DestinationSort,Scope,Guard,SourceGuard,TargetGuard:string;
+var SourceCard,DestinationCard,SourceList,DestinationList,SourceSort,DestinationSort,Scope,Guard,SourceGuard,TargetGuard,Mutation,Verify,RestoreId:string;
   Source,Destination:TJSONData;
 
   function ReadPosition(Snapshot:TJSONData; out CardId,ChecklistId,Sort:string):Integer;
@@ -5806,25 +5804,25 @@ begin
     not ReplayCardGuard(Db,UserId,BoardId,DestinationCard,TargetGuard) then Exit(-1);
   Scope:='id='+Q(ItemId)+' AND cardId='+Q(SourceCard)+' AND checklistId='+Q(SourceList)+' AND sort='+SourceSort+
     ' AND (boardId IS NULL OR boardId='+Q(BoardId)+')';
-  Guard:=ChecklistExists(SourceCard,SourceList)+' AND '+ChecklistExists(DestinationCard,DestinationList)+
-    ' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+Scope+')';
-  if not Db.Exec('BEGIN IMMEDIATE; '+SourceGuard+TargetGuard+'SELECT CASE WHEN '+Guard+
-    ' THEN 1 ELSE json(''Checklist item moved'') END; UPDATE checklist_items SET cardId='+Q(DestinationCard)+
-    ',checklistId='+Q(DestinationList)+',sort='+DestinationSort+',modifiedAt='+Q(NowIso)+' WHERE '+Scope+'; '+StackSql+SourceGuard+TargetGuard+'COMMIT;') then
-  begin Db.Exec('ROLLBACK;');Exit(-2);end;
-  if Direction='restore' then
-    try
-      RecordHistoryRow(Db,UserId,BoardId,'checklistItem',ItemId,'checklists','restored',
-        TJSONObject(Source),TJSONObject(Destination),Str(Row,'_id'),UserId,DestinationCard);
-    except
-      // History never fails the restore it records.
-    end;
+  Guard:=ChecklistExists(SourceCard,SourceList)+' AND '+ChecklistExists(DestinationCard,DestinationList);
+  Verify:=SourceGuard+TargetGuard+'SELECT CASE WHEN '+Guard+
+    ' AND EXISTS(SELECT 1 FROM checklist_items WHERE id='+Q(ItemId)+' AND cardId='+Q(DestinationCard)+
+    ' AND checklistId='+Q(DestinationList)+' AND sort='+DestinationSort+
+    ' AND (boardId IS NULL OR boardId='+Q(BoardId)+')) THEN 1 ELSE json(''Checklist item move failed'') END; ';
+  Guard:=Guard+' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+Scope+')';
+  Mutation:=SourceGuard+TargetGuard+'UPDATE checklist_items SET cardId='+Q(DestinationCard)+
+    ',checklistId='+Q(DestinationList)+',sort='+DestinationSort+',modifiedAt='+Q(NowIso)+' WHERE '+Scope+'; ';
+  RestoreId:='';
+  if Direction='restore' then RestoreId:=Str(Row,'_id');
+  if not CommitFieldReplay(Db,UserId,BoardId,'checklistItem',ItemId,'checklists',RestoreId,
+    Guard,Mutation,StackSql,Verify,Source,Destination,DestinationCard) then Exit(-2);
+  Result:=1;
 end;
 
 function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'; const StackSql:string=''): Integer;
 var Content, Value, Expected: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue, ExpectedDate: string;
   Items: TWLRows; Before: TJSONObject; Stamp: TDateTime; OldSort: Double; Decimal: TFormatSettings;
-  Normalized: TJSONObject; MissingSide, Permission, Author: string;
+  Normalized: TJSONObject; MissingSide, Permission, Author, Guard, Mutation, Verify, RestoreId: string;
 begin
   BoardId := Str(Row, 'boardId');
   if not Readable.Readable(Row) or not BoardCanWrite(Db, UserId, BoardId) then Exit(-1);
@@ -6025,17 +6023,14 @@ begin
     end
     else if Expected.AsString <> Items[0][0] then Exit(-2);
   end;
-  if Field = 'assigneeId' then Scope := Scope + ' AND COALESCE(assigneeId,'''')=' + OldValue
-  else Scope := Scope + ' AND ' + CurrentValue + IfThen(Field = 'dueAt', ' IS ', '=') + OldValue;
-  if not Db.Exec('BEGIN IMMEDIATE; '+Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE ' +
-    Scope + ') THEN 1 ELSE json(''Card entry changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' +
-    NewValue + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+StackSql+Permission+'COMMIT;') then
-  begin
-    Db.Exec('ROLLBACK;');
-    if Direction <> 'restore' then Exit(-2);
-    Exit(0);
-  end;
-  if Direction <> 'restore' then Exit(1);
+  Verify:=Permission+'SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+
+    ' AND '+CurrentValue+' IS '+NewValue+') THEN 1 ELSE json(''Card entry changed'') END; ';
+  if Field='assigneeId' then Scope:=Scope+' AND COALESCE(assigneeId,'''')='+OldValue
+  else Scope:=Scope+' AND '+CurrentValue+' IS '+OldValue;
+  Guard:='EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+')';
+  Mutation:=Permission+'UPDATE '+TableName+' SET '+Field+'='+NewValue+',modifiedAt='+Q(NowIso)+' WHERE '+Scope+'; ';
+  RestoreId:='';
+  if Direction='restore' then RestoreId:=Str(Row,'_id');
   if Field = 'dueAt' then
   begin
     Before := TJSONObject.Create(['field', Field]);
@@ -6050,12 +6045,8 @@ begin
   else if Field = 'sort' then Before := TJSONObject.Create(['field',Field,'value',OldSort])
   else Before := TJSONObject.Create(['field', Field, 'value', OldValue = '1']);
   try
-    try
-      RecordHistoryRow(Db, UserId, BoardId, EntityType, EntityId, Group, 'restored',
-        Before, Content, Str(Row, '_id'), UserId, CardId);
-    except
-      // History never fails the restore it records.
-    end;
+    if not CommitFieldReplay(Db,UserId,BoardId,EntityType,EntityId,Group,RestoreId,
+      Guard,Mutation,StackSql,Verify,Before,Content,CardId) then Exit(-2);
   finally
     Before.Free;
   end;

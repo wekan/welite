@@ -487,21 +487,21 @@ def main():
             kept = next(r for r in page['rows'] if (r.get('newContent') or {}).get('value') == 'Kept in History')
             assert call('stranger', 'changeHistory.restore', [kept['_id']])[0] == 403
             assert current('description') == ''
-            def skipped_card_restore(row_id, field):
-                before = current(field)
+            def skipped_card_restore(row_id, read):
+                before = read()
                 with sqlite3.connect(database) as db:
                     db.execute('CREATE TRIGGER skip_card BEFORE INSERT ON ' + tables['changeHistory'] +
                                ' BEGIN SELECT RAISE(IGNORE); END')
                 try:
                     code, response = call('owner', 'changeHistory.restore', [row_id])
                     assert code == 409 and response['error'] == 'history-conflict', (code, response)
-                    assert current(field) == before
+                    assert read() == before
                     assert not find('changeHistory', dict(restoredFromId=row_id))
                 finally:
                     with sqlite3.connect(database) as db:
                         db.execute('DROP TRIGGER skip_card')
 
-            skipped_card_restore(kept['_id'], 'description')
+            skipped_card_restore(kept['_id'], lambda: current('description'))
             status, restored = call('owner', 'changeHistory.restore', [kept['_id']])
             assert status == 200 and restored['result']['restored'] == 1, restored
             assert current('description') == 'Kept in History'
@@ -702,12 +702,38 @@ def main():
             status, body = call('owner', 'changeHistory.undoLast', texts)
             assert status == 200 and body['result']['undone'], body
             assert not current('cardDependencies')
-            skipped_card_restore(edge['_id'], 'cardDependencies')
+            skipped_card_restore(edge['_id'], lambda: current('cardDependencies'))
             status, body = call('owner', 'changeHistory.restore', [edge['_id']])
             assert status == 200 and body['result']['restored'] == 1, body
             assert current('cardDependencies') == original_edges
             assert len(find('changeHistory', dict(restoredFromId=edge['_id']))) == 1
             print('PASS: shared card field and dependency restores roll back with their history records')
+
+            base = '/api/boards/%s/cards/%s/checklists' % (texts, note)
+            status, _, body = request('POST', base, dict(title='Review'), token=tokens['owner'], as_json=True)
+            assert status == 200, body
+            checklist = json.loads(body)['_id']
+            path = base + '/' + checklist
+            status, _, body = request('POST', path+'/items', dict(title='Check'), token=tokens['owner'], as_json=True)
+            assert status == 200, body
+            item = json.loads(body)['_id']
+
+            def checklist_state():
+                return find('checklists', dict(_id=checklist)), find('checklistItems', dict(_id=item))
+
+            assert all(checklist_state())
+            assert request('DELETE', path, token=tokens['owner'])[0] == 200
+            assert checklist_state() == ([], [])
+            [deleted] = find('changeHistory', dict(entityId=checklist, changeType='removed'))
+            skipped_card_restore(deleted['_id'], checklist_state)
+            code, response = call('owner', 'changeHistory.restore', [deleted['_id']])
+            assert code == 200 and response['result']['restored'] == 1, response
+            [parent], [child] = checklist_state()
+            assert parent['cardId'] == child['cardId'] == note
+            assert child['checklistId'] == checklist and child['title'] == 'Check'
+            [record] = find('changeHistory', dict(restoredFromId=deleted['_id']))
+            assert record['cardId'] == note and record['entityId'] == checklist
+            print('PASS: shared checklist restore commits its items and history together')
         finally:
             for proc in (app, ferret):
                 if proc is not None and proc.poll() is None:

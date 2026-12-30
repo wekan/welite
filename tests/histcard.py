@@ -33,12 +33,14 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
             assert json.loads(reply)['result'][{'undoLast': 'undone', 'redoLast': 'redone',
                                                 'restore': 'restored'}[action]]
 
-    def fixture(field, group, old, new, kind='card', identity=None, batch=None):
+    def fixture(field, group, old, new, kind='card', identity=None, batch=None, removed=None):
         row = dict(_id='fixture', boardId=board, cardId='' if kind in ('list', 'board', 'swimlane') else card,
                    entityId=identity or (card if kind == 'card' else board), entityType=kind,
                    userId=user, group=group, listId=list_id, swimlaneId=lane, changeType='edited',
                    createdAt=int(time.time()*1000), undone=False, superseded=False, isCheckpoint=False,
                    previousContent=dict(field=field, value=old), newContent=dict(field=field, value=new))
+        if removed is not None:
+            row.update(changeType='removed', previousContent=dict(document=removed), newContent=None)
         if batch is not None:
             row['newContent'].update(batch)
         if group == 'position':
@@ -246,6 +248,10 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         assert saved() == 'Earlier', kind
         replay('redoLast', 200)
         assert saved() == current, kind
+        if kind in ('comment', 'checklist', 'checklistItem'):
+            replay('undoLast', 200)
+            failed_replay('restore', 'BEFORE UPDATE ON '+table+' BEGIN SELECT RAISE(IGNORE); END', saved)
+            check_restore(saved, current, "UPDATE cards SET listId='moved';")
         print('PASS: history flags and field edits commit together for', kind)
 
     revoke = 'UPDATE users SET isAdmin=0; UPDATE board_members SET isAdmin=0,isActive=0;'
@@ -385,6 +391,42 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
     check_restore(read_fields, [('fixture-field', 'Current')], move)
     print('PASS: custom field restore checks current list and field grants through history insertion')
 
+    field = 'document'
+    base = dict(boardId=board, cardId=card)
+    child = dict(base, _id='restored-child', checklistId='restored-list', sort=1, title='Nested step')
+    for kind, table, group, document in [
+            ('comment', 'card_comments', 'comments', dict(base, _id='restored-comment', userId=user, text='Note')),
+            ('checklistItem', 'checklist_items', 'checklists',
+             dict(base, _id='restored-step', checklistId='steps', sort=2, title='Step')),
+            ('checklist', 'checklists', 'checklists',
+             dict(base, _id='restored-list', title='Restored', sort=3, items=[child]))]:
+        identity = document['_id']
+        fixture(field, group, None, None, kind, identity, removed=document)
+
+        def child_state():
+            with sqlite3.connect(database) as db:
+                rows = db.execute('SELECT id FROM '+table+' WHERE cardId=? AND id=?', (card, identity)).fetchall()
+                if kind == 'checklist':
+                    rows += db.execute('SELECT id FROM checklist_items WHERE cardId=? AND checklistId=?',
+                                       (card, identity)).fetchall()
+                return [r[0] for r in rows]
+
+        expected = [identity]
+        if kind == 'checklist':
+            expected.append(child['_id'])
+            failed_replay('restore', 'BEFORE INSERT ON checklist_items BEGIN SELECT RAISE(IGNORE); END', child_state)
+        failed_replay('restore', 'BEFORE INSERT ON '+table+' BEGIN SELECT RAISE(IGNORE); END', child_state)
+        check_restore(child_state, expected, revoke)
+        fixture(field, group, None, None, kind, identity, removed=document)
+        with sqlite3.connect(database) as db:
+            db.execute("UPDATE _wl_change_history SET document=json_set(document,'$.undone',json('true'))")
+        failed_replay('redoLast', 'BEFORE DELETE ON '+table+' BEGIN SELECT RAISE(IGNORE); END', child_state)
+        replay('redoLast', 200)
+        assert not child_state()
+        replay('undoLast', 200)
+        assert child_state() == expected
+        print('PASS: deleted', kind, 'and history commit together')
+
     field = 'checklistCard'
     fixture(field, 'checklists', 'original-card', card, 'checklist', 'steps')
     with sqlite3.connect(database) as db:
@@ -413,6 +455,33 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
     checklist_owner('original-card')
     replay('redoLast', 200)
     checklist_owner(card)
+    replay('undoLast', 200)
+
+    def transfer_state():
+        with sqlite3.connect(database) as db:
+            return (db.execute("SELECT cardId FROM checklists WHERE id='steps'").fetchone()[0],
+                    db.execute("SELECT cardId FROM checklist_items WHERE id='step'").fetchone()[0])
+
+    for table in ('checklists', 'checklist_items'):
+        failed_replay('restore', 'BEFORE UPDATE ON '+table+' BEGIN SELECT RAISE(IGNORE); END', transfer_state)
+    check_restore(transfer_state, (card, card), "UPDATE cards SET listId='moved' WHERE id='original-card';")
+    checklist_owner(card)
+    with sqlite3.connect(database) as db:
+        db.execute("INSERT INTO checklists(id,boardId,cardId,title,sort,createdAt,modifiedAt) "
+                   "VALUES('other-steps',?,'original-card','Other steps',1,datetime('now'),datetime('now'))", (board,))
+    field = 'checklistPosition'
+    original = dict(cardId='original-card', checklistId='other-steps', sort=2.5)
+    destination = dict(cardId=card, checklistId='steps', sort=1)
+    fixture(field, 'checklists', original, destination, 'checklistItem', 'step')
+
+    def item_state():
+        with sqlite3.connect(database) as db:
+            return db.execute("SELECT cardId,checklistId,sort FROM checklist_items WHERE id='step'").fetchone()
+
+    replay('undoLast', 200)
+    assert item_state() == ('original-card', 'other-steps', 2.5)
+    failed_replay('restore', 'BEFORE UPDATE ON checklist_items BEGIN SELECT RAISE(IGNORE); END', item_state)
+    check_restore(item_state, (card, 'steps', 1), "UPDATE checklists SET cardId='moved' WHERE id='steps';")
     print('PASS: checklist transfers recheck both cards and commit the undo flag with all items')
 
     # Start a real history chain after the synthetic field fixtures.
