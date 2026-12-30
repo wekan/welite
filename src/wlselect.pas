@@ -9,6 +9,7 @@ function HandleSelection(const T:TWLTenant; const S:TWLSession;
   Request:TRequest; Response:TResponse):Boolean;
 function ReadRestBoardExport(const T:TWLTenant;const UserId,BoardId:string;IncludeFiles:Boolean;AllowPublicGuest:Boolean=False; ExcelMetadata:Boolean=False; IssuePeople:Boolean=False):TJSONObject;
 function ExportPlainDescription(const Text:string):string;
+procedure ReadButtonWorkflows(Db:TWLDb;const BoardId,Reader,RuleId:string;Graph:TJSONObject);
 procedure ReadLocalRuleParts(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 function CopyRulePart(Parts:TJSONArray;const Key:string):TJSONObject;
@@ -243,6 +244,14 @@ function ReadBoardRules(Db:TWLDb;const BoardId,UserId,RuleId:string;Graph:TJSONO
 begin
   Result:=RuleBoardAccess(Db,UserId,BoardId);
   if Result then ReadWorkflows(Db,BoardId,UserId,RuleId,Graph,True);
+end;
+
+// Called inside the button's read snapshot after verifying access to the
+// specific card. An assigned editor cannot enumerate the board's rules.
+procedure ReadButtonWorkflows(Db:TWLDb;const BoardId,Reader,RuleId:string;Graph:TJSONObject);
+begin
+  if (RuleId='') or (Reader='') then raise Exception.Create('Missing button identity');
+  ReadWorkflows(Db,BoardId,Reader,RuleId,Graph);
 end;
 
 procedure ReadLocalRuleParts(Db:TWLDb;const BoardId:string;Graph:TJSONObject);

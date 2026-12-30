@@ -2,7 +2,7 @@
 import json
 import sqlite3
 
-from hofrule import rule_links
+from hofrule import rule_buttons, rule_links
 from hoflock import LIST_LOCKS
 from hoftmpl import shared_templates
 from wire import DateMs, Long, Regex, encode
@@ -94,4 +94,5 @@ def group_grants(client, database, start, request):
 
 
 SHARED_CASES = {'GroupGrantBleed': group_grants, 'TemplatePointerBleed': shared_templates,
-                'ListLockBleed': LIST_LOCKS, 'RuleLinkBleed': rule_links}
+                'ListLockBleed': LIST_LOCKS, 'RuleLinkBleed': rule_links,
+                'RuleButtonBleed': rule_buttons}

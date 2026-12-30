@@ -78,6 +78,14 @@
     ["linkCard", "editor", "assignedEditor", [], "deny"],
     ["linkCard", "editor", "editor", ["destinationListPermission"], "deny"]
   ],
+  "RuleButtonBleed": [
+    ["editCard", "editor", [], "reader"],
+    ["editCard", "editor", ["activeGrant"]],
+    ["editCard", "editor", ["cardPermission"]],
+    ["editCard", "editor", ["sourceListPermission"]],
+    ["editCard", "assignedEditor", ["assigned"]],
+    ["editCard", "assignedEditor", [], "assignedReader"]
+  ],
   "AssignedBleed": [["editCard", "assignedEditor", ["assigned"]]],
   "ListDeleteBleed": [
     ["deleteList", "editor", ["allCardsAllowed"]],

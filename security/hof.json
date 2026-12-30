@@ -966,11 +966,16 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "runRule",
+      "operation": "editCard",
+      "resourceOperation": "runRule",
       "requiredChecks": [
-        "rulePermission"
+        "rulePermission",
+        "cardOnRuleBoard",
+        "assignedWhenRestricted",
+        "sourceListPermission"
       ],
-      "regressionTest": false
+      "sharedHttpRegressionTest": true,
+      "regressionTest": true
     },
     {
       "name": "ManageBoardBleed",

@@ -2896,18 +2896,60 @@ begin
   finally Files.Free; Vars.Free; end;
 end;
 
+// Check at the method boundary and again before each button action.
+// A previous action may have moved the card or removed an assignment.
+function ButtonContext(Db: TWLDb; const A: TActivity; const Kind: string; out Grant: string): Boolean;
+var Policy: TFieldPolicy; Source: TSelectionScope; BoardGrant, Identity: string;
+begin
+  Result := False;
+  Grant := '0';
+  if (A.BoardId = '') or (A.UserId = '') or (Pos(#0, A.BoardId + A.CardId + A.UserId) > 0) then Exit;
+  if A.CardId <> '' then
+  begin
+    if not StoredCardPermission(Db, A.UserId, A.BoardId, A.CardId, True, Grant) then Exit;
+    Source := TSelectionScope.Create(Db);
+    try
+      Identity := Source.StringField('cards','id') + ' AND ' + Source.StringField('cards','boardId') +
+        ' AND ' + Source.StringField('cards','listId');
+    finally
+      Source.Free;
+    end;
+    Grant := '(' + Grant + ') AND EXISTS(SELECT 1 FROM cards WHERE id=' + Q(A.CardId) +
+      ' AND boardId=' + Q(A.BoardId) + ' AND ' + Identity + ')';
+  end
+  else Grant := '1';
+  // A grant for one assigned card cannot authorize changes to an entire list
+  // or board. Only card-local actions can use the assignment fallback.
+  if (A.CardId = '') or (IndexStr(Kind, ['', 'setColor', 'archive', 'unarchive',
+    'addLabel', 'removeLabel', 'removeAllLabels', 'addMember', 'removeMember',
+    'addAssignee', 'removeAssignee', 'checkAll', 'uncheckAll', 'checkItem', 'uncheckItem',
+    'addChecklist', 'addChecklistWithItems', 'removeChecklist', 'addComment',
+    'markCardComplete', 'markCardIncomplete', 'setDate', 'updateDate', 'removeDate', 'setDateRelative']) < 0) then
+  begin
+    Policy := TFieldPolicy.Create(Db, A.UserId, A.BoardId, '');
+    try BoardGrant := Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+    Grant := '(' + Grant + ') AND (' + BoardGrant + ')';
+  end;
+  Result := Length(Db.Query('SELECT 1 WHERE ' + Grant + ';')) = 1;
+end;
+
 procedure PerformAction(const T: TWLTenant; const A: TActivity; Act: TJSONObject);
-var Db: TWLDb; Kind, Field, Text, Id, Checklist, Scope, Stamp, Table, JoinKind, Key: string; Vars: TStringList;
+var Db: TWLDb; Kind, Field, Text, Id, Checklist, Scope, Stamp, Table, JoinKind, Key, Grant: string; Vars: TStringList;
   Card, R: TWLRows; Users: TStringArray; U: string; i: Integer; Items, AddedItems: TStringArray; Remove: Boolean;
 begin
   Db := T.Db;
   Kind := Str(Act, 'actionType');
-  if (A.BoardId = '') or not BoardCanWrite(Db, A.UserId, A.BoardId) then Exit;
+  Grant := '1';
+  if A.Kind = 'button' then
+  begin
+    if not ButtonContext(Db, A, Kind, Grant) then Exit;
+  end
+  else if (A.BoardId = '') or not BoardCanWrite(Db, A.UserId, A.BoardId) then Exit;
   Card := Db.Query('SELECT boardId,archived,listId FROM cards WHERE id=' + Q(A.CardId) + ' AND deletedAt IS NULL;');
   if (Length(Card) <> 1) and (Kind <> 'addSwimlane') then Exit;
   Vars := RuleVars(Db, A);
   try
-    Scope := ' WHERE id=' + Q(A.CardId) + ';';
+    Scope := ' WHERE id=' + Q(A.CardId) + ' AND (' + Grant + ');';
     Stamp := Q(NowIso);
     case Kind of
       'moveCardToTop', 'moveCardToBottom': RuleMoveCard(Db, A, Act, Vars);
@@ -3091,29 +3133,54 @@ end;
 // the user may change, on the board or on one of its cards; its actions done
 // as that user. Anything else is refused and recorded (RuleButtonBleed).
 function RunButton(const T: TWLTenant; const UserId: string; Args: TJSONArray; out Answer: string): Integer;
-var Rule, Trigger, Act: TJSONObject; V: TJSONData; A: TActivity; Ids: TStringArray; k: Integer; Allowed: Boolean;
+var Graph, Rule, Trigger, Act: TJSONObject; Actions: TJSONArray; V: TJSONData;
+  A: TActivity; Ids: TStringArray; k: Integer; Grant: string; Denied: Boolean;
 begin
-  if (Args.Count < 1) or (Args.Items[0].JSONType <> jtString) or
+  if (Args.Count < 1) or (Args.Count > 2) or (Args.Items[0].JSONType <> jtString) or
     ((Args.Count > 1) and not (Args.Items[1].JSONType in [jtString, jtNull])) then
     Exit(MethodError(400, 'Match.Error', 'Expected a rule id', Answer));
-  Rule := FindDoc(T.Db, 'rules', Args.Strings[0]);
-  if Rule = nil then Exit(MethodError(404, 'not-found', 'Rule not found', Answer));
-  Trigger := nil;
+  A := Default(TActivity);
+  A.Kind := 'button'; A.UserId := UserId;
+  if (Args.Count > 1) and (Args.Items[1].JSONType = jtString) then A.CardId := Args.Strings[1];
+  Graph := TJSONObject.Create;
+  Actions := TJSONArray.Create;
   try
-    V := Rule.Find('enabled');
-    if (V <> nil) and (V.JSONType = jtBoolean) and not V.AsBoolean then
-      Exit(MethodError(400, 'rule-disabled', 'Rule is disabled', Answer));
-    Trigger := FindDoc(T.Db, 'triggers', Str(Rule, 'triggerId'));
-    if (Trigger = nil) or (Str(Trigger, 'activityType') <> 'button') then
-      Exit(MethodError(400, 'not-a-button', 'Rule is not a button rule', Answer));
-    A := Default(TActivity);
-    A.Kind := 'button'; A.UserId := UserId; A.BoardId := Str(Rule, 'boardId');
-    if (Args.Count > 1) and (Args.Items[1].JSONType = jtString) then A.CardId := Args.Strings[1];
-    Allowed := (A.BoardId <> '') and (Pos(#0, A.BoardId + A.CardId) = 0) and BoardCanWrite(T.Db, UserId, A.BoardId);
-    if Allowed and (A.CardId <> '') then
-      Allowed := Length(T.Db.Query('SELECT 1 FROM cards WHERE id=' + Q(A.CardId) + ' AND boardId=' + Q(A.BoardId) +
-        ' AND deletedAt IS NULL;')) = 1;
-    if not Allowed then
+    if not T.Db.BeginRead then Exit(MethodError(500, 'internal-error', 'Could not read button', Answer));
+    try
+      Rule := FindDoc(T.Db, 'rules', Args.Strings[0]);
+      if Rule = nil then Exit(MethodError(404, 'not-found', 'Rule not found', Answer));
+      try A.BoardId := Str(Rule, 'boardId'); finally Rule.Free; end;
+      Denied := not ButtonContext(T.Db, A, '', Grant);
+      if not Denied then
+      begin
+        ReadButtonWorkflows(T.Db, A.BoardId, UserId, Args.Strings[0], Graph);
+        if Graph.Arrays['rules'].Count <> 1 then Exit(MethodError(404, 'not-found', 'Rule not found', Answer));
+        Rule := Graph.Arrays['rules'].Objects[0];
+        V := Rule.Find('enabled');
+        if (V <> nil) and (V.JSONType = jtBoolean) and not V.AsBoolean then
+          Exit(MethodError(400, 'rule-disabled', 'Rule is disabled', Answer));
+        Trigger := CopyRulePart(Graph.Arrays['triggers'], Str(Rule, 'triggerId'));
+        try
+          if (Trigger = nil) or (Str(Trigger, 'activityType') <> 'button') then
+            Exit(MethodError(400, 'not-a-button', 'Rule is not a button rule', Answer));
+        finally
+          Trigger.Free;
+        end;
+        Ids := RuleActionIds(Rule);
+        Denied := Length(Ids) = 0;
+        for k := 0 to High(Ids) do
+        begin
+          Act := CopyRulePart(Graph.Arrays['actions'], Ids[k]);
+          if Act = nil then begin Denied := True; Break; end;
+          Actions.Add(Act);
+          if not ButtonContext(T.Db, A, Str(Act, 'actionType'), Grant) then
+          begin Denied := True; Break; end;
+        end;
+      end;
+    finally
+      if not T.Db.EndRead then raise Exception.Create('Could not close button snapshot');
+    end;
+    if Denied then
     begin
       try
         RecordSecurityEvent(T.Db, UserId, 'RuleButtonBleed', 'rule:button', 'authz', 'high', 'CWE-639', 'blocked',
@@ -3125,30 +3192,18 @@ begin
     end;
     A.Data := TJSONObject.Create;
     try
-      Ids := RuleActionIds(Rule);
-      for k := 0 to High(Ids) do
-      begin
-        Act := FindDoc(T.Db, 'actions', Ids[k]);
-        if Act = nil then Continue;
-        try
-          PerformAction(T, A, Act);
-        finally
-          Act.Free;
-        end;
-      end;
+      for k := 0 to Actions.Count - 1 do PerformAction(T, A, Actions.Objects[k]);
     finally
       A.Data.Free;
     end;
     Answer := '{"result":true}';
     Result := 200;
   finally
-    Trigger.Free;
-    Rule.Free;
+    Actions.Free;
+    Graph.Free;
   end;
 end;
 
-// The board's rules with their first action, in their order: each one's
-// [rule, trigger, action] (the caller frees the array).
 function BoardRuleParts(Db: TWLDb; const BoardId: string): TJSONArray;
 var Graph, Trig, Act: TJSONObject; Rules, Parts: TJSONArray; i, j: Integer; Ids: TStringArray;
 begin
