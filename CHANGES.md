@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Card and board templates](https://github.com/wekan/welite/commit/243cfe3419ddbf49f586f19270c85e05e02830e4) can now be saved through the WeKan methods. A new board template is private and starts with its creator as the only member. WeLite checks the destination again before committing and rolls back the copy if access changes. TemplatePointerBleed tests cover SQLite and shared FerretDB stores.
+
 - [GroupGrantBleed repair](https://github.com/wekan/welite/commit/a0e05997d5f70631579882135a837a0010351a5f) removes stale team and organization grants when WeLite first opens a shared FerretDB store after upgrading. The repair preserves direct access, board administrators and unrelated grants. Aborted or skipped updates roll back so the next open can retry.
 
 - [Group removal and People directory access](https://github.com/wekan/welite/commit/b1b0744db73007a05020926bd5b52ea01f3c1528) now follow the board administrator and direct membership rules when the last team or organization grant ends. Ordinary members lose access and can regain their role by rejoining. Directory queries recheck site administration and ignore unsupported filters. Tests cover PeopleBleed and live group removal on FerretDB.

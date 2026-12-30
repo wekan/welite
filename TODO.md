@@ -66,9 +66,14 @@ months. A prototype does not establish platform or permission parity.
   and add a regression for every advisory. The snapshot has 25 named policy
   examples. 100 GHSA records still need portable policy tests. Track these
   with `python3 tests/hof.py --strict`. Advance the site revision with each update.
-- [x] Run 36 named HTTP checks for 31 Hall of Fame reports against both
+- [x] Run 37 named HTTP checks for 32 Hall of Fame reports against both
   linked and CLI SQLite with `python3 tests/hofhttp.py`. Check each named
   finding against its requirements and test in the catalog.
+- [x] Cover TemplatePointerBleed in template creation, listing and
+  `saveCardAsTemplate` and `saveBoardAsTemplate`. Check the live owner,
+  destination lane, list and source permissions during each save.
+  Verify rollback and test typed FerretDB references on both backends
+  with `WELITE_SHARED_TEMPLATES=1 python3 tests/shrhttp.py`.
 - [x] Cover PeopleBleed in the fixed site directory. Recheck the
   administrator in the query that reads accounts. Confirm unsupported
   filters cannot change the directory, count or API list.
@@ -117,7 +122,7 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 72 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 71 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
@@ -128,7 +133,7 @@ months. A prototype does not establish platform or permission parity.
 - [x] Require a policy for every explicitly registered HTTP method and path.
   All 362 registrations, including the fallback, pass
   `python3 tests/routepol.py --strict`. CI checks the inventory and adapters.
-- [x] Map the session boundary for 169 [HTML5 methods](security/methods.json).
+- [x] Map the session boundary for 171 [HTML5 methods](security/methods.json).
   Test the single public method, refusals without a session and the response
   to an unknown method with a session.
 - [ ] Review each method's resource checks and the remaining HTML5 form
