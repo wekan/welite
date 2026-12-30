@@ -1,5 +1,13 @@
 # ChangeLog
 
+- [Bulk checklist restores](https://github.com/wekan/welite/commit/aa45f108884482f99a1a619ee6cf708999b722d2) now save all items and history entries together. When someone restores another user's edit, the history chain records both users. A failed insert for either user cancels the restore.
+
+- Restoring [covers, attachments and votes](https://github.com/wekan/welite/commit/bc58b30820f589698ca330cb52f6b913bb7c0886) now rolls back if the history write fails. The [shared list test](https://github.com/wekan/welite/commit/5b724fca93694b6d06af6d4565a882d01f95dce2) uses the same BSON 8 timestamp fields as WeKan.
+
+- [Comments, checklists and items](https://github.com/wekan/welite/commit/9e4fcd70c8436d129e9182a69362aa8b18aa7f65) now stay in sync with their history during restores and transfers. Restoring [automation rules](https://github.com/wekan/welite/commit/b5b58a5c8428d41881f83cf4757ef736c1110c4a) preserves triggers and actions still used by other rules.
+
+- Restoring [card fields, assignments and dependencies](https://github.com/wekan/welite/commit/d17cb6171d45b9559176412926cb05a390e466df) now checks current permissions and saves the edit and its history in one transaction.
+
 - [Typed history records](https://github.com/wekan/welite/commit/57db342a8ba2d9a53095626f1de501ec318e35ab) now use the same timestamp representation as WeKan with BSON 8. The comparison test checks both seconds and increments across the unsigned range.
 
 - Restoring [deleted lists](https://github.com/wekan/welite/commit/1d5fc01b059515716239d92a0756ea7303f91534) and [list and swimlane archives](https://github.com/wekan/welite/commit/bc6b1df7f6d6aed460628ff2e1009fbb67c2f63c) now checks current list permissions and commits the affected cards with the history entry. Cards from earlier deletions stay deleted.

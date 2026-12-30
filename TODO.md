@@ -198,9 +198,16 @@ months. A prototype does not establish platform or permission parity.
   Exercise skipped writes and retries in tests/histcard.py and tests/rules.py.
 - [x] Compare typed history reservations with WeKan using BSON 8 Timestamp
   fields. Cover zero, high-bit and mixed seconds and increments in tests/chhash.py.
-- [ ] Review remaining separate restore writes in src/wlrules.pas, including
-  checklists and items, card fields, ID sets, dependencies and rules.
-  Test rollback when the history insert is skipped and retry with live grants.
+- [x] Commit restores of card fields, assignments, dependencies, comments,
+  checklists and items, rules, covers, attachments and votes with their
+  history records. Exercise skipped writes, changed permissions and retries
+  in tests/histcard.py, tests/rules.py and tests/view.py.
+- [x] Link both authors for explicit field restores when a different user
+  restores an edit. Test failure of either insert during bulk checklist
+  restore and verify the shared history chain on a list title restore.
+- [ ] Commit Scrum restores with their history records. Cover planning,
+  metadata, card batches and multipart sprint closure. Test a failed final
+  part and retry without leaving partial rows or advancing the history head.
 - [x] Compare comment reaction imports with WeKan. Preserve mapped authors
   in Jira and OpenProject on both stores. Exclude mismatched card references
   and typed lookalikes. Check anonymization and omitted People fields.
