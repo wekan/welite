@@ -139,4 +139,29 @@ def run_shared(request,client,db,token=None,session=None):
     assert status==200 and '_id' in json.loads(body)[0],(status,body)
     assert request('POST',path,linked,token)[0]==200
     print('PASS: shared list permission governs single, bulk and linked card creation')
+    # Only an assigned source card on a writable list can be linked.
+    source = 'link-source'
+    origin = 'link-original'
+    member = dict(userId='u',isActive=True,isNormalAssignedOnly=True)
+    for collection, doc in [
+        ('boards',dict(_id=source,title='Source',permission='private',members=[member])),
+        ('lists',dict(_id=source,boardId=source,title='Originals')),
+        ('cards',dict(_id=origin,boardId=source,listId=source,title='Assigned',assignees=[Regex('u','')]))]:
+        assert client.command({'insert':collection,'documents':[doc]})['n']==1
+    def link(expected):
+        status,_,body=request('POST',path,dict(linkedId=origin,swimlaneId='relation-lane'),token)
+        assert status==expected,(status,body)
+    link(403)
+    update('cards',origin,dict(assignees=['u']))
+    update('boards',source,dict(members=[dict(member,userId=Regex('u',''))]))
+    link(403)
+    update('boards',source,dict(members=[member]))
+    update('lists',source,dict(roleExceptions={'normal-assigned-only':{'write':False}}))
+    link(403)
+    update('lists',source,dict(roleExceptions={}))
+    update('cards',origin,dict(listId=Regex(source,'')))
+    link(404)
+    update('cards',origin,dict(listId=source))
+    link(200)
+    print('PASS: shared linked cards require typed membership, assignment and source list permission')
     check_shared_checklists(request, client, token, cards[1], board)

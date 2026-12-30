@@ -917,11 +917,16 @@
       ],
       "cve": [],
       "category": "authorization",
-      "operation": "editLinkedCard",
+      "operation": "linkCard",
       "requiredChecks": [
-        "bothBoardPermissions"
+        "sourceCardPermission",
+        "sourceListPermission",
+        "assignedWhenRestricted",
+        "destinationBoardWrite",
+        "destinationListPermission"
       ],
-      "regressionTest": false
+      "httpRegressionTest": true,
+      "regressionTest": true
     },
     {
       "name": "InvitationBoardBleed",

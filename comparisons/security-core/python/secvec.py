@@ -155,6 +155,41 @@ def check_decisions(name, examples, vectors, model):
         raise ValueError((name, 'missing isolated decision pairs', missing))
 
 
+def check_link_cases(name, examples, vectors, facts):
+    # A link reads one existing card and inserts a different card. Evaluate
+    # the two roles independently, as CreateLinkedRestCard does.
+    inputs = set()
+    for example in examples:
+        op, source, destination, missing, outcome = example
+        if (op != 'linkCard' or outcome not in ('allow', 'deny') or
+                source not in ROLES or destination not in ROLES or
+                not isinstance(missing, list) or len(missing) > 1 or
+                set(missing) - {'assigned', 'cardPermission', 'sourceListPermission', 'destinationListPermission'}):
+            raise ValueError((name, example))
+        key = (source, destination, tuple(missing))
+        if key in inputs:
+            raise ValueError((name, 'duplicate link case', example))
+        inputs.add(key)
+        mask = 1023 if not missing else 1023 ^ (1 << facts.index(missing[0]))
+        for vector in [None, *vectors]:
+            def allows(action, role):
+                if vector is None:
+                    return expected(action, role, mask)
+                index = (ACTIONS.index(action)*len(ROLES) + ROLES.index(role))*1024 + mask
+                return vector[index] == ord('1')
+            allowed = (allows('editCard', source) and allows('writeBoard', destination)
+                       and 'destinationListPermission' not in missing)
+            if allowed != (outcome == 'allow'):
+                raise AssertionError((name, example))
+    required = {(role, 'editor', ()) for role in ('editor', 'assignedEditor', 'reader', 'assignedReader')}
+    required.update(('editor', role, ()) for role in ('reader', 'assignedEditor'))
+    required.add(('assignedEditor', 'editor', ('assigned',)))
+    required.update(('editor', 'editor', (fact,)) for fact in
+                    ('cardPermission', 'sourceListPermission', 'destinationListPermission'))
+    if required - inputs:
+        raise ValueError((name, 'missing link cases', required - inputs))
+
+
 def check_cases(vectors, cases=None):
     facts = ('liveBoard', 'activeGrant', 'visibleBoard', 'assigned',
              'cardPermission', 'sourceListPermission', 'destinationListPermission',
@@ -167,6 +202,9 @@ def check_cases(vectors, cases=None):
         if not isinstance(examples[0], list) or not examples[0]:
             raise ValueError(name)
         action = examples[0][0]
+        if action == 'linkCard':
+            check_link_cases(name, examples, vectors, facts)
+            continue
         if action in ('serveAvatar', 'serveAttachment'):
             check_mime_cases(name, examples, vectors)
             continue

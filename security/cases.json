@@ -66,6 +66,18 @@
     ["moveCard", "editor", ["cardPermission"]]
   ],
   "AssignedDeleteBleed": [["deleteCard", "assignedEditor", ["assigned"]]],
+  "LinkedWriteBleed": [
+    ["linkCard", "editor", "editor", [], "allow"],
+    ["linkCard", "assignedEditor", "editor", [], "allow"],
+    ["linkCard", "reader", "editor", [], "deny"],
+    ["linkCard", "assignedReader", "editor", [], "deny"],
+    ["linkCard", "assignedEditor", "editor", ["assigned"], "deny"],
+    ["linkCard", "editor", "editor", ["cardPermission"], "deny"],
+    ["linkCard", "editor", "editor", ["sourceListPermission"], "deny"],
+    ["linkCard", "editor", "reader", [], "deny"],
+    ["linkCard", "editor", "assignedEditor", [], "deny"],
+    ["linkCard", "editor", "editor", ["destinationListPermission"], "deny"]
+  ],
   "AssignedBleed": [["editCard", "assignedEditor", ["assigned"]]],
   "ListDeleteBleed": [
     ["deleteList", "editor", ["allCardsAllowed"]],

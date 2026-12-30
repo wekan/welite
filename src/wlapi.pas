@@ -24724,13 +24724,8 @@ begin
 end;
 
 procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
-var Rows:TWLRows;Source,Title,Id,Board,ListKey,LaneKey,Scope,Placement,Permission,Stamp,Sql,Bindings,LinkedType,DuplicateGuard,Destination:string;
-  Policy:TFieldPolicy;Selector:TSelectionScope;I:Integer;
-  function WritePermission(const BoardKey:string):string;
-  begin
-    Policy:=TFieldPolicy.Create(Db,Actor,BoardKey,'');
-    try Result:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
-  end;
+var Rows:TWLRows;Source,Title,Id,Board,ListKey,LaneKey,Scope,Placement,Permission,Stamp,Sql,Bindings,LinkedType,DuplicateGuard,Destination,SourceGuard:string;
+  Selector:TSelectionScope;I:Integer;
 begin
   if (Lane='') or (Pos(#0,LinkedId)>0) then
   begin SendError(Response,400,'Invalid linked card placement');Exit;end;
@@ -24739,6 +24734,7 @@ begin
   try
     Scope:='id='+QuotedStr(LinkedId)+' AND '+Selector.StringField('cards','id')+
       ' AND '+Selector.StringField('cards','boardId');
+    if not BoardLink then Scope:=Scope+' AND '+Selector.StringField('cards','listId');
     Placement:='EXISTS(SELECT 1 FROM lists WHERE id='+ListKey+' AND boardId='+Board+
       ' AND archived=0 AND deletedAt IS NULL AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId='+LaneKey+') AND '+
       Selector.StringField('lists','id')+' AND '+Selector.StringField('lists','boardId')+')'+
@@ -24760,19 +24756,20 @@ begin
     DuplicateGuard:=' AND NOT EXISTS(SELECT 1 FROM cards WHERE boardId='+Board+
       ' AND type='+QuotedStr(LinkedType)+' AND linkedId='+QuotedStr(LinkedId)+' AND archived=0 AND deletedAt IS NULL)';
     Scope:='SELECT 1 FROM boards WHERE id='+QuotedStr(LinkedId)+' AND archived=0'+DuplicateGuard;
-    Permission:=WritePermission(BoardId);
+    Permission:='1';
   end
   else
   begin
     Rows:=Db.Query('SELECT boardId,title FROM cards WHERE '+Scope+';');
     if Length(Rows)<>1 then begin SendJson(Response,'{"error":"Card not found"}',404);Exit;end;
     Source:=Rows[0][0];Title:=Rows[0][1];
-    if not BoardCanWrite(Db,Actor,Source) then
-    begin SendError(Response,403,'Source board write access required');Exit;end;
+    // A link copies the source title. An assigned editor may link only
+    // a card they can still edit on its stored list.
+    if not StoredCardPermission(Db,Actor,Source,LinkedId,True,Permission) then
+    begin SendError(Response,403,'Source card write access required');Exit;end;
     Scope:=Scope+' AND boardId='+QuotedStr(Source)+' AND archived=0 AND deletedAt IS NULL AND '+
       'COALESCE(linkedId,'''')='''' AND type NOT IN (''template-card'',''cardType-linkedCard'',''cardType-linkedBoard'')';
     Scope:='SELECT 1 FROM cards WHERE '+Scope;
-    Permission:=WritePermission(Source)+' AND '+WritePermission(BoardId);
   end;
   if Composer and not BoardLink then
     DuplicateGuard:=' AND NOT EXISTS(SELECT 1 FROM cards WHERE boardId='+Board+
@@ -24789,12 +24786,17 @@ begin
   begin SendError(Response,403,'List write forbidden');Exit;end;
   Destination:=CardPlacementGuard(Destination,BoardId,ListId,Lane);
   Id:=NewId;Stamp:=QuotedStr(NowIso);
-  Sql:='BEGIN IMMEDIATE; '+Bindings+Destination+'SELECT CASE WHEN '+Permission+' AND '+Placement+
-    ' AND EXISTS('+Scope+' AND COALESCE(title,'''')='+QuotedStr(Title)+
-    ')'+DuplicateGuard+' THEN 1 ELSE json(''Linked card scope changed'') END; '+
+  SourceGuard:='SELECT CASE WHEN ('+Permission+') AND EXISTS('+Scope+
+    ' AND COALESCE(title,'''')='+QuotedStr(Title)+') THEN 1 ELSE json(''Linked source changed'') END; ';
+  Sql:='BEGIN IMMEDIATE; '+Bindings+Destination+SourceGuard+
+    'SELECT CASE WHEN '+Placement+DuplicateGuard+' THEN 1 ELSE json(''Linked card scope changed'') END; '+
     CardCreateSql(Db,BoardId,ListId,Lane,Id,Actor,Title,'','NULL',
       '(SELECT count(*) FROM cards WHERE listId='+ListKey+' AND boardId='+Board+
-      ' AND archived=0 AND deletedAt IS NULL)',LinkedId,'',LinkedType)+InitializeSharedAssignments(Db,BoardId,Id,True,True)+Destination+'COMMIT;';
+      ' AND archived=0 AND deletedAt IS NULL)',LinkedId,'',LinkedType)+InitializeSharedAssignments(Db,BoardId,Id,True,True)+Destination;
+  // The new link itself now satisfies the duplicate query. Only replay
+  // the source card guard, independent of the destination duplicate check.
+  if not BoardLink then Sql:=Sql+SourceGuard;
+  Sql:=Sql+'COMMIT;';
   if not Db.Exec(Sql) then
   begin
     Db.Exec('ROLLBACK;');

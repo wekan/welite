@@ -25,6 +25,21 @@ class BoardPolicyCases(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'missing isolated decision pairs.*'+field):
                     POLICY['check_cases']([], {name: rows})
 
+    def test_link_permissions(self):
+        rows = CASES['LinkedWriteBleed']
+        for index in (1, 2):
+            invalid = rows[0].copy()
+            invalid[index] = 'unknownRole'
+            with self.assertRaises(ValueError):
+                POLICY['check_cases']([], {'LinkedWriteBleed': rows+[invalid]})
+        for index, row in enumerate(rows):
+            with self.subTest(row=row):
+                with self.assertRaisesRegex(ValueError, 'missing link cases'):
+                    POLICY['check_cases']([], {'LinkedWriteBleed': rows[:index]+rows[index+1:]})
+                flipped = row[:-1]+['deny' if row[-1] == 'allow' else 'allow']
+                with self.assertRaises(AssertionError):
+                    POLICY['check_cases']([], {'LinkedWriteBleed': rows[:index]+[flipped]+rows[index+1:]})
+
     def test_ownerless_avatar_requires_login(self):
         rows = [[op, fields, 'allow' if 'activeMember' in fields else result]
                 for op, fields, result in CASES['RelicAvatarBleed']]

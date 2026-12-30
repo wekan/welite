@@ -4,6 +4,49 @@ import sqlite3
 from hofexp import private_card
 
 
+def linked_write(api, board, lane, lists, card, users):
+    source, originals, cid = private_card(api, 'Original')
+    target = api('worker', 'POST', '/api/boards', title='Destination')
+    dest = '/api/boards/'+target['_id']
+    column = api('worker', 'POST', dest+'/lists', title='Links')['_id']
+    path = dest+'/lists/'+column+'/cards'
+    args = dict(linkedId=cid, swimlaneId=target['defaultSwimlaneId'])
+    api('worker', 'POST', path, 403, **args)
+    api('owner', 'POST', source+'/members/'+users['worker']+'/add', action='add', role='commentonly')
+    api('worker', 'GET', originals+'/'+cid)
+    api('worker', 'POST', path, 403, **args)
+    uid = users['worker']
+    with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE board_members SET isCommentOnly=0, isNormalAssignedOnly=1 '
+                   'WHERE boardId=? AND userId=?', (source.split('/')[-1], uid))
+    api('worker', 'POST', path, 403, **args)
+    assert not api('worker', 'GET', path)
+    with sqlite3.connect(api.db) as db:
+        db.execute('INSERT INTO card_assignees(cardId,userId) VALUES(?,?)', (cid, uid))
+    linked = api('worker', 'POST', path, **args)['_id']
+    assert api('worker', 'GET', path+'/'+linked)['title'] == 'Original'
+    api('worker', 'DELETE', path+'/'+linked)
+
+    # Model a transaction that drops the assignment after card insertion.
+    with sqlite3.connect(api.db) as db:
+        db.execute("CREATE TRIGGER unlink_grant AFTER INSERT ON cards WHEN NEW.type='cardType-linkedCard' "
+                   "BEGIN DELETE FROM card_assignees WHERE cardId=NEW.linkedId AND userId=NEW.userId; END")
+        before = db.execute('SELECT count(*) FROM activities WHERE boardId=?', (target['_id'],)).fetchone()
+    try:
+        api('worker', 'POST', path, 500, **args)
+        assert not api('worker', 'GET', path)
+        with sqlite3.connect(api.db) as db:
+            assert db.execute('SELECT count(*) FROM activities WHERE boardId=?', (target['_id'],)).fetchone() == before
+            assert db.execute('SELECT 1 FROM card_assignees WHERE cardId=? AND userId=?', (cid, uid)).fetchone()
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute('DROP TRIGGER unlink_grant')
+    api('worker', 'POST', dest+'/members/'+users['commenter']+'/add', action='add', role='commentonly')
+    api('owner', 'POST', source+'/members/'+users['commenter']+'/add', action='add', role='normal')
+    api('commenter', 'POST', path, 403, **args)
+    assert not api('worker', 'GET', path)
+
+
 def parent_access(api, board, lane, lists, card, users):
     other, _, parent = private_card(api, 'Parent')
     path = lists+'/cards'

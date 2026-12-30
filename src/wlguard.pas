@@ -25,18 +25,28 @@ function ParentListCondition(Db:TWLDb;const UserId,BoardId,Source:string;ForComm
 function StoredCardPermission(Db:TWLDb;const UserId,BoardId,CardId:string;
   AllowAssigned:Boolean;out Permission:string):Boolean;
 implementation
-uses wlcfpol,wlshared;
+uses wlcfpol,wlshared,wlselscp;
 
 // The same as SQL, for a write's own transaction guard: an assigned-only
 // writer (isNormalAssignedOnly) of a live board, on their own card.
-function AssignedWriterSql(const UserId,BoardId,CardId:string):string;
+function AssignedWriterSql(Db:TWLDb;const UserId,BoardId,CardId:string):string;
+var Scope:TSelectionScope; Member,Assignee:string;
 begin
-  Result:='(EXISTS(SELECT 1 FROM board_members m JOIN boards b ON b.id=m.boardId JOIN users u ON u.id=m.userId WHERE m.boardId='+
-    QuotedStr(BoardId)+' AND m.userId='+QuotedStr(UserId)+' AND m.isActive=1 AND COALESCE(m.isNormalAssignedOnly,0)=1 AND '+
-    'COALESCE(m.isReadOnly,0)=0 AND COALESCE(m.isCommentOnly,0)=0 AND COALESCE(m.isWorker,0)=0 AND '+
-    'COALESCE(m.isReadAssignedOnly,0)=0 AND COALESCE(m.isCommentAssignedOnly,0)=0 AND '+
-    'b.archived=0 AND u.loginDisabled=0) AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId='+QuotedStr(CardId)+
-    ' AND a.userId='+QuotedStr(UserId)+'))';
+  Member:='1';Assignee:='1';
+  if SharedStore(Db) then
+  begin
+    Scope:=TSelectionScope.Create(Db);
+    try
+      Member:=Scope.StringField('board_members','userId');
+      Assignee:=Scope.StringField('card_assignees','userId');
+    finally Scope.Free;end;
+  end;
+  Result:='(EXISTS(SELECT 1 FROM board_members JOIN boards b ON b.id=board_members.boardId JOIN users u ON u.id=board_members.userId WHERE board_members.boardId='+
+    QuotedStr(BoardId)+' AND board_members.userId='+QuotedStr(UserId)+' AND board_members.isActive=1 AND COALESCE(board_members.isNormalAssignedOnly,0)=1 AND '+
+    'COALESCE(board_members.isReadOnly,0)=0 AND COALESCE(board_members.isCommentOnly,0)=0 AND COALESCE(board_members.isWorker,0)=0 AND '+
+    'COALESCE(board_members.isReadAssignedOnly,0)=0 AND COALESCE(board_members.isCommentAssignedOnly,0)=0 AND '+
+    'b.archived=0 AND u.loginDisabled=0 AND '+Member+') AND EXISTS(SELECT 1 FROM card_assignees WHERE cardId='+QuotedStr(CardId)+
+    ' AND userId='+QuotedStr(UserId)+' AND '+Assignee+'))';
 end;
 
 function ListConditions(Db:TWLDb;const UserId,BoardId,Source,Destination:string;
@@ -98,7 +108,7 @@ end;
 function ChangeGuard(Db:TWLDb; const UserId,BoardId,Source,Destination,CardId:string;
   Op:TAction; AllowAssigned:Boolean; out Guard:string;const ReplayBatch:string=''):Boolean;
 var Policy:TFieldPolicy; F:TFacts; Rows:TWLRows;
-    AssignedSql,CardSql,Permission,SourceSql,DestSql,Binding:string;
+    CardSql,Permission,SourceSql,DestSql,Binding:string;
 begin
   Result:=False;Guard:='0';
   if not (Op in [WriteBoard,MoveCard,DeleteList,EditCard,DeleteCard]) or (UserId='') or (BoardId='') or
@@ -107,34 +117,34 @@ begin
     (Pos(#0,UserId+BoardId+Source+Destination+CardId)>0) then Exit;
   Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
   try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
-  AssignedSql:='0';
   CardSql:='1';
   if CardId<>'' then
   begin
     CardSql:='EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
       ' AND listId='+QuotedStr(Source)+' AND deletedAt IS NULL)';
-    if AllowAssigned then AssignedSql:=AssignedWriterSql(UserId,BoardId,CardId);
   end;
   if not ListConditions(Db,UserId,BoardId,Source,Destination,Op,False,SourceSql,DestSql,Binding,ReplayBatch) then Exit;
   CardSql:='('+CardSql+') AND '+Binding;
-  Rows:=Db.Query('SELECT ('+Permission+'),('+SourceSql+'),('+DestSql+'),('+AssignedSql+'),('+CardSql+');');
-  if (Length(Rows)<>1) or (Length(Rows[0])<>5) then Exit;
+  Rows:=Db.Query('SELECT ('+Permission+'),('+SourceSql+'),('+DestSql+'),('+CardSql+');');
+  if (Length(Rows)<>1) or (Length(Rows[0])<>4) then Exit;
   F:=Default(TFacts);
   if Rows[0][0]='1' then
   begin
     F.Role:=Editor;
     F.AllCardsAllowed:=True;
   end
-  else if Rows[0][3]='1' then
+  else if AllowAssigned and (CardId<>'') then
   begin
+    // Resolve the shared relation schemas only for the assignment fallback.
+    Permission:=AssignedWriterSql(Db,UserId,BoardId,CardId);
+    if Length(Db.Query('SELECT 1 WHERE '+Permission+';'))<>1 then Exit;
     F.Role:=AssignedEditor;
     F.Assigned:=True;
-    Permission:=AssignedSql;
   end
   else Exit;
   F.LiveBoard:=True;
   F.ActiveGrant:=True;
-  F.CardPermission:=Rows[0][4]='1';
+  F.CardPermission:=Rows[0][3]='1';
   F.SourceListPermission:=Rows[0][1]='1';
   F.DestinationListPermission:=Rows[0][2]='1';
   Result:=F.CardPermission and F.SourceListPermission and Allows(Op,F);
