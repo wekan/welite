@@ -12,6 +12,62 @@ from hofexp import revoked_export, card_export, checklist_export, delimited_expo
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def dependency_style(api, board, lane, lists, card, users):
+    target = api('owner', 'POST', lists+'/cards', title='Dependency target', swimlaneId=lane)['_id']
+    url = board+'/cards/'+card+'/dependencies'
+    edge = url+'/'+target
+    route = '/b/'+board.split('/')[-1]+'/view-board'
+    defaults = dict(cardId=target, type='blocks', color='#eb144c', icon='link')
+    result = api('owner', 'POST', url, cardId=target, type='blocks', color='#123', icon='unknown-icon')
+    assert result == dict(defaults, _id=card), result
+    def stored():
+        with sqlite3.connect(api.db) as db:
+            return db.execute('SELECT color,icon FROM card_dependencies WHERE cardId=? AND targetCardId=?',
+                              (card,target)).fetchone()
+    assert stored() == ('#eb144c','link')
+    api('owner', 'PUT', edge, color='#44Aa11', icon='code-fork')
+    assert stored() == ('#44aa11','code-fork')
+    page = api.page('owner', route, 200)
+    assert b'style="color:#44aa11"><i class="fa fa-code-fork"' in page
+    # Simulate values from a legacy client and verify both REST and HTML reads.
+    with sqlite3.connect(api.db) as db:
+        db.execute('UPDATE card_dependencies SET color=?,icon=? WHERE cardId=? AND targetCardId=?',
+                   ('#123456;--invalid:1','unlisted-icon',card,target))
+    assert api('owner','GET',url) == [defaults]
+    page = api.page('owner', route, 200)
+    assert b'unlisted-icon' not in page and b'--invalid' not in page
+    assert b'style="color:#eb144c"><i class="fa fa-link"' in page
+    api('owner','PUT',edge,type='fixes')
+    assert stored() == ('#eb144c','link')
+    api('owner','DELETE',edge)
+
+
+def board_style(api, board, lane, lists, card, users):
+    bid = board.split('/')[-1]
+    route = '/b/'+bid+'/view-board'
+    prefix = '/cdn/storage/attachments/'
+    def render(url):
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE boards SET backgroundImageURL=? WHERE id=?',(url,bid))
+        return api.page('owner',route,200)
+    with sqlite3.connect(api.db) as db:
+        previous = db.execute('SELECT backgroundImageURL FROM boards WHERE id=?',(bid,)).fetchone()[0]
+        db.execute("INSERT INTO attachments(id,boardId,cardId,type,createdAt) VALUES('style-image',?,?,'image/png',datetime('now'))",
+                   (bid,card))
+    try:
+        valid = prefix+'style-image'
+        assert ('background-image: url('+valid+')').encode() in render(valid)
+        for url in (valid+';invalid', valid+'")', valid+'\\', prefix+'missing', 'https://example.invalid/style'):
+            assert b'background-image: url(' not in render(url)
+        with sqlite3.connect(api.db) as db:
+            db.execute("UPDATE attachments SET boardId='elsewhere' WHERE id='style-image'")
+        assert b'background-image: url(' not in render(valid)
+    finally:
+        with sqlite3.connect(api.db) as db:
+            db.execute('UPDATE boards SET backgroundImageURL=? WHERE id=?',(previous,bid))
+            db.execute("DELETE FROM attachments WHERE id='style-image'")
+
+
 def reaction_markup(api, board, lane, lists, card, users):
     comments = board + '/cards/' + card + '/comments'
     cid = api('commenter', 'POST', comments, comment='Reaction validation')['_id']
@@ -494,6 +550,8 @@ CASES = {
         'boundedSearch': bounded_search,
     },
     'InviteProfileBleed': invitation,
+    'DependencyBleed': dependency_style,
+    'BoardStyleBleed': board_style,
     'ReactionBleed': reaction_markup,
     'ListReactionBleed': list_reaction,
     'CommentBoundaryBleed': comment_boundary,

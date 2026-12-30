@@ -148,7 +148,7 @@ function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string
 
 implementation
 
-uses URIParser, wlguard, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
+uses wldep, URIParser, wlguard, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlreset, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -6824,7 +6824,7 @@ begin
 end;
 
 function MinicardDependencies(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LinkedId: string): string;
-var SourceBoard, SourceCard, Color, Icon, TargetFilter: string; Rows: TWLRows; Ch: Char;
+var SourceBoard, SourceCard, Color, Icon, TargetFilter: string; Rows: TWLRows;
 begin
   Result := '';
   SourceBoard := BoardId;
@@ -6843,12 +6843,8 @@ begin
     'WHERE d.cardId=' + QuotedStr(SourceCard) + ' AND target.boardId=' + QuotedStr(SourceBoard) +
     ' AND target.deletedAt IS NULL' + TargetFilter + ' ORDER BY d.targetCardId,d.type;');
   if Length(Rows) = 0 then Exit;
-  Color := NormalizeHex(Rows[0][0]);
-  if Color = '' then Color := '#eb144c';
-  Icon := Rows[0][1];
-  for Ch in Icon do
-    if not (Ch in ['a'..'z', '0'..'9', '-']) then begin Icon := ''; Break; end;
-  if Icon = '' then Icon := 'link';
+  Color := EdgeColor(Rows[0][0]);
+  Icon := EdgeIcon(Rows[0][1]);
   Result := '<div class="badge badge-state-image-only minicard-dependencies" role="img" aria-label="' +
     HtmlAttr(Words.Text('card-dependencies', 'Dependencies')) + ': ' + IntToStr(Length(Rows)) + '" title="' +
     HtmlAttr(Words.Text('card-dependencies', 'Dependencies')) + '"><span class="badge-icon" style="color:' + Color +

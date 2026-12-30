@@ -913,7 +913,9 @@ def http_checks(server, tmp, backend, suite=None):
             for kind, expected in (('added', [initial]), ('edited', [updated]), ('removed', [])):
                 assert restore_people(history[kind]['_id']) == {'restored': 1, 'skipped': 0}, kind
                 assert current_dependencies() == expected
-            for index, value in enumerate(([target], [{'cardId': target}])):
+            legacy_values = ([target], [{'cardId': target}],
+                             [{'cardId': target, 'color': '#ABC', 'icon': 'unlisted-icon'}])
+            for index, value in enumerate(legacy_values):
                 row = dict(dependency_row, _id='legacy-dependency-restore-%s' % index,
                            cardId=card_id, entityId=card_id,
                            newContent=dict(field='cardDependencies', value=value))
@@ -924,6 +926,9 @@ def http_checks(server, tmp, backend, suite=None):
                                 (row['_id'], board_id, login['id'], 'fixture', json.dumps(row)))
                 assert restore_people(row['_id']) == {'restored': 1, 'skipped': 0}
                 assert current_dependencies() == [dict(initial, type='related-to')]
+                with sqlite3.connect(history_db) as con:
+                    assert con.execute('SELECT color,icon FROM card_dependencies WHERE cardId=? AND targetCardId=?',
+                                       (card_id, target)).fetchone() == ('#eb144c', 'link')
         finally:
             with sqlite3.connect(history_db) as con:
                 con.execute('DELETE FROM card_dependencies WHERE targetCardId=?', (target,))
@@ -1395,7 +1400,9 @@ def http_checks(server, tmp, backend, suite=None):
         linked_requester_fixture("INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) "
                                  "VALUES(?,'requester-source','blocks','#123456','chain')", (card_id,))
         assert b'class="badge badge-state-image-only minicard-dependencies" role="img" aria-label="Dependencies: 1"' in shown()
-        assert b'style="color:#123456"><i class="fa fa-chain"' in shown()
+        assert b'style="color:#123456"><i class="fa fa-link"' in shown()
+        linked_requester_fixture("UPDATE card_dependencies SET icon='chain-broken' WHERE cardId=?", (card_id,))
+        assert b'style="color:#123456"><i class="fa fa-chain-broken"' in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsDependenciesOnMinicard': False}}])[0] == 200
         assert b'minicard-dependencies' not in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsDependenciesOnMinicard': True}}])[0] == 200

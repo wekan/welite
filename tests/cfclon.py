@@ -120,7 +120,7 @@ def run_shared(request,client,db,token,session):
         # A child selected through the parent graph remaps forward/back references.
         child='clone-child'
         assert client.command({'insert':'cards','documents':[dict(_id=child,boardId=board,listId='clone-list',parentId=cid,title='Clone child',cardDependencies=[dict(cardId=cid,type='related-to',unknown=opaque)])]})['n']==1
-        update('cards',cid,dict(cardDependencies=[dict(cardId=child,type='related-to',unknown=opaque)]))
+        update('cards',cid,dict(cardDependencies=[dict(cardId=child,type='related-to',unknown=opaque,color='#44Aa11',icon=Regex('bolt',''))]))
         status,_,body=request('GET','/board?'+urlencode(dict(id=board,sessionId=session)));assert status==200
         parser=Forms();parser.feed(body.decode());form=parser.forms[-1][1]
         old={row['_id'] for row in cards()};originals={key:encode(client.find('cards',key)[0]) for key in [cid,child]}
@@ -129,6 +129,8 @@ def run_shared(request,client,db,token,session):
         parent_copy=next(row for row in added if row['title']=='Clone card Copy');child_copy=next(row for row in added if row['title']=='Clone child')
         assert child_copy['parentId']==parent_copy['_id'] and 'userId' not in child_copy and 'type' not in child_copy
         assert parent_copy['cardDependencies'][0]['cardId']==child_copy['_id']
+        assert parent_copy['cardDependencies'][0]['color']=='#44aa11'
+        assert parent_copy['cardDependencies'][0]['icon']=='link'
         assert child_copy['cardDependencies'][0]['cardId']==parent_copy['_id']
         for row in added:
             assert encode(row['cardDependencies'][0]['unknown'])==encode(client.find('cards',cid)[0]['cardDependencies'][0]['unknown'])

@@ -101,6 +101,7 @@
       "requiredChecks": [
         "safeCssUrl"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {
@@ -184,6 +185,7 @@
       "requiredChecks": [
         "safeMarkup"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

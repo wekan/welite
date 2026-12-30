@@ -579,7 +579,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wlpreset,wltransf,wlreact,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -1467,12 +1467,12 @@ end;
 
 procedure ApiDependencies(aRequest:TRequest;aResponse:TResponse);
 const Fields:array[0..2] of string=('type','color','icon');
-  Defaults:array[0..2] of string=('related-to','#eb144c','link');
+  Defaults:array[0..2] of string=('related-to',DefaultEdgeColor,DefaultEdgeIcon);
   Types='|related-to|blocks|is-blocked-by|fixes|is-fixed-by|duplicates|is-duplicated-by|';
 var T:TWLTenant;UserId,Actor,Board,Source,Target,Method,Member,Allowed,SourceScope,TargetScope,
   Dependency,Scope,Columns,Values,Patch,Mutation,Guard,AfterWrite,Bindings,CardFilter,RoleBinding,RoleDecision,DependencyRows,Snapshot,NextSnapshot,NextEdge,Kind:string;
   Rows,HistoryRows:TWLRows;Row:TWLRow;Input,Item,Reply,Before,After:TJSONObject;Items:TJSONArray;
-  Selector:TSelectionScope;Field:TJSONData;I:Integer;Props:array[0..2] of string;
+  Selector:TSelectionScope;Field:TJSONData;I:Integer;Props:array[0..2] of string;HasPatch:Boolean;
   procedure InvalidRequest(const MessageText:string);
   var ErrorBody:TJSONObject;
   begin
@@ -1591,6 +1591,7 @@ begin
             if Row[7]='' then Item.Add('toTitle',TJSONNull.Create) else Item.Add('toTitle',Row[8]);
             AddNumber(Item,'toCardNumber',Row[9]);
           end;
+          Row[5]:=EdgeColor(Row[5]);Row[6]:=EdgeIcon(Row[6]);
           for I:=0 to 2 do
             if (Row[I+4]='') or ((I=0) and not TypeValid(Row[I+4])) then Item.Add(Fields[I],Defaults[I])
             else Item.Add(Fields[I],Row[I+4]);
@@ -1612,7 +1613,7 @@ begin
       try
         if aRequest.Content='' then Input:=TJSONObject.Create
         else Input:=ExactObject(aRequest.Content);
-        Patch:='';
+        HasPatch:=False;
         for I:=0 to 2 do
         begin
           Field:=Input.Find(Fields[I]);
@@ -1623,8 +1624,7 @@ begin
           if (I=0) and (Props[I]<>'') and not TypeValid(Props[I]) then
             raise EConvertError.Create('type must be one of: related-to, blocks, is-blocked-by, fixes, is-fixed-by, duplicates, is-duplicated-by');
           if (Method='PUT') and (Props[I]='') then Props[I]:=Defaults[I];
-          if Patch<>'' then Patch:=Patch+',';
-          Patch:=Patch+Fields[I]+'='+QuotedStr(Props[I]);
+          HasPatch:=True;
         end;
         if Method='POST' then
         begin
@@ -1635,7 +1635,7 @@ begin
           if (Target='') or (Target=Source) or (Pos(#0,Target)>0) then
             raise EConvertError.Create('A valid target cardId is required');
         end
-        else if Patch='' then raise EConvertError.Create('Provide at least one of type, color, icon');
+        else if not HasPatch then raise EConvertError.Create('Provide at least one of type, color, icon');
       except
         on E:EConvertError do begin InvalidRequest(E.Message);Exit;end;
         on E:Exception do begin InvalidRequest('Invalid dependency request');Exit;end;
@@ -1658,13 +1658,15 @@ begin
     begin SendError(aResponse,409,'Ambiguous dependency');Exit;end;
     if (Length(Rows)=0) and (Method<>'POST') then
     begin SendJson(aResponse,'{"error":"Dependency not found"}',404);Exit;end;
-    if Method='POST' then
+    if Method<>'DELETE' then
     begin
       Columns:='cardId,targetCardId';Values:=QuotedStr(Source)+','+QuotedStr(Target);Patch:='';
       for I:=0 to 2 do
       begin
         if (Props[I]='') and (Length(Rows)=1) then Props[I]:=Rows[0][I];
         if (Props[I]='') or ((I=0) and not TypeValid(Props[I])) then Props[I]:=Defaults[I];
+        if I=1 then Props[I]:=EdgeColor(Props[I]);
+        if I=2 then Props[I]:=EdgeIcon(Props[I]);
         Columns:=Columns+','+Fields[I];Values:=Values+','+QuotedStr(Props[I]);
         if Patch<>'' then Patch:=Patch+',';
         Patch:=Patch+Fields[I]+'='+QuotedStr(Props[I]);
@@ -1683,8 +1685,8 @@ begin
     if Method='DELETE' then Mutation:='DELETE FROM card_dependencies WHERE '+Scope+'; '
     else if Length(Rows)=0 then Mutation:='INSERT INTO card_dependencies('+Columns+') VALUES('+Values+'); '
     else Mutation:='UPDATE card_dependencies SET '+Patch+' WHERE '+Scope+'; ';
-    DependencyRows:='SELECT targetCardId,COALESCE(type,'''') AS type,COALESCE(color,'''') AS color,'+
-      'COALESCE(icon,'''') AS icon FROM card_dependencies WHERE cardId='+QuotedStr(Source)+
+    DependencyRows:='SELECT targetCardId,COALESCE(type,'''') AS type,'+EdgeColorSql('color')+' AS color,'+
+      EdgeIconSql('icon')+' AS icon FROM card_dependencies WHERE cardId='+QuotedStr(Source)+
       ' AND '+Selector.StringField('card_dependencies','targetCardId');
     Snapshot:=SnapshotOf(DependencyRows);
     NextSnapshot:=DependencyRows+' AND targetCardId<>'+QuotedStr(Target);
@@ -1693,7 +1695,6 @@ begin
       NextEdge:='SELECT '+QuotedStr(Target);
       for I:=0 to 2 do
       begin
-        if (Method='PUT') and (Input.Find(Fields[I])=nil) then Props[I]:=Rows[0][I];
         NextEdge:=NextEdge+','+QuotedStr(Props[I]);
       end;
       NextSnapshot:=NextSnapshot+' UNION ALL '+NextEdge;
@@ -19433,6 +19434,7 @@ var ReactionUnknown,ReactionUnmapped:Int64;
       if (Target='') or (Target=CardKey) then Continue;
       if not MatchStr(Kind,['related-to','blocks','is-blocked-by','fixes','is-fixed-by','duplicates','is-duplicated-by']) then
         Kind:='related-to';
+      Color:=EdgeColor(Color);Icon:=EdgeIcon(Icon);
       Target:=QuotedStr(Target);Kind:=QuotedStr(Kind);
       Sql:=Sql+'INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) SELECT '+
         Source+','+Target+','+Kind+','+QuotedStr(Color)+','+QuotedStr(Icon)+
@@ -22437,7 +22439,7 @@ begin
     'JOIN wl_copy_cards parent ON parent.src=c.parentId AND parent.src<>child.src '+
     'WHERE c.boardId='+Board+' AND c.deletedAt IS NULL) links WHERE cards.id=links.copied AND cards.boardId='+Target+'; '+
     'INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) '+
-    'SELECT a.dst,b.dst,d.type,d.color,d.icon FROM card_dependencies d '+
+    'SELECT a.dst,b.dst,d.type,'+EdgeColorSql('d.color')+','+EdgeIconSql('d.icon')+' FROM card_dependencies d '+
     'JOIN wl_copy_cards a ON a.src=d.cardId JOIN wl_copy_cards b ON b.src=d.targetCardId AND b.src<>a.src '+
     'JOIN cards c ON c.id=a.src AND c.boardId='+Board+' AND c.deletedAt IS NULL; ';
   if bcChecklists in Parts then

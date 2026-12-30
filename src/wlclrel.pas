@@ -5,6 +5,7 @@ uses SysUtils,Classes,fpjson,wlsjson;
 // Copy typed card relations after root creation, remapping selected dependencies.
 function CloneCardRelations(const Target,Source,MapJson:string):string;
 implementation
+uses wldep;
 procedure Invalid;
 begin raise Exception.Create('Invalid clone relations');end;
 function PropertySchema(Schema:TJSONData;const Key:string):TJSONData;
@@ -19,6 +20,20 @@ begin
   Result:=(Value<>nil) and (Value.JSONType=jtString) and (Value.AsString<>'') and
     (Schema is TJSONObject) and (TJSONObject(Schema).Get('t','')='string');
 end;
+// Preserve unrelated BSON fields and schema order, including missing fields.
+// A value such as a BSON regex is not an icon even if its text matches one.
+procedure CleanStyle(Edge,Schema:TJSONObject;const Field:string);
+var Value:string;Props:TJSONObject;
+begin
+  if Edge.Find(Field)=nil then Exit;
+  Props:=Schema.Objects['$s'].Objects['p'];
+  Value:='';
+  if CanonicalString(Edge.Find(Field),Props.Find(Field)) then Value:=Edge.Strings[Field];
+  if Field='color' then Value:=EdgeColor(Value) else Value:=EdgeIcon(Value);
+  Edge.Elements[Field]:=TJSONString.Create(Value);
+  Props.Elements[Field]:=TJSONObject.Create(['t','string']);
+end;
+
 function CloneCardRelations(const Target,Source,MapJson:string):string;
 const Paths:array[0..4] of string=('members','assignees','labelIds','customFields','cardDependencies');
 var Doc,Original,Typed,DestTyped,Maps,CardMap,Hints:TJSONObject;
@@ -68,6 +83,8 @@ begin
           Identity:=Key.AsString;
           if i=4 then
           begin
+            CleanStyle(TJSONObject(Row),TJSONObject(RowSchema),'color');
+            CleanStyle(TJSONObject(Row),TJSONObject(RowSchema),'icon');
             NewId:=CardMap.Get(Identity,Identity);
             TJSONObject(Row).Strings['cardId']:=NewId;Identity:=NewId;
           end;

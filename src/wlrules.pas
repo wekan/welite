@@ -122,7 +122,7 @@ const
 
 implementation
 
-uses wlpreset, wlreact, URIParser, wlguard, wlsec, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
+uses wldep, wlpreset, wlreact, URIParser, wlguard, wlsec, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
 
 threadvar
   ArmedRequest: TRequest;
@@ -6013,7 +6013,7 @@ var Wanted,Prior:TJSONArray;Before,After:TJSONObject;Selector:TSelectionScope;Po
         if (Target='') or (Target=CardId) or (Ids.IndexOf(Target)>=0) or (Pos(#0,Target+Kind+Color+Icon)>0) then Exit;
         if (Kind<>'') and ((Pos('|',Kind)>0) or (Pos('|'+Kind+'|',Types)=0)) then Exit;
         Ids.Add(Target);
-        Output.Add(TJSONObject.Create(['cardId',Target,'type',Kind,'color',Color,'icon',Icon]));
+        Output.Add(TJSONObject.Create(['cardId',Target,'type',Kind,'color',EdgeColor(Color),'icon',EdgeIcon(Icon)]));
       end;
       Result:=True;
     finally Ids.Free;end;
@@ -6045,7 +6045,7 @@ begin
       Selector.StringField('cards','id')+' AND '+Selector.StringField('cards','boardId');
     EdgeScope:='cardId='+Q(CardId);
     Snapshot:='(SELECT json_group_array(json_object(''cardId'',targetCardId,''type'',type,''color'',color,''icon'',icon)) FROM '+
-      '(SELECT targetCardId,COALESCE(type,'''') AS type,COALESCE(color,'''') AS color,COALESCE(icon,'''') AS icon '+
+      '(SELECT targetCardId,COALESCE(type,'''') AS type,'+EdgeColorSql('color')+' AS color,'+EdgeIconSql('icon')+' AS icon '+
       'FROM card_dependencies WHERE '+EdgeScope+' ORDER BY targetCardId))';
     Rows:=Db.Query('SELECT '+Snapshot+';');
     if Length(Rows)<>1 then Exit;

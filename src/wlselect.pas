@@ -15,7 +15,7 @@ function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestB
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
   out CopyId:string;out Denied:Boolean; RestEndpoint:Boolean=False):Boolean;
 implementation
-uses StrUtils,wlguard,wlsec,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
+uses wldep,StrUtils,wlguard,wlsec,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
 type EInvalidSelection=class(Exception);
 function q(const V:string):string;
 begin Result:=QuotedStr(V); end;
@@ -675,6 +675,8 @@ begin
     for I:=0 to Source.Count-1 do
     begin
       Row:=Source.Objects[I];
+      Row.Strings['color']:=EdgeColor(Row.Get('color',''));
+      Row.Strings['icon']:=EdgeIcon(Row.Get('icon',''));
       Relation:=CardRelation(Row.Get('cardId',''),'cardDependencies');
       Relation.Add(TJSONObject.Create(['cardId',Row.Get('targetCardId',''),
         'type',Row.Get('type','related-to'),'color',Row.Get('color','#eb144c'),'icon',Row.Get('icon','link')]));
@@ -1150,6 +1152,11 @@ begin
             Id:=Original.Get('id','');
             if Row.Find('id')<>nil then PutString(Row,'id',CloneRef(Maps,TableName,Id));
             RemapJson(Row,Maps,TableName);
+            if TableName='card_dependencies' then
+            begin
+              PutString(Row,'color',EdgeColor(Row.Get('color','')));
+              PutString(Row,'icon',EdgeIcon(Row.Get('icon','')));
+            end;
             if RestCopy then
             begin
               if Row.Find('boardId')<>nil then PutString(Row,'boardId',DestinationBoard);

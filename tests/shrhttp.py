@@ -654,6 +654,10 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                             u={'$set':{'cardDependencies':entries}})]})
                         assert result['n']==1 and not result.get('writeErrors'),result
                     set_card_membership(board_members)
+                    set_dependencies([dict(cardId=dep_target,type='blocks',color='red',icon='unknown-icon')])
+                    assert request('PUT',dep_item,dict(type='fixes'),token)[0]==200
+                    assert client.find('cards',dep_source)[0]['cardDependencies']==[
+                        dict(cardId=dep_target,type='fixes',color='#eb144c',icon='link')]
                     set_dependencies([dep_target,'retained-legacy'])
                     status,_,body=request('GET',dep_path,token=token)
                     assert status==200 and json.loads(body)[0]==dict(cardId=dep_target,
@@ -1057,12 +1061,12 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     dict(_id='unknown-card',title='Uncolored card',parentId='palette-card',listId='invalid-list',swimlaneId='invalid-lane',color='unknown'),
                 ]
                 presentation['cards'][0]['cardDependencies']=[
-                    dict(cardId='hex-card',type='blocks',color='#123abc',icon='link'),
+                    dict(cardId='hex-card',type='blocks',color='#123ABC',icon='code-fork'),
                     'unknown-card','unknown-card','foreign-card',
                 ]
                 presentation['cards'][0]['attachedCardIds']=[
                     'hex-card','foreign-card','hex-card','palette-card','unknown-card']
-                presentation['cards'][1]['cardDependencies']=['palette-card']
+                presentation['cards'][1]['cardDependencies']=[dict(cardId='palette-card',color='red',icon='unlisted-icon')]
                 status,_,body=request('POST',import_path,dict(board=presentation),token)
                 assert status==200,(status,body)
                 imported_id=json.loads(body)['_id']
@@ -1086,10 +1090,10 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert not hexa.get('attachedCardIds')
                 print('PASS: card attachments retain remapped order and discard duplicate, self and foreign targets')
                 assert green['cardDependencies']==[
-                    dict(cardId=hexa['_id'],type='blocks',color='#123abc',icon='link'),
+                    dict(cardId=hexa['_id'],type='blocks',color='#123abc',icon='code-fork'),
                     dict(cardId=uncolored['_id'],type='related-to',color='#eb144c',icon='link'),
                 ]
-                assert [link['cardId'] for link in hexa['cardDependencies']]==[green['_id']]
+                assert hexa['cardDependencies']==[dict(cardId=green['_id'],type='related-to',color='#eb144c',icon='link')]
                 print('PASS: imported card dependencies remap typed and legacy links and omit foreign targets')
                 assert [restored_cards[title]['cardNumber'] for title in
                         ['Green card','Hex card','Uncolored card']]==[47,1,2]

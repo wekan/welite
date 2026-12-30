@@ -23,7 +23,7 @@ unit wlvector;
 interface
 
 uses
-  SysUtils, wlbrowse, wlcolors;
+  SysUtils, wlbrowse, wldep;
 
 type
   TVectorMode = (vmAuto, vmSvg, vmVml, vmAscii);
@@ -32,7 +32,7 @@ type
 function PickVectorMode(B: TWLBrowser): TVectorMode;
 function VectorModeName(M: TVectorMode): string;
 
-// Draw a single connector line. Color is a WeKan name or hex (resolved via wlcolors).
+// Draw a single connector line. Use the same six-digit color as the dependency badge.
 // For vmAscii the coordinates are ignored and a textual arrow is returned (use the
 // AsciiArrow/RenderDependencyList helpers for the readable form).
 function RenderConnector(Mode: TVectorMode; X1, Y1, X2, Y2, W, H: Integer;
@@ -89,8 +89,7 @@ function RenderConnector(Mode: TVectorMode; X1, Y1, X2, Y2, W, H: Integer;
   const Color: string): string;
 var Hex: string;
 begin
-  Hex := ResolveColor(Color);
-  if Hex = '' then Hex := '#eb144c';   // WeKan default Red String color
+  Hex := EdgeColor(Color);
   case Mode of
     vmSvg:   Result := SvgLine(X1, Y1, X2, Y2, W, H, Hex);
     vmVml:   Result := VmlLine(X1, Y1, X2, Y2, W, H, Hex);

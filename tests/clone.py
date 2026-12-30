@@ -25,7 +25,7 @@ def run(request, db, session):
         for table,column,value in [('card_labels','labelId','clabel'),('card_members','userId','u'),('card_assignees','userId','u')]:
             con.execute('INSERT INTO '+table+'(cardId,'+column+") VALUES('ccard',?)",(value,))
         for target in ['cchild','ckeep']:
-            con.execute("INSERT INTO card_dependencies(cardId,targetCardId) VALUES('ccard',?)",(target,))
+            con.execute("INSERT INTO card_dependencies(cardId,targetCardId,color,icon) VALUES('ccard',?,'invalid','unknown-icon')",(target,))
         con.execute("INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('ccheck','ccard','clone','Checklist',0,'old','old')")
         con.execute("INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,isFinished,modifiedAt) VALUES('citem','ccheck','ccard','clone','Item',0,1,'old')")
         for cid,parent in [('ccomment',''),('creply','ccomment')]:
@@ -133,6 +133,9 @@ def run(request, db, session):
         assert comment['cardId']==root['id'] and reply['parentId']==comment['id']
         dependencies={row[0] for row in con.execute('SELECT targetCardId FROM card_dependencies WHERE cardId=?',(root['id'],))}
         assert dependencies=={child['id'],'ckeep'}
+        styles = con.execute('SELECT color,icon FROM card_dependencies WHERE cardId=?',(root['id'],))
+        assert {tuple(row) for row in styles} == {('#eb144c','link')}
+        assert con.execute("SELECT color FROM card_dependencies WHERE cardId='ccard'").fetchone()[0]=='invalid'
         for table,column,value in [('card_members','userId','u'),('card_assignees','userId','u'),('card_labels','labelId','clabel'),('card_custom_field_values','customFieldId','cfield')]:
             assert con.execute('SELECT '+column+' FROM '+table+' WHERE cardId=?',(root['id'],)).fetchone()[0]==value
         for kind, copied, metadata in [('list',lst,{'category':'doing'}), ('swimlane',lane,{'purpose':'Team purpose'})]:
