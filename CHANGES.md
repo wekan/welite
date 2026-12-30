@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Scrum restores](https://github.com/wekan/welite/commit/04cc52cf747d76760542c8a46af97bcbfe5e7670) now save planning changes, metadata, cards and history in one transaction. If the last part of a sprint closure fails, WeLite rolls back earlier parts and leaves the board history unchanged. The Security workflow tests both SQLite drivers.
+
 - [Bulk checklist restores](https://github.com/wekan/welite/commit/aa45f108884482f99a1a619ee6cf708999b722d2) now save all items and history entries together. When someone restores another user's edit, the history chain records both users. A failed insert for either user cancels the restore.
 
 - Restoring [covers, attachments and votes](https://github.com/wekan/welite/commit/bc58b30820f589698ca330cb52f6b913bb7c0886) now rolls back if the history write fails. The [shared list test](https://github.com/wekan/welite/commit/5b724fca93694b6d06af6d4565a882d01f95dce2) uses the same BSON 8 timestamp fields as WeKan.

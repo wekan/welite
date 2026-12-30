@@ -205,9 +205,11 @@ months. A prototype does not establish platform or permission parity.
 - [x] Link both authors for explicit field restores when a different user
   restores an edit. Test failure of either insert during bulk checklist
   restore and verify the shared history chain on a list title restore.
-- [ ] Commit Scrum restores with their history records. Cover planning,
-  metadata, card batches and multipart sprint closure. Test a failed final
-  part and retry without leaving partial rows or advancing the history head.
+- [x] Commit Scrum restores with their history records. Exercise planning,
+  card and list metadata, card batches and sprint closure in tests/histscrum.py.
+  Fail the final part after 1000 card records and verify rollback and retry
+  with both SQLite drivers in tests/scrumclose.lpr. Check the coordinated
+  FerretDB history head on failure and success in tests/rules.py.
 - [x] Compare comment reaction imports with WeKan. Preserve mapped authors
   in Jira and OpenProject on both stores. Exclude mismatched card references
   and typed lookalikes. Check anonymization and omitted People fields.
