@@ -10,7 +10,7 @@ type
     FShared,FPublicGuest:Boolean;
     FTables:array[0..3] of string;
     function Source(const Model,Collection:string):string;
-    function Build(const FieldId:string;WriteAccess,DefinitionAccess,AdminRequired:Boolean;HistoryAccess:Boolean=False;CardOnly:Boolean=False;FieldColumn:Boolean=False;CardColumn:Boolean=False;AllowSiteAdmin:Boolean=False;AllowArchivedBoard:Boolean=False;Redaction:Boolean=False):string;
+    function Build(const FieldId:string;WriteAccess,DefinitionAccess,AdminRequired:Boolean;HistoryAccess:Boolean=False;CardOnly:Boolean=False;FieldColumn:Boolean=False;CardColumn:Boolean=False;AllowSiteAdmin:Boolean=False;AllowArchivedBoard:Boolean=False;Redaction:Boolean=False;MemberOnly:Boolean=False):string;
   public
     constructor Create(Db:TWLDb;const UserId,BoardId,CardId:string;AllowPublicGuest:Boolean=False);
     function Expression(const FieldId:string;WriteAccess:Boolean):string;
@@ -22,6 +22,7 @@ type
     function ScopeWriteExpression(const FieldId:string):string;
     function CloneCardGuard:string;
     function ScopeBoardExpression(WriteAccess:Boolean):string;
+    function MemberCanReadBoard:Boolean;
     function ScopeAdminExpression(AllowSiteAdmin:Boolean=False;AllowArchivedBoard:Boolean=False):string;
     function Guard(const FieldId:string):string;
     procedure Redact(Fields:TJSONArray);
@@ -77,12 +78,12 @@ begin
     FTables[2]:=Source('custom_fields','customFields');FTables[3]:=Source('cards','cards');
   end;
 end;
-function TFieldPolicy.Build(const FieldId:string;WriteAccess,DefinitionAccess,AdminRequired,HistoryAccess,CardOnly,FieldColumn,CardColumn,AllowSiteAdmin,AllowArchivedBoard,Redaction:Boolean):string;
+function TFieldPolicy.Build(const FieldId:string;WriteAccess,DefinitionAccess,AdminRequired,HistoryAccess,CardOnly,FieldColumn,CardColumn,AllowSiteAdmin,AllowArchivedBoard,Redaction,MemberOnly:Boolean):string;
 const Roles:array[0..5] of string=('isReadOnly','isCommentOnly','isReadAssignedOnly','isCommentAssignedOnly','isNormalAssignedOnly','isWorker');
   Aliases:array[0..3] of string=('u','b','f','c');
 var Admin,Member,Access,Flags,Prefix,Ids,Value,UserSchema,Tables,WhereSql,FieldSql,ValueSql,CardSql,Decoder,Invalid:string;i,Last:Integer;HasField,Guest:Boolean;
 begin
-  Guest:=FPublicGuest and not WriteAccess and not AdminRequired;
+  Guest:=FPublicGuest and not MemberOnly and not WriteAccess and not AdminRequired;
   HasField:=not CardOnly and (not DefinitionAccess or (FieldId<>''));
   FieldSql:=QuotedStr(FieldId);if FieldColumn then FieldSql:='v.customFieldId';
   CardSql:=QuotedStr(FCard);if CardColumn then CardSql:='v.cardId';
@@ -92,7 +93,7 @@ begin
     Member:='EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id AND m.userId=u.id AND m.isActive=1';
     for i:=0 to High(Roles) do if WriteAccess or (i in [2,3,4]) then Member:=Member+' AND COALESCE(m.'+Roles[i]+',0)=0';
     Member:=Member+')';Access:='(u.isAdmin=1 OR '+Member;
-    if not WriteAccess then Access:=Access+' OR b.permission=''public''';Access:=Access+')';
+    if not (WriteAccess or MemberOnly) then Access:=Access+' OR b.permission=''public''';Access:=Access+')';
     Flags:='typeof(f.adminOnly)=''integer'' AND f.adminOnly IN (0,1) AND (f.adminOnly=0 OR '+Admin+')';
     if WriteAccess then Flags:=Flags+' AND typeof(f.readOnly)=''integer'' AND f.readOnly IN (0,1) AND (f.readOnly=0 OR '+Admin+')';
     Tables:='boards b,users u';WhereSql:='b.id='+QuotedStr(FBoard)+' AND u.id='+QuotedStr(FUser)+' AND u.loginDisabled=0 AND '+Access;
@@ -148,7 +149,7 @@ begin
   for i:=0 to High(Roles) do if WriteAccess or (i in [2,3,4]) then
     Member:=Member+' AND '+FalseFlag('CASE WHEN m.type=''object'' THEN m.value ELSE ''{}'' END',Roles[i]);
   Member:=Member+')';Access:='(json_type(u.d,''$.isAdmin'')=''true'' OR '+Member;
-  if not WriteAccess then Access:=Access+' OR json_extract(b.d,''$.permission'')=''public''';Access:=Access+')';
+  if not (WriteAccess or MemberOnly) then Access:=Access+' OR json_extract(b.d,''$.permission'')=''public''';Access:=Access+')';
   Flags:='('+FalseFlag('f.d','adminOnly')+' OR (json_type(f.d,''$.adminOnly'')=''true'' AND '+Admin+'))';
   if WriteAccess then Flags:=Flags+' AND ('+FalseFlag('f.d','readOnly')+' OR (json_type(f.d,''$.readOnly'')=''true'' AND '+Admin+'))';
   Ids:=StringId('u',FUser)+' AND '+StringId('b',FBoard);Tables:='u,b';
@@ -210,6 +211,15 @@ begin
 end;
 function TFieldPolicy.ScopeBoardExpression(WriteAccess:Boolean):string;
 begin Result:=Build('',WriteAccess,True,False);end;
+// Whole-board settings require active membership or a site administrator.
+// Public visibility alone does not grant access to automation settings.
+function TFieldPolicy.MemberCanReadBoard:Boolean;
+var Rows:TWLRows;
+begin
+  if (FUser='') or (FBoard='') or (Pos(#0,FUser+FBoard)>0) then Exit(False);
+  Rows:=FDb.Query('SELECT 1 WHERE '+Build('',False,True,False,False,False,False,False,False,False,False,True)+';');
+  Result:=Length(Rows)=1;
+end;
 function TFieldPolicy.ScopeAdminExpression(AllowSiteAdmin,AllowArchivedBoard:Boolean):string;
 begin Result:=Build('',False,True,True,True,False,False,False,AllowSiteAdmin,AllowArchivedBoard);end;
 function TFieldPolicy.Allowed(const FieldId:string;WriteAccess:Boolean):Boolean;

@@ -122,7 +122,7 @@ const
 
 implementation
 
-uses wlprof, wldep, wlpreset, wlreact, URIParser, wlguard, wlsec, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
+uses wlselect, wlprof, wldep, wlpreset, wlreact, URIParser, wlguard, wlsec, wlwhurl, wlshared, wlcfspec, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard, wlstore, base64, wlwkdir, wlwkweb;
 
 threadvar
   ArmedRequest: TRequest;
@@ -653,7 +653,7 @@ end;
 
 function RulesPageContent(Db: TWLDb; const UserId, BoardId, View, SelectedCard: string; Words: TWLTranslator;
   const Lang: string; out BoardTitle: string): string;
-var R, L: TWLRows; Data, Board, Row, Trig, Act, Copy_: TJSONObject; Rules, Acts, Labels, Boards, Copies, Lists, Lanes, Tokens: TJSONArray;
+var R, L: TWLRows; Graph, Data, Board, Row, Trig, Act, Copy_: TJSONObject; Rules, Acts, Labels, Boards, Copies, Lists, Lanes, Tokens: TJSONArray;
   Docs: TJSONArray; i, k: Integer; CanEdit, WebhooksOff: Boolean; Ids: TStringArray; ShownView, Desc: string; BlockData, BlockRule: TJSONObject; BlockRules: TJSONArray;
 begin
   Result := ''; BoardTitle := '';
@@ -693,8 +693,10 @@ begin
         AddBotIntegrations(Db, BoardId, Data);
         AddBotColumns(Db, BoardId, SelectedCard, Data, Words);
       end;
-      Docs := FindDocs(Db, 'rules', DocField('boardId') + '=' + Q(BoardId), DocField('createdAt') + ',' + DocField('_id'));
+      Graph := TJSONObject.Create;
       try
+        if not ReadBoardRules(Db, BoardId, UserId, '', Graph) then Exit;
+        Docs := Graph.Arrays['rules'];
         for i := 0 to Docs.Count - 1 do
         begin
           Row := TJSONObject.Create(['ID', Str(Docs.Objects[i], '_id'), 'Title', Str(Docs.Objects[i], 'title'),
@@ -706,7 +708,7 @@ begin
             BlockRule := TJSONObject.Create(['ID', Row.Strings['ID'], 'Title', Row.Strings['Title']]);
             BlockData.Arrays['rules'].Add(BlockRule);
           end;
-          Trig := FindDoc(Db, 'triggers', Str(Docs.Objects[i], 'triggerId'));
+          Trig := CopyRulePart(Graph.Arrays['triggers'], Str(Docs.Objects[i], 'triggerId'));
           if Trig <> nil then
           try
             Desc := Str(Trig, 'desc');
@@ -729,7 +731,7 @@ begin
           Ids := RuleActionIds(Docs.Objects[i]);
           for k := 0 to High(Ids) do
           begin
-            Act := FindDoc(Db, 'actions', Ids[k]);
+            Act := CopyRulePart(Graph.Arrays['actions'], Ids[k]);
             if Act = nil then Continue;
             Desc := Str(Act, 'desc');
             if Desc = '' then Desc := Str(Act, 'actionType');
@@ -740,7 +742,7 @@ begin
           Rules.Add(Row);
         end;
       finally
-        Docs.Free;
+        Graph.Free;
       end;
       if BlockData <> nil then
       begin
@@ -1600,15 +1602,27 @@ begin
 end;
 
 // The enabled rules of the activity's own board one of whose triggers it matches.
+// Scheduled and activity triggers resolve only string references on
+// the board being processed, including each extra trigger's BSON type.
+function RulesForTrigger(Db: TWLDb; const BoardId, TriggerId: string): TJSONArray;
+var Match: string;
+begin
+  if (BoardId = '') or (TriggerId = '') or (Pos(#0, BoardId + TriggerId) > 0) then Exit(TJSONArray.Create);
+  Match := DocField('$s.p.boardId.t') + '=''string'' AND ' + DocField('boardId') + '=' + Q(BoardId) +
+    ' AND ((' + DocField('$s.p.triggerId.t') + '=''string'' AND ' + DocField('triggerId') + '=' + Q(TriggerId) +
+    ') OR (' + DocField('$s.p.extraTriggerIds.t') + '=''array'' AND EXISTS(' +
+    'SELECT 1 FROM json_each(_ferretdb_sjson,''$.extraTriggerIds'') e WHERE e.value=' + Q(TriggerId) +
+    ' AND json_extract(_ferretdb_sjson,''$.$s.p.extraTriggerIds.i[''||e.key||''].t'')=''string'')))';
+  Result := FindDocs(Db, 'rules', Match, DocField('createdAt') + ',' + DocField('_id'));
+end;
+
 function MatchingRules(Db: TWLDb; const A: TActivity): TJSONArray;
 var Triggers, Found: TJSONArray; Fields: TStringArray; i: Integer; Seen: TStringList; Trig, Rule: TJSONObject;
   Card: TWLRows; Direction: string; Matched: Boolean; V: TJSONData; Matches: TStringArray;
   procedure AddRules(const TriggerId: string);
   var j: Integer;
   begin
-    Found := FindDocs(Db, 'rules', DocField('boardId') + '=' + Q(A.BoardId) + ' AND (' + DocField('triggerId') + '=' + Q(TriggerId) +
-      ' OR EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,''$.extraTriggerIds'') WHERE value=' + Q(TriggerId) + '))',
-      DocField('createdAt') + ',' + DocField('_id'));
+    Found := RulesForTrigger(Db, A.BoardId, TriggerId);
     try
       for j := 0 to Found.Count - 1 do
       begin
@@ -3136,22 +3150,36 @@ end;
 // The board's rules with their first action, in their order: each one's
 // [rule, trigger, action] (the caller frees the array).
 function BoardRuleParts(Db: TWLDb; const BoardId: string): TJSONArray;
-var Rules: TJSONArray; i: Integer; Trig, Act: TJSONObject; Ids: TStringArray;
+var Graph, Trig, Act: TJSONObject; Rules, Parts: TJSONArray; i, j: Integer; Ids: TStringArray;
 begin
+  Graph := TJSONObject.Create;
   Result := TJSONArray.Create;
-  Rules := FindDocs(Db, 'rules', DocField('boardId') + '=' + Q(BoardId), DocField('createdAt') + ',' + DocField('_id'));
   try
-    for i := 0 to Rules.Count - 1 do
-    begin
-      Trig := FindDoc(Db, 'triggers', Str(Rules.Objects[i], 'triggerId'));
-      Ids := RuleActionIds(Rules.Objects[i]);
-      Act := nil;
-      if Length(Ids) > 0 then Act := FindDoc(Db, 'actions', Ids[0]);
-      if (Trig = nil) or (Act = nil) then begin Trig.Free; Act.Free; Continue; end;
-      Result.Add(TJSONArray.Create([Rules.Objects[i].Clone, Trig, Act]));
+    try
+      ReadLocalRuleParts(Db, BoardId, Graph);
+      Rules := Graph.Arrays['rules'];
+      for i := 0 to Rules.Count - 1 do
+      begin
+        Trig := CopyRulePart(Graph.Arrays['triggers'], Str(Rules.Objects[i], 'triggerId'));
+        if Trig = nil then Continue;
+        Ids := RuleActionIds(Rules.Objects[i]);
+        Act := nil;
+        if Length(Ids) > 0 then Act := CopyRulePart(Graph.Arrays['actions'], Ids[0]);
+        if Act = nil then begin Trig.Free; Continue; end;
+        Parts := TJSONArray.Create([Rules.Objects[i].Clone, Trig, Act]);
+        Result.Add(Parts);
+        for j := 1 to High(Ids) do
+        begin
+          Act := CopyRulePart(Graph.Arrays['actions'], Ids[j]);
+          if Act <> nil then Parts.Add(Act);
+        end;
+      end;
+    except
+      Result.Free;
+      raise;
     end;
   finally
-    Rules.Free;
+    Graph.Free;
   end;
 end;
 
@@ -3339,7 +3367,7 @@ end;
 
 function RulesExport(Db: TWLDb; const UserId, BoardId, Format, Ids: string; out Body, ContentType, FileName: string; Anonymize:Boolean=False): Boolean;
 var Parts, Entries, Extra: TJSONArray; Picked: TStringList; i, k: Integer; Rule, Trig, Act, E, Out_, TF, AF: TJSONObject;
-  ActIds: TStringArray; More, People, Aliases: TJSONObject; Users:TWLRows;
+  People, Aliases: TJSONObject; Users:TWLRows;
   AliasText:string;
 
   function ExportPart(Doc:TJSONObject):TJSONObject;
@@ -3411,19 +3439,11 @@ begin
         if Anonymize then E.Strings['title']:=RewriteMentions(E.Strings['title'],Aliases);
         E.Add('trigger', ExportPart(Trig));
         E.Add('action', ExportPart(Act));
-        ActIds := RuleActionIds(Rule);
-        if Length(ActIds) > 1 then
+        if Parts.Items[i].Count > 3 then
         begin
           Extra := TJSONArray.Create;
-          for k := 1 to High(ActIds) do
-          begin
-            More := FindDoc(Db, 'actions', ActIds[k]);
-            if More <> nil then
-            begin
-              Extra.Add(ExportPart(More));
-              More.Free;
-            end;
-          end;
+          for k := 3 to Parts.Items[i].Count - 1 do
+            Extra.Add(ExportPart(TJSONArray(Parts.Items[i]).Objects[k]));
           E.Add('extraActions', Extra);
         end;
         Entries.Add(E);
@@ -8794,7 +8814,8 @@ var Triggers, Rules: TJSONArray; Trig, Rule, Act, Fields: TJSONObject; i, j, k, 
 begin
   if (T.Db = nil) or not IsShared(T.Db) then Exit;
   if MinuteOf(Utc)=0 then RunInactiveCardArchive(T.Db,Utc);
-  Triggers := FindDocs(T.Db, 'triggers', DocField('activityType') + '=''scheduledTrigger''', DocField('_id'));
+  Triggers := FindDocs(T.Db, 'triggers', DocField('activityType') + '=''scheduledTrigger'' AND ' +
+    DocField('$s.p.boardId.t') + '=''string''', DocField('_id'));
   try
     if Triggers.Count = 0 then Exit;
     Slot := SlotKey(Local);
@@ -8818,9 +8839,7 @@ begin
           NumText(Trig, 'dayOfMonth'), Local) then Continue;
       end;
       Ran := False;
-      Rules := FindDocs(T.Db, 'rules', DocField('boardId') + '=' + Q(Str(Trig, 'boardId')) + ' AND (' + DocField('triggerId') + '=' +
-        Q(Str(Trig, '_id')) + ' OR EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,''$.extraTriggerIds'') WHERE value=' +
-        Q(Str(Trig, '_id')) + '))', DocField('createdAt') + ',' + DocField('_id'));
+      Rules := RulesForTrigger(T.Db, Str(Trig, 'boardId'), Str(Trig, '_id'));
       try
         for j := 0 to Rules.Count - 1 do
         begin

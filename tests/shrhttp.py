@@ -76,6 +76,7 @@ group_grants_only = os.environ.get('WELITE_SHARED_GROUP_GRANTS') == '1'
 templates_only = os.environ.get('WELITE_SHARED_TEMPLATES') == '1'
 security_cases = [name for name, enabled in [
     ('GroupGrantBleed', group_grants_only), ('TemplatePointerBleed', templates_only),
+    ('RuleLinkBleed', os.environ.get('WELITE_SHARED_RULE_LINKS') == '1'),
     ('ListLockBleed', os.environ.get('WELITE_SHARED_LIST_LOCKS') == '1')] if enabled]
 if security_cases and (len(security_cases) > 1 or upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or
                           relation_scope_only or definition_roundtrip or dropdown_editor_only or field_policy_only):
@@ -964,9 +965,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                          extraTriggerIds=['trigger-extra','trigger-extra'],extraActionIds=['action-extra']),
                     dict(_id='rule-other',boardId='other',triggerId='trigger-other',actionId='action-other')]})
                 client.command({'insert':'triggers','documents':[
-                    dict(_id=key,activityType='createCard') for key in ['trigger-b','trigger-extra','trigger-other']]})
+                    dict(_id=key,boardId='other' if key=='trigger-other' else 'b',activityType='createCard') for key in ['trigger-b','trigger-extra','trigger-other']]})
                 client.command({'insert':'actions','documents':[
-                    dict(_id=key,actionType='moveCardToTop') for key in ['action-b','action-extra','action-other']]})
+                    dict(_id=key,boardId='other' if key=='action-other' else 'b',actionType='moveCardToTop') for key in ['action-b','action-extra','action-other']]})
                 status,_,body=request('GET',export_path+'?attachments=false',token=token)
                 assert status==200,(status,body)
                 exported=json.loads(body)

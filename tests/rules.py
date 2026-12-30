@@ -32,7 +32,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wire import Client  # noqa: E402
+from wire import Client, Regex  # noqa: E402
 import listrole  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -403,11 +403,27 @@ def main():
                                {'activityType': 'scheduledTrigger', 'scheduleKind': 'cron', 'cron': '61 * * * *', 'listName': 'Kept'},
                                {'actionType': 'archive'})
             assert status == 200, bad
+            # The disabled trigger still runs its schedule. Other boards and
+            # non-string references must not reuse it to archive the kept card.
+            tid = off['result']['triggerId']
+            aid = off['result']['actionId']
+            invalid = [dict(boardId=foreign, triggerId=tid),
+                       dict(boardId=home, extraTriggerIds=[tid]),
+                       dict(boardId=Regex(timed, ''), triggerId=tid),
+                       dict(boardId=timed, triggerId=Regex(tid, '')),
+                       dict(boardId=timed, extraTriggerIds=[Regex(tid, '')])]
+            assert client.command({'insert': 'rules', 'documents': [
+                dict(link, _id='invalid-link-'+str(i), actionId=aid, enabled=True)
+                for i, link in enumerate(invalid)]})['n'] == len(invalid)
+            previous_slot = find('triggers', {'_id': tid})[0].get('lastRunKey')
             deadline = time.time() + 130
-            while time.time() < deadline and not find('cards', {'_id': queued})[0].get('archived'):
+            while time.time() < deadline and (not find('cards', {'_id': queued})[0].get('archived')
+                    or find('triggers', {'_id': tid})[0].get('lastRunKey') == previous_slot):
                 time.sleep(2)
             assert find('cards', {'_id': queued})[0].get('archived') is True, 'the scheduled rule did not run'
+            assert find('triggers', {'_id': tid})[0].get('lastRunKey') != previous_slot
             assert find('cards', {'_id': kept})[0].get('archived') is False, 'a disabled or invalid rule ran'
+            print('PASS: RuleLinkBleed scheduled triggers require typed links on their own board')
             trig = find('triggers', {'_id': made['result']['triggerId']})[0]
             assert re.fullmatch(r'\d{4}-\d\d-\d\d \d\d:\d\d', trig.get('lastRunKey', '')), trig
             print('PASS: a scheduled rule runs on its list\'s cards each minute; a disabled or invalid one does not')

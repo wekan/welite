@@ -23,8 +23,11 @@
       "category": "authorization",
       "operation": "linkRule",
       "requiredChecks": [
-        "sameBoard"
+        "sameBoardTrigger",
+        "authorizedActionBoard",
+        "typedComponentReferences"
       ],
+      "sharedHttpRegressionTest": true,
       "regressionTest": false
     },
     {

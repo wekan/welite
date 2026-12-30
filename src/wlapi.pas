@@ -3985,16 +3985,12 @@ procedure ApiBoardRules(aRequest:TRequest;aResponse:TResponse);
 var T:TWLTenant;UserId,BoardId,RuleId,Id:string;Graph,Rule,Item:TJSONObject;
   Rules,Reply,Triggers,Actions:TJSONArray;Flag:TJSONData;I:Integer;
   function Part(Parts:TJSONArray;const Key:string):TJSONData;
-  var J:Integer;Entry:TJSONObject;
+  var Entry:TJSONObject;
   begin
-    Result:=nil;if Key='' then Exit;
-    for J:=0 to Parts.Count-1 do
-      if Parts.Objects[J].Get('_id','')=Key then
-      begin
-        Entry:=TJSONObject(Parts.Objects[J].Clone);
-        Entry.Delete('_id');Entry.Delete('boardId');Entry.Delete('createdAt');Entry.Delete('modifiedAt');Entry.Delete('updatedAt');
-        Result:=Entry;Exit;
-      end;
+    Entry:=CopyRulePart(Parts,Key);
+    if Entry=nil then Exit(nil);
+    Entry.Delete('_id');Entry.Delete('boardId');Entry.Delete('createdAt');Entry.Delete('modifiedAt');Entry.Delete('updatedAt');
+    Result:=Entry;
   end;
   procedure Embed(const Name,Primary,Extra:string;Parts:TJSONArray);
   var Value,Entry:TJSONData;Items:TJSONArray;J:Integer;
@@ -4023,7 +4019,8 @@ begin
       if not T.Db.BeginRead then raise Exception.Create('Could not pin board rule snapshot');
       try
         if not ApiAuthBoard(T,aResponse,UserId,BoardId,False) then Exit;
-        ReadExportWorkflows(T.Db,BoardId,Graph);
+        if not ReadBoardRules(T.Db,BoardId,UserId,RuleId,Graph) then
+        begin SendError(aResponse,403,'Board access forbidden');Exit;end;
       finally
         if not T.Db.EndRead then raise Exception.Create('Could not close board rule snapshot');
       end;

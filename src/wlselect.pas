@@ -9,7 +9,10 @@ function HandleSelection(const T:TWLTenant; const S:TWLSession;
   Request:TRequest; Response:TResponse):Boolean;
 function ReadRestBoardExport(const T:TWLTenant;const UserId,BoardId:string;IncludeFiles:Boolean;AllowPublicGuest:Boolean=False; ExcelMetadata:Boolean=False; IssuePeople:Boolean=False):TJSONObject;
 function ExportPlainDescription(const Text:string):string;
+procedure ReadLocalRuleParts(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
+function CopyRulePart(Parts:TJSONArray;const Key:string):TJSONObject;
+function ReadBoardRules(Db:TWLDb;const BoardId,UserId,RuleId:string;Graph:TJSONObject):Boolean;
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
   Position:Int64;out NewId:string;out Denied:Boolean;const TemplateGuard:string='';const TemplatePrepare:string=''):Boolean;
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
@@ -128,7 +131,25 @@ begin
   end;
   Result:=True;
 end;
-procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
+function CopyRulePart(Parts:TJSONArray;const Key:string):TJSONObject;
+var I:Integer;
+begin
+  Result:=nil;
+  if Key='' then Exit;
+  for I:=0 to Parts.Count-1 do
+    if Parts.Objects[I].Get('_id','')=Key then Exit(TJSONObject(Parts.Objects[I].Clone));
+end;
+
+function RuleBoardAccess(Db:TWLDb;const UserId,BoardId:string):Boolean;
+var Policy:TFieldPolicy;
+begin
+  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+  try Result:=Policy.MemberCanReadBoard;finally Policy.Free;end;
+end;
+
+// Only REST can include a referenced action on another authorized board.
+// Copies and exports remain confined to the board being copied.
+procedure ReadWorkflows(Db:TWLDb;const BoardId,Reader,RuleId:string;Graph:TJSONObject;ByDate:Boolean=False);
 var Rules,Triggers,Actions:TJSONArray;TriggerIds,ActionIds:TStringList;TableName:string;
   Rows:TWLRows;I:Integer;
   function Physical(const Collection:string):string;
@@ -138,28 +159,52 @@ var Rules,Triggers,Actions:TJSONArray;TriggerIds,ActionIds:TStringList;TableName
     if Length(Found)>1 then raise Exception.Create('Ambiguous workflow source');
     if Length(Found)=1 then Result:='"'+StringReplace(Found[0][0],'"','""',[rfReplaceAll])+'"';
   end;
-  procedure CollectParts(Rule:TJSONObject;const Primary,Extra:string;Ids:TStrings);
-  var Part:TJSONData;J:Integer;
+  procedure CollectParts(Rule,Typed:TJSONObject;const Primary,Extra:string;Ids:TStrings);
+  var Part,Schema:TJSONData;J:Integer;
+    function Reference(Value,Kind:TJSONData):Boolean;
+    begin
+      Result:=(Kind is TJSONString) and (Kind.AsString='string') and
+        (Value is TJSONString) and (Value.AsString<>'') and (Pos(#0,Value.AsString)=0);
+    end;
   begin
+    // DocumentJson displays several BSON types as text. A link needs a
+    // string at this exact position, even when another rule uses the same ID.
     Part:=Rule.Find(Primary);
-    if (Part is TJSONString) and (Pos(#0,Part.AsString)=0) then AddId(Ids,Part.AsString);
+    if Reference(Part,Typed.FindPath('$s.p.'+Primary+'.t')) then AddId(Ids,Part.AsString)
+    else Rule.Delete(Primary);
     Part:=Rule.Find(Extra);
-    if Part is TJSONArray then
-      for J:=0 to Part.Count-1 do
-        if (Part.Items[J] is TJSONString) and (Pos(#0,Part.Items[J].AsString)=0) then AddId(Ids,Part.Items[J].AsString);
+    if not (Part is TJSONArray) then Exit;
+    Schema:=Typed.FindPath('$s.p.'+Extra+'.i');
+    if not (Schema is TJSONArray) or (Schema.Count<>Part.Count) then
+    begin Rule.Delete(Extra);Exit;end;
+    for J:=Part.Count-1 downto 0 do
+      if Reference(Part.Items[J],Schema.Items[J].FindPath('t')) then AddId(Ids,Part.Items[J].AsString)
+      else TJSONArray(Part).Delete(J);
   end;
   procedure ReadParts(const Collection:string;Ids:TStrings;Output:TJSONArray);
-  var Source:string;Data:TWLRows;J:Integer;
+  var Source,Filter,Owner:string;Data:TWLRows;J:Integer;Boards:TStringList;
   begin
     if Ids.Count=0 then Exit;
     Source:=Physical(Collection);if Source='' then Exit;
-    Data:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+Source+
-      ' WHERE json_extract(_ferretdb_sjson,''$._id'') IN ('+IdSet(Ids)+')'+
+    Filter:=' FROM '+Source+' WHERE json_extract(_ferretdb_sjson,''$._id'') IN ('+IdSet(Ids)+')'+
       ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string'''+
-      ' AND (json_type(_ferretdb_sjson,''$.boardId'') IS NULL OR json_extract(_ferretdb_sjson,''$.boardId'')='+q(BoardId)+
-      ') ORDER BY json_extract(_ferretdb_sjson,''$._id'');');
-    for J:=0 to High(Data) do Output.Add(DocumentJson(Data[J][0]));
+      ' AND json_extract(_ferretdb_sjson,''$.$s.p.boardId.t'')=''string''';
+    Owner:='json_extract(_ferretdb_sjson,''$.boardId'')';
+    Boards:=TStringList.Create;
+    try
+      Boards.Add(BoardId);
+      if (Collection='actions') and (Reader<>'') then
+      begin
+        Data:=Db.Query('SELECT DISTINCT '+Owner+Filter+' AND '+Owner+'<>'+q(BoardId)+';');
+        for J:=0 to High(Data) do
+          if RuleBoardAccess(Db,Reader,Data[J][0]) then Boards.Add(Data[J][0]);
+      end;
+      Data:=Db.Query('SELECT json(_ferretdb_sjson)'+Filter+' AND '+Owner+' IN ('+IdSet(Boards)+
+        ') ORDER BY json_extract(_ferretdb_sjson,''$._id'');');
+      for J:=0 to High(Data) do Output.Add(DocumentJson(Data[J][0]));
+    finally Boards.Free;end;
   end;
+var Typed:TJSONObject;WhereId,OrderBy:string;
 begin
   Rules:=TJSONArray.Create;Graph.Add('rules',Rules);
   Triggers:=TJSONArray.Create;Graph.Add('triggers',Triggers);
@@ -168,19 +213,46 @@ begin
   TableName:=Physical('rules');if TableName='' then Exit;
   TriggerIds:=TStringList.Create;ActionIds:=TStringList.Create;
   try
+    WhereId:='';OrderBy:='';
+    if ByDate then OrderBy:='json_extract(_ferretdb_sjson,''$.createdAt''),';
+    if RuleId<>'' then WhereId:=' AND json_extract(_ferretdb_sjson,''$._id'')='+q(RuleId);
     Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+TableName+
       ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+q(BoardId)+
       ' AND json_extract(_ferretdb_sjson,''$.$s.p.boardId.t'')=''string'''+
-      ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string'' ORDER BY json_extract(_ferretdb_sjson,''$._id'');');
+      ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string'''+WhereId+' ORDER BY '+OrderBy+'json_extract(_ferretdb_sjson,''$._id'');');
     for I:=0 to High(Rows) do
     begin
       Rules.Add(DocumentJson(Rows[I][0]));
-      CollectParts(Rules.Objects[I],'triggerId','extraTriggerIds',TriggerIds);
-      CollectParts(Rules.Objects[I],'actionId','extraActionIds',ActionIds);
+      Typed:=TJSONObject(GetJSON(Rows[I][0]));
+      try
+        CollectParts(Rules.Objects[I],Typed,'triggerId','extraTriggerIds',TriggerIds);
+        CollectParts(Rules.Objects[I],Typed,'actionId','extraActionIds',ActionIds);
+      finally Typed.Free;end;
     end;
     ReadParts('triggers',TriggerIds,Triggers);
     ReadParts('actions',ActionIds,Actions);
   finally ActionIds.Free;TriggerIds.Free;end;
+end;
+
+procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
+begin
+  ReadWorkflows(Db,BoardId,'','',Graph);
+end;
+
+function ReadBoardRules(Db:TWLDb;const BoardId,UserId,RuleId:string;Graph:TJSONObject):Boolean;
+begin
+  Result:=RuleBoardAccess(Db,UserId,BoardId);
+  if Result then ReadWorkflows(Db,BoardId,UserId,RuleId,Graph,True);
+end;
+
+procedure ReadLocalRuleParts(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
+begin
+  if not Db.BeginRead then raise Exception.Create('Could not pin rule page snapshot');
+  try
+    ReadWorkflows(Db,BoardId,'','',Graph,True);
+  finally
+    if not Db.EndRead then raise Exception.Create('Could not close rule page snapshot');
+  end;
 end;
 
 function SelectionGraph(const T:TWLTenant; Params:TStrings;WholeBoard:Boolean=False):TJSONObject;
