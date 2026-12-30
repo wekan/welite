@@ -205,7 +205,7 @@
       ],
       "sharedHttpRegressionTest": true,
       "httpRegressionTest": true,
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "DomainProofBleed",
@@ -435,7 +435,7 @@
         "creationPolicy"
       ],
       "httpRegressionTest": true,
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "GroupLinkBleed",
@@ -995,7 +995,7 @@
         "sitePolicy"
       ],
       "httpRegressionTest": true,
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "WipeBleed",
@@ -2055,7 +2055,7 @@
         "sourceBoardPermission"
       ],
       "httpRegressionTest": true,
-      "regressionTest": false
+      "regressionTest": true
     },
     {
       "name": "OIDCBleed",

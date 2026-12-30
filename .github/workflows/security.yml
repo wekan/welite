@@ -17,7 +17,9 @@ jobs:
           sparse-checkout: hall-of-fame
           persist-credentials: false
       - name: Check Hall of Fame records and policy test links
-        run: python3 tests/hof.py .tools/site/hall-of-fame
+        run: |
+          python3 tests/hof.py .tools/site/hall-of-fame
+          python3 tests/hofcase.py
       - name: Require a policy for every registered HTTP handler
         run: |
           python3 tests/routepol.py --strict

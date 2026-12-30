@@ -584,7 +584,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wlgrants, wlprof, wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlgrants, wlprof, wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlbdpol,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -7066,6 +7066,54 @@ begin
   end;
 end;
 
+// Plan from one database snapshot. SQL still checks the current facts inside
+// the transaction and can tighten visibility again before commit.
+function BoardPlan(Db:TWLDb;Op:TBoardOperation;const Actor,AdminOnly,PrivateOnly,
+  Visibility:string;const SourceId:string='';const OrderPrivacy:string='0'):TBoardDecision;
+var Rows:TWLRows;F:TBoardFacts;Source:string;
+begin
+  Result:=bdDenied;
+  F:=Default(TBoardFacts);
+  Source:='0,0,0';
+  if SourceId<>'' then
+    Source:='EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(SourceId)+' AND archived=0),'+
+      'EXISTS(SELECT 1 FROM board_members m WHERE m.userId=u.id AND m.boardId='+QuotedStr(SourceId)+
+      ' AND m.isActive=1 AND m.isAdmin=1),'+
+      'EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(SourceId)+' AND NOT ('+OrderPrivacy+'))';
+  Rows:=Db.Query('SELECT COALESCE(u.loginDisabled,0)=0,u.isAdmin=1,NOT ('+AdminOnly+'),NOT ('+
+    PrivateOnly+'),'+Source+' FROM users u WHERE u.id='+Actor+';');
+  if (Length(Rows)<>1) or (Length(Rows[0])<>7) then Exit;
+  F.Enabled:=Rows[0][0]='1';
+  F.SiteAdmin:=Rows[0][1]='1';
+  F.CreationOpen:=Rows[0][2]='1';
+  F.VisibilityOpen:=Rows[0][3]='1';
+  F.PrivateRequest:=Visibility='private';
+  F.LiveBoard:=Rows[0][4]='1';
+  F.BoardAdmin:=Rows[0][5]='1';
+  F.OrdersClear:=Rows[0][6]='1';
+  Result:=DecideBoard(Op,F);
+end;
+
+function CreationGuard(const Actor,AdminOnly:string):string;
+begin
+  Result:='EXISTS(SELECT 1 FROM users WHERE id='+Actor+
+    ' AND COALESCE(loginDisabled,0)=0 AND (isAdmin=1 OR NOT '+AdminOnly+'))';
+end;
+
+function PlanNewBoard(Db:TWLDb;const Actor,AdminOnly,PrivateOnly:string;
+  var Visibility:string;const SourceId:string=''):Boolean;
+var Op:TBoardOperation;
+begin
+  if (Visibility<>'public') and (Visibility<>'instance') then Visibility:='private';
+  if SourceId='' then Op:=boCreate else Op:=boClone;
+  case BoardPlan(Db,Op,Actor,AdminOnly,PrivateOnly,Visibility,SourceId) of
+    bdDenied: Exit(False);
+    bdForcePrivate: Visibility:='private';
+    bdAllowed: ;
+  end;
+  Result:=True;
+end;
+
 function VerifyNewBoard(const Board,Permission,PrivateOnly,RegistryGuard:string):string;
 begin
   Result:='SELECT CASE WHEN ('+RegistryGuard+') AND ('+Permission+') AND EXISTS(SELECT 1 FROM boards WHERE id='+
@@ -7082,8 +7130,8 @@ end;
 procedure ApiCreateBoard(aRequest:TRequest;aResponse:TResponse);
 const Colors='|belize|nephritis|pomegranate|pumpkin|wisteria|moderatepink|strongcyan|limegreen|midnight|dark|'+
   'relax|corteza|appleglasspastel|clearblue|cleargreen|clearorange|clearpink|clearpurple|clearred|natural|modern|moderndark|exodark|cleandark|cleanlight|';
-var T:TWLTenant;Actor,Title,Visibility,Color,Board,Lane,ActorScope,AdminOnly,PrivateOnly,RegistryGuard,
-  Stamp,Sql,Permission,DefaultTitle,BoardId,LaneId:string;Rows:TWLRows;Reply:TJSONObject;
+var T:TWLTenant;Actor,Title,Visibility,Color,Board,Lane,AdminOnly,PrivateOnly,RegistryGuard,
+  Stamp,Sql,Permission,DefaultTitle,BoardId,LaneId:string;Reply:TJSONObject;
   Words:TWLTranslator;Body:TJSONObject;Value:TJSONData;
 
 begin
@@ -7109,10 +7157,9 @@ begin
   finally Body.Free;end;
   try BoardCreationSettings(T.Db,AdminOnly,PrivateOnly,RegistryGuard);
   except SendError(aResponse,500,'Could not read board creation policy');Exit;end;
-  Actor:=QuotedStr(Actor);ActorScope:='id='+Actor+' AND COALESCE(loginDisabled,0)=0';
-  Permission:='EXISTS(SELECT 1 FROM users WHERE '+ActorScope+' AND (isAdmin=1 OR NOT '+AdminOnly+'))';
-  Rows:=T.Db.Query('SELECT '+Permission+';');
-  if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
+  Actor:=QuotedStr(Actor);
+  Permission:=CreationGuard(Actor,AdminOnly);
+  if not PlanNewBoard(T.Db,Actor,AdminOnly,PrivateOnly,Visibility) then
   begin SendError(aResponse,403,'Board creation is restricted to admins');Exit;end;
   BoardId:=NewId;LaneId:=NewId;Board:=QuotedStr(BoardId);Lane:=QuotedStr(LaneId);Stamp:=QuotedStr(NowIso);
   Words:=TWLTranslator.Create(ViewerLanguage(T.Db,Default(TWLSession),aRequest));
@@ -7173,9 +7220,7 @@ begin
   try BoardCreationSettings(T.Db,AdminOnly,PrivateOnly,RegistryGuard);
   except Error:='Could not read board creation policy';Exit(500);end;
   Actor:=QuotedStr(UserId);
-  // CreateBleed: the card becomes a new working board.
-  Permission:='EXISTS(SELECT 1 FROM users WHERE id='+Actor+' AND COALESCE(loginDisabled,0)=0 AND (isAdmin=1 OR NOT '+AdminOnly+'))';
-  if T.Db.Query('SELECT '+Permission+';')[0][0]<>'1' then begin Error:='not-authorized';Exit(403);end;
+  Permission:=CreationGuard(Actor,AdminOnly);
   // The source board's visibility when it is open, private otherwise - and
   // private whenever Admin Panel allows private boards only.
   R:=T.Db.Query('SELECT COALESCE(permission,''private''),COALESCE(color,''belize'') FROM boards WHERE id='+QuotedStr(Src)+';');
@@ -7183,7 +7228,8 @@ begin
   AccessGuard:=AccessGuard+' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(Src)+
     ' AND COALESCE(permission,''private'')='+QuotedStr(R[0][0])+')';
   Visibility:=R[0][0];
-  if (Visibility<>'public') and (Visibility<>'instance') then Visibility:='private';
+  if not PlanNewBoard(T.Db,Actor,AdminOnly,PrivateOnly,Visibility) then
+  begin Error:='not-authorized';Exit(403);end;
   BoardId:=NewId;Board:=QuotedStr(BoardId);Lane:=QuotedStr(NewId);Stamp:=QuotedStr(NowIso);
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN ('+AccessGuard+') AND '+RegistryGuard+' AND '+Permission+' THEN 1 ELSE json(''Board creation policy changed'') END; '+
     'INSERT INTO boards(id,title,slug,permission,color,createdAt,modifiedAt) VALUES('+Board+','+QuotedStr(BoardTitle)+','+
@@ -7221,8 +7267,7 @@ begin
   Result:=False;
   if UserId='' then Exit;
   try BoardCreationSettings(Db,AdminOnly,PrivateOnly,RegistryGuard);except Exit;end;
-  Result:=Db.Query('SELECT EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(UserId)+' AND COALESCE(loginDisabled,0)=0 AND (isAdmin=1 OR NOT '+
-    AdminOnly+'));')[0][0]='1';
+  Result:=BoardPlan(Db,boCreate,QuotedStr(UserId),AdminOnly,PrivateOnly,'private')=bdAllowed;
 end;
 
 function CreateViewBoard(const T:TWLTenant;const UserId,Title,DefaultLane:string;out BoardId,Error:string):Integer;
@@ -7232,8 +7277,15 @@ end;
 
 // Treat profile IDs as hints. Even a site administrator must have an active
 // administrator membership in this particular template container.
-function TemplateDestinationSql(Db:TWLDb;const UserId,Role:string):string;
-var Profile,Tables,Predicate,Columns,Path:string;
+function TemplateDestinationSql(Db:TWLDb;const UserId,Role:string;ReadFacts:Boolean=False):string;
+var Profile,Tables,Predicate,Columns,Path,Admin:string;
+  // The preflight returns the same expressions the write guard requires.
+  procedure Require(const Condition:string);
+  begin
+    if ReadFacts then Columns:=Columns+',('+Condition+')'
+    else Predicate:=Predicate+' AND ('+Condition+')';
+  end;
+
   function Physical(const Name:string):string;
   var Source:string;
   begin
@@ -7248,17 +7300,14 @@ begin
   Profile:='CASE WHEN json_valid(u.profile_json) THEN u.profile_json END';
   Columns:='b.id AS boardId';
   Tables:='users u JOIN boards b ON b.id=json_extract('+Profile+',''$.templatesBoardId'')';
-  Predicate:='u.id='+QuotedStr(UserId)+' AND COALESCE(u.loginDisabled,0)=0 '+
-    'AND json_type('+Profile+',''$.templatesBoardId'')=''text'' AND b.id<>'''' '+
-    'AND b.type=''template-container'' AND b.archived=0';
+  Predicate:='u.id='+QuotedStr(UserId)+' AND json_type('+Profile+',''$.templatesBoardId'')=''text'' AND b.id<>''''';
   if Role<>'' then
   begin
     Path:=Role+'TemplatesSwimlaneId';
     Columns:=Columns+',swimlanes.id AS laneId';
-    Tables:=Tables+' JOIN swimlanes ON swimlanes.boardId=b.id AND swimlanes.id=json_extract('+Profile+','+
+    Tables:=Tables+' JOIN swimlanes ON swimlanes.id=json_extract('+Profile+','+
       QuotedStr('$.'+Path)+')';
-    Predicate:=Predicate+' AND json_type('+Profile+','+QuotedStr('$.'+Path)+')=''text'' AND swimlanes.id<>'''' '+
-      'AND swimlanes.archived=0 AND swimlanes.type=''template-container''';
+    Predicate:=Predicate+' AND json_type('+Profile+','+QuotedStr('$.'+Path)+')=''text'' AND swimlanes.id<>''''';
   end;
   if SharedStore(Db) then
   begin
@@ -7268,8 +7317,8 @@ begin
       ' AND json_extract(su._ferretdb_sjson,''$.$s.p._id.t'')=''string'' '+
       'AND json_extract(su._ferretdb_sjson,''$.$s.p.profile.$s.p.templatesBoardId.t'')=''string'' '+
       'AND json_extract(sb._ferretdb_sjson,''$.$s.p._id.t'')=''string'' '+
-      'AND json_extract(sb._ferretdb_sjson,''$.$s.p.type.t'')=''string'' '+
-      'AND EXISTS(SELECT 1 FROM json_each(sb._ferretdb_sjson,''$.members'') m WHERE CASE WHEN m.type=''object'' THEN '+
+      'AND json_extract(sb._ferretdb_sjson,''$.$s.p.type.t'')=''string''';
+    Admin:='EXISTS(SELECT 1 FROM json_each(sb._ferretdb_sjson,''$.members'') m WHERE CASE WHEN m.type=''object'' THEN '+
       'json_extract(m.value,''$.userId'')=u.id AND json_type(m.value,''$.isActive'')=''true'' '+
       'AND json_type(m.value,''$.isAdmin'')=''true'' AND json_extract(sb._ferretdb_sjson,'+
       '''$.$s.p.members.i[''||m.key||''].$s.p.userId.t'')=''string'' ELSE 0 END)';
@@ -7282,8 +7331,17 @@ begin
         'AND json_extract(sl._ferretdb_sjson,''$.$s.p.type.t'')=''string''';
     end;
   end
-  else Predicate:=Predicate+' AND EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id '+
+  else Admin:='EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id '+
     'AND m.userId=u.id AND m.isActive=1 AND m.isAdmin=1)';
+  Require('COALESCE(u.loginDisabled,0)=0');
+  Require('b.archived=0');
+  Require(Admin);
+  Require('b.type=''template-container''');
+  if Role<>'' then
+  begin
+    Require('swimlanes.boardId=b.id');
+    Require('swimlanes.archived=0 AND swimlanes.type=''template-container''');
+  end;
   Result:='SELECT '+Columns+' FROM '+Tables+' WHERE '+Predicate;
 end;
 
@@ -7336,11 +7394,10 @@ begin
   if (BoardTitle='') or (Pos(#0,BoardTitle)>0) then begin Error:='a board needs a title';Exit(400);end;
   try BoardCreationSettings(T.Db,AdminOnly,PrivateOnly,RegistryGuard);
   except Error:='Could not read board creation policy';Exit(500);end;
-  // CreateBleed: Admin Panel may let only admins make boards.
-  Permission:='EXISTS(SELECT 1 FROM users WHERE id='+Actor+' AND COALESCE(loginDisabled,0)=0 AND (isAdmin=1 OR NOT '+AdminOnly+'))';
-  if T.Db.Query('SELECT '+Permission+';')[0][0]<>'1' then begin Error:='Board creation is restricted to admins';Exit(403);end;
+  Permission:=CreationGuard(Actor,AdminOnly);
+  if not PlanNewBoard(T.Db,Actor,AdminOnly,PrivateOnly,Visibility) then
+  begin Error:='Board creation is restricted to admins';Exit(403);end;
   BoardId:=NewId;Board:=QuotedStr(BoardId);Lane:=QuotedStr(NewId);Stamp:=QuotedStr(NowIso);
-  if (Visibility<>'instance') and (Visibility<>'public') then Visibility:='private';
   LaneSql:='';
   if Assigned(Lanes) then
   begin
@@ -20679,8 +20736,7 @@ begin
       if TargetBoard = '' then
       begin
         BoardCreationSettings(T.Db,AdminOnly,PrivateOnly,RegistryGuard);
-        Permission:='EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Actor)+
-          ' AND COALESCE(loginDisabled,0)=0 AND (isAdmin=1 OR NOT '+AdminOnly+'))';
+        Permission:=CreationGuard(QuotedStr(Actor),AdminOnly);
       end
       else
       begin
@@ -22659,13 +22715,23 @@ type TTemplateTarget=record
 end;
 
 function PrepareTemplateTarget(Db:TWLDb;const Actor,Role,Container:string;out Target:TTemplateTarget):Boolean;
-var Lookup,Scope,Check,Stamp,Destination:string;Rows:TWLRows;Selector:TSelectionScope;
+var Lookup,Scope,Check,Stamp,Destination:string;Rows:TWLRows;Selector:TSelectionScope;F:TBoardFacts;
 begin
   Result:=False;
   Target:=Default(TTemplateTarget);
   Lookup:=TemplateDestinationSql(Db,Actor,Role)+' AND b.id='+QuotedStr(Container);
-  Rows:=Db.Query(Lookup+';');
-  if Length(Rows)<>1 then Exit;
+  Rows:=Db.Query(TemplateDestinationSql(Db,Actor,Role,True)+';');
+  if (Length(Rows)<>1) or (Length(Rows[0])<>8) then Exit;
+  F:=Default(TBoardFacts);
+  // Both IDs are joined to the actor's current typed profile pointers.
+  F.ProfileMatches:=Rows[0][0]=Container;
+  F.Enabled:=Rows[0][2]='1';
+  F.LiveBoard:=Rows[0][3]='1';
+  F.BoardAdmin:=Rows[0][4]='1';
+  F.TemplateContainer:=Rows[0][5]='1';
+  F.LaneBelongs:=Rows[0][6]='1';
+  F.LiveTemplateLane:=Rows[0][7]='1';
+  if DecideBoard(boTemplateDestination,F)<>bdAllowed then Exit;
   Target.Board:=Container;Target.Lane:=Rows[0][1];
   Destination:='EXISTS('+Lookup+' AND swimlanes.id='+QuotedStr(Target.Lane)+')';
   Scope:='boardId='+QuotedStr(Container)+' AND swimlaneId='+QuotedStr(Target.Lane)+
@@ -22733,11 +22799,7 @@ begin
   begin Error:='Board administration required';Exit(403);end;
   try BoardCreationSettings(T.Db,AdminOnly,PrivateOnly,RegistryGuard);
   except Error:='Could not read board creation policy';Exit(500);end;
-  Permission:=Permission+' AND (NOT '+AdminOnly+' OR EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(UserId)+
-    ' AND isAdmin=1 AND COALESCE(loginDisabled,0)=0))';
-  Rows:=T.Db.Query('SELECT '+Permission+';');
-  if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
-  begin Error:='Board creation is restricted to admins';Exit(403);end;
+  Permission:=Permission+' AND '+CreationGuard(QuotedStr(UserId),AdminOnly);
   CopyTitle := Title;
 
   B := T.Db.Query(Format('SELECT title,permission,type,color FROM boards WHERE id=%s LIMIT 1;',
@@ -22745,6 +22807,8 @@ begin
   if Length(B) = 0 then begin Error:='Board not found';Exit(404); end;
   if TemplateLink<>'' then
   begin B[0][1]:='private';B[0][2]:='template-board';end;
+  if not PlanNewBoard(T.Db,QuotedStr(UserId),AdminOnly,PrivateOnly,B[0][1],SrcId) then
+  begin Error:='Board creation is restricted to admins';Exit(403);end;
   if AsBoard and (B[0][2]='template-board') then B[0][2]:='board';
   if (CopyTitle = '') and (TemplateLink='') then CopyTitle := B[0][0] + ' Copy';
   if Pos(#0,CopyTitle)>0 then begin Error:='Invalid board title';Exit(400);end;
@@ -29508,7 +29572,7 @@ begin
   begin Error:='Shop orders require a private board'; Exit(409); end;
   try BoardCreationSettings(T.Db,AdminOnly,PrivateOnly,RegistryGuard);
   except Error:='Could not read board policy';Exit(500);end;
-  if (Visibility <> 'private') and (Length(T.Db.Query('SELECT 1 WHERE NOT ('+PrivateOnly+');'))<>1) then
+  if BoardPlan(T.Db,boVisibility,QuotedStr(UserId),AdminOnly,PrivateOnly,Visibility,BoardId,Privacy)<>bdAllowed then
   begin Error := 'Only private boards are allowed'; Exit(403); end;
   Check:='('+Permission+') AND ('+RegistryGuard+') AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
     ' AND ('+QuotedStr(Visibility)+'=''private'' OR (NOT ('+PrivateOnly+') AND NOT ('+Privacy+'))))';

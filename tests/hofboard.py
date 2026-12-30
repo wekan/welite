@@ -79,7 +79,9 @@ def visibility(api, board, lane, lists, card, users):
         data = dict(title='Restricted', permission='public')
         created = api('worker', 'POST', '/api/boards', **data)['_id']
         path = '/b/'+created+'/visibility'
-        assert api.form('worker', path, dict(visibility='public')) == 403
+        for actor in ('worker', 'owner'):
+            assert api.form(actor, path, dict(visibility='public')) == 403
+        assert api.form('worker', path, dict(visibility='private')) == 303
         keys = [created, api('owner', 'POST', '/api/boards', **data)['_id'],
                 api('worker', 'POST', '/api/boards/'+source+'/copy', title='Copy'),
                 api.method('worker', 'copyBoard', [source, {}], 200)['result'],
@@ -93,6 +95,12 @@ def visibility(api, board, lane, lists, card, users):
                           SET booleanValue=1 WHERE id='tableVisibilityMode-allowPrivateOnly'; END"""):
         assert api.form('worker', path, dict(visibility='public')) == 500
         assert saved(created) == 'private'
+    rows(api, "UPDATE boards SET settings_json=json_set(settings_json,'$.shopOrderPrivacy',1) WHERE id=?", created)
+    try:
+        assert api.form('worker', path, dict(visibility='public')) == 409
+        assert saved(created) == 'private'
+    finally:
+        rows(api, "UPDATE boards SET settings_json=json_remove(settings_json,'$.shopOrderPrivacy') WHERE id=?", created)
     assert api.form('worker', path, dict(visibility='instance')) == 303
     assert saved(created) == 'instance'
 

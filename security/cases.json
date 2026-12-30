@@ -71,5 +71,50 @@
   "DomainProofBleed": [["grantDomain", "none", ["verifiedEmail"]]],
   "RevokeBleed": [["readBoard", "reader", ["activeGrant"]]],
   "ListLockBleed": [["editCard", "editor", ["sourceListPermission"]]],
-  "ExportScopeBleed": [["exportBoard", "reader", ["allCardsAllowed"]]]
+  "ExportScopeBleed": [["exportBoard", "reader", ["allCardsAllowed"]]],
+  "CreateBleed": [
+    ["createBoard", ["enabled", "creationOpen", "visibilityOpen"], "allow"],
+    ["createBoard", ["enabled", "visibilityOpen"], "deny"],
+    ["createBoard", ["enabled", "siteAdmin", "visibilityOpen"], "allow"],
+    ["createBoard", ["siteAdmin", "creationOpen", "visibilityOpen"], "deny"],
+    ["createBoard", ["enabled", "siteAdmin"], "forcePrivate"],
+    ["createBoard", ["enabled", "creationOpen"], "forcePrivate"],
+    ["createBoard", ["enabled", "creationOpen", "privateRequest"], "allow"],
+    ["createBoard", ["enabled", "siteAdmin", "creationOpen", "visibilityOpen"], "allow"]
+  ],
+  "CloneBleed": [
+    ["cloneBoard", ["enabled", "creationOpen", "visibilityOpen", "liveBoard", "boardAdmin"], "allow"],
+    ["cloneBoard", ["enabled", "creationOpen", "visibilityOpen", "liveBoard"], "deny"],
+    ["cloneBoard", ["enabled", "creationOpen", "visibilityOpen", "boardAdmin"], "deny"],
+    ["cloneBoard", ["enabled", "visibilityOpen", "liveBoard", "boardAdmin"], "deny"],
+    ["cloneBoard", ["enabled", "siteAdmin", "liveBoard"], "forcePrivate"],
+    ["cloneBoard", ["enabled", "siteAdmin"], "deny"],
+    ["cloneBoard", ["creationOpen", "visibilityOpen", "liveBoard", "boardAdmin"], "deny"],
+    ["cloneBoard", ["enabled", "siteAdmin", "creationOpen", "visibilityOpen", "liveBoard"], "allow"],
+    ["cloneBoard", ["enabled", "creationOpen", "liveBoard", "boardAdmin"], "forcePrivate"],
+    ["cloneBoard", ["enabled", "creationOpen", "privateRequest", "liveBoard", "boardAdmin"], "allow"]
+  ],
+  "VisibilityBleed": [
+    ["changeVisibility", ["enabled", "liveBoard", "boardAdmin", "visibilityOpen", "ordersClear"], "allow"],
+    ["changeVisibility", ["enabled", "liveBoard", "boardAdmin", "ordersClear"], "deny"],
+    ["changeVisibility", ["enabled", "liveBoard", "siteAdmin", "ordersClear"], "deny"],
+    ["changeVisibility", ["enabled", "liveBoard", "boardAdmin", "visibilityOpen"], "deny"],
+    ["changeVisibility", ["enabled", "liveBoard", "boardAdmin", "privateRequest"], "allow"],
+    ["changeVisibility", ["enabled", "liveBoard", "privateRequest"], "deny"],
+    ["changeVisibility", ["liveBoard", "boardAdmin", "visibilityOpen", "ordersClear"], "deny"],
+    ["changeVisibility", ["enabled", "boardAdmin", "visibilityOpen", "ordersClear"], "deny"],
+    ["changeVisibility", ["enabled", "liveBoard", "boardAdmin"], "deny"],
+    ["changeVisibility", ["enabled", "liveBoard", "siteAdmin", "privateRequest"], "allow"]
+  ],
+  "TemplatePointerBleed": [
+    ["saveTemplate", ["enabled", "liveBoard", "boardAdmin", "templateContainer", "profileMatches", "laneBelongs", "liveTemplateLane"], "allow"],
+    ["saveTemplate", ["siteAdmin", "liveBoard", "boardAdmin", "templateContainer", "profileMatches", "laneBelongs", "liveTemplateLane"], "deny"],
+    ["saveTemplate", ["siteAdmin", "enabled", "boardAdmin", "templateContainer", "profileMatches", "laneBelongs", "liveTemplateLane"], "deny"],
+    ["saveTemplate", ["siteAdmin", "enabled", "liveBoard", "templateContainer", "profileMatches", "laneBelongs", "liveTemplateLane"], "deny"],
+    ["saveTemplate", ["siteAdmin", "enabled", "liveBoard", "boardAdmin", "profileMatches", "laneBelongs", "liveTemplateLane"], "deny"],
+    ["saveTemplate", ["siteAdmin", "enabled", "liveBoard", "boardAdmin", "templateContainer", "laneBelongs", "liveTemplateLane"], "deny"],
+    ["saveTemplate", ["siteAdmin", "enabled", "liveBoard", "boardAdmin", "templateContainer", "profileMatches", "liveTemplateLane"], "deny"],
+    ["saveTemplate", ["siteAdmin", "enabled", "liveBoard", "boardAdmin", "templateContainer", "profileMatches", "laneBelongs"], "deny"],
+    ["saveTemplate", ["siteAdmin", "enabled", "liveBoard", "boardAdmin", "templateContainer", "profileMatches", "laneBelongs", "liveTemplateLane"], "allow"]
+  ]
 }

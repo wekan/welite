@@ -1,7 +1,7 @@
 program secvec;
 {$mode objfpc}{$H+}
-uses wlsec;
-var A:TAction; R:TRole; M:Integer; F:TFacts;
+uses wlsec, wlbdpol;
+var A:TAction; R:TRole; M:Integer; F:TFacts; Op:TBoardOperation; Board:TBoardFacts;
 begin
   for A in TAction do
     for R in TRole do
@@ -20,4 +20,21 @@ begin
         F.DomainMatches:=M and 512<>0;
         Write(Ord(Allows(A,F)));
       end;
+  for Op in TBoardOperation do
+    for M:=0 to 4095 do
+    begin
+      Board.Enabled:=M and 1<>0;
+      Board.SiteAdmin:=M and 2<>0;
+      Board.CreationOpen:=M and 4<>0;
+      Board.VisibilityOpen:=M and 8<>0;
+      Board.PrivateRequest:=M and 16<>0;
+      Board.LiveBoard:=M and 32<>0;
+      Board.BoardAdmin:=M and 64<>0;
+      Board.OrdersClear:=M and 128<>0;
+      Board.TemplateContainer:=M and 256<>0;
+      Board.ProfileMatches:=M and 512<>0;
+      Board.LaneBelongs:=M and 1024<>0;
+      Board.LiveTemplateLane:=M and 2048<>0;
+      Write(Ord(DecideBoard(Op,Board)));
+    end;
 end.
