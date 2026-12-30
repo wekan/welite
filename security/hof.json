@@ -1,10 +1,24 @@
 {
   "source": "https://wekan.fi/hall-of-fame/",
-  "revision": "92378654a4031ce26a2c4be9f856e86ccb25c2b7",
+  "revision": "078eace153e7798ef675535a44756a17ce160e8f",
   "records": [
     {
-      "name": "RuleLinkBleed",
+      "name": "OdfTextBleed",
       "ghsa": [],
+      "cve": [],
+      "category": "validation",
+      "operation": "previewOpenDocument",
+      "requiredChecks": [
+        "boundedTextExpansion",
+        "boundedRowRepetition"
+      ],
+      "regressionTest": false
+    },
+    {
+      "name": "RuleLinkBleed",
+      "ghsa": [
+        "GHSA-9mj3-rf8r-j25h"
+      ],
       "cve": [],
       "category": "authorization",
       "operation": "linkRule",
@@ -15,7 +29,9 @@
     },
     {
       "name": "IssueListBleed",
-      "ghsa": [],
+      "ghsa": [
+        "GHSA-mxq3-7hjh-4x3c"
+      ],
       "cve": [],
       "category": "authorization",
       "operation": "moveIssue",

@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: wekan/wekan.fi
-          ref: 92378654a4031ce26a2c4be9f856e86ccb25c2b7
+          ref: 078eace153e7798ef675535a44756a17ce160e8f
           path: .tools/site
           sparse-checkout: hall-of-fame
           persist-credentials: false
