@@ -2023,6 +2023,28 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 previous_members=client.find('boards','b')[0]['members']
                 set_card_membership([dict(m,isAdmin=False) if m['userId']=='u' else m for m in previous_members])
                 try:
+                    def scoped_placement(target,source,expected):
+                        args=[dict(boardId='b',**target),source,['sort']]
+                        status,_,payload=request('POST','/_methods/importScoped',json.dumps(args).encode(),
+                            cookie='meteor_login_token='+token)
+                        assert status==expected,(target,status,payload[:200])
+                    import_source=dict(cards=[dict(_id='scope-import',title='Test destination')])
+                    scoped_placement(dict(cardId=locked_card),import_source,403)
+                    scoped_placement(dict(listId=locked_list),import_source,403)
+                    scoped_placement({},dict(lists=[dict(_id='source',title='Locked')],
+                        cards=[dict(_id='scope-import',title='Test destination',listId='source')]),403)
+                    client.command({'insert':'cards','documents':[dict(_id='import-typed-card',boardId='b',
+                        listId=Regex('l',''),swimlaneId='s',title='Typed',archived=False)]})
+                    scoped_placement(dict(cardId='import-typed-card'),import_source,404)
+                    client.command({'delete':'cards','deletes':[dict(q={'_id':'import-typed-card'},limit=1)]})
+                    def imported_cards():
+                        return client.command({'find':'cards','filter':{'title':'Test destination'}})['cursor']['firstBatch']
+                    assert not imported_cards()
+                    scoped_placement(dict(cardId=open_card,listId='l',swimlaneId='s'),import_source,200)
+                    imported,=imported_cards()
+                    assert (imported['boardId'],imported['listId'],imported['swimlaneId'])==('b','l','s')
+                    client.command({'delete':'cards','deletes':[dict(q={'_id':imported['_id']},limit=1)]})
+                    print('PASS: ImportPlacementBleed enforces list write exceptions on explicit and matched destinations')
                     comment_url='/api/boards/b/cards/'+locked_card+'/comments'
                     def comment_access(value):
                         rules={'normal':{'write':False},'comment-only':{'comment':value,'write':False}}

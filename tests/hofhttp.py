@@ -5,7 +5,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-from hofcard import (bulk_parent, checklist_readonly, checklist_scope,
+from hofcard import (import_placement, bulk_parent, checklist_readonly, checklist_scope,
                      checklist_transaction, parent_access, parent_transaction)
 from hofexp import revoked_export, card_export, checklist_export, delimited_export, subtask_export
 
@@ -565,6 +565,7 @@ CASES = {
     'AssignedBleed': assigned_access,
     'SharedFieldBleed': shared_field,
     'VoteScopeBleed': ballot_scope,
+    'ImportPlacementBleed': import_placement,
     'ImportBleed': import_access,
     'CrashBleed': revoked_export,
     'PassBleed': card_export,

@@ -520,8 +520,11 @@
       "category": "authorization",
       "operation": "importBoard",
       "requiredChecks": [
-        "destinationListPermission"
+        "sameBoard",
+        "destinationListPermission",
+        "atomicScope"
       ],
+      "httpRegressionTest": true,
       "regressionTest": false
     },
     {

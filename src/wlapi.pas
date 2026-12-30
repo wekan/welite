@@ -18216,6 +18216,38 @@ var ReactionUnknown,ReactionUnmapped:Int64;
   ImportedListStorage: string;
   ImportedListStorageResolved: Boolean;
 
+  Placement:TSelectionScope;
+  PlacementChecks:string;
+
+  // Placement refers to existing rows. Unlike preconditions for creating
+  // new data, these conditions must still hold after the last insert.
+  function KeepDestination(const TableName,Key,Extra:string):Boolean;
+  var Condition,Check:string;
+  begin
+    Condition:='EXISTS(SELECT 1 FROM '+TableName+' WHERE id='+QuotedStr(Key)+
+      ' AND boardId='+Board+' AND archived=0 AND '+Placement.StringField(TableName,'boardId');
+    if TableName<>'swimlanes' then Condition:=Condition+' AND deletedAt IS NULL';
+    if TableName='lists' then
+      Condition:=Condition+' AND (COALESCE(swimlaneId,'''')='''' OR '+Placement.StringField('lists','swimlaneId')+')';
+    if TableName='cards' then
+      Condition:=Condition+' AND '+Placement.StringField('cards','listId')+
+        ' AND '+Placement.StringField('cards','swimlaneId');
+    Condition:=Condition+Extra+')';
+    Result:=Length(T.Db.Query('SELECT 1 WHERE '+Condition+';'))=1;
+    if not Result then
+    begin SendError(aResponse,404,'Import destination not found');Exit;end;
+    if TableName='lists' then
+    begin
+      Check:=ParentListCondition(T.Db,Actor,BoardId,Key);
+      Result:=Length(T.Db.Query('SELECT 1 WHERE '+Check+';'))=1;
+      if not Result then
+      begin SendError(aResponse,403,'List import is restricted');Exit;end;
+      Condition:=Condition+' AND '+Check;
+    end;
+    PlacementChecks:=PlacementChecks+'SELECT CASE WHEN '+Condition+
+      ' THEN 1 ELSE json(''Import destination changed'') END; ';
+  end;
+
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
   begin
@@ -20308,6 +20340,7 @@ begin
     PreviewTrelloJSON;
     Exit;
   end;
+  Placement:=nil;PlacementChecks:='';
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
   RowOrder:=TStringList.Create; JiraOptionMaps:=TJSONObject.Create; CreatedLists:=0; CreatedSwimlanes:=0;
   FallbackListsByLane:=nil;
@@ -20553,6 +20586,7 @@ begin
       end
       else
       begin
+        Placement:=TSelectionScope.Create(T.Db);
         BoardId := TargetBoard;
         Board := QuotedStr(BoardId);
         if (Arrays[10] <> nil) and (Arrays[10].Count > 0) and not BoardCanAdmin(T.Db, Actor, BoardId) then
@@ -20581,7 +20615,8 @@ begin
         TargetLane := Rows[0][1];
         CardScope := CardScope+' AND listId='+QuotedStr(TargetList)+' AND swimlaneId='+QuotedStr(TargetLane);
         CardPosition := ' FROM cards WHERE '+CardScope+' AND id='+QuotedStr(TargetCard);
-        Guard := Guard+' AND EXISTS(SELECT 1'+CardPosition+')';
+        if not KeepDestination('cards',TargetCard,' AND listId='+QuotedStr(TargetList)+
+          ' AND swimlaneId='+QuotedStr(TargetLane)) then Exit;
         CardPosition := '(SELECT sort'+CardPosition+')';
         Arrays[1]:=nil;
         if (Arrays[2]<>nil) and (Arrays[2].Count>0) then
@@ -20596,8 +20631,7 @@ begin
         ListLane := Rows[0][0];
         if (ListLane<>'') and (TargetLane<>'') and (ListLane<>TargetLane) then
         begin SendError(aResponse,404,'Destination list not found in swimlane');Exit;end;
-        Guard := Guard+' AND EXISTS(SELECT 1'+ListPosition+
-          ' AND COALESCE(swimlaneId,'''')='+QuotedStr(ListLane)+')';
+        if not KeepDestination('lists',TargetList,' AND COALESCE(swimlaneId,'''')='+QuotedStr(ListLane)) then Exit;
         ListPosition := '(SELECT sort'+ListPosition+')';
         if TargetLane='' then TargetLane:=ListLane;
         Arrays[0]:=nil;
@@ -20615,7 +20649,7 @@ begin
         Rows := T.Db.Query('SELECT '+LaneGuard+';');
         if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
         begin SendError(aResponse,404,'Destination swimlane not found');Exit;end;
-        Guard := Guard+' AND '+LaneGuard;
+        if not KeepDestination('swimlanes',TargetLane,'') then Exit;
         LanePosition := '(SELECT sort FROM swimlanes WHERE id='+QuotedStr(TargetLane)+')';
         if (Arrays[0]<>nil) and (Arrays[0].Count>0) then
           Sql := Sql+ReserveSortSlots('swimlanes','boardId='+Board,TargetLane,Arrays[0].Count)
@@ -20649,7 +20683,7 @@ begin
         if Length(Rows)=1 then
         begin
           DefaultLane:=Rows[0][0];
-          Guard:=Guard+' AND EXISTS(SELECT 1 FROM swimlanes WHERE boardId='+Board+' AND archived=0 AND id='+QuotedStr(DefaultLane)+')';
+          if not KeepDestination('swimlanes',DefaultLane,'') then Exit;
         end;
       end;
       if (DefaultLane='') and ((TargetBoard='') or ((Arrays[2]<>nil) and (Arrays[2].Count>0))) then
@@ -20680,7 +20714,8 @@ begin
           begin
             ListId:=Rows[0][0];
             Maps[1].Strings[Text(Row,'_id')]:=ListId;
-            Guard:=Guard+' AND EXISTS(SELECT 1'+ListPosition+' AND id='+QuotedStr(ListId)+')';
+            if not KeepDestination('lists',ListId,' AND title='+QuotedStr(ListTitle)+
+              ' AND COALESCE(swimlaneId,'''')='+QuotedStr(LaneId)) then Exit;
             if DefaultList='' then DefaultList:=ListId;
             if ImportedListLanes.Find(ListId)=nil then ImportedListLanes.Add(ListId,LaneId);
             Continue;
@@ -20733,11 +20768,11 @@ begin
       begin
         ListPosition:=' FROM lists WHERE boardId='+Board+' AND archived=0 AND deletedAt IS NULL'+
           ' AND COALESCE(swimlaneId,'''') IN ('''','+QuotedStr(DefaultLane)+')';
-        Rows:=T.Db.Query('SELECT id'+ListPosition+' ORDER BY sort,id LIMIT 1;');
+        Rows:=T.Db.Query('SELECT id,COALESCE(swimlaneId,'''')'+ListPosition+' ORDER BY sort,id LIMIT 1;');
         if Length(Rows)=1 then
         begin
           DefaultList:=Rows[0][0];
-          Guard:=Guard+' AND EXISTS(SELECT 1'+ListPosition+' AND id='+QuotedStr(DefaultList)+')';
+          if not KeepDestination('lists',DefaultList,' AND COALESCE(swimlaneId,'''')='+QuotedStr(Rows[0][1])) then Exit;
         end;
         if (DefaultList='') and (TargetLane='') and ((Arrays[0]=nil) or (Arrays[0].Count=0)) then
         begin
@@ -20748,8 +20783,8 @@ begin
           begin
             DefaultList:=Rows[0][0];
             DefaultLane:=Rows[0][1];
-            Guard:=Guard+' AND EXISTS(SELECT 1'+ListPosition+' AND l.id='+QuotedStr(DefaultList)+
-              ' AND s.id='+QuotedStr(DefaultLane)+')';
+            if not KeepDestination('lists',DefaultList,' AND swimlaneId='+QuotedStr(DefaultLane)) then Exit;
+            if not KeepDestination('swimlanes',DefaultLane,'') then Exit;
           end;
         end;
       end;
@@ -20855,6 +20890,12 @@ begin
           ',json_object(''type'',''board'',''activityTypeId'','+Board+')); ';
         if TargetBoard<>'' then
           Sql:=Sql+NotificationsSql(T.Db,Actor,BoardId,'','','',ActivityId,'importBoard');
+      end;
+      if Placement<>nil then
+      begin
+        PlacementChecks:=Placement.Bindings.Text+PlacementChecks+
+          'SELECT CASE WHEN '+Permission+' THEN 1 ELSE json(''Board import permission changed'') END; ';
+        Sql:=PlacementChecks+Sql+PlacementChecks;
       end;
       Sql:='SELECT CASE WHEN '+AuthSourceCondition(T.Db)+' AND '+RegistryGuard+
         ' AND '+Guard+' AND '+Permission+' THEN 1 ELSE json(''Board import policy changed'') END; '+Sql;
@@ -20964,7 +21005,7 @@ begin
     try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
   finally
     if not Committed then for I:=0 to Files.Count-1 do DeleteFile(Files[I]);
-    FallbackListsByLane.Free; JiraOptionMaps.Free; RowOrder.Free;ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
+    Placement.Free;FallbackListsByLane.Free; JiraOptionMaps.Free; RowOrder.Free;ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
     for I:=0 to High(Maps) do Maps[I].Free;
     Body.Free;
   end;

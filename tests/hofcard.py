@@ -145,3 +145,56 @@ def checklist_readonly(api, board, lane, lists, card, users):
             db.execute('UPDATE board_members SET isReadOnly=0 WHERE boardId=? AND userId=?',
                        (board_id, users['worker']))
     api('worker', 'DELETE', url)
+
+
+def import_placement(api, board, lane, lists, card, users):
+    import io
+    import json
+    from urllib.parse import urlencode
+    import zipfile
+    bid = board.split('/')[-1]
+    lid = lists.split('/')[-1]
+    _, foreign_path, foreign_card = private_card(api, 'Private anchor')
+    foreign_list = foreign_path.split('/')[-2]
+    with sqlite3.connect(api.db) as db:
+        foreign_lane = db.execute('SELECT swimlaneId FROM cards WHERE id=?',(foreign_card,)).fetchone()[0]
+    source = dict(cards=[dict(_id='imported',title='Placement check')])
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive,'w') as bundle:
+        bundle.writestr('wekan.json',json.dumps(source))
+
+    def insert(route, dest):
+        target = dict(boardId=bid, **dest)
+        if route == 'zip':
+            return api.request('POST','/api/import/zip?'+urlencode(target),archive.getvalue(),
+                               headers=dict(api.headers['worker'], **{'Content-Type':'application/zip'}))
+        return api.request('POST','/_methods/importScoped',[target,source,['sort']],
+                           cookie=api.session('worker'),as_json=True)
+
+    def state():
+        with sqlite3.connect(api.db) as db:
+            return db.execute('SELECT id,boardId,listId,swimlaneId,sort FROM cards ORDER BY id').fetchall()
+
+    for route in ['zip','method']:
+        before = state()
+        for key, wrong in [('listId',foreign_list),('swimlaneId',foreign_lane),('cardId',foreign_card)]:
+            status, _, reply, _ = insert(route,{key:wrong})
+            assert status == 404, (route,key,status,reply[:200])
+            missing = insert(route,{key:'missing'})
+            assert (missing[0],missing[2]) == (status,reply)
+        assert state() == before
+        # The anchor moves after the initial check. No insert or sort shift may survive.
+        with sqlite3.connect(api.db) as db:
+            db.execute("CREATE TRIGGER move_import_anchor AFTER INSERT ON cards WHEN NEW.title='Placement check' "
+                       f"BEGIN UPDATE cards SET listId='{foreign_list}' WHERE id='{card}'; END")
+        try:
+            status, _, reply, _ = insert(route,dict(cardId=card))
+            assert status == 500, (route,status,reply[:200])
+            assert state() == before
+        finally:
+            with sqlite3.connect(api.db) as db:
+                db.execute('DROP TRIGGER move_import_anchor')
+        status, _, reply, _ = insert(route,dict(cardId=card, listId=lid, swimlaneId=lane))
+        assert status == 200, (route,status,reply[:200])
+        created = [row for row in state() if row[0] not in {r[0] for r in before}]
+        assert len(created) == 1 and created[0][1:4] == (bid,lid,lane), created
