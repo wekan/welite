@@ -246,8 +246,11 @@ months. A prototype does not establish platform or permission parity.
   and rule part limits against WeKan. Use the same HTML decoder for Azure
   DevOps and Vikunja. Keep isolated surrogate references literal in UTF-8.
   Generate validation limits and check workflow imports, copies and replay.
-- [ ] Apply export preferences to localized output formats and test timezone
-  conversion. Keep machine-readable export dates stable.
+- [x] Apply export preferences to localized Excel and PDF documents.
+  Check board, card, multi-board and chart output with both SQLite drivers
+  in `python3 -Bu tests/exploc.py`. Cover spring and autumn transitions,
+  fractional offsets, calendar days and stable CSV and JSON timestamps.
+  Verify browser link parameters with `node tests/exploc.cjs`.
 - [x] Generate 54 reaction names with `node releases/reactgen.mjs`.
   Check the code points, author mappings, merging and loss counts with
   `python3 -IB tests/corecmp.py` and the HTTP adapters in tests/reacthttp.py.

@@ -211,6 +211,24 @@ restores the board without its attachment files. To append to an existing
 board instead, send the ZIP to `POST /api/import/zip?boardId=<id>` with
 credentials for a member who may edit that board.
 
+## Excel and PDF dates
+
+The HTML5 export menu sends the browser timezone, page language and
+current date format to the document routes. A saved profile language
+takes precedence over the requested language. A valid requested date
+format takes precedence over the saved format. The defaults are English
+and `YYYY-MM-DD` with hours and minutes.
+
+For example, append `?lang=fi&dateFormat=DD-MM-YYYY&tz=Europe%2FHelsinki`
+to a board's `exportExcel` or `exportPDF` URL. Append `-date-only` to a
+date format to omit the time. A timestamp can move to another day in the
+selected zone. A calendar date or daily chart bucket keeps its day.
+
+WeLite reads zone rules from `/usr/share/zoneinfo` on the server. Missing
+or unknown zones use UTC. Excel marks this fallback with a UTC suffix.
+CSV, JSON and workbooks for import into other applications keep their
+existing date representations.
+
 ## PDF export fonts
 
 Builds use bundled GNU Unifont for PDF exports. The font is embedded in

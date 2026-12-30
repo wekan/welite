@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Excel and PDF exports](https://github.com/wekan/welite/commit/ca2a24fc88ab0fe8f7bb80c5c0fa12e41dadf308) now use the reader's date format and timezone for timestamps in board, card and chart documents. The HTML5 export menu supplies the browser timezone. Localized column headings use the saved profile language when available. Daily chart totals keep their calendar day and CSV and JSON retain their original timestamps.
+
 - [Security Core](https://github.com/wekan/welite/commit/c86c77f0318cd330632ebb6009bdb74c12591c4b) now checks avatar ownership and board membership in one database query. The server and comparison models agree on anonymous access, sign-in for legacy pictures and the six raster types allowed for inline display. The four new named policy tests cover PortraitBleed, RelicAvatarBleed, AvatarMimeBleed and LegacyAttachBleed.
 
 - [Public avatar links](https://github.com/wekan/welite/commit/e7789c812745bf2edf9608b331ab25229f7ee5f7) now name the board. Visitors can see a picture only while that board is public and the owner is an active member. Old CollectionFS links can serve migrated avatars. Pictures without an owner require sign-in. Legacy attachment links download SVG files, while the current preview route continues to sanitize them.
