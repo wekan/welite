@@ -4074,8 +4074,21 @@ begin
   finally Current.Free;end;
 end;
 
+// Update the same card version that supplied the before image. Check the
+// stored value and current list access again after the history write.
+function CommitCardField(Db:TWLDb;const UserId,BoardId,CardId,Group,RestoreId,Scope,
+  Grant,Expected,Assignment,Target,StackSql:string;Before,After:TJSONData):Boolean;
+var Guard,Mutation,Verify:string;
+begin
+  Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND '+Expected+')';
+  Mutation:=Grant+'UPDATE cards SET '+Assignment+',modifiedAt='+Q(NowIso)+' WHERE '+Scope+'; ';
+  Verify:=Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND '+Target+
+    ') THEN 1 ELSE json(''Card field changed'') END; ';
+  Result:=CommitFieldReplay(Db,UserId,BoardId,'card',CardId,Group,RestoreId,Guard,Mutation,StackSql,Verify,Before,After);
+end;
+
 function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction, StackSql: string; out Error: string): Boolean;
-var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting: string; R: TWLRows;
+var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting,Assignment: string; ReplayCode:Integer;
   ExpectedText, TargetText, Grant: string;
   EmptyList: TJSONObject;
   function SnapshotText(Content: TJSONData; out Text: string): Boolean;
@@ -4096,6 +4109,10 @@ var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, Expe
   end;
 begin
   Result := False; Error := '';
+  CardId:=Str(Row,'entityId');
+  BoardId:=Str(Row,'boardId');
+  if (Str(Row,'cardId')<>'') and (Str(Row,'cardId')<>CardId) then
+  begin Error:='not-authorized';Exit;end;
   Prev := Row.Find('previousContent'); Next := Row.Find('newContent');
   if Direction = 'undo' then begin Put := Prev; Expect := Next; end else begin Put := Next; Expect := Prev; end;
   if Str(Row, 'group') = 'position' then Exit(ReplayCardPosition(Db, UserId, Row, Put, Expect, Error, StackSql));
@@ -4141,12 +4158,8 @@ begin
         (Str(TJSONObject(Expect), 'field') <> Field) then Exit;
       ExpectedIds := TJSONObject(Expect).Find('value');
       if not (ExpectedIds is TJSONArray) then Exit;
-      CardId := Str(Row, 'entityId');
-      BoardId := Str(Row, 'boardId');
       if Field = 'customFields' then
       begin
-        if (Str(Row,'cardId')<>'') and (Str(Row,'cardId')<>CardId) then
-        begin Error:='not-authorized';Exit(False);end;
         case RestoreCustomFieldSnapshot(Db, UserId, BoardId, CardId, Put, Expect, StackSql, '') of
           1: Exit(True);
           -1: Error := 'not-authorized';
@@ -4158,8 +4171,8 @@ begin
       begin
         if not BoardCanWrite(Db, UserId, BoardId) then
         begin Error := 'not-authorized'; Exit; end;
-        Result := RestoreCardDependencies(Db, UserId, BoardId, CardId, Str(Row, '_id'),
-          TJSONObject(Put), TJSONObject(Expect), StackSql) = 1;
+        ReplayCode := RestoreCardDependencies(Db, UserId, BoardId, CardId, Str(Row, '_id'),
+          TJSONObject(Put), TJSONObject(Expect), StackSql);
       end
       else
       begin
@@ -4167,32 +4180,27 @@ begin
           (not BoardCanEditCardText(Db, UserId, BoardId) or not BoardAllows(Db, BoardId, RoleSetting)) then
         begin Error := 'not-authorized'; Exit; end;
         Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(BoardId) + ' AND deletedAt IS NULL';
-        Result := RestoreCardIdSet(Db, UserId, BoardId, CardId, Str(Row, '_id'),
-          Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds), StackSql) = 1;
+        ReplayCode := RestoreCardIdSet(Db, UserId, BoardId, CardId, Str(Row, '_id'),
+          Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds), StackSql);
       end;
-      if not Result then Error := 'history-conflict';
+      Result:=ReplayCode=1;
+      if ReplayCode=-1 then Error:='not-authorized'
+      else if not Result then Error:='history-conflict';
     finally
       EmptyList.Free;
     end;
     Exit;
   end;
-  if not CardReplayGrant(Db,UserId,Str(Row,'boardId'),Str(Row,'entityId'),Grant) then
+  if not CardReplayGrant(Db,UserId,BoardId,CardId,Grant) then
   begin Error:='not-authorized';Exit;end;
+  Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
   if (Field='archived') and (Str(Row,'group')='lifecycle') then
   begin
     if not HistoryArchiveLiteral(Put,PutSql) or not HistoryArchiveLiteral(Expect,ExpectSql) then Exit;
-    Scope:='id='+Q(Str(Row,'entityId'))+' AND boardId='+Q(Str(Row,'boardId'))+' AND deletedAt IS NULL';
-    CurrentField:=Q(NowIso);
-    Result:=Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-      ' AND COALESCE(archived,0)='+ExpectSql+') THEN 1 ELSE json(''Card archive state changed'') END; '+
-      'UPDATE cards SET '+ArchiveHistoryAssignment(PutSql,CurrentField)+',modifiedAt='+CurrentField+' WHERE '+Scope+
-      '; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND archived='+PutSql+
-      ') THEN 1 ELSE json(''Card archive replay failed'') END; '+StackSql+Grant+'COMMIT;');
-    if not Result then
-    begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
-    Exit;
-  end;
-  if CardHistoryDateField(Field) or (Field='showListOnMinicard') then
+    CurrentField:='COALESCE(archived,0)';
+    Assignment:=ArchiveHistoryAssignment(PutSql,Q(NowIso));
+  end
+  else if CardHistoryDateField(Field) or (Field='showListOnMinicard') then
   begin
     if (Str(Row, 'group') <> IfThen(Field='showListOnMinicard','title','dates')) or not HistoryDateLiteral(Put, Field, PutSql,
       ((Direction = 'undo') and (Str(Row, 'changeType') = 'added')) or
@@ -4200,37 +4208,25 @@ begin
       not HistoryDateLiteral(Expect, Field, ExpectSql,
       ((Direction = 'undo') and (Str(Row, 'changeType') = 'removed')) or
       ((Direction = 'redo') and (Str(Row, 'changeType') = 'added'))) then Exit;
-    Scope := 'id=' + Q(Str(Row, 'entityId')) + ' AND boardId=' + Q(Str(Row, 'boardId')) + ' AND deletedAt IS NULL';
-    CurrentField := Field;
+    CurrentField:=Field;
     if Field='recurrenceInterval' then CurrentField:=HistoryRecurrenceSql;
-    if (Field = 'dueComplete') or (Field = 'isOvertime') or (Field = 'showListOnMinicard') then CurrentField := 'COALESCE(' + Field + ',0)';
-    if Length(Db.Query('SELECT 1 FROM cards WHERE ' + Scope + ' AND ' + CurrentField + ' IS ' + ExpectSql + ';')) <> 1 then
-    begin Error := 'history-conflict'; Exit; end;
+    if MatchStr(Field,['dueComplete','isOvertime','showListOnMinicard']) then CurrentField:='COALESCE('+Field+',0)';
     if Field='recurrenceInterval' then
-      PutSql:='extra_json=json_set(extra_json,''$.recurrenceInterval'','+PutSql+')'
-    else PutSql:=Field+'='+PutSql;
-    Result := Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' +
-      Scope + ' AND ' + CurrentField + ' IS ' + ExpectSql + ') THEN 1 ELSE json(''Card date changed'') END; ' +
-      'UPDATE cards SET ' + PutSql + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+StackSql+Grant+'COMMIT;');
-    if not Result then begin Db.Exec('ROLLBACK;');Error:='history-conflict';end;
-    Exit;
-  end;
-  if Field = 'description' then
-  begin
-    if Str(Row, 'group') <> 'description' then Exit;
+      Assignment:='extra_json=json_set(extra_json,''$.recurrenceInterval'','+PutSql+')'
+    else Assignment:=Field+'='+PutSql;
   end
-  else if not MatchStr(Field, ['title', 'color']) or (Str(Row, 'group') <> 'title') then Exit;
-  if not SnapshotText(Put, TargetText) or not SnapshotText(Expect, ExpectedText) then Exit;
-  CardId := Str(Row, 'entityId');
-  Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(Str(Row, 'boardId')) + ' AND deletedAt IS NULL';
-  R := Db.Query('SELECT COALESCE(' + Field + ','''') FROM cards WHERE ' + Scope + ';');
-  if Length(R) <> 1 then Exit;
-  if R[0][0] <> ExpectedText then begin Error := 'history-conflict'; Exit; end;
-  Result := Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' +
-    Scope + ' AND COALESCE(' + Field + ','''')=' + Q(ExpectedText) +
-    ') THEN 1 ELSE json(''Card field changed'') END; UPDATE cards SET ' + Field + '=' + Q(TargetText) +
-    ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+StackSql+Grant+'COMMIT;');
-  if not Result then begin Db.Exec('ROLLBACK;');Error:='history-conflict';end;
+  else
+  begin
+    if not MatchStr(Field,['title','color','description']) or
+      (Str(Row,'group')<>IfThen(Field='description','description','title')) then Exit;
+    if not SnapshotText(Put,TargetText) or not SnapshotText(Expect,ExpectedText) then Exit;
+    CurrentField:='COALESCE('+Field+','''')';
+    PutSql:=Q(TargetText);ExpectSql:=Q(ExpectedText);
+    Assignment:=Field+'='+PutSql;
+  end;
+  Result:=CommitCardField(Db,UserId,BoardId,CardId,Str(Row,'group'),'',Scope,Grant,
+    CurrentField+' IS '+ExpectSql,Assignment,CurrentField+' IS '+PutSql,StackSql,nil,nil);
+  if not Result then Error:='history-conflict';
 end;
 
 function ApplyContainerTextHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; const StackSql:string=''): Boolean;
@@ -6010,7 +6006,7 @@ end;
 
 function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,Field,Group:string;
   Content:TJSONObject; Expected:TJSONArray;const StackSql:string):Integer;
-var Value, Item:TJSONData; Rows:TWLRows; Before:TJSONObject; Snapshot, Ids, Desired, Guard, TableName, ColumnName, TargetScope, Mutation:string; Index:Integer; PeopleInExtra:Boolean;
+var Value, Item:TJSONData; Rows:TWLRows; Before:TJSONObject; Snapshot, Ids, Desired, Guard, TableName, ColumnName, TargetScope, Mutation, Permission, Live, Verify, RestoreId:string; Index:Integer; PeopleInExtra:Boolean;
 begin
   Value:=Content.Find('value');
   if not (Value is TJSONArray) then Exit(0);
@@ -6021,6 +6017,12 @@ begin
   end;
   Ids:=Q(Value.AsJSON);
   PeopleInExtra:=(Field='requesters') or (Field='assigners');
+  if not StoredCardPermission(Db,UserId,BoardId,CardId,Field='labelIds',Permission) then Exit(-1);
+  if PeopleInExtra then
+    Permission:='('+Permission+') AND NOT EXISTS(SELECT 1 FROM board_members WHERE boardId='+Q(BoardId)+
+      ' AND userId='+Q(UserId)+' AND isActive=1 AND isWorker=1) AND EXISTS(SELECT 1 FROM boards WHERE id='+
+      Q(BoardId)+' AND CAST(COALESCE(json_extract(settings_json,'+
+      Q('$.'+IfThen(Field='requesters','allowsRequestedBy','allowsAssignedBy'))+'),1) AS TEXT) NOT IN (''0'',''''))';
   if Field='labelIds' then
   begin
     TableName:='card_labels'; ColumnName:='labelId';
@@ -6044,43 +6046,39 @@ begin
   begin
     Snapshot:='(SELECT json_group_array('+ColumnName+') FROM (SELECT '+ColumnName+' FROM '+TableName+
       ' WHERE cardId='+Q(CardId)+' ORDER BY '+ColumnName+'))';
+    Desired:='(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each('+Ids+') ORDER BY value))';
     Mutation:='DELETE FROM '+TableName+' WHERE cardId='+Q(CardId)+'; INSERT INTO '+TableName+'(cardId,'+ColumnName+
       ') SELECT DISTINCT '+Q(CardId)+',value FROM json_each('+Ids+');';
   end;
   Rows:=Db.Query('SELECT '+Snapshot+';');
   if Length(Rows)<>1 then Exit(0);
-  Guard:='EXISTS(SELECT 1 FROM cards WHERE '+CardScope+') AND '+Snapshot+'='+Q(Rows[0][0])+
+  Live:='('+Permission+') AND EXISTS(SELECT 1 FROM cards WHERE '+CardScope+')'+
     ' AND NOT EXISTS(SELECT 1 FROM json_each('+Ids+') j WHERE NOT EXISTS('+TargetScope+'))';
+  if Length(Db.Query('SELECT 1 WHERE '+Live+';'))<>1 then Exit(0);
+  Guard:=Live+' AND '+Snapshot+'='+Q(Rows[0][0]);
   if Expected <> nil then
   begin
     if PeopleInExtra then Guard:=Guard+' AND json('+Snapshot+')=json('+Q(Expected.AsJSON)+')'
     else Guard:=Guard+' AND '+Snapshot+'=(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each('+
       Q(Expected.AsJSON)+') ORDER BY value))';
   end;
-  if PeopleInExtra then Mutation:=Mutation+' WHERE '+CardScope+' AND '+Guard+
-    '; SELECT CASE WHEN json('+Snapshot+')='+Desired+' THEN 1 ELSE json(''Card people changed'') END;';
-  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Card assignments changed'') END; '+
-    Mutation+StackSql+' COMMIT;') then
-  begin
-    Db.Exec('ROLLBACK;');
-    Exit(0);
-  end;
-  if Expected <> nil then Exit(1);
+  if PeopleInExtra then Mutation:=Mutation+' WHERE '+CardScope+'; ';
+  Verify:='SELECT CASE WHEN '+Live+' AND json('+Snapshot+')='+Desired+
+    ' THEN 1 ELSE json(''Card assignments changed'') END; ';
+  RestoreId:='';
+  if Expected=nil then RestoreId:=RowId;
   Before:=TJSONObject.Create(['field',Field,'value',GetJSON(Rows[0][0])]);
   try
-    try
-      RecordHistoryRow(Db,UserId,BoardId,'card',CardId,Group,'restored',Before,Content,RowId,UserId);
-    except
-      // History never fails the restore it records.
-    end;
+    if not CommitFieldReplay(Db,UserId,BoardId,'card',CardId,Group,RestoreId,
+      Guard,Mutation,StackSql,Verify,Before,Content) then Exit(-2);
   finally Before.Free;end;
   Result:=1;
 end;
 
 function RestoreCardDependencies(Db:TWLDb;const UserId,BoardId,CardId,RowId:string;Content,Expected:TJSONObject;const StackSql:string):Integer;
 const Types='|related-to|blocks|is-blocked-by|fixes|is-fixed-by|duplicates|is-duplicated-by|';
-var Wanted,Prior:TJSONArray;Before,After:TJSONObject;Selector:TSelectionScope;Policy:TFieldPolicy;
-  CardScope,EdgeScope,Snapshot,Projection,Bindings,Guard,Gate,Targets,Sql:string;
+var Wanted,Prior:TJSONArray;Before,After:TJSONObject;Selector:TSelectionScope;
+  CardScope,EdgeScope,Snapshot,Projection,Bindings,Guard,Targets,Sql,Permission,Live,Verify,RestoreId:string;
   Rows:TWLRows;I:Integer;
   function OptionalString(Edge:TJSONObject;const Key,Default:string;out Text:string):Boolean;
   var Prop:TJSONData;
@@ -6132,10 +6130,9 @@ var Wanted,Prior:TJSONArray;Before,After:TJSONObject;Selector:TSelectionScope;Po
   end;
 begin
   Result:=0;
-  if not BoardCanWrite(Db,UserId,BoardId) then Exit(-1);
+  if not StoredCardPermission(Db,UserId,BoardId,CardId,False,Permission) then Exit(-1);
   if (CardId='') or (Pos(#0,BoardId+CardId)>0) then Exit;
   Wanted:=TJSONArray.Create;Prior:=nil;Selector:=TSelectionScope.Create(Db);
-  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,CardId);
   try
     if not DecodeSnapshot(Content,Wanted) then Exit;
     if Expected<>nil then
@@ -6153,40 +6150,37 @@ begin
     if Length(Rows)<>1 then Exit;
     Projection:=ProjectEdges(Wanted);
     Targets:='SELECT targetId FROM ('+Projection+')';
-    Guard:='('+Policy.ScopeBoardExpression(True)+') AND EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND '+CardScope+') AND '+Snapshot+'='+Q(Rows[0][0])+
+    Live:='('+Permission+') AND EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND '+CardScope+')'+
       ' AND NOT EXISTS(SELECT 1 FROM ('+Projection+') target WHERE NOT EXISTS(SELECT 1 FROM cards WHERE id=target.targetId AND '+CardScope+'))'+
       ' AND NOT EXISTS(SELECT 1 FROM card_dependencies WHERE '+EdgeScope+' AND NOT ('+
       Selector.StringField('card_dependencies','cardId')+' AND '+Selector.StringField('card_dependencies','targetCardId')+'))'+
       ' AND NOT EXISTS(SELECT 1 FROM card_dependencies WHERE '+EdgeScope+' GROUP BY targetCardId HAVING count(*)>1)';
+    Guard:=Live+' AND '+Snapshot+'='+Q(Rows[0][0]);
     if Prior<>nil then Guard:=Guard+' AND '+Snapshot+'='+ProjectedSnapshot(ProjectEdges(Prior));
     if Length(Db.Query('SELECT 1 WHERE '+Guard+';'))<>1 then Exit;
     Bindings:='';for I:=0 to Selector.Bindings.Count-1 do Bindings:=Bindings+Selector.Bindings[I];
-    Gate:='EXISTS(SELECT 1 FROM temp._wl_dependency_restore)';
-    Sql:='BEGIN IMMEDIATE; '+Bindings+'CREATE TEMP TABLE _wl_dependency_restore AS SELECT 1 WHERE '+Guard+'; '+
-      'DELETE FROM card_dependencies WHERE '+EdgeScope+' AND targetCardId NOT IN ('+Targets+') AND '+Gate+'; '+
+    Sql:=Bindings+
+      'DELETE FROM card_dependencies WHERE '+EdgeScope+' AND targetCardId NOT IN ('+Targets+'); '+
       'UPDATE card_dependencies SET (type,color,icon)=(SELECT want.kind,want.color,want.icon FROM ('+Projection+') want '+
-      'WHERE want.targetId=card_dependencies.targetCardId) WHERE '+EdgeScope+' AND targetCardId IN ('+Targets+') AND '+Gate+'; '+
+      'WHERE want.targetId=card_dependencies.targetCardId) WHERE '+EdgeScope+' AND targetCardId IN ('+Targets+'); '+
       'INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) SELECT '+Q(CardId)+',want.targetId,want.kind,want.color,want.icon '+
-      'FROM ('+Projection+') want WHERE '+Gate+' AND NOT EXISTS(SELECT 1 FROM card_dependencies WHERE '+EdgeScope+' AND targetCardId=want.targetId); '+
-      Bindings+'SELECT CASE WHEN '+Gate+' AND '+Snapshot+'='+ProjectedSnapshot(Projection)+' '+
-      'THEN 1 ELSE json(''Dependency restore failed'') END; DROP TABLE temp._wl_dependency_restore; '+StackSql+'COMMIT;';
-    if not Db.Exec(Sql) then begin Db.Exec('ROLLBACK;');Exit;end;
-    if Expected<>nil then Exit(1);
+      'FROM ('+Projection+') want WHERE NOT EXISTS(SELECT 1 FROM card_dependencies WHERE '+EdgeScope+' AND targetCardId=want.targetId); ';
+    Verify:=Bindings+'SELECT CASE WHEN '+Live+' AND '+Snapshot+'='+ProjectedSnapshot(Projection)+
+      ' THEN 1 ELSE json(''Dependency restore failed'') END; ';
+    RestoreId:='';
+    if Expected=nil then RestoreId:=RowId;
     Before:=TJSONObject.Create(['field','cardDependencies','value',GetJSON(Rows[0][0])]);
     After:=TJSONObject.Create(['field','cardDependencies','value',Wanted.Clone]);
     try
-      try
-        RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'dependencies','restored',Before,After,RowId,UserId);
-      except
-        // History never fails the restore it records.
-      end;
+      if not CommitFieldReplay(Db,UserId,BoardId,'card',CardId,'dependencies',RestoreId,
+        Guard,Sql,StackSql,Verify,Before,After) then Exit(-2);
     finally Before.Free;After.Free;end;
     Result:=1;
-  finally Wanted.Free;Prior.Free;Selector.Free;Policy.Free;end;
+  finally Wanted.Free;Prior.Free;Selector.Free;end;
 end;
 
 function RestoreCardRow(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
-var Content: TJSONData; Field, CardId, Value, Literal, Group, Scope, ReadField, ReplayError, Grant: string; R: TWLRows; Before, After: TJSONObject;
+var Content: TJSONData; Field, CardId, Value, Literal, Group, Scope, ReadField, ReplayError, Grant, Assignment, Target: string; R: TWLRows; Before, After: TJSONObject;
   function MayChange(const BoardId: string): Boolean;
   begin
     Result := BoardCanWrite(Db, UserId, BoardId) or (Length(Db.Query('SELECT 1 FROM board_members WHERE boardId=' + Q(BoardId) +
@@ -6195,6 +6189,7 @@ var Content: TJSONData; Field, CardId, Value, Literal, Group, Scope, ReadField, 
 begin
   if not Readable.Readable(Row) or not MayChange(Str(Row, 'boardId')) then Exit(-1);
   CardId := HistoryRowCard(Row);
+  if (CardId='') or (CardId<>Str(Row,'entityId')) or (Str(Row,'_id')='') then Exit(-1);
   R := Db.Query('SELECT boardId FROM cards WHERE id=' + Q(CardId) + ' AND deletedAt IS NULL;');
   if Length(R) <> 1 then Exit(0);
   if not (BoardCanWrite(Db, UserId, R[0][0]) or (MayChange(R[0][0]) and (Length(Db.Query('SELECT 1 FROM card_assignees WHERE cardId=' +
@@ -6260,17 +6255,18 @@ begin
     finally Before.Free; end;
     Exit;
   end;
+  if R[0][0]<>Str(Row,'boardId') then Exit(-1);
   if not CardReplayGrant(Db,UserId,R[0][0],CardId,Grant) then Exit(-1);
   if (Field='archived') and (Group='lifecycle') then
   begin
     if (R[0][0]<>Str(Row,'boardId')) or not HistoryArchiveLiteral(Content,Literal) then Exit(0);
     R:=Db.Query('SELECT boardId,COALESCE(archived,0) FROM cards WHERE '+Scope+';');
     if Length(R)<>1 then Exit(0);
-    Scope:=Scope+' AND COALESCE(archived,0)='+R[0][1];
+    ReadField:='COALESCE(archived,0)';
     Before:=TJSONObject.Create(['field',Field,'value',R[0][1]='1']);
     After:=TJSONObject(Content.Clone);
     After.Delete('archiveCascadeChild');
-    ReadField:=ArchiveHistoryAssignment(Literal,Q(NowIso));
+    Assignment:=ArchiveHistoryAssignment(Literal,Q(NowIso));
   end
   else
   if CardHistoryDateField(Field) or (Field='showListOnMinicard') then
@@ -6290,26 +6286,25 @@ begin
       ((Field <> 'color') or (Group <> 'title')) then Exit(0);
     if (TJSONObject(Content).Find('value') = nil) or (TJSONObject(Content).Find('value').JSONType <> jtString) then Exit(0);
     Value := TJSONObject(Content).Strings['value'];
+    if Pos(#0,Value)>0 then Exit(0);
     Literal := Q(Value);
+    ReadField:='COALESCE('+Field+','''')';
     R := Db.Query('SELECT boardId,COALESCE(' + Field + ','''') FROM cards WHERE ' + Scope + ';');
     if Length(R) <> 1 then Exit(0);
     Before := TJSONObject.Create(['field', Field, 'value', R[0][1]]);
     After := TJSONObject.Create(['field', Field, 'value', Value]);
     if Field <> 'color' then Group := Field;
   end;
+  Target:=Field;
   if Field='recurrenceInterval' then
-    ReadField:='extra_json=json_set(extra_json,''$.recurrenceInterval'','+Literal+')'
-  else if Field<>'archived' then ReadField:=Field+'='+Literal;
+  begin
+    Assignment:='extra_json=json_set(extra_json,''$.recurrenceInterval'','+Literal+')';
+    Target:=HistoryRecurrenceSql;
+  end
+  else if Field<>'archived' then Assignment:=Field+'='+Literal;
   try
-    if not Db.Exec('BEGIN IMMEDIATE; '+Grant+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' + Scope +
-      ') THEN 1 ELSE json(''Card scope changed'') END; UPDATE cards SET ' + ReadField +
-      ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; '+Grant+'COMMIT;') then
-    begin Db.Exec('ROLLBACK;'); Exit(-2); end;
-    try
-      RecordHistoryRow(Db, UserId, R[0][0], 'card', CardId, Group, 'restored', Before, After, Str(Row, '_id'), UserId);
-    except
-      // History never fails the restore it records.
-    end;
+    if not CommitCardField(Db,UserId,R[0][0],CardId,Group,Str(Row,'_id'),Scope,Grant,
+      'CAST('+ReadField+' AS TEXT)='+Q(R[0][1]),Assignment,Target+' IS '+Literal,'',Before,After) then Exit(-2);
   finally
     Before.Free; After.Free;
   end;

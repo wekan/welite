@@ -64,6 +64,36 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
             with sqlite3.connect(database) as db:
                 db.execute('DROP TRIGGER blocked_history')
 
+    def failed_replay(action, trigger, saved):
+        def history(db):
+            return db.execute('SELECT id,document FROM _wl_change_history ORDER BY id').fetchall()
+        before = saved()
+        with sqlite3.connect(database) as db:
+            entries = history(db)
+            db.execute('CREATE TRIGGER blocked_replay '+trigger)
+        try:
+            replay(action, 409)
+            assert saved() == before, (field, action)
+            with sqlite3.connect(database) as db:
+                assert history(db) == entries
+        finally:
+            with sqlite3.connect(database) as db:
+                db.execute('DROP TRIGGER blocked_replay')
+
+    def check_restore(saved, expected, revoke):
+        for failure in ('IGNORE', "ABORT,'history unavailable'"):
+            failed_replay('restore', 'BEFORE INSERT ON _wl_change_history BEGIN SELECT RAISE('+failure+'); END', saved)
+        failed_replay('restore', 'AFTER INSERT ON _wl_change_history BEGIN '
+                      'DELETE FROM _wl_change_history WHERE id=NEW.id; END', saved)
+        failed_replay('restore', 'AFTER INSERT ON _wl_change_history BEGIN '+revoke+' END', saved)
+        replay('restore', 200)
+        assert saved() == expected, (field, saved(), expected)
+        with sqlite3.connect(database) as db:
+            [(row,)] = db.execute("SELECT document FROM _wl_change_history WHERE id<>'fixture'").fetchall()
+            history = json.loads(row)
+            assert history['changeType'] == 'restored' and history['restoredFromId'] == 'fixture', history
+            assert history['previousContent'] != history['newContent']
+
     for field, group, old, new in [
             ('title', 'title', 'Old', 'Current'),
             ('description', 'description', 'Previous', 'Current'),
@@ -71,6 +101,7 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
             ('showListOnMinicard', 'title', False, True),
             ('isOvertime', 'dates', False, True),
             ('dueComplete', 'dates', False, True),
+            ('spentTime', 'dates', 1.25, 2.75),
             ('archived', 'lifecycle', False, True),
             ('vote', 'customFields', {'question': 'Old'}, {'question': 'Current'}),
             ('poker', 'customFields', {'estimation': 3}, {'estimation': 8}),
@@ -109,6 +140,19 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         replay('undoLast', 200)
         verify(old, True)
         conflict('restore', old, True)
+        if not meta and field != 'coverId':
+            def current_field():
+                with sqlite3.connect(database) as db:
+                    return db.execute('SELECT '+column+',listId FROM cards WHERE id=?', (card,)).fetchone()
+
+            failed_replay('restore', 'BEFORE INSERT ON _wl_change_history BEGIN SELECT RAISE(IGNORE); END',
+                          current_field)
+            failed_replay('restore', 'BEFORE UPDATE OF '+column+' ON cards BEGIN SELECT RAISE(IGNORE); END',
+                          current_field)
+            failed_replay('restore', "AFTER INSERT ON _wl_change_history BEGIN UPDATE cards SET listId='moved'; END",
+                          current_field)
+            failed_replay('redoLast', 'BEFORE UPDATE OF '+column+' ON cards BEGIN SELECT RAISE(IGNORE); END',
+                          current_field)
         blocked_history('redoLast', 'IGNORE')
         verify(old, True)
         conflict('redoLast', old, True)
@@ -204,37 +248,50 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         assert saved() == current, kind
         print('PASS: history flags and field edits commit together for', kind)
 
-    def failed_replay(action, trigger, saved):
-        def history(db):
-            return db.execute('SELECT id,document FROM _wl_change_history ORDER BY id').fetchall()
-        before = saved()
-        with sqlite3.connect(database) as db:
-            entries = history(db)
-            db.execute('CREATE TRIGGER blocked_replay '+trigger)
-        try:
-            replay(action, 409)
-            assert saved() == before, (field, action)
-            with sqlite3.connect(database) as db:
-                assert history(db) == entries
-        finally:
-            with sqlite3.connect(database) as db:
-                db.execute('DROP TRIGGER blocked_replay')
-
-    def check_restore(saved, expected, revoke):
-        for failure in ('IGNORE', "ABORT,'history unavailable'"):
-            failed_replay('restore', 'BEFORE INSERT ON _wl_change_history BEGIN SELECT RAISE('+failure+'); END', saved)
-        failed_replay('restore', 'AFTER INSERT ON _wl_change_history BEGIN '
-                      'DELETE FROM _wl_change_history WHERE id=NEW.id; END', saved)
-        failed_replay('restore', 'AFTER INSERT ON _wl_change_history BEGIN '+revoke+' END', saved)
-        replay('restore', 200)
-        assert saved() == expected, (field, saved(), expected)
-        with sqlite3.connect(database) as db:
-            [(row,)] = db.execute("SELECT document FROM _wl_change_history WHERE id<>'fixture'").fetchall()
-            history = json.loads(row)
-            assert history['changeType'] == 'restored' and history['restoredFromId'] == 'fixture', history
-            assert history['previousContent'] != history['newContent']
-
     revoke = 'UPDATE users SET isAdmin=0; UPDATE board_members SET isAdmin=0,isActive=0;'
+    with sqlite3.connect(database) as db:
+        db.execute("INSERT INTO board_labels(boardId,id,color) VALUES(?,'testid','blue')", (board,))
+        db.execute("INSERT INTO cards(id,boardId,listId,swimlaneId,userId,dateLastActivity,createdAt,modifiedAt) "
+                   "VALUES('edge-target',?,?,?,?,'now','now','now')", (board, list_id, lane, user))
+    for field, group, table, key, item in [
+            ('members', 'members', 'card_members', 'userId', user),
+            ('assignees', 'assignees', 'card_assignees', 'userId', user),
+            ('labelIds', 'labels', 'card_labels', 'labelId', 'testid'),
+            ('requesters', 'members', None, None, user),
+            ('assigners', 'assignees', None, None, user),
+            ('cardDependencies', 'dependencies', 'card_dependencies', 'targetCardId', 'edge-target')]:
+        with sqlite3.connect(database) as db:
+            if table:
+                db.execute('DELETE FROM '+table+' WHERE cardId=?', (card,))
+            else:
+                db.execute("UPDATE cards SET extra_json=json_remove(extra_json,?) WHERE id=?", ('$.'+field, card))
+        value = [item] if field != 'cardDependencies' else [dict(cardId=item, type='blocks')]
+        fixture(field, group, [], value)
+
+        def saved_ids():
+            with sqlite3.connect(database) as db:
+                if table:
+                    return [row[0] for row in db.execute('SELECT '+key+' FROM '+table+' WHERE cardId=?', (card,))]
+                return json.loads(db.execute('SELECT extra_json FROM cards WHERE id=?', (card,)).fetchone()[0]).get(field, [])
+
+        assert saved_ids() == []
+        ignored = 'INSERT ON '+table if table else 'UPDATE OF extra_json ON cards'
+        failed_replay('restore', 'BEFORE '+ignored+' BEGIN SELECT RAISE(IGNORE); END', saved_ids)
+        invalid = "UPDATE cards SET listId='moved';"
+        if field == 'cardDependencies':
+            invalid = "UPDATE cards SET archived=1 WHERE id='edge-target';"
+        if field in ('requesters', 'assigners'):
+            invalid = 'UPDATE boards SET settings_json=\'{"allowsRequestedBy":false,"allowsAssignedBy":false}\';'
+        check_restore(saved_ids, [item], invalid)
+        fixture(field, group, [], value)
+        failed_replay('undoLast', 'AFTER UPDATE ON _wl_change_history BEGIN '+revoke+' END', saved_ids)
+        replay('undoLast', 200)
+        assert not saved_ids()
+        replay('redoLast', 200)
+        assert saved_ids() == [item]
+        replay('undoLast', 200)
+        print('PASS: atomic restore, undo and redo for', field)
+
     for kind, table, identity, field in [('list', 'lists', list_id, 'title'),
                                          ('list', 'lists', list_id, 'color'),
                                          ('swimlane', 'swimlanes', lane, 'title'),

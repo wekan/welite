@@ -747,6 +747,14 @@ def http_checks(server, tmp, backend, suite=None):
                 finally:
                     with sqlite3.connect(history_db) as con:
                         con.execute('UPDATE boards SET settings_json=? WHERE id=?', (settings, board_id))
+                # A malformed history tip cannot accept the new restore record.
+                status, _, reply, _ = request('POST', '/_methods/changeHistory.restore', ['restore-requester'],
+                                              cookie=owner, as_json=True)
+                assert status == 409 and json.loads(reply)['error'] == 'history-conflict', reply
+                assert current_people() == before
+                with sqlite3.connect(history_db) as con:
+                    con.execute("UPDATE _wl_change_history SET integrityHash=? WHERE integrityHash='fixture'",
+                                ('0'*64,))
                 for row_id, field in (('restore-requester', 'requesters'), ('restore-assigner', 'assigners')):
                     assert restore_people(row_id) == {'restored': 1, 'skipped': 0}
                     before[field] = [login['id']]
@@ -923,7 +931,7 @@ def http_checks(server, tmp, backend, suite=None):
                 row['$s'] = schema(row)['$s']
                 with sqlite3.connect(history_db) as con:
                     con.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) VALUES(?,?,?,?,?)',
-                                (row['_id'], board_id, login['id'], 'fixture', json.dumps(row)))
+                                (row['_id'], board_id, login['id'], '0'*64, json.dumps(row)))
                 assert restore_people(row['_id']) == {'restored': 1, 'skipped': 0}
                 assert current_dependencies() == [dict(initial, type='related-to')]
                 with sqlite3.connect(history_db) as con:

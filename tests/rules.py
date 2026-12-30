@@ -450,6 +450,21 @@ def main():
             kept = next(r for r in page['rows'] if (r.get('newContent') or {}).get('value') == 'Kept in History')
             assert call('stranger', 'changeHistory.restore', [kept['_id']])[0] == 403
             assert current('description') == ''
+            def skipped_card_restore(row_id, field):
+                before = current(field)
+                with sqlite3.connect(database) as db:
+                    db.execute('CREATE TRIGGER skip_card BEFORE INSERT ON ' + tables['changeHistory'] +
+                               ' BEGIN SELECT RAISE(IGNORE); END')
+                try:
+                    code, response = call('owner', 'changeHistory.restore', [row_id])
+                    assert code == 409 and response['error'] == 'history-conflict', (code, response)
+                    assert current(field) == before
+                    assert not find('changeHistory', dict(restoredFromId=row_id))
+                finally:
+                    with sqlite3.connect(database) as db:
+                        db.execute('DROP TRIGGER skip_card')
+
+            skipped_card_restore(kept['_id'], 'description')
             status, restored = call('owner', 'changeHistory.restore', [kept['_id']])
             assert status == 200 and restored['result']['restored'] == 1, restored
             assert current('description') == 'Kept in History'
@@ -638,6 +653,24 @@ def main():
             assert status == 200 and body['result']['redone'], body
             assert batch_state() is None
             print('PASS: shared list restoration checks current write access and commits only with its batch record')
+
+            target_id = card('owner', texts, texts_lists['Inbox'], texts_lane, 'Prerequisite')
+            url = '/api/boards/%s/cards/%s/dependencies' % (texts, note)
+            status, _, body = request('POST', url, dict(cardId=target_id, type='blocks'),
+                                      token=tokens['owner'], as_json=True)
+            assert status == 200, body
+            [edge] = rows('cardDependencies')
+            original_edges = current('cardDependencies')
+            assert original_edges[0]['cardId'] == target_id
+            status, body = call('owner', 'changeHistory.undoLast', texts)
+            assert status == 200 and body['result']['undone'], body
+            assert not current('cardDependencies')
+            skipped_card_restore(edge['_id'], 'cardDependencies')
+            status, body = call('owner', 'changeHistory.restore', [edge['_id']])
+            assert status == 200 and body['result']['restored'] == 1, body
+            assert current('cardDependencies') == original_edges
+            assert len(find('changeHistory', dict(restoredFromId=edge['_id']))) == 1
+            print('PASS: shared card field and dependency restores roll back with their history records')
         finally:
             for proc in (app, ferret):
                 if proc is not None and proc.poll() is None:
