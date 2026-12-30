@@ -4428,7 +4428,9 @@ begin
 end;
 
 function ApplyContainerArchiveHistory(Db:TWLDb;const UserId:string;Row:TJSONObject;const Direction:string;out Error:string; const StackSql:string=''):Boolean;
-var Entity,TableName,BoardId,EntityId,Scope,Before,After,Stamp,ChildSql,Assignment:string;Current:TWLRows; Snapshot,Recorded:TJSONObject;
+var Entity,TableName,BoardId,EntityId,Scope,Before,After,Stamp,ChildSql,Assignment:string;
+  Selection,Checks,Guard,Mutation,Verify,RestoreId,TemplateLists:string;
+  Current:TWLRows; Snapshot,Recorded:TJSONObject;
   function ChildUpdate(const ChildTable,Key:string):Boolean;
   var Ids,Item:TJSONData; ChildScope,Count:string; I:Integer;
   begin
@@ -4441,11 +4443,30 @@ var Entity,TableName,BoardId,EntityId,Scope,Before,After,Stamp,ChildSql,Assignme
       if (Item.JSONType<>jtString) or (Item.AsString='') or (Pos(#0,Item.AsString)>0) then Exit;
     end;
     ChildScope:='boardId='+Q(BoardId)+' AND deletedAt IS NULL AND id IN (SELECT value FROM json_each('+Q(Ids.AsJSON)+'))';
+    if Ids.Count=0 then Exit(True);
+    if Entity='list' then
+      ChildScope:=ChildScope+' AND listId='+Q(EntityId)+
+        ' AND EXISTS(SELECT 1 FROM lists WHERE '+Scope+' AND type=''template-list'')'
+    else if ChildTable='lists' then
+    begin
+      ChildScope:=ChildScope+' AND (swimlaneId='+Q(EntityId)+' OR COALESCE(swimlaneId,'''')='''')'+
+        ' AND EXISTS(SELECT 1 FROM swimlanes WHERE '+Scope+' AND type=''template-swimlane'')';
+      TemplateLists:=' OR listId IN (SELECT id FROM lists WHERE '+ChildScope+' AND type=''template-list'')';
+      Selection:=Selection+' UNION SELECT id AS listId FROM lists WHERE '+ChildScope;
+    end
+    else
+    begin
+      ChildScope:=ChildScope+' AND (swimlaneId='+Q(EntityId)+TemplateLists+')';
+      Selection:=Selection+' UNION SELECT listId FROM cards WHERE '+ChildScope;
+    end;
     Count:=IntToStr(Ids.Count);
     ChildSql:=ChildSql+'SELECT CASE WHEN (SELECT count(*) FROM '+ChildTable+' WHERE '+ChildScope+
       ' AND COALESCE(archived,0)='+Before+
       IfThen(Before='1',' AND archivedAt IS (SELECT archivedAt FROM '+TableName+' WHERE '+Scope+')')+')='+Count+' THEN 1 ELSE json(''Archive batch changed'') END; '+
       'UPDATE '+ChildTable+' SET '+Assignment+',modifiedAt='+Stamp+' WHERE '+ChildScope+'; ';
+    Verify:=Verify+'SELECT CASE WHEN (SELECT count(*) FROM '+ChildTable+' WHERE '+ChildScope+
+      ' AND archived='+After+' AND archivedAt IS '+IfThen(After='1',Stamp,'NULL')+
+      ')='+Count+' THEN 1 ELSE json(''Archive child changed'') END; ';
     Result:=True;
   end;
 begin
@@ -4477,7 +4498,9 @@ begin
     if Before=After then Exit;
   end;
   Stamp:=Q(NowIso);
-  ChildSql:='';
+  ChildSql:=''; Verify:=''; TemplateLists:='';
+  Selection:='SELECT id AS listId FROM lists WHERE 0';
+  if Entity='list' then Selection:='SELECT id AS listId FROM lists WHERE '+Scope;
   Assignment:=ArchiveHistoryAssignment(After,Stamp);
   Snapshot:=Row.Objects['newContent'];
   if (Snapshot.Find('archiveLists')<>nil) or (Snapshot.Find('archiveCards')<>nil) then
@@ -4487,26 +4510,26 @@ begin
     if After='1' then Assignment:='archived=1,archivedAt='+Stamp;
     if not ChildUpdate('lists','archiveLists') or not ChildUpdate('cards','archiveCards') then Exit;
   end;
-  Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+
-    ' AND COALESCE(archived,0)='+Before+') THEN 1 ELSE json(''Archive state changed'') END; '+ChildSql+'UPDATE '+TableName+
-    ' SET '+Assignment+',modifiedAt='+Stamp+' WHERE '+Scope+
-    '; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+' AND archived='+After+
-    ') THEN 1 ELSE json(''Archive replay failed'') END; '+StackSql+'COMMIT;');
-  if not Result then
-  begin Db.Exec('ROLLBACK;');Error:='history-conflict';Exit;end;
-  if Direction='restore' then
-  begin
-    Recorded:=TJSONObject(Snapshot.Clone);
-    try
+  if not CheckSelectedLists(Db,UserId,BoardId,Selection,Checks) then
+  begin Error:='not-authorized';Exit;end;
+  Guard:='EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+' AND COALESCE(archived,0)='+Before+')';
+  Mutation:=Checks+ChildSql+'UPDATE '+TableName+' SET '+Assignment+',modifiedAt='+Stamp+' WHERE '+Scope+'; ';
+  Verify:=Checks+Verify+'SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+
+    ' AND archived='+After+IfThen(After='0',' AND archivedAt IS NULL',' AND archivedAt IS NOT NULL')+
+    ') THEN 1 ELSE json(''Archive replay failed'') END; ';
+  RestoreId:='';
+  Recorded:=nil;
+  try
+    if Direction='restore' then
+    begin
+      RestoreId:=Str(Row,'_id');
+      Recorded:=TJSONObject(Snapshot.Clone);
       Recorded.Delete('archiveCascadeChild');
-      try
-        RecordHistoryRow(Db,UserId,BoardId,Entity,EntityId,'lifecycle','restored',
-          Row.Find('previousContent'),Recorded,Str(Row,'_id'),UserId);
-      except
-        // History never fails the restore it records.
-      end;
-    finally Recorded.Free;end;
-  end;
+    end;
+    Result:=CommitFieldReplay(Db,UserId,BoardId,Entity,EntityId,'lifecycle',RestoreId,
+      Guard,Mutation,StackSql,Verify,Row.Find('previousContent'),Recorded);
+    if not Result then Error:='history-conflict';
+  finally Recorded.Free;end;
 end;
 
 // A list's lifecycle row undone (the list and the cards of its delete batch
@@ -8283,6 +8306,7 @@ begin
             if not Readable.Readable(Row) or not BoardCanWrite(T.Db,UserId,Str(Row,'boardId')) then
               Exit(MethodError(403,'not-authorized','This history entry is outside your current access.',Answer));
             Applied:=ApplyContainerArchiveHistory(T.Db,UserId,Row,'restore',Error);
+            if Error='not-authorized' then Exit(MethodError(403,Error,'This history entry is outside your current access.',Answer));
             if Error='history-conflict' then Exit(MethodError(409,Error,'It changed after this history entry',Answer));
             if Applied then begin Inc(Restored);AnnounceToAll;end else Inc(Skipped);
             Continue;

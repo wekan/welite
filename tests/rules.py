@@ -565,6 +565,38 @@ def main():
             [checkpoint] = find('changeHistory', dict(restoredFromId=move['_id']))
             assert checkpoint['isCheckpoint'] and checkpoint['boardId'] == target
             print('PASS: shared cross-board restore commits the move and its checkpoint together')
+
+            status, _, body = request('POST', '/b/'+target+'/swimlanes/archive',
+                                      dict(lane=target_lane), cookie=cookies['owner'])
+            assert status == 200, (status, body[:200])
+            [archive] = find('changeHistory', dict(entityId=target_lane, group='lifecycle'))
+            assert archive['newContent']['archiveCards'] == [moving]
+
+            def archive_state():
+                [current_lane] = find('swimlanes', dict(_id=target_lane))
+                [current_card] = find('cards', dict(_id=moving))
+                return current_lane['archived'], current_card['archived']
+
+            assert archive_state() == (True, True)
+            status, body = call('owner', 'changeHistory.undoLast', target)
+            assert status == 200 and body['result']['undone'], body
+            assert archive_state() == (False, False)
+            with sqlite3.connect(database) as db:
+                db.execute('CREATE TRIGGER skip_archive BEFORE INSERT ON ' + tables['changeHistory'] +
+                           ' BEGIN SELECT RAISE(IGNORE); END')
+            try:
+                status, body = call('owner', 'changeHistory.restore', [archive['_id']])
+                assert status == 409, body
+                assert archive_state() == (False, False)
+                assert not find('changeHistory', dict(restoredFromId=archive['_id']))
+            finally:
+                with sqlite3.connect(database) as db:
+                    db.execute('DROP TRIGGER skip_archive')
+            status, body = call('owner', 'changeHistory.restore', [archive['_id']])
+            assert status == 200 and body['result']['restored'] == 1, body
+            assert archive_state() == (True, True)
+            assert len(find('changeHistory', dict(restoredFromId=archive['_id']))) == 1
+            print('PASS: shared swimlane archive and card roll back on a skipped restore record')
         finally:
             for proc in (app, ferret):
                 if proc is not None and proc.poll() is None:

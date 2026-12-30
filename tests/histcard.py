@@ -31,12 +31,14 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
             assert json.loads(reply)['result'][{'undoLast': 'undone', 'redoLast': 'redone',
                                                 'restore': 'restored'}[action]]
 
-    def fixture(field, group, old, new, kind='card', identity=None):
+    def fixture(field, group, old, new, kind='card', identity=None, batch=None):
         row = dict(_id='fixture', boardId=board, cardId='' if kind in ('list', 'board', 'swimlane') else card,
                    entityId=identity or (card if kind == 'card' else board), entityType=kind,
                    userId=user, group=group, listId=list_id, swimlaneId=lane, changeType='edited',
                    createdAt=int(time.time()*1000), undone=False, superseded=False, isCheckpoint=False,
                    previousContent=dict(field=field, value=old), newContent=dict(field=field, value=new))
+        if batch is not None:
+            row['newContent'].update(batch)
         if group == 'position':
             row.update(previousContent=old, newContent=new)
         row['$s'] = view.schema(row)['$s']
@@ -75,7 +77,7 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         column = 'extra_json' if meta else field
         fixture(field, group, old, new)
         with sqlite3.connect(database) as db:
-            db.execute('UPDATE cards SET archived=0 WHERE id=?', (card,))
+            db.execute('UPDATE cards SET archived=0,archivedAt=NULL WHERE id=?', (card,))
             db.execute('UPDATE cards SET '+column+'=? WHERE id=?',
                        (json.dumps({field: new, 'keep': True}) if meta else new, card))
 
@@ -257,6 +259,43 @@ def run(request, auth, board, lane, list_id, card, database, cookie_value):
         blocked_history('redoLast', 'IGNORE')
         check_restore(read_container, new, revoke)
         print('PASS: atomic restore, live permissions and history flags for', kind, field)
+
+    field = 'archived'
+    for kind, table, identity, children in [('list', 'lists', list_id, []),
+                                            ('swimlane', 'swimlanes', lane, []),
+                                            ('swimlane', 'swimlanes', lane, ['earlier-list'])]:
+        with sqlite3.connect(database) as db:
+            db.execute("UPDATE lists SET type=? WHERE id=?", ('template-list' if kind == 'list' else 'list', list_id))
+            if children:
+                db.execute("UPDATE swimlanes SET type='template-swimlane' WHERE id=?", (lane,))
+        batch = dict(archiveLists=children, archiveCards=[card])
+        fixture(field, 'lifecycle', False, True, kind, identity, batch)
+
+        def archived():
+            with sqlite3.connect(database) as db:
+                states = [db.execute('SELECT archived,archivedAt FROM '+name+' WHERE id=?', (item,)).fetchone()
+                          for name, item in [(table, identity), ('cards', card)] + [('lists', c) for c in children]]
+                assert len(set(states)) == 1, states
+                flag, timestamp = states[0]
+                assert bool(flag) == bool(timestamp), states
+                return flag
+
+        assert archived() == 0
+        failed_replay('restore', 'BEFORE UPDATE OF archived ON cards BEGIN SELECT RAISE(IGNORE); END', archived)
+        if children:
+            failed_replay('restore', 'BEFORE UPDATE OF archived ON lists BEGIN SELECT RAISE(IGNORE); END', archived)
+        check_restore(archived, 1, revoke)
+        fixture(field, 'lifecycle', False, True, kind, identity, batch)
+        failed_replay('undoLast', 'AFTER UPDATE ON _wl_change_history BEGIN '+revoke+' END', archived)
+        replay('undoLast', 200)
+        assert archived() == 0
+        replay('redoLast', 200)
+        assert archived() == 1
+        replay('undoLast', 200)
+        assert archived() == 0
+    with sqlite3.connect(database) as db:
+        db.execute("UPDATE swimlanes SET type='swimlane' WHERE id=?", (lane,))
+    print('PASS: list, swimlane and template archive batches roll back with their history records')
 
     field = 'customFields'
     old = [dict(_id='fixture-field', value='Earlier')]
