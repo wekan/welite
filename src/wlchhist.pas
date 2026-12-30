@@ -176,6 +176,28 @@ var Row,BeforeState,AfterState,DateState,Hints,ContentHints:TJSONObject;Rows,Pla
   BoardSql,UserSql,Lookup,LookupSource,Previous,Stamp,Id,ChangeType,DateKey,Hash,Doc,Sql,
     TableName,TableSql,Gate,GateTable,Guard,BoardScope,RedoSql,InsertSql,Inserted,HeadTable,HeadScope,HeadWrite,HeadValue,GateScope,AlreadyRecorded:string;
   Attempt:Integer;Shared,Coordinated:Boolean;
+  Author,AuthorId,AuthorHash,AuthorQuery:string;
+  AuthorRow:TJSONObject;
+
+  procedure AppendInsert(const RowId,Writer,Digest,Document:string);
+  var CheckRow:string;
+  begin
+    if Shared then
+      InsertSql:=InsertSql+'INSERT INTO '+TableSql+'(_ferretdb_sjson) VALUES(CASE WHEN wl_storage('+QuotedStr(TableName)+
+        ')=''blob'' THEN jsonb('+Document+') ELSE '+Document+' END); '
+    else
+      InsertSql:=InsertSql+'INSERT INTO _wl_change_history VALUES('+QuotedStr(RowId)+','+BoardSql+','+QuotedStr(Writer)+','+QuotedStr(Digest)+','+Document+'); ';
+    if Shared then
+      CheckRow:='SELECT 1 FROM '+TableSql+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(RowId)+
+        ' AND json(_ferretdb_sjson)=json('+Document+')'
+    else
+      CheckRow:='SELECT 1 FROM _wl_change_history WHERE id='+QuotedStr(RowId)+' AND document='+Document;
+    InsertSql:=InsertSql+LineEnding+
+      'SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''History insert failed'') END; '+LineEnding;
+    if Inserted<>'' then Inserted:=Inserted+' AND ';
+    Inserted:=Inserted+'EXISTS('+CheckRow+')';
+  end;
+
   function Ident(const Name:string):string;
   begin Result:='"'+StringReplace(Name,'"','""',[rfReplaceAll])+'"';end;
   function CollectionTable(const Name:string):TWLRows;
@@ -450,14 +472,32 @@ begin
       ' AND json_type(document,''$.superseded'')=''false''; ';
   end;
   if AlreadyRecorded<>'' then Guard:=Guard+' AND NOT EXISTS('+AlreadyRecorded+')';
-  Rows:=Db.Query('SELECT lower(hex(randomblob(12)));');
+  // Attribute a restore to both users and pin the source author during the write.
+  Author:='';
+  if (OwnChange='restored') and (RestoredFromId<>'') and (RestoredByUserId=UserId)
+    and not Checkpoint and (EntityType<>'scrum') then
+  begin
+    if Shared then
+      AuthorQuery:='SELECT json_extract(_ferretdb_sjson,''$.userId'') FROM '+TableSql+
+        ' WHERE '+BoardScope+' AND json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(RestoredFromId)+
+        ' AND json_extract(_ferretdb_sjson,''$.$s.p.userId.t'')=''string'''
+    else
+      AuthorQuery:='SELECT userId FROM _wl_change_history WHERE boardId='+BoardSql+' AND id='+QuotedStr(RestoredFromId);
+    Rows:=Db.Query(AuthorQuery+';');
+    if Length(Rows)<>1 then Exit;
+    Author:=Rows[0][0];
+    Guard:=Guard+' AND ('+AuthorQuery+')='+QuotedStr(Author);
+  end;
+  Rows:=Db.Query('SELECT lower(hex(randomblob(12))),lower(hex(randomblob(12)));');
   if Length(Rows)<>1 then Exit;
+  AuthorId:=Rows[0][1];
   if FixedId<>'' then Id:=FixedId else Id:=Rows[0][0];
   for Attempt:=1 to 5 do
   begin
     if (AlreadyRecorded<>'') and (Length(Db.Query(AlreadyRecorded+';'))>0) then Exit;
     Rows:=Db.Query(LookupSource+Lookup+';');
     if Length(Rows)<>1 then Exit;
+    InsertSql:='';Inserted:='';
     Previous:=Rows[0][0];
     if (Previous<>'') and (Length(Previous)<>64) then Exit;
     Stamp:=FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',LocalTimeToUniversal(Now));
@@ -503,6 +543,19 @@ begin
         if OwnPrevious=nil then Row.Add('previousContent',TJSONNull.Create) else Row.Add('previousContent',OwnPrevious.Clone);
         if OwnNext=nil then Row.Add('newContent',TJSONNull.Create) else Row.Add('newContent',OwnNext.Clone);
         if Origin<>'' then Row.Add('source',Origin);
+        if (Author<>'') and (Author<>UserId) then
+        begin
+          AuthorRow:=TJSONObject(Row.Clone);
+          try
+            AuthorRow.Strings['_id']:=AuthorId;
+            AuthorRow.Strings['userId']:=Author;
+            AuthorHash:=HistoryRowHash(AuthorRow);
+            AuthorRow.Add('integrityHash',AuthorHash);
+            AuthorRow.Delete('createdAt');AuthorRow.Add('createdAt',Milliseconds(Stamp));
+            AppendInsert(AuthorId,Author,AuthorHash,QuotedStr(TypedDocument(AuthorRow.AsJSON,'',Hints.AsJSON)));
+            Row.Delete('previousHash');Row.Add('previousHash',AuthorHash);
+          finally AuthorRow.Free;end;
+        end;
         Hash:=HistoryRowHash(Row);
         Row.Add('integrityHash',Hash);
         Row.Delete('createdAt');Row.Add('createdAt',Milliseconds(Stamp));
@@ -559,16 +612,7 @@ begin
     end;
     // A restore is no new branch of the user's history: their redo stays.
     if ChangeType='restored' then RedoSql:='';
-    if Shared then
-      InsertSql:='INSERT INTO '+TableSql+'(_ferretdb_sjson) VALUES(CASE WHEN wl_storage('+QuotedStr(TableName)+
-        ')=''blob'' THEN jsonb('+Doc+') ELSE '+Doc+' END); '
-    else
-      InsertSql:='INSERT INTO _wl_change_history VALUES('+QuotedStr(Id)+','+BoardSql+','+UserSql+','+QuotedStr(Hash)+','+Doc+'); ';
-    if Shared then
-      Inserted:='SELECT 1 FROM '+TableSql+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+
-        ' AND json(_ferretdb_sjson)=json('+Doc+')'
-    else
-      Inserted:='SELECT 1 FROM _wl_change_history WHERE id='+QuotedStr(Id)+' AND document='+Doc;
+    AppendInsert(Id,UserId,Hash,Doc);
     HeadWrite:='';
     if Coordinated then
     begin
@@ -583,9 +627,8 @@ begin
       'SELECT CASE WHEN '+Guard+' AND ('+MutationGuard+') AND ('+Lookup+')='+QuotedStr(Previous)+
       ' THEN 1 ELSE json(''History tip changed'') END;'+LineEnding+MutationSql+LineEnding+
       RedoSql+LineEnding+InsertSql+LineEnding+
-      'SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''History insert failed'') END; '+
       HeadWrite+LineEnding+AfterHistorySql+LineEnding+
-      'SELECT CASE WHEN EXISTS('+Inserted+') THEN 1 ELSE json(''History row changed'') END; COMMIT;';
+      'SELECT CASE WHEN '+Inserted+' THEN 1 ELSE json(''History row changed'') END; COMMIT;';
     if Db.Exec(Sql) then
     begin
       if Written<>nil then Written^:=True;

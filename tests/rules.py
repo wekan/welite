@@ -694,6 +694,18 @@ def main():
             assert batch_state() is None
             print('PASS: shared list restoration checks current write access and commits only with its batch record')
 
+            status, _, body = request('PUT', list_path, dict(title='Later'),
+                                      token=tokens['owner'], as_json=True, revision=card_revision(list_path))
+            assert status == 200, body
+            status, body = call('owner', 'changeHistory.restore', [source])
+            assert status == 200 and body['result']['restored'] == 1, body
+            assert title() == 'Renamed'
+            pair = find('changeHistory', dict(restoredFromId=source, restoredByUserId=ids['owner']))
+            assert len(pair) == 2, pair
+            by_author = {entry['userId']: entry for entry in pair}
+            assert by_author[ids['other']]['integrityHash'] == by_author[ids['owner']]['previousHash']
+            print('PASS: shared restore links the original author and the restorer in the board history')
+
             target_id = card('owner', texts, texts_lists['Inbox'], texts_lane, 'Prerequisite')
             url = '/api/boards/%s/cards/%s/dependencies' % (texts, note)
             status, _, body = request('POST', url, dict(cardId=target_id, type='blocks'),

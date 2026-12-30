@@ -562,7 +562,7 @@ def http_checks(server, tmp, backend, suite=None):
                 dict(id=removed_id, title='Removed', lifecycle=True, value=old),
                 dict(id=added_id, title='Added', lifecycle=True, value=new),
             ])
-        replay_row = dict(checklist_row, _id=replay_id, entityId=checklist_id, createdAt=int(time.time() * 1000),
+        replay_row = dict(checklist_row, _id=replay_id, userId="bulkAuthor", entityId=checklist_id, createdAt=int(time.time() * 1000),
                           undone=False, superseded=False, isCheckpoint=False,
                           previousContent=bulk_snapshot(1, False, item_doc(removed_id, 'Removed', 3), None),
                           newContent=bulk_snapshot(0, True, None, item_doc(added_id, 'Added', 2)))
@@ -572,7 +572,7 @@ def http_checks(server, tmp, backend, suite=None):
                          'id TEXT PRIMARY KEY, boardId TEXT NOT NULL, userId TEXT NOT NULL, '
                          'integrityHash TEXT NOT NULL, document TEXT NOT NULL CHECK(json_valid(document)))')
             conn.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) VALUES(?,?,?,?,?)',
-                         (replay_id, board_id, login['id'], 'fixture', json.dumps(replay_row)))
+                         (replay_id, board_id, replay_row['userId'], '0' * 64, json.dumps(replay_row)))
             conn.execute("INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES(?,?,?,'Bulk replay',1,'2026-01-02T00:00:00Z','2026-01-02T00:00:00Z')",
                          (checklist_id, card_id, board_id))
             conn.executemany("INSERT INTO checklist_items(id,checklistId,cardId,title,sort,isFinished,modifiedAt) VALUES(?,?,?,?,?,0,'2026-01-02T00:00:00Z')",
@@ -592,11 +592,29 @@ def http_checks(server, tmp, backend, suite=None):
             assert status == 200 and re.search(
                 rb'data-id="bulkReplayHistory"><td class="history-select"><input class="js-history-select"[^>]+value="bulkReplayHistory"',
                 history_page), history_page[-2000:]
+            def restored_rows(conn):
+                return [json.loads(doc) for doc, in conn.execute(
+                    "SELECT document FROM _wl_change_history WHERE json_extract(document,'$.restoredFromId')=? ORDER BY rowid",
+                    (replay_id,))]
+            for comparison in ('=', '<>'):
+                with sqlite3.connect(replay_db) as conn:
+                    conn.execute("CREATE TRIGGER skip_bulk BEFORE INSERT ON _wl_change_history "
+                                 "WHEN NEW.userId " + comparison + " 'bulkAuthor' BEGIN SELECT RAISE(IGNORE); END")
+                status, _, reply, _ = replay_checklist('restore', replay_id)
+                assert status == 409 and b'history-conflict' in reply, (status, reply)
+                assert checklist_state() == before_checklist
+                with sqlite3.connect(replay_db) as conn:
+                    conn.execute('DROP TRIGGER skip_bulk')
+                    assert not restored_rows(conn)
             status, headers, reply, _ = request('POST', history_path + '/restore',
                                           {'id': replay_id, 'card': card_id}, cookie=owner)
             assert status == 303 and headers['Location'].startswith(history_path + '?card=' + card_id), (status, reply)
             assert checklist_state() == after_checklist
             with sqlite3.connect(replay_db) as conn:
+                original, restored = restored_rows(conn)
+                assert original['userId'] == 'bulkAuthor' and restored['userId'] == login['id']
+                assert original['restoredByUserId'] == restored['restoredByUserId'] == login['id']
+                assert original['integrityHash'] == restored['previousHash']
                 due_at, = conn.execute('SELECT dueAt FROM checklist_items WHERE id=?', (added_id,)).fetchone()
                 assert due_at == '2026-05-28T20:26:40.000Z', due_at
             status, _, reply, _ = replay_checklist('undoLast', board_id)

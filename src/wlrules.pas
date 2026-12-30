@@ -5520,11 +5520,11 @@ end;
 function ReplayChecklistTextHistory(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId: string;
   Row: TJSONObject; Content, Expected: TJSONData; const Direction: string; const StackSql:string): Integer;
 var Target, Source: TChecklistTextEntries;
-    Before, Snapshot, Entry, Live: TJSONObject;
+    Before, Entry, Live: TJSONObject;
     Values: TJSONArray;
     Items: TWLRows;
     i: Integer;
-    Scope, Guard, Permission, CheckSql, WriteSql, Query, Stamp, Id, CardFilter, Author: string;
+    Scope, Guard, Permission, CheckSql, WriteSql, Query, Stamp, Id, CardFilter, RestoreId, Verify: string;
     TargetSort, TargetFinished, TargetTitle, TargetCreated, TargetDue, TargetAssignee, TargetBoard: string;
     SourceSort, SourceFinished, SourceTitle, SourceCreated, SourceDue, SourceAssignee, SourceBoard: string;
 
@@ -5592,6 +5592,7 @@ begin
   if Length(Db.Query(Query + ';')) <> 1 then Exit;
   if not ReplayCardGuard(Db,UserId,BoardId,CardId,Permission) then Exit(-1);
   CheckSql := Require('EXISTS(' + Query + ')');
+  Verify := Permission + Require('EXISTS(' + Query + ')');
   WriteSql := '';
   Stamp := Q(NowIso);
   Before := TJSONObject.Create(['field', ChecklistTextHistoryField]);
@@ -5607,6 +5608,15 @@ begin
         'quote(assigneeId),quote(boardId),quote(modifiedAt),title,sort,COALESCE(isFinished,0),createdAt,dueAt,assigneeId,boardId ' +
         'FROM checklist_items WHERE ' + Scope + ';');
       if not Literals(Target[i], TargetSort, TargetFinished, TargetTitle, TargetCreated, TargetDue, TargetAssignee, TargetBoard) then Exit;
+      if Target[i].Value = nil then
+        Verify := Verify + Require('NOT EXISTS(SELECT 1 FROM checklist_items WHERE id=' + Id + ')')
+      else
+      begin
+        Guard := Scope + ' AND sort=' + TargetSort + ' AND COALESCE(isFinished,0)=' + TargetFinished;
+        if Target[i].Lifecycle then Guard := Guard + ' AND title IS ' + TargetTitle + ' AND ' +
+          SameDue(TargetDue) + ' AND assigneeId IS ' + TargetAssignee + ' AND boardId IS ' + TargetBoard;
+        Verify := Verify + Require('EXISTS(SELECT 1 FROM checklist_items WHERE ' + Guard + ')');
+      end;
       if Direction <> 'restore' then
       begin
         if not Literals(Source[i], SourceSort, SourceFinished, SourceTitle, SourceCreated, SourceDue, SourceAssignee, SourceBoard) then Exit;
@@ -5663,25 +5673,10 @@ begin
           TargetTitle + ' AND sort=' + TargetSort + ' AND COALESCE(isFinished,0)=' + TargetFinished +
           ' AND ' + SameDue(TargetDue) + ' AND assigneeId IS ' + TargetAssignee + ' AND boardId IS ' + TargetBoard + ')');
     end;
-    if not Db.Exec('BEGIN IMMEDIATE;' + LineEnding + Permission + CheckSql + WriteSql + LineEnding + StackSql + Permission + 'COMMIT;') then
-    begin
-      Db.Exec('ROLLBACK;');
-      Exit(-2);
-    end;
-    if Direction = 'restore' then
-    begin
-      Snapshot := TJSONObject(Content);
-      try
-        Author := Str(Row, 'userId');
-        if (Author <> '') and (Author <> UserId) then
-          RecordHistoryRow(Db, Author, BoardId, 'checklist', ChecklistId, 'checklists', 'restored',
-            Before, Snapshot, Str(Row, '_id'), UserId, CardId);
-        RecordHistoryRow(Db, UserId, BoardId, 'checklist', ChecklistId, 'checklists', 'restored',
-          Before, Snapshot, Str(Row, '_id'), UserId, CardId);
-      except
-        // A restored checkpoint follows the completed replay.
-      end;
-    end;
+    RestoreId := '';
+    if Direction = 'restore' then RestoreId := Str(Row, '_id');
+    if not CommitFieldReplay(Db, UserId, BoardId, 'checklist', ChecklistId, 'checklists', RestoreId,
+      '1', Permission + CheckSql + WriteSql, StackSql, Verify, Before, Content, CardId) then Exit(-2);
     Result := 1;
   finally
     Before.Free;
