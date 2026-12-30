@@ -426,7 +426,8 @@ class RouteTests(unittest.TestCase):
         self.assertIn("BEGIN IMMEDIATE; '+Guard+Mutation+Guard+", creation)
         self.assertIn('FROM checklist_items WHERE checklistId=', creation)
         self.assertIn('FROM checklists WHERE id=', creation)
-        for name in ('ApiCards', 'ApiBulkCards', 'CreateLinkedRestCard'):
+        self.assertIn('CreateLinkedCard(', body('CreateLinkedRestCard'))
+        for name in ('ApiCards', 'ApiBulkCards', 'CreateLinkedCard'):
             self.assertIn('ListChange(', body(name))
             self.assertIn('CardPlacementGuard(', body(name))
         for name in ('ApiCards', 'ApiBulkCards'):

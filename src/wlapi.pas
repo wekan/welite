@@ -575,6 +575,8 @@ procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE
 
 // A list soft-deleted with its cards in one batch (lists.softRemove).
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string; RequireLive:Boolean=False):Integer;
+function CreateLinkedCard(Db:TWLDb;const Actor,BoardId,ListId,Lane,LinkedId,RuleBoard:string;
+  BoardLink,Composer:Boolean;out Reply,Error:string):Integer;
 procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
 
 function ActivityNotificationPreferenceSql(Db:TWLDb; const BoardId,Service:string):string;
@@ -24720,18 +24722,40 @@ begin
   finally Body.Free;Reply.Free;end;
 end;
 
-procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
-var Rows:TWLRows;Source,Title,Id,Board,ListKey,LaneKey,Scope,Placement,Permission,Stamp,Sql,Bindings,LinkedType,DuplicateGuard,Destination,SourceGuard:string;
-  Selector:TSelectionScope;I:Integer;
+function CreateLinkedCard(Db:TWLDb;const Actor,BoardId,ListId,Lane,LinkedId,RuleBoard:string;
+  BoardLink,Composer:Boolean;out Reply,Error:string):Integer;
+var Rows:TWLRows;Source,Title,Id,Board,ListKey,LaneKey,Scope,Placement,Permission,Sort,Sql,Bindings,LinkedType,DuplicateGuard,Destination,SourceGuard:string;
+  Selector:TSelectionScope;I:Integer;OriginId,AliasGuard,AliasPermission:string;
 begin
+  Error:='';Reply:='{}';
   if (Lane='') or (Pos(#0,LinkedId)>0) then
-  begin SendError(Response,400,'Invalid linked card placement');Exit;end;
+  begin Error:='Invalid linked card placement';Exit(400);end;
   Board:=QuotedStr(BoardId);ListKey:=QuotedStr(ListId);LaneKey:=QuotedStr(Lane);
   Selector:=TSelectionScope.Create(Db);
   try
-    Scope:='id='+QuotedStr(LinkedId)+' AND '+Selector.StringField('cards','id')+
+    OriginId:=LinkedId;AliasGuard:='';
+    Scope:=Selector.StringField('cards','id')+
       ' AND '+Selector.StringField('cards','boardId');
     if not BoardLink then Scope:=Scope+' AND '+Selector.StringField('cards','listId');
+    // Rule events on a link refer to its original card. Recheck both
+    // records inside the write transaction. REST still rejects link chains.
+    if RuleBoard<>'' then
+    begin
+      AliasGuard:=Scope+' AND id='+QuotedStr(LinkedId)+' AND boardId='+QuotedStr(RuleBoard)+
+        ' AND type=''cardType-linkedCard'' AND archived=0 AND deletedAt IS NULL AND '+
+        Selector.StringField('cards','linkedId');
+      Rows:=Db.Query('SELECT linkedId FROM cards WHERE '+AliasGuard+';');
+      if Length(Rows)=1 then
+      begin
+        if not StoredCardPermission(Db,Actor,RuleBoard,LinkedId,True,AliasPermission) then
+        begin Error:='Source card write access required';Exit(403);end;
+        OriginId:=Rows[0][0];
+        AliasGuard:=' AND ('+AliasPermission+') AND EXISTS(SELECT 1 FROM cards WHERE '+
+          AliasGuard+' AND linkedId='+QuotedStr(OriginId)+')';
+      end
+      else AliasGuard:='';
+    end;
+    Scope:='id='+QuotedStr(OriginId)+' AND '+Scope;
     Placement:='EXISTS(SELECT 1 FROM lists WHERE id='+ListKey+' AND boardId='+Board+
       ' AND archived=0 AND deletedAt IS NULL AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId='+LaneKey+') AND '+
       Selector.StringField('lists','id')+' AND '+Selector.StringField('lists','boardId')+')'+
@@ -24744,10 +24768,10 @@ begin
   LinkedType:='cardType-linkedCard';
   if BoardLink then
   begin
-    if (LinkedId='') or (LinkedId=BoardId) then begin SendJson(Response,'{}');Exit;end;
-    if not BoardCanRead(Db,Actor,LinkedId) then begin SendError(Response,404,'Board not found');Exit;end;
+    if (LinkedId='') or (LinkedId=BoardId) then Exit(200);
+    if not BoardCanRead(Db,Actor,LinkedId) then begin Error:='Board not found';Exit(404);end;
     Rows:=Db.Query('SELECT title FROM boards WHERE id='+QuotedStr(LinkedId)+' AND archived=0;');
-    if Length(Rows)<>1 then begin SendError(Response,404,'Board not found');Exit;end;
+    if Length(Rows)<>1 then begin Error:='Board not found';Exit(404);end;
     Title:=Rows[0][0];
     LinkedType:='cardType-linkedBoard';
     DuplicateGuard:=' AND NOT EXISTS(SELECT 1 FROM cards WHERE boardId='+Board+
@@ -24758,12 +24782,14 @@ begin
   else
   begin
     Rows:=Db.Query('SELECT boardId,title FROM cards WHERE '+Scope+';');
-    if Length(Rows)<>1 then begin SendJson(Response,'{"error":"Card not found"}',404);Exit;end;
+    if Length(Rows)<>1 then begin Reply:='{"error":"Card not found"}';Exit(404);end;
     Source:=Rows[0][0];Title:=Rows[0][1];
+    if (RuleBoard<>'') and (Source<>RuleBoard) and (AliasGuard='') then
+    begin Error:='Source card changed boards';Exit(403);end;
     // A link copies the source title. An assigned editor may link only
     // a card they can still edit on its stored list.
-    if not StoredCardPermission(Db,Actor,Source,LinkedId,True,Permission) then
-    begin SendError(Response,403,'Source card write access required');Exit;end;
+    if not StoredCardPermission(Db,Actor,Source,OriginId,True,Permission) then
+    begin Error:='Source card write access required';Exit(403);end;
     Scope:=Scope+' AND boardId='+QuotedStr(Source)+' AND archived=0 AND deletedAt IS NULL AND '+
       'COALESCE(linkedId,'''')='''' AND type NOT IN (''template-card'',''cardType-linkedCard'',''cardType-linkedBoard'')';
     Scope:='SELECT 1 FROM cards WHERE '+Scope;
@@ -24773,23 +24799,26 @@ begin
       ' AND type=''cardType-linkedCard'' AND linkedId='+QuotedStr(LinkedId)+' AND archived=0 AND deletedAt IS NULL)';
   if (DuplicateGuard<>'') and (Length(Db.Query('SELECT 1 WHERE 1'+DuplicateGuard+';'))=0) then
   begin
-    if BoardLink then SendJson(Response,'{}')
-    else SendJson(Response,'{"error":"invalid-linked-card"}',409);
-    Exit;
+    if BoardLink then Exit(200);
+    Reply:='{"error":"invalid-linked-card"}';Exit(409);
   end;
   Rows:=Db.Query('SELECT 1 WHERE '+Placement+' AND EXISTS('+Scope+');');
-  if Length(Rows)<>1 then begin SendJson(Response,'{"error":"invalid-linked-card"}',400);Exit;end;
+  if Length(Rows)<>1 then begin Reply:='{"error":"invalid-linked-card"}';Exit(400);end;
   if not ListChange(Db,Actor,BoardId,ListId,'',wlsec.WriteBoard,Destination) then
-  begin SendError(Response,403,'List write forbidden');Exit;end;
+  begin Error:='List write forbidden';Exit(403);end;
   Destination:=CardPlacementGuard(Destination,BoardId,ListId,Lane);
-  Id:=NewId;Stamp:=QuotedStr(NowIso);
-  SourceGuard:='SELECT CASE WHEN ('+Permission+') AND EXISTS('+Scope+
+  Id:=NewId;
+  SourceGuard:='SELECT CASE WHEN ('+Permission+')'+AliasGuard+' AND EXISTS('+Scope+
     ' AND COALESCE(title,'''')='+QuotedStr(Title)+') THEN 1 ELSE json(''Linked source changed'') END; ';
+  if RuleBoard<>'' then
+    Sort:='(SELECT COALESCE(max(sort),-1)+1 FROM cards WHERE boardId='+Board+' AND listId='+ListKey+
+      ' AND swimlaneId='+LaneKey+' AND deletedAt IS NULL)'
+  else Sort:='(SELECT count(*) FROM cards WHERE listId='+ListKey+' AND boardId='+Board+
+      ' AND archived=0 AND deletedAt IS NULL)';
   Sql:='BEGIN IMMEDIATE; '+Bindings+Destination+SourceGuard+
     'SELECT CASE WHEN '+Placement+DuplicateGuard+' THEN 1 ELSE json(''Linked card scope changed'') END; '+
-    CardCreateSql(Db,BoardId,ListId,Lane,Id,Actor,Title,'','NULL',
-      '(SELECT count(*) FROM cards WHERE listId='+ListKey+' AND boardId='+Board+
-      ' AND archived=0 AND deletedAt IS NULL)',LinkedId,'',LinkedType)+InitializeSharedAssignments(Db,BoardId,Id,True,True)+Destination;
+    CardCreateSql(Db,BoardId,ListId,Lane,Id,Actor,Title,'','NULL',Sort,OriginId,'',LinkedType)+
+    InitializeSharedAssignments(Db,BoardId,Id,True,True)+Destination;
   // The new link itself now satisfies the duplicate query. Only replay
   // the source card guard, independent of the destination duplicate check.
   if not BoardLink then Sql:=Sql+SourceGuard;
@@ -24799,13 +24828,20 @@ begin
     Db.Exec('ROLLBACK;');
     if (DuplicateGuard<>'') and (Length(Db.Query('SELECT 1 WHERE 1'+DuplicateGuard+';'))=0) then
     begin
-      if BoardLink then SendJson(Response,'{}')
-      else SendJson(Response,'{"error":"invalid-linked-card"}',409);
-    end
-    else SendError(Response,500,'Could not create linked card');
-    Exit;
+      if BoardLink then Exit(200);
+      Reply:='{"error":"invalid-linked-card"}';Exit(409);
+    end;
+    Error:='Could not create linked card';Exit(500);
   end;
-  SendJson(Response,'{"_id":"'+StringToJSONString(Id)+'"}');
+  Reply:='{"_id":"'+StringToJSONString(Id)+'"}';
+  Result:=200;
+end;
+
+procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
+var Code:Integer;Reply,Error:string;
+begin
+  Code:=CreateLinkedCard(Db,Actor,BoardId,ListId,Lane,LinkedId,'',BoardLink,Composer,Reply,Error);
+  if Error<>'' then SendError(Response,Code,Error) else SendJson(Response,Reply,Code);
 end;
 
 function CopyDestinationExists(Db:TWLDb;const BoardId,LaneId,ListId:string):Boolean;

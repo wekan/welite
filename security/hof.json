@@ -1160,9 +1160,13 @@
       "category": "authorization",
       "operation": "runAutomation",
       "requiredChecks": [
-        "actorPermission"
+        "creatorPermission",
+        "actorPermission",
+        "sourceListPermission",
+        "destinationListPermission"
       ],
-      "regressionTest": false
+      "sharedHttpRegressionTest": true,
+      "regressionTest": true
     },
     {
       "name": "AvatarMimeBleed",

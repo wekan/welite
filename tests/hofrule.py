@@ -171,3 +171,130 @@ def rule_buttons(client, database, start, request):
     finally:
         server.terminate()
         server.wait(timeout=10)
+
+
+def rule_destinations(client, database, start, request):
+    """RuleBleed checks the creator and the live actor separately."""
+    password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}
+    for collection in ('rules', 'triggers', 'actions', 'eventlog', 'changeHistory'):
+        client.command({'create': collection})
+    writer = dict(userId='actor', isActive=True)
+    owner = dict(userId='owner', isActive=True, isAdmin=True)
+    for collection, docs in [
+        ('users', [dict(_id=k, username=k, services=dict(password=password)) for k in ('owner', 'actor')]),
+        ('boards', [dict(_id=k, title=k, permission='private', members=[owner, writer] if k != 'private' else [])
+                    for k in ('source', 'target', 'private')]),
+        ('swimlanes', [dict(_id=k, boardId=k, title='Lane', type='swimlane') for k in ('source', 'target', 'private')]),
+        ('lists', [dict(_id=k, boardId='source', title=k) for k in ('Start', 'Inbox', 'Batch')] +
+                  [dict(_id=k, boardId=k, title='Inbox') for k in ('target', 'private')])]:
+        assert client.command({'insert': collection, 'documents': docs})['n'] == len(docs)
+
+    def update(collection, key, **values):
+        result = client.command({'update': collection, 'updates': [
+            dict(q={'_id': key}, u={'$set': values})]})
+        assert result.get('nModified') == 1, (collection, key, result)
+
+    def find(collection, **query):
+        return client.command({'find': collection, 'filter': query})['cursor']['firstBatch']
+
+    server = start('1')
+    try:
+        tokens = {}
+        for user in ('owner', 'actor'):
+            code, _, data = request('POST', '/users/login', dict(username=user, password='test-password'))
+            assert code == 200
+            tokens[user] = json.loads(data)['token']
+
+        def create(kind, dest, expected):
+            args = ['source', kind, dict(activityType='createCard', listName='Start'),
+                    dict(actionType=kind, boardId=dest, listName='Inbox', swimlaneName='Lane')]
+            code, _, data = request('POST', '/_methods/rules.createRule', json.dumps(args).encode(),
+                                    cookie='meteor_login_token='+tokens['owner'])
+            assert code == expected, (code, data[:160])
+            return json.loads(data).get('result')
+
+        def card(title, column='Start'):
+            code, _, data = request('POST', '/api/boards/source/lists/'+column+'/cards',
+                                    dict(title=title, swimlaneId='source'), tokens['actor'])
+            assert code == 200, (code, data[:160])
+            return json.loads(data)['_id']
+
+        def position(key, board, column):
+            row, = client.find('cards', key)
+            assert (row['boardId'], row['listId'], row['swimlaneId']) == (board, column, board), row
+            return row.get('sort', 0)
+
+        for kind in ('moveCardToTop', 'moveCardToBottom', 'linkCard', 'moveAllCardsInList', 'sortList'):
+            create(kind, 'private', 403)
+        assert not any(find(key) for key in ('rules', 'triggers', 'actions'))
+        rule = create('linkCard', 'target', 200)
+        aid = rule['actionId']
+        update('boards', 'target', members=[owner, dict(writer, isReadOnly=True)])
+        denied = card('Read only')
+        assert not find('cards', linkedId=denied)
+        assert find('eventlog', bleed='RuleBleed', source='canary:rule.cross-board-write')
+        update('boards', 'target', members=[owner, writer])
+        update('lists', 'target', roleExceptions={'normal': {'write': False}})
+        locked = card('Locked')
+        assert not find('cards', linkedId=locked)
+        update('lists', 'target', roleExceptions={})
+        original = card('Allowed')
+        link, = find('cards', linkedId=original)
+        position(link['_id'], 'target', 'target')
+        origin = card('Original', 'Inbox')
+        code, _, data = request('POST', '/api/boards/source/lists/Start/cards',
+                                dict(linkedId=origin, swimlaneId='source'), tokens['actor'])
+        assert code == 200, (code, data[:160])
+        alias = json.loads(data)['_id']
+        assert not find('cards', linkedId=alias)
+        flattened, = find('cards', boardId='target', linkedId=origin)
+        position(flattened['_id'], 'target', 'target')
+        update('actions', aid, boardId=Regex('target', ''))
+        assert not find('cards', linkedId=card('Invalid destination type'))
+        update('actions', aid, boardId='target', actionType='moveCardToTop')
+        top = card('First')
+        assert position(top, 'target', 'target') < position(link['_id'], 'target', 'target')
+        update('actions', aid, actionType='moveCardToBottom')
+        last = card('Last')
+        assert position(last, 'target', 'target') > position(link['_id'], 'target', 'target')
+        update('lists', 'target', roleExceptions={'normal': {'write': False}})
+        position(card('Blocked move'), 'source', 'Start')
+        update('lists', 'target', roleExceptions={})
+        update('actions', aid, boardId='private')
+        position(card('No destination access'), 'source', 'Start')
+        assert not find('cards', boardId='private')
+        assert client.command({'update': 'actions', 'updates': [
+            dict(q={'_id': aid}, u={'$unset': {'boardId': ''}})]})['nModified'] == 1
+        position(card('Legacy action'), 'source', 'Inbox')
+        first, second = card('One', 'Batch'), card('Two', 'Batch')
+        update('cards', first, sort=30)
+        update('cards', second, sort=10)
+        update('actions', aid, actionType='moveAllCardsInList', fromListName='Batch', boardId='target')
+        update('lists', 'target', roleExceptions={'normal': {'write': False}})
+        card('Denied bulk')
+        for key in (first, second):
+            position(key, 'source', 'Batch')
+        update('lists', 'target', roleExceptions={})
+        update('lists', 'Batch', roleExceptions={'normal': {'write': False}})
+        card('Locked source')
+        for key in (first, second):
+            position(key, 'source', 'Batch')
+        update('lists', 'Batch', roleExceptions={})
+        card('Permitted bulk')
+        assert position(second, 'target', 'target') < position(first, 'target', 'target')
+        zulu, alpha = card('Zulu', 'Batch'), card('Alpha', 'Batch')
+        update('cards', zulu, sort=10)
+        update('cards', alpha, sort=30)
+        update('actions', aid, actionType='sortList', sortField='name', listName='Batch', boardId='private')
+        card('Denied sort')
+        assert position(zulu, 'source', 'Batch') < position(alpha, 'source', 'Batch')
+        update('actions', aid, boardId='source')
+        update('lists', 'Batch', roleExceptions={'normal': {'write': False}})
+        card('Locked sort')
+        assert position(zulu, 'source', 'Batch') < position(alpha, 'source', 'Batch')
+        update('lists', 'Batch', roleExceptions={})
+        card('Permitted sort')
+        assert position(alpha, 'source', 'Batch') < position(zulu, 'source', 'Batch')
+    finally:
+        server.terminate()
+        server.wait(timeout=10)

@@ -76,6 +76,7 @@ group_grants_only = os.environ.get('WELITE_SHARED_GROUP_GRANTS') == '1'
 templates_only = os.environ.get('WELITE_SHARED_TEMPLATES') == '1'
 security_cases = [name for name, enabled in [
     ('GroupGrantBleed', group_grants_only), ('TemplatePointerBleed', templates_only),
+    ('RuleBleed', os.environ.get('WELITE_SHARED_RULE_DESTINATIONS') == '1'),
     ('RuleButtonBleed', os.environ.get('WELITE_SHARED_RULE_BUTTONS') == '1'),
     ('RuleLinkBleed', os.environ.get('WELITE_SHARED_RULE_LINKS') == '1'),
     ('ListLockBleed', os.environ.get('WELITE_SHARED_LIST_LOCKS') == '1')] if enabled]

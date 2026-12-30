@@ -78,6 +78,24 @@
     ["linkCard", "editor", "assignedEditor", [], "deny"],
     ["linkCard", "editor", "editor", ["destinationListPermission"], "deny"]
   ],
+  "RuleBleed": [
+    ["runAutomation", "save", "manager", "editor", "", "allow"],
+    ["runAutomation", "save", "editor", "editor", "", "deny"],
+    ["runAutomation", "save", "manager", "reader", "", "deny"],
+    ["runAutomation", "save", "manager", "assignedEditor", "", "deny"],
+    ["runAutomation", "save", "manager", "editor", "liveBoard", "deny"],
+    ["runAutomation", "save", "manager", "editor", "activeGrant", "deny"],
+    ["runAutomation", "run", "editor", "editor", "", "allow"],
+    ["runAutomation", "run", "reader", "editor", "", "deny"],
+    ["runAutomation", "run", "assignedEditor", "editor", "", "deny"],
+    ["runAutomation", "run", "editor", "reader", "", "deny"],
+    ["runAutomation", "run", "editor", "assignedEditor", "", "deny"],
+    ["runAutomation", "run", "editor", "editor", "liveBoard", "deny"],
+    ["runAutomation", "run", "editor", "editor", "activeGrant", "deny"],
+    ["runAutomation", "run", "editor", "editor", "cardPermission", "deny"],
+    ["runAutomation", "run", "editor", "editor", "sourceListPermission", "deny"],
+    ["runAutomation", "run", "editor", "editor", "destinationListPermission", "deny"]
+  ],
   "RuleButtonBleed": [
     ["editCard", "editor", [], "reader"],
     ["editCard", "editor", ["activeGrant"]],

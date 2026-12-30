@@ -1046,11 +1046,20 @@ end;
 
 // RuleBleed (GHSA-9w4x-hf2r-hc9v): an action naming another board is kept
 // only when its creator may change that board.
+function RuleBoardWrite(Db: TWLDb; const UserId, BoardId: string): Boolean;
+var Policy: TFieldPolicy;
+begin
+  if (UserId = '') or (BoardId = '') or (Pos(#0, UserId + BoardId) > 0) then Exit(False);
+  Policy := TFieldPolicy.Create(Db, UserId, BoardId, '');
+  try Result := Length(Db.Query('SELECT 1 WHERE ' + Policy.ScopeBoardExpression(True) + ';')) = 1;
+  finally Policy.Free; end;
+end;
+
 function DestinationOK(Db: TWLDb; const UserId, BoardId: string; Action: TJSONObject): Boolean;
 var Dest: string;
 begin
   Dest := Str(Action, 'boardId');
-  Result := (Dest = '') or (Dest = BoardId) or ((Pos(#0, Dest) = 0) and BoardCanWrite(Db, UserId, Dest));
+  Result := (Dest = '') or (Dest = BoardId) or RuleBoardWrite(Db, UserId, Dest);
   if not Result then
     RecordRuleBleed(Db, UserId, 'rules.createRule', 'A rule''s action named a board its creator may not change.');
 end;
@@ -1438,7 +1447,7 @@ end;
 
 type
   TActivity = record
-    Id, Kind, UserId, BoardId, CardId, ListId, SwimlaneId: string;
+    Id, Kind, UserId, BoardId, CardId, ListId, SwimlaneId, RuleBoardId: string;
     Data: TJSONObject;
   end;
 
@@ -1613,7 +1622,25 @@ begin
     ') OR (' + DocField('$s.p.extraTriggerIds.t') + '=''array'' AND EXISTS(' +
     'SELECT 1 FROM json_each(_ferretdb_sjson,''$.extraTriggerIds'') e WHERE e.value=' + Q(TriggerId) +
     ' AND json_extract(_ferretdb_sjson,''$.$s.p.extraTriggerIds.i[''||e.key||''].t'')=''string'')))';
+  // Check action references while the original BSON types are available.
+  Match := Match + ' AND (' + DocField('$s.p.actionId.t') + ' IS NULL OR ' +
+    DocField('$s.p.actionId.t') + ' IN (''string'',''null'')) AND (' +
+    DocField('$s.p.extraActionIds.t') + ' IS NULL OR (' + DocField('$s.p.extraActionIds.t') +
+    '=''array'' AND NOT EXISTS(SELECT 1 FROM json_each(_ferretdb_sjson,''$.extraActionIds'') e ' +
+    'WHERE json_extract(_ferretdb_sjson,''$.$s.p.extraActionIds.i[''||e.key||''].t'') IS NOT ''string'')))';
   Result := FindDocs(Db, 'rules', Match, DocField('createdAt') + ',' + DocField('_id'));
+end;
+
+function StoredRuleAction(Db: TWLDb; const Id: string): TJSONObject;
+var Rows: TJSONArray;
+begin
+  Result := nil;
+  if (Id = '') or (Pos(#0, Id) > 0) then Exit;
+  Rows := FindDocs(Db, 'actions', DocField('_id') + '=' + Q(Id) + ' AND (' +
+    DocField('$s.p.boardId.t') + ' IS NULL OR ' + DocField('$s.p.boardId.t') + ' IN (''string'',''null''))', '');
+  try
+    if Rows.Count = 1 then Result := TJSONObject(Rows.Extract(0));
+  finally Rows.Free; end;
 end;
 
 function MatchingRules(Db: TWLDb; const A: TActivity): TJSONArray;
@@ -1838,58 +1865,134 @@ begin
   RecordRuleBleed(Db, UserId, 'canary:rule.cross-board-write', 'A rule action named a board its user may not change.');
 end;
 
-// moveCardToTop / moveCardToBottom: to a list (named, or the card's own) of
-// the action's board, in its swimlane (named, the card's own, or the first).
-procedure RuleMoveCard(Db: TWLDb; const A: TActivity; Act: TJSONObject; Vars: TStringList);
-var Card, R: TWLRows; ToBoard, ListName, ListId, LaneName, LaneId, Sort: string;
+// Check the live actor before looking up any destination list or lane.
+function RuleTarget(Db: TWLDb; const A: TActivity; Act: TJSONObject; out Dest: string): Boolean;
 begin
-  Card := Db.Query('SELECT boardId,listId,swimlaneId,sort FROM cards WHERE id=' + Q(A.CardId) + ';');
-  if Length(Card) <> 1 then Exit;
-  ToBoard := Str(Act, 'boardId');
-  if ToBoard = '' then ToBoard := Card[0][0];
-  if ToBoard <> Card[0][0] then
+  Dest := Str(Act, 'boardId');
+  if (Dest = '') or (Dest = A.RuleBoardId) then Dest := A.BoardId;
+  Result := RuleBoardWrite(Db, A.UserId, Dest);
+  if not Result then RecordRuleCanary(Db, A.UserId);
+end;
+
+function RuleListId(Db: TWLDb; const BoardId, Title: string): string;
+var R: TWLRows;
+begin
+  Result := '';
+  if (Title = '') or (Pos(#0, Title) > 0) then Exit;
+  R := Db.Query('SELECT id FROM lists WHERE boardId=' + Q(BoardId) + ' AND title=' + Q(Title) +
+    ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id LIMIT 1;');
+  if Length(R) = 1 then Result := R[0][0];
+end;
+
+function RuleLaneId(Db: TWLDb; const BoardId, Title: string): string;
+var R: TWLRows;
+begin
+  Result := '';
+  if Pos(#0, Title) > 0 then Exit;
+  R := Db.Query('SELECT id FROM swimlanes WHERE boardId=' + Q(BoardId) +
+    ' AND archived=0 ORDER BY (title=' + Q(Title) + ') DESC,sort,id LIMIT 1;');
+  if Length(R) = 1 then Result := R[0][0];
+end;
+
+// Reuse the structural move for cross-board transfers so attachments,
+// assignments and other board-owned data follow the same rules as manual moves.
+function PlaceRuleCard(Db: TWLDb; const A: TActivity; const FromList, FromLane, Dest, ListId, LaneId: string;
+  Top: Boolean): Boolean;
+var Sort, Guard, Before, Sql, Error, Scope, Target, SourceGrant, TargetGrant: string;
+begin
+  Result := False;
+  if (ListId = '') or (LaneId = '') or (Pos(#0, ListId + LaneId + A.CardId + FromLane) > 0) then Exit;
+  if not ListChange(Db, A.UserId, A.BoardId, FromList, '', wlsec.WriteBoard, SourceGrant) or
+     not ListChange(Db, A.UserId, Dest, ListId, '', wlsec.WriteBoard, TargetGrant) then Exit;
+  Guard := 'SELECT CASE WHEN (' + SourceGrant + ') AND (' + TargetGrant +
+    ') AND EXISTS(SELECT 1 FROM lists WHERE id=' + Q(ListId) + ' AND boardId=' + Q(Dest) +
+    ' AND archived=0 AND deletedAt IS NULL AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId=' + Q(LaneId) +
+    ')) AND EXISTS(SELECT 1 FROM swimlanes WHERE boardId=' + Q(Dest) + ' AND id=' + Q(LaneId) +
+    ' AND archived=0) THEN 1 ELSE json(''Rule placement changed'') END; ';
+  Scope := 'id=' + Q(A.CardId) + ' AND boardId=' + Q(A.BoardId) + ' AND listId=' + Q(FromList) +
+    ' AND COALESCE(swimlaneId,'''')=' + Q(FromLane) + ' AND archived=0 AND deletedAt IS NULL';
+  Before := Guard + 'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' + Scope +
+    ') THEN 1 ELSE json(''Rule source changed'') END; ';
+  Target := 'boardId=' + Q(Dest) + ' AND listId=' + Q(ListId) + ' AND swimlaneId=' + Q(LaneId);
+  Sort := '(SELECT ' + IfThen(Top, 'COALESCE(min(sort),0)-1', 'COALESCE(max(sort),0)+1') +
+    ' FROM cards WHERE ' + Target + ' AND archived=0 AND deletedAt IS NULL AND id<>' + Q(A.CardId) + ')';
+  if Dest <> A.BoardId then
   begin
-    // A move to another board is the HTML4 view's (MoveViewCard); a rule's
-    // stays on its board, and one naming a board its user may not change is
-    // refused as RuleBleed's canary.
-    if not BoardCanWrite(Db, A.UserId, ToBoard) then begin RecordRuleCanary(Db, A.UserId); Exit; end;
-    ToBoard := Card[0][0];
-  end;
-  ListName := Str(Act, 'listName');
-  if (ListName = '') or (ListName = '*') then ListId := Card[0][1]
+    if MoveCardToAnotherBoard(Db, A.UserId, A.BoardId, A.CardId, Dest, LaneId, ListId, '',
+      Error, Before, Sort, @Sql) <> 200 then Exit;
+  end
   else
   begin
-    R := Db.Query('SELECT id FROM lists WHERE boardId=' + Q(ToBoard) + ' AND title=' + Q(SubstituteVars(ListName, Vars)) +
-      ' AND archived=0 AND deletedAt IS NULL ORDER BY sort LIMIT 1;');
-    if Length(R) = 1 then ListId := R[0][0] else ListId := Card[0][1]; // #6472: else the card's own list
+    Sql := Before;
+    if (ListId <> FromList) or (LaneId <> FromLane) then
+      Sql := Sql + ActivitySql('moveCard', A.UserId, A.CardId,
+        '{"oldListId":"' + StringToJSONString(FromList) + '","oldSwimlaneId":"' + StringToJSONString(FromLane) + '"}',
+        Q(ListId) + ',' + Q(LaneId));
+    Sql := Sql + 'UPDATE cards SET listId=' + Q(ListId) + ',swimlaneId=' + Q(LaneId) + ',sort=' + Sort +
+      ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; ';
+  end;
+  Result := Db.Exec('BEGIN IMMEDIATE; ' + Sql + Guard + 'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE ' +
+    Target + ' AND id=' + Q(A.CardId) + ' AND deletedAt IS NULL) THEN 1 ELSE json(''Rule move failed'') END; COMMIT;');
+  if not Result then Db.Exec('ROLLBACK;');
+end;
+
+procedure RuleMoveCard(Db: TWLDb; const A: TActivity; Act: TJSONObject; Vars: TStringList);
+var Card: TWLRows; Dest, ListName, ListId, LaneName, LaneId: string;
+begin
+  if not RuleTarget(Db, A, Act, Dest) then Exit;
+  Card := Db.Query('SELECT c.listId,c.swimlaneId,s.title FROM cards c LEFT JOIN swimlanes s ON s.id=c.swimlaneId ' +
+    'AND s.boardId=c.boardId WHERE c.id=' + Q(A.CardId) + ' AND c.boardId=' + Q(A.BoardId) +
+    ' AND c.archived=0 AND c.deletedAt IS NULL;');
+  if Length(Card) <> 1 then Exit;
+  ListName := Str(Act, 'listName');
+  ListId := '';
+  if ListName <> '*' then ListId := RuleListId(Db, Dest, SubstituteVars(ListName, Vars));
+  if ListId = '' then
+  begin
+    // A missing list falls back to the original board, never an unrelated lane.
+    Dest := A.BoardId;
+    ListId := Card[0][0];
   end;
   LaneName := Str(Act, 'swimlaneName');
-  LaneId := '';
-  if (LaneName = '') or (LaneName = '*') then LaneId := Card[0][2]
-  else
+  if (LaneName = '') or (LaneName = '*') then
   begin
-    R := Db.Query('SELECT id FROM swimlanes WHERE boardId=' + Q(ToBoard) + ' AND title=' + Q(SubstituteVars(LaneName, Vars)) +
-      ' AND archived=0 ORDER BY sort LIMIT 1;');
-    if Length(R) = 1 then LaneId := R[0][0];
-  end;
-  if LaneId = '' then
+    if Dest = A.BoardId then LaneId := Card[0][1]
+    else LaneId := RuleLaneId(Db, Dest, Card[0][2]);
+  end
+  else LaneId := RuleLaneId(Db, Dest, SubstituteVars(LaneName, Vars));
+  PlaceRuleCard(Db, A, Card[0][0], Card[0][1], Dest, ListId, LaneId, Str(Act, 'actionType') = 'moveCardToTop');
+end;
+
+procedure RuleMoveAll(Db: TWLDb; const A: TActivity; Act: TJSONObject);
+var Dest, FromList, ListId, Lane, Grant: string; Batch: TWLRows; Item: TActivity; I: Integer; Remaining: Int64;
+begin
+  if not RuleTarget(Db, A, Act, Dest) then Exit;
+  FromList := RuleListId(Db, A.BoardId, Str(Act, 'fromListName'));
+  ListId := RuleListId(Db, Dest, Str(Act, 'listName'));
+  if (ListId = '') or (FromList = '') or (FromList = ListId) then Exit;
+  if not ListChange(Db, A.UserId, A.BoardId, FromList, '', wlsec.WriteBoard, Grant) or
+     not ListChange(Db, A.UserId, Dest, ListId, '', wlsec.WriteBoard, Grant) then Exit;
+  // Bound this run even if other writers continue adding cards.
+  Batch := Db.Query('SELECT count(*) FROM cards WHERE boardId=' + Q(A.BoardId) + ' AND listId=' + Q(FromList) +
+    ' AND archived=0 AND deletedAt IS NULL;');
+  if Length(Batch) <> 1 then Exit;
+  Remaining := StrToInt64Def(Batch[0][0], 0);
+  Item := A;
+  while Remaining > 0 do
   begin
-    R := Db.Query('SELECT id FROM swimlanes WHERE boardId=' + Q(ToBoard) + ' AND archived=0 ORDER BY sort LIMIT 1;');
-    if Length(R) = 1 then LaneId := R[0][0] else LaneId := Card[0][2];
+    Batch := Db.Query('SELECT c.id,c.swimlaneId,s.title FROM cards c LEFT JOIN swimlanes s ON s.id=c.swimlaneId ' +
+      'AND s.boardId=c.boardId WHERE c.boardId=' + Q(A.BoardId) + ' AND c.listId=' + Q(FromList) +
+      ' AND c.archived=0 AND c.deletedAt IS NULL ORDER BY c.sort,c.id LIMIT ' + IntToStr(Min(Remaining, Int64(100))) + ';');
+    if Length(Batch) = 0 then Exit;
+    Dec(Remaining, Length(Batch));
+    for I := 0 to High(Batch) do
+    begin
+      Item.CardId := Batch[I][0];
+      Lane := Batch[I][1];
+      if Dest <> A.BoardId then Lane := RuleLaneId(Db, Dest, Batch[I][2]);
+      if not PlaceRuleCard(Db, Item, FromList, Batch[I][1], Dest, ListId, Lane, False) then Exit;
+    end;
   end;
-  if Str(Act, 'actionType') = 'moveCardToTop' then
-    Sort := '(SELECT COALESCE(min(sort),0)-1 FROM cards WHERE listId=' + Q(ListId) + ' AND swimlaneId=' + Q(LaneId) +
-      ' AND archived=0 AND id<>' + Q(A.CardId) + ')'
-  else
-    Sort := '(SELECT COALESCE(max(sort),0)+1 FROM cards WHERE listId=' + Q(ListId) + ' AND swimlaneId=' + Q(LaneId) +
-      ' AND archived=0 AND id<>' + Q(A.CardId) + ')';
-  if (ListId = Card[0][1]) and (LaneId = Card[0][2]) then
-    Db.Exec('UPDATE cards SET sort=' + Sort + ',modifiedAt=' + Q(NowIso) + ' WHERE id=' + Q(A.CardId) + ';')
-  else
-    Db.Exec('BEGIN IMMEDIATE; ' + ActivitySql('moveCard', A.UserId, A.CardId,
-      '{"oldListId":"' + StringToJSONString(Card[0][1]) + '","oldSwimlaneId":"' + StringToJSONString(Card[0][2]) + '"}',
-      Q(ListId) + ',' + Q(LaneId)) + 'UPDATE cards SET listId=' + Q(ListId) + ',swimlaneId=' + Q(LaneId) + ',sort=' + Sort +
-      ',modifiedAt=' + Q(NowIso) + ' WHERE id=' + Q(A.CardId) + '; COMMIT;');
 end;
 
 function DateField(const F: string): Boolean;
@@ -1939,14 +2042,7 @@ begin
   Chain := '';
   if CopyChain <> nil then Chain := CopyChain.Values[A.CardId];
   if Pos('|' + Key + '|', Chain) > 0 then Exit;
-  Dest := Str(Act, 'boardId');
-  if Dest = '' then Dest := A.BoardId;
-  // RuleBleed: a stored action naming a board its user may no longer change.
-  if (Dest <> A.BoardId) and not BoardCanWrite(T.Db, A.UserId, Dest) then
-  begin
-    RecordRuleCanary(T.Db, A.UserId);
-    Exit;
-  end;
+  if not RuleTarget(T.Db, A, Act, Dest) then Exit;
   // A stored action's list and swimlane are the destination board's own, not
   // archived: an action edited to name another board's list copies nothing.
   if (Length(T.Db.Query('SELECT 1 FROM lists WHERE id=' + Q(Str(Act, 'listId')) + ' AND boardId=' + Q(Dest) +
@@ -1964,54 +2060,46 @@ end;
 // sortList: the cards of a list - named, or the card's own - in the card's
 // swimlane, ordered by name, created, modified or (the default) due date.
 procedure RuleSortList(Db: TWLDb; const A: TActivity; Act: TJSONObject);
-var Card, R, L: TWLRows; ListId, Order, Sql: string; i: Integer;
+var Card: TWLRows; ListId, Order, Sql, Grant, Guard, Scope, Dest: string;
 begin
-  Card := Db.Query('SELECT boardId,listId,swimlaneId FROM cards WHERE id=' + Q(A.CardId) + ';');
+  if not RuleTarget(Db, A, Act, Dest) then Exit;
+  Card := Db.Query('SELECT listId,swimlaneId FROM cards WHERE id=' + Q(A.CardId) +
+    ' AND boardId=' + Q(A.BoardId) + ' AND deletedAt IS NULL;');
   if Length(Card) <> 1 then Exit;
-  ListId := Card[0][1];
+  ListId := Card[0][0];
   if (Str(Act, 'listName') <> '') and (Str(Act, 'listName') <> '*') then
-  begin
-    L := Db.Query('SELECT id FROM lists WHERE boardId=' + Q(Card[0][0]) + ' AND title=' + Q(Str(Act, 'listName')) + ' LIMIT 1;');
-    if Length(L) <> 1 then Exit;
-    ListId := L[0][0];
-  end;
+    ListId := RuleListId(Db, A.BoardId, Str(Act, 'listName'));
+  if (ListId = '') or not ListChange(Db, A.UserId, A.BoardId, ListId, '', wlsec.WriteBoard, Grant) then Exit;
   case Str(Act, 'sortField') of
     'name': Order := 'lower(title)';
     'created': Order := 'createdAt';
     'modified': Order := 'modifiedAt';
   else Order := 'dueAt IS NULL, dueAt';
   end;
-  R := Db.Query('SELECT id FROM cards WHERE listId=' + Q(ListId) + ' AND swimlaneId=' + Q(Card[0][2]) +
-    ' AND archived=0 AND deletedAt IS NULL ORDER BY ' + Order + ', sort;');
-  Sql := '';
-  for i := 0 to High(R) do Sql := Sql + 'UPDATE cards SET sort=' + IntToStr(i) + ' WHERE id=' + Q(R[i][0]) + '; ';
-  if (Sql <> '') and not Db.Exec('BEGIN IMMEDIATE; ' + Sql + 'COMMIT;') then Db.Exec('ROLLBACK;');
+  Scope := 'boardId=' + Q(A.BoardId) + ' AND listId=' + Q(ListId) + ' AND swimlaneId=' + Q(Card[0][1]) +
+    ' AND archived=0 AND deletedAt IS NULL';
+  Guard := 'SELECT CASE WHEN (' + Grant + ') AND EXISTS(SELECT 1 FROM lists WHERE boardId=' + Q(A.BoardId) +
+    ' AND id=' + Q(ListId) + ' AND archived=0 AND deletedAt IS NULL) AND EXISTS(SELECT 1 FROM cards WHERE id=' +
+    Q(A.CardId) + ' AND boardId=' + Q(A.BoardId) + ' AND listId=' + Q(Card[0][0]) + ' AND swimlaneId=' +
+    Q(Card[0][1]) + ' AND deletedAt IS NULL) THEN 1 ELSE json(''Rule sort changed'') END; ';
+  Sql := 'WITH ranked AS MATERIALIZED (SELECT id,row_number() OVER (ORDER BY ' + Order +
+    ',sort,id)-1 AS position FROM cards WHERE ' + Scope + ') UPDATE cards SET sort=' +
+    '(SELECT position FROM ranked WHERE ranked.id=cards.id) WHERE ' + Scope + '; ';
+  if not Db.Exec('BEGIN IMMEDIATE; ' + Guard + Sql + Guard + 'COMMIT;') then Db.Exec('ROLLBACK;');
 end;
 
 // linkCard: a linked card of this one in a list (by name) and swimlane (by
 // name, else the first) of a board its user may change (RuleBleed's canary
 // otherwise).
 procedure RuleLinkCard(Db: TWLDb; const A: TActivity; Act: TJSONObject);
-var Dest, ListId, LaneId, Source, NewCard: string; R: TWLRows;
+var Dest, ListId, LaneId, Reply, Error: string;
 begin
-  Dest := Str(Act, 'boardId');
-  if Dest = '' then Dest := A.BoardId;
-  if (Pos(#0, Dest) > 0) or not BoardCanWrite(Db, A.UserId, Dest) then begin RecordRuleCanary(Db, A.UserId); Exit; end;
-  R := Db.Query('SELECT id FROM lists WHERE boardId=' + Q(Dest) + ' AND title=' + Q(Str(Act, 'listName')) +
-    ' AND archived=0 AND deletedAt IS NULL ORDER BY sort LIMIT 1;');
-  if Length(R) <> 1 then Exit;
-  ListId := R[0][0];
-  R := Db.Query('SELECT id FROM swimlanes WHERE boardId=' + Q(Dest) + ' AND title=' + Q(Str(Act, 'swimlaneName')) + ' AND archived=0 LIMIT 1;');
-  if Length(R) <> 1 then R := Db.Query('SELECT id FROM swimlanes WHERE boardId=' + Q(Dest) + ' AND archived=0 ORDER BY sort LIMIT 1;');
-  if Length(R) <> 1 then Exit;
-  LaneId := R[0][0];
-  R := Db.Query('SELECT COALESCE(NULLIF(linkedId,''''),id),title FROM cards WHERE id=' + Q(A.CardId) + ' AND deletedAt IS NULL;');
-  if Length(R) <> 1 then Exit;
-  Source := R[0][0];
-  NewCard := NewId;
-  if not Db.Exec('BEGIN IMMEDIATE; ' + CardCreateSql(Db,Dest, ListId, LaneId, NewCard, A.UserId, R[0][1], '', 'NULL',
-    '(SELECT COALESCE(max(sort),-1)+1 FROM cards WHERE listId=' + Q(ListId) + ' AND swimlaneId=' + Q(LaneId) + ')', Source) + 'COMMIT;') then
-    Db.Exec('ROLLBACK;');
+  if not RuleTarget(Db, A, Act, Dest) then Exit;
+  ListId := RuleListId(Db, Dest, Str(Act, 'listName'));
+  if ListId = '' then Exit;
+  LaneId := RuleLaneId(Db, Dest, Str(Act, 'swimlaneName'));
+  if LaneId = '' then Exit;
+  CreateLinkedCard(Db, A.UserId, Dest, ListId, LaneId, A.CardId, A.BoardId, False, False, Reply, Error);
 end;
 
 // createCard: a card named by the action (its {variables} filled) in a list
@@ -2933,19 +3021,34 @@ begin
   Result := Length(Db.Query('SELECT 1 WHERE ' + Grant + ';')) = 1;
 end;
 
-procedure PerformAction(const T: TWLTenant; const A: TActivity; Act: TJSONObject);
-var Db: TWLDb; Kind, Field, Text, Id, Checklist, Scope, Stamp, Table, JoinKind, Key, Grant: string; Vars: TStringList;
+procedure PerformAction(const T: TWLTenant; const Trigger: TActivity; Act: TJSONObject);
+var A: TActivity; Db: TWLDb; Kind, Field, Text, Id, Checklist, Scope, Stamp, Table, JoinKind, Key, Grant: string; Vars: TStringList;
   Card, R: TWLRows; Users: TStringArray; U: string; i: Integer; Items, AddedItems: TStringArray; Remove: Boolean;
 begin
   Db := T.Db;
+  A := Trigger;
+  A.RuleBoardId := Trigger.BoardId;
   Kind := Str(Act, 'actionType');
   Grant := '1';
+  if (A.BoardId = '') or (Pos(#0, A.BoardId + A.CardId) > 0) then Exit;
+  Card := Db.Query('SELECT boardId,archived,listId FROM cards WHERE id=' + Q(A.CardId) + ' AND deletedAt IS NULL;');
   if A.Kind = 'button' then
   begin
     if not ButtonContext(Db, A, Kind, Grant) then Exit;
   end
-  else if (A.BoardId = '') or not BoardCanWrite(Db, A.UserId, A.BoardId) then Exit;
-  Card := Db.Query('SELECT boardId,archived,listId FROM cards WHERE id=' + Q(A.CardId) + ' AND deletedAt IS NULL;');
+  else
+  begin
+    if not RuleBoardWrite(Db, A.UserId, A.BoardId) then Exit;
+    // A previous action may have moved the card. Resolve local operations
+    // on its current board and recheck the actor there before reading fields.
+    if (Length(Card) = 1) and (Card[0][0] <> A.BoardId) then
+    begin
+      if not RuleBoardWrite(Db, A.UserId, Card[0][0]) then Exit;
+      A.BoardId := Card[0][0];
+    end;
+  end;
+  if Kind = 'moveAllCardsInList' then
+  begin RuleMoveAll(Db, A, Act); Exit; end;
   if (Length(Card) <> 1) and (Kind <> 'addSwimlane') then Exit;
   Vars := RuleVars(Db, A);
   try
@@ -8695,7 +8798,7 @@ begin
             Ids := RuleActionIds(Rules.Objects[j]);
             for k := 0 to High(Ids) do
             begin
-              Act := FindDoc(T.Db, 'actions', Ids[k]);
+              Act := StoredRuleAction(T.Db, Ids[k]);
               if Act = nil then Continue;
               try
                 PerformAction(T, A, Act);
@@ -8909,7 +9012,7 @@ begin
           A.BoardId := Str(Trig, 'boardId'); A.ListId := ''; A.SwimlaneId := '';
           for k := 0 to High(Ids) do
           begin
-            Act := FindDoc(T.Db, 'actions', Ids[k]);
+            Act := StoredRuleAction(T.Db, Ids[k]);
             if Act = nil then Continue;
             A.Data := TJSONObject.Create;
             try

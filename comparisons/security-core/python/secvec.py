@@ -155,9 +155,53 @@ def check_decisions(name, examples, vectors, model):
         raise ValueError((name, 'missing isolated decision pairs', missing))
 
 
+def decision(vector, action, role, mask):
+    if vector is None:
+        return expected(action, role, mask)
+    index = (ACTIONS.index(action)*len(ROLES) + ROLES.index(role))*1024 + mask
+    return vector[index] == ord('1')
+
+
+def check_rule_cases(name, examples, vectors, facts):
+    # The administrator saving a rule and the actor running it can have
+    # different roles. Neither phase borrows the other person's grant.
+    required = set()
+    for phase, source in [('save', 'manager'), ('run', 'editor')]:
+        required.add((phase, source, 'editor', ''))
+        required.update((phase, source, role, '') for role in ('reader', 'assignedEditor'))
+        required.update((phase, source, 'editor', flag) for flag in ('liveBoard', 'activeGrant'))
+    required.add(('save', 'editor', 'editor', ''))
+    required.add(('run', 'reader', 'editor', ''))
+    required.add(('run', 'assignedEditor', 'editor', ''))
+    required.update(('run', 'editor', 'editor', flag) for flag in
+                    ('sourceListPermission', 'destinationListPermission', 'cardPermission'))
+    seen = set()
+    for example in examples:
+        op, phase, source, destination, missing, outcome = example
+        key = (phase, source, destination, missing)
+        if (op != 'runAutomation' or key in seen or key not in required or outcome not in ('allow', 'deny')):
+            raise ValueError((name, example))
+        seen.add(key)
+        # liveBoard and activeGrant refer to the destination. The remaining
+        # flags describe the card and the lists involved in its transfer.
+        mask = 1023 if not missing else 1023 ^ (1 << facts.index(missing))
+        target = missing in ('liveBoard', 'activeGrant')
+        for vector in [None, *vectors]:
+            allowed = decision(vector, 'writeBoard', destination, mask if target else 1023)
+            if phase == 'save':
+                allowed = allowed and source == 'manager'
+            else:
+                allowed = (allowed and decision(vector, 'writeBoard', source, 1023)
+                           and decision(vector, 'moveCard', source, 1023 if target else mask))
+            if allowed != (outcome == 'allow'):
+                raise AssertionError((name, example))
+    if required - seen:
+        raise ValueError((name, 'missing rule cases', required - seen))
+
+
 def check_link_cases(name, examples, vectors, facts):
     # A link reads one existing card and inserts a different card. Evaluate
-    # the two roles independently, as CreateLinkedRestCard does.
+    # the two roles independently, as CreateLinkedCard does.
     inputs = set()
     for example in examples:
         op, source, destination, missing, outcome = example
@@ -172,12 +216,8 @@ def check_link_cases(name, examples, vectors, facts):
         inputs.add(key)
         mask = 1023 if not missing else 1023 ^ (1 << facts.index(missing[0]))
         for vector in [None, *vectors]:
-            def allows(action, role):
-                if vector is None:
-                    return expected(action, role, mask)
-                index = (ACTIONS.index(action)*len(ROLES) + ROLES.index(role))*1024 + mask
-                return vector[index] == ord('1')
-            allowed = (allows('editCard', source) and allows('writeBoard', destination)
+            allowed = (decision(vector, 'editCard', source, mask)
+                       and decision(vector, 'writeBoard', destination, mask)
                        and 'destinationListPermission' not in missing)
             if allowed != (outcome == 'allow'):
                 raise AssertionError((name, example))
@@ -202,6 +242,9 @@ def check_cases(vectors, cases=None):
         if not isinstance(examples[0], list) or not examples[0]:
             raise ValueError(name)
         action = examples[0][0]
+        if action == 'runAutomation':
+            check_rule_cases(name, examples, vectors, facts)
+            continue
         if action == 'linkCard':
             check_link_cases(name, examples, vectors, facts)
             continue
