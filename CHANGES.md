@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Public profiles](https://github.com/wekan/welite/commit/c7e431cdee7e8fb36bcb8dcd2193a2ba958e5ad3) now accept only text for display names, initials and avatar URLs. Member search, board views, rules and exports share this check. Tests cover LoginMetadataBleed and verify that importing a board leaves existing users’ pictures unchanged (ImportAvatarBleed).
+
 - [Scoped and ZIP imports](https://github.com/wekan/welite/commit/c4efaf2a6e8f2c3199a12f03d92c1ca4db0aec0f) check list permissions even when matching a list by title. The server rolls back the import if the destination changes during the transaction. Tests cover ImportPlacementBleed on SQLite and FerretDB.
 
 - [Dependency styles](https://github.com/wekan/welite/commit/eb168653b57f7938f1c492f57dd0f0545bdb80c2) use WeKan’s icon list and color defaults when saving, copying, replaying and displaying dependencies. The Hall of Fame suite now covers DependencyBleed and BoardStyleBleed.
