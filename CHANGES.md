@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [History restores](https://github.com/wekan/welite/commit/e211dd35a1ab36eb094b44a9e88dcf6c06e55c6b) now save list and swimlane titles and colors, list WIP limits and card custom fields together with their history records. If permissions change or the history write fails, WeLite rolls back the edit. Tests cover SQLite and shared FerretDB list permissions.
+
 - [Board policy decisions](https://github.com/wekan/welite/commit/6964fb696e0d7613a567d06bf859cf5a830fa72e) now cover creation, copying, visibility and template destinations in Security Core. WeLite distinguishes a refused action from a new board that must be private. FreePascal, SPARK Ada and JavaScript agree with Python on 20,480 additional inputs. The catalog checks that each relevant fact can change a named outcome on its own.
 
 - [Account status and session revocation](https://github.com/wekan/welite/commit/03adf012326861eaf2f10f420c38342ba0516743) now roll back together if the database skips a change. The HTML4 and HTML5 People panels share one account update transaction. InactiveBleed tests cover disabled accounts at creation, reactivation and the continued refusal of old browser and API sessions.

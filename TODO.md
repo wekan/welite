@@ -181,9 +181,17 @@ months. A prototype does not establish platform or permission parity.
 - [x] Commit undo and redo flags with their mutations. Check the selected
   history entry again inside the transaction. Test ignored writes, errors,
   list changes and retries in tests/histcard.py and shared tests/rules.py.
-- [ ] Review permissions on remaining history paths, including custom field
-  and list settings replay. Compare custom roles and explicit list grants
-  with Meteor. Check restore operations that write a separate history row.
+- [x] Recheck current permissions when replaying list and swimlane titles
+  and colors, list WIP limits and card custom fields. Commit each restore
+  with its history record. Test skipped writes, permission changes and
+  retries in tests/histcard.py and shared list exceptions in tests/rules.py.
+- [ ] Align whole-list permissions with Meteor listChangeAccess.js and
+  boardRoleCapabilities.js. WeLite checks built-in roles and shared list
+  exceptions. Compare customRoleId, seesAllCards and instance editing grants
+  for non-members, including explicit list grants and denials.
+- [ ] Review the remaining restore paths that write a separate history row,
+  including card positions within and between boards and container lifecycle
+  changes. Test rollback when the history insert is skipped.
 - [x] Compare comment reaction imports with WeKan. Preserve mapped authors
   in Jira and OpenProject on both stores. Exclude mismatched card references
   and typed lookalikes. Check anonymization and omitted People fields.
