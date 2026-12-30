@@ -189,9 +189,18 @@ months. A prototype does not establish platform or permission parity.
   boardRoleCapabilities.js. WeLite checks built-in roles and shared list
   exceptions. Compare customRoleId, seesAllCards and instance editing grants
   for non-members, including explicit list grants and denials.
-- [ ] Review the remaining restore paths that write a separate history row,
-  including card positions within and between boards and container lifecycle
-  changes. Test rollback when the history insert is skipped.
+- [x] Restore card positions within and between boards in the same
+  transaction as the checkpoint. Recheck both lists, card and attachment
+  placement and sort order. Exercise cross-board cleanup and rollback.
+- [x] Commit list and swimlane archive batches with their history rows.
+  Verify child locations, timestamps and current list grants. Restore only
+  the cards deleted with a list and keep the original deletion batch.
+  Exercise skipped writes and retries in tests/histcard.py and tests/rules.py.
+- [x] Compare typed history reservations with WeKan using BSON 8 Timestamp
+  fields. Cover zero, high-bit and mixed seconds and increments in tests/chhash.py.
+- [ ] Review remaining separate restore writes in src/wlrules.pas, including
+  checklists and items, card fields, ID sets, dependencies and rules.
+  Test rollback when the history insert is skipped and retry with live grants.
 - [x] Compare comment reaction imports with WeKan. Preserve mapped authors
   in Jira and OpenProject on both stores. Exclude mismatched card references
   and typed lookalikes. Check anonymization and omitted People fields.

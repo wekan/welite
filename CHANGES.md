@@ -1,5 +1,11 @@
 # ChangeLog
 
+- [Typed history records](https://github.com/wekan/welite/commit/57db342a8ba2d9a53095626f1de501ec318e35ab) now use the same timestamp representation as WeKan with BSON 8. The comparison test checks both seconds and increments across the unsigned range.
+
+- Restoring [deleted lists](https://github.com/wekan/welite/commit/1d5fc01b059515716239d92a0756ea7303f91534) and [list and swimlane archives](https://github.com/wekan/welite/commit/bc6b1df7f6d6aed460628ff2e1009fbb67c2f63c) now checks current list permissions and commits the affected cards with the history entry. Cards from earlier deletions stay deleted.
+
+- [Restoring a card position](https://github.com/wekan/welite/commit/884b3492c8f450329534785bed074ee055db06c1) now rolls back the move, attachment locations and cross-board cleanup if the history checkpoint fails. [Route tests](https://github.com/wekan/welite/commit/3fb66e119f5268c6ff4f1f392d6edd662dc36647) check the source and destination permissions for both ordinary moves and history replay.
+
 - [History restores](https://github.com/wekan/welite/commit/e211dd35a1ab36eb094b44a9e88dcf6c06e55c6b) now save list and swimlane titles and colors, list WIP limits and card custom fields together with their history records. If permissions change or the history write fails, WeLite rolls back the edit. Tests cover SQLite and shared FerretDB list permissions.
 
 - [Board policy decisions](https://github.com/wekan/welite/commit/6964fb696e0d7613a567d06bf859cf5a830fa72e) now cover creation, copying, visibility and template destinations in Security Core. WeLite distinguishes a refused action from a new board that must be private. FreePascal, SPARK Ada and JavaScript agree with Python on 20,480 additional inputs. The catalog checks that each relevant fact can change a named outcome on its own.
