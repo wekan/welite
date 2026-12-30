@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [GroupGrantBleed repair](https://github.com/wekan/welite/commit/a0e05997d5f70631579882135a837a0010351a5f) removes stale team and organization grants when WeLite first opens a shared FerretDB store after upgrading. The repair preserves direct access, board administrators and unrelated grants. Aborted or skipped updates roll back so the next open can retry.
+
 - [Group removal and People directory access](https://github.com/wekan/welite/commit/b1b0744db73007a05020926bd5b52ea01f3c1528) now follow the board administrator and direct membership rules when the last team or organization grant ends. Ordinary members lose access and can regain their role by rejoining. Directory queries recheck site administration and ignore unsupported filters. Tests cover PeopleBleed and live group removal on FerretDB.
 
 - [Public profiles](https://github.com/wekan/welite/commit/c7e431cdee7e8fb36bcb8dcd2193a2ba958e5ad3) now accept only text for display names, initials and avatar URLs. Member search, board views, rules and exports share this check. Tests cover LoginMetadataBleed and verify that importing a board leaves existing users’ pictures unchanged (ImportAvatarBleed).

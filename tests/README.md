@@ -344,6 +344,15 @@ build and load the WeLite SQLite extension. Use a
 `PRAGMA compile_options`. The Homebrew SQLite CLI worked for the suite's
 startup and shared-store checks.
 
+Run `WELITE_SHARED_GROUP_GRANTS=1 python3 tests/shrhttp.py` with
+`FERRETDB` set to the maintained server binary for the GroupGrantBleed
+upgrade test. It starts disposable servers, checks both denied and allowed
+board reads for the same user, and compares BSON before and after repair.
+It also tests rollback on abort and ignored writes, a forced second pass
+and a normal restart. The full shared HTTP suite exercises live group
+removal and rejoining. The Hall of Fame audit tracks shared HTTP cases
+separately from the native cases in `tests/hofhttp.py`.
+
 To run just the concurrent writer regression against live FerretDB, use
 `WELITE_SHARED_BACKEND=cli WELITE_SHARED_GRAPH_SNAPSHOT=1 python3 tests/shrhttp.py`
 with the same `FERRETDB` and compiler settings. The fixture uses a second SQLite

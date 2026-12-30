@@ -115,6 +115,27 @@ legacy TEXT after restart, typed unknown data, exact numeric bits, atomic failed
 ID protection and ownership-safe reinstallation. These are root-storage tests; application
 HTTP authorization and relation workflows are not yet exercised against this adapter.
 
+## Repairing old team and organization grants
+
+When WeLite installs its shared SQLite views, it also applies the
+`stale-group-grants` upgrade from WeKan’s `server/lib/schemaUpgradeSteps.js`.
+This updates shared FerretDB board documents. The standalone SQLite schema
+has no group grants and does not run this upgrade.
+
+For a known user, the upgrade compares each recorded `team:` or `org:` grant
+with the user's current memberships. It keeps grants from other sources,
+direct members, and entries for unresolved users. Losing the last grant makes
+a board administrator a direct member. Other members keep their role and
+become inactive with an empty grant list. A future group assignment can
+reactivate them.
+
+The migration and live group removal share the member update in
+`src/wlgrants.pas`. SQLite holds the write lock from collection checks through
+the final update of `_wl_upgrades`. The marker identifies both physical
+collections and their UUIDs. Subsequent starts skip the scan for the same
+pair. An aborted or skipped board update rolls back the installation and
+leaves the upgrade pending for the next open.
+
 ## Embedded relation editing kernel
 
 `wl_relation` applies one row edit to an array inside a typed document. The relation

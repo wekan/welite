@@ -76,10 +76,11 @@ months. A prototype does not establish platform or permission parity.
   `tests/shrhttp.py`. Preserve direct members, administrators and other
   grants. Deactivate the last group membership and reactivate it on
   rejoining. Check live access twice with the same non-admin session.
-- [ ] Repair stale group grants from earlier versions during migration.
-  Match WeKan’s `stale-group-grants` upgrade, preserve unknown users
-  and unrelated BSON, and test a second run. The shared removal test
-  alone does not count as full catalog coverage.
+- [x] Repair stale group grants from earlier versions during shared
+  store activation. Run the GroupGrantBleed migration regression with
+  `WELITE_SHARED_GROUP_GRANTS=1 python3 tests/shrhttp.py`. Check direct
+  and unresolved members, BSON types, skipped writes, rollback and
+  idempotence on linked and CLI SQLite with a live FerretDB server.
 - [x] Cover LoginMetadataBleed in board membership, search, HTML and
   exports. Read only text values for names, initials and avatar URLs.
   Keep the imported placeholder marker available to Jira export.
@@ -116,7 +117,7 @@ months. A prototype does not establish platform or permission parity.
 - [ ] Extend the HTTP suite beyond comments, ownership, cross-board list
   moves, membership, attribution, protected values, assignment, shared
   field removal, card votes and Planning Poker.
-  `python3 tests/hof.py --pending` lists the 73 GHSA records with neither a
+  `python3 tests/hof.py --pending` lists the 72 GHSA records with neither a
   named portable example nor a named HTTP test.
 - [x] Inventory explicit HTTP registrations and link list PUT, archive,
   unarchive and soft deletion to [policy requirements](security/routes.json).
