@@ -1,5 +1,9 @@
 # ChangeLog
 
+- [Retro HTML4 kanban mutations](https://github.com/wekan/welite/commit/8253cd50e) now expose no-JS/no-cookie forms for creating boards, swimlanes, lists and cards, editing card title and description, adding comments and creating checklists. IBrowse and NetSurf receive HTML4 pages with the existing action-token and session-ID protection. `/allboards` and `/allboards/:section` are explicit retro entry routes.
+
+- [Cross-build automation](https://github.com/wekan/welite/commit/9169e4cea) now provides `./build.sh all`, `./build.sh current`, `build.bat all` and `build.bat current`. The shell, Windows and Amiga scripts share Amiga m68k, AmigaOS 4 PPC, MorphOS, AROS, macOS, FreeBSD, NetBSD and OpenBSD targets with `-dWLDB_CLI` on non-Windows cross builds.
+
 - [Position history security](https://github.com/wekan/welite/commit/f5893526a) now rechecks source and destination permissions during undo, redo and restore, and records denied replay attempts in the shared security summary. The linked and CLI FerretDB SQLite fixtures pass move, rollback, restore and read-only denial checks. Portable SHA-256/HMAC and older FreePascal PDF, regex and PNM compatibility were added for the verified Linux and macOS build paths.
 
 - [Automation rules](https://github.com/wekan/welite/commit/d42971e3ec308b05fa7afb406717cb4125643b47) now move cards between authorized boards and preserve list order during bulk moves. WeLite checks the creator's access when saving a rule and the triggering user's current access when running it. Links created by rules point directly to the original card.
