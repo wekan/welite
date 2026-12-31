@@ -11,6 +11,13 @@ function BoardHtml(Db:TWLDb; const BoardId:string; const S:TWLSession; const Dir
 function BoardMoveDirection(Db:TWLDb;const S:TWLSession;Request:TRequest;out Rtl:Boolean):Boolean;
 procedure BoardEndpoint(aRequest:TRequest; aResponse:TResponse);
 procedure BoardCalendarEndpoint(Request:TRequest;Response:TResponse);
+procedure BoardCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+procedure BoardSwimlaneCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+procedure BoardListCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+procedure BoardCardCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+procedure BoardCardUpdateEndpoint(aRequest:TRequest;aResponse:TResponse);
+procedure BoardCommentCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+procedure BoardChecklistCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardCardEndpoint(aRequest:TRequest; aResponse:TResponse);
 procedure BoardAttachmentsEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardAttachmentEndpoint(aRequest:TRequest;aResponse:TResponse);
@@ -106,6 +113,16 @@ begin
     end;
     if Count=0 then Result:=Result+'<li>'+HtmlEncode(Words.Text('no-items-message','No items.'))+'</li>';
     Result:=Result+'</ul>';
+    if (S.UserId<>'') and MayCreateBoard(Db,S.UserId) then
+    begin
+      Result:=Result+'<h2>'+HtmlEncode(Words.Text('add-board','Add Board'))+'</h2>'+
+        '<form method="POST" action="/board/create">'+
+        AuthHiddenFields(S,'board:create')+
+        '<input type="hidden" name="sessionId" value="'+HtmlAttr(S.SessionId)+'">'+
+        '<label>'+HtmlEncode(Words.Text('title','Title'))+' '+
+        '<input type="text" name="title" required></label> '+
+        '<input type="submit" value="'+HtmlEncode(Words.Text('add-board','Add Board'))+'"></form>';
+    end;
   finally Words.Free;end;
 end;
 function MiniCardFieldValue(Db:TWLDb;const BoardId,CardId:string;Definition:TJSONObject;Value:TJSONData;Words:TWLTranslator):string;
@@ -378,6 +395,16 @@ begin
         Words.Text('outgoing-webhooks','Outgoing Webhooks'),NavState);
   end;
   Result:=Result+NavigationButton(Route+'?view=all'+SizeQuery,Words.Text('view-all','View all'),NavState)+'</div>';
+  if Writable then
+  begin
+    Result:=Result+'<form method="POST" action="/board/swimlane/create">'+
+      AuthHiddenFields(NavState,'board:swimlane:create')+
+      '<input type="hidden" name="sessionId" value="'+HtmlAttr(NavState.SessionId)+'">'+
+      '<input type="hidden" name="boardId" value="'+HtmlAttr(BoardId)+'">'+
+      '<label>'+HtmlEncode(Words.Text('add-swimlane','Add Swimlane'))+' '+
+      '<input type="text" name="title" required></label> '+
+      '<input type="submit" value="'+HtmlEncode(Words.Text('add-swimlane','Add Swimlane'))+'"></form>';
+  end;
   Lanes:=Db.Query('SELECT id,title,color FROM swimlanes WHERE boardId='+QuotedStr(BoardId)+
     ' AND archived=0 ORDER BY sort,id;');
   if X<1 then X:=1;
@@ -480,6 +507,15 @@ begin
     if not AllItems and ((i<Y-1) or (i>=Y-1+VisibleRows)) then Continue;
     Result:=Result+'<h2'+BgColorAttr(Lanes[i][2])+'>'+Selection('swimlane',Lanes[i][0])+
       HtmlEncode(Lanes[i][1])+'</h2>';
+    if Writable then
+      Result:=Result+'<form method="POST" action="/board/list/create">'+
+        AuthHiddenFields(NavState,'board:list:create')+
+        '<input type="hidden" name="sessionId" value="'+HtmlAttr(NavState.SessionId)+'">'+
+        '<input type="hidden" name="boardId" value="'+HtmlAttr(BoardId)+'">'+
+        '<input type="hidden" name="swimlaneId" value="'+HtmlAttr(Lanes[i][0])+'">'+
+        '<label>'+HtmlEncode(Words.Text('add-list','Add list'))+' '+
+        '<input type="text" name="title" required></label> '+
+        '<input type="submit" value="'+HtmlEncode(Words.Text('add-list','Add list'))+'"></form>';
     Lists:=Db.Query('SELECT id,title,color,collapsed FROM lists WHERE boardId='+QuotedStr(BoardId)+
       ' AND (swimlaneId='+QuotedStr(Lanes[i][0])+' OR swimlaneId='''') AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
     if Length(Lists)=0 then begin Result:=Result+'<p>'+HtmlEncode(Words.Text('no-items-message','No items.'))+'</p>'; Continue; end;
@@ -549,6 +585,16 @@ begin
             Words.Text('subtasks','Subtasks'));
       end;
       if Length(Cards)=0 then Result:=Result+'<p>'+HtmlEncode(Words.Text('no-items-message','No items.'))+'</p>';
+      if Writable then
+        Result:=Result+'<form method="POST" action="/board/card/create">'+
+          AuthHiddenFields(NavState,'board:card:create')+
+          '<input type="hidden" name="sessionId" value="'+HtmlAttr(NavState.SessionId)+'">'+
+          '<input type="hidden" name="boardId" value="'+HtmlAttr(BoardId)+'">'+
+          '<input type="hidden" name="swimlaneId" value="'+HtmlAttr(Lanes[i][0])+'">'+
+          '<input type="hidden" name="listId" value="'+HtmlAttr(Lists[c][0])+'">'+
+          '<label>'+HtmlEncode(Words.Text('add-card','Add Card'))+' '+
+          '<input type="text" name="title" required></label> '+
+          '<input type="submit" value="'+HtmlEncode(Words.Text('add-card','Add Card'))+'"></form>';
       Result:=Result+'</td>';
     end;
     Result:=Result+'</tr></table>';
@@ -598,6 +644,168 @@ begin
     Rtl:=ResolveDir(Request,P.Dir,SessionLanguage(Db,S))='rtl';Result:=True;Exit;
   end;
 end;
+
+procedure BoardMutationFail(aRequest:TRequest;aResponse:TResponse;Code:Integer;const Title,Message:string);
+var Language:TWLLanguage;
+begin
+  Language:=ViewerLanguage(nil,Default(TWLSession),aRequest);
+  aResponse.Code:=Code;
+  aResponse.ContentType:='text/html; charset=utf-8';
+  aResponse.Content:=LanguagePage(aResponse,Language,Title,'<h1>'+HtmlEncode(Title)+'</h1><p>'+HtmlEncode(Message)+'</p>','','html4');
+  aResponse.SendContent;
+end;
+
+procedure BoardCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;S:TWLSession;BoardId,Error,Title:string;Code:Integer;
+begin
+  T:=Default(TWLTenant);S:=Default(TWLSession);
+  if not (ResolveTenant(aRequest,T) and TenantOpen(T)) then
+  begin BoardMutationFail(aRequest,aResponse,404,'Board','Board not found');Exit;end;
+  if not ValidateSession(T.Db,aRequest,SessionIdFromRequest(aRequest),S) then
+  begin BoardMutationFail(aRequest,aResponse,403,'Board','Sign in required');Exit;end;
+  if not VerifyActionToken(aRequest,S,'board:create') then
+  begin BoardMutationFail(aRequest,aResponse,403,'Board','Bad token');Exit;end;
+  Title:=Trim(aRequest.ContentFields.Values['title']);
+  if (Title='') or (Pos(#0,Title)>0) then
+  begin BoardMutationFail(aRequest,aResponse,400,'Board','A board title is required');Exit;end;
+  Code:=CreateViewBoard(T,S.UserId,Title,'Default',BoardId,Error);
+  if Code<>200 then
+  begin BoardMutationFail(aRequest,aResponse,Code,'Board',Error);Exit;end;
+  aResponse.Code:=303;
+  aResponse.SetCustomHeader('Location',SessionUrl(BoardRoute(BoardId,BoardSlug(T.Db,BoardId)),S));
+  aResponse.SendContent;
+end;
+
+procedure BoardSwimlaneCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;S:TWLSession;BoardId,AfterId,LaneId,Title,Error:string;Code:Integer;
+begin
+  T:=Default(TWLTenant);S:=Default(TWLSession);
+  if not (ResolveTenant(aRequest,T) and TenantOpen(T)) then
+  begin BoardMutationFail(aRequest,aResponse,404,'Swimlane','Board not found');Exit;end;
+  if not ValidateSession(T.Db,aRequest,SessionIdFromRequest(aRequest),S) then
+  begin BoardMutationFail(aRequest,aResponse,403,'Swimlane','Sign in required');Exit;end;
+  if not VerifyActionToken(aRequest,S,'board:swimlane:create') then
+  begin BoardMutationFail(aRequest,aResponse,403,'Swimlane','Bad token');Exit;end;
+  BoardId:=aRequest.ContentFields.Values['boardId'];AfterId:=aRequest.ContentFields.Values['afterId'];Title:=Trim(aRequest.ContentFields.Values['title']);
+  if (BoardId='') or (Pos(#0,BoardId+AfterId+Title)>0) or (Title='') then
+  begin BoardMutationFail(aRequest,aResponse,400,'Swimlane','Invalid swimlane request');Exit;end;
+  Code:=CreateViewSwimlane(T,S.UserId,BoardId,AfterId,False,Title,False,LaneId,Error);
+  if Code<>200 then
+  begin BoardMutationFail(aRequest,aResponse,Code,'Swimlane',Error);Exit;end;
+  aResponse.Code:=303;
+  aResponse.SetCustomHeader('Location',SessionUrl(BoardRoute(BoardId,BoardSlug(T.Db,BoardId))+'?view=all',S));
+  aResponse.SendContent;
+end;
+
+procedure BoardListCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;S:TWLSession;BoardId,SwimlaneId,AfterId,ListId,Title,Error:string;Code:Integer;
+begin
+  T:=Default(TWLTenant);S:=Default(TWLSession);
+  if not (ResolveTenant(aRequest,T) and TenantOpen(T)) then
+  begin BoardMutationFail(aRequest,aResponse,404,'List','Board not found');Exit;end;
+  if not ValidateSession(T.Db,aRequest,SessionIdFromRequest(aRequest),S) then
+  begin BoardMutationFail(aRequest,aResponse,403,'List','Sign in required');Exit;end;
+  if not VerifyActionToken(aRequest,S,'board:list:create') then
+  begin BoardMutationFail(aRequest,aResponse,403,'List','Bad token');Exit;end;
+  BoardId:=aRequest.ContentFields.Values['boardId'];SwimlaneId:=aRequest.ContentFields.Values['swimlaneId'];
+  AfterId:=aRequest.ContentFields.Values['afterId'];Title:=Trim(aRequest.ContentFields.Values['title']);
+  if (BoardId='') or (Pos(#0,BoardId+SwimlaneId+AfterId+Title)>0) or (Title='') then
+  begin BoardMutationFail(aRequest,aResponse,400,'List','Invalid list request');Exit;end;
+  Code:=CreateViewList(T,S.UserId,BoardId,SwimlaneId,AfterId,Title,ListId,Error);
+  if Code<>200 then
+  begin BoardMutationFail(aRequest,aResponse,Code,'List',Error);Exit;end;
+  aResponse.Code:=303;
+  aResponse.SetCustomHeader('Location',SessionUrl(BoardRoute(BoardId,BoardSlug(T.Db,BoardId))+'?view=all',S));
+  aResponse.SendContent;
+end;
+
+procedure BoardCardCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;S:TWLSession;BoardId,SwimlaneId,ListId,CardId,Title,Error:string;Code:Integer;
+begin
+  T:=Default(TWLTenant);S:=Default(TWLSession);
+  if not (ResolveTenant(aRequest,T) and TenantOpen(T)) then
+  begin BoardMutationFail(aRequest,aResponse,404,'Card','Board not found');Exit;end;
+  if not ValidateSession(T.Db,aRequest,SessionIdFromRequest(aRequest),S) then
+  begin BoardMutationFail(aRequest,aResponse,403,'Card','Sign in required');Exit;end;
+  if not VerifyActionToken(aRequest,S,'board:card:create') then
+  begin BoardMutationFail(aRequest,aResponse,403,'Card','Bad token');Exit;end;
+  BoardId:=aRequest.ContentFields.Values['boardId'];SwimlaneId:=aRequest.ContentFields.Values['swimlaneId'];
+  ListId:=aRequest.ContentFields.Values['listId'];Title:=Trim(aRequest.ContentFields.Values['title']);
+  if (BoardId='') or (ListId='') or (Pos(#0,BoardId+SwimlaneId+ListId+Title)>0) or (Title='') then
+  begin BoardMutationFail(aRequest,aResponse,400,'Card','Invalid card request');Exit;end;
+  Code:=CreateViewCard(T,S.UserId,BoardId,ListId,SwimlaneId,Title,'bottom',CardId,Error);
+  if Code<>200 then
+  begin BoardMutationFail(aRequest,aResponse,Code,'Card',Error);Exit;end;
+  aResponse.Code:=303;
+  aResponse.SetCustomHeader('Location',SessionUrl(CardRoute(BoardId,BoardSlug(T.Db,BoardId),CardId),S));
+  aResponse.SendContent;
+end;
+
+procedure BoardCardUpdateEndpoint(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;S:TWLSession;BoardId,CardId,Title,Description,Error:string;Code:Integer;
+begin
+  T:=Default(TWLTenant);S:=Default(TWLSession);
+  if not (ResolveTenant(aRequest,T) and TenantOpen(T)) then
+  begin BoardMutationFail(aRequest,aResponse,404,'Card','Board not found');Exit;end;
+  if not ValidateSession(T.Db,aRequest,SessionIdFromRequest(aRequest),S) then
+  begin BoardMutationFail(aRequest,aResponse,403,'Card','Sign in required');Exit;end;
+  if not VerifyActionToken(aRequest,S,'board:card:update') then
+  begin BoardMutationFail(aRequest,aResponse,403,'Card','Bad token');Exit;end;
+  BoardId:=aRequest.ContentFields.Values['boardId'];CardId:=aRequest.ContentFields.Values['cardId'];
+  Title:=Trim(aRequest.ContentFields.Values['title']);Description:=aRequest.ContentFields.Values['description'];
+  if (BoardId='') or (CardId='') or (Pos(#0,BoardId+CardId+Title+Description)>0) or (Title='') then
+  begin BoardMutationFail(aRequest,aResponse,400,'Card','Invalid card update');Exit;end;
+  Code:=RenameViewCard(T,S.UserId,BoardId,CardId,Title,Error);
+  if Code<>200 then begin BoardMutationFail(aRequest,aResponse,Code,'Card',Error);Exit;end;
+  Code:=SetViewCardDescription(T,S.UserId,BoardId,CardId,Description,Error);
+  if Code<>200 then begin BoardMutationFail(aRequest,aResponse,Code,'Card',Error);Exit;end;
+  aResponse.Code:=303;
+  aResponse.SetCustomHeader('Location',SessionUrl(CardRoute(BoardId,BoardSlug(T.Db,BoardId),CardId),S));
+  aResponse.SendContent;
+end;
+
+procedure BoardCommentCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;S:TWLSession;BoardId,CardId,CommentId,Text,Error:string;Code:Integer;
+begin
+  T:=Default(TWLTenant);S:=Default(TWLSession);
+  if not (ResolveTenant(aRequest,T) and TenantOpen(T)) then
+  begin BoardMutationFail(aRequest,aResponse,404,'Comment','Board not found');Exit;end;
+  if not ValidateSession(T.Db,aRequest,SessionIdFromRequest(aRequest),S) then
+  begin BoardMutationFail(aRequest,aResponse,403,'Comment','Sign in required');Exit;end;
+  if not VerifyActionToken(aRequest,S,'board:comment:create') then
+  begin BoardMutationFail(aRequest,aResponse,403,'Comment','Bad token');Exit;end;
+  BoardId:=aRequest.ContentFields.Values['boardId'];CardId:=aRequest.ContentFields.Values['cardId'];
+  Text:=Trim(aRequest.ContentFields.Values['comment']);
+  if (BoardId='') or (CardId='') or (Pos(#0,BoardId+CardId+Text)>0) or (Text='') then
+  begin BoardMutationFail(aRequest,aResponse,400,'Comment','Invalid comment');Exit;end;
+  Code:=AddViewComment(T,S.UserId,BoardId,CardId,Text,CommentId,Error);
+  if Code<>200 then begin BoardMutationFail(aRequest,aResponse,Code,'Comment',Error);Exit;end;
+  aResponse.Code:=303;
+  aResponse.SetCustomHeader('Location',SessionUrl(CardRoute(BoardId,BoardSlug(T.Db,BoardId),CardId),S));
+  aResponse.SendContent;
+end;
+
+procedure BoardChecklistCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;S:TWLSession;BoardId,CardId,ChecklistId,Title,Error:string;Code:Integer;
+begin
+  T:=Default(TWLTenant);S:=Default(TWLSession);
+  if not (ResolveTenant(aRequest,T) and TenantOpen(T)) then
+  begin BoardMutationFail(aRequest,aResponse,404,'Checklist','Board not found');Exit;end;
+  if not ValidateSession(T.Db,aRequest,SessionIdFromRequest(aRequest),S) then
+  begin BoardMutationFail(aRequest,aResponse,403,'Checklist','Sign in required');Exit;end;
+  if not VerifyActionToken(aRequest,S,'board:checklist:create') then
+  begin BoardMutationFail(aRequest,aResponse,403,'Checklist','Bad token');Exit;end;
+  BoardId:=aRequest.ContentFields.Values['boardId'];CardId:=aRequest.ContentFields.Values['cardId'];
+  Title:=Trim(aRequest.ContentFields.Values['title']);
+  if (BoardId='') or (CardId='') or (Pos(#0,BoardId+CardId+Title)>0) or (Title='') then
+  begin BoardMutationFail(aRequest,aResponse,400,'Checklist','Invalid checklist');Exit;end;
+  Code:=CreateViewChecklist(T,S.UserId,BoardId,CardId,Title,ChecklistId,Error);
+  if Code<>200 then begin BoardMutationFail(aRequest,aResponse,Code,'Checklist',Error);Exit;end;
+  aResponse.Code:=303;
+  aResponse.SetCustomHeader('Location',SessionUrl(CardRoute(BoardId,BoardSlug(T.Db,BoardId),CardId),S));
+  aResponse.SendContent;
+end;
+
 procedure BoardEndpoint(aRequest:TRequest; aResponse:TResponse);
 var T:TWLTenant; S:TWLSession; Body,Dir,Title,ViewCommand,MapTarget:string; MapSeparator:Integer;Language:TWLLanguage;Words:TWLTranslator;
 begin
@@ -881,6 +1089,36 @@ begin
               end;
               Body:=Body+Assignments('card_members',Words.Text('members','Members'))+
                 Assignments('card_assignees',Words.Text('assignees','Assignees'));
+              Writable:=(S.UserId<>'') and BoardCanWrite(T.Db,S.UserId,Board);
+              if Writable then
+              begin
+                Body:=Body+'<form method="POST" action="/board/card/update">'+
+                  AuthHiddenFields(S,'board:card:update')+
+                  '<input type="hidden" name="sessionId" value="'+HtmlAttr(S.SessionId)+'">'+
+                  '<input type="hidden" name="boardId" value="'+HtmlAttr(Board)+'">'+
+                  '<input type="hidden" name="cardId" value="'+HtmlAttr(Card)+'">'+
+                  '<label>'+HtmlEncode(Words.Text('title','Title'))+' '+
+                  '<input type="text" name="title" value="'+HtmlAttr(Rows[0][0])+'" required></label><br>'+
+                  '<label>'+HtmlEncode(Words.Text('description','Description'))+'<br>'+
+                  '<textarea name="description" rows="5" cols="40">'+HtmlEncode(Rows[0][1])+'</textarea></label> '+
+                  '<input type="submit" value="'+HtmlEncode(Words.Text('save','Save'))+'"></form>'+
+                  '<form method="POST" action="/board/comment/create">'+
+                  AuthHiddenFields(S,'board:comment:create')+
+                  '<input type="hidden" name="sessionId" value="'+HtmlAttr(S.SessionId)+'">'+
+                  '<input type="hidden" name="boardId" value="'+HtmlAttr(Board)+'">'+
+                  '<input type="hidden" name="cardId" value="'+HtmlAttr(Card)+'">'+
+                  '<label>'+HtmlEncode(Words.Text('comment','Comment'))+'<br>'+
+                  '<textarea name="comment" rows="3" cols="40" required></textarea></label> '+
+                  '<input type="submit" value="'+HtmlEncode(Words.Text('add','Add'))+'"></form>'+
+                  '<form method="POST" action="/board/checklist/create">'+
+                  AuthHiddenFields(S,'board:checklist:create')+
+                  '<input type="hidden" name="sessionId" value="'+HtmlAttr(S.SessionId)+'">'+
+                  '<input type="hidden" name="boardId" value="'+HtmlAttr(Board)+'">'+
+                  '<input type="hidden" name="cardId" value="'+HtmlAttr(Card)+'">'+
+                  '<label>'+HtmlEncode(Words.Text('checklist','Checklist'))+' '+
+                  '<input type="text" name="title" required></label> '+
+                  '<input type="submit" value="'+HtmlEncode(Words.Text('add','Add'))+'"></form>';
+              end;
               Subtasks:=T.Db.Query('SELECT id,title FROM cards WHERE boardId='+BoardKey+
                 ' AND parentId='+CardKey+' AND id<>'+CardKey+' AND archived=0 AND deletedAt IS NULL AND '+
                 Selector.StringField('cards','id')+' AND '+Selector.StringField('cards','boardId')+

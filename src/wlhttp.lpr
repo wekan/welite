@@ -923,6 +923,8 @@ begin
 
   HTTPRouter.RegisterRoute('/', rmGet, @HomeEndpoint);
   HTTPRouter.RegisterRoute('/', rmPost, @HomeEndpoint);
+  HTTPRouter.RegisterRoute('/allboards', rmGet, @HomeEndpoint);
+  HTTPRouter.RegisterRoute('/allboards/:section', rmGet, @HomeEndpoint);
   HTTPRouter.RegisterRoute('/sign-in', rmGet, @SignInEndpoint);
   HTTPRouter.RegisterRoute('/sign-in', rmPost, @SignInEndpoint);
   HTTPRouter.RegisterRoute('/two-factor/setup', rmGet, @EnrollmentEndpoint);
@@ -994,6 +996,13 @@ begin
   HTTPRouter.RegisterRoute('/board/attachment', rmGet, @BoardAttachmentEndpoint);
   HTTPRouter.RegisterRoute('/board/attachments', rmGet, @BoardAttachmentsEndpoint);
   HTTPRouter.RegisterRoute('/board/attachments', rmPost, @BoardAttachmentsEndpoint);
+  HTTPRouter.RegisterRoute('/board/create', rmPost, @BoardCreateEndpoint);
+  HTTPRouter.RegisterRoute('/board/swimlane/create', rmPost, @BoardSwimlaneCreateEndpoint);
+  HTTPRouter.RegisterRoute('/board/list/create', rmPost, @BoardListCreateEndpoint);
+  HTTPRouter.RegisterRoute('/board/card/create', rmPost, @BoardCardCreateEndpoint);
+  HTTPRouter.RegisterRoute('/board/card/update', rmPost, @BoardCardUpdateEndpoint);
+  HTTPRouter.RegisterRoute('/board/comment/create', rmPost, @BoardCommentCreateEndpoint);
+  HTTPRouter.RegisterRoute('/board/checklist/create', rmPost, @BoardChecklistCreateEndpoint);
   HTTPRouter.RegisterRoute('/board/export', rmGet, @BrowserBoardExport);
   HTTPRouter.RegisterRoute('/board/export', rmPost, @BrowserBoardExport);
   HTTPRouter.RegisterRoute('/board/webhooks', rmGet, @BrowserIntegrations);
