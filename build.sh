@@ -60,7 +60,14 @@ PLATFORMS=(
   "Linux s390x|s390x|linux|-dWLDB_CLI|lins390"                       # no: fpcupdeluxe rejects s390x
   "Linux ppc|powerpc|linux|-dWLDB_CLI|linppc"                        # needs x-bins
   "Linux ppc64le|powerpc64|linux|-Caelfv2 -dWLDB_CLI|linp64l"        # needs x-bins
+  "macOS amd64|x86_64|darwin|-dWLDB_CLI|macx64"                      # needs x-bins
   "macOS arm64|aarch64|darwin|-dWLDB_CLI|maca64"                     # needs x-bins
+  "FreeBSD amd64|x86_64|freebsd|-dWLDB_CLI|fbsx64"                   # needs x-bins
+  "FreeBSD arm64|aarch64|freebsd|-dWLDB_CLI|fbsa64"                   # needs x-bins
+  "NetBSD amd64|x86_64|netbsd|-dWLDB_CLI|nbsx64"                     # needs x-bins
+  "NetBSD arm64|aarch64|netbsd|-dWLDB_CLI|nbsa64"                     # needs x-bins
+  "OpenBSD amd64|x86_64|openbsd|-dWLDB_CLI|obsx64"                   # needs x-bins
+  "OpenBSD arm64|aarch64|openbsd|-dWLDB_CLI|obsa64"                   # needs x-bins
   "Windows x86|i386|win32||winx86"                                   # ok (linked SQLite)
   "Windows amd64|x86_64|win64||winx64"                               # ok (linked SQLite)
   "DOS|i386|go32v2|-dWLDB_CLI|dos"                                   # needs x-bins
@@ -226,6 +233,7 @@ build_all() {
     fi
   done
   echo "== done: $ok built, $fail failed =="
+  [ "$fail" -eq 0 ]
 }
 
 select_platform() {
@@ -254,7 +262,10 @@ select_platform() {
 FPCUP_CROSS=(
   "Linux amd64|x86_64|linux"   "Linux arm64|aarch64|linux"  "Linux armhf/armv7|arm|linux"
   "Linux s390x|s390x|linux"    "Linux ppc|powerpc|linux"    "Linux ppc64le|powerpc64|linux"
-  "macOS arm64|aarch64|darwin" "Windows x86|i386|win32"     "Windows amd64|x86_64|win64"
+  "macOS amd64|x86_64|darwin"  "macOS arm64|aarch64|darwin" "FreeBSD amd64|x86_64|freebsd"
+  "FreeBSD arm64|aarch64|freebsd" "NetBSD amd64|x86_64|netbsd" "NetBSD arm64|aarch64|netbsd"
+  "OpenBSD amd64|x86_64|openbsd" "OpenBSD arm64|aarch64|openbsd"
+  "Windows x86|i386|win32"     "Windows amd64|x86_64|win64"
   "DOS|i386|go32v2"            "Haiku|x86_64|haiku"         "Amiga m68k|m68k|amiga"
   "AmigaOS 4.1 PPC|powerpc|amiga" "MorphOS|powerpc|morphos" "AROS x86|i386|aros"
   "AROS amd64|x86_64|aros"     "AROS arm64|aarch64|aros"    "AROS m68k|m68k|aros"
@@ -424,6 +435,30 @@ install_toolchains() {
   echo "!! Automated fpclazup path unavailable — see $log. Falling back to the fpcupdeluxe GUI."
   _fpcup_launch_gui "$host" "$inst"
 }
+
+print_usage() {
+  cat <<'USAGE'
+Usage: ./build.sh [all|current|select|install-toolchains|help]
+
+  all               cross-compile every platform in the matrix
+  current           build for the host platform
+  select            print the platform menu once and select interactively
+  install-toolchains install FPC cross-compilers
+  help              print this usage
+
+Without an argument, the interactive menu is shown.
+USAGE
+}
+
+case "${1:-}" in
+  all|--all) build_all; exit $? ;;
+  current|--current) build_current; exit $? ;;
+  select|--select) select_platform; exit $? ;;
+  install-toolchains|--install-toolchains) install_toolchains; exit $? ;;
+  help|-h|--help) print_usage; exit 0 ;;
+  '') ;;
+  *) echo "Unknown command: $1"; print_usage; exit 2 ;;
+esac
 
 while true; do
   cat <<MENU

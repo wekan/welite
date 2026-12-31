@@ -58,6 +58,27 @@ EndIf
 If NOT Exists build/arch/maca64
   MakeDir build/arch/maca64
 EndIf
+If NOT Exists build/arch/macx64
+  MakeDir build/arch/macx64
+EndIf
+If NOT Exists build/arch/fbsx64
+  MakeDir build/arch/fbsx64
+EndIf
+If NOT Exists build/arch/fbsa64
+  MakeDir build/arch/fbsa64
+EndIf
+If NOT Exists build/arch/nbsx64
+  MakeDir build/arch/nbsx64
+EndIf
+If NOT Exists build/arch/nbsa64
+  MakeDir build/arch/nbsa64
+EndIf
+If NOT Exists build/arch/obsx64
+  MakeDir build/arch/obsx64
+EndIf
+If NOT Exists build/arch/obsa64
+  MakeDir build/arch/obsa64
+EndIf
 If NOT Exists build/arch/winx86
   MakeDir build/arch/winx86
 EndIf
@@ -123,45 +144,59 @@ Skip BACK menu
 ; -------------------------------------------------------------------------- build all
 Lab buildall
 Echo ">> Building all platforms"
-$wlfpc $wlbase -Px86_64    -Tlinux   -FU$wlarch/linx64 -FE$wlarch/linx64 -o$wlarch/linx64/wlinx64.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Px86_64    -Tlinux   -FU$wlarch/linx64 -FE$wlarch/linx64 -o$wlarch/linx64/wlinx64.exe $wlsrc
 Copy $wlarch/linx64/wlinx64.exe $wlbin/wlinx64.exe
-$wlfpc $wlbase -Paarch64   -Tlinux   -FU$wlarch/lina64 -FE$wlarch/lina64 -o$wlarch/lina64/wlina64.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Paarch64   -Tlinux   -FU$wlarch/lina64 -FE$wlarch/lina64 -o$wlarch/lina64/wlina64.exe $wlsrc
 Copy $wlarch/lina64/wlina64.exe $wlbin/wlina64.exe
-$wlfpc $wlbase -Parm       -Tlinux -CaEABIHF -CfVFPV3 -FU$wlarch/linahf -FE$wlarch/linahf -o$wlarch/linahf/wlinahf.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Parm       -Tlinux -CaEABIHF -CfVFPV3 -FU$wlarch/linahf -FE$wlarch/linahf -o$wlarch/linahf/wlinahf.exe $wlsrc
 Copy $wlarch/linahf/wlinahf.exe $wlbin/wlinahf.exe
-$wlfpc $wlbase -Parm       -Tlinux -Cparmv7a -CfVFPV3 -CaEABIHF -FU$wlarch/linav7 -FE$wlarch/linav7 -o$wlarch/linav7/wlinav7.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Parm       -Tlinux -Cparmv7a -CfVFPV3 -CaEABIHF -FU$wlarch/linav7 -FE$wlarch/linav7 -o$wlarch/linav7/wlinav7.exe $wlsrc
 Copy $wlarch/linav7/wlinav7.exe $wlbin/wlinav7.exe
-$wlfpc $wlbase -Ps390x     -Tlinux   -FU$wlarch/lins390 -FE$wlarch/lins390 -o$wlarch/lins390/wlins390.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Ps390x     -Tlinux   -FU$wlarch/lins390 -FE$wlarch/lins390 -o$wlarch/lins390/wlins390.exe $wlsrc
 Copy $wlarch/lins390/wlins390.exe $wlbin/wlins390.exe
-$wlfpc $wlbase -Ppowerpc   -Tlinux   -FU$wlarch/linppc -FE$wlarch/linppc -o$wlarch/linppc/wlinppc.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Ppowerpc   -Tlinux   -FU$wlarch/linppc -FE$wlarch/linppc -o$wlarch/linppc/wlinppc.exe $wlsrc
 Copy $wlarch/linppc/wlinppc.exe $wlbin/wlinppc.exe
-$wlfpc $wlbase -Ppowerpc64 -Tlinux -Caelfv2 -FU$wlarch/linp64l -FE$wlarch/linp64l -o$wlarch/linp64l/wlinp64l.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Ppowerpc64 -Tlinux -Caelfv2 -FU$wlarch/linp64l -FE$wlarch/linp64l -o$wlarch/linp64l/wlinp64l.exe $wlsrc
 Copy $wlarch/linp64l/wlinp64l.exe $wlbin/wlinp64l.exe
-$wlfpc $wlbase -Paarch64   -Tdarwin  -FU$wlarch/maca64 -FE$wlarch/maca64 -o$wlarch/maca64/wmaca64.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Paarch64   -Tdarwin  -FU$wlarch/maca64 -FE$wlarch/maca64 -o$wlarch/maca64/wmaca64.exe $wlsrc
 Copy $wlarch/maca64/wmaca64.exe $wlbin/wmaca64.exe
+$wlfpc $wlbase -dWLDB_CLI -Px86_64    -Tdarwin  -FU$wlarch/macx64 -FE$wlarch/macx64 -o$wlarch/macx64/wmacx64.exe $wlsrc
+Copy $wlarch/macx64/wmacx64.exe $wlbin/wmacx64.exe
+$wlfpc $wlbase -dWLDB_CLI -Px86_64    -Tfreebsd -FU$wlarch/fbsx64 -FE$wlarch/fbsx64 -o$wlarch/fbsx64/wfbsx64.exe $wlsrc
+Copy $wlarch/fbsx64/wfbsx64.exe $wlbin/wfbsx64.exe
+$wlfpc $wlbase -dWLDB_CLI -Paarch64   -Tfreebsd -FU$wlarch/fbsa64 -FE$wlarch/fbsa64 -o$wlarch/fbsa64/wfbsa64.exe $wlsrc
+Copy $wlarch/fbsa64/wfbsa64.exe $wlbin/wfbsa64.exe
+$wlfpc $wlbase -dWLDB_CLI -Px86_64    -Tnetbsd  -FU$wlarch/nbsx64 -FE$wlarch/nbsx64 -o$wlarch/nbsx64/wnbsx64.exe $wlsrc
+Copy $wlarch/nbsx64/wnbsx64.exe $wlbin/wnbsx64.exe
+$wlfpc $wlbase -dWLDB_CLI -Paarch64   -Tnetbsd  -FU$wlarch/nbsa64 -FE$wlarch/nbsa64 -o$wlarch/nbsa64/wnbsa64.exe $wlsrc
+Copy $wlarch/nbsa64/wnbsa64.exe $wlbin/wnbsa64.exe
+$wlfpc $wlbase -dWLDB_CLI -Px86_64    -Topenbsd -FU$wlarch/obsx64 -FE$wlarch/obsx64 -o$wlarch/obsx64/wobsx64.exe $wlsrc
+Copy $wlarch/obsx64/wobsx64.exe $wlbin/wobsx64.exe
+$wlfpc $wlbase -dWLDB_CLI -Paarch64   -Topenbsd -FU$wlarch/obsa64 -FE$wlarch/obsa64 -o$wlarch/obsa64/wobsa64.exe $wlsrc
+Copy $wlarch/obsa64/wobsa64.exe $wlbin/wobsa64.exe
 $wlfpc $wlbase -Pi386      -Twin32   -FU$wlarch/winx86 -FE$wlarch/winx86 -o$wlarch/winx86/wwinx86.exe $wlsrc
 Copy $wlarch/winx86/wwinx86.exe $wlbin/wwinx86.exe
 $wlfpc $wlbase -Px86_64    -Twin64   -FU$wlarch/winx64 -FE$wlarch/winx64 -o$wlarch/winx64/wwinx64.exe $wlsrc
 Copy $wlarch/winx64/wwinx64.exe $wlbin/wwinx64.exe
-$wlfpc $wlbase -Pi386      -Tgo32v2  -FU$wlarch/dos -FE$wlarch/dos -o$wlarch/dos/wdos.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Pi386      -Tgo32v2  -FU$wlarch/dos -FE$wlarch/dos -o$wlarch/dos/wdos.exe $wlsrc
 Copy $wlarch/dos/wdos.exe $wlbin/wdos.exe
-$wlfpc $wlbase -Px86_64    -Thaiku   -FU$wlarch/haiku -FE$wlarch/haiku -o$wlarch/haiku/whaiku.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Px86_64    -Thaiku   -FU$wlarch/haiku -FE$wlarch/haiku -o$wlarch/haiku/whaiku.exe $wlsrc
 Copy $wlarch/haiku/whaiku.exe $wlbin/whaiku.exe
-$wlfpc $wlbase -Pm68k      -Tamiga   -FU$wlarch/ami68k -FE$wlarch/ami68k -o$wlarch/ami68k/wami68k.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Pm68k      -Tamiga   -FU$wlarch/ami68k -FE$wlarch/ami68k -o$wlarch/ami68k/wami68k.exe $wlsrc
 Copy $wlarch/ami68k/wami68k.exe $wlbin/wami68k.exe
-$wlfpc $wlbase -Ppowerpc   -Tamiga   -FU$wlarch/amios4 -FE$wlarch/amios4 -o$wlarch/amios4/wamios4.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Ppowerpc   -Tamiga   -FU$wlarch/amios4 -FE$wlarch/amios4 -o$wlarch/amios4/wamios4.exe $wlsrc
 Copy $wlarch/amios4/wamios4.exe $wlbin/wamios4.exe
-$wlfpc $wlbase -Ppowerpc   -Tmorphos -FU$wlarch/morphos -FE$wlarch/morphos -o$wlarch/morphos/wmorphos.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Ppowerpc   -Tmorphos -FU$wlarch/morphos -FE$wlarch/morphos -o$wlarch/morphos/wmorphos.exe $wlsrc
 Copy $wlarch/morphos/wmorphos.exe $wlbin/wmorphos.exe
-$wlfpc $wlbase -Pi386      -Taros    -FU$wlarch/arosx86 -FE$wlarch/arosx86 -o$wlarch/arosx86/warosx86.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Pi386      -Taros    -FU$wlarch/arosx86 -FE$wlarch/arosx86 -o$wlarch/arosx86/warosx86.exe $wlsrc
 Copy $wlarch/arosx86/warosx86.exe $wlbin/warosx86.exe
-$wlfpc $wlbase -Px86_64    -Taros    -FU$wlarch/arosx64 -FE$wlarch/arosx64 -o$wlarch/arosx64/warosx64.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Px86_64    -Taros    -FU$wlarch/arosx64 -FE$wlarch/arosx64 -o$wlarch/arosx64/warosx64.exe $wlsrc
 Copy $wlarch/arosx64/warosx64.exe $wlbin/warosx64.exe
-$wlfpc $wlbase -Paarch64   -Taros    -FU$wlarch/arosa64 -FE$wlarch/arosa64 -o$wlarch/arosa64/warosa64.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Paarch64   -Taros    -FU$wlarch/arosa64 -FE$wlarch/arosa64 -o$wlarch/arosa64/warosa64.exe $wlsrc
 Copy $wlarch/arosa64/warosa64.exe $wlbin/warosa64.exe
-$wlfpc $wlbase -Pm68k      -Taros    -FU$wlarch/aros68k -FE$wlarch/aros68k -o$wlarch/aros68k/waros68k.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Pm68k      -Taros    -FU$wlarch/aros68k -FE$wlarch/aros68k -o$wlarch/aros68k/waros68k.exe $wlsrc
 Copy $wlarch/aros68k/waros68k.exe $wlbin/waros68k.exe
-$wlfpc $wlbase -Ppowerpc   -Taros    -FU$wlarch/arosppc -FE$wlarch/arosppc -o$wlarch/arosppc/warosppc.exe $wlsrc
+$wlfpc $wlbase -dWLDB_CLI -Ppowerpc   -Taros    -FU$wlarch/arosppc -FE$wlarch/arosppc -o$wlarch/arosppc/warosppc.exe $wlsrc
 Copy $wlarch/arosppc/warosppc.exe $wlbin/warosppc.exe
 Echo "== done =="
 Skip BACK menu

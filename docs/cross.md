@@ -3,6 +3,21 @@
 How `build.sh` installs FreePascal cross-compilers and cross-builds `welite` for every target,
 what actually works, and the gotchas found getting it running on Ubuntu 26.04.
 
+## One-command local all-target builds
+
+On Linux or macOS use `./build.sh all` (or `./build.sh --all`) to cross-build every
+target in the script's platform matrix, including Amiga m68k, AmigaOS 4 PPC,
+MorphOS, and AROS targets. `./build.sh current` builds for the host,
+`./build.sh select` opens the platform menu, and `./build.sh help` lists commands.
+Without an argument the existing interactive menu is kept.
+
+On Windows use `build.bat all` or `build.bat --all`; `build.bat current` builds
+the native executable and `build.bat help` prints usage. The all-target matrix
+includes Linux, macOS, FreeBSD, NetBSD, OpenBSD, Windows, DOS, Haiku, Amiga,
+MorphOS and AROS targets that have a matching FPC cross compiler. Cross targets
+use `-dWLDB_CLI` unless the target is Windows and uses the normal native SQLite
+linkage.
+
 Companion to the build scripts (`build.sh` / `build.bat` / `build.ami`) and `CLAUDE.md`
 (DOS 8.3 layout). Verified 2026-06-25 on an **aarch64 (Apple Silicon) Ubuntu** host with
 FPC 3.2.3 (the `fixes-3.2` branch) built via fpcupdeluxe.
