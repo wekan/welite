@@ -31,7 +31,7 @@ SRC="src/wlhttp.lpr"
 OUTDIR="build"
 BINDIR="$OUTDIR/bin"        # collected binaries: build/bin/w<code>.exe
 ARCHROOT="$OUTDIR/arch"     # per-platform build dirs:   build/arch/<code>/
-BASEFLAGS="-O3 -Xs -Fusrc"
+BASEFLAGS="-O1 -Xs -Fusrc"
 FPCFLAGS="${FPCFLAGS:-}"
 
 # DOS 8.3 layout (see CLAUDE.md): each platform builds into build/arch/<code>/ (exe +
@@ -138,6 +138,11 @@ do_build() {  # $1=code  $2=label  $3.. = fpc target/flags
     cp -f src/fonts/unifont-upper.gz "$BINDIR/unifup.gz" || return 1
     cp -f src/fonts/UNIFONT-LICENSE.txt "$BINDIR/unifont.txt" || return 1
     cp -f "$arch/$bin" "$BINDIR/$bin" || return 1
+    mkdir -p "$OUTDIR/all/$code" || return 1
+    cp -f "$arch/$bin" "$OUTDIR/all/$code/$bin" || return 1
+    if [ -f "$arch/wlhttp.fpcres" ]; then
+      cp -f "$arch/wlhttp.fpcres" "$OUTDIR/all/$code/wlhttp.fpcres" || return 1
+    fi
     echo "   copied -> $BINDIR/$bin"
   else
     return 1
@@ -224,15 +229,21 @@ build_platform() {  # $1 = a PLATFORMS entry
 }
 
 build_all() {
-  local entry ok=0 fail=0 label
+  local entry ok=0 fail=0 label code report="$OUTDIR/all/cross-build-report.txt"
+  mkdir -p "$OUTDIR/all"
+  : > "$report"
   for entry in "${PLATFORMS[@]}"; do
     if build_platform "$entry"; then
-      ok=$((ok + 1))
+      ok=$((ok + 1)); IFS='|' read -r label _ _ _ code <<< "$entry"
+      printf 'OK  %s  %s\n' "$code" "$label" >> "$report"
     else
-      fail=$((fail + 1)); label="${entry%%|*}"; echo "!! $label failed"
+      fail=$((fail + 1)); IFS='|' read -r label _ _ _ code <<< "$entry"
+      echo "!! $label failed"
+      printf 'FAIL %s  %s\n' "$code" "$label" >> "$report"
     fi
   done
   echo "== done: $ok built, $fail failed =="
+  echo "== report: $report"
   [ "$fail" -eq 0 ]
 }
 

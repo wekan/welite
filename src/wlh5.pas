@@ -19358,7 +19358,8 @@ var PendingTable,StepTable,LockTable,Col,WhereDoc,Operation,State,Sql,Guard,Scop
   PendingRows,Rows,TargetRows:TWLRows;
   Seen:TStringList;
   Policy:TFieldPolicy;
-  Total,Next,I,J,Revision,Previous:Int64;
+  Total,Next,Revision,Previous:Int64;
+  I,J:Integer;
   Lease:TDateTime;
   Metadata,WasApplied:Boolean;
 
@@ -19426,7 +19427,7 @@ begin
       Require(Length(Rows)=Total);
       Guard:=Guard+' AND (SELECT count(*) FROM '+StepTable+StepScope+')='+IntToStr(Total);
       Sql:='';
-      for I:=0 to High(Rows) do
+      for I:=0 to Length(Rows)-1 do
       begin
         Entry:=ExactObject(PlainDocument(Rows[I][0]));
         try
@@ -19453,7 +19454,7 @@ begin
             Revision:=TJSONObject(After).Get('scrumRevision',Int64(0));
             Previous:=TJSONObject(Before).Get('scrumRevision',Int64(-1));
             Require((Revision=1) or ((Revision>1) and (Previous=Revision-1)));
-            for J:=0 to Before.Count-1 do Require(TJSONObject(After).Find(TJSONObject(Before).Names[J])<>nil);
+            for J:=0 to TJSONObject(Before).Count-1 do Require(TJSONObject(After).Find(TJSONObject(Before).Names[J])<>nil);
           end
           else
           begin
@@ -19499,7 +19500,7 @@ begin
               begin
                 WasApplied:=DocumentMatches(Current,TJSONObject(After),TJSONObject(After));
                 Require(WasApplied or ((I>=Next) and DocumentMatches(Current,TJSONObject(Before),TJSONObject(After))));
-                for J:=0 to After.Count-1 do
+                for J:=0 to TJSONObject(After).Count-1 do
                 begin
                   Key:=TJSONObject(After).Names[J];
                   Current.Delete(Key); Current.Add(Key,After.Items[J].Clone);

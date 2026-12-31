@@ -14,7 +14,7 @@ set "SRC=src\wlhttp.lpr"
 set "OUTDIR=build"
 set "BINDIR=build\bin"
 set "ARCHROOT=build\arch"
-set "BASEFLAGS=-O3 -Xs -Fusrc"
+set "BASEFLAGS=-O1 -Xs -Fusrc"
 
 rem DOS 8.3 layout (see CLAUDE.md): each platform builds into build\arch\<code>\ (exe +
 rem intermediates), then the executable is copied to build\bin\w<code>.exe. <code> is <=7 chars
@@ -130,6 +130,9 @@ echo ^>^> Building !LBL%i!  (-P!CPU%i! -T!OS%i! !FLAGS%i!)  -^> !ARCH!\!BIN!
 "%FPC%" %BASEFLAGS% %FPCFLAGS% -P!CPU%i! -T!OS%i! !FLAGS%i! -FU"!ARCH!" -FE"!ARCH!" -o"!ARCH!\!BIN!" "%SRC%"
 if exist "!ARCH!\!BIN!" call :font
 if exist "!ARCH!\!BIN!" copy /Y "!ARCH!\!BIN!" "%BINDIR%\!BIN!" >nul
+if exist "!ARCH!\!BIN!" if not exist "%OUTDIR%\all\!CODE%i!" mkdir "%OUTDIR%\all\!CODE%i!" >nul
+if exist "!ARCH!\!BIN!" copy /Y "!ARCH!\!BIN!" "%OUTDIR%\all\!CODE%i!\!BIN!" >nul
+if exist "!ARCH!\wlhttp.fpcres" copy /Y "!ARCH!\wlhttp.fpcres" "%OUTDIR%\all\!CODE%i!\wlhttp.fpcres" >nul
 exit /b
 
 :font

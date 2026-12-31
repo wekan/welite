@@ -14,6 +14,9 @@ assert 'all|--all' in shell
 assert 'build_all' in shell and '[ "$fail" -eq 0 ]' in shell
 assert 'if /I "%~1"=="all" goto allcli' in batch
 assert 'goto allcli' in batch and 'set "N=27"' in batch
+assert '$OUTDIR/all/$code' in shell
+assert '%OUTDIR%' + chr(92) + 'all' + chr(92) in batch
+assert 'cross-build-report.txt' in shell
 
 for target in ('ami68k', 'amios4', 'morphos', 'arosx86', 'arosx64', 'arosppc'):
     assert target in shell and target in batch and target in amiga, target

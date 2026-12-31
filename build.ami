@@ -13,7 +13,7 @@
 ; gadget returns 0. The mappings below follow that rule.
 
 Set wlfpc   "fpc"
-Set wlbase  "-O3 -Xs -Fusrc"
+Set wlbase  "-O1 -Xs -Fusrc"
 Set wlsrc   "src/wlhttp.lpr"
 Set wlbin   "build/bin"
 Set wlarch  "build/arch"
@@ -24,6 +24,9 @@ If NOT Exists build
 EndIf
 If NOT Exists build/bin
   MakeDir build/bin
+EndIf
+If NOT Exists build/all
+  MakeDir build/all
 EndIf
 Copy src/fonts/unifont.ttf.gz $wlbin/unifont.gz
 Copy src/fonts/unifont-upper.gz $wlbin/unifup.gz
@@ -184,10 +187,22 @@ $wlfpc $wlbase -dWLDB_CLI -Px86_64    -Thaiku   -FU$wlarch/haiku -FE$wlarch/haik
 Copy $wlarch/haiku/whaiku.exe $wlbin/whaiku.exe
 $wlfpc $wlbase -dWLDB_CLI -Pm68k      -Tamiga   -FU$wlarch/ami68k -FE$wlarch/ami68k -o$wlarch/ami68k/wami68k.exe $wlsrc
 Copy $wlarch/ami68k/wami68k.exe $wlbin/wami68k.exe
+If NOT Exists build/all/ami68k
+  MakeDir build/all/ami68k
+EndIf
+Copy $wlarch/ami68k/wami68k.exe build/all/ami68k/wami68k.exe
 $wlfpc $wlbase -dWLDB_CLI -Ppowerpc   -Tamiga   -FU$wlarch/amios4 -FE$wlarch/amios4 -o$wlarch/amios4/wamios4.exe $wlsrc
 Copy $wlarch/amios4/wamios4.exe $wlbin/wamios4.exe
+If NOT Exists build/all/amios4
+  MakeDir build/all/amios4
+EndIf
+Copy $wlarch/amios4/wamios4.exe build/all/amios4/wamios4.exe
 $wlfpc $wlbase -dWLDB_CLI -Ppowerpc   -Tmorphos -FU$wlarch/morphos -FE$wlarch/morphos -o$wlarch/morphos/wmorphos.exe $wlsrc
 Copy $wlarch/morphos/wmorphos.exe $wlbin/wmorphos.exe
+If NOT Exists build/all/morphos
+  MakeDir build/all/morphos
+EndIf
+Copy $wlarch/morphos/wmorphos.exe build/all/morphos/wmorphos.exe
 $wlfpc $wlbase -dWLDB_CLI -Pi386      -Taros    -FU$wlarch/arosx86 -FE$wlarch/arosx86 -o$wlarch/arosx86/warosx86.exe $wlsrc
 Copy $wlarch/arosx86/warosx86.exe $wlbin/warosx86.exe
 $wlfpc $wlbase -dWLDB_CLI -Px86_64    -Taros    -FU$wlarch/arosx64 -FE$wlarch/arosx64 -o$wlarch/arosx64/warosx64.exe $wlsrc
