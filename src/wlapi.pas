@@ -697,7 +697,8 @@ end;
 function CheckResourceRevision(Request:TRequest;Response:TResponse;const Revision:string):Boolean;
 var Tag:string;
 begin
-  Tag:=Request.IfMatch;
+  Tag:=Request.CustomHeaders.Values['If-Match'];
+  if Tag='' then Tag:=Request.IfMatch;
   Result:=False;
   if Tag='' then SendJson(Response,'{"error":"Revision required","code":"revision-required"}',428)
   else if not ExecRegExpr('^"[1-9][0-9]{0,77}"$',Tag) then

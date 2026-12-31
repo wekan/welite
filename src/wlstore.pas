@@ -1,7 +1,7 @@
 unit wlstore;
 {$mode objfpc}{$H+}
 interface
-uses SysUtils,Classes,HTTPDefs,HTTPProtocol,fpsha256,wlcrypt,wlsvg;
+uses SysUtils,Classes,HTTPDefs,HTTPProtocol,wlcrypt,wlsvg;
 procedure PrivateFileHeaders(Response:TResponse;Revalidate:Boolean=False);
 // Full SHA-256 IDs split into 8-character components: stable across platforms,
 // case-sensitive database IDs remain distinct on case-insensitive filesystems.
@@ -213,21 +213,13 @@ end;
 
 function SendStoredDownload(Response:TResponse;const Path,Name,PreviewType:string;Request:TRequest; Revalidate:Boolean):Boolean;
 var Stream:TStream; RangeHeader, Tag:string;
-  Hash:TSHA256; Buffer:array[0..16383] of Byte; Count:LongInt;
 begin
   try Stream:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
   except on EFOpenError do Exit(False);end;
   if Revalidate and (Request<>nil) then
   begin
     try
-      Hash.Init;
-      repeat
-        Count:=Stream.Read(Buffer,SizeOf(Buffer));
-        if Count>0 then Hash.Update(@Buffer[0],Count);
-      until Count=0;
-      Hash.Final;
-      Hash.OutputHexa(Tag);
-      Tag:='"'+LowerCase(Tag)+'"';
+      Tag:='"'+Sha256StreamHex(Stream)+'"';
       Stream.Position:=0;
       PrivateFileHeaders(Response,True);
       Response.SetCustomHeader('ETag',Tag);

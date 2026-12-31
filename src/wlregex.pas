@@ -163,8 +163,12 @@ var
 
   function ScalarCategory(Scalar:SizeInt):TUnicodeCategory;
   begin
-    if Scalar<=$FFFF then Exit(TCharacter.GetUnicodeCategory(UnicodeChar(Scalar)));
+    if Scalar<=$FFFF then Exit(TCharacter.GetUnicodeCategory(WideChar(Scalar)));
+    {$IF FPC_FULLVERSION >= 30300}
     Result:=TCharacter.GetUnicodeCategory(UCS4Char(Scalar));
+    {$ELSE}
+    Result:=TCharacter.GetUnicodeCategory(WideChar($FFFD));
+    {$ENDIF}
   end;
 
   function MatchesSpecialProperty(Kind:Char; Scalar:Integer):Boolean;

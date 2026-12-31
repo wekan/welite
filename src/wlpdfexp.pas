@@ -40,6 +40,17 @@ implementation
 uses SysUtils, Math, FPReadPNG, ZStream, wltmp, FPFontTextMapping;
 
 type
+  {$IF FPC_FULLVERSION >= 30300}
+  TGZipCompat = TGZipDecompressionStream;
+  {$ELSE}
+  TGZipCompat = class(TGZFileStream)
+  private
+    TempPath:string;
+  public
+    constructor Create(Resource:TStream);
+    destructor Destroy; override;
+  end;
+  {$ENDIF}
   TPdfExportDocument = class(TPDFDocument)
   private
     UpperMapId: Integer;
@@ -51,6 +62,29 @@ type
     UpperMap: array of TPdfUpperRange;
     procedure SaveToStream(const AStream: TStream); override;
   end;
+
+{$IF FPC_FULLVERSION < 30300}
+constructor TGZipCompat.Create(Resource:TStream);
+var Copy:TFileStream; Buffer:array[0..16383] of Byte; Count:Integer;
+begin
+  TempPath:=NewTempDir+'font.gz';
+  Resource.Position:=0;
+  Copy:=TFileStream.Create(TempPath,fmCreate);
+  try
+    repeat
+      Count:=Resource.Read(Buffer,SizeOf(Buffer));
+      if Count>0 then Copy.WriteBuffer(Buffer,Count);
+    until Count=0;
+  finally Copy.Free; end;
+  inherited Create(TempPath,gzOpenRead);
+end;
+
+destructor TGZipCompat.Destroy;
+begin
+  inherited Destroy;
+  DeleteFile(TempPath);
+end;
+{$ENDIF}
 
 // Some FPC versions include absent hinting tables in the directory count
 // and offsets, even though the subset omits their directory entries.
@@ -249,7 +283,7 @@ begin
 end;
 
 procedure TPdfCardWriter.LoadUpperFont;
-var Resource: TStream; Compressed: TGZipDecompressionStream; Info: TTFFileInfo;
+var Resource: TStream; Compressed: TGZipCompat; Info: TTFFileInfo;
   I, Count: Integer; SavedFonts: Integer; Path: string;
   function ReadWord: Word;
   var B: array[0..1] of Byte;
@@ -272,7 +306,7 @@ begin
   try
     try
       Resource := OpenBundledFont('WL_UNIFONT_UPPER', 'unifup.gz');
-      Compressed := TGZipDecompressionStream.Create(Resource);
+      Compressed := TGZipCompat.Create(Resource);
       Count := ReadWord;
       if (Count < 1) or (Count > 1024) then Exit;
       SetLength(UpperRanges, Count);
@@ -305,7 +339,7 @@ begin
 end;
 
 constructor TPdfCardWriter.Create;
-var FontPath: string; Resource: TStream; Compressed: TGZipDecompressionStream;
+var FontPath: string; Resource: TStream; Compressed: TGZipCompat;
 begin
   inherited Create;
   UpperFont := -1;
@@ -325,7 +359,7 @@ begin
       try
         BundledFontDir := NewTempDir;
         BodyFontPath := BundledFontDir + 'unifont.ttf';
-        Compressed := TGZipDecompressionStream.Create(Resource);
+        Compressed := TGZipCompat.Create(Resource);
         try ExtractBundledFont(Compressed, BodyFontPath); finally Compressed.Free; end;
       finally Resource.Free; end;
     end;

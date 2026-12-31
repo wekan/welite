@@ -1044,6 +1044,15 @@ begin
   end;
 end;
 
+procedure RecordPositionHistoryBleed(Db: TWLDb; const UserId, Source, Detail: string);
+begin
+  try
+    RecordSecurityEvent(Db, UserId, 'PositionHistoryBleed', Source, 'authz', 'high', 'CWE-862', 'blocked', Detail);
+  except
+    // logging must never break the history guard
+  end;
+end;
+
 // RuleBleed (GHSA-9w4x-hf2r-hc9v): an action naming another board is kept
 // only when its creator may change that board.
 function RuleBoardWrite(Db: TWLDb; const UserId, BoardId: string): Boolean;
@@ -8441,7 +8450,11 @@ begin
       Skipped:=Ids.Count-Rows.Count;
       if (RestoreBoard <> '') or MemberRestore then
       begin
-        if Skipped<>0 then Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
+        if Skipped<>0 then
+        begin
+          RecordPositionHistoryBleed(T.Db, UserId, 'changeHistory.restore', 'Position history restore refused: entry outside current access.');
+          Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
+        end;
         for i := 0 to Rows.Count - 1 do
         begin
           Row := Rows.Objects[i];
@@ -8450,7 +8463,10 @@ begin
             ((RestoreCard <> '') and (HistoryRowCard(Row) <> RestoreCard)) or
             ((RestoreList <> '') and (not HistoryContainerMatches(Row, 'list', 'listId', RestoreList))) or
             ((RestoreLane <> '') and (not HistoryContainerMatches(Row, 'swimlane', 'swimlaneId', RestoreLane))) or not Readable.Readable(Row) then
+          begin
+            RecordPositionHistoryBleed(T.Db, UserId, 'changeHistory.restore', 'Position history restore refused: entry outside current access.');
             Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
+          end;
         end;
       end;
       for i := 0 to Rows.Count - 1 do
@@ -8585,7 +8601,11 @@ begin
   // most recently undone.
   if (Args.Count < 1) or (Args.Items[0].JSONType <> jtString) then Exit(MethodError(400, 'Match.Error', 'Match failed', Answer));
   BoardId := Args.Strings[0];
-  if (Pos(#0, BoardId) > 0) or not BoardCanWrite(T.Db, UserId, BoardId) then Exit(MethodError(403, 'not-authorized', 'not-authorized', Answer));
+  if (Pos(#0, BoardId) > 0) or not BoardCanWrite(T.Db, UserId, BoardId) then
+  begin
+    RecordPositionHistoryBleed(T.Db, UserId, 'changeHistory.'+Direction, 'Position history replay refused: board write access changed.');
+    Exit(MethodError(403, 'not-authorized', 'not-authorized', Answer));
+  end;
   if Name = 'changeHistory.undoLast' then begin Direction := 'undo'; Key := 'undone'; Sort := 'createdAt'; end
   else begin Direction := 'redo'; Key := 'redone'; Sort := 'undoneAt'; end;
   ReceiptId:='';

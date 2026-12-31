@@ -26,7 +26,11 @@ type
 
   TBoundedPNMReader = class(TFPReaderPNM)
   protected
+    {$IF FPC_FULLVERSION >= 30300}
     procedure ReadHeader(Stream: TStream); override;
+    {$ELSE}
+    procedure ReadHeader(Stream: TStream);
+    {$ENDIF}
   end;
 
   TWebPCodec = record
@@ -87,7 +91,9 @@ end;
 
 procedure TBoundedPNMReader.ReadHeader(Stream: TStream);
 begin
+  {$IF FPC_FULLVERSION >= 30300}
   inherited ReadHeader(Stream);
+  {$ENDIF}
   if FMaxVal > 65535 then raise EReadError.Create('Invalid Netpbm sample range');
 end;
 
