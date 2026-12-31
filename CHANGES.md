@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Cross-build verification](https://github.com/wekan/welite/commit/ccdeea60c) now copies successful targets into `build/all/<platform>/` and writes `build/all/cross-build-report.txt`. Docker verification with persistent FPC cross-toolchains built Linux amd64, Linux arm64, Windows x86 and Windows amd64; the remaining matrix entries require target RTL/binutils or SDK support. Builds use `-O1` for stable ARM/retro assembly and keep 32-bit Windows loop counters portable.
+
 - [Retro HTML4 kanban mutations](https://github.com/wekan/welite/commit/8253cd50e) now expose no-JS/no-cookie forms for creating boards, swimlanes, lists and cards, editing card title and description, adding comments and creating checklists. IBrowse and NetSurf receive HTML4 pages with the existing action-token and session-ID protection. `/allboards` and `/allboards/:section` are explicit retro entry routes.
 
 - [Cross-build automation](https://github.com/wekan/welite/commit/9169e4cea) now provides `./build.sh all`, `./build.sh current`, `build.bat all` and `build.bat current`. The shell, Windows and Amiga scripts share Amiga m68k, AmigaOS 4 PPC, MorphOS, AROS, macOS, FreeBSD, NetBSD and OpenBSD targets with `-dWLDB_CLI` on non-Windows cross builds.
