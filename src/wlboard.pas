@@ -18,6 +18,7 @@ procedure BoardCardCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardCardUpdateEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardCommentCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardChecklistCreateEndpoint(aRequest:TRequest;aResponse:TResponse);
+procedure BoardChecklistItemEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardCardEndpoint(aRequest:TRequest; aResponse:TResponse);
 procedure BoardAttachmentsEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardAttachmentEndpoint(aRequest:TRequest;aResponse:TResponse);
@@ -50,6 +51,21 @@ function AttachmentReturnUrl(Db:TWLDb;Request:TRequest;const Board,Card:string;c
 begin
   if Request.QueryFields.Values['from']='attachments' then Result:=BoardAttachmentsUrl(Board,S)
   else Result:=CardUrl(Db,Board,Card,S);
+end;
+
+function ChecklistItemHidden(const Board,Card,Checklist,Item,Operation:string):string;
+  function Field(const Name,Value:string):string;
+  begin Result:='<input type="hidden" name="'+Name+'" value="'+HtmlAttr(Value)+'">';end;
+begin
+  Result:=Field('boardId',Board)+Field('cardId',Card)+Field('checklistId',Checklist)+
+    Field('itemId',Item)+Field('op',Operation);
+end;
+
+function ChecklistItemForm(const Board,Card,Checklist,Item,Operation,Caption:string;const S:TWLSession):string;
+begin
+  Result:='<form method="POST" action="/board/checklist/item" style="display:inline">'+
+    AuthHiddenFields(S,'board:checklist:item')+ChecklistItemHidden(Board,Card,Checklist,Item,Operation)+
+    '<input type="submit" value="'+HtmlAttr(Caption)+'"></form>';
 end;
 
 function AttachmentUploadAction(const Board,Card:string):string;
@@ -299,6 +315,18 @@ function BoardHtml(Db:TWLDb; const BoardId:string; const S:TWLSession; const Dir
 var B,Lanes,Lists,Cards,Subtasks,Permissions:TWLRows; i,j,k,c,Child,Width,MapX,MapY,MapCol,MapCols,BlockWidth,BlockHeight:Integer;
   MapLists:array of TWLRows;
   Writable,ShowSpentTime,ShowCustomFields,Occupied,Edge:Boolean; Route,Back,BoardPath,Align,CellDir,Map,Url,Color,CellText,MapBottom,ViewDir,SizeQuery,Grant:string; Words:TWLTranslator;Tag:string;Language:TWLLanguage;Policy:TFieldPolicy;NavState:TWLSession;
+  AddForms,ListOptions:string;
+  function CreateForm(const Action,SwimlaneId,Fields,Caption:string):string;
+  begin
+    Result:='<form method="POST" action="/board/'+Action+'/create">'+
+      AuthHiddenFields(NavState,'board:'+Action+':create')+
+      '<input type="hidden" name="sessionId" value="'+HtmlAttr(NavState.SessionId)+'">'+
+      '<input type="hidden" name="boardId" value="'+HtmlAttr(BoardId)+'">'+
+      '<input type="hidden" name="swimlaneId" value="'+HtmlAttr(SwimlaneId)+'">'+
+      '<label>'+HtmlEncode(Caption)+' '+Fields+
+      '<input type="text" name="title" required></label> '+
+      '<input type="submit" value="'+HtmlAttr(Caption)+'"></form>';
+  end;
   function ViewPath(AX,AY:Integer):string;
   begin
     Result:=Route+'?x='+IntToStr(AX)+'&y='+IntToStr(AY)+SizeQuery;
@@ -346,6 +374,7 @@ var B,Lanes,Lists,Cards,Subtasks,Permissions:TWLRows; i,j,k,c,Child,Width,MapX,M
   end;
 begin
   Result:='';
+  AddForms:='';
   if not BoardCanRead(Db,S.UserId,BoardId) then Exit;
   B:=Db.Query('SELECT title,color,CASE WHEN json_type(settings_json,''$.allowsSpentTimeOnMinicard'') IN (''true'',''false'') '+
     'THEN json_extract(settings_json,''$.allowsSpentTimeOnMinicard'') ELSE COALESCE(json_extract(settings_json,''$.allowsSpentTime''),1) END, '+
@@ -507,15 +536,12 @@ begin
     if not AllItems and ((i<Y-1) or (i>=Y-1+VisibleRows)) then Continue;
     Result:=Result+'<h2'+BgColorAttr(Lanes[i][2])+'>'+Selection('swimlane',Lanes[i][0])+
       HtmlEncode(Lanes[i][1])+'</h2>';
+    // Forms must not nest, and the board is inside the move form, so the
+    // create forms are collected here and written after it.
     if Writable then
-      Result:=Result+'<form method="POST" action="/board/list/create">'+
-        AuthHiddenFields(NavState,'board:list:create')+
-        '<input type="hidden" name="sessionId" value="'+HtmlAttr(NavState.SessionId)+'">'+
-        '<input type="hidden" name="boardId" value="'+HtmlAttr(BoardId)+'">'+
-        '<input type="hidden" name="swimlaneId" value="'+HtmlAttr(Lanes[i][0])+'">'+
-        '<label>'+HtmlEncode(Words.Text('add-list','Add list'))+' '+
-        '<input type="text" name="title" required></label> '+
-        '<input type="submit" value="'+HtmlEncode(Words.Text('add-list','Add list'))+'"></form>';
+      AddForms:=AddForms+'<h3>'+HtmlEncode(Lanes[i][1])+'</h3>'+
+        CreateForm('list',Lanes[i][0],'',Words.Text('add-list','Add list'));
+    ListOptions:='';
     Lists:=Db.Query('SELECT id,title,color,collapsed FROM lists WHERE boardId='+QuotedStr(BoardId)+
       ' AND (swimlaneId='+QuotedStr(Lanes[i][0])+' OR swimlaneId='''') AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
     if Length(Lists)=0 then begin Result:=Result+'<p>'+HtmlEncode(Words.Text('no-items-message','No items.'))+'</p>'; Continue; end;
@@ -585,21 +611,16 @@ begin
             Words.Text('subtasks','Subtasks'));
       end;
       if Length(Cards)=0 then Result:=Result+'<p>'+HtmlEncode(Words.Text('no-items-message','No items.'))+'</p>';
-      if Writable then
-        Result:=Result+'<form method="POST" action="/board/card/create">'+
-          AuthHiddenFields(NavState,'board:card:create')+
-          '<input type="hidden" name="sessionId" value="'+HtmlAttr(NavState.SessionId)+'">'+
-          '<input type="hidden" name="boardId" value="'+HtmlAttr(BoardId)+'">'+
-          '<input type="hidden" name="swimlaneId" value="'+HtmlAttr(Lanes[i][0])+'">'+
-          '<input type="hidden" name="listId" value="'+HtmlAttr(Lists[c][0])+'">'+
-          '<label>'+HtmlEncode(Words.Text('add-card','Add Card'))+' '+
-          '<input type="text" name="title" required></label> '+
-          '<input type="submit" value="'+HtmlEncode(Words.Text('add-card','Add Card'))+'"></form>';
+      ListOptions:=ListOptions+'<option value="'+HtmlAttr(Lists[c][0])+'">'+
+        HtmlEncode(Lists[c][1])+'</option>';
       Result:=Result+'</td>';
     end;
     Result:=Result+'</tr></table>';
+    if Writable and (ListOptions<>'') then
+      AddForms:=AddForms+CreateForm('card',Lanes[i][0],
+        '<select name="listId">'+ListOptions+'</select> ',Words.Text('add-card','Add Card'));
   end;
-  if Writable then Result:=Result+MoveFormEnd;
+  if Writable then Result:=Result+MoveFormEnd+AddForms;
   if S.UserId<>'' then
   begin
     Lists:=Db.Query('SELECT id,title,deleteBatchId FROM lists WHERE boardId='+QuotedStr(BoardId)+
@@ -800,6 +821,39 @@ begin
   if (BoardId='') or (CardId='') or (Pos(#0,BoardId+CardId+Title)>0) or (Title='') then
   begin BoardMutationFail(aRequest,aResponse,400,'Checklist','Invalid checklist');Exit;end;
   Code:=CreateViewChecklist(T,S.UserId,BoardId,CardId,Title,ChecklistId,Error);
+  if Code<>200 then begin BoardMutationFail(aRequest,aResponse,Code,'Checklist',Error);Exit;end;
+  aResponse.Code:=303;
+  aResponse.SetCustomHeader('Location',SessionUrl(CardRoute(BoardId,BoardSlug(T.Db,BoardId),CardId),S));
+  aResponse.SendContent;
+end;
+
+// The retro card page's checklist forms: add, toggle and delete an item, or
+// delete a checklist. The wlapi helpers check board and card permissions.
+procedure BoardChecklistItemEndpoint(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;S:TWLSession;BoardId,CardId,ChecklistId,ItemId,Op,Title,Error:string;Code:Integer;
+begin
+  T:=Default(TWLTenant);S:=Default(TWLSession);
+  if not (ResolveTenant(aRequest,T) and TenantOpen(T)) then
+  begin BoardMutationFail(aRequest,aResponse,404,'Checklist','Board not found');Exit;end;
+  if not ValidateSession(T.Db,aRequest,SessionIdFromRequest(aRequest),S) then
+  begin BoardMutationFail(aRequest,aResponse,403,'Checklist','Sign in required');Exit;end;
+  if not VerifyActionToken(aRequest,S,'board:checklist:item') then
+  begin BoardMutationFail(aRequest,aResponse,403,'Checklist','Bad token');Exit;end;
+  BoardId:=aRequest.ContentFields.Values['boardId'];CardId:=aRequest.ContentFields.Values['cardId'];
+  ChecklistId:=aRequest.ContentFields.Values['checklistId'];ItemId:=aRequest.ContentFields.Values['itemId'];
+  Op:=aRequest.ContentFields.Values['op'];Title:=Trim(aRequest.ContentFields.Values['title']);
+  if (BoardId='') or (CardId='') or (ChecklistId='') or
+    (Pos(#0,BoardId+CardId+ChecklistId+ItemId+Title)>0) then
+  begin BoardMutationFail(aRequest,aResponse,400,'Checklist','Invalid checklist');Exit;end;
+  if (Op='add') and (Title<>'') then
+    Code:=AddViewChecklistItem(T,S.UserId,BoardId,CardId,ChecklistId,Title,ItemId,Error)
+  else if (Op='toggle') and (ItemId<>'') then
+    Code:=ToggleViewChecklistItem(T,S.UserId,BoardId,CardId,ChecklistId,ItemId,Error)
+  else if (Op='delete') and (ItemId<>'') then
+    Code:=DeleteViewChecklistItem(T,S.UserId,BoardId,CardId,ChecklistId,ItemId,Error)
+  else if Op='delete-checklist' then
+    Code:=DeleteViewChecklist(T,S.UserId,BoardId,CardId,ChecklistId,Error)
+  else begin Code:=400;Error:='Invalid checklist operation';end;
   if Code<>200 then begin BoardMutationFail(aRequest,aResponse,Code,'Checklist',Error);Exit;end;
   aResponse.Code:=303;
   aResponse.SetCustomHeader('Location',SessionUrl(CardRoute(BoardId,BoardSlug(T.Db,BoardId),CardId),S));
@@ -1017,7 +1071,7 @@ end;
 procedure BoardCardEndpoint(aRequest:TRequest; aResponse:TResponse);
 var T:TWLTenant;S:TWLSession;Language:TWLLanguage;Words:TWLTranslator;Selector:TSelectionScope;
   Board,Card,BoardKey,CardKey,ChecklistKey,Scope,Title,Body,Dir,TimeLabel,FieldsHtml:string;
-  ReactionId,Permission,Error,Hidden:string;CanComment:Boolean;Comment:TWLRow;
+  ReactionId,Permission,Error,Hidden,Toggle:string;CanComment:Boolean;Comment:TWLRow;
   Rows,Subtasks,Checklists,Items,Files,Counts:TWLRows;Subtask,Checklist,Item,Attached:TWLRow;Open,Snapshot,Writable:Boolean;
   function Assignments(const TableName,Caption:string):string;
   var Names:TWLRows;Name:TWLRow;
@@ -1181,7 +1235,7 @@ begin
               for Checklist in Checklists do
               begin
                 ChecklistKey:=QuotedStr(Checklist[0]);
-                Items:=T.Db.Query('SELECT title,isFinished FROM checklist_items WHERE checklistId='+ChecklistKey+
+                Items:=T.Db.Query('SELECT title,isFinished,id FROM checklist_items WHERE checklistId='+ChecklistKey+
                   ' AND '+Selector.StringField('checklist_items','checklistId')+
                   ' AND cardId='+CardKey+' AND '+Selector.StringField('checklist_items','cardId')+
                   ' AND (COALESCE(boardId,'''')='''' OR (boardId='+BoardKey+' AND '+
@@ -1191,11 +1245,27 @@ begin
                 for Item in Items do
                 begin
                   Body:=Body+'<li>';
+                  if Writable then
+                  begin
+                    if Item[1]='1' then Toggle:='[x]' else Toggle:='[ ]';
+                    Body:=Body+ChecklistItemForm(Board,Card,Checklist[0],Item[2],'toggle',Toggle,S)+' ';
+                  end;
                   if Item[1]='1' then Body:=Body+'<s>'+HtmlEncode(Item[0])+'</s>'
                   else Body:=Body+HtmlEncode(Item[0]);
+                  if Writable then
+                    Body:=Body+' '+ChecklistItemForm(Board,Card,Checklist[0],Item[2],'delete',
+                      Words.Text('delete','Delete'),S);
                   Body:=Body+'</li>';
                 end;
                 if Length(Items)>0 then Body:=Body+'</ul>';
+                if Writable then
+                  Body:=Body+'<form method="POST" action="/board/checklist/item">'+
+                    AuthHiddenFields(S,'board:checklist:item')+
+                    ChecklistItemHidden(Board,Card,Checklist[0],'','add')+
+                    '<input type="text" name="title"> <input type="submit" value="'+
+                    HtmlAttr(Words.Text('add-checklist-item','Add an item to checklist'))+'"></form>'+
+                    ChecklistItemForm(Board,Card,Checklist[0],'','delete-checklist',
+                      Words.Text('delete','Delete')+' '+Checklist[1],S);
               end;
             end;
           finally Selector.Free;end;

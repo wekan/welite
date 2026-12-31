@@ -30,6 +30,8 @@ uses
   // corrupts the heap under cmem ("free(): invalid pointer"), and the default FPC memory
   // manager is already thread-safe, so cmem is unnecessary here.
   {$IFDEF UNIX} cthreads, BaseUnix, {$ENDIF}
+  // AmigaOS, MorphOS and AROS need their thread driver, or threads fail with runtime error 232.
+  {$IFDEF HASAMIGA} athreads, {$ENDIF}
   {$IFDEF AMIGA} Sockets, {$ENDIF}
   SysUtils, Classes, DateUtils, fpjson, wlattemp, wlenroll, wlpolicy, wlshared, wlmaint, wlstop, wli18n, wllocale, fphttpapp, httpdefs, httproute,
   wltenant, wlreset, wlauth, wldb, wlhtml, wlbrowse, wldesign, wlmove, wlstatic, wlapi, wlpasswd, wladmin, wlaccess, wlboard,wlselect,wlentrop, wlwkweb, wlroutes, wlview, wlh5, wlrules, wlprob
@@ -1003,6 +1005,7 @@ begin
   HTTPRouter.RegisterRoute('/board/card/update', rmPost, @BoardCardUpdateEndpoint);
   HTTPRouter.RegisterRoute('/board/comment/create', rmPost, @BoardCommentCreateEndpoint);
   HTTPRouter.RegisterRoute('/board/checklist/create', rmPost, @BoardChecklistCreateEndpoint);
+  HTTPRouter.RegisterRoute('/board/checklist/item', rmPost, @BoardChecklistItemEndpoint);
   HTTPRouter.RegisterRoute('/board/export', rmGet, @BrowserBoardExport);
   HTTPRouter.RegisterRoute('/board/export', rmPost, @BrowserBoardExport);
   HTTPRouter.RegisterRoute('/board/webhooks', rmGet, @BrowserIntegrations);

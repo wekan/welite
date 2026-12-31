@@ -12,7 +12,7 @@ function SendAttachmentThumbnail(Request: TRequest; Response: TResponse; const P
 
 implementation
 
-uses SysUtils, StrUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt, wlstore, Process, wltmp, wldxfthumb, wlwordthumb, wlexcelthumb, wlpptthumb;
+uses SysUtils, StrUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, wldynlib, CTypes, wlcrypt, wlstore, Process, wltmp, wldxfthumb, wlwordthumb, wlexcelthumb, wlpptthumb;
 
 const
   MaxInputBytes = 32 * 1024 * 1024;

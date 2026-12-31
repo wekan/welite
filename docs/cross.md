@@ -10,6 +10,30 @@ target in the script's platform matrix, including Amiga m68k, AmigaOS 4 PPC,
 MorphOS, and AROS targets. `./build.sh current` builds for the host,
 `./build.sh select` opens the platform menu, and `./build.sh help` lists commands.
 Without an argument the existing interactive menu is kept.
+`./build.sh ami68k amios4` builds only the listed platform codes.
+
+No FreePascal installation or manual dependency setup is needed:
+
+- Cross targets are built inside a Docker image made from `releases/cross/`,
+  containing FPC trunk commit `72eb1bc500bdb43881d8b7c37d99a61cf9a076ba`. If
+  Docker is missing, the script installs it (Homebrew `colima` on macOS, `apt`
+  or `dnf` on Linux, which may ask for the sudo password). The first run builds
+  the image and takes much longer than later runs.
+- macOS targets are built natively and only on a macOS host. The script downloads
+  the FPC 3.2.2 bootstrap compiler and the pinned source into `build/toolchain/`;
+  Xcode Command Line Tools are required. Homebrew is not needed for this part.
+- `current` uses an installed `fpc`, or the pinned toolchain when there is none.
+- `WELITE_CROSS=local` cross-compiles with `$FPC` instead of Docker.
+
+Executables are saved as `build/bin/w<code>.exe` and
+`build/all/<platform>/`, and the results are listed in
+`build/all/cross-build-report.txt`. Reported as `SKIP`: Linux s390x, NetBSD
+arm64, OpenBSD arm64, AROS arm64, AROS m68k and AROS ppc (no FPC compiler), and
+DOS (no Sockets or Process unit).
+
+All non-Windows cross builds, including the Amiga family, run the external
+`sqlite3` program at runtime, so it must be found by the server. A successful
+cross build is not a runtime test.
 
 On Windows use `build.bat all` or `build.bat --all`; `build.bat current` builds
 the native executable and `build.bat help` prints usage. The all-target matrix

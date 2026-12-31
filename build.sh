@@ -31,56 +31,59 @@ SRC="src/wlhttp.lpr"
 OUTDIR="build"
 BINDIR="$OUTDIR/bin"        # collected binaries: build/bin/w<code>.exe
 ARCHROOT="$OUTDIR/arch"     # per-platform build dirs:   build/arch/<code>/
-BASEFLAGS="-O1 -Xs -Fusrc"
+BASEFLAGS="-O1 -Xs -Sc -Fusrc"
 FPCFLAGS="${FPCFLAGS:-}"
 
 # DOS 8.3 layout (see CLAUDE.md): each platform builds into build/arch/<code>/ (exe +
 # .o/.ppu/link intermediates), then the finished executable is copied to build/bin/w<code>.exe.
 # <code> is a <=7-char platform name so the binary base "w"+<code> stays <=8 chars; every path
 # component is <=8 chars and the extension is .exe, so the whole tree is DOS 8.3 / Amiga safe.
-# Cross-compiling needs the per-target FPC cross compiler installed first (menu option 6 /
-# fpcupdeluxe). Every NON-Windows target carries -dWLDB_CLI because welite's default build links
+# Cross builds run automatically inside the pinned FPC toolchain image built from
+# releases/cross/ (Docker, installed if missing). macOS targets are built natively on macOS.
+# Every NON-Windows target carries -dWLDB_CLI because welite's default build links
 # libsqlite3, which can't be cross-linked (no target lib); -dWLDB_CLI uses the external sqlite3
 # binary instead and links nothing. Windows links sqlite3.dll at runtime, so it keeps the default.
 # ("Build for current platform" always builds the native, linked-SQLite default.)
-#
-# Verified 2026-06-25 on an aarch64 (Apple Silicon) Ubuntu host — "ok" = cross compiler builds and
-# welite cross-compiles; "needs x-bins" = fpcupdeluxe has no cross-binutils/libs for an aarch64
-# host (these generally DO work from an x86_64 host, which has prebuilt cross-bins for them).
-# Plain `-Parm -Tlinux` (soft-float EABI5) also builds, but the armhf/armv7 hard-float flags below
-# clash with the soft-float arm RTL fpcupdeluxe installs ("different FPU mode") — to use them,
-# rebuild the arm cross RTL with matching CROSSOPT.
+# Set WELITE_CROSS=local to cross-compile with $FPC instead of Docker.
 #
 # label | fpc -P (cpu) | fpc -T (os) | extra flags | code (<=7 chars)
 PLATFORMS=(
-  "Linux amd64|x86_64|linux|-dWLDB_CLI|linx64"                       # ok
-  "Linux arm64|aarch64|linux|-dWLDB_CLI|lina64"                      # ok (native on arm64 host)
-  "Linux armhf|arm|linux|-CaEABIHF -CfVFPV3 -dWLDB_CLI|linahf"       # needs hard-float arm RTL
-  "Linux armv7|arm|linux|-Cparmv7a -CfVFPV3 -CaEABIHF -dWLDB_CLI|linav7"  # needs hard-float arm RTL
-  "Linux s390x|s390x|linux|-dWLDB_CLI|lins390"                       # no: fpcupdeluxe rejects s390x
-  "Linux ppc|powerpc|linux|-dWLDB_CLI|linppc"                        # needs x-bins
-  "Linux ppc64le|powerpc64|linux|-Caelfv2 -dWLDB_CLI|linp64l"        # needs x-bins
-  "macOS amd64|x86_64|darwin|-dWLDB_CLI|macx64"                      # needs x-bins
-  "macOS arm64|aarch64|darwin|-dWLDB_CLI|maca64"                     # needs x-bins
-  "FreeBSD amd64|x86_64|freebsd|-dWLDB_CLI|fbsx64"                   # needs x-bins
-  "FreeBSD arm64|aarch64|freebsd|-dWLDB_CLI|fbsa64"                   # needs x-bins
-  "NetBSD amd64|x86_64|netbsd|-dWLDB_CLI|nbsx64"                     # needs x-bins
-  "NetBSD arm64|aarch64|netbsd|-dWLDB_CLI|nbsa64"                     # needs x-bins
-  "OpenBSD amd64|x86_64|openbsd|-dWLDB_CLI|obsx64"                   # needs x-bins
-  "OpenBSD arm64|aarch64|openbsd|-dWLDB_CLI|obsa64"                   # needs x-bins
-  "Windows x86|i386|win32||winx86"                                   # ok (linked SQLite)
-  "Windows amd64|x86_64|win64||winx64"                               # ok (linked SQLite)
-  "DOS|i386|go32v2|-dWLDB_CLI|dos"                                   # needs x-bins
-  "Haiku|x86_64|haiku|-dWLDB_CLI|haiku"                              # needs x-bins
-  "Amiga m68k|m68k|amiga|-dWLDB_CLI|ami68k"                          # needs x-bins
-  "AmigaOS 4.1 PPC|powerpc|amiga|-dWLDB_CLI|amios4"                  # needs x-bins
-  "MorphOS|powerpc|morphos|-dWLDB_CLI|morphos"                       # needs x-bins
-  "AROS x86|i386|aros|-dWLDB_CLI|arosx86"                            # needs x-bins
-  "AROS amd64|x86_64|aros|-dWLDB_CLI|arosx64"                        # needs x-bins
-  "AROS arm64|aarch64|aros|-dWLDB_CLI|arosa64"                       # FPC target support pending
-  "AROS m68k|m68k|aros|-dWLDB_CLI|aros68k"                           # FPC target support pending
-  "AROS ppc|powerpc|aros|-dWLDB_CLI|arosppc"                         # FPC target support pending
+  "Linux amd64|x86_64|linux|-dWLDB_CLI|linx64"
+  "Linux arm64|aarch64|linux|-dWLDB_CLI|lina64"
+  "Linux armhf|arm|linux|-CaEABIHF -CfVFPV2 -dWLDB_CLI|linahf"
+  "Linux armv7|arm|linux|-Cparmv7a -CfVFPV3 -CaEABIHF -dWLDB_CLI|linav7"
+  "Linux s390x|s390x|linux|-dWLDB_CLI|lins390"
+  "Linux ppc|powerpc|linux|-dWLDB_CLI|linppc"
+  "Linux ppc64le|powerpc64|linux|-Cb- -Caelfv2 -dWLDB_CLI|linp64l"
+  "macOS amd64|x86_64|darwin|-dWLDB_CLI|macx64"
+  "macOS arm64|aarch64|darwin|-dWLDB_CLI|maca64"
+  "FreeBSD amd64|x86_64|freebsd|-dWLDB_CLI|fbsx64"
+  "FreeBSD arm64|aarch64|freebsd|-dWLDB_CLI|fbsa64"
+  "NetBSD amd64|x86_64|netbsd|-dWLDB_CLI|nbsx64"
+  "NetBSD arm64|aarch64|netbsd|-dWLDB_CLI|nbsa64"
+  "OpenBSD amd64|x86_64|openbsd|-dWLDB_CLI|obsx64"
+  "OpenBSD arm64|aarch64|openbsd|-dWLDB_CLI|obsa64"
+  "Windows x86|i386|win32||winx86"
+  "Windows amd64|x86_64|win64||winx64"
+  "DOS|i386|go32v2|-dWLDB_CLI|dos"
+  "Haiku|x86_64|haiku|-dWLDB_CLI|haiku"
+  "Amiga m68k|m68k|amiga|-dWLDB_CLI|ami68k"
+  "AmigaOS 4.1 PPC|powerpc|amiga|-dWLDB_CLI|amios4"
+  "MorphOS|powerpc|morphos|-dWLDB_CLI|morphos"
+  "AROS x86|i386|aros|-dWLDB_CLI|arosx86"
+  "AROS amd64|x86_64|aros|-dWLDB_CLI|arosx64"
+  "AROS arm64|aarch64|aros|-dWLDB_CLI|arosa64"
+  "AROS m68k|m68k|aros|-dWLDB_CLI|aros68k"
+  "AROS ppc|powerpc|aros|-dWLDB_CLI|arosppc"
 )
+
+# Targets that cannot be built; they are reported as SKIP.
+UNSUPPORTED="lins390 nbsa64 obsa64 arosa64 aros68k arosppc dos"
+
+# FPC source used for native macOS cross builds (same commit as releases/cross/Dockerfile).
+FPC_COMMIT=72eb1bc500bdb43881d8b7c37d99a61cf9a076ba
+FPC_BOOT_VERSION=3.2.2
+FPC_BOOT_SHA256=05d4510c8c887e3c68de20272abf62171aa5b2ef1eba6bce25e4c0bc41ba8b7d
 
 # fpcupdeluxe records absolute paths from its original install location.
 # Rebase those paths for this build without modifying the installed config.
@@ -150,7 +153,31 @@ do_build() {  # $1=code  $2=label  $3.. = fpc target/flags
 }
 
 build_current() {
-  do_build current "current platform"
+  if [ "$FPC" != fpc ] || command -v fpc >/dev/null 2>&1; then
+    do_build current "current platform"
+    return
+  fi
+  # No fpc installed: use the pinned toolchain that the cross builds use.
+  local cpu code
+  cpu="$(uname -m)"
+  case "$cpu" in arm64) cpu=aarch64 ;; amd64) cpu=x86_64 ;; esac
+  case "$(uname -s)" in
+    Darwin) with_darwin_fpc "$cpu" do_build current "current platform" ;;
+    Linux)
+      case "$cpu" in
+        x86_64) code=linx64 ;;
+        aarch64) code=lina64 ;;
+        armv7*) code=linav7 ;;
+        *) echo "  Install FPC 3.3.1 for $cpu."; return 1 ;;
+      esac
+      build_codes "$code" || return 1
+      cp -f "$BINDIR/w$code.exe" "$BINDIR/wcurrent.exe" || return 1
+      if [ -f "$BINDIR/w$code.fpcres" ]; then
+        cp -f "$BINDIR/w$code.fpcres" "$BINDIR/wcurrent.fpcres" || return 1
+      fi
+      echo "   copied -> $BINDIR/wcurrent.exe (needs the sqlite3 command to run)" ;;
+    *) echo "  Install FPC 3.3.1 first."; return 1 ;;
+  esac
 }
 
 example_root="$PWD/$OUTDIR/example"
@@ -228,23 +255,221 @@ build_platform() {  # $1 = a PLATFORMS entry
   do_build "$code" "$label  (-P$cpu -T$os $flags)" -P"$cpu" -T"$os" $flags
 }
 
-build_all() {
-  local entry ok=0 fail=0 label code report="$OUTDIR/all/cross-build-report.txt"
-  mkdir -p "$OUTDIR/all"
-  : > "$report"
+platform_by_code() {  # $1 = code; prints the PLATFORMS entry
+  local entry
   for entry in "${PLATFORMS[@]}"; do
-    if build_platform "$entry"; then
-      ok=$((ok + 1)); IFS='|' read -r label _ _ _ code <<< "$entry"
-      printf 'OK  %s  %s\n' "$code" "$label" >> "$report"
+    if [ "${entry##*|}" = "$1" ]; then printf '%s\n' "$entry"; return 0; fi
+  done
+  return 1
+}
+
+report_line() {  # $1=OK|FAIL|SKIP  $2=entry  $3=reason
+  local label code
+  IFS='|' read -r label _ _ _ code <<< "$2"
+  printf '%-4s %s  %s%s\n' "$1" "$code" "$label" "${3:+  ($3)}" >> "$REPORT"
+}
+
+# Build one entry with the local compiler and record the result.
+build_recorded() {
+  if build_platform "$1"; then
+    report_line OK "$1"
+  else
+    echo "!! ${1%%|*} failed"
+    report_line FAIL "$1"
+  fi
+}
+
+docker_ready() {
+  docker info >/dev/null 2>&1
+}
+
+# Install and start Docker when missing.
+ensure_docker() {
+  docker_ready && return 0
+  if ! command -v docker >/dev/null 2>&1; then
+    echo ">> Installing Docker"
+    case "$(uname -s)" in
+      Darwin)
+        command -v brew >/dev/null 2>&1 || { echo "  Install Docker Desktop, then retry."; return 1; }
+        brew install colima docker docker-buildx || return 1 ;;
+      Linux)
+        local SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO=sudo
+        if command -v apt-get >/dev/null 2>&1; then
+          $SUDO apt-get update && $SUDO apt-get install -y docker.io || return 1
+        elif command -v dnf >/dev/null 2>&1; then
+          $SUDO dnf install -y docker || return 1
+        else
+          echo "  Install Docker, then retry."; return 1
+        fi
+        $SUDO systemctl enable --now docker 2>/dev/null || true ;;
+      *) echo "  Install Docker, then retry."; return 1 ;;
+    esac
+  fi
+  if ! docker_ready; then
+    if command -v colima >/dev/null 2>&1; then colima start
+    elif [ "$(uname -s)" = Darwin ]; then
+      open -a Docker
+      local i; for i in $(seq 1 60); do docker_ready && break; sleep 2; done
+    fi
+  fi
+  docker_ready && return 0
+  echo "  Docker is installed but not usable (is the daemon running, are you in the docker group?)."
+  return 1
+}
+
+# Build (once per content of releases/cross) and print the cross toolchain image name.
+cross_image() {
+  local sum tag
+  if command -v sha256sum >/dev/null 2>&1; then sum="$(cat releases/cross/* | sha256sum)"
+  else sum="$(cat releases/cross/* | shasum -a 256)"; fi
+  tag="welite-cross:${sum:0:12}"
+  if ! docker image inspect "$tag" >/dev/null 2>&1; then
+    echo ">> Building the cross toolchain image $tag (first time only, this takes a while)" >&2
+    if docker buildx version >/dev/null 2>&1; then
+      docker buildx build --load -t "$tag" releases/cross >&2 || return 1
     else
-      fail=$((fail + 1)); IFS='|' read -r label _ _ _ code <<< "$entry"
-      echo "!! $label failed"
-      printf 'FAIL %s  %s\n' "$code" "$label" >> "$report"
+      docker build -t "$tag" releases/cross >&2 || return 1
+    fi
+  fi
+  printf '%s\n' "$tag"
+}
+
+build_in_docker() {  # $@ = codes; appends to $REPORT
+  local image code
+  if ! ensure_docker || ! image="$(cross_image)"; then
+    for code in "$@"; do report_line FAIL "$(platform_by_code "$code")" "no Docker toolchain"; done
+    return 1
+  fi
+  docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" -e HOME=/tmp \
+    -e WELITE_IN_CROSS=1 -e FPCFLAGS="$FPCFLAGS" "$image" ./build.sh "$@"
+}
+
+# Prints a compiler able to build the pinned FPC source: an installed fpc 3.2+, else the
+# official FPC 3.2.2 macOS package unpacked into build/toolchain (no root, no Homebrew).
+darwin_bootstrap() {  # $1 = toolchain dir
+  local dir="$1" boot ppc root sdk
+  boot="$(command -v fpc 2>/dev/null)"
+  if [ -n "$boot" ] && [[ "$("$boot" -iV 2>/dev/null)" == 3.[2-9]* ]]; then
+    printf '%s\n' "$boot"; return 0
+  fi
+  ppc=ppcx64; [ "$(uname -m)" = arm64 ] && ppc=ppca64
+  root="$dir/boot/Payload/usr/local"
+  if [ ! -x "$root/lib/fpc/$FPC_BOOT_VERSION/$ppc" ]; then
+    mkdir -p "$dir" || return 1
+    echo ">> Downloading the FPC $FPC_BOOT_VERSION bootstrap compiler" >&2
+    curl -fSL --retry 3 -o "$dir/fpc-boot.dmg" \
+      "https://sourceforge.net/projects/freepascal/files/Mac%20OS%20X/$FPC_BOOT_VERSION/fpc-$FPC_BOOT_VERSION.intelarm64-macosx.dmg/download" >&2 || return 1
+    [ "$(shasum -a 256 "$dir/fpc-boot.dmg" | cut -d' ' -f1)" = "$FPC_BOOT_SHA256" ] \
+      || { echo "  Checksum mismatch for the FPC bootstrap download." >&2; rm -f "$dir/fpc-boot.dmg"; return 1; }
+    hdiutil attach -nobrowse -readonly -mountpoint "$dir/mnt" "$dir/fpc-boot.dmg" >/dev/null || return 1
+    rm -rf "$dir/boot"
+    pkgutil --expand-full "$dir"/mnt/*.mpkg/Contents/Packages/*.pkg "$dir/boot" >&2
+    local ok=$?
+    hdiutil detach "$dir/mnt" >/dev/null
+    rm -f "$dir/fpc-boot.dmg"
+    [ $ok -eq 0 ] || return 1
+  fi
+  sdk="$(xcrun --show-sdk-path)" || return 1
+  # The unpacked compiler has no configuration; fpc.cfg beside the binary is read first.
+  printf '%s\n' "-Fu$root/lib/fpc/$FPC_BOOT_VERSION/units/\$fpctarget/*" "-XR$sdk" \
+    > "$root/lib/fpc/$FPC_BOOT_VERSION/fpc.cfg"
+  printf '%s\n' "$root/lib/fpc/$FPC_BOOT_VERSION/$ppc"
+}
+
+# Native macOS cross builds: bootstrap, then build the pinned FPC source once.
+darwin_fpc() {  # $1 = cpu; prints the compiler path
+  local host dir src boot
+  host="$(uname -m)"; [ "$host" = arm64 ] && host=aarch64
+  dir="$PWD/$OUTDIR/toolchain"; src="$dir/fpc-$FPC_COMMIT"
+  if [ ! -x "$dir/fpc/bin/fpcnative" ] || [ ! -d "$dir/fpc/lib/fpc/3.3.1/units/$1-darwin" ]; then
+    boot="$(darwin_bootstrap "$dir")" || return 1
+    local sdk; sdk="$(xcrun --show-sdk-path)" || return 1
+    mkdir -p "$dir/fpc/bin" || return 1
+    if [ ! -d "$src" ]; then
+      echo ">> Downloading FPC source $FPC_COMMIT" >&2
+      curl -fSL --retry 3 -o "$dir/fpc.tar.gz" \
+        "https://gitlab.com/freepascal.org/fpc/source/-/archive/$FPC_COMMIT/source-$FPC_COMMIT.tar.gz" >&2 || return 1
+      mkdir -p "$src" && tar -xzf "$dir/fpc.tar.gz" -C "$src" --strip-components=1 || return 1
+      rm -f "$dir/fpc.tar.gz"
+    fi
+    if [ ! -x "$dir/fpc/bin/fpcnative" ]; then
+      echo ">> Building native FPC (log: $dir/native.log)" >&2
+      ( cd "$src" && make all install FPC="$boot" OPT="-XR$sdk" OVERRIDEVERSIONCHECK=1 \
+          INSTALL_PREFIX="$dir/fpc" ) >"$dir/native.log" 2>&1 || { tail -20 "$dir/native.log" >&2; return 1; }
+      local ppc=ppca64; [ "$host" = x86_64 ] && ppc=ppcx64
+      ln -sf "$dir/fpc/lib/fpc/3.3.1/$ppc" "$dir/fpc/bin/fpcnative"
+    fi
+    if [ "$1" != "$host" ]; then
+      echo ">> Building FPC cross compiler for $1-darwin (log: $dir/$1.log)" >&2
+      local soft=""; [ "$1" = x86_64 ] && soft=-dFPC_SOFT_FPUX80
+      ( cd "$src" && make distclean >/dev/null 2>&1; make crossall crossinstall CPU_TARGET="$1" OS_TARGET=darwin \
+          PP="$dir/fpc/bin/fpcnative" OPT="-XR$sdk $soft" CROSSOPT="-XR$sdk" OVERRIDEVERSIONCHECK=1 \
+          INSTALL_PREFIX="$dir/fpc" ) >"$dir/$1.log" 2>&1 || { grep -E 'Fatal|Error:' "$dir/$1.log" | head >&2; return 1; }
+    fi
+  fi
+  printf '%s\n' "$dir/fpc/bin/fpcnative"
+}
+
+# Runs "$2.." with FPC and FPCFLAGS set to the pinned macOS toolchain for cpu $1.
+with_darwin_fpc() {
+  local cpu="$1" compiler sdk ppc; shift
+  compiler="$(darwin_fpc "$cpu")" && sdk="$(xcrun --show-sdk-path)" || return 1
+  local root="${compiler%/bin/*}/lib/fpc/3.3.1"
+  case "$cpu" in x86_64) ppc=ppcrossx64 ;; aarch64) ppc=ppca64 ;; esac
+  [ -x "$root/$ppc" ] || ppc=ppcx64
+  local FPC="$root/$ppc"
+  local FPCFLAGS="$FPCFLAGS -n -Fu$root/units/$cpu-darwin -Fu$root/units/$cpu-darwin/* -XR$sdk"
+  "$@"
+}
+
+build_darwin() {  # $1 = entry
+  local label cpu os flags code
+  IFS='|' read -r label cpu os flags code <<< "$1"
+  if [ "$(uname -s)" != Darwin ]; then
+    echo ">> Skipping $label: needs a macOS host"
+    report_line SKIP "$1" "needs a macOS host"
+    return
+  fi
+  if ! with_darwin_fpc "$cpu" build_recorded "$1"; then
+    echo "!! $label failed"; report_line FAIL "$1" "macOS toolchain"
+  fi
+}
+
+# Build the given codes, choosing Docker, native macOS or the local compiler per target.
+build_codes() {  # $@ = codes
+  local code entry label cpu os docker_codes=()
+  REPORT="$OUTDIR/all/cross-build-report.txt"
+  mkdir -p "$OUTDIR/all" || return 1
+  if [ -z "${WELITE_IN_CROSS:-}" ]; then : > "$REPORT"; fi
+  for code in "$@"; do
+    entry="$(platform_by_code "$code")" || { echo "Unknown platform code: $code"; return 2; }
+    IFS='|' read -r label cpu os _ _ <<< "$entry"
+    if [[ " $UNSUPPORTED " == *" $code "* ]]; then
+      local why="FreePascal has no $cpu-$os compiler"
+      [ "$os" = go32v2 ] && why="FreePascal has no Sockets or Process unit for DOS"
+      echo ">> Skipping $label: $why"
+      report_line SKIP "$entry" "$why"
+    elif [ "$os" = darwin ]; then
+      build_darwin "$entry"
+    elif [ -n "${WELITE_IN_CROSS:-}" ] || [ "${WELITE_CROSS:-}" = local ]; then
+      build_recorded "$entry"
+    else
+      docker_codes+=("$code")
     fi
   done
-  echo "== done: $ok built, $fail failed =="
-  echo "== report: $report"
-  [ "$fail" -eq 0 ]
+  [ "${#docker_codes[@]}" -gt 0 ] && build_in_docker "${docker_codes[@]}"
+  [ -n "${WELITE_IN_CROSS:-}" ] && return 0
+  local ok fail skip
+  ok=$(grep -c '^OK ' "$REPORT"); fail=$(grep -c '^FAIL ' "$REPORT"); skip=$(grep -c '^SKIP ' "$REPORT")
+  echo "== done: $ok built, $fail failed, $skip skipped =="
+  echo "== report: $REPORT"
+  [ "$fail" -eq 0 ] && [ "$ok" -gt 0 ]
+}
+
+build_all() {
+  local entry codes=()
+  for entry in "${PLATFORMS[@]}"; do codes+=("${entry##*|}"); done
+  build_codes "${codes[@]}"
 }
 
 select_platform() {
@@ -263,7 +488,7 @@ select_platform() {
   if [ "$n" -eq 0 ]; then
     return
   elif [ "$n" -ge 1 ] && [ "$n" -le "${#PLATFORMS[@]}" ]; then
-    build_platform "${PLATFORMS[$((n - 1))]}"
+    build_codes "${PLATFORMS[$((n - 1))]##*|}"
   else
     echo "  Out of range."
   fi
@@ -449,13 +674,17 @@ install_toolchains() {
 
 print_usage() {
   cat <<'USAGE'
-Usage: ./build.sh [all|current|select|install-toolchains|help]
+Usage: ./build.sh [all|current|select|install-toolchains|help|CODE...]
 
   all               cross-compile every platform in the matrix
   current           build for the host platform
   select            print the platform menu once and select interactively
-  install-toolchains install FPC cross-compilers
+  install-toolchains install FPC cross-compilers locally (fpcupdeluxe)
+  CODE...           build the given platform codes (e.g. ami68k amios4 linx64)
   help              print this usage
+
+Cross builds use Docker (installed if missing); macOS targets need a macOS host.
+Binaries are saved to build/all/<code>/, with build/all/cross-build-report.txt.
 
 Without an argument, the interactive menu is shown.
 USAGE
@@ -468,7 +697,11 @@ case "${1:-}" in
   install-toolchains|--install-toolchains) install_toolchains; exit $? ;;
   help|-h|--help) print_usage; exit 0 ;;
   '') ;;
-  *) echo "Unknown command: $1"; print_usage; exit 2 ;;
+  *)
+    for code in "$@"; do
+      platform_by_code "$code" >/dev/null || { echo "Unknown command: $code"; print_usage; exit 2; }
+    done
+    build_codes "$@"; exit $? ;;
 esac
 
 while true; do
@@ -480,7 +713,7 @@ while true; do
   3) Create example kanban
   4) Build for all platforms
   5) Select platform and build for it
-  6) Install FPC cross-compilers via fpcupdeluxe (Ubuntu amd64/arm64)
+  6) Install local FPC cross-compilers via fpcupdeluxe (Ubuntu amd64/arm64)
   7) Quit
   8) Build Lazarus Desktop with embedded SQLite server
   9) Run Lazarus Desktop

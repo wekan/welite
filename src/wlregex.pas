@@ -3,7 +3,7 @@ unit wlregex;
 interface
 function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out Output:string):Boolean;
 implementation
-uses SysUtils,StrUtils,Dynlibs,Math,Character;
+uses SysUtils,StrUtils,wldynlib,Math,Character;
 
 type
   TOffsets=array[0..199] of SizeUInt;

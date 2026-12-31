@@ -5,6 +5,7 @@ config/router.js; registration is /sign-up. The slug is not checked, as in
 WeKan. WeLite's own links use these routes, and its former page routes
 (/board?id=, /board/card?id=&card=, /register) still open the same pages.
 """
+import html
 import http.client
 import json
 import os
@@ -189,6 +190,12 @@ def http_checks(server, tmp, backend):
             assert status == 200 and b'Route Board' in page and b'Route Card' in page, (path, status)
         status, _, page = get(route)
         card_route = '%s/%s' % (route, card_id)
+        # HTML forms cannot nest: a browser drops the inner tag and ends the
+        # outer form early, leaving the card buttons after it dead.
+        depth = 0
+        for closing in re.findall(rb'<(/?)form\b', page):
+            depth += -1 if closing else 1
+            assert 0 <= depth <= 1, 'nested forms on the board page'
         # A board its viewer may change opens a card in the same POSTed form, so
         # the session never goes into a URL (fd5f992); the route is for links.
         assert ('name="view_card" value="%s"' % card_id).encode() in page
@@ -199,6 +206,41 @@ def http_checks(server, tmp, backend):
         status, _, page = get(card_route)
         assert status == 200 and b'Route Card' in page, status
         assert route.encode() in page, 'the card links back to its board by the route'
+
+        # The retro card page's checklist forms, submitted as a browser would.
+        def form_fields(action, **match):
+            status, _, page = get(card_route)
+            assert status == 200, status
+            for found, body in re.findall(r'<form[^>]*action="([^"]*)"[^>]*>(.*?)</form>', page.decode(), re.S):
+                fields = {name: html.unescape(value) for name, value in
+                          re.findall(r'<input type="hidden" name="([^"]*)"\s+value="([^"]*)"', body)}
+                if found == action and all(fields.get(k) == v for k, v in match.items()):
+                    return fields
+            raise AssertionError('no form %s %s' % (action, match))
+
+        def submit(action, fields, expected=303):
+            status, _, body = request('POST', action, fields)
+            assert status == expected, (action, status, body[-300:])
+
+        def card_page():
+            return get(card_route)[2]
+
+        fields = form_fields('/board/checklist/create')
+        submit('/board/checklist/create', dict(fields, title='Route Checklist'))
+        item_action = '/board/checklist/item'
+        add = dict(form_fields(item_action, op='add'), title='Route Item')
+        submit(item_action, add)
+        submit(item_action, add, 403)  # the token is spent
+        assert card_page().count(b'Route Item') == 1
+        toggle = form_fields(item_action, op='toggle')
+        submit(item_action, dict(toggle, auth_hash='0' * len(toggle['auth_hash'])), 403)
+        assert b'<s>Route Item</s>' not in card_page()
+        submit(item_action, form_fields(item_action, op='toggle'))
+        assert b'<s>Route Item</s>' in card_page()
+        submit(item_action, form_fields(item_action, op='delete'))
+        assert b'Route Item' not in card_page()
+        submit(item_action, form_fields(item_action, op='delete-checklist'))
+        assert b'Route Checklist' not in card_page()
 
         # The former routes still open the same pages.
         status, _, page = get('/board?id=' + board_id)

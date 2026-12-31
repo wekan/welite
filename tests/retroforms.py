@@ -14,6 +14,7 @@ for route in (
     '/board/card/update',
     '/board/comment/create',
     '/board/checklist/create',
+    '/board/checklist/item',
 ):
     assert route in http, route
 

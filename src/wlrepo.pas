@@ -7,7 +7,7 @@ function RepositoryGet(const Url,Header:string; out Body:string):Boolean;
 function DownloadRepositoryAsset(const Kind,Url:string;out Body:string):Boolean;
 function RepositoryAssetHost(const Kind,Url:string;Redirect:Boolean):string;
 implementation
-uses SysUtils,ctypes,Dynlibs,jsonparser,wlwhurl,StrUtils;
+uses SysUtils,ctypes,wldynlib,jsonparser,wlwhurl,StrUtils;
 
 function RepositoryAssetHost(const Kind,Url:string;Redirect:Boolean):string;
 var Host,Path:string; I:Integer; C:Char;

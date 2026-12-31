@@ -11,7 +11,7 @@ implementation
 {$DEFINE WL_WEBHOOK_DNS}
 {$ENDIF}
 uses SysUtils{$IFDEF WL_WEBHOOK_DNS},Sockets{$ENDIF}
-  {$IFDEF UNIX},cnetdb{$ENDIF}
+  {$IFDEF WL_WEBHOOK_DNS}{$IFDEF UNIX},cnetdb{$ENDIF}{$ENDIF}
   {$IFDEF WINDOWS},JwaWS2tcpip,Winsock2{$ENDIF};
 
 {$IFDEF WL_WEBHOOK_DNS}
