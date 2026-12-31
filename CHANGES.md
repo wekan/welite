@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Position history security](https://github.com/wekan/welite/commit/f5893526a) now rechecks source and destination permissions during undo, redo and restore, and records denied replay attempts in the shared security summary. The linked and CLI FerretDB SQLite fixtures pass move, rollback, restore and read-only denial checks. Portable SHA-256/HMAC and older FreePascal PDF, regex and PNM compatibility were added for the verified Linux and macOS build paths.
+
 - [Automation rules](https://github.com/wekan/welite/commit/d42971e3ec308b05fa7afb406717cb4125643b47) now move cards between authorized boards and preserve list order during bulk moves. WeLite checks the creator's access when saving a rule and the triggering user's current access when running it. Links created by rules point directly to the original card.
 
 - [Rule buttons](https://github.com/wekan/welite/commit/3bcd6f635dcd8c82f921a7dc99754d3baaf77dc6) now check all actions before starting and recheck the card before each action. Assigned editors can apply card-local actions to their assigned cards on writable lists. A button cannot use that permission to add a swimlane or change another board's card.
