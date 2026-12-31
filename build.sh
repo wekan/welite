@@ -85,6 +85,12 @@ FPC_COMMIT=72eb1bc500bdb43881d8b7c37d99a61cf9a076ba
 FPC_BOOT_VERSION=3.2.2
 FPC_BOOT_SHA256=05d4510c8c887e3c68de20272abf62171aa5b2ef1eba6bce25e4c0bc41ba8b7d
 
+# AmigaOS sqlite3 (releases/amiga/sqlite.sh).
+SQLITE_YEAR=2026
+SQLITE_VERSION=3530400
+SQLITE_SHA256=1e71ddf93849c6a6ecf58b827c0692073d2dd7ee40196158068f7b29f422e87d
+AMIGA_GCC_IMAGE=amigadev/crosstools:m68k-amigaos@sha256:99ae9b90163ed546feea162f4037b972be8db8617c3ef0c26ca277f35fc4be82
+
 # fpcupdeluxe records absolute paths from its original install location.
 # Rebase those paths for this build without modifying the installed config.
 run_sandbox_fpc() (
@@ -459,11 +465,42 @@ build_codes() {  # $@ = codes
   done
   [ "${#docker_codes[@]}" -gt 0 ] && build_in_docker "${docker_codes[@]}"
   [ -n "${WELITE_IN_CROSS:-}" ] && return 0
+  if grep -q '^OK  *ami68k ' "$REPORT"; then
+    package_amiga || report_line FAIL "$(platform_by_code ami68k)" "Amiga sqlite3 and data drawer"
+  fi
   local ok fail skip
   ok=$(grep -c '^OK ' "$REPORT"); fail=$(grep -c '^FAIL ' "$REPORT"); skip=$(grep -c '^SKIP ' "$REPORT")
   echo "== done: $ok built, $fail failed, $skip skipped =="
   echo "== report: $REPORT"
   [ "$fail" -eq 0 ] && [ "$ok" -gt 0 ]
+}
+
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
+}
+
+# AmigaOS m68k has no SQLite library to link: build the sqlite3 command WeLite runs
+# there, and put it with everything else the server reads in build/all/ami68k/.
+package_amiga() {
+  local dir="$OUTDIR/toolchain" drawer="$OUTDIR/all/ami68k"
+  local zip="$dir/sqlite-amalgamation-$SQLITE_VERSION.zip"
+  ensure_docker || return 1
+  if [ ! -f "$dir/sqlite-amalgamation-$SQLITE_VERSION/shell.c" ]; then
+    mkdir -p "$dir" || return 1
+    echo ">> Downloading SQLite $SQLITE_VERSION"
+    curl -fSL --retry 3 -o "$zip" "https://sqlite.org/$SQLITE_YEAR/sqlite-amalgamation-$SQLITE_VERSION.zip" || return 1
+    [ "$(sha256_of "$zip")" = "$SQLITE_SHA256" ] \
+      || { echo "  Checksum mismatch for SQLite."; rm -f "$zip"; return 1; }
+    unzip -oq "$zip" -d "$dir" && rm -f "$zip" || return 1
+  fi
+  echo ">> Building AmigaOS m68k sqlite3 -> $drawer/sqlite3"
+  docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" "$AMIGA_GCC_IMAGE" \
+    sh /work/releases/amiga/sqlite.sh "/work/$dir/sqlite-amalgamation-$SQLITE_VERSION" "/work/$drawer/sqlite3" || return 1
+  rm -rf "$drawer/public" "$drawer/i18n" "$drawer/src"
+  mkdir -p "$drawer/src" || return 1
+  cp -R public i18n "$drawer/" && cp src/schema.sql "$drawer/src/" || return 1
+  cp "$BINDIR/unifont.gz" "$BINDIR/unifup.gz" "$BINDIR/unifont.txt" "$drawer/" || return 1
+  echo "   copy the whole $drawer/ drawer to the Amiga"
 }
 
 build_all() {

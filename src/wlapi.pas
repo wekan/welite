@@ -586,7 +586,7 @@ function ActivityTrayRecipients(Db:TWLDb;const ActorId,BoardId,ListId,CardId,Com
 
 function ViewEmailValid(const Email:string):Boolean;
 implementation
-uses wlexploc, wlgrants, wlprof, wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlbdpol,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wltmp, wlexploc, wlgrants, wlprof, wldep,wlpreset,wltransf,wlreact,wlguard,wlsec,wlbdpol,wlzone,wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -20313,7 +20313,7 @@ var ReactionUnknown,ReactionUnmapped:Int64;
       except raise EConvertError.Create('Invalid attachment encoding');end;
       if EncodeStringBase64(Bytes)<>Encoded then raise EConvertError.Create('Invalid attachment encoding');
       Path:=StoreFilePath(T.FilesDir,'attachme',Id);
-      if FileExists(Path) or not ForceDirectories(ExtractFileDir(Path)) then
+      if FileExists(Path) or not WLForceDirectories(ExtractFileDir(Path)) then
         raise Exception.Create('Attachment destination unavailable');
       Files.Add(Path);WriteFileBytes(Path,Bytes);
       Sql:=Sql+'INSERT INTO attachments(id,boardId,swimlaneId,listId,cardId,name,type,size,storageBackend,userId,createdAt) VALUES('+
@@ -23043,7 +23043,7 @@ begin
           FilePath:=StoreFilePath(T.FilesDir,'attachme',FileId);
           Source:=TFileStream.Create(AttachmentReadPath(T,FileRow[0]),fmOpenRead or fmShareDenyNone);
           try
-            if FileExists(FilePath) or not ForceDirectories(ExtractFileDir(FilePath)) then
+            if FileExists(FilePath) or not WLForceDirectories(ExtractFileDir(FilePath)) then
               raise EInOutError.Create('Cannot create attachment');
             Dest:=TFileStream.Create(FilePath,fmCreate);
             try
@@ -30862,7 +30862,7 @@ begin
   OwnsPath:=False;
   try
     if FileExists(Path) then raise EInOutError.Create('Attachment path already exists');
-    if not ForceDirectories(ExtractFileDir(Path)) then raise EInOutError.Create('Attachment directory unavailable');
+    if not WLForceDirectories(ExtractFileDir(Path)) then raise EInOutError.Create('Attachment directory unavailable');
     OwnsPath:=True;
     OriginalPosition:=Content.Position;
     Destination:=TFileStream.Create(Path,fmCreate);

@@ -316,6 +316,7 @@ var B,Lanes,Lists,Cards,Subtasks,Permissions:TWLRows; i,j,k,c,Child,Width,MapX,M
   MapLists:array of TWLRows;
   Writable,ShowSpentTime,ShowCustomFields,Occupied,Edge:Boolean; Route,Back,BoardPath,Align,CellDir,Map,Url,Color,CellText,MapBottom,ViewDir,SizeQuery,Grant:string; Words:TWLTranslator;Tag:string;Language:TWLLanguage;Policy:TFieldPolicy;NavState:TWLSession;
   AddForms,ListOptions:string;
+  MoveFormAt:Integer;
   function CreateForm(const Action,SwimlaneId,Fields,Caption:string):string;
   begin
     Result:='<form method="POST" action="/board/'+Action+'/create">'+
@@ -504,6 +505,7 @@ begin
   if AllItems then BoardPath:=BoardPath+'&view=all';
   Back:=BoardPath;
   if OriginWidget<>'' then Back:=SafeReturnPath(OriginPath);
+  MoveFormAt:=Length(Result)+1;
   if Writable then Result:=Result+MoveFormBegin(NavState,'/board/move')+
     '<input type="hidden" name="boardWidget" value="'+HtmlAttr(OriginWidget)+'">'+
     '<input type="hidden" name="boardId" value="'+HtmlAttr(BoardId)+'">'+
@@ -537,7 +539,7 @@ begin
     Result:=Result+'<h2'+BgColorAttr(Lanes[i][2])+'>'+Selection('swimlane',Lanes[i][0])+
       HtmlEncode(Lanes[i][1])+'</h2>';
     // Forms must not nest, and the board is inside the move form, so the
-    // create forms are collected here and written after it.
+    // create forms are collected here and written before it.
     if Writable then
       AddForms:=AddForms+'<h3>'+HtmlEncode(Lanes[i][1])+'</h3>'+
         CreateForm('list',Lanes[i][0],'',Words.Text('add-list','Add list'));
@@ -620,7 +622,11 @@ begin
       AddForms:=AddForms+CreateForm('card',Lanes[i][0],
         '<select name="listId">'+ListOptions+'</select> ',Words.Text('add-card','Add Card'));
   end;
-  if Writable then Result:=Result+MoveFormEnd+AddForms;
+  if Writable then
+  begin
+    Result:=Result+MoveFormEnd;
+    Insert(AddForms,Result,MoveFormAt);
+  end;
   if S.UserId<>'' then
   begin
     Lists:=Db.Query('SELECT id,title,deleteBatchId FROM lists WHERE boardId='+QuotedStr(BoardId)+

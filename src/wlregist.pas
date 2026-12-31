@@ -60,7 +60,7 @@ function RegistryListDomains: TWLRows;
 implementation
 
 uses
-  DateUtils;
+  DateUtils{$IFDEF WLDB_CLI}, wlsqlexe{$ENDIF};
 
 var
   AdminDb: TWLDb = nil;
@@ -89,7 +89,14 @@ begin
     '  alias TEXT PRIMARY KEY,' +
     '  host TEXT NOT NULL REFERENCES domains(host) ON DELETE CASCADE);');
   if not AdminDb.Exec('CREATE TABLE IF NOT EXISTS tenantdirs(id INTEGER PRIMARY KEY AUTOINCREMENT CHECK(id BETWEEN 1 AND 268435455),host TEXT NOT NULL UNIQUE); INSERT INTO tenantdirs(host) SELECT host FROM domains WHERE host NOT IN (SELECT host FROM tenantdirs) ORDER BY host;') then
+  begin
+    {$IFDEF WLDB_CLI}
+    if not SqliteAvailable then
+      raise Exception.Create('Cannot run the sqlite3 command. Put sqlite3 in the command ' +
+        'path (on AmigaOS: copy it to C: or next to the WeLite binary), see docs/cross.md');
+    {$ENDIF}
     raise Exception.Create('Could not initialize tenant directory mapping');
+  end;
 end;
 
 function RegistryCanonicalHost(const Host: string): string;

@@ -29,9 +29,15 @@ procedure StartMaintenance(const DataRoot:string='');
 procedure StopMaintenance;
 procedure RegisterMaintenanceDb(Db:TWLDb);
 function ResetDueChecklists(Db:TWLDb;Utc:TDateTime):Boolean;
+// Amiga-family targets have no thread manager: the server calls this while
+// waiting for connections, and it runs one maintenance pass per minute.
+{$IFDEF HASAMIGA}procedure MaintenanceTick;{$ENDIF}
 implementation
 uses DateUtils,wlshared,wlsweep,wldisc;
 var Worker:TWLMaintainer=nil;WorkerLock:TRTLCriticalSection;
+{$IFDEF HASAMIGA}
+    TickRoot:string;TickPaths,TickMinutes,TickHours:TStringList;TickLast:Int64;
+{$ENDIF}
 function ResetDueChecklists(Db:TWLDb;Utc:TDateTime):Boolean;
 var Clock,Due:string;
 begin
@@ -101,8 +107,55 @@ begin
 end;
 function TWLMaintainer.FailedPasses:LongInt;
 begin Result:=InterlockedCompareExchange(FFailures,0,0);end;
+procedure MaintainStores(Paths,LastMinute,LastResetHour:TStringList;var Failures:LongInt;Owner:TWLMaintainer);
+var i:Integer;Db:TWLDb;Rows:TWLRows;Succeeded:Boolean;Minute,From_,m:Int64;
+begin
+  for i:=0 to Paths.Count-1 do
+  begin
+    if (Owner<>nil) and Owner.Terminated then Break;
+    if not FileExists(Paths[i]) then Continue;
+    Db:=nil;
+    try
+      try
+        Db:=TWLDb.Create(Paths[i]);
+        Rows:=Db.Query('SELECT type FROM sqlite_master WHERE name=''users'';');
+        Succeeded:=True;
+        if Length(Rows)=1 then
+        begin
+          if Rows[0][0]='view' then Succeeded:=SweepSharedTokens(Db,UnixMillis(Now))
+          else if Rows[0][0]='table' then Succeeded:=SweepLegacyTokens(Db,UnixMillis(Now));
+        end;
+        Minute:=Trunc(LocalTimeToUniversal(Now)*1440);
+        From_:=StrToInt64Def(LastMinute.Values[Paths[i]],Minute-1)+1;
+        // The scheduled rules, each minute since this store's last pass.
+        if (Length(Rows)=1) and ((Rows[0][0]='view') or (Rows[0][0]='table')) and Assigned(ScheduledHook) then
+        begin
+          if From_<Minute-9 then From_:=Minute-9;
+          m:=From_;
+          while m<=Minute do
+          begin
+            try ScheduledHook(Db,Paths[i],UniversalTimeToLocal(m/1440),m/1440);
+            except InterlockedIncrement(Failures);end;
+            Inc(m);
+          end;
+          LastMinute.Values[Paths[i]]:=IntToStr(Minute);
+        end;
+        if (Length(Rows)=1) and (LastResetHour.Values[Paths[i]]<>IntToStr(Minute div 60)) and
+          (Length(Db.Query('SELECT 1 FROM pragma_table_info(''checklists'') WHERE name=''resetInterval'';'))=1) then
+        begin
+          if ResetDueChecklists(Db,LocalTimeToUniversal(Now)) and
+            RecurDueCards(Db,LocalTimeToUniversal(Now)) then
+            LastResetHour.Values[Paths[i]]:=IntToStr(Minute div 60)
+          else InterlockedIncrement(Failures);
+        end;
+        if Assigned(MaintenanceHook) then MaintenanceHook(Db);
+        if not Succeeded then InterlockedIncrement(Failures);
+      except InterlockedIncrement(Failures);end;
+    finally Db.Free;end;
+  end;
+end;
 procedure TWLMaintainer.Execute;
-var Paths,LastMinute,LastResetHour:TStringList;i:Integer;Db:TWLDb;Rows:TWLRows;Succeeded:Boolean;Minute,From_,m:Int64;Wait:Int64;
+var Paths,LastMinute,LastResetHour:TStringList;Wait:Int64;
 begin
   Paths:=TStringList.Create;
   LastMinute:=TStringList.Create;
@@ -120,49 +173,7 @@ begin
         EnterCriticalSection(FLock);
         try Paths.Assign(FPaths);finally LeaveCriticalSection(FLock);end;
       end;
-      for i:=0 to Paths.Count-1 do
-      begin
-        if Terminated then Break;
-        if not FileExists(Paths[i]) then Continue;
-        Db:=nil;
-        try
-          try
-            Db:=TWLDb.Create(Paths[i]);
-            Rows:=Db.Query('SELECT type FROM sqlite_master WHERE name=''users'';');
-            Succeeded:=True;
-            if Length(Rows)=1 then
-            begin
-              if Rows[0][0]='view' then Succeeded:=SweepSharedTokens(Db,UnixMillis(Now))
-              else if Rows[0][0]='table' then Succeeded:=SweepLegacyTokens(Db,UnixMillis(Now));
-            end;
-            Minute:=Trunc(LocalTimeToUniversal(Now)*1440);
-            From_:=StrToInt64Def(LastMinute.Values[Paths[i]],Minute-1)+1;
-            // The scheduled rules, each minute since this store's last pass.
-            if (Length(Rows)=1) and ((Rows[0][0]='view') or (Rows[0][0]='table')) and Assigned(ScheduledHook) then
-            begin
-              if From_<Minute-9 then From_:=Minute-9;
-              m:=From_;
-              while m<=Minute do
-              begin
-                try ScheduledHook(Db,Paths[i],UniversalTimeToLocal(m/1440),m/1440);
-                except InterlockedIncrement(FFailures);end;
-                Inc(m);
-              end;
-              LastMinute.Values[Paths[i]]:=IntToStr(Minute);
-            end;
-            if (Length(Rows)=1) and (LastResetHour.Values[Paths[i]]<>IntToStr(Minute div 60)) and
-              (Length(Db.Query('SELECT 1 FROM pragma_table_info(''checklists'') WHERE name=''resetInterval'';'))=1) then
-            begin
-              if ResetDueChecklists(Db,LocalTimeToUniversal(Now)) and
-                RecurDueCards(Db,LocalTimeToUniversal(Now)) then
-                LastResetHour.Values[Paths[i]]:=IntToStr(Minute div 60)
-              else InterlockedIncrement(FFailures);
-            end;
-            if Assigned(MaintenanceHook) then MaintenanceHook(Db);
-            if not Succeeded then InterlockedIncrement(FFailures);
-          except InterlockedIncrement(FFailures);end;
-        finally Db.Free;end;
-      end;
+      MaintainStores(Paths,LastMinute,LastResetHour,FFailures,Self);
       // With scheduled rules, the next pass at the start of the next minute.
       Wait:=FPollMs;
       if Assigned(ScheduledHook) then
@@ -174,6 +185,28 @@ begin
     end;
   finally Paths.Free;LastMinute.Free;LastResetHour.Free;end;
 end;
+{$IFDEF HASAMIGA}
+procedure MaintenanceTick;
+var Minute:Int64;Failures:LongInt;
+begin
+  if TickPaths=nil then Exit;
+  Minute:=Trunc(LocalTimeToUniversal(Now)*1440);
+  if Minute=TickLast then Exit;
+  TickLast:=Minute;Failures:=0;
+  if DiscoverMaintenancePaths(TickRoot,TickPaths) then
+    MaintainStores(TickPaths,TickMinutes,TickHours,Failures,nil);
+end;
+procedure StartMaintenance(const DataRoot:string);
+begin
+  if (TickPaths<>nil) or (DataRoot='') then Exit;
+  TickRoot:=ExpandFileName(DataRoot);
+  TickPaths:=TStringList.Create;TickMinutes:=TStringList.Create;TickHours:=TStringList.Create;
+end;
+procedure StopMaintenance;
+begin
+  FreeAndNil(TickPaths);FreeAndNil(TickMinutes);FreeAndNil(TickHours);
+end;
+{$ELSE}
 procedure StartMaintenance(const DataRoot:string);
 begin
   EnterCriticalSection(WorkerLock);
@@ -187,6 +220,7 @@ begin
   try Previous:=Worker;Worker:=nil;finally LeaveCriticalSection(WorkerLock);end;
   Previous.Free;
 end;
+{$ENDIF}
 procedure WakeMaintenance;
 begin
   EnterCriticalSection(WorkerLock);

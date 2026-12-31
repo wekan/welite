@@ -148,7 +148,7 @@ function ActivityRows(Db:TWLDb; Words:TWLTranslator; const BoardId,CardId:string
 
 implementation
 
-uses wlfilpol, wlprof, wldep, URIParser, wlguard, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
+uses wltmp, wlfilpol, wlprof, wldep, URIParser, wlguard, wloutbox, wlshopqr, wlrepo, wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlreset, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -22667,7 +22667,7 @@ begin
   if Typ = '' then begin Error := 'avatar-too-big'; Exit(400); end;
   Id := NewId;
   Path := StoreFilePath(T.FilesDir, 'avatars', Id);
-  ForceDirectories(ExtractFilePath(Path));
+  WLForceDirectories(ExtractFilePath(Path));
   F := TFileStream.Create(Path, fmCreate);
   try
     F.WriteBuffer(Data[1], Length(Data));

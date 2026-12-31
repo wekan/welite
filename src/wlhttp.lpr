@@ -44,6 +44,17 @@ type
     procedure DoRouteRequest(Request:TRequest;Response:TResponse);override;
     procedure RouteRequest(Request:TRequest;Response:TResponse);
   end;
+  {$IFDEF HASAMIGA}
+  TWLMaintenanceIdle=class
+    procedure Idle(Sender:TObject);
+  end;
+  {$ENDIF}
+
+{$IFDEF HASAMIGA}
+var MaintenanceIdle:TWLMaintenanceIdle;
+procedure TWLMaintenanceIdle.Idle(Sender:TObject);
+begin MaintenanceTick;end;
+{$ENDIF}
 
 const
   DEFAULT_PORT  = 5500;       // wami used 5500; omi 3001. Override with WELITE_PORT.
@@ -1317,7 +1328,16 @@ begin
   // Let the socket write return EPIPE instead of terminating the server.
   fpSignal(SIGPIPE, SignalHandler(SIG_IGN));
   {$ENDIF}
+  {$IFDEF HASAMIGA}
+  // FPC has no thread manager here: requests run one at a time (responses
+  // already close the connection) and maintenance runs while idle.
+  Application.Threaded := False;
+  MaintenanceIdle:=TWLMaintenanceIdle.Create;
+  Application.AcceptIdleTimeout:=1000;
+  Application.OnAcceptIdle:=@MaintenanceIdle.Idle;
+  {$ELSE}
   Application.Threaded := True;
+  {$ENDIF}
   Application.Initialize;
   Writeln('WeKan-Lite listening on :', Application.Port, ' (data root: ', DataDir, ')');
   Flush(Output);

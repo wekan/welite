@@ -33,7 +33,7 @@ interface
 
 uses
   SysUtils, Classes, fpjson, jsonparser, wldb
-  {$IFDEF WLDB_CLI}, Process{$ELSE}, sqlite3{$ENDIF}
+  {$IFDEF WLDB_CLI}, wlsqlexe{$ELSE}, sqlite3{$ENDIF}
   {$IFDEF UNIX}, BaseUnix{$ENDIF};
 
 type
@@ -597,9 +597,9 @@ begin
     if UsesShortSidecars then Wal := ChangeFileExt(DbPath, '.nal') else Wal := DbPath + '-journal';
     if not RenameFile(StagedSidecar, Wal) then raise Exception.Create('Cannot stage the backup rollback journal');
     {$IFDEF WLDB_CLI}
-    if not RunCommand('sqlite3', ['-init', {$IFDEF UNIX}'/dev/null'{$ELSE}'NUL'{$ENDIF},
+    if not RunSqliteCommand(['-init', SqliteNullInit,
       '-batch', '-bail', '-noheader', '-list', DbPath, 'PRAGMA schema_version;'],
-      Output, [poNoConsole]) then raise Exception.Create('Cannot recover the backup rollback journal');
+      Output) then raise Exception.Create('Cannot recover the backup rollback journal');
     {$ELSE}
     Code := sqlite3_open_v2(PChar(DbPath), @FHandle, SQLITE_OPEN_READWRITE, nil);
     if Code <> SQLITE_OK then raise Exception.Create('Cannot open the staged rollback journal');
@@ -620,9 +620,9 @@ begin
     if UsesShortSidecars then Wal := ChangeFileExt(DbPath, '.wal') else Wal := DbPath + '-wal';
     if not RenameFile(StagedSidecar, Wal) then raise Exception.Create('Cannot stage the backup WAL');
     {$IFDEF WLDB_CLI}
-    if not RunCommand('sqlite3', ['-init', {$IFDEF UNIX}'/dev/null'{$ELSE}'NUL'{$ENDIF},
+    if not RunSqliteCommand(['-init', SqliteNullInit,
       '-batch', '-bail', '-noheader', '-list', DbPath, 'PRAGMA wal_checkpoint(FULL);'],
-      Output, [poNoConsole]) then
+      Output) then
       raise Exception.Create('Cannot checkpoint the backup WAL');
     Columns := Trim(Output).Split(['|']);
     {$ELSE}
@@ -692,8 +692,8 @@ begin
   if FUri = '' then Exit;
   // -init with an empty file keeps a user's ~/.sqliterc out of the output format.
   try
-    if not RunCommand('sqlite3', ['-init', {$IFDEF UNIX}'/dev/null'{$ELSE}'NUL'{$ENDIF},
-      '-readonly', '-batch', '-bail', '-json', FUri, Sql], Output, [poNoConsole]) then Exit;
+    if not RunSqliteCommand(['-init', SqliteNullInit,
+      '-readonly', '-batch', '-bail', '-json', FUri, Sql], Output) then Exit;
   except
     Exit;
   end;

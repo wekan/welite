@@ -19,7 +19,7 @@ function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestB
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
   out CopyId:string;out Denied:Boolean; RestEndpoint:Boolean=False):Boolean;
 implementation
-uses wlprof, wldep,StrUtils,wlguard,wlsec,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
+uses wltmp,wlprof, wldep,StrUtils,wlguard,wlsec,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
 type EInvalidSelection=class(Exception);
 function q(const V:string):string;
 begin Result:=QuotedStr(V); end;
@@ -1210,7 +1210,7 @@ begin
         Source:=TFileStream.Create(SourcePath,fmOpenRead or fmShareDenyNone);
         try
           if FileExists(DestPath) then raise Exception.Create('Attachment destination exists');
-          if not ForceDirectories(ExtractFileDir(DestPath)) then raise Exception.Create('Could not create attachment directory');
+          if not WLForceDirectories(ExtractFileDir(DestPath)) then raise Exception.Create('Could not create attachment directory');
           Copied.Add(DestPath);
           Dest:=TFileStream.Create(DestPath,fmCreate);
           try Dest.CopyFrom(Source,0); finally Dest.Free; end;

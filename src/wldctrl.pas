@@ -33,7 +33,7 @@ type
   end;
 
 implementation
-uses fphttpclient;
+uses fphttpclient, wltmp;
 
 constructor TLocalServer.Create;
 
@@ -103,7 +103,7 @@ begin
   Forced := False;
   RestartPending := False;
   try
-    if not ForceDirectories(FDirectory) then raise Exception.Create(FDirectory);
+    if not WLForceDirectories(FDirectory) then raise Exception.Create(FDirectory);
     if CreateGUID(Id)<>0 then RaiseLastOSError;
     Instance := GUIDToString(Id);
     Child := TProcess.Create(nil);

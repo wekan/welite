@@ -126,7 +126,7 @@ begin
     FileExists(DataRoot+'local'+PathDelim+'db'+PathDelim+'data.db') then
     raise Exception.Create('Legacy paths detected; stop the server and run releases/pathmove.py first');
   SetTempRoot(DataRoot+'temp');
-  ForceDirectories(DataRoot+ADMIN_TENANT+PathDelim+'files'+PathDelim+'db');
+  WLForceDirectories(DataRoot+ADMIN_TENANT+PathDelim+'files'+PathDelim+'db');
   RegistryInit(DataRoot+ADMIN_TENANT+PathDelim+'files'+PathDelim+'db'+PathDelim+'wekan.db');
   OnGetTempFile:=@RuntimeTempFile;
 end;
@@ -198,7 +198,7 @@ begin
     MayInitialize:=(ExtractFileName(Tenant.DbPath)='wekan.sqlite') or
       (SharedStoresRequested and (GetEnvironmentVariable('WELITE_SHORT_NAMES')='1'));
     if MayInitialize then
-      ForceDirectories(Tenant.FilesDir+'db')
+      WLForceDirectories(Tenant.FilesDir+'db')
     else if not FileExists(Tenant.DbPath) then Exit;
     if not DirectoryExists(Tenant.FilesDir+'db') then Exit;
     Db:=WLDbOpen(Tenant.DbPath);if Db=nil then Exit;
@@ -216,9 +216,9 @@ begin
     finally Db.Free;end;
     Exit;
   end;
-  ForceDirectories(Tenant.FilesDir+'db');
-  ForceDirectories(Tenant.FilesDir+'attachme');
-  ForceDirectories(Tenant.FilesDir+'avatars');
+  WLForceDirectories(Tenant.FilesDir+'db');
+  WLForceDirectories(Tenant.FilesDir+'attachme');
+  WLForceDirectories(Tenant.FilesDir+'avatars');
   Db:=WLDbOpen(Tenant.DbPath);
   if Db=nil then Exit;
   try

@@ -1,7 +1,7 @@
 unit wlentrop;
 {$mode objfpc}{$H+}
 interface
-uses SysUtils,Classes,wldb {$IFDEF UNIX},BaseUnix{$ENDIF} {$IFDEF MSWINDOWS},Dynlibs{$ENDIF};
+uses SysUtils,Classes,wldb,wltmp {$IFDEF UNIX},BaseUnix{$ENDIF} {$IFDEF MSWINDOWS},Dynlibs{$ENDIF};
 function SecureBytes(Count:Integer):RawByteString;
 procedure CreateEntropyStock(const FileName:string; ByteCount:Int64);
 implementation
@@ -91,7 +91,7 @@ begin
   if (GetEnvironmentVariable('WELITE_SHORT_NAMES')='1') and not ShortDbName(FileName) then
     raise Exception.Create('Strict mode requires an 8.3 database filename with an extension');
   if LowerCase(ExtractFileExt(FileName))<>'.db' then raise Exception.Create('Entropy stock needs a .db filename');
-  if not ForceDirectories(ExtractFileDir(ExpandFileName(FileName))) then raise Exception.Create('Could not create entropy directory');
+  if not WLForceDirectories(ExtractFileDir(ExpandFileName(FileName))) then raise Exception.Create('Could not create entropy directory');
   Lock:=ChangeFileExt(FileName,'.lck');
   if not CreateDir(Lock) then raise Exception.Create('Entropy stock creation is locked');
   Created:=False;Complete:=False;Db:=nil;

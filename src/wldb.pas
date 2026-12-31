@@ -21,7 +21,7 @@ interface
 
 uses
   SysUtils, Classes
-  {$IFDEF WLDB_CLI}, Process,wltmp {$IFDEF UNIX},BaseUnix{$ENDIF} {$ELSE}, sqlite3,wlfuncs {$ENDIF};
+  {$IFDEF WLDB_CLI}, Process,wltmp,wlsqlexe {$IFDEF UNIX},BaseUnix{$ENDIF} {$ELSE}, sqlite3,wlfuncs {$ENDIF};
 
 type
   TWLDb = class;                       // opaque to callers (tenant just holds a reference)
@@ -286,7 +286,7 @@ procedure DetectSqliteEscapeOption;
 var Output: string;
 begin
   // Newer SQLite shells escape control bytes by default, including in CSV.
-  if RunCommand('sqlite3',['-batch',':memory:','.mode csv --escape off','SELECT char(2);'],Output) and
+  if RunSqliteCommand(['-batch',':memory:','.mode csv --escape off','SELECT char(2);'],Output) and
     (Pos(#2,Output)>0) then
     SqliteCsvMode:='.mode csv --escape off';
 end;
@@ -319,7 +319,7 @@ begin
       // -init takes a structured filename argument: no shell/meta-command quoting.
       // Retain the caller's CWD so relative ATTACH/VACUUM paths keep their meaning.
       // RunCommand drains stdout/stderr concurrently and checks the child exit code.
-      Result:=RunCommand('sqlite3',['-batch','-bail','-csv','-noheader',
+      Result:=RunSqliteCommand(['-batch','-bail','-csv','-noheader',
         '-init',Script,Database,'.quit'],Output);
       if Result and (Extension<>'') then
       begin
@@ -562,6 +562,39 @@ end;
 destructor TReadSession.Destroy;
 begin Close;inherited Destroy;end;
 
+{$IFDEF HASAMIGA}
+// Each statement is one sqlite3 run with its rows streamed from a file.
+function ScanSqliteFile(const DbPath,Sql:string;Handler:TWLRowHandler):Boolean;
+var Extension,Directory,Script,OutputPath:string;Parser:TScanCsv;Stream:TFileStream;
+  Buffer:array of Byte;Count:LongInt;
+begin
+  Result:=False;Directory:='';Script:='';OutputPath:='';Parser:=nil;
+  Extension:=GetEnvironmentVariable('WELITE_SQLITE_EXT');
+  try
+    try
+      WriteSqliteScript(Sql,Extension,Directory,Script);
+      OutputPath:=Directory+'out.csv';
+      if not RunSqliteToFile(['-batch','-bail','-csv','-noheader','-init',Script,
+        ExpandFileName(DbPath),'.quit'],OutputPath) then Exit;
+      Parser:=TScanCsv.Create(Handler,Extension<>'');SetLength(Buffer,8192);
+      Stream:=TFileStream.Create(OutputPath,fmOpenRead or fmShareDenyNone);
+      try
+        repeat
+          Count:=Stream.Read(Buffer[0],Length(Buffer));
+          if Count>0 then Parser.Feed(Buffer[0],Count);
+        until Count<=0;
+      finally Stream.Free;end;
+      Parser.Finish;Result:=True;
+    except Result:=False;end;
+  finally
+    Parser.Free;
+    if OutputPath<>'' then DeleteFile(OutputPath);
+    if Script<>'' then DeleteFile(Script);
+    if Directory<>'' then RemoveDir(ExcludeTrailingPathDelimiter(Directory));
+  end;
+end;
+{$ENDIF}
+
 function TWLDb.Scan(const Sql:string;Handler:TWLRowHandler):Boolean;
 var Proc:TProcess;Parser:TScanCsv;Extension,Directory,Script:string;
   Buffer:array of Byte;Count:LongInt;Failed,Progress:Boolean;
@@ -569,6 +602,10 @@ begin
   EnterCriticalSection(FGate);
   try
     Result:=False;if FBroken or (FRead and not ReadStatement(Sql)) then Exit;
+    {$IFDEF HASAMIGA}
+    if not Assigned(Handler) then Exit;
+    Exit(ScanSqliteFile(FPath,Sql,Handler));
+    {$ENDIF}
     if FRead then Exit(TReadSession(FReadSession).Read(Sql,Handler));
   Result:=False;if not Assigned(Handler) then Exit;
   Proc:=nil;Parser:=nil;Directory:='';Script:='';
@@ -666,7 +703,7 @@ begin
   EnterCriticalSection(FGate);
   try
     Result:=nil;if FBroken or (FRead and not ReadStatement(Sql)) then Exit;
-    if FRead then Exit(ReadRows);
+    {$IFNDEF HASAMIGA}if FRead then Exit(ReadRows);{$ENDIF}
   Result:=nil; Row:=nil;
   if not RunSqlite(FPath,Sql,Raw) or (Raw='') then Exit;
   // SQLite CSV quotes commas, quotes and embedded newlines. Preserve bytes inside
@@ -814,8 +851,12 @@ begin
   try
     if FBroken or FRead then Exit;
     {$IFDEF WLDB_CLI}
+    // Amiga has no piped child process, so there is no multi-statement snapshot:
+    // reads stay read-only statements, each in its own sqlite3 run.
+    {$IFNDEF HASAMIGA}
     FReadSession:=TReadSession.Create;
     if not TReadSession(FReadSession).Open(FPath) then begin FreeAndNil(FReadSession);Exit;end;
+    {$ENDIF}
     {$ELSE}
     if sqlite3_get_autocommit(FHandle)=0 then Exit;
     Rows:=Query('PRAGMA query_only;');
@@ -841,7 +882,9 @@ begin
     if not FRead then Exit;
     Held:=True;FRead:=False;
     {$IFDEF WLDB_CLI}
+    {$IFDEF HASAMIGA}Result:=True;{$ELSE}
     Result:=TReadSession(FReadSession).Close;FreeAndNil(FReadSession);
+    {$ENDIF}
     {$ELSE}
     Result:=Exec('ROLLBACK;');Restored:=Exec('PRAGMA query_only='+FOldQueryOnly+';');
     Result:=Result and Restored and (sqlite3_get_autocommit(FHandle)<>0);
