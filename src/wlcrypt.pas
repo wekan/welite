@@ -59,8 +59,8 @@ begin
       T2:=(Ror(A,2) xor Ror(A,13) xor Ror(A,22))+((A and B) xor (A and C) xor (B and C));
       H:=G; G:=F; F:=E; E:=D+T1; D:=C; C:=B; B:=A; A:=T1+T2;
     end;
-    State[0]+=A; State[1]+=B; State[2]+=C; State[3]+=D;
-    State[4]+=E; State[5]+=F; State[6]+=G; State[7]+=H;
+    State[0]:=State[0]+A; State[1]:=State[1]+B; State[2]:=State[2]+C; State[3]:=State[3]+D;
+    State[4]:=State[4]+E; State[5]:=State[5]+F; State[6]:=State[6]+G; State[7]:=State[7]+H;
   end;
   for I:=0 to 7 do
   begin
