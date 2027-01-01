@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Year view](https://github.com/wekan/welite/commit/dc8209a3768378f6a25c78e3641a4e65c99c3774) shows a row for each month in Calendar, Multi Board Calendar, Calendar Mode and the HTML4 calendar. Select a month to see the events or due cards behind the daily counts.
+
 - [Retro checklist items](https://github.com/wekan/welite/commit/91fb68984) can now be added, checked, unchecked and deleted on the no-JS card page, and checklists can be deleted. The nested forms on the board page are fixed.
 
 - [All-platform cross-builds](https://github.com/wekan/welite/commit/91fb68984) with `./build.sh all` no longer need an installed FreePascal. Cross targets build in a pinned FPC Docker image and macOS targets natively. 20 targets build and 7 are reported as SKIP. AmigaOS, MorphOS and AROS builds now include the `athreads` thread driver. Amiga binaries are not runtime-tested.
