@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Map board actions and all-boards views](https://github.com/wekan/welite/commit/6cceb87749e8574771dece2b5e65a8dd35624b76) in the security inventory and fix Pascal compilation of the hashing unit.
+
 - [Arabic translations](https://github.com/wekan/welite/commit/26ca07fd794cefc59427ef903805c34454051980) now describe custom field creation, removal and the Blockly first occurrence search correctly.
 
 - [Year view](https://github.com/wekan/welite/commit/dc8209a3768378f6a25c78e3641a4e65c99c3774) shows a row for each month in Calendar, Multi Board Calendar, Calendar Mode and the HTML4 calendar. Select a month to see the events or due cards behind the daily counts.
