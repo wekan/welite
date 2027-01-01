@@ -3454,5 +3454,6 @@
   "disable-all-export": "Onemogoči ves izvoz",
   "disable-all-export-description": "Ko je omogočeno, so vse funkcije izvoza izklopljene: izvoz table kot WeKan JSON, CSV, Excel, Kanboard ali v NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo in izvoz posamezne priponke. Možnosti menija za izvoz so skrite, strežnik pa zavrne vsako zahtevo za izvoz. Privzeto je izklopljeno.",
   "anonymize-export-users": "Anonimiziraj izvožene uporabnike",
-  "anonymize-export-users-description": "Ko je omogočeno, izvoz table zamenja uporabniško ime, polno ime in začetnice vsakega izvoženega uporabnika s števčnimi ograjami (user1, user2, ...), izpusti njihov avatar in prepiše omembe @username (ter polji requested-by / assigned-by) znotraj vsebine kartic in komentarjev. Izvožena datoteka ne nosi nobene resnične uporabniške identitete. Beseda »user« sledi jeziku osebe, ki izvaža. Privzeto je izklopljeno."
+  "anonymize-export-users-description": "Ko je omogočeno, izvoz table zamenja uporabniško ime, polno ime in začetnice vsakega izvoženega uporabnika s števčnimi ograjami (user1, user2, ...), izpusti njihov avatar in prepiše omembe @username (ter polji requested-by / assigned-by) znotraj vsebine kartic in komentarjev. Izvožena datoteka ne nosi nobene resnične uporabniške identitete. Beseda »user« sledi jeziku osebe, ki izvaža. Privzeto je izklopljeno.",
+  "gantt-view-year": "Leto"
 }

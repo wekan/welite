@@ -3454,5 +3454,6 @@
   "disable-all-export": "Prohibe omnem exportationem",
   "disable-all-export-description": "Cum haec optio activa est, omnes facultates exportandi prohibentur: exportatio tabulae ut WeKan JSON, CSV, Excel, Kanboard, vel ad NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, atque exportatio unius adiuncti. Optiones exportandi in indice occultantur et serviens quamlibet petitionem exportandi recusat. Optio initio inactiva est.",
   "anonymize-export-users": "Redde usores exportatos anonymos",
-  "anonymize-export-users-description": "Cum haec optio activa est, exportatio tabulae nomen usoris, nomen plenum et litteras initiales cuiusque usoris exportati signis numeratis (user1, user2, ...) substituit, imaginem eius omittit et mentiones @username (atque campos requested-by / assigned-by) intra textum chartarum et commentariorum rescribit. Fasciculus exportatus nullam veram identitatem usoris continet. Vox \"user\" linguam personae exportantis sequitur. Optio initio inactiva est."
+  "anonymize-export-users-description": "Cum haec optio activa est, exportatio tabulae nomen usoris, nomen plenum et litteras initiales cuiusque usoris exportati signis numeratis (user1, user2, ...) substituit, imaginem eius omittit et mentiones @username (atque campos requested-by / assigned-by) intra textum chartarum et commentariorum rescribit. Fasciculus exportatus nullam veram identitatem usoris continet. Vox \"user\" linguam personae exportantis sequitur. Optio initio inactiva est.",
+  "gantt-view-year": "Annus"
 }

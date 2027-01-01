@@ -13,6 +13,14 @@ WeKan REST API. Its architecture draws on two companion prototypes:
 - `docs/contract.md`, `src/schema.sql`, `docs/goals.md`, `docs/webstack.md`,
   `docs/schema.md` — the portable contract these target.
 
+## Board calendars
+
+Choose **Year** beside **Month** for one row per month. Shading marks weekends
+and today. Calendar and Multi Board Calendar show daily event counts. Calendar
+Mode and the HTML4 calendar count cards by due date. Select a month to open
+it. In the modern interface, select a day to see its events or, in Calendar
+Mode, its week of due cards.
+
 ## Source and build conventions
 
 Keep shipped path components DOS 8.3-safe: names of at most eight characters,

@@ -3454,5 +3454,6 @@
   "disable-all-export": "Tắt tất cả xuất",
   "disable-all-export-description": "Khi bật, tất cả các tính năng xuất đều bị tắt: xuất một bảng dưới dạng WeKan JSON, CSV, Excel, Kanboard, hoặc sang NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, và xuất tệp đính kèm đơn lẻ. Các tùy chọn menu xuất được ẩn đi và máy chủ từ chối mọi yêu cầu xuất. Mặc định là tắt.",
   "anonymize-export-users": "Ẩn danh người dùng khi xuất",
-  "anonymize-export-users-description": "Khi bật, việc xuất một bảng sẽ thay thế tên đăng nhập, họ tên đầy đủ và tên viết tắt của mỗi người dùng được xuất bằng các placeholder đếm số (user1, user2, ...), bỏ ảnh đại diện của họ, và viết lại các lượt nhắc @username (cùng các trường requested-by / assigned-by) bên trong nội dung thẻ và bình luận. Tệp được xuất không mang danh tính người dùng thực nào. Từ \"user\" tuân theo ngôn ngữ của người xuất. Mặc định là tắt."
+  "anonymize-export-users-description": "Khi bật, việc xuất một bảng sẽ thay thế tên đăng nhập, họ tên đầy đủ và tên viết tắt của mỗi người dùng được xuất bằng các placeholder đếm số (user1, user2, ...), bỏ ảnh đại diện của họ, và viết lại các lượt nhắc @username (cùng các trường requested-by / assigned-by) bên trong nội dung thẻ và bình luận. Tệp được xuất không mang danh tính người dùng thực nào. Từ \"user\" tuân theo ngôn ngữ của người xuất. Mặc định là tắt.",
+  "gantt-view-year": "Năm"
 }

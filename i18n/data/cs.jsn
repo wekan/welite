@@ -3454,5 +3454,6 @@
   "disable-all-export": "Vypnout veškerý export",
   "disable-all-export-description": "Když je povoleno, všechny funkce exportu jsou vypnuté: export tabla jako WeKan JSON, CSV, Excel, Kanboard, nebo do NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, a export jednotlivé přílohy. Možnosti nabídky exportu jsou skryté a server odmítne jakýkoli požadavek na export. Výchozí nastavení je vypnuto.",
   "anonymize-export-users": "Anonymizovat exportované uživatele",
-  "anonymize-export-users-description": "Když je povoleno, export tabla nahradí uživatelské jméno, celé jméno a iniciály každého exportovaného uživatele zástupnými čísly (user1, user2, ...), zahodí jejich avatar a přepíše zmínky @username (a pole požadováno-od / přiřazeno-od) uvnitř obsahu karet a komentářů. Exportovaný soubor nenese žádnou skutečnou identitu uživatele. Slovo „user“ se řídí jazykem osoby, která provádí export. Výchozí nastavení je vypnuto."
+  "anonymize-export-users-description": "Když je povoleno, export tabla nahradí uživatelské jméno, celé jméno a iniciály každého exportovaného uživatele zástupnými čísly (user1, user2, ...), zahodí jejich avatar a přepíše zmínky @username (a pole požadováno-od / přiřazeno-od) uvnitř obsahu karet a komentářů. Exportovaný soubor nenese žádnou skutečnou identitu uživatele. Slovo „user“ se řídí jazykem osoby, která provádí export. Výchozí nastavení je vypnuto.",
+  "gantt-view-year": "Rok"
 }

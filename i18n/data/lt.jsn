@@ -3454,5 +3454,6 @@
   "disable-all-export": "Išjungti visą eksportą",
   "disable-all-export-description": "Kai įjungta, visos eksporto funkcijos išjungiamos: lentos eksportas kaip WeKan JSON, CSV, Excel, Kanboard, arba į NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, bei vieno priedo eksportas. Eksporto meniu parinktys paslepiamos, o serveris atmeta bet kokią eksporto užklausą. Numatyta išjungta.",
   "anonymize-export-users": "Anonimizuoti eksportuojamus vartotojus",
-  "anonymize-export-users-description": "Kai įjungta, eksportuojant lentą kiekvieno eksportuoto vartotojo vartotojo vardas, pilnas vardas ir inicialai pakeičiami skaitiklio vietaženkliais (user1, user2, ...), pašalinamas jų avataras ir perrašomos @username paminėjimai (bei laukai requested-by / assigned-by) kortelių ir komentarų turinyje. Eksportuotas failas neturi jokios tikros vartotojo tapatybės. Žodis „user\" atitinka eksportuojančio asmens kalbą. Numatyta išjungta."
+  "anonymize-export-users-description": "Kai įjungta, eksportuojant lentą kiekvieno eksportuoto vartotojo vartotojo vardas, pilnas vardas ir inicialai pakeičiami skaitiklio vietaženkliais (user1, user2, ...), pašalinamas jų avataras ir perrašomos @username paminėjimai (bei laukai requested-by / assigned-by) kortelių ir komentarų turinyje. Eksportuotas failas neturi jokios tikros vartotojo tapatybės. Žodis „user\" atitinka eksportuojančio asmens kalbą. Numatyta išjungta.",
+  "gantt-view-year": "Metai"
 }

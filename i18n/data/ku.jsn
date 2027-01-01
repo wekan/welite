@@ -3454,5 +3454,6 @@
   "disable-all-export": "Hemû derxistinê neçalak bike",
   "disable-all-export-description": "Dema çalak be, hemû taybetmendiyên derxistinê tên girtin: derxistina depoyekê wek WeKan JSON, CSV, Excel, Kanboard, an ber bi NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo ve, û derxistina pêveka yekane. Vebijarkên pêşeka derxistinê tên veşartin û pêşkêşker her daxwaza derxistinê red dike. Standard neçalak e.",
   "anonymize-export-users": "Bikarhênerên derxistinê bênav bike",
-  "anonymize-export-users-description": "Dema çalak be, derxistina depoyekê navê bikarhêner, navê tam û tîpên destpêkê yên her bikarhênerê derxistî bi cîgirên hejmarî (bikarhêner1, bikarhêner2, ...) diguherîne, avatara wan diavêje û navbirinên @navê_bikarhêner (û qadên daxwazker / tayînker) di naveroka kart û yorumê de ji nû ve dinivîse. Pela derxistî tu nasnameya rastîn a bikarhêner nagire. Peyva \"bikarhêner\" li gorî zimanê kesê derxistinê ye. Standard neçalak e."
+  "anonymize-export-users-description": "Dema çalak be, derxistina depoyekê navê bikarhêner, navê tam û tîpên destpêkê yên her bikarhênerê derxistî bi cîgirên hejmarî (bikarhêner1, bikarhêner2, ...) diguherîne, avatara wan diavêje û navbirinên @navê_bikarhêner (û qadên daxwazker / tayînker) di naveroka kart û yorumê de ji nû ve dinivîse. Pela derxistî tu nasnameya rastîn a bikarhêner nagire. Peyva \"bikarhêner\" li gorî zimanê kesê derxistinê ye. Standard neçalak e.",
+  "gantt-view-year": "Sal"
 }

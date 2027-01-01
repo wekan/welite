@@ -3454,5 +3454,6 @@
   "disable-all-export": "Mekem evri karem i go i no wok",
   "disable-all-export-description": "Taem i wok, evri fasin blong karem i go i of: karem i go wan bod olsem WeKan JSON, CSV, Excel, Kanboard, o i go long NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, mo karem i go wan fael we i joen. Ol jois blong karem i go long menyu oli haed mo seva i sakemaot eni rikwest blong karem i go. Long stamba seting, hem i of.",
   "anonymize-export-users": "Haedem nem blong ol yusa we oli karem i go",
-  "anonymize-export-users-description": "Taem i wok, taem yu karem i go wan bod, hem i tekem ples blong yusanem, ful nem mo ol fas leta blong nem blong evri yusa we oli karem i go wetem ol namba (yusa1, yusa2, ...), i tekemaot avatar blong olgeta, mo i raetem bakegen ol @username (mo ol fil requested-by / assigned-by) insaed long ol kad mo komen. Fael we oli karem i go i no gat tru aedentiti blong yusa. Wod \"yusa\" i folem lanwis blong man we i karem i go. Long stamba seting, hem i of."
+  "anonymize-export-users-description": "Taem i wok, taem yu karem i go wan bod, hem i tekem ples blong yusanem, ful nem mo ol fas leta blong nem blong evri yusa we oli karem i go wetem ol namba (yusa1, yusa2, ...), i tekemaot avatar blong olgeta, mo i raetem bakegen ol @username (mo ol fil requested-by / assigned-by) insaed long ol kad mo komen. Fael we oli karem i go i no gat tru aedentiti blong yusa. Wod \"yusa\" i folem lanwis blong man we i karem i go. Long stamba seting, hem i of.",
+  "gantt-view-year": "Yia"
 }

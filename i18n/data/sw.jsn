@@ -3454,5 +3454,6 @@
   "disable-all-export": "Zima uhamishaji wote",
   "disable-all-export-description": "Ikiwashwa, vipengele vyote vya uhamishaji vinazimwa: kuhamisha bodi kama WeKan JSON, CSV, Excel, Kanboard, au kwenda NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, na uhamishaji wa kiambatisho kimoja. Chaguo za menyu ya uhamishaji hufichwa na seva hukataa ombi lolote la uhamishaji. Chaguomsingi ni kuzimwa.",
   "anonymize-export-users": "Fanya watumiaji wa uhamishaji wasijulikane",
-  "anonymize-export-users-description": "Ikiwashwa, kuhamisha bodi hubadilisha jina la mtumiaji, jina kamili na herufi za mwanzo za kila mtumiaji aliyehamishwa kwa vishika nafasi vya kihesabu (user1, user2, ...), huondoa avatar yao, na huandika upya @username mentions (na sehemu za requested-by / assigned-by) ndani ya maudhui ya kadi na maoni. Faili iliyohamishwa haina utambulisho halisi wa mtumiaji. Neno \"user\" hufuata lugha ya mtu anayehamisha. Chaguomsingi ni kuzimwa."
+  "anonymize-export-users-description": "Ikiwashwa, kuhamisha bodi hubadilisha jina la mtumiaji, jina kamili na herufi za mwanzo za kila mtumiaji aliyehamishwa kwa vishika nafasi vya kihesabu (user1, user2, ...), huondoa avatar yao, na huandika upya @username mentions (na sehemu za requested-by / assigned-by) ndani ya maudhui ya kadi na maoni. Faili iliyohamishwa haina utambulisho halisi wa mtumiaji. Neno \"user\" hufuata lugha ya mtu anayehamisha. Chaguomsingi ni kuzimwa.",
+  "gantt-view-year": "Mwaka"
 }

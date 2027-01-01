@@ -3454,5 +3454,6 @@
   "disable-all-export": "Xicquetza mochi quixtiliztli",
   "disable-all-export-description": "Ihcuac tequiti, mochtin quixtiliztli tlatequipanoliztin moquetzah: huapalli quixtiliztli quen WeKan JSON, CSV, Excel, Kanboard, noso itech NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ihuan ce tlanamictilli quixtiliztli. Quixtiliztli menu tlamantli motlatiah ihuan teposcalli quitzacua mochi quixtiliztli tlatlaniliztli. Achto amo tequiti.",
   "anonymize-export-users": "Xiquintlatitoca quixtiah tlacame",
-  "anonymize-export-users-description": "Ihcuac tequiti, ce huapalli quixtiliztli quipatla cece quixtia tlacatl itlacatoca, itoca mochi ihuan achto tlahcuiloltin ica tlapohua tlacahuililtin (tlacatl1, tlacatl2, ...), quicahua ixiptlatzin ihuan quicuepa @tlacatoca tenehualtin (ihuan aquin quitlatlani / aquin quimaca tlaltin) ihtec amatlapalli ihuan tlahtolli tlahtolli. Quixtilli tlanamactli amo quihuica nelli tlacatl ixiptli. In tlahtolli “tlacatl” quitoca itlahtol in aquin quixtia. Achto amo tequiti."
+  "anonymize-export-users-description": "Ihcuac tequiti, ce huapalli quixtiliztli quipatla cece quixtia tlacatl itlacatoca, itoca mochi ihuan achto tlahcuiloltin ica tlapohua tlacahuililtin (tlacatl1, tlacatl2, ...), quicahua ixiptlatzin ihuan quicuepa @tlacatoca tenehualtin (ihuan aquin quitlatlani / aquin quimaca tlaltin) ihtec amatlapalli ihuan tlahtolli tlahtolli. Quixtilli tlanamactli amo quihuica nelli tlacatl ixiptli. In tlahtolli “tlacatl” quitoca itlahtol in aquin quixtia. Achto amo tequiti.",
+  "gantt-view-year": "Xihuitl"
 }

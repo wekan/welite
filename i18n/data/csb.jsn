@@ -3454,5 +3454,6 @@
   "disable-all-export": "Wëłączë całi ekspòrt",
   "disable-all-export-description": "Czej włączoné, wszëtczé fùnkcëje ekspòrtu są wëłączoné: ekspòrt tôflë jakno WeKan JSON, CSV, Excel, Kanboard abò do NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo i ekspòrt pòjedinczégò przëłącznika. Òpcëje ekspòrtu w menu są zataconé, a serwer òdrzucô kòżdé żądanié ekspòrtu. Domëslno wëłączoné.",
   "anonymize-export-users": "Anonimizuj eksportowanych brëkòwnikòw",
-  "anonymize-export-users-description": "Czej włączoné, ekspòrt tôflë zastãpùje miono brëkòwnika, całowné miono i inicjałë kòżdégò ekspòrtowónégò brëkòwnika zastãpczima lëcznikama (user1, user2, ...), rëmô jegò awatar i przepisëje wspòmnienia @username (i pòla requested-by / assigned-by) w zamkłoscë kôrtów i dopòwiesców. Wëekspòrtowóny lopk nie mô niżódny prôwdzëwi tożsamòscë brëkòwnika. Słowò \"user\" òdpòwiôdô jãzëkòwi òsobë ekspòrtëjący. Domëslno wëłączoné."
+  "anonymize-export-users-description": "Czej włączoné, ekspòrt tôflë zastãpùje miono brëkòwnika, całowné miono i inicjałë kòżdégò ekspòrtowónégò brëkòwnika zastãpczima lëcznikama (user1, user2, ...), rëmô jegò awatar i przepisëje wspòmnienia @username (i pòla requested-by / assigned-by) w zamkłoscë kôrtów i dopòwiesców. Wëekspòrtowóny lopk nie mô niżódny prôwdzëwi tożsamòscë brëkòwnika. Słowò \"user\" òdpòwiôdô jãzëkòwi òsobë ekspòrtëjący. Domëslno wëłączoné.",
+  "gantt-view-year": "Rok"
 }

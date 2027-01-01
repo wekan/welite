@@ -3454,5 +3454,6 @@
   "disable-all-export": "Nonaktifkan semua ekspor",
   "disable-all-export-description": "Saat diaktifkan, semua fitur ekspor dimatikan: mengekspor papan sebagai WeKan JSON, CSV, Excel, Kanboard, atau ke NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, dan ekspor lampiran tunggal. Opsi menu ekspor disembunyikan dan server menolak permintaan ekspor apa pun. Bawaannya nonaktif.",
   "anonymize-export-users": "Anonimkan pengguna ekspor",
-  "anonymize-export-users-description": "Saat diaktifkan, mengekspor papan mengganti nama pengguna, nama lengkap, dan inisial setiap pengguna yang diekspor dengan placeholder penghitung (user1, user2, ...), menghapus avatarnya, dan menulis ulang sebutan @username (serta bidang requested-by / assigned-by) di dalam konten kartu dan komentar. File yang diekspor tidak membawa identitas pengguna nyata. Kata \"user\" mengikuti bahasa orang yang mengekspor. Bawaannya nonaktif."
+  "anonymize-export-users-description": "Saat diaktifkan, mengekspor papan mengganti nama pengguna, nama lengkap, dan inisial setiap pengguna yang diekspor dengan placeholder penghitung (user1, user2, ...), menghapus avatarnya, dan menulis ulang sebutan @username (serta bidang requested-by / assigned-by) di dalam konten kartu dan komentar. File yang diekspor tidak membawa identitas pengguna nyata. Kata \"user\" mengikuti bahasa orang yang mengekspor. Bawaannya nonaktif.",
+  "gantt-view-year": "Tahun"
 }

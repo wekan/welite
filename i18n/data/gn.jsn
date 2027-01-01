@@ -3454,5 +3454,6 @@
   "disable-all-export": "Embogue opaite ñeguenohẽ",
   "disable-all-export-description": "Oñemyendy jave, opaite ñeguenohẽ reko oñembogue: peteĩcha ñeguenohẽ WeKan JSON, CSV, Excel, Kanboard ramo, térã NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-pe, ha peteĩ mbojoapyha ñeguenohẽ. Ñeguenohẽ poravorã oñeñomi ha mohendahavusu omboyke oimeraẽ ñeguenohẽ jerure. Ijypykuépe oñembogue.",
   "anonymize-export-users": "Emokañy puruhára oñeguenohẽva réra",
-  "anonymize-export-users-description": "Oñemyendy jave, peteĩcha ñeguenohẽ omyengovia peteĩteĩ puruhára oñeguenohẽva réra, téra henyhẽva ha tai ñepyrũ jepapa rendaguére (user1, user2, ...), oheja ava ra'anga ha ohai jey @username ñemombe'u (ha ojeruréva / ome'ẽva renda) kuatia'i ha ñe'ẽrysýi retépe. Marandurenda oñeguenohẽva ndoguerahái puruhára añetegua rekuaa. Ñe'ẽ \"puruhára\" osegi pe oguenohẽva ñe'ẽ. Ijypykuépe oñembogue."
+  "anonymize-export-users-description": "Oñemyendy jave, peteĩcha ñeguenohẽ omyengovia peteĩteĩ puruhára oñeguenohẽva réra, téra henyhẽva ha tai ñepyrũ jepapa rendaguére (user1, user2, ...), oheja ava ra'anga ha ohai jey @username ñemombe'u (ha ojeruréva / ome'ẽva renda) kuatia'i ha ñe'ẽrysýi retépe. Marandurenda oñeguenohẽva ndoguerahái puruhára añetegua rekuaa. Ñe'ẽ \"puruhára\" osegi pe oguenohẽva ñe'ẽ. Ijypykuépe oñembogue.",
+  "gantt-view-year": "Ary"
 }

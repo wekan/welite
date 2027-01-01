@@ -3454,5 +3454,6 @@
   "disable-all-export": "Óvirkja allan útflutning",
   "disable-all-export-description": "Tá hetta er virkið, verða allir útflutningseiginleikar sløktir: útflutningur av talvu sum WeKan JSON, CSV, Excel, Kanboard ella til NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, og útflutningur av einstøkum viðhefti. Útflutningsvalini verða fjald, og ambætarin vrakar allar útflutningsfyrispurningar. Sjálvsett er hetta sløkt.",
   "anonymize-export-users": "Ónevngreið útfluttar brúkarar",
-  "anonymize-export-users-description": "Tá hetta er virkið, skiftir útflutningur av einari talvu brúkaranavn, fullt navn og forstavar hjá hvørjum útfluttum brúkara út við taldum plásshaldarum (user1, user2, ...), sleppur vangamyndini og endurskrivar @username-nevningar (og økini umbiðið av / tillutað av) í kort- og viðmerkingarinnihaldi. Útflutta fílan hevur ongan veruligan brúkarasamleika. Orðið \"brúkari\" fylgir málinum hjá tí, sum flytur út. Sjálvsett er hetta sløkt."
+  "anonymize-export-users-description": "Tá hetta er virkið, skiftir útflutningur av einari talvu brúkaranavn, fullt navn og forstavar hjá hvørjum útfluttum brúkara út við taldum plásshaldarum (user1, user2, ...), sleppur vangamyndini og endurskrivar @username-nevningar (og økini umbiðið av / tillutað av) í kort- og viðmerkingarinnihaldi. Útflutta fílan hevur ongan veruligan brúkarasamleika. Orðið \"brúkari\" fylgir málinum hjá tí, sum flytur út. Sjálvsett er hetta sløkt.",
+  "gantt-view-year": "Ár"
 }

@@ -3454,5 +3454,6 @@
   "disable-all-export": "Gera allan útflutning óvirkan",
   "disable-all-export-description": "Þegar virkt er slökkt á öllum útflutningi: útflutningi töflu sem WeKan JSON, CSV, Excel, Kanboard eða í NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, og útflutningi staks viðhengis. Útflutningsvalkostir eru faldir og þjónninn hafnar öllum útflutningsbeiðnum. Sjálfgefið er slökkt.",
   "anonymize-export-users": "Nafnleynda útflutta notendur",
-  "anonymize-export-users-description": "Þegar virkt skiptir útflutningur töflu notandanafni, fullu nafni og upphafsstöfum hvers útflutts notanda út fyrir númeraða staðgengla (notandi1, notandi2, ...), sleppir notandamynd og endurskrifar @notandanafn-tilvísanir (og reitina beðið um af / úthlutað af) í efni spjalda og athugasemda. Útflutta skráin inniheldur engin raunveruleg auðkenni notenda. Orðið „notandi“ fylgir tungumáli þess sem flytur út. Sjálfgefið er slökkt."
+  "anonymize-export-users-description": "Þegar virkt skiptir útflutningur töflu notandanafni, fullu nafni og upphafsstöfum hvers útflutts notanda út fyrir númeraða staðgengla (notandi1, notandi2, ...), sleppir notandamynd og endurskrifar @notandanafn-tilvísanir (og reitina beðið um af / úthlutað af) í efni spjalda og athugasemda. Útflutta skráin inniheldur engin raunveruleg auðkenni notenda. Orðið „notandi“ fylgir tungumáli þess sem flytur út. Sjálfgefið er slökkt.",
+  "gantt-view-year": "Ár"
 }

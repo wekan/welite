@@ -3454,5 +3454,6 @@
   "disable-all-export": "Zimya ugusohora kwose",
   "disable-all-export-description": "Igihe bikora, ubushobozi bwose bwo gusohora burazimwa: gusohora icapa nka WeKan JSON, CSV, Excel, Kanboard, canke muri NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, hamwe no gusohora umugereka umwe. Amahitamwo yo gusohora aranyegezwa kandi seriveri ikanka ubusabe bwose bwo gusohora. Ku buryo mburabuzi birazimye.",
   "anonymize-export-users": "Nyegeza umwidondoro w'abakoresha basohorwa",
-  "anonymize-export-users-description": "Igihe bikora, gusohora icapa bisubiriza izina ry'uwukoresha, izina ryuzuye n'inyuguti z'intango vy'uwukoresha wese asohorwa n'ibisubirizi bifise ibitigiri (user1, user2, ...), bigakuraho ishusho yiwe kandi bikongera kwandika aho @username ivugwa (n'imirima y'uwabisavye / uwabishinze) mu makarata n'insasanuro. Dosiye isohowe nta mwidondoro nyakuri w'uwukoresha itwara. Ijambo \"uwukoresha\" rikurikira ururimi rw'uwusohora. Ku buryo mburabuzi birazimye."
+  "anonymize-export-users-description": "Igihe bikora, gusohora icapa bisubiriza izina ry'uwukoresha, izina ryuzuye n'inyuguti z'intango vy'uwukoresha wese asohorwa n'ibisubirizi bifise ibitigiri (user1, user2, ...), bigakuraho ishusho yiwe kandi bikongera kwandika aho @username ivugwa (n'imirima y'uwabisavye / uwabishinze) mu makarata n'insasanuro. Dosiye isohowe nta mwidondoro nyakuri w'uwukoresha itwara. Ijambo \"uwukoresha\" rikurikira ururimi rw'uwusohora. Ku buryo mburabuzi birazimye.",
+  "gantt-view-year": "Umwaka"
 }

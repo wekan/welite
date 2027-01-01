@@ -3454,5 +3454,6 @@
   "disable-all-export": "Atspējot visu eksportēšanu",
   "disable-all-export-description": "Kad iespējots, visas eksportēšanas funkcijas ir izslēgtas: dēļa eksportēšana kā WeKan JSON, CSV, Excel, Kanboard vai uz NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, un atsevišķa pielikuma eksportēšana. Eksportēšanas izvēlnes opcijas ir paslēptas, un serveris noraida jebkuru eksportēšanas pieprasījumu. Pēc noklusējuma izslēgts.",
   "anonymize-export-users": "Anonimizēt eksporta lietotājus",
-  "anonymize-export-users-description": "Kad iespējots, dēļa eksportēšana aizstāj katra eksportētā lietotāja lietotājvārdu, pilno vārdu un iniciāļus ar skaitītāja vietturiem (user1, user2, ...), noņem viņu avataru un pārraksta @username pieminējumus (un laukus requested-by / assigned-by) kartiņu un komentāru saturā. Eksportētais fails nesatur nevienu reālu lietotāja identitāti. Vārds \"user\" atbilst eksportētāja valodai. Pēc noklusējuma izslēgts."
+  "anonymize-export-users-description": "Kad iespējots, dēļa eksportēšana aizstāj katra eksportētā lietotāja lietotājvārdu, pilno vārdu un iniciāļus ar skaitītāja vietturiem (user1, user2, ...), noņem viņu avataru un pārraksta @username pieminējumus (un laukus requested-by / assigned-by) kartiņu un komentāru saturā. Eksportētais fails nesatur nevienu reālu lietotāja identitāti. Vārds \"user\" atbilst eksportētāja valodai. Pēc noklusējuma izslēgts.",
+  "gantt-view-year": "Gads"
 }

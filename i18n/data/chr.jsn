@@ -3454,5 +3454,6 @@
   "disable-all-export": "ᏂᎦᏛ ᎦᏄᎪᏫᏍᏗ ᎠᏍᏚᏗ",
   "disable-all-export-description": "ᎤᎵᏍᏓᏁᎲ, ᏂᎦᏛ ᎦᏄᎪᏫᏍᏗ ᎠᏛᏁᏗ ᎠᏍᏚᎲᎢ: ᎦᏍᎩᎸ WeKan JSON, CSV, Excel, Kanboard ᎠᎴ NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo ᏗᎦᏄᎪᏫᏍᏗ, ᎠᎴ ᏌᏊ ᎦᏛᎯᏍᏔᏅ ᎦᏄᎪᏫᏍᏗ. ᎦᏄᎪᏫᏍᏗ ᎠᏑᏰᏍᏗ ᏗᏍᎦᏍᏔᏅ ᎠᎴ ᎠᏯᏙᎯᎯ ᏂᎦᎥ ᎦᏄᎪᏫᏍᏗ ᎠᏔᏲᎯᎲ ᏓᏲᏍᏗ. ᎤᏙᏢᏒ ᎠᏍᏚᎲᎢ.",
   "anonymize-export-users": "ᎦᏄᎪᏫᏍᏔᏅ ᎬᏗᏍᎩ ᏚᏙᎥ ᏗᏍᎦᏍᏗ",
-  "anonymize-export-users-description": "ᎤᎵᏍᏓᏁᎲ, ᎦᏍᎩᎸ ᎦᏄᎪᏫᏍᏔᏅ ᏂᎦᎥ ᎦᏄᎪᏫᏍᏔᏅ ᎬᏗᏍᎩ ᎤᏙᎥ, ᎤᎧᎵᏨ ᎤᏙᎥ ᎠᎴ ᎢᎬᏱ ᎪᏪᎵ ᎢᎦᎢ placeholders (user1, user2, ...) ᏓᏁᏟᏴᏍᎦ, ᎤᏙᏢᏍᏗ ᎠᏲᎯᎭ, ᎠᎴ @username ᎧᏃᎮᏗ (ᎠᎴ requested-by / assigned-by ᎧᏃᎮᏗ) ᎪᏪᎵ ᎠᎴ ᎧᏃᎮᏓ ᎭᏫᏂ ᏓᏁᏟᏴᏍᎦ. ᎦᏄᎪᏫᏍᏔᏅ ᎪᏪᎵ ᎤᏙᎯᏳ ᎬᏗᏍᎩ ᎤᏙᎥ Ꮭ ᏱᎧᎵᎭ. \"ᎬᏗᏍᎩ\" ᎪᏪᎵ ᎦᏄᎪᏫᏍᏗ ᏴᏫ ᎤᏬᏂᎯᏍᏗ ᎤᏍᏓᏩᏕᎦ. ᎤᏙᏢᏒ ᎠᏍᏚᎲᎢ."
+  "anonymize-export-users-description": "ᎤᎵᏍᏓᏁᎲ, ᎦᏍᎩᎸ ᎦᏄᎪᏫᏍᏔᏅ ᏂᎦᎥ ᎦᏄᎪᏫᏍᏔᏅ ᎬᏗᏍᎩ ᎤᏙᎥ, ᎤᎧᎵᏨ ᎤᏙᎥ ᎠᎴ ᎢᎬᏱ ᎪᏪᎵ ᎢᎦᎢ placeholders (user1, user2, ...) ᏓᏁᏟᏴᏍᎦ, ᎤᏙᏢᏍᏗ ᎠᏲᎯᎭ, ᎠᎴ @username ᎧᏃᎮᏗ (ᎠᎴ requested-by / assigned-by ᎧᏃᎮᏗ) ᎪᏪᎵ ᎠᎴ ᎧᏃᎮᏓ ᎭᏫᏂ ᏓᏁᏟᏴᏍᎦ. ᎦᏄᎪᏫᏍᏔᏅ ᎪᏪᎵ ᎤᏙᎯᏳ ᎬᏗᏍᎩ ᎤᏙᎥ Ꮭ ᏱᎧᎵᎭ. \"ᎬᏗᏍᎩ\" ᎪᏪᎵ ᎦᏄᎪᏫᏍᏗ ᏴᏫ ᎤᏬᏂᎯᏍᏗ ᎤᏍᏓᏩᏕᎦ. ᎤᏙᏢᏒ ᎠᏍᏚᎲᎢ.",
+  "gantt-view-year": "ᏑᏕᏘᏴᏓ"
 }

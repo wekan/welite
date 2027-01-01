@@ -3454,5 +3454,6 @@
   "disable-all-export": "Hoch ngeH chu'Ha'",
   "disable-all-export-description": "chu'lu'DI', Hoch ngeH laHmey chu'Ha'lu': WeKan JSON, CSV, Excel, Kanboard ngeH, pagh NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-vaD ngeH, 'ej wa' rarDoch ngeH. So'lu' ngeH DuHmey tetlh, 'ej Hoch ngeH tlhob lajQo' QumwI'. motlh: chu'Ha'lu'.",
   "anonymize-export-users": "ngeH lo'wI'pu' So'",
-  "anonymize-export-users-description": "chu'lu'DI', 'echlet ngeHlu'DI', Hoch ngeHlu'pu'bogh lo'wI' pong, pong naQ, tlhoy' je 'ISmoH mI' Deghmey (user1, user2, ...), lo'wI' DeghDaj woD, 'ej 'echletHom QInHom De'Daq @username pongmey (tlhobwI' / nobwI' 'ay'mey je) choHqa'. lo'wI' 'IDnar teH qengbe' ngeHlu'pu'bogh ghItlh. mu' \"user\" ngeHwI' Hol tlha'. motlh: chu'Ha'lu'."
+  "anonymize-export-users-description": "chu'lu'DI', 'echlet ngeHlu'DI', Hoch ngeHlu'pu'bogh lo'wI' pong, pong naQ, tlhoy' je 'ISmoH mI' Deghmey (user1, user2, ...), lo'wI' DeghDaj woD, 'ej 'echletHom QInHom De'Daq @username pongmey (tlhobwI' / nobwI' 'ay'mey je) choHqa'. lo'wI' 'IDnar teH qengbe' ngeHlu'pu'bogh ghItlh. mu' \"user\" ngeHwI' Hol tlha'. motlh: chu'Ha'lu'.",
+  "gantt-view-year": "DIS"
 }

@@ -3454,5 +3454,6 @@
   "disable-all-export": "Dzima kubuditsa kwese",
   "disable-all-export-description": "Kana zvabatidzwa, zvose zvekuburitsa zvinodzimwa: kuburitsa bhodhi se WeKan JSON, CSV, Excel, Kanboard, kana ku NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, uye kuburitsa chakabatanidzwa chimwe chete. Sarudzo dzemenyu dzekuburitsa dzinovanzwa uye sevha inoramba chikumbiro chipi nechipi chekuburitsa. Zvakajairwa zvakadzimwa.",
   "anonymize-export-users": "Vanza mazita evashandisi vanotumirwa kunze",
-  "anonymize-export-users-description": "Kana zvabatidzwa, kuburitsa bhodhi kunotsiva zita remushandisi, zita rizere nemavara ekutanga emushandisi mumwe nemumwe akaburitswa nezvinotsiva zvine nhamba (user1, user2, ...), kunobvisa avatar yake, uye kunonyora patsva kudomwa kwe @username (pamwe nendima dze requested-by / assigned-by) mukati memakadhi nemhinduro. Faira rakaburitswa harina chitupa chaicho chemushandisi. Shoko rokuti \"user\" rinotevera mutauro wemunhu ari kuburitsa. Zvakajairwa zvakadzimwa."
+  "anonymize-export-users-description": "Kana zvabatidzwa, kuburitsa bhodhi kunotsiva zita remushandisi, zita rizere nemavara ekutanga emushandisi mumwe nemumwe akaburitswa nezvinotsiva zvine nhamba (user1, user2, ...), kunobvisa avatar yake, uye kunonyora patsva kudomwa kwe @username (pamwe nendima dze requested-by / assigned-by) mukati memakadhi nemhinduro. Faira rakaburitswa harina chitupa chaicho chemushandisi. Shoko rokuti \"user\" rinotevera mutauro wemunhu ari kuburitsa. Zvakajairwa zvakadzimwa.",
+  "gantt-view-year": "Gore"
 }

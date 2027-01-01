@@ -3454,5 +3454,6 @@
   "disable-all-export": "Inaktivera all export",
   "disable-all-export-description": "När det är aktiverat stängs alla exportfunktioner av: att exportera en tavla som WeKan JSON, CSV, Excel, Kanboard, eller till NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, samt export av enstaka bilaga. Exportmenyns alternativ döljs och servern avvisar alla exportförfrågningar. Standard är av.",
   "anonymize-export-users": "Anonymisera exporterade användare",
-  "anonymize-export-users-description": "När det är aktiverat ersätter export av en tavla varje exporterad användares användarnamn, fullständiga namn och initialer med räknarplatshållare (user1, user2, ...), tar bort deras avatar och skriver om @användarnamn-omnämnanden (samt fälten requested-by / assigned-by) i kort- och kommentarsinnehåll. Den exporterade filen bär ingen verklig användaridentitet. Ordet \"user\" följer språket hos den som exporterar. Standard är av."
+  "anonymize-export-users-description": "När det är aktiverat ersätter export av en tavla varje exporterad användares användarnamn, fullständiga namn och initialer med räknarplatshållare (user1, user2, ...), tar bort deras avatar och skriver om @användarnamn-omnämnanden (samt fälten requested-by / assigned-by) i kort- och kommentarsinnehåll. Den exporterade filen bär ingen verklig användaridentitet. Ordet \"user\" följer språket hos den som exporterar. Standard är av.",
+  "gantt-view-year": "År"
 }

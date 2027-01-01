@@ -3454,5 +3454,6 @@
   "disable-all-export": "Mu gbogbo gbejade alaabo",
   "disable-all-export-description": "Nigbati o ba ṣiṣẹ, gbogbo awọn ẹya gbejade ni a pa: gbigbe igbimọ jade bi WeKan JSON, CSV, Excel, Kanboard, tabi si NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ati gbejade asomọ-kan. A fi awọn aṣayan akojọ gbejade pamọ ati olupin kọ ibeere gbejade eyikeyi. Aiyipada jẹ paa.",
   "anonymize-export-users": "Sọ awọn olumulo gbejade di aimọ",
-  "anonymize-export-users-description": "Nigbati o ba ṣiṣẹ, gbigbe igbimọ jade rọpo orukọ olumulo, orukọ kikun ati awọn ibẹrẹ olumulo kọọkan ti a gbe jade pẹlu awọn ibi idimu oniye (user1, user2, ...), ju afata wọn silẹ, ati tun kọ awọn mẹnu @username (ati awọn aaye ti a beere-nipa / ti a yansilẹ-nipa) inu akoonu kaadi ati ọrọìwòye. Faili ti a gbe jade ko gbe idanimọ olumulo gidi eyikeyi. Ọrọ \"user\" tẹle ede ẹni ti o gbe jade. Aiyipada jẹ paa."
+  "anonymize-export-users-description": "Nigbati o ba ṣiṣẹ, gbigbe igbimọ jade rọpo orukọ olumulo, orukọ kikun ati awọn ibẹrẹ olumulo kọọkan ti a gbe jade pẹlu awọn ibi idimu oniye (user1, user2, ...), ju afata wọn silẹ, ati tun kọ awọn mẹnu @username (ati awọn aaye ti a beere-nipa / ti a yansilẹ-nipa) inu akoonu kaadi ati ọrọìwòye. Faili ti a gbe jade ko gbe idanimọ olumulo gidi eyikeyi. Ọrọ \"user\" tẹle ede ẹni ti o gbe jade. Aiyipada jẹ paa.",
+  "gantt-view-year": "Ọdún"
 }

@@ -3454,5 +3454,6 @@
   "disable-all-export": "Poista kaikki vienti käytöstä",
   "disable-all-export-description": "Kun tämä on käytössä, kaikki vientitoiminnot ovat pois päältä: taulun vienti WeKan JSON:na, CSV:nä, Excelinä, Kanboardina tai NextCloud Deckiin / OpenProjectiin / GitHubiin / GitLabiin / Giteaan / Forgejoon sekä yksittäisen liitteen vienti. Vientivalikon vaihtoehdot piilotetaan ja palvelin hylkää kaikki vientipyynnöt. Oletuksena pois päältä.",
   "anonymize-export-users": "Anonymisoi vietävät käyttäjät",
-  "anonymize-export-users-description": "Kun tämä on käytössä, taulua vietäessä jokaisen vietävän käyttäjän käyttäjätunnus, koko nimi ja nimikirjaimet korvataan juoksevilla paikkamerkeillä (user1, user2, ...), heidän profiilikuvansa poistetaan ja @käyttäjätunnus-maininnat (sekä pyytäjä- ja tehtävänantaja-kentät) kirjoitetaan uudelleen korttien ja kommenttien sisällössä. Viety tiedosto ei sisällä todellista käyttäjäidentiteettiä. Sana ”käyttäjä” noudattaa viennin tekevän henkilön kieltä. Oletuksena pois päältä."
+  "anonymize-export-users-description": "Kun tämä on käytössä, taulua vietäessä jokaisen vietävän käyttäjän käyttäjätunnus, koko nimi ja nimikirjaimet korvataan juoksevilla paikkamerkeillä (user1, user2, ...), heidän profiilikuvansa poistetaan ja @käyttäjätunnus-maininnat (sekä pyytäjä- ja tehtävänantaja-kentät) kirjoitetaan uudelleen korttien ja kommenttien sisällössä. Viety tiedosto ei sisällä todellista käyttäjäidentiteettiä. Sana ”käyttäjä” noudattaa viennin tekevän henkilön kieltä. Oletuksena pois päältä.",
+  "gantt-view-year": "Vuosi"
 }

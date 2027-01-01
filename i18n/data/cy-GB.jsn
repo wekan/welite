@@ -3454,5 +3454,6 @@
   "disable-all-export": "Analluogi pob allforio",
   "disable-all-export-description": "Pan fydd wedi'i alluogi, diffodd pob nodwedd allforio: allforio bwrdd fel WeKan JSON, CSV, Excel, Kanboard, neu i NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ac allforio ymlyniad unigol. Cuddir opsiynau'r ddewislen allforio ac mae'r gweinydd yn gwrthod unrhyw gais allforio. Rhagosodiad yw i ffwrdd.",
   "anonymize-export-users": "Anhysbysu defnyddwyr allforio",
-  "anonymize-export-users-description": "Pan fydd wedi'i alluogi, mae allforio bwrdd yn disodli enw defnyddiwr, enw llawn a llythrennau blaen pob defnyddiwr a allforiwyd â dalfannau cownter (user1, user2, ...), yn gollwng eu avatar, ac yn ailysgrifennu crybwylliadau @username (a'r meysydd gofynnwyd-gan / neilltuwyd-gan) o fewn cynnwys cardiau a sylwadau. Nid yw'r ffeil a allforir yn cario unrhyw hunaniaeth defnyddiwr go iawn. Mae'r gair \"user\" yn dilyn iaith y person sy'n allforio. Rhagosodiad yw i ffwrdd."
+  "anonymize-export-users-description": "Pan fydd wedi'i alluogi, mae allforio bwrdd yn disodli enw defnyddiwr, enw llawn a llythrennau blaen pob defnyddiwr a allforiwyd â dalfannau cownter (user1, user2, ...), yn gollwng eu avatar, ac yn ailysgrifennu crybwylliadau @username (a'r meysydd gofynnwyd-gan / neilltuwyd-gan) o fewn cynnwys cardiau a sylwadau. Nid yw'r ffeil a allforir yn cario unrhyw hunaniaeth defnyddiwr go iawn. Mae'r gair \"user\" yn dilyn iaith y person sy'n allforio. Rhagosodiad yw i ffwrdd.",
+  "gantt-view-year": "Blwyddyn"
 }

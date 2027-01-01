@@ -3454,5 +3454,6 @@
   "disable-all-export": "Wšón eksport znjemóžnić",
   "disable-all-export-description": "Hdyž je zmóžnjene, su wšě eksportowe funkcije wupinjene: eksportowanje tafle jako WeKan JSON, CSV, Excel, Kanboard abo do NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo a eksport jednotliwych přiwěškow. Opcije eksportoweho menija su schowane a serwer kóžde eksportowe naprašowanje wotpokaza. Standardnje je to wupinjene.",
   "anonymize-export-users": "Eksportowanych wužiwarjow anonymizować",
-  "anonymize-export-users-description": "Hdyž je zmóžnjene, eksport tafle wužiwarske mjeno, połne mjeno a iniciale kóždeho eksportowaneho wužiwarja z naměstnymi ličbami (user1, user2, ...) narunuje, jeho awatar wotstroni a přepisa naspomnjenja @username (a pola požadał-wot / připokazał-wot) we wobsahu kartow a komentarow. Eksportowana dataja žanu woprawdźitu identitu wužiwarja njewobsahuje. Słowo \"user\" so po rěči wosoby, kotraž eksportuje, měri. Standardnje je to wupinjene."
+  "anonymize-export-users-description": "Hdyž je zmóžnjene, eksport tafle wužiwarske mjeno, połne mjeno a iniciale kóždeho eksportowaneho wužiwarja z naměstnymi ličbami (user1, user2, ...) narunuje, jeho awatar wotstroni a přepisa naspomnjenja @username (a pola požadał-wot / připokazał-wot) we wobsahu kartow a komentarow. Eksportowana dataja žanu woprawdźitu identitu wužiwarja njewobsahuje. Słowo \"user\" so po rěči wosoby, kotraž eksportuje, měri. Standardnje je to wupinjene.",
+  "gantt-view-year": "Lěto"
 }

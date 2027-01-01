@@ -3454,5 +3454,6 @@
   "disable-all-export": "Ähli eksporty öçüriň",
   "disable-all-export-description": "Işledilende, ähli eksport aýratynlyklary öçürilýär: tagtany WeKan JSON, CSV, Excel, Kanboard hökmünde eksport etmek ýa-da NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-e eksport etmek we ýeke goşundy eksporty. Eksport menýu opsiýalary gizlenýär we serwer islendik eksport islegini ret edýär. Deslapky öçük.",
   "anonymize-export-users": "Eksport ulanyjylaryny anonimleşdiriň",
-  "anonymize-export-users-description": "Işledilende, tagtany eksport etmek her eksport edilen ulanyjynyň ulanyjy adyny, doly adyny we baş harplaryny hasaplaýjy doldurgyçlar (user1, user2, ...) bilen çalyşýar, awataryny aýyrýar we kartoçka we teswir mazmunynyň içindäki @username belliklerini (we requested-by / assigned-by meýdanlaryny) gaýtadan ýazýar. Eksport edilen faýl hakyky ulanyjy şahsyýetini götermeýär. \"user\" sözi eksport edýän adamyň diline eýerýär. Deslapky öçük."
+  "anonymize-export-users-description": "Işledilende, tagtany eksport etmek her eksport edilen ulanyjynyň ulanyjy adyny, doly adyny we baş harplaryny hasaplaýjy doldurgyçlar (user1, user2, ...) bilen çalyşýar, awataryny aýyrýar we kartoçka we teswir mazmunynyň içindäki @username belliklerini (we requested-by / assigned-by meýdanlaryny) gaýtadan ýazýar. Eksport edilen faýl hakyky ulanyjy şahsyýetini götermeýär. \"user\" sözi eksport edýän adamyň diline eýerýär. Deslapky öçük.",
+  "gantt-view-year": "Ýyl"
 }

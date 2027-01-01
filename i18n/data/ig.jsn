@@ -3454,5 +3454,6 @@
   "disable-all-export": "Gbanyụọ mbupụ niile",
   "disable-all-export-description": "Mgbe emenyere ya, a na-agbanyụ atụmatụ mbupụ niile: ibupụ bọọdụ dị ka WeKan JSON, CSV, Excel, Kanboard, ma ọ bụ na NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, na mbupụ ihe agbakwụnyere otu. A na-ezochi nhọrọ menu mbupụ, nkesa na-ajụ arịrịọ mbupụ ọ bụla. Ntọala bụ gbanyụọ.",
   "anonymize-export-users": "Zoo njirimara ndị ọrụ mbupụ",
-  "anonymize-export-users-description": "Mgbe emenyere ya, ibupụ bọọdụ na-eji aha nnọchi ọnụọgụ (user1, user2, ...) dochie aha njirimara, aha zuru ezu na akara mmalite onye ọ bụla ebupụrụ, na-ahapụ avatar ya, ma na-edegharị @username ndetu (na ubi requested-by / assigned-by) n'ime ọdịnaya kaadị na okwu. Faịlụ ebupụrụ enweghị ezi njirimara onye ọrụ. Okwu \"user\" na-eso asụsụ nke onye na-ebupụ. Ntọala bụ gbanyụọ."
+  "anonymize-export-users-description": "Mgbe emenyere ya, ibupụ bọọdụ na-eji aha nnọchi ọnụọgụ (user1, user2, ...) dochie aha njirimara, aha zuru ezu na akara mmalite onye ọ bụla ebupụrụ, na-ahapụ avatar ya, ma na-edegharị @username ndetu (na ubi requested-by / assigned-by) n'ime ọdịnaya kaadị na okwu. Faịlụ ebupụrụ enweghị ezi njirimara onye ọrụ. Okwu \"user\" na-eso asụsụ nke onye na-ebupụ. Ntọala bụ gbanyụọ.",
+  "gantt-view-year": "Afọ"
 }

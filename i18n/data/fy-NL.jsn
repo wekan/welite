@@ -3454,5 +3454,6 @@
   "disable-all-export": "Alle eksport útskeakelje",
   "disable-all-export-description": "As ynskeakele wurde alle eksportfunksjes útskeakele: it eksportearjen fan in board as WeKan JSON, CSV, Excel, Kanboard, of nei NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, en inkeltaheaksel-eksport. De eksportmenu-opsjes wurde ferstoppe en de server wegeret elk eksportfersyk. Standert is út.",
   "anonymize-export-users": "Eksportbrûkers anonimisearje",
-  "anonymize-export-users-description": "As ynskeakele ferfangt it eksportearjen fan in board de brûkersnamme, folsleine namme en inisjalen fan elke eksportearre brûker troch tellerplakhâlders (user1, user2, ...), lit har avatar falle, en werskriuwt @brûkersnamme-fermeldingen (en de fjilden requested-by / assigned-by) yn kaart- en opmerkingsynhâld. It eksportearre bestân draacht gjin echte brûkersidentiteit. It wurd \"user\" folget de taal fan de persoan dy't eksportearret. Standert is út."
+  "anonymize-export-users-description": "As ynskeakele ferfangt it eksportearjen fan in board de brûkersnamme, folsleine namme en inisjalen fan elke eksportearre brûker troch tellerplakhâlders (user1, user2, ...), lit har avatar falle, en werskriuwt @brûkersnamme-fermeldingen (en de fjilden requested-by / assigned-by) yn kaart- en opmerkingsynhâld. It eksportearre bestân draacht gjin echte brûkersidentiteit. It wurd \"user\" folget de taal fan de persoan dy't eksportearret. Standert is út.",
+  "gantt-view-year": "Jier"
 }

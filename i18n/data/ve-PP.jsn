@@ -3454,5 +3454,6 @@
   "disable-all-export": "Sammuta kaik irdalevend",
   "disable-all-export-description": "Konz om päl, kaik irdalevend-ominazused sammutadas: laudan vend irdale kut WeKan JSON, CSV, Excel, Kanboard, vai NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-ha, i ühten ličtusen irdalevend. Irdalevend-menün valindad peittas i server hüljäb mi tahouz irdalevend-küzundan. Alolaižešti se om sammutadud.",
   "anonymize-export-users": "Anonimirui irdalevendan kävutajad",
-  "anonymize-export-users-description": "Konz om päl, laudan irdalevend vajehtab jogahižen vedetud kävutajan kävutajanimen, täuden nimen i inicialad lugu-placeholderoiks (user1, user2, ...), hüljäb niiden avataran, i kirjutab uzin @username-maindad (i requested-by / assigned-by -pöudod) kartan i komentarian sisustos. Vedetud fail ei kanda nimidä todešt kävutajan personad. Sana \"user\" mäneb sen mehen kelen mödhe, ken vedаb irdale. Alolaižešti se om sammutadud."
+  "anonymize-export-users-description": "Konz om päl, laudan irdalevend vajehtab jogahižen vedetud kävutajan kävutajanimen, täuden nimen i inicialad lugu-placeholderoiks (user1, user2, ...), hüljäb niiden avataran, i kirjutab uzin @username-maindad (i requested-by / assigned-by -pöudod) kartan i komentarian sisustos. Vedetud fail ei kanda nimidä todešt kävutajan personad. Sana \"user\" mäneb sen mehen kelen mödhe, ken vedаb irdale. Alolaižešti se om sammutadud.",
+  "gantt-view-year": "Voz'"
 }

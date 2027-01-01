@@ -3454,5 +3454,6 @@
   "disable-all-export": "Neaktivükön valik eksporti",
   "disable-all-export-description": "Ven aktivik, valik eksporasärvots pasistons: eksportön tabi as WeKan JSON, CSV, Excel, Kanboard, u al NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e balik-keblünota-ekspor. Eksporamenüs pakläons e server refudon alseimik eksporanedi. Defaultik binon neaktivik.",
   "anonymize-export-users": "Nenemükön eksporagebanis",
-  "anonymize-export-users-description": "Ven aktivik, eksportön tabi geplason gebana alseimik peeksportöl gebananemi, plenanemi e primalitis ko numaplasüls (user1, user2, ...), sedropon avatari onas, e geskribon @gebanem-nemamevs (e requested-by / assigned-by felds) ini kad e koment. Fil peeksportöl tävon nö reik gebanaidäntifoni. Vöd \"user\" seifon linädi pösoda eksportöl. Defaultik binon neaktivik."
+  "anonymize-export-users-description": "Ven aktivik, eksportön tabi geplason gebana alseimik peeksportöl gebananemi, plenanemi e primalitis ko numaplasüls (user1, user2, ...), sedropon avatari onas, e geskribon @gebanem-nemamevs (e requested-by / assigned-by felds) ini kad e koment. Fil peeksportöl tävon nö reik gebanaidäntifoni. Vöd \"user\" seifon linädi pösoda eksportöl. Defaultik binon neaktivik.",
+  "gantt-view-year": "Yel"
 }

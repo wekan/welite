@@ -3454,5 +3454,6 @@
   "disable-all-export": "Monokia ngā kaweake katoa",
   "disable-all-export-description": "Ina whakahohea, ka whakawetohia ngā āheinga kaweake katoa: te kaweake papa hei WeKan JSON, CSV, Excel, Kanboard, ki NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo rānei, me te kaweake āpitihanga takitahi. Ka huna ngā kōwhiringa tahua kaweake, ā, ka whakahē te tūmau i ia tono kaweake. Kua weto taunoatia.",
   "anonymize-export-users": "Whakamuna i ngā kaiwhakamahi kaweake",
-  "anonymize-export-users-description": "Ina whakahohea, ka whakakapi te kaweake papa i te ingoa kaiwhakamahi, te ingoa katoa me ngā pūmatua tuatahi o ia kaiwhakamahi kaweake ki ngā puriwāhi tatau (user1, user2, ...), ka whakarērea tōna whakaahua kaiwhakamahi, ā, ka tuhi anō i ngā whakahuatanga @username (me ngā āpure requested-by / assigned-by) i roto i te ihirangi kāri me te tākupu. Kāore he tuakiri kaiwhakamahi tūturu i te kōnae kaweake. Ka whai te kupu `user` i te reo o te tangata e kaweake ana. Kua weto taunoatia."
+  "anonymize-export-users-description": "Ina whakahohea, ka whakakapi te kaweake papa i te ingoa kaiwhakamahi, te ingoa katoa me ngā pūmatua tuatahi o ia kaiwhakamahi kaweake ki ngā puriwāhi tatau (user1, user2, ...), ka whakarērea tōna whakaahua kaiwhakamahi, ā, ka tuhi anō i ngā whakahuatanga @username (me ngā āpure requested-by / assigned-by) i roto i te ihirangi kāri me te tākupu. Kāore he tuakiri kaiwhakamahi tūturu i te kōnae kaweake. Ka whai te kupu `user` i te reo o te tangata e kaweake ana. Kua weto taunoatia.",
+  "gantt-view-year": "Tau"
 }

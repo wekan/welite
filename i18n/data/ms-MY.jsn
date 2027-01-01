@@ -3454,5 +3454,6 @@
   "disable-all-export": "Lumpuhkan semua eksport",
   "disable-all-export-description": "Apabila didayakan, semua ciri eksport dimatikan: mengeksport papan sebagai WeKan JSON, CSV, Excel, Kanboard, atau ke NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, dan eksport lampiran tunggal. Pilihan menu eksport disembunyikan dan pelayan menolak sebarang permintaan eksport. Lalai adalah mati.",
   "anonymize-export-users": "Awanamakan pengguna eksport",
-  "anonymize-export-users-description": "Apabila didayakan, mengeksport papan menggantikan nama pengguna, nama penuh dan huruf awalan setiap pengguna yang dieksport dengan pemegang tempat pembilang (user1, user2, ...), menggugurkan avatar mereka, dan menulis semula sebutan @username (dan medan diminta-oleh / ditugaskan-oleh) di dalam kandungan kad dan komen. Fail yang dieksport tidak membawa identiti pengguna sebenar. Perkataan \"user\" mengikut bahasa orang yang mengeksport. Lalai adalah mati."
+  "anonymize-export-users-description": "Apabila didayakan, mengeksport papan menggantikan nama pengguna, nama penuh dan huruf awalan setiap pengguna yang dieksport dengan pemegang tempat pembilang (user1, user2, ...), menggugurkan avatar mereka, dan menulis semula sebutan @username (dan medan diminta-oleh / ditugaskan-oleh) di dalam kandungan kad dan komen. Fail yang dieksport tidak membawa identiti pengguna sebenar. Perkataan \"user\" mengikut bahasa orang yang mengeksport. Lalai adalah mati.",
+  "gantt-view-year": "Tahun"
 }

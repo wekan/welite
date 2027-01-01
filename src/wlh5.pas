@@ -9062,7 +9062,7 @@ end;
 
 function BoardCalendar(Db: TWLDb; Words: TWLTranslator; const BoardId, Slug, UserId, FilterCond: string;
   Writable, Multi: Boolean; Query: TStrings): string;
-const Keys: array[0..9] of string = ('previous', 'next', 'today', 'day', 'week', 'month', 'list', 'r-create-card', 'add-card', 'close');
+const Keys: array[0..10] of string = ('previous', 'next', 'today', 'day', 'week', 'month', 'gantt-view-year', 'list', 'r-create-card', 'add-card', 'close');
 var Events: TJSONArray; Labels, Event: TJSONObject; Rows, Landing, Boards: TWLRows; Row, Board: TWLRow;
   Key, ListId, LaneId, EventBoard, EventSlug, Prefix, Conditions: string; StartAt, EndAt: TDateTime;
   procedure Push(const Caption, EventClass: string; StartDate, EndDate: TDateTime);
@@ -9295,6 +9295,7 @@ begin
       Button('js-calendar-mode-today', 'today', '') + Button('js-calendar-mode-prev', 'previous', '') +
       Button('js-calendar-mode-next', 'next', '') + Button('js-calendar-mode-range', 'week', ' data-range="week"') +
       Button('js-calendar-mode-range', 'month', ' data-range="month"') +
+      Button('js-calendar-mode-range', 'gantt-view-year', ' data-range="year"') +
       '</div></div><div class="calendar-mode-grid" role="grid"></div></div>';
   finally Cards.Free; end;
 end;

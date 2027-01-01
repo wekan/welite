@@ -888,6 +888,87 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     if (isNaN(d.getTime())) return null;
     return d.getFullYear() + '-' + calModePad(d.getMonth() + 1) + '-' + calModePad(d.getDate());
   }
+  // FullCalendar 5 stores wall-clock fields in UTC markers. Keep them there
+  // while clipping spans to the visible year and respecting exclusive ends.
+  function eventsByDay({ dateProfile, eventStore }) {
+    const { start, end } = dateProfile.currentRange;
+    const days = new Map();
+    for (const { range, defId } of Object.values(eventStore.instances)) {
+      const day = new Date(Math.max(start, range.start));
+      day.setUTCHours(0, 0, 0, 0);
+      for (; day < end && day < range.end; day.setUTCDate(day.getUTCDate() + 1)) {
+        const key = day.toISOString().slice(0, 10);
+        if (!days.has(key)) days.set(key, []);
+        days.get(key).push(eventStore.defs[defId]);
+      }
+    }
+    return days;
+  }
+
+  function yearTable({ start, end, calendar = 'gregory', locale, monthLabel, days, open }) {
+    let language = (locale || 'en').replace(/_/g, '-').split('@')[0];
+    try { Intl.getCanonicalLocales(language); } catch (error) { language = 'en'; }
+    const format = options => new Intl.DateTimeFormat(language, { calendar, ...options });
+    const month = format({ month: 'long' });
+    const weekday = format({ weekday: 'short' });
+    const full = format({ dateStyle: 'full' });
+    const number = new Intl.NumberFormat(language);
+    const fields = new Intl.DateTimeFormat('en', { calendar, day: 'numeric', month: 'long' });
+    const today = calModeDayKey(new Date());
+    const table = document.createElement('table');
+    table.className = 'calendar-year';
+    const header = table.createTHead().insertRow();
+    function heading(row, text, scope) {
+      const cell = document.createElement('th');
+      cell.scope = scope;
+      cell.textContent = text;
+      row.appendChild(cell);
+      return cell;
+    }
+    heading(header, monthLabel, 'col');
+    for (let i = 1; i <= 31; i++) heading(header, number.format(i), 'col');
+    const body = table.createTBody();
+    let row;
+    function padRow(length) {
+      while (row.cells.length < length) row.insertCell().className = 'is-unused';
+    }
+    for (const date = new Date(start); date < end; date.setDate(date.getDate() + 1)) {
+      const day = Number(fields.formatToParts(date).find(part => part.type === 'day').value);
+      const key = calModeDayKey(date);
+      const button = (cell, text, range) => {
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.textContent = text;
+        node.onclick = () => open(range, key);
+        cell.appendChild(node);
+        return node;
+      };
+      if (!row || day === 1) {
+        if (row) padRow(32);
+        row = body.insertRow();
+        button(heading(row, '', 'row'), month.format(date), 'month');
+      }
+      padRow(day);
+      const cell = row.insertCell();
+      if ([0, 6].includes(date.getDay())) cell.className = 'is-weekend';
+      const short = weekday.format(date);
+      const label = /^en(-|$)/i.test(language) ? short.slice(0, 2) : short;
+      const node = button(cell, label, 'day');
+      node.dataset.day = key;
+      if (key === today) node.setAttribute('aria-current', 'date');
+      const items = days.get(key) || [];
+      node.title = [full.format(date), ...items.map(item => item.title)].join('\n');
+      node.setAttribute('aria-label', node.title);
+      if (items.length) {
+        const badge = document.createElement('span');
+        badge.textContent = number.format(items.length);
+        node.appendChild(badge);
+      }
+    }
+    if (row) padRow(32);
+    return table;
+  }
+
   function calModeMidnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function calModeDays(anchor, range, firstDay) {
     var base = calModeMidnight(anchor);
@@ -918,18 +999,31 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     });
     var firstDay = pickerFirstDay(); // the member's first day of the week
     var range = 'month';
-    try { if (localStorage.getItem(CALENDAR_MODE_RANGE_KEY) === 'week') range = 'week'; } catch (e) { /* month */ }
+    try { var saved = localStorage.getItem(CALENDAR_MODE_RANGE_KEY); if (saved === 'week' || saved === 'year') range = saved; } catch (e) { /* month */ }
     var anchor = new Date(), locale = document.documentElement.lang || 'en';
     var grid = view.querySelector('.calendar-mode-grid'), title = view.querySelector('.calendar-mode-title');
     function fmt(opts, d) { try { return new Intl.DateTimeFormat(locale, opts).format(d); } catch (e) { return d.toDateString(); } }
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     function draw() {
+      view.querySelectorAll('.js-calendar-mode-range').forEach(function (b) { b.classList.toggle('is-active', b.dataset.range === range); });
+      grid.textContent = '';
+      if (range === 'year') {
+        var year = anchor.getFullYear();
+        title.textContent = String(year);
+        grid.appendChild(yearTable({
+          start: new Date(year, 0, 1), end: new Date(year + 1, 0, 1), locale: locale,
+          monthLabel: view.querySelector('[data-range="month"]').textContent, days: new Map(Object.entries(byDay)),
+          open: function (target, key) {
+            anchor = new Date(key + 'T12:00:00');
+            view.querySelector('[data-range="' + (target === 'day' ? 'week' : 'month') + '"]').click();
+          }
+        }));
+        return;
+      }
       var weeks = calModeDays(anchor, range, firstDay);
       title.textContent = range === 'week'
         ? fmt({ day: 'numeric', month: 'short', year: 'numeric' }, weeks[0][0].date) + ' - ' + fmt({ day: 'numeric', month: 'short', year: 'numeric' }, weeks[0][6].date)
         : fmt({ month: 'long', year: 'numeric' }, anchor);
-      view.querySelectorAll('.js-calendar-mode-range').forEach(function (b) { b.classList.toggle('is-active', b.dataset.range === range); });
-      grid.textContent = '';
       var head = el('div', 'calendar-mode-weekdays'); head.setAttribute('role', 'row');
       weeks[0].forEach(function (d) { var h = el('div', 'calendar-mode-weekday', fmt({ weekday: 'short' }, d.date)); h.setAttribute('role', 'columnheader'); head.appendChild(h); });
       grid.appendChild(head);
@@ -957,7 +1051,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     }
     function shift(step) {
       var b = calModeMidnight(anchor);
-      anchor = range === 'week' ? new Date(b.getFullYear(), b.getMonth(), b.getDate() + 7 * step) : new Date(b.getFullYear(), b.getMonth() + step, 1);
+      anchor = range === 'year' ? new Date(b.getFullYear() + step, 0, 1) : range === 'week' ? new Date(b.getFullYear(), b.getMonth(), b.getDate() + 7 * step) : new Date(b.getFullYear(), b.getMonth() + step, 1);
       draw();
     }
     view.addEventListener('click', function (event) {
@@ -967,7 +1061,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       else if (t.classList.contains('js-calendar-mode-prev')) shift(-1);
       else if (t.classList.contains('js-calendar-mode-next')) shift(1);
       else if (t.classList.contains('js-calendar-mode-range')) {
-        if (t.dataset.range !== 'week' && t.dataset.range !== 'month') return;
+        if (t.dataset.range !== 'week' && t.dataset.range !== 'month' && t.dataset.range !== 'year') return;
         range = t.dataset.range;
         try { localStorage.setItem(CALENDAR_MODE_RANGE_KEY, range); } catch (e) { /* this browser only */ }
         draw();
@@ -995,6 +1089,11 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     var navigate = function (dir) {
       var c = el._wekanCalendar;
       if (!c) return;
+      if (c.view.type === 'calendarYear') {
+        var year = calYearRange(c.getDate(), cal);
+        c.gotoDate(dir < 0 ? calDay(year.start, -1) : year.end);
+        return;
+      }
       if (['selectedCalendarMonth', 'selectedCalendarListMonth'].indexOf(c.view.type) < 0) { c[dir < 0 ? 'prev' : 'next'](); return; }
       var r = range(c.getDate());
       c.gotoDate(dir < 0 ? calDay(r.start, -1) : r.end);
@@ -1033,11 +1132,36 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     var cal = null, gone = false;
     loadFullCalendar().then(function () {
       if (gone) return;
+      var options = nativeCalendarOptions(el);
+      var system = el.dataset.calendarSystem || document.documentElement.getAttribute('data-calendar-system');
+      var calendar = options.initialView ? (CALENDAR_INTL[system] || system) : 'gregory';
+      options.views = options.views || {};
+      var yearView = options.views.calendarYear = {
+        buttonText: t('gantt-view-year', 'Year'),
+        content: function (props) {
+          var range = props.dateProfile.currentRange;
+          function local(d) { return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+          return { domNodes: [yearTable({
+            start: local(range.start), end: local(range.end), calendar: calendar,
+            locale: document.documentElement.lang, monthLabel: t('month', 'Month'), days: eventsByDay(props),
+            open: function (target, key) {
+              cal.changeView(target === 'day' ? 'timeGridDay' : (options.initialView || 'dayGridMonth'), key);
+            }
+          })] };
+        }
+      };
+      if (options.initialView) yearView.visibleRange = function (date) {
+        var range = calYearRange(date, calendar);
+        range.start.setHours(0, 0, 0, 0);
+        range.end.setHours(0, 0, 0, 0);
+        return range;
+      };
+      else yearView.duration = { years: 1 };
       cal = new window.FullCalendar.Calendar(el, Object.assign({
         initialView: 'dayGridMonth',
         firstDay: el.dataset.startDay && /^[0-6]$/.test(el.dataset.startDay) ? Number(el.dataset.startDay) : pickerFirstDay(),
         weekNumbers: true,
-        headerToolbar: { left: 'title', center: '', right: 'today prev,next timeGridDay,listDay timeGridWeek,listWeek dayGridMonth,listMonth' },
+        headerToolbar: { left: 'title', center: '', right: 'today prev,next timeGridDay,listDay timeGridWeek,listWeek dayGridMonth,listMonth calendarYear' },
         buttonIcons: false,
         buttonText: { prev: t('previous', 'Previous'), next: t('next', 'Next'), today: t('today', 'Today'), day: t('day', 'Day'),
           week: t('week', 'Week'), month: t('month', 'Month'), list: t('list', 'List') },
@@ -1061,7 +1185,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
           calendarSetDate(el, info.event.id, 'end', info.event.end).catch(function () { info.revert(); });
         },
         select: function (info) { calendarCreateCard(el, labels, info.start); },
-      }, nativeCalendarOptions(el)));
+      }, options));
       el._wekanCalendar = cal;
       cal.render();
     });

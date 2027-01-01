@@ -3454,5 +3454,6 @@
   "disable-all-export": "Malŝalti ĉian eksporton",
   "disable-all-export-description": "Kiam ŝaltita, ĉiuj eksportaj funkcioj estas malŝaltitaj: eksportado de tabulo kiel WeKan JSON, CSV, Excel, Kanboard, aŭ al NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, kaj eksporto de unuopa aldonaĵo. La eksportaj menueroj estas kaŝitaj kaj la servilo malakceptas ĉian eksportan peton. Defaŭlte malŝaltita.",
   "anonymize-export-users": "Anonimigi eksportatajn uzantojn",
-  "anonymize-export-users-description": "Kiam ŝaltita, eksportado de tabulo anstataŭigas la uzantnomon, plenan nomon kaj inicialojn de ĉiu eksportita uzanto per nombrilaj lokokupiloj (user1, user2, ...), forigas ilian avataron, kaj reskribas @username-mencion (kaj la kampojn petita-de / komisiita-de) ene de la karta kaj komenta enhavo. La eksportita dosiero portas neniun realan uzantan identecon. La vorto \"uzanto\" sekvas la lingvon de la persono eksportanta. Defaŭlte malŝaltita."
+  "anonymize-export-users-description": "Kiam ŝaltita, eksportado de tabulo anstataŭigas la uzantnomon, plenan nomon kaj inicialojn de ĉiu eksportita uzanto per nombrilaj lokokupiloj (user1, user2, ...), forigas ilian avataron, kaj reskribas @username-mencion (kaj la kampojn petita-de / komisiita-de) ene de la karta kaj komenta enhavo. La eksportita dosiero portas neniun realan uzantan identecon. La vorto \"uzanto\" sekvas la lingvon de la persono eksportanta. Defaŭlte malŝaltita.",
+  "gantt-view-year": "Jaro"
 }

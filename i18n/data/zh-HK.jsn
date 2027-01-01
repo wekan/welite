@@ -3454,5 +3454,6 @@
   "disable-all-export": "停用所有匯出",
   "disable-all-export-description": "啟用後，所有匯出功能將被停用：包括將看板匯出為 WeKan JSON、CSV、Excel、Kanboard 格式，或匯出至 Nextcloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo，以及單一附件匯出。匯出選單中的選項將被隱藏，且伺服器會拒絕任何匯出請求。預設為關閉。",
   "anonymize-export-users": "匿名化匯出使用者",
-  "anonymize-export-users-description": "啟用後，匯出看板時會將每位被匯出使用者的使用者名稱、全名及縮寫替換為計數佔位字串 (user1, user2, ...)，移除其大頭照，並將卡片和留言內容中的 @使用者名稱提及（以及「請求者」／「分配者」欄位）重新撰寫。匯出檔案中不包含任何真實使用者身分資訊。「使用者」一詞的語言設定將遵循匯出者的語言設定。預設為關閉。"
+  "anonymize-export-users-description": "啟用後，匯出看板時會將每位被匯出使用者的使用者名稱、全名及縮寫替換為計數佔位字串 (user1, user2, ...)，移除其大頭照，並將卡片和留言內容中的 @使用者名稱提及（以及「請求者」／「分配者」欄位）重新撰寫。匯出檔案中不包含任何真實使用者身分資訊。「使用者」一詞的語言設定將遵循匯出者的語言設定。預設為關閉。",
+  "gantt-view-year": "年"
 }

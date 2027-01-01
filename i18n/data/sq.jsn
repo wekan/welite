@@ -3454,5 +3454,6 @@
   "disable-all-export": "Çaktivizo të gjitha eksportimet",
   "disable-all-export-description": "Kur aktivizohet, çaktivizohen eksportimet si WeKan JSON, CSV, Excel, Kanboard ose në NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, dhe eksportimi i një bashkëngjitjeje. Opsionet fshihen dhe shërbyesi refuzon kërkesat. Si parazgjedhje është çaktivizuar.",
   "anonymize-export-users": "Anonimizo përdoruesit e eksportuar",
-  "anonymize-export-users-description": "Kur aktivizohet, eksportimi zëvendëson emrin e përdoruesit, emrin e plotë dhe inicialet me mbajtëse të numëruara (përdorues1, përdorues2, ...), heq avatarin dhe rishkruan përmendjet @username dhe fushat kërkuar-nga / caktuar-nga. Skedari nuk përmban identitet real. Fjala «përdorues» ndjek gjuhën e eksportuesit. Si parazgjedhje është çaktivizuar."
+  "anonymize-export-users-description": "Kur aktivizohet, eksportimi zëvendëson emrin e përdoruesit, emrin e plotë dhe inicialet me mbajtëse të numëruara (përdorues1, përdorues2, ...), heq avatarin dhe rishkruan përmendjet @username dhe fushat kërkuar-nga / caktuar-nga. Skedari nuk përmban identitet real. Fjala «përdorues» ndjek gjuhën e eksportuesit. Si parazgjedhje është çaktivizuar.",
+  "gantt-view-year": "Vit"
 }

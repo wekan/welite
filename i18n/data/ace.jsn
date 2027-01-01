@@ -3454,5 +3454,6 @@
   "disable-all-export": "Peumati mandum ekspor",
   "disable-all-export-description": "Watèe geuhudep, mandum fitur ekspor geupeumaté: ekspor papan lagèe WeKan JSON, CSV, Excel, Kanboard, atawa u NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, ngön ekspor saboh lampiran. Pileh menu ekspor geupeusöm ngön server tulak tiep lakèe ekspor. Default maté.",
   "anonymize-export-users": "Peusom identitas ureueng ngui lam ekspor",
-  "anonymize-export-users-description": "Watèe geuhudep, ekspor papan geugantoe nan ureueng ngui, nan leungkap ngön inisial tiep ureueng ngui nyang geuekspor ngön placeholder meunurot numbô (user1, user2, ...), geuboh avatar jih, laju geutuléh lom sebutan @username (ngön ruang requested-by / assigned-by) lam isi kad ngön komen. File nyang geuekspor hana geuba identitas ureueng ngui nyang beutôi. Kata \"user\" tu'ôt bahsa ureueng nyang ekspor. Default maté."
+  "anonymize-export-users-description": "Watèe geuhudep, ekspor papan geugantoe nan ureueng ngui, nan leungkap ngön inisial tiep ureueng ngui nyang geuekspor ngön placeholder meunurot numbô (user1, user2, ...), geuboh avatar jih, laju geutuléh lom sebutan @username (ngön ruang requested-by / assigned-by) lam isi kad ngön komen. File nyang geuekspor hana geuba identitas ureueng ngui nyang beutôi. Kata \"user\" tu'ôt bahsa ureueng nyang ekspor. Default maté.",
+  "gantt-view-year": "Thon"
 }

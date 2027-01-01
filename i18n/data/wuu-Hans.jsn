@@ -3454,5 +3454,6 @@
   "disable-all-export": "禁用所有导出",
   "disable-all-export-description": "启用以后，全部导出功能侪关脱：拿看板导出成 WeKan JSON、CSV、Excel、Kanboard，或者导出到 NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo，搭单只附件导出。导出菜单选项会隐藏，服务器会拒绝任何导出请求。默认关脱。",
   "anonymize-export-users": "匿名化导出用户",
-  "anonymize-export-users-description": "启用以后，导出看板会拿每只导出用户个用户名、全名搭首字母缩写换成带编号个占位值（user1、user2、...），移脱伊个头像，再改写卡片搭评论内容里向个 @username 提及（搭 requested-by / assigned-by 字段）。导出文件勿带真实用户身份。“user”搿只词用导出者个语言。默认关脱。"
+  "anonymize-export-users-description": "启用以后，导出看板会拿每只导出用户个用户名、全名搭首字母缩写换成带编号个占位值（user1、user2、...），移脱伊个头像，再改写卡片搭评论内容里向个 @username 提及（搭 requested-by / assigned-by 字段）。导出文件勿带真实用户身份。“user”搿只词用导出者个语言。默认关脱。",
+  "gantt-view-year": "年"
 }

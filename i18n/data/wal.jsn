@@ -3454,5 +3454,6 @@
   "disable-all-export": "Kessiyoogaa ubbaa gordda",
   "disable-all-export-description": "Dooyettiyo wode, kessiyo oosoti ubbay gorddettoosona: bookkiyaa WeKan JSON, CSV, Excel, Kanboard mala woykko NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo-kko kessiyoogee, qassi issi gattidobaa kessiyoogee. Kessiyo menu dooruwati qottettoosona qassi serveree kessiyo oychchuwaa ubbaa ixxees. Kase giigissuwan gorddettiis.",
   "anonymize-export-users": "Kessettiya oosanchchatu sunttaa qotta",
-  "anonymize-export-users-description": "Dooyettiyo wode, bookkiyaa kessiyoogee kessettida oosanchchaa ubbaa oosanchchaa sunttaa, kumetta sunttaanne koyro birshshettata qoodiya sohuwaa malaatatun (user1, user2, ...) laammees, avataara misiliyaa diggees, qassi kaardiyaanne qofaa giddon @username xeesuwatanne (requested-by / assigned-by sohotanne) zaarettada xaafees. Kessettida fayliyan tumu oosanchchaa erettay baawa. \"user\" giya qaalay kessiya asaa qaalaa kaallees. Kase giigissuwan gorddettiis."
+  "anonymize-export-users-description": "Dooyettiyo wode, bookkiyaa kessiyoogee kessettida oosanchchaa ubbaa oosanchchaa sunttaa, kumetta sunttaanne koyro birshshettata qoodiya sohuwaa malaatatun (user1, user2, ...) laammees, avataara misiliyaa diggees, qassi kaardiyaanne qofaa giddon @username xeesuwatanne (requested-by / assigned-by sohotanne) zaarettada xaafees. Kessettida fayliyan tumu oosanchchaa erettay baawa. \"user\" giya qaalay kessiya asaa qaalaa kaallees. Kase giigissuwan gorddettiis.",
+  "gantt-view-year": "Layttaa"
 }

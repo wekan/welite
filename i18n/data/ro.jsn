@@ -3454,5 +3454,6 @@
   "disable-all-export": "Dezactivează tot exportul",
   "disable-all-export-description": "Când este activat, toate funcțiile de export sunt oprite: exportul unui panou ca WeKan JSON, CSV, Excel, Kanboard sau către NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo și exportul unui singur atașament. Opțiunile din meniul de export sunt ascunse, iar serverul respinge orice cerere de export. Implicit este dezactivat.",
   "anonymize-export-users": "Anonimizează utilizatorii la export",
-  "anonymize-export-users-description": "Când este activat, exportul unui panou înlocuiește numele de utilizator, numele complet și inițialele fiecărui utilizator exportat cu substituenți numerotați (user1, user2, ...), elimină avatarul acestora și rescrie mențiunile @username (și câmpurile solicitat-de / atribuit-de) din conținutul cardurilor și comentariilor. Fișierul exportat nu conține nicio identitate reală de utilizator. Cuvântul „user” urmează limba persoanei care exportă. Implicit este dezactivat."
+  "anonymize-export-users-description": "Când este activat, exportul unui panou înlocuiește numele de utilizator, numele complet și inițialele fiecărui utilizator exportat cu substituenți numerotați (user1, user2, ...), elimină avatarul acestora și rescrie mențiunile @username (și câmpurile solicitat-de / atribuit-de) din conținutul cardurilor și comentariilor. Fișierul exportat nu conține nicio identitate reală de utilizator. Cuvântul „user” urmează limba persoanei care exportă. Implicit este dezactivat.",
+  "gantt-view-year": "An"
 }

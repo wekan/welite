@@ -931,7 +931,10 @@ var
   Today,MonthDate,RequestedDate,NextMonth:TDateTime;
   Year,Month,Day:Word;
   Offset,Slot,Count,Card,Column:Integer;
-  Boards,Cards:TWLRows; Available:Boolean;
+  Boards,Cards:TWLRows; Available,YearView:Boolean;
+  Step,FirstCard:Integer;
+  DayDate:TDateTime;
+  MonthPath,SelectedMonth:string;
 begin
   T:=Default(TWLTenant);
   S:=Default(TWLSession);
@@ -944,8 +947,16 @@ begin
     TryEncodeDate(StrToIntDef(Copy(MonthArg,1,4),0),StrToIntDef(Copy(MonthArg,6,2),0),1,RequestedDate) and
     (FormatDateTime('yyyy-mm',RequestedDate)=MonthArg) and (YearOf(RequestedDate)<9999) then
     MonthDate:=RequestedDate;
+  SelectedMonth:=FormatDateTime('yyyy-mm',MonthDate);
+  YearView:=Request.QueryFields.Values['range']='year';
+  Step:=1;
+  if YearView then
+  begin
+    MonthDate:=EncodeDate(YearOf(MonthDate),1,1);
+    Step:=12;
+  end;
   MonthKey:=FormatDateTime('yyyy-mm',MonthDate);
-  NextMonth:=IncMonth(MonthDate);
+  NextMonth:=IncMonth(MonthDate,Step);
   NextKey:=FormatDateTime('yyyy-mm',NextMonth);
   Available:=False;
   if ResolveTenant(Request,T) and TenantOpen(T) then
@@ -989,48 +1000,93 @@ begin
       Body:='<h1>'+HtmlEncode(Title+' — '+Boards[0][0])+'</h1>'+
         MainNavigation(T.Db,S,Language.Tag,T.IsAdmin)+
         NavigationButton(BoardRoute(Board,BoardSlug(T.Db,Board))+'?view=all',Words.Text('board','Board'),S);
+      MonthPath:=Path+'&month=';
+      Body:=Body+NavigationButton(MonthPath+SelectedMonth,Words.Text('month','Month'),S)+
+        NavigationButton(MonthPath+SelectedMonth+'&range=year',Words.Text('gantt-view-year','Year'),S);
+      if YearView then Path:=Path+'&range=year';
       if MonthDate>EncodeDate(1,1,1) then
-        Body:=Body+NavigationButton(Path+'&month='+FormatDateTime('yyyy-mm',IncMonth(MonthDate,-1)),
+        Body:=Body+NavigationButton(Path+'&month='+FormatDateTime('yyyy-mm',IncMonth(MonthDate,-Step)),
           Words.Text('previous','Previous'),S);
       Body:=Body+NavigationButton(Path,Words.Text('today','Today'),S);
       if YearOf(NextMonth)<9999 then
         Body:=Body+NavigationButton(Path+'&month='+NextKey,Words.Text('next','Next'),S);
-      Body:=Body+'<table width="100%" border="1" cellpadding="5" cellspacing="0"><caption>'+
-        HtmlEncode(MonthKey)+'</caption><thead><tr>';
-      for Column:=0 to 6 do
-        Body:=Body+'<th scope="col" bgcolor="#f2f2f2">'+HtmlEncode(Words.Text(WeekdayKeys[Column],Weekdays[Column]))+'</th>';
-      Body:=Body+'</tr></thead><tbody>';
-      Offset:=DayOfTheWeek(MonthDate)-1;
-      Count:=DaysInAMonth(YearOf(MonthDate),MonthOf(MonthDate));
-      Slot:=0;
-      Card:=0;
-      while Slot<Offset+Count do
+      if YearView then
       begin
-        Body:=Body+'<tr>';
-        for Column:=0 to 6 do
+        Body:=Body+'<table border="1" cellpadding="3" cellspacing="0"><caption>'+
+          Copy(MonthKey,1,4)+'</caption><thead><tr><th scope="col">'+
+          HtmlEncode(Words.Text('month','Month'))+'</th>';
+        for Day:=1 to 31 do Body:=Body+'<th scope="col">'+IntToStr(Day)+'</th>';
+        Body:=Body+'</tr></thead><tbody>';
+        Card:=0;
+        for Month:=1 to 12 do
         begin
-          if (Slot<Offset) or (Slot>=Offset+Count) then
-            Body:=Body+'<td bgcolor="#eeeeee">&nbsp;</td>'
-          else
+          DayDate:=EncodeDate(YearOf(MonthDate),Month,1);
+          DayKey:=FormatDateTime('yyyy-mm',DayDate);
+          Body:=Body+'<tr><th scope="row">'+NavigationButton(MonthPath+DayKey,DayKey,S)+'</th>';
+          Count:=DaysInAMonth(YearOf(MonthDate),Month);
+          for Day:=1 to 31 do
           begin
-            Day:=Slot-Offset+1;
-            DayKey:=FormatDateTime('yyyy-mm-dd',MonthDate+Day-1);
-            Color:='#ffffff';
-            if MonthDate+Day-1=Today then Color:='#d1e7dd';
-            Body:=Body+'<td valign="top"'+BgColorAttr(Color)+'><b>'+IntToStr(Day)+'</b>';
-            while (Card<Length(Cards)) and (Cards[Card][2]<DayKey) do Inc(Card);
-            while (Card<Length(Cards)) and (Cards[Card][2]=DayKey) do
+            if Day>Count then
             begin
-              Body:=Body+'<div'+BgColorAttr(Cards[Card][3])+'>'+
-                NavigationButton(CardRoute(Board,BoardSlug(T.Db,Board),Cards[Card][0]),
-                  CardCaption(Cards[Card][1],Words),S)+'</div>';
-              Inc(Card);
+              Body:=Body+'<td bgcolor="#dddddd">&nbsp;</td>';
+              Continue;
             end;
+            Column:=DayOfTheWeek(DayDate)-1;
+            Color:='#ffffff';
+            if Column>=5 then Color:='#eeeeee';
+            if DayDate=Today then Color:='#d1e7dd';
+            DayKey:=FormatDateTime('yyyy-mm-dd',DayDate);
+            while (Card<Length(Cards)) and (Cards[Card][2]<DayKey) do Inc(Card);
+            FirstCard:=Card;
+            while (Card<Length(Cards)) and (Cards[Card][2]=DayKey) do Inc(Card);
+            Body:=Body+'<td align="center"'+BgColorAttr(Color)+'>'+
+              HtmlEncode(UTF8Encode(Copy(UTF8Decode(Words.Text(WeekdayKeys[Column],Weekdays[Column])),1,2)));
+            if Card>FirstCard then Body:=Body+'<br><b>'+IntToStr(Card-FirstCard)+'</b>';
             Body:=Body+'</td>';
+            DayDate:=DayDate+1;
           end;
-          Inc(Slot);
+          Body:=Body+'</tr>';
         end;
-        Body:=Body+'</tr>';
+      end
+      else
+      begin
+        Body:=Body+'<table width="100%" border="1" cellpadding="5" cellspacing="0"><caption>'+
+          HtmlEncode(MonthKey)+'</caption><thead><tr>';
+        for Column:=0 to 6 do
+          Body:=Body+'<th scope="col" bgcolor="#f2f2f2">'+HtmlEncode(Words.Text(WeekdayKeys[Column],Weekdays[Column]))+'</th>';
+        Body:=Body+'</tr></thead><tbody>';
+        Offset:=DayOfTheWeek(MonthDate)-1;
+        Count:=DaysInAMonth(YearOf(MonthDate),MonthOf(MonthDate));
+        Slot:=0;
+        Card:=0;
+        while Slot<Offset+Count do
+        begin
+          Body:=Body+'<tr>';
+          for Column:=0 to 6 do
+          begin
+            if (Slot<Offset) or (Slot>=Offset+Count) then
+              Body:=Body+'<td bgcolor="#eeeeee">&nbsp;</td>'
+            else
+            begin
+              Day:=Slot-Offset+1;
+              DayKey:=FormatDateTime('yyyy-mm-dd',MonthDate+Day-1);
+              Color:='#ffffff';
+              if MonthDate+Day-1=Today then Color:='#d1e7dd';
+              Body:=Body+'<td valign="top"'+BgColorAttr(Color)+'><b>'+IntToStr(Day)+'</b>';
+              while (Card<Length(Cards)) and (Cards[Card][2]<DayKey) do Inc(Card);
+              while (Card<Length(Cards)) and (Cards[Card][2]=DayKey) do
+              begin
+                Body:=Body+'<div'+BgColorAttr(Cards[Card][3])+'>'+
+                  NavigationButton(CardRoute(Board,BoardSlug(T.Db,Board),Cards[Card][0]),
+                    CardCaption(Cards[Card][1],Words),S)+'</div>';
+                Inc(Card);
+              end;
+              Body:=Body+'</td>';
+            end;
+            Inc(Slot);
+          end;
+          Body:=Body+'</tr>';
+        end;
       end;
       Body:=Body+'</tbody></table>';
     end;

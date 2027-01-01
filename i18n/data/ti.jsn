@@ -3454,5 +3454,6 @@
   "disable-all-export": "ኩሉ ምልኣኽ ኣሰናኽል",
   "disable-all-export-description": "ምስ ዝኽእል፣ ኩሎም ባህርያት ምልኣኽ ይጠፍኡ፦ ሰሌዳ ከም WeKan JSON፣ CSV፣ Excel፣ Kanboard፣ ወይ ናብ NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo ምልኣኽ፣ ከምኡውን ሓደ መተሓሓዚ ምልኣኽ። ኣማራጺታት ዝርዝር ትእዛዝ ምልኣኽ ይሕብኡ፣ ኣገልጋሊ ድማ ዝኾነ ሕቶ ምልኣኽ ይነጽግ። ነባሪ ጠፊኡ እዩ።",
   "anonymize-export-users": "ዝልኣኹ ተጠቀምቲ ስሞም ሕባእ",
-  "anonymize-export-users-description": "ምስ ዝኽእል፣ ሰሌዳ ምልኣኽ ናይ ነፍሲ ወከፍ ዝልኣኽ ተጠቃሚ ስም ተጠቃሚ፣ ምሉእ ስምን ፈለማ ፊደላትን ብተቖጻጸርቲ መተካእታታት (user1, user2, ...) ይትክእ፣ ስእሊ መንነቱ የውግድ፣ ኣብ ትሕዝቶ ካርድን ርእይቶን ድማ ጥቕስታት @username (ከምኡውን ዓውድታት requested-by / assigned-by) ዳግም ይጽሕፍ። እቲ ዝልኣኽ ፋይል ሓቀኛ መንነት ተጠቃሚ ኣይሓዝን። እታ \"ተጠቃሚ\" እትብል ቃል ቋንቋ እቲ ዝልእኽ ሰብ ትኽተል። ነባሪ ጠፊኡ እዩ።"
+  "anonymize-export-users-description": "ምስ ዝኽእል፣ ሰሌዳ ምልኣኽ ናይ ነፍሲ ወከፍ ዝልኣኽ ተጠቃሚ ስም ተጠቃሚ፣ ምሉእ ስምን ፈለማ ፊደላትን ብተቖጻጸርቲ መተካእታታት (user1, user2, ...) ይትክእ፣ ስእሊ መንነቱ የውግድ፣ ኣብ ትሕዝቶ ካርድን ርእይቶን ድማ ጥቕስታት @username (ከምኡውን ዓውድታት requested-by / assigned-by) ዳግም ይጽሕፍ። እቲ ዝልኣኽ ፋይል ሓቀኛ መንነት ተጠቃሚ ኣይሓዝን። እታ \"ተጠቃሚ\" እትብል ቃል ቋንቋ እቲ ዝልእኽ ሰብ ትኽተል። ነባሪ ጠፊኡ እዩ።",
+  "gantt-view-year": "ዓመት"
 }

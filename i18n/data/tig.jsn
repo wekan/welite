@@ -3454,5 +3454,6 @@
   "disable-all-export": "ኵሉ ምውጻእ ኣጥፍእ",
   "disable-all-export-description": "ምስ ዝኽእል፣ ኵሎም ባህርያት ምውጻእ ይጠፍኡ፣ ኣማራጺታት ይሕብኡ፣ ኣገልጋሊ ድማ ሕቶታት ይነጽግ። እዚ ንWeKan JSON፣ CSV፣ Excel፣ Kanboard፣ NextCloud Deck፣ OpenProject፣ GitHub፣ GitLab፣ Gitea፣ Forgejoን ሓደ ተለጣፊን ይሽፍን። ነባሪ ጠፊኡ እዩ።",
   "anonymize-export-users": "ዝወጽኡ መትነፍዕያም ስሞም ሕባእ",
-  "anonymize-export-users-description": "ምስ ዝኽእል፣ ምውጻእ ምዱድ ስሜት መትነፍዓይ፣ ምሉእ ስሜትን ምህጻረ ቃላትን ብቆጸራ (user1, user2, ...) ይትክእ፣ ስእሊ መንነት የልግስ፣ @username ጥቕስታትን requested-by / assigned-by ዓውድታትን ዳግማይ ይጽሕፍ። ሓቀኛ መንነት ኣይወጽእን። ቃል \"መትነፍዓይ\" ቋንቋ ናይቲ ዘውጽእ ሰብ ይኽተል። ነባሪ ጠፊኡ እዩ።"
+  "anonymize-export-users-description": "ምስ ዝኽእል፣ ምውጻእ ምዱድ ስሜት መትነፍዓይ፣ ምሉእ ስሜትን ምህጻረ ቃላትን ብቆጸራ (user1, user2, ...) ይትክእ፣ ስእሊ መንነት የልግስ፣ @username ጥቕስታትን requested-by / assigned-by ዓውድታትን ዳግማይ ይጽሕፍ። ሓቀኛ መንነት ኣይወጽእን። ቃል \"መትነፍዓይ\" ቋንቋ ናይቲ ዘውጽእ ሰብ ይኽተል። ነባሪ ጠፊኡ እዩ።",
+  "gantt-view-year": "ሰነት"
 }

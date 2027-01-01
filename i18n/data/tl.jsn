@@ -3454,5 +3454,6 @@
   "disable-all-export": "Huwag paganahin lahat i-export",
   "disable-all-export-description": "Kapag pinagana, lahat i-export mga tampok ay turned naka-off: exporting a pisara bilang WeKan JSON, CSV, Excel, Kanpisara, o sa NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, at single-kalakip i-export. The i-export talaan mga opsyon ay hidden at the tagapaghain rejects any i-export kahilingan. Paunang-takda ay naka-off.",
   "anonymize-export-users": "Anonymize i-export mga gumagamit",
-  "anonymize-export-users-description": "Kapag pinagana, exporting a pisara replaces bawat exported user's pangalan ng gumagamit, full pangalan at mga inisyal kasama ang counter placeholders (gumagamit1, gumagamit2, ...), drops their avatar, at rewrites @pangalan ng gumagamit mentions (at the requested-ni / itinalaga-ni fields) inside kard at komento nilalaman. The exported talaksan carries hindi real gumagamit identity. The word \"gumagamit\" follows the wika of the tao exporting. Paunang-takda ay naka-off."
+  "anonymize-export-users-description": "Kapag pinagana, exporting a pisara replaces bawat exported user's pangalan ng gumagamit, full pangalan at mga inisyal kasama ang counter placeholders (gumagamit1, gumagamit2, ...), drops their avatar, at rewrites @pangalan ng gumagamit mentions (at the requested-ni / itinalaga-ni fields) inside kard at komento nilalaman. The exported talaksan carries hindi real gumagamit identity. The word \"gumagamit\" follows the wika of the tao exporting. Paunang-takda ay naka-off.",
+  "gantt-view-year": "Taon"
 }

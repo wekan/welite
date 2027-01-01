@@ -3454,5 +3454,6 @@
   "disable-all-export": "Diweredekaat an holl ezporzhiañ",
   "disable-all-export-description": "Pa vez gweredekaet, e vez lazhet an holl arc'hweladurioù ezporzhiañ: ezporzhiañ un daolenn evel WeKan JSON, CSV, Excel, Kanboard, pe da NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, hag ezporzhiañ ur stagadenn hepken. Kuzhet eo dibaboù al lañser ezporzhiañ hag e nac'h ar servijer pep goulenn ezporzhiañ. Lazhet dre ziouer.",
   "anonymize-export-users": "Dizanviñ an implijerien ezporzhiet",
-  "anonymize-export-users-description": "Pa vez gweredekaet, e cheñch ezporzhiañ un daolenn anv-implijer, anv leun hag anvsavioù pep implijer ezporzhiet e leur-lec'hidi konter (user1, user2, ...), a lam o skeudennig, hag a adskriv an aroudennoù @username (hag ar maeziennoù goulennet-gant / roet-gant) e endalc'had ar c'hartennoù hag evezhiadennoù. N'eus identelezh implijer gwir ebet er restr ezporzhiet. Ar ger \"user\" a heul yezh an hini a ezporzh. Lazhet dre ziouer."
+  "anonymize-export-users-description": "Pa vez gweredekaet, e cheñch ezporzhiañ un daolenn anv-implijer, anv leun hag anvsavioù pep implijer ezporzhiet e leur-lec'hidi konter (user1, user2, ...), a lam o skeudennig, hag a adskriv an aroudennoù @username (hag ar maeziennoù goulennet-gant / roet-gant) e endalc'had ar c'hartennoù hag evezhiadennoù. N'eus identelezh implijer gwir ebet er restr ezporzhiet. Ar ger \"user\" a heul yezh an hini a ezporzh. Lazhet dre ziouer.",
+  "gantt-view-year": "Bloaz"
 }

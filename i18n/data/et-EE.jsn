@@ -3454,5 +3454,6 @@
   "disable-all-export": "Keela kogu eksport",
   "disable-all-export-description": "Kui lubatud, lülitatakse kõik ekspordifunktsioonid välja: tahvli eksportimine WeKan JSON-ina, CSV-na, Excelina, Kanboardina või teenustesse NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo ning üksiku manuse eksport. Ekspordimenüü valikud on peidetud ja server lükkab tagasi mis tahes ekspordipäringu. Vaikimisi väljas.",
   "anonymize-export-users": "Anonümiseeri eksporditavad kasutajad",
-  "anonymize-export-users-description": "Kui lubatud, asendab tahvli eksportimine iga eksporditud kasutaja kasutajanime, täisnime ja initsiaalid loenduri kohatäidetega (user1, user2, ...), eemaldab nende avatari ning kirjutab ümber @username mainimised (ja väljad requested-by / assigned-by) kaardi- ja kommentaarisisu sees. Eksporditud fail ei sisalda ühtki tegelikku kasutajaidentiteeti. Sõna „kasutaja“ järgib eksportija keelt. Vaikimisi väljas."
+  "anonymize-export-users-description": "Kui lubatud, asendab tahvli eksportimine iga eksporditud kasutaja kasutajanime, täisnime ja initsiaalid loenduri kohatäidetega (user1, user2, ...), eemaldab nende avatari ning kirjutab ümber @username mainimised (ja väljad requested-by / assigned-by) kaardi- ja kommentaarisisu sees. Eksporditud fail ei sisalda ühtki tegelikku kasutajaidentiteeti. Sõna „kasutaja“ järgib eksportija keelt. Vaikimisi väljas.",
+  "gantt-view-year": "Aasta"
 }

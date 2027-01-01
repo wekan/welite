@@ -3454,5 +3454,6 @@
   "disable-all-export": "Dizactiveadzã tut exportul",
   "disable-all-export-description": "Cãndu easti activat, tuti functsiili di export suntu astãmãtsiti: exportul a unei tabelã ca WeKan JSON, CSV, Excel, Kanboard, i la NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, shi exportul a unui singur atashament. Optsiunli dit meniul di export s-ascundu shi serverlu arucã itsi cireari di export. Predefinit easti dizactivat.",
   "anonymize-export-users": "Anonimizeadzã utilizatorlji la export",
-  "anonymize-export-users-description": "Cãndu easti activat, exportul a unei tabelã alãxeashti numa di utilizator, numa ntreagã shi initsialili a cathi utilizator exportat cu semni numirati (user1, user2, ...), scoati avatarlu a lor, shi scrie diznou pumeanirli @username (shi cãmpurli cirut-di / dat-di) tu contsinutul a cãrtsãlor shi a comentariilor. Fishierlu exportat nu ari vãrnã identitati adivãratã di utilizator. Zborlu \"user\" urmeadzã limba a omlui tsi exportã. Predefinit easti dizactivat."
+  "anonymize-export-users-description": "Cãndu easti activat, exportul a unei tabelã alãxeashti numa di utilizator, numa ntreagã shi initsialili a cathi utilizator exportat cu semni numirati (user1, user2, ...), scoati avatarlu a lor, shi scrie diznou pumeanirli @username (shi cãmpurli cirut-di / dat-di) tu contsinutul a cãrtsãlor shi a comentariilor. Fishierlu exportat nu ari vãrnã identitati adivãratã di utilizator. Zborlu \"user\" urmeadzã limba a omlui tsi exportã. Predefinit easti dizactivat.",
+  "gantt-view-year": "An"
 }

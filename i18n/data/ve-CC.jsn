@@ -3454,5 +3454,6 @@
   "disable-all-export": "Destuda tute le esportasion",
   "disable-all-export-description": "Cuando ativà, tute le funzionalità de esportazion xe spente: esportar na bacheca come WeKan JSON, CSV, Excel, Kanboard, o verso NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, e l'esport de singolo alegato. Le opzioni de'l menù de esportazion xe sconte e el server refuda cualsiasi richiesta de esportazion. Predefinìo xe disativà.",
   "anonymize-export-users": "Anonimiza i utenti esportà",
-  "anonymize-export-users-description": "Cuando ativà, esportar na bacheca sostituisse el nome utente, el nome completo e le inisiali de ogni utente esportà co segnaposti a contatore (user1, user2, ...), moła via el so avatar, e riscrive le menzioni @username (e i campi richiesto-da / asegnà-da) drento el contenùo de schede e comenti. El fił esportà no'l porta nissuna identità reale de utente. La parola \"user\" ła segue la łengua de la persona che esporta. Predefinìo xe disativà."
+  "anonymize-export-users-description": "Cuando ativà, esportar na bacheca sostituisse el nome utente, el nome completo e le inisiali de ogni utente esportà co segnaposti a contatore (user1, user2, ...), moła via el so avatar, e riscrive le menzioni @username (e i campi richiesto-da / asegnà-da) drento el contenùo de schede e comenti. El fił esportà no'l porta nissuna identità reale de utente. La parola \"user\" ła segue la łengua de la persona che esporta. Predefinìo xe disativà.",
+  "gantt-view-year": "Ano"
 }

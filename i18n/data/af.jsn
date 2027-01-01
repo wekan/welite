@@ -3454,5 +3454,6 @@
   "disable-all-export": "Deaktiveer alle uitvoer",
   "disable-all-export-description": "Wanneer geaktiveer, word alle uitvoerkenmerke afgeskakel: uitvoer van 'n bord as WeKan JSON, CSV, Excel, Kanboard, of na NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo, en enkel-aanhangsel-uitvoer. Die uitvoer-kieslysopsies word versteek en die bediener verwerp enige uitvoerversoek. Verstek is af.",
   "anonymize-export-users": "Anonimiseer uitgevoerde gebruikers",
-  "anonymize-export-users-description": "Wanneer geaktiveer, vervang die uitvoer van 'n bord elke uitgevoerde gebruiker se gebruikersnaam, volle naam en voorletters met tellerplekhouers (user1, user2, ...), verwyder hul avatar, en herskryf @username-vermeldings (en die requested-by / assigned-by-velde) binne kaart- en kommentaarinhoud. Die uitgevoerde lêer dra geen werklike gebruikersidentiteit nie. Die woord \"user\" volg die taal van die persoon wat uitvoer. Verstek is af."
+  "anonymize-export-users-description": "Wanneer geaktiveer, vervang die uitvoer van 'n bord elke uitgevoerde gebruiker se gebruikersnaam, volle naam en voorletters met tellerplekhouers (user1, user2, ...), verwyder hul avatar, en herskryf @username-vermeldings (en die requested-by / assigned-by-velde) binne kaart- en kommentaarinhoud. Die uitgevoerde lêer dra geen werklike gebruikersidentiteit nie. Die woord \"user\" volg die taal van die persoon wat uitvoer. Verstek is af.",
+  "gantt-view-year": "Jaar"
 }

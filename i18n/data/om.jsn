@@ -3454,5 +3454,6 @@
   "disable-all-export": "Erguu hunda dhaamsi",
   "disable-all-export-description": "Yeroo dandeessifamu, dandeettiiwwan erguu hundi dhaamu: gabatee akka WeKan JSON, CSV, Excel, Kanboard tti ykn gara NextCloud Deck / OpenProject / GitHub / GitLab / Gitea / Forgejo tti erguu fi maxxansaa tokko erguu. Filannoowwan menuu erguu ni dhokatu, sarvarichis gaaffii erguu kamiyyuu ni dida. Durtiin dhaamsaadha.",
   "anonymize-export-users": "Fayyadamtoota ergaman maqaa dhoksi",
-  "anonymize-export-users-description": "Yeroo dandeessifamu, gabatee erguun maqaa fayyadamaa, maqaa guutuu fi qubee jalqabaa fayyadamaa ergamu hundaa iddoo qabduu lakkoofsaatiin (user1, user2, ...) bakka buusa, suuraa eenyummaa isaanii dhiisa, akkasumas qabiyyee kaardii fi yaada keessatti waamicha @username (fi dirreewwan requested-by / assigned-by) irra deebi’ee barreessa. Faayilli ergamu eenyummaa fayyadamaa dhugaa hin qabu. Jechi \"fayyadamaa\" afaan nama erguu raawwatu hordofa. Durtiin dhaamsaadha."
+  "anonymize-export-users-description": "Yeroo dandeessifamu, gabatee erguun maqaa fayyadamaa, maqaa guutuu fi qubee jalqabaa fayyadamaa ergamu hundaa iddoo qabduu lakkoofsaatiin (user1, user2, ...) bakka buusa, suuraa eenyummaa isaanii dhiisa, akkasumas qabiyyee kaardii fi yaada keessatti waamicha @username (fi dirreewwan requested-by / assigned-by) irra deebi’ee barreessa. Faayilli ergamu eenyummaa fayyadamaa dhugaa hin qabu. Jechi \"fayyadamaa\" afaan nama erguu raawwatu hordofa. Durtiin dhaamsaadha.",
+  "gantt-view-year": "Waggaa"
 }
