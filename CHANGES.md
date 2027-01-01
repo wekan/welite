@@ -1,5 +1,7 @@
 # ChangeLog
 
+- [Arabic translations](https://github.com/wekan/welite/commit/26ca07fd794cefc59427ef903805c34454051980) now describe custom field creation, removal and the Blockly first occurrence search correctly.
+
 - [Year view](https://github.com/wekan/welite/commit/dc8209a3768378f6a25c78e3641a4e65c99c3774) shows a row for each month in Calendar, Multi Board Calendar, Calendar Mode and the HTML4 calendar. Select a month to see the events or due cards behind the daily counts.
 
 - [Retro checklist items](https://github.com/wekan/welite/commit/91fb68984) can now be added, checked, unchecked and deleted on the no-JS card page, and checklists can be deleted. The nested forms on the board page are fixed.
